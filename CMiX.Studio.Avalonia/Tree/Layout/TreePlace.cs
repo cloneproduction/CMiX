@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 
 namespace CMiX.Studio.Avalonia.Tree.Layout
 {
-    // A row spans the full width of the panel, so the place has no x and no width.
-    public sealed record TreePlace(TreeRowKey Key, double Y, double RowHeight, double AreaHeight, int Depth, double Indent, bool CanToggle);
+    // An entry spans the full width of the panel, so the place has no x and no width.
+    public sealed record TreePlace(TreeEntryKey Key, double Y, double RowHeight, double AreaHeight, int Depth, double Indent, bool CanToggle);
 }

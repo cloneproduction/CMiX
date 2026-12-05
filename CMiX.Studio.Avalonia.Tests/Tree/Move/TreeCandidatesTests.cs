@@ -8,7 +8,7 @@ using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeScenes;
@@ -33,23 +33,23 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         {
             var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
             var candidates = new TreeCandidates(new TreeSlots(service), service, TreeSizes.Default);
-            return candidates.Of(snapshot, snapshot.VisibleRows().Single(row => ReferenceEquals(row.Node, source)));
+            return candidates.Of(snapshot, snapshot.VisibleEntries().Single(entry => ReferenceEquals(entry.Node, source)));
         }
 
-        // A row with no node at the end of the list, as a copy that the live tree does not have yet.
-        private static TreeSnapshot WithACopyRow(TreeSnapshot live, TreeRowKey list) =>
-            new(live.Roots.Select(row => WithACopyRowIn(row, list)).ToArray());
+        // An entry with no node at the end of the list, as a copy that the live tree does not have yet.
+        private static TreeSnapshot WithACopyEntry(TreeSnapshot live, TreeEntryKey list) =>
+            new(live.Roots.Select(entry => WithACopyEntryIn(entry, list)).ToArray());
 
-        private static TreeRow WithACopyRowIn(TreeRow row, TreeRowKey list)
+        private static TreeEntry WithACopyEntryIn(TreeEntry entry, TreeEntryKey list)
         {
-            var children = row.Children.Select(child => WithACopyRowIn(child, list)).ToList();
-            if (row.Key.Equals(list))
-                children.Add(new TreeRow(new TreeRowKey(new object(), row.Key), null, row.Depth + 1, false, false, false, []));
+            var children = entry.Children.Select(child => WithACopyEntryIn(child, list)).ToList();
+            if (entry.Key.Equals(list))
+                children.Add(new TreeEntry(new TreeEntryKey(new object(), entry.Key), null, entry.Depth + 1, false, false, false, []));
 
-            return row with { Children = children };
+            return entry with { Children = children };
         }
 
-        private static TreeRow CopyRowOf(TreeSnapshot snapshot) => snapshot.VisibleRows().Single(row => row.Node == null);
+        private static TreeEntry CopyEntryOf(TreeSnapshot snapshot) => snapshot.VisibleEntries().Single(entry => entry.Node == null);
 
         private TreeCandidates Candidates() => new(new TreeSlots(service), service, TreeSizes.Default);
 
@@ -93,18 +93,18 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         [Fact]
-        public void Of_ASlotInAnotherComposition_GivesThePlaceOfTheMovedRowInThatLayout()
+        public void Of_ASlotInAnotherComposition_GivesThePlaceOfTheMovedEntryInThatLayout()
         {
             var scene = CreateScene();
             var end = new ListPlace(LayerOfB(scene, 1).ModelEntityManager, 1);
             var entityOfB = Scene.Group<EntitiesGroup>(scene.LayerNodeOfB(1)).Children[0];
-            var rowsThatLeave = 4;
+            var entriesThatLeave = 4;
 
             var candidates = CandidatesOf(scene, Entity(scene, 0));
 
             var place = Assert.Single(candidates, candidate => candidate.Slot.ListPlace == end).Place;
             var below = LivePlaceOf(scene, entityOfB);
-            Assert.Equal(below.Y + (1 - rowsThatLeave) * TreeSizes.Default.Pitch, place.Y);
+            Assert.Equal(below.Y + (1 - entriesThatLeave) * TreeSizes.Default.Pitch, place.Y);
             Assert.Equal(below.Depth, place.Depth);
         }
 
@@ -134,13 +134,13 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         [Fact]
-        public void Of_ASnapshotWithARowWithNoNode_SkipsThatRow()
+        public void Of_ASnapshotWithAnEntryWithNoNode_SkipsThatEntry()
         {
             var scene = CreateScene();
-            var snapshot = WithACopyRow(TreeSnapshot.Of(scene.Tree.Roots), TreeKeys.Of(scene.Group<EntitiesGroup>(0)));
-            var copy = CopyRowOf(snapshot);
+            var snapshot = WithACopyEntry(TreeSnapshot.Of(scene.Tree.Roots), TreeKeys.Of(scene.Group<EntitiesGroup>(0)));
+            var copy = CopyEntryOf(snapshot);
 
-            var candidates = Candidates().Of(snapshot, snapshot.VisibleRows().Single(row => ReferenceEquals(row.Node, Entity(scene, 0))));
+            var candidates = Candidates().Of(snapshot, snapshot.VisibleEntries().Single(entry => ReferenceEquals(entry.Node, Entity(scene, 0))));
 
             Assert.NotEmpty(candidates);
             Assert.DoesNotContain(candidates, candidate => candidate.Slot.ShownTarget.Equals(copy.Key));
@@ -150,9 +150,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         public void Of_ASourceWithNoNode_GivesNoCandidate()
         {
             var scene = CreateScene();
-            var snapshot = WithACopyRow(TreeSnapshot.Of(scene.Tree.Roots), TreeKeys.Of(scene.Group<EntitiesGroup>(0)));
+            var snapshot = WithACopyEntry(TreeSnapshot.Of(scene.Tree.Roots), TreeKeys.Of(scene.Group<EntitiesGroup>(0)));
 
-            var candidates = Candidates().Of(snapshot, CopyRowOf(snapshot));
+            var candidates = Candidates().Of(snapshot, CopyEntryOf(snapshot));
 
             Assert.Empty(candidates);
         }

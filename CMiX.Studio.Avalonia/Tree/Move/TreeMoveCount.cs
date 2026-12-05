@@ -5,19 +5,19 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CMiX.Studio.Avalonia.Tree.Layout;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Tree.Move
 {
-    // The rows of one move, counted on the live rows. Only the rows that the move changes are counted again.
+    // The entries of one move, counted on the live entries. Only the entries that the move changes are counted again.
     internal sealed class TreeMoveCount
     {
         private readonly TreeCountedTree tree;
         private readonly TreeMovePlan plan;
         private readonly TreeMoveChanges changes;
-        private readonly Dictionary<TreeCountedRow, int> counts = new();
-        private readonly Dictionary<TreeCountedRow, int> keptCounts = new();
+        private readonly Dictionary<TreeCountedEntry, int> counts = new();
+        private readonly Dictionary<TreeCountedEntry, int> keptCounts = new();
 
         private TreeMoveCount(TreeCountedTree tree, TreeMovePlan plan, TreeMoveChanges changes)
         {
@@ -28,7 +28,7 @@ namespace CMiX.Studio.Avalonia.Tree.Move
 
         public static TreeMoveCount Of(TreeCountedTree tree, TreeMovePlan plan) => new(tree, plan, TreeMoveChanges.Of(tree, plan));
 
-        // Null when the move gives the pressed row no visible row.
+        // Null when the move gives the pressed entry no visible entry.
         public TreePlace? Place()
         {
             if (tree.CountedPressed is not { } pressed || tree.ParentOf(pressed) is not { } list || !IsLeaving(list, pressed))
@@ -37,65 +37,65 @@ namespace CMiX.Studio.Avalonia.Tree.Move
             return plan.IsPressedInItsOwnList ? PlaceInItsOwnList(list) : PlaceInHolder() ?? PlaceInHiddenList();
         }
 
-        // Every row that shows the list keeps its own row. The row of the pressed row shows closed.
-        private TreePlace? PlaceInItsOwnList(TreeCountedRow list) =>
+        // Every entry that shows the list keeps its own entry. The entry of the pressed entry shows closed.
+        private TreePlace? PlaceInItsOwnList(TreeCountedEntry list) =>
             IndexAt(list, Math.Clamp(plan.Index, 0, KeptCountOf(list))) is { } index ? PlaceAt(Pressed.Key, index + CountBeforePressedIn(list), Pressed.Depth) : null;
 
-        // A list that already has the item gives the pressed row no row.
+        // A list that already has the item gives the pressed entry no entry.
         private TreePlace? PlaceInHolder()
         {
-            if (tree.RowOf(plan.Holder) is not { } holder || !changes.Holders.Contains(holder) || tree.RowOfTheItemIn(holder, plan.Pressed.Item) != null)
+            if (tree.EntryOf(plan.Holder) is not { } holder || !changes.Holders.Contains(holder) || tree.EntryOfItemIn(holder, plan.Pressed.Item) != null)
                 return null;
 
             return IndexAt(holder, InsertOf(holder)!.Index) is { } index
-                ? PlaceAt(new TreeRowKey(Pressed.Key.Model, holder.Row.Key), index + CountBeforePressedIn(holder), holder.Row.Depth + 1)
+                ? PlaceAt(new TreeEntryKey(Pressed.Key.Model, holder.Entry.Key), index + CountBeforePressedIn(holder), holder.Entry.Depth + 1)
                 : null;
         }
 
-        private TreeRow Pressed => plan.Pressed.Row;
+        private TreeEntry Pressed => plan.Pressed.Entry;
 
-        // The rows that the members before the pressed member show in the holder.
-        private int CountBeforePressedIn(TreeCountedRow holder) => plan.Members.Take(plan.PressedIndex).Sum(member => InsertCountOf(holder, member));
+        // The entries that the members before the pressed member show in the holder.
+        private int CountBeforePressedIn(TreeCountedEntry holder) => plan.Members.Take(plan.PressedIndex).Sum(member => InsertCountOf(holder, member));
 
-        // Every other holder gets a closed row.
-        private int InsertCountOf(TreeCountedRow holder, TreeMoveMember member) =>
-            tree.RowOfTheItemIn(holder, member.Item) is { } own && TreeMovePlan.KeepsItsOwnRowOpen(member, own.Row) ? own.Count : 1;
+        // Every other holder gets a closed entry.
+        private int InsertCountOf(TreeCountedEntry holder, TreeMoveMember member) =>
+            tree.EntryOfItemIn(holder, member.Item) is { } own && TreeMovePlan.KeepsItsOwnEntryOpen(member, own.Entry) ? own.Count : 1;
 
-        // Option E hides an empty list. The drop shows its group row with the source as its only row.
+        // Option E hides an empty list. The drop shows its group entry with the source as its only entry.
         private TreePlace? PlaceInHiddenList()
         {
             var owner = changes.HiddenListOwners.FirstOrDefault(candidate => changes.GroupKeyOf(candidate).Equals(plan.Holder));
             if (owner == null || !IsGroupOpen(owner) || IndexAt(owner, GroupIndexIn(owner)) is not { } groupIndex)
                 return null;
 
-            return PlaceAt(new TreeRowKey(Pressed.Key.Model, changes.GroupKeyOf(owner)), groupIndex + 1 + plan.PressedIndex, owner.Row.Depth + 2);
+            return PlaceAt(new TreeEntryKey(Pressed.Key.Model, changes.GroupKeyOf(owner)), groupIndex + 1 + plan.PressedIndex, owner.Entry.Depth + 2);
         }
 
-        private TreePlace PlaceAt(TreeRowKey key, int index, int depth)
+        private TreePlace PlaceAt(TreeEntryKey key, int index, int depth)
         {
             var sizes = tree.Sizes;
             return new TreePlace(key, index * sizes.Pitch, sizes.RowHeight, sizes.Pitch - sizes.Gap, depth, depth * sizes.Indent, Pressed.Children.Count > 0);
         }
 
-        // The visible index of a kept row of the live tree, -1 for the root. Null when a closed row hides it.
-        private int? IndexOf(TreeCountedRow row)
+        // The visible index of a kept entry of the live tree, -1 for the root. Null when a closed entry hides it.
+        private int? IndexOf(TreeCountedEntry entry)
         {
-            if (tree.ParentOf(row) is not { } parent)
+            if (tree.ParentOf(entry) is not { } parent)
                 return -1;
 
-            var keptIndex = KeptIndexOf(parent, row.Index);
+            var keptIndex = KeptIndexOf(parent, entry.Index);
             return IndexAt(parent, keptIndex) is { } index ? index + InsertedBefore(parent, keptIndex) : null;
         }
 
-        // The visible index of a row at the kept index in the children of the parent, before any inserted row.
-        private int? IndexAt(TreeCountedRow parent, int keptIndex) =>
+        // The visible index of an entry at the kept index in the children of the parent, before any inserted entry.
+        private int? IndexAt(TreeCountedEntry parent, int keptIndex) =>
             IsOpen(parent) && IndexOf(parent) is { } parentIndex ? parentIndex + 1 + CountBefore(parent, LiveIndexOf(parent, keptIndex)) : null;
 
-        private int InsertedBefore(TreeCountedRow parent, int keptIndex) =>
+        private int InsertedBefore(TreeCountedEntry parent, int keptIndex) =>
             InsertOf(parent) is { } insert && insert.Index <= keptIndex ? insert.Count : 0;
 
-        // The rows that the kept children before the live index show.
-        private int CountBefore(TreeCountedRow parent, int liveIndex)
+        // The entries that the kept children before the live index show.
+        private int CountBefore(TreeCountedEntry parent, int liveIndex)
         {
             var count = parent.CountBefore(liveIndex);
             foreach (var child in changes.ChangedChildrenOf(parent))
@@ -105,20 +105,20 @@ namespace CMiX.Studio.Avalonia.Tree.Move
             return count;
         }
 
-        private int ShownCountOf(TreeCountedRow parent, TreeCountedRow child) => IsKeptIn(parent, child) ? CountOf(child) : 0;
+        private int ShownCountOf(TreeCountedEntry parent, TreeCountedEntry child) => IsKeptIn(parent, child) ? CountOf(child) : 0;
 
-        private int CountOf(TreeCountedRow row)
+        private int CountOf(TreeCountedEntry entry)
         {
-            if (!changes.IsChanged(row))
-                return row.Count;
+            if (!changes.IsChanged(entry))
+                return entry.Count;
 
-            if (!counts.TryGetValue(row, out var count))
-                counts.Add(row, count = IsOpen(row) ? 1 + CountBefore(row, row.Children.Count) + (InsertOf(row)?.Count ?? 0) : 1);
+            if (!counts.TryGetValue(entry, out var count))
+                counts.Add(entry, count = IsOpen(entry) ? 1 + CountBefore(entry, entry.Children.Count) + (InsertOf(entry)?.Count ?? 0) : 1);
 
             return count;
         }
 
-        private int KeptIndexOf(TreeCountedRow parent, int liveIndex)
+        private int KeptIndexOf(TreeCountedEntry parent, int liveIndex)
         {
             var keptIndex = liveIndex;
             foreach (var child in changes.ChangedChildrenOf(parent))
@@ -128,7 +128,7 @@ namespace CMiX.Studio.Avalonia.Tree.Move
             return keptIndex;
         }
 
-        private int LiveIndexOf(TreeCountedRow parent, int keptIndex)
+        private int LiveIndexOf(TreeCountedEntry parent, int keptIndex)
         {
             var liveIndex = keptIndex;
             foreach (var child in changes.ChangedChildrenOf(parent))
@@ -138,41 +138,41 @@ namespace CMiX.Studio.Avalonia.Tree.Move
             return liveIndex;
         }
 
-        private int KeptCountOf(TreeCountedRow row)
+        private int KeptCountOf(TreeCountedEntry entry)
         {
-            if (!keptCounts.TryGetValue(row, out var count))
-                keptCounts.Add(row, count = KeptIndexOf(row, row.Children.Count));
+            if (!keptCounts.TryGetValue(entry, out var count))
+                keptCounts.Add(entry, count = KeptIndexOf(entry, entry.Children.Count));
 
             return count;
         }
 
-        // The rule of TreeRow.IsShown, on the counts.
-        private bool IsKeptIn(TreeCountedRow parent, TreeCountedRow child)
+        // The rule of TreeEntry.IsShown, on the counts.
+        private bool IsKeptIn(TreeCountedEntry parent, TreeCountedEntry child)
         {
             if (IsLeaving(parent, child))
                 return false;
 
-            return !changes.IsChanged(child) || !child.Row.IsGroup || KeptCountOf(child) + (InsertOf(child) != null ? 1 : 0) > 0;
+            return !changes.IsChanged(child) || !child.Entry.IsGroup || KeptCountOf(child) + (InsertOf(child) != null ? 1 : 0) > 0;
         }
 
-        private bool IsLeaving(TreeCountedRow parent, TreeCountedRow child) => plan.IsLeaving(parent.Model, child.Model);
+        private bool IsLeaving(TreeCountedEntry parent, TreeCountedEntry child) => plan.IsLeaving(parent.Model, child.Model);
 
-        private bool IsOpen(TreeCountedRow row) => row.Row.IsExpanded || changes.IsOpened(row);
+        private bool IsOpen(TreeCountedEntry entry) => entry.Entry.IsExpanded || changes.IsOpened(entry);
 
-        // The rows that the move inserts in a row: the moved rows in a row of the list, or the group row of a hidden list.
-        private Insert? InsertOf(TreeCountedRow row)
+        // The entries that the move inserts in an entry: the moved entries in an entry of the list, or the group entry of a hidden list.
+        private Insert? InsertOf(TreeCountedEntry entry)
         {
-            if (changes.Holders.Contains(row))
-                return new Insert(Math.Clamp(plan.Index, 0, KeptCountOf(row)), plan.Members.Sum(member => InsertCountOf(row, member)));
+            if (changes.Holders.Contains(entry))
+                return new Insert(Math.Clamp(plan.Index, 0, KeptCountOf(entry)), plan.Members.Sum(member => InsertCountOf(entry, member)));
 
-            return changes.HiddenListOwners.Contains(row) ? new Insert(GroupIndexIn(row), IsGroupOpen(row) ? 1 + plan.Members.Count : 1) : null;
+            return changes.HiddenListOwners.Contains(entry) ? new Insert(GroupIndexIn(entry), IsGroupOpen(entry) ? 1 + plan.Members.Count : 1) : null;
         }
 
-        private int GroupIndexIn(TreeCountedRow owner) =>
-            TreeRowLists.GroupIndexIn(tree.ListsOf(owner), plan.To, owner.Children.Where(child => IsKeptIn(owner, child)).Select(child => child.Model));
+        private int GroupIndexIn(TreeCountedEntry owner) =>
+            TreeEntryLists.GroupIndexIn(tree.ListsOf(owner), plan.To, owner.Children.Where(child => IsKeptIn(owner, child)).Select(child => child.Model));
 
-        private bool IsGroupOpen(TreeCountedRow owner) =>
-            (plan.GroupNodeOf(owner.Row)?.IsExpanded ?? false) || changes.IsOpened(changes.GroupKeyOf(owner));
+        private bool IsGroupOpen(TreeCountedEntry owner) =>
+            (plan.GroupNodeOf(owner.Entry)?.IsExpanded ?? false) || changes.IsOpened(changes.GroupKeyOf(owner));
 
         private sealed record Insert(int Index, int Count);
     }

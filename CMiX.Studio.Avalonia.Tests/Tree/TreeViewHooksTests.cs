@@ -13,15 +13,15 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
     // Two views can show the same tree (both side panels). Each view gives its own hooks. A view that goes takes back only its own.
     public class TreeViewHooksTests
     {
-        // The order of the active view: the focus in the rows, then the focus in the panel, then the pointer, then the first view.
+        // The order of the active view: the focus in the entries, then the focus in the panel, then the pointer, then the first view.
         [Fact]
-        public void IsActiveView_FocusInRowsPanelAndPointer_FollowsTheOrder()
+        public void IsActiveView_FocusInEntriesPanelAndPointer_FollowsTheOrder()
         {
             var tree = CreateScene().Tree;
-            var rows = false;
+            var entries = false;
             var panel = false;
             var pointer = new TreeViewHooks { IsPointerOverTree = () => true };
-            var focus = new TreeViewHooks { IsTreeFocused = () => rows, IsPanelFocused = () => panel };
+            var focus = new TreeViewHooks { IsTreeFocused = () => entries, IsPanelFocused = () => panel };
             tree.AttachView(pointer);
             tree.AttachView(focus);
 
@@ -31,20 +31,20 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             Assert.True(tree.IsActiveView(focus));
 
             panel = false;
-            rows = true;
+            entries = true;
             Assert.True(tree.IsActiveView(focus));
         }
 
         [Fact]
-        public void IsActiveView_RowsFocusedInOneViewAndPanelFocusedInTheOther_TheRowsWin()
+        public void IsActiveView_EntriesFocusedInOneViewAndPanelFocusedInTheOther_TheEntriesWin()
         {
             var tree = CreateScene().Tree;
             var panel = new TreeViewHooks { IsPanelFocused = () => true };
-            var rows = new TreeViewHooks { IsTreeFocused = () => true };
+            var entries = new TreeViewHooks { IsTreeFocused = () => true };
             tree.AttachView(panel);
-            tree.AttachView(rows);
+            tree.AttachView(entries);
 
-            Assert.True(tree.IsActiveView(rows));
+            Assert.True(tree.IsActiveView(entries));
             Assert.False(tree.IsActiveView(panel));
         }
 
@@ -59,7 +59,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
                 IsPointerOverTree = () => true,
                 IsTreeFocused = () => true,
                 IsTextBoxFocused = () => true,
-                ToggleDragRow = () => toggled++,
+                ToggleDragEntry = () => toggled++,
                 CancelDrag = () => cancelled++
             };
             var second = new TreeViewHooks();
@@ -71,7 +71,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             Assert.True(tree.Views.IsPointerOverTree());
             Assert.True(tree.Views.IsTreeFocused());
             Assert.True(tree.Views.IsTextBoxFocused());
-            tree.Views.ToggleDragRow();
+            tree.Views.ToggleDragEntry();
             tree.Views.CancelDrag();
             Assert.Equal(1, toggled);
             Assert.Equal(1, cancelled);
@@ -118,15 +118,15 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         }
 
         [Fact]
-        public void CloseRowsInView_TwoViews_GoesToTheFocusedViewOnce()
+        public void CloseEntriesInView_TwoViews_GoesToTheFocusedViewOnce()
         {
             var tree = CreateScene().Tree;
             var asked = new List<string>();
             var closes = 0;
-            tree.AttachView(new TreeViewHooks { CloseRowsInView = (_, close) => { asked.Add("first"); close(); } });
-            tree.AttachView(new TreeViewHooks { IsTreeFocused = () => true, CloseRowsInView = (_, close) => { asked.Add("second"); close(); } });
+            tree.AttachView(new TreeViewHooks { CloseEntriesInView = (_, close) => { asked.Add("first"); close(); } });
+            tree.AttachView(new TreeViewHooks { IsTreeFocused = () => true, CloseEntriesInView = (_, close) => { asked.Add("second"); close(); } });
 
-            tree.Views.CloseRowsInView(null, () => { closes++; return Array.Empty<TreeNode>(); });
+            tree.Views.CloseEntriesInView(null, () => { closes++; return Array.Empty<TreeNode>(); });
 
             Assert.Equal(new[] { "second" }, asked);
             Assert.Equal(1, closes);

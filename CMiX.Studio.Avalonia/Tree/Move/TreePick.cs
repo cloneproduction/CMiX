@@ -5,11 +5,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CMiX.Studio.Avalonia.Tree.Layout;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 
 namespace CMiX.Studio.Avalonia.Tree.Move
 {
-    // The pointer math of a drag: the start threshold and the candidate nearest the dragged row.
+    // The pointer math of a drag: the start threshold and the candidate nearest the dragged entry.
     public sealed class TreePick
     {
         private readonly TreeDragNumbers numbers;
@@ -46,7 +46,7 @@ namespace CMiX.Studio.Avalonia.Tree.Move
             return DistanceOf(nearest, press, pointer) > DistanceOf(kept, press, pointer) - numbers.Hysteresis ? kept : nearest;
         }
 
-        // Every row has the full width, so the pointer x gives the depth.
+        // Every entry has the full width, so the pointer x gives the depth.
         public double DistanceOf(TreeCandidate candidate, TreePress press, TreePoint pointer)
         {
             var dx = pointer.X - press.Pointer.X;

@@ -3,11 +3,11 @@
 
 using System.Collections.Generic;
 using CMiX.Studio.Avalonia.Tree.Layout;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 
 namespace CMiX.Studio.Avalonia.Tree.Move
 {
-    // A legal slot with the tree as if the source were dropped on it. The place is the box of the moved row.
+    // A legal slot with the tree as if the source were dropped on it. The place is the box of the moved entry.
     public sealed record TreeCandidate
     {
         private readonly TreeSnapshot live;
@@ -33,11 +33,11 @@ namespace CMiX.Studio.Avalonia.Tree.Move
 
         public TreeLayout Layout => layout ??= TreeLayout.Of(Snapshot, sizes);
 
-        // The live row that gets the dropped row, null at the root. Option E hides an empty list, so its card is the holder that the live tree shows.
-        public TreeRowKey? LiveHolderIn(IReadOnlyDictionary<TreeRowKey, TreeRow> liveRows)
+        // The live entry that gets the dropped entry, null at the root. Option E hides an empty list, so its card is the holder that the live tree shows.
+        public TreeEntryKey? LiveHolderIn(IReadOnlyDictionary<TreeEntryKey, TreeEntry> liveEntries)
         {
             var parent = Place.Key.Parent;
-            return parent == null || liveRows.ContainsKey(parent) ? parent : Slot.ShownTarget;
+            return parent == null || liveEntries.ContainsKey(parent) ? parent : Slot.ShownTarget;
         }
     }
 }

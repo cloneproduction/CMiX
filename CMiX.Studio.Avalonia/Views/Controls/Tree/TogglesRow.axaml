@@ -14,7 +14,7 @@
     <UserControl.Styles>
         <!-- The toggles of a row have the colour of the text of the row. -->
         <Style Selector="ToggleButton">
-            <Setter Property="Kinds:TreeRowBrush.Role" Value="Text" />
+            <Setter Property="Kinds:TreeEntryBrush.Role" Value="Text" />
         </Style>
     </UserControl.Styles>
 

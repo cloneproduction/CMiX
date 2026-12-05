@@ -4,18 +4,18 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 
 namespace CMiX.Studio.Avalonia.Tree.Move
 {
-    // The live rows that one move changes, as TreeMove changes them. Every other row keeps its live count.
+    // The live entries that one move changes, as TreeMove changes them. Every other entry keeps its live count.
     internal sealed class TreeMoveChanges
     {
         private readonly TreeMovePlan plan;
         private readonly Opened opened;
         private readonly Changed changed;
 
-        private TreeMoveChanges(TreeMovePlan plan, IReadOnlySet<TreeCountedRow> holders, IReadOnlySet<TreeCountedRow> hiddenListOwners,
+        private TreeMoveChanges(TreeMovePlan plan, IReadOnlySet<TreeCountedEntry> holders, IReadOnlySet<TreeCountedEntry> hiddenListOwners,
             Opened opened, Changed changed)
         {
             this.plan = plan;
@@ -25,75 +25,75 @@ namespace CMiX.Studio.Avalonia.Tree.Move
             this.changed = changed;
         }
 
-        // The kept rows that show the list of the slot. Each gets a row of the source.
-        public IReadOnlySet<TreeCountedRow> Holders { get; }
+        // The kept entries that show the list of the slot. Each gets an entry of the source.
+        public IReadOnlySet<TreeCountedEntry> Holders { get; }
 
-        // The kept rows that own the list of the slot when option E hides it. Each gets its group row.
-        public IReadOnlySet<TreeCountedRow> HiddenListOwners { get; }
+        // The kept entries that own the list of the slot when option E hides it. Each gets its group entry.
+        public IReadOnlySet<TreeCountedEntry> HiddenListOwners { get; }
 
-        public bool IsChanged(TreeCountedRow row) => changed.Rows.Contains(row);
+        public bool IsChanged(TreeCountedEntry entry) => changed.Entries.Contains(entry);
 
-        // The drop opens every row on the path to a row that gets the source.
-        public bool IsOpened(TreeCountedRow row) => opened.Rows.Contains(row);
+        // The drop opens every entry on the path to an entry that gets the source.
+        public bool IsOpened(TreeCountedEntry entry) => opened.Entries.Contains(entry);
 
-        // A key with no live row is the group row of a hidden list.
-        public bool IsOpened(TreeRowKey key) => opened.Keys.Contains(key);
+        // A key with no live entry is the group entry of a hidden list.
+        public bool IsOpened(TreeEntryKey key) => opened.Keys.Contains(key);
 
-        // In tree order: the changed children and the rows of the source that leave.
-        public IReadOnlyList<TreeCountedRow> ChangedChildrenOf(TreeCountedRow row) =>
-            changed.Children.TryGetValue(row, out var children) ? children : Array.Empty<TreeCountedRow>();
+        // In tree order: the changed children and the entries of the source that leave.
+        public IReadOnlyList<TreeCountedEntry> ChangedChildrenOf(TreeCountedEntry entry) =>
+            changed.Children.TryGetValue(entry, out var children) ? children : Array.Empty<TreeCountedEntry>();
 
-        public TreeRowKey GroupKeyOf(TreeCountedRow owner) => GroupKeyOf(owner, plan);
+        public TreeEntryKey GroupKeyOf(TreeCountedEntry owner) => GroupKeyOf(owner, plan);
 
         public static TreeMoveChanges Of(TreeCountedTree tree, TreeMovePlan plan)
         {
-            var holders = new HashSet<TreeCountedRow>(tree.RowsOf(plan.To));
-            var hiddenListOwners = new HashSet<TreeCountedRow>(tree.OwnersOf(plan.To).Where(owner => IsHiddenListOwner(owner, plan, holders)));
-            var openedRows = new HashSet<TreeCountedRow>();
-            var openedKeys = new HashSet<TreeRowKey>();
+            var holders = new HashSet<TreeCountedEntry>(tree.EntriesOf(plan.To));
+            var hiddenListOwners = new HashSet<TreeCountedEntry>(tree.OwnersOf(plan.To).Where(owner => IsHiddenListOwner(owner, plan, holders)));
+            var openedEntries = new HashSet<TreeCountedEntry>();
+            var openedKeys = new HashSet<TreeEntryKey>();
             if (plan.IsInItsOwnList)
-                OpenKey(tree, plan.Holder, openedRows, openedKeys);
+                OpenKey(tree, plan.Holder, openedEntries, openedKeys);
             else
-                OpenHolders(tree, plan, holders, hiddenListOwners, openedRows, openedKeys);
+                OpenHolders(tree, plan, holders, hiddenListOwners, openedEntries, openedKeys);
 
-            var changed = new HashSet<TreeCountedRow> { tree.Root };
-            var changedChildren = new Dictionary<TreeCountedRow, List<TreeCountedRow>>();
-            foreach (var row in openedRows.Concat(holders).Concat(hiddenListOwners))
-                AddChanged(tree, row, changed, changedChildren);
+            var changed = new HashSet<TreeCountedEntry> { tree.Root };
+            var changedChildren = new Dictionary<TreeCountedEntry, List<TreeCountedEntry>>();
+            foreach (var entry in openedEntries.Concat(holders).Concat(hiddenListOwners))
+                AddChanged(tree, entry, changed, changedChildren);
 
-            AddLeavingRows(tree, changed, changedChildren);
+            CollectLeavingEntries(tree, changed, changedChildren);
             foreach (var children in changedChildren.Values)
                 children.Sort((first, second) => first.Index.CompareTo(second.Index));
 
-            return new TreeMoveChanges(plan, holders, hiddenListOwners, new Opened(openedRows, openedKeys), new Changed(changed, changedChildren));
+            return new TreeMoveChanges(plan, holders, hiddenListOwners, new Opened(openedEntries, openedKeys), new Changed(changed, changedChildren));
         }
 
-        private static bool IsHiddenListOwner(TreeCountedRow owner, TreeMovePlan plan, IReadOnlySet<TreeCountedRow> holders) =>
+        private static bool IsHiddenListOwner(TreeCountedEntry owner, TreeMovePlan plan, IReadOnlySet<TreeCountedEntry> holders) =>
             !holders.Contains(owner) && plan.HidesListIn(owner.Children.Select(child => child.Model));
 
-        private static TreeRowKey GroupKeyOf(TreeCountedRow owner, TreeMovePlan plan) => new(plan.To, owner.Row.Key);
+        private static TreeEntryKey GroupKeyOf(TreeCountedEntry owner, TreeMovePlan plan) => new(plan.To, owner.Entry.Key);
 
-        // A move to another list opens every row that shows that list. A move in its own list opens only the holder of the slot.
-        private static void OpenHolders(TreeCountedTree tree, TreeMovePlan plan, IEnumerable<TreeCountedRow> holders, IEnumerable<TreeCountedRow> hiddenListOwners,
-            HashSet<TreeCountedRow> openedRows, HashSet<TreeRowKey> openedKeys)
+        // A move to another list opens every entry that shows that list. A move in its own list opens only the holder of the slot.
+        private static void OpenHolders(TreeCountedTree tree, TreeMovePlan plan, IEnumerable<TreeCountedEntry> holders, IEnumerable<TreeCountedEntry> hiddenListOwners,
+            HashSet<TreeCountedEntry> openedEntries, HashSet<TreeEntryKey> openedKeys)
         {
             foreach (var holder in holders)
-                AddWithParents(tree, holder, openedRows);
+                AddWithParents(tree, holder, openedEntries);
 
             foreach (var owner in hiddenListOwners)
             {
                 openedKeys.Add(GroupKeyOf(owner, plan));
-                AddWithParents(tree, owner, openedRows);
+                AddWithParents(tree, owner, openedEntries);
             }
         }
 
-        private static void OpenKey(TreeCountedTree tree, TreeRowKey? key, HashSet<TreeCountedRow> openedRows, HashSet<TreeRowKey> openedKeys)
+        private static void OpenKey(TreeCountedTree tree, TreeEntryKey? key, HashSet<TreeCountedEntry> openedEntries, HashSet<TreeEntryKey> openedKeys)
         {
             for (; key != null; key = key.Parent)
             {
-                if (tree.RowOf(key) is { } row)
+                if (tree.EntryOf(key) is { } entry)
                 {
-                    AddWithParents(tree, row, openedRows);
+                    AddWithParents(tree, entry, openedEntries);
                     return;
                 }
 
@@ -101,18 +101,18 @@ namespace CMiX.Studio.Avalonia.Tree.Move
             }
         }
 
-        private static void AddWithParents(TreeCountedTree tree, TreeCountedRow row, HashSet<TreeCountedRow> rows)
+        private static void AddWithParents(TreeCountedTree tree, TreeCountedEntry entry, HashSet<TreeCountedEntry> entries)
         {
-            TreeCountedRow? next = row;
-            while (next != null && rows.Add(next))
+            TreeCountedEntry? next = entry;
+            while (next != null && entries.Add(next))
                 next = tree.ParentOf(next);
         }
 
-        // A row changes when a row under it changes, so the root always changes. An opened row changes.
-        private static void AddChanged(TreeCountedTree tree, TreeCountedRow row, HashSet<TreeCountedRow> changed,
-            Dictionary<TreeCountedRow, List<TreeCountedRow>> changedChildren)
+        // An entry changes when an entry under it changes, so the root always changes. An opened entry changes.
+        private static void AddChanged(TreeCountedTree tree, TreeCountedEntry entry, HashSet<TreeCountedEntry> changed,
+            Dictionary<TreeCountedEntry, List<TreeCountedEntry>> changedChildren)
         {
-            TreeCountedRow? next = row;
+            TreeCountedEntry? next = entry;
             while (next != null && changed.Add(next))
             {
                 var parent = tree.ParentOf(next);
@@ -123,31 +123,31 @@ namespace CMiX.Studio.Avalonia.Tree.Move
             }
         }
 
-        // A row of the source that leaves its list counts as a changed child of that list.
-        private static void AddLeavingRows(TreeCountedTree tree, HashSet<TreeCountedRow> changed, Dictionary<TreeCountedRow, List<TreeCountedRow>> changedChildren)
+        // An entry of the source that leaves its list counts as a changed child of that list.
+        private static void CollectLeavingEntries(TreeCountedTree tree, HashSet<TreeCountedEntry> changed, Dictionary<TreeCountedEntry, List<TreeCountedEntry>> changedChildren)
         {
-            foreach (var row in tree.LeavingRows)
+            foreach (var entry in tree.LeavingEntries)
             {
-                if (changed.Contains(row) || tree.ParentOf(row) is not { } list)
+                if (changed.Contains(entry) || tree.ParentOf(entry) is not { } list)
                     continue;
 
-                AddTo(changedChildren, list, row);
+                AddTo(changedChildren, list, entry);
                 AddChanged(tree, list, changed, changedChildren);
             }
         }
 
-        private static void AddTo(Dictionary<TreeCountedRow, List<TreeCountedRow>> children, TreeCountedRow parent, TreeCountedRow row)
+        private static void AddTo(Dictionary<TreeCountedEntry, List<TreeCountedEntry>> children, TreeCountedEntry parent, TreeCountedEntry entry)
         {
             if (!children.TryGetValue(parent, out var list))
-                children.Add(parent, list = new List<TreeCountedRow>());
+                children.Add(parent, list = new List<TreeCountedEntry>());
 
-            list.Add(row);
+            list.Add(entry);
         }
 
-        // The rows that the drop opens, and the keys of the group rows of hidden lists that it opens.
-        private sealed record Opened(IReadOnlySet<TreeCountedRow> Rows, IReadOnlySet<TreeRowKey> Keys);
+        // The entries that the drop opens, and the keys of the group entries of hidden lists that it opens.
+        private sealed record Opened(IReadOnlySet<TreeCountedEntry> Entries, IReadOnlySet<TreeEntryKey> Keys);
 
-        // The rows that the move changes, and for each the changed children.
-        private sealed record Changed(IReadOnlySet<TreeCountedRow> Rows, IReadOnlyDictionary<TreeCountedRow, List<TreeCountedRow>> Children);
+        // The entries that the move changes, and for each the changed children.
+        private sealed record Changed(IReadOnlySet<TreeCountedEntry> Entries, IReadOnlyDictionary<TreeCountedEntry, List<TreeCountedEntry>> Children);
     }
 }

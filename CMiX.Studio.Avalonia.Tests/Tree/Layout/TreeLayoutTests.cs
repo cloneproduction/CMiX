@@ -4,24 +4,24 @@
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Move;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
 {
-    // The places of the rows, the arrangement that the tree shows and the window of the realized rows.
+    // The places of the entries, the arrangement that the tree shows and the window of the realized entries.
     public class TreeLayoutTests
     {
-        // The nodes only give the identity of the rows. The tests build the rows by hand.
+        // The nodes only give the identity of the entries. The tests build the entries by hand.
         private readonly TreeNode[] nodes = CreateScene([8]).All().ToArray();
 
-        private TreeRow Item(int node, int depth) => new(KeyOf(node), nodes[node], depth, false, false, false, []);
+        private TreeEntry Item(int node, int depth) => new(KeyOf(node), nodes[node], depth, false, false, false, []);
 
-        private TreeRow OpenCard(int node, int depth, params TreeRow[] children) => new(KeyOf(node), nodes[node], depth, true, false, true, children);
+        private TreeEntry OpenCard(int node, int depth, params TreeEntry[] children) => new(KeyOf(node), nodes[node], depth, true, false, true, children);
 
-        private TreeRow ClosedCard(int node, int depth, params TreeRow[] children) => new(KeyOf(node), nodes[node], depth, true, false, false, children);
+        private TreeEntry ClosedCard(int node, int depth, params TreeEntry[] children) => new(KeyOf(node), nodes[node], depth, true, false, false, children);
 
         private static readonly double RowHeight = TreeSizes.Default.RowHeight;
 
@@ -29,14 +29,14 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
 
         private static readonly double Pitch = TreeSizes.Default.Pitch;
 
-        private static TreeLayout LayoutOf(params TreeRow[] roots) => TreeLayout.Of(new TreeSnapshot(roots), TreeSizes.Default);
+        private static TreeLayout LayoutOf(params TreeEntry[] roots) => TreeLayout.Of(new TreeSnapshot(roots), TreeSizes.Default);
 
-        private TreeRowKey KeyOf(int node) => TreeKeys.Of(nodes[node]);
+        private TreeEntryKey KeyOf(int node) => TreeKeys.Of(nodes[node]);
 
         private TreePlace PlaceOf(TreeLayout layout, int node) => Assert.IsType<TreePlace>(layout.PlaceOf(KeyOf(node)));
 
         [Fact]
-        public void Of_RowsInOrder_PutsEachRowOnePitchBelowTheOneBefore()
+        public void Of_EntriesInOrder_PutsEachEntryOnePitchBelowTheOneBefore()
         {
             var layout = LayoutOf(OpenCard(0, 0, Item(1, 1), Item(2, 1)), Item(3, 0));
 
@@ -46,7 +46,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
         }
 
         [Fact]
-        public void Of_RowsAtSeveralDepths_IndentsTheContentSixteenPerDepth()
+        public void Of_EntriesAtSeveralDepths_IndentsTheContentSixteenPerDepth()
         {
             var layout = LayoutOf(OpenCard(0, 0, OpenCard(1, 1, Item(2, 2))));
 
@@ -67,7 +67,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
         }
 
         [Fact]
-        public void Of_AnOpenCardThatEndsWithANestedOpenCard_EndsBothAreasAtTheBottomOfTheDeepestRow()
+        public void Of_AnOpenCardThatEndsWithANestedOpenCard_EndsBothAreasAtTheBottomOfTheDeepestEntry()
         {
             var layout = LayoutOf(OpenCard(0, 0, Item(1, 1), OpenCard(2, 1, Item(3, 2), Item(4, 2))), Item(5, 0));
 
@@ -80,7 +80,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
         }
 
         [Fact]
-        public void Of_AClosedCard_GivesOneRowAndNoPlaceToItsChildren()
+        public void Of_AClosedCard_GivesOneEntryAndNoPlaceToItsChildren()
         {
             var layout = LayoutOf(ClosedCard(0, 0, Item(1, 1), OpenCard(2, 1, Item(3, 2))), Item(4, 0));
 
@@ -94,7 +94,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
         }
 
         [Fact]
-        public void Of_AnOpenCardWithNoChild_GivesOneRowThatCanNotToggle()
+        public void Of_AnOpenCardWithNoChild_GivesOneEntryThatCanNotToggle()
         {
             var layout = LayoutOf(OpenCard(0, 0), Item(1, 0));
 
@@ -106,7 +106,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
         }
 
         [Fact]
-        public void Of_SeveralVisibleRows_GivesATotalHeightOfThePitchesLessOneGap()
+        public void Of_SeveralVisibleEntries_GivesATotalHeightOfThePitchesLessOneGap()
         {
             var layout = LayoutOf(OpenCard(0, 0, Item(1, 1), ClosedCard(2, 1, Item(3, 2))), Item(4, 0));
 
@@ -124,10 +124,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
         }
 
         [Fact]
-        public void PlaceOf_ASnapshotOfTheLiveTree_GivesTheVisibleRowsTheirPlace()
+        public void PlaceOf_ASnapshotOfTheLiveTree_GivesTheVisibleEntriesTheirPlace()
         {
             var scene = CreateScene([2]);
-            foreach (var node in TreeWalk.AllRows(scene.Tree.Roots))
+            foreach (var node in TreeWalk.AllEntries(scene.Tree.Roots))
                 node.IsExpanded = true;
 
             var layout = TreeLayout.Of(TreeSnapshot.Of(scene.Tree.Roots), TreeSizes.Default);
@@ -139,42 +139,42 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
         private static TreePlace PlaceOf(TreeLayout layout, TreeNode node) => Assert.IsType<TreePlace>(layout.PlaceOf(TreeKeys.Of(node)));
 
         [Fact]
-        public void ArrangementOf_ATreeWithAClosedCard_GivesTheShownRowsInOrderWithTheirPlaces()
+        public void ArrangementOf_ATreeWithAClosedCard_GivesTheShownEntriesInOrderWithTheirPlaces()
         {
             var scene = CreateScene([2], s => AddKinds(s.Layer));
             scene.LayerNodeOfA(0).IsExpanded = false;
 
             var arrangement = TreeArrangement.Of(scene.Tree.Roots, TreeSizes.Default, TreeSearchFilter.None);
 
-            var shown = TreeSnapshot.Of(scene.Tree.Roots).VisibleRows();
-            Assert.Equal(shown.Select(row => row.Key), arrangement.Rows.Select(row => row.Key));
-            Assert.Equal(arrangement.Rows.Select(row => row.Key), arrangement.Layout.Places.Select(place => place.Key));
-            Assert.DoesNotContain(arrangement.Rows, row => row.Node != null && row.Node.Parent == scene.LayerNodeOfA(0));
+            var shown = TreeSnapshot.Of(scene.Tree.Roots).VisibleEntries();
+            Assert.Equal(shown.Select(entry => entry.Key), arrangement.Entries.Select(entry => entry.Key));
+            Assert.Equal(arrangement.Entries.Select(entry => entry.Key), arrangement.Layout.Places.Select(place => place.Key));
+            Assert.DoesNotContain(arrangement.Entries, entry => entry.Node != null && entry.Node.Parent == scene.LayerNodeOfA(0));
         }
 
         [Fact]
-        public void ArrangementOf_TheSizes_PlacesTheRowsWithThem()
+        public void ArrangementOf_TheSizes_PlacesTheEntriesWithThem()
         {
             var scene = CreateScene([2], s => AddKinds(s.Layer));
             var sizes = new TreeSizes(20, 4, 10);
 
             var arrangement = TreeArrangement.Of(scene.Tree.Roots, sizes, TreeSearchFilter.None);
 
-            Assert.Equal(arrangement.Rows.Count * sizes.Pitch - sizes.Gap, arrangement.Layout.TotalHeight);
+            Assert.Equal(arrangement.Entries.Count * sizes.Pitch - sizes.Gap, arrangement.Layout.TotalHeight);
             Assert.All(arrangement.Layout.Places, place => Assert.Equal(place.Depth * 10d, place.Indent));
         }
 
         [Fact]
-        public void Empty_Arrangement_HasNoRowsAndNoHeight()
+        public void Empty_Arrangement_HasNoEntriesAndNoHeight()
         {
-            Assert.Empty(TreeArrangement.Empty.Rows);
+            Assert.Empty(TreeArrangement.Empty.Entries);
             Assert.Equal(0, TreeArrangement.Empty.Layout.TotalHeight);
         }
 
         [Fact]
         public void Around_AView_AddsHalfAViewAboveAndBelow()
         {
-            var window = TreeRowWindow.Around(1000, 600);
+            var window = TreeEntryWindow.Around(1000, 600);
 
             Assert.Equal(700, window.Top);
             Assert.Equal(1900, window.Bottom);
@@ -185,9 +185,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
         [InlineData(1890, 32, true)]
         [InlineData(668, 32, false)]
         [InlineData(1900, 32, false)]
-        public void Overlaps_ARow_IsTrueWhenAPartOfTheRowIsInTheWindow(double top, double height, bool expected)
+        public void Overlaps_AnEntry_IsTrueWhenAPartOfTheEntryIsInTheWindow(double top, double height, bool expected)
         {
-            var window = new TreeRowWindow(700, 1900);
+            var window = new TreeEntryWindow(700, 1900);
 
             Assert.Equal(expected, window.Overlaps(top, height));
         }
@@ -199,16 +199,16 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
         [InlineData(800, false)]
         public void Holds_AScrolledView_IsTrueUntilAQuarterOfAViewIsLeft(double viewTop, bool expected)
         {
-            var window = TreeRowWindow.Around(1000, 600);
+            var window = TreeEntryWindow.Around(1000, 600);
 
             Assert.Equal(expected, window.Holds(viewTop, 600));
         }
 
         [Fact]
-        public void All_AnyRow_OverlapsAndHolds()
+        public void All_AnyEntry_OverlapsAndHolds()
         {
-            Assert.True(TreeRowWindow.All.Overlaps(1e9, 32));
-            Assert.True(TreeRowWindow.All.Holds(1e9, 600));
+            Assert.True(TreeEntryWindow.All.Overlaps(1e9, 32));
+            Assert.True(TreeEntryWindow.All.Holds(1e9, 600));
         }
     }
 }

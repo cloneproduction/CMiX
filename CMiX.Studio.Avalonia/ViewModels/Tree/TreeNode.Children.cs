@@ -11,7 +11,7 @@ using CMiX.Studio.Avalonia.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree
 {
-    // The children of the row follow the items of the child manager. The groups come after the items.
+    // The children of the entry follow the items of the child manager. The groups come after the items.
     public sealed partial class TreeNode
     {
         internal void AddGroups(IControl item)

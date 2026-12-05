@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Move;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Views
@@ -27,7 +27,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         public TreeLayout LiveLayout => arrangement.Layout;
 
-        public IReadOnlyList<TreeRow> LiveRows => arrangement.Rows;
+        public IReadOnlyList<TreeEntry> LiveRows => arrangement.Entries;
 
         public TreeLayout Layout => dragLook?.Layout ?? arrangement.Layout;
 
@@ -61,8 +61,8 @@ namespace CMiX.Studio.Avalonia.Views
             }
             else
             {
-                rowControls.Show(arrangement.Rows, arrangement.Layout);
-                surfaces.Show(arrangement.Rows, arrangement.Layout);
+                rowControls.Show(arrangement.Entries, arrangement.Layout);
+                surfaces.Show(arrangement.Entries, arrangement.Layout);
             }
         }
     }

@@ -59,7 +59,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
         private IInputElement? Focused() => window!.FocusManager!.GetFocusedElement();
 
-        // Every card is closed but the path to the entities of the first layer. The first layer is selected, the cursor is on the start row.
+        // Every card is closed but the path to the entities of the first layer. The first layer is selected, the cursor is on the start entry.
         private void Begin(Start start)
         {
             (window, newView) = TreeTestScreen.Show(Tree, 900, 900);
@@ -74,7 +74,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             window.Settle();
         }
 
-        public enum Row
+        public enum Entry
         {
             Compositions,
             Layer,
@@ -84,32 +84,32 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             None
         }
 
-        private TreeNode? NodeOf(Row row) => row switch
+        private TreeNode? NodeOf(Entry entry) => entry switch
         {
-            Row.Compositions => Tree.Roots[0],
-            Row.Layer => Layer,
-            Row.Entities => Entities,
-            Row.Entity => Entity,
-            Row.SecondEntity => Entities.Children[1],
+            Entry.Compositions => Tree.Roots[0],
+            Entry.Layer => Layer,
+            Entry.Entities => Entities,
+            Entry.Entity => Entity,
+            Entry.SecondEntity => Entities.Children[1],
             _ => null
         };
 
-        // The state after a key: the cursor, the selection, the inspected row and whether the entities are open. The rest stays open.
+        // The state after a key: the cursor, the selection, the inspected entry and whether the entities are open. The rest stays open.
         [AvaloniaTheory]
-        [InlineData(Start.OpenEntities, PhysicalKey.ArrowUp, Row.Layer, Row.Layer, Row.None, true)]
-        [InlineData(Start.OpenEntities, PhysicalKey.ArrowDown, Row.Entity, Row.Layer, Row.None, true)]
-        [InlineData(Start.OpenEntities, PhysicalKey.ArrowLeft, Row.Entities, Row.Layer, Row.None, false)]
-        [InlineData(Start.OpenEntities, PhysicalKey.ArrowRight, Row.Entity, Row.Layer, Row.None, true)]
-        [InlineData(Start.OpenEntities, PhysicalKey.Home, Row.Compositions, Row.Layer, Row.None, true)]
-        [InlineData(Start.OpenEntities, PhysicalKey.Enter, Row.Entities, Row.Entities, Row.None, true)]
-        [InlineData(Start.OpenEntities, PhysicalKey.Space, Row.Entities, Row.Layer, Row.Entities, true)]
-        [InlineData(Start.ClosedEntities, PhysicalKey.ArrowLeft, Row.Layer, Row.Layer, Row.None, false)]
-        [InlineData(Start.ClosedEntities, PhysicalKey.ArrowRight, Row.Entities, Row.Layer, Row.None, true)]
-        [InlineData(Start.FirstEntity, PhysicalKey.ArrowUp, Row.Entities, Row.Layer, Row.None, true)]
-        [InlineData(Start.FirstEntity, PhysicalKey.ArrowDown, Row.SecondEntity, Row.Layer, Row.None, true)]
-        [InlineData(Start.FirstEntity, PhysicalKey.ArrowLeft, Row.Entities, Row.Layer, Row.None, true)]
-        [InlineData(Start.FirstEntity, PhysicalKey.Enter, Row.Entity, Row.Entity, Row.None, true)]
-        public void Press_AKey_GivesTheCursorTheSelectionAndTheOpenRows(Start start, PhysicalKey key, Row cursor, Row selected, Row inspected, bool entitiesOpen)
+        [InlineData(Start.OpenEntities, PhysicalKey.ArrowUp, Entry.Layer, Entry.Layer, Entry.None, true)]
+        [InlineData(Start.OpenEntities, PhysicalKey.ArrowDown, Entry.Entity, Entry.Layer, Entry.None, true)]
+        [InlineData(Start.OpenEntities, PhysicalKey.ArrowLeft, Entry.Entities, Entry.Layer, Entry.None, false)]
+        [InlineData(Start.OpenEntities, PhysicalKey.ArrowRight, Entry.Entity, Entry.Layer, Entry.None, true)]
+        [InlineData(Start.OpenEntities, PhysicalKey.Home, Entry.Compositions, Entry.Layer, Entry.None, true)]
+        [InlineData(Start.OpenEntities, PhysicalKey.Enter, Entry.Entities, Entry.Entities, Entry.None, true)]
+        [InlineData(Start.OpenEntities, PhysicalKey.Space, Entry.Entities, Entry.Layer, Entry.Entities, true)]
+        [InlineData(Start.ClosedEntities, PhysicalKey.ArrowLeft, Entry.Layer, Entry.Layer, Entry.None, false)]
+        [InlineData(Start.ClosedEntities, PhysicalKey.ArrowRight, Entry.Entities, Entry.Layer, Entry.None, true)]
+        [InlineData(Start.FirstEntity, PhysicalKey.ArrowUp, Entry.Entities, Entry.Layer, Entry.None, true)]
+        [InlineData(Start.FirstEntity, PhysicalKey.ArrowDown, Entry.SecondEntity, Entry.Layer, Entry.None, true)]
+        [InlineData(Start.FirstEntity, PhysicalKey.ArrowLeft, Entry.Entities, Entry.Layer, Entry.None, true)]
+        [InlineData(Start.FirstEntity, PhysicalKey.Enter, Entry.Entity, Entry.Entity, Entry.None, true)]
+        public void Press_AKey_GivesTheCursorTheSelectionAndTheOpenEntries(Start start, PhysicalKey key, Entry cursor, Entry selected, Entry inspected, bool entitiesOpen)
         {
             Begin(start);
             RowOf(Tree.CursorNode!).Focus();
@@ -125,7 +125,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Press_AKey_LeavesTheFocusOnTheCursorRow()
+        public void Press_AKey_LeavesTheFocusOnTheCursorEntry()
         {
             Begin(Start.OpenEntities);
             RowOf(Entities).Focus();
@@ -138,7 +138,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Press_End_PutsTheCursorOnTheLastShownRow()
+        public void Press_End_PutsTheCursorOnTheLastShownEntry()
         {
             Begin(Start.OpenEntities);
             RowOf(Entities).Focus();
@@ -146,17 +146,17 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
             window!.Press(PhysicalKey.End);
 
-            var last = TreeSnapshot.Of(Tree.Roots).VisibleRows()[^1].Node;
+            var last = TreeSnapshot.Of(Tree.Roots).VisibleEntries()[^1].Node;
             Assert.Same(last, Tree.CursorNode);
             Assert.NotNull(newView!.Rows.RowOf(last!));
         }
 
-        // The tree does not show the empty lists of a row. So the cursor never goes to a row that the tree does not show.
+        // The tree does not show the empty lists of an entry. So the cursor never goes to an entry that the tree does not show.
         [AvaloniaFact]
         public void Press_Down_SkipsTheEmptyListsThatItDoesNotShow()
         {
             Begin(Start.OpenEntities);
-            var shown = TreeSnapshot.Of(Tree.Roots).VisibleRows().Select(row => row.Node).ToArray();
+            var shown = TreeSnapshot.Of(Tree.Roots).VisibleEntries().Select(entry => entry.Node).ToArray();
             RowOf(Entities).Focus();
             window!.Settle();
 
@@ -168,7 +168,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Press_RightOnARowWithNoShownRow_OpensTheAddPanelBesideIt()
+        public void Press_RightOnAnEntryWithNoShownEntry_OpensTheAddPanelBesideIt()
         {
             Begin(Start.FirstEntity);
             RowOf(Entity).Focus();
@@ -196,7 +196,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
         private sealed record LayersScreen(PanelProjectTree View, ProjectTree Tree, UndoManager Undo, Composition Composition);
 
-        // One composition with three closed layers. The first layer is selected and its row has the focus, the undo history is empty.
+        // One composition with three closed layers. The first layer is selected and its entry has the focus, the undo history is empty.
         private LayersScreen ShowLayers()
         {
             var layers = CreateScene([3]);
@@ -276,7 +276,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.IsType<RowTree>(window.FocusManager!.GetFocusedElement());
         }
 
-        // The main window with one composition with three layers. The first layer is selected, and its row has the focus.
+        // The main window with one composition with three layers. The first layer is selected, and its entry has the focus.
         // The Tree keys of the window run through CanRunTreeKey: with the focus in the tree, its hooks let them run.
         private WindowScreen ShowMainWindow()
         {
@@ -299,7 +299,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Press_ShiftDWithTheFocusInTheNewView_DuplicatesTheSelectedRow()
+        public void Press_ShiftDWithTheFocusInTheNewView_DuplicatesTheSelectedEntry()
         {
             var screen = ShowMainWindow();
 
@@ -309,7 +309,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Press_DeleteWithTheFocusInTheNewView_RemovesTheSelectedRow()
+        public void Press_DeleteWithTheFocusInTheNewView_RemovesTheSelectedEntry()
         {
             var screen = ShowMainWindow();
             var first = screen.Layers[0];
@@ -321,7 +321,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Press_AltDownWithTheFocusInTheNewView_MovesTheRowAndKeepsTheFocusOnIt()
+        public void Press_AltDownWithTheFocusInTheNewView_MovesTheEntryAndKeepsTheFocusOnIt()
         {
             var screen = ShowMainWindow();
             var first = screen.Layers[0];
@@ -333,7 +333,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Press_EWithTheFocusInTheNewView_ClosesTheTargetRow()
+        public void Press_EWithTheFocusInTheNewView_ClosesTheTargetEntry()
         {
             var screen = ShowMainWindow();
             var composition = screen.Tree.CompositionNodes()[0];
@@ -345,7 +345,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Press_AltEWithTheFocusInTheNewView_ClosesTheOtherRows()
+        public void Press_AltEWithTheFocusInTheNewView_ClosesTheOtherEntries()
         {
             var screen = ShowMainWindow();
             var target = screen.LayerNode(0);

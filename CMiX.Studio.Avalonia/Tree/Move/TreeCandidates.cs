@@ -6,12 +6,12 @@ using System.Collections.Generic;
 using System.Linq;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Layout;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Tree.Move
 {
-    // One candidate per slot that the real drop takes for every row of the block, in tree order.
+    // One candidate per slot that the real drop takes for every entry of the block, in tree order.
     public sealed class TreeCandidates
     {
         private readonly TreeSlots slots;
@@ -25,7 +25,7 @@ namespace CMiX.Studio.Avalonia.Tree.Move
             this.sizes = sizes;
         }
 
-        public IReadOnlyList<TreeCandidate> Of(TreeSnapshot snapshot, TreeRow source) => Of(snapshot, TreeBlock.Of(source));
+        public IReadOnlyList<TreeCandidate> Of(TreeSnapshot snapshot, TreeEntry source) => Of(snapshot, TreeBlock.Of(source));
 
         public IReadOnlyList<TreeCandidate> Of(TreeSnapshot snapshot, TreeBlock block)
         {
@@ -36,13 +36,13 @@ namespace CMiX.Studio.Avalonia.Tree.Move
                 .ToArray();
         }
 
-        // The slots of the pressed row that the real drop takes for every row of the block.
+        // The slots of the pressed entry that the real drop takes for every entry of the block.
         public IReadOnlyList<TreeSlot> SlotsOf(TreeSnapshot snapshot, TreeBlock block)
         {
             if (block.Pressed.Node is not { } pressed)
                 return Array.Empty<TreeSlot>();
 
-            var nodes = block.Rows.Select(row => row.Node).OfType<TreeNode>().ToArray();
+            var nodes = block.Entries.Select(entry => entry.Node).OfType<TreeNode>().ToArray();
             return slots.Of(snapshot, pressed).Where(slot => nodes.All(node => IsTakenByTheDrop(node, slot))).ToArray();
         }
 
@@ -50,7 +50,7 @@ namespace CMiX.Studio.Avalonia.Tree.Move
         private bool IsTakenByTheDrop(TreeNode source, TreeSlot slot) =>
             dropRules.RefusalOf(source, slot.Target, slot.Position) == null && IsFreeFor(source, slot);
 
-        // A list that has the item already does not take it again, and a row does not land under itself.
+        // A list that has the item already does not take it again, and an entry does not land under itself.
         private static bool IsFreeFor(TreeNode source, TreeSlot slot)
         {
             var list = slot.ListPlace.List;

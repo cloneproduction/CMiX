@@ -43,7 +43,7 @@ namespace CMiX.Studio.Avalonia.Views
                 Part<TreeMenus>().OpenMenuAtTarget(active);
         }
 
-        public void RevealRow(TreeNode node) => Reveal.RevealRowToMiddle(node);
+        public void RevealEntry(TreeNode node) => Reveal.RevealRowToMiddle(node);
 
         public void StartGrab(TreeNode node) => Part<TreeGrab>().Start(node);
 
@@ -69,16 +69,16 @@ namespace CMiX.Studio.Avalonia.Views
 
             if (ScrollAnchor.CaptureRow(target) is { } anchor)
             {
-                ScrollAnchor.KeepStill(anchor, active.CloseOtherRows);
+                ScrollAnchor.KeepStill(anchor, active.CloseOtherEntries);
                 return;
             }
 
-            active.CloseOtherRows();
+            active.CloseOtherEntries();
             Reveal.RevealRow(target);
         }
 
-        // The hook CloseRowsInView of the view: the row of the node stays still when it is in view, else the first row in view.
-        public void CloseRowsInView(TreeNode? node, Func<IReadOnlyList<TreeNode>> close)
+        // The hook CloseEntriesInView of the view: the row of the node stays still when it is in view, else the first row in view.
+        public void CloseEntriesInView(TreeNode? node, Func<IReadOnlyList<TreeNode>> close)
         {
             var anchor = (node != null ? ScrollAnchor.CaptureRow(node) : null) ?? ScrollAnchor.CaptureFirstRowInView();
             ScrollAnchor.KeepStill(anchor, close);

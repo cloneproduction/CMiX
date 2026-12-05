@@ -8,7 +8,7 @@ using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.UI.Entries;
 using Xunit;
@@ -17,7 +17,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 {
-    // The press on a row, the rule of a press, the nearest pick and its hysteresis.
+    // The press on an entry, the rule of a press, the nearest pick and its hysteresis.
     public class TreePickTests
     {
         private readonly TreePick pick = new(TreeDragNumbers.Default);
@@ -40,10 +40,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             var service = new TreeDropRules();
             var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
             var candidates = new TreeCandidates(new TreeSlots(service), service, TreeSizes.Default);
-            return candidates.Of(snapshot, snapshot.VisibleRows().Single(row => ReferenceEquals(row.Node, source)));
+            return candidates.Of(snapshot, snapshot.VisibleEntries().Single(entry => ReferenceEquals(entry.Node, source)));
         }
 
-        // A candidate whose moved row is at the place. The pick reads only the place.
+        // A candidate whose moved entry is at the place. The pick reads only the place.
         private static TreeCandidate CandidateAt(double y, int depth)
         {
             var scene = CreateScene();
@@ -91,7 +91,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         [Fact]
-        public void Nearest_ADraggedRowNearAPlace_PicksThatCandidate()
+        public void Nearest_ADraggedEntryNearAPlace_PicksThatCandidate()
         {
             var scene = CreateScene();
             var candidates = CandidatesOf(scene, scene.Group<EntitiesGroup>(0).Children[1]);
@@ -198,42 +198,42 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             Assert.Same(kept, picked);
         }
 
-        private static readonly TreePlace RowPlace = new(new TreeRowKey(new object(), null), 70, 32, 32, 2, 32, false);
+        private static readonly TreePlace EntryPlace = new(new TreeEntryKey(new object(), null), 70, 32, 32, 2, 32, false);
 
         [Fact]
-        public void At_APointerOnARow_KeepsThePointerAndItsOffsetInTheRow()
+        public void At_APointerOnAnEntry_KeepsThePointerAndItsOffsetInTheEntry()
         {
             var pointer = new TreePoint(120, 80);
 
-            var press = TreePress.At(pointer, RowPlace);
+            var press = TreePress.At(pointer, EntryPlace);
 
             Assert.Equal(new TreePress(pointer, 10, 2), press);
         }
 
         [Fact]
-        public void AtMiddleOf_ARow_PressesAtTheMiddleOfTheRow()
+        public void AtMiddleOf_AnEntry_PressesAtTheMiddleOfTheEntry()
         {
-            var press = TreePress.AtMiddleOf(RowPlace, 120);
+            var press = TreePress.AtMiddleOf(EntryPlace, 120);
 
             Assert.Equal(new TreePress(new TreePoint(120, 86), 16, 2), press);
         }
 
         [Fact]
-        public void ActionOf_APlainPressOnARow_Selects()
+        public void ActionOf_APlainPressOnAnEntry_Selects()
         {
-            Assert.Equal(TreeRowPressAction.Select, TreeRowPressRule.ActionOf(new(IsControlDown: false, IsShiftDown: false), EntryPart.Empty));
+            Assert.Equal(TreeEntryPressAction.Select, TreeEntryPressRule.ActionOf(new(IsControlDown: false, IsShiftDown: false), EntryPart.Empty));
         }
 
         [Fact]
         public void ActionOf_APlainPressOnTheName_Selects()
         {
-            Assert.Equal(TreeRowPressAction.Select, TreeRowPressRule.ActionOf(new(IsControlDown: false, IsShiftDown: false), EntryPart.Name));
+            Assert.Equal(TreeEntryPressAction.Select, TreeEntryPressRule.ActionOf(new(IsControlDown: false, IsShiftDown: false), EntryPart.Name));
         }
 
         [Fact]
         public void ActionOf_APressOnTheChevronOfACard_PassesOn()
         {
-            Assert.Equal(TreeRowPressAction.PassOn, TreeRowPressRule.ActionOf(new(IsControlDown: false, IsShiftDown: false), EntryPart.Disclosure));
+            Assert.Equal(TreeEntryPressAction.PassOn, TreeEntryPressRule.ActionOf(new(IsControlDown: false, IsShiftDown: false), EntryPart.Disclosure));
         }
 
         [Theory]
@@ -241,27 +241,27 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         [InlineData(true)]
         public void ActionOf_APressOnTheIconOfACard_PassesOn(bool isShiftDown)
         {
-            Assert.Equal(TreeRowPressAction.PassOn, TreeRowPressRule.ActionOf(new(IsControlDown: false, isShiftDown), EntryPart.KindIcon));
+            Assert.Equal(TreeEntryPressAction.PassOn, TreeEntryPressRule.ActionOf(new(IsControlDown: false, isShiftDown), EntryPart.KindIcon));
         }
 
         [Fact]
         public void ActionOf_ACtrlPressOnTheIconOfACard_Stops()
         {
-            Assert.Equal(TreeRowPressAction.Stop, TreeRowPressRule.ActionOf(new(IsControlDown: true, IsShiftDown: false), EntryPart.KindIcon));
+            Assert.Equal(TreeEntryPressAction.Stop, TreeEntryPressRule.ActionOf(new(IsControlDown: true, IsShiftDown: false), EntryPart.KindIcon));
         }
 
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
-        public void ActionOf_ACtrlPressOnARow_AddsOrRemoves(bool isShiftDown)
+        public void ActionOf_ACtrlPressOnAnEntry_AddsOrRemoves(bool isShiftDown)
         {
-            Assert.Equal(TreeRowPressAction.AddOrRemove, TreeRowPressRule.ActionOf(new(IsControlDown: true, isShiftDown), EntryPart.Empty));
+            Assert.Equal(TreeEntryPressAction.AddOrRemove, TreeEntryPressRule.ActionOf(new(IsControlDown: true, isShiftDown), EntryPart.Empty));
         }
 
         [Fact]
-        public void ActionOf_AShiftPressOnARow_SelectsARange()
+        public void ActionOf_AShiftPressOnAnEntry_SelectsARange()
         {
-            Assert.Equal(TreeRowPressAction.SelectRange, TreeRowPressRule.ActionOf(new(IsControlDown: false, IsShiftDown: true), EntryPart.Empty));
+            Assert.Equal(TreeEntryPressAction.SelectRange, TreeEntryPressRule.ActionOf(new(IsControlDown: false, IsShiftDown: true), EntryPart.Empty));
         }
     }
 }

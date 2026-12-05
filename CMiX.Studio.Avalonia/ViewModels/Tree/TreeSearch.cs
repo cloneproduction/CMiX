@@ -7,7 +7,7 @@ using System.Linq;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree
 {
-    // The search marks the rows and never changes IsExpanded: the filter of the view shows the parents of the matches open.
+    // The search marks the entries and never changes IsExpanded: the filter of the view shows the parents of the matches open.
     public sealed class TreeSearch
     {
         private IReadOnlyList<TreeNode> matches = Array.Empty<TreeNode>();
@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         private static List<TreeNode> ClearLooks(IEnumerable<TreeNode> roots)
         {
-            foreach (var node in TreeWalk.AllRows(roots))
+            foreach (var node in TreeWalk.AllEntries(roots))
                 node.ClearSearchLook();
             return new List<TreeNode>();
         }
@@ -47,7 +47,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
                 var index = found.Count;
                 node.HasSearchMatchBelow = ShowLooksOf(text, node.Children, found);
 
-                // A group row with no match below does not show, so it is no match.
+                // A group entry with no match below does not show, so it is no match.
                 if (node.Group != null && !node.HasSearchMatchBelow)
                     node.ClearSearchLook();
                 else

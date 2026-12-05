@@ -6,7 +6,7 @@ using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
@@ -15,10 +15,10 @@ using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 {
-    // The snapshot of the tree, the keys of its rows, the hidden marks and the watch of the nodes.
+    // The snapshot of the tree, the keys of its entries, the hidden marks and the watch of the nodes.
     public class TreeSnapshotTests
     {
-        // A composition with two layers. Every row is open.
+        // A composition with two layers. Every entry is open.
         private static Scene CreateOpenScene()
         {
             var scene = CreateScene([2]);
@@ -28,94 +28,94 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
         private static void OpenAll(Scene scene)
         {
-            foreach (var node in TreeWalk.AllRows(scene.Tree.Roots))
+            foreach (var node in TreeWalk.AllEntries(scene.Tree.Roots))
                 node.IsExpanded = true;
         }
 
-        private static TreeRow RowOf(TreeSnapshot snapshot, TreeNode node) =>
-            AllRows(snapshot.Roots).Single(row => ReferenceEquals(row.Node, node));
+        private static TreeEntry EntryOf(TreeSnapshot snapshot, TreeNode node) =>
+            AllEntries(snapshot.Roots).Single(entry => ReferenceEquals(entry.Node, node));
 
-        private static IEnumerable<TreeRow> AllRows(IEnumerable<TreeRow> rows) =>
-            rows.SelectMany(row => AllRows(row.Children).Prepend(row));
+        private static IEnumerable<TreeEntry> AllEntries(IEnumerable<TreeEntry> entries) =>
+            entries.SelectMany(entry => AllEntries(entry.Children).Prepend(entry));
 
         [Fact]
-        public void VisibleRows_AnOpenTree_GivesTheRowsInOrderWithTheirDepth()
+        public void VisibleEntries_AnOpenTree_GivesTheEntriesInOrderWithTheirDepth()
         {
             var scene = CreateOpenScene();
 
-            var rows = TreeSnapshot.Of(scene.Tree.Roots).VisibleRows();
+            var entries = TreeSnapshot.Of(scene.Tree.Roots).VisibleEntries();
 
             var expected = new[] { scene.Tree.Roots[0], scene.NodeA, Scene.LayersOf(scene.NodeA), scene.LayerNodeOfA(0), scene.LayerNodeOfA(1) };
-            Assert.Equal(expected, rows.Select(row => row.Node));
-            Assert.Equal(new[] { 0, 1, 2, 3, 3 }, rows.Select(row => row.Depth));
-            Assert.All(rows, row => Assert.Equal(TreeWalk.DepthOf(row.Node!), row.Depth));
+            Assert.Equal(expected, entries.Select(entry => entry.Node));
+            Assert.Equal(new[] { 0, 1, 2, 3, 3 }, entries.Select(entry => entry.Depth));
+            Assert.All(entries, entry => Assert.Equal(TreeWalk.DepthOf(entry.Node!), entry.Depth));
         }
 
         [Fact]
-        public void VisibleRows_AClosedCard_KeepsItsChildrenInTheSnapshotAndHidesThem()
+        public void VisibleEntries_AClosedCard_KeepsItsChildrenInTheSnapshotAndHidesThem()
         {
             var scene = CreateOpenScene();
             scene.NodeA.IsExpanded = false;
 
             var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
 
-            var card = RowOf(snapshot, scene.NodeA);
+            var card = EntryOf(snapshot, scene.NodeA);
             Assert.True(card.IsCard);
             Assert.False(card.IsExpanded);
             Assert.Same(Scene.LayersOf(scene.NodeA), Assert.Single(card.Children).Node);
             Assert.Equal(2, card.Children[0].Children.Count);
-            Assert.Equal(new[] { scene.Tree.Roots[0], scene.NodeA }, snapshot.VisibleRows().Select(row => row.Node));
+            Assert.Equal(new[] { scene.Tree.Roots[0], scene.NodeA }, snapshot.VisibleEntries().Select(entry => entry.Node));
         }
 
         [Fact]
-        public void AllRows_AClosedCard_GivesTheRowsUnderItInTreeOrder()
+        public void AllEntries_AClosedCard_GivesTheEntriesUnderItInTreeOrder()
         {
             var scene = CreateOpenScene();
             scene.NodeA.IsExpanded = false;
 
-            var rows = TreeSnapshot.Of(scene.Tree.Roots).AllRows();
+            var entries = TreeSnapshot.Of(scene.Tree.Roots).AllEntries();
 
             var expected = new[] { scene.Tree.Roots[0], scene.NodeA, Scene.LayersOf(scene.NodeA), scene.LayerNodeOfA(0), scene.LayerNodeOfA(1) };
-            Assert.Equal(expected, rows.Select(row => row.Node));
+            Assert.Equal(expected, entries.Select(entry => entry.Node));
         }
 
         [Fact]
-        public void RowOf_ANodeUnderAClosedCard_GivesItsRow()
+        public void EntryOf_ANodeUnderAClosedCard_GivesItsEntry()
         {
             var scene = CreateOpenScene();
             scene.NodeA.IsExpanded = false;
 
-            var row = TreeSnapshot.Of(scene.Tree.Roots).RowOf(scene.LayerNodeOfA(1));
+            var entry = TreeSnapshot.Of(scene.Tree.Roots).EntryOf(scene.LayerNodeOfA(1));
 
-            Assert.Same(scene.LayerNodeOfA(1), row?.Node);
-            Assert.Equal(TreeKeys.Of(scene.LayerNodeOfA(1)), row?.Key);
+            Assert.Same(scene.LayerNodeOfA(1), entry?.Node);
+            Assert.Equal(TreeKeys.Of(scene.LayerNodeOfA(1)), entry?.Key);
         }
 
         [Fact]
-        public void RowOf_AGroupWithNoItem_GivesNull()
+        public void EntryOf_AGroupWithNoItem_GivesNull()
         {
             var scene = CreateOpenScene();
 
-            var row = TreeSnapshot.Of(scene.Tree.Roots).RowOf(scene.Group<EntitiesGroup>(0));
+            var entry = TreeSnapshot.Of(scene.Tree.Roots).EntryOf(scene.Group<EntitiesGroup>(0));
 
-            Assert.Null(row);
+            Assert.Null(entry);
         }
 
         [Fact]
-        public void Of_AGroupRowWithNoItem_LeavesItOut()
+        public void Of_AGroupEntryWithNoItem_LeavesItOut()
         {
             var scene = CreateOpenScene();
 
             var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
 
-            Assert.Equal(new[] { "Layers" }, RowOf(snapshot, scene.NodeA).Children.Select(row => row.Node!.Header));
-            var layer = RowOf(snapshot, scene.LayerNodeOfA(0));
+            Assert.Equal(new[] { "Layers" }, EntryOf(snapshot, scene.NodeA).Children.Select(entry => entry.Node!.Header));
+            var layer = EntryOf(snapshot, scene.LayerNodeOfA(0));
             Assert.Empty(layer.Children);
             Assert.True(layer.IsCard);
         }
 
         [Fact]
-        public void Of_AGroupRowWithItems_KeepsItAsTheParentOfItsItems()
+        public void Of_AGroupEntryWithItems_KeepsItAsTheParentOfItsItems()
         {
             var scene = CreateOpenScene();
             scene.Composition.TextureModifierManager.AddItem(typeof(Blur));
@@ -123,8 +123,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
             var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
 
-            Assert.Equal(new[] { "Layers", "Filters" }, RowOf(snapshot, scene.NodeA).Children.Select(row => row.Node!.Header));
-            var group = RowOf(snapshot, filters);
+            Assert.Equal(new[] { "Layers", "Filters" }, EntryOf(snapshot, scene.NodeA).Children.Select(entry => entry.Node!.Header));
+            var group = EntryOf(snapshot, filters);
             Assert.Equal(2, group.Depth);
             var filter = Assert.Single(group.Children);
             Assert.Same(filters.Children[0], filter.Node);
@@ -132,31 +132,31 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         [Fact]
-        public void Of_AGroupRowAndAnItemRow_MarksOnlyTheGroupRowAsAGroup()
+        public void Of_AGroupEntryAndAnItemEntry_MarksOnlyTheGroupEntryAsAGroup()
         {
             var scene = CreateOpenScene();
 
             var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
 
-            Assert.True(RowOf(snapshot, Scene.LayersOf(scene.NodeA)).IsGroup);
-            Assert.False(RowOf(snapshot, scene.NodeA).IsGroup);
-            Assert.False(RowOf(snapshot, scene.LayerNodeOfA(0)).IsGroup);
+            Assert.True(EntryOf(snapshot, Scene.LayersOf(scene.NodeA)).IsGroup);
+            Assert.False(EntryOf(snapshot, scene.NodeA).IsGroup);
+            Assert.False(EntryOf(snapshot, scene.LayerNodeOfA(0)).IsGroup);
         }
 
         [Fact]
-        public void Of_OneEntityUnderTwoLayers_GivesTwoRows()
+        public void Of_OneEntityUnderTwoLayers_GivesTwoEntries()
         {
             var scene = CreateOpenScene();
             scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
             var entity = (IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
             scene.LayerOfA(1).ModelEntityManager.AddExistingItem(entity);
 
-            var rows = AllRows(TreeSnapshot.Of(scene.Tree.Roots).Roots).Where(row => ReferenceEquals(row.Node!.Item, entity)).ToArray();
+            var entries = AllEntries(TreeSnapshot.Of(scene.Tree.Roots).Roots).Where(entry => ReferenceEquals(entry.Node!.Item, entity)).ToArray();
 
-            Assert.Equal(2, rows.Length);
-            Assert.NotSame(rows[0].Node, rows[1].Node);
-            Assert.Same(Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)), rows[0].Node.Parent);
-            Assert.Same(Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(1)), rows[1].Node!.Parent);
+            Assert.Equal(2, entries.Length);
+            Assert.NotSame(entries[0].Node, entries[1].Node);
+            Assert.Same(Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)), entries[0].Node.Parent);
+            Assert.Same(Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(1)), entries[1].Node!.Parent);
         }
 
         [Fact]
@@ -167,29 +167,29 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             var entity = (IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
             scene.LayerOfA(1).ModelEntityManager.AddExistingItem(entity);
 
-            var rows = AllRows(TreeSnapshot.Of(scene.Tree.Roots).Roots).Where(row => ReferenceEquals(row.Key.Model, entity)).ToArray();
+            var entries = AllEntries(TreeSnapshot.Of(scene.Tree.Roots).Roots).Where(entry => ReferenceEquals(entry.Key.Model, entity)).ToArray();
 
-            Assert.Equal(2, rows.Length);
-            Assert.NotEqual(rows[0].Key, rows[1].Key);
-            Assert.Equal(TreeKeys.Of(rows[0].Node!), rows[0].Key);
-            Assert.Same(scene.LayerOfA(1).ModelEntityManager, rows[1].Key.Parent!.Model);
+            Assert.Equal(2, entries.Length);
+            Assert.NotEqual(entries[0].Key, entries[1].Key);
+            Assert.Equal(TreeKeys.Of(entries[0].Node!), entries[0].Key);
+            Assert.Same(scene.LayerOfA(1).ModelEntityManager, entries[1].Key.Parent!.Model);
         }
 
         [Fact]
-        public void Of_ARowAfterTheTreeIsMadeAgain_GivesAnEqualKey()
+        public void Of_AnEntryAfterTheTreeIsMadeAgain_GivesAnEqualKey()
         {
             var scene = CreateOpenScene();
-            var before = RowOf(TreeSnapshot.Of(scene.Tree.Roots), scene.LayerNodeOfA(1)).Key;
+            var before = EntryOf(TreeSnapshot.Of(scene.Tree.Roots), scene.LayerNodeOfA(1)).Key;
 
             var again = CreateTree(scene.Provider);
 
-            var layer = AllRows(TreeSnapshot.Of(again.Roots).Roots).Single(row => ReferenceEquals(row.Key.Model, scene.LayerOfA(1)));
+            var layer = AllEntries(TreeSnapshot.Of(again.Roots).Roots).Single(entry => ReferenceEquals(entry.Key.Model, scene.LayerOfA(1)));
             Assert.NotSame(scene.LayerNodeOfA(1), layer.Node);
             Assert.Equal(before, layer.Key);
         }
 
         [Fact]
-        public void IsHidden_ARowAtRest_IsFalse()
+        public void IsHidden_AnEntryAtRest_IsFalse()
         {
             var scene = CreateScene([2], s => AddKinds(s.Layer));
             var marks = new TreeMarks(null, null);
@@ -200,7 +200,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         [Fact]
-        public void IsHidden_AHiddenLayer_IsTrueForTheLayerAndEveryRowUnderIt()
+        public void IsHidden_AHiddenLayer_IsTrueForTheLayerAndEveryEntryUnderIt()
         {
             var scene = CreateScene([2], s => AddKinds(s.Layer));
             var marks = new TreeMarks(null, null);
@@ -234,7 +234,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         [Fact]
-        public void Watch_ARowComes_RaisesChanged()
+        public void Watch_AnEntryComes_RaisesChanged()
         {
             var (scene, _, changes) = Watched();
 

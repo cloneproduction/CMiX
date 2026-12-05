@@ -3,10 +3,10 @@
 
 using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 
 namespace CMiX.Studio.Avalonia.Tree.Move
 {
-    // One row of a move: its item and the list that the item leaves.
-    public sealed record TreeMoveMember(IControl Item, PrefabManager From, TreeRow Row);
+    // One entry of a move: its item and the list that the item leaves.
+    public sealed record TreeMoveMember(IControl Item, PrefabManager From, TreeEntry Entry);
 }

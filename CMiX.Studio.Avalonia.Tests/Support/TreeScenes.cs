@@ -7,7 +7,7 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Layer = CMiX.Core.Compositing.Layer;
@@ -41,7 +41,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             scene.LayerOfA(1).ModelEntityManager.AddExistingItem((IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[1]);
         }
 
-        // Opens every row, and closes every empty list.
+        // Opens every entry, and closes every empty list.
         public static Scene Opened(Scene scene)
         {
             foreach (var node in scene.All())
@@ -58,8 +58,8 @@ namespace CMiX.Studio.Avalonia.Tests.Support
 
         public static TreeNode EntityOfB(Scene scene) => Scene.Group<EntitiesGroup>(scene.LayerNodeOfB(1)).Children[0];
 
-        // The rows and every row under them, in tree order.
-        public static IEnumerable<TreeRow> AllRows(IEnumerable<TreeRow> rows) =>
-            rows.SelectMany(row => AllRows(row.Children).Prepend(row));
+        // The entries and every entry under them, in tree order.
+        public static IEnumerable<TreeEntry> AllEntries(IEnumerable<TreeEntry> entries) =>
+            entries.SelectMany(entry => AllEntries(entry.Children).Prepend(entry));
     }
 }

@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree
 {
-    public sealed class TreeViewSet : IRowCloser
+    public sealed class TreeViewSet : IEntryCloser
     {
         private readonly List<TreeViewHooks> views = new();
 
@@ -18,7 +18,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         public void Detach(TreeViewHooks view) => views.Remove(view);
 
-        // Focus in the rows, else focus in the side panel, else the pointer, else the first view.
+        // Focus in the entries, else focus in the side panel, else the pointer, else the first view.
         public TreeViewHooks? ActiveView() =>
             views.Find(view => view.IsTreeFocused()) ?? views.Find(view => view.IsPanelFocused())
             ?? views.Find(view => view.IsPointerOverTree()) ?? (views.Count > 0 ? views[0] : null);
@@ -36,10 +36,10 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         public bool AllowsTreeKey() =>
             !IsTextBoxFocused() && (IsTreeFocused() || IsPointerOverTree() && !IsFocusInOtherPanel());
 
-        public void ToggleDragRow()
+        public void ToggleDragEntry()
         {
             foreach (var view in views.ToArray())
-                view.ToggleDragRow();
+                view.ToggleDragEntry();
         }
 
         public void CancelDrag()
@@ -48,10 +48,10 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
                 view.CancelDrag();
         }
 
-        public void CloseRowsInView(TreeNode? anchor, Func<IReadOnlyList<TreeNode>> close)
+        public void CloseEntriesInView(TreeNode? anchor, Func<IReadOnlyList<TreeNode>> close)
         {
             if (ActiveView() is { } view)
-                view.CloseRowsInView(anchor, close);
+                view.CloseEntriesInView(anchor, close);
             else
                 close();
         }

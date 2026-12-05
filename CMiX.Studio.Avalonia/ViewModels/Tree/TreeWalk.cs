@@ -9,36 +9,36 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 {
     public static class TreeWalk
     {
-        public static IReadOnlyList<TreeNode> AllRows(IEnumerable<TreeNode> roots)
+        public static IReadOnlyList<TreeNode> AllEntries(IEnumerable<TreeNode> roots)
         {
-            var rows = new List<TreeNode>();
-            AddAllRows(roots, rows);
-            return rows;
+            var entries = new List<TreeNode>();
+            CollectAllEntries(roots, entries);
+            return entries;
         }
 
-        private static void AddAllRows(IEnumerable<TreeNode> nodes, List<TreeNode> rows)
+        private static void CollectAllEntries(IEnumerable<TreeNode> nodes, List<TreeNode> entries)
         {
             foreach (var node in nodes)
             {
-                rows.Add(node);
-                AddAllRows(node.Children, rows);
+                entries.Add(node);
+                CollectAllEntries(node.Children, entries);
             }
         }
 
-        public static IReadOnlyList<TreeNode> VisibleRows(IEnumerable<TreeNode> roots)
+        public static IReadOnlyList<TreeNode> VisibleEntries(IEnumerable<TreeNode> roots)
         {
-            var rows = new List<TreeNode>();
-            AddVisibleRows(roots, rows);
-            return rows;
+            var entries = new List<TreeNode>();
+            CollectVisibleEntries(roots, entries);
+            return entries;
         }
 
-        private static void AddVisibleRows(IEnumerable<TreeNode> nodes, List<TreeNode> rows)
+        private static void CollectVisibleEntries(IEnumerable<TreeNode> nodes, List<TreeNode> entries)
         {
             foreach (var node in nodes)
             {
-                rows.Add(node);
+                entries.Add(node);
                 if (node.IsExpanded)
-                    AddVisibleRows(node.Children, rows);
+                    CollectVisibleEntries(node.Children, entries);
             }
         }
 
@@ -65,10 +65,10 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
             return null;
         }
 
-        public static int IndexOf(IReadOnlyList<TreeNode> rows, TreeNode node)
+        public static int IndexOf(IReadOnlyList<TreeNode> entries, TreeNode node)
         {
-            for (var i = 0; i < rows.Count; i++)
-                if (ReferenceEquals(rows[i], node))
+            for (var i = 0; i < entries.Count; i++)
+                if (ReferenceEquals(entries[i], node))
                     return i;
 
             return -1;

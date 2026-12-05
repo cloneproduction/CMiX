@@ -13,7 +13,7 @@ using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views.Controls.Tree;
 using CMiX.Studio.Avalonia.Views.Panels;
@@ -149,7 +149,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             MoveOnto(candidate);
 
             var look = Drag.Look!;
-            var dragged = look.Rows.Where(row => look.LightOf(row.Key) == TreeRowLight.Dragged).Select(row => look.Layout.PlaceOf(row.Key)!.Y).ToArray();
+            var dragged = look.Entries.Where(row => look.LightOf(row.Key) == TreeEntryLight.Dragged).Select(row => look.Layout.PlaceOf(row.Key)!.Y).ToArray();
             var pitch = TreeSizes.Default.Pitch;
             Assert.Equal(new[] { candidate.Place.Y - pitch, candidate.Place.Y, candidate.Place.Y + pitch }, dragged);
             view.RowDrag.Cancel();

@@ -29,16 +29,16 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
             OnTargetChanged();
         }
 
-        public IReadOnlyList<TreeNode> VisibleNodes() => TreeWalk.VisibleRows(Roots);
+        public IReadOnlyList<TreeNode> VisibleNodes() => TreeWalk.VisibleEntries(Roots);
 
-        public void MoveCursor(int rows)
+        public void MoveCursor(int entries)
         {
             var nodes = VisibleNodes();
             if (nodes.Count == 0)
                 return;
 
             var index = CursorNode == null ? -1 : TreeWalk.IndexOf(nodes, CursorNode);
-            var next = index < 0 ? (rows >= 0 ? 0 : nodes.Count - 1) : Math.Clamp(index + rows, 0, nodes.Count - 1);
+            var next = index < 0 ? (entries >= 0 ? 0 : nodes.Count - 1) : Math.Clamp(index + entries, 0, nodes.Count - 1);
             CursorNode = nodes[next];
         }
 

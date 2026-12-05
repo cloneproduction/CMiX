@@ -13,12 +13,12 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         void RefreshSearch();
 
-        void RowExpandedChanged(TreeNode row);
+        void EntryExpandedChanged(TreeNode entry);
 
         void ListChanged();
 
-        void NodeRemoved(TreeNode row);
+        void NodeRemoved(TreeNode entry);
 
-        void SelectFromModel(TreeNode row);
+        void SelectFromModel(TreeNode entry);
     }
 }

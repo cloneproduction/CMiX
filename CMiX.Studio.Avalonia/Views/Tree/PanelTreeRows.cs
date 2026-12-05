@@ -10,7 +10,7 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Move;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views.Controls.Tree;
 
@@ -44,23 +44,23 @@ namespace CMiX.Studio.Avalonia.Views
         public TreeLayout Layout => shown.LiveLayout;
 
         // The shown rows of the live tree, in tree order, with their children.
-        public IReadOnlyList<TreeRow> LiveRows => shown.LiveRows;
+        public IReadOnlyList<TreeEntry> LiveRows => shown.LiveRows;
 
         public TreeSizes Sizes => new(RowHeight, RowGap, Indent);
 
-        public RowTree? RowOf(TreeRowKey key) => rowControls.RowOf(key);
+        public RowTree? RowOf(TreeEntryKey key) => rowControls.RowOf(key);
 
         public RowTree? RowOf(TreeNode node) => rowControls.RowOf(node);
 
         // Null for a row outside the row window: no control is made.
-        public RowTree? RealizedRowOf(TreeRowKey key) => rowControls.RealizedRowOf(key);
+        public RowTree? RealizedRowOf(TreeEntryKey key) => rowControls.RealizedRowOf(key);
 
         public IEnumerable<RowTree> RealizedRows => rowControls.RealizedRows;
 
         public TreePlace? ShownPlaceOf(TreeNode node) => rowControls.PlaceOf(node);
 
         // With no scroller, every row has a control.
-        public TreeRowWindow RowWindow => scroller == null ? TreeRowWindow.All : TreeRowWindow.Around(ViewTop, ViewHeight);
+        public TreeEntryWindow RowWindow => scroller == null ? TreeEntryWindow.All : TreeEntryWindow.Around(ViewTop, ViewHeight);
 
         private double ViewTop => (scroller?.Offset.Y ?? 0) - Bounds.Y;
 
@@ -141,7 +141,7 @@ namespace CMiX.Studio.Avalonia.Views
         public void ApplyTreeChanges() => rebuildQueue.Run();
 
         // The shown rows, after a posted rebuild.
-        public IReadOnlyList<TreeRow> ShownRows()
+        public IReadOnlyList<TreeEntry> ShownRows()
         {
             ApplyTreeChanges();
             return LiveRows;

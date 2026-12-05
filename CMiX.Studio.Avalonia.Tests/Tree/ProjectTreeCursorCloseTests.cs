@@ -6,11 +6,11 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree
 {
-    // A row that closes over the cursor takes the cursor, so the cursor is never on a hidden row.
+    // An entry that closes over the cursor takes the cursor, so the cursor is never on a hidden entry.
     // The selection does not change.
     public class ProjectTreeCursorCloseTests
     {
-        // A with two layers. Each layer holds an Echo filter. Every row is open.
+        // A with two layers. Each layer holds an Echo filter. Every entry is open.
         private static Scene Scene()
         {
             var scene = CreateScene([2], s => s.Layer.TextureModifierManager.AddItem(typeof(Echo)));
@@ -27,7 +27,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             Assert.Contains(scene.Tree.CursorNode!, scene.Tree.VisibleNodes());
 
         [Fact]
-        public void Collapse_CursorUnder_MovesCursorToTheRow()
+        public void Collapse_CursorUnder_MovesCursorToTheEntry()
         {
             var scene = Scene();
             var selected = scene.LayerNodeOfA(0);
@@ -53,7 +53,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         }
 
         [Fact]
-        public void Collapse_TheCursorRow_KeepsTheCursor()
+        public void Collapse_TheCursorEntry_KeepsTheCursor()
         {
             var scene = Scene();
             var cursor = scene.LayerNodeOfA(1);
@@ -64,11 +64,11 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             Assert.Same(cursor, scene.Tree.CursorNode);
         }
 
-        // Two parents of the cursor close, in either order. The cursor ends on the higher one, the row that shows.
+        // Two parents of the cursor close, in either order. The cursor ends on the higher one, the entry that shows.
         [Theory]
         [InlineData(true)]
         [InlineData(false)]
-        public void Collapse_NestedRows_MovesCursorToTheHighestClosedRow(bool innerFirst)
+        public void Collapse_NestedEntries_MovesCursorToTheHighestClosedEntry(bool innerFirst)
         {
             var scene = Scene();
             var echo = EchoOf(scene, 1);
@@ -77,16 +77,16 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             Assert.NotSame(inner, outer);
             scene.Tree.CursorNode = echo;
 
-            foreach (var row in innerFirst ? new[] { inner, outer } : new[] { outer, inner })
-                row.IsExpanded = false;
+            foreach (var entry in innerFirst ? new[] { inner, outer } : new[] { outer, inner })
+                entry.IsExpanded = false;
 
             Assert.Same(outer, scene.Tree.CursorNode);
             AssertCursorShows(scene);
         }
 
-        // The end of the search opens the parents of the cursor row, so the cursor stays on its row.
+        // The end of the search opens the parents of the cursor entry, so the cursor stays on its entry.
         [Fact]
-        public void Clear_TheSearch_KeepsTheCursorOnItsRow()
+        public void Clear_TheSearch_KeepsTheCursorOnItsEntry()
         {
             var scene = Scene();
             foreach (var node in scene.All())
@@ -103,10 +103,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             Assert.Null(scene.Tree.SelectedNode);
         }
 
-        // CollapseOthers keeps the path to the cursor open, so the cursor stays on its row. A cursor under the selected row does
+        // CollapseOthers keeps the path to the cursor open, so the cursor stays on its entry. A cursor under the selected entry does
         // not count: the cursor is the target.
         [Fact]
-        public void CollapseOthers_ACursorDeepInTheTree_KeepsTheCursorOnItsRow()
+        public void CollapseOthers_ACursorDeepInTheTree_KeepsTheCursorOnItsEntry()
         {
             var scene = Scene();
             var selected = EchoOf(scene, 0);
@@ -114,7 +114,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             var cursor = EchoOf(scene, 1);
             scene.Tree.CursorNode = cursor;
 
-            var closed = scene.Tree.CloseOtherRows();
+            var closed = scene.Tree.CloseOtherEntries();
 
             Assert.NotEmpty(closed);
             Assert.Same(cursor, scene.Tree.CursorNode);

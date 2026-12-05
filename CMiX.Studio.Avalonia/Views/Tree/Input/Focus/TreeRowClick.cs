@@ -9,7 +9,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views.Controls.Tree;
 
@@ -84,15 +84,15 @@ namespace CMiX.Studio.Avalonia.Views
                 return;
             }
 
-            var keys = new TreeRowPressKeys(e.KeyModifiers.HasFlag(KeyModifiers.Control), e.KeyModifiers.HasFlag(KeyModifiers.Shift));
-            var action = TreeRowPressRule.ActionOf(keys, row.PressPartOf(e.Source));
-            if (action == TreeRowPressAction.Select)
+            var keys = new TreeEntryPressKeys(e.KeyModifiers.HasFlag(KeyModifiers.Control), e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+            var action = TreeEntryPressRule.ActionOf(keys, row.PressPartOf(e.Source));
+            if (action == TreeEntryPressAction.Select)
                 SelectByPress(clicked, node);
-            else if (action == TreeRowPressAction.AddOrRemove)
+            else if (action == TreeEntryPressAction.AddOrRemove)
                 clicked.AddOrRemoveFromSelection(node);
-            else if (action == TreeRowPressAction.SelectRange)
+            else if (action == TreeEntryPressAction.SelectRange)
                 clicked.SelectRange(node, Context.Rows.ShownNodes());
-            else if (action == TreeRowPressAction.Stop)
+            else if (action == TreeEntryPressAction.Stop)
                 e.Handled = true;
         }
 

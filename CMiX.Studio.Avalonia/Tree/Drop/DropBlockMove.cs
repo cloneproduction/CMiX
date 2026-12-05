@@ -6,6 +6,6 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Tree.Drop
 {
-    // The refusal is null when every row of the block moved or was in its place already.
+    // The refusal is null when every entry of the block moved or was in its place already.
     public sealed record DropBlockMove(IReadOnlyList<TreeNode> MovedNodes, DropRefusal? Refusal);
 }

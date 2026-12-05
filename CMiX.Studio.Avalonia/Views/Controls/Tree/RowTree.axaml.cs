@@ -11,7 +11,7 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Layout;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Entries;
@@ -36,7 +36,7 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Tree
         public static readonly StyledProperty<string?> IconKeyProperty =
             AvaloniaProperty.Register<RowTree, string?>(nameof(IconKey));
 
-        // TreeRowBrush reads IsSelected and ItemCount.
+        // TreeEntryBrush reads IsSelected and ItemCount.
         public static readonly StyledProperty<bool> IsSelectedProperty =
             AvaloniaProperty.Register<RowTree, bool>(nameof(IsSelected));
 
@@ -142,10 +142,10 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Tree
             EntryState.SetIsHidden(content, marks.IsHidden(node));
         }
 
-        public void ShowLight(TreeRowLight light)
+        public void ShowLight(TreeEntryLight light)
         {
-            PseudoClasses.Set(DimmedClass, light == TreeRowLight.Dimmed);
-            PseudoClasses.Set(DraggedClass, light == TreeRowLight.Dragged);
+            PseudoClasses.Set(DimmedClass, light == TreeEntryLight.Dimmed);
+            PseudoClasses.Set(DraggedClass, light == TreeEntryLight.Dragged);
         }
 
         // A dropped row flashes once in the accent colour.

@@ -92,7 +92,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         [RelayCommand(CanExecute = nameof(CanRunTreeKey))]
         private void OpenMenuAtTarget() => Views.ActiveView()?.OpenMenuAtTarget();
 
-        // The view runs CloseOtherRows itself, so it can keep the target row still on the screen.
+        // The view runs CloseOtherEntries itself, so it can keep the target entry still on the screen.
         [RelayCommand(CanExecute = nameof(CanCollapseOthers))]
         private void CollapseOthers() => Views.ActiveView()?.CollapseOthers();
 
@@ -115,7 +115,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
             openState.OpenParents(node);
             CursorNode = node;
-            Views.ActiveView()?.RevealRow(node);
+            Views.ActiveView()?.RevealEntry(node);
         }
 
         private bool CanRevealSelected() => CanRunTreeKey() && selectedNode != null;
@@ -125,7 +125,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         private bool CanInspectCursor() => CursorNode != null && CanRunTreeKey();
 
-        // Enter during a drag or a grab places the row, so it selects nothing then.
+        // Enter during a drag or a grab places the entry, so it selects nothing then.
         [RelayCommand(CanExecute = nameof(CanOpenSelected))]
         private void OpenSelected() => Select(CursorNode, SelectionOrigin.Keyboard);
 
@@ -135,7 +135,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         private void ToggleExpandTarget()
         {
             if (IsDragging)
-                Views.ToggleDragRow();
+                Views.ToggleDragEntry();
             else if (TargetNode is { Children.Count: > 0 } node)
                 node.IsExpanded = !node.IsExpanded;
         }

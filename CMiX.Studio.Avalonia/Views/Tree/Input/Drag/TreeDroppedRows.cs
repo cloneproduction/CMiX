@@ -8,7 +8,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Move;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Views
@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         private static TreeCardOpenState? OpenStateOf(IReadOnlyList<TreeCardOpenState> states, TreeNode node) =>
-            states.FirstOrDefault(state => ReferenceEquals(state.Model, TreeRowKey.ModelOf(node)));
+            states.FirstOrDefault(state => ReferenceEquals(state.Model, TreeEntryKey.ModelOf(node)));
 
         private static async Task ObserveAsync(Task drop)
         {

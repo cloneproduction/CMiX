@@ -10,7 +10,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Tree.Kinds
 {
-    // The icon key of an item of a list: the key that its row of the tree shows. A tree category gives the key of its kind.
+    // The icon key of an item of a list: the key that its entry of the tree shows. A tree category gives the key of its kind.
     public sealed class ItemIconKeyConverter : IValueConverter
     {
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)

@@ -11,13 +11,13 @@ using CMiX.UI.ColorMath;
 
 namespace CMiX.Studio.Avalonia.Tree.Kinds
 {
-    // Gives the colors of a kind of row from the colors of the theme (Colors.axaml, the names Category + kind).
+    // Gives the colors of a kind of entry from the colors of the theme (Colors.axaml, the names Category + kind).
     // It takes a function for the colors, so a test can give its own colors without an application.
     public sealed class CategoryPalette
     {
-        // The strength of the fill of a row over the background, from 0 (the background) to 1 (the color of the kind). Each change of kind
-        // deeper in the tree multiplies it by LevelFactor, down to the floor of the state. A hovered row is a step stronger.
-        // A selected row is the color of its kind at 0.55 at every depth, with white text and a white icon.
+        // The strength of the fill of an entry over the background, from 0 (the background) to 1 (the color of the kind). Each change of kind
+        // deeper in the tree multiplies it by LevelFactor, down to the floor of the state. A hovered entry is a step stronger.
+        // A selected entry is the color of its kind at 0.55 at every depth, with white text and a white icon.
         public const double FillStrength = 0.18;
         public const double FillHoverStrength = 0.32;
         public const double FillSelectedStrength = 0.55;
@@ -34,9 +34,9 @@ namespace CMiX.Studio.Avalonia.Tree.Kinds
         // The alpha of the kind colour in the tree for the outline of the current drop target.
         public const double ListTreeDropOutlineStrength = 0.70;
 
-        // The strength of the kind colour over the background of the tree for the inspected row, at rest and on hover.
-        public const double ListTreeRowInspectedStrength = 0.18;
-        public const double ListTreeRowInspectedHoverStrength = 0.25;
+        // The strength of the kind colour over the background of the tree for the inspected entry, at rest and on hover.
+        public const double ListTreeEntryInspectedStrength = 0.18;
+        public const double ListTreeEntryInspectedHoverStrength = 0.25;
 
 
         private readonly Func<string, Color> colorOf;
@@ -66,7 +66,7 @@ namespace CMiX.Studio.Avalonia.Tree.Kinds
             category == TreeCategory.Composable ? "CategoryComposable" + depth % WheelSize : "Category" + category;
 
 
-        // The tone of a row. The composable depth is the number of composables around it (the hue of a composable). The kind depth is the
+        // The tone of an entry. The composable depth is the number of composables around it (the hue of a composable). The kind depth is the
         // number of changes of kind above it (the brightness): a group and its items have the same kind depth.
         public CategoryTone For(TreeCategory category, int composableDepth, int kindDepth)
         {
@@ -83,15 +83,15 @@ namespace CMiX.Studio.Avalonia.Tree.Kinds
                 ColorMix.Over(color, background, KindSelectedStrength));
         }
 
-        // The kind colours of a row of the tree. The composable depth gives the hue of a composable.
+        // The kind colours of an entry of the tree. The composable depth gives the hue of a composable.
         public TreeKindColors ForListTree(TreeCategory category, int composableDepth)
         {
             var color = colorOf(ColorKey(category, composableDepth));
 
             return new TreeKindColors(
                 WithAlpha(color, ListTreeDropOutlineStrength),
-                ColorMix.Over(color, background, ListTreeRowInspectedStrength),
-                ColorMix.Over(color, background, ListTreeRowInspectedHoverStrength));
+                ColorMix.Over(color, background, ListTreeEntryInspectedStrength),
+                ColorMix.Over(color, background, ListTreeEntryInspectedHoverStrength));
         }
 
         private static Color WithAlpha(Color color, double strength) =>

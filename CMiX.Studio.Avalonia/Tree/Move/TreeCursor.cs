@@ -4,38 +4,38 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Tree.Move
 {
-    // The arrow keys of the tree. They move the cursor of ProjectTree, but only over the rows that the tree shows.
+    // The arrow keys of the tree. They move the cursor of ProjectTree, but only over the entries that the tree shows.
     public sealed class TreeCursor
     {
         private readonly ProjectTree tree;
-        private readonly Func<IReadOnlyList<TreeRow>> shownRows;
+        private readonly Func<IReadOnlyList<TreeEntry>> shownEntries;
 
-        // With no view, the shown rows come from a snapshot of the tree.
+        // With no view, the shown entries come from a snapshot of the tree.
         public TreeCursor(ProjectTree tree)
-            : this(tree, () => TreeSnapshot.Of(tree.Roots).VisibleRows())
+            : this(tree, () => TreeSnapshot.Of(tree.Roots).VisibleEntries())
         {
         }
 
-        // The view gives its shown rows, so a key builds no snapshot.
-        public TreeCursor(ProjectTree tree, Func<IReadOnlyList<TreeRow>> shownRows)
+        // The view gives its shown entries, so a key builds no snapshot.
+        public TreeCursor(ProjectTree tree, Func<IReadOnlyList<TreeEntry>> shownEntries)
         {
             this.tree = tree;
-            this.shownRows = shownRows;
+            this.shownEntries = shownEntries;
         }
 
-        public void Move(int rows)
+        public void Move(int entries)
         {
             var nodes = ShownNodes();
             if (nodes.Count == 0)
                 return;
 
             var index = tree.CursorNode == null ? -1 : TreeWalk.IndexOf(nodes, tree.CursorNode);
-            var next = index < 0 ? (rows >= 0 ? 0 : nodes.Count - 1) : Math.Clamp(index + rows, 0, nodes.Count - 1);
+            var next = index < 0 ? (entries >= 0 ? 0 : nodes.Count - 1) : Math.Clamp(index + entries, 0, nodes.Count - 1);
             tree.CursorNode = nodes[next];
         }
 
@@ -75,16 +75,16 @@ namespace CMiX.Studio.Avalonia.Tree.Move
                 tree.CursorNode = children[0];
         }
 
-        // A row with no shown row under it is a leaf of the tree, so Right opens the Add panel there.
+        // An entry with no shown entry under it is a leaf of the tree, so Right opens the Add panel there.
         public bool IsCursorOnLeaf() => tree.CursorNode is { } node && ShownChildrenOf(node).Count == 0;
 
-        private IReadOnlyList<TreeNode> ShownNodes() => shownRows().Select(row => row.Node).OfType<TreeNode>().ToArray();
+        private IReadOnlyList<TreeNode> ShownNodes() => shownEntries().Select(entry => entry.Node).OfType<TreeNode>().ToArray();
 
-        // A cursor row under a closed card is not shown, so its row comes from a snapshot.
+        // A cursor entry under a closed card is not shown, so its entry comes from a snapshot.
         private IReadOnlyList<TreeNode> ShownChildrenOf(TreeNode node)
         {
-            var row = shownRows().FirstOrDefault(shown => ReferenceEquals(shown.Node, node)) ?? TreeSnapshot.Of(tree.Roots).RowOf(node);
-            return row?.Children.Select(child => child.Node).OfType<TreeNode>().ToArray() ?? Array.Empty<TreeNode>();
+            var entry = shownEntries().FirstOrDefault(shown => ReferenceEquals(shown.Node, node)) ?? TreeSnapshot.Of(tree.Roots).EntryOf(node);
+            return entry?.Children.Select(child => child.Node).OfType<TreeNode>().ToArray() ?? Array.Empty<TreeNode>();
         }
     }
 }

@@ -5,9 +5,9 @@ using Avalonia.Media;
 
 namespace CMiX.Studio.Avalonia.Tree.Kinds
 {
-    // The colors of a kind of row, for each state of the row.
+    // The colors of a kind of entry, for each state of the entry.
     // The fills are the color of the kind, faint, over the background of the tree: they go behind the name.
-    // The kinds are the color of the kind, stronger: they go in the count squares of a collapsed row.
+    // The kinds are the color of the kind, stronger: they go in the count squares of a collapsed entry.
     public sealed record CategoryTone(
         Color Fill,
         Color FillHover,

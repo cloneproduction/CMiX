@@ -20,7 +20,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
         private readonly TreeDropRules service = new();
 
         // Layer 1 of A has two entities with modifiers, a camera and a filter. Layer 2 of A has only a filter.
-        // B has an empty layer and a layer with one entity. Every row is open.
+        // B has an empty layer and a layer with one entity. Every entry is open.
         private static Scene CreateOpenScene()
         {
             var scene = CreateScene([2, 2], Fill);
@@ -30,7 +30,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
             return scene;
         }
 
-        // The second entity of layer 1 of A shows under layer 2 of A too. Every row is open.
+        // The second entity of layer 1 of A shows under layer 2 of A too. Every entry is open.
         private static Scene CreateOpenSharedScene()
         {
             var scene = CreateScene([2, 2], ShareAnEntity);
@@ -40,13 +40,13 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
             return scene;
         }
 
-        // The drop into the modifiers of the shared entity gives its second row a child with no node.
+        // The drop into the modifiers of the shared entity gives its second entry a child with no node.
         private TreeSnapshot MovedIntoTheSharedEntity(Scene scene, TreeNode source)
         {
             var live = TreeSnapshot.Of(scene.Tree.Roots);
             var place = new ListPlace(((Entity)Entity(scene, 0, 1).Item!).ModifierManager, 1);
             var slot = new TreeSlots(service).Of(live, source).Single(found => found.ListPlace == place);
-            return TreeMove.Of(live, live.VisibleRows().Single(row => ReferenceEquals(row.Node, source)), slot);
+            return TreeMove.Of(live, live.VisibleEntries().Single(entry => ReferenceEquals(entry.Node, source)), slot);
         }
 
         private static TreeNode Entity(Scene scene, int layer, int index) => scene.Group<EntitiesGroup>(layer).Children[index];
@@ -96,7 +96,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
         }
 
         [Fact]
-        public void Of_AClosedCardWithRows_GivesNoSlotInsideIt()
+        public void Of_AClosedCardWithEntries_GivesNoSlotInsideIt()
         {
             var scene = CreateOpenScene();
             scene.LayerNodeOfA(1).IsExpanded = false;
@@ -108,7 +108,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
         }
 
         [Fact]
-        public void Of_ALayerNextToAClosedCardWithRows_GivesTheSlotsBeforeAndAfterIt()
+        public void Of_ALayerNextToAClosedCardWithEntries_GivesTheSlotsBeforeAndAfterIt()
         {
             var scene = CreateOpenScene();
             var closed = scene.LayerNodeOfA(1);
@@ -121,7 +121,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
         }
 
         [Fact]
-        public void Of_ACardWithRows_GivesNoSlotInsideTheSource()
+        public void Of_ACardWithEntries_GivesNoSlotInsideTheSource()
         {
             var scene = CreateOpenScene();
             var source = scene.LayerNodeOfA(0);
@@ -146,7 +146,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
         }
 
         [Fact]
-        public void Of_SlotsWithOneListPlace_KeepTheDeepestRow()
+        public void Of_SlotsWithOneListPlace_KeepTheDeepestEntry()
         {
             var scene = CreateOpenScene();
             var layer = scene.LayerNodeOfB(1);
@@ -161,7 +161,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
         }
 
         [Fact]
-        public void Of_AfterARowAndBeforeTheNext_KeepsBefore()
+        public void Of_AfterAnEntryAndBeforeTheNext_KeepsBefore()
         {
             var scene = CreateOpenScene();
             var translate = Modifier(scene, 0, 0);
@@ -188,12 +188,12 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
         }
 
         [Fact]
-        public void Of_ASnapshotWithARowWithNoNode_SkipsThatRow()
+        public void Of_ASnapshotWithAnEntryWithNoNode_SkipsThatEntry()
         {
             var scene = CreateOpenSharedScene();
             var source = Modifier(scene, 0, 0);
             var moved = MovedIntoTheSharedEntity(scene, source);
-            var noNode = AllRows(moved.Roots).Single(row => row.Node == null);
+            var noNode = AllEntries(moved.Roots).Single(entry => entry.Node == null);
 
             var slots = new TreeSlots(service).Of(moved, source);
 

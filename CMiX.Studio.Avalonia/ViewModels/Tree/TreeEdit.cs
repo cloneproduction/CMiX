@@ -23,7 +23,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         public void ShowAll(IEnumerable<TreeNode> roots)
         {
-            var hidden = TreeWalk.AllRows(roots).Select(node => node.HiddenValue).Where(value => value is { Value: true }).Distinct().ToList();
+            var hidden = TreeWalk.AllEntries(roots).Select(node => node.HiddenValue).Where(value => value is { Value: true }).Distinct().ToList();
             if (hidden.Count == 0)
                 return;
 

@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Move;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Tree.Layout
@@ -27,69 +27,69 @@ namespace CMiX.Studio.Avalonia.Tree.Layout
                 return Array.Empty<TreeSlot>();
 
             var slots = new List<SlotAtDepth>();
-            AddRows(snapshot.Roots, source, slots);
+            CollectEntries(snapshot.Roots, source, slots);
             return OnePerListPlace(slots);
         }
 
-        private void AddRows(IEnumerable<TreeRow> rows, TreeNode source, List<SlotAtDepth> slots)
+        private void CollectEntries(IEnumerable<TreeEntry> entries, TreeNode source, List<SlotAtDepth> slots)
         {
-            foreach (var row in rows)
+            foreach (var entry in entries)
             {
-                if (row.Node is not { } node)
+                if (entry.Node is not { } node)
                     continue;
 
                 if (ReferenceEquals(node, source))
-                    slots.Add(CurrentSlotOf(row, node));
+                    slots.Add(CurrentSlotOf(entry, node));
                 else
-                    AddRow(row, node, source, slots);
+                    CollectEntry(entry, node, source, slots);
             }
         }
 
-        private void AddRow(TreeRow row, TreeNode node, TreeNode source, List<SlotAtDepth> slots)
+        private void CollectEntry(TreeEntry entry, TreeNode node, TreeNode source, List<SlotAtDepth> slots)
         {
-            Add(row, node, DropPosition.Before, source, slots);
-            if (OffersInside(row))
-                AddInside(row, node, source, slots);
+            Add(entry, node, DropPosition.Before, source, slots);
+            if (OffersInside(entry))
+                AddInside(entry, node, source, slots);
 
-            if (row.IsExpanded)
-                AddRows(row.Children, source, slots);
+            if (entry.IsExpanded)
+                CollectEntries(entry.Children, source, slots);
 
-            Add(row, node, DropPosition.After, source, slots);
+            Add(entry, node, DropPosition.After, source, slots);
         }
 
-        private void Add(TreeRow row, TreeNode node, DropPosition position, TreeNode source, List<SlotAtDepth> slots)
+        private void Add(TreeEntry entry, TreeNode node, DropPosition position, TreeNode source, List<SlotAtDepth> slots)
         {
             if (dropRules.PlaceOf(source, node, position) is { } listPlace)
-                slots.Add(new SlotAtDepth(new TreeSlot(node, position, listPlace, row.Key), row.Depth));
+                slots.Add(new SlotAtDepth(new TreeSlot(node, position, listPlace, entry.Key), entry.Depth));
         }
 
-        private void AddInside(TreeRow row, TreeNode node, TreeNode source, List<SlotAtDepth> slots)
+        private void AddInside(TreeEntry entry, TreeNode node, TreeNode source, List<SlotAtDepth> slots)
         {
             if (dropRules.PlaceOf(source, node, DropPosition.Inside) is { } listPlace)
-                slots.Add(new SlotAtDepth(new TreeSlot(node, DropPosition.Inside, listPlace, row.Key), row.Depth));
+                slots.Add(new SlotAtDepth(new TreeSlot(node, DropPosition.Inside, listPlace, entry.Key), entry.Depth));
             else
-                AddInsideHiddenGroups(row, node, source, slots);
+                AddInsideHiddenGroups(entry, node, source, slots);
         }
 
         // A drop Inside the card lands in its empty list of the kind of the source.
-        private void AddInsideHiddenGroups(TreeRow row, TreeNode node, TreeNode source, List<SlotAtDepth> slots)
+        private void AddInsideHiddenGroups(TreeEntry entry, TreeNode node, TreeNode source, List<SlotAtDepth> slots)
         {
             foreach (var group in node.Children.Where(IsHiddenGroup))
                 if (dropRules.PlaceOf(source, group, DropPosition.Inside) is { } listPlace)
-                    slots.Add(new SlotAtDepth(new TreeSlot(group, DropPosition.Inside, listPlace, row.Key), row.Depth + 1));
+                    slots.Add(new SlotAtDepth(new TreeSlot(group, DropPosition.Inside, listPlace, entry.Key), entry.Depth + 1));
         }
 
         private static bool IsHiddenGroup(TreeNode node) => node.Group != null && node.Children.Count == 0;
 
-        // The drag opens a closed card with rows first, then the slots are made again.
-        private static bool OffersInside(TreeRow row) =>
-            row.IsCard && (row.IsExpanded || row.Children.Count == 0);
+        // The drag opens a closed card with entries first, then the slots are made again.
+        private static bool OffersInside(TreeEntry entry) =>
+            entry.IsCard && (entry.IsExpanded || entry.Children.Count == 0);
 
-        private static SlotAtDepth CurrentSlotOf(TreeRow row, TreeNode source)
+        private static SlotAtDepth CurrentSlotOf(TreeEntry entry, TreeNode source)
         {
             var owner = source.Owner!;
             var listPlace = new ListPlace(owner, owner.ManagerData.Items.IndexOf(source.Item!));
-            return new SlotAtDepth(new TreeSlot(source, DropPosition.Before, listPlace, row.Key), row.Depth);
+            return new SlotAtDepth(new TreeSlot(source, DropPosition.Before, listPlace, entry.Key), entry.Depth);
         }
 
         private static IReadOnlyList<TreeSlot> OnePerListPlace(List<SlotAtDepth> slots)

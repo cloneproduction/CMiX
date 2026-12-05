@@ -23,20 +23,20 @@ namespace CMiX.Studio.Avalonia.Tree.Drag
         // A group has a fixed place in its layer.
         public bool CanDrag(TreeNode node) => node.Item != null && node.Owner != null;
 
-        // The marker shows nothing over a blocked row.
+        // The marker shows nothing over a blocked entry.
         public bool CanDrop(TreeNode source, TreeNode target, DropPosition position) =>
             !target.IsDropBlocked && dropRules.CanDrop(source, target, position);
 
-        public void MarkRows(TreeNode root, TreeNode source) => MarkRows(root, new[] { source });
+        public void MarkEntries(TreeNode root, TreeNode source) => MarkEntries(root, new[] { source });
 
-        // A block is lit where every one of its nodes can go. The first blocked node gives the reason of a row.
-        public void MarkRows(TreeNode root, IReadOnlyList<TreeNode> sources)
+        // A block is lit where every one of its nodes can go. The first blocked node gives the reason of an entry.
+        public void MarkEntries(TreeNode root, IReadOnlyList<TreeNode> sources)
         {
             marked.Clear();
-            MarkRow(root, root, sources);
+            MarkEntry(root, root, sources);
         }
 
-        public void ClearRows()
+        public void ClearEntries()
         {
             foreach (var node in marked)
                 node.ClearDragLook();
@@ -44,12 +44,12 @@ namespace CMiX.Studio.Avalonia.Tree.Drag
             marked.Clear();
         }
 
-        // Returns whether the row or a row under it takes the drop.
-        private bool MarkRow(TreeNode root, TreeNode node, IReadOnlyList<TreeNode> sources)
+        // Returns whether the entry or an entry under it takes the drop.
+        private bool MarkEntry(TreeNode root, TreeNode node, IReadOnlyList<TreeNode> sources)
         {
             var below = false;
             foreach (var child in node.Children)
-                below |= MarkRow(root, child, sources);
+                below |= MarkEntry(root, child, sources);
 
             var isTarget = node != root
                 && (sources.All(source => dropRules.IsInsideTarget(source, node)) || sources.All(source => dropRules.IsNeighbor(source, node)));

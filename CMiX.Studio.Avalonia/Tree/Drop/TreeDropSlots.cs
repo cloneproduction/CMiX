@@ -10,8 +10,8 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Tree.Drop
 {
-    // The drop places in row order. Two places that give the same index in the same list are one slot (see Rank).
-    // The list is a snapshot: make a new one when a row opens or closes, or when the tree changes.
+    // The drop places in entry order. Two places that give the same index in the same list are one slot (see Rank).
+    // The list is a snapshot: make a new one when an entry opens or closes, or when the tree changes.
     public sealed class TreeDropSlots
     {
         private readonly List<DropSlot> slots = new();
@@ -23,8 +23,8 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
                 return;
 
             var candidates = new List<DropSlot>();
-            foreach (var row in TreeWalk.VisibleRows(tree.Roots))
-                AddCandidates(tree, source, row, candidates);
+            foreach (var entry in TreeWalk.VisibleEntries(tree.Roots))
+                AddCandidates(tree, source, entry, candidates);
 
             var kept = candidates
                 .GroupBy(slot => KeyOf(slot))
@@ -61,18 +61,18 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
 
         public int Previous(int index) => slots.Count == 0 ? -1 : index < 0 ? slots.Count - 1 : Math.Max(index - 1, 0);
 
-        // The inner block ends first. The source and the rows under it are no target.
-        private void AddCandidates(ProjectTree tree, TreeNode source, TreeNode row, List<DropSlot> candidates)
+        // The inner block ends first. The source and the entries under it are no target.
+        private void AddCandidates(ProjectTree tree, TreeNode source, TreeNode entry, List<DropSlot> candidates)
         {
-            if (ReferenceEquals(row, source))
+            if (ReferenceEquals(entry, source))
                 candidates.Add(new DropSlot(source, DropPosition.Before, IsStart: true));
-            else if (!row.IsOrIsUnder(source))
+            else if (!entry.IsOrIsUnder(source))
             {
-                Add(tree, source, row, DropPosition.Before, candidates);
-                Add(tree, source, row, DropPosition.Inside, candidates);
+                Add(tree, source, entry, DropPosition.Before, candidates);
+                Add(tree, source, entry, DropPosition.Inside, candidates);
             }
 
-            for (var block = row; block != null && ReferenceEquals(TreeRowOrder.LastVisible(block), row); block = block.Parent)
+            for (var block = entry; block != null && ReferenceEquals(TreeEntryOrder.LastVisible(block), entry); block = block.Parent)
                 if (!block.IsOrIsUnder(source))
                     Add(tree, source, block, DropPosition.After, candidates);
         }
@@ -83,7 +83,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
                 candidates.Add(new DropSlot(target, position, IsStart: false));
         }
 
-        // Before wins over After, a bar wins over Inside, and Inside the list row wins over a row that passes the item to it.
+        // Before wins over After, a bar wins over Inside, and Inside the list entry wins over an entry that passes the item to it.
         private int Rank(DropSlot slot) => slot.Position switch
         {
             DropPosition.Before => 0,

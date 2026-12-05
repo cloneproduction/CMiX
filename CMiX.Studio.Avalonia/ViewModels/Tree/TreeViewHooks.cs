@@ -19,11 +19,11 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         public Func<bool> IsPanelFocused { get; init; } = () => false;
 
-        public Action ToggleDragRow { get; init; } = () => { };
+        public Action ToggleDragEntry { get; init; } = () => { };
 
         public Action CancelDrag { get; init; } = () => { };
 
-        public Action<TreeNode?, Func<IReadOnlyList<TreeNode>>> CloseRowsInView { get; init; } = (_, close) => close();
+        public Action<TreeNode?, Func<IReadOnlyList<TreeNode>>> CloseEntriesInView { get; init; } = (_, close) => close();
 
         public Action AddAtTarget { get; init; } = () => { };
 
@@ -33,7 +33,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         public Action FocusTree { get; init; } = () => { };
 
-        public Action<TreeNode> RevealRow { get; init; } = _ => { };
+        public Action<TreeNode> RevealEntry { get; init; } = _ => { };
 
         public Action<TreeNode> StartGrab { get; init; } = _ => { };
 

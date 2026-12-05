@@ -12,7 +12,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
 {
-    // The drop slots of a source: the places that the mouse drop accepts, in the order of the rows that show, each place once.
+    // The drop slots of a source: the places that the mouse drop accepts, in the order of the entries that show, each place once.
     public class TreeDropSlotsTests
     {
         // Composition A: layer 1 has two entities with modifiers, a camera and two filters. Layer 2 has one entity and one filter.
@@ -51,25 +51,25 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
 
         private static TreeNode Modifier(Scene scene, int entity, int index) => Scene.Group<ModifiersGroup>(Entity(scene, 0, entity)).Children[index];
 
-        // The rows that show, from top to bottom.
-        private static List<TreeNode> ShownRows(IEnumerable<TreeNode> nodes) =>
-            nodes.SelectMany(node => new[] { node }.Concat(node.IsExpanded ? ShownRows(node.Children) : [])).ToList();
+        // The entries that show, from top to bottom.
+        private static List<TreeNode> ShownEntries(IEnumerable<TreeNode> nodes) =>
+            nodes.SelectMany(node => new[] { node }.Concat(node.IsExpanded ? ShownEntries(node.Children) : [])).ToList();
 
-        // The height of a slot among the rows: Before a row is above it, Inside is on it, After a block is under its last shown row.
-        private static int HeightOf(DropSlot slot, List<TreeNode> rows) => slot.Position switch
+        // The height of a slot among the entries: Before an entry is above it, Inside is on it, After a block is under its last shown entry.
+        private static int HeightOf(DropSlot slot, List<TreeNode> entries) => slot.Position switch
         {
-            DropPosition.Before => 3 * rows.IndexOf(slot.Target),
-            DropPosition.Inside => 3 * rows.IndexOf(slot.Target) + 1,
-            _ => 3 * rows.IndexOf(TreeRowOrder.LastVisible(slot.Target)) + 2
+            DropPosition.Before => 3 * entries.IndexOf(slot.Target),
+            DropPosition.Inside => 3 * entries.IndexOf(slot.Target) + 1,
+            _ => 3 * entries.IndexOf(TreeEntryOrder.LastVisible(slot.Target)) + 2
         };
 
         // The checks that every list must pass: one start slot at the source, every other slot accepted by CanDrop, no slot in the
-        // block of the source, the order of the rows, each slot once, and every accepted place found by IndexOf.
+        // block of the source, the order of the entries, each slot once, and every accepted place found by IndexOf.
         private static TreeDropSlots CheckSlots(Scene scene, TreeNode source)
         {
             scene.Tree.BeginDrag(source);
             var slots = new TreeDropSlots(scene.Tree, source);
-            var rows = ShownRows(scene.Tree.Roots);
+            var entries = ShownEntries(scene.Tree.Roots);
 
             Assert.Single(slots.Slots, slot => slot.IsStart);
             Assert.Equal(new DropSlot(source, DropPosition.Before, true), slots.Slots[slots.StartIndex]);
@@ -77,23 +77,23 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
             {
                 Assert.True(scene.Tree.CanDrop(source, slot.Target, slot.Position), $"{slot.Target.Header} {slot.Position}");
                 Assert.False(slot.Target.IsOrIsUnder(source));
-                Assert.Contains(slot.Target, rows);
+                Assert.Contains(slot.Target, entries);
             });
 
-            var heights = slots.Slots.Select(slot => HeightOf(slot, rows)).ToList();
+            var heights = slots.Slots.Select(slot => HeightOf(slot, entries)).ToList();
             Assert.Equal(heights.OrderBy(height => height), heights);
             Assert.Equal(slots.Slots.Count, slots.Slots.Distinct().Count());
 
-            foreach (var row in rows)
+            foreach (var entry in entries)
                 foreach (var position in new[] { DropPosition.Before, DropPosition.Inside, DropPosition.After })
-                    if (scene.Tree.CanDrop(source, row, position))
-                        Assert.True(slots.IndexOf(row, position) >= 0, $"{row.Header} {position}");
+                    if (scene.Tree.CanDrop(source, entry, position))
+                        Assert.True(slots.IndexOf(entry, position) >= 0, $"{entry.Header} {position}");
 
             return slots;
         }
 
         [Fact]
-        public void New_AComposition_ListsOnlyTheAcceptedPlacesInRowOrder()
+        public void New_AComposition_ListsOnlyTheAcceptedPlacesInEntryOrder()
         {
             var scene = CreateScene();
 
@@ -104,7 +104,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
         }
 
         [Fact]
-        public void New_ALayer_ListsOnlyTheAcceptedPlacesInRowOrder()
+        public void New_ALayer_ListsOnlyTheAcceptedPlacesInEntryOrder()
         {
             var scene = CreateScene();
             var layer1 = scene.LayerNodeOfA(0);
@@ -116,7 +116,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
         }
 
         [Fact]
-        public void New_AnEntity_ListsOnlyTheAcceptedPlacesInRowOrder()
+        public void New_AnEntity_ListsOnlyTheAcceptedPlacesInEntryOrder()
         {
             var scene = CreateScene();
 
@@ -127,7 +127,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
         }
 
         [Fact]
-        public void New_AFilter_ListsOnlyTheAcceptedPlacesInRowOrder()
+        public void New_AFilter_ListsOnlyTheAcceptedPlacesInEntryOrder()
         {
             var scene = CreateScene();
 
@@ -137,7 +137,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
         }
 
         [Fact]
-        public void New_AModifier_ListsOnlyTheAcceptedPlacesInRowOrder()
+        public void New_AModifier_ListsOnlyTheAcceptedPlacesInEntryOrder()
         {
             var scene = CreateScene();
 
@@ -147,7 +147,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
         }
 
         [Fact]
-        public void New_ACamera_ListsOnlyTheAcceptedPlacesInRowOrder()
+        public void New_ACamera_ListsOnlyTheAcceptedPlacesInEntryOrder()
         {
             var scene = CreateScene();
 
@@ -167,9 +167,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
             Assert.Equal(-1, slots.Previous(-1));
         }
 
-        // After a row and Before the next row are one place: the list keeps Before.
+        // After an entry and Before the next entry are one place: the list keeps Before.
         [Fact]
-        public void New_AfterARowAndBeforeTheNext_KeepsBefore()
+        public void New_AfterAnEntryAndBeforeTheNext_KeepsBefore()
         {
             var scene = CreateScene();
             var source = Modifier(scene, 1, 0);
@@ -184,9 +184,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
             Assert.Equal(slots.Slots.ToList().IndexOf(new DropSlot(scale, DropPosition.Before, IsStart: false)), slots.IndexOf(translate, DropPosition.After));
         }
 
-        // Inside an open list with rows and After its last row are one place: the list keeps the bar After the last row.
+        // Inside an open list with entries and After its last entry are one place: the list keeps the bar After the last entry.
         [Fact]
-        public void New_InsideAnOpenRow_KeepsTheBarAfterItsLastRow()
+        public void New_InsideAnOpenEntry_KeepsTheBarAfterItsLastEntry()
         {
             var scene = CreateScene();
             var source = Entity(scene, 0, 0);
@@ -205,9 +205,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
             Assert.Equal(after, slots.IndexOf(entities2, DropPosition.Inside));
         }
 
-        // A closed row shows no rows under it, so Inside is its only place. The drop opens the row.
+        // A closed entry shows no entries under it, so Inside is its only place. The drop opens the entry.
         [Fact]
-        public void New_AClosedRow_KeepsItsInsideSlot()
+        public void New_AClosedEntry_KeepsItsInsideSlot()
         {
             var scene = CreateScene();
             var source = Entity(scene, 0, 0);
@@ -220,9 +220,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
             Assert.DoesNotContain(slots.Slots, slot => slot.Target.IsOrIsUnder(layer2) && slot.Target != layer2);
         }
 
-        // The rows under the source are no target: the composition goes nowhere inside itself.
+        // The entries under the source are no target: the composition goes nowhere inside itself.
         [Fact]
-        public void New_ASourceWithRows_HasNoSlotInItsBlock()
+        public void New_ASourceWithEntries_HasNoSlotInItsBlock()
         {
             var scene = CreateScene();
 

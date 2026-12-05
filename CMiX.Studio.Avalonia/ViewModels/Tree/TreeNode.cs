@@ -19,24 +19,24 @@ using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.UI.Search;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree
 {
-    // A row of the project tree. Item is null for a group row.
+    // An entry of the project tree. Item is null for a group entry.
     public sealed partial class TreeNode : ObservableObject, IDisposable
     {
         private readonly ITreeNodeOwner host;
-        private readonly RowCounts counts;
+        private readonly EntryCounts counts;
 
         internal TreeNode(ITreeNodeOwner host, TreeNode? parent, PrefabManager? owner, IControl? item, string header, PrefabManager? childManager, TreeGroup? group)
         {
             this.host = host;
-            counts = new RowCounts(this, parent?.counts);
+            counts = new EntryCounts(this, parent?.counts);
 
-            // A row made while the project loads starts collapsed.
+            // An entry made while the project loads starts collapsed.
             isExpanded = !host.IsLoading;
             Parent = parent;
             Owner = owner;
@@ -87,13 +87,13 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         public TreeNode? Parent { get; }
         public string IconKey { get; }
 
-        // The icon of the row of the node in the tree: a group shows the folder.
-        public string RowIconKey
+        // The icon of the entry of the node in the tree: a group shows the folder.
+        public string EntryIconKey
         {
             get
             {
                 if (Group != null)
-                    return TreeRowIcons.GroupKey;
+                    return TreeEntryIcons.GroupKey;
 
                 return IconKey;
             }
@@ -106,7 +106,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         public int ComposableDepth { get; }
 
-        // A row is one step darker for each change of kind above it.
+        // An entry is one step darker for each change of kind above it.
         public int KindDepth { get; }
 
         public object? InspectorContent => (object?)Item ?? Group;
@@ -130,9 +130,9 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         public IControl? MaskOwner => Item is Composition or Layer ? Item : null;
 
-        public bool ShowsKindCounts => (HasKindCounts || HasHiddenRows) && !IsExpanded;
+        public bool ShowsKindCounts => (HasKindCounts || HasHiddenEntries) && !IsExpanded;
 
-        // The missing row always shows the sign, so the sign shows at every level down to the file.
+        // The missing entry always shows the sign, so the sign shows at every level down to the file.
         public bool ShowsMissingSign => HasMissingAssets && (IsMissingAsset || !IsExpanded);
 
         public bool ShowsBadges => ShowsKindCounts || ShowsMissingSign;
@@ -172,7 +172,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         [NotifyPropertyChangedFor(nameof(ShowsBadges))]
         private bool isExpanded = true;
 
-        // The name box of a row writes Header. An item takes the new name, a group keeps its header.
+        // The name box of an entry writes Header. An item takes the new name, a group keeps its header.
         partial void OnHeaderChanged(string value)
         {
             if (Item is IPrefab prefab && !SameName(prefab.PrefabService.Name.Value, value))
@@ -189,7 +189,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
             return name == header;
         }
 
-        partial void OnIsExpandedChanged(bool value) => host.RowExpandedChanged(this);
+        partial void OnIsExpandedChanged(bool value) => host.EntryExpandedChanged(this);
 
         public void ToggleExpand() => IsExpanded = !IsExpanded;
 

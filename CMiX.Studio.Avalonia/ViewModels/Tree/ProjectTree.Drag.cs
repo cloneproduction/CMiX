@@ -35,17 +35,17 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         public void BeginDrag(TreeNode source) => BeginDrag(new[] { source });
 
-        // A block of rows: a row is lit only where every node of the block can go.
+        // A block of entries: an entry is lit only where every node of the block can go.
         public void BeginDrag(IReadOnlyList<TreeNode> sources)
         {
             IsDragging = true;
-            dragState.MarkRows(root, sources);
+            dragState.MarkEntries(root, sources);
         }
 
         public void EndDrag()
         {
             IsDragging = false;
-            dragState.ClearRows();
+            dragState.ClearEntries();
         }
 
         // The move and the selection of the moved item are one undo step.
@@ -68,7 +68,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
             await drop.NoticeBlockAsync(source, target, move.Outcome);
         }
 
-        // The moves of the rows of a block and the selection of the moved rows are one undo step. The pressed row stays the selected node.
+        // The moves of the entries of a block and the selection of the moved entries are one undo step. The pressed entry stays the selected node.
         public async Task DropBlockAsync(IReadOnlyList<TreeNode> nodes, TreeNode pressed, TreeNode target, DropPosition position)
         {
             DropBlockMove move;
@@ -80,7 +80,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
                 move = drop.MoveBlock(root, nodes, target, position);
                 if (move.Refusal != null && move.MovedNodes.Count > 0)
                 {
-                    // A block moves whole or not at all: the rows that moved before the refusal go back.
+                    // A block moves whole or not at all: the entries that moved before the refusal go back.
                     capture.Revert();
                 }
                 else if (move.MovedNodes.Count > 0)

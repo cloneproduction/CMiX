@@ -13,8 +13,8 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Tree.Kinds
 {
-    // The brush of the icon of a row, or of its name with the parameter Text. The values: the node, IsCursor, IsSelected and the item count.
-    // A selected row and the cursor row are white. Another row has the colour of its kind (TextQuiet for the name). An empty group is grey.
+    // The brush of the icon of an entry, or of its name with the parameter Text. The values: the node, IsCursor, IsSelected and the item count.
+    // A selected entry and the cursor entry are white. Another entry has the colour of its kind (TextQuiet for the name). An empty group is grey.
     // The colour is a local value, because the style of the name (TextBoxEditable) wins over a style of the tree.
     public sealed class KindIconBrushConverter : IMultiValueConverter
     {

@@ -1,0 +1,23 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using System.Collections.Generic;
+using System.Linq;
+using CMiX.Studio.Avalonia.ViewModels.Tree;
+
+namespace CMiX.Studio.Avalonia.Tree.Entries
+{
+    // The open state of a card and of every card under it, by model: a move to another list builds new nodes for the same models.
+    public sealed record TreeCardOpenState(object Model, bool IsExpanded, IReadOnlyList<TreeCardOpenState> Children)
+    {
+        public static TreeCardOpenState Of(TreeNode node) => new(TreeEntryKey.ModelOf(node), node.IsExpanded, node.Children.Select(Of).ToArray());
+
+        public void RestoreOn(TreeNode node)
+        {
+            node.IsExpanded = IsExpanded;
+            foreach (var child in node.Children)
+                if (Children.FirstOrDefault(state => ReferenceEquals(state.Model, TreeEntryKey.ModelOf(child))) is { } state)
+                    state.RestoreOn(child);
+        }
+    }
+}

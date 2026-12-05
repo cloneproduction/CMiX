@@ -7,7 +7,7 @@ using System.Linq;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree
 {
-    // The selected node, its origin and the chain of lists it selects. The rows that Ctrl and Shift clicks of the tree add to it.
+    // The selected node, its origin and the chain of lists it selects. The entries that Ctrl and Shift clicks of the tree add to it.
     public sealed partial class ProjectTree
     {
         private TreeNode? selectedNode;
@@ -33,7 +33,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
             SelectChain(node);
         }
 
-        // A click moves the cursor also when the row is already selected.
+        // A click moves the cursor also when the entry is already selected.
         public void SelectByClick(TreeNode node)
         {
             Select(node, SelectionOrigin.Pointer);
@@ -79,14 +79,14 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         // The selected node is always in the list. Every other change of SelectedNode leaves only the selected node.
         public IReadOnlyList<TreeNode> SelectedNodes => selectedNodes;
 
-        // A Ctrl click: the row joins the selection and becomes the selected node.
+        // A Ctrl click: the entry joins the selection and becomes the selected node.
         public void AddToSelection(TreeNode node)
         {
             var kept = selectedNodes.Where(other => !ReferenceEquals(other, node)).ToArray();
             SelectWithSetByClick(node, kept.Append(node).ToArray());
         }
 
-        // A Ctrl click on a selected row. The last row that joined before it becomes the selected node. The only selected row stays.
+        // A Ctrl click on a selected entry. The last entry that joined before it becomes the selected node. The only selected entry stays.
         public void RemoveFromSelection(TreeNode node)
         {
             var kept = selectedNodes.Where(other => !ReferenceEquals(other, node)).ToArray();
@@ -97,7 +97,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
             selectionAnchor = node;
         }
 
-        // A Ctrl click on a row.
+        // A Ctrl click on an entry.
         public void AddOrRemoveFromSelection(TreeNode node)
         {
             if (selectedNodes.Contains(node))
@@ -106,7 +106,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
                 AddToSelection(node);
         }
 
-        // A plain press on such a row waits for the release, so a drag can take every selected row.
+        // A plain press on such an entry waits for the release, so a drag can take every selected entry.
         public bool IsOneOfSeveralSelected(TreeNode node) => selectedNodes.Count > 1 && selectedNodes.Contains(node);
 
         // The drop selects the moved items. A blocked drop leaves the sources selected, and the result is empty.
@@ -115,23 +115,23 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
                 ? selectedNodes.Where(node => items.Contains(node.Item, ReferenceEqualityComparer.Instance)).ToArray()
                 : Array.Empty<TreeNode>();
 
-        // A Shift click: the shown rows from the anchor to the row. With no anchor in the shown rows it is a plain click.
-        public void SelectRange(TreeNode node, IReadOnlyList<TreeNode> shownRows)
+        // A Shift click: the shown entries from the anchor to the entry. With no anchor in the shown entries it is a plain click.
+        public void SelectRange(TreeNode node, IReadOnlyList<TreeNode> shownEntries)
         {
             var anchor = selectionAnchor ?? selectedNode;
-            var from = anchor == null ? -1 : TreeWalk.IndexOf(shownRows, anchor);
-            var to = TreeWalk.IndexOf(shownRows, node);
+            var from = anchor == null ? -1 : TreeWalk.IndexOf(shownEntries, anchor);
+            var to = TreeWalk.IndexOf(shownEntries, node);
             if (from < 0 || to < 0)
             {
                 SelectByClick(node);
                 return;
             }
 
-            SelectWithSetByClick(node, shownRows.Skip(Math.Min(from, to)).Take(Math.Abs(to - from) + 1).ToArray());
+            SelectWithSetByClick(node, shownEntries.Skip(Math.Min(from, to)).Take(Math.Abs(to - from) + 1).ToArray());
             selectionAnchor = anchor;
         }
 
-        // After the drop of a block, the moved rows stay selected.
+        // After the drop of a block, the moved entries stay selected.
         private void SelectBlock(TreeNode primary, IReadOnlyList<TreeNode> nodes) => SelectWithSet(primary, nodes, SelectionOrigin.Program);
 
         private void SelectWithSetByClick(TreeNode node, IReadOnlyList<TreeNode> nodes)
@@ -156,7 +156,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
             ShowSelectedNodes(nodes);
         }
 
-        // The selected node becomes the anchor of the next Shift click, and the only selected row unless a select with a set runs.
+        // The selected node becomes the anchor of the next Shift click, and the only selected entry unless a select with a set runs.
         private void ResetSelectedNodes()
         {
             selectionAnchor = selectedNode;

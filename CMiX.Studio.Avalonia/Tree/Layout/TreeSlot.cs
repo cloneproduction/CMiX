@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Studio.Avalonia.Tree.Drop;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Tree.Layout
 {
-    // The shown target is the key of the visible card when the target is a group row that option E hides.
-    public sealed record TreeSlot(TreeNode Target, DropPosition Position, ListPlace ListPlace, TreeRowKey ShownTarget);
+    // The shown target is the key of the visible card when the target is a group entry that option E hides.
+    public sealed record TreeSlot(TreeNode Target, DropPosition Position, ListPlace ListPlace, TreeEntryKey ShownTarget);
 }

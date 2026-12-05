@@ -60,7 +60,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
             drop = new TreeDrop(dropRules, notice);
             search = new TreeSearch();
             openState = new TreeOpenState(Views);
-            // The one row under the root is the group of the compositions.
+            // The one entry under the root is the group of the compositions.
             root = new TreeNode(this, null, null, null, "Project", null, group: null);
             root.AddGroups(project);
             targetAdds = adds.ChoicesFor(null);
@@ -78,7 +78,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         // These keys change only the open state: no undo step and no wire message.
 
-        public IReadOnlyList<TreeNode> CloseOtherRows()
+        public IReadOnlyList<TreeNode> CloseOtherEntries()
         {
             if (IsDragging || TargetNode is not { } target)
                 return new List<TreeNode>();

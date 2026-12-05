@@ -8,32 +8,32 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 {
     public sealed class TreeOpenState
     {
-        private readonly IRowCloser rowCloser;
+        private readonly IEntryCloser entryCloser;
 
-        internal TreeOpenState(IRowCloser rowCloser)
+        internal TreeOpenState(IEntryCloser entryCloser)
         {
-            this.rowCloser = rowCloser;
+            this.entryCloser = entryCloser;
         }
 
         public void ExpandBranch(TreeNode target)
         {
-            foreach (var node in TreeWalk.AllRows(new[] { target }).Where(node => node.Children.Count > 0))
+            foreach (var node in TreeWalk.AllEntries(new[] { target }).Where(node => node.Children.Count > 0))
                 node.IsExpanded = true;
         }
 
         public void CloseLevel(IEnumerable<TreeNode> roots, TreeNode? target)
         {
-            var open = TreeWalk.VisibleRows(roots).Where(node => node.IsExpanded && node.Children.Count > 0).ToList();
+            var open = TreeWalk.VisibleEntries(roots).Where(node => node.IsExpanded && node.Children.Count > 0).ToList();
             if (open.Count == 0)
                 return;
 
             var depth = open.Max(TreeWalk.DepthOf);
-            CloseRows(open.Where(node => TreeWalk.DepthOf(node) == depth).ToList(), target);
+            CloseEntries(open.Where(node => TreeWalk.DepthOf(node) == depth).ToList(), target);
         }
 
         public void OpenLevel(IEnumerable<TreeNode> roots)
         {
-            var closed = TreeWalk.VisibleRows(roots).Where(node => !node.IsExpanded && node.Children.Count > 0).ToList();
+            var closed = TreeWalk.VisibleEntries(roots).Where(node => !node.IsExpanded && node.Children.Count > 0).ToList();
             if (closed.Count == 0)
                 return;
 
@@ -42,19 +42,19 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
                 node.IsExpanded = true;
         }
 
-        // Also a row under a closed row, so a row opens later with its children closed.
+        // Also an entry under a closed entry, so an entry opens later with its children closed.
         public void CollapseAll(IEnumerable<TreeNode> roots, TreeNode? target)
         {
-            var open = TreeWalk.AllRows(roots).Where(node => node.IsExpanded && node.Children.Count > 0).ToList();
+            var open = TreeWalk.AllEntries(roots).Where(node => node.IsExpanded && node.Children.Count > 0).ToList();
             if (open.Count > 0)
-                CloseRows(open, target);
+                CloseEntries(open, target);
         }
 
         public IReadOnlyList<TreeNode> CollapseOthers(IEnumerable<TreeNode> roots, TreeNode target)
         {
             var closed = new List<TreeNode>();
             var path = new HashSet<TreeNode>(TreeWalk.ParentsOf(target));
-            foreach (var node in TreeWalk.AllRows(roots))
+            foreach (var node in TreeWalk.AllEntries(roots))
             {
                 if (path.Contains(node))
                     node.IsExpanded = true;
@@ -75,15 +75,15 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         }
 
         // The view keeps still the highest parent of the target that closes, else the target.
-        private void CloseRows(IReadOnlyList<TreeNode> rows, TreeNode? target)
+        private void CloseEntries(IReadOnlyList<TreeNode> entries, TreeNode? target)
         {
-            var closing = new HashSet<TreeNode>(rows);
+            var closing = new HashSet<TreeNode>(entries);
             var anchor = target != null ? TreeWalk.ParentsOf(target).LastOrDefault(closing.Contains) ?? target : null;
-            rowCloser.CloseRowsInView(anchor, () =>
+            entryCloser.CloseEntriesInView(anchor, () =>
             {
-                foreach (var node in rows)
+                foreach (var node in entries)
                     node.IsExpanded = false;
-                return rows;
+                return entries;
             });
         }
     }

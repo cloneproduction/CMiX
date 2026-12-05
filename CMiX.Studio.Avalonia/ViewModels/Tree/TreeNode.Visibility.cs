@@ -10,10 +10,10 @@ using CMiX.Studio.Avalonia.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree
 {
-    // Hidden and solo: the eye of the row, a solo of a sibling, and the hidden rows under it.
+    // Hidden and solo: the eye of the entry, a solo of a sibling, and the hidden entries under it.
     public sealed partial class TreeNode
     {
-        // The engine draws nothing under a hidden row, but the rows under it keep their own state.
+        // The engine draws nothing under a hidden entry, but the entries under it keep their own state.
         private readonly INotifyPropertyChanged? hiddenSource;
 
         private static INotifyPropertyChanged? HiddenSourceOf(TreeGroup? group, IControl? item) =>
@@ -42,7 +42,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         private void OnVisibilityChanged() => IsMutedBySolo = host.Visibility.IsMutedBySolo(Item!.ID);
 
-        // The toggles look greyed but work: the row keeps its own visibility.
+        // The toggles look greyed but work: the entry keeps its own visibility.
         public bool IsUnderHiddenParent => TreeWalk.ParentsOf(this).Any(parent => parent.IsHidden || parent.IsMutedBySolo);
 
         private void OnHiddenChanged(object? sender, PropertyChangedEventArgs e)
@@ -57,13 +57,13 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         public int HiddenCount => counts.HiddenCount;
 
-        public bool HasHiddenRows => counts.HasHiddenRows;
+        public bool HasHiddenEntries => counts.HasHiddenEntries;
 
         internal void RaiseHiddenCountChanged() => OnPropertyChanged(nameof(HiddenCount));
 
-        internal void RaiseHasHiddenRowsChanged()
+        internal void RaiseHasHiddenEntriesChanged()
         {
-            OnPropertyChanged(nameof(HasHiddenRows));
+            OnPropertyChanged(nameof(HasHiddenEntries));
             OnPropertyChanged(nameof(ShowsKindCounts));
             OnPropertyChanged(nameof(ShowsBadges));
         }

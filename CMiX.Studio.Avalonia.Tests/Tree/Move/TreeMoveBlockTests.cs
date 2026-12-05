@@ -10,7 +10,7 @@ using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -21,7 +21,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 {
-    // The move of a block of rows against the real block drop, and the blocks that a list refuses.
+    // The move of a block of entries against the real block drop, and the blocks that a list refuses.
     // The scenes are the scenes of TreeMoveTests.
     public class TreeMoveBlockTests
     {
@@ -55,8 +55,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
         private static TreeBlock BlockOf(TreeSnapshot snapshot, BlockNodes nodes)
         {
-            var rows = nodes.Nodes.Select(node => RowOf(snapshot, node)).ToArray();
-            return new TreeBlock(rows, rows[nodes.PressedIndex]);
+            var entries = nodes.Nodes.Select(node => EntryOf(snapshot, node)).ToArray();
+            return new TreeBlock(entries, entries[nodes.PressedIndex]);
         }
 
         private static IReadOnlyList<TreeSlot> SlotsOf(TreeSnapshot snapshot, TreeBlock block)
@@ -68,12 +68,12 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         private static TreePlace? PlaceByMoveOf(TreeSnapshot snapshot, TreeBlock block, TreeSlot slot)
         {
             var moved = TreeMove.Of(snapshot, block, slot);
-            return moved.RowOf(block.Pressed.Node!) is { } row ? TreeLayout.Of(moved, TreeSizes.Default).PlaceOf(row.Key) : null;
+            return moved.EntryOf(block.Pressed.Node!) is { } entry ? TreeLayout.Of(moved, TreeSizes.Default).PlaceOf(entry.Key) : null;
         }
 
         [Theory]
         [MemberData(nameof(ScenesAndBlocks))]
-        public void PlaceOf_EverySlotOfABlock_EqualsThePlaceOfThePressedRowInTheLayoutOfTheMove(string sceneName, string blockName)
+        public void PlaceOf_EverySlotOfABlock_EqualsThePlaceOfThePressedEntryInTheLayoutOfTheMove(string sceneName, string blockName)
         {
             var scene = SceneOf(sceneName);
             var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
@@ -88,13 +88,13 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
         public static TheoryData<string> BlockNames => new(Blocks);
 
-        // The real tree opens the rows of a moved card. The view restores them after the drop.
-        private static Shown[] ShownRowsOutsideTheBlock(TreeSnapshot snapshot, IReadOnlyList<IControl> block) =>
-            snapshot.VisibleRows().Where(row => !block.Any(item => IsUnder(row.Key.Parent, item))).Select(row => new Shown(row.Key, row.Depth)).ToArray();
+        // The real tree opens the entries of a moved card. The view restores them after the drop.
+        private static Shown[] ShownEntriesOutsideTheBlock(TreeSnapshot snapshot, IReadOnlyList<IControl> block) =>
+            snapshot.VisibleEntries().Where(entry => !block.Any(item => IsUnder(entry.Key.Parent, item))).Select(entry => new Shown(entry.Key, entry.Depth)).ToArray();
 
         [Theory]
         [MemberData(nameof(BlockNames))]
-        public async Task Of_EverySlotOfABlock_GivesTheRowsOfTheRealBlockDrop(string name)
+        public async Task Of_EverySlotOfABlock_GivesTheEntriesOfTheRealBlockDrop(string name)
         {
             var first = CreateScene();
             var firstSnapshot = TreeSnapshot.Of(first.Tree.Roots);
@@ -108,10 +108,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
                 var slot = SlotsOf(snapshot, block)[index];
                 var items = nodes.Nodes.Select(node => node.Item!).ToArray();
 
-                var expected = ShownRowsOutsideTheBlock(TreeMove.Of(snapshot, block, slot), items);
+                var expected = ShownEntriesOutsideTheBlock(TreeMove.Of(snapshot, block, slot), items);
                 await scene.Tree.DropBlockAsync(nodes.Nodes, nodes.Nodes[nodes.PressedIndex], slot.Target, slot.Position);
 
-                Assert.Equal(expected, ShownRowsOutsideTheBlock(TreeSnapshot.Of(scene.Tree.Roots), items));
+                Assert.Equal(expected, ShownEntriesOutsideTheBlock(TreeSnapshot.Of(scene.Tree.Roots), items));
             }
 
             Assert.True(count > 1, name);
@@ -121,7 +121,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
         // The second entity is shared with layer 2 of A, so it cannot go to B.
         [Fact]
-        public async Task DropBlockAsync_ABlockWithASharedEntity_MovesNoRowAndShowsTheNotice()
+        public async Task DropBlockAsync_ABlockWithASharedEntity_MovesNoEntryAndShowsTheNotice()
         {
             var scene = CreateSharedScene();
             var notice = scene.Provider.GetRequiredService<FakeMoveBlockedNotice>();
@@ -146,7 +146,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             var slots = SlotsOf(snapshot, BlockOf(snapshot, new BlockNodes(new[] { Entity(scene, 0), Entity(scene, 1) }, 0)));
 
             Assert.NotEmpty(slots);
-            Assert.DoesNotContain(slots, slot => ReferenceEquals(TreeRowOrder.CompositionOf(slot.Target), scene.NodeB));
+            Assert.DoesNotContain(slots, slot => ReferenceEquals(TreeEntryOrder.CompositionOf(slot.Target), scene.NodeB));
         }
 
         // A light takes the translate modifier and refuses the scale modifier.
@@ -159,7 +159,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         [Fact]
-        public async Task DropBlockAsync_ABlockWithARowThatTheListRefuses_MovesNoRow()
+        public async Task DropBlockAsync_ABlockWithAnEntryThatTheListRefuses_MovesNoEntry()
         {
             var scene = CreateScene();
             var modifiers = ModifiersOfALightOfB(scene);
@@ -174,7 +174,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         [Fact]
-        public async Task DropBlockAsync_ABlockWithARowThatTheListRefuses_LeavesTheStackEmpty()
+        public async Task DropBlockAsync_ABlockWithAnEntryThatTheListRefuses_LeavesTheStackEmpty()
         {
             var scene = CreateScene();
             var modifiers = ModifiersOfALightOfB(scene);
@@ -188,7 +188,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         [Fact]
-        public void SlotsOf_ABlockWithARowThatTheListRefuses_OffersNoSlotOnTheLight()
+        public void SlotsOf_ABlockWithAnEntryThatTheListRefuses_OffersNoSlotOnTheLight()
         {
             var scene = CreateScene();
             var modifiers = ModifiersOfALightOfB(scene);
@@ -201,7 +201,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         [Fact]
-        public void Of_ABlockOfThreeEntitiesDroppedIntoAnotherLayer_ShowsTheRowsInTreeOrderAtTheSlot()
+        public void Of_ABlockOfThreeEntitiesDroppedIntoAnotherLayer_ShowsTheEntriesInTreeOrderAtTheSlot()
         {
             var scene = TreeFixtures.CreateScene([2], AddThreeEntitiesAndOne);
             foreach (var node in scene.All())
@@ -216,8 +216,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
             var holder = TreeKeys.Of(scene.Group<EntitiesGroup>(1));
             var items = entities.Select(entity => (object)entity.Item!).Append(target.Item!);
-            Assert.Equal(items, RowOf(moved, holder).Children.Select(row => row.Key.Model));
-            Assert.DoesNotContain(RowOf(moved, TreeKeys.Of(scene.LayerNodeOfA(0))).Children, row => ReferenceEquals(row.Key.Model, scene.Layer.ModelEntityManager));
+            Assert.Equal(items, EntryOf(moved, holder).Children.Select(entry => entry.Key.Model));
+            Assert.DoesNotContain(EntryOf(moved, TreeKeys.Of(scene.LayerNodeOfA(0))).Children, entry => ReferenceEquals(entry.Key.Model, scene.Layer.ModelEntityManager));
         }
 
         private static void AddThreeEntitiesAndOne(Scene scene)

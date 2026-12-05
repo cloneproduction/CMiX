@@ -21,7 +21,7 @@
     <!-- The icon key of an item of a list, the same as its row of the tree (see TreeIcons.OfItem). -->
     <Kinds:ItemIconKeyConverter x:Key="ItemIconKey" />
 
-    <!-- The brush of the icon and the text of a row of the tree (see TreeRowBrush). -->
+    <!-- The brush of the icon and the text of a row of the tree (see TreeEntryBrush). -->
     <Kinds:KindIconBrushConverter x:Key="KindIconBrush" />
 
     <!-- The kind colour of a mark of the tree (see TreeKindBrushConverter). -->

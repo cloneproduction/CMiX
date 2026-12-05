@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
@@ -26,12 +26,12 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
         }
 
         [Fact]
-        public void RowIconKey_AGroupNode_IsTheFolder()
+        public void EntryIconKey_AGroupNode_IsTheFolder()
         {
             var group = Scene.LayersOf(CreateScene().NodeA);
 
-            Assert.NotEqual(TreeRowIcons.GroupKey, group.IconKey);
-            Assert.Equal(TreeRowIcons.GroupKey, group.RowIconKey);
+            Assert.NotEqual(TreeEntryIcons.GroupKey, group.IconKey);
+            Assert.Equal(TreeEntryIcons.GroupKey, group.EntryIconKey);
         }
 
         [Fact]
@@ -109,11 +109,11 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
         }
 
         [Fact]
-        public void RowIconKey_AnItemNode_IsItsIconKey()
+        public void EntryIconKey_AnItemNode_IsItsIconKey()
         {
             var node = CreateScene().NodeA;
 
-            Assert.Equal(node.IconKey, node.RowIconKey);
+            Assert.Equal(node.IconKey, node.EntryIconKey);
         }
     }
 }

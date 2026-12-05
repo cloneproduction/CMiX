@@ -2,23 +2,23 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.Generic;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 
 namespace CMiX.Studio.Avalonia.Tree.Drag
 {
-    // The keys are rows of the live snapshot. Every row that is not bright is dimmed.
+    // The keys are entries of the live snapshot. Every entry that is not bright is dimmed.
     public sealed class TreeLight
     {
-        public TreeLight(IReadOnlySet<TreeRowKey> possibleTargets, IReadOnlySet<TreeRowKey> brightRows)
+        public TreeLight(IReadOnlySet<TreeEntryKey> possibleTargets, IReadOnlySet<TreeEntryKey> brightEntries)
         {
             PossibleTargets = possibleTargets;
-            BrightRows = brightRows;
+            BrightEntries = brightEntries;
         }
 
-        public IReadOnlySet<TreeRowKey> PossibleTargets { get; }
+        public IReadOnlySet<TreeEntryKey> PossibleTargets { get; }
 
-        public IReadOnlySet<TreeRowKey> BrightRows { get; }
+        public IReadOnlySet<TreeEntryKey> BrightEntries { get; }
 
-        public bool IsBright(TreeRowKey key) => BrightRows.Contains(key);
+        public bool IsBright(TreeEntryKey key) => BrightEntries.Contains(key);
     }
 }

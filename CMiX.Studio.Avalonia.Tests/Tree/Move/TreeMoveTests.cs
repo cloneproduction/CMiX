@@ -10,7 +10,7 @@ using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -20,7 +20,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 {
-    // The move of one row against the real drop. TreeMoveBlockTests moves a block.
+    // The move of one entry against the real drop. TreeMoveBlockTests moves a block.
     public class TreeMoveTests
     {
         // Layer 1 of A has two entities with modifiers, a camera and a filter. Layer 2 of A has only a filter.
@@ -55,7 +55,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         private static TreeSnapshot MoveOf(Scene scene, TreeNode source, TreeSlot slot)
         {
             var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
-            return TreeMove.Of(snapshot, RowOf(snapshot, source), slot);
+            return TreeMove.Of(snapshot, EntryOf(snapshot, source), slot);
         }
 
         private static TreeSlot InsideSlot(TreeNode source, TreeNode card) =>
@@ -64,19 +64,19 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         private static TreeSlot SlotAt(Scene scene, TreeNode source, ListPlace place) =>
             SlotsOf(scene, source).Single(slot => slot.ListPlace == place);
 
-        internal static TreeRow RowOf(TreeSnapshot snapshot, TreeNode node) =>
-            AllRows(snapshot.Roots).Single(row => ReferenceEquals(row.Node, node));
+        internal static TreeEntry EntryOf(TreeSnapshot snapshot, TreeNode node) =>
+            AllEntries(snapshot.Roots).Single(entry => ReferenceEquals(entry.Node, node));
 
-        internal static TreeRow RowOf(TreeSnapshot snapshot, TreeRowKey key) =>
-            AllRows(snapshot.Roots).Single(row => row.Key.Equals(key));
+        internal static TreeEntry EntryOf(TreeSnapshot snapshot, TreeEntryKey key) =>
+            AllEntries(snapshot.Roots).Single(entry => entry.Key.Equals(key));
 
-        internal sealed record Shown(TreeRowKey Key, int Depth);
+        internal sealed record Shown(TreeEntryKey Key, int Depth);
 
-        // The real tree opens the rows of a moved card. The view restores them after the drop.
-        private static Shown[] ShownRows(TreeSnapshot snapshot, IControl moved) =>
-            snapshot.VisibleRows().Where(row => !IsUnder(row.Key.Parent, moved)).Select(row => new Shown(row.Key, row.Depth)).ToArray();
+        // The real tree opens the entries of a moved card. The view restores them after the drop.
+        private static Shown[] ShownEntries(TreeSnapshot snapshot, IControl moved) =>
+            snapshot.VisibleEntries().Where(entry => !IsUnder(entry.Key.Parent, moved)).Select(entry => new Shown(entry.Key, entry.Depth)).ToArray();
 
-        internal static bool IsUnder(TreeRowKey? key, IControl moved)
+        internal static bool IsUnder(TreeEntryKey? key, IControl moved)
         {
             for (; key != null; key = key.Parent)
                 if (ReferenceEquals(key.Model, moved))
@@ -85,7 +85,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             return false;
         }
 
-        private static async Task<int> AssertEverySlotGivesTheRowsOfTheRealDrop(Func<Scene> create, Func<Scene, TreeNode> pickSource)
+        private static async Task<int> AssertEverySlotGivesTheEntriesOfTheRealDrop(Func<Scene> create, Func<Scene, TreeNode> pickSource)
         {
             var first = create();
             var count = SlotsOf(first, pickSource(first)).Count;
@@ -96,10 +96,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
                 var slot = SlotsOf(scene, source)[index];
                 var moved = source.Item!;
 
-                var expected = ShownRows(MoveOf(scene, source, slot), moved);
+                var expected = ShownEntries(MoveOf(scene, source, slot), moved);
                 await scene.Tree.DropAsync(source, slot.Target, slot.Position);
 
-                Assert.Equal(expected, ShownRows(TreeSnapshot.Of(scene.Tree.Roots), moved));
+                Assert.Equal(expected, ShownEntries(TreeSnapshot.Of(scene.Tree.Roots), moved));
             }
 
             return count;
@@ -121,9 +121,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
         [Theory]
         [MemberData(nameof(Sources))]
-        public async Task Of_EverySlotOfTheSource_GivesTheRowsOfTheRealDrop(string name)
+        public async Task Of_EverySlotOfTheSource_GivesTheEntriesOfTheRealDrop(string name)
         {
-            var count = await AssertEverySlotGivesTheRowsOfTheRealDrop(CreateScene, scene => SourceOf(scene, name));
+            var count = await AssertEverySlotGivesTheEntriesOfTheRealDrop(CreateScene, scene => SourceOf(scene, name));
 
             Assert.True(count > 1, name);
         }
@@ -139,9 +139,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
         [Theory]
         [MemberData(nameof(SharedSources))]
-        public async Task Of_EverySlotOfATreeWithASharedEntity_GivesTheRowsOfTheRealDrop(string name)
+        public async Task Of_EverySlotOfATreeWithASharedEntity_GivesTheEntriesOfTheRealDrop(string name)
         {
-            var count = await AssertEverySlotGivesTheRowsOfTheRealDrop(CreateSharedScene, scene => SharedSourceOf(scene, name));
+            var count = await AssertEverySlotGivesTheEntriesOfTheRealDrop(CreateSharedScene, scene => SharedSourceOf(scene, name));
 
             Assert.True(count > 1, name);
         }
@@ -187,10 +187,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             _ => SourceOf(scene, name)
         };
 
-        private static TreePlace? PlaceByMoveOf(TreeSnapshot snapshot, TreeRow source, TreeSlot slot)
+        private static TreePlace? PlaceByMoveOf(TreeSnapshot snapshot, TreeEntry source, TreeSlot slot)
         {
             var moved = TreeMove.Of(snapshot, source, slot);
-            return moved.RowOf(source.Node!) is { } row ? TreeLayout.Of(moved, TreeSizes.Default).PlaceOf(row.Key) : null;
+            return moved.EntryOf(source.Node!) is { } entry ? TreeLayout.Of(moved, TreeSizes.Default).PlaceOf(entry.Key) : null;
         }
 
         [Theory]
@@ -200,52 +200,52 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             var scene = SceneOf(sceneName);
             var source = AnySourceOf(scene, sourceName);
             var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
-            var row = RowOf(snapshot, source);
+            var entry = EntryOf(snapshot, source);
             var slots = SlotsOf(scene, source);
 
-            var places = slots.Select(TreeCountedTree.Of(snapshot, row, TreeSizes.Default).PlaceOf).ToArray();
+            var places = slots.Select(TreeCountedTree.Of(snapshot, entry, TreeSizes.Default).PlaceOf).ToArray();
 
             Assert.NotEmpty(slots);
-            Assert.Equal(slots.Select(slot => PlaceByMoveOf(snapshot, row, slot)), places);
+            Assert.Equal(slots.Select(slot => PlaceByMoveOf(snapshot, entry, slot)), places);
         }
 
         [Fact]
-        public void Of_AMoveInsideOneComposition_KeepsTheRowsOfTheOtherCompositionAsTheSameObjects()
+        public void Of_AMoveInsideOneComposition_KeepsTheEntriesOfTheOtherCompositionAsTheSameObjects()
         {
             var scene = CreateScene();
             var source = Entity(scene, 0);
             var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
 
-            var moved = TreeMove.Of(snapshot, RowOf(snapshot, source), InsideSlot(source, scene.LayerNodeOfA(1)));
+            var moved = TreeMove.Of(snapshot, EntryOf(snapshot, source), InsideSlot(source, scene.LayerNodeOfA(1)));
 
-            Assert.Same(RowOf(snapshot, scene.NodeB), RowOf(moved, TreeKeys.Of(scene.NodeB)));
-            Assert.NotSame(RowOf(snapshot, scene.NodeA), RowOf(moved, TreeKeys.Of(scene.NodeA)));
+            Assert.Same(EntryOf(snapshot, scene.NodeB), EntryOf(moved, TreeKeys.Of(scene.NodeB)));
+            Assert.NotSame(EntryOf(snapshot, scene.NodeA), EntryOf(moved, TreeKeys.Of(scene.NodeA)));
         }
 
         [Fact]
-        public void Of_ADropIntoAClosedCard_OpensEveryRowOnThePath()
+        public void Of_ADropIntoAClosedCard_OpensEveryEntryOnThePath()
         {
             var scene = CreateScene();
             var card = scene.LayerNodeOfB(0);
 
             var moved = MoveOf(scene, Entity(scene, 0), InsideSlot(Entity(scene, 0), card));
 
-            var entities = RowOf(moved, new TreeRowKey(LayerOfB(scene, 0).ModelEntityManager, TreeKeys.Of(card)));
+            var entities = EntryOf(moved, new TreeEntryKey(LayerOfB(scene, 0).ModelEntityManager, TreeKeys.Of(card)));
             Assert.True(entities.IsExpanded);
-            Assert.True(RowOf(moved, TreeKeys.Of(card)).IsExpanded);
-            Assert.Contains(moved.VisibleRows(), row => ReferenceEquals(row.Node, Entity(scene, 0)));
+            Assert.True(EntryOf(moved, TreeKeys.Of(card)).IsExpanded);
+            Assert.Contains(moved.VisibleEntries(), entry => ReferenceEquals(entry.Node, Entity(scene, 0)));
         }
 
         [Fact]
-        public void Of_ADropIntoAHiddenList_MakesTheGroupRowAppearWithTheSourceAsItsOnlyRow()
+        public void Of_ADropIntoAHiddenList_MakesTheGroupEntryAppearWithTheSourceAsItsOnlyEntry()
         {
             var scene = CreateScene();
             var source = Scene.Group<FiltersGroup>(scene.LayerNodeOfA(1)).Children[0];
 
             var moved = MoveOf(scene, source, SlotAt(scene, source, new ListPlace(scene.A.TextureModifierManager, 0)));
 
-            var composition = RowOf(moved, scene.NodeA);
-            Assert.Equal(new[] { "Layers", "Filters" }, composition.Children.Select(row => row.Node!.Header));
+            var composition = EntryOf(moved, scene.NodeA);
+            Assert.Equal(new[] { "Layers", "Filters" }, composition.Children.Select(entry => entry.Node!.Header));
             var filters = composition.Children[1];
             Assert.Same(Scene.Group<FiltersGroup>(scene.NodeA), filters.Node);
             Assert.Equal(2, filters.Depth);
@@ -261,38 +261,38 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
             var moved = MoveOf(scene, source, InsideSlot(source, scene.LayerNodeOfA(0)));
 
-            var entities = RowOf(moved, scene.Group<EntitiesGroup>(0));
+            var entities = EntryOf(moved, scene.Group<EntitiesGroup>(0));
             Assert.Equal(3, entities.Children.Count);
             Assert.Same(source, entities.Children[^1].Node);
         }
 
         [Fact]
-        public void Of_TheLastRowOfAListMovesOut_LeavesTheListOut()
+        public void Of_TheLastEntryOfAListMovesOut_LeavesTheListOut()
         {
             var scene = CreateScene();
             var source = EntityOfB(scene);
 
             var moved = MoveOf(scene, source, InsideSlot(source, scene.LayerNodeOfA(0)));
 
-            Assert.Empty(RowOf(moved, scene.LayerNodeOfB(1)).Children);
-            Assert.DoesNotContain(AllRows(moved.Roots), row => ReferenceEquals(row.Node, Scene.Group<EntitiesGroup>(scene.LayerNodeOfB(1))));
+            Assert.Empty(EntryOf(moved, scene.LayerNodeOfB(1)).Children);
+            Assert.DoesNotContain(AllEntries(moved.Roots), entry => ReferenceEquals(entry.Node, Scene.Group<EntitiesGroup>(scene.LayerNodeOfB(1))));
         }
 
         [Fact]
-        public void Of_ACardThatMoves_KeepsItsNodeAndItsRowsAtTheirNewDepthAndShowsClosed()
+        public void Of_ACardThatMoves_KeepsItsNodeAndItsEntriesAtTheirNewDepthAndShowsClosed()
         {
             var scene = CreateScene();
             var source = scene.LayerNodeOfA(0);
-            var before = RowOf(TreeSnapshot.Of(scene.Tree.Roots), source);
+            var before = EntryOf(TreeSnapshot.Of(scene.Tree.Roots), source);
             var slot = SlotAt(scene, source, new ListPlace(scene.B.LayerManager, 2));
 
-            var moved = RowOf(MoveOf(scene, source, slot), source);
+            var moved = EntryOf(MoveOf(scene, source, slot), source);
 
             Assert.False(moved.IsExpanded);
-            Assert.Equal(new TreeRowKey(source.Item!, TreeKeys.Of(Scene.LayersOf(scene.NodeB))), moved.Key);
-            Assert.Equal(AllRows(before.Children).Select(row => row.Node), AllRows(moved.Children).Select(row => row.Node));
-            Assert.Equal(AllRows(before.Children).Select(row => row.IsExpanded), AllRows(moved.Children).Select(row => row.IsExpanded));
-            Assert.All(moved.Children, row => Assert.Equal(4, row.Depth));
+            Assert.Equal(new TreeEntryKey(source.Item!, TreeKeys.Of(Scene.LayersOf(scene.NodeB))), moved.Key);
+            Assert.Equal(AllEntries(before.Children).Select(entry => entry.Node), AllEntries(moved.Children).Select(entry => entry.Node));
+            Assert.Equal(AllEntries(before.Children).Select(entry => entry.IsExpanded), AllEntries(moved.Children).Select(entry => entry.IsExpanded));
+            Assert.All(moved.Children, entry => Assert.Equal(4, entry.Depth));
         }
 
         [Fact]
@@ -307,14 +307,14 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             var moved = MoveOf(scene, source, slot);
             await scene.Tree.DropAsync(source, slot.Target, slot.Position);
 
-            var lists = AllRows(moved.Roots).Where(row => ReferenceEquals(row.Key.Model, modifiers)).ToArray();
+            var lists = AllEntries(moved.Roots).Where(entry => ReferenceEquals(entry.Key.Model, modifiers)).ToArray();
             Assert.Equal(2, lists.Length);
             Assert.All(lists, list => Assert.Same(item, Assert.Single(list.Children).Key.Model));
-            Assert.Equal(ShownRows(TreeSnapshot.Of(scene.Tree.Roots), item), ShownRows(moved, item));
+            Assert.Equal(ShownEntries(TreeSnapshot.Of(scene.Tree.Roots), item), ShownEntries(moved, item));
         }
 
         [Fact]
-        public void Of_ADropIntoAListThatShowsTwice_AddsTheRowUnderBothCards()
+        public void Of_ADropIntoAListThatShowsTwice_AddsTheEntryUnderBothCards()
         {
             var scene = CreateSharedScene();
             var source = Modifier(scene, 0, 0);
@@ -322,12 +322,12 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
             var moved = MoveOf(scene, source, SlotAt(scene, source, new ListPlace(((Entity)shared.Item!).ModifierManager, 1)));
 
-            var rows = AllRows(moved.Roots).Where(row => ReferenceEquals(row.Key.Model, source.Item)).ToArray();
-            Assert.Equal(2, rows.Length);
-            Assert.Same(source, rows[0].Node);
-            Assert.Null(rows[1].Node);
-            Assert.Same(scene.LayerOfA(1).ModelEntityManager, rows[1].Key.Parent!.Parent!.Parent!.Model);
-            Assert.True(RowOf(moved, scene.LayerNodeOfA(1)).IsExpanded);
+            var entries = AllEntries(moved.Roots).Where(entry => ReferenceEquals(entry.Key.Model, source.Item)).ToArray();
+            Assert.Equal(2, entries.Length);
+            Assert.Same(source, entries[0].Node);
+            Assert.Null(entries[1].Node);
+            Assert.Same(scene.LayerOfA(1).ModelEntityManager, entries[1].Key.Parent!.Parent!.Parent!.Model);
+            Assert.True(EntryOf(moved, scene.LayerNodeOfA(1)).IsExpanded);
         }
     }
 }

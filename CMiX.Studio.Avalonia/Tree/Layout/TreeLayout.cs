@@ -4,15 +4,15 @@
 using System.Collections.Generic;
 using System.Linq;
 using CMiX.Studio.Avalonia.Tree.Move;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 
 namespace CMiX.Studio.Avalonia.Tree.Layout
 {
     public sealed class TreeLayout
     {
-        private readonly IReadOnlyDictionary<TreeRowKey, TreePlace> placeByKey;
+        private readonly IReadOnlyDictionary<TreeEntryKey, TreePlace> placeByKey;
 
-        private TreeLayout(IReadOnlyList<TreePlace> places, IReadOnlyDictionary<TreeRowKey, TreePlace> placeByKey, double totalHeight)
+        private TreeLayout(IReadOnlyList<TreePlace> places, IReadOnlyDictionary<TreeEntryKey, TreePlace> placeByKey, double totalHeight)
         {
             Places = places;
             this.placeByKey = placeByKey;
@@ -23,8 +23,8 @@ namespace CMiX.Studio.Avalonia.Tree.Layout
 
         public double TotalHeight { get; }
 
-        // Null when the row is under a closed card or not in the snapshot.
-        public TreePlace? PlaceOf(TreeRowKey key) => placeByKey.GetValueOrDefault(key);
+        // Null when the entry is under a closed card or not in the snapshot.
+        public TreePlace? PlaceOf(TreeEntryKey key) => placeByKey.GetValueOrDefault(key);
 
         public static TreeLayout Of(TreeSnapshot snapshot, TreeSizes sizes)
         {
@@ -34,23 +34,23 @@ namespace CMiX.Studio.Avalonia.Tree.Layout
             return new TreeLayout(places, placeByKey, TotalHeightOf(places.Count, sizes));
         }
 
-        private static void AddPlaces(IEnumerable<TreeRow> rows, TreeSizes sizes, List<TreePlace> places)
+        private static void AddPlaces(IEnumerable<TreeEntry> entries, TreeSizes sizes, List<TreePlace> places)
         {
-            foreach (var row in rows)
+            foreach (var entry in entries)
             {
-                places.Add(PlaceOf(row, places.Count * sizes.Pitch, sizes));
-                if (row.IsExpanded)
-                    AddPlaces(row.Children, sizes, places);
+                places.Add(PlaceOf(entry, places.Count * sizes.Pitch, sizes));
+                if (entry.IsExpanded)
+                    AddPlaces(entry.Children, sizes, places);
             }
         }
 
-        private static TreePlace PlaceOf(TreeRow row, double y, TreeSizes sizes) =>
-            new(row.Key, y, sizes.RowHeight, TotalHeightOf(VisibleCountOf(row), sizes), row.Depth, row.Depth * sizes.Indent, row.Children.Count > 0);
+        private static TreePlace PlaceOf(TreeEntry entry, double y, TreeSizes sizes) =>
+            new(entry.Key, y, sizes.RowHeight, TotalHeightOf(VisibleCountOf(entry), sizes), entry.Depth, entry.Depth * sizes.Indent, entry.Children.Count > 0);
 
-        private static int VisibleCountOf(TreeRow row) =>
-            1 + (row.IsExpanded ? row.Children.Sum(VisibleCountOf) : 0);
+        private static int VisibleCountOf(TreeEntry entry) =>
+            1 + (entry.IsExpanded ? entry.Children.Sum(VisibleCountOf) : 0);
 
-        private static double TotalHeightOf(int rowCount, TreeSizes sizes) =>
-            rowCount == 0 ? 0 : rowCount * sizes.Pitch - sizes.Gap;
+        private static double TotalHeightOf(int entryCount, TreeSizes sizes) =>
+            entryCount == 0 ? 0 : entryCount * sizes.Pitch - sizes.Gap;
     }
 }

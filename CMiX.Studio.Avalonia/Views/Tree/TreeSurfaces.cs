@@ -8,7 +8,7 @@ using Avalonia.Controls;
 using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Move;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views.Controls.Tree;
 
@@ -38,13 +38,13 @@ namespace CMiX.Studio.Avalonia.Views
 
         public TreeNode? DropTarget => dropTarget;
 
-        public FrameTreeCard? CardAreaOf(TreeRowKey key) => areas.FirstOrDefault(area => area.Place?.Key == key);
+        public FrameTreeCard? CardAreaOf(TreeEntryKey key) => areas.FirstOrDefault(area => area.Place?.Key == key);
 
-        public void Show(IReadOnlyList<TreeRow> rows, TreeLayout shown)
+        public void Show(IReadOnlyList<TreeEntry> rows, TreeLayout shown)
         {
             var window = panel.RowWindow;
-            var cards = new List<(TreeRow Row, TreePlace Place)>();
-            var cardKeys = new HashSet<TreeRowKey>();
+            var cards = new List<(TreeEntry Row, TreePlace Place)>();
+            var cardKeys = new HashSet<TreeEntryKey>();
             foreach (var row in rows)
             {
                 if (shown.PlaceOf(row.Key) is { CanToggle: true } place && window.Overlaps(place.Y, place.AreaHeight))
@@ -54,7 +54,7 @@ namespace CMiX.Studio.Avalonia.Views
                 }
             }
 
-            var kept = new Dictionary<TreeRowKey, FrameTreeCard>();
+            var kept = new Dictionary<TreeEntryKey, FrameTreeCard>();
             foreach (var area in areas)
             {
                 if (cardKeys.Contains(area.Place!.Key))
@@ -77,7 +77,7 @@ namespace CMiX.Studio.Avalonia.Views
         {
             isDragging = true;
             dropTarget = look.DropTarget;
-            Show(look.Rows, look.Layout);
+            Show(look.Entries, look.Layout);
         }
 
         public void EndDrag()
@@ -119,7 +119,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         // An area that stays in the window keeps its control. A card that comes into the window takes a spare control first.
-        private FrameTreeCard AreaOf(Dictionary<TreeRowKey, FrameTreeCard> kept, TreeRow row, TreePlace place)
+        private FrameTreeCard AreaOf(Dictionary<TreeEntryKey, FrameTreeCard> kept, TreeEntry row, TreePlace place)
         {
             if (!kept.Remove(place.Key, out var area))
                 area = spareAreas.Take() ?? AddArea();

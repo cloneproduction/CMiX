@@ -8,10 +8,10 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree
 {
-    // The look of the row: the fade of a new row, the cursor, the drag and the search.
+    // The look of the entry: the fade of a new entry, the cursor, the drag and the search.
     public sealed partial class TreeNode
     {
-        // A row that the user added after the load. It fades in.
+        // An entry that the user added after the load. It fades in.
         public bool IsFresh { get; private set; }
 
         [ObservableProperty]
@@ -35,7 +35,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
                 parent.IsOnCursorBranch = false;
         }
 
-        // A blocked row takes the kind but refuses the node by a rule. Its tooltip gives the reason.
+        // A blocked entry takes the kind but refuses the node by a rule. Its tooltip gives the reason.
         private bool hasDropTargetBelow;
         private string? dropBlockReason;
 
@@ -84,7 +84,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         // True only during a search, because HasSearchMatchBelow is false outside a search.
         public bool IsSearchParent => HasSearchMatchBelow && !IsSearchMatch;
 
-        // The search text that the row draws in its name, or null when the row is not a match.
+        // The search text that the entry draws in its name, or null when the entry is not a match.
         private string? searchHighlight;
 
         public string? SearchHighlight { get => searchHighlight; private set => SetProperty(ref searchHighlight, value); }

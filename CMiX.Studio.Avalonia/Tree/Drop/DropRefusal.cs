@@ -6,6 +6,6 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Tree.Drop
 {
-    // The row that the drop did not move, the place that it did not take, and why.
+    // The entry that the drop did not move, the place that it did not take, and why.
     public sealed record DropRefusal(TreeNode Source, TreeNode Target, DropOutcome Outcome);
 }

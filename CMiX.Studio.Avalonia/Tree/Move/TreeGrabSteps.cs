@@ -10,7 +10,7 @@ namespace CMiX.Studio.Avalonia.Tree.Move
     // The keys of a grab step through the candidates of its drag, in tree order. A step stops at the first and at the last.
     public static class TreeGrabSteps
     {
-        // The candidate of the grabbed row itself. -1 when it has none.
+        // The candidate of the grabbed entry itself. -1 when it has none.
         public static int StartIndexOf(TreeDrag drag) => IndexOf(drag.Candidates, candidate => ReferenceEquals(candidate.Slot.Target, drag.Pressed));
 
         // The shown candidate, else the start.

@@ -72,7 +72,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
                 return;
 
             CursorNode = match;
-            Views.ActiveView()?.RevealRow(match);
+            Views.ActiveView()?.RevealEntry(match);
         }
 
         // A search that found nothing is still active, so its end must run.
@@ -109,7 +109,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
                 KeepTargetsInView();
         }
 
-        // The own open state shows again: the parents of the selected row and of the cursor row open, and the view shows the cursor row.
+        // The own open state shows again: the parents of the selected entry and of the cursor entry open, and the view shows the cursor entry.
         private void KeepTargetsInView()
         {
             if (selectedNode != null)
@@ -118,11 +118,11 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
                 return;
 
             openState.OpenParents(cursor);
-            Views.ActiveView()?.RevealRow(cursor);
+            Views.ActiveView()?.RevealEntry(cursor);
         }
 
-        // A row that closes over the cursor gives the cursor to the highest closed parent, so the cursor never hides.
-        void ITreeNodeOwner.RowExpandedChanged(TreeNode node)
+        // An entry that closes over the cursor gives the cursor to the highest closed parent, so the cursor never hides.
+        void ITreeNodeOwner.EntryExpandedChanged(TreeNode node)
         {
             if (!node.IsExpanded && CursorNode is { } cursor && !ReferenceEquals(cursor, node) && cursor.IsOrIsUnder(node))
                 CursorNode = TreeWalk.ParentsOf(cursor).LastOrDefault(parent => !parent.IsExpanded) ?? node;

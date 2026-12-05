@@ -80,7 +80,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
 
         private static IReadOnlyList<Layer> LayersSharing(TreeNode source)
         {
-            if (TreeRowOrder.CompositionOf(source) is not { Item: Composition composition } || source.Parent?.Parent?.Item is not Layer ownLayer)
+            if (TreeEntryOrder.CompositionOf(source) is not { Item: Composition composition } || source.Parent?.Parent?.Item is not Layer ownLayer)
                 return Array.Empty<Layer>();
 
             if (source.Item == null || source.Parent?.Group is not LayerGroup)
@@ -96,7 +96,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
         public ListPlace? PlaceOf(TreeNode source, TreeNode target, DropPosition position) =>
             Resolve(source, target, position);
 
-        // These rows are lit because a drop inside has no bar to show the place.
+        // These entries are lit because a drop inside has no bar to show the place.
         public bool IsInsideTarget(TreeNode source, TreeNode target) =>
             source.Item != null && source.Owner != null
             && TakesDropOf(source, InsideOf(source, target))
@@ -121,7 +121,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
             if (list.CanAddExistingItem?.Invoke(source.Item) == false)
                 return TreeDropText.CannotTake(InsideOf(source, target), source);
 
-            if (ReferenceEquals(TreeRowOrder.CompositionOf(source), TreeRowOrder.CompositionOf(target)))
+            if (ReferenceEquals(TreeEntryOrder.CompositionOf(source), TreeEntryOrder.CompositionOf(target)))
                 return null;
 
             if (source.Item is not Layer && LayersSharing(source) is { Count: > 0 } sharing)
@@ -193,7 +193,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
 
         // An item of a layer goes to another composition only if no other layer of its composition uses it.
         private static IReadOnlyList<IPrefab> SharingOf(TreeNode source, TreeNode target) =>
-            source.Item is not Layer && !ReferenceEquals(TreeRowOrder.CompositionOf(source), TreeRowOrder.CompositionOf(target))
+            source.Item is not Layer && !ReferenceEquals(TreeEntryOrder.CompositionOf(source), TreeEntryOrder.CompositionOf(target))
                 ? LayersSharing(source).Cast<IPrefab>().ToList()
                 : Array.Empty<IPrefab>();
 

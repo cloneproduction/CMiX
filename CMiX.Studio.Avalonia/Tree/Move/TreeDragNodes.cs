@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Layout;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Tree.Move
@@ -17,22 +17,22 @@ namespace CMiX.Studio.Avalonia.Tree.Move
 
         public static TreeDragNodes Of(TreeNode pressed) => new(new[] { pressed }, pressed);
 
-        // A press in a selection takes the top selected rows, or only the pressed row when they are not one kind of item.
+        // A press in a selection takes the top selected entries, or only the pressed entry when they are not one kind of item.
         public static TreeDragNodes Of(TreeSnapshot snapshot, TreeNode pressed, IReadOnlyCollection<TreeNode> selected)
         {
             if (selected.Count < 2 || !selected.Contains(pressed))
                 return Of(pressed);
 
             var outer = selected.Where(node => !selected.Any(other => !ReferenceEquals(other, node) && node.IsOrIsUnder(other))).ToHashSet();
-            var nodes = snapshot.AllRows().Select(row => row.Node).OfType<TreeNode>().Where(outer.Contains).ToArray();
+            var nodes = snapshot.AllEntries().Select(entry => entry.Node).OfType<TreeNode>().Where(outer.Contains).ToArray();
             return nodes.Length == outer.Count && outer.Contains(pressed) && IsOneKind(nodes) ? new TreeDragNodes(nodes, pressed) : Of(pressed);
         }
 
-        // The rows of the nodes in the snapshot. Null when a node has no row.
-        public TreeBlock? BlockIn(TreeLiveRows live)
+        // The entries of the nodes in the snapshot. Null when a node has no entry.
+        public TreeBlock? BlockIn(TreeLiveEntries live)
         {
-            var blockRows = Nodes.Select(live.RowOf).OfType<TreeRow>().ToArray();
-            return blockRows.Length == Nodes.Count && live.RowOf(Pressed) is { } pressed ? new TreeBlock(blockRows, pressed) : null;
+            var blockEntries = Nodes.Select(live.EntryOf).OfType<TreeEntry>().ToArray();
+            return blockEntries.Length == Nodes.Count && live.EntryOf(Pressed) is { } pressed ? new TreeBlock(blockEntries, pressed) : null;
         }
 
         // The kind of an item is the kind of its group, as in TreeDropRules.

@@ -15,7 +15,7 @@ using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views.Controls.Tree;
 using CMiX.Studio.Avalonia.Views.Panels;
@@ -54,10 +54,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         private TreeDragLook LookOf(TreeNode source, Func<TreeCandidate, bool> pick)
         {
             var live = TreeSnapshot.Of(scene.Tree.Roots);
-            var row = live.RowOf(source)!;
+            var row = live.EntryOf(source)!;
             var candidates = new TreeCandidates(new TreeSlots(service), service, TreeSizes.Default).Of(live, row);
-            var liveRows = TreeLiveRows.Of(live);
-            return TreeDragLook.Of(liveRows, row, candidates.First(pick), TreeBrightRows.Of(liveRows, row, candidates));
+            var liveRows = TreeLiveEntries.Of(live);
+            return TreeDragLook.Of(liveRows, row, candidates.First(pick), TreeBrightEntries.Of(liveRows, row, candidates));
         }
 
         private TreeDragLook Show(TreeDragLook look)
@@ -70,7 +70,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         private static bool IsInside(TreeCandidate candidate, TreeNode target) =>
             candidate.Slot.Position == DropPosition.Inside && ReferenceEquals(candidate.Slot.ShownTarget.Model, target.Item);
 
-        private RowTree RowOf(TreeRowKey key) => Assert.IsType<RowTree>(Panel.RowOf(key));
+        private RowTree RowOf(TreeEntryKey key) => Assert.IsType<RowTree>(Panel.RowOf(key));
 
         private static Color ColorOf(IBrush? brush) => brush is ISolidColorBrush solid ? solid.Color : Colors.Transparent;
 
@@ -117,7 +117,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             var look = Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
             var modifier = RowOf(TreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0]));
 
-            Assert.Equal(TreeRowLight.Dimmed, look.LightOf(TreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0])));
+            Assert.Equal(TreeEntryLight.Dimmed, look.LightOf(TreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0])));
             Assert.Equal(Token("TreeEntryDimmedBandBrush"), ColorOf(modifier.Band.Background));
             Assert.Equal(Token("TextMutedBrush"), TextOf(modifier));
             Assert.Equal(Token("IconMutedBrush"), IconOf(modifier));
@@ -164,7 +164,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             var look = Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
             var sibling = RowOf(TreeKeys.Of(Entity(1)));
 
-            Assert.Equal(TreeRowLight.Rest, look.LightOf(TreeKeys.Of(Entity(1))));
+            Assert.Equal(TreeEntryLight.Rest, look.LightOf(TreeKeys.Of(Entity(1))));
             Assert.Equal(Token("EntryRestBandBrush"), ColorOf(sibling.Band.Background));
             Assert.Equal(Token("TextQuietBrush"), TextOf(sibling));
         }

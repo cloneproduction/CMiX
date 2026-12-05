@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
             if (!outcome.Moved)
                 return new DropMove(outcome, null);
 
-            // A layer row passes the item to its group, so the group opens too.
+            // A layer entry passes the item to its group, so the group opens too.
             var owner = position == DropPosition.Inside ? inside : target.Parent;
             OpenHolders(owner);
 
@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
             return new DropMove(outcome, moved);
         }
 
-        // Each row lands after the row before it, so the rows keep their tree order. A row that is in its place already does not move.
+        // Each entry lands after the entry before it, so the entries keep their tree order. An entry that is in its place already does not move.
         public DropBlockMove MoveBlock(TreeNode root, IReadOnlyList<TreeNode> nodes, TreeNode target, DropPosition position)
         {
             if (RefusalOf(nodes, target, position) is { } refusal)
@@ -61,13 +61,13 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
             return new DropBlockMove(moved, null);
         }
 
-        // Every row of the block lands in the list of the target, so each row is read against the target before any row moves.
+        // Every entry of the block lands in the list of the target, so each entry is read against the target before any entry moves.
         private DropRefusal? RefusalOf(IReadOnlyList<TreeNode> nodes, TreeNode target, DropPosition position) =>
             nodes
                 .Select(source => dropRules.RefusalOf(source, target, position) is { } outcome ? new DropRefusal(source, target, outcome) : null)
                 .FirstOrDefault(refusal => refusal != null);
 
-        // A drop in the list of the row that moves nothing and has no reason leaves the row in its place.
+        // A drop in the list of the entry that moves nothing and has no reason leaves the entry in its place.
         private static TreeNode? StayingNodeOf(TreeNode source, TreeNode anchor, DropPosition position, DropOutcome outcome)
         {
             var list = position == DropPosition.Inside ? TreeDropRules.InsideOf(source, anchor).ChildManager : anchor.Owner;

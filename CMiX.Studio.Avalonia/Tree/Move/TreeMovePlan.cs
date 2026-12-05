@@ -7,13 +7,13 @@ using System.Linq;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Layout;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Tree.Move
 {
-    // The move of a block to a slot. The holder is the row that shows the list of the slot. The index is in the list after the block leaves it.
-    public sealed record TreeMovePlan(IReadOnlyList<TreeMoveMember> Members, int PressedIndex, PrefabManager To, int Index, TreeRowKey Holder)
+    // The move of a block to a slot. The holder is the entry that shows the list of the slot. The index is in the list after the block leaves it.
+    public sealed record TreeMovePlan(IReadOnlyList<TreeMoveMember> Members, int PressedIndex, PrefabManager To, int Index, TreeEntryKey Holder)
     {
         public bool IsInItsOwnList => Members.All(member => ReferenceEquals(member.From, To));
 
@@ -24,37 +24,37 @@ namespace CMiX.Studio.Avalonia.Tree.Move
         public bool IsLeaving(object list, object item) =>
             Members.Any(member => ReferenceEquals(member.Item, item) && ReferenceEquals(member.From, list));
 
-        // True when no child row shows the list of the slot.
+        // True when no child entry shows the list of the slot.
         public bool HidesListIn(IEnumerable<object> childModels) => !childModels.Any(model => ReferenceEquals(model, To));
 
-        // A second row of a shared card has no node, so its group row has none.
-        public TreeNode? GroupNodeOf(TreeRow owner) =>
+        // A second entry of a shared card has no node, so its group entry has none.
+        public TreeNode? GroupNodeOf(TreeEntry owner) =>
             owner.Node?.Children.FirstOrDefault(child => ReferenceEquals(child.Group?.Manager, To));
 
-        // A holder that shows the list of the item already keeps the row that it has. The row of the member itself shows closed.
-        public static bool KeepsItsOwnRowOpen(TreeMoveMember member, TreeRow own) => !own.Key.Equals(member.Row.Key);
+        // A holder that shows the list of the item already keeps the entry that it has. The entry of the member itself shows closed.
+        public static bool KeepsItsOwnEntryOpen(TreeMoveMember member, TreeEntry own) => !own.Key.Equals(member.Entry.Key);
 
-        public static TreeMovePlan Of(TreeRow source, TreeSlot slot) => Of(TreeBlock.Of(source), slot);
+        public static TreeMovePlan Of(TreeEntry source, TreeSlot slot) => Of(TreeBlock.Of(source), slot);
 
         public static TreeMovePlan Of(TreeBlock block, TreeSlot slot)
         {
-            var members = block.Rows.Select(MemberOf).ToArray();
+            var members = block.Entries.Select(MemberOf).ToArray();
             return new TreeMovePlan(members, IndexOfPressed(block), slot.ListPlace.List, IndexOf(members, slot.ListPlace), HolderOf(slot));
         }
 
-        private static TreeMoveMember MemberOf(TreeRow row)
+        private static TreeMoveMember MemberOf(TreeEntry entry)
         {
-            var node = row.Node ?? throw new ArgumentException("A row of the block is not a row of the live tree.", nameof(row));
-            return new TreeMoveMember(node.Item!, node.Owner!, row);
+            var node = entry.Node ?? throw new ArgumentException("An entry of the block is not an entry of the live tree.", nameof(entry));
+            return new TreeMoveMember(node.Item!, node.Owner!, entry);
         }
 
         private static int IndexOfPressed(TreeBlock block)
         {
-            for (var index = 0; index < block.Rows.Count; index++)
-                if (ReferenceEquals(block.Rows[index], block.Pressed))
+            for (var index = 0; index < block.Entries.Count; index++)
+                if (ReferenceEquals(block.Entries[index], block.Pressed))
                     return index;
 
-            throw new ArgumentException("The pressed row is not a row of the block.", nameof(block));
+            throw new ArgumentException("The pressed entry is not an entry of the block.", nameof(block));
         }
 
         // The index is counted after the items leave their list, as in TreeDropRules.
@@ -64,12 +64,12 @@ namespace CMiX.Studio.Avalonia.Tree.Move
             return listPlace.Index - members.Count(member => ReferenceEquals(member.From, listPlace.List) && items.IndexOf(member.Item) < listPlace.Index);
         }
 
-        private static TreeRowKey HolderOf(TreeSlot slot)
+        private static TreeEntryKey HolderOf(TreeSlot slot)
         {
             if (slot.Position != DropPosition.Inside)
                 return slot.ShownTarget.Parent!;
 
-            return ReferenceEquals(slot.ShownTarget.Model, slot.ListPlace.List) ? slot.ShownTarget : new TreeRowKey(slot.ListPlace.List, slot.ShownTarget);
+            return ReferenceEquals(slot.ShownTarget.Model, slot.ListPlace.List) ? slot.ShownTarget : new TreeEntryKey(slot.ListPlace.List, slot.ShownTarget);
         }
     }
 }

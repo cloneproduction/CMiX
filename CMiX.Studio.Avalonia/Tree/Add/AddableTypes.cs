@@ -40,7 +40,7 @@ namespace CMiX.Studio.Avalonia.Tree.Add
                 .Where(interfaceType.IsAssignableFrom));
 
         // The modulators give one group for each category, in the order of ModulatorCategory. Other types give one group with no header.
-        // The value of a row is its type. The rows keep the order of the types.
+        // The value of an entry is its type. The entries keep the order of the types.
         public static IReadOnlyList<PickerGroup> GroupsOf(IReadOnlyList<Type> types)
         {
             if (types.Count == 0 || !types.All(typeof(IModulator).IsAssignableFrom))

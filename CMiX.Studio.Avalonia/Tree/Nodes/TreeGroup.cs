@@ -17,7 +17,7 @@ using CMiX.Studio.Avalonia.Tree.Kinds;
 
 namespace CMiX.Studio.Avalonia.Tree.Nodes
 {
-    // What the inspector shows for a group row. Each kind is its own type, so a data template picks its panel.
+    // What the inspector shows for a group entry. Each kind is its own type, so a data template picks its panel.
     public abstract class TreeGroup
     {
         protected TreeGroup(IControl owner, PrefabManager manager)

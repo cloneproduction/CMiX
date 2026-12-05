@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views.Keyboard;
 using CMiX.Studio.Avalonia.Views.Menus;
@@ -40,14 +40,14 @@ namespace CMiX.Studio.Avalonia.Views.Panels
                 IsTextBoxFocused = () => Context.State.IsTextBoxFocused,
                 IsFocusInOtherPanel = () => Context.State.IsFocusInOtherPanel,
                 IsPanelFocused = () => Context.State.IsPanelFocused,
-                ToggleDragRow = () => Context.Part<TreeDragSession>().ToggleNearCard(),
+                ToggleDragEntry = () => Context.Part<TreeDragSession>().ToggleNearCard(),
                 CancelDrag = CancelDrag,
-                CloseRowsInView = CloseRowsInView,
+                CloseEntriesInView = CloseEntriesInView,
                 AddAtTarget = () => Requests.AddAtTarget(),
                 OpenMenuAtTarget = () => Requests.OpenMenuAtTarget(),
                 CollapseOthers = () => Requests.CollapseOthers(),
                 FocusTree = () => Requests.FocusTree(),
-                RevealRow = node => Requests.RevealRow(node),
+                RevealEntry = node => Requests.RevealEntry(node),
                 StartGrab = node => Requests.StartGrab(node),
                 StartRename = node => Requests.StartRename(node)
             };
@@ -60,8 +60,8 @@ namespace CMiX.Studio.Avalonia.Views.Panels
             Context.Part<TreeGrab>().Cancel();
         }
 
-        private void CloseRowsInView(TreeNode? node, Func<IReadOnlyList<TreeNode>> close) =>
-            Requests.CloseRowsInView(node, close);
+        private void CloseEntriesInView(TreeNode? node, Func<IReadOnlyList<TreeNode>> close) =>
+            Requests.CloseEntriesInView(node, close);
 
         internal TreeContext Context { get; }
 

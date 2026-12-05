@@ -11,7 +11,7 @@ using Entity = CMiX.Core.Compositing.Entity;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree
 {
-    // The set of selected rows of the tree, read and changed through the model.
+    // The set of selected entries of the tree, read and changed through the model.
     public class ProjectTreeSelectionSetTests
     {
         private readonly Scene scene = CreateScene([2], AddEntities);
@@ -44,7 +44,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         }
 
         [Fact]
-        public void AddToSelection_ARow_ShowsTheNewSetOnce()
+        public void AddToSelection_AnEntry_ShowsTheNewSetOnce()
         {
             Tree.SelectByClick(EntityAt(0));
             var counts = CountsOfSelectedNodes();
@@ -56,7 +56,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         }
 
         [Fact]
-        public void SelectByClick_ARowOfASet_LeavesOnlyThatRow()
+        public void SelectByClick_AnEntryOfASet_LeavesOnlyThatEntry()
         {
             Tree.SelectByClick(EntityAt(0));
             Tree.AddToSelection(EntityAt(2));
@@ -67,7 +67,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         }
 
         [Fact]
-        public void AddOrRemoveFromSelection_ARowTwice_AddsItAndTakesItOut()
+        public void AddOrRemoveFromSelection_AnEntryTwice_AddsItAndTakesItOut()
         {
             Tree.SelectByClick(EntityAt(0));
 
@@ -80,7 +80,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         }
 
         [Fact]
-        public void IsOneOfSeveralSelected_ARowOfASetAndTheOnlySelectedRow_IsTrueOnlyInTheSet()
+        public void IsOneOfSeveralSelected_AnEntryOfASetAndTheOnlySelectedEntry_IsTrueOnlyInTheSet()
         {
             Tree.SelectByClick(EntityAt(0));
             var alone = Tree.IsOneOfSeveralSelected(EntityAt(0));
@@ -123,7 +123,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
 
             var nodes = snapshot.VisibleNodes();
 
-            Assert.Equal(snapshot.VisibleRows().Select(row => row.Node), nodes);
+            Assert.Equal(snapshot.VisibleEntries().Select(entry => entry.Node), nodes);
             Assert.DoesNotContain(EntityAt(0), nodes);
             Assert.Contains(scene.LayerNodeOfA(1), nodes);
         }

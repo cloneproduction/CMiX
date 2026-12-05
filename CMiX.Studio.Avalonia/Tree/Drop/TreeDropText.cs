@@ -34,7 +34,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
             if (source.Item is not Layer)
             {
                 var toLayer = (target.Item is Layer ? target : target.Item == null ? target.Parent : target.Parent?.Parent)?.Header ?? string.Empty;
-                var fromComposition = TreeRowOrder.CompositionOf(source)?.Header ?? string.Empty;
+                var fromComposition = TreeEntryOrder.CompositionOf(source)?.Header ?? string.Empty;
                 var layers = string.Join(", ", blocking.Select(layer => $"\"{layer.PrefabService.Name.Value}\""));
 
                 return $"Cannot move \"{source.Header}\" to \"{toLayer}\".\n"
@@ -44,8 +44,8 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
             }
 
             var layer = source.Header;
-            var from = TreeRowOrder.CompositionOf(source)?.Header ?? string.Empty;
-            var to = TreeRowOrder.CompositionOf(target)?.Header ?? string.Empty;
+            var from = TreeEntryOrder.CompositionOf(source)?.Header ?? string.Empty;
+            var to = TreeEntryOrder.CompositionOf(target)?.Header ?? string.Empty;
             var names = string.Join(", ", blocking.Select(item => item.PrefabService.Name.Value));
 
             return $"Cannot move \"{layer}\" to \"{to}\".\n"

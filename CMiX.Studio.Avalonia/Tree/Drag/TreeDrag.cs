@@ -5,20 +5,20 @@ using System;
 using System.Collections.Generic;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Move;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Tree.Drag
 {
-    // One drag of a row or of a block of the tree: the candidates of the live tree and the one that the pointer picks.
+    // One drag of an entry or of a block of the tree: the candidates of the live tree and the one that the pointer picks.
     public sealed class TreeDrag
     {
         private readonly TreeCandidates candidates;
         private readonly TreePick pick;
 
-        private TreeLiveRows liveRows = TreeLiveRows.Of(new TreeSnapshot(Array.Empty<TreeRow>()));
+        private TreeLiveEntries liveEntries = TreeLiveEntries.Of(new TreeSnapshot(Array.Empty<TreeEntry>()));
         private TreeBlock? block;
-        private TreeRow? source;
+        private TreeEntry? source;
         private IReadOnlyList<TreeCandidate> made = Array.Empty<TreeCandidate>();
         private TreeLight? light;
 
@@ -30,7 +30,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drag
             Press = press;
         }
 
-        // The pressed row and the selected rows that go with it, with the candidates of the live tree.
+        // The pressed entry and the selected entries that go with it, with the candidates of the live tree.
         public static TreeDrag Start(ProjectTree tree, TreeNode pressed, TreePress press, TreePick pick, TreeSizes sizes)
         {
             var service = tree.DropRules;
@@ -49,17 +49,17 @@ namespace CMiX.Studio.Avalonia.Tree.Drag
 
         public IReadOnlyList<TreeCandidate> Candidates => made;
 
-        // Null before the first pick, and when no place takes the row.
+        // Null before the first pick, and when no place takes the entry.
         public TreeDragLook? Look { get; private set; }
 
         // A card that opens during the drag has new places, so the candidates are made again.
         public void MakeCandidates(TreeSnapshot snapshot)
         {
-            liveRows = TreeLiveRows.Of(snapshot);
-            block = Nodes.BlockIn(liveRows);
+            liveEntries = TreeLiveEntries.Of(snapshot);
+            block = Nodes.BlockIn(liveEntries);
             source = block?.Pressed;
             made = block != null ? candidates.Of(snapshot, block) : Array.Empty<TreeCandidate>();
-            light = source != null ? TreeBrightRows.Of(liveRows, source, made) : null;
+            light = source != null ? TreeBrightEntries.Of(liveEntries, source, made) : null;
         }
 
         // The look stays the same object while the pick does not change.
@@ -70,7 +70,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drag
 
             var picked = Look is { } shown ? pick.NearestOrCurrent(made, shown.Candidate, Press, pointer) : pick.Nearest(made, Press, pointer);
             if (!ReferenceEquals(picked, Look?.Candidate))
-                Look = TreeDragLook.Of(liveRows, block, picked, light);
+                Look = TreeDragLook.Of(liveEntries, block, picked, light);
 
             return Look;
         }
@@ -82,12 +82,12 @@ namespace CMiX.Studio.Avalonia.Tree.Drag
                 return Look = null;
 
             if (!ReferenceEquals(candidate, Look?.Candidate))
-                Look = TreeDragLook.Of(liveRows, block, candidate, light);
+                Look = TreeDragLook.Of(liveEntries, block, candidate, light);
 
             return Look;
         }
 
-        // The slot of the row itself: a drop there moves nothing.
+        // The slot of the entry itself: a drop there moves nothing.
         public bool IsAtItsOwnPlace() => Look is { } look && ReferenceEquals(look.Candidate.Slot.Target, Pressed);
     }
 }

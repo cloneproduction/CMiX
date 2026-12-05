@@ -6,7 +6,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Tree.Move
 {
-    // The line under the tree during a drag: where the row goes and what the grey rows mean.
+    // The line under the tree during a drag: where the entry goes and what the grey entries mean.
     public static class TreeDragNote
     {
         public static string Of(TreeDragLook look) => $"Move into {NameOf(look)}. Grey rows can not take it.";

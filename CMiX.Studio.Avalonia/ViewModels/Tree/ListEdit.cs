@@ -3,7 +3,7 @@
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree
 {
-    // The edits of an item in its list, for the tree and the row menu. Each edit is one undo step. A move keeps the selection.
+    // The edits of an item in its list, for the tree and the entry menu. Each edit is one undo step. A move keeps the selection.
     public static class ListEdit
     {
         public static bool CanMoveItemUp(TargetPlace place) => place.Index > 0;

@@ -3,68 +3,68 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Tree.Move
 {
     public sealed class TreeSnapshot
     {
-        public TreeSnapshot(IReadOnlyList<TreeRow> roots)
+        public TreeSnapshot(IReadOnlyList<TreeEntry> roots)
         {
             Roots = roots;
         }
 
-        public IReadOnlyList<TreeRow> Roots { get; }
+        public IReadOnlyList<TreeEntry> Roots { get; }
 
         public static TreeSnapshot Of(IEnumerable<TreeNode> roots) => Of(roots, TreeSearchFilter.None);
 
-        public static TreeSnapshot Of(IEnumerable<TreeNode> roots, TreeSearchFilter filter) => new(RowsOf(roots, 0, null, filter));
+        public static TreeSnapshot Of(IEnumerable<TreeNode> roots, TreeSearchFilter filter) => new(EntriesOf(roots, 0, null, filter));
 
-        public IReadOnlyList<TreeRow> VisibleRows()
+        public IReadOnlyList<TreeEntry> VisibleEntries()
         {
-            var rows = new List<TreeRow>();
-            AddVisibleRows(Roots, rows);
-            return rows;
+            var entries = new List<TreeEntry>();
+            CollectVisibleEntries(Roots, entries);
+            return entries;
         }
 
-        public IReadOnlyList<TreeNode> VisibleNodes() => VisibleRows().Select(row => row.Node).OfType<TreeNode>().ToArray();
+        public IReadOnlyList<TreeNode> VisibleNodes() => VisibleEntries().Select(entry => entry.Node).OfType<TreeNode>().ToArray();
 
-        // Also the rows under a closed card, in tree order.
-        public IReadOnlyList<TreeRow> AllRows()
+        // Also the entries under a closed card, in tree order.
+        public IReadOnlyList<TreeEntry> AllEntries()
         {
-            var rows = new List<TreeRow>();
-            AddAllRows(Roots, rows);
-            return rows;
+            var entries = new List<TreeEntry>();
+            CollectAllEntries(Roots, entries);
+            return entries;
         }
 
-        // Null when the node has no row in the snapshot.
-        public TreeRow? RowOf(TreeNode node) => AllRows().FirstOrDefault(row => ReferenceEquals(row.Node, node));
+        // Null when the node has no entry in the snapshot.
+        public TreeEntry? EntryOf(TreeNode node) => AllEntries().FirstOrDefault(entry => ReferenceEquals(entry.Node, node));
 
-        private static void AddAllRows(IEnumerable<TreeRow> nodes, List<TreeRow> rows)
+        private static void CollectAllEntries(IEnumerable<TreeEntry> nodes, List<TreeEntry> entries)
         {
-            foreach (var row in nodes)
+            foreach (var entry in nodes)
             {
-                rows.Add(row);
-                AddAllRows(row.Children, rows);
+                entries.Add(entry);
+                CollectAllEntries(entry.Children, entries);
             }
         }
 
-        private static void AddVisibleRows(IEnumerable<TreeRow> nodes, List<TreeRow> rows)
+        private static void CollectVisibleEntries(IEnumerable<TreeEntry> nodes, List<TreeEntry> entries)
         {
-            foreach (var row in nodes)
+            foreach (var entry in nodes)
             {
-                rows.Add(row);
-                if (row.IsExpanded)
-                    AddVisibleRows(row.Children, rows);
+                entries.Add(entry);
+                if (entry.IsExpanded)
+                    CollectVisibleEntries(entry.Children, entries);
             }
         }
 
-        private static IReadOnlyList<TreeRow> RowsOf(IEnumerable<TreeNode> nodes, int depth, TreeRowKey? parent, TreeSearchFilter filter) =>
-            nodes.Where(filter.Shows).Select(node => RowOf(node, depth, TreeRowKey.Of(node, parent), filter)).Where(row => row.IsShown).ToArray();
+        private static IReadOnlyList<TreeEntry> EntriesOf(IEnumerable<TreeNode> nodes, int depth, TreeEntryKey? parent, TreeSearchFilter filter) =>
+            nodes.Where(filter.Shows).Select(node => EntryOf(node, depth, TreeEntryKey.Of(node, parent), filter)).Where(entry => entry.IsShown).ToArray();
 
-        private static TreeRow RowOf(TreeNode node, int depth, TreeRowKey key, TreeSearchFilter filter) =>
-            new(key, node, depth, IsCard(node), node.Group != null, filter.ShowsOpen(node), RowsOf(node.Children, depth + 1, key, filter));
+        private static TreeEntry EntryOf(TreeNode node, int depth, TreeEntryKey key, TreeSearchFilter filter) =>
+            new(key, node, depth, IsCard(node), node.Group != null, filter.ShowsOpen(node), EntriesOf(node.Children, depth + 1, key, filter));
 
         private static bool IsCard(TreeNode node) => node.ChildManager != null || node.Children.Count > 0;
     }

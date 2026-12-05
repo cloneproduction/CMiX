@@ -74,7 +74,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
                 var colors = palette.ForListTree(node.Category!.Value, node.ComposableDepth);
 
                 Assert.Equal(colors.Inspected, ((global::Avalonia.Media.ISolidColorBrush)screen.Header.Background!).Color);
-                Assert.Equal(node.RowIconKey, screen.HeaderIcon.IconKey);
+                Assert.Equal(node.EntryIconKey, screen.HeaderIcon.IconKey);
                 if (tree.Rows.RowOf(node) is { } row)
                     Assert.Equal(row.IconKey, screen.HeaderIcon.IconKey);
             }
