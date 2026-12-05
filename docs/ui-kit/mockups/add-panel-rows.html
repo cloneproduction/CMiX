@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add panel rows</title>
+<!-- Mockup: the add panel of a slot (PanelAddTypes). Before: the types are equal boxes in one row.
+     After: a menu as the Add Modifier menu of Blender: a search box at the top, the categories as rows that open their list beside,
+     one level when the list is short. The switches drop the search box and put the categories as groups in one level. It links the kit and copies nothing. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../tokens.js"></script>
+<script src="../icons.js"></script>
+<script src="../cmix.js"></script>
+<style>
+    body { margin: 0; padding: 24px; background: #000; display: flex; flex-direction: column; gap: 24px; font-size: 12px; }
+    h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--ActiveText); }
+    .switches { display: flex; gap: 16px; color: var(--Text); flex-wrap: wrap; }
+    .switches label { display: flex; gap: 4px; align-items: center; }
+    .cases { display: flex; gap: 32px; align-items: flex-start; }
+    .case { display: flex; flex-direction: column; gap: 1px; width: 280px; }
+    .case.long { width: 320px; }
+    .case > .ToggleButton { align-self: stretch; justify-content: flex-start; }
+
+    .boxes { display: flex; gap: var(--SpacingStitched, -1px); }
+    .boxes > .Button { flex: 1 1 0; min-width: 0; justify-content: center; overflow: hidden; }
+    .boxes.wrap { flex-wrap: wrap; row-gap: 1px; }
+    .boxes.wrap > .Button { flex: 1 1 28%; }
+
+    .menu { position: relative; min-width: 100%; }
+    .menu > .TextBoxSearch, .menu > .group { grid-column: 1 / -1; }
+    .menu .category.open { background: var(--RowHoverBrush); }
+    .menu .TextBoxSearch { margin-bottom: var(--SpacingXS, 4px); }
+    .menu .MenuItemContext .AppIcon { color: var(--k); fill: var(--k); }
+    .menu .group { display: none; align-items: center; gap: var(--SpacingIcon, 6px); height: var(--ControlHeightSM, 20px); padding: var(--PaddingControlTight, 0 4px); color: var(--TreeTextRest); opacity: .7; }
+    .k-modifier { --k: var(--CategoryModifier, var(--AccentPrimary)); }
+    .k-texture { --k: var(--CategoryTexture, var(--AccentPrimary)); }
+
+    .after.no-search .TextBoxSearch { display: none; }
+    .after.flat .menu .category { display: none; }
+    .after.flat .menu .group { display: flex; }
+    .after.flat .menu .flat { display: grid; }
+    .menu .flat { display: none; }
+</style>
+</head>
+<body class="cmix">
+<section class="before">
+  <h2>Before</h2>
+  <div class="cases" data-before></div>
+</section>
+<section class="after" id="after">
+  <h2>After</h2>
+  <div class="switches">
+    <label><input type="checkbox" data-c="no-search"> no search box</label>
+    <label><input type="checkbox" data-c="flat"> categories as groups in one level</label>
+  </div>
+  <div class="cases" data-after></div>
+</section>
+<script>
+    var filters = ['Blur', 'Threshold', 'Displace', 'Blend'];
+    var modifiers = [['Transform', ['Transform', 'Scale', 'Rotate', 'Translate']], ['Look', ['Color', 'Visibility', 'Material']], ['Text', ['Split', 'Case', 'Trim']]];
+
+    function toggle(caption) { return '<button class="ToggleButton checked"><i class="AppIcon" data-icon-key="Add"></i>' + caption + '</button>'; }
+    function frame(inner) { return '<div class="DropdownFrame">' + inner + '</div>'; }
+    function boxes(names, cls) { return '<div class="boxes ' + cls + '">' + names.map(function (n) { return '<button class="Button">' + n + '</button>'; }).join('') + '</div>'; }
+    function item(name, key, cls) { return '<div class="MenuItemContext ' + (cls || '') + '" data-icon-key="' + key + '">' + name + '</div>'; }
+    function category(name, names, key, open) {
+        return '<div class="MenuItemContext category' + (open ? ' open' : '') + '">' + name + '<div class="items">' + names.map(function (n) { return item(n, key); }).join('') + '</div></div>';
+    }
+    function group(name) { return '<div class="group"><span>' + name + '</span></div>'; }
+
+    var beforeShort = '<div class="case short">' + toggle('Add Filter') + frame(boxes(filters, '')) + '</div>';
+    var beforeLong = '<div class="case long">' + toggle('Add Modifier') + frame(boxes([].concat.apply([], modifiers.map(function (g) { return g[1]; })), 'wrap')) + '</div>';
+    document.querySelector('[data-before]').innerHTML = beforeShort + beforeLong;
+
+    var afterShort = '<div class="case short k-texture">' + toggle('Add Filter') + '<div class="MenuPanel menu"><div class="TextBoxSearch"></div>'
+        + filters.map(function (n) { return item(n, 'Filter'); }).join('') + '</div></div>';
+    var afterLong = '<div class="case long k-modifier">' + toggle('Add Modifier') + '<div class="MenuPanel menu"><div class="TextBoxSearch"></div>'
+        + modifiers.map(function (g, i) { return category(g[0], g[1], 'Modifier', i === 0) + group(g[0]) + g[1].map(function (n) { return item(n, 'Modifier', 'flat'); }).join(''); }).join('') + '</div></div>';
+    document.querySelector('[data-after]').innerHTML = afterShort + afterLong;
+
+    document.querySelectorAll('[data-c]').forEach(function (c) {
+        c.addEventListener('change', function () { document.getElementById('after').classList.toggle(c.getAttribute('data-c'), c.checked); });
+    });
+</script>
+</body>
+</html>
