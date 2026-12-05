@@ -2,13 +2,13 @@
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Sources;
-using CMiX.Studio.Avalonia.Adapters;
+using CMiX.Studio.Avalonia.Editing;
 using CMiX.Studio.Avalonia.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Studio.Avalonia.Tests.Support;
 
-namespace CMiX.Studio.Avalonia.Tests.Adapters
+namespace CMiX.Studio.Avalonia.Tests.Editing
 {
     // Covers the drop index math of ManagerReorder exhaustively over a five item list,
     // which is the D6 blind spot of the post parity audit. The audit reported finding A10, an

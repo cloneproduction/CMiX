@@ -6,7 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Colors;
-using CMiX.Studio.Avalonia.Adapters;
+using CMiX.Studio.Avalonia.Editing;
 
 namespace CMiX.Studio.Avalonia.Views.Controls.Texture
 {

@@ -8,7 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CMiX.UI.Drag;
 
-namespace CMiX.Studio.Avalonia.Adapters
+namespace CMiX.Studio.Avalonia.Editing
 {
     public partial class ManagerReorder : ObservableObject, IManagerReorder, IReorderTarget
     {

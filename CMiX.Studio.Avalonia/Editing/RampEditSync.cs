@@ -12,7 +12,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CoreRamp = CMiX.Core.Colors.Ramp;
 using CoreRampStop = CMiX.Core.Colors.RampStop;
 
-namespace CMiX.Studio.Avalonia.Adapters
+namespace CMiX.Studio.Avalonia.Editing
 {
     // Keeps the ramp of the editor and the Core ramp value the same, in both directions.
     // An edit that gives equal stops writes nothing: the value drops an equal ramp, and the editor drops equal stops.

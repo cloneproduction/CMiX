@@ -192,7 +192,7 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
 - `Session`: the running project: load, save, unsaved changes.
 - `FileDrop`: the files that the user drops from disk: the rules of the tree (`TreeFileDropRules`) and the drop behaviors. The rules of a path (`PathDropRules`) are in `CMiX.Core/Assets`.
 - `ViewModels`: the classes that a view binds.
-- `Adapters`: the types that give a Core object to CMiX.UI: `ManagerReorder`, `RampEditSync`, `StrokeUndoScope`, `ValueDragOfEditor`.
+- `Editing`: the types that join an edit of a CMiX.UI control to Core: the undo scope of a stroke (`StrokeUndoScope`), the ramp sync (`RampEditSync`), the value drag of an editor (`ValueDragOfEditor`), the reorder of a manager (`ManagerReorder`).
 - `Views`: the controls and the code that reads the visual tree. The sync views are in `Views/Sync`.
   `EnumValues` holds the lists of enum values for the combo boxes (`x:Static`).
   A behavior is next to the views it serves: the parts of `PanelProjectTree` are in `Views/Tree/Input`,

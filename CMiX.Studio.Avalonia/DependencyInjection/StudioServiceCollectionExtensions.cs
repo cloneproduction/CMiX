@@ -5,7 +5,7 @@ using System.IO;
 using CMiX.Core.Assets;
 using CMiX.Core.Networking;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Studio.Avalonia.Adapters;
+using CMiX.Studio.Avalonia.Editing;
 using CMiX.Studio.Avalonia.FileDrop;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Prompts;

@@ -10,10 +10,10 @@ using CMiX.Core.Colors;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Studio.Avalonia.Adapters;
+using CMiX.Studio.Avalonia.Editing;
 using CMiX.Studio.Avalonia.Tests.Support;
 
-namespace CMiX.Studio.Avalonia.Tests.Adapters
+namespace CMiX.Studio.Avalonia.Tests.Editing
 {
     public class RampEditSyncTests
     {
