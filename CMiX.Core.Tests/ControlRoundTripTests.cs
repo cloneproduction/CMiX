@@ -1,6 +1,7 @@
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering;
+using CMiX.Core.Texturing.Filters;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Core.Tests.Support;
@@ -67,6 +68,17 @@ namespace CMiX.Core.Tests
                     $"{path} was {value.Value} before the save and {after[path].Value} after the load.");
                 Assert.True(value.ID == after[path].ID, $"{path} has another ID after the load.");
             }
+        }
+
+        [Fact]
+        public void FromModel_WithAPresetName_KeepsIt()
+        {
+            var model = (MosaicModel)CreateFactory().Create(typeof(Mosaic)).ToModel();
+            model.PresetName = "X";
+
+            var loaded = (MosaicModel)CreateFactory().Create(model).ToModel();
+
+            Assert.Equal("X", loaded.PresetName);
         }
     }
 }

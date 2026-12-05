@@ -12,6 +12,7 @@ namespace CMiX.Core.Texturing.Filters
         public Guid ID { get; set; } = Guid.NewGuid();
         public PrefabServiceModel PrefabService { get; set; } = new();
         public BlendModel Blend { get; set; } = new();
+        public string PresetName { get; set; }
         public ModulatableValueModel<float> Height { get; set; } = ModulatableValueModel<float>.Of("Height", 0.85f);
         public ModulatableValueModel<float> DotTolerance { get; set; } = ModulatableValueModel<float>.Of("Dot Tolerance", 0.36f);
         public ModulatableValueModel<float> RayJitter { get; set; } = ModulatableValueModel<float>.Of("Ray Jitter", 0.0f);

@@ -15,6 +15,7 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValueModel<int> Divisions { get; set; } = new(2);
         public GenericValueModel<int> Iterations { get; set; } = new(2);
         public BlendModel Blend { get; set; } = new();
+        public string PresetName { get; set; }
         public ModulatableValueModel<float> IterationZoom { get; set; } = ModulatableValueModel<float>.Of("Iteration Zoom", 0.0f);
         public ModulatableValueModel<float> Rotation { get; set; } = ModulatableValueModel<float>.Of("Rotation", 0.0f);
         public ModulatableValueModel<float> Zoom { get; set; } = ModulatableValueModel<float>.Of("Zoom", 0.5f);

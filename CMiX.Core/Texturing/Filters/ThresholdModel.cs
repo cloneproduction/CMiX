@@ -16,6 +16,7 @@ namespace CMiX.Core.Texturing.Filters
         public PrefabServiceModel PrefabService { get; set; } = new();
         public GenericValueModel<Read> Read { get; set; } = new(Shaders.Read.Luma);
         public BlendModel Blend { get; set; } = new();
+        public string PresetName { get; set; }
         public ModulatableValueModel<float> Low { get; set; } = ModulatableValueModel<float>.Of("Low", 0.5f);
         public ModulatableValueModel<float> High { get; set; } = ModulatableValueModel<float>.Of("High", 2.0f);
         public ModulatableValueModel<float> Softness { get; set; } = ModulatableValueModel<float>.Of("Softness", 0.0f);

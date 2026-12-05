@@ -13,6 +13,8 @@ namespace CMiX.Core.Texturing.Filters
         Guid ID { get; set; }
         PrefabServiceModel PrefabService { get; set; }
         BlendModel Blend { get; set; }
+        // The name of the preset that the filter was applied from. Null when there is none.
+        string PresetName { get; set; }
         PrefabManagerModel ModulatorManager { get; set; }
     }
 }

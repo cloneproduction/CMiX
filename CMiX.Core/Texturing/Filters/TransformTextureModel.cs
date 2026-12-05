@@ -14,6 +14,7 @@ namespace CMiX.Core.Texturing.Filters
         public PrefabServiceModel PrefabService { get; set; } = new();
         public SamplerStateModel SamplerState { get; set; } = new();
         public BlendModel Blend { get; set; } = new();
+        public string PresetName { get; set; }
         public ModulatableValueModel<float> Rotation { get; set; } = ModulatableValueModel<float>.Of("Rotation", 0.0f);
         public ModulatableValueModel<float> Uniform { get; set; } = ModulatableValueModel<float>.Of("Uniform", 1.0f);
         public ModulatableVector2Model Location { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);

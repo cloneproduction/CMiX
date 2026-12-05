@@ -36,6 +36,7 @@ namespace CMiX.Core.Texturing.Filters
 
         public PrefabService PrefabService { get; set; }
         public Blend Blend { get; set; }
+        public string PresetName { get; set; }
         public ModulatorHost Modulators { get; }
         public PrefabManager ModulatorManager => Modulators.Manager;
 
@@ -52,6 +53,7 @@ namespace CMiX.Core.Texturing.Filters
             model.ID = ID;
             model.PrefabService = (PrefabServiceModel)PrefabService.ToModel();
             model.Blend = (BlendModel)Blend.ToModel();
+            model.PresetName = PresetName;
             model.ModulatorManager = (PrefabManagerModel)ModulatorManager.ToModel();
         }
 
@@ -60,6 +62,7 @@ namespace CMiX.Core.Texturing.Filters
             ID = model.ID;
             PrefabService.FromModel(model.PrefabService);
             Blend.FromModel(model.Blend);
+            PresetName = model.PresetName;
 
             // The subclass makes its own bindables after the base constructor runs.
             Modulators.Add(Bindables);
