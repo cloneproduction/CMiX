@@ -9,6 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using CMiX.UI.Popups.Placement;
 using CMiX.UI.VisualTree;
@@ -140,10 +141,12 @@ namespace CMiX.UI.Popups.Input
             e.Handled = true;
         }
 
-        // The window of a popup. A popup of a context menu or a flyout is not in the tree of a window: its target or its content tells.
+        // The window of a popup. A popup of a context menu or a flyout is not in the tree of a window: its target, its content or its
+        // logical parent tells. Avalonia opens a popup without a target at its logical parent.
         internal static TopLevel? WindowOf(Popup popup) =>
             WindowOf(TopLevel.GetTopLevel(popup) ?? (popup.PlacementTarget is { } target ? TopLevel.GetTopLevel(target) : null)
-                ?? (popup.Child is { } child ? TopLevel.GetTopLevel(child) : null));
+                ?? (popup.Child is { } child ? TopLevel.GetTopLevel(child) : null)
+                ?? (popup.FindLogicalAncestorOfType<Control>() is { } parent ? TopLevel.GetTopLevel(parent) : null));
 
         // The window under a top level: the top level itself, or the window that opened a popup, through every popup of the chain.
         // Only the popups of the window that got the press count, so a popup of a window that closed does not.
