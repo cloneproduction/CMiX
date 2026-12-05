@@ -734,7 +734,7 @@ A press on the entry of a submenu, or on the entry that a flyout opens beside (t
 
 ### Move a menu by its title
 
-A popup that opens `UnderCursor` and has a title moves by a drag of its title, as a window does. `PopupMove` holds this rule. The application installs it once. Its handlers sit on `PopupSurface`, the control that holds the title. A move past `DragStartRules.Distance` starts the drag. Then the title holds the pointer and the open submenus close. `PopupMove` calls `PopupAnchoring.MoveBy` in device independent pixels. The card stays inside the working area of the screen, as it does on open. A click on the title does nothing. `Close` clears the move, so the next open is at the cursor. `PopupMoveTests` keeps the contract.
+A popup that opens `UnderCursor` and has a title moves by a drag of its title, as a window does. `PopupMove` holds this rule. The application installs it once. Its handlers sit on `PopupSurface`, the control that holds the title. A move past `DragStartRules.Distance` starts the drag. Then the title holds the pointer and the open submenus close. `PopupMove` calls `MoveBy` of the `PopupSession` of the popup, in device independent pixels. The card stays inside the working area of the screen, as it does on open. A click on the title does nothing. `Close` clears the move, so the next open is at the cursor. `PopupMoveTests` keeps the contract.
 
 ### Test a press on a popup
 
