@@ -182,7 +182,8 @@ namespace CMiX.Studio.Avalonia.Views.Menus
                 kind = EntryMenuKind.Slot;
 
             Duplicate();
-            if (_card != null && kind is EntryMenuKind.Slot or EntryMenuKind.Composable)
+            // Only a filter card has presets. The menu is built once the card has its item.
+            if (_card is { DataContext: TextureFilterBase } && kind is EntryMenuKind.Slot or EntryMenuKind.Composable)
                 SavePreset(_card);
             Rename();
             Line();
