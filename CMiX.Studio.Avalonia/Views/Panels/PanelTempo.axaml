@@ -59,25 +59,21 @@
             <!-- The source and its settings. -->
             <ui:DockPanelPositioned x:Name="sourceGroup">
 
-                <Panel DockPanel.Dock="Right">
-                    <ToggleButton
-                        x:Name="sourceSettingsToggle"
-                        Width="{DynamicResource ControlHeightMD}"
-                        Height="{DynamicResource ControlHeightMD}"
-                        ui:ToggleButtonWheel.IsSteppable="False"
-                        IsVisible="{Binding SelectedSource.State, Converter={x:Static conv:ObjectConverters.IsNotNull}}"
-                        Theme="{DynamicResource ToggleButtonIconBoxed}"
-                        ToolTip.Tip="Settings of the clock source">
-                        <ui:AppIcon IconKey="Settings" />
-                    </ToggleButton>
-                    <Popup
-                        ui:PopupAnchoring.Alignment="End"
-                        ui:TogglePopup.Toggle="{Binding ElementName=sourceSettingsToggle}">
-                        <ui:PopupFrame>
-                            <Panels:PanelClockSourceSettings />
-                        </ui:PopupFrame>
-                    </Popup>
-                </Panel>
+                <ui:ToggleButtonPopup
+                    x:Name="sourceSettingsToggle"
+                    Width="{DynamicResource ControlHeightMD}"
+                    Height="{DynamicResource ControlHeightMD}"
+                    ui:PopupAnchoring.Alignment="End"
+                    ui:PopupWidth.MatchesButton="False"
+                    DockPanel.Dock="Right"
+                    IsVisible="{Binding SelectedSource.State, Converter={x:Static conv:ObjectConverters.IsNotNull}}"
+                    Theme="{DynamicResource ToggleButtonIconBoxed}"
+                    ToolTip.Tip="Settings of the clock source">
+                    <ui:AppIcon IconKey="Settings" />
+                    <ui:ToggleButtonPopup.PopupContent>
+                        <Panels:PanelClockSourceSettings ui:EditCycle.IsLoop="True" />
+                    </ui:ToggleButtonPopup.PopupContent>
+                </ui:ToggleButtonPopup>
 
                 <ui:ComboBoxCMiX
                     ItemsSource="{Binding Sources}"

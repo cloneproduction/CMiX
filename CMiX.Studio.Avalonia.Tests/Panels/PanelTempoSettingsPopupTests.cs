@@ -13,6 +13,7 @@ using CMiX.Studio.Avalonia.Views.Panels;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Popups;
 using CMiX.UI.Positioning;
+using CMiX.UI.Values;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Panels
@@ -40,7 +41,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             toggle.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
 
-            var popup = ((Control)toggle.Parent!).GetLogicalDescendants().OfType<Popup>().Single();
+            var popup = toggle.GetLogicalDescendants().OfType<Popup>().Single();
             return (toggle, popup, popup.Child!.GetVisualDescendants().OfType<PopupSurface>().First());
         }
 
@@ -65,6 +66,15 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             var (_, _, surface) = ShowOpen(20);
 
             Assert.Equal((double)Application.Current!.FindResource("PopupMinWidth")!, CardOf(surface).Bounds.Width);
+        }
+
+        [AvaloniaFact]
+        public void Open_TheSettings_AreATabLoopInADropdownFrame()
+        {
+            var (_, popup, surface) = ShowOpen(20);
+
+            Assert.IsType<DropdownFrame>(popup.Child);
+            Assert.True(EditCycle.GetIsLoop(surface.GetVisualDescendants().OfType<PanelClockSourceSettings>().Single()));
         }
 
         [AvaloniaFact]

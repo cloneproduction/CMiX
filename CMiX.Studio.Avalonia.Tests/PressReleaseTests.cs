@@ -377,7 +377,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var toggle = view.FindControl<ToggleButton>("sourceSettingsToggle")!;
             toggle.IsVisible = true;
             window.Settle();
-            var popup = ((Control)toggle.Parent!).GetLogicalDescendants().OfType<Popup>().Single();
+            var popup = toggle.GetLogicalDescendants().OfType<Popup>().Single();
 
             return new Shown { Window = window, Opener = toggle, IsOpen = () => popup.IsOpen };
         }
