@@ -4,19 +4,25 @@ using CMiX.Studio.Avalonia.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // Every menu and flyout in the AXAML must use a shared popup theme. A new popup must not get its own look.
+    // A menu takes the CMiX theme of its type, so no view names a menu theme. A new popup must not get its own look.
     public class PopupThemeGuardTests
     {
         private static readonly Regex Comment = new("<!--.*?-->", RegexOptions.Singleline);
 
-        // Opening tags only. The lookahead skips property elements such as ContextMenu.Items.
-        private static readonly Regex Tag = new(@"<(ContextMenu|Flyout|MenuFlyout)(?![.\w])((?:""[^""]*""|[^>""])*)>");
+        // Opening tags only. The lookahead skips property elements such as ContextMenu.Items and the tag MenuItem.
+        private static readonly Regex Tag = new(@"<(ContextMenu|Menu|Flyout|MenuFlyout)(?![.\w])((?:""[^""]*""|[^>""])*)>");
 
-        // A menu flyout uses MenuFlyoutPresenterDefault. A flyout whose content has its own frame uses FlyoutPresenterCard.
-        private static readonly Regex FlyoutPresenterTheme = new(@"FlyoutPresenterTheme\s*=\s*""[^""]*(MenuFlyoutPresenterDefault|FlyoutPresenterCard)[^""]*""");
+        // The attribute Theme, not ItemContainerTheme or FlyoutPresenterTheme.
+        private static readonly Regex OwnTheme = new(@"(?<![\w.])Theme\s*=");
+
+        // A flyout whose content has its own frame uses FlyoutPresenterCard.
+        private static readonly Regex FlyoutPresenterCard = new(@"FlyoutPresenterTheme\s*=\s*""[^""]*FlyoutPresenterCard[^""]*""");
+
+        // The keys of the menu themes before they became the themes of their types.
+        private static readonly Regex MenuThemeKey = new(@"\b(ContextMenuDefault|MenuDefault|MenuFlyoutPresenterDefault)\b");
 
         [Fact]
-        public void Scan_EveryContextMenuAndFlyoutInTheAxaml_UsesASharedPopupTheme()
+        public void Scan_EveryMenuAndFlyoutInTheAxaml_TakesTheThemeOfItsType()
         {
             var violations = new List<string>();
             var tagCount = 0;
@@ -31,16 +37,37 @@ namespace CMiX.Studio.Avalonia.Tests
                     var name = match.Groups[1].Value;
                     var attributes = match.Groups[2].Value;
 
-                    var shared = name == "ContextMenu"
-                        ? attributes.Contains("ContextMenuDefault")
-                        : FlyoutPresenterTheme.IsMatch(attributes);
-                    if (!shared)
-                        violations.Add($"{SourceTree.Relative(file)}: {name} has no shared popup theme");
+                    if (name == "Flyout")
+                    {
+                        if (!FlyoutPresenterCard.IsMatch(attributes))
+                            violations.Add($"{SourceTree.Relative(file)}: Flyout has no FlyoutPresenterCard");
+                    }
+                    else if (name == "MenuFlyout")
+                    {
+                        if (attributes.Contains("FlyoutPresenterTheme"))
+                            violations.Add($"{SourceTree.Relative(file)}: MenuFlyout names a presenter theme");
+                    }
+                    else if (OwnTheme.IsMatch(attributes))
+                    {
+                        violations.Add($"{SourceTree.Relative(file)}: {name} names a theme");
+                    }
                 }
             }
 
-            // The AXAML has two menu flyouts, the modulator assign menu and Resolve Sync, and the About card. The menus of the editors, the color selector too, are built in code (ValueMenu).
-            Assert.True(tagCount >= 2, $"The scan found only {tagCount} tags. The scan is broken.");
+            // The AXAML has the menu bar, two menu flyouts (the modulator assign menu and Resolve Sync) and the About card.
+            // The menus of the editors, the color selector too, are built in code (ValueMenu).
+            Assert.True(tagCount >= 4, $"The scan found only {tagCount} tags. The scan is broken.");
+            Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
+        }
+
+        [Fact]
+        public void Scan_TheAxamlAndTheCSharp_NameNoMenuThemeKey()
+        {
+            var violations = SourceTree.AxamlFiles().Concat(SourceTree.CSharpFiles())
+                .Where(file => MenuThemeKey.IsMatch(File.ReadAllText(file)))
+                .Select(SourceTree.Relative)
+                .ToList();
+
             Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
         }
     }

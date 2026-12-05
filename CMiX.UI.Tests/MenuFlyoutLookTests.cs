@@ -39,7 +39,6 @@ namespace CMiX.UI.Tests
         {
             var flyout = new MenuFlyout
             {
-                FlyoutPresenterTheme = Tokens.Theme("MenuFlyoutPresenterDefault"),
                 ItemContainerTheme = ChoiceRowTheme(),
                 ItemsSource = choices,
             };

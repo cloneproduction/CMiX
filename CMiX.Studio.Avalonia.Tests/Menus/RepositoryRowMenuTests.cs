@@ -146,7 +146,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
 
             OpenMenu(row);
 
-            Assert.Same(Application.Current!.FindResource("ContextMenuDefault"), MenuOf(row)!.Theme);
+            MenuLook.AssertHasTheCMiXLook(MenuOf(row)!);
         }
 
         [AvaloniaTheory]

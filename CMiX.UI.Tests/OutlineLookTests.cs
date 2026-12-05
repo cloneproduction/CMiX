@@ -327,7 +327,6 @@ namespace CMiX.UI.Tests
 
             var menu = new ContextMenu
             {
-                Theme = Tokens.Theme("ContextMenuDefault"),
                 ItemsSource = new[] { new MenuItem { Header = "A" }, new MenuItem { Header = "-" }, new MenuItem { Header = "B" } },
             };
             var owner = new Border { Width = 200, Height = 30, ContextMenu = menu };

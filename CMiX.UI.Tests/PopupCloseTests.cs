@@ -299,7 +299,6 @@ namespace CMiX.UI.Tests
             var addRow = new MenuItem { Header = "Add" };
             var menu = new ContextMenu
             {
-                Theme = (ControlTheme)Application.Current!.FindResource("ContextMenuDefault")!,
                 ItemsSource = new[] { addRow, new MenuItem { Header = "Rename" } },
             };
             var owner = new Border { Width = 200, Height = 30, Background = Brushes.Gray, ContextMenu = menu, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
@@ -423,7 +422,6 @@ namespace CMiX.UI.Tests
             };
             var bar = new Menu
             {
-                Theme = Tokens.Theme("MenuDefault"),
                 ItemsSource = new object[] { file, edit },
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Top,

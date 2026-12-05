@@ -33,11 +33,7 @@ namespace CMiX.UI.Tests
         }
 
         // A menu with a row Rename and a row More. More opens a submenu with the rows Inner and Other.
-        private static ContextMenu NewMenu(MenuItem more) => new()
-        {
-            Theme = Tokens.Theme("ContextMenuDefault"),
-            ItemsSource = new object[] { new MenuItem { Header = "Rename" }, more },
-        };
+        private static ContextMenu NewMenu(MenuItem more) => new() { ItemsSource = new object[] { new MenuItem { Header = "Rename" }, more } };
 
         private static (MenuItem More, MenuItem Inner) NewRows()
         {

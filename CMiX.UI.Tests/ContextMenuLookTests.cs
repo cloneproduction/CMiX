@@ -21,15 +21,11 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The look of a menu with ContextMenuDefault: the card, the separator row,
+    // The look of a menu with no theme of its own: the card, the separator row,
     // the rows (shortcut, arrow, danger, disabled), the row of the arrow keys, the submenu and the inset.
     public class ContextMenuLookTests
     {
-        private static ContextMenu NewMenu(params object[] items) => new()
-        {
-            Theme = Tokens.Theme("ContextMenuDefault"),
-            ItemsSource = items,
-        };
+        private static ContextMenu NewMenu(params object[] items) => new() { ItemsSource = items };
 
         // Opens a menu with the rows on a small border.
         private static ContextMenu Open(params object[] items)

@@ -78,7 +78,7 @@
         </Style>
     </ControlTheme>
 
-    <ControlTheme x:Key="MenuDefault" TargetType="Menu">
+    <ControlTheme x:Key="{x:Type Menu}" TargetType="Menu">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         <Setter Property="ItemContainerTheme" Value="{StaticResource MenuItemTop}" />

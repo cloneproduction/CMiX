@@ -20,9 +20,7 @@
         Background="Transparent"
         BorderBrush="{DynamicResource SurfaceWindowBrush}"
         DockPanel.Dock="Top">
-        <Menu
-            HorizontalAlignment="Left"
-            Theme="{StaticResource MenuDefault}">
+        <Menu HorizontalAlignment="Left">
 
             <MenuItem
                 Header="File"

@@ -38,7 +38,7 @@ namespace CMiX.UI.Tests
         {
             var one = new MenuItem { Header = "One" };
             var more = new MenuItem { Header = "More", Items = { new MenuItem { Header = "Inner" } } };
-            var menu = new ContextMenu { Theme = Tokens.Theme("ContextMenuDefault"), ItemsSource = new object[] { one, more } };
+            var menu = new ContextMenu { ItemsSource = new object[] { one, more } };
             PopupTitle.SetText(menu, "Title");
             var owner = new Border { Background = Brushes.Transparent, ContextMenu = menu };
             var window = TestWindow.Show(owner, 1200, 600);

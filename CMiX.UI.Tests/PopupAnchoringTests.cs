@@ -636,7 +636,7 @@ namespace CMiX.UI.Tests
         public void Use_UnderCursorAMenuWithAVeryLongRow_StaysInPopupMaxWidthAndTrimsTheRow()
         {
             var row = new MenuItem { Header = string.Concat(Enumerable.Repeat("redis://user@a.very.long.host.name:6379 ", 10)) };
-            var menu = new ContextMenu { Theme = (ControlTheme)Application.Current!.FindResource("ContextMenuDefault")!, ItemsSource = new[] { row } };
+            var menu = new ContextMenu { ItemsSource = new[] { row } };
             var owner = new Border { Width = 200, Height = 30, ContextMenu = menu };
             TestWindow.Show(owner, 800, 400);
             PopupAnchoring.Use(menu, PopupPlace.UnderCursor, PopupAnchor.Point(new Point(400, 100), null));
@@ -655,7 +655,6 @@ namespace CMiX.UI.Tests
         {
             var menu = new ContextMenu
             {
-                Theme = (ControlTheme)Application.Current!.FindResource("ContextMenuDefault")!,
                 ItemsSource = new[] { new MenuItem { Header = "One" }, new MenuItem { Header = "Two" } },
             };
             var owner = new Border { Width = 200, Height = 30, ContextMenu = menu };

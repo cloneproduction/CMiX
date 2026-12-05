@@ -48,7 +48,6 @@
 
         <Button.Flyout>
             <MenuFlyout
-                FlyoutPresenterTheme="{StaticResource MenuFlyoutPresenterDefault}"
                 ItemContainerTheme="{StaticResource MenuItemModulatorOutput}"
                 ItemsSource="{Binding #buttonModulatorAssign.Rows.Items}"
                 ui:PopupAnchoring.Place="UnderButton"

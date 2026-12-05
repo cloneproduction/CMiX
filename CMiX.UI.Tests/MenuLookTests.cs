@@ -20,7 +20,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The main menu with MenuDefault and MenuItemTop: the dropdown is a PopupFrame with MenuItemContext rows on the card,
+    // The main menu with no theme of its own and MenuItemTop: the dropdown is a PopupFrame with MenuItemContext rows on the card,
     // hover and the arrow keys give a row the hover fill, the shortcut is readable on the fill, the open top item keeps the accent.
     public class MenuLookTests
     {
@@ -33,7 +33,7 @@ namespace CMiX.UI.Tests
                 Theme = Tokens.Theme("MenuItemTop"),
                 ItemsSource = rows,
             };
-            var menu = new Menu { Theme = Tokens.Theme("MenuDefault"), ItemsSource = new object[] { top } };
+            var menu = new Menu { ItemsSource = new object[] { top } };
             TestWindow.Show(menu, 500, 400);
             top.Open();
             Dispatcher.UIThread.RunJobs();
@@ -133,7 +133,6 @@ namespace CMiX.UI.Tests
             };
             var menu = new Menu
             {
-                Theme = Tokens.Theme("MenuDefault"),
                 ItemsSource = new object[] { file },
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Top,

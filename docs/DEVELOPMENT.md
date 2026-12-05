@@ -429,8 +429,6 @@ styles first, then what makes it different. `ButtonRounded`, `ToggleButtonInline
 `ToggleButtonExpanderIndented`.
 
 - No `Style` ending. The key is already a style.
-- `...Default` is the default theme of a popup or menu type: `ContextMenuDefault`,
-  `MenuFlyoutPresenterDefault`.
 - `...CMiX` is the default CMiX theme of a standard control whose bare name would be
   the Avalonia type name: `ListBoxItemCMiX`, `TabItemCMiX`, `GridSplitterCMiX`.
 - A part of a control starts with the type of the part, then the control: `ToggleButtonExpanderItem`, `ThumbSliderBrightness`.
@@ -662,12 +660,13 @@ Every menu and popup has one look. The control `PopupFrame` holds it: the dark c
 
 | Popup | Theme | Use |
 |---|---|---|
-| Context menu | `ContextMenuDefault` | `<ContextMenu Theme="{StaticResource ContextMenuDefault}">`. It opens `UnderCursor`. |
-| Menu popup | `MenuFlyoutPresenterDefault` | A `MenuFlyout` with this `FlyoutPresenterTheme`. |
+| Context menu | The theme of the type `ContextMenu` | A `<ContextMenu>` with no `Theme`. It opens `UnderCursor`. |
+| Menu bar | The theme of the type `Menu` | A `<Menu>` with no `Theme`. |
+| Menu popup | The theme of the type `MenuFlyoutPresenter` | A `MenuFlyout` with no `FlyoutPresenterTheme`. |
 
-The themes and `PopupFrame` are in CMiX.UI.
+The themes and `PopupFrame` are in CMiX.UI. `CMiXTheme` comes after the Avalonia theme in `App.axaml`, so its type themes win. No view names a menu theme: `PopupThemeGuardTests` keeps it so.
 
-`ContextMenuDefault` and `MenuFlyoutPresenterDefault` derive from the theme `MenuBasePanel`. A row is a `MenuItem` with the theme `MenuItemContext`. A row with the header `-` is a separator. A row with `IsChecked` has the accent background.
+The themes of the types `ContextMenu` and `MenuFlyoutPresenter` derive from the theme `MenuBasePanel`. A row is a `MenuItem` with the theme `MenuItemContext`. A row with the header `-` is a separator. A row with `IsChecked` has the accent background.
 
 A `MenuFlyout` whose rows come from a list needs one `ObservableCollection` that the code updates in place. A new `ItemsSource` does not refresh a menu that was shown before. `ButtonModulatorAssign` is an example.
 

@@ -8,9 +8,7 @@ using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Styling;
 using CMiX.UI.Popups;
-using CMiX.UI.Themes;
 
 namespace CMiX.UI.Menus
 {
@@ -100,8 +98,6 @@ namespace CMiX.UI.Menus
                     RequestRows();
                 }
             };
-            if (ThemeResource.Find<ControlTheme>(owner, "ContextMenuDefault") is { } controlTheme)
-                menu.Theme = controlTheme;
 
             return menu;
         }

@@ -383,7 +383,9 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, rows, _) = ShowRows(1);
 
-            Assert.Same(Application.Current!.FindResource("ContextMenuDefault"), rows[0].ContextMenu!.Theme);
+            OpenMenu(rows[0]);
+
+            MenuLook.AssertHasTheCMiXLook(rows[0].ContextMenu!);
         }
 
         [AvaloniaFact]
