@@ -149,7 +149,7 @@ There are two selections, and they are linked.
 - **The selection of a list.** `ManagerData.SelectedItem`. Each `PrefabManager` has one. It is saved in the file (`ManagerDataModel.SelectedIndex`), it is sent (`MessageSelectItem`), and it is an undo step (`SelectItemUndoCommand`). The VL patches read `SelectedIndex` and `SelectedItem`.
 - **The selection of the tree.** `ProjectTree.SelectedNode`. It exists only in the Studio. `ProjectTree.Select` calls `SelectChain`, which sets `SelectedItem` on each list from the node up to the root. So one click in the tree can send several select messages. A change that comes from a list goes back to the tree through `SelectFromModel`. `Inspector` binds to `SelectedNode.Item` and shows the view of that control.
 
-The tree also has a **cursor row** for the keyboard (`TargetNode`). It is not the selection.
+The tree also has a **cursor entry** for the keyboard (`TargetNode`). It is not the selection.
 
 ### Construction
 
@@ -184,6 +184,7 @@ The tree also has a **cursor row** for the keyboard (`TargetNode`). It is not th
 | Snapshot, stream, tail | The full project in Redis. The log of messages. The id of the newest entry. |
 | Panel | An area of the window or a part of a view that holds other controls (`PanelInspector`, `PanelSide`). |
 | Card | One item of a list, on its own surface: a layer, a composition, a modulator, a filter (`Card`). |
+| Entry | One horizontal line of the UI: a layer in the project tree, a composition in a list, a line of a menu (`EntryTree`, the theme `Entry`). An entry shows an item. Item stays the word of the thing in a list. |
 
 Names that collide:
 
@@ -262,7 +263,7 @@ Core has no Avalonia reference.
 | 5 | `GenericValue<T>` (Core) | 190 | 2 or 0 | 1 | Value, undo, send and receive. The drag and the send go through `IValueSync`. |
 | 6 | `Main` (Studio) | 160 | 18 | 2 | A bag of everything for the bindings. It also sets ids and activates lists. A false `IControl`. |
 | 7 | `MainMenu` (Studio) | 68, as `MainMenu`, plus `ProjectFile` 148 and `ProjectSession` 130 | 1 | 7 | Done on 2026-11-19: the project file is a ViewModel of its own, the session and the six lists are one service, the dispatcher and `Application.Current` are gone, Quit is a request event. |
-| 8 | `TreeNode` (Studio) | 430 | 7 | 0 | Done in part on 2026-11-19: the counts are in `RowCounts`, the drag look in `DragLook`, the search look computed by the row itself, and the row reports to the tree through `ITreeNodeOwner`. It still knows many Core types by name. |
+| 8 | `TreeNode` (Studio) | 430 | 7 | 0 | Done in part on 2026-11-19: the counts are in `EntryCounts`, the drag look in `DragLook`, the search look computed by the entry itself, and the entry reports to the tree through `ITreeNodeOwner`. It still knows many Core types by name. |
 | 9 | `ControlFactory` (Core) | 222 | 3 | 0 | Creation by name convention, defaults, activation, and the naming of prefabs with its own cache. |
 | 10 | `Layer` (Core) | 137 | 10 | 0 | Stands for the pattern of all controls: five lists, view state, and `ToModel` and `FromModel` written by hand. |
 
@@ -343,7 +344,7 @@ The order goes from low risk to high risk. First the classes that only the Studi
 | 1 | `Main` | Half done on 2026-11-19: the six lists are in `ProjectSession`. Left: remove `IControl`. | Small, Studio only, and it shows the true dependencies of the window. | 2 |
 | 2 | `MainMenu` | Done on 2026-11-19 on the branch `refactor/tree-structure`: `ProjectSession` (Service), `ProjectFile`, `MainMenu`, the attached property `RunCommandAfterClose`. | Studio only. | 3 |
 | 3 | `ProjectTree` | Done on 2026-11-19 on the branch `refactor/tree-structure`. | The bound state stayed on the hub in partial files, the logic went into parts. | 4 |
-| 4 | `TreeNode` | Done on 2026-11-19: `DragLook`, `RowCounts`, `ITreeNodeOwner`, and the row computes its own search look. | The row keeps its identity and its list mirroring. | 3 |
+| 4 | `TreeNode` | Done on 2026-11-19: `DragLook`, `EntryCounts`, `ITreeNodeOwner`, and the entry computes its own search look. | The entry keeps its identity and its list mirroring. | 3 |
 | 5 | `TreeViewProject` | Done on 2026-11-19, with one deviation: `TreeViewHooks` stays, one set per view, because two views can show one tree and the tree must know which view answers. The next step is a per-view state object that `TreeViewSet` reads. Done with `TreeViewState`. The old view was removed on 2026-11-24. | After steps 3 and 4. | 4 |
 | 6 | `ControlFactory` | Move the naming of prefabs into its own service. | Core, and no name on the wire or in a patch changes. | 2 |
 | 7 | `GenericValue<T>` | Done on 2026-11-25: the drag belongs to the value through `IDraggable`, `ValueInteraction` is gone, the empty constructor is gone. | Every value depends on it, so do it before the lists. | 4 |

@@ -115,7 +115,7 @@ Bind the `ResetCommand` of an editor to the `ResetCommand` of the value.
 steps of 1. It takes the same bindings as `DragValue`:
 `Value="{Binding Name.Value}"` and `ResetCommand="{Binding Name.ResetCommand}"`.
 An editor that is one part of a group (a vector) also takes a `ResetAllCommand`, and
-its Reset menu then has a Reset All row. `ValueBindingTests` fails when a
+its Reset menu then has a Reset All entry. `ValueBindingTests` fails when a
 `DragValue` or a `DragValueInteger` in an AXAML file has no `Value` binding.
 
 ## Project files
@@ -167,11 +167,11 @@ folder. A view can move to another folder without a change to its namespace or i
 - `Views/Areas`: the side panel `PanelSide`, the main tabs `PanelMainTabs` and their tabs.
 - `Views/Panels`: the panels that are not the view of a model, for example `PanelInspector`
   and the project tree view `PanelProjectTree`.
-- `Views/Tree`: the parts of the project tree view: the panel of the rows and the shared parts. The subfolder `Input` holds the behaviors. The Add panel of a row is in `Views/Menus`. The model hub `ProjectTree` and `TreeNode` are in `ViewModels/Tree`. The rules, the layout math and the drag snapshots are in the root folder `Tree`, one subfolder and one namespace per job: `Nodes`, `Kinds`, `Drag`, `Drop`, `Add`, `Layout`, `Move`, `Rows`. `Kinds` holds the kind colours and icons and their converters.
+- `Views/Tree`: the parts of the project tree view: the panel of the entries and the shared parts. The subfolder `Input` holds the behaviors. The Add panel of an entry is in `Views/Menus`. The model hub `ProjectTree` and `TreeNode` are in `ViewModels/Tree`. The rules, the layout math and the drag snapshots are in the root folder `Tree`, one subfolder and one namespace per job: `Nodes`, `Kinds`, `Drag`, `Drop`, `Add`, `Layout`, `Move`, `Entries`. `Kinds` holds the kind colours and icons and their converters.
 - `Views/Lists`: the lists of prefabs and of the repository, for example `ListPrefabSlot` and `SelectorPrefab`.
-- `Views/Menus`: the main menu and the row menu `ContextMenuPrefab`.
+- `Views/Menus`: the main menu and the entry menu `ContextMenuPrefab`.
 - `Views/Settings`: the settings panels, for example `SettingsSync` and `PanelOutputMappings`.
-- `Views/Controls`: the Studio controls that are not views, in a folder per job: `Tree` (the row, the toolbar and the
+- `Views/Controls`: the Studio controls that are not views, in a folder per job: `Tree` (the entry, the toolbar and the
   search field of the project tree), `Composable` (the list, the cards and the settings of a layer or a composition),
   `Layer` (the tabs and the sections of the inspector), `Mesh`, `Light` and `Texture` (the settings of one kind).
   The view locator skips every namespace under `Controls`, so a new folder needs no entry in `ExcludedNamespaces`.
@@ -224,7 +224,7 @@ An application uses the library in two steps:
    one name maps all the namespaces of the library.
 
 The folders and namespaces follow each other. Each folder has the name of one job. The top folders are
-`Controls`, `Panels`, `Popups`, `Menus`, `Modes`, `Drag`, `Wheel`, `Search`, `KeyHints`, `Rows`, `FileDrop`,
+`Controls`, `Panels`, `Popups`, `Menus`, `Modes`, `Drag`, `Wheel`, `Search`, `KeyHints`, `Entries`, `FileDrop`,
 `Scroll`, `Converters`, `Values`, `ColorMath`, `Positioning`, `Areas`, `Themes` and `VisualTree`. An attached property or a behavior is in
 the folder of the types it serves, for example `PopupClose` in `Popups/Input`. `Popups` has three folders.
 `Popups/Placement` holds where a popup opens: the anchor, the place and the rule (`PopupAnchoring`, `PopupPlacement`).
@@ -276,20 +276,20 @@ in the visual tree (`OnWatch`, `OnUnwatch`), and finds a peer with `Part<T>()` w
 
 ### Heights of lists and drop downs
 
-A list or a drop down shows a whole number of rows, so no row is cut at the bottom, and the wheel moves it
-by one row. The height of a row is the token `ControlHeightMD`. No file holds a height as a number. The
+A list or a drop down shows a whole number of entries, so no entry is cut at the bottom, and the wheel moves it
+by one entry. The height of an entry is the token `ControlHeightMD`. No file holds a height as a number. The
 sizes come from the tokens in `Themes/Tokens/Geometry.axaml`:
 
-- `ListBoxCMiX`: `MinItemCount` rows (the token `ListVisibleItems`), the spaces of `ListSpacing` between them, plus the top and the bottom of
+- `ListBoxCMiX`: `MinItemCount` entries (the token `ListVisibleItems`), the spaces of `ListSpacing` between them, plus the top and the bottom of
   `ListScrollMargin`. The user can drag the strip under the list to make it taller. The height then goes by
-  whole rows, and it never goes below `MinItemCount` rows. There is no largest height.
-- `ListBoxEditable`: `MinItemCount` rows, or `ListEditableVisibleItems` rows when it is 0, the spaces of `ListSpacing` between them, and
+  whole entries, and it never goes below `MinItemCount` entries. There is no largest height.
+- `ListBoxEditable`: `MinItemCount` entries, or `ListEditableVisibleItems` entries when it is 0, the spaces of `ListSpacing` between them, and
   `ListEditablePadding` around them. The list has no scroll viewer, so it grows with its items.
-- `ComboBox`: `ComboBoxVisibleItems` rows.
+- `ComboBox`: `ComboBoxVisibleItems` entries.
 
-The attached property `ScrollStep` does the work for a `ScrollViewer`: `ItemHeight` is the height of a row, `ItemSpacing` is the space between two rows and
-`VisibleItemCount` is the number of rows. The wheel goes on to the panel around the list when the list is at
-its start or end. To change how many rows a list shows, change its token. A new list takes its numbers from
+The attached property `ScrollStep` does the work for a `ScrollViewer`: `ItemHeight` is the height of an entry, `ItemSpacing` is the space between two entries and
+`VisibleItemCount` is the number of entries. The wheel goes on to the panel around the list when the list is at
+its start or end. To change how many entries a list shows, change its token. A new list takes its numbers from
 the tokens too.
 
 ### The scale of sizes
@@ -325,7 +325,7 @@ own XAML, for example `Title="{Binding PrefabService.Name.Value}"`. The test
 
 - `Card` is an item of a list: a `Title`, a body, a toggle (`IsChecked`) and a close
   button. The header has no drag handle. A press on it follows `EntryPressRules`
-  (`CMiX.UI/Entries`), the same table as a row of the tree (`EntryTree`, through `TreeEntryPressRule`):
+  (`CMiX.UI/Entries`), the same table as an entry of the tree (`EntryTree`, through `TreeEntryPressRule`):
   a press has an `EntryPart` and the table says what it does. One difference: a click anywhere on the header
   of a `Card` opens and closes it, as a panel header in Blender.
 
@@ -342,13 +342,13 @@ own XAML, for example `Title="{Binding PrefabService.Name.Value}"`. The test
   A click on a header raises `Card.HeaderClicked`, the list sets `SelectedItem`, and the
   list sets `Card.IsSelected` of each card (the pseudo class `:selected`). This works when the
   `Card` is the root of the `ItemTemplate`.
-- `ExpanderIndented` is a group with a header. The header is a row of `ControlHeightMD`, with a `Chevron`,
+- `ExpanderIndented` is a group with a header. The header is an entry of `ControlHeightMD`, with a `Chevron`,
   an optional icon (`IconKey`, `IconBrush`), a `Count` at the bottom right of the icon, and a `Summary` that
   shows at the right when the group is closed. A header with none of them is the name alone. The control
   knows no kind: the Studio sets the properties from the kind of the node.
 - `Chevron` is the disclosure triangle of a card, a group or a menu. It draws the icon `Disclosure`, a path
   icon of `Icons.Geometries`, with `AppIcon` at `IconSize`, and it turns when `IsOpen` changes.
-  `EntryIcon` is a row with an icon, a name and a toggle. `ListBoxRepository` is a list
+  `EntryIcon` is an entry with an icon, a name and a toggle. `ListBoxRepository` is a list
   with a delete button, an add area and the detail of the selected item.
 - A variant of a panel is a theme, not a switch. The default theme of `Card` has a
   body that collapses, an eye and a close button. An application writes
@@ -361,7 +361,7 @@ own XAML, for example `Title="{Binding PrefabService.Name.Value}"`. The test
   `ItemTemplate`, so an item can be a `DragValue`, a `SelectorColor` or any other editor. A button
   shows only when its command (`AddCommand`, `RemoveCommand`, `MoveUpCommand`, `MoveDownCommand`)
   is set. `AddCommandParameter` is the parameter of the add command, and the other commands get the
-  selected item. When `ReorderTarget` is set, each row has a drag handle. The `BeatStepModulator`
+  selected item. When `ReorderTarget` is set, each entry has a drag handle. The `BeatStepModulator`
   uses it for its list of steps.
 - A control that shows content of the application, such as `AddContent`, is a composed
   `UserControl` and not a templated control. A templated control takes over the template
@@ -369,7 +369,7 @@ own XAML, for example `Title="{Binding PrefabService.Name.Value}"`. The test
   content, such as the owner type of the add panel of an entity, reads from the wrong
   control and finds nothing. `SectionEntityModifiersTests` keeps this case.
 - A Studio control tells the library control which properties of the model to use.
-  `ListCardModifier` is a `ListCard` of `Card` rows. `ListRepository` is a
+  `ListCardModifier` is a `ListCard` of `Card` entries. `ListRepository` is a
   `ListBoxRepository` with the icon templates of the prefabs. `ModulatorHoverBehavior` tells
   a modulator that the pointer is over its panel, because the library panel knows no
   modulator.
@@ -461,13 +461,13 @@ No theme writes a grey for a state. To change a grey for the whole application, 
 | Kind | Controls | Idle | Under the pointer | Pressed | On |
 |---|---|---|---|---|---|
 | Surface | button, toggle, combo box, drag value, slider, scroll bar, radio button | `SurfaceRaisedBrush` | `SurfaceRaisedHoverBrush` | `SurfaceRaisedPressedBrush` | `AccentMutedBrush`, under the pointer too |
-| Row | list item, combo item, menu item, composable item | transparent | `EntryHoverBrush` | none | selected: `AccentMutedBrush`, under the pointer too |
+| Entry | list item, combo item, menu item, composable item | transparent | `EntryHoverBrush` | none | selected: `AccentMutedBrush`, under the pointer too |
 | Icon only | eye, power, update, mask, tabs of icons | opacity 0.6 | opacity 1 | none | opacity 1 |
-| Row of the tree | row of `PanelProjectTree` | `EntryRestBandBrush`, a band from the indent | `EntryHoverBrush`, a 3 px left mark in the kind color at 45 % | none | selected: `EntrySelectedBrush`, a 3 px left mark in the full kind color, a white name |
+| Entry of the tree | entry of `PanelProjectTree` | `EntryRestBandBrush`, a band from the indent | `EntryHoverBrush`, a 3 px left mark in the kind color at 45 % | none | selected: `EntrySelectedBrush`, a 3 px left mark in the full kind color, a white name |
 
-Every row of CMiX shares one look, from the `Entry...` tokens: `EntryRestBand`, `EntryHover`, `EntrySelected` and `EntrySelectedHover` are white bands with alpha. `ControlHeightMD` is the one row height and `IconSize` is the one icon size. The icon sits in a cell with the margin `RowIconMargin`, and two icons of a row are `SpacingIcons` apart (`StackPanelIcons`). The tree rows, the list rows (the theme of the type `ListBoxItem`, based on `Entry`), the menu rows, the headers of `ExpanderIndented` and the headers of `Card` use them.
+Every entry of CMiX shares one look, from the `Entry...` tokens: `EntryRestBand`, `EntryHover`, `EntrySelected` and `EntrySelectedHover` are white bands with alpha. `ControlHeightMD` is the one entry height and `IconSize` is the one icon size. The icon sits in a cell with the margin `IconCellMargin`, and two icons of an entry are `SpacingIcons` apart (`StackPanelIcons`). The tree entries, the list entries (the theme of the type `ListBoxItem`, based on `Entry`), the menu entries, the headers of `ExpanderIndented` and the headers of `Card` use them.
 
-The row of the tree has three more states. Selected: the selected surface and a 3 px left border in the kind color (`RowLeftBorderWidth`). Cursor: a white frame of 1 px. Inspected: the kind color at 18 % as the surface, 25 % under the pointer (`CategoryPalette.ListTreeEntryInspectedStrength`). Its text is `TextQuietBrush` at rest, `ForegroundBrush` under the pointer, `ActiveForegroundBrush` when selected and `TextMutedBrush` when hidden or dimmed. The colors of a drag and of the cursor come from the `ListTree...` tokens, and the color of its left mark comes from the kind of the row (`CategoryPalette`). A card shows the hover and the selected surface on its whole area. A selected row shows no cursor frame. During a drag, a row that can not take the drop has a fixed grey for its text and its icon, never an opacity.
+The entry of the tree has three more states. Selected: the selected surface and a 3 px left border in the kind color (`RowLeftBorderWidth`). Cursor: a white frame of 1 px. Inspected: the kind color at 18 % as the surface, 25 % under the pointer (`CategoryPalette.ListTreeEntryInspectedStrength`). Its text is `TextQuietBrush` at rest, `ForegroundBrush` under the pointer, `ActiveForegroundBrush` when selected and `TextMutedBrush` when hidden or dimmed. The colors of a drag and of the cursor come from the `ListTree...` tokens, and the color of its left mark comes from the kind of the entry (`CategoryPalette`). A card shows the hover and the selected surface on its whole area. A selected entry shows no cursor frame. During a drag, an entry that can not take the drop has a fixed grey for its text and its icon, never an opacity.
 
 A new control takes its colors from these tokens, in the same three steps. The project `CMiX.UI.Gallery` shows every
 control in every state, and its four lists of greys change the tokens while it runs.
@@ -503,21 +503,21 @@ read a primitive, such as `#FF414144`. Two roles can have the same value: `Surfa
 A role is **Family + Place + State**, in this order. Each word comes from a closed list below.
 
 - The family says what the value paints: a fill, a line, a text, an icon.
-- The place says where: a card, a row, a popup. A role that is the same in every place has no place: `Text`.
+- The place says where: a card, an entry, a popup. A role that is the same in every place has no place: `Text`.
 - The state says when: on, hover, selected. A role at rest has no state: `SurfaceCard`.
 - A brush has the name of its color and the suffix `Brush`: `SurfaceCard` and `SurfaceCardBrush`.
 - A new word goes into a list first, with one line that says what it means. A word means one thing in every family.
 
 ```
 Surface  Card            the fill of a card at rest
-Surface  Row     Hover   the fill of a row under the pointer
+Surface  Entry   Hover   the fill of an entry under the pointer
 Outline  Popup           the line around a popup
-Icon     Category Muted  the icon of a category in a muted row
+Icon     Category Muted  the icon of a category in a muted entry
 ```
 
 | Family | What it paints |
 |---|---|
-| `Surface` | A fill: the background of an area, a control or a row. |
+| `Surface` | A fill: the background of an area, a control or an entry. |
 | `Outline` | A line: the border of a control, an area, or the line between two areas. |
 | `Text` | The foreground of a text. |
 | `Icon` | The foreground of an icon. |
@@ -533,7 +533,7 @@ Icon     Category Muted  the icon of a category in a muted row
 | `Side` | A side panel and the project tree. |
 | `Panel` | An area of the window that holds other controls. |
 | `Card` | One item of a list on its own surface: a layer, a modulator, a filter. |
-| `Row` | One row of a list, a tree or a menu. |
+| `Entry` | One horizontal line of a list, a tree or a menu. |
 | `Control` | A button, a toggle, a drop down, a slider. Blender says widget. |
 | `Input` | A text box and a number field. |
 | `Section` | The body of an expander and the fill of a list inside a panel. Blender says panel_sub_back. |
@@ -544,7 +544,7 @@ Icon     Category Muted  the icon of a category in a muted row
 | `Tooltip` | The card of a tooltip. |
 | `Separator` | The line between two areas. |
 | `Category` | The icon of a category (icon roles). |
-| `Label` | An icon next to a text: a tab, a menu row, a section. |
+| `Label` | An icon next to a text: a tab, a menu entry, a section. |
 | `Button` | The icon of an icon button. |
 
 The states have the names of the pseudo classes of Avalonia, in the words of CMiX.
@@ -556,14 +556,14 @@ The states have the names of the pseudo classes of Avalonia, in the words of CMi
 | `Pressed` | `:pressed` | Held down. |
 | `On` | `:checked` | A toggle, a checked button or a selected joined choice. |
 | `Open` | `:open` | An open drop down or an open menu title. |
-| `Selected` | `:selected` | A selected row. |
-| `SelectedHover` | `:selected:pointerover` | A selected row under the pointer. |
-| `Dragged` | | A row that the user drags. |
+| `Selected` | `:selected` | A selected entry. |
+| `SelectedHover` | `:selected:pointerover` | A selected entry under the pointer. |
+| `Dragged` | | An entry that the user drags. |
 | `Muted` | `:muted` | An item that the user hid or turned off. Its icon and its text go grey. |
 | `Disabled` | `:disabled` | A control that does not take input. |
 
 - A role has no word for a strength, such as Quiet, Raised, Secondary or Faint. `Muted` is only a state. A weaker or a
-  stronger step is a place or a state: `TextRow` in place of `TextQuiet`, `SurfaceControl` in place of `SurfaceRaised`,
+  stronger step is a place or a state: `TextEntry` in place of `TextQuiet`, `SurfaceControl` in place of `SurfaceRaised`,
   `TextHint` in place of `TextMuted`.
 - The word is `Control`, the word of CMiX, not `Widget`.
 - The size tokens follow the same grammar, with no state: `PaddingControl`, `PaddingSection`, `SpacingItem`, `SpacingIcons`.
@@ -584,21 +584,21 @@ These names do not follow the grammar yet. The new names are a proposal: no rena
 | `SurfaceRaised` | `SurfaceControl`: the fill of a button, a combo box, a radio |
 | `SurfaceOn` | `SurfaceControlOn` |
 | `SurfaceOpen` | `SurfaceControlOpen` |
-| `SurfaceSelected` | `SurfaceRowSelected` |
+| `SurfaceSelected` | `SurfaceEntrySelected` |
 | `SurfaceSubBand` | `SurfaceSection` |
-| `EntryRestBand` | `SurfaceRow` |
-| `EntryHover` | `SurfaceRowHover` |
-| `EntrySelected` | `SurfaceRowSelected` |
-| `EntrySelectedHover` | `SurfaceRowSelectedHover` |
-| `TreeEntryDragged` | `SurfaceRowDragged` |
-| `TreeEntryDimmedBand` | `SurfaceRowMuted` |
+| `EntryRestBand` | `SurfaceEntry` |
+| `EntryHover` | `SurfaceEntryHover` |
+| `EntrySelected` | `SurfaceEntrySelected` |
+| `EntrySelectedHover` | `SurfaceEntrySelectedHover` |
+| `TreeEntryDragged` | `SurfaceEntryDragged` |
+| `TreeEntryDimmedBand` | `SurfaceEntryMuted` |
 | `SliderFill` | `SurfaceFill` |
 | `OutlineWidget` | `OutlineControl` |
 | `Separator` | `OutlineSeparator` |
-| `TreeEntryCursorFrame` | `OutlineRowCursor` (open: Cursor is not in a list yet) |
-| `TextQuiet` | `TextRow`: the text of a row at rest (tree, list, Expander header) |
-| (new) | `TextRowSelected`: the text of the selected row and of the cursor row, now `TextOn` |
-| `TextMuted` on a hidden row (`EntryTree`, `EntryIcon`) | `TextRowMuted` |
+| `TreeEntryCursorFrame` | `OutlineEntryCursor` (open: Cursor is not in a list yet) |
+| `TextQuiet` | `TextEntry`: the text of an entry at rest (tree, list, Expander header) |
+| (new) | `TextEntrySelected`: the text of the selected entry and of the cursor entry, now `TextOn` |
+| `TextMuted` on a hidden entry (`EntryTree`, `EntryIcon`) | `TextEntryMuted` |
 | `TextMuted` on a shortcut, a tooltip, a key hint, a menu title | `TextHint` |
 | `TextQuiet` on the footer and the no-match line of `PanelProjectTree` | `TextHint` |
 | `ShortcutTextHoverBrush` | `TextHintHover` |
@@ -671,7 +671,7 @@ editor with the mouse clears the clips first. See `ValueDragSourceTests`.
 
 ## Menus and popups
 
-Every menu and popup has one look. The control `PopupFrame` holds it: the dark card of `SurfacePopupBrush` with the outline `OutlinePopupBrush`, no shadow, and the padding. No other file defines this look. A row of a menu can show a shortcut, an arrow and a warning color (see `ContextMenu.axaml`).
+Every menu and popup has one look. The control `PopupFrame` holds it: the dark card of `SurfacePopupBrush` with the outline `OutlinePopupBrush`, no shadow, and the padding. No other file defines this look. An entry of a menu can show a shortcut, an arrow and a warning color (see `ContextMenu.axaml`).
 
 | Popup | Theme | Use |
 |---|---|---|
@@ -681,9 +681,9 @@ Every menu and popup has one look. The control `PopupFrame` holds it: the dark c
 
 The themes and `PopupFrame` are in CMiX.UI. `CMiXTheme` comes after the Avalonia theme in `App.axaml`, so its type themes win. No view names a menu theme: `PopupThemeGuardTests` keeps it so.
 
-The themes of the types `ContextMenu` and `MenuFlyoutPresenter` derive from the theme `MenuBasePanel`. A row is a `MenuItem` with the theme `MenuItemContext`. A row with the header `-` is a separator. A row with `IsChecked` has the accent background.
+The themes of the types `ContextMenu` and `MenuFlyoutPresenter` derive from the theme `MenuBasePanel`. An entry is a `MenuItem` with the theme `MenuItemContext`. An entry with the header `-` is a separator. An entry with `IsChecked` has the accent background.
 
-A `MenuFlyout` whose rows come from a list needs one `ObservableCollection` that the code updates in place. A new `ItemsSource` does not refresh a menu that was shown before. `ButtonModulatorAssign` is an example.
+A `MenuFlyout` whose entries come from a list needs one `ObservableCollection` that the code updates in place. A new `ItemsSource` does not refresh a menu that was shown before. `ButtonModulatorAssign` is an example.
 
 `PopupThemeGuardTests` fails when a `ContextMenu`, a `Flyout` or a `MenuFlyout` in an AXAML file of the Studio or of CMiX.UI does not use one of these themes.
 
@@ -706,17 +706,17 @@ The popup is open while the toggle is checked. `TogglePopup.Toggle` sets the pla
 
 ### A click outside only closes
 
-`OutsideClick` holds one rule for the whole application: a press outside the open popups (a popup, a dropdown, a menu, a flyout) only ends them. The control under the pointer gets neither the press nor its release, so a click outside does not select a row, and a right click outside opens no menu. A press outside a popup with a value in edit mode only ends the edit, and the next press outside closes the popup. A press in a popup closes the popups that opened after it, such as the Add panel beside a menu. A tooltip does not count. The Studio, the Gallery and the UI tests install it at start (`OutsideClick.Install`). A control whose press only ends what it does takes the press with `OutsideClick.Take`: a right click while a name is renamed cancels the rename and does nothing else.
+`OutsideClick` holds one rule for the whole application: a press outside the open popups (a popup, a dropdown, a menu, a flyout) only ends them. The control under the pointer gets neither the press nor its release, so a click outside does not select an entry, and a right click outside opens no menu. A press outside a popup with a value in edit mode only ends the edit, and the next press outside closes the popup. A press in a popup closes the popups that opened after it, such as the Add panel beside a menu. A tooltip does not count. The Studio, the Gallery and the UI tests install it at start (`OutsideClick.Install`). A control whose press only ends what it does takes the press with `OutsideClick.Take`: a right click while a name is renamed cancels the rename and does nothing else.
 
-`PopupPressDrag` holds the rule of the press, the drag and the release, as in Blender. A press opens a ComboBox, a toggle popup, a flyout of a button, a menu of the menu bar or a context menu (on the right press). Drag to a row and release to pick it: a ComboBoxItem or a ListBoxItem is selected, a MenuItem or a Button is clicked, and the popup closes. A release before the pointer moved `PickDistance` (4) keeps the popup open, so a click opens it and a second click picks. The rows under the dragged pointer get the class `highlighted` (a MenuItem is selected). A right press that opened a menu opens no second menu on its release. Install it after `OutsideClick` (`PopupPressDrag.Install`).
+`PopupPressDrag` holds the rule of the press, the drag and the release, as in Blender. A press opens a ComboBox, a toggle popup, a flyout of a button, a menu of the menu bar or a context menu (on the right press). Drag to an entry and release to pick it: a ComboBoxItem or a ListBoxItem is selected, a MenuItem or a Button is clicked, and the popup closes. A release before the pointer moved `PickDistance` (4) keeps the popup open, so a click opens it and a second click picks. The entries under the dragged pointer get the class `highlighted` (a MenuItem is selected). A right press that opened a menu opens no second menu on its release. Install it after `OutsideClick` (`PopupPressDrag.Install`).
 
 ### Press and release
 
-A control that opens a popup on a press declares it with `PopupPressDrag.Opens`. The property sets `ClickMode.Press`. The hook of `Button.Flyout`, `TogglePopup` and the style of the ComboBox use it. A press opens the popup. A release after a move of `PickDistance` (4) picks the row under the pointer. A release before that keeps the popup open.
+A control that opens a popup on a press declares it with `PopupPressDrag.Opens`. The property sets `ClickMode.Press`. The hook of `Button.Flyout`, `TogglePopup` and the style of the ComboBox use it. A press opens the popup. A release after a move of `PickDistance` (4) picks the entry under the pointer. A release before that keeps the popup open.
 
-A row of a popup has `PopupPressDrag.IsEntry` (the theme `Entry` sets it). A release on a row raises `PopupPressDrag.PickEvent` on it, and the owner of the row handles the pick.
+An entry of a popup has `PopupPressDrag.IsEntry` (the theme `Entry` sets it). A release on an entry raises `PopupPressDrag.PickEvent` on it, and the owner of the entry handles the pick.
 
-`PressReleaseTests` keeps the contract. It opens every opener of the Studio, presses it, drags to a row and releases, and clicks it twice. A new opener goes into `OpenerNames` of the test. `PopupWiringGuardTests` finds each `PopupAnchor.Button(name)` in C# and fails when the control of that `x:Name` does not set `PopupPressDrag.Opens`.
+`PressReleaseTests` keeps the contract. It opens every opener of the Studio, presses it, drags to an entry and releases, and clicks it twice. A new opener goes into `OpenerNames` of the test. `PopupWiringGuardTests` finds each `PopupAnchor.Button(name)` in C# and fails when the control of that `x:Name` does not set `PopupPressDrag.Opens`.
 
 A tooltip never blocks the pointer. `ToolTipDefaults` closes a tooltip on `PointerEntered` of the tooltip and on a press on it.
 
@@ -728,7 +728,7 @@ A popup, a flyout or a context menu that `PopupAnchoring` places at a `PopupPlac
 
 The pointer is away when it is farther than `PointerAwayDistance` (the same name on `TogglePopup` and on `PopupClose`) from the content and from the control that opened it. The default is 64. The pointer on the control that opened the popup is never away, also when the control is much wider than the popup. After the user types in a text box of the popup, the popup stays open, because a close would lose the text. The rule only checks the distance when the pointer moves.
 
-A press on the row of a submenu, or on the row that a flyout opens beside (the Add row and its Add panel), counts as a press in that popup, so the popup stays open. `OutsideClick` turns off the light dismiss of that popup while it is open and gives it back when it closes, so `OutsideClick` is the one rule that closes it. A top row of the menu bar is the exception: a press on it still closes its menu, and its popup keeps its light dismiss.
+A press on the entry of a submenu, or on the entry that a flyout opens beside (the Add entry and its Add panel), counts as a press in that popup, so the popup stays open. `OutsideClick` turns off the light dismiss of that popup while it is open and gives it back when it closes, so `OutsideClick` is the one rule that closes it. A top entry of the menu bar is the exception: a press on it still closes its menu, and its popup keeps its light dismiss.
 
 ### Move a menu by its title
 
@@ -746,8 +746,8 @@ Every popup, flyout, menu and context menu opens with `PopupAnchoring` at one `P
 | Place | Anchor | Where the card goes | Users |
 |---|---|---|---|
 | `UnderButton` | `PopupAnchor.Button` | Joined under the button, its left edge on the left edge of the button (`PopupAnchoring.Alignment` End: the right edges). Up only when there is no room below. With `PopupTip.Shows`, the card is not joined: it keeps its corners and its tip points at the middle of the button. | ComboBox lists, toggle popups, the main menu bar, the + of the tree, the modulator dot (with a tip) |
-| `UnderCursor` | `PopupAnchor.Point` | The anchor row on the point: the row used last (`MenuAnchor`), else the default row. | Context menus, Shift+A, W, Resolve Sync |
-| `BesideEntry` | `PopupAnchor.Entry` | Beside the card that holds the row, the first row (or the search field) at the height of the row. Left when there is no room on the right. | Submenus, the Add panel of a row, Ctrl+Right |
+| `UnderCursor` | `PopupAnchor.Point` | The anchor entry on the point: the entry used last (`MenuAnchor`), else the default entry. | Context menus, Shift+A, W, Resolve Sync |
+| `BesideEntry` | `PopupAnchor.Entry` | Beside the card that holds the entry, the first entry (or the search field) at the height of the entry. Left when there is no room on the right. | Submenus, the Add panel of an entry, Ctrl+Right |
 | `CenterOfWindow` | `PopupAnchor.Button` | The middle of the card on the middle of the window of the anchor. For a control in a popup, the window is the window that opened the popup. A press outside closes it and does nothing else (`OutsideClick`). | The About screen |
 
 The options are set per use: `PopupTitle.Text` (a title row), `PopupWidth` (`MatchesButton`, `LeastWidth`, at most
@@ -759,7 +759,7 @@ on a `new Popup`, `new Flyout` or `new ContextMenu` outside the three folders of
 
 The rules that the shared parts keep:
 
-1. The anchor row is placed after the layout: a second placement runs after the arrange.
+1. The anchor entry is placed after the layout: a second placement runs after the arrange.
 2. The side is chosen on open and held while the popup is open. A new `Use` on the same host replaces the old place.
 3. A card that does not fit gets a max height and scrolls. The bounds are the working area of the screen.
 4. The point under the cursor is never stale: `CursorPoint.Of` (a context request), `OfPointer` (a key while the
@@ -769,7 +769,7 @@ The rules that the shared parts keep:
 7. A pick closes the popup (`PopupClose.RaisePicked`).
 8. The close rules are set per use (`PopupClose.ClosesOnPointerAway`, `PointerAwayDistance`).
 9. A button opens its menu on the press (`PopupPressDrag`).
-10. A row that replaces data (`MenuAnchor.ReplacesData`) is never the anchor row.
+10. An entry that replaces data (`MenuAnchor.ReplacesData`) is never the anchor entry.
 11. The anchor is frozen while the popup is open.
 12. The main menu bar is one target: a move along the bar keeps the menu open.
 
@@ -800,32 +800,32 @@ A view sets `ToolTip.Tip` and nothing else. `ToolTipDefaults` gives the control 
 
 The Add panel adds something under a node of the tree. One `PanelAdd` serves each place that opens it. It is in the Studio, and it uses the list `ListGroupedSearch` of CMiX.UI.
 
-One panel adds things under a row. It has a search field, then the groups that the row can take, in this order: Layer, Content, Texture, Filter, Modifier and Project. An entry that the row cannot take is not in the panel, and a group with no entry is not in it either. A layer takes content (entities, fullscreen quads, text, cameras and lights), filters and modifiers. An entity takes textures and modifiers. A group of rows takes only its own kind. An entry has a small square in the color of its kind, and a group does not show a number. A group with many rows starts closed, and the search opens them. A long list has a scroll bar. The menu of a row shows Add, Duplicate, Rename, the moves and Remove with an icon each. A row that cannot do one of them shows it greyed, and a group row shows all of them greyed.
+One panel adds things under an entry. It has a search field, then the groups that the entry can take, in this order: Layer, Content, Texture, Filter, Modifier and Project. An entry that the entry cannot take is not in the panel, and a group with no entry is not in it either. A layer takes content (entities, fullscreen quads, text, cameras and lights), filters and modifiers. An entity takes textures and modifiers. A group of entries takes only its own kind. An entry has a small square in the color of its kind, and a group does not show a number. A group with many entries starts closed, and the search opens them. A long list has a scroll bar. The menu of an entry shows Add, Duplicate, Rename, the moves and Remove with an icon each. An entry that cannot do one of them shows it greyed, and a group entry shows all of them greyed.
 
 The panel opens in three ways:
 
-- The Add row of the menu of a row. The panel opens to the right of the menu, with its search field on the Add row.
-- The Add button of the toolbar over the tree. The panel opens with the middle of its search field under the pointer and names the target row. A click from the keyboard opens it under the button. With nothing selected, the panel offers a composition.
-- The shortcut `List.Add` (Shift+A) opens the Add panel of the target row with the middle of its search field on the middle of that row, with the title Add. With nothing selected, the panel opens under the pointer and offers a composition. It works on the condition of every tree shortcut (see Keyboard shortcuts). The panel shows every category open: a category is a name, with no expander (`ListGroupedSearch.Collapsible`).
+- The Add entry of the menu of an entry. The panel opens to the right of the menu, with its search field on the Add entry.
+- The Add button of the toolbar over the tree. The panel opens with the middle of its search field under the pointer and names the target entry. A click from the keyboard opens it under the button. With nothing selected, the panel offers a composition.
+- The shortcut `List.Add` (Shift+A) opens the Add panel of the target entry with the middle of its search field on the middle of that entry, with the title Add. With nothing selected, the panel opens under the pointer and offers a composition. It works on the condition of every tree shortcut (see Keyboard shortcuts). The panel shows every category open: a category is a name, with no expander (`ListGroupedSearch.Collapsible`).
 
-A right click opens the menu of a row with its Add row under the pointer, and puts the target on that row, also when the row is already selected. After the user picks another row of a menu, such as Duplicate, the next menu opens with that row under the pointer. A key opens the menu under the row, at the left edge of its name: `Tree.Menu` (W) opens the menu of the target row, and the Menu key opens the menu of the row with the keyboard focus.
+A right click opens the menu of an entry with its Add entry under the pointer, and puts the target on that entry, also when the entry is already selected. After the user picks another entry of a menu, such as Duplicate, the next menu opens with that entry under the pointer. A key opens the menu under the entry, at the left edge of its name: `Tree.Menu` (W) opens the menu of the target entry, and the Menu key opens the menu of the entry with the keyboard focus.
 
-Every panel ends with the group Project, so a composition can be added under any row. The search field has the focus when the panel opens. Down and Up move over the rows, Enter picks a row, and Escape clears the text and then closes the panel.
+Every panel ends with the group Project, so a composition can be added under any entry. The search field has the focus when the panel opens. Down and Up move over the entries, Enter picks an entry, and Escape clears the text and then closes the panel.
 
-- `ProjectTree.GetAddGroups` gives the same groups for every node: Layer, Content, Texture, Filter, Modifier and Project. An entry that the node cannot take is there with `Enabled` false. `PanelAdd` leaves out the entries that are not enabled and the groups that stay empty, so the panel shows only what the node can take. What a node can take comes from what it holds (`TreeGroup.GroupsOf`, see `AvailableAdds`). The composition is always enabled. The rows of the panel have a square in the color of their kind (`PickerItem.Kind`), no icon.
-- The key `List.Add` is bound in the main window to `ProjectTree.AddAtTargetCommand`. It runs on the condition of every tree key (`CanRunTreeKey`, see The keys of the tree), and it calls the hook `AddAtTarget` of the active view (`TreeViewHooks`). The view opens the Add panel of the target row (`TargetNode`) `UnderCursor`, with the title Add. The add picked last is on the point, else the search field. The point is the pointer while the pointer is over the tree (`TreeLastPointer.IsOverTree`), else the middle of the target row, else the middle of the focused control.
-- The key `Tree.Menu` (W) is bound in the main window to `ProjectTree.OpenMenuAtTargetCommand`. It runs on the same condition. The view opens the menu of the target row, or the menu of the project when there is no target, `UnderCursor` on the same point as `List.Add`. The row used last is on the point. The Menu key raises `ContextRequested` with no pointer place, and the menu of the focused row opens on the middle of the row. A right click opens the menu with the row used last on the pointer and puts the cursor on the clicked row. The key `Tree.Expand` (E) runs `ProjectTree.ToggleExpandTargetCommand` on the same condition.
-- `ListGroupedSearch` shows a search field and the groups with their number of rows. A group with more than 8 rows starts closed. The search opens every group that has a match. It knows no type of the app: the owner gives `PickerGroup` and `PickerItem` and gets the picked row back. The keys of the search field and the cursor over the rows are in `PickerKeys`, the part that `ListGroupedSearch` and `ListPickerSearch` share.
-- `PanelAdd.Open(PopupPlace, PopupAnchor, groups, PanelAddOptions)` opens the panel at a place of `PopupAnchoring`. `BesideEntry` puts the search field on the row, on the right of the card of the anchor, or on the left when there is no room. `PanelAddOptions.ShowsTip` gives the card a tip that points at the anchor (`PopupTip.Shows`). A pick closes the panel, then runs the add.
-- `PanelAddOptions.ShowsSearch` (default true) shows the search field. The + of the tree opens the panel with false, as the Add menu in the header of the Blender 3D view. Shift+A, the Add row and Ctrl+Right show the search field at the top.
-- Three places open it: the Add row of the menu of a row (to the right of the menu), the Add button of the toolbar over the tree (`UnderButton`, joined under the button, with the title Add), and the shortcut `List.Add` (Shift+A), which opens the panel at once. Nothing adds a composition at once: with nothing selected, the button and the menu of the project open a panel with the Composition entry. Every group of the panel is open.
-- The Add row of a menu is made by `ContextMenuPrefab` from a `MenuItemAddPanel`. The pointer on the row for a short time, a click, Enter and the Right key open the panel. The pointer on another row closes it. The menu and the panel close together, except for Escape in the panel, which closes only the panel. The panel is a child of the menu in `PopupClose`, so the pointer on the panel is not away from the menu, and a pick in the panel closes the menu too.
+- `ProjectTree.GetAddGroups` gives the same groups for every node: Layer, Content, Texture, Filter, Modifier and Project. An entry that the node cannot take is there with `Enabled` false. `PanelAdd` leaves out the entries that are not enabled and the groups that stay empty, so the panel shows only what the node can take. What a node can take comes from what it holds (`TreeGroup.GroupsOf`, see `AvailableAdds`). The composition is always enabled. The entries of the panel have a square in the color of their kind (`PickerItem.Kind`), no icon.
+- The key `List.Add` is bound in the main window to `ProjectTree.AddAtTargetCommand`. It runs on the condition of every tree key (`CanRunTreeKey`, see The keys of the tree), and it calls the hook `AddAtTarget` of the active view (`TreeViewHooks`). The view opens the Add panel of the target entry (`TargetNode`) `UnderCursor`, with the title Add. The add picked last is on the point, else the search field. The point is the pointer while the pointer is over the tree (`TreeLastPointer.IsOverTree`), else the middle of the target entry, else the middle of the focused control.
+- The key `Tree.Menu` (W) is bound in the main window to `ProjectTree.OpenMenuAtTargetCommand`. It runs on the same condition. The view opens the menu of the target entry, or the menu of the project when there is no target, `UnderCursor` on the same point as `List.Add`. The entry used last is on the point. The Menu key raises `ContextRequested` with no pointer place, and the menu of the focused entry opens on the middle of the entry. A right click opens the menu with the entry used last on the pointer and puts the cursor on the clicked entry. The key `Tree.Expand` (E) runs `ProjectTree.ToggleExpandTargetCommand` on the same condition.
+- `ListGroupedSearch` shows a search field and the groups with their number of entries. A group with more than 8 entries starts closed. The search opens every group that has a match. It knows no type of the app: the owner gives `PickerGroup` and `PickerItem` and gets the picked entry back. The keys of the search field and the cursor over the entries are in `PickerKeys`, the part that `ListGroupedSearch` and `ListPickerSearch` share.
+- `PanelAdd.Open(PopupPlace, PopupAnchor, groups, PanelAddOptions)` opens the panel at a place of `PopupAnchoring`. `BesideEntry` puts the search field on the entry, on the right of the card of the anchor, or on the left when there is no room. `PanelAddOptions.ShowsTip` gives the card a tip that points at the anchor (`PopupTip.Shows`). A pick closes the panel, then runs the add.
+- `PanelAddOptions.ShowsSearch` (default true) shows the search field. The + of the tree opens the panel with false, as the Add menu in the header of the Blender 3D view. Shift+A, the Add entry and Ctrl+Right show the search field at the top.
+- Three places open it: the Add entry of the menu of an entry (to the right of the menu), the Add button of the toolbar over the tree (`UnderButton`, joined under the button, with the title Add), and the shortcut `List.Add` (Shift+A), which opens the panel at once. Nothing adds a composition at once: with nothing selected, the button and the menu of the project open a panel with the Composition entry. Every group of the panel is open.
+- The Add entry of a menu is made by `ContextMenuPrefab` from a `MenuItemAddPanel`. The pointer on the entry for a short time, a click, Enter and the Right key open the panel. The pointer on another entry closes it. The menu and the panel close together, except for Escape in the panel, which closes only the panel. The panel is a child of the menu in `PopupClose`, so the pointer on the panel is not away from the menu, and a pick in the panel closes the menu too.
 
 A class with the attribute `[HiddenInMenu]` is not in the add menus. A saved project can still hold it, and it still works. To show the class again, remove the attribute.
 
 These classes are hidden now: `RenderRandomEntityModifier`, `RenderSequenceEntityModifier` and `BillboardModifier`.
 
-A test that opens a menu at the pointer must put the pointer at the left of the window first. A menu opens at the pointer, and the panel opens to its right, so a pointer that moves right with each click takes the panel out of the window. A click on a row of a popup in a headless test needs a pointer move onto the row first.
+A test that opens a menu at the pointer must put the pointer at the left of the window first. A menu opens at the pointer, and the panel opens to its right, so a pointer that moves right with each click takes the panel out of the window. A click on an entry of a popup in a headless test needs a pointer move onto the entry first.
 
 ## Keyboard shortcuts
 
@@ -852,78 +852,78 @@ The file maps a command name to a gesture:
 | `Window.NextPanel` | Ctrl+Tab | Put the focus in the next panel |
 | `Window.PreviousPanel` | Ctrl+Shift+Tab | Put the focus in the previous panel |
 | `Window.FocusPanel1` to `Window.FocusPanel4` | Ctrl+1 to Ctrl+4 | Put the focus in panel 1 to 4. A panel that is not there does nothing |
-| `Tree.Focus` | none | Put the focus on the cursor row of the tree |
-| `List.Add` | Shift+A | Open the Add panel on the target row |
-| `Tree.Menu` | W | Open the menu of the target row under the row |
-| `Tree.Expand` | E | Expand or collapse the target row |
-| `Tree.CollapseOthers` | Alt+E | Collapse others: open the parents of the target row and close every other row |
-| `Tree.ExpandBranch` | Shift+E | Open the target row and every row under it |
-| `Tree.CloseLevel` | Q | Close the deepest open level of the rows that show |
-| `Tree.OpenLevel` | Shift+Q | Open the shallowest closed level of the rows that show |
-| `Tree.CollapseAll` | Shift+Alt+E | Close every row of the tree |
+| `Tree.Focus` | none | Put the focus on the cursor entry of the tree |
+| `List.Add` | Shift+A | Open the Add panel on the target entry |
+| `Tree.Menu` | W | Open the menu of the target entry under the entry |
+| `Tree.Expand` | E | Expand or collapse the target entry |
+| `Tree.CollapseOthers` | Alt+E | Collapse others: open the parents of the target entry and close every other entry |
+| `Tree.ExpandBranch` | Shift+E | Open the target entry and every entry under it |
+| `Tree.CloseLevel` | Q | Close the deepest open level of the entries that show |
+| `Tree.OpenLevel` | Shift+Q | Open the shallowest closed level of the entries that show |
+| `Tree.CollapseAll` | Shift+Alt+E | Close every entry of the tree |
 | `Tree.Search` | Ctrl+F | Put the focus in the search field of the tree |
-| `Tree.ClearSearch` | Alt+F | Clear the search of the tree and put the focus on the cursor row. It works from anywhere, also from a text box, while a search is active and no row is dragged or grabbed. The main menu has no access key on F for this reason |
-| `List.Rename` | Ctrl+R | Rename the target row |
+| `Tree.ClearSearch` | Alt+F | Clear the search of the tree and put the focus on the cursor entry. It works from anywhere, also from a text box, while a search is active and no entry is dragged or grabbed. The main menu has no access key on F for this reason |
+| `List.Rename` | Ctrl+R | Rename the target entry |
 | `List.Remove` | Delete | Remove the target item. A notification at the bottom of the window shows "Removed" and the name, with the `Edit.Undo` key |
 | `List.Duplicate` | Shift+D | Duplicate the target item |
 | `List.MoveUp` | Alt+Up | Move the target item up |
 | `List.MoveDown` | Alt+Down | Move the target item down |
-| `Tree.Open` | Enter | Select the row that has the keyboard focus |
+| `Tree.Open` | Enter | Select the entry that has the keyboard focus |
 | `Tree.Reveal` | F | Reveal the selected entry: open its parents, put the cursor on it and scroll it to the middle of the tree |
-| `Tree.Hide` | H | Hide or show the target row, as a click on its eye. On a group row, hide or show the whole list. A notification shows "Hidden:" or "Shown:" and the name, with the `Edit.Undo` key |
-| `Tree.ShowAll` | Alt+H | Show every hidden row of the tree as one undo step. A notification shows "All rows shown" with the `Edit.Undo` key. With no hidden row, nothing changes |
-| `Tree.Grab` | G | Grab the target row, as G in Blender: the row follows the pointer at once, with no pressed button. The arrow keys move the mark to the next valid place; after a key, the pointer takes the mark back when it moves more than 14 px. A left click or Enter puts the row down, one undo step. A click where the row cannot go does nothing. A right click, Escape, a focus in another panel or another window ends the grab with no move |
+| `Tree.Hide` | H | Hide or show the target entry, as a click on its eye. On a group entry, hide or show the whole list. A notification shows "Hidden:" or "Shown:" and the name, with the `Edit.Undo` key |
+| `Tree.ShowAll` | Alt+H | Show every hidden entry of the tree as one undo step. A notification shows "All entries shown" with the `Edit.Undo` key. With no hidden entry, nothing changes |
+| `Tree.Grab` | G | Grab the target entry, as G in Blender: the entry follows the pointer at once, with no pressed button. The arrow keys move the mark to the next valid place; after a key, the pointer takes the mark back when it moves more than 14 px. A left click or Enter puts the entry down, one undo step. A click where the entry cannot go does nothing. A right click, Escape, a focus in another panel or another window ends the grab with no move |
 
 The part of a name before the dot is its scope. Two names of one scope must not have the same gesture. The `Edit`, `File` and `Window` keys work in every scope, so their gestures must not be the gesture of any other name. The `List` keys also work in the tree, so a `List` name and a `Tree` name must not have the same gesture. An entry with an unknown name, or with a gesture that does not parse, is ignored and the default stays. An empty gesture removes the shortcut. In the file, a digit key is `D1` to `D9` and `D0`, for example `"Ctrl+D1"`.
 
-The panels are the side panels of the window, from left to right: panel 1 is the left panel. Each panel keeps the control that had the focus last, and the focus goes back to that control. When no control of the panel had the focus, the focus goes to the cursor row of the tree, or to the first control of the panel. The panel keys also work while a text box has the focus. The accent line under the bar of the panel shows the panel with the focus. `Tree.Focus` has no default gesture, because Ctrl+1 to Ctrl+4 go to the panels. Set one in the Shortcuts section of the Settings panel.
+The panels are the side panels of the window, from left to right: panel 1 is the left panel. Each panel keeps the control that had the focus last, and the focus goes back to that control. When no control of the panel had the focus, the focus goes to the cursor entry of the tree, or to the first control of the panel. The panel keys also work while a text box has the focus. The accent line under the bar of the panel shows the panel with the focus. `Tree.Focus` has no default gesture, because Ctrl+1 to Ctrl+4 go to the panels. Set one in the Shortcuts section of the Settings panel.
 
-Every tree shortcut but `Tree.Open` and `Tree.ClearSearch` has one condition. The keyboard focus comes first: the shortcut works while the tree has the focus, with the pointer anywhere. It also works while the pointer is over the tree and no other panel has the focus, for example after a click on an empty part of the window. While a control of another panel has the focus, the pointer over the tree is not enough: click the tree first. No tree shortcut works while a text box has the focus. No tree shortcut works while a row is dragged, but `Tree.Expand`, which then opens or closes the row under the pointer. `Tree.Open`, Enter and the arrow keys need the focus in the tree. The file holds every default since its first save, so a default of an earlier version that is still in the file gives the default of now: a `List.Duplicate` of Ctrl+D becomes Shift+D, and a `List.Rename` of F2 becomes Ctrl+R. The six `List` names had the scope `Tree` in earlier versions. A file with an old name gives its gesture to the `List` name, and the next save writes the `List` name. When the file has both names, the `List` name wins.
+Every tree shortcut but `Tree.Open` and `Tree.ClearSearch` has one condition. The keyboard focus comes first: the shortcut works while the tree has the focus, with the pointer anywhere. It also works while the pointer is over the tree and no other panel has the focus, for example after a click on an empty part of the window. While a control of another panel has the focus, the pointer over the tree is not enough: click the tree first. No tree shortcut works while a text box has the focus. No tree shortcut works while an entry is dragged, but `Tree.Expand`, which then opens or closes the entry under the pointer. `Tree.Open`, Enter and the arrow keys need the focus in the tree. The file holds every default since its first save, so a default of an earlier version that is still in the file gives the default of now: a `List.Duplicate` of Ctrl+D becomes Shift+D, and a `List.Rename` of F2 becomes Ctrl+R. The six `List` names had the scope `Tree` in earlier versions. A file with an old name gives its gesture to the `List` name, and the next save writes the `List` name. When the file has both names, the `List` name wins.
 
 The Shortcuts section of the Settings panel edits the shortcuts and saves each change to the file at once, and a missing file is created on save. A red dot marks a gesture that two commands of one scope have, and its tooltip names the other command.
 
-A hint strip under the rows of the tree shows the useful keys of the current mode: the rows (Arrows move, Enter select, E open, W menu, Shift+A add, Ctrl+Z undo), the search field (Enter next, Shift+Enter previous, Down to tree, Escape clear) and an open menu (Escape close). It shows the gestures of the shortcut file, so a changed key shows correctly. The strip takes no click and no focus. The toggle "Show key hints under the tree" in the Interface section of the Settings panel hides it. The Studio saves the toggle at once in `studio-settings.json`, as `Interface.ShowKeyHints`.
+A hint strip under the entries of the tree shows the useful keys of the current mode: the entries (Arrows move, Enter select, E open, W menu, Shift+A add, Ctrl+Z undo), the search field (Enter next, Shift+Enter previous, Down to tree, Escape clear) and an open menu (Escape close). It shows the gestures of the shortcut file, so a changed key shows correctly. The strip takes no click and no focus. The toggle "Show key hints under the tree" in the Interface section of the Settings panel hides it. The Studio saves the toggle at once in `studio-settings.json`, as `Interface.ShowKeyHints`.
 
 While a text box has the focus, the text box gets the keys first. In the tree, the shortcuts do nothing while a name is edited.
 
-In the tree, the arrow keys, Page Up, Page Down, Home and End move the keyboard focus from row to row. Left collapses a row or goes to its parent. Right expands a row or goes to its first child. The row with the focus has a thin white frame. The keyboard focus does not select the row: it writes no undo step and sends nothing to the peers. Enter or a click selects the row. The target row is the row of the arrow keys, else the selected row. The tree shortcuts and the toolbar buttons act on the target row.
+In the tree, the arrow keys, Page Up, Page Down, Home and End move the keyboard focus from entry to entry. Left collapses an entry or goes to its parent. Right expands an entry or goes to its first child. The entry with the focus has a thin white frame. The keyboard focus does not select the entry: it writes no undo step and sends nothing to the peers. Enter or a click selects the entry. The target entry is the entry of the arrow keys, else the selected entry. The tree shortcuts and the toolbar buttons act on the target entry.
 
-`Tree.CollapseOthers` (Alt+E) keeps the path to the target row open. Its parents open and every other row closes. The row keeps its own state. The row stays at its place on the screen, or the tree scrolls to it when it was out of view.
+`Tree.CollapseOthers` (Alt+E) keeps the path to the target entry open. Its parents open and every other entry closes. The entry keeps its own state. The entry stays at its place on the screen, or the tree scrolls to it when it was out of view.
 
-`Tree.CloseLevel` (Q) and `Tree.OpenLevel` (Shift+Q) act on the whole tree, one level at a time. Q closes every open row at the greatest depth among the rows that show. Shift+Q opens every closed row at the smallest depth among the rows that show. `Tree.ExpandBranch` (Shift+E) opens the target row and every row under it. `Tree.CollapseAll` (Shift+Alt+E) closes every row. A row that closes over the cursor row takes the cursor. These keys write no undo step and send nothing to the peers.
+`Tree.CloseLevel` (Q) and `Tree.OpenLevel` (Shift+Q) act on the whole tree, one level at a time. Q closes every open entry at the greatest depth among the entries that show. Shift+Q opens every closed entry at the smallest depth among the entries that show. `Tree.ExpandBranch` (Shift+E) opens the target entry and every entry under it. `Tree.CollapseAll` (Shift+Alt+E) closes every entry. An entry that closes over the cursor entry takes the cursor. These keys write no undo step and send nothing to the peers.
 
-After a rename or a move by key, the keyboard focus goes back to the row. A click on another control keeps the focus where you clicked.
+After a rename or a move by key, the keyboard focus goes back to the entry. A click on another control keeps the focus where you clicked.
 
 ## The project tree
 
-The tree shows the project: compositions, layers, entities, cameras, lights, textures, filters and modifiers as rows. The modulators are not rows: the inspector of their owner shows and adds them. The user selects, searches, adds, removes, moves and drags rows.
+The tree shows the project: compositions, layers, entities, cameras, lights, textures, filters and modifiers as entries. The modulators are not entries: the inspector of their owner shows and adds them. The user selects, searches, adds, removes, moves and drags entries.
 
 ### What the user sees
 
-The tree shows the project as rows. The one row at the top is the group Compositions, and the compositions are under it. A composition holds the group Layers (with its layers under it), then its Filters and Modifiers. A layer holds Entities, Filters, Modifiers, Cameras and Lights. An item can hold textures, filters and modifiers. They are groups under the item. The modulators are not in the tree: the inspector of their owner shows and adds them. The groups Compositions and Layers have a hide button like the other groups, and they have no panel in the inspector yet. A layer dropped on a composition goes to the end of its Layers group.
+The tree shows the project as entries. The one entry at the top is the group Compositions, and the compositions are under it. A composition holds the group Layers (with its layers under it), then its Filters and Modifiers. A layer holds Entities, Filters, Modifiers, Cameras and Lights. An item can hold textures, filters and modifiers. They are groups under the item. The modulators are not in the tree: the inspector of their owner shows and adds them. The groups Compositions and Layers have a hide button like the other groups, and they have no panel in the inspector yet. A layer dropped on a composition goes to the end of its Layers group.
 
-Each row has a kind: composable (a composition and a layer), entity, camera, light, texture, filter or modifier. A group has the kind of its items. The kind sets the color of the row.
+Each entry has a kind: composable (a composition and a layer), entity, camera, light, texture, filter or modifier. A group has the kind of its items. The kind sets the color of the entry.
 
 - The colors of the kinds are in `Colors.axaml`, with the names `Category` and the kind. A composable inside a composable has one more color for each level, `CategoryComposableLevel1` to `CategoryComposableLevel3`.
-- A row has one of four looks. At rest it is a faint white band from its indent, and only its icon has the color of its kind. Under the pointer the band is brighter and a 3 px mark at the left has the color of the kind at 45 %. A selected row has a brighter surface, a 3 px mark at the left in the full color of the kind, and a white name. The cursor row has a white frame of 1 px. An inspected row (the row that the inspector shows) has the color of its kind at 18 % as its surface, and 25 % under the pointer. The bands are the tokens `EntryRestBand`, `EntryHover`, `EntrySelected` and `EntrySelectedHover`. `CategoryPalette` holds the strengths of the kind color, and a test checks the contrast of the text on every kind, level and state.
-- A row is `ControlHeightMD` high, and every icon of a row is `IconSize`. An icon has a cell with the margin `IconCellMargin`, and two icons of a row are `SpacingIcons` apart. The rows of the lists, the menus and the headers of the groups and the cards of the inspector have the same height, icon size and bands as the rows of the tree. `EntryContent` (`CMiX.UI/Entries`) draws the content of a row: the chevron cell, the kind icon, the name with its suffix and the toggles at the right end. The rows of the tree, the title of the inspector, the composable rows and the headers of the cards use it, and the host draws the surface around it.
-- A click on the triangle of a card opens and closes the card. A click on the name selects the row, and a double click on the name renames it. A click on the empty area after the name selects the row. A double click on the icon or on the empty area opens or closes the card. A drag from the name or from the empty area moves the row. A press on the eye, the mask or the triangle starts no drag. The header of a card in the inspector follows the same rule and has no drag handle (`EntryPressRules`).
-- The fill of a row starts at its indent, so no fill touches the left border of the tree. The space between two rows is 1 pixel (the token `SpacingItem`).
-- A collapsed row shows what it holds: a small square for each kind, in the color of the kind, with the number of items. An open row shows none. A new row, made by the user, starts open, and the rows above it open too. When a project opens, every row starts collapsed.
-- The toggles are icons inside the colored row, at its right end, with no fill behind them. The mask toggle is the first, on a composition and a layer. The visibility toggle is the last, at the right end. A place without a toggle (a group, or the mask of an entity) stays empty, so the icons of every row line up. A new toggle is a new slot in `TogglesRow`. A group row (Entities, Filters, Cameras and so on) has a hide button in the place of the visibility toggle. It hides the whole list in the engine (`PrefabManager.Hidden`, applied in `VisibleItemsProcessor`). The items keep their own visibility, so showing the list again brings back what was shown. While a list is hidden, the visibility toggles of every row below it look greyed, as if disabled, but they still work (`TreeNode.IsUnderHiddenParent`). The state is saved in the project file (`PrefabManagerModel.Hidden`) and sent to the peers; a file without it opens with the list visible.
-- The title bar of the inspector has the look of the inspected row of the tree: the color of the kind at 18 %. It shows the icon of the row, then its name. A group shows the icon Folder. The name of an item can be edited there. At the right end are, for a composition or a layer, the mask toggle, then the visibility toggle. A group shows its name only.
-- The tabs behave as normal tabs: a click on a row of the tree does not change the selected tab. Every icon has the one size `IconSize`, also in the menus. The triangle of a card or a group is the icon `Disclosure`, a filled triangle.
-- The tooltips of the rows of the tree (the eye, the mask, the hide button of a group, the numbers of a collapsed row) are opened by the tree itself (`TreeTooltips`), not by the tooltip service of Avalonia, which did not open them in the running app. The tooltips of the toolbar still use the service.
-- While a row is dragged, the rows slide to the places of the moved tree, and the dragged row sits at its landing place with a full width surface. One line under the rows says where the row goes (`TreeDragSession`).
-- A row at rest is a faint band from its indent. A card (a row with rows under it) shows its hover and its selected surface on its whole area (`FrameTreeCard`).
-- Every search field is a `TextBoxSearch`. A drop-down gets one with `ComboBoxSearch.IsSearchable`, or `IsSearchable` on a `ComboBoxCaptioned` (the blend modes use it). The field filters the rows, and Enter picks the first one left.
+- An entry has one of four looks. At rest it is a faint white band from its indent, and only its icon has the color of its kind. Under the pointer the band is brighter and a 3 px mark at the left has the color of the kind at 45 %. A selected entry has a brighter surface, a 3 px mark at the left in the full color of the kind, and a white name. The cursor entry has a white frame of 1 px. An inspected entry (the entry that the inspector shows) has the color of its kind at 18 % as its surface, and 25 % under the pointer. The bands are the tokens `EntryRestBand`, `EntryHover`, `EntrySelected` and `EntrySelectedHover`. `CategoryPalette` holds the strengths of the kind color, and a test checks the contrast of the text on every kind, level and state.
+- An entry is `ControlHeightMD` high, and every icon of an entry is `IconSize`. An icon has a cell with the margin `IconCellMargin`, and two icons of an entry are `SpacingIcons` apart. The entries of the lists, the menus and the headers of the groups and the cards of the inspector have the same height, icon size and bands as the entries of the tree. `EntryContent` (`CMiX.UI/Entries`) draws the content of an entry: the chevron cell, the kind icon, the name with its suffix and the toggles at the right end. The entries of the tree, the title of the inspector, the composable entries and the headers of the cards use it, and the host draws the surface around it.
+- A click on the triangle of a card opens and closes the card. A click on the name selects the entry, and a double click on the name renames it. A click on the empty area after the name selects the entry. A double click on the icon or on the empty area opens or closes the card. A drag from the name or from the empty area moves the entry. A press on the eye, the mask or the triangle starts no drag. The header of a card in the inspector follows the same rule and has no drag handle (`EntryPressRules`).
+- The fill of an entry starts at its indent, so no fill touches the left border of the tree. The space between two entries is 1 pixel (the token `SpacingItem`).
+- A collapsed entry shows what it holds: a small square for each kind, in the color of the kind, with the number of items. An open entry shows none. A new entry, made by the user, starts open, and the entries above it open too. When a project opens, every entry starts collapsed.
+- The toggles are icons inside the colored entry, at its right end, with no fill behind them. The mask toggle is the first, on a composition and a layer. The visibility toggle is the last, at the right end. A place without a toggle (a group, or the mask of an entity) stays empty, so the icons of every entry line up. A new toggle is a new slot in `TogglesRow`. A group entry (Entities, Filters, Cameras and so on) has a hide button in the place of the visibility toggle. It hides the whole list in the engine (`PrefabManager.Hidden`, applied in `VisibleItemsProcessor`). The items keep their own visibility, so showing the list again brings back what was shown. While a list is hidden, the visibility toggles of every entry below it look greyed, as if disabled, but they still work (`TreeNode.IsUnderHiddenParent`). The state is saved in the project file (`PrefabManagerModel.Hidden`) and sent to the peers; a file without it opens with the list visible.
+- The title bar of the inspector has the look of the inspected entry of the tree: the color of the kind at 18 %. It shows the icon of the entry, then its name. A group shows the icon Folder. The name of an item can be edited there. At the right end are, for a composition or a layer, the mask toggle, then the visibility toggle. A group shows its name only.
+- The tabs behave as normal tabs: a click on an entry of the tree does not change the selected tab. Every icon has the one size `IconSize`, also in the menus. The triangle of a card or a group is the icon `Disclosure`, a filled triangle.
+- The tooltips of the entries of the tree (the eye, the mask, the hide button of a group, the numbers of a collapsed entry) are opened by the tree itself (`TreeTooltips`), not by the tooltip service of Avalonia, which did not open them in the running app. The tooltips of the toolbar still use the service.
+- While an entry is dragged, the entries slide to the places of the moved tree, and the dragged entry sits at its landing place with a full width surface. One line under the entries says where the entry goes (`TreeDragSession`).
+- An entry at rest is a faint band from its indent. A card (an entry with entries under it) shows its hover and its selected surface on its whole area (`FrameTreeCard`).
+- Every search field is a `TextBoxSearch`. A drop-down gets one with `ComboBoxSearch.IsSearchable`, or `IsSearchable` on a `ComboBoxCaptioned` (the blend modes use it). The field filters the entries, and Enter picks the first one left.
 - Every panel (the tree, the lists, the inspector and the tabs) shows its scroll bar over the content (`ScrollViewerOverlay`). The content keeps a gutter for the bar, so it does not move when the bar appears. A tab view in the inspector does not scroll on its own: the inspector scrolls it.
 
-While you drag a row, the rows where it can land and their direct children stay bright: for a modifier the groups Modifiers, for a filter the groups Filters, for a layer the compositions. Every other row dims to a readable grey. The drop target has one outline in its kind colour (`FrameTreeOutline`). A row dropped on a card goes to its list of that kind, so an entity dropped on a layer goes to its Entities. The pointer picks the nearest place, and a move of 24 pixels to the right or to the left is one level (`TreePick`). A row drag is a pointer drag of the tree, not a drag of the system: the tree captures the pointer, so the mouse wheel scrolls the tree during the drag, Escape ends the drag without a drop, and the cursor is the move cursor (`TreeEntryDrag`). The tree scrolls while the pointer of a drag is near its top or bottom edge, and faster when it is closer to the edge. A file drag from the file manager is a drag of the system; it scrolls the tree by the edge zone when the tree takes the files. A rest of half a second next to a closed card, or the key E, opens the card. E closes again a card that this drag opened. A tree that is higher than its view has room under its last row, so its last row can reach the top of the view. The places come from the rules of the drop itself (`TreeDropRules`), so a bright row always takes the drop. A row that takes the kind of the dragged row but refuses it by a rule (another layer of the composition also holds the entity, or the owner cannot hold the modifier) dims, takes no drop, and its tooltip gives the reason.
+While you drag an entry, the entries where it can land and their direct children stay bright: for a modifier the groups Modifiers, for a filter the groups Filters, for a layer the compositions. Every other entry dims to a readable grey. The drop target has one outline in its kind colour (`FrameTreeOutline`). An entry dropped on a card goes to its list of that kind, so an entity dropped on a layer goes to its Entities. The pointer picks the nearest place, and a move of 24 pixels to the right or to the left is one level (`TreePick`). An entry drag is a pointer drag of the tree, not a drag of the system: the tree captures the pointer, so the mouse wheel scrolls the tree during the drag, Escape ends the drag without a drop, and the cursor is the move cursor (`TreeEntryDrag`). The tree scrolls while the pointer of a drag is near its top or bottom edge, and faster when it is closer to the edge. A file drag from the file manager is a drag of the system; it scrolls the tree by the edge zone when the tree takes the files. A rest of half a second next to a closed card, or the key E, opens the card. E closes again a card that this drag opened. A tree that is higher than its view has room under its last entry, so its last entry can reach the top of the view. The places come from the rules of the drop itself (`TreeDropRules`), so a bright entry always takes the drop. An entry that takes the kind of the dragged entry but refuses it by a rule (another layer of the composition also holds the entity, or the owner cannot hold the modifier) dims, takes no drop, and its tooltip gives the reason.
 
-A collapsed row that leads to a place for the dragged row opens when the pointer rests on it for 0.6 s, so you can reach a place deep in the tree. `Tree.Expand` (E) during a drag opens the row under the pointer at once, and a second E closes it again. A row that was open before the drag stays open. At the end of the drag, the rows that the drag opened close again. After a drop, the row that took the drop and its parents stay open, so you see where the row went. Escape ends the drag without a drop, also when the search box has the focus, and closes every row that the drag opened.
+A collapsed entry that leads to a place for the dragged entry opens when the pointer rests on it for 0.6 s, so you can reach a place deep in the tree. `Tree.Expand` (E) during a drag opens the entry under the pointer at once, and a second E closes it again. An entry that was open before the drag stays open. At the end of the drag, the entries that the drag opened close again. After a drop, the entry that took the drop and its parents stay open, so you see where the entry went. Escape ends the drag without a drop, also when the search box has the focus, and closes every entry that the drag opened.
 
-A row can move inside its list. It can also move to a list of the same kind of another owner: an entity to another layer, a modifier to another entity, a filter or a texture to another owner of the same kind of list.
+An entry can move inside its list. It can also move to a list of the same kind of another owner: an entity to another layer, a modifier to another entity, a filter or a texture to another owner of the same kind of list.
 
 ### The two hubs
 
@@ -944,36 +944,36 @@ The tree has two halves. Each half is a hub that owns small parts. A part has on
    TreeSearch, TreeEdit, TreeOpenState, ...                 TreeKeyInput, TreeEntryClick, TreeMenus, ...
             |  read and write                                             |  read
             v                                                             v
-   Project, PrefabManager lists, UndoManager (CMiX.Core)      PanelTreeEntries, EntryTree rows
+   Project, PrefabManager lists, UndoManager (CMiX.Core)      PanelTreeEntries, EntryTree entries
 ```
 
 - `ProjectTree` is the model hub. It is the one object that XAML binds. Its surface is in partial files, one for each concern. It holds the bound state and the commands. The parts hold the logic. The view uses its commands, the gate `CanRunTreeKey`, the `Tree.*` shortcuts and the requests. The view has no model of its own.
 - `PanelProjectTree` is the screen hub. It builds one `TreeContext` and attaches its `TreeViewHooks` to the tree while it is in the visual tree. Its XAML declares the behaviors that do the work. It holds no logic.
-- The model never touches the screen. When the model needs the screen (reveal a row, open a menu, start a rename, start a grab), it calls a hook action of the active view (`TreeViewSet.ActiveView`). `TreeScreenRequests` answers. `SearchFocusRequested` stays an event, because `TextBoxSearchTree` also answers when no tree view is attached.
+- The model never touches the screen. When the model needs the screen (reveal an entry, open a menu, start a rename, start a grab), it calls a hook action of the active view (`TreeViewSet.ActiveView`). `TreeScreenRequests` answers. `SearchFocusRequested` stays an event, because `TextBoxSearchTree` also answers when no tree view is attached.
 - `TreeViewState` holds what the view knows: the pointer is over the tree, the tree has the focus, a text box has the focus, the focus is in another panel, the panel has the focus. The view pushes these values. Each view gives its own set of hooks. `TreeViewSet` holds them, picks the active view and reads the values. Two views can show one tree.
 - Every key command goes through one gate, `CanRunTreeKey`, in `ProjectTree.Commands.cs`.
 
 ### Where the data comes from
 
-A `TreeNode` is one row. It wraps one `IControl` item of a `PrefabManager` list (a layer, an entity, a filter) or one `TreeGroup` (a list such as "Entities"). The rows follow their lists: an add, a remove or a move in the list changes the children of the row. The tree never writes a model and never saves. It changes the project through the list methods (`AddItem`, `RemoveItem`, `MoveItemTo`, `DuplicateItem`). The undo goes through `UndoManager`, so a move in the tree is one undo step, as a move in a list.
+A `TreeNode` is one entry. It wraps one `IControl` item of a `PrefabManager` list (a layer, an entity, a filter) or one `TreeGroup` (a list such as "Entities"). The entries follow their lists: an add, a remove or a move in the list changes the children of the entry. The tree never writes a model and never saves. It changes the project through the list methods (`AddItem`, `RemoveItem`, `MoveItemTo`, `DuplicateItem`). The undo goes through `UndoManager`, so a move in the tree is one undo step, as a move in a list.
 
-A row has small types: `EntryCounts` (the kind counts, the hidden count and the missing count, each one bubbles up to the parent) and `DragLook` (the look of a row during a drag). The row computes its own search look. The row reports to the hub through the methods of `ITreeNodeOwner`, so the row never holds the whole tree.
+An entry has small types: `EntryCounts` (the kind counts, the hidden count and the missing count, each one bubbles up to the parent) and `DragLook` (the look of an entry during a drag). The entry computes its own search look. The entry reports to the hub through the methods of `ITreeNodeOwner`, so the entry never holds the whole tree.
 
 ### The folders
 
 - `ViewModels/Tree`: the hub `ProjectTree`, `TreeNode` and the parts of the hub.
-- `Tree`: the rules, the layout math and the drag snapshots, one subfolder and one namespace for each job. `Nodes` holds the groups and the counts. `Kinds` holds the kinds, their colours and icons, and their converters. `Add` holds the add catalogue. `Drag` holds the drag look and the drag state. `Drop` holds the drop rules. `Layout`, `Move` and `Rows` are the pure core of the view.
+- `Tree`: the rules, the layout math and the drag snapshots, one subfolder and one namespace for each job. `Nodes` holds the groups and the counts. `Kinds` holds the kinds, their colours and icons, and their converters. `Add` holds the add catalogue. `Drag` holds the drag look and the drag state. `Drop` holds the drop rules. `Layout`, `Move` and `Entries` are the pure core of the view.
 - `FileDrop`: the files from disk (`TreeFileDropRules`, `TreeFileDropInput`).
-- `Views/Panels`: the view `PanelProjectTree`. `Views/Controls/Tree`: the row `EntryTree`, the toolbar and the search field. `Views/Tree`: the panel of the rows and the shared parts. `Views/Tree/Input`: the behaviors, with `Drag` (the drag, the grab and the drop of rows), `Focus` (the focus, the keys and the clicks) and `Scroll` (the scroll and the reveal of rows); the shared parts, the menus and the hints stay at its root. `Views/Menus`: the Add panel.
+- `Views/Panels`: the view `PanelProjectTree`. `Views/Controls/Tree`: the entry `EntryTree`, the toolbar and the search field. `Views/Tree`: the panel of the entries and the shared parts. `Views/Tree/Input`: the behaviors, with `Drag` (the drag, the grab and the drop of entries), `Focus` (the focus, the keys and the clicks) and `Scroll` (the scroll and the reveal of entries); the shared parts, the menus and the hints stay at its root. `Views/Menus`: the Add panel.
 
 The hub, `ProjectTree`, in six partial files:
 
 | File | Holds |
 |---|---|
-| `ProjectTree.cs` | The constructor, the root row, the parts, `Roots`, `Shortcuts`, `Interface`, the hook queries, `Dispose`. |
+| `ProjectTree.cs` | The constructor, the root entry, the parts, `Roots`, `Shortcuts`, `Interface`, the hook queries, `Dispose`. |
 | `ProjectTree.Commands.cs` | Every command as a `[RelayCommand]` method with its `Can...` method, `CanRunTreeKey`, `RefreshCommands`, `FocusTree`, `SearchFocusRequested`. |
 | `ProjectTree.Cursor.cs` | `CursorNode`, `TargetNode`, `InspectedNode`, the cursor moves, and the order rule: the selection raises first, then the cursor moves. |
-| `ProjectTree.Selection.cs` | `SelectedNode`, `Origin`, `Select`, `SelectByClick`, `SelectChain`, and the rows that Ctrl and Shift clicks add (`SelectedNodes`). |
+| `ProjectTree.Selection.cs` | `SelectedNode`, `Origin`, `Select`, `SelectByClick`, `SelectChain`, and the entries that Ctrl and Shift clicks add (`SelectedNodes`). |
 | `ProjectTree.Search.cs` | `SearchText`, `IsSearchActive`, `SearchMatches`, the calls into `TreeSearch`. |
 | `ProjectTree.Drag.cs` | `IsDragging`, `BeginDrag`, `EndDrag`, `CanDrag`, `CanDrop`, `DropAsync`. |
 
@@ -981,42 +981,42 @@ The parts of the hub, by what the user does:
 
 | Group | Part | One job |
 |---|---|---|
-| Navigate | `TreeWalk` | Walks the rows: all rows, visible rows, parents, depth, find. |
-| Navigate | `TreeOpenState` | Expands a branch, opens or closes a level, collapses all, collapses others, opens the parents of a row. |
-| Navigate | `TreeSearch` | The matches in tree order, the search marks of the rows, the move to the next or previous match. |
+| Navigate | `TreeWalk` | Walks the entries: all entries, visible entries, parents, depth, find. |
+| Navigate | `TreeOpenState` | Expands a branch, opens or closes a level, collapses all, collapses others, opens the parents of an entry. |
+| Navigate | `TreeSearch` | The matches in tree order, the search marks of the entries, the move to the next or previous match. |
 | Navigate | `TreeViewSet` | The attached views, the active view, the answers of all the hooks. |
 | Edit | `TreeEdit` | Hide, show all. `ListEdit` duplicates, removes and moves one item. |
-| Edit | `ListEdit` | Move up, move down, move to the top, move to the bottom. The row menu uses the same moves. |
-| Edit | `TreeAddCatalogue` | What a row can take: `GroupsFor` for the Add panel, `ChoicesFor` for the toolbar. |
-| Edit | `TreeAddIds`, `AddableTypes`, `TreeIcons`, `TreeCategory`, `TreeGroup` | The fixed tables: add ids, labels, icons, kinds, the groups of a row. |
-| Drag | `TreeDragState` | Marks every row with a `DragLook` while a drag runs. |
-| Drag | `TreeDropRules` | The rules: where a row can drop, and the drop itself. |
+| Edit | `ListEdit` | Move up, move down, move to the top, move to the bottom. The entry menu uses the same moves. |
+| Edit | `TreeAddCatalogue` | What an entry can take: `GroupsFor` for the Add panel, `ChoicesFor` for the toolbar. |
+| Edit | `TreeAddIds`, `AddableTypes`, `TreeIcons`, `TreeCategory`, `TreeGroup` | The fixed tables: add ids, labels, icons, kinds, the groups of an entry. |
+| Drag | `TreeDragState` | Marks every entry with a `DragLook` while a drag runs. |
+| Drag | `TreeDropRules` | The rules: where an entry can drop, and the drop itself. |
 | Drag | `TreeDropText` | The words of a blocked move. |
 | Drag | `TreeDrop` | The move as one undo step, the holders opened, the notice on a block. |
 | Drag | `TreeDropSlots` | The places that a grab steps through with the keys. |
-| Drag | `TreeEntryOrder` | The last visible row, the row above, the composition of a row. |
-| Drag | `TreeFileDropRules` | Files from disk: which row takes them and what they add. |
+| Drag | `TreeEntryOrder` | The last visible entry, the entry above, the composition of an entry. |
+| Drag | `TreeFileDropRules` | Files from disk: which entry takes them and what they add. |
 
 ### The pure core, folders `Tree/Layout`, `Tree/Move` and `Tree/Entries`
 
 The core has no Avalonia type. Most of it is records and static classes of pure functions.
 
-- Snapshot. `TreeSnapshot.Of(roots)` copies the live `TreeNode` rows into `TreeEntry` records: key, node, depth, card, group, open, children. A `TreeEntryKey` identifies a row: the model that the row shows (the item, or the list of a group row) and the key of its parent row. The `TreeNode` is not the identity, because a move to another list builds new nodes, and one item can show under several layers.
-- Layout. `TreeLayout.Of(snapshot, sizes)` gives a `TreePlace` for each visible row: the top, the row height, the height of its card area, the depth and the indent. A row is full width, so a place has no x. `TreeSizes.Default` is a row of 24, a gap of 2 (a pitch of 26) and an indent of 16 for each level. Each row takes half of the gap above and below its box, so a press in the gap goes to the nearest row.
-- A group row with no item is not in the snapshot. A drop Inside a card can still go to its empty list: the slot then targets the hidden group, and `TreeSlot.ShownTarget` is the key of the visible card that gets the outline.
+- Snapshot. `TreeSnapshot.Of(roots)` copies the live `TreeNode` entries into `TreeEntry` records: key, node, depth, card, group, open, children. A `TreeEntryKey` identifies an entry: the model that the entry shows (the item, or the list of a group entry) and the key of its parent entry. The `TreeNode` is not the identity, because a move to another list builds new nodes, and one item can show under several layers.
+- Layout. `TreeLayout.Of(snapshot, sizes)` gives a `TreePlace` for each visible entry: the top, the entry height, the height of its card area, the depth and the indent. An entry is full width, so a place has no x. `TreeSizes.Default` is an entry of 24, a gap of 2 (a pitch of 26) and an indent of 16 for each level. Each entry takes half of the gap above and below its box, so a press in the gap goes to the nearest entry.
+- A group entry with no item is not in the snapshot. A drop Inside a card can still go to its empty list: the slot then targets the hidden group, and `TreeSlot.ShownTarget` is the key of the visible card that gets the outline.
 
 ### The drag
 
-- `TreeSlots` lists every place in the visible tree where the dragged row can land, from the rules of `TreeDropRules`, one slot for each list and index.
-- `TreeCandidates` keeps the slots that the real drop takes for every row of the block. It gives each one a `TreeCandidate`: the slot, the place of the moved row, and the moved tree.
-- `TreeLiveEntries` finds the rows of the live snapshot by key and by node, and the node of a model. A drag makes it once for each set of candidates.
+- `TreeSlots` lists every place in the visible tree where the dragged entry can land, from the rules of `TreeDropRules`, one slot for each list and index.
+- `TreeCandidates` keeps the slots that the real drop takes for every entry of the block. It gives each one a `TreeCandidate`: the slot, the place of the moved entry, and the moved tree.
+- `TreeLiveEntries` finds the entries of the live snapshot by key and by node, and the node of a model. A drag makes it once for each set of candidates.
 - `TreePick` picks the nearest candidate. The pointer x gives the depth: 24 px of pointer movement is one level, with a weight of 1.5 on x (`TreeDragNumbers`). The current candidate stays until another one is 6 px closer. A drag starts after 4 px.
-- `TreeMove` gives the snapshot as if the block drops on the slot. A row that the move does not change is the same object as in the live snapshot. `TreeCandidate` builds this snapshot and its layout only for the candidate that the drag shows, then keeps them.
-- `TreeDrag` holds one drag: the candidates and the one that the pointer picks. `TreeDragLook` is the tree during the drag: the rows, the layout of the candidate, the light of each row (`TreeEntryLight`) and the drop target.
-- The rows slide to their places in the moved layout. The dragged row snaps into its landing place. The rows where the drop can land, and their direct children, stay bright (`TreeBrightEntries`, `TreeLight`). The other rows dim to a fixed grey, never to an opacity. The line under the rows says where the row goes (`TreeDragNote`).
+- `TreeMove` gives the snapshot as if the block drops on the slot. An entry that the move does not change is the same object as in the live snapshot. `TreeCandidate` builds this snapshot and its layout only for the candidate that the drag shows, then keeps them.
+- `TreeDrag` holds one drag: the candidates and the one that the pointer picks. `TreeDragLook` is the tree during the drag: the entries, the layout of the candidate, the light of each entry (`TreeEntryLight`) and the drop target.
+- The entries slide to their places in the moved layout. The dragged entry snaps into its landing place. The entries where the drop can land, and their direct children, stay bright (`TreeBrightEntries`, `TreeLight`). The other entries dim to a fixed grey, never to an opacity. The line under the entries says where the entry goes (`TreeDragNote`).
 - A rest of 500 ms next to a closed card, or the key `Tree.Expand`, opens the card (`TreeNearCard`, `TreeDragRest`). The key closes again a card that this drag opened (`TreeDragSession.ToggleNearCard`). The card stays open after the drop and after a cancel. The mouse wheel scrolls the tree during a drag, and the tree scrolls at its edges.
-- A block: a drag of several selected rows moves them as one block (`TreeBlock`, `TreeDragNodes`). A slot is a candidate only when the drop takes every row of the block. `TreeDrop.MoveBlock` reads every row against the target before a row moves, so a refused row refuses the whole block. `ProjectTree.DropBlockAsync` is one undo step.
-- The drop selects the moved rows. A dropped card gets back the open state that it had before the drag, and the cards under it too (`TreeCardOpenState`). Escape cancels, and every row slides back.
+- A block: a drag of several selected entries moves them as one block (`TreeBlock`, `TreeDragNodes`). A slot is a candidate only when the drop takes every entry of the block. `TreeDrop.MoveBlock` reads every entry against the target before an entry moves, so a refused entry refuses the whole block. `ProjectTree.DropBlockAsync` is one undo step.
+- The drop selects the moved entries. A dropped card gets back the open state that it had before the drag, and the cards under it too (`TreeCardOpenState`). Escape cancels, and every entry slides back.
 - The keyboard grab (`Tree.Grab`) steps through the same candidates with the keys (`TreeGrabSteps`). A pointer move past a distance gives the mark to the pointer (`TreeGrab.MouseTakeOver`).
 - The tree has no Alt copy. A copy is Shift+D, then a drag.
 
@@ -1026,19 +1026,19 @@ The core has no Avalonia type. Most of it is records and static classes of pure 
 - `TreeEntryControls` holds the entry controls by key. An entry slides with a render offset (`TreeEntrySlide`): the entry gets its new top in the layout at once, and only its render moves for 160 ms, so a frame of the slide needs no layout.
 - `TreeSurfaces` holds the card areas (`FrameTreeCard`) in the entry window, in tree order. The ZIndex of an area is `TreeLayers.CardArea` plus its depth, so an inner area draws over its outer area. It keeps the area of a card across the looks of a drag. An area whose card leaves the window waits hidden in `TreeSpareControls` for the next card. A card area shows only the drop target state: the hover and the selection mark the entry only. `FrameTreeOutline` is the one outline of the drop target, full width, in the kind colour.
 - `TreeLayers` gives the ZIndex of each layer, from the bottom: card areas, entries, the cursor entry, the drop outline, the dragged entry. The entries take it from the styles of `EntryTree`.
-- The entry uses the shared parts `TogglesRow`, `BadgesKindCount` (in `Views/Controls/Tree`: the icon of each kind with its count at its bottom right, white with an outline, and the orange Warning icon for a missing asset) and `TreeEntryBrush` (in `Tree/Kinds`).
+- The entry uses the shared parts `TogglesRow`, `BadgesKindCount` (in `Views/Controls/Tree`: the icon of each kind with its count at its bottom right, white with an outline, and the orange Warning icon for a missing asset) and `TreeEntryBrush` (in `Tree/Kinds`). `TogglesRow` keeps its name: it is a horizontal strip of toggles inside an entry, not an entry.
 - The other shared parts: `AnchoredEntry` and `FrameHold` keep an entry still while entries close, over a few frames. `TreeKeyHints` gives the keys of each mode of the hint strip. `TreeTooltips` gives the tooltips of the entries. `TreeViewLifetime` runs a posted action only while the view is attached. `ToolbarProjectTree` is the toolbar over the entries. `TextBoxSearchTree` is the search field of the side panel.
 
 The look of an entry is in `Views/Controls/Tree/EntryTree.axaml`. The converters `CategoryTone` and `KindIconBrush` are resources of `Themes/Converters.axaml`. The states of an entry come from the tokens `Entry...` and `Tree...` in `CMiX.UI/Themes/Tokens`. The lists and the menus share the `Entry...` tokens. An entry is ControlHeightMD (24) high. Each icon is in a square cell of the entry height. An entry with a state has its surface at full width. The classes `cursor`, `inspected` and `searchparent` come from bindings to the node, because the entries are reused.
 
 - Rest: a faint band from the indent. Only the icon has the kind colour.
 - Hover: the hover surface and a 3 px left mark in the kind colour at 45 %. A card header gets the same marks as an item. The children of a card stay at rest.
-- Cursor (`TreeNode.IsCursor`): the rest band at full width and a neutral frame of 1 px inside the row (`TreeEntryCursorFrameBrush`), also on a selected row. The frame and the drop outline frame the box of the row, not the gap. The frame hides while the view has the class `dragging`.
+- Cursor (`TreeNode.IsCursor`): the rest band at full width and a neutral frame of 1 px inside the entry (`TreeEntryCursorFrameBrush`), also on a selected entry. The frame and the drop outline frame the box of the entry, not the gap. The frame hides while the view has the class `dragging`.
 - Selected: the selected surface, a 3 px left mark in the full kind colour, and a white name.
-- Inspected (`TreeNode.IsInspected`): the kind colour at 18 % as the surface, 25 % on hover, and white text and toggles. A selected inspected row keeps its left mark. The header of `PanelInspector` has the same tint.
+- Inspected (`TreeNode.IsInspected`): the kind colour at 18 % as the surface, 25 % on hover, and white text and toggles. A selected inspected entry keeps its left mark. The header of `PanelInspector` has the same tint.
 - Search parent (`TreeNode.IsSearchParent`): a parent that the search shows only for a match below it has the dimmed look of a drag. A selected or inspected parent keeps its own look.
 - Match letters: a match keeps its look, and the matched letters of its name have `AccentHoverBrush`. `TextBlockHighlighted` (`CMiX.UI`) draws them from `TreeNode.SearchHighlight`, in the name box and in the name of a group.
-- Drag: a row that cannot take the drop is dimmed, and the dragged row has the dragged surface. The hover and the selection marks hide.
+- Drag: an entry that cannot take the drop is dimmed, and the dragged entry has the dragged surface. The hover and the selection marks hide.
 
 ### The behaviors, folder `Views/Tree/Input`
 
@@ -1054,11 +1054,11 @@ Each part of the view is a `TreeBehavior : Behavior<PanelProjectTree>`. `PanelPr
 
 ### The clicks
 
-The shared rule of a row header is `EntryPressRules` in CMiX.UI. The keys of the tree are in `TreeEntryPressRule`.
+The shared rule of an entry header is `EntryPressRules` in CMiX.UI. The keys of the tree are in `TreeEntryPressRule`.
 
-- A click on the name selects the row.
-- A click on the empty area after the name or the badges selects the row. A double click there opens or closes a card once.
-- Ctrl and a click adds the row to the selection or takes it out. Shift and a click selects the shown rows from the anchor of the selection to the row. A Ctrl or Shift click does not open or close a card.
+- A click on the name selects the entry.
+- A click on the empty area after the name or the badges selects the entry. A double click there opens or closes a card once.
+- Ctrl and a click adds the entry to the selection or takes it out. Shift and a click selects the shown entries from the anchor of the selection to the entry. A Ctrl or Shift click does not open or close a card.
 - A click on the chevron of a card opens or closes the card. A double click on the icon of a card opens or closes it. Neither changes the selection. The icons of an item are a part of the empty area.
 - A double click on the name, or F2, renames in place.
 - A middle click selects and inspects.
@@ -1067,14 +1067,14 @@ The shared rule of a row header is `EntryPressRules` in CMiX.UI. The keys of the
 
 | To change | Open |
 |---|---|
-| What a key does | `ProjectTree.Commands.cs`, then the part that the one-line method calls. Keys with the focus in the rows: `TreeKeyInput`. |
+| What a key does | `ProjectTree.Commands.cs`, then the part that the one-line method calls. Keys with the focus in the entries: `TreeKeyInput`. |
 | The search | `TreeSearch`. Nothing else holds search state. |
-| Which row can drop where | `TreeDropRules`. The words of a refusal: `TreeDropText`. |
-| How a row looks during a drag | `DragLook` and `TreeDragLook`, then `EntryTree.axaml`. |
+| Which entry can drop where | `TreeDropRules`. The words of a refusal: `TreeDropText`. |
+| How an entry looks during a drag | `DragLook` and `TreeDragLook`, then `EntryTree.axaml`. |
 | What the Add menu shows | `TreeAddCatalogue` and `TreeAddIds`. |
 | Where a menu or the Add panel opens | `TreeMenus` and `TreeAddBeside`. |
 | The focus after a click or a layout | `TreeFocusKeeper` and `TreePressFocus`. |
-| The size or the pitch of the rows | `TreeSizes` and the `Tree...` tokens in `Geometry.axaml`. |
+| The size or the pitch of the entries | `TreeSizes` and the `Tree...` tokens in `Geometry.axaml`. |
 
 ### The rules of the tree code
 
@@ -1085,45 +1085,45 @@ The shared rule of a row header is `EntryPressRules` in CMiX.UI. The keys of the
 
 ### The tree view
 
-One view shows the `ProjectTree`: `PanelProjectTree`, a flat list of rows with a declarative drag. The entry Tree of the combo box of a side panel shows it (`PanelChoice.Tree`). Two side panels can show the tree side by side.
+One view shows the `ProjectTree`: `PanelProjectTree`, a flat list of entries with a declarative drag. The entry Tree of the combo box of a side panel shows it (`PanelChoice.Tree`). Two side panels can show the tree side by side.
 
 - The commands, the gate `CanRunTreeKey` and the search state are in `ProjectTree`. The view uses them and has no model of its own.
-- During a drag the rows show the tree as if the row were dropped on the nearest place (`TreeMove`). A rest next to a closed card opens it (`TreeDragRest`), and the line under the rows says where the row goes (`TreeDragNote`).
+- During a drag the entries show the tree as if the entry were dropped on the nearest place (`TreeMove`). A rest next to a closed card opens it (`TreeDragRest`), and the line under the entries says where the entry goes (`TreeDragNote`).
 
 ### The keys of the tree
 
 The keys of the tree are key bindings of `MainWindow`, not of the tree, so a click on another control does not stop them.
 
 - `List.Rename`, `List.Remove`, `List.Duplicate`, `List.MoveUp` and `List.MoveDown` run `RenameSelectedByKeyCommand`, `RemoveItemByKeyCommand`, `DuplicateItemByKeyCommand`, `MoveItemUpByKeyCommand` and `MoveItemDownByKeyCommand` of `ProjectTree`. The `...ByKey` commands add `CanRunTreeKey` to the condition of the plain command. The toolbar buttons use the plain commands, without the conditions below.
-- `CanRunTreeKey` is the one condition of every tree key of the window: `List.Add`, `Tree.Menu`, `Tree.Expand`, `Tree.CollapseOthers`, `Tree.Search` and the keys of the target row. It is true when no drag runs (`IsDragging`), no text box has the focus (`IsTextBoxFocused`), and either the tree has the focus (`IsTreeFocused`), or the pointer is over the tree (`IsPointerOverTree`) and no other panel has the focus (`IsFocusInOtherPanel`). The view gives the four answers through `TreeViewHooks`. `IsFocusInOtherPanel` of a view is true when the focused control is outside the `PanelSide` of the view. The focus on the window itself, or on no control, is in no panel. With two views, the tree asks every view, and the focus is in another panel only when every view says so. During a drag, only `Tree.Expand` runs, with the focus anywhere but in a text box. A key binding checks the command at each key press, so no change event is needed.
+- `CanRunTreeKey` is the one condition of every tree key of the window: `List.Add`, `Tree.Menu`, `Tree.Expand`, `Tree.CollapseOthers`, `Tree.Search` and the keys of the target entry. It is true when no drag runs (`IsDragging`), no text box has the focus (`IsTextBoxFocused`), and either the tree has the focus (`IsTreeFocused`), or the pointer is over the tree (`IsPointerOverTree`) and no other panel has the focus (`IsFocusInOtherPanel`). The view gives the four answers through `TreeViewHooks`. `IsFocusInOtherPanel` of a view is true when the focused control is outside the `PanelSide` of the view. The focus on the window itself, or on no control, is in no panel. With two views, the tree asks every view, and the focus is in another panel only when every view says so. During a drag, only `Tree.Expand` runs, with the focus anywhere but in a text box. A key binding checks the command at each key press, so no change event is needed.
 - `Tree.Open` stays in the view, with Enter and the arrow keys (`TreeKeyInput`). They need the focus in the tree.
-- `Tree.CollapseOthers` (Alt+E) runs `CollapseOthersCommand` with the same conditions and a target. The target is `ProjectTree.TargetNode`: the cursor row, else the selected row. The edit commands, `List.Add`, `Tree.Menu`, `Tree.Expand` and the toolbar use the same target (`TargetPlace`, `TargetAdds`). The command calls the hook `CollapseOthers` of the active view. The view runs `CloseOtherEntries` itself (`TreeOpenState.CollapseOthers`). It opens the parents of the target (`TreeWalk.ParentsOf`), closes every other open row that has children, and returns the closed rows. The target keeps its state. `TreeScreenRequests` calls `TreeScrollAnchor.CaptureEntry` for the target. When the row is fully in view, `KeepStill` keeps it at its place while the rows close. Else `RevealEntry` runs after the close.
-- `TreeFocusKeeper` gives the focus back to the rows. `focusIsInTree` is true while the focus is in the tree, and also when it goes from the tree to no control. After a lost focus, and after a layout that took away the focused row, `GiveTheFocusBack` runs: when no control has the focus, the row of the node, else the selected row, takes it. A control that has the focus is left alone. `TreePressFocus` gives the focus back after a press on a toggle, and a press beside the rows focuses the cursor row.
+- `Tree.CollapseOthers` (Alt+E) runs `CollapseOthersCommand` with the same conditions and a target. The target is `ProjectTree.TargetNode`: the cursor entry, else the selected entry. The edit commands, `List.Add`, `Tree.Menu`, `Tree.Expand` and the toolbar use the same target (`TargetPlace`, `TargetAdds`). The command calls the hook `CollapseOthers` of the active view. The view runs `CloseOtherEntries` itself (`TreeOpenState.CollapseOthers`). It opens the parents of the target (`TreeWalk.ParentsOf`), closes every other open entry that has children, and returns the closed entries. The target keeps its state. `TreeScreenRequests` calls `TreeScrollAnchor.CaptureEntry` for the target. When the entry is fully in view, `KeepStill` keeps it at its place while the entries close. Else `RevealEntry` runs after the close.
+- `TreeFocusKeeper` gives the focus back to the entries. `focusIsInTree` is true while the focus is in the tree, and also when it goes from the tree to no control. After a lost focus, and after a layout that took away the focused entry, `GiveTheFocusBack` runs: when no control has the focus, the entry of the node, else the selected entry, takes it. A control that has the focus is left alone. `TreePressFocus` gives the focus back after a press on a toggle, and a press beside the entries focuses the cursor entry.
 - `Tree.Expand` (E) during a drag runs `ProjectTree.ToggleExpandTargetCommand`, as outside a drag. While `ProjectTree.IsDragging` is true, the command calls `ProjectTree.ToggleDragEntry`, which the view sets to `TreeDragSession.ToggleNearCard`. It opens the closed card next to the landing place at once, or it closes the card of the landing place when this drag opened it. A card open before the drag stays open. A card that the drag opened stays open after the drop and after a cancel.
 
 ### The search of the tree
 
-The search field is always shown while the panel shows the tree: it is in the bar of the panel, at the right, on the line of the button that picks what the panel shows. `Tree.Search` (Ctrl+F) puts the focus in the field and selects its text. It works on the condition of every tree shortcut (see Keyboard shortcuts). A row matches when its name or its kind holds the text, with no regard to case, so a renamed Echo filter is found by "Echo". While the field holds text, the tree shows only the matches and their parents, and a match has a mark. A cross inside the field at its right empties it.
+The search field is always shown while the panel shows the tree: it is in the bar of the panel, at the right, on the line of the button that picks what the panel shows. `Tree.Search` (Ctrl+F) puts the focus in the field and selects its text. It works on the condition of every tree shortcut (see Keyboard shortcuts). An entry matches when its name or its kind holds the text, with no regard to case, so a renamed Echo filter is found by "Echo". While the field holds text, the tree shows only the matches and their parents, and a match has a mark. A cross inside the field at its right empties it.
 
-The parents of the matches show open, but the search does not open or close any row. When the text is empty again, every row shows its own open state again. The selection does not change. The parents of the selected row and of the cursor row open then, and the tree shows the cursor row, so you can go on with it. With no match, the tree shows the line "No match".
+The parents of the matches show open, but the search does not open or close any entry. When the text is empty again, every entry shows its own open state again. The selection does not change. The parents of the selected entry and of the cursor entry open then, and the tree shows the cursor entry, so you can go on with it. With no match, the tree shows the line "No match".
 
-Enter in the field moves the cursor row of the tree to the next match, and Shift+Enter to the match before. At the last match, the next one is the first. The selection does not change, and the focus stays in the field. Down puts the focus in the tree on the cursor row, and Enter there selects the row. Escape clears the text, and Escape in an empty field gives the focus back to the rows.
+Enter in the field moves the cursor entry of the tree to the next match, and Shift+Enter to the match before. At the last match, the next one is the first. The selection does not change, and the focus stays in the field. Down puts the focus in the tree on the cursor entry, and Enter there selects the entry. Escape clears the text, and Escape in an empty field gives the focus back to the entries.
 
-Text in the field means that the search is on. Down, a click on a row or a move to another panel keeps the text, and the tree stays filtered. While the focus is not in the field, its border has the accent color, and with the focus in the tree the hint strip shows "Esc clear search" and "Ctrl+F edit search". Escape in the tree clears the search: the focus and the cursor row stay, and the parents of the cursor row stay open. A grab, an open menu and a rename take Escape first. With no search, Escape in the tree does nothing. `Tree.ClearSearch` (Alt+F) clears the search from anywhere and puts the focus on the cursor row.
+Text in the field means that the search is on. Down, a click on an entry or a move to another panel keeps the text, and the tree stays filtered. While the focus is not in the field, its border has the accent color, and with the focus in the tree the hint strip shows "Esc clear search" and "Ctrl+F edit search". Escape in the tree clears the search: the focus and the cursor entry stay, and the parents of the cursor entry stay open. A grab, an open menu and a rename take Escape first. With no search, Escape in the tree does nothing. `Tree.ClearSearch` (Alt+F) clears the search from anywhere and puts the focus on the cursor entry.
 
-There is no search during a drag of a row. The box takes no text and Ctrl+F does nothing. During a search, no row drag and no grab starts, but you can still drop a file on the shown rows.
+There is no search during a drag of an entry. The box takes no text and Ctrl+F does nothing. During a search, no entry drag and no grab starts, but you can still drop a file on the shown entries.
 
 The model holds the search. The view shows it.
 
 - `ProjectTree.SearchText` holds the text. `RefreshSearch` walks the tree and sets `TreeNode.IsSearchMatch` and `TreeNode.HasSearchMatchBelow` (`ShowSearchLook`, `TreeSearch.ShowLooks` and `ClearSearchLook` raise only the properties that change). It runs when the text changes, from `ListChanged` (an add, a remove, a move or a replace of a list), and after a rename (`TreeNode.OnHeaderChanged`). With an empty text and no match before, it returns at once.
-- A row matches when `SearchRules.MatchesAny(text, Header, kind label)` is true (`TreeNode.ShowSearchLook`). `SearchRules` (`CMiX.UI/Search`) is the one rule of every search field: the tree, `ListGroupedSearch`, `ListPickerSearch` and `ComboBoxSearch`. It is `OrdinalIgnoreCase`. An empty query matches every text. The kind is `AddableTypes.LabelOf` of the type of the item, the label of the Add panel, kept in `kindLabel`. A group row matches on its header only, and only when a row under it matches: an empty group row does not show (`TreeSearch`). `SearchMatches` holds the matches in tree order, and `SearchMatchCount` their number.
-- The rows are reused. A row control whose row leaves the row window goes to `TreeSpareControls<EntryTree>`, hidden (`IsVisible` is false, `DataContext` is null). A row that comes into the window takes a spare control first, and a new control only when no spare is left. A focused control is not kept as a spare. The card frames use the same pool (`TreeSpareControls<FrameTreeCard>`) and paint by depth: `ZIndex` is `TreeLayers.CardArea` plus the depth, so an inner card is over an outer card. The spares go with the panel. The pattern is the recycle pool of the Avalonia `VirtualizingStackPanel`. Every reader of the panel children skips a hidden spare.
-- While a search runs, every parent of a match has `HasSearchMatchBelow`, up to the root rows. A match has it only when a row under it matches too. Every row takes part, also a row under a closed row. `TreeSearchFilter.Matches` reads them: the view shows only the matches and their parents, and shows the parents open.
-- The look of the search. A match keeps its normal look. `TreeNode.SearchHighlight` is the trimmed text for a match, else null. `TextBlockHighlighted.HighlightText` (`CMiX.UI/Controls/Texts`) takes it, finds the letters with `SearchRules.IndexOfMatch` in its text and draws them in `AccentHoverBrush`, in the name box of an item (`TextBoxEditable.HighlightText`) and in the name of a group. A match on the kind label only has no matched letters. The edit of a name shows no highlight. `TreeNode.IsSearchParent` is true for a parent that holds a match and does not match itself. The row binds it to the class `searchparent` and takes the dimmed look of a drag, unless it is selected or inspected. The kind count badges (`BadgesKindCount`) follow `IsExpanded` of the node, not the open state of the filter: a closed parent that the search shows open keeps its badges.
-- `TreeSearch` holds the matches. The search never changes `IsExpanded`. When the matches change during a search, the cursor goes to the first match (`MoveCursorTo`, which calls the hook `RevealEntry` of the active view). With no match, the cursor stays. The selection never changes. `MoveCursorToNextMatch` and `MoveCursorToPreviousMatch` move the cursor through the matches. When the search ends, `KeepTargetsInView` opens the parents of the selected row and of the cursor row (`TreeOpenState.OpenParents`), and the view reveals the cursor row. The other rows show their own open state again. A focused row that the filter hides loses its control, and `TreeFocusKeeper` gives the focus to the cursor row during a search.
-- The view: `TextBoxSearchTree` is the field, in the bar of `PanelSide` at the right. The bar shows it only for the `TreePanelChoice` (a data template of the choice), with the `ProjectTree` as its data context. Its width is the token `TreeSearchWidth`. The field is the shared `TextBoxSearch` with `ShowsClear`: a clear button with the theme `ButtonIconClose` (no background) is inside the field at its right while it holds text, and the text always stops before its place. A click empties the text and keeps the focus in the field. There is no number of matches in the view. `ProjectTree.FocusSearch` (`FocusSearchCommand` on `Tree.Search`, Ctrl+F) raises `SearchFocusRequested`, and the field takes the focus and selects its text. The window binding runs on the condition of every tree key (`CanRunTreeKey`). Enter runs `MoveCursorToNextMatch`, and Shift+Enter `MoveCursorToPreviousMatch`. The cursor goes to the match, and the hook `RevealEntry` brings its row into view. The selection does not change, and the field keeps the focus. Down runs `ProjectTree.FocusTreeCommand`. Escape runs `ProjectTree.LeaveSearch`: it clears the text, and in an empty field it runs `FocusTree`. `FocusTree` gives the focus to the target row (the hook `FocusTree` of the active view).
-- The way out of the search: `ProjectTree.IsSearchActive` is true while the text holds more than spaces (`searchActive` of `RefreshSearch`). `ClearSearchText` empties the text. Escape in the rows runs it (`TreeKeyInput`, after the drag check and the name box check; a grab and a menu take Escape before the tree sees it). `ClearSearchCommand` on `Tree.ClearSearch` (Alt+F) runs `ClearSearchText` and `FocusTree`. It does not have the condition of the tree keys: it runs while `IsSearchActive` and not `IsDragging`, also from a text box. A grab handles every key at the window, so Alt+F does nothing during a grab. The XAML of `TextBoxSearchTree` binds the class `filtering` of the field while `IsSearchActive` and the focus is not in the field: the border of the field has `AccentBrush`. `TreeHints.Mode` is `Filter` while `IsSearchActive` and the focus is in the view: the hint strip starts with Esc "clear search" and `Tree.Search` "edit search". The main menu has no access key on F (`ProjectTreeSearchExitTests`).
-- During a search, no row drag and no grab starts. A file drop still works on the shown rows. A search with no match shows the line "No match" (`ProjectTree.HasNoSearchMatch`).
+- An entry matches when `SearchRules.MatchesAny(text, Header, kind label)` is true (`TreeNode.ShowSearchLook`). `SearchRules` (`CMiX.UI/Search`) is the one rule of every search field: the tree, `ListGroupedSearch`, `ListPickerSearch` and `ComboBoxSearch`. It is `OrdinalIgnoreCase`. An empty query matches every text. The kind is `AddableTypes.LabelOf` of the type of the item, the label of the Add panel, kept in `kindLabel`. A group entry matches on its header only, and only when an entry under it matches: an empty group entry does not show (`TreeSearch`). `SearchMatches` holds the matches in tree order, and `SearchMatchCount` their number.
+- The entries are reused. An entry control whose entry leaves the entry window goes to `TreeSpareControls<EntryTree>`, hidden (`IsVisible` is false, `DataContext` is null). An entry that comes into the window takes a spare control first, and a new control only when no spare is left. A focused control is not kept as a spare. The card frames use the same pool (`TreeSpareControls<FrameTreeCard>`) and paint by depth: `ZIndex` is `TreeLayers.CardArea` plus the depth, so an inner card is over an outer card. The spares go with the panel. The pattern is the recycle pool of the Avalonia `VirtualizingStackPanel`. Every reader of the panel children skips a hidden spare.
+- While a search runs, every parent of a match has `HasSearchMatchBelow`, up to the root entries. A match has it only when an entry under it matches too. Every entry takes part, also an entry under a closed entry. `TreeSearchFilter.Matches` reads them: the view shows only the matches and their parents, and shows the parents open.
+- The look of the search. A match keeps its normal look. `TreeNode.SearchHighlight` is the trimmed text for a match, else null. `TextBlockHighlighted.HighlightText` (`CMiX.UI/Controls/Texts`) takes it, finds the letters with `SearchRules.IndexOfMatch` in its text and draws them in `AccentHoverBrush`, in the name box of an item (`TextBoxEditable.HighlightText`) and in the name of a group. A match on the kind label only has no matched letters. The edit of a name shows no highlight. `TreeNode.IsSearchParent` is true for a parent that holds a match and does not match itself. The entry binds it to the class `searchparent` and takes the dimmed look of a drag, unless it is selected or inspected. The kind count badges (`BadgesKindCount`) follow `IsExpanded` of the node, not the open state of the filter: a closed parent that the search shows open keeps its badges.
+- `TreeSearch` holds the matches. The search never changes `IsExpanded`. When the matches change during a search, the cursor goes to the first match (`MoveCursorTo`, which calls the hook `RevealEntry` of the active view). With no match, the cursor stays. The selection never changes. `MoveCursorToNextMatch` and `MoveCursorToPreviousMatch` move the cursor through the matches. When the search ends, `KeepTargetsInView` opens the parents of the selected entry and of the cursor entry (`TreeOpenState.OpenParents`), and the view reveals the cursor entry. The other entries show their own open state again. A focused entry that the filter hides loses its control, and `TreeFocusKeeper` gives the focus to the cursor entry during a search.
+- The view: `TextBoxSearchTree` is the field, in the bar of `PanelSide` at the right. The bar shows it only for the `TreePanelChoice` (a data template of the choice), with the `ProjectTree` as its data context. Its width is the token `TreeSearchWidth`. The field is the shared `TextBoxSearch` with `ShowsClear`: a clear button with the theme `ButtonIconClose` (no background) is inside the field at its right while it holds text, and the text always stops before its place. A click empties the text and keeps the focus in the field. There is no number of matches in the view. `ProjectTree.FocusSearch` (`FocusSearchCommand` on `Tree.Search`, Ctrl+F) raises `SearchFocusRequested`, and the field takes the focus and selects its text. The window binding runs on the condition of every tree key (`CanRunTreeKey`). Enter runs `MoveCursorToNextMatch`, and Shift+Enter `MoveCursorToPreviousMatch`. The cursor goes to the match, and the hook `RevealEntry` brings its entry into view. The selection does not change, and the field keeps the focus. Down runs `ProjectTree.FocusTreeCommand`. Escape runs `ProjectTree.LeaveSearch`: it clears the text, and in an empty field it runs `FocusTree`. `FocusTree` gives the focus to the target entry (the hook `FocusTree` of the active view).
+- The way out of the search: `ProjectTree.IsSearchActive` is true while the text holds more than spaces (`searchActive` of `RefreshSearch`). `ClearSearchText` empties the text. Escape in the entries runs it (`TreeKeyInput`, after the drag check and the name box check; a grab and a menu take Escape before the tree sees it). `ClearSearchCommand` on `Tree.ClearSearch` (Alt+F) runs `ClearSearchText` and `FocusTree`. It does not have the condition of the tree keys: it runs while `IsSearchActive` and not `IsDragging`, also from a text box. A grab handles every key at the window, so Alt+F does nothing during a grab. The XAML of `TextBoxSearchTree` binds the class `filtering` of the field while `IsSearchActive` and the focus is not in the field: the border of the field has `AccentBrush`. `TreeHints.Mode` is `Filter` while `IsSearchActive` and the focus is in the view: the hint strip starts with Esc "clear search" and `Tree.Search` "edit search". The main menu has no access key on F (`ProjectTreeSearchExitTests`).
+- During a search, no entry drag and no grab starts. A file drop still works on the shown entries. A search with no match shows the line "No match" (`ProjectTree.HasNoSearchMatch`).
 - No search during a drag: the setter of `ProjectTree.IsDragging` raises `IsDragging` and the `CanExecuteChanged` of `FocusSearchCommand`. During a drag, the command cannot run, `FocusSearch`, `MoveCursorToNextMatch` and `MoveCursorToPreviousMatch` do nothing, the field is read-only (`TextBoxSearch.IsReadOnly`), and so its clear button is disabled. Escape in the field ends the drag through `LeaveSearch` and `TreeViewSet.CancelDrag`, which the view sets to the cancel of `TreeEntryDrag` and `TreeGrab`.
 
 ### The tests of the tree
@@ -1141,7 +1141,7 @@ The second line runs the tests of the tokens of the tree.
 
 The Settings panel holds the list of Redis addresses of the project. Click an address to edit it. The buttons at the side add, remove and move addresses. The project file stores the list.
 
-The Redis Float modulator selects one address of the list in its combo box. It has one float output, `Value`. Assign a value to it in the same way as to any other modulator output. The row of the assign menu shows the address text, or `Value` when the modulator selects nothing. A change of the selection keeps the assignments. The Reset menu of the combo box clears the selection. When you delete the selected address, the selection clears and the values bound to the modulator go back to normal in the same undo step.
+The Redis Float modulator selects one address of the list in its combo box. It has one float output, `Value`. Assign a value to it in the same way as to any other modulator output. The entry of the assign menu shows the address text, or `Value` when the modulator selects nothing. A change of the selection keeps the assignments. The Reset menu of the combo box clears the selection. When you delete the selected address, the selection clears and the values bound to the modulator go back to normal in the same undo step.
 
 Each Redis Float modulator has one range with the start values 0 and 1. The vvvv side maps the Redis value of the selected address into the range. The range stays when you select another address.
 
@@ -1333,12 +1333,12 @@ The main window shows a tree of areas, like Blender. The words:
 | Choice | What the area shows: a `PanelChoice`. The tree holds only its `Name`. |
 | Split | One branch of the tree: a direction, a ratio and two children. |
 | Edge | The line between the two children of a split. Drag it to resize. Right click it for the Area Options. |
-| Area menu | The Area rows in the context menu of an area. |
+| Area menu | The Area entries in the context menu of an area. |
 | Maximize | The area under the pointer fills the window. |
 
 A workspace (a saved tree with a name) is not part of the code yet.
 
-At first the Tree is on the left and the Inspector is on the right. Right click an edge or an area to split, join, swap, close or maximize. Ctrl+Space maximizes the area under the pointer. The Settings and Shortcuts rows of the Edit menu show the settings.
+At first the Tree is on the left and the Inspector is on the right. Right click an edge or an area to split, join, swap, close or maximize. Ctrl+Space maximizes the area under the pointer. The Settings and Shortcuts entries of the Edit menu show the settings.
 
 Each area shows one `PanelChoice`: `Tree`, `Tabs`, `Assets`, `Inspector` or `Settings` (`PanelChoice.All`). Each
 choice is its own type, and `PanelSide` picks the view with a data template. To add a choice, add a type, add it to
@@ -1401,13 +1401,13 @@ Join Left / Join Up     keeps the second child, which grows left or up
 Swap Areas
 ```
 
-The words of the join rows follow the direction of the split. A `GridSplitter` is a `Thumb`, and a `Thumb` handles every press. So the edge is a
+The words of the join entries follow the direction of the split. A `GridSplitter` is a `Thumb`, and a `Thumb` handles every press. So the edge is a
 `GridSplitterEdge`: it gives only a left press to the `Thumb`, and a left press drags the edge. A right press stays
 not handled, so `PopupPressDrag` raises `ContextRequested` on the edge. `PanelAreas` handles it as on a host: it builds
 the menu and opens it.
 
-A split row does not split at once. It calls `PanelAreas.StartSplit`, and the split mode starts, as in Blender: a line
-follows the pointer. The mode starts on the area of the row. The pointer can then move into any area: the area under the
+A split entry does not split at once. It calls `PanelAreas.StartSplit`, and the split mode starts, as in Blender: a line
+follows the pointer. The mode starts on the area of the entry. The pointer can then move into any area: the area under the
 pointer becomes the target, it gets lighter, and the line goes into it. Over an edge or a gap, the mode keeps its last
 area and line. `AreaSplitMode` (an `IModeTemporary`) holds the target area, the bounds of its host and the position of
 the line, inside the bounds of the area. A line on an edge of the area gives no split. For a split top to bottom, the line
@@ -1418,28 +1418,28 @@ ends the mode: a left press anywhere calls `AreaTree.SplitAreaAt` on the target 
 content under the pointer does not get the click. A right press or Escape cancels, and no menu opens. The highlight and
 the line are two `Border` children of `PanelAreas` over the grid layer, the line last. The line takes no pointer.
 While the mode runs, the highlight takes the pointer and shows the resize cursor of the edge that the click creates
-(`AreaSplitMode.CursorType`). The highlight covers the host of the target area. Its brush is `EntryHoverBrush`, the hover band of a row, and its corners
+(`AreaSplitMode.CursorType`). The highlight covers the host of the target area. Its brush is `EntryHoverBrush`, the hover band of an entry, and its corners
 are `CornerRadiusAll`. The size of the line is `SplitterIndicatorSize` and its brush is `OutlineWidgetHoverBrush`, the
 brush of an edge under the pointer.
 
 #### The Area entry of every area
 
-With one area there is no edge. So the rows of the Area menu are in the context menu of every area:
+With one area there is no edge. So the entries of the Area menu are in the context menu of every area:
 
 - Vertical Split and Horizontal Split.
 - A line.
 - Toggle Maximize Area, with the gesture of `PanelAreas.MaximizeGesture`.
-- Close Area. The other child of the parent split takes the place. The row is disabled on the root.
+- Close Area. The other child of the parent split takes the place. The entry is disabled on the root.
 
-`PanelAreas` puts the rows in two places. The content needs no attribute.
+`PanelAreas` puts the entries in two places. The content needs no attribute.
 
 1. A menu of `ContextMenuTitled` raises the bubbling event `ContextMenuTitled.EntriesRequestedEvent` on its owner each
    time it opens. The menu watches its own `IsOpen`, because `Open` raises no `Opening`. Each host handles the event:
-   it adds a line and the row Area, with the rows as its submenu. The next opening removes these rows first, so the
-   menu has one Area row. A menu that is not built with `ContextMenuTitled` gets no Area row. The Area menu of the
-   host gets no Area row either.
+   it adds a line and the entry Area, with the entries as its submenu. The next opening removes these entries first, so the
+   menu has one Area entry. A menu that is not built with `ContextMenuTitled` gets no Area entry. The Area menu of the
+   host gets no Area entry either.
 2. A right click that no content handles bubbles to the host as `ContextRequested`. The host then opens a menu with
-   the title Area and the rows.
+   the title Area and the entries.
 
 A text box keeps its right click, because that click cancels its edit. A popup keeps its right click too.
 

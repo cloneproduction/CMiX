@@ -111,7 +111,7 @@ and they win over the first rule of Answers.
   commits, a right press cancels and opens no menu. `PressRuleTests` keeps it so.
 - `PrefabService.Visibility.Value` and `Manager.Hidden.Value` are true when the item is hidden.
 - A search box names the control it filters with `SearchScope.Of`. A press inside that control
-  keeps the focus in the box, so the user can keep typing. `Press_OnAHeaderAndARowWhileSearching_KeepsTheFocusInTheSearchField`
+  keeps the focus in the box, so the user can keep typing. `Press_OnAHeaderAndAnEntryWhileSearching_KeepsTheFocusInTheSearchField`
   in `ListGroupedSearchTests` keeps it so.
 
 ## Layout and spacing
@@ -133,17 +133,17 @@ A control never sets the space around itself. Its parent sets it.
   `PaddingSection` around its content (a card that holds cards sets `Padding="0"`). `ContentCaptioned` holds the gap of a
   label and its value. A row of icon buttons is a `DockPanelPositioned` with `HorizontalSpacing`.
   The root of the content of a view is a `StackPanelSections`: its style holds the gap `SpacingMD` between the sections.
-- A row of a menu, of a list to pick from or of a search list has the look of `RowItem` (`RowItem.axaml`): use
-  `MenuItemContext`, `ButtonItem` or `ContentControlRow`. A new row theme is `BasedOn` `RowItem`, or `RowItemContent`
-  when it shows content. `RowItem` holds only the states. Each row theme sets its own size, and it never targets a
+- An entry of a menu, of a list to pick from or of a search list has the look of `Entry` (`Entry.axaml`): use
+  `MenuItemContext`, `ButtonItem` or `ContentControlEntry`. A new entry theme is `BasedOn` `Entry`, or `EntryWithContent`
+  when it shows content. `Entry` holds only the states. Each entry theme sets its own size, and it never targets a
   type that its template also holds: Avalonia gives the setters of a theme to the parts of its template.
-- One gap between two items of every stack (rows of a list, a tree, a menu, a drop down, cards): `SpacingItem` (2).
+- One gap between two items of every stack (entries of a list, a tree, a menu, a drop down, cards): `SpacingItem` (2).
   The add button under a stack is one more item. Each card takes `PaddingGapHalf` above and below.
-- Icons next to each other in a row are a `StackPanelIcons`, `SpacingIcons` apart: the icons at the start of a row (the
-  triangle and the kind icon) and the icon buttons at the end (boxes of `ControlHeightXS`). The row ends `SpacingIcons` after
+- Icons next to each other in an entry are a `StackPanelIcons`, `SpacingIcons` apart: the icons at the start of an entry (the
+  triangle and the kind icon) and the icon buttons at the end (boxes of `ControlHeightXS`). The entry ends `SpacingIcons` after
   the last button. Every popup has the inset `PaddingPopup`. The content of a popup sets no padding of its own.
-- The text is `SpacingIcon` after an icon. In a row the icon has a square cell, and the name has `RowNamePadding`
-  (a text) or `RowNameBoxPadding` (a name box).
+- The text is `SpacingIcon` after an icon. In an entry the icon has a square cell, and the name has `EntryNamePadding`
+  (a text) or `EntryNameBoxPadding` (a name box).
 - A part that hides takes its gap with it: a margin on that part is an exception.
 - An exception is a line in `Allowed` of `SizeLiteralTests`, with its reason. There is no other way to keep a number.
 - A view never repeats a value that a style or the default of Avalonia already gives: the `Foreground` and the
@@ -172,14 +172,14 @@ A control never sets the space around itself. Its parent sets it.
     there is no room below. With `PopupTip.Shows` it is a popover, as the modulator dot: the tip points at the
     button and the popup never covers it.
   - `UnderCursor`: a menu at the pointer or on the pressed button, as a context menu, Shift+A or Resolve Sync.
-    The row used last is under the pointer. A row that replaces data (`MenuAnchor.ReplacesData`) is never under it.
-  - `BesideEntry`: beside the row that opens it, as a submenu or the Add panel of a row.
+    The entry used last is under the pointer. An entry that replaces data (`MenuAnchor.ReplacesData`) is never under it.
+  - `BesideEntry`: beside the entry that opens it, as a submenu or the Add panel of an entry.
   - `CenterOfWindow`: a popup in the middle of the window, as the About screen. A press outside closes it and does nothing else.
 - A new place is a question for the owner.
 - The options are set per use: the title (`PopupTitle.Text`), the width (`PopupWidth`), the tip (`PopupTip.Shows`)
   and the close rule (`PopupClose`). Never a `Placement` or an offset on a popup.
 - A control that opens a popup on a press declares it with `PopupPressDrag.Opens`. A press opens, a release after a move
-  picks, a click keeps the popup open. A row of a popup uses `RowItem` (it sets `PopupPressDrag.IsEntry`). A tooltip closes
+  picks, a click keeps the popup open. An entry of a popup uses `Entry` (it sets `PopupPressDrag.IsEntry`). A tooltip closes
   when the pointer enters it. `PressReleaseTests` keeps it so.
 - A toggle that opens a dropdown is a `ToggleButtonPopup`. Its content is `PopupContent`; the width (`PopupWidth.MatchesButton`),
   the alignment (`PopupAnchoring.Alignment`), the title (`PopupTitle.Text`) and the close rule (`PopupClose`) are set on the
@@ -240,7 +240,7 @@ A control never sets the space around itself. Its parent sets it.
   Propose two or three candidates. A word that CMiX does not use yet is a question
   for the owner. The vocabulary of ARCHITECTURE.md section 4 wins.
 - A test class ends with `Tests`. A test method is `Method_Scenario_Result`, for example
-  `Move_Rows_MoveTheItemAndStopAtTheEdges`. A file has the name of its type.
+  `Move_Entries_MoveTheItemAndStopAtTheEdges`. A file has the name of its type.
   When a member gets a new name, the tests that carry the old name get the new one.
 
 ### The order of the words
@@ -251,12 +251,12 @@ A control never sets the space around itself. Its parent sets it.
 - The kind is the Avalonia base control when there is one: Button, ToggleButton, ListBox,
   ComboBox, TextBox, Slider, ScrollViewer, TabItem, Expander, Menu, DragValue.
   Else the kind is one of the CMiX kinds: Panel, Card, Tab, List, Editor, Selector, Settings,
-  Section, Row, Frame, Dialog, Window, Toolbar, Badge, Notification.
+  Section, Entry, Frame, Dialog, Window, Toolbar, Badge, Notification.
 - A Panel is an area of the window or a part of a view that holds other controls: `PanelInspector`,
   `PanelSide`, `PanelAddTypes`. A Card is one item of a list, on its own surface: a layer, a
   composition, a modulator, a filter.
   A view with several of one kind starts with the plural kind: `TogglesRow`, `BadgesKindCount`.
-- Controls, Host, Indicator, Item (for a row), View, and Manager (for a view) are not kinds.
+- Controls, Host, Indicator, Item (for an entry), View, and Manager (for a view) are not kinds.
   Manager is the word of the Core managers.
 - Examples: `ListBoxEditable`, `ToggleButtonBox`, `ButtonModulatorAssign`, `DragValueModulatable`,
   `PanelSync`, `TabLayerCamera`, `ListPrefabSlot`, `TextBoxSearch`.

@@ -65,7 +65,7 @@ Propose a layered token system that fits Avalonia resources:
   - **System state:** ok, warning, error, offline / disconnected (engine or sync lost)
   - **Feedback:** value changed, modulated (being animated), recorded / keyed
   - **Object type** (only if justified): e.g. composition vs. entity vs. modifier vs. modulator vs. texture source
-- **Component guidance:** which semantic tokens each control family uses (sliders, buttons, list rows, tree nodes, tabs, the BeatSteps sequencer, and so on).
+- **Component guidance:** which semantic tokens each control family uses (sliders, buttons, list entries, tree nodes, tabs, the BeatSteps sequencer, and so on).
 - **Rules:** what's allowed to be saturated, at what size; how states combine (selected *and* live *and* error); and how nesting depth is shown, if by color at all.
 
 ### Mode C: Review a view
