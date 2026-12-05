@@ -4,8 +4,9 @@ shader CMiXNoiseHash : ShaderUtils
     float Hash3(int3 p, float seed)
     {
         seed = clamp(seed, 0, 65535);
-        uint h = uint(p.x) * 1597334677u ^ uint(p.y) * 3812015801u ^ uint(p.z) * 2798796415u ^ uint(seed * 65536);
-        h = (h ^ (h >> 16)) * 2246822519u;
+        // The primes fit a signed int: the parser of Stride takes no u suffix and no value above it.
+        uint h = uint(p.x) * 1597334677 ^ uint(p.y) * 374761393 ^ uint(p.z) * 668265263 ^ uint(seed * 65536);
+        h = (h ^ (h >> 16)) * 1911520717;
         return float(h ^ (h >> 13)) / 4294967295.0;
     }
 
