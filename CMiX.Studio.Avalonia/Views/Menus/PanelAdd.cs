@@ -117,8 +117,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
         private bool Prepare(Control scope, IReadOnlyList<TreeAddGroup> groups, string? header)
         {
-            groups = Available(groups);
-            if (groups.Count == 0)
+            if (!groups.Any(group => group.Items.Any(item => item.Enabled)))
                 return false;
 
             Close();
@@ -162,13 +161,9 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             Dispatcher.UIThread.Post(() => add?.Execute?.Invoke());
         }
 
+        // An add that the target cannot take shows greyed, so the panel has the same entries for every target.
         private static PickerGroup ToPicker(TreeAddGroup group) =>
-            new(group.Header, group.Items.Select(item => new PickerItem(item.Header, item)).ToList(), group.Category);
-
-        private static IReadOnlyList<TreeAddGroup> Available(IReadOnlyList<TreeAddGroup> groups) =>
-            groups.Select(group => group with { Items = group.Items.Where(item => item.Enabled).ToList() })
-                  .Where(group => group.Items.Count > 0)
-                  .ToList();
+            new(group.Header, group.Items.Select(item => new PickerItem(item.Header, item, item.Enabled)).ToList(), group.Category);
 
         // The same palette as the kind squares of a collapsed entry, so the two never drift apart.
         internal static string? IconKeyOf(object? kind)

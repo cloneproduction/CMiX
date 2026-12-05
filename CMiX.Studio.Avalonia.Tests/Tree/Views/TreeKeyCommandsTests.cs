@@ -467,7 +467,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             var view = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             Assert.Equal(before, viewModel.Project.CompositionManager.ManagerData.Items.Count);
             Assert.True(view.MenuAddPanel.IsOpen);
-            Assert.Equal(new[] { "Project" }, view.MenuAddPanel.List.Groups!.Select(group => group.Header));
+            Assert.Equal(new[] { "Composition" }, view.MenuAddPanel.List.Groups!.SelectMany(group => group.Items).Where(item => item.IsEnabled).Select(item => item.Text));
             view.MenuAddPanel.Close();
         }
 

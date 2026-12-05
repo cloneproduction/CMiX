@@ -119,8 +119,32 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
 
             Assert.True(setup.Panel.IsOpen);
             var texts = setup.Panel.List.VisibleTexts;
-            Assert.Equal(new[] { "Content", "Filter", "Modifier", "Project" }, setup.Panel.List.Groups!.Select(group => group.Header));
+            Assert.Equal(new[] { "Content", "Filter", "Modifier", "Project" }, setup.Panel.List.Groups!.Where(group => group.HasEnabledItems).Select(group => group.Header));
             Assert.Equal(new[] { "Content", "Entity", "Fullscreen Quad", "Text", "Camera", "Light" }, texts.Skip(texts.ToList().IndexOf("Content")).Take(6));
+        }
+
+        [AvaloniaFact]
+        public void Open_AtATargetWhereAnEntryCannotBeAdded_ShowsTheEntryGreyed()
+        {
+            var setup = Show();
+
+            OpenBeside(setup);
+
+            var layer = setup.Panel.List.Groups!.SelectMany(group => group.Items).Single(item => item.Text == "Layer");
+            Assert.False(layer.IsEnabled);
+            Assert.Contains("disabled", setup.Panel.List.EntryOf(layer)!.Classes);
+        }
+
+        [AvaloniaFact]
+        public void Open_AtAnyTarget_ShowsTheSameTopEntries()
+        {
+            var setup = Show();
+            OpenBeside(setup);
+            var atTheLayer = setup.Panel.List.VisibleTexts.ToList();
+
+            OpenBeside(setup, node: setup.Scene.CompositionNode);
+
+            Assert.Equal(atTheLayer, setup.Panel.List.VisibleTexts);
         }
 
         [AvaloniaFact]
@@ -235,7 +259,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             OpenBeside(setup);
             OpenBeside(setup, node: setup.Scene.CompositionNode);
 
-            Assert.Equal(new[] { "Layer", "Layer" }, setup.Panel.List.VisibleTexts.Take(2));
+            Assert.True(setup.Panel.List.Groups!.SelectMany(group => group.Items).Single(item => item.Text == "Layer").IsEnabled);
             Assert.True(setup.Panel.IsOpen);
         }
 

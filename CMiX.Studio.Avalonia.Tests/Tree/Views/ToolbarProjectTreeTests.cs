@@ -64,8 +64,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             public ToolbarProjectTree Toolbar => View.GetVisualDescendants().OfType<ToolbarProjectTree>().First();
             public PanelAdd Panel => View.MenuAddPanel;
 
-            // The headers of the groups in the panel of the Add button.
-            public string[] GroupHeaders() => Panel.List.Groups!.Select(group => group.Header).ToArray();
+            // The headers of the groups in the panel of the Add button that have an entry the target can take.
+            public string[] GroupHeaders() => Panel.List.Groups!.Where(group => group.HasEnabledItems).Select(group => group.Header).ToArray();
 
             // The box of the card of the panel, in the window.
             public Rect CardBox()

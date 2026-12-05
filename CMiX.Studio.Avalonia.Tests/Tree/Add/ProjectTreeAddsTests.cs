@@ -93,13 +93,13 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             var menu = screen.View.Menu!;
             menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Add")).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             Dispatcher.UIThread.RunJobs();
-            var entryGroups = screen.View.MenuAddPanel.List.Groups!.Select(group => group.Header).ToList();
+            var entryGroups = screen.View.MenuAddPanel.List.Groups!.Where(group => group.HasEnabledItems).Select(group => group.Header).ToList();
             menu.Close();
 
             // The panel of the toolbar: the same groups, then the project.
             screen.Tree.SelectedNode = node;
             screen.Click(screen.AddButton);
-            var groups = screen.Panel.List.Groups!.ToList();
+            var groups = screen.Panel.List.Groups!.Where(group => group.HasEnabledItems).ToList();
 
             Assert.NotEmpty(model);
             Assert.Equal(new[] { "Content", "Filter", "Modifier", "Project" }, entryGroups);
