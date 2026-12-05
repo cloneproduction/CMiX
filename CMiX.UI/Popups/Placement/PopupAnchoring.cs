@@ -3,7 +3,6 @@
 
 using System;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -100,8 +99,9 @@ namespace CMiX.UI.Popups.Placement
         private static readonly AttachedProperty<int> PopupsUnderCursorProperty =
             AvaloniaProperty.RegisterAttached<Button, int>("PopupsUnderCursor", typeof(PopupAnchoring));
 
-        // The one rule of a place on each host. A new Use replaces it.
-        private static readonly ConditionalWeakTable<AvaloniaObject, PopupAnchoring> placed = new();
+        // The one rule of a place, on its host. A new Use replaces it.
+        private static readonly AttachedProperty<PopupAnchoring?> RuleProperty =
+            AvaloniaProperty.RegisterAttached<AvaloniaObject, PopupAnchoring?>("Rule", typeof(PopupAnchoring));
 
         private readonly PopupPlace place;
         private readonly PopupAnchor? anchor;
@@ -149,7 +149,7 @@ namespace CMiX.UI.Popups.Placement
         {
             Release(source.Options);
             var anchoring = new PopupAnchoring(place, anchor, source);
-            placed.Add(source.Options, anchoring);
+            source.Options.SetValue(RuleProperty, anchoring);
             if (place == PopupPlace.UnderCursor && source.Options is Popup popup)
                 anchoring.CountUnderCursorOn(popup.PlacementTarget as Button);
 
@@ -227,7 +227,7 @@ namespace CMiX.UI.Popups.Placement
         // the host has no such rule.
         private static PopupSource? Release(AvaloniaObject host)
         {
-            if (!placed.TryGetValue(host, out var old))
+            if (host.GetValue(RuleProperty) is not { } old)
                 return null;
 
             var source = old.source;
@@ -235,7 +235,7 @@ namespace CMiX.UI.Popups.Placement
             source.Closed -= old.OnClosed;
             old.CountUnderCursorOn(null);
             old.EndSession();
-            placed.Remove(host);
+            host.ClearValue(RuleProperty);
             return source;
         }
 
@@ -264,13 +264,7 @@ namespace CMiX.UI.Popups.Placement
         }
 
         // The rule of a place on a host, or null when the host has none.
-        internal static PopupAnchoring? RuleOf(AvaloniaObject host)
-        {
-            if (placed.TryGetValue(host, out var rule))
-                return rule;
-
-            return null;
-        }
+        internal static PopupAnchoring? RuleOf(AvaloniaObject host) => host.GetValue(RuleProperty);
 
         // Moves the open card by a distance in the coordinates of the window of the target, and places it again. The side does not change.
         internal void MoveBy(Vector distance) => session?.MoveBy(distance);

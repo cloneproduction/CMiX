@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -21,7 +20,9 @@ namespace CMiX.UI.Popups.Placement
 
         private static bool applied;
 
-        private static readonly ConditionalWeakTable<Control, Follower> followers = new();
+        // The place of the tooltip, on its control.
+        private static readonly AttachedProperty<Follower?> FollowerProperty =
+            AvaloniaProperty.RegisterAttached<Control, Follower?>("Follower", typeof(ToolTipDefaults));
 
         // The side of the control where its tooltip opens. Top and bottom tooltips follow the pointer in x. Left and right tooltips follow it in y.
         public static readonly AttachedProperty<PopupSide> SideProperty =
@@ -44,8 +45,7 @@ namespace CMiX.UI.Popups.Placement
             });
             SideProperty.Changed.AddClassHandler<Control>((control, _) =>
             {
-                if (followers.TryGetValue(control, out var follower))
-                    follower.Refresh();
+                control.GetValue(FollowerProperty)?.Refresh();
             });
             InputElement.PointerEnteredEvent.AddClassHandler<ToolTip>((toolTip, _) => Close(toolTip));
             InputElement.PointerPressedEvent.AddClassHandler<ToolTip>((toolTip, _) => Close(toolTip), handledEventsToo: true);
@@ -64,15 +64,15 @@ namespace CMiX.UI.Popups.Placement
         }
 
         // The place of the tooltip of a control, or null when the control has none. A test reads it.
-        internal static ToolTipAnchoring? AnchoringOf(Control control) => followers.TryGetValue(control, out var follower) ? follower.Anchoring : null;
+        internal static ToolTipAnchoring? AnchoringOf(Control control) => control.GetValue(FollowerProperty)?.Anchoring;
 
         // Makes the tooltip of a control follow the rule, once. A control with its own placement keeps it.
         public static void Place(Control control)
         {
-            if (followers.TryGetValue(control, out _) || control.IsSet(ToolTip.PlacementProperty))
+            if (control.GetValue(FollowerProperty) != null || control.IsSet(ToolTip.PlacementProperty))
                 return;
 
-            followers.Add(control, new Follower(control));
+            control.SetValue(FollowerProperty, new Follower(control));
         }
 
         // The place of the tooltip of one control. It listens to the pointer on the control and updates the point that the card follows.
