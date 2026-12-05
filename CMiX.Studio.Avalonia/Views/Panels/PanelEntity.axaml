@@ -1,5 +1,5 @@
 ﻿<UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.Controls.ModelEntity"
+    x:Class="CMiX.Studio.Avalonia.Views.Panels.PanelEntity"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core"
@@ -7,7 +7,7 @@
     xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    x:Name="modelEntity"
+    x:Name="panelEntity"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
     d:DesignHeight="600">

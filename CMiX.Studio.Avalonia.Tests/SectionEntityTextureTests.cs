@@ -8,6 +8,7 @@ using Avalonia.VisualTree;
 using CMiX.Core.Prefabs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Controls;
+using CMiX.Studio.Avalonia.Views.Panels;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
@@ -43,7 +44,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var views = new Control[]
             {
                 new Views.FullscreenQuad { DataContext = factory.Create(typeof(CMiX.Core.Compositing.FullscreenQuad)) },
-                new ModelEntity { DataContext = factory.Create(typeof(CMiX.Core.Compositing.Entity)) },
+                new PanelEntity { DataContext = factory.Create(typeof(CMiX.Core.Compositing.Entity)) },
             };
 
             var sections = views.Select(SectionOf).ToList();

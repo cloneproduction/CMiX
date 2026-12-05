@@ -381,7 +381,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(Brightness(mainPanel.Background) < cards, "The main panel is not darker than the cards.");
         }
 
-        // Where the card of a ModelEntity is shown: the Entities tab, and the entity tab of a layer.
+        // Where the card of a PanelEntity is shown: the Entities tab, and the entity tab of a layer.
         [AvaloniaTheory]
         [InlineData("TabEntities")]
         [InlineData("TabLayers")]

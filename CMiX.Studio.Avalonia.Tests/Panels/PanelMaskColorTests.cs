@@ -30,15 +30,15 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             view.GetVisualDescendants().OfType<ExpanderIndented>().First(expander =>
                 Equals(expander.Header, title) || (expander.Header is Panel panel && panel.GetVisualDescendants().OfType<TextBlock>().Any(text => text.Text == title)));
 
-        public static TheoryData<string> Panels => new() { "ModelEntity", "FullscreenQuad" };
+        public static TheoryData<string> Panels => new() { "PanelEntity", "FullscreenQuad" };
 
         [AvaloniaTheory]
         [MemberData(nameof(Panels))]
         public void Show_TheMaskPanel_HasTheColorOfTheTexturePanel(string kind)
         {
             var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
-            Control view = kind == "ModelEntity"
-                ? new Views.Controls.ModelEntity { DataContext = factory.Create(typeof(Entity)) }
+            Control view = kind == "PanelEntity"
+                ? new Views.Panels.PanelEntity { DataContext = factory.Create(typeof(Entity)) }
                 : new Views.FullscreenQuad { DataContext = factory.Create(typeof(FullscreenQuad)) };
             windows.Add(new Window { Content = new ScrollViewer { Content = view }, Width = 400, Height = 1200 }).Show();
             Dispatcher.UIThread.RunJobs();

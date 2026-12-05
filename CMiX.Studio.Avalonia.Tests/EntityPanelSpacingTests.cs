@@ -6,6 +6,7 @@ using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
 using CMiX.Studio.Avalonia.Views.Controls;
+using CMiX.Studio.Avalonia.Views.Panels;
 using CMiX.UI.Panels;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
@@ -43,7 +44,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Show_TheCardsOfAModelEntity_AreAsFarApartAsTheCardsOfACamera()
         {
             var camera = Gaps(new Views.Camera { DataContext = Factory().Create(typeof(CMiX.Core.Rendering.Cameras.Camera)) });
-            var entity = Gaps(new ModelEntity { DataContext = Factory().Create(typeof(Entity)) });
+            var entity = Gaps(new PanelEntity { DataContext = Factory().Create(typeof(Entity)) });
 
             Assert.NotEmpty(camera);
             Assert.NotEmpty(entity);

@@ -227,7 +227,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         [AvaloniaTheory]
-        [InlineData(0, typeof(ModelEntity))]
+        [InlineData(0, typeof(PanelEntity))]
         [InlineData(1, typeof(FullscreenQuadView))]
         [InlineData(2, typeof(TextEntityView))]
         public void Select_AnEntity_ShowsTheEditorOfItsKind(int index, Type editor)
@@ -292,7 +292,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
 
             screen.Select(entity);
             Assert.Null(screen.Find<TabLayerPostFX>());
-            Assert.NotNull(screen.Find<ModelEntity>());
+            Assert.NotNull(screen.Find<PanelEntity>());
 
             ((IPrefab)entity.Item!).PrefabService.Name.Value = "Floor";
             TestServiceProviderFactory.Pump();
@@ -385,7 +385,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             TestServiceProviderFactory.Pump();
 
             Assert.Same(item, screen.Editor.Content);
-            Assert.NotNull(screen.Find<ModelEntity>());
+            Assert.NotNull(screen.Find<PanelEntity>());
             Assert.Same(item, screen.Tree.SelectedNode!.Item);
         }
 

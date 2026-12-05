@@ -151,7 +151,7 @@
                     </DataTemplate>
 
                     <DataTemplate DataType="{x:Type Compositing:Entity}">
-                        <Controls:ModelEntity />
+                        <Panels:PanelEntity />
                     </DataTemplate>
 
                     <DataTemplate DataType="{x:Type Compositing:FullscreenQuad}">

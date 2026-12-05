@@ -11,6 +11,7 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Controls;
+using CMiX.Studio.Avalonia.Views.Panels;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
@@ -59,7 +60,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var (_, window, viewModel) = windows.ShowMainWindow();
             var provider = TestServiceProviderFactory.Create();
             var entity = (Entity)provider.GetRequiredService<ControlFactory>().Create(typeof(Entity));
-            var entityView = new ModelEntity { DataContext = entity };
+            var entityView = new PanelEntity { DataContext = entity };
             windows.Add(new Window { Content = entityView, Width = 500, Height = 1600 }).Show();
             Dispatcher.UIThread.RunJobs();
             var transform = ExpanderWith(entityView, "Transform");
@@ -78,7 +79,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var provider = TestServiceProviderFactory.Create();
             var entity = (Entity)provider.GetRequiredService<ControlFactory>().Create(typeof(Entity));
-            var view = new ModelEntity { DataContext = entity };
+            var view = new PanelEntity { DataContext = entity };
             windows.Add(new Window { Content = view, Width = 500, Height = 1600 }).Show();
             Dispatcher.UIThread.RunJobs();
 
@@ -92,7 +93,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var provider = TestServiceProviderFactory.Create();
             var entity = (Entity)provider.GetRequiredService<ControlFactory>().Create(typeof(Entity));
-            var view = new ModelEntity { DataContext = entity };
+            var view = new PanelEntity { DataContext = entity };
             windows.Add(new Window { Content = view, Width = 500, Height = 2000 }).Show();
             Dispatcher.UIThread.RunJobs();
 

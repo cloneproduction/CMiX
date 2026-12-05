@@ -12,6 +12,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Controls;
+using CMiX.Studio.Avalonia.Views.Panels;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
@@ -130,10 +131,10 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(1, group.Count);
         }
 
-        private static (Entity entity, ModelEntity view) ShowEntity()
+        private static (Entity entity, PanelEntity view) ShowEntity()
         {
             var entity = (Entity)Factory().Create(typeof(Entity));
-            return (entity, new ModelEntity { DataContext = entity });
+            return (entity, new PanelEntity { DataContext = entity });
         }
 
         [AvaloniaFact]
