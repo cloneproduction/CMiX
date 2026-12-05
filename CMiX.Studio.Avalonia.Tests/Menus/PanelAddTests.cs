@@ -248,13 +248,13 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
 
             var texts = setup.Panel.List.VisibleTexts;
             var filterHeader = CMiX.Studio.Avalonia.Tree.Kinds.TreeCategories.Label(CMiX.Studio.Avalonia.Tree.Kinds.TreeCategory.Filter, 1);
-            var header = setup.Panel.List.RowVisuals.Where((visual, index) => visual.Classes.Contains("header") && texts[index] == filterHeader).First();
+            var header = setup.Panel.List.EntryVisuals.Where((visual, index) => visual.Classes.Contains("header") && texts[index] == filterHeader).First();
             var icon = ((Panel)header.Content!).Children.OfType<CMiX.UI.Controls.Parts.AppIcon>().Single();
             var filter = CMiX.Studio.Avalonia.Tree.Kinds.CategoryPalette.FromApplication().For(CMiX.Studio.Avalonia.Tree.Kinds.TreeCategory.Filter, 0, 0).KindSelected;
 
             Assert.Equal(CMiX.Studio.Avalonia.Tree.Kinds.TreeIcons.OfCategory(CMiX.Studio.Avalonia.Tree.Kinds.TreeCategory.Filter), icon.IconKey);
             Assert.Equal(filter, ((ISolidColorBrush)icon.Foreground!).Color);
-            Assert.All(setup.Panel.List.RowVisuals.Where(visual => !visual.Classes.Contains("header")), row => Assert.Single(((Panel)row.Content!).Children));
+            Assert.All(setup.Panel.List.EntryVisuals.Where(visual => !visual.Classes.Contains("header")), entry => Assert.Single(((Panel)entry.Content!).Children));
         }
 
         [AvaloniaFact]
@@ -264,7 +264,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             OpenBeside(setup);
             var index = setup.Panel.List.VisibleTexts.ToList().IndexOf("Camera");
 
-            setup.Window.Click(setup.Panel.List.RowVisuals[index]);
+            setup.Window.Click(setup.Panel.List.EntryVisuals[index]);
             Dispatcher.UIThread.RunJobs();
 
             Assert.False(setup.Panel.IsOpen);
@@ -282,11 +282,11 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             Assert.True(MenuAnchor.GetIsAnchor(search));
 
             var index = setup.Panel.List.VisibleTexts.ToList().IndexOf("Camera");
-            setup.Window.Click(setup.Panel.List.RowVisuals[index]);
+            setup.Window.Click(setup.Panel.List.EntryVisuals[index]);
             Dispatcher.UIThread.RunJobs();
             OpenUnderCursor(setup);
 
-            var camera = setup.Panel.List.RowVisuals[setup.Panel.List.VisibleTexts.ToList().IndexOf("Camera")];
+            var camera = setup.Panel.List.EntryVisuals[setup.Panel.List.VisibleTexts.ToList().IndexOf("Camera")];
             Assert.Same(camera, setup.Panel.AnchorEntry);
             Assert.True(MenuAnchor.GetIsAnchor(camera));
             Assert.False(MenuAnchor.GetIsAnchor(search));

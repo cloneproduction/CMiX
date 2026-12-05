@@ -12,13 +12,13 @@ using CMiX.UI.Themes;
 namespace CMiX.UI.Controls.Pickers
 {
     // Builds the rows of a ListGroupedSearch in code: a header for each group and a row for each item. It reads the tokens once per build.
-    internal sealed class ListGroupedSearchRows
+    internal sealed class ListGroupedSearchEntries
     {
         // The tokens of the rows.
-        private sealed record RowLook(ControlTheme? Theme, double IconSpacing, double ItemIndent)
+        private sealed record EntryLook(ControlTheme? Theme, double IconSpacing, double ItemIndent)
         {
             // The text of an item starts under the text of its header: after the chevron and its gap, or a step in when there is no chevron.
-            public static RowLook Read(ListGroupedSearch list)
+            public static EntryLook Read(ListGroupedSearch list)
             {
                 var iconSpacing = ThemeResource.Get(list, "SpacingIcon", 8.0);
                 var iconSize = ThemeResource.Get(list, "IconSize", 14.0);
@@ -26,7 +26,7 @@ namespace CMiX.UI.Controls.Pickers
                 if (list.Collapsible)
                     itemIndent = iconSize + iconSpacing;
 
-                return new RowLook(
+                return new EntryLook(
                     ThemeResource.Find<ControlTheme>(list, "ContentControlEntry"),
                     iconSpacing,
                     itemIndent);
@@ -34,15 +34,15 @@ namespace CMiX.UI.Controls.Pickers
         }
 
         private readonly ListGroupedSearch list;
-        private readonly RowLook look;
+        private readonly EntryLook look;
 
-        private ListGroupedSearchRows(ListGroupedSearch list, RowLook look)
+        private ListGroupedSearchEntries(ListGroupedSearch list, EntryLook look)
         {
             this.list = list;
             this.look = look;
         }
 
-        internal static ListGroupedSearchRows For(ListGroupedSearch list) => new(list, RowLook.Read(list));
+        internal static ListGroupedSearchEntries For(ListGroupedSearch list) => new(list, EntryLook.Read(list));
 
         // The chevron of a header. A list that is not collapsible shows the name of the category only, with no chevron.
         internal Chevron? ChevronOf(PickerGroup group)
@@ -53,7 +53,7 @@ namespace CMiX.UI.Controls.Pickers
             return new Chevron { IsOpen = list.IsOpen(group), VerticalAlignment = VerticalAlignment.Center };
         }
 
-        internal ContentControl HeaderRow(PickerGroup group, Chevron? chevron)
+        internal ContentControl HeaderEntry(PickerGroup group, Chevron? chevron)
         {
             var panel = new DockPanel { HorizontalSpacing = look.IconSpacing };
             if (chevron != null)
@@ -61,14 +61,14 @@ namespace CMiX.UI.Controls.Pickers
 
             AddKindAndHeader(panel, group);
 
-            var row = Row(panel);
-            row.Classes.Add("header");
-            DimWhenEmpty(row, group);
-            return row;
+            var entry = Entry(panel);
+            entry.Classes.Add("header");
+            DimWhenEmpty(entry, group);
+            return entry;
         }
 
         // The row of a group whose items open beside it: the kind icon, the header, and the arrow of a submenu at the end.
-        internal ContentControl GroupRowOpensBeside(PickerGroup group)
+        internal ContentControl GroupEntryOpensBeside(PickerGroup group)
         {
             var panel = new DockPanel { HorizontalSpacing = look.IconSpacing };
             var arrow = new Chevron { VerticalAlignment = VerticalAlignment.Center };
@@ -77,16 +77,16 @@ namespace CMiX.UI.Controls.Pickers
 
             AddKindAndHeader(panel, group);
 
-            var row = Row(panel);
-            row.Classes.Add("opens");
-            DimWhenEmpty(row, group);
-            return row;
+            var entry = Entry(panel);
+            entry.Classes.Add("opens");
+            DimWhenEmpty(entry, group);
+            return entry;
         }
 
-        internal ContentControl ItemRow(PickerItem item) => ItemRowIndented(item, look.ItemIndent);
+        internal ContentControl EntryOfItem(PickerItem item) => EntryOfItemIndented(item, look.ItemIndent);
 
         // A row of the card that opens beside a group. The card has no header, so the text is not indented.
-        internal ContentControl CardRow(PickerItem item) => ItemRowIndented(item, 0);
+        internal ContentControl CardEntry(PickerItem item) => EntryOfItemIndented(item, 0);
 
         private void AddKindAndHeader(DockPanel panel, PickerGroup group)
         {
@@ -98,35 +98,35 @@ namespace CMiX.UI.Controls.Pickers
             panel.Children.Add(new TextBlock { Text = group.Header, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
         }
 
-        private static void DimWhenEmpty(ContentControl row, PickerGroup group)
+        private static void DimWhenEmpty(ContentControl entry, PickerGroup group)
         {
             if (group.HasEnabledItems)
                 return;
 
-            row.Classes.Add("dimmed");
-            IconState.SetIsMuted(row, true);
+            entry.Classes.Add("dimmed");
+            IconState.SetIsMuted(entry, true);
         }
 
-        private ContentControl ItemRowIndented(PickerItem item, double indent)
+        private ContentControl EntryOfItemIndented(PickerItem item, double indent)
         {
             var panel = new DockPanel { Margin = new Thickness(indent, 0, 0, 0) };
             panel.Children.Add(new TextBlock { Text = item.Text, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
 
-            var row = Row(panel);
+            var entry = Entry(panel);
             if (!item.IsEnabled)
-                row.Classes.Add("disabled");
+                entry.Classes.Add("disabled");
 
-            return row;
+            return entry;
         }
 
         // A row has the look of Entry. The classes entry, header, highlighted, disabled and dimmed are for the styles of this list.
-        private ContentControl Row(Control content)
+        private ContentControl Entry(Control content)
         {
-            var row = new ContentControl { Content = content };
+            var entry = new ContentControl { Content = content };
             if (look.Theme != null)
-                row.Theme = look.Theme;
-            row.Classes.Add("entry");
-            return row;
+                entry.Theme = look.Theme;
+            entry.Classes.Add("entry");
+            return entry;
         }
     }
 }

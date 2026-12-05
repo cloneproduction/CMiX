@@ -52,7 +52,7 @@ namespace CMiX.UI.Controls.Choices
         public static bool Matches(object? item, string? text) =>
             SearchRules.Matches(text, item?.ToString());
 
-        private sealed class Search : IPickerRows
+        private sealed class Search : IPickerEntries
         {
             private readonly ComboBox comboBox;
             private readonly PickerKeys keys;
@@ -143,29 +143,29 @@ namespace CMiX.UI.Controls.Choices
 
             private void OnBoxKeyDown(object? sender, KeyEventArgs e) => keys.OnKeyDown(sender, e);
 
-            int IPickerRows.Count => comboBox.ItemCount;
+            int IPickerEntries.Count => comboBox.ItemCount;
 
-            int IPickerRows.Highlighted => highlighted;
+            int IPickerEntries.Highlighted => highlighted;
 
-            bool IPickerRows.Searching => !string.IsNullOrEmpty(box?.Text);
+            bool IPickerEntries.Searching => !string.IsNullOrEmpty(box?.Text);
 
-            bool IPickerRows.IsUsable(int index) => IsShown(index);
+            bool IPickerEntries.IsUsable(int index) => IsShown(index);
 
             // A hidden row is never highlighted.
-            void IPickerRows.Highlight(int index)
+            void IPickerEntries.Highlight(int index)
             {
                 if (IsShown(index))
                     Highlight(index);
             }
 
-            void IPickerRows.ClearSearch()
+            void IPickerEntries.ClearSearch()
             {
                 if (box != null)
                     box.Text = string.Empty;
             }
 
             // Enter picks the highlighted row, or the first row that shows. Enter is used even when no row shows.
-            bool IPickerRows.TryActivate(int index)
+            bool IPickerEntries.TryActivate(int index)
             {
                 var pick = IsShown(index) ? index : Visible().FirstOrDefault(-1);
                 if (pick >= 0)

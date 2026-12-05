@@ -82,12 +82,12 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
                 Dispatcher.UIThread.RunJobs();
                 // A header can have the same text as its only row, such as Layer, so the row is the first one that is not a header.
                 var texts = Panel.List.VisibleTexts;
-                var row = Panel.List.RowVisuals.Where((visual, index) => !visual.Classes.Contains("header") && texts[index] == text).First();
+                var entry = Panel.List.EntryVisuals.Where((visual, index) => !visual.Classes.Contains("header") && texts[index] == text).First();
                 // Every group is open, so the list can be longer than the panel: the row scrolls into view first.
-                row.BringIntoView();
+                entry.BringIntoView();
                 Window.UpdateLayout();
                 AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-                var point = row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), Window)!.Value;
+                var point = entry.TranslatePoint(new Point(entry.Bounds.Width / 2, entry.Bounds.Height / 2), Window)!.Value;
                 Window.MouseMove(point);
                 Dispatcher.UIThread.RunJobs();
                 Window.MouseDown(point, MouseButton.Left);

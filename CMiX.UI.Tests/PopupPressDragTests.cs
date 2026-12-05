@@ -257,9 +257,9 @@ namespace CMiX.UI.Tests
             TestWindow.Render();
             Assert.True(popup.IsOpen);
 
-            var row = list.RowOf(items[2])!;
-            Assert.True(PopupPressDrag.GetIsEntry(row));
-            var target = Center(window, row);
+            var entry = list.EntryOf(items[2])!;
+            Assert.True(PopupPressDrag.GetIsEntry(entry));
+            var target = Center(window, entry);
             Drag(window, target);
             window.MouseUp(target, MouseButton.Left);
             Dispatcher.UIThread.RunJobs();

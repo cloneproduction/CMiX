@@ -23,10 +23,10 @@ namespace CMiX.UI.Controls.Pickers
         internal void OnListKeyDown(object? sender, KeyEventArgs e)
         {
             if (!list.ShowsSearch)
-                OnRowKeyDown(sender, e);
+                OnEntryKeyDown(sender, e);
         }
 
-        internal void OnRowKeyDown(object? sender, KeyEventArgs e)
+        internal void OnEntryKeyDown(object? sender, KeyEventArgs e)
         {
             if (list.Card.IsOpen)
             {

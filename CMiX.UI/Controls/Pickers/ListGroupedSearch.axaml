@@ -20,7 +20,7 @@
         </Style>
     </UserControl.Styles>
 
-    <!-- The search field, then the groups. The rows scroll when there are more than VisibleRows. A hidden field takes its gap with it. -->
+    <!-- The search field, then the groups. The rows scroll when there are more than VisibleEntries. A hidden field takes its gap with it. -->
     <StackPanel Spacing="{DynamicResource SpacingSM}">
 
         <ui:TextBoxSearch
@@ -35,7 +35,7 @@
             VerticalScrollBarVisibility="Auto"
             ui:ScrollStep.ItemHeight="{DynamicResource ControlHeightMD}"
             ui:ScrollStep.ItemSpacing="{DynamicResource SpacingItem}"
-            ui:ScrollStep.VisibleItemCount="{Binding VisibleRows, ElementName=listGroupedSearch}">
+            ui:ScrollStep.VisibleItemCount="{Binding VisibleEntries, ElementName=listGroupedSearch}">
             <StackPanel x:Name="PART_Entries" Spacing="{DynamicResource SpacingItem}" />
         </ScrollViewer>
 

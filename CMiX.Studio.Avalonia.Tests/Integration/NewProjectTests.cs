@@ -61,7 +61,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             // A search shows the item in one level, also when its group opens beside its row.
             panel.List.SearchText = item.Text;
             TestServiceProviderFactory.Pump();
-            PointerInput.Click(window, panel.List.RowOf(item)!, MouseButton.Left);
+            PointerInput.Click(window, panel.List.EntryOf(item)!, MouseButton.Left);
             TestServiceProviderFactory.Pump();
         }
 

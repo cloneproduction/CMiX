@@ -46,9 +46,9 @@ namespace CMiX.UI.Controls.Collection
         // The height of a row, the space between two rows and the space above and below the rows, from the
         // tokens ControlHeightMD, SpacingItem and ListScrollMargin. Before the list is in a window the tokens
         // are not found.
-        private bool TryGetMetrics(out double rowHeight, out double spacing, out double verticalMargin)
+        private bool TryGetMetrics(out double entryHeight, out double spacing, out double verticalMargin)
         {
-            rowHeight = 0;
+            entryHeight = 0;
             spacing = 0;
             verticalMargin = 0;
 
@@ -61,22 +61,22 @@ namespace CMiX.UI.Controls.Collection
             if (!ThemeResource.TryGet<double>(this, "SpacingItem", out var gap))
                 return false;
 
-            rowHeight = height;
+            entryHeight = height;
             spacing = gap;
             verticalMargin = thickness.Top + thickness.Bottom;
             return true;
         }
 
         // The height of count rows, the gaps between them and the padding above and below them.
-        public static double HeightOfRows(int count, double rowHeight, double gap, double padding) =>
-            count * rowHeight + Math.Max(0, count - 1) * gap + padding;
+        public static double HeightOfEntries(int count, double entryHeight, double gap, double padding) =>
+            count * entryHeight + Math.Max(0, count - 1) * gap + padding;
 
         private void UpdateHeight()
         {
-            if (MinItemCount <= 0 || !TryGetMetrics(out var rowHeight, out var spacing, out var verticalMargin))
+            if (MinItemCount <= 0 || !TryGetMetrics(out var entryHeight, out var spacing, out var verticalMargin))
                 return;
 
-            MinHeight = HeightOfRows(MinItemCount, rowHeight, spacing, verticalMargin);
+            MinHeight = HeightOfEntries(MinItemCount, entryHeight, spacing, verticalMargin);
 
             if (Bd != null)
                 Bd.Height = MinHeight;
@@ -85,10 +85,10 @@ namespace CMiX.UI.Controls.Collection
         // The nearest height that shows a whole number of rows, and not less than the minimum.
         private double SnapHeight(double height, double minimum)
         {
-            if (TryGetMetrics(out var rowHeight, out var spacing, out var verticalMargin) && rowHeight > 0)
+            if (TryGetMetrics(out var entryHeight, out var spacing, out var verticalMargin) && entryHeight > 0)
             {
-                var rows = (int)Math.Max(0, Math.Round((height - verticalMargin + spacing) / (rowHeight + spacing)));
-                height = HeightOfRows(rows, rowHeight, spacing, verticalMargin);
+                var entries = (int)Math.Max(0, Math.Round((height - verticalMargin + spacing) / (entryHeight + spacing)));
+                height = HeightOfEntries(entries, entryHeight, spacing, verticalMargin);
             }
 
             return Math.Max(height, minimum);

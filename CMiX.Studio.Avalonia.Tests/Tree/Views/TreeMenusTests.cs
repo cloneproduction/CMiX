@@ -119,7 +119,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         private static Control AddRow(Scene screen, string text)
         {
             var list = screen.View.MenuAddPanel.List;
-            return list.RowVisuals[list.VisibleTexts.ToList().IndexOf(text)];
+            return list.EntryVisuals[list.VisibleTexts.ToList().IndexOf(text)];
         }
 
         private static Point SearchFieldMiddle(Scene screen)

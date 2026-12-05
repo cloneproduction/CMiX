@@ -218,7 +218,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 Window = window,
                 Opener = add,
                 IsOpen = () => view.MenuAddPanel.IsOpen,
-                Rows = () => view.MenuAddPanel.List.RowVisuals.Where(row => !row.Classes.Contains("header")),
+                Rows = () => view.MenuAddPanel.List.EntryVisuals.Where(entry => !entry.Classes.Contains("header")),
                 Picked = () => scene.Project.CompositionManager.ManagerData.Items.Count != compositions
                     || scene.B.LayerManager.ManagerData.Items.Count != layers,
             };

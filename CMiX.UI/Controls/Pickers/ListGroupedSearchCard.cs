@@ -17,11 +17,11 @@ namespace CMiX.UI.Controls.Pickers
     // A hover opens it after PopupSubmenu.OpenDelay. A press, Enter and Right open it at once. One card is open at a time.
     internal sealed class ListGroupedSearchCard
     {
-        private sealed record CardRow(PickerItem Item, ContentControl Visual);
+        private sealed record CardEntry(PickerItem Item, ContentControl Visual);
 
         private readonly ListGroupedSearch list;
         private readonly StackPanel panel = new();
-        private readonly List<CardRow> rows = new();
+        private readonly List<CardEntry> entries = new();
         private readonly DispatcherTimer timer = new() { Interval = PopupSubmenu.OpenDelay };
         private Action? due;
         private int highlighted = -1;
@@ -41,13 +41,13 @@ namespace CMiX.UI.Controls.Pickers
 
         public bool IsOpen => Popup.IsOpen;
 
-        public IReadOnlyList<ContentControl> RowVisuals => rows.Select(row => row.Visual).ToList();
+        public IReadOnlyList<ContentControl> EntryVisuals => entries.Select(entry => entry.Visual).ToList();
 
         public int HighlightedIndex => highlighted;
 
         public event EventHandler? Closed;
 
-        public void ScheduleOpen(PickerGroup group, Control row) => Schedule(() => Open(group, row));
+        public void ScheduleOpen(PickerGroup group, Control entry) => Schedule(() => Open(group, entry));
 
         // The pointer rests on a row that opens nothing, so the open card closes after the delay.
         public void ScheduleClose()
@@ -65,7 +65,7 @@ namespace CMiX.UI.Controls.Pickers
         }
 
         // A card that is open for the group stays as it is.
-        public void Open(PickerGroup group, Control row)
+        public void Open(PickerGroup group, Control entry)
         {
             CancelPending();
             if (IsOpen && ReferenceEquals(Group, group))
@@ -74,7 +74,7 @@ namespace CMiX.UI.Controls.Pickers
             Close();
             Group = group;
             Build(group);
-            PopupSubmenu.OpenBeside(Popup, row, list);
+            PopupSubmenu.OpenBeside(Popup, entry, list);
         }
 
         public void Close()
@@ -93,8 +93,8 @@ namespace CMiX.UI.Controls.Pickers
 
         public void PickHighlighted()
         {
-            if (highlighted >= 0 && highlighted < rows.Count)
-                Pick(rows[highlighted]);
+            if (highlighted >= 0 && highlighted < entries.Count)
+                Pick(entries[highlighted]);
         }
 
         private void Schedule(Action action)
@@ -114,53 +114,53 @@ namespace CMiX.UI.Controls.Pickers
         private void Build(PickerGroup group)
         {
             panel.Children.Clear();
-            rows.Clear();
+            entries.Clear();
             highlighted = -1;
             panel.Spacing = ThemeResource.Get(list, "SpacingItem", 2.0);
 
-            var build = ListGroupedSearchRows.For(list);
+            var build = ListGroupedSearchEntries.For(list);
             foreach (var item in group.Items)
-                Add(new CardRow(item, build.CardRow(item)));
+                Add(new CardEntry(item, build.CardEntry(item)));
         }
 
-        private void Add(CardRow row)
+        private void Add(CardEntry entry)
         {
-            rows.Add(row);
-            panel.Children.Add(row.Visual);
-            row.Visual.PointerEntered += (_, _) =>
+            entries.Add(entry);
+            panel.Children.Add(entry.Visual);
+            entry.Visual.PointerEntered += (_, _) =>
             {
-                if (row.Item.IsEnabled)
-                    Highlight(rows.IndexOf(row));
+                if (entry.Item.IsEnabled)
+                    Highlight(entries.IndexOf(entry));
             };
-            row.Visual.PointerReleased += (_, e) =>
+            entry.Visual.PointerReleased += (_, e) =>
             {
                 if (e.InitialPressMouseButton != MouseButton.Left)
                     return;
 
-                Pick(row);
+                Pick(entry);
                 e.Handled = true;
             };
-            row.Visual.AddHandler(PopupPressDrag.PickEvent, (_, e) =>
+            entry.Visual.AddHandler(PopupPressDrag.PickEvent, (_, e) =>
             {
-                Pick(row);
+                Pick(entry);
                 e.Handled = true;
             });
         }
 
-        private void Pick(CardRow row)
+        private void Pick(CardEntry entry)
         {
-            if (!row.Item.IsEnabled || Group is not { } group)
+            if (!entry.Item.IsEnabled || Group is not { } group)
                 return;
 
             Close();
-            list.Pick(group, row.Item);
+            list.Pick(group, entry.Item);
         }
 
         private int UsableAfter(int start, int direction)
         {
-            for (var index = start + direction; index >= 0 && index < rows.Count; index += direction)
+            for (var index = start + direction; index >= 0 && index < entries.Count; index += direction)
             {
-                if (rows[index].Item.IsEnabled)
+                if (entries[index].Item.IsEnabled)
                     return index;
             }
 
@@ -169,22 +169,22 @@ namespace CMiX.UI.Controls.Pickers
 
         private void Highlight(int index)
         {
-            if (highlighted >= 0 && highlighted < rows.Count)
-                rows[highlighted].Visual.Classes.Set("highlighted", false);
+            if (highlighted >= 0 && highlighted < entries.Count)
+                entries[highlighted].Visual.Classes.Set("highlighted", false);
 
             highlighted = index;
             if (highlighted < 0)
                 return;
 
-            rows[highlighted].Visual.Classes.Set("highlighted", true);
-            rows[highlighted].Visual.BringIntoView();
+            entries[highlighted].Visual.Classes.Set("highlighted", true);
+            entries[highlighted].Visual.BringIntoView();
         }
 
         private void Clear()
         {
             Group = null;
             highlighted = -1;
-            rows.Clear();
+            entries.Clear();
             panel.Children.Clear();
         }
 

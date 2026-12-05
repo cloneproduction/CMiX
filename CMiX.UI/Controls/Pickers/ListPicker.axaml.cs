@@ -26,7 +26,7 @@ namespace CMiX.UI.Controls.Pickers
         public ListPicker()
         {
             InitializeComponent();
-            PART_Items.ItemTemplate = new FuncDataTemplate<object>((item, _) => Row(item));
+            PART_Items.ItemTemplate = new FuncDataTemplate<object>((item, _) => ItemButton(item));
         }
 
         public static readonly StyledProperty<object?> HighlightedItemProperty =
@@ -38,30 +38,30 @@ namespace CMiX.UI.Controls.Pickers
             set => SetValue(HighlightedItemProperty, value);
         }
 
-        private Button Row(object item)
+        private Button ItemButton(object item)
         {
-            var row = new Button { CommandParameter = item };
+            var entry = new Button { CommandParameter = item };
 
             if (ThemeResource.Find<ControlTheme>(this, "ButtonItem") is { } theme)
-                row.Theme = theme;
+                entry.Theme = theme;
 
-            row.Bind(Button.CommandProperty, new Binding(nameof(ItemCommand)) { Source = this });
-            row.Classes.Set("highlighted", ReferenceEquals(item, HighlightedItem));
+            entry.Bind(Button.CommandProperty, new Binding(nameof(ItemCommand)) { Source = this });
+            entry.Classes.Set("highlighted", ReferenceEquals(item, HighlightedItem));
 
             // The click runs the command first. Picked follows after it, so a host that closes its popup does not cut the command.
-            row.Click += (_, _) => Dispatcher.UIThread.Post(RaisePicked);
+            entry.Click += (_, _) => Dispatcher.UIThread.Post(RaisePicked);
 
             // Only a real move of the mouse counts. A row that scrolls under a still pointer does not take the highlight.
-            row.PointerMoved += (_, _) => HighlightedItem = item;
+            entry.PointerMoved += (_, _) => HighlightedItem = item;
 
             if (string.IsNullOrEmpty(IconPath))
             {
                 if (string.IsNullOrEmpty(TextPath))
-                    row.Content = item.ToString();
+                    entry.Content = item.ToString();
                 else
-                    row.Bind(ContentControl.ContentProperty, new Binding(TextPath) { Source = item });
+                    entry.Bind(ContentControl.ContentProperty, new Binding(TextPath) { Source = item });
 
-                return row;
+                return entry;
             }
 
             // The icon, then the text. The icon has the size of the icons of the buttons.
@@ -75,20 +75,20 @@ namespace CMiX.UI.Controls.Pickers
             else
                 text.Bind(TextBlock.TextProperty, new Binding(TextPath) { Source = item });
 
-            row.Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = ThemeResource.Get(this, "SpacingMD", 8.0), Children = { icon, text } };
-            return row;
+            entry.Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = ThemeResource.Get(this, "SpacingMD", 8.0), Children = { icon, text } };
+            return entry;
         }
 
         private void ShowHighlight()
         {
             Button? highlighted = null;
 
-            foreach (var row in PART_Items.GetVisualDescendants().OfType<Button>())
+            foreach (var entry in PART_Items.GetVisualDescendants().OfType<Button>())
             {
-                var isHighlighted = HighlightedItem != null && ReferenceEquals(row.CommandParameter, HighlightedItem);
-                row.Classes.Set("highlighted", isHighlighted);
+                var isHighlighted = HighlightedItem != null && ReferenceEquals(entry.CommandParameter, HighlightedItem);
+                entry.Classes.Set("highlighted", isHighlighted);
                 if (isHighlighted)
-                    highlighted = row;
+                    highlighted = entry;
             }
 
             // The scroll moves after the layout, so a row that was just made has its place.

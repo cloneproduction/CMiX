@@ -80,8 +80,8 @@ namespace CMiX.Studio.Avalonia.Views.Menus
                 var picked = (list.Groups ?? Enumerable.Empty<PickerGroup>())
                     .SelectMany(group => group.Items)
                     .FirstOrDefault(item => item.Value is TreeAdd add && add.Id == lastPickedId);
-                if (picked != null && list.RowOf(picked) is { } row)
-                    return row;
+                if (picked != null && list.EntryOf(picked) is { } entry)
+                    return entry;
 
                 return SearchField;
             }
@@ -93,8 +93,8 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         private void MarkAnchor()
         {
             var anchor = hasAnchorEntry ? AnchorEntry : null;
-            foreach (var row in list.RowVisuals)
-                MenuAnchor.SetIsAnchor(row, row == anchor);
+            foreach (var entry in list.EntryVisuals)
+                MenuAnchor.SetIsAnchor(entry, entry == anchor);
 
             if (SearchField is { } search)
                 MenuAnchor.SetIsAnchor(search, search == anchor);

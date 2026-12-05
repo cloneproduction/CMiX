@@ -12,7 +12,7 @@ namespace CMiX.UI.Controls.Pickers
 {
     // An ListPicker under a search field. The rows are the items whose text holds the search text, in any case.
     // The filter reads item names when the text changes. PickerKeys holds Down, Up, Home, End, Enter and Escape.
-    public partial class ListPickerSearch : ListPickerBase, IPickerRows
+    public partial class ListPickerSearch : ListPickerBase, IPickerEntries
     {
         private readonly PickerKeys _keys;
         private INotifyCollectionChanged? _watched;
@@ -139,19 +139,19 @@ namespace CMiX.UI.Controls.Pickers
                 PART_List.HighlightedItem = index < 0 || index >= Matches.Count ? null : Matches[index];
         }
 
-        int IPickerRows.Count => Matches.Count;
+        int IPickerEntries.Count => Matches.Count;
 
-        int IPickerRows.Highlighted => HighlightedIndex;
+        int IPickerEntries.Highlighted => HighlightedIndex;
 
-        bool IPickerRows.Searching => !string.IsNullOrEmpty(SearchText);
+        bool IPickerEntries.Searching => !string.IsNullOrEmpty(SearchText);
 
-        bool IPickerRows.IsUsable(int index) => true;
+        bool IPickerEntries.IsUsable(int index) => true;
 
-        void IPickerRows.Highlight(int index) => Highlight(index);
+        void IPickerEntries.Highlight(int index) => Highlight(index);
 
-        void IPickerRows.ClearSearch() => SearchText = string.Empty;
+        void IPickerEntries.ClearSearch() => SearchText = string.Empty;
 
-        bool IPickerRows.TryActivate(int index)
+        bool IPickerEntries.TryActivate(int index)
         {
             if (index < 0 || ItemCommand is not { } command || !command.CanExecute(Matches[index]))
                 return false;

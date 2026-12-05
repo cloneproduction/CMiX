@@ -34,7 +34,7 @@ namespace CMiX.UI.Tests
         private static TextBoxSearch BoxOf(ComboBox combo) =>
             ((Visual)combo.GetVisualDescendants().OfType<Popup>().Single().Child!).GetVisualDescendants().OfType<TextBoxSearch>().Single(box => box.Name == ComboBoxSearch.PartName);
 
-        private static List<string> VisibleRows(ComboBox combo) =>
+        private static List<string> VisibleEntries(ComboBox combo) =>
             Enumerable.Range(0, combo.ItemCount)
                 .Where(index => combo.ContainerFromIndex(index)?.IsVisible == true)
                 .Select(index => (string)combo.Items[index]!)
@@ -49,23 +49,23 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_WhenSearchable_ShowsTheSearchFieldAndEveryRow()
+        public void Open_WhenSearchable_ShowsTheSearchFieldAndEveryEntry()
         {
             var (_, combo) = Show(searchable: true);
 
             Assert.True(BoxOf(combo).IsVisible);
-            Assert.Equal(Modes, VisibleRows(combo));
+            Assert.Equal(Modes, VisibleEntries(combo));
         }
 
         [AvaloniaFact]
-        public void Type_InTheSearchField_KeepsTheRowsThatHoldTheText()
+        public void Type_InTheSearchField_KeepsTheEntriesThatHoldTheText()
         {
             var (_, combo) = Show(searchable: true);
 
             BoxOf(combo).Text = "I";
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(new[] { "Multiply", "Soft Light" }, VisibleRows(combo));
+            Assert.Equal(new[] { "Multiply", "Soft Light" }, VisibleEntries(combo));
         }
 
         // The card of the open list, on the screen.
@@ -109,19 +109,19 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(string.Empty, BoxOf(combo).Text);
-            Assert.Equal(Modes, VisibleRows(combo));
+            Assert.Equal(Modes, VisibleEntries(combo));
         }
 
 
         private static void Press(ComboBox combo, Key key) => KeyInput.Press(BoxOf(combo), key);
 
         [AvaloniaFact]
-        public void Press_DownAfterASearch_MovesTheHighlightAndEnterPicksThatRow()
+        public void Press_DownAfterASearch_MovesTheHighlightAndEnterPicksThatEntry()
         {
             var (_, combo) = Show(searchable: true);
             BoxOf(combo).Text = "o";
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(new[] { "Overlay", "Soft Light" }, VisibleRows(combo));
+            Assert.Equal(new[] { "Overlay", "Soft Light" }, VisibleEntries(combo));
             Assert.Contains("highlighted", combo.ContainerFromIndex(3)!.Classes);
 
             Press(combo, Key.Down);
@@ -142,7 +142,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Press_EnterWithoutAnArrow_PicksTheFirstRowThatIsLeft()
+        public void Press_EnterWithoutAnArrow_PicksTheFirstEntryThatIsLeft()
         {
             var (_, combo) = Show(searchable: true);
             BoxOf(combo).Text = "sc";
@@ -154,7 +154,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Press_EnterAndUpWithNoRowLeft_PickNothingAndKeepTheDropDownOpen()
+        public void Press_EnterAndUpWithNoEntryLeft_PickNothingAndKeepTheDropDownOpen()
         {
             var (_, combo) = Show(searchable: true);
             combo.SelectedIndex = 1;
@@ -181,7 +181,7 @@ namespace CMiX.UI.Tests
 
             Press(combo, Key.Escape);
             Assert.Equal(string.Empty, BoxOf(combo).Text);
-            Assert.Equal(Modes, VisibleRows(combo));
+            Assert.Equal(Modes, VisibleEntries(combo));
             Assert.True(combo.IsDropDownOpen);
 
             Press(combo, Key.Escape);
@@ -206,7 +206,7 @@ namespace CMiX.UI.Tests
 
         // A press on the rows that selects nothing keeps the focus in the search field, so the typing goes on.
         [AvaloniaFact]
-        public void Press_OnTheRowsWhileSearching_KeepsTheFocusInTheSearchField()
+        public void Press_OnTheEntriesWhileSearching_KeepsTheFocusInTheSearchField()
         {
             var (window, combo) = Show(searchable: true);
             var field = BoxOf(combo).GetVisualDescendants().OfType<TextBox>().Single();
@@ -214,8 +214,8 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             KeyInput.TypeOnFocus(field, "o");
-            var rows = ScrollOf(combo).GetVisualDescendants().OfType<ItemsPresenter>().Single();
-            PointerInput.Press(window, rows, MouseButton.Left);
+            var entries = ScrollOf(combo).GetVisualDescendants().OfType<ItemsPresenter>().Single();
+            PointerInput.Press(window, entries, MouseButton.Left);
             KeyInput.TypeOnFocus(field, "v");
 
             Assert.True(combo.IsDropDownOpen);
@@ -225,7 +225,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Wheel_InASearchableCombo_KeepsTheRowsOnAWholePitch()
+        public void Wheel_InASearchableCombo_KeepsTheEntriesOnAWholePitch()
         {
             var (_, combo) = Show(searchable: true);
             var first = (Control)combo.ContainerFromIndex(0)!;
@@ -242,7 +242,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Filter_HiddenRows_LeaveNoGap()
+        public void Filter_HiddenEntries_LeaveNoGap()
         {
             var (_, combo) = Show(searchable: true);
 
@@ -257,15 +257,15 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_WhenSearchable_GivesTheFieldTheSizeOfARow()
+        public void Open_WhenSearchable_GivesTheFieldTheSizeOfAnEntry()
         {
             var (_, combo) = Show(searchable: true);
             var box = BoxOf(combo);
-            var row = (Control)combo.ContainerFromIndex(0)!;
+            var entry = (Control)combo.ContainerFromIndex(0)!;
             var scroll = ScrollOf(combo);
 
-            Assert.Equal(row.Bounds.Width, box.Bounds.Width);
-            Assert.Equal(row.Bounds.Height, box.Bounds.Height);
+            Assert.Equal(entry.Bounds.Width, box.Bounds.Width);
+            Assert.Equal(entry.Bounds.Height, box.Bounds.Height);
             var dock = scroll.GetVisualAncestors().OfType<DockPanel>().First();
             var scrollBottom = scroll.TranslatePoint(new Point(0, scroll.Bounds.Height), dock)!.Value.Y;
             var boxTop = box.TranslatePoint(new Point(0, 0), dock)!.Value.Y;
@@ -273,7 +273,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_WhenNotSearchable_LeavesNoGapAboveTheRows()
+        public void Open_WhenNotSearchable_LeavesNoGapAboveTheEntries()
         {
             var (_, combo) = Show(searchable: false);
 

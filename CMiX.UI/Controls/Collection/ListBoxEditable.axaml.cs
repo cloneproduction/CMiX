@@ -45,14 +45,14 @@ namespace CMiX.UI.Controls.Collection
         // is in a window they are not found, and the list calls this again when it is attached.
         private void UpdateMinHeight()
         {
-            if (!ThemeResource.TryGet<double>(this, "ControlHeightMD", out var rowHeight)
-                || !ThemeResource.TryGet<int>(this, "ListEditableVisibleItems", out var tokenRows)
+            if (!ThemeResource.TryGet<double>(this, "ControlHeightMD", out var entryHeight)
+                || !ThemeResource.TryGet<int>(this, "ListEditableVisibleItems", out var tokenEntries)
                 || !ThemeResource.TryGet<double>(this, "SpacingItem", out var space)
                 || !ThemeResource.TryGet<Thickness>(this, "ListEditablePadding", out var margin))
                 return;
 
-            var rows = MinItemCount > 0 ? MinItemCount : tokenRows;
-            itemsList.MinHeight = ListBoxCMiX.HeightOfRows(rows, rowHeight, space, margin.Top + margin.Bottom);
+            var entries = MinItemCount > 0 ? MinItemCount : tokenEntries;
+            itemsList.MinHeight = ListBoxCMiX.HeightOfEntries(entries, entryHeight, space, margin.Top + margin.Bottom);
         }
 
         private void UpdateButtons()

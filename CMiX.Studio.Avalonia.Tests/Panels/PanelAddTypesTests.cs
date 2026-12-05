@@ -100,7 +100,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             Assert.True(panel.List.ShowsSearch);
             Assert.False(panel.List.Collapsible);
             Assert.Equal(new[] { "Three Addable A", "Three Addable B", "Three Addable C" }, panel.List.VisibleTexts);
-            Assert.DoesNotContain(panel.List.RowVisuals, row => row.Classes.Contains("header"));
+            Assert.DoesNotContain(panel.List.EntryVisuals, entry => entry.Classes.Contains("header"));
         }
 
         [AvaloniaFact]
@@ -119,7 +119,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
 
             Assert.True(panel.List.GroupsOpenBeside);
             Assert.Equal(new[] { "Internal", "External" }, panel.List.VisibleTexts);
-            Assert.All(panel.List.RowVisuals, row => Assert.Contains("opens", row.Classes));
+            Assert.All(panel.List.EntryVisuals, entry => Assert.Contains("opens", entry.Classes));
         }
 
         [AvaloniaFact]
@@ -128,7 +128,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             var panel = ShowInWindow(typeof(IModulator));
             var window = (Window)TopLevel.GetTopLevel(panel)!;
 
-            PointerInput.Press(window, panel.List.RowVisuals[1], MouseButton.Left);
+            PointerInput.Press(window, panel.List.EntryVisuals[1], MouseButton.Left);
 
             Assert.True(panel.List.Card.IsOpen);
             Assert.Equal("External", panel.List.Card.Group!.Header);
@@ -156,12 +156,12 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             Dispatcher.UIThread.RunJobs();
             Assert.True(popup.IsOpen);
 
-            PointerInput.Press(window, panel.List.RowVisuals[panel.List.VisibleTexts.ToList().IndexOf("Internal")], MouseButton.Left);
+            PointerInput.Press(window, panel.List.EntryVisuals[panel.List.VisibleTexts.ToList().IndexOf("Internal")], MouseButton.Left);
             Assert.True(panel.List.Card.IsOpen);
             window.UpdateLayout();
             var items = panel.List.Card.Group!.Items.ToList();
-            var row = panel.List.Card.RowVisuals[items.FindIndex(item => item.Text == "LFO")];
-            PointerInput.Click(window, row, MouseButton.Left);
+            var entry = panel.List.Card.EntryVisuals[items.FindIndex(item => item.Text == "LFO")];
+            PointerInput.Click(window, entry, MouseButton.Left);
             TestServiceProviderFactory.Pump();
 
             Assert.Contains(blur.ModulatorManager.ManagerData.Items, item => item is LFOModulator);

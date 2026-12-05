@@ -48,12 +48,12 @@ namespace CMiX.Studio.Avalonia.Tests
             return (entity, section, add, popup);
         }
 
-        private static IReadOnlyList<ContentControl> RowsOf(Popup popup) =>
-            popup.Child!.GetVisualDescendants().OfType<PanelAddTypes>().Single().List.RowVisuals;
+        private static IReadOnlyList<ContentControl> EntriesOf(Popup popup) =>
+            popup.Child!.GetVisualDescendants().OfType<PanelAddTypes>().Single().List.EntryVisuals;
 
-        private static void Click(SectionEntityModifiers section, Control row)
+        private static void Click(SectionEntityModifiers section, Control entry)
         {
-            PointerInput.Click((Window)TopLevel.GetTopLevel(section)!, row, MouseButton.Left);
+            PointerInput.Click((Window)TopLevel.GetTopLevel(section)!, entry, MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
         }
 
@@ -66,7 +66,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.True(popup.IsOpen);
-            Assert.NotEmpty(RowsOf(popup));
+            Assert.NotEmpty(EntriesOf(popup));
         }
 
         [AvaloniaFact]
@@ -77,7 +77,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
             Assert.Empty(entity.ModifierManager.ManagerData.Items);
 
-            Click(section, RowsOf(popup).First());
+            Click(section, EntriesOf(popup).First());
 
             Assert.Single(entity.ModifierManager.ManagerData.Items);
         }
@@ -100,7 +100,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var (entity, section, add, popup) = Show();
             add.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
-            Click(section, RowsOf(popup).First());
+            Click(section, EntriesOf(popup).First());
             add.IsChecked = false;
             Dispatcher.UIThread.RunJobs();
             var card = section.GetVisualDescendants().OfType<Card>().Single();

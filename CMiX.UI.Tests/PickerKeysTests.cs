@@ -12,7 +12,7 @@ namespace CMiX.UI.Tests
     // Home and End highlight the first and the last usable row, and stay with the caret of a text box.
     public class PickerKeysTests
     {
-        private sealed class Rows : IPickerRows
+        private sealed class Entries : IPickerEntries
         {
             public bool[] Usable { get; init; } = { true, true, true, true };
             public int Count => Usable.Length;
@@ -32,40 +32,40 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Press_HomeAndEnd_HighlightTheFirstAndTheLastRow()
+        public void Press_HomeAndEnd_HighlightTheFirstAndTheLastEntry()
         {
-            var rows = new Rows();
-            var keys = new PickerKeys(rows);
+            var entries = new Entries();
+            var keys = new PickerKeys(entries);
 
             Assert.True(Press(keys, Key.End, new Border()).Handled);
-            Assert.Equal(3, rows.Highlighted);
+            Assert.Equal(3, entries.Highlighted);
 
             Assert.True(Press(keys, Key.Home, new Border()).Handled);
-            Assert.Equal(0, rows.Highlighted);
+            Assert.Equal(0, entries.Highlighted);
         }
 
         [AvaloniaFact]
-        public void Press_HomeAndEnd_SkipARowThatIsNotUsable()
+        public void Press_HomeAndEnd_SkipAnEntryThatIsNotUsable()
         {
-            var rows = new Rows { Usable = new[] { false, true, true, false } };
-            var keys = new PickerKeys(rows);
+            var entries = new Entries { Usable = new[] { false, true, true, false } };
+            var keys = new PickerKeys(entries);
 
             Press(keys, Key.End, new Border());
-            Assert.Equal(2, rows.Highlighted);
+            Assert.Equal(2, entries.Highlighted);
 
             Press(keys, Key.Home, new Border());
-            Assert.Equal(1, rows.Highlighted);
+            Assert.Equal(1, entries.Highlighted);
         }
 
         [AvaloniaFact]
         public void Press_HomeAndEndInATextBox_KeepTheHighlightForTheCaret()
         {
-            var rows = new Rows();
-            var keys = new PickerKeys(rows);
+            var entries = new Entries();
+            var keys = new PickerKeys(entries);
 
             Assert.False(Press(keys, Key.Home, new TextBox()).Handled);
             Assert.False(Press(keys, Key.End, new TextBox()).Handled);
-            Assert.Equal(1, rows.Highlighted);
+            Assert.Equal(1, entries.Highlighted);
         }
     }
 }

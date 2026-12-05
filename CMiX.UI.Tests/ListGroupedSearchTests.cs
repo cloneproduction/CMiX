@@ -94,16 +94,16 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Type_ASearchAndClearIt_KeepsTheSameRowControls()
+        public void Type_ASearchAndClearIt_KeepsTheSameEntryControls()
         {
             var (_, list, _) = Show();
-            var before = list.RowVisuals.ToList();
+            var before = list.EntryVisuals.ToList();
 
             Type(list, "al");
             Type(list, string.Empty);
 
             Assert.Equal(Opening, list.VisibleTexts);
-            Assert.Equal(before, list.RowVisuals);
+            Assert.Equal(before, list.EntryVisuals);
         }
 
         [AvaloniaFact]
@@ -117,24 +117,24 @@ namespace CMiX.UI.Tests
             Assert.Empty(list.GetVisualDescendants().OfType<Chevron>());
 
             // A click on a header changes nothing and picks nothing, and the highlight skips the headers.
-            Click(window, list.RowVisuals.First(row => row.Classes.Contains("header")));
+            Click(window, list.EntryVisuals.First(entry => entry.Classes.Contains("header")));
             Assert.Empty(picks);
             Assert.All(list.Groups!, group => Assert.True(list.IsOpen(group)));
-            Assert.DoesNotContain("header", list.RowVisuals[list.HighlightedIndex].Classes);
+            Assert.DoesNotContain("header", list.EntryVisuals[list.HighlightedIndex].Classes);
         }
 
         [AvaloniaFact]
-        public void Show_AGroupWithAnEmptyHeader_ShowsNoHeaderRowAndEveryRow()
+        public void Show_AGroupWithAnEmptyHeader_ShowsNoHeaderEntryAndEveryEntry()
         {
             var list = NewList();
             list.Groups = new[] { Group(string.Empty, Filters, "filter") };
             var (window, _, picks) = Show(list);
 
             Assert.Equal(Filters, list.VisibleTexts);
-            Assert.DoesNotContain(list.RowVisuals, row => row.Classes.Contains("header"));
+            Assert.DoesNotContain(list.EntryVisuals, entry => entry.Classes.Contains("header"));
             Assert.Equal(0, list.HighlightedIndex);
 
-            Click(window, list.RowVisuals[1]);
+            Click(window, list.EntryVisuals[1]);
             Assert.Equal("Ascii", Assert.Single(picks).Item.Text);
         }
 
@@ -143,7 +143,7 @@ namespace CMiX.UI.Tests
         {
             var (_, list, _) = Show();
 
-            var headers = list.RowVisuals.Where(row => row.Classes.Contains("header")).ToList();
+            var headers = list.EntryVisuals.Where(entry => entry.Classes.Contains("header")).ToList();
             var chevrons = headers.Select(header => ((Panel)header.Content!).Children.OfType<Chevron>().Single()).ToList();
 
             Assert.Equal(list.Groups!.Select(list.IsOpen), chevrons.Select(chevron => chevron.IsOpen));
@@ -152,18 +152,18 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheGroups_HighlightsTheFirstRowNotTheFirstHeader()
+        public void Show_TheGroups_HighlightsTheFirstEntryNotTheFirstHeader()
         {
             var (_, list, _) = Show();
 
             Assert.Equal(1, list.HighlightedIndex);
-            Assert.True(list.RowVisuals[1].Classes.Contains("highlighted"));
-            Assert.False(list.RowVisuals[0].Classes.Contains("highlighted"));
+            Assert.True(list.EntryVisuals[1].Classes.Contains("highlighted"));
+            Assert.False(list.EntryVisuals[0].Classes.Contains("highlighted"));
         }
 
         // The field and its gap go together: the rows start at the top of the list, and the list has the focus.
         [AvaloniaFact]
-        public void Show_WithNoSearch_HidesTheFieldAndPutsTheRowsAtTheTop()
+        public void Show_WithNoSearch_HidesTheFieldAndPutsTheEntriesAtTheTop()
         {
             var (window, list, _) = ShowWithNoSearch();
             var scroll = list.GetVisualDescendants().OfType<ScrollViewer>().First(scroller => scroller.Name == "PART_Scroll");
@@ -185,7 +185,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void PressOnFocus_DownAndEnterWithNoSearch_PicksTheSecondRow()
+        public void PressOnFocus_DownAndEnterWithNoSearch_PicksTheSecondEntry()
         {
             var (_, list, picks) = ShowWithNoSearch();
 
@@ -196,25 +196,25 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheRows_AreOneControlHeightHigh()
+        public void Show_TheEntries_AreOneControlHeightHigh()
         {
             var (_, list, _) = Show();
 
             var height = Tokens.Get<double>("ControlHeightMD");
-            Assert.All(list.RowVisuals, row => Assert.Equal(height, row.Bounds.Height));
+            Assert.All(list.EntryVisuals, entry => Assert.Equal(height, entry.Bounds.Height));
         }
 
         [AvaloniaFact]
-        public void Show_AHeaderWithAColoredKind_ShowsOneCategoryIconInThatColorAndTheRowsShowOnlyText()
+        public void Show_AHeaderWithAColoredKind_ShowsOneCategoryIconInThatColorAndTheEntriesShowOnlyText()
         {
             var (_, list, _) = Show();
 
-            var header = (Panel)list.RowVisuals[0].Content!;
+            var header = (Panel)list.EntryVisuals[0].Content!;
             var icon = header.Children.OfType<AppIcon>().Single();
 
             Assert.Equal(1, header.Children.IndexOf(icon));
             Assert.Equal(Colors.Red, ((ISolidColorBrush)icon.Foreground!).Color);
-            Assert.Single(((Panel)list.RowVisuals[1].Content!).Children);
+            Assert.Single(((Panel)list.EntryVisuals[1].Content!).Children);
         }
 
         [AvaloniaFact]
@@ -222,7 +222,7 @@ namespace CMiX.UI.Tests
         {
             var (_, list, _) = Show();
 
-            var modifier = list.RowVisuals.First(row => row.Classes.Contains("header") && ((Panel)row.Content!).Children.OfType<TextBlock>().Single().Text == "Modifier");
+            var modifier = list.EntryVisuals.First(entry => entry.Classes.Contains("header") && ((Panel)entry.Content!).Children.OfType<TextBlock>().Single().Text == "Modifier");
 
             Assert.Empty(((Panel)modifier.Content!).Children.OfType<AppIcon>());
         }
@@ -239,14 +239,14 @@ namespace CMiX.UI.Tests
             };
             TestWindow.Show(list, 400, 600);
 
-            var icon = ((Panel)list.RowVisuals[0].Content!).Children.OfType<AppIcon>().Single();
+            var icon = ((Panel)list.EntryVisuals[0].Content!).Children.OfType<AppIcon>().Single();
 
-            Assert.Contains("dimmed", list.RowVisuals[0].Classes);
+            Assert.Contains("dimmed", list.EntryVisuals[0].Classes);
             Assert.Equal(Tokens.Color("IconMutedBrush"), ((ISolidColorBrush)icon.Foreground!).Color);
         }
 
         [AvaloniaFact]
-        public void Show_ARowWithoutAColor_ShowsOnlyItsText()
+        public void Show_AnEntryWithoutAColor_ShowsOnlyItsText()
         {
             var list = new ListGroupedSearch
             {
@@ -255,7 +255,7 @@ namespace CMiX.UI.Tests
             };
             TestWindow.Show(list, 400, 600);
 
-            Assert.All(list.RowVisuals.Skip(1), row => Assert.Single(((Panel)row.Content!).Children));
+            Assert.All(list.EntryVisuals.Skip(1), entry => Assert.Single(((Panel)entry.Content!).Children));
             Assert.Equal(new[] { "Group", "No color" }, list.VisibleTexts);
         }
 
@@ -264,11 +264,11 @@ namespace CMiX.UI.Tests
         {
             var (_, list, _) = Show();
 
-            Assert.Equal(new[] { "Content", "Filter", "Modifier" }, list.VisibleTexts.Where((_, index) => list.RowVisuals[index].Classes.Contains("header")));
+            Assert.Equal(new[] { "Content", "Filter", "Modifier" }, list.VisibleTexts.Where((_, index) => list.EntryVisuals[index].Classes.Contains("header")));
         }
 
 
-        private static ListGroupedSearch ShowWithDisabledRows(out List<PickerPickedEventArgs> picks)
+        private static ListGroupedSearch ShowWithDisabledEntries(out List<PickerPickedEventArgs> picks)
         {
             var picked = new List<PickerPickedEventArgs>();
             var list = new ListGroupedSearch
@@ -287,31 +287,31 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_ARowThatIsNotEnabled_IsGreyed()
+        public void Show_AnEntryThatIsNotEnabled_IsGreyed()
         {
-            var list = ShowWithDisabledRows(out _);
+            var list = ShowWithDisabledEntries(out _);
 
-            var off = list.RowVisuals[2];
+            var off = list.EntryVisuals[2];
 
             Assert.Contains("disabled", off.Classes);
             Assert.Equal(Tokens.Get<double>("OpacityDisabled"), off.Opacity);
-            Assert.DoesNotContain("disabled", list.RowVisuals[1].Classes);
+            Assert.DoesNotContain("disabled", list.EntryVisuals[1].Classes);
         }
 
         [AvaloniaFact]
-        public void Show_AGroupWithNoEnabledRow_StartsClosedWithAGreyedHeader()
+        public void Show_AGroupWithNoEnabledEntry_StartsClosedWithAGreyedHeader()
         {
-            var list = ShowWithDisabledRows(out _);
+            var list = ShowWithDisabledEntries(out _);
 
             Assert.Equal(new[] { "Open", "First", "Off", "Last", "Nothing" }, list.VisibleTexts);
-            Assert.Contains("dimmed", list.RowVisuals[4].Classes);
-            Assert.Equal(0.5, list.RowVisuals[4].Opacity);
+            Assert.Contains("dimmed", list.EntryVisuals[4].Classes);
+            Assert.Equal(0.5, list.EntryVisuals[4].Opacity);
         }
 
         [AvaloniaFact]
-        public void Press_DownAndUp_SkipARowThatIsNotEnabled()
+        public void Press_DownAndUp_SkipAnEntryThatIsNotEnabled()
         {
-            var list = ShowWithDisabledRows(out _);
+            var list = ShowWithDisabledEntries(out _);
             Assert.Equal(1, list.HighlightedIndex);
 
             Press(list, Key.Down);
@@ -322,32 +322,32 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Click_ARowThatIsNotEnabled_PicksNothingAndMovesNoHighlight()
+        public void Click_AnEntryThatIsNotEnabled_PicksNothingAndMovesNoHighlight()
         {
-            var list = ShowWithDisabledRows(out var picks);
+            var list = ShowWithDisabledEntries(out var picks);
             var window = (Window)list.GetVisualRoot()!;
 
-            Click(window, list.RowVisuals[2]);
+            Click(window, list.EntryVisuals[2]);
 
             Assert.Empty(picks);
             Assert.Equal(1, list.HighlightedIndex);
         }
 
         [AvaloniaFact]
-        public void Type_TextOfARowThatIsNotEnabled_ShowsItGreyedAndPicksNothing()
+        public void Type_TextOfAnEntryThatIsNotEnabled_ShowsItGreyedAndPicksNothing()
         {
-            var list = ShowWithDisabledRows(out var picks);
+            var list = ShowWithDisabledEntries(out var picks);
 
             Type(list, "off");
             Press(list, Key.Enter);
 
             Assert.Equal(new[] { "Open", "Off" }, list.VisibleTexts);
-            Assert.Contains("disabled", list.RowVisuals[1].Classes);
+            Assert.Contains("disabled", list.EntryVisuals[1].Classes);
             Assert.Empty(picks);
         }
 
         [AvaloniaFact]
-        public void Show_TheRows_HaveAnOverlayScrollBar()
+        public void Show_TheEntries_HaveAnOverlayScrollBar()
         {
             var (_, list, _) = Show();
 
@@ -364,7 +364,7 @@ namespace CMiX.UI.Tests
         {
             var (window, list, _) = Show();
 
-            Click(window, list.RowVisuals[6]);
+            Click(window, list.EntryVisuals[6]);
 
             Assert.Equal(Opening.Take(7).Concat(Filters).Append("Modifier"), list.VisibleTexts);
         }
@@ -374,17 +374,17 @@ namespace CMiX.UI.Tests
         {
             var (window, list, _) = Show();
 
-            Click(window, list.RowVisuals[0]);
+            Click(window, list.EntryVisuals[0]);
 
             Assert.Equal(new[] { "Content", "Filter", "Modifier" }, list.VisibleTexts);
         }
 
         [AvaloniaFact]
-        public void Click_ARow_RaisesPickedWithTheRowAndItsGroup()
+        public void Click_AnEntry_RaisesPickedWithTheEntryAndItsGroup()
         {
             var (window, list, picks) = Show();
 
-            Click(window, list.RowVisuals[3]);
+            Click(window, list.EntryVisuals[3]);
 
             var pick = Assert.Single(picks);
             Assert.Equal("Text", pick.Item.Text);
@@ -392,7 +392,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Type_Text_ShowsTheMatchingRowsOfEveryGroupAndOpensThem()
+        public void Type_Text_ShowsTheMatchingEntriesOfEveryGroupAndOpensThem()
         {
             var (_, list, _) = Show();
 
@@ -435,7 +435,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Press_DownAndUp_MoveTheHighlightOverHeadersAndRows()
+        public void Press_DownAndUp_MoveTheHighlightOverHeadersAndEntries()
         {
             var (_, list, _) = Show();
 
@@ -470,7 +470,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Press_EnterOnARow_RaisesPicked()
+        public void Press_EnterOnAnEntry_RaisesPicked()
         {
             var (_, list, picks) = Show();
 
@@ -535,13 +535,13 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Move_ThePointerOverARow_MovesTheHighlightToIt()
+        public void Move_ThePointerOverAnEntry_MovesTheHighlightToIt()
         {
             var (window, list, _) = Show();
             window.UpdateLayout();
 
-            var row = list.RowVisuals[4];
-            window.MouseMove(row.TranslatePoint(new Point(10, 10), window)!.Value);
+            var entry = list.EntryVisuals[4];
+            window.MouseMove(entry.TranslatePoint(new Point(10, 10), window)!.Value);
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(4, list.HighlightedIndex);
@@ -549,7 +549,7 @@ namespace CMiX.UI.Tests
 
         // As in the add menu of Blender: a press on a header or a row keeps the focus in the search field, so the typing goes on.
         [AvaloniaFact]
-        public void Press_OnAHeaderAndARowWhileSearching_KeepsTheFocusInTheSearchField()
+        public void Press_OnAHeaderAndAnEntryWhileSearching_KeepsTheFocusInTheSearchField()
         {
             var (window, list, _) = Show();
             var search = Search(list);
@@ -558,8 +558,8 @@ namespace CMiX.UI.Tests
 
             KeyInput.TypeOnFocus(search, "b");
             window.UpdateLayout();
-            PointerInput.Press(window, list.RowVisuals[0], MouseButton.Left);
-            PointerInput.Press(window, list.RowVisuals[1], MouseButton.Left);
+            PointerInput.Press(window, list.EntryVisuals[0], MouseButton.Left);
+            PointerInput.Press(window, list.EntryVisuals[1], MouseButton.Left);
             KeyInput.TypeOnFocus(search, "l");
 
             Assert.True(search.IsKeyboardFocusWithin);
@@ -586,11 +586,11 @@ namespace CMiX.UI.Tests
             return Show(list);
         }
 
-        private static ContentControl GroupRow(ListGroupedSearch list, string header) =>
-            list.RowVisuals[list.VisibleTexts.ToList().IndexOf(header)];
+        private static ContentControl GroupEntry(ListGroupedSearch list, string header) =>
+            list.EntryVisuals[list.VisibleTexts.ToList().IndexOf(header)];
 
         private static string[] CardTexts(ListGroupedSearch list) =>
-            list.Card.RowVisuals.Select(row => row.GetVisualDescendants().OfType<TextBlock>().Single().Text!).ToArray();
+            list.Card.EntryVisuals.Select(entry => entry.GetVisualDescendants().OfType<TextBlock>().Single().Text!).ToArray();
 
         private static Rect RectIn(Window window, Control control) =>
             new(control.TranslatePoint(default, window)!.Value, control.Bounds.Size);
@@ -617,15 +617,15 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_GroupsOpenBeside_ShowsOneRowWithAnArrowPerGroupAndNoItemRows()
+        public void Show_GroupsOpenBeside_ShowsOneEntryWithAnArrowPerGroupAndNoItemEntries()
         {
             var (_, list, _) = ShowBeside();
 
             Assert.Equal(new[] { "Content", "Filter", "Modifier" }, list.VisibleTexts);
-            Assert.All(list.RowVisuals, row =>
+            Assert.All(list.EntryVisuals, entry =>
             {
-                Assert.Contains("opens", row.Classes);
-                var arrow = Assert.Single(row.GetVisualDescendants().OfType<Chevron>());
+                Assert.Contains("opens", entry.Classes);
+                var arrow = Assert.Single(entry.GetVisualDescendants().OfType<Chevron>());
                 Assert.False(arrow.IsOpen);
             });
             Assert.False(list.Card.IsOpen);
@@ -644,13 +644,13 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Press_AGroupRow_OpensTheCardBesideTheListWithItsFirstRowAtTheRow()
+        public void Press_AGroupEntry_OpensTheCardBesideTheListWithItsFirstEntryAtTheEntry()
         {
             var (window, list, _) = ShowBeside();
             window.UpdateLayout();
-            var row = GroupRow(list, "Filter");
+            var entry = GroupEntry(list, "Filter");
 
-            PointerInput.Press(window, row, MouseButton.Left);
+            PointerInput.Press(window, entry, MouseButton.Left);
             Settle(window);
 
             Assert.True(list.Card.IsOpen);
@@ -658,11 +658,11 @@ namespace CMiX.UI.Tests
             Assert.Equal(Filters, CardTexts(list));
             Assert.Equal(new[] { "Content", "Filter", "Modifier" }, list.VisibleTexts);
 
-            var first = list.Card.RowVisuals[0];
+            var first = list.Card.EntryVisuals[0];
             var surface = PopupAnchoring.CardAround(first);
             Assert.NotNull(surface);
             Assert.Equal(RectIn(window, list).Right, RectIn(window, surface!).X, 0.51);
-            Assert.Equal(RectIn(window, row).Y, RectIn(window, first).Y, 0.51);
+            Assert.Equal(RectIn(window, entry).Y, RectIn(window, first).Y, 0.51);
         }
 
         // The window has room for the card beside the dropdown.
@@ -678,14 +678,14 @@ namespace CMiX.UI.Tests
             var window = TestWindow.Show(toggle, 900, 800);
             toggle.IsChecked = true;
             Settle(window);
-            PointerInput.Press(window, GroupRow(list, "Filter"), MouseButton.Left);
+            PointerInput.Press(window, GroupEntry(list, "Filter"), MouseButton.Left);
             Settle(window);
             return (window, toggle);
         }
 
         // The card is taller than the dropdown. The pointer on its last row is far from the dropdown, and the dropdown stays open.
         [AvaloniaFact]
-        public void Move_ThePointerToTheLastRowOfTheCard_KeepsTheDropdownAndTheCardOpen()
+        public void Move_ThePointerToTheLastEntryOfTheCard_KeepsTheDropdownAndTheCardOpen()
         {
             var list = NewList();
             list.Collapsible = false;
@@ -693,7 +693,7 @@ namespace CMiX.UI.Tests
             var (window, toggle) = ShowInADropdown(list);
             Assert.True(list.Card.IsOpen);
 
-            var last = list.Card.RowVisuals[^1];
+            var last = list.Card.EntryVisuals[^1];
             window.MouseMove(last.TranslatePoint(new Point(10, 10), window)!.Value);
             Settle(window);
 
@@ -702,7 +702,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Click_ARowOfTheCardInADropdown_PicksItAndClosesTheDropdown()
+        public void Click_AnEntryOfTheCardInADropdown_PicksItAndClosesTheDropdown()
         {
             var list = NewList();
             list.Collapsible = false;
@@ -712,7 +712,7 @@ namespace CMiX.UI.Tests
             var (window, toggle) = ShowInADropdown(list);
             Assert.True(list.Card.IsOpen);
 
-            PointerInput.Click(window, list.Card.RowVisuals[Array.IndexOf(Filters, "Blur")], MouseButton.Left);
+            PointerInput.Click(window, list.Card.EntryVisuals[Array.IndexOf(Filters, "Blur")], MouseButton.Left);
             Settle(window);
 
             Assert.Equal("Blur", Assert.Single(picks).Item.Text);
@@ -721,13 +721,13 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public async Task Hover_AGroupRow_OpensItsCardAfterTheDelay()
+        public async Task Hover_AGroupEntry_OpensItsCardAfterTheDelay()
         {
             var (window, list, _) = ShowBeside();
             window.UpdateLayout();
-            var row = GroupRow(list, "Modifier");
+            var entry = GroupEntry(list, "Modifier");
 
-            window.MouseMove(row.TranslatePoint(new Point(10, 10), window)!.Value);
+            window.MouseMove(entry.TranslatePoint(new Point(10, 10), window)!.Value);
             Dispatcher.UIThread.RunJobs();
             Assert.False(list.Card.IsOpen);
 
@@ -738,16 +738,16 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Click_ARowOfTheCard_RaisesPickedWithItsGroupAndItemAndThePopupPick()
+        public void Click_AnEntryOfTheCard_RaisesPickedWithItsGroupAndItemAndThePopupPick()
         {
             var (window, list, picks) = ShowBeside();
             window.UpdateLayout();
             var popupPicks = 0;
             list.AddHandler(PopupClose.PickedEvent, (_, _) => popupPicks++);
-            PointerInput.Press(window, GroupRow(list, "Filter"), MouseButton.Left);
+            PointerInput.Press(window, GroupEntry(list, "Filter"), MouseButton.Left);
             Settle(window);
 
-            PointerInput.Click(window, list.Card.RowVisuals[Array.IndexOf(Filters, "Blur")], MouseButton.Left);
+            PointerInput.Click(window, list.Card.EntryVisuals[Array.IndexOf(Filters, "Blur")], MouseButton.Left);
 
             var pick = Assert.Single(picks);
             Assert.Equal("Filter", pick.Group.Header);
@@ -757,20 +757,20 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Type_TextWithGroupsOpenBeside_ShowsTheMatchesInOneLevelAndHidesTheGroupRows()
+        public void Type_TextWithGroupsOpenBeside_ShowsTheMatchesInOneLevelAndHidesTheGroupEntries()
         {
             var (_, list, _) = ShowBeside();
 
             Type(list, "bl");
             Assert.Equal(new[] { "Blend", "Blur" }, list.VisibleTexts);
-            Assert.DoesNotContain(list.RowVisuals, row => row.Classes.Contains("opens"));
+            Assert.DoesNotContain(list.EntryVisuals, entry => entry.Classes.Contains("opens"));
 
             Type(list, string.Empty);
             Assert.Equal(new[] { "Content", "Filter", "Modifier" }, list.VisibleTexts);
         }
 
         [AvaloniaFact]
-        public void Press_RightAndLeftOnAGroupRow_OpenAndCloseTheCard()
+        public void Press_RightAndLeftOnAGroupEntry_OpenAndCloseTheCard()
         {
             var (_, list, _) = ShowBeside();
             Assert.Equal(0, list.HighlightedIndex);
@@ -786,7 +786,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Press_DownAndEnterInTheCard_PicksTheSecondRowOfTheGroup()
+        public void Press_DownAndEnterInTheCard_PicksTheSecondEntryOfTheGroup()
         {
             var (_, list, picks) = ShowBeside();
 
@@ -801,7 +801,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Press_EscapeInTheCardThenRightOnTheNextGroupRow_ClosesTheCardAndOpensTheNextOne()
+        public void Press_EscapeInTheCardThenRightOnTheNextGroupEntry_ClosesTheCardAndOpensTheNextOne()
         {
             var (_, list, _) = ShowBeside();
             var cancelled = 0;
