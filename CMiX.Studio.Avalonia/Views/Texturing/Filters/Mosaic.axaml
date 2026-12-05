@@ -1,0 +1,164 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.Mosaic"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    x:Name="mosaic"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400">
+
+  <ui:StackPanelSections>
+
+    <ui:StackPanelPositioned>
+
+      <Modulation:DragValueModulatable
+          Caption="Cell Width"
+          DataContext="{Binding CellWidth}"
+          Minimum="0"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+
+      <Modulation:DragValueModulatable
+          Caption="Cell Height"
+          DataContext="{Binding CellHeight}"
+          Minimum="0"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+
+      <Modulation:DragValueModulatable
+          Caption="Stagger"
+          DataContext="{Binding Stagger}"
+          Maximum="1"
+          Minimum="0"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+
+      <Modulation:DragValueModulatable
+          Caption="Grid Angle"
+          DataContext="{Binding GridAngle}"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+
+    </ui:StackPanelPositioned>
+
+    <ui:ExpanderIndented
+        Background="{DynamicResource SurfaceCardBrush}"
+        Header="Shape"
+        IsExpanded="{Binding ShapeIsExpanded}">
+
+      <ui:StackPanelPositioned>
+
+        <Modulation:DragValueModulatable
+            Caption="Sides"
+            DataContext="{Binding Sides}"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Roundness"
+            DataContext="{Binding Roundness}"
+            Maximum="1"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Star"
+            DataContext="{Binding Star}"
+            Maximum="1"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Shape Stretch"
+            DataContext="{Binding ShapeStretch}"
+            Maximum="1"
+            Minimum="-1"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Shape Angle"
+            DataContext="{Binding ShapeAngle}"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Shape Size"
+            DataContext="{Binding ShapeSize}"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Edge"
+            DataContext="{Binding Edge}"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Edge Glow"
+            DataContext="{Binding EdgeGlow}"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+
+      </ui:StackPanelPositioned>
+
+    </ui:ExpanderIndented>
+
+    <ui:ComboBoxCaptioned
+        Caption="Size By"
+        ItemsSource="{x:Static Views:EnumValues.Read}"
+        ResetCommand="{Binding SizeBy.ResetCommand}"
+        SelectedItem="{Binding SizeBy.Value}" />
+
+    <ui:StackPanelPositioned>
+
+      <Modulation:DragValueModulatable
+          Caption="Size Response"
+          DataContext="{Binding SizeResponse}"
+          Maximum="1"
+          Minimum="-1"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+
+    </ui:StackPanelPositioned>
+
+    <ui:SelectorColor
+        Caption="Background"
+        DataContext="{Binding Background}" />
+
+    <ui:ExpanderIndented
+        Background="{DynamicResource SurfaceCardBrush}"
+        Header="Picture"
+        IsExpanded="{Binding PictureIsExpanded}">
+
+      <ui:StackPanelPositioned>
+
+        <Modulation:DragValueModulatable
+            Caption="Flatten"
+            DataContext="{Binding Flatten}"
+            Maximum="1"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Jitter"
+            DataContext="{Binding Jitter}"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Repeat"
+            DataContext="{Binding Repeat}"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Mirror"
+            DataContext="{Binding Mirror}"
+            Maximum="1"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+
+      </ui:StackPanelPositioned>
+
+    </ui:ExpanderIndented>
+
+  </ui:StackPanelSections>
+
+</Panels:PanelFilter>

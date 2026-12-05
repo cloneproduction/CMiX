@@ -152,17 +152,19 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal((double)view.FindResource("SpacingMD")!, blendTop - contentBottom, 3);
         }
 
-        public static TheoryData<string> FiltersWithSections => new() { "Blur", "Threshold" };
+        public static TheoryData<string> FiltersWithSections => new() { "Blur", "Threshold", "Mosaic" };
 
         private static Control CreateFilterView(string filter) => filter switch
         {
             "Blur" => new Views.Blur(),
+            "Mosaic" => new Views.Mosaic(),
             _ => new Views.Threshold()
         };
 
         private static Type FilterType(string filter) => filter switch
         {
             "Blur" => typeof(CMiX.Core.Texturing.Filters.Blur),
+            "Mosaic" => typeof(CMiX.Core.Texturing.Filters.Mosaic),
             _ => typeof(CMiX.Core.Texturing.Filters.Threshold)
         };
 
