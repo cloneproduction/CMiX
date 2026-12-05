@@ -6,6 +6,7 @@ using Avalonia.Input;
 namespace CMiX.UI.Controls.Pickers
 {
     // The keys of a ListGroupedSearch. Right and Left open and close a header, Left with no text and Escape leave the list.
+    // Right opens the card of a group row that opens beside. While the card is open, Up, Down, Enter, Left and Escape act on the card.
     // PickerKeys holds Down, Up, Home, End, Enter and Escape in a search.
     internal sealed class ListGroupedSearchKeys
     {
@@ -27,15 +28,27 @@ namespace CMiX.UI.Controls.Pickers
 
         internal void OnRowKeyDown(object? sender, KeyEventArgs e)
         {
+            if (list.Card.IsOpen)
+            {
+                OnCardKeyDown(e);
+                if (e.Handled)
+                    return;
+            }
+
             var header = list.HighlightedHeader;
             switch (e.Key)
             {
+                case Key.Right when header != null && list.OpensBeside(header) && !list.Searching:
+                    list.OpenCardFromKeys();
+                    e.Handled = true;
+                    break;
+
                 case Key.Right when header != null && !list.Searching:
                     list.Open(header);
                     e.Handled = true;
                     break;
 
-                case Key.Left when header != null && !list.Searching:
+                case Key.Left when header != null && !list.OpensBeside(header) && !list.Searching:
                     list.Close(header);
                     e.Handled = true;
                     break;
@@ -48,6 +61,34 @@ namespace CMiX.UI.Controls.Pickers
 
                 default:
                     keys.OnKeyDown(sender, e);
+                    break;
+            }
+        }
+
+        // Up and Down move in the open card, Enter picks its row, Left and Escape close it. The other keys go to the list.
+        private void OnCardKeyDown(KeyEventArgs e)
+        {
+            var card = list.Card;
+            switch (e.Key)
+            {
+                case Key.Down:
+                    card.MoveHighlight(1);
+                    e.Handled = true;
+                    break;
+
+                case Key.Up:
+                    card.MoveHighlight(-1);
+                    e.Handled = true;
+                    break;
+
+                case Key.Enter:
+                    card.PickHighlighted();
+                    e.Handled = true;
+                    break;
+
+                case Key.Left or Key.Escape:
+                    card.Close();
+                    e.Handled = true;
                     break;
             }
         }

@@ -9,6 +9,8 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Pickers;
+using CMiX.UI.Controls.Toggles;
+using CMiX.UI.Popups;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -572,6 +574,248 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(new[] { "Content", "Filter", "Modifier" }, list.VisibleTexts);
+        }
+
+        // As the Add Modifier menu of Blender: a group is one row, and its items open in a card beside the row.
+        private static (Window Window, ListGroupedSearch List, List<PickerPickedEventArgs> Picks) ShowBeside()
+        {
+            var list = NewList();
+            list.Collapsible = false;
+            list.GroupsOpenBeside = true;
+            return Show(list);
+        }
+
+        private static ContentControl GroupRow(ListGroupedSearch list, string header) =>
+            list.RowVisuals[list.VisibleTexts.ToList().IndexOf(header)];
+
+        private static string[] CardTexts(ListGroupedSearch list) =>
+            list.Card.RowVisuals.Select(row => row.GetVisualDescendants().OfType<TextBlock>().Single().Text!).ToArray();
+
+        private static Rect RectIn(Window window, Control control) =>
+            new(control.TranslatePoint(default, window)!.Value, control.Bounds.Size);
+
+        // The headless dispatcher runs a due timer and places an open popup at a settle.
+        private static void Settle(Window window)
+        {
+            Dispatcher.UIThread.RunJobs();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick(60);
+            window.UpdateLayout();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        // The await lets the dispatcher run its timers. Under load the timer fires late, so the test waits again until the card opens.
+        private static async Task WaitUntilTheCardOpens(Window window, ListGroupedSearch list)
+        {
+            var waited = System.Diagnostics.Stopwatch.StartNew();
+            while (!list.Card.IsOpen && waited.Elapsed < TimeSpan.FromSeconds(5))
+            {
+                await Task.Delay(20);
+                Settle(window);
+            }
+        }
+
+        [AvaloniaFact]
+        public void Show_GroupsOpenBeside_ShowsOneRowWithAnArrowPerGroupAndNoItemRows()
+        {
+            var (_, list, _) = ShowBeside();
+
+            Assert.Equal(new[] { "Content", "Filter", "Modifier" }, list.VisibleTexts);
+            Assert.All(list.RowVisuals, row =>
+            {
+                Assert.Contains("opens", row.Classes);
+                var arrow = Assert.Single(row.GetVisualDescendants().OfType<Chevron>());
+                Assert.False(arrow.IsOpen);
+            });
+            Assert.False(list.Card.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void Show_GroupsOpenBesideAndAGroupWithNoHeader_ShowsThatGroupInOneLevel()
+        {
+            var list = NewList();
+            list.Collapsible = false;
+            list.GroupsOpenBeside = true;
+            list.Groups = new[] { Group(string.Empty, Content, "content"), Group("Filter", Filters, "filter") };
+            Show(list);
+
+            Assert.Equal(Content.Append("Filter"), list.VisibleTexts);
+        }
+
+        [AvaloniaFact]
+        public void Press_AGroupRow_OpensTheCardBesideTheListWithItsFirstRowAtTheRow()
+        {
+            var (window, list, _) = ShowBeside();
+            window.UpdateLayout();
+            var row = GroupRow(list, "Filter");
+
+            PointerInput.Press(window, row, MouseButton.Left);
+            Settle(window);
+
+            Assert.True(list.Card.IsOpen);
+            Assert.Equal("Filter", list.Card.Group!.Header);
+            Assert.Equal(Filters, CardTexts(list));
+            Assert.Equal(new[] { "Content", "Filter", "Modifier" }, list.VisibleTexts);
+
+            var first = list.Card.RowVisuals[0];
+            var surface = PopupAnchoring.CardAround(first);
+            Assert.NotNull(surface);
+            Assert.Equal(RectIn(window, list).Right, RectIn(window, surface!).X, 0.51);
+            Assert.Equal(RectIn(window, row).Y, RectIn(window, first).Y, 0.51);
+        }
+
+        // The window has room for the card beside the dropdown.
+        private static (Window Window, ToggleButtonPopup Toggle) ShowInADropdown(ListGroupedSearch list)
+        {
+            var toggle = new ToggleButtonPopup
+            {
+                Content = "Add",
+                PopupContent = list,
+                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left,
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top,
+            };
+            var window = TestWindow.Show(toggle, 900, 800);
+            toggle.IsChecked = true;
+            Settle(window);
+            PointerInput.Press(window, GroupRow(list, "Filter"), MouseButton.Left);
+            Settle(window);
+            return (window, toggle);
+        }
+
+        // The card is taller than the dropdown. The pointer on its last row is far from the dropdown, and the dropdown stays open.
+        [AvaloniaFact]
+        public void Move_ThePointerToTheLastRowOfTheCard_KeepsTheDropdownAndTheCardOpen()
+        {
+            var list = NewList();
+            list.Collapsible = false;
+            list.GroupsOpenBeside = true;
+            var (window, toggle) = ShowInADropdown(list);
+            Assert.True(list.Card.IsOpen);
+
+            var last = list.Card.RowVisuals[^1];
+            window.MouseMove(last.TranslatePoint(new Point(10, 10), window)!.Value);
+            Settle(window);
+
+            Assert.True(list.Card.IsOpen);
+            Assert.True(toggle.IsChecked);
+        }
+
+        [AvaloniaFact]
+        public void Click_ARowOfTheCardInADropdown_PicksItAndClosesTheDropdown()
+        {
+            var list = NewList();
+            list.Collapsible = false;
+            list.GroupsOpenBeside = true;
+            var picks = new List<PickerPickedEventArgs>();
+            list.Picked += (_, e) => picks.Add(e);
+            var (window, toggle) = ShowInADropdown(list);
+            Assert.True(list.Card.IsOpen);
+
+            PointerInput.Click(window, list.Card.RowVisuals[Array.IndexOf(Filters, "Blur")], MouseButton.Left);
+            Settle(window);
+
+            Assert.Equal("Blur", Assert.Single(picks).Item.Text);
+            Assert.False(list.Card.IsOpen);
+            Assert.False(toggle.IsChecked);
+        }
+
+        [AvaloniaFact]
+        public async Task Hover_AGroupRow_OpensItsCardAfterTheDelay()
+        {
+            var (window, list, _) = ShowBeside();
+            window.UpdateLayout();
+            var row = GroupRow(list, "Modifier");
+
+            window.MouseMove(row.TranslatePoint(new Point(10, 10), window)!.Value);
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(list.Card.IsOpen);
+
+            await WaitUntilTheCardOpens(window, list);
+
+            Assert.True(list.Card.IsOpen);
+            Assert.Equal(Modifiers, CardTexts(list));
+        }
+
+        [AvaloniaFact]
+        public void Click_ARowOfTheCard_RaisesPickedWithItsGroupAndItemAndThePopupPick()
+        {
+            var (window, list, picks) = ShowBeside();
+            window.UpdateLayout();
+            var popupPicks = 0;
+            list.AddHandler(PopupClose.PickedEvent, (_, _) => popupPicks++);
+            PointerInput.Press(window, GroupRow(list, "Filter"), MouseButton.Left);
+            Settle(window);
+
+            PointerInput.Click(window, list.Card.RowVisuals[Array.IndexOf(Filters, "Blur")], MouseButton.Left);
+
+            var pick = Assert.Single(picks);
+            Assert.Equal("Filter", pick.Group.Header);
+            Assert.Equal("Blur", pick.Item.Text);
+            Assert.Equal(1, popupPicks);
+            Assert.False(list.Card.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void Type_TextWithGroupsOpenBeside_ShowsTheMatchesInOneLevelAndHidesTheGroupRows()
+        {
+            var (_, list, _) = ShowBeside();
+
+            Type(list, "bl");
+            Assert.Equal(new[] { "Blend", "Blur" }, list.VisibleTexts);
+            Assert.DoesNotContain(list.RowVisuals, row => row.Classes.Contains("opens"));
+
+            Type(list, string.Empty);
+            Assert.Equal(new[] { "Content", "Filter", "Modifier" }, list.VisibleTexts);
+        }
+
+        [AvaloniaFact]
+        public void Press_RightAndLeftOnAGroupRow_OpenAndCloseTheCard()
+        {
+            var (_, list, _) = ShowBeside();
+            Assert.Equal(0, list.HighlightedIndex);
+
+            Press(list, Key.Right);
+            Assert.True(list.Card.IsOpen);
+            Assert.Equal("Content", list.Card.Group!.Header);
+            Assert.Equal(0, list.Card.HighlightedIndex);
+
+            Press(list, Key.Left);
+            Assert.False(list.Card.IsOpen);
+            Assert.Equal(0, list.HighlightedIndex);
+        }
+
+        [AvaloniaFact]
+        public void Press_DownAndEnterInTheCard_PicksTheSecondRowOfTheGroup()
+        {
+            var (_, list, picks) = ShowBeside();
+
+            Press(list, Key.Down);
+            Press(list, Key.Right);
+            Press(list, Key.Down);
+            Press(list, Key.Enter);
+
+            var pick = Assert.Single(picks);
+            Assert.Equal("Filter", pick.Group.Header);
+            Assert.Equal("Ascii", pick.Item.Text);
+        }
+
+        [AvaloniaFact]
+        public void Press_EscapeInTheCardThenRightOnTheNextGroupRow_ClosesTheCardAndOpensTheNextOne()
+        {
+            var (_, list, _) = ShowBeside();
+            var cancelled = 0;
+            list.Cancelled += (_, _) => cancelled++;
+
+            Press(list, Key.Right);
+            Press(list, Key.Escape);
+            Assert.False(list.Card.IsOpen);
+            Assert.Equal(0, cancelled);
+
+            Press(list, Key.Down);
+            Press(list, Key.Right);
+
+            Assert.True(list.Card.IsOpen);
+            Assert.Equal("Filter", list.Card.Group!.Header);
         }
     }
 }

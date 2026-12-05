@@ -19,7 +19,7 @@ using CMiX.UI.Themes;
 namespace CMiX.UI.Controls.Pickers
 {
     // A list of groups, with a search field above it when ShowsSearch is true. A header shows its row count. A group over CollapseFrom rows starts closed.
-    // ListGroupedSearchKeys holds the keys and ListGroupedSearchRows builds the rows.
+    // ListGroupedSearchKeys holds the keys and ListGroupedSearchRows builds the rows. ListGroupedSearchCard shows a group beside its row.
     public partial class ListGroupedSearch : UserControl, IPickerRows
     {
         // A header row has the Chevron of its group, when the list is collapsible.
@@ -33,6 +33,7 @@ namespace CMiX.UI.Controls.Pickers
         private readonly HashSet<PickerGroup> flipped = new();
         private readonly PickerKeys keys;
         private readonly ListGroupedSearchKeys groupKeys;
+        private readonly ListGroupedSearchCard card;
         private int highlighted = -1;
 
         static ListGroupedSearch()
@@ -41,6 +42,7 @@ namespace CMiX.UI.Controls.Pickers
             SearchTextProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RefilterIfAttached());
             CollapseFromProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RefilterIfAttached());
             CollapsibleProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RebuildIfAttached());
+            GroupsOpenBesideProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RebuildIfAttached());
             ShowsSearchProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.Focusable = !list.ShowsSearch);
         }
 
@@ -48,7 +50,12 @@ namespace CMiX.UI.Controls.Pickers
         {
             keys = new PickerKeys(this);
             groupKeys = new ListGroupedSearchKeys(this, keys);
+            card = new ListGroupedSearchCard(this);
             InitializeComponent();
+            // The popup of the card is a logical child only: the styles of the list reach its rows, and its input does not route
+            // through the list to a toggle that holds the list.
+            LogicalChildren.Add(card.Popup);
+            card.Closed += (_, _) => FocusKeys();
             PART_Search.KeyDown += groupKeys.OnRowKeyDown;
             KeyDown += groupKeys.OnListKeyDown;
         }
@@ -101,6 +108,17 @@ namespace CMiX.UI.Controls.Pickers
             set => SetValue(ShowsSearchProperty, value);
         }
 
+        // True when a group with a header is one row, and its items open in a card beside the row, as a submenu.
+        // A search shows the matching items of every group in one level.
+        public static readonly StyledProperty<bool> GroupsOpenBesideProperty =
+            AvaloniaProperty.Register<ListGroupedSearch, bool>(nameof(GroupsOpenBeside));
+
+        public bool GroupsOpenBeside
+        {
+            get => GetValue(GroupsOpenBesideProperty);
+            set => SetValue(GroupsOpenBesideProperty, value);
+        }
+
         // The number of rows that show before the list scrolls. A header counts as a row.
         public static readonly StyledProperty<int> VisibleRowsProperty =
             AvaloniaProperty.Register<ListGroupedSearch, int>(nameof(VisibleRows), 10);
@@ -130,6 +148,9 @@ namespace CMiX.UI.Controls.Pickers
 
         public IReadOnlyList<ContentControl> RowVisuals => rows.Select(row => row.Visual).ToList();
 
+        // The card that opens beside a group row. A test reads it.
+        internal ListGroupedSearchCard Card => card;
+
         // The row of an item, or null when the list has not shown it. The list builds its rows again each time it shows.
         public Control? RowOf(PickerItem item) => allRows.FirstOrDefault(row => ReferenceEquals(row.Item, item))?.Visual;
 
@@ -153,6 +174,9 @@ namespace CMiX.UI.Controls.Pickers
             }
         }
 
+        // A header row opens a card beside it, and the search shows no header.
+        internal bool OpensBeside(PickerGroup group) => GroupsOpenBeside && group.HasHeader;
+
         internal void RaiseCancelled() => Cancelled?.Invoke(this, EventArgs.Empty);
 
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -167,6 +191,24 @@ namespace CMiX.UI.Controls.Pickers
                 PART_Search.FocusWhenShown();
             else
                 Dispatcher.UIThread.Post(() => Focus(), DispatcherPriority.Input);
+        }
+
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            card.Close();
+            base.OnDetachedFromVisualTree(e);
+        }
+
+        // The keys go to the search field, or to the list when it has no search field.
+        private void FocusKeys()
+        {
+            if (!this.IsAttachedToVisualTree())
+                return;
+
+            if (ShowsSearch)
+                PART_Search.Focus();
+            else
+                Focus();
         }
 
         private void RebuildIfAttached()
@@ -189,6 +231,7 @@ namespace CMiX.UI.Controls.Pickers
 
         private void Refilter()
         {
+            card.Close();
             ShowRows();
             keys.Reset(FirstStart());
         }
@@ -208,7 +251,11 @@ namespace CMiX.UI.Controls.Pickers
             var build = ListGroupedSearchRows.For(this);
             foreach (var group in Groups ?? Array.Empty<PickerGroup>())
             {
-                if (group.HasHeader)
+                if (OpensBeside(group))
+                {
+                    Add(new RowRef(group, null, build.GroupRowOpensBeside(group), null));
+                }
+                else if (group.HasHeader)
                 {
                     var chevron = build.ChevronOf(group);
                     Add(new RowRef(group, null, build.HeaderRow(group, chevron), chevron));
@@ -220,6 +267,7 @@ namespace CMiX.UI.Controls.Pickers
         }
 
         // A header shows when its group has a match. An item shows when it matches and its group is open.
+        // A group that opens beside its row shows its row, or only its matching items while the list searches.
         private void ShowRows()
         {
             ClearHighlight();
@@ -228,6 +276,7 @@ namespace CMiX.UI.Controls.Pickers
             var shown = 0;
             foreach (var groupRows in allRows.GroupBy(row => row.Group))
             {
+                var beside = OpensBeside(groupRows.Key);
                 var headerShows = !Searching || groupRows.Any(row => row.Item != null && Matches(row.Item));
                 var isOpen = IsOpen(groupRows.Key);
                 if (headerShows)
@@ -236,7 +285,11 @@ namespace CMiX.UI.Controls.Pickers
                 foreach (var row in groupRows)
                 {
                     var isVisible = headerShows;
-                    if (row.Item != null)
+                    if (beside && row.Item == null)
+                        isVisible = !Searching;
+                    else if (beside)
+                        isVisible = Searching && Matches(row.Item!);
+                    else if (row.Item != null)
                         isVisible = headerShows && isOpen && Matches(row.Item);
 
                     row.Visual.IsVisible = isVisible;
@@ -277,6 +330,16 @@ namespace CMiX.UI.Controls.Pickers
                 var index = rows.IndexOf(row);
                 if (IsUsable(index))
                     Highlight(index);
+
+                ScheduleCard(row);
+            };
+            row.Visual.PointerExited += (_, _) => card.CancelPending();
+
+            // A press opens the card at once, so a drag to a row of the card and the release pick it (see PopupPressDrag).
+            row.Visual.PointerPressed += (_, e) =>
+            {
+                if (row.Item == null && OpensBeside(row.Group) && e.GetCurrentPoint(row.Visual).Properties.IsLeftButtonPressed)
+                    OpenCard(row);
             };
             row.Visual.PointerReleased += (_, e) =>
             {
@@ -301,9 +364,62 @@ namespace CMiX.UI.Controls.Pickers
             return true;
         }
 
+        // A hover on a group row opens its card after the delay. A hover on another row closes the open card after the delay.
+        private void ScheduleCard(RowRef row)
+        {
+            if (!GroupsOpenBeside)
+                return;
+
+            if (row.Item == null && OpensBeside(row.Group))
+                card.ScheduleOpen(row.Group, row.Visual);
+            else
+                card.ScheduleClose();
+        }
+
+        private void OpenCard(RowRef row)
+        {
+            var index = rows.IndexOf(row);
+            if (index < 0)
+                return;
+
+            Highlight(index);
+            card.Open(row.Group, row.Visual);
+        }
+
+        // Opens the card of the highlighted group row and highlights its first row. Enter and Right use it.
+        internal void OpenCardFromKeys()
+        {
+            if (highlighted < 0 || highlighted >= rows.Count)
+                return;
+
+            var row = rows[highlighted];
+            if (row.Item != null || !OpensBeside(row.Group))
+                return;
+
+            OpenCard(row);
+            card.HighlightFirst();
+        }
+
+        // A pick in the list or in its card. The popup chain sees the pick first, because a handler of Picked can close the popup that holds the list.
+        internal void Pick(PickerGroup group, PickerItem item)
+        {
+            PopupClose.RaisePicked(this);
+            Picked?.Invoke(this, new PickerPickedEventArgs(group, item));
+        }
+
         // A header and a row that is enabled can be highlighted, clicked and picked. A row that is not enabled cannot.
-        private bool IsUsable(int index) =>
-            index >= 0 && index < rows.Count && (rows[index].Item == null ? Collapsible : rows[index].Item!.IsEnabled);
+        // A group row that opens beside can always be highlighted.
+        private bool IsUsable(int index)
+        {
+            if (index < 0 || index >= rows.Count)
+                return false;
+
+            var row = rows[index];
+            if (row.Item != null)
+                return row.Item.IsEnabled;
+
+            return Collapsible || OpensBeside(row.Group);
+        }
 
         private void ScrollToHighlight()
         {
@@ -323,7 +439,7 @@ namespace CMiX.UI.Controls.Pickers
             rows[highlighted].Visual.Classes.Set("highlighted", true);
         }
 
-        // A header opens or closes its group. A row is picked.
+        // A header opens or closes its group. A group row opens its card. A row is picked.
         private void Activate(int index)
         {
             if (index < 0 || index >= rows.Count)
@@ -333,15 +449,19 @@ namespace CMiX.UI.Controls.Pickers
             if (row.Item is { IsEnabled: false })
                 return;
 
+            if (row.Item == null && OpensBeside(row.Group))
+            {
+                OpenCard(row);
+                return;
+            }
+
             if (row.Item == null)
             {
                 Toggle(row.Group);
                 return;
             }
 
-            // The popup chain sees the pick first, because a handler of Picked can close the popup that holds the list.
-            PopupClose.RaisePicked(this);
-            Picked?.Invoke(this, new PickerPickedEventArgs(row.Group, row.Item));
+            Pick(row.Group, row.Item);
         }
 
         int IPickerRows.Count => rows.Count;
@@ -360,10 +480,12 @@ namespace CMiX.UI.Controls.Pickers
 
         void IPickerRows.ClearSearch() => SearchText = string.Empty;
 
-        // Enter is used even on a row that does nothing.
+        // Enter is used even on a row that does nothing. Enter on a group row opens its card with its first row highlighted.
         bool IPickerRows.TryActivate(int index)
         {
             Activate(index);
+            if (card.IsOpen)
+                card.HighlightFirst();
             return true;
         }
 

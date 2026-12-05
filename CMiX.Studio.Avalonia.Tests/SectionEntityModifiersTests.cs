@@ -44,7 +44,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
 
             var add = section.GetVisualDescendants().OfType<ToggleButtonPopup>().Single(p => Equals(ToolTip.GetTip(p), "Add Modifier"));
-            var popup = add.GetLogicalDescendants().OfType<Popup>().Single();
+            var popup = add.GetLogicalChildren().OfType<Popup>().Single();
             return (entity, section, add, popup);
         }
 

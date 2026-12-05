@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using CMiX.Core.Compositing;
@@ -110,40 +111,62 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             Assert.Equal((double)Application.Current!.FindResource("AddPanelWidth")!, panel.List.Bounds.Width);
         }
 
+        // As the Add Modifier menu of Blender: each group is one row that opens its types in a card beside it.
         [AvaloniaFact]
-        public void Show_TheModulators_ShowsTheInternalThenTheExternalHeader()
+        public void Show_TheModulators_ShowsTheInternalThenTheExternalRowThatOpenBeside()
         {
             var panel = ShowInWindow(typeof(IModulator));
 
-            var texts = panel.List.VisibleTexts.ToList();
+            Assert.True(panel.List.GroupsOpenBeside);
+            Assert.Equal(new[] { "Internal", "External" }, panel.List.VisibleTexts);
+            Assert.All(panel.List.RowVisuals, row => Assert.Contains("opens", row.Classes));
+        }
 
-            Assert.Equal(2, panel.List.RowVisuals.Count(row => row.Classes.Contains("header")));
-            Assert.Equal("Internal", texts[0]);
-            Assert.True(texts.IndexOf("LFO") < texts.IndexOf("External"));
-            Assert.True(texts.IndexOf("External") < texts.IndexOf("Redis Float"));
+        [AvaloniaFact]
+        public void Press_TheExternalRow_OpensTheRedisModulatorsBeside()
+        {
+            var panel = ShowInWindow(typeof(IModulator));
+            var window = (Window)TopLevel.GetTopLevel(panel)!;
+
+            PointerInput.Press(window, panel.List.RowVisuals[1], MouseButton.Left);
+
+            Assert.True(panel.List.Card.IsOpen);
+            Assert.Equal("External", panel.List.Card.Group!.Header);
+            Assert.Contains(panel.List.Card.Group.Items, item => item.Text == "Redis Float");
+            panel.List.Card.Close();
         }
 
         // A pick runs the AddItemCommand of the PrefabManager, and the dropdown closes, as a click on a ButtonItem did.
         [AvaloniaFact]
-        public void Click_ARowInTheDropdown_AddsTheTypeAndClosesTheDropdown()
+        public void Click_ARowInTheCardOfTheDropdown_AddsTheTypeAndClosesTheDropdown()
         {
             var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
             var panel = new PanelAddTypes { Interface = typeof(IModulator) };
-            var toggle = new ToggleButtonPopup { Content = "Add", PopupContent = panel, DataContext = blur.ModulatorManager };
-            var window = windows.Add(new Window { Content = toggle, Width = 400, Height = 600 });
+            // The window has room for the card beside the dropdown: the headless popups stay inside the window.
+            var toggle = new ToggleButtonPopup
+            {
+                Content = "Add", PopupContent = panel, DataContext = blur.ModulatorManager,
+                HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+            };
+            var window = windows.Add(new Window { Content = toggle, Width = 900, Height = 600 });
             window.Show();
             Dispatcher.UIThread.RunJobs();
-            var popup = toggle.GetLogicalDescendants().OfType<Popup>().Single();
+            var popup = toggle.GetLogicalChildren().OfType<Popup>().Single();
             toggle.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
             Assert.True(popup.IsOpen);
 
-            var row = panel.List.RowVisuals[panel.List.VisibleTexts.ToList().IndexOf("LFO")];
+            PointerInput.Press(window, panel.List.RowVisuals[panel.List.VisibleTexts.ToList().IndexOf("Internal")], MouseButton.Left);
+            Assert.True(panel.List.Card.IsOpen);
+            window.UpdateLayout();
+            var items = panel.List.Card.Group!.Items.ToList();
+            var row = panel.List.Card.RowVisuals[items.FindIndex(item => item.Text == "LFO")];
             PointerInput.Click(window, row, MouseButton.Left);
             TestServiceProviderFactory.Pump();
 
             Assert.Contains(blur.ModulatorManager.ManagerData.Items, item => item is LFOModulator);
             Assert.False(popup.IsOpen);
+            Assert.False(panel.List.Card.IsOpen);
         }
 
         private static List<object?> Offered(PanelAddTypes panel) =>

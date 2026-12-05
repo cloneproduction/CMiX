@@ -201,9 +201,6 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         private void Add(RowMenuAdd add) =>
             Iconed(_builder.Action(add.Id, add.Header, () => Dispatcher.UIThread.Post(() => add.Execute?.Invoke())), "Add");
 
-        // The time the pointer rests on the Add row before the panel opens beside the menu.
-        private static readonly TimeSpan PanelDelay = TimeSpan.FromMilliseconds(250);
-
         // The Add row opens the Add panel beside the menu. The pointer resting on the row, a click, Enter and the Right key open it.
         // The menu stays open while the panel is open. The row does not close the menu itself.
         private void AddPanelRow()
@@ -211,7 +208,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             _addItem = Iconed(_builder.Action(AddId, new MenuItem { Header = "Add", StaysOpenOnClick = true }), "Add");
             _addItem.Classes.Add("opens");
             ShowShortcut(_addItem, "List.Add");
-            _hover = new PanelAddHover(_addRow!.Panel, _addItem, PanelDelay, OpenAddPanel);
+            _hover = new PanelAddHover(_addRow!.Panel, _addItem, PopupSubmenu.OpenDelay, OpenAddPanel);
             _addItem.Click += (_, _) => OpenAddPanel();
             _addItem.PointerEntered += (_, _) => _hover?.Schedule();
             _addItem.PointerExited += (_, _) =>

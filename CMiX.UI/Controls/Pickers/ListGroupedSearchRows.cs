@@ -59,27 +59,57 @@ namespace CMiX.UI.Controls.Pickers
             if (chevron != null)
                 panel.Children.Add(chevron);
 
+            AddKindAndHeader(panel, group);
+
+            var row = Row(panel);
+            row.Classes.Add("header");
+            DimWhenEmpty(row, group);
+            return row;
+        }
+
+        // The row of a group whose items open beside it: the kind icon, the header, and the arrow of a submenu at the end.
+        internal ContentControl GroupRowOpensBeside(PickerGroup group)
+        {
+            var panel = new DockPanel { HorizontalSpacing = look.IconSpacing };
+            var arrow = new Chevron { VerticalAlignment = VerticalAlignment.Center };
+            DockPanel.SetDock(arrow, Dock.Right);
+            panel.Children.Add(arrow);
+
+            AddKindAndHeader(panel, group);
+
+            var row = Row(panel);
+            row.Classes.Add("opens");
+            DimWhenEmpty(row, group);
+            return row;
+        }
+
+        internal ContentControl ItemRow(PickerItem item) => ItemRowIndented(item, look.ItemIndent);
+
+        // A row of the card that opens beside a group. The card has no header, so the text is not indented.
+        internal ContentControl CardRow(PickerItem item) => ItemRowIndented(item, 0);
+
+        private void AddKindAndHeader(DockPanel panel, PickerGroup group)
+        {
             var brush = list.KindBrush?.Invoke(group.Kind);
             var iconKey = list.KindIconKey?.Invoke(group.Kind);
             if (brush != null && iconKey != null)
                 panel.Children.Add(new AppIcon { IconKey = iconKey, CategoryBrush = brush, VerticalAlignment = VerticalAlignment.Center });
 
             panel.Children.Add(new TextBlock { Text = group.Header, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
-
-            var row = Row(panel);
-            row.Classes.Add("header");
-            if (!group.HasEnabledItems)
-            {
-                row.Classes.Add("dimmed");
-                IconState.SetIsMuted(row, true);
-            }
-
-            return row;
         }
 
-        internal ContentControl ItemRow(PickerItem item)
+        private static void DimWhenEmpty(ContentControl row, PickerGroup group)
         {
-            var panel = new DockPanel { Margin = new Thickness(look.ItemIndent, 0, 0, 0) };
+            if (group.HasEnabledItems)
+                return;
+
+            row.Classes.Add("dimmed");
+            IconState.SetIsMuted(row, true);
+        }
+
+        private ContentControl ItemRowIndented(PickerItem item, double indent)
+        {
+            var panel = new DockPanel { Margin = new Thickness(indent, 0, 0, 0) };
             panel.Children.Add(new TextBlock { Text = item.Text, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
 
             var row = Row(panel);
