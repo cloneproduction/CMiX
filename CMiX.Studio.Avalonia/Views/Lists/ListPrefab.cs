@@ -9,10 +9,10 @@ using CMiX.UI.VisualTree;
 namespace CMiX.Studio.Avalonia.Views.Lists
 {
     // The properties of a list of prefabs that every such list has: the items and the content of its Add panel.
-    public class ListShell : UserControl
+    public class ListPrefab : UserControl
     {
         public static readonly StyledProperty<Control?> AddContentProperty =
-            LogicalPanelContent.Register<ListShell>(nameof(AddContent));
+            LogicalPanelContent.Register<ListPrefab>(nameof(AddContent));
         public Control? AddContent
         {
             get => GetValue(AddContentProperty);
@@ -20,7 +20,7 @@ namespace CMiX.Studio.Avalonia.Views.Lists
         }
 
         public static readonly StyledProperty<IEnumerable> ItemsSourceProperty =
-            AvaloniaProperty.Register<ListShell, IEnumerable>(nameof(ItemsSource));
+            AvaloniaProperty.Register<ListPrefab, IEnumerable>(nameof(ItemsSource));
         public IEnumerable ItemsSource
         {
             get => GetValue(ItemsSourceProperty);

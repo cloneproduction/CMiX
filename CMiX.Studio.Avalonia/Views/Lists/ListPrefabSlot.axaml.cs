@@ -8,7 +8,7 @@ using CMiX.Studio.Avalonia.Views.Menus;
 
 namespace CMiX.Studio.Avalonia.Views.Lists
 {
-    public partial class ListPrefabSlot : ListShell
+    public partial class ListPrefabSlot : ListPrefab
     {
         public ListPrefabSlot()
         {

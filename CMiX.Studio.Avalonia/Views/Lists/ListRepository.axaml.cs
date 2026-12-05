@@ -8,7 +8,7 @@ using CMiX.UI.VisualTree;
 
 namespace CMiX.Studio.Avalonia.Views.Lists
 {
-    public partial class ListRepository : ListShell
+    public partial class ListRepository : ListPrefab
     {
         public ListRepository()
         {

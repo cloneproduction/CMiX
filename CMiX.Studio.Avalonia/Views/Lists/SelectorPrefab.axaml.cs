@@ -9,7 +9,7 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Studio.Avalonia.Views.Lists
 {
-    public partial class SelectorPrefab : ListShell
+    public partial class SelectorPrefab : ListPrefab
     {
         public SelectorPrefab()
         {
