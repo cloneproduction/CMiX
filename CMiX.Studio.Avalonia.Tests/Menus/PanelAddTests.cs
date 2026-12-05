@@ -319,7 +319,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         }
 
         [AvaloniaFact]
-        public void Open_TheHeaderOfAGroup_ShowsTheIconOfItsCategoryInKindSelected()
+        public void Open_TheAddPanel_ShowsTheIconsInTheColorOfTheText()
         {
             var setup = Show();
 
@@ -328,11 +328,13 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             var texts = setup.Panel.List.VisibleTexts;
             var filterHeader = CMiX.Studio.Avalonia.Tree.Kinds.TreeCategories.Label(CMiX.Studio.Avalonia.Tree.Kinds.TreeCategory.Filter, 1);
             var header = setup.Panel.List.EntryVisuals.Where((visual, index) => visual.Classes.Contains("opens") && texts[index] == filterHeader).First();
-            var icon = ((Panel)header.Content!).Children.OfType<CMiX.UI.Controls.Parts.AppIcon>().Single();
-            var filter = CMiX.Studio.Avalonia.Tree.Kinds.CategoryPalette.FromApplication().For(CMiX.Studio.Avalonia.Tree.Kinds.TreeCategory.Filter, 0, 0).KindSelected;
+            var row = (Panel)header.Content!;
+            var icon = row.Children.OfType<CMiX.UI.Controls.Parts.AppIcon>().Single();
+            var text = row.Children.OfType<TextBlock>().Single();
 
             Assert.Equal(CMiX.Studio.Avalonia.Tree.Kinds.TreeIcons.OfCategory(CMiX.Studio.Avalonia.Tree.Kinds.TreeCategory.Filter), icon.IconKey);
-            Assert.Equal(filter, ((ISolidColorBrush)icon.Foreground!).Color);
+            Assert.Null(icon.CategoryBrush);
+            Assert.Equal(((ISolidColorBrush)text.Foreground!).Color, ((ISolidColorBrush)icon.Foreground!).Color);
             Assert.All(setup.Panel.List.EntryVisuals.Where(visual => !visual.Classes.Contains("opens")), entry => Assert.Single(((Panel)entry.Content!).Children));
         }
 

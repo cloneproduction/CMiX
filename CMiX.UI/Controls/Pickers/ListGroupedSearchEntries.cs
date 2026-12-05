@@ -110,16 +110,15 @@ namespace CMiX.UI.Controls.Pickers
             panel.Children.Add(new TextBlock { Text = group.Header, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
         }
 
-        // A group has a kind icon when the list gives a brush and a key for its kind.
-        private static bool HasKindIcon(ListGroupedSearch list, PickerGroup group) =>
-            list.KindBrush?.Invoke(group.Kind) != null && list.KindIconKey?.Invoke(group.Kind) != null;
+        private static bool HasKindIcon(ListGroupedSearch list, PickerGroup group) => list.KindIconKey?.Invoke(group.Kind) != null;
 
+        // The icon takes the foreground of its entry, as the text does.
         private static AppIcon? KindIconOf(ListGroupedSearch list, PickerGroup group)
         {
             if (!HasKindIcon(list, group))
                 return null;
 
-            return new AppIcon { IconKey = list.KindIconKey!(group.Kind)!, CategoryBrush = list.KindBrush!(group.Kind), VerticalAlignment = VerticalAlignment.Center };
+            return new AppIcon { IconKey = list.KindIconKey!(group.Kind)!, VerticalAlignment = VerticalAlignment.Center };
         }
 
         private static void DimWhenEmpty(ContentControl entry, PickerGroup group)
@@ -128,7 +127,6 @@ namespace CMiX.UI.Controls.Pickers
                 return;
 
             entry.Classes.Add("dimmed");
-            IconState.SetIsMuted(entry, true);
         }
 
         private ContentControl EntryOfItemIndented(PickerItem item, double indent)

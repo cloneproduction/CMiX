@@ -4,10 +4,8 @@
 using System;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Media;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tree.Add;
-using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Menus;
@@ -22,8 +20,6 @@ namespace CMiX.Studio.Avalonia.Views.Panels
 
         public static readonly StyledProperty<Type> InterfaceProperty =
             AvaloniaProperty.Register<PanelAddTypes, Type>(nameof(Interface));
-
-        private readonly CategoryToneConverter tone = new();
 
         public Type PanelOwner
         {
@@ -47,7 +43,6 @@ namespace CMiX.Studio.Avalonia.Views.Panels
         {
             InitializeComponent();
             list.KindIconKey = PanelAdd.IconKeyOf;
-            list.KindBrush = BrushOf;
             list.Picked += OnPicked;
             MenuAnchor.SetIsAnchor(list.SearchField, true);
         }
@@ -67,14 +62,6 @@ namespace CMiX.Studio.Avalonia.Views.Panels
         {
             if (DataContext is PrefabManager manager && e.Item.Value is Type type)
                 manager.AddItemCommand.Execute(type);
-        }
-
-        private IBrush? BrushOf(object? kind)
-        {
-            if (kind is not TreeCategory category)
-                return null;
-
-            return PanelAdd.KindBrushOf(tone, category);
         }
     }
 }

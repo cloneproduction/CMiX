@@ -53,13 +53,12 @@ namespace CMiX.UI.Tests
             new()
             {
                 Groups = new[] { Group("Content", Content, "content"), Group("Filter", Filters, "filter"), Group("Modifier", Modifiers, "modifier") },
-                KindBrush = kind => kind switch
+                KindIconKey = kind => kind switch
                 {
-                    "content" => Brushes.Red,
-                    "filter" => Brushes.Green,
+                    "content" => "Add",
+                    "filter" => "Add",
                     _ => null,
                 },
-                KindIconKey = _ => "Add",
                 Width = 240,
             };
 
@@ -205,20 +204,23 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_AHeaderWithAColoredKind_ShowsOneCategoryIconInThatColorAndTheEntriesShowOnlyText()
+        public void Show_AHeaderWithAnIconKey_ShowsOneIconInTheColorOfItsTextAndTheEntriesShowOnlyText()
         {
             var (_, list, _) = Show();
 
             var header = (Panel)list.EntryVisuals[0].Content!;
             var icon = header.Children.OfType<AppIcon>().Single();
+            var text = header.Children.OfType<TextBlock>().Single();
 
             Assert.Equal(1, header.Children.IndexOf(icon));
-            Assert.Equal(Colors.Red, ((ISolidColorBrush)icon.Foreground!).Color);
+            Assert.Null(icon.CategoryBrush);
+            Assert.Equal(Tokens.Color("TextQuietBrush"), ((ISolidColorBrush)text.Foreground!).Color);
+            Assert.Equal(((ISolidColorBrush)text.Foreground!).Color, ((ISolidColorBrush)icon.Foreground!).Color);
             Assert.Single(((Panel)list.EntryVisuals[1].Content!).Children);
         }
 
         [AvaloniaFact]
-        public void Show_AHeaderWithoutAColor_ShowsNoIcon()
+        public void Show_AHeaderWithoutAnIconKey_ShowsNoIcon()
         {
             var (_, list, _) = Show();
 
@@ -228,21 +230,22 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_ADimmedHeader_ShowsItsIconInIconMutedBrush()
+        public void Show_ADimmedHeader_ShowsItsIconInTheColorOfItsText()
         {
             var list = new ListGroupedSearch
             {
                 Groups = new[] { new PickerGroup("Nothing", new[] { new PickerItem("Never", IsEnabled: false) }, "content") },
-                KindBrush = _ => Brushes.Red,
                 KindIconKey = _ => "Add",
                 Width = 240,
             };
             TestWindow.Show(list, 400, 600);
 
-            var icon = ((Panel)list.EntryVisuals[0].Content!).Children.OfType<AppIcon>().Single();
+            var entry = list.EntryVisuals[0];
+            var icon = ((Panel)entry.Content!).Children.OfType<AppIcon>().Single();
+            var text = ((Panel)entry.Content!).Children.OfType<TextBlock>().Single();
 
-            Assert.Contains("dimmed", list.EntryVisuals[0].Classes);
-            Assert.Equal(Tokens.Color("IconMutedBrush"), ((ISolidColorBrush)icon.Foreground!).Color);
+            Assert.Contains("dimmed", entry.Classes);
+            Assert.Equal(((ISolidColorBrush)text.Foreground!).Color, ((ISolidColorBrush)icon.Foreground!).Color);
         }
 
         [AvaloniaFact]

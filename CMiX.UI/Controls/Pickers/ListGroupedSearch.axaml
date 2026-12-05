@@ -15,8 +15,12 @@
         <Style Selector="ContentControl.entry.header.dimmed, ContentControl.entry.opens.dimmed">
             <Setter Property="Opacity" Value="{DynamicResource OpacityHeaderDimmed}" />
         </Style>
-        <Style Selector="ContentControl.entry.header TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource TextQuietBrush}" />
+        <!-- The icon of an entry has the color of its text. -->
+        <Style Selector="ContentControl.entry ui|AppIcon">
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+        </Style>
+        <Style Selector="ContentControl.entry.header TextBlock, ContentControl.entry.header ui|AppIcon">
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextQuietBrush}" />
         </Style>
     </UserControl.Styles>
 

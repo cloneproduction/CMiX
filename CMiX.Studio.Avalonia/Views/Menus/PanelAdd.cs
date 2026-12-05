@@ -7,13 +7,11 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
-using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Menus;
@@ -33,8 +31,6 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         private PopupAnchoring? anchoring;
         private readonly PopupCard card = new() { Classes = { "entries" } };
         private readonly ListGroupedSearch list = new() { Collapsible = false, GroupsOpenBeside = true };
-        private readonly Dictionary<TreeCategory, IBrush?> brushes = new();
-        private readonly CategoryToneConverter tone = new();
 
         // The Id of the add that the user picked last. A tree has one panel, so the panel keeps it for that tree, for the session.
         private string? lastPickedId;
@@ -131,7 +127,6 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
             PopupTitle.SetText(card, header);
             list.Width = TreeResources.Read<double>(scope, "AddPanelWidth", 200);
-            list.KindBrush = kind => BrushOf(scope, kind);
             list.KindIconKey = IconKeyOf;
             list.Groups = groups.Select(ToPicker).ToList();
             return true;
@@ -172,7 +167,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         private static PickerGroup ToPicker(TreeAddGroup group) =>
             new(group.Header, group.Items.Select(item => new PickerItem(item.Header, item, item.Enabled)).ToList(), group.Category);
 
-        // The same palette as the kind squares of a collapsed entry, so the two never drift apart.
+        // The same icons as the kind squares of a collapsed entry, so the two never drift apart.
         internal static string? IconKeyOf(object? kind)
         {
             if (kind is not TreeCategory category)
@@ -180,22 +175,5 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
             return TreeIcons.OfCategory(category);
         }
-
-        private IBrush? BrushOf(Control scope, object? kind)
-        {
-            if (kind is not TreeCategory category)
-                return null;
-
-            if (!brushes.TryGetValue(category, out var brush))
-            {
-                brush = KindBrushOf(tone, category);
-                brushes[category] = brush;
-            }
-
-            return brush;
-        }
-
-        internal static IBrush? KindBrushOf(CategoryToneConverter tone, TreeCategory category) =>
-            tone.Convert(new KindCount(category, 0), typeof(IBrush), nameof(ToneRole.KindSelected), System.Globalization.CultureInfo.InvariantCulture) as IBrush;
     }
 }
