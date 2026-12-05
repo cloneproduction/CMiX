@@ -25,6 +25,9 @@ namespace CMiX.UI.Popups.Placement
 
         public abstract bool IsOpen { get; }
 
+        // The menu bar near the popup. The pointer near the bar is near the popup.
+        public virtual Menu? Bar => null;
+
         public abstract event EventHandler? Opened;
 
         public abstract event EventHandler? Closed;

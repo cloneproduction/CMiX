@@ -30,6 +30,8 @@ namespace CMiX.UI.Popups.Placement
 
         public override bool IsOpen => popup.IsOpen;
 
+        public override Menu? Bar => BarOf(popup);
+
         public override event EventHandler? Opened
         {
             add => popup.Opened += value;
@@ -81,7 +83,7 @@ namespace CMiX.UI.Popups.Placement
         }
 
         // The menu bar of the window that holds the item of a popup, or null.
-        internal static Menu? BarOf(Popup popup)
+        private static Menu? BarOf(Popup popup)
         {
             if (popup.TemplatedParent is MenuItem item)
                 return item.FindLogicalAncestorOfType<Menu>();

@@ -186,32 +186,17 @@ namespace CMiX.UI.Popups.Placement
         }
 
         // Makes a popup open at a place.
-        public static PopupAnchoring Use(Popup popup, PopupPlace place, PopupAnchor anchor) => Attach(popup, place, anchor);
+        public static PopupAnchoring Use(Popup popup, PopupPlace place, PopupAnchor anchor) => Attach(new PopupSourcePopup(popup), place, anchor);
 
         // Makes a flyout open at a place.
-        public static PopupAnchoring Use(PopupFlyoutBase flyout, PopupPlace place, PopupAnchor anchor)
-        {
-            var anchoring = Attach(new PopupSourceFlyout(flyout), place, anchor);
-            PopupClose.Attach(flyout);
-            return anchoring;
-        }
+        public static PopupAnchoring Use(PopupFlyoutBase flyout, PopupPlace place, PopupAnchor anchor) =>
+            Attach(new PopupSourceFlyout(flyout), place, anchor);
 
         // Makes a context menu open at a place.
-        public static PopupAnchoring Use(ContextMenu menu, PopupPlace place, PopupAnchor anchor)
-        {
-            var anchoring = Attach(new PopupSourceMenu(menu), place, anchor);
-            PopupClose.Attach(menu);
-            return anchoring;
-        }
+        public static PopupAnchoring Use(ContextMenu menu, PopupPlace place, PopupAnchor anchor) =>
+            Attach(new PopupSourceMenu(menu), place, anchor);
 
         // A popup without an anchor opens at its placement target, as a button.
-        private static PopupAnchoring Attach(Popup popup, PopupPlace place, PopupAnchor? anchor)
-        {
-            var anchoring = Attach(new PopupSourcePopup(popup), place, anchor);
-            PopupClose.Attach(popup);
-            return anchoring;
-        }
-
         private static PopupAnchoring Attach(PopupSource source, PopupPlace place, PopupAnchor? anchor)
         {
             Release(source.Options);
@@ -220,6 +205,7 @@ namespace CMiX.UI.Popups.Placement
             source.UseCustomPlacement(anchoring.PlaceAtThePlace);
             source.Opened += anchoring.OnOpened;
             source.Closed += anchoring.OnClosed;
+            PopupClose.Attach(source);
             return anchoring;
         }
 
@@ -229,7 +215,7 @@ namespace CMiX.UI.Popups.Placement
                 old.ClearCustomPlacement();
 
             if (GetPlace(popup) is { } place)
-                Attach(popup, place, null);
+                Attach(new PopupSourcePopup(popup), place, null);
         }
 
         // A flyout gets its button only when it opens, so the place is used on each open.

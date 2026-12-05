@@ -8,7 +8,6 @@ using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Controls.Diagnostics;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -52,34 +51,10 @@ namespace CMiX.UI.Popups.Input
             ClosesOnPointerAwayProperty.Changed.AddClassHandler<AvaloniaObject>((host, _) => Restart(host));
         }
 
-        internal static void Attach(Popup popup)
+        internal static void Attach(PopupSource source)
         {
-            Detach(popup);
-            var watch = new Watch(popup, () => popup.Child, () => popup.PlacementTarget ?? popup.Parent as Control, () => popup,
-                () => popup.IsOpen, () => ClosePopup(popup), () => PopupSourcePopup.BarOf(popup));
-            watches.Add(popup, watch);
-            popup.Opened += watch.OnOpened;
-            popup.Closed += watch.OnClosed;
-        }
-
-        internal static void Attach(PopupFlyoutBase flyout)
-        {
-            Detach(flyout);
-            var watch = new Watch(flyout, () => ContentOf(flyout), () => flyout.Target, () => ContentOf(flyout)?.Parent as Popup,
-                () => flyout.IsOpen, flyout.Hide, () => null);
-            watches.Add(flyout, watch);
-            flyout.Opened += watch.OnOpened;
-            flyout.Closed += watch.OnClosed;
-        }
-
-        internal static void Attach(ContextMenu menu)
-        {
-            Detach(menu);
-            var watch = new Watch(menu, () => menu, () => menu.PlacementTarget ?? (menu.Parent as Popup)?.PlacementTarget, () => menu.Parent as Popup,
-                () => menu.IsOpen, menu.Close, () => null);
-            watches.Add(menu, watch);
-            menu.Opened += watch.OnOpened;
-            menu.Closed += watch.OnClosed;
+            Detach(source.Options);
+            watches.Add(source.Options, new Watch(source));
         }
 
         internal static void Detach(AvaloniaObject host)
@@ -87,25 +62,7 @@ namespace CMiX.UI.Popups.Input
             if (!watches.TryGetValue(host, out var watch))
                 return;
 
-            switch (host)
-            {
-                case Popup popup:
-                    popup.Opened -= watch.OnOpened;
-                    popup.Closed -= watch.OnClosed;
-                    break;
-
-                case PopupFlyoutBase flyout:
-                    flyout.Opened -= watch.OnOpened;
-                    flyout.Closed -= watch.OnClosed;
-                    break;
-
-                case ContextMenu menu:
-                    menu.Opened -= watch.OnOpened;
-                    menu.Closed -= watch.OnClosed;
-                    break;
-            }
-
-            watch.Stop();
+            watch.Detach();
             watches.Remove(host);
         }
 
@@ -125,36 +82,13 @@ namespace CMiX.UI.Popups.Input
                 watch.StartPointerAway();
         }
 
-        // The presenter that holds the content of an open flyout.
-        private static Control? ContentOf(PopupFlyoutBase flyout) => (flyout as IPopupHostProvider)?.PopupHost?.Presenter?.Child;
-
-        // The binding of the template of a ComboBox keeps working when the value is set as the current value.
-        // A popup of the menu bar closes the whole bar, so the bar leaves its open mode.
-        private static void ClosePopup(Popup popup)
-        {
-            if (PopupSourcePopup.BarOf(popup) is { } bar)
-            {
-                bar.Close();
-                if (!popup.IsOpen)
-                    return;
-            }
-
-            if (popup.PlacementTarget is ToggleButton toggle)
-                toggle.SetCurrentValue(ToggleButton.IsCheckedProperty, false);
-
-            popup.SetCurrentValue(Popup.IsOpenProperty, false);
-        }
-
         // The rule of one host while it lives.
         private sealed class Watch
         {
+            private readonly PopupSource source;
             private readonly AvaloniaObject host;
-            private readonly Func<Control?> content;
-            private readonly Func<Control?> opener;
-            private readonly Func<Popup?> hostedPopup;
-            private readonly Func<bool> isOpen;
-            private readonly Action hide;
-            private readonly Func<Control?> near;
+            private readonly EventHandler opened;
+            private readonly EventHandler closed;
             private readonly PointerAwayCloser closer;
             private readonly List<Watch> children = new();
             private Watch? parent;
@@ -166,26 +100,31 @@ namespace CMiX.UI.Popups.Input
             // A ContextMenu is not IsOpen yet when it raises Opened, so the watch keeps its own state.
             private bool watching;
 
-            // The pointer near the control that near gives is near the popup, as the menu bar for its dropdown.
-            public Watch(AvaloniaObject host, Func<Control?> content, Func<Control?> opener, Func<Popup?> hostedPopup, Func<bool> isOpen, Action hide,
-                         Func<Control?> near)
+            public Watch(PopupSource source)
             {
-                this.host = host;
-                this.content = content;
-                this.opener = opener;
-                this.hostedPopup = hostedPopup;
-                this.isOpen = isOpen;
-                this.hide = hide;
-                this.near = near;
-                closer = new PointerAwayCloser(() => GetPointerAwayDistance(host), () => GetClosesOnPointerAway(host), content, () => openedBy,
-                    Close, NearParts);
+                this.source = source;
+                host = source.Options;
+                opened = OnOpened;
+                closed = OnClosed;
+                closer = new PointerAwayCloser(() => GetPointerAwayDistance(host), () => GetClosesOnPointerAway(host), () => source.Content,
+                    () => openedBy, Close, NearParts);
+                source.Opened += opened;
+                source.Closed += closed;
             }
 
-            public void OnOpened(object? sender, EventArgs e)
+            // Takes the rule off the source.
+            public void Detach()
+            {
+                source.Opened -= opened;
+                source.Closed -= closed;
+                Stop();
+            }
+
+            private void OnOpened(object? sender, EventArgs e)
             {
                 watching = true;
-                openedBy = opener();
-                hosted = hostedPopup();
+                openedBy = source.Opener;
+                hosted = source.Popup;
                 if (hosted != null)
                     openPopups.AddOrUpdate(hosted, this);
 
@@ -196,7 +135,7 @@ namespace CMiX.UI.Popups.Input
                 WatchWindow();
             }
 
-            public void OnClosed(object? sender, EventArgs e)
+            private void OnClosed(object? sender, EventArgs e)
             {
                 foreach (var child in children.ToList())
                     child.Close();
@@ -206,7 +145,7 @@ namespace CMiX.UI.Popups.Input
                 openedBy = null;
             }
 
-            public void Stop()
+            private void Stop()
             {
                 watching = false;
                 closer.Stop();
@@ -236,8 +175,8 @@ namespace CMiX.UI.Popups.Input
                 foreach (var child in children.ToList())
                     child.Close();
 
-                if (isOpen())
-                    hide();
+                if (source.IsOpen)
+                    source.Close();
             }
 
             // The root is read now: a menu closes itself on a click before the posted close runs, and then it has no parent.
@@ -279,14 +218,14 @@ namespace CMiX.UI.Popups.Input
             }
 
             private IEnumerable<Control?> ChildContents() =>
-                children.SelectMany(child => child.ChildContents().Prepend(child.content()));
+                children.SelectMany(child => child.ChildContents().Prepend(child.source.Content));
 
-            private IEnumerable<Control?> NearParts() => ChildContents().Append(near());
+            private IEnumerable<Control?> NearParts() => ChildContents().Append(source.Bar);
 
             private void WatchContent()
             {
                 UnwatchContent();
-                watchedContent = content();
+                watchedContent = source.Content;
                 if (watchedContent == null)
                     return;
 

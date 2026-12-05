@@ -122,7 +122,7 @@ namespace CMiX.UI.Popups.Input
             if (editing.Count == 0)
             {
                 for (var i = outside.Count - 1; i >= 0; i--)
-                    Close(outside[i]);
+                    new PopupSourcePopup(outside[i]).Close();
             }
 
             Take(input, e);
@@ -132,22 +132,6 @@ namespace CMiX.UI.Popups.Input
         {
             e.Handled = true;
             input.Taken = e.Pointer;
-        }
-
-        // The popup of a menu item, a drop-down or a context menu takes IsOpen from its owner with a binding of its template. A value set
-        // with IsOpen = false is stronger than that binding and stays: the owner opens again, but the popup does not. SetCurrentValue
-        // keeps the binding, so the owner closes with the popup and can open it again. A popup of the menu bar of the window closes the
-        // whole menu, so the bar leaves its open mode.
-        private static void Close(Popup popup)
-        {
-            if (PopupSourcePopup.BarOf(popup) is { } bar)
-            {
-                bar.Close();
-                if (!popup.IsOpen)
-                    return;
-            }
-
-            popup.SetCurrentValue(Popup.IsOpenProperty, false);
         }
 
         private static void OnReleased(TopLevel root, PointerReleasedEventArgs e)
