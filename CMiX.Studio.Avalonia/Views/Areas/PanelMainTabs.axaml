@@ -62,7 +62,7 @@
                 ItemsSource="{Binding ControlRepository.Textures}"
                 ToolTipText="Textures">
                 <Lists:TabRepository.AddContent>
-                    <ui:ToggleButtonPopup Caption="New Texture">
+                    <ui:ToggleButtonPopup Content="New Texture">
                         <ui:ToggleButtonPopup.PopupContent>
                             <Panels:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
                         </ui:ToggleButtonPopup.PopupContent>

@@ -128,7 +128,7 @@ namespace CMiX.UI.Controls.Collection
             set => SetValue(AddContentProperty, value);
         }
 
-        // False: the add popup stays open when the pointer goes away (see TogglePopup.ClosesOnPointerAway).
+        // False: the add popup stays open when the pointer goes away (see PopupClose.ClosesOnPointerAway).
         public static readonly StyledProperty<bool> AddClosesOnPointerAwayProperty =
             AvaloniaProperty.Register<ListCard, bool>(nameof(AddClosesOnPointerAway), true);
 

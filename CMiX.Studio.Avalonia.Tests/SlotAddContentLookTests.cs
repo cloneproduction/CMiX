@@ -34,15 +34,9 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
         }
 
-        // The control that has the corners: the toggle of a ToggleButtonPopup, or the button itself.
-        private static Control Cornered(Control selectionPanel) =>
-            selectionPanel is ToggleButtonPopup
-                ? selectionPanel.GetVisualDescendants().OfType<ToggleButton>().Single(toggle => toggle.Name == "popupToggle")
-                : selectionPanel;
-
         private static void AssertRightEnd(ListPrefabSlot slot)
         {
-            var cornered = Cornered(slot.AddContent!);
+            var cornered = slot.AddContent!;
             var line = (Thickness)Application.Current!.FindResource("OutlineThickness")!;
             var border = cornered.GetVisualDescendants().OfType<Border>().First();
             Assert.Equal(ControlPosition.Right, PositionedControl.GetPosition(cornered));
@@ -65,7 +59,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Show_AToggleButtonPopupAsTheAddContent_IsTheRightEnd()
         {
-            var slot = new ListPrefabSlot { DataContext = Manager(), AddContent = new ToggleButtonPopup { Caption = "Add Entity" } };
+            var slot = new ListPrefabSlot { DataContext = Manager(), AddContent = new ToggleButtonPopup { Content = "Add Entity" } };
             Show(slot);
 
             AssertRightEnd(slot);

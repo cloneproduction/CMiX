@@ -5,6 +5,7 @@ using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -77,7 +78,7 @@ namespace CMiX.Studio.Avalonia.Tests
             view.Category = category;
             Dispatcher.UIThread.RunJobs();
 
-            var addToggle = view.GetVisualDescendants().OfType<ToggleButtonPopup>().Single().FindControl<ToggleButton>("popupToggle")!;
+            var addToggle = view.GetVisualDescendants().OfType<ToggleButtonPopup>().Single();
             var icons = addToggle.GetVisualDescendants().OfType<AppIcon>().Where(icon => icon.IsEffectivelyVisible).ToList();
 
             Assert.Equal(new[] { "Add", iconKey }, icons.Select(icon => icon.IconKey));
@@ -93,7 +94,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
 
             var chevron = Items(view).Single().GetVisualDescendants().OfType<Chevron>().First(c => c.IsEffectivelyVisible);
-            var addToggle = view.GetVisualDescendants().OfType<ToggleButtonPopup>().Single().FindControl<ToggleButton>("popupToggle")!;
+            var addToggle = view.GetVisualDescendants().OfType<ToggleButtonPopup>().Single();
             var plus = addToggle.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.IconKey == "Add");
             var kind = addToggle.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.IconKey == "Modulator");
             var cardIcon = Items(view).Single().GetVisualDescendants().OfType<AppIcon>().First(icon => icon.Name == "PART_KindIcon");
@@ -531,15 +532,15 @@ namespace CMiX.Studio.Avalonia.Tests
             var window = windows.Add(new Window { Content = view, Width = 400, Height = 600 });
             window.Show();
             Dispatcher.UIThread.RunJobs();
-            var toggle = view.GetVisualDescendants().OfType<ToggleButtonPopup>().Single(p => Equals(ToolTip.GetTip(p), "Add Modulator")).FindControl<ToggleButton>("popupToggle")!;
-            var popup = view.GetVisualDescendants().OfType<Popup>().Single();
+            var toggle = view.GetVisualDescendants().OfType<ToggleButtonPopup>().Single(p => Equals(ToolTip.GetTip(p), "Add Modulator"));
+            var popup = toggle.GetLogicalDescendants().OfType<Popup>().Single();
             Assert.False(popup.IsOpen);
 
             toggle.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
 
             Assert.True(popup.IsOpen);
-            Assert.Same(panel, ((ContentControl)((ContentControl)popup.Child!).Content!).Content);
+            Assert.Same(panel, ((ContentControl)popup.Child!).Content);
         }
 
         public static TheoryData<string> Kinds => new() { "modifier", "modulator", "filter" };
@@ -770,7 +771,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var screen = ShowModifiersWithKeys(1);
             var add = screen.View.FindControl<ListCard>("cards")!.FindControl<ToggleButtonPopup>("addToggle")!;
-            var popup = add.GetVisualDescendants().OfType<Popup>().Single();
+            var popup = add.GetLogicalDescendants().OfType<Popup>().Single();
             screen.Focus(0);
 
             screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);

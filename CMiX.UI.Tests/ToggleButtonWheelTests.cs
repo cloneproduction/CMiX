@@ -160,9 +160,8 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Wheel_CtrlOnAToggleButtonPopup_LeavesItClosed()
         {
-            var button = new ToggleButtonPopup { Caption = "Add", PopupContent = new TextBlock { Text = "Short" }, Width = 200 };
-            TestWindow.Show(button, 400, 200);
-            var toggle = button.FindControl<ToggleButton>("popupToggle")!;
+            var toggle = new ToggleButtonPopup { Content = "Add", PopupContent = new TextBlock { Text = "Short" }, Width = 200 };
+            TestWindow.Show(toggle, 400, 200);
 
             Wheel(toggle, KeyModifiers.Control, -1);
 

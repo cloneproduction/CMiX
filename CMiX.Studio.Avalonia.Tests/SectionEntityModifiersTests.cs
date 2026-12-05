@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
@@ -39,8 +40,8 @@ namespace CMiX.Studio.Avalonia.Tests
             expander.IsExpanded = true;
             Dispatcher.UIThread.RunJobs();
 
-            var add = section.GetVisualDescendants().OfType<ToggleButtonPopup>().Single(p => Equals(ToolTip.GetTip(p), "Add Modifier")).FindControl<ToggleButton>("popupToggle")!;
-            var popup = section.GetVisualDescendants().OfType<Popup>().Single();
+            var add = section.GetVisualDescendants().OfType<ToggleButtonPopup>().Single(p => Equals(ToolTip.GetTip(p), "Add Modifier"));
+            var popup = add.GetLogicalDescendants().OfType<Popup>().Single();
             return (entity, section, add, popup);
         }
 

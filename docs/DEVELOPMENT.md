@@ -702,7 +702,7 @@ A tooltip never blocks the pointer. `ToolTipDefaults` closes a tooltip on `Point
 
 ### Close when the pointer goes away
 
-A popup, a flyout or a context menu that `PopupAnchoring` places at a `PopupPlace` closes when the pointer moves away from it. `PopupClose` holds this rule. Set `PopupClose.ClosesOnPointerAway` to false to switch the rule off. A `TogglePopup` sets it with `TogglePopup.ClosesOnPointerAway`. A click on a button in the popup also closes it. `OutsideClick` owns the press outside the popup.
+A popup, a flyout or a context menu that `PopupAnchoring` places at a `PopupPlace` closes when the pointer moves away from it. `PopupClose` holds this rule. Set `PopupClose.ClosesOnPointerAway` to false to switch the rule off. A `ToggleButtonPopup` sets it on itself, and its popup takes it. A click on a button in the popup also closes it. `OutsideClick` owns the press outside the popup.
 
 `PopupClose` uses the class `PointerAwayCloser`. A popup that `PopupClose` watches is a child of the popup that holds its target, so the pointer on the child is near the parent, and a pick in the child closes both.
 

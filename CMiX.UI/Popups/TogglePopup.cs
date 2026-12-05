@@ -4,7 +4,6 @@
 using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using CMiX.UI.Controls.Toggles;
 
@@ -24,28 +23,16 @@ namespace CMiX.UI.Popups
         public static void SetToggle(Popup popup, ToggleButton? value) => popup.SetValue(ToggleProperty, value);
         public static ToggleButton? GetToggle(Popup popup) => popup.GetValue(ToggleProperty);
 
-        // True (the default): the popup closes when the pointer is farther than PointerAwayDistance from the popup and from the toggle.
-        // False: only a press outside the popup, a click on a button of it, or the toggle closes it.
-        // The two properties set PopupClose.ClosesOnPointerAway and PopupClose.PointerAwayDistance on the popup.
-        public static readonly AttachedProperty<bool> ClosesOnPointerAwayProperty =
-            AvaloniaProperty.RegisterAttached<Popup, bool>("ClosesOnPointerAway", typeof(TogglePopup), true);
-
-        public static void SetClosesOnPointerAway(Popup popup, bool value) => popup.SetValue(ClosesOnPointerAwayProperty, value);
-        public static bool GetClosesOnPointerAway(Popup popup) => popup.GetValue(ClosesOnPointerAwayProperty);
-
-        public static readonly AttachedProperty<double> PointerAwayDistanceProperty =
-            AvaloniaProperty.RegisterAttached<Popup, double>("PointerAwayDistance", typeof(TogglePopup), PointerAwayCloser.DefaultDistance);
-
-        public static void SetPointerAwayDistance(Popup popup, double value) => popup.SetValue(PointerAwayDistanceProperty, value);
-        public static double GetPointerAwayDistance(Popup popup) => popup.GetValue(PointerAwayDistanceProperty);
-
         // Builds the dropdown of a toggle: a DropdownFrame that shows the PopupContent of the toggle, under the toggle.
         // The popup takes the options that the toggle sets: the width, the alignment, the close rule and the title.
-        // The toggle adds the popup to its logical children: only the toggle can do it.
+        // The toggle adds the popup to its logical and visual children: only the toggle can do it.
         public static Popup DropdownOf(ToggleButton toggle)
         {
-            var presenter = new ContentPresenter { [!ContentPresenter.ContentProperty] = toggle[!ToggleButtonPopup.PopupContentProperty] };
-            var frame = new DropdownFrame { Content = presenter, [!PopupTitle.TextProperty] = toggle[!PopupTitle.TextProperty] };
+            var frame = new DropdownFrame
+            {
+                [!ContentControl.ContentProperty] = toggle[!ToggleButtonPopup.PopupContentProperty],
+                [!PopupTitle.TextProperty] = toggle[!PopupTitle.TextProperty]
+            };
             var popup = new Popup
             {
                 Child = frame,
@@ -63,8 +50,6 @@ namespace CMiX.UI.Popups
         static TogglePopup()
         {
             ToggleProperty.Changed.AddClassHandler<Popup>(OnToggleChanged);
-            ClosesOnPointerAwayProperty.Changed.AddClassHandler<Popup>((popup, e) => PopupClose.SetClosesOnPointerAway(popup, e.GetNewValue<bool>()));
-            PointerAwayDistanceProperty.Changed.AddClassHandler<Popup>((popup, e) => PopupClose.SetPointerAwayDistance(popup, e.GetNewValue<double>()));
         }
 
         private static void OnToggleChanged(Popup popup, AvaloniaPropertyChangedEventArgs e)

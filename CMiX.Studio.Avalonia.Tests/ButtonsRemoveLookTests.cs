@@ -100,16 +100,13 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(button.IsEnabled);
         }
 
-        private static ToggleButton ToggleOf(ToggleButtonPopup popup) =>
-            popup.GetVisualDescendants().OfType<ToggleButton>().Single(toggle => toggle.Name == "popupToggle");
-
         [AvaloniaFact]
         public void Show_AToggleButtonPopupOutsideTheSlot_StaysRounded()
         {
-            var popup = new ToggleButtonPopup { Caption = "Add Filter" };
-            Show(popup);
+            var toggle = new ToggleButtonPopup { Content = "Add Filter" };
+            Show(toggle);
 
-            Assert.Equal(ControlPosition.All, PositionedControl.GetPosition(ToggleOf(popup)));
+            Assert.Equal(ControlPosition.All, PositionedControl.GetPosition(toggle));
         }
     }
 }

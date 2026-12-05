@@ -32,7 +32,7 @@
                 </i:Interaction.Behaviors>
 
                 <Lists:ListPrefabSlot.AddContent>
-                    <ui:ToggleButtonPopup Caption="Add Entity">
+                    <ui:ToggleButtonPopup Content="Add Entity">
                         <ui:ToggleButtonPopup.PopupContent>
                             <Panels:PanelAddEntity />
                         </ui:ToggleButtonPopup.PopupContent>

@@ -347,7 +347,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 }
             }
 
-            // ToggleButtonPopup, ListPrefabSlot, PanelTempo and SelectorColor have one popup each.
+            // ListPrefabSlot, PanelTempo and SelectorColor have one popup each.
             Assert.True(tagCount >= 3, $"The scan found only {tagCount} tags. The scan is broken.");
             Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
         }

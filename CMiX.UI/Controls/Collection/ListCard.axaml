@@ -38,14 +38,14 @@
 
                 <ui:ToggleButtonPopup
                     x:Name="addToggle"
-                    Caption="{Binding AddCaption, ElementName=listCard}"
+                    Content="{Binding AddCaption, ElementName=listCard}"
                     IconKey="{Binding AddIconKey, ElementName=listCard}"
                     IconBrush="{Binding AddIconBrush, ElementName=listCard}"
-                    ClosesOnPointerAway="{Binding AddClosesOnPointerAway, ElementName=listCard}"
+                    ui:PopupClose.ClosesOnPointerAway="{Binding AddClosesOnPointerAway, ElementName=listCard}"
                     IsVisible="{Binding AddCommand, ElementName=listCard, Converter={x:Static ObjectConverters.IsNull}}"
-                    PointerAwayDistance="{Binding AddPointerAwayDistance, ElementName=listCard}"
+                    ui:PopupClose.PointerAwayDistance="{Binding AddPointerAwayDistance, ElementName=listCard}"
                     PopupContent="{Binding AddContent, ElementName=listCard}"
-                    ToggleTheme="{StaticResource ToggleButtonPopupSurface}"
+                    Theme="{StaticResource ToggleButtonPopupSurface}"
                     ToolTip.Tip="{Binding AddCaption, ElementName=listCard}" />
 
                 <Button

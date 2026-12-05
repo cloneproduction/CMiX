@@ -7,6 +7,7 @@ using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Toggles;
@@ -47,9 +48,7 @@ namespace CMiX.UI.Tests
             };
         }
 
-        private static ToggleButtonPopup AddPopupOf(ListCard list) => list.FindControl<ToggleButtonPopup>("addToggle")!;
-
-        private static ToggleButton AddToggleOf(ListCard list) => AddPopupOf(list).FindControl<ToggleButton>("popupToggle")!;
+        private static ToggleButtonPopup AddToggleOf(ListCard list) => list.FindControl<ToggleButtonPopup>("addToggle")!;
 
         [AvaloniaFact]
         public void Show_TheSource_ShowsOneItemForEachItemWithTheTemplate()
@@ -119,7 +118,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(iconCell.Left, Left(icons[0]), 1);
             Assert.Equal(spacingIcons, Left(icons[1]) - Right(icons[0]), 1);
             Assert.True(Right(icons[1]) <= Left(caption));
-            Assert.Equal("Add Modulator", ToolTip.GetTip(AddPopupOf(list)));
+            Assert.Equal("Add Modulator", ToolTip.GetTip(AddToggleOf(list)));
         }
 
         [AvaloniaFact]
@@ -140,14 +139,14 @@ namespace CMiX.UI.Tests
             list.AddContent = panel;
             Show(list);
             var toggle = AddToggleOf(list);
-            var popup = list.GetVisualDescendants().OfType<Popup>().Single();
+            var popup = toggle.GetLogicalDescendants().OfType<Popup>().Single();
             Assert.False(popup.IsOpen);
 
             toggle.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
 
             Assert.True(popup.IsOpen);
-            Assert.Same(panel, ((ContentControl)((ContentControl)popup.Child!).Content!).Content);
+            Assert.Same(panel, ((ContentControl)popup.Child!).Content);
         }
 
         [AvaloniaFact]
@@ -162,7 +161,7 @@ namespace CMiX.UI.Tests
             Assert.True(button.IsVisible);
             Assert.Equal("Add", ToolTip.GetTip(button));
             Assert.IsType<AppIcon>(button.Content);
-            Assert.False(AddPopupOf(list).IsVisible);
+            Assert.False(AddToggleOf(list).IsVisible);
 
             PointerInput.Click(window, button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value);
 
@@ -175,7 +174,7 @@ namespace CMiX.UI.Tests
             var list = NewList();
             list.AddContent = new Button { Content = "the panel" };
             Show(list);
-            var popup = list.GetVisualDescendants().OfType<Popup>().Single();
+            var popup = AddToggleOf(list).GetLogicalDescendants().OfType<Popup>().Single();
 
             list.PressAddButton();
             Dispatcher.UIThread.RunJobs();
@@ -204,7 +203,7 @@ namespace CMiX.UI.Tests
 
             var button = list.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "addButton");
 
-            Assert.True(AddPopupOf(list).IsVisible);
+            Assert.True(AddToggleOf(list).IsVisible);
             Assert.False(button.IsVisible);
         }
 

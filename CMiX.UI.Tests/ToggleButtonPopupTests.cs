@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
@@ -23,13 +24,13 @@ namespace CMiX.UI.Tests
         // The offset of an attached dropdown from the bottom of its toggle.
         private static double SpacingStitched => (double)Application.Current!.FindResource("SpacingStitched")!;
 
-        private sealed record Shown(Window Window, ToggleButtonPopup Button, ToggleButton Toggle, Popup Popup);
+        private sealed record Shown(Window Window, ToggleButtonPopup Button, Popup Popup);
 
         private static Shown Show(Control? content = null, double width = 300, Action<ToggleButtonPopup>? configure = null)
         {
             var button = new ToggleButtonPopup
             {
-                Caption = "Add",
+                Content = "Add",
                 PopupContent = content ?? new TextBlock { Text = "Short" },
                 Width = width,
                 HorizontalAlignment = HorizontalAlignment.Left,
@@ -37,13 +38,13 @@ namespace CMiX.UI.Tests
             };
             configure?.Invoke(button);
             var window = TestWindow.Show(button, 1200, 800);
-            return new Shown(window, button, button.FindControl<ToggleButton>("popupToggle")!, button.GetLogicalDescendants().OfType<Popup>().Single());
+            return new Shown(window, button, button.GetLogicalDescendants().OfType<Popup>().Single());
         }
 
         private static Shown ShowOpen(Control? content = null, double width = 300, Action<ToggleButtonPopup>? configure = null)
         {
             var shown = Show(content, width, configure);
-            Open(shown.Toggle);
+            Open(shown.Button);
             return shown;
         }
 
@@ -64,24 +65,69 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_ACaptionAndAContent_ShowsTheCaptionAndKeepsTheContentInTheLogicalTree()
+        public void Show_AContentAndAPopupContent_KeepsThePopupContentInTheLogicalTreeOfTheToggle()
         {
             var content = new TextBlock { Text = "choice" };
 
             var shown = Show(content, width: 200);
 
-            Assert.Equal("Add", shown.Toggle.Content);
+            Assert.Equal("Add", shown.Button.Content);
             Assert.Same(shown.Button, ((ILogical)content).LogicalParent);
         }
 
         [AvaloniaFact]
-        public void ToggleTheme_Set_GivesTheToggleThatTheme()
+        public void Show_ThePopup_IsALogicalChildOfTheToggle()
         {
-            var theme = Tokens.Theme("ToggleButtonPopupSurface");
+            var shown = Show();
 
-            var shown = Show(configure: button => button.ToggleTheme = theme);
+            Assert.Same(shown.Button, ((ILogical)shown.Popup).LogicalParent);
+            Assert.True(((ILogical)shown.Popup).IsAttachedToLogicalTree);
+        }
 
-            Assert.Same(theme, shown.Toggle.Theme);
+        [AvaloniaFact]
+        public void Show_WithoutATheme_HasTheStyleOfAToggleButton()
+        {
+            var shown = Show();
+
+            Assert.Equal(typeof(ToggleButton), shown.Button.StyleKey);
+        }
+
+        [AvaloniaFact]
+        public void Open_ThePopupContent_ShowsInTheFrame()
+        {
+            var content = new TextBlock { Text = "choice" };
+
+            var shown = ShowOpen(content);
+
+            Assert.Same(shown.Popup.Child, content.FindAncestorOfType<DropdownFrame>());
+        }
+
+        [AvaloniaFact]
+        public void Click_InThePopupContent_ReachesTheToggleAndTheWindow()
+        {
+            var inside = new Button { Content = "inside" };
+            var shown = ShowOpen(inside);
+            var atToggle = 0;
+            var atWindow = 0;
+            shown.Button.AddHandler(Button.ClickEvent, (_, _) => atToggle++);
+            shown.Window.AddHandler(Button.ClickEvent, (_, _) => atWindow++);
+
+            inside.RaiseEvent(new RoutedEventArgs(Button.ClickEvent, inside));
+
+            Assert.Equal(1, atToggle);
+            Assert.Equal(1, atWindow);
+        }
+
+        [AvaloniaFact]
+        public void Click_OnAPlainPartOfThePopupContent_KeepsThePopupOpen()
+        {
+            var plain = new Border { Height = 60, Background = Brushes.Gray };
+            var shown = ShowOpen(plain);
+
+            PointerInput.Click(shown.Window, PointerInput.CenterOf(shown.Window, plain));
+
+            Assert.True(shown.Popup.IsOpen);
+            Assert.True(shown.Button.IsChecked);
         }
 
         [AvaloniaFact]
@@ -90,11 +136,11 @@ namespace CMiX.UI.Tests
             var shown = Show();
             Assert.False(shown.Popup.IsOpen);
 
-            shown.Toggle.IsChecked = true;
+            shown.Button.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
             Assert.True(shown.Popup.IsOpen);
 
-            shown.Toggle.IsChecked = false;
+            shown.Button.IsChecked = false;
             Dispatcher.UIThread.RunJobs();
             Assert.False(shown.Popup.IsOpen);
         }
@@ -104,10 +150,10 @@ namespace CMiX.UI.Tests
         [InlineData(false, true)]
         public void ClosesOnPointerAway_EachValue_GoesToThePopup(bool closesOnPointerAway, bool expectedOpen)
         {
-            var shown = ShowOpen(configure: button => button.ClosesOnPointerAway = closesOnPointerAway);
-            PointerInput.Move(shown.Window, PointerInput.CenterOf(shown.Window, shown.Toggle));
+            var shown = ShowOpen(configure: button => PopupClose.SetClosesOnPointerAway(button, closesOnPointerAway));
+            PointerInput.Move(shown.Window, PointerInput.CenterOf(shown.Window, shown.Button));
 
-            PointerInput.Move(shown.Window, PointerInput.Away(shown.Window, shown.Toggle, 600));
+            PointerInput.Move(shown.Window, PointerInput.Away(shown.Window, shown.Button, 600));
 
             Assert.Equal(expectedOpen, shown.Popup.IsOpen);
         }
@@ -155,10 +201,10 @@ namespace CMiX.UI.Tests
         {
             var shown = ShowOpen();
             var first = OnScreen(PanelOf(shown.Popup));
-            shown.Toggle.IsChecked = false;
+            shown.Button.IsChecked = false;
             Dispatcher.UIThread.RunJobs();
 
-            Open(shown.Toggle);
+            Open(shown.Button);
 
             Assert.Equal(first, OnScreen(PanelOf(shown.Popup)));
         }
@@ -168,8 +214,8 @@ namespace CMiX.UI.Tests
         {
             var shown = ShowOpen();
 
-            var target = OnScreen(shown.Toggle);
-            Assert.Equal(target.Top + shown.Toggle.Bounds.Height + SpacingStitched, OnScreen(PanelOf(shown.Popup)).Top);
+            var target = OnScreen(shown.Button);
+            Assert.Equal(target.Top + shown.Button.Bounds.Height + SpacingStitched, OnScreen(PanelOf(shown.Popup)).Top);
         }
 
         [AvaloniaFact]
@@ -178,7 +224,7 @@ namespace CMiX.UI.Tests
             var shown = ShowOpen();
 
             var panel = OnScreen(PanelOf(shown.Popup));
-            var target = OnScreen(shown.Toggle);
+            var target = OnScreen(shown.Button);
             Assert.Equal(target.Left, panel.Left);
             Assert.Equal(target.Width, panel.Width);
         }
@@ -189,25 +235,24 @@ namespace CMiX.UI.Tests
             var shown = ShowOpen();
 
             Assert.Equal(PopupSide.Bottom, PopupAnchoring.GetJoinedSide(shown.Popup.Child!));
-            Assert.Contains(TogglePopup.DropdownClass, shown.Toggle.Classes);
-            Assert.DoesNotContain(TogglePopup.DropdownUpClass, shown.Toggle.Classes);
+            Assert.Contains(TogglePopup.DropdownClass, shown.Button.Classes);
+            Assert.DoesNotContain(TogglePopup.DropdownUpClass, shown.Button.Classes);
         }
 
         [AvaloniaFact]
         public void Open_WithNoRoomBelow_JoinsThePanelAboveTheToggle()
         {
-            var button = new ToggleButtonPopup
+            var toggle = new ToggleButtonPopup
             {
-                Caption = "Add",
+                Content = "Add",
                 PopupContent = new Border { Height = 200 },
                 Width = 300,
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Bottom,
                 Margin = new Thickness(100, 0, 0, 0)
             };
-            TestWindow.Show(button, 1200, 1280);
-            var toggle = button.FindControl<ToggleButton>("popupToggle")!;
-            var popup = button.GetLogicalDescendants().OfType<Popup>().Single();
+            TestWindow.Show(toggle, 1200, 1280);
+            var popup = toggle.GetLogicalDescendants().OfType<Popup>().Single();
 
             Open(toggle);
 
@@ -224,7 +269,7 @@ namespace CMiX.UI.Tests
         {
             var shown = ShowOpen(width: 320);
 
-            Assert.Same(shown.Toggle, TogglePopup.GetToggle(shown.Popup));
+            Assert.Same(shown.Button, TogglePopup.GetToggle(shown.Popup));
             Assert.Equal(320, PanelOf(shown.Popup).Bounds.Width);
         }
     }

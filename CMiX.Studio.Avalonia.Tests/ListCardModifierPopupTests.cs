@@ -5,6 +5,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -36,8 +37,8 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Show();
             Dispatcher.UIThread.RunJobs();
 
-            var toggle = manager.GetVisualDescendants().OfType<ToggleButtonPopup>().First(p => p.Name == "addToggle").FindControl<ToggleButton>("popupToggle")!;
-            var popup = manager.GetVisualDescendants().OfType<Popup>().First();
+            var toggle = manager.GetVisualDescendants().OfType<ToggleButtonPopup>().First(p => p.Name == "addToggle");
+            var popup = toggle.GetLogicalDescendants().OfType<Popup>().Single();
             toggle.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
             Assert.True(popup.IsOpen);

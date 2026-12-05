@@ -56,7 +56,7 @@ namespace CMiX.Studio.Avalonia.Views.Controls
         }
 
         // The add popup of the modifier panels stays open when the pointer goes away. A press outside it, a click on a modifier
-        // and the toggle close it (see TogglePopup.ClosesOnPointerAway). Set it to true for a panel that should close like the others.
+        // and the toggle close it (see PopupClose.ClosesOnPointerAway). Set it to true for a panel that should close like the others.
         public static readonly StyledProperty<bool> AddClosesOnPointerAwayProperty =
             AvaloniaProperty.Register<ListCardModifier, bool>(nameof(AddClosesOnPointerAway), false);
 

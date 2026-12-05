@@ -250,19 +250,6 @@ namespace CMiX.UI.Tests
         // Each popup chooses how it closes when the pointer goes away: ClosesOnPointerAway and PointerAwayDistance.
 
         [AvaloniaFact]
-        public void SetTheCloseOptions_APopup_SetsTheOptionsOfPopupClose()
-        {
-            var (_, _, popup) = Show(configure: p =>
-            {
-                TogglePopup.SetClosesOnPointerAway(p, false);
-                TogglePopup.SetPointerAwayDistance(p, 300);
-            });
-
-            Assert.False(PopupClose.GetClosesOnPointerAway(popup));
-            Assert.Equal(300, PopupClose.GetPointerAwayDistance(popup));
-        }
-
-        [AvaloniaFact]
         public void PointerAway_ByDefault_ClosesThePopup()
         {
             var (window, toggle, popup) = ShowOpen();
@@ -275,7 +262,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void PointerAway_WithoutClosesOnPointerAway_KeepsThePopupOpen()
         {
-            var (window, toggle, popup) = ShowOpen(configure: p => TogglePopup.SetClosesOnPointerAway(p, false));
+            var (window, toggle, popup) = ShowOpen(configure: p => PopupClose.SetClosesOnPointerAway(p, false));
 
             PointerInput.Move(window, PointerInput.Away(window, toggle, 600));
 
@@ -285,7 +272,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void PressOutside_WithoutClosesOnPointerAway_ClosesThePopup()
         {
-            var (window, toggle, popup) = ShowOpen(configure: p => TogglePopup.SetClosesOnPointerAway(p, false));
+            var (window, toggle, popup) = ShowOpen(configure: p => PopupClose.SetClosesOnPointerAway(p, false));
 
             PointerInput.Click(window, PointerInput.Away(window, toggle, 600));
 
@@ -295,7 +282,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void PointerAway_ABiggerDistance_KeepsThePopupOpenFartherAway()
         {
-            var (window, toggle, popup) = ShowOpen(configure: p => TogglePopup.SetPointerAwayDistance(p, 400));
+            var (window, toggle, popup) = ShowOpen(configure: p => PopupClose.SetPointerAwayDistance(p, 400));
 
             PointerInput.Move(window, PointerInput.Away(window, toggle, 300));
             Assert.True(popup.IsOpen);
@@ -309,7 +296,7 @@ namespace CMiX.UI.Tests
         {
             var (window, toggle, popup) = ShowOpen();
 
-            TogglePopup.SetClosesOnPointerAway(popup, false);
+            PopupClose.SetClosesOnPointerAway(popup, false);
             PointerInput.Move(window, PointerInput.Away(window, toggle, 600));
 
             Assert.True(popup.IsOpen);
@@ -329,7 +316,7 @@ namespace CMiX.UI.Tests
                 HorizontalAlignment = HorizontalAlignment.Left
             };
             var window = ShowInPanel(list);
-            var toggle = list.FindControl<ToggleButtonPopup>("addToggle")!.FindControl<ToggleButton>("popupToggle")!;
+            var toggle = list.FindControl<ToggleButtonPopup>("addToggle")!;
             Open(window, toggle);
 
             PointerInput.Move(window, PointerInput.Away(window, toggle, 600));
@@ -424,7 +411,7 @@ namespace CMiX.UI.Tests
             TestWindow.Show(list, 900, 500);
 
             var addPopup = list.FindControl<ToggleButtonPopup>("addToggle")!;
-            addPopup.FindControl<ToggleButton>("popupToggle")!.IsChecked = true;
+            addPopup.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
 
             var popup = addPopup.GetLogicalDescendants().OfType<Popup>().Single();

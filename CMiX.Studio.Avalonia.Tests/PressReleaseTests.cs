@@ -350,7 +350,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var run = new Button { Content = "Run", Command = new RelayCommand(() => runs++), Theme = rowTheme };
             var toggleButtonPopup = new ToggleButtonPopup
             {
-                Caption = "Add",
+                Content = "Add",
                 PopupContent = new StackPanel { Children = { other, run } },
                 Width = 200,
                 HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Left,
@@ -362,7 +362,7 @@ namespace CMiX.Studio.Avalonia.Tests
             return new Shown
             {
                 Window = window,
-                Opener = toggleButtonPopup.FindControl<ToggleButton>("popupToggle")!,
+                Opener = toggleButtonPopup,
                 IsOpen = () => popup.IsOpen,
                 Rows = () => new Control[] { run },
                 Picked = () => runs > 0,

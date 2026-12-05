@@ -449,7 +449,7 @@ namespace CMiX.UI.Tests
             var toggle = new ToggleButton { Content = "Open", Width = 120, HorizontalAlignment = HorizontalAlignment.Left };
             var popup = new Popup { Child = new Border { Background = Brushes.Gray, Padding = new Thickness(10), Child = box } };
             TogglePopup.SetToggle(popup, toggle);
-            TogglePopup.SetClosesOnPointerAway(popup, false);
+            PopupClose.SetClosesOnPointerAway(popup, false);
             var below = new Button { Content = "Below", Width = 200, Height = 40, Margin = new Thickness(600, 300, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
             var window = TestWindow.Show(new StackPanel { Children = { toggle, popup, below } }, 1200, 800);
             toggle.IsChecked = true;
