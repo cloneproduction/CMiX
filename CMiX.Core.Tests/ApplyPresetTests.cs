@@ -58,7 +58,7 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void ModelFor_KeepsTheNameTheVisibilityAndTheSoloOfTheFilter()
+        public void ModelFor_OfAPreset_KeepsTheNameTheVisibilityAndTheSoloOfTheFilter()
         {
             var manager = FilterListWithAMosaic(TestServiceProviderFactory.Create());
             var control = (Mosaic)manager.ManagerData.Items[0];
@@ -80,7 +80,7 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void ModelFor_GivesNewIdsToEveryValue()
+        public void ModelFor_OfAPreset_GivesNewIdsToEveryValue()
         {
             var manager = FilterListWithAMosaic(TestServiceProviderFactory.Create());
             var control = manager.ManagerData.Items[0];
@@ -149,7 +149,7 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void Of_IgnoresTheNameOfTheFilter()
+        public void Of_ARenamedFilter_GivesTheSameFingerprint()
         {
             var model = (MosaicModel)Dots.Model;
             var renamed = model with { PrefabService = new PrefabServiceModel { Name = new GenericValueModel<string>("My Mosaic") } };

@@ -104,7 +104,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [Fact]
-        public void For_SkipsAFileThatDoesNotParse()
+        public void For_AFileThatDoesNotParse_SkipsIt()
         {
             using var root = TempFolder.Create("presets");
             var provider = TestServiceProviderFactory.Create();
@@ -116,7 +116,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [Fact]
-        public void AddCMiXStudio_RegistersPresetFiles()
+        public void AddCMiXStudio_WithThePaths_RegistersPresetFiles()
         {
             var provider = TestServiceProviderFactory.Create();
 
