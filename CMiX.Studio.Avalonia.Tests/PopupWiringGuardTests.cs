@@ -328,7 +328,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [Fact]
-        public void Scan_EveryPopupInTheAxaml_IsOpenedWithTogglePopup()
+        public void Scan_AViewOutsideThemes_HasNoPopupWrittenByHand()
         {
             var violations = new List<string>();
             var fileCount = 0;
@@ -341,15 +341,14 @@ namespace CMiX.Studio.Avalonia.Tests
                 var text = Comment.Replace(File.ReadAllText(file), "");
 
                 foreach (Match match in Tag.Matches(text))
-                {
-                    if (!match.Groups[1].Value.Contains("TogglePopup.Toggle"))
-                        violations.Add($"{SourceTree.Relative(file)}: a Popup does not use TogglePopup.Toggle");
-                }
+                    violations.Add($"{SourceTree.Relative(file)}: a Popup is written by hand");
             }
 
-            // The views have no popup of their own: a toggle with a dropdown is a ToggleButtonPopup. The scan reads more than 150 files.
+            // The scan reads more than 150 files.
             Assert.True(fileCount >= 150, $"The scan read only {fileCount} files. The scan is broken.");
-            Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
+            Assert.True(violations.Count == 0,
+                "A toggle that opens a dropdown is a ToggleButtonPopup. Write no Popup in a view."
+                + Environment.NewLine + string.Join(Environment.NewLine, violations));
         }
     }
 }
