@@ -45,8 +45,8 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
         private readonly Func<TextBoxEditable?> _nameBox;
         private readonly Func<TargetPlace?> _target;
-        private readonly IReadOnlyList<RowMenuAdd> _adds;
-        private readonly AddMenuRow? _addRow;
+        private readonly IReadOnlyList<MenuItemAdd> _adds;
+        private readonly MenuItemAddPanel? _addRow;
         private readonly Func<string, KeyGesture?>? _gestureOf;
         private readonly ContextMenuTitled _builder;
         private readonly List<MenuItem> _towardsTheStart = new();
@@ -61,7 +61,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         private PanelAddHover? _hover;
 
         private PrefabRowMenu(Control row, string menuKey, Func<TextBoxEditable?> nameBox, Func<TargetPlace?> target,
-                              IReadOnlyList<RowMenuAdd> adds, Func<string>? title, AddMenuRow? addRow = null, Func<string, KeyGesture?>? gestureOf = null)
+                              IReadOnlyList<MenuItemAdd> adds, Func<string>? title, MenuItemAddPanel? addRow = null, Func<string, KeyGesture?>? gestureOf = null)
         {
             _nameBox = nameBox;
             _target = target;
@@ -88,9 +88,9 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
             var menuKey = kind.ToString().ToLowerInvariant();
             if (row.IsAttachedToVisualTree())
-                row.ContextMenu = new PrefabRowMenu(row, menuKey, nameBox, () => ListTarget(row), Array.Empty<RowMenuAdd>(), null).BuildFor(kind);
+                row.ContextMenu = new PrefabRowMenu(row, menuKey, nameBox, () => ListTarget(row), Array.Empty<MenuItemAdd>(), null).BuildFor(kind);
             else
-                row.AttachedToVisualTree += (_, _) => row.ContextMenu ??= new PrefabRowMenu(row, menuKey, nameBox, () => ListTarget(row), Array.Empty<RowMenuAdd>(), null).BuildFor(kind);
+                row.AttachedToVisualTree += (_, _) => row.ContextMenu ??= new PrefabRowMenu(row, menuKey, nameBox, () => ListTarget(row), Array.Empty<MenuItemAdd>(), null).BuildFor(kind);
         }
 
         // Gives a card of a ListCard the menu of the kind of the list, with the shortcuts of the window.
@@ -100,7 +100,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             if (kind == RowMenuKind.None || card.ContextMenu != null) return;
 
             var builder = new PrefabRowMenu(card, CardMenuKey, () => card.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault(), () => ListTarget(card),
-                                            Array.Empty<RowMenuAdd>(), null, gestureOf: command => ShortcutsOf(card)?[command]);
+                                            Array.Empty<MenuItemAdd>(), null, gestureOf: command => ShortcutsOf(card)?[command]);
             if (card.IsAttachedToVisualTree())
                 card.ContextMenu = builder.BuildFor(kind);
             else
@@ -147,8 +147,8 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         // Makes the menu of a row that is not in a list box, such as a row of the project tree. The target says which item
         // the menu acts on, and in which list it is. The adds are the rows at the top. The title is the first line of the menu.
         public static ContextMenu Create(Control row, RowMenuKind kind, Func<TargetPlace?> target,
-                                         IReadOnlyList<RowMenuAdd> adds, Func<string> title, Func<TextBoxEditable?>? nameBox = null,
-                                         AddMenuRow? addRow = null, Func<string, KeyGesture?>? gestureOf = null)
+                                         IReadOnlyList<MenuItemAdd> adds, Func<string> title, Func<TextBoxEditable?>? nameBox = null,
+                                         MenuItemAddPanel? addRow = null, Func<string, KeyGesture?>? gestureOf = null)
         {
             nameBox ??= () => row.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault();
             var builder = new PrefabRowMenu(row, TreeMenuKey, nameBox, target, adds, title, addRow, gestureOf);
@@ -198,7 +198,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         }
 
         // A row that adds one thing. Posted so the popup closes before the bound list changes.
-        private void Add(RowMenuAdd add) =>
+        private void Add(MenuItemAdd add) =>
             Iconed(_builder.Action(add.Id, add.Header, () => Dispatcher.UIThread.Post(() => add.Execute?.Invoke())), "Add");
 
         // The Add row opens the Add panel beside the menu. The pointer resting on the row, a click, Enter and the Right key open it.

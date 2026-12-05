@@ -9,7 +9,7 @@ using CMiX.UI.Menus;
 
 namespace CMiX.Studio.Avalonia.Views.Menus
 {
-    // The Add row of a menu. It opens the Add panel beside the menu with the groups of Groups. One panel serves many menus.
+    // The Add entry of a context menu. It opens the Add panel beside the menu with the groups of Groups. One panel serves many menus.
     // Primary is true when the menu opens on the Add row (see MenuAnchor), false when the row is more often duplicated or renamed.
-    public sealed record AddMenuRow(PanelAdd Panel, Func<IReadOnlyList<TreeAddGroup>> Groups, bool Primary);
+    public sealed record MenuItemAddPanel(PanelAdd Panel, Func<IReadOnlyList<TreeAddGroup>> Groups, bool Primary);
 }

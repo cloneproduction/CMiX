@@ -7,7 +7,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Views.Menus
 {
-    // A row that adds one thing, at the top of the menu of a row (see PrefabRowMenu).
+    // An entry that adds one thing, at the top of the context menu of a row of the tree (see PrefabRowMenu).
     // The id has the prefix of the menu, such as "row.add-composition".
-    public sealed record RowMenuAdd(string Id, string Header, Action? Execute = null);
+    public sealed record MenuItemAdd(string Id, string Header, Action? Execute = null);
 }
