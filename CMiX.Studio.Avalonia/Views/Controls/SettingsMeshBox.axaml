@@ -1,9 +1,0 @@
-﻿<UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.Controls.SettingsMeshBox"
-    xmlns="https://github.com/avaloniaui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls">
-
-    <Controls:ScaleOffset />
-
-</UserControl>

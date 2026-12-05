@@ -1,11 +1,11 @@
 ﻿<UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.Controls.SettingsMeshSphere"
+    x:Class="CMiX.Studio.Avalonia.Views.Controls.Mesh.SettingsMeshSphere"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls">
+    xmlns:Mesh="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Mesh">
 
-    <Controls:FrameMeshShape>
+    <Mesh:FrameMeshShape>
 
         <ui:DragValue
             Caption="Radius"
@@ -13,6 +13,6 @@
             Value="{Binding Value}"
             ResetCommand="{Binding ResetCommand}" />
 
-    </Controls:FrameMeshShape>
+    </Mesh:FrameMeshShape>
 
 </UserControl>

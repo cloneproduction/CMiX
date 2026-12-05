@@ -3,11 +3,11 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Controls
+namespace CMiX.Studio.Avalonia.Views.Controls.Mesh
 {
-    public partial class SettingsMeshPlane : UserControl
+    public partial class SettingsMeshSphere : UserControl
     {
-        public SettingsMeshPlane()
+        public SettingsMeshSphere()
         {
             InitializeComponent();
         }
