@@ -15,6 +15,7 @@ using Avalonia.VisualTree;
 using CMiX.UI.ColorMath;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups;
+using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Placement;
 using CMiX.UI.Tests.Support;
 using Xunit;

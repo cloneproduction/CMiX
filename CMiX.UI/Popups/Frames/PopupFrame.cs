@@ -7,7 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using CMiX.UI.Popups.Placement;
 
-namespace CMiX.UI.Popups
+namespace CMiX.UI.Popups.Frames
 {
     // Holds a menu or a popup of rows: the popup padding, a Tab loop, and a tip that PopupAnchoring places.
     public class PopupFrame : ContentControl

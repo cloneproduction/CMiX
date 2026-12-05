@@ -18,6 +18,7 @@ using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.UI.Popups;
+using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Placement;
 using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;

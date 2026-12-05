@@ -7,7 +7,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using CMiX.UI.Popups.Placement;
 
-namespace CMiX.UI.Popups
+namespace CMiX.UI.Popups.Frames
 {
     // The small tip of a card (a tooltip or a panel) that points at the anchor. It sits on one edge of the card and can be on any of the four.
     // It is a triangle with a border on its two slanted sides. Its base goes one pixel into the card, so the tip breaks the border

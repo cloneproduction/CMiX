@@ -19,6 +19,7 @@ using CMiX.Studio.Avalonia.Views.Controls.Tree;
 using CMiX.Studio.Avalonia.Views.Panels;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Popups;
+using CMiX.UI.Popups.Frames;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Entity = CMiX.Core.Compositing.Entity;

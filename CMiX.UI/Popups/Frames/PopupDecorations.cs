@@ -11,7 +11,7 @@ using CMiX.UI.Menus;
 using CMiX.UI.Popups.Placement;
 using CMiX.UI.Themes;
 
-namespace CMiX.UI.Popups
+namespace CMiX.UI.Popups.Frames
 {
     // Gives the child of a placed popup its width, its title and its tip. The options are the popup, the flyout or the context menu.
     internal static class PopupDecorations

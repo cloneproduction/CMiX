@@ -10,6 +10,7 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using CMiX.UI.Drag;
+using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Placement;
 using CMiX.UI.VisualTree;
 

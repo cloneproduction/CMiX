@@ -7,6 +7,7 @@ using Avalonia.VisualTree;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups;
+using CMiX.UI.Popups.Frames;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;

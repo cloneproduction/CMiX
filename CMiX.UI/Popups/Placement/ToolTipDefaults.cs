@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
+using CMiX.UI.Popups.Frames;
 
 namespace CMiX.UI.Popups.Placement
 {

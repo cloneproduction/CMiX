@@ -4,6 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using CMiX.UI.Popups;
+using CMiX.UI.Popups.Frames;
 
 namespace CMiX.UI.Controls.Buttons
 {

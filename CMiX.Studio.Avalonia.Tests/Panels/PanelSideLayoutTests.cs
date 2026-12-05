@@ -15,6 +15,7 @@ using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups;
+using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Placement;
 using CMiX.UI.Themes;
 using Xunit;

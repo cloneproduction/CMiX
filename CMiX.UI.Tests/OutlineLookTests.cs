@@ -14,6 +14,7 @@ using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Popups;
+using CMiX.UI.Popups.Frames;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

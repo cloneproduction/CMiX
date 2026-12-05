@@ -4,7 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 
-namespace CMiX.UI.Popups
+namespace CMiX.UI.Popups.Frames
 {
     // Draws a popup: the room for the tip, the fill, the outline, the corners and the title row.
     public class PopupSurface : ContentControl

@@ -25,6 +25,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups;
+using CMiX.UI.Popups.Frames;
 using Color = Avalonia.Media.Color;
 using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;

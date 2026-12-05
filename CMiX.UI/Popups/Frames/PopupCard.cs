@@ -7,7 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using CMiX.UI.Popups.Placement;
 
-namespace CMiX.UI.Popups
+namespace CMiX.UI.Popups.Frames
 {
     // Holds a tooltip or a panel of text: its own padding and colours, and a tip in the colour of the card.
     public class PopupCard : ContentControl

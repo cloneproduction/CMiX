@@ -19,6 +19,7 @@ using CMiX.UI.Controls.Parts;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Panels;
 using CMiX.UI.Popups;
+using CMiX.UI.Popups.Frames;
 using CMiX.UI.Rows;
 
 namespace CMiX.UI.Gallery

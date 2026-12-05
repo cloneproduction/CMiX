@@ -8,6 +8,7 @@ using CMiX.UI.Controls.ColorRamp;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Vectors;
 using CMiX.UI.Popups;
+using CMiX.UI.Popups.Frames;
 using CMiX.UI.Tests.Support;
 using CMiX.UI.Values;
 using CommunityToolkit.Mvvm.ComponentModel;

@@ -476,7 +476,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             };
 
             foreach (var (name, shortcut) in expected)
-                Assert.Equal(shortcut, Assert.IsType<CMiX.UI.Popups.TipContent>(ToolTip.GetTip(screen.ButtonOf(name))).Shortcut);
+                Assert.Equal(shortcut, Assert.IsType<CMiX.UI.Popups.Frames.TipContent>(ToolTip.GetTip(screen.ButtonOf(name))).Shortcut);
         }
 
         [AvaloniaFact]
@@ -486,7 +486,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
             screen.Scene.Tree.Shortcuts.Set("List.Add", new KeyGesture(Key.N, KeyModifiers.Control | KeyModifiers.Shift));
 
-            Assert.Equal("Ctrl+Shift+N", Assert.IsType<CMiX.UI.Popups.TipContent>(ToolTip.GetTip(screen.ButtonOf("addButton"))).Shortcut);
+            Assert.Equal("Ctrl+Shift+N", Assert.IsType<CMiX.UI.Popups.Frames.TipContent>(ToolTip.GetTip(screen.ButtonOf("addButton"))).Shortcut);
         }
 
         [AvaloniaFact]
@@ -533,7 +533,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Dispatcher.UIThread.RunJobs();
 
             var button = screen.ButtonOf("duplicateButton");
-            var tip = Assert.IsType<CMiX.UI.Popups.TipContent>(ToolTip.GetTip(button));
+            var tip = Assert.IsType<CMiX.UI.Popups.Frames.TipContent>(ToolTip.GetTip(button));
 
             Assert.False(button.IsEffectivelyEnabled);
             Assert.Equal("Select a row to duplicate.", tip.Reason);
@@ -550,7 +550,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             screen.Scene.Tree.SelectedNode = screen.Scene.LayerNodeOfA(0);
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Null(Assert.IsType<CMiX.UI.Popups.TipContent>(ToolTip.GetTip(screen.ButtonOf("duplicateButton"))).Reason);
+            Assert.Null(Assert.IsType<CMiX.UI.Popups.Frames.TipContent>(ToolTip.GetTip(screen.ButtonOf("duplicateButton"))).Reason);
         }
     }
 }

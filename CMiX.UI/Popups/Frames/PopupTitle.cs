@@ -5,7 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using CMiX.UI.Themes;
 
-namespace CMiX.UI.Popups
+namespace CMiX.UI.Popups.Frames
 {
     // The title row of a popup: a quiet name and a line above the content. No text, no title row.
     // Set it on PopupFrame, DropdownFrame or PopupCard. A host whose template holds a frame gives its own Text to the frame,
