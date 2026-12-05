@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.IO;
-using CMiX.Core.Assets;
 using CMiX.Core.Networking;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Editing;
@@ -46,7 +45,6 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
             services.AddSingleton<IUnsavedChangesPrompt, UnsavedChangesPrompt>();
             services.AddSingleton<IMoveBlockedNotice, MoveBlockedNotice>();
             services.AddSingleton<IMessageNotice, MessageNotice>();
-            services.AddSingleton<PathDropRules>();
             services.AddSingleton<Views.Windows.WindowContext>();
             services.AddSingleton<ProjectTree>();
             services.AddSingleton<PanelFocusCycle>();

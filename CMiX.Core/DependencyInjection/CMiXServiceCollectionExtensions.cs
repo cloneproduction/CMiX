@@ -41,6 +41,7 @@ namespace CMiX.Core.DependencyInjection
             services.AddSingleton<ControlRepository>();
             services.AddSingleton<VisibilityProcessor>();
             services.AddSingleton<SoloRules>();
+            services.AddSingleton<PathDropRules>();
             services.AddSingleton<UpdateOrderProcessor>();
             services.AddSingleton<VisibleItemsProcessor>();
             services.AddSingleton<RenderListProcessor>();
