@@ -407,7 +407,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_TheAddPanelOfAListCard_IsAsWideAsItsAddToggle()
+        public void Open_TheAddPanelOfAListCard_HasTheWidthOfItsContent()
         {
             var list = new ListCard { AddCaption = "Add", AddContent = new TextBlock { Text = "Short" }, Width = 400, HorizontalAlignment = HorizontalAlignment.Left };
             TestWindow.Show(list, 900, 500);
@@ -417,7 +417,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             var popup = addPopup.GetLogicalDescendants().OfType<Popup>().Single();
-            Assert.Equal(400, PanelWidth(popup));
+            Assert.Equal(Tokens.Get<double>("PopupMinWidth"), PanelWidth(popup));
         }
 
         // A value in edit mode keeps the popup open. A press outside ends the edit and the popup stays open.

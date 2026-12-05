@@ -39,6 +39,8 @@
                 <ui:ToggleButtonPopup
                     x:Name="addToggle"
                     Content="{Binding AddCaption, ElementName=listCard}"
+                    ui:PopupAnchoring.Place="UnderCursor"
+                    ui:PopupTitle.Text="{Binding AddCaption, ElementName=listCard}"
                     IconKey="{Binding AddIconKey, ElementName=listCard}"
                     IconBrush="{Binding AddIconBrush, ElementName=listCard}"
                     ui:PopupClose.ClosesOnPointerAway="{Binding AddClosesOnPointerAway, ElementName=listCard}"

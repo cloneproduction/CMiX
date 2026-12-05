@@ -1,5 +1,7 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
@@ -55,6 +57,104 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             PointerInput.Click((Window)TopLevel.GetTopLevel(section)!, entry, MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
+        }
+
+        // The headless mouse of the window presses the middle of the add toggle and releases it there.
+        private static Point PressTheAddToggle(SectionEntityModifiers section, ToggleButton add)
+        {
+            var window = (Window)TopLevel.GetTopLevel(section)!;
+            var press = PointerInput.CenterOf(window, add);
+            window.MouseMove(press);
+            window.MouseDown(press, MouseButton.Left);
+            window.Settle();
+            window.MouseUp(press, MouseButton.Left);
+            window.Settle();
+            return press;
+        }
+
+        private static Border CardOf(Popup popup) =>
+            popup.Child!.GetVisualDescendants().OfType<Border>().First(part => part.Name == "PART_Surface");
+
+        private static Rect RectIn(Window window, Control control) =>
+            new(window.PointToClient(control.PointToScreen(default)), control.Bounds.Size);
+
+        private static Thickness Token(string key) => (Thickness)Application.Current!.FindResource(key)!;
+
+        [AvaloniaFact]
+        public void Press_TheAddToggle_OpensTheAddMenuAtThePress()
+        {
+            var (_, section, add, popup) = Show();
+
+            var press = PressTheAddToggle(section, add);
+
+            Assert.True(popup.IsOpen);
+            Assert.True(RectIn((Window)TopLevel.GetTopLevel(section)!, CardOf(popup)).Contains(press));
+        }
+
+        [AvaloniaFact]
+        public void Press_TheAddToggle_ShowsNoFrameWiderThanTheAddMenu()
+        {
+            var (_, section, add, popup) = Show();
+
+            PressTheAddToggle(section, add);
+
+            var menu = popup.Child!.GetVisualDescendants().OfType<PanelAddTypes>().Single().List;
+            var padding = Token("PaddingPopup");
+            var outline = Token("OutlineThickness");
+            Assert.Equal((double)Application.Current!.FindResource("AddPanelWidth")!, menu.Bounds.Width);
+            Assert.Equal(menu.Bounds.Width + padding.Left + padding.Right + outline.Left + outline.Right, CardOf(popup).Bounds.Width);
+        }
+
+        [AvaloniaFact]
+        public void Press_TheAddToggle_ShowsTheCaptionAsTheTitle()
+        {
+            var (_, section, add, popup) = Show();
+
+            PressTheAddToggle(section, add);
+
+            var title = popup.Child!.GetVisualDescendants().OfType<TextBlock>().Single(part => part.Name == "PART_TitleText");
+            Assert.True(title.IsEffectivelyVisible);
+            Assert.Equal("Add Modifier", title.Text);
+        }
+
+        [AvaloniaFact]
+        public void Click_AnEntryOfTheAddMenuOpenedByAPress_AddsItAndClosesTheMenu()
+        {
+            var (entity, section, add, popup) = Show();
+            PressTheAddToggle(section, add);
+
+            PopupMouse.ClickEntry(EntriesOf(popup).First());
+
+            Assert.Single(entity.ModifierManager.ManagerData.Items);
+            Assert.False(popup.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void Press_OutsideTheAddMenuOpenedByAPress_ClosesIt()
+        {
+            var (_, section, add, popup) = Show();
+            PressTheAddToggle(section, add);
+            var window = (Window)TopLevel.GetTopLevel(section)!;
+            var outside = new Point(5, window.Bounds.Height - 5);
+
+            window.Click(outside);
+
+            Assert.False(popup.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void Press_TheAddToggleBesideTheOpenMenu_ClosesIt()
+        {
+            var (_, section, add, popup) = Show();
+            PressTheAddToggle(section, add);
+            var window = (Window)TopLevel.GetTopLevel(section)!;
+            var beside = window.PointToClient(add.PointToScreen(new Point(add.Bounds.Height / 2, add.Bounds.Height / 2)));
+            Assert.False(RectIn(window, CardOf(popup)).Contains(beside));
+
+            window.Click(beside);
+
+            Assert.False(popup.IsOpen);
+            Assert.False(add.IsChecked);
         }
 
         [AvaloniaFact]
