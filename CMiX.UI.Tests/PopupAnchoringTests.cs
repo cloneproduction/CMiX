@@ -49,10 +49,10 @@ namespace CMiX.UI.Tests
             return (new Rect(at, border.Bounds.Size), border);
         }
 
-        private static PopupAnchoring UseOnTip(Button button, PopupSide side)
+        private static ToolTipAnchoring UseOnTip(Button button, PopupSide side)
         {
             ToolTip.SetTip(button, "A tip");
-            var anchoring = PopupAnchoring.Use(button);
+            var anchoring = ToolTipAnchoring.Use(button);
             anchoring.Side = side;
             anchoring.Bounds = WindowBounds;
             return anchoring;
@@ -62,7 +62,7 @@ namespace CMiX.UI.Tests
         public void Use_AControl_GivesItsTooltipTheCustomPlacement()
         {
             var button = new Button();
-            var anchoring = PopupAnchoring.Use(button);
+            var anchoring = ToolTipAnchoring.Use(button);
 
             Assert.Equal(PlacementMode.Custom, ToolTip.GetPlacement(button));
             Assert.NotNull(ToolTip.GetCustomPopupPlacementCallback(button));

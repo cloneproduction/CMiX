@@ -64,7 +64,7 @@ namespace CMiX.UI.Popups.Placement
         }
 
         // The place of the tooltip of a control, or null when the control has none. A test reads it.
-        internal static PopupAnchoring? AnchoringOf(Control control) => followers.TryGetValue(control, out var follower) ? follower.Anchoring : null;
+        internal static ToolTipAnchoring? AnchoringOf(Control control) => followers.TryGetValue(control, out var follower) ? follower.Anchoring : null;
 
         // Makes the tooltip of a control follow the rule, once. A control with its own placement keeps it.
         public static void Place(Control control)
@@ -79,14 +79,14 @@ namespace CMiX.UI.Popups.Placement
         private sealed class Follower
         {
             private readonly Control control;
-            private readonly PopupAnchoring anchoring;
+            private readonly ToolTipAnchoring anchoring;
 
-            public PopupAnchoring Anchoring => anchoring;
+            public ToolTipAnchoring Anchoring => anchoring;
 
             public Follower(Control control)
             {
                 this.control = control;
-                anchoring = PopupAnchoring.Use(control);
+                anchoring = ToolTipAnchoring.Use(control);
                 anchoring.Gap = Gap;
                 anchoring.AlignOffset = PointerAlign;
                 anchoring.Placed += result => ToolTipCard.SetResult(control, result);

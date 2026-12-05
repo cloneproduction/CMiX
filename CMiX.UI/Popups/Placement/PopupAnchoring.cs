@@ -18,57 +18,19 @@ using PositionerAnchor = Avalonia.Controls.Primitives.PopupPositioning.PopupAnch
 
 namespace CMiX.UI.Popups.Placement
 {
-    // Puts a tooltip, a popup or a context menu where PopupPlacement says (the rule is in docs/DEVELOPMENT.md).
+    // Puts a popup or a context menu where PopupPlacement says (the rule is in docs/DEVELOPMENT.md). ToolTipAnchoring places a tooltip.
     public sealed class PopupAnchoring
     {
-        // The side of the anchor where the card goes, before a flip.
-        public PopupSide Side { get; set; } = PopupSide.Bottom;
-
-        public double Gap { get; set; } = 8;
-
         public double Margin { get; set; } = 8;
 
-        // The point on the anchor that the card and its tip follow, in the coordinates of the window. See PlacementRequest.Along.
-        public double? Along { get; set; }
-
-        // The distance from the start of the card to the point that lines up with Along. See PlacementRequest.AlignOffset.
-        public double? AlignOffset { get; set; }
-
-        // The room around the card inside the popup. A tooltip and a panel use the shadow room of the popup frame.
+        // The room around the card inside the popup. A panel uses the shadow room of the popup frame.
         public Thickness Shadow { get; set; } = PopupFrame.ShadowMargin;
 
-        // The anchor, in the coordinates of the window. When it is null, the anchor is the control that the popup belongs to.
-        public Rect? Anchor { get; set; }
-
-        // The room that the card may use, in the coordinates of the window. When it is null, it is the working area of the screen
-        // of the control.
-        public Rect? Bounds { get; set; }
-
-        // The last result. It is null before the popup is placed.
-        public PlacementResult? Last
-        {
-            get
-            {
-                if (session != null)
-                    return session.Last;
-
-                return lastOfToolTip;
-            }
-        }
+        // The last result. It is null while the popup is closed.
+        public PlacementResult? Last => session?.Last;
 
         // Raised each time the popup is placed, so the card can move its tip.
         public event Action<PlacementResult>? Placed;
-
-        // Makes a tooltip of a control use a new rule.
-        public static PopupAnchoring Use(Control control) => UseWith(control, new PopupAnchoring());
-
-        // Makes a tooltip of a control use this rule.
-        public static PopupAnchoring UseWith(Control control, PopupAnchoring anchoring)
-        {
-            ToolTip.SetPlacement(control, PlacementMode.Custom);
-            ToolTip.SetCustomPopupPlacementCallback(control, anchoring.Place);
-            return anchoring;
-        }
 
         // The rectangle of a control in the coordinates of its window. It is empty when the control is not in a window.
         public static Rect RectOf(Visual visual)
@@ -97,27 +59,10 @@ namespace CMiX.UI.Popups.Placement
             return new Rect(top.ClientSize);
         }
 
-        private void Place(CustomPopupPlacement placement)
+        // The popup starts the shadow room before the card. The rectangle is one point, and the popup hangs from it to the bottom right.
+        internal static void PutAt(CustomPopupPlacement placement, PlacementResult result, Thickness shadow)
         {
-            if (placement.Target is not Visual target)
-                return;
-
-            var anchor = Anchor ?? RectOf(target);
-            var bounds = Bounds ?? WorkingAreaOf(target);
-            var card = new Size(
-                Math.Max(0, placement.PopupSize.Width - Shadow.Left - Shadow.Right),
-                Math.Max(0, placement.PopupSize.Height - Shadow.Top - Shadow.Bottom));
-
-            var result = PopupPlacement.Place(new PlacementRequest(anchor, card, bounds, Side, Gap, Margin, Along, AlignOffset));
-            PutAt(placement, result);
-            lastOfToolTip = result;
-            Placed?.Invoke(result);
-        }
-
-        // The popup starts Shadow before the card. The rectangle is one point, and the popup hangs from it to the bottom right.
-        private void PutAt(CustomPopupPlacement placement, PlacementResult result)
-        {
-            var corner = new Point(result.Position.X - Shadow.Left, result.Position.Y - Shadow.Top);
+            var corner = new Point(result.Position.X - shadow.Left, result.Position.Y - shadow.Top);
             placement.AnchorRectangle = new Rect(corner, new Size(1, 1));
             placement.Anchor = PositionerAnchor.TopLeft;
             placement.Gravity = PopupGravity.BottomRight;
@@ -161,16 +106,13 @@ namespace CMiX.UI.Popups.Placement
         private readonly PopupPlace place;
         private readonly PopupAnchor? anchor;
 
-        // The host of the popup. It is null for the rule of a tooltip.
-        private readonly PopupSource? source;
+        private readonly PopupSource source;
 
         // The open popup. It is null while the popup is closed.
         private PopupSession? session;
 
         // The button that has OpensUnderCursor from this rule, or null.
         private Button? opensUnderCursor;
-
-        private PlacementResult? lastOfToolTip;
 
         static PopupAnchoring()
         {
@@ -180,10 +122,6 @@ namespace CMiX.UI.Popups.Placement
             InputElement.PointerPressedEvent.AddClassHandler<Button>(OnButtonPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
             InputElement.PointerReleasedEvent.AddClassHandler<Button>((button, _) => button.ClearValue(PressPointProperty),
                 RoutingStrategies.Tunnel, handledEventsToo: true);
-        }
-
-        public PopupAnchoring()
-        {
         }
 
         private PopupAnchoring(PopupPlace place, PopupAnchor? anchor, PopupSource source)
@@ -273,9 +211,10 @@ namespace CMiX.UI.Popups.Placement
         // the host has no such rule.
         private static PopupSource? Release(AvaloniaObject host)
         {
-            if (!placed.TryGetValue(host, out var old) || old.source is not { } source)
+            if (!placed.TryGetValue(host, out var old))
                 return null;
 
+            var source = old.source;
             source.Opened -= old.OnOpened;
             source.Closed -= old.OnClosed;
             old.opensUnderCursor?.ClearValue(OpensUnderCursorProperty);
@@ -287,12 +226,12 @@ namespace CMiX.UI.Popups.Placement
         // The anchor, the bounds and the gap are read once, when the popup opens.
         private void PlaceAtThePlace(CustomPopupPlacement placement)
         {
-            if (placement.Target is not Control target || source == null)
+            if (placement.Target is not Control target)
                 return;
 
             session ??= PopupSession.Open(source, place, anchor ?? AnchorAtTarget(target), target, Margin, Shadow);
             var result = session.Place(placement.PopupSize);
-            PutAt(placement, result);
+            PutAt(placement, result, Shadow);
             Placed?.Invoke(result);
         }
 
