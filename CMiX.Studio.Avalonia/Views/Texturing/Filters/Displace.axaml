@@ -18,7 +18,7 @@
         ItemsSource="{Binding ControlRepository.Textures}">
 
         <Lists:SelectorPrefab.AddContent>
-          <ui:ToggleButtonPopup Content="New Control Texture">
+          <ui:ToggleButtonPopup Content="New Control Texture" ui:PopupAnchoring.Place="UnderCursor" ui:PopupTitle.Text="New Control Texture">
             <ui:ToggleButtonPopup.PopupContent>
               <Panels:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
             </ui:ToggleButtonPopup.PopupContent>

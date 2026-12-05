@@ -275,6 +275,44 @@ namespace CMiX.Studio.Avalonia.Tests
                 + Environment.NewLine + string.Join(Environment.NewLine, wrong));
         }
 
+        // Each ToggleButtonPopup that holds a PanelAddTypes. Its tag must set the place UnderCursor.
+        private static Scan AddMenuTogglesWithoutTheCursorPlace()
+        {
+            var scan = new Scan();
+            var toggleTag = new Regex(@"<((?:\w+:)?ToggleButtonPopup)(?![.\w])((?:""[^""]*""|[^>""])*)(?<!/)>");
+            var underCursor = new Regex(@"(?<![\w.])(?:\w+:)?PopupAnchoring\.Place\s*=\s*""UnderCursor""");
+
+            foreach (var file in SourceTree.AxamlFiles())
+            {
+                var text = WithoutComments(File.ReadAllText(file));
+
+                foreach (Match match in toggleTag.Matches(text))
+                {
+                    var end = text.IndexOf("</" + match.Groups[1].Value + ">", match.Index, StringComparison.Ordinal);
+                    if (end < 0 || !text[match.Index..end].Contains("PanelAddTypes", StringComparison.Ordinal))
+                        continue;
+
+                    scan.Count++;
+                    if (!underCursor.IsMatch(match.Groups[2].Value))
+                        scan.Findings.Add((Relative(file), Normalized(match.Groups[2].Value)));
+                }
+            }
+
+            return scan;
+        }
+
+        [Fact]
+        public void Scan_EveryToggleOfAnAddMenu_OpensUnderCursor()
+        {
+            var scan = AddMenuTogglesWithoutTheCursorPlace();
+
+            // Five toggles hold a PanelAddTypes: PanelMainTabs, TextureSlot, Mesh (two) and Displace.
+            Assert.True(scan.Count >= 5, $"The scan found only {scan.Count} add menu toggles. The scan is broken.");
+            Assert.True(scan.Findings.Count == 0,
+                "Set ui:PopupAnchoring.Place=\"UnderCursor\" and ui:PopupTitle.Text on the toggle of an add menu:"
+                + Environment.NewLine + string.Join(Environment.NewLine, scan.Findings.Select(f => $"{f.Text} in {f.File}")));
+        }
+
         [Fact]
         public void Scan_NewPopupsInCSharp_AreOnlyInTheSharedParts()
         {

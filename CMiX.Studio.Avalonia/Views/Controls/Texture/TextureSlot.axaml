@@ -21,7 +21,7 @@
         </i:Interaction.Behaviors>
 
         <Lists:ListPrefabSlot.AddContent>
-            <ui:ToggleButtonPopup Content="Add Texture">
+            <ui:ToggleButtonPopup Content="Add Texture" ui:PopupAnchoring.Place="UnderCursor" ui:PopupTitle.Text="Add Texture">
                 <ui:ToggleButtonPopup.PopupContent>
                     <Panels:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
                 </ui:ToggleButtonPopup.PopupContent>
