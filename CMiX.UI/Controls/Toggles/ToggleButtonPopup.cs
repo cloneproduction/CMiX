@@ -8,7 +8,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
-using CMiX.UI.Popups;
+using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
 using CMiX.UI.VisualTree;
 using CMiX.UI.Wheel;

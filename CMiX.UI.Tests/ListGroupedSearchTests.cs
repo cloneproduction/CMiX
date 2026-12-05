@@ -10,7 +10,7 @@ using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Controls.Toggles;
-using CMiX.UI.Popups;
+using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
 using CMiX.UI.Tests.Support;
 using Xunit;

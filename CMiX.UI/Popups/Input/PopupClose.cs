@@ -16,7 +16,7 @@ using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
-namespace CMiX.UI.Popups
+namespace CMiX.UI.Popups.Input
 {
     // Holds the close rule of a popup that PopupAnchoring places (the rule is in docs/DEVELOPMENT.md).
     public static class PopupClose

@@ -12,7 +12,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using CMiX.UI.VisualTree;
 
-namespace CMiX.UI.Popups
+namespace CMiX.UI.Popups.Input
 {
     // Makes a press outside the open popups only end them (the rule is in docs/DEVELOPMENT.md). Install it once for the application.
     public static class OutsideClick

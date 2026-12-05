@@ -8,7 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Threading;
-using CMiX.UI.Popups;
+using CMiX.UI.Popups.Input;
 using CMiX.UI.Themes;
 
 namespace CMiX.UI.Controls.Pickers

@@ -8,7 +8,6 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Lists;
 using CMiX.Studio.Avalonia.Views.Menus;
-using CMiX.UI.Popups;
 using CMiX.UI.Popups.Frames;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

@@ -7,7 +7,7 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.Studio.Avalonia.Views.Panels;
-using CMiX.UI.Popups;
+using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
 
 namespace CMiX.Studio.Avalonia.Views.Controls.Tree

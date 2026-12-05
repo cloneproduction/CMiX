@@ -16,7 +16,6 @@ using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views.Lists;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Texts;
-using CMiX.UI.Popups;
 using CMiX.UI.Popups.Frames;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

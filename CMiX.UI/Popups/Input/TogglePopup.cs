@@ -9,7 +9,7 @@ using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Placement;
 
-namespace CMiX.UI.Popups
+namespace CMiX.UI.Popups.Input
 {
     // Keeps a Popup open while its ToggleButton is checked, at the place UnderButton. ToggleButtonPopup is the ready-made pair.
     public static class TogglePopup

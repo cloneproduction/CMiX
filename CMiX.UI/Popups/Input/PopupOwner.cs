@@ -9,7 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.LogicalTree;
 
-namespace CMiX.UI.Popups
+namespace CMiX.UI.Popups.Input
 {
     // Gives a control the pseudo class :popup-open while a popup of the control is open. Set it on the control:
     //     <UserControl ui:PopupOwner.IsEnabled="True">

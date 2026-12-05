@@ -8,7 +8,7 @@ using Avalonia.Controls.Primitives;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Placement;
 
-namespace CMiX.UI.Popups
+namespace CMiX.UI.Popups.Input
 {
     // Builds and opens a popup of rows beside the row that opens it, as the submenu of a context menu.
     // The owner adds the popup to its logical and visual children, as ToggleButtonPopup does.

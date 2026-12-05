@@ -19,7 +19,7 @@ using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Menus;
 using CMiX.UI.Modes;
-using CMiX.UI.Popups;
+using CMiX.UI.Popups.Input;
 
 namespace CMiX.Studio.Avalonia.Views.Menus
 {

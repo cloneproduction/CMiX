@@ -3,7 +3,6 @@
 
 using Avalonia.Markup.Xaml;
 using Avalonia.Styling;
-using CMiX.UI.Popups;
 using CMiX.UI.Popups.Placement;
 
 namespace CMiX.UI.Themes

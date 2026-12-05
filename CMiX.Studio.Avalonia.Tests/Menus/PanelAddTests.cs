@@ -16,7 +16,6 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.UI.Menus;
-using CMiX.UI.Popups;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Placement;
 using Xunit;

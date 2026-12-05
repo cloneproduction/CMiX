@@ -6,7 +6,6 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
-using CMiX.UI.Popups;
 using CMiX.UI.Popups.Frames;
 
 namespace CMiX.UI.Menus

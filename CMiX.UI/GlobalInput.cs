@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.UI.Modes;
-using CMiX.UI.Popups;
+using CMiX.UI.Popups.Input;
 
 namespace CMiX.UI
 {

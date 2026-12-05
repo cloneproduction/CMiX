@@ -8,7 +8,6 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Layout;
 using CMiX.UI.Controls.Choices;
-using CMiX.UI.Popups;
 using CMiX.UI.Popups.Placement;
 using CMiX.UI.Search;
 using CMiX.UI.Tests.Support;

@@ -8,7 +8,7 @@ using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.UI.Controls.Collection;
-using CMiX.UI.Popups;
+using CMiX.UI.Popups.Input;
 using CMiX.UI.VisualTree;
 
 namespace CMiX.Studio.Avalonia.Views.Controls.Layer

@@ -25,9 +25,9 @@ namespace CMiX.UI.Tests
         {
             ("CMiX.UI/Modes/PressEndsMode.cs", "if (properties.IsRightButtonPressed)", "this is the rule: a right press cancels the mode"),
             ("CMiX.UI/Modes/PressEndsMode.cs", "PointerUpdateKind != PointerUpdateKind.RightButtonPressed", "the rule while the left button is held: Avalonia raises that right press as a move"),
-            ("CMiX.UI/Popups/OutsideClick.cs", "if (e.GetCurrentPoint(root).Properties.IsRightButtonPressed)", "a press outside a popup ends the modes in it, a left press commits and a right press cancels"),
-            ("CMiX.UI/Popups/PopupPressDrag.cs", "!properties.IsLeftButtonPressed && !properties.IsRightButtonPressed", "a right press can open the context menu when nothing took it"),
-            ("CMiX.UI/Popups/PopupPressDrag.cs", "!e.GetCurrentPoint(root).Properties.IsRightButtonPressed", "the context menu opens on a right press when nothing took it"),
+            ("CMiX.UI/Popups/Input/OutsideClick.cs", "if (e.GetCurrentPoint(root).Properties.IsRightButtonPressed)", "a press outside a popup ends the modes in it, a left press commits and a right press cancels"),
+            ("CMiX.UI/Popups/Input/PopupPressDrag.cs", "!properties.IsLeftButtonPressed && !properties.IsRightButtonPressed", "a right press can open the context menu when nothing took it"),
+            ("CMiX.UI/Popups/Input/PopupPressDrag.cs", "!e.GetCurrentPoint(root).Properties.IsRightButtonPressed", "the context menu opens on a right press when nothing took it"),
             ("CMiX.UI/Controls/Number/DragValue.cs", "_contextMenuGuard.PointerPressed(e.GetCurrentPoint(this).Properties.IsRightButtonPressed)", "ContextMenuGuard opens the Reset menu when no mode is on"),
             ("CMiX.UI/Controls/Number/SliderCMiX.cs", "_contextMenuGuard.PointerPressed(properties.IsRightButtonPressed)", "ContextMenuGuard opens the Reset menu when no mode is on"),
         };

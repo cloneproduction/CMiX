@@ -11,7 +11,7 @@ using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using CMiX.UI.Modes;
 
-namespace CMiX.UI.Popups
+namespace CMiX.UI.Popups.Input
 {
     // Closes a popup, a flyout or a menu when the pointer goes away from it (the rule is in docs/DEVELOPMENT.md).
     internal sealed class PointerAwayCloser

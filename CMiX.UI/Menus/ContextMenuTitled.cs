@@ -8,7 +8,6 @@ using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using CMiX.UI.Popups;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Placement;
 

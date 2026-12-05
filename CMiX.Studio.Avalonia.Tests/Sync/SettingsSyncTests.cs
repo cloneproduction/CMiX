@@ -11,7 +11,6 @@ using CMiX.Studio.Avalonia.Views.Settings;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Panels;
-using CMiX.UI.Popups;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;

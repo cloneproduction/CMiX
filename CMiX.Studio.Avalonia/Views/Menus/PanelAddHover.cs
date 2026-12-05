@@ -8,7 +8,6 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.UI.Popups;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Placement;
 

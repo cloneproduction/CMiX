@@ -6,7 +6,6 @@ using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Number;
-using CMiX.UI.Popups;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Tests.Support;
 using CMiX.UI.Values;

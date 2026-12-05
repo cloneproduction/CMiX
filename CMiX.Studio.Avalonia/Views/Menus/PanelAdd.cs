@@ -17,8 +17,8 @@ using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Menus;
-using CMiX.UI.Popups;
 using CMiX.UI.Popups.Frames;
+using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
 
 namespace CMiX.Studio.Avalonia.Views.Menus

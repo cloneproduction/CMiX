@@ -16,7 +16,6 @@ using CMiX.Studio.Avalonia.Views.Panels;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Areas;
 using CMiX.UI.Menus;
-using CMiX.UI.Popups;
 using CMiX.UI.Popups.Frames;
 using Xunit;
 

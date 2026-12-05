@@ -16,7 +16,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.VisualTree;
 
-namespace CMiX.UI.Popups
+namespace CMiX.UI.Popups.Input
 {
     // A press opens a popup, a drag goes to a row of it, and the release picks the row, as in Blender. The popup then closes.
     // A release before the pointer moved PickDistance keeps the popup open, so a click opens it and a second click picks.

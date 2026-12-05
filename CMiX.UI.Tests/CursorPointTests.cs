@@ -9,7 +9,6 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
-using CMiX.UI.Popups;
 using CMiX.UI.Popups.Placement;
 using CMiX.UI.Tests.Support;
 using Xunit;
