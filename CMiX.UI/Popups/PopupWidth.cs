@@ -10,7 +10,7 @@ namespace CMiX.UI.Popups
     //     UnderButton: the content width, from LeastWidth (PopupMinWidth when it is not set) to PopupMaxWidth.
     //     UnderButton with MatchesButton: the button width.
     //     UnderCursor and BesideRow: PopupMinWidth to PopupMaxWidth.
-    internal static class PopupWidth
+    public static class PopupWidth
     {
         // True: the card of an UnderButton popup is as wide as its button.
         public static readonly AttachedProperty<bool> MatchesButtonProperty =

@@ -267,8 +267,8 @@ namespace CMiX.Studio.Avalonia.Tests
             var scan = HostsWithoutAPlace();
             var wrong = NotAllowed(scan);
 
-            // The views have four popups and two menu flyouts. The themes of ComboBox, Menu, ContextMenu and Ramp have five popups.
-            Assert.True(scan.Count >= 11, $"The scan found only {scan.Count} tags. The scan is broken.");
+            // The views have two popups (PanelTempo, SelectorColor) and menu flyouts. The themes of ComboBox, Menu, ContextMenu and Ramp have five popups.
+            Assert.True(scan.Count >= 10, $"The scan found only {scan.Count} tags. The scan is broken.");
             Assert.True(wrong.Count == 0,
                 "Set a place with TogglePopup.Toggle or PopupAnchoring.Place, or add the popup to the list with its reason:"
                 + Environment.NewLine + string.Join(Environment.NewLine, wrong));
@@ -347,8 +347,8 @@ namespace CMiX.Studio.Avalonia.Tests
                 }
             }
 
-            // ListPrefabSlot, PanelTempo and SelectorColor have one popup each.
-            Assert.True(tagCount >= 3, $"The scan found only {tagCount} tags. The scan is broken.");
+            // PanelTempo and SelectorColor have one popup each.
+            Assert.True(tagCount >= 2, $"The scan found only {tagCount} tags. The scan is broken.");
             Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
         }
     }

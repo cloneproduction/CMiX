@@ -58,28 +58,22 @@
 
             <ui:DockPanelPositioned>
 
-            <Panel x:Name="swapHost" DockPanel.Dock="Left">
-
-                <ToggleButton
-                    x:Name="swapToggle"
-                    ui:ToggleButtonWheel.IsSteppable="False"
-                    Width="{DynamicResource ControlHeightMD}"
-                    Height="{DynamicResource ControlHeightMD}"
-                    Theme="{DynamicResource ToggleButtonIconBoxed}"
-                    IsEnabled="{Binding ItemsSource.Count, ElementName=listPrefabSlot, Converter={StaticResource CountToBool}, ConverterParameter=0}">
-                    <ui:AppIcon IconKey="Swap" />
-                </ToggleButton>
-
-                <Popup ui:TogglePopup.Toggle="{Binding ElementName=swapToggle}">
-                    <ui:DropdownFrame>
-                        <ui:ListPickerSearch
-                            ItemCommand="{Binding DataContext.AddExistingItemCommand, ElementName=listPrefabSlot}"
-                            ItemsSource="{Binding ItemsSource, ElementName=listPrefabSlot}"
-                            TextPath="PrefabService.Name.Value" />
-                    </ui:DropdownFrame>
-                </Popup>
-
-            </Panel>
+            <ui:ToggleButtonPopup
+                x:Name="swapToggle"
+                Width="{DynamicResource ControlHeightMD}"
+                Height="{DynamicResource ControlHeightMD}"
+                ui:PopupWidth.MatchesButton="False"
+                DockPanel.Dock="Left"
+                Theme="{DynamicResource ToggleButtonIconBoxed}"
+                IsEnabled="{Binding ItemsSource.Count, ElementName=listPrefabSlot, Converter={StaticResource CountToBool}, ConverterParameter=0}">
+                <ui:AppIcon IconKey="Swap" />
+                <ui:ToggleButtonPopup.PopupContent>
+                    <ui:ListPickerSearch
+                        ItemCommand="{Binding DataContext.AddExistingItemCommand, ElementName=listPrefabSlot}"
+                        ItemsSource="{Binding ItemsSource, ElementName=listPrefabSlot}"
+                        TextPath="PrefabService.Name.Value" />
+                </ui:ToggleButtonPopup.PopupContent>
+            </ui:ToggleButtonPopup>
 
             <!--  SELECTION PANEL (type picker)  -->
             <ContentControl

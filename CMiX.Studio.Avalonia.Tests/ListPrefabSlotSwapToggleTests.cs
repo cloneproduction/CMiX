@@ -124,7 +124,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (view, _, _) = Show();
             var toggle = SwapToggle(view);
-            var group = view.FindControl<Panel>("swapHost")!.FindAncestorOfType<DockPanelPositioned>()!;
+            var group = SwapToggle(view).FindAncestorOfType<DockPanelPositioned>()!;
             var addBox = group.Children.Single(child => child.GetType() == typeof(ContentControl));
 
             Assert.Equal(ControlPosition.Left, PositionedControl.GetPosition(toggle));
@@ -137,7 +137,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Show_TheFlatButtons_KeepTheGapOfTheIconsAfterTheStitchedGroup()
         {
             var (view, _, _) = Show();
-            var group = view.FindControl<Panel>("swapHost")!.FindAncestorOfType<DockPanelPositioned>()!;
+            var group = SwapToggle(view).FindAncestorOfType<DockPanelPositioned>()!;
             var duplicate = view.FindControl<Button>("duplicateButton")!;
             var gap = (double)view.FindResource("SpacingIcons")!;
 
