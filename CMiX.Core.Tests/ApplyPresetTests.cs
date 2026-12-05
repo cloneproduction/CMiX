@@ -136,6 +136,19 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void Of_OfAnAppliedFilter_EqualsTheFingerprintOfItsPreset()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var manager = FilterListWithAMosaic(provider);
+            var control = manager.ManagerData.Items[0];
+
+            manager.ReplaceItem(control, ApplyPresetRules.ModelFor(control, Dots));
+            var applied = manager.ManagerData.Items[0];
+
+            Assert.Equal(PresetFingerprint.Of(Dots.Model), PresetFingerprint.Of(applied.ToModel()));
+        }
+
+        [Fact]
         public void Of_IgnoresTheNameOfTheFilter()
         {
             var model = (MosaicModel)Dots.Model;

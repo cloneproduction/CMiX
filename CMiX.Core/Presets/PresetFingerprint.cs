@@ -9,7 +9,7 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Presets
 {
-    // Two models with the same pins, Blend and modulators give the same fingerprint, whatever their IDs and name.
+    // Two models with the same pins, Blend and modulators give the same fingerprint, whatever their IDs, name and selection.
     // The selector of the Studio compares it to show the modified dot.
     public static class PresetFingerprint
     {
@@ -19,8 +19,25 @@ namespace CMiX.Core.Presets
             var node = JsonNode.Parse(json)!;
             if (node is JsonObject root)
                 root.Remove("PrefabService");
+            RemoveSelection(node);
 
             return Regex.Replace(node.ToJsonString(), ControlCloner.GuidPattern, string.Empty);
+        }
+
+        // The selected index of a list is state, not data: a new model has 0, an empty live list has -1.
+        private static void RemoveSelection(JsonNode node)
+        {
+            if (node is JsonObject obj)
+            {
+                obj.Remove("SelectedIndex");
+                foreach (var child in obj.Select(p => p.Value).ToList())
+                    if (child != null) RemoveSelection(child);
+            }
+            else if (node is JsonArray array)
+            {
+                foreach (var child in array)
+                    if (child != null) RemoveSelection(child);
+            }
         }
     }
 }
