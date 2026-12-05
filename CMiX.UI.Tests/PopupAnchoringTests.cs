@@ -267,17 +267,34 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Use_UnderCursorAndAnEntryIsAddedAboveTheAnchorEntry_PlacesTheCardAgain()
+        public void Use_UnderCursorAndAnEntryIsAddedAboveTheAnchorEntry_KeepsTheCard()
         {
             var (window, button) = Show();
             var entry = new Border { Height = 30 };
             var card = new StackPanel { Width = 100, Children = { new Border { Height = 20 }, entry } };
             OpenAt(window, button, card, PopupPlace.UnderCursor, PopupAnchor.Point(new Point(150, 100), entry));
+            var opened = RectIn(window, card).TopLeft;
 
             card.Children.Insert(0, new Border { Height = 40 });
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(100, RectIn(window, entry).Center.Y, 0.51);
+            Assert.Equal(opened, RectIn(window, card).TopLeft);
+            Assert.Equal(100 + 40, RectIn(window, entry).Center.Y, 0.51);
+        }
+
+        [AvaloniaFact]
+        public void Use_BesideEntryAndAnEntryIsAddedAboveTheFirstEntry_KeepsTheCard()
+        {
+            var (window, button) = Show(top: 100);
+            var first = new ListBoxItem { Content = "First" };
+            var card = new StackPanel { Width = 100, Children = { new Border { Height = 20 }, first } };
+            OpenAt(window, button, card, PopupPlace.BesideEntry, PopupAnchor.Entry(button, button));
+            var opened = RectIn(window, card).TopLeft;
+
+            card.Children.Insert(0, new Border { Height = 40 });
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(opened, RectIn(window, card).TopLeft);
         }
 
         [AvaloniaFact]

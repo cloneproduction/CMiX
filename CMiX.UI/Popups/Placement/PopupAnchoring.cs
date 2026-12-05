@@ -159,6 +159,7 @@ namespace CMiX.UI.Popups.Placement
         private double frozenGap;
         private PopupSide? lockedSide;
         private PlacementRequest? used;
+        private double? settledOffset;
         private Popup? followed;
         private Control? followedChild;
         private Control? joinedButton;
@@ -350,7 +351,7 @@ namespace CMiX.UI.Popups.Placement
                 Math.Max(0, placement.PopupSize.Width - Shadow.Left - Shadow.Right),
                 Math.Max(0, placement.PopupSize.Height - Shadow.Top - Shadow.Bottom));
             var request = new PlacementRequest(frozenAnchor.Value, card, frozenBounds, PopupSide.Bottom, frozenGap, Margin,
-                AnchorEntryOffset: EntryOffset(popup?.Child, card), LockedSide: lockedSide, Alignment: AlignmentOf());
+                AnchorEntryOffset: settledOffset ?? EntryOffset(popup?.Child, card), LockedSide: lockedSide, Alignment: AlignmentOf());
             var result = PopupPlacement.Place(place, request);
             if (lockedSide == null && card.Height > 0)
                 lockedSide = result.Side;
@@ -558,7 +559,7 @@ namespace CMiX.UI.Popups.Placement
             if (Last is { } result)
                 Publish(popupOf(), result);
 
-            PlaceAgainWhenTheEntryMoved();
+            SettleTheEntryOffset();
         }
 
         private void OnClosed(object? sender, EventArgs e)
@@ -594,6 +595,7 @@ namespace CMiX.UI.Popups.Placement
             frozenAnchor = null;
             lockedSide = null;
             used = null;
+            settledOffset = null;
             moved = default;
             Last = null;
         }
@@ -607,18 +609,22 @@ namespace CMiX.UI.Popups.Placement
             followedChild = null;
         }
 
-        private void OnLayoutUpdated(object? sender, EventArgs e) => PlaceAgainWhenTheEntryMoved();
+        private void OnLayoutUpdated(object? sender, EventArgs e) => SettleTheEntryOffset();
 
-        // The offset of the anchor entry is known only after the content is arranged. A change of the offset places the popup again.
-        private void PlaceAgainWhenTheEntryMoved()
+        // The offset of the anchor entry is known only after the first arrange of the content. Then it is kept until the close, so a scroll,
+        // a filter or a collapsed group moves the entries and not the card. A changed offset places the popup once more.
+        private void SettleTheEntryOffset()
         {
-            if (used is not { } request || followed == null)
+            if (settledOffset != null || used is not { } request || followed == null)
                 return;
 
-            if (EntryOffset(followedChild, request.Card).Equals(request.AnchorEntryOffset))
+            if (followedChild is not { IsArrangeValid: true } child || request.Card.Height <= 0)
                 return;
 
-            PlaceAgain(followed);
+            settledOffset = EntryOffset(child, request.Card);
+            child.LayoutUpdated -= OnLayoutUpdated;
+            if (!settledOffset.Value.Equals(request.AnchorEntryOffset))
+                PlaceAgain(followed);
         }
 
         // A change of the placement rectangle makes Avalonia call the placement callback. The custom placement does not read it.

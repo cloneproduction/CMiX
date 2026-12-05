@@ -292,6 +292,68 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             Assert.False(MenuAnchor.GetIsAnchor(search));
         }
 
+        // The top of an anchor with room above it for the entries over the picked entry.
+        private const double LowTop = 400;
+
+        // Shift+A, a pick of Camera, then Shift+A again: the Camera entry is the anchor entry.
+        private static Control OpenUnderCursorAfterAPickOfCamera(Shown setup)
+        {
+            OpenUnderCursor(setup);
+            setup.Window.Click(setup.Panel.List.EntryVisuals[setup.Panel.List.VisibleTexts.ToList().IndexOf("Camera")]);
+            Dispatcher.UIThread.RunJobs();
+            OpenUnderCursor(setup);
+            return setup.Panel.List.EntryVisuals[setup.Panel.List.VisibleTexts.ToList().IndexOf("Camera")];
+        }
+
+        [AvaloniaFact]
+        public void Open_TheAddPanelAfterAPick_PutsThePickedEntryUnderThePointer()
+        {
+            var setup = Show(top: LowTop);
+
+            var camera = OpenUnderCursorAfterAPickOfCamera(setup);
+
+            var middle = camera.TranslatePoint(new Point(camera.Bounds.Width / 2, camera.Bounds.Height / 2), setup.Window)!.Value;
+            Assert.Equal(LowTop + 12, middle.Y, 0.51);
+        }
+
+        [AvaloniaFact]
+        public void Scroll_TheListOfAPopupUnderCursor_KeepsTheCard()
+        {
+            var setup = Show(top: LowTop);
+            var camera = OpenUnderCursorAfterAPickOfCamera(setup);
+            var scroll = setup.Panel.List.GetVisualDescendants().OfType<ScrollViewer>().Single(viewer => viewer.Name == "PART_Scroll");
+            var opened = BoxOf(setup);
+            var cameraOpened = camera.TranslatePoint(default, setup.Window)!.Value;
+
+            TreeDragMouse.Render(setup.Window);
+            setup.Window.MouseWheel(setup.Window.CenterOf(camera), new Vector(0, -1));
+            setup.Window.Settle();
+
+            Assert.True(scroll.Offset.Y > 0, "The list scrolls.");
+            Assert.True(camera.TranslatePoint(default, setup.Window)!.Value.Y < cameraOpened.Y, "The entry moves up.");
+            Assert.Equal(opened, BoxOf(setup));
+        }
+
+        [AvaloniaFact]
+        public void Type_AFilterThatHidesTheAnchorEntry_KeepsTheCard()
+        {
+            var setup = Show(top: LowTop);
+            OpenUnderCursorAfterAPickOfCamera(setup);
+            var search = setup.Panel.List.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "PART_Search");
+            var opened = BoxOf(setup).TopLeft;
+
+            setup.Window.Click(search);
+            setup.Window.KeyTextInput("i");
+            Dispatcher.UIThread.RunJobs();
+            setup.Window.UpdateLayout();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal("i", search.Text);
+            Assert.Contains("Light", setup.Panel.List.VisibleTexts);
+            Assert.DoesNotContain("Camera", setup.Panel.List.VisibleTexts);
+            Assert.Equal(opened, BoxOf(setup).TopLeft);
+        }
+
         [AvaloniaFact]
         public void Press_EscapeInTheSearchField_ClosesThePanelAndAddsNothing()
         {
