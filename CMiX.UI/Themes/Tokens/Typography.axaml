@@ -9,6 +9,6 @@
     <x:Double x:Key="FontSizeMD">12</x:Double>
 
     <!-- The size of the count on the icon of a badge or a group. -->
-    <x:Double x:Key="BadgeCountFontSize">9</x:Double>
+    <x:Double x:Key="FontSizeXS">9</x:Double>
 
 </ResourceDictionary>

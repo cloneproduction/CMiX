@@ -8,7 +8,7 @@
         <Setter Property="HorizontalAlignment" Value="Right" />
         <Setter Property="VerticalAlignment" Value="Bottom" />
         <Setter Property="Margin" Value="{DynamicResource BadgeCountOffset}" />
-        <Setter Property="FontSize" Value="{DynamicResource BadgeCountFontSize}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeXS}" />
         <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         <Setter Property="OutlineThickness" Value="{DynamicResource BadgeCountOutline}" />
     </ControlTheme>

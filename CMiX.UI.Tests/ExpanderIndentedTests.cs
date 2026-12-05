@@ -335,7 +335,7 @@ namespace CMiX.UI.Tests
             Assert.Equal("3", count.Text);
             Assert.Equal(iconCorner.X - offset.Right, countCorner.X, 3);
             Assert.Equal(iconCorner.Y - offset.Bottom, countCorner.Y, 3);
-            Assert.Equal(Tokens.Get<double>("BadgeCountFontSize"), count.FontSize);
+            Assert.Equal(Tokens.Get<double>("FontSizeXS"), count.FontSize);
             Assert.Equal(Tokens.Get<double>("BadgeCountOutline"), count.OutlineThickness);
         }
 

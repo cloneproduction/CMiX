@@ -23,7 +23,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(HorizontalAlignment.Right, count.HorizontalAlignment);
             Assert.Equal(VerticalAlignment.Bottom, count.VerticalAlignment);
             Assert.Equal(Tokens.Get<Thickness>("BadgeCountOffset"), count.Margin);
-            Assert.Equal(Tokens.Get<double>("BadgeCountFontSize"), count.FontSize);
+            Assert.Equal(Tokens.Get<double>("FontSizeXS"), count.FontSize);
             Assert.Equal(Tokens.Get<double>("BadgeCountOutline"), count.OutlineThickness);
             Assert.Equal(Tokens.Color("ActiveForegroundBrush"), ((ISolidColorBrush)count.Foreground!).Color);
         }
