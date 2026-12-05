@@ -91,7 +91,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
 
             var groups = scene.Tree.GetAddGroups(scene.CompositionNode);
 
-            Assert.Equal(new[] { "Layer", "Composition" }, Enabled(groups, "Composable"));
+            Assert.Equal(new[] { "Composition", "Layer" }, Enabled(groups, "Composable"));
             Assert.Empty(Enabled(groups, "Content"));
             Assert.Empty(Enabled(groups, "Texture"));
             Assert.Equal(AddableTypes.ForInterface(typeof(ITextureFilter)).Count, EnabledCount(groups, "Filter"));

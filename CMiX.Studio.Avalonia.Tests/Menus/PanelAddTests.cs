@@ -141,7 +141,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
 
                 Assert.Equal(TopLevel, setup.Panel.List.VisibleTexts);
                 Assert.All(setup.Panel.List.EntryVisuals, entry => Assert.Contains("opens", entry.Classes));
-                Assert.Equal(new[] { "Layer", "Composition" }, setup.Panel.List.Groups!.First().Items.Select(item => item.Text));
+                Assert.Equal(new[] { "Composition", "Layer" }, setup.Panel.List.Groups!.First().Items.Select(item => item.Text));
             }
         }
 
