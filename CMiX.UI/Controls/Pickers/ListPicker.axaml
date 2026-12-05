@@ -5,7 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     x:Name="listPicker">
 
-    <!-- One row is lit at a time: the highlighted row. The mouse moves the highlight, so a row under a still
+    <!-- One entry is lit at a time: the highlighted entry. The mouse moves the highlight, so an entry under a still
          pointer gets no hover look of its own while the keys move the highlight elsewhere. -->
     <ui:ListPickerBase.Styles>
         <Style Selector="Button:pointerover:not(.highlighted) /template/ Border#root">
@@ -13,8 +13,8 @@
         </Style>
     </ui:ListPickerBase.Styles>
 
-    <!-- One row is a button of ControlHeightMD and a space of SpacingItem. The wheel moves by whole rows and the list
-         is as high as ComboBoxVisibleItems rows, so a long list scrolls instead of leaving the screen. -->
+    <!-- One entry is a button of ControlHeightMD and a space of SpacingItem. The wheel moves by whole entries and the list
+         is as high as ComboBoxVisibleItems entries, so a long list scrolls instead of leaving the screen. -->
     <ScrollViewer x:Name="PART_Scroll" Theme="{DynamicResource ScrollViewerDropdown}">
 
         <ItemsControl

@@ -35,7 +35,7 @@ namespace CMiX.UI.Tests
 
         private static Control ItemOf(ListBoxCaptioned editor, int index) => Inner(editor).ContainerFromIndex(index)!;
 
-        private static MenuItem Row(Control editor, string header) =>
+        private static MenuItem Entry(Control editor, string header) =>
             editor.ContextMenu!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, header));
 
         private static void Wheel(Control target, KeyModifiers modifiers, double delta)
@@ -80,7 +80,7 @@ namespace CMiX.UI.Tests
             var runs = 0;
             editor.ResetCommand = new RelayCommand(() => runs++);
 
-            Row(editor, "Reset").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Entry(editor, "Reset").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(1, runs);

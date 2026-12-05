@@ -85,7 +85,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
                 Directory.Delete(folder, true);
         }
 
-        // New items start collapsed. A test that looks at the rows under a new item opens them first.
+        // New items start collapsed. A test that looks at the entries under a new item opens them first.
         public static void ExpandAll(CMiX.Studio.Avalonia.ViewModels.Tree.ProjectTree tree)
         {
             static void Open(CMiX.Studio.Avalonia.ViewModels.Tree.TreeNode node)

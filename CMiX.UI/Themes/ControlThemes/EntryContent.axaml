@@ -3,8 +3,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- The content of a row: the chevron cell and the kind icon in one icon cell, the name box with its suffix, the toggles at the right end.
-         The geometry is the one of a row of the tree. The host draws the surface, the indent and the state around it. -->
+    <!-- The content of an entry: the chevron cell and the kind icon in one icon cell, the name box with its suffix, the toggles at the right end.
+         The geometry is the one of an entry of the tree. The host draws the surface, the indent and the state around it. -->
     <ControlTheme x:Key="{x:Type ui:EntryContent}" TargetType="ui:EntryContent">
         <Setter Property="Padding" Value="{DynamicResource EntryContentMargin}" />
         <Setter Property="Template">
@@ -27,7 +27,7 @@
                             VerticalAlignment="Center"
                             Background="Transparent"
                             DockPanel.Dock="Left">
-                            <!-- A row without a cell and without an icon has no gap before its name. -->
+                            <!-- An entry without a cell and without an icon has no gap before its name. -->
                             <Border.IsVisible>
                                 <MultiBinding Converter="{x:Static BoolConverters.Or}">
                                     <Binding Path="HasDisclosureCell" RelativeSource="{RelativeSource TemplatedParent}" />
@@ -72,7 +72,7 @@
             </ControlTemplate>
         </Setter>
 
-        <!-- A hidden row or card has a muted name and muted icons. The rule is on the name, so a host Foreground on the row does not win. -->
+        <!-- A hidden entry or card has a muted name and muted icons. The rule is on the name, so a host Foreground on the entry does not win. -->
         <Style Selector="^:hidden">
             <Setter Property="ui:IconState.IsMuted" Value="True" />
         </Style>

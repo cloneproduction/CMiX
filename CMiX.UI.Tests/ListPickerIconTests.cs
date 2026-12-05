@@ -9,7 +9,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // A row of the list can have the icon of its item before its text.
+    // An entry of the list can have the icon of its item before its text.
     public class ListPickerIconTests
     {
         private sealed record Item(string Name, string Icon);
@@ -27,29 +27,29 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_WithAnIconPath_GivesEachRowTheIconAndTheText()
+        public void Show_WithAnIconPath_GivesEachEntryTheIconAndTheText()
         {
             var (_, list) = Show(nameof(Item.Icon));
 
-            var rows = list.GetVisualDescendants().OfType<Button>().ToList();
+            var entries = list.GetVisualDescendants().OfType<Button>().ToList();
 
-            Assert.Equal(new[] { "Tree", "Resources" }, rows.Select(row => row.GetVisualDescendants().OfType<AppIcon>().Single().IconKey));
-            Assert.Equal(new[] { "Tree", "Assets" }, rows.Select(row => row.GetVisualDescendants().OfType<TextBlock>().Single().Text));
+            Assert.Equal(new[] { "Tree", "Resources" }, entries.Select(entry => entry.GetVisualDescendants().OfType<AppIcon>().Single().IconKey));
+            Assert.Equal(new[] { "Tree", "Assets" }, entries.Select(entry => entry.GetVisualDescendants().OfType<TextBlock>().Single().Text));
         }
 
         [AvaloniaFact]
-        public void Show_WithoutAnIconPath_GivesTheRowsTheTextOnly()
+        public void Show_WithoutAnIconPath_GivesTheEntriesTheTextOnly()
         {
             var (_, list) = Show(string.Empty);
 
-            var rows = list.GetVisualDescendants().OfType<Button>().ToList();
+            var entries = list.GetVisualDescendants().OfType<Button>().ToList();
 
-            Assert.Equal(new[] { "Tree", "Assets" }, rows.Select(row => (string)row.Content!));
-            Assert.All(rows, row => Assert.Empty(row.GetVisualDescendants().OfType<AppIcon>()));
+            Assert.Equal(new[] { "Tree", "Assets" }, entries.Select(entry => (string)entry.Content!));
+            Assert.All(entries, entry => Assert.Empty(entry.GetVisualDescendants().OfType<AppIcon>()));
         }
 
         [AvaloniaFact]
-        public void Show_TheIconRows_KeepTheSizeOfTheOtherRows()
+        public void Show_TheIconEntries_KeepTheSizeOfTheOtherEntries()
         {
             var (_, withIcons) = Show(nameof(Item.Icon));
             var (_, textOnly) = Show(string.Empty);

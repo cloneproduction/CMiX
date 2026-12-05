@@ -12,7 +12,7 @@ using CMiX.UI.VisualTree;
 namespace CMiX.UI.Controls.Collection
 {
     // A list, a delete button and an add area under it, and a detail of the selected item under that.
-    // The application sets the row templates in DataTemplates, and fills AddContent and DetailContent.
+    // The application sets the entry templates in DataTemplates, and fills AddContent and DetailContent.
     // The DataContext of DetailContent is the selected item. It shows only while an item is selected.
     public partial class ListBoxRepository : UserControl
     {
@@ -22,7 +22,7 @@ namespace CMiX.UI.Controls.Collection
             itemsList.ContainerPrepared += (_, e) => ContainerPrepared?.Invoke(this, e);
         }
 
-        // Raised for each row that the list makes ready, so the application can give the rows a menu.
+        // Raised for each entry that the list makes ready, so the application can give the entries a menu.
         public event EventHandler<ContainerPreparedEventArgs>? ContainerPrepared;
 
         public static readonly StyledProperty<IEnumerable?> ItemsSourceProperty =

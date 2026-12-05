@@ -3,8 +3,8 @@
 
 namespace CMiX.UI.Entries
 {
-    // What a click, a double click and a drag do on each part of the header of a row. A double click on the name renames.
-    // A row with nothing to open ignores the rules that open and close.
+    // What a click, a double click and a drag do on each part of the header of an entry. A double click on the name renames.
+    // An entry with nothing to open ignores the rules that open and close.
     public static class EntryPressRules
     {
         public static bool ClickSelects(EntryPart part) => part == EntryPart.Name || part == EntryPart.Empty;

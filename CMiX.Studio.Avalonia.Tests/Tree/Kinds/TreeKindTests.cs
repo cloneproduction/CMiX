@@ -20,13 +20,13 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds
     public class TreeKindTests
     {
         [Theory]
-        [InlineData(typeof(Composition), TreeCategory.Composable, TreeIcons.CompositionKey, "row.add-composition", "Composition")]
-        [InlineData(typeof(Layer), TreeCategory.Composable, TreeIcons.LayerKey, "row.add-layer", "Layer")]
-        [InlineData(typeof(Entity), TreeCategory.Entity, TreeIcons.EntityKey, "row.add-entity", "Entity")]
-        [InlineData(typeof(FullscreenQuad), TreeCategory.Entity, TreeIcons.FullscreenQuadKey, "row.add-fullscreen-quad", "Fullscreen Quad")]
-        [InlineData(typeof(TextEntity), TreeCategory.Entity, TreeIcons.TextEntityKey, "row.add-text-entity", "Text")]
-        [InlineData(typeof(Camera), TreeCategory.Camera, TreeIcons.CameraKey, "row.add-camera", "Camera")]
-        [InlineData(typeof(LightEntity), TreeCategory.Light, TreeIcons.LightKey, "row.add-light", "Light")]
+        [InlineData(typeof(Composition), TreeCategory.Composable, TreeIcons.CompositionKey, "entry.add-composition", "Composition")]
+        [InlineData(typeof(Layer), TreeCategory.Composable, TreeIcons.LayerKey, "entry.add-layer", "Layer")]
+        [InlineData(typeof(Entity), TreeCategory.Entity, TreeIcons.EntityKey, "entry.add-entity", "Entity")]
+        [InlineData(typeof(FullscreenQuad), TreeCategory.Entity, TreeIcons.FullscreenQuadKey, "entry.add-fullscreen-quad", "Fullscreen Quad")]
+        [InlineData(typeof(TextEntity), TreeCategory.Entity, TreeIcons.TextEntityKey, "entry.add-text-entity", "Text")]
+        [InlineData(typeof(Camera), TreeCategory.Camera, TreeIcons.CameraKey, "entry.add-camera", "Camera")]
+        [InlineData(typeof(LightEntity), TreeCategory.Light, TreeIcons.LightKey, "entry.add-light", "Light")]
         public void Of_AClosedContentType_GivesItsLine(Type type, TreeCategory category, string iconKey, string addId, string label)
         {
             Assert.Equal(new TreeKind(type, category, iconKey, addId, label), TreeKinds.Of(type));

@@ -22,7 +22,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds
 {
-    // Every kind of row of the tree has a kind and a color.
+    // Every kind of entry of the tree has a kind and a color.
     public class TreeCategoryTests
     {
         [Theory]

@@ -50,8 +50,8 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             public static ComboBox PickerOf(PanelSide host) => host.FindControl<ComboBox>("picker")!;
             public static Popup PopupOf(PanelSide host) => PickerOf(host).GetVisualDescendants().OfType<Popup>().Single(popup => popup.Name == "PART_Popup");
 
-            // The rows of the open list, as the user sees them after a click on the picker.
-            public static List<ComboBoxItem> RowsOf(PanelSide host) =>
+            // The entries of the open list, as the user sees them after a click on the picker.
+            public static List<ComboBoxItem> EntriesOf(PanelSide host) =>
                 PopupOf(host).Child!.GetVisualDescendants().OfType<ComboBoxItem>().ToList();
         }
 
@@ -66,15 +66,15 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             return new Scene { Window = window, ViewModel = viewModel };
         }
 
-        // The user opens the list and picks the row of the choice.
+        // The user opens the list and picks the entry of the choice.
         private static void Pick(Scene screen, bool left, PanelChoice choice)
         {
             var host = left ? screen.Left : screen.Right;
             var picker = Scene.PickerOf(host);
             picker.IsDropDownOpen = true;
             TestServiceProviderFactory.Pump();
-            var row = Scene.RowsOf(host).Single(candidate => ReferenceEquals(candidate.DataContext, choice));
-            var point = row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), screen.Window)!.Value;
+            var entry = Scene.EntriesOf(host).Single(candidate => ReferenceEquals(candidate.DataContext, choice));
+            var point = entry.TranslatePoint(new Point(entry.Bounds.Width / 2, entry.Bounds.Height / 2), screen.Window)!.Value;
             screen.Window.MouseMove(point);
             screen.Window.MouseDown(point, MouseButton.Left);
             screen.Window.MouseUp(point, MouseButton.Left);
@@ -182,17 +182,17 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         [AvaloniaFact]
-        public void Open_TheList_ShowsARowWithIconAndNameForEachChoice()
+        public void Open_TheList_ShowsAnEntryWithIconAndNameForEachChoice()
         {
             var screen = Show();
             Scene.PickerOf(screen.Left).IsDropDownOpen = true;
             TestServiceProviderFactory.Pump();
 
-            var rows = Scene.RowsOf(screen.Left);
+            var entries = Scene.EntriesOf(screen.Left);
 
-            Assert.Equal(new[] { "Tree", "Tabs", "Assets", "Inspector", "Settings", "Tempo" }, rows.Select(row => ((PanelChoice)row.DataContext!).Name));
-            Assert.Equal(new[] { "Tree", "Tabs", "Resources", "Inspector", "Settings", "Beat" }, rows.Select(row => row.GetVisualDescendants().OfType<AppIcon>().Single().IconKey));
-            Assert.Equal(new[] { "Tree", "Tabs", "Assets", "Inspector", "Settings", "Tempo" }, rows.Select(row => row.GetVisualDescendants().OfType<TextBlock>().Single().Text));
+            Assert.Equal(new[] { "Tree", "Tabs", "Assets", "Inspector", "Settings", "Tempo" }, entries.Select(entry => ((PanelChoice)entry.DataContext!).Name));
+            Assert.Equal(new[] { "Tree", "Tabs", "Resources", "Inspector", "Settings", "Beat" }, entries.Select(entry => entry.GetVisualDescendants().OfType<AppIcon>().Single().IconKey));
+            Assert.Equal(new[] { "Tree", "Tabs", "Assets", "Inspector", "Settings", "Tempo" }, entries.Select(entry => entry.GetVisualDescendants().OfType<TextBlock>().Single().Text));
         }
 
         [AvaloniaFact]
@@ -226,7 +226,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         [AvaloniaFact]
-        public void Pick_ARow_ChangesThePanelAndClosesTheList()
+        public void Pick_AnEntry_ChangesThePanelAndClosesTheList()
         {
             var screen = Show();
 

@@ -136,7 +136,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
             scene.Composition.LayerManager.RemoveItem(scene.Composition.LayerManager.ManagerData.Items[0]);
             Assert.Equal(2, layers.Children.Count);
 
-            // The groups of the composition stay after its Layers row.
+            // The groups of the composition stay after its Layers entry.
             Assert.Equal(new[] { "Layers", "Filters", "Modifiers" }, Scene.Headers(scene.CompositionNode));
         }
 
@@ -303,7 +303,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
             service.Drop(modifiers.Children[1], modifiers.Children[0], DropPosition.Before);
             Assert.Same(moved, first.ModifierManager.ManagerData.Items[0]);
 
-            // To a row of the other entity, and inside its group.
+            // To an entry of the other entity, and inside its group.
             Assert.True(service.CanDrop(modifiers.Children[0], foreignGroup.Children[0], DropPosition.After));
             Assert.True(service.CanDrop(modifiers.Children[0], foreignGroup, DropPosition.Inside));
             Assert.True(service.Drop(modifiers.Children[0], foreignGroup, DropPosition.Inside).Moved);
@@ -352,7 +352,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
         }
 
         [Fact]
-        public void CanDrag_ARowOrAGroup_IsTrueForTheRowOnly()
+        public void CanDrag_AnEntryOrAGroup_IsTrueForTheEntryOnly()
         {
             var scene = CreateScene();
             scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
@@ -364,7 +364,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
 
 
         [Fact]
-        public void GetAddChoices_TheLayersRow_OffersALayerAndAddsItToItsComposition()
+        public void GetAddChoices_TheLayersEntry_OffersALayerAndAddsItToItsComposition()
         {
             var scene = CreateScene();
             var layers = Scene.LayersOf(scene.CompositionNode);
@@ -372,35 +372,35 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
             var add = Assert.Single(OwnChoicesOf(scene.Tree, layers));
             add.Execute!.Invoke();
 
-            Assert.Equal("row.add-layer", add.Id);
+            Assert.Equal("entry.add-layer", add.Id);
             Assert.Equal(3, scene.Composition.LayerManager.ManagerData.Items.Count);
         }
 
         [Fact]
-        public void GetAddGroups_TheCompositionsRow_EnablesOnlyAComposition()
+        public void GetAddGroups_TheCompositionsEntry_EnablesOnlyAComposition()
         {
             var scene = CreateScene();
 
             var add = Assert.Single(scene.Tree.GetAddGroups(scene.Tree.CompositionsNode()).SelectMany(group => group.Items), item => item.Enabled);
             add.Execute!.Invoke();
 
-            Assert.Equal("row.add-composition", add.Id);
+            Assert.Equal("entry.add-composition", add.Id);
             Assert.Equal(2, scene.Project.CompositionManager.ManagerData.Items.Count);
         }
 
         [Fact]
-        public void GetAddGroups_TheLayersRow_EnablesTheLayerAndTheComposition()
+        public void GetAddGroups_TheLayersEntry_EnablesTheLayerAndTheComposition()
         {
             var scene = CreateScene();
 
             var enabled = scene.Tree.GetAddGroups(Scene.LayersOf(scene.CompositionNode))
                 .SelectMany(group => group.Items).Where(item => item.Enabled).Select(item => item.Id).ToList();
 
-            Assert.Equal(new[] { "row.add-layer", "row.add-composition" }, enabled);
+            Assert.Equal(new[] { "entry.add-layer", "entry.add-composition" }, enabled);
         }
 
         [Fact]
-        public void Hide_TheCompositionsRow_GreysTheCompositionsAndTheirLayers()
+        public void Hide_TheCompositionsEntry_GreysTheCompositionsAndTheirLayers()
         {
             var scene = CreateScene();
             var layer = scene.LayerNode;
@@ -414,7 +414,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
         }
 
         [Fact]
-        public void Hide_TheLayersRow_GreysTheLayersAndNotTheFiltersOfTheComposition()
+        public void Hide_TheLayersEntry_GreysTheLayersAndNotTheFiltersOfTheComposition()
         {
             var scene = CreateScene();
 

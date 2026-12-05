@@ -41,7 +41,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             public TreeNode LayerNodeOfA(int index) => LayersOf(NodeA).Children[index];
             public TreeNode LayerNodeOfB(int index) => LayersOf(NodeB).Children[index];
 
-            // The row of the layers of a composition: the Layers group, the first row under the composition.
+            // The entry of the layers of a composition: the Layers group, the first entry under the composition.
             public static TreeNode LayersOf(TreeNode composition) => Group<LayersGroup>(composition);
 
             // The group of this kind under a node.

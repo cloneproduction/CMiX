@@ -57,7 +57,7 @@
                         Text="Not in sync" />
                 </StackPanel>
 
-                <!-- Push is the row under the pointer. Pull replaces the loaded project, so a release on the spot never runs it. -->
+                <!-- Push is the entry under the pointer. Pull replaces the loaded project, so a release on the spot never runs it. -->
                 <Button.Flyout>
                     <MenuFlyout
                         ItemContainerTheme="{StaticResource MenuItemContext}"

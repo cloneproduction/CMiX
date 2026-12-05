@@ -15,7 +15,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The content of a row: the parts, the one rule that names the pressed part, and the gap before the name.
+    // The content of an entry: the parts, the one rule that names the pressed part, and the gap before the name.
     public class EntryContentTests
     {
         private static EntryContent Show(EntryContent content)
@@ -59,7 +59,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void PartOf_TheIconsOfARowThatCanNotOpen_AreTheEmptyArea()
+        public void PartOf_TheIconsOfAnEntryThatCanNotOpen_AreTheEmptyArea()
         {
             var content = ShowACard();
             content.CanOpen = false;
@@ -70,7 +70,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_ARowWithoutACellAndWithoutAnIcon_HasNoGapBeforeTheName()
+        public void Show_AnEntryWithoutACellAndWithoutAnIcon_HasNoGapBeforeTheName()
         {
             var content = Show(new EntryContent { Text = "Blur" });
 
@@ -120,7 +120,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void StartRename_AnEditableRow_ShowsTheInput()
+        public void StartRename_AnEditableEntry_ShowsTheInput()
         {
             var content = ShowACard();
 
@@ -131,7 +131,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheIconCell_HasTheMarginAndTheIconSizeOfATreeRow()
+        public void Show_TheIconCell_HasTheMarginAndTheIconSizeOfATreeEntry()
         {
             var content = ShowACard();
             var margin = (Thickness)Application.Current!.FindResource("IconCellMargin")!;

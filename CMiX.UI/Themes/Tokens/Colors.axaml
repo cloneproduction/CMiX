@@ -5,7 +5,7 @@
     <!-- The black of a shadow and of a shade that darkens the surface under it. -->
     <Color x:Key="Shade">#FF000000</Color>
 
-    <!-- The colors of the kinds of row in the project tree, one for each TreeCategory.
+    <!-- The colors of the kinds of entry in the project tree, one for each TreeCategory.
          A composable takes a hue by its depth of nesting from a wheel of six (CategoryComposable0 to 5, 60 degrees apart), so a container
          and the containers in it never share a hue. The other kinds keep their own colour inside any container.
          CategoryComposable is the first hue of the wheel, for the places that ask for the kind by name.
@@ -34,7 +34,7 @@
     <Color x:Key="Text">#FFE6E6E6</Color>
     <Color x:Key="ActiveText">#FFFFFFFF</Color>
 
-    <!-- The rows of the tree, the lists, the menus and the cards. A row is a white band with alpha over its surface. -->
+    <!-- The entries of the tree, the lists, the menus and the cards. An entry is a white band with alpha over its surface. -->
     <Color x:Key="EntryRestBand">#0DFFFFFF</Color>
     <Color x:Key="EntryHover">#17FFFFFF</Color>
     <Color x:Key="EntrySelected">#1FFFFFFF</Color>
@@ -50,7 +50,7 @@
     <!-- The values of Blender Dark Pro: editor_border, space.back, panel_back, wcol_tool.inner, wcol_text.inner, wcol_menu_back.inner,
          wcol_regular.outline, wcol_num.outline, wcol_menu_back.outline, panel_outline, panel_sub_back, wcol_regular.text, wcol_numslider.item. -->
     <Color x:Key="SurfaceWindow">#FF161616</Color>
-    <!-- The surface of a side panel and of the project tree. The palette of the rows mixes against it. -->
+    <!-- The surface of a side panel and of the project tree. The palette of the entries mixes against it. -->
     <Color x:Key="SurfaceSide">#FF1E1E1E</Color>
     <Color x:Key="SurfacePanel">#FF1E1E1E</Color>
     <Color x:Key="SurfaceCard">#FF282828</Color>
@@ -66,7 +66,7 @@
     <Color x:Key="SurfaceOn">#FF555555</Color>
     <!-- The fill of an open drop down and of an open menu title. -->
     <Color x:Key="SurfaceOpen">#FF555555</Color>
-    <!-- The fill of a selected row of a list: the band of a selected row. -->
+    <!-- The fill of a selected entry of a list: the band of a selected entry. -->
     <StaticResource x:Key="SurfaceSelected" ResourceKey="EntrySelected" />
     <Color x:Key="OutlineWidget">#FF3D3D3D</Color>
     <Color x:Key="OutlineInput">#FF353535</Color>
@@ -76,18 +76,18 @@
     <Color x:Key="OutlinePanel">#11FFFFFF</Color>
     <!-- The line that separates two areas. -->
     <Color x:Key="Separator">#FF414141</Color>
-    <!-- The text of a row of the tree at rest: a step under Text, so the white of the cursor row and of the selected row stands out. -->
+    <!-- The text of an entry of the tree at rest: a step under Text, so the white of the cursor entry and of the selected entry stands out. -->
     <Color x:Key="TextQuiet">#FFCCCCCC</Color>
     <!-- The text of a shortcut in a tooltip, a menu and a key cap. It has a contrast of 4.5:1 or more on SurfacePopup (WCAG AA). -->
     <Color x:Key="TextMuted">#FF989898</Color>
     <StaticResource x:Key="TextOn" ResourceKey="ActiveText" />
-    <!-- A Category icon in a muted row or card, a dimmed icon of the tree and the dot of a pending sync. -->
+    <!-- A Category icon in a muted entry or card, a dimmed icon of the tree and the dot of a pending sync. -->
     <Color x:Key="IconMuted">#FF808080</Color>
     <!-- The one accent: the lines, such as the focus line and the drop line. -->
     <Color x:Key="Accent">#FF5680C2</Color>
-    <!-- The fill of a checked check box. A control that is on reads SurfaceOn, a selected row SurfaceSelected. -->
+    <!-- The fill of a checked check box. A control that is on reads SurfaceOn, a selected entry SurfaceSelected. -->
     <Color x:Key="AccentMuted">#FF4d6490</Color>
-    <!-- The text of a row of a menu that takes something away, such as Delete. -->
+    <!-- The text of an entry of a menu that takes something away, such as Delete. -->
     <Color x:Key="StatusDanger">#FFE97871</Color>
     <!-- The line of a tooltip that says why a control is disabled. -->
     <Color x:Key="StatusWarning">#FFE2A355</Color>

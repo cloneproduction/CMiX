@@ -38,11 +38,11 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             return (window, viewModel);
         }
 
-        // A row of an open menu is in the popup, its own top level.
-        private static void ClickRow(MenuItem row)
+        // An entry of an open menu is in the popup, its own top level.
+        private static void ClickEntry(MenuItem entry)
         {
-            var popupRoot = TopLevel.GetTopLevel(row)!;
-            ClickAt(popupRoot, row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), popupRoot)!.Value);
+            var popupRoot = TopLevel.GetTopLevel(entry)!;
+            ClickAt(popupRoot, entry.TranslatePoint(new Point(entry.Bounds.Width / 2, entry.Bounds.Height / 2), popupRoot)!.Value);
         }
 
         private static void ClickAt(TopLevel topLevel, Point point)
@@ -95,9 +95,9 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             var (window, viewModel) = ShowWithViewModel();
             var edit = MenuMainEntries.TopItem(window, "Edit");
             Click(window, edit);
-            var row = edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "Settings");
+            var entry = edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "Settings");
 
-            ClickRow(row);
+            ClickEntry(entry);
 
             Assert.Same(PanelChoice.Settings, TestServiceProviderFactory.ChoiceAt(viewModel, PanelSidePosition.Right));
             Assert.False(PopupOf(edit).IsOpen);
@@ -109,9 +109,9 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             var (window, _) = ShowWithViewModel();
             var edit = MenuMainEntries.TopItem(window, "Edit");
             Click(window, edit);
-            var row = edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "About CMiX");
+            var entry = edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "About CMiX");
 
-            ClickRow(row);
+            ClickEntry(entry);
 
             var menu = window.GetVisualDescendants().OfType<Views.Menus.MenuMain>().Single();
             var about = Assert.IsType<Flyout>(FlyoutBase.GetAttachedFlyout(menu));
@@ -127,11 +127,11 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             var (window, viewModel) = ShowWithViewModel();
             var edit = MenuMainEntries.TopItem(window, "Edit");
             Click(window, edit);
-            var row = edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "Shortcuts");
-            row.Focus();
+            var entry = edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "Shortcuts");
+            entry.Focus();
             TestServiceProviderFactory.Pump();
 
-            TopLevel.GetTopLevel(row)!.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            TopLevel.GetTopLevel(entry)!.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
             TestServiceProviderFactory.Pump();
 
             Assert.Same(PanelChoice.Settings, TestServiceProviderFactory.ChoiceAt(viewModel, PanelSidePosition.Right));

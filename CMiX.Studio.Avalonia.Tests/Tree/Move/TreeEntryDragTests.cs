@@ -134,7 +134,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
             Assert.Same(target, Picked);
             AssertEntriesAt(target.Layout);
-            Assert.Equal($"Move into {scene.LayerNodeOfA(1).Header}. Grey rows can not take it.", view.DragNote.Text);
+            Assert.Equal($"Move into {scene.LayerNodeOfA(1).Header}. Grey entries can not take it.", view.DragNote.Text);
         }
 
         [AvaloniaFact]

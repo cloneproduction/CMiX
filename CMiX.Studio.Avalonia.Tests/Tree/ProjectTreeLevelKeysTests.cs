@@ -17,10 +17,10 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
 namespace CMiX.Studio.Avalonia.Tests.Tree
 {
     // Tree.ExpandBranch (Shift+E), Tree.CloseLevel (Q), Tree.OpenLevel (Shift+Q) and Tree.CollapseAll (Shift+Alt+E) change the open
-    // state of the rows only. A row that closes over the cursor takes the cursor, so the cursor stays on a row that shows.
+    // state of the entries only. An entry that closes over the cursor takes the cursor, so the cursor stays on an entry that shows.
     public class ProjectTreeLevelKeysTests
     {
-        // A with three layers and B with one layer. Each layer of A holds an Echo filter. Every row is open.
+        // A with three layers and B with one layer. Each layer of A holds an Echo filter. Every entry is open.
         private static Scene Nested()
         {
             var scene = CreateScene([3, 1], s =>
@@ -58,7 +58,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         // ---------------------------------------------------------------- Tree.ExpandBranch
 
         [Fact]
-        public void ExpandBranch_AClosedBranch_OpensTheTargetAndEveryRowUnderIt()
+        public void ExpandBranch_AClosedBranch_OpensTheTargetAndEveryEntryUnderIt()
         {
             var scene = Nested();
             CloseAll(scene);
@@ -90,7 +90,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         // ---------------------------------------------------------------- Tree.CloseLevel
 
         [Fact]
-        public void CloseLevel_EveryRowOpen_ClosesOnlyTheDeepestOpenRows()
+        public void CloseLevel_EveryEntryOpen_ClosesOnlyTheDeepestOpenEntries()
         {
             var scene = Nested();
             var open = WithChildren(scene.All()).ToList();
@@ -102,7 +102,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         }
 
         [Fact]
-        public void CloseLevel_TwiceWithTheCursorDeep_ClosesTwoLevelsAndKeepsTheCursorOnARowThatShows()
+        public void CloseLevel_TwiceWithTheCursorDeep_ClosesTwoLevelsAndKeepsTheCursorOnAnEntryThatShows()
         {
             var scene = Nested();
             var echo = EchoOf(scene, 1);
@@ -121,7 +121,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         // ---------------------------------------------------------------- Tree.OpenLevel
 
         [Fact]
-        public void OpenLevel_EveryRowClosed_OpensTheTopRowOnly()
+        public void OpenLevel_EveryEntryClosed_OpensTheTopEntryOnly()
         {
             var scene = Nested();
             CloseAll(scene);
@@ -134,7 +134,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         }
 
         [Fact]
-        public void OpenLevel_ClosedRowsAtTwoDepths_OpensTheShallowerRowsOnly()
+        public void OpenLevel_ClosedEntriesAtTwoDepths_OpensTheShallowerEntriesOnly()
         {
             var scene = Nested();
             var deep = scene.LayerNodeOfA(1);
@@ -150,7 +150,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         // ---------------------------------------------------------------- Tree.CollapseAll
 
         [Fact]
-        public void CollapseAll_ACursorDeepInTheTree_ClosesEveryRowAndMovesTheCursorToTheTopRow()
+        public void CollapseAll_ACursorDeepInTheTree_ClosesEveryEntryAndMovesTheCursorToTheTopEntry()
         {
             var scene = Nested();
             scene.Undo.Clear();

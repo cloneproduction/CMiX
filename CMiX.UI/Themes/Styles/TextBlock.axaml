@@ -8,19 +8,19 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
-    <!-- The one look of a shortcut: in a tooltip, in a menu row and in a key cap (ContentControlKeyCap).
+    <!-- The one look of a shortcut: in a tooltip, in a menu entry and in a key cap (ContentControlKeyCap).
          It is a style and not a control theme, because a style wins over the TextBlock style above. -->
     <Style Selector="TextBlock.shortcut">
         <Setter Property="FontFamily" Value="{DynamicResource FontFamilyMono}" />
         <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
     </Style>
 
-    <!-- On the hover fill of a menu row, the shortcut is lighter, so it stays readable. -->
+    <!-- On the hover fill of a menu entry, the shortcut is lighter, so it stays readable. -->
     <Style Selector="MenuItem:pointerover /template/ TextBlock.shortcut, MenuItem:selected /template/ TextBlock.shortcut">
         <Setter Property="Foreground" Value="{DynamicResource ShortcutTextHoverBrush}" />
     </Style>
 
-    <!-- A text that is the content of a control that is on, or of a row that is selected, lies on the accent: it is ActiveForegroundBrush.
+    <!-- A text that is the content of a control that is on, or of an entry that is selected, lies on the accent: it is ActiveForegroundBrush.
          These styles are here and not in the themes of the controls: a ControlTheme can not style a child of its control. -->
     <Style Selector="ToggleButton:checked > TextBlock, RadioButton:checked > TextBlock, ListBoxItem:selected > TextBlock, ComboBoxItem:selected > TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />

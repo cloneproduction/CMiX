@@ -11,7 +11,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // A card of ExpanderItem has the fill and the outline of a tree row. The header shows the fill of the card.
+    // A card of ExpanderItem has the fill and the outline of a tree entry. The header shows the fill of the card.
     public class ExpanderItemLookTests
     {
         private static Expander Show(bool isExpanded)
@@ -29,7 +29,7 @@ namespace CMiX.UI.Tests
         [AvaloniaTheory]
         [InlineData(true)]
         [InlineData(false)]
-        public void Show_ACard_HasTheFillAndTheOutlineOfATreeRow(bool isExpanded)
+        public void Show_ACard_HasTheFillAndTheOutlineOfATreeEntry(bool isExpanded)
         {
             var card = Show(isExpanded);
             var outline = Parts.Find<Border>(card, "outline");
@@ -54,7 +54,7 @@ namespace CMiX.UI.Tests
         [AvaloniaTheory]
         [InlineData(true)]
         [InlineData(false)]
-        public void PointerOver_TheHeader_GivesItTheHoverOfATreeRow(bool isExpanded)
+        public void PointerOver_TheHeader_GivesItTheHoverOfATreeEntry(bool isExpanded)
         {
             var card = Show(isExpanded);
             var toggle = Parts.Find<ToggleButton>(card, "PART_toggle");

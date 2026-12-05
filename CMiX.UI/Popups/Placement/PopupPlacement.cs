@@ -65,11 +65,11 @@ namespace CMiX.UI.Popups.Placement
         };
 
         // The anchor is the window. The middle of the card goes on the middle of the window, as UnderCursor with the middle of the card
-        // as the anchor row.
+        // as the anchor entry.
         private static PlacementResult PlaceCenterOfWindow(PlacementRequest request) =>
             PlaceUnderCursor(request with { AnchorEntryOffset = Math.Min(request.Card.Height, InnerHeight(request)) / 2 });
 
-        // The middle of the anchor row goes on the point, the card is centered on it, then slides into the bounds. It never flips.
+        // The middle of the anchor entry goes on the point, the card is centered on it, then slides into the bounds. It never flips.
         // A point in the margin keeps the card on the point, so the cursor stays inside the card.
         private static PlacementResult PlaceUnderCursor(PlacementRequest request)
         {
@@ -133,8 +133,8 @@ namespace CMiX.UI.Popups.Placement
             return new PlacementResult(new Point(x, y), side, tip, side != PopupSide.Bottom, maxHeight);
         }
 
-        // On the right of the row, or on the left when there is no room on the right and more on the left. The card slides vertically.
-        // The top of the first row of the card lines up with the top of the row. The tip points at the middle of the row.
+        // On the right of the entry, or on the left when there is no room on the right and more on the left. The card slides vertically.
+        // The top of the first entry of the card lines up with the top of the entry. The tip points at the middle of the entry.
         private static PlacementResult PlaceBesideEntry(PlacementRequest request)
         {
             var side = PopupSide.Right;

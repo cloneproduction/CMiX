@@ -9,9 +9,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.Views.Modulation
 {
-    // The rows of the menu of ButtonModulatorAssign: each output of each modulator of the manager, then Unassign.
+    // The entries of the menu of ButtonModulatorAssign: each output of each modulator of the manager, then Unassign.
     // Items is one collection for the whole life of the menu: a new ItemsSource would not refresh the open menu.
-    public sealed class ModulatorAssignRows : ObservableObject
+    public sealed class ModulatorAssignEntries : ObservableObject
     {
         private PrefabManager? _manager;
         private IModulatorBindable? _bindable;
@@ -19,7 +19,7 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
 
         public ObservableCollection<ModulatorOutputChoice> Items { get; } = new();
 
-        // The modulators come from this manager. A change of its items builds the rows again.
+        // The modulators come from this manager. A change of its items builds the entries again.
         public void Watch(PrefabManager? manager)
         {
             Unwatch();
@@ -37,14 +37,14 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
             _watchedItems = null;
         }
 
-        // The value that a row assigns a modulator to. A row shows whether it is the assigned one.
+        // The value that an entry assigns a modulator to. An entry shows whether it is the assigned one.
         public void ShowFor(IModulatorBindable? bindable)
         {
             _bindable = bindable;
             Rebuild();
         }
 
-        // The view calls this when the menu opens, so the assigned row is current.
+        // The view calls this when the menu opens, so the assigned entry is current.
         public void Rebuild()
         {
             Items.Clear();

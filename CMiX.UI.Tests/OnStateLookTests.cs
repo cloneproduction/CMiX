@@ -14,7 +14,7 @@ using Xunit;
 namespace CMiX.UI.Tests
 {
     // The on states read the roles of the theme, not the accent: SurfaceOn for a control that is on, SurfaceOpen for an open drop down
-    // and SurfaceSelected for a selected row of a list.
+    // and SurfaceSelected for a selected entry of a list.
     public class OnStateLookTests
     {
         private static Color Fill(Control control, string part)
@@ -78,7 +78,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Select_ARowOfAList_GivesItTheSelectedSurface()
+        public void Select_AnEntryOfAList_GivesItTheSelectedSurface()
         {
             var item = SelectSecond(new ListBox { Theme = Tokens.Theme("ListBoxEditableList") });
 
@@ -86,7 +86,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Select_ARowOfAComboBox_GivesItTheSelectedSurface()
+        public void Select_AnEntryOfAComboBox_GivesItTheSelectedSurface()
         {
             var item = new ComboBoxItem { Content = "Item", IsSelected = true };
 

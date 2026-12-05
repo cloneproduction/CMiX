@@ -8,7 +8,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree
 {
-    // The search of the project tree: a row matches on its name or on the kind of its item. While a search runs, the parents of a match hold a match below.
+    // The search of the project tree: an entry matches on its name or on the kind of its item. While a search runs, the parents of a match hold a match below.
     public class ProjectTreeSearchTests
     {
         private static void Rename(object item, string name) => ((IPrefab)item).PrefabService.Name.Value = name;
@@ -54,7 +54,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         }
 
         [Fact]
-        public void Clear_ASearchWithNoMatch_MatchesNoRow()
+        public void Clear_ASearchWithNoMatch_MatchesNoEntry()
         {
             var (scene, _) = WithARenamedEcho();
 
@@ -97,7 +97,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         }
 
         [Fact]
-        public void Search_AName_MatchesTheRowWithThatName()
+        public void Search_AName_MatchesTheEntryWithThatName()
         {
             var scene = CreateScene([2]);
             Rename(scene.LayerOfA(1), "Kick");
@@ -129,7 +129,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         }
 
         [Fact]
-        public void Search_AGroupRow_MatchesOnItsHeaderOnly()
+        public void Search_AGroupEntry_MatchesOnItsHeaderOnly()
         {
             var scene = CreateScene([1], s => s.Layer.TextureModifierManager.AddItem(typeof(Echo)));
             var filters = scene.Group<FiltersGroup>(0);
@@ -141,7 +141,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         }
 
         [Fact]
-        public void Search_AMatch_MatchesOnlyThatRow()
+        public void Search_AMatch_MatchesOnlyThatEntry()
         {
             var (scene, echo) = WithARenamedEcho();
             var match = NodeOf(scene, echo);
@@ -242,7 +242,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         }
 
         [Fact]
-        public void SearchMatches_OfTwoRows_AreCountedInTheOrderOfTheTree()
+        public void SearchMatches_OfTwoEntries_AreCountedInTheOrderOfTheTree()
         {
             var scene = CreateScene([2], s =>
             {
@@ -259,7 +259,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         }
 
         [Fact]
-        public void Rename_DuringASearch_MakesARowMatchAndStopMatching()
+        public void Rename_DuringASearch_MakesAnEntryMatchAndStopMatching()
         {
             var scene = CreateScene([2]);
             scene.Tree.SearchText = "Kick";

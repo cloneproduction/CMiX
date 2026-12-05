@@ -17,7 +17,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The picker of a panel: the icon of the choice in the box, the icon and the name in the rows.
+    // The picker of a panel: the icon of the choice in the box, the icon and the name in the entries.
     public class ComboBoxIconTests
     {
         private sealed record IconItem(string IconKey, string Name);
@@ -76,7 +76,7 @@ namespace CMiX.UI.Tests
         {
             var combo = Show();
 
-            Assert.Equal(Tokens.RowHeight, combo.Bounds.Height);
+            Assert.Equal(Tokens.EntryHeight, combo.Bounds.Height);
             Assert.True(combo.Bounds.Width < 3 * combo.Bounds.Height, $"The box is {combo.Bounds.Width} wide.");
         }
 
@@ -145,7 +145,7 @@ namespace CMiX.UI.Tests
             var icon = IconOfTheBox(combo);
             var position = icon.TranslatePoint(new Point(0, 0), combo)!.Value;
 
-            var top = padding.Top + (Tokens.RowHeight - padding.Top - padding.Bottom - IconSize) / 2;
+            var top = padding.Top + (Tokens.EntryHeight - padding.Top - padding.Bottom - IconSize) / 2;
             Assert.Equal(padding.Left, position.X);
             Assert.Equal(top, position.Y);
         }

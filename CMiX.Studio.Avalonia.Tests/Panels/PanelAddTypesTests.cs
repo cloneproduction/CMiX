@@ -93,7 +93,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         [AvaloniaFact]
-        public void Show_ThreeTypes_ShowsTheSearchAndOneRowPerTypeWithNoHeader()
+        public void Show_ThreeTypes_ShowsTheSearchAndOneEntryPerTypeWithNoHeader()
         {
             var panel = ShowInWindow(typeof(IThreeAddables));
 
@@ -111,9 +111,9 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             Assert.Equal((double)Application.Current!.FindResource("AddPanelWidth")!, panel.List.Bounds.Width);
         }
 
-        // As the Add Modifier menu of Blender: each group is one row that opens its types in a card beside it.
+        // As the Add Modifier menu of Blender: each group is one entry that opens its types in a card beside it.
         [AvaloniaFact]
-        public void Show_TheModulators_ShowsTheInternalThenTheExternalRowThatOpenBeside()
+        public void Show_TheModulators_ShowsTheInternalThenTheExternalEntryThatOpenBeside()
         {
             var panel = ShowInWindow(typeof(IModulator));
 
@@ -123,7 +123,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         [AvaloniaFact]
-        public void Press_TheExternalRow_OpensTheRedisModulatorsBeside()
+        public void Press_TheExternalEntry_OpensTheRedisModulatorsBeside()
         {
             var panel = ShowInWindow(typeof(IModulator));
             var window = (Window)TopLevel.GetTopLevel(panel)!;
@@ -138,7 +138,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
 
         // A pick runs the AddItemCommand of the PrefabManager, and the dropdown closes, as a click on a ButtonItem did.
         [AvaloniaFact]
-        public void Click_ARowInTheCardOfTheDropdown_AddsTheTypeAndClosesTheDropdown()
+        public void Click_AnEntryInTheCardOfTheDropdown_AddsTheTypeAndClosesTheDropdown()
         {
             var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
             var panel = new PanelAddTypes { Interface = typeof(IModulator) };

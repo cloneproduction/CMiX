@@ -22,8 +22,8 @@ namespace CMiX.UI.Controls.Collection
             MinItemCountProperty.Changed.AddClassHandler<ListBoxCMiX>((list, _) => list.UpdateHeight());
         }
 
-        // The least number of whole rows that the list shows, for example the token ListVisibleItems. The user
-        // can make the list taller, row by row, but not below this. Zero leaves the height to MinHeight.
+        // The least number of whole entries that the list shows, for example the token ListVisibleItems. The user
+        // can make the list taller, entry by entry, but not below this. Zero leaves the height to MinHeight.
         public static readonly StyledProperty<int> MinItemCountProperty =
             AvaloniaProperty.Register<ListBoxCMiX, int>(nameof(MinItemCount));
 
@@ -33,7 +33,7 @@ namespace CMiX.UI.Controls.Collection
             set => SetValue(MinItemCountProperty, value);
         }
 
-        // The colour of the icon of each row. Null keeps the grey icon.
+        // The colour of the icon of each entry. Null keeps the grey icon.
         public static readonly StyledProperty<IBrush?> ItemIconBrushProperty =
             AvaloniaProperty.Register<ListBoxCMiX, IBrush?>(nameof(ItemIconBrush));
 
@@ -43,7 +43,7 @@ namespace CMiX.UI.Controls.Collection
             set => SetValue(ItemIconBrushProperty, value);
         }
 
-        // The height of a row, the space between two rows and the space above and below the rows, from the
+        // The height of an entry, the space between two entries and the space above and below the entries, from the
         // tokens ControlHeightMD, SpacingItem and ListScrollMargin. Before the list is in a window the tokens
         // are not found.
         private bool TryGetMetrics(out double entryHeight, out double spacing, out double verticalMargin)
@@ -67,7 +67,7 @@ namespace CMiX.UI.Controls.Collection
             return true;
         }
 
-        // The height of count rows, the gaps between them and the padding above and below them.
+        // The height of count entries, the gaps between them and the padding above and below them.
         public static double HeightOfEntries(int count, double entryHeight, double gap, double padding) =>
             count * entryHeight + Math.Max(0, count - 1) * gap + padding;
 
@@ -82,7 +82,7 @@ namespace CMiX.UI.Controls.Collection
                 Bd.Height = MinHeight;
         }
 
-        // The nearest height that shows a whole number of rows, and not less than the minimum.
+        // The nearest height that shows a whole number of entries, and not less than the minimum.
         private double SnapHeight(double height, double minimum)
         {
             if (TryGetMetrics(out var entryHeight, out var spacing, out var verticalMargin) && entryHeight > 0)

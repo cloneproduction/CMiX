@@ -80,7 +80,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
                 .ToList();
 
         [AvaloniaFact]
-        public void GetAddGroups_ALayerEntry_ListsTheSameGroupsInTheRowMenuAndTheToolbar()
+        public void GetAddGroups_ALayerEntry_ListsTheSameGroupsInTheEntryMenuAndTheToolbar()
         {
             var screen = Show();
             var node = screen.LayerNode;

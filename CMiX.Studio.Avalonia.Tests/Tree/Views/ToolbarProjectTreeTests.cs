@@ -74,16 +74,16 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
                 return new Rect(box.TranslatePoint(default, Window)!.Value, box.Bounds.Size);
             }
 
-            // A click on a row of the panel.
-            public void PickRow(string text)
+            // A click on an entry of the panel.
+            public void PickEntry(string text)
             {
                 Window.UpdateLayout();
                 AvaloniaHeadlessPlatform.ForceRenderTimerTick();
                 Dispatcher.UIThread.RunJobs();
-                // A header can have the same text as its only row, such as Layer, so the row is the first one that is not a header.
+                // A header can have the same text as its only entry, such as Layer, so the entry is the first one that is not a header.
                 var texts = Panel.List.VisibleTexts;
                 var entry = Panel.List.EntryVisuals.Where((visual, index) => !visual.Classes.Contains("header") && texts[index] == text).First();
-                // Every group is open, so the list can be longer than the panel: the row scrolls into view first.
+                // Every group is open, so the list can be longer than the panel: the entry scrolls into view first.
                 entry.BringIntoView();
                 Window.UpdateLayout();
                 AvaloniaHeadlessPlatform.ForceRenderTimerTick();
@@ -156,20 +156,20 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.Equal(1, screen.Scene.B.LayerManager.ManagerData.Items.Count);
             Assert.Equal(2, screen.Scene.Project.CompositionManager.ManagerData.Items.Count);
 
-            screen.PickRow("Composition");
+            screen.PickEntry("Composition");
 
             Assert.Equal(3, screen.Scene.Project.CompositionManager.ManagerData.Items.Count);
             Assert.Equal(1, screen.Scene.B.LayerManager.ManagerData.Items.Count);
         }
 
         [AvaloniaFact]
-        public void Click_TheLayerRow_AddsALayerToTheSelectedComposition()
+        public void Click_TheLayerEntry_AddsALayerToTheSelectedComposition()
         {
             var screen = Show();
             screen.Scene.Tree.SelectedNode = screen.Scene.Tree.CompositionNodes()[1];
             screen.Click(screen.ButtonOf("addButton"));
 
-            screen.PickRow("Layer");
+            screen.PickEntry("Layer");
 
             Assert.Equal(2, screen.Scene.B.LayerManager.ManagerData.Items.Count);
             Assert.Equal(2, screen.Scene.Project.CompositionManager.ManagerData.Items.Count);
@@ -197,7 +197,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             screen.Scene.Tree.SelectedNode = screen.Scene.Group<CamerasGroup>(0);
 
             screen.Click(screen.ButtonOf("addButton"));
-            screen.PickRow("Camera");
+            screen.PickEntry("Camera");
 
             Assert.IsType<Camera>(Assert.Single(screen.Scene.LayerOfA(0).CameraManager.ManagerData.Items));
         }
@@ -274,9 +274,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         private static void PressOnPanelFocus(PanelAdd panel, Key key) =>
             KeyOnPanelFocus(panel, new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key });
 
-        // The + opens the panel with no search field, as the Add menu in the header of the Blender 3D view. The rows start under the title.
+        // The + opens the panel with no search field, as the Add menu in the header of the Blender 3D view. The entries start under the title.
         [AvaloniaFact]
-        public void Click_Add_ShowsNoSearchFieldAndTheRowsUnderTheTitle()
+        public void Click_Add_ShowsNoSearchFieldAndTheEntriesUnderTheTitle()
         {
             var screen = Show();
             screen.Scene.Tree.SelectedNode = screen.Scene.LayerNodeOfA(0);
@@ -306,13 +306,13 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Press_DownAndEnterInThePanelOfTheAdd_AddsTheRowOfTheHighlight()
+        public void Press_DownAndEnterInThePanelOfTheAdd_AddsTheEntryOfTheHighlight()
         {
             var screen = Show();
             screen.Scene.Tree.SelectedNode = screen.Scene.LayerNodeOfA(0);
             ClickAdd(screen, fromTheKeyboard: false);
 
-            // Entity is highlighted first. Camera is the fourth row of Content.
+            // Entity is highlighted first. Camera is the fourth entry of Content.
             PressOnPanelFocus(screen.Panel, Key.Down);
             PressOnPanelFocus(screen.Panel, Key.Down);
             PressOnPanelFocus(screen.Panel, Key.Down);
@@ -389,13 +389,13 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Click_APanelRow_AddsThatThingToTheSelectedLayer()
+        public void Click_APanelEntry_AddsThatThingToTheSelectedLayer()
         {
             var screen = Show();
             screen.Scene.Tree.SelectedNode = screen.Scene.LayerNodeOfA(1);
             screen.Click(screen.ButtonOf("addButton"));
 
-            screen.PickRow("Light");
+            screen.PickEntry("Light");
 
             Assert.IsType<LightEntity>(Assert.Single(screen.Scene.LayerOfA(1).LightManager.ManagerData.Items));
             Assert.Empty(screen.Scene.LayerOfA(0).LightManager.ManagerData.Items);
@@ -431,9 +431,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.Equal(2, screen.Scene.A.LayerManager.ManagerData.Items.Count);
         }
 
-        // The buttons act on the row of the arrow keys, not on the selected row (ProjectTree.TargetNode).
+        // The buttons act on the entry of the arrow keys, not on the selected entry (ProjectTree.TargetNode).
         [AvaloniaFact]
-        public void Click_RemoveWithTheCursorOnAnotherRow_RemovesTheCursorRow()
+        public void Click_RemoveWithTheCursorOnAnotherEntry_RemovesTheCursorEntry()
         {
             var screen = Show();
             var first = screen.Scene.LayerOfA(0);
@@ -536,12 +536,12 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             var tip = Assert.IsType<CMiX.UI.Popups.Frames.TipContent>(ToolTip.GetTip(button));
 
             Assert.False(button.IsEffectivelyEnabled);
-            Assert.Equal("Select a row to duplicate.", tip.Reason);
+            Assert.Equal("Select an entry to duplicate.", tip.Reason);
             Assert.True(ToolTip.GetShowOnDisabled(button));
         }
 
         [AvaloniaFact]
-        public void Select_ARowToDuplicate_ClearsTheReasonFromTheTip()
+        public void Select_AnEntryToDuplicate_ClearsTheReasonFromTheTip()
         {
             var screen = Show();
             screen.Scene.Tree.SelectedNode = screen.Scene.Group<EntitiesGroup>(0);

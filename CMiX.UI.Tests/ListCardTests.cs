@@ -379,8 +379,8 @@ namespace CMiX.UI.Tests
             var box = BoxOf(window, card);
 
             Assert.Equal(box.Top, header.Top, 3);
-            Assert.Equal(Tokens.RowHeight, header.Height, 3);
-            Assert.Equal(Tokens.RowHeight, box.Height, 3);
+            Assert.Equal(Tokens.EntryHeight, header.Height, 3);
+            Assert.Equal(Tokens.EntryHeight, box.Height, 3);
         }
 
         [AvaloniaFact]

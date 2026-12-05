@@ -18,7 +18,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // A menu UnderCursor with a title moves when the user drags its title. The pointer events go to the title or the row,
+    // A menu UnderCursor with a title moves when the user drags its title. The pointer events go to the title or the entry,
     // in the coordinates of its own top level, from a point on the screen.
     public class PopupMoveTests
     {
@@ -34,7 +34,7 @@ namespace CMiX.UI.Tests
             public MenuItem More { get; init; } = null!;
         }
 
-        // A titled menu with a row One and a row More. More opens a submenu.
+        // A titled menu with an entry One and an entry More. More opens a submenu.
         private static Shown OpenTitledMenu()
         {
             var one = new MenuItem { Header = "One" };
@@ -204,7 +204,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Drag_ARow_DoesNotMoveTheMenu()
+        public void Drag_AnEntry_DoesNotMoveTheMenu()
         {
             var shown = OpenTitledMenu();
             var placed = Placed(shown.Anchoring);

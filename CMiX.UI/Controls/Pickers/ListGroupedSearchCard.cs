@@ -13,7 +13,7 @@ using CMiX.UI.Themes;
 
 namespace CMiX.UI.Controls.Pickers
 {
-    // The card of a ListGroupedSearch that shows the items of one group beside the row of the group, as a submenu.
+    // The card of a ListGroupedSearch that shows the items of one group beside the entry of the group, as a submenu.
     // A hover opens it after PopupSubmenu.OpenDelay. A press, Enter and Right open it at once. One card is open at a time.
     internal sealed class ListGroupedSearchCard
     {
@@ -49,7 +49,7 @@ namespace CMiX.UI.Controls.Pickers
 
         public void ScheduleOpen(PickerGroup group, Control entry) => Schedule(() => Open(group, entry));
 
-        // The pointer rests on a row that opens nothing, so the open card closes after the delay.
+        // The pointer rests on an entry that opens nothing, so the open card closes after the delay.
         public void ScheduleClose()
         {
             if (IsOpen)
@@ -88,7 +88,7 @@ namespace CMiX.UI.Controls.Pickers
 
         public void HighlightFirst() => Highlight(UsableAfter(-1, 1));
 
-        // Up and Down stop at the first and the last usable row.
+        // Up and Down stop at the first and the last usable entry.
         public void MoveHighlight(int direction) => Highlight(UsableAfter(highlighted, direction));
 
         public void PickHighlighted()

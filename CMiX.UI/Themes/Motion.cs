@@ -12,10 +12,10 @@ namespace CMiX.UI.Themes
         // Every expander opens and closes with this time and this easing: the panel and its chevron both use them.
         public static readonly TimeSpan Duration = TimeSpan.FromMilliseconds(160);
 
-        // A fade of a mark, such as the dimming of a row during a drag. It is quick and soft.
+        // A fade of a mark, such as the dimming of an entry during a drag. It is quick and soft.
         public static readonly TimeSpan FadeDuration = TimeSpan.FromMilliseconds(120);
 
-        // The flash of a row after a drop, and the timer that ends it.
+        // The flash of an entry after a drop, and the timer that ends it.
         public static readonly TimeSpan FlashDuration = TimeSpan.FromSeconds(0.7);
 
         public static Easing Easing => new CubicEaseOut();

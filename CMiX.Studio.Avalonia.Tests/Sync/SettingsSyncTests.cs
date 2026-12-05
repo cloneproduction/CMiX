@@ -65,7 +65,7 @@ namespace CMiX.Studio.Avalonia.Tests.Sync
             window.Close();
         }
 
-        // The peer is not connected, so the button reads Not in sync. Push is disabled then, and it is still the row under the pointer.
+        // The peer is not connected, so the button reads Not in sync. Push is disabled then, and it is still the entry under the pointer.
         [AvaloniaFact]
         public void Press_TheSyncButton_OpensResolveSyncWithPushUnderThePointer()
         {
@@ -83,14 +83,14 @@ namespace CMiX.Studio.Avalonia.Tests.Sync
 
             Assert.True(button.Flyout!.IsOpen);
             var presenter = window.GetVisualDescendants().OfType<MenuFlyoutPresenter>().Single();
-            var rows = presenter.GetVisualDescendants().OfType<MenuItem>().ToList();
+            var entries = presenter.GetVisualDescendants().OfType<MenuItem>().ToList();
             Assert.Equal("Resolve Sync", PopupTitle.GetText(presenter));
-            Assert.Equal(new object[] { "Push", "Pull" }, rows.Select(row => row.Header));
-            var push = rows[0];
+            Assert.Equal(new object[] { "Push", "Pull" }, entries.Select(entry => entry.Header));
+            var push = entries[0];
             var pushTop = push.PointToScreen(default).Y;
             var pushBottom = push.PointToScreen(new Point(0, push.Bounds.Height)).Y;
             var pointer = window.PointToScreen(press).Y;
-            Assert.True(pointer >= pushTop && pointer < pushBottom, $"The pointer {pointer} is not on the row Push {pushTop} to {pushBottom}.");
+            Assert.True(pointer >= pushTop && pointer < pushBottom, $"The pointer {pointer} is not on the entry Push {pushTop} to {pushBottom}.");
 
             button.Flyout.Hide();
             peer.Dispose();

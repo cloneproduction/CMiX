@@ -39,13 +39,13 @@ using RandomModulator = CMiX.Core.Modulation.Modulators.RandomModulator;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // Every popup opener of the Studio, as in Blender: a press opens the popup, a drag to a row and the release pick the row
-    // and close the popup. A click on the opener keeps the popup open, and a click on a row picks it.
+    // Every popup opener of the Studio, as in Blender: a press opens the popup, a drag to an entry and the release pick the entry
+    // and close the popup. A click on the opener keeps the popup open, and a click on an entry picks it.
     // A case that fails today is in Known with its reason. Its test passes while it still fails, and fails when it starts to pass.
     public class PressReleaseTests : IDisposable
     {
         private const string PressDragRelease = "press, drag, release";
-        private const string ClickThenClickRow = "click, click a row";
+        private const string ClickThenClickEntry = "click, click an entry";
 
         private static readonly Dictionary<string, string> Known = new()
         {
@@ -61,14 +61,14 @@ namespace CMiX.Studio.Avalonia.Tests
             windows.Dispose();
         }
 
-        // An opener on screen. Rows is null when the popup has no row to pick.
+        // An opener on screen. Entries is null when the popup has no entry to pick.
         private sealed class Shown
         {
             public Window Window { get; init; } = null!;
             public Control Opener { get; init; } = null!;
             public MouseButton Button { get; init; } = MouseButton.Left;
             public Func<bool> IsOpen { get; init; } = null!;
-            public Func<IEnumerable<Control>>? Rows { get; init; }
+            public Func<IEnumerable<Control>>? Entries { get; init; }
             public Func<bool> Picked { get; init; } = () => false;
         }
 
@@ -82,11 +82,11 @@ namespace CMiX.Studio.Avalonia.Tests
 
         [AvaloniaTheory]
         [MemberData(nameof(Openers))]
-        public void PressAndClick_AnOpener_OpenThePopupAndPickARow(string opener)
+        public void PressAndClick_AnOpener_OpenThePopupAndPickAnEntry(string opener)
         {
             var failures = new List<string>();
             Check(opener, PressDragRelease, PressDragReleaseFailure(Show(opener)), failures);
-            Check(opener, ClickThenClickRow, ClickThenClickRowFailure(Show(opener)), failures);
+            Check(opener, ClickThenClickEntry, ClickThenClickEntryFailure(Show(opener)), failures);
 
             Assert.True(failures.Count == 0, string.Join(Environment.NewLine, failures));
         }
@@ -94,7 +94,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void Known_EveryKey_NamesAnOpenerAndACase()
         {
-            var keys = OpenerNames.SelectMany(opener => new[] { $"{opener}: {PressDragRelease}", $"{opener}: {ClickThenClickRow}" }).ToList();
+            var keys = OpenerNames.SelectMany(opener => new[] { $"{opener}: {PressDragRelease}", $"{opener}: {ClickThenClickEntry}" }).ToList();
 
             Assert.All(Known.Keys, key => Assert.Contains(key, keys));
         }
@@ -113,63 +113,63 @@ namespace CMiX.Studio.Avalonia.Tests
                 failures.Add($"{key}: {failure}");
         }
 
-        // A press opens the popup. A drag to a row that is not under the pointer and the release pick it and close the popup.
+        // A press opens the popup. A drag to an entry that is not under the pointer and the release pick it and close the popup.
         private static string? PressDragReleaseFailure(Shown shown)
         {
             PopupMouse.Press(shown.Window, shown.Opener, shown.Button);
             if (!shown.IsOpen())
                 return "the press does not open the popup";
 
-            if (shown.Rows == null)
+            if (shown.Entries == null)
             {
                 PopupMouse.Release(shown.Window, shown.Opener, shown.Button);
                 return null;
             }
 
-            var row = RowAwayFromThePress(shown);
-            if (row == null)
-                return "the popup has no row away from the press";
+            var entry = EntryAwayFromThePress(shown);
+            if (entry == null)
+                return "the popup has no entry away from the press";
 
-            PopupMouse.MoveTo(shown.Window, row, shown.Button);
-            PopupMouse.Release(shown.Window, row, shown.Button);
+            PopupMouse.MoveTo(shown.Window, entry, shown.Button);
+            PopupMouse.Release(shown.Window, entry, shown.Button);
             if (!shown.Picked())
-                return "the release on the row does not pick it";
+                return "the release on the entry does not pick it";
             if (shown.IsOpen())
                 return "the popup stays open after the pick";
             return null;
         }
 
-        // A click on the opener opens the popup and keeps it open. A click on a row picks it.
-        private static string? ClickThenClickRowFailure(Shown shown)
+        // A click on the opener opens the popup and keeps it open. A click on an entry picks it.
+        private static string? ClickThenClickEntryFailure(Shown shown)
         {
             PopupMouse.Click(shown.Window, shown.Opener, shown.Button);
             if (!shown.IsOpen())
                 return "the click does not keep the popup open";
 
-            if (shown.Rows == null)
+            if (shown.Entries == null)
                 return null;
 
-            var row = RowAwayFromThePress(shown);
-            if (row == null)
-                return "the popup has no row away from the press";
+            var entry = EntryAwayFromThePress(shown);
+            if (entry == null)
+                return "the popup has no entry away from the press";
 
-            PopupMouse.ClickEntry(row);
+            PopupMouse.ClickEntry(entry);
             if (!shown.Picked())
-                return "the click on the row does not pick it";
+                return "the click on the entry does not pick it";
             return null;
         }
 
-        // The first row that is more than PickDistance away from the middle of the opener, where the press was.
-        private static Control? RowAwayFromThePress(Shown shown)
+        // The first entry that is more than PickDistance away from the middle of the opener, where the press was.
+        private static Control? EntryAwayFromThePress(Shown shown)
         {
             var press = shown.Opener.PointToScreen(new Point(shown.Opener.Bounds.Width / 2, shown.Opener.Bounds.Height / 2));
-            foreach (var row in shown.Rows!())
+            foreach (var entry in shown.Entries!())
             {
-                var topLeft = row.PointToScreen(default);
-                var bottomRight = row.PointToScreen(new Point(row.Bounds.Width, row.Bounds.Height));
+                var topLeft = entry.PointToScreen(default);
+                var bottomRight = entry.PointToScreen(new Point(entry.Bounds.Width, entry.Bounds.Height));
                 var box = new Rect(topLeft.X, topLeft.Y, bottomRight.X - topLeft.X, bottomRight.Y - topLeft.Y).Inflate(PopupPressDrag.PickDistance);
                 if (!box.Contains(new Point(press.X, press.Y)))
-                    return row;
+                    return entry;
             }
 
             return null;
@@ -218,14 +218,14 @@ namespace CMiX.Studio.Avalonia.Tests
                 Window = window,
                 Opener = add,
                 IsOpen = () => view.MenuAddPanel.IsOpen,
-                Rows = () => view.MenuAddPanel.List.EntryVisuals.Where(entry => !entry.Classes.Contains("header")),
+                Entries = () => view.MenuAddPanel.List.EntryVisuals.Where(entry => !entry.Classes.Contains("header")),
                 Picked = () => scene.Project.CompositionManager.ManagerData.Items.Count != compositions
                     || scene.B.LayerManager.ManagerData.Items.Count != layers,
             };
         }
 
         // The dot of the assign button of a Blur, with a Random and an FFT modulator. A pick assigns another output.
-        // The menu opens under the dot. With an assigned output, the row of that output is checked.
+        // The menu opens under the dot. With an assigned output, the entry of that output is checked.
         private Shown ShowModulatorDot(Action<Blur> prepare)
         {
             var provider = TestServiceProviderFactory.Create();
@@ -247,8 +247,8 @@ namespace CMiX.Studio.Avalonia.Tests
                 Window = window,
                 Opener = button,
                 IsOpen = () => button.Flyout!.IsOpen,
-                Rows = () => window.GetVisualDescendants().OfType<MenuItem>()
-                    .Where(row => row.DataContext is ModulatorOutputChoice { Selection: not null, IsAssigned: false }),
+                Entries = () => window.GetVisualDescendants().OfType<MenuItem>()
+                    .Where(entry => entry.DataContext is ModulatorOutputChoice { Selection: not null, IsAssigned: false }),
                 Picked = () => blur.Strength.BoundModulator != modulatorBefore || blur.Strength.BoundOutputName != outputBefore,
             };
         }
@@ -269,7 +269,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var view = new SettingsSync { DataContext = provider.GetRequiredService<SyncSetup>() };
             var window = ShowWindow(view, 400, 600);
             var button = view.FindControl<Button>("syncButton")!;
-            var pull = ((MenuFlyout)button.Flyout!).Items.OfType<MenuItem>().Single(row => (string?)row.Header == "Pull");
+            var pull = ((MenuFlyout)button.Flyout!).Items.OfType<MenuItem>().Single(entry => (string?)entry.Header == "Pull");
             var pulls = 0;
             pull.DataContext = new { Peer = new { PullCommand = new RelayCommand(() => pulls++), IsJoined = false } };
 
@@ -278,7 +278,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 Window = window,
                 Opener = button,
                 IsOpen = () => button.Flyout.IsOpen,
-                Rows = () => new[] { pull },
+                Entries = () => new[] { pull },
                 Picked = () => pulls > 0,
             };
         }
@@ -301,7 +301,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 Window = window,
                 Opener = combo,
                 IsOpen = () => combo.IsDropDownOpen,
-                Rows = () => Enumerable.Range(1, 4).Select(combo.ContainerFromIndex).OfType<Control>(),
+                Entries = () => Enumerable.Range(1, 4).Select(combo.ContainerFromIndex).OfType<Control>(),
                 Picked = () => combo.SelectedIndex != 0,
             };
         }
@@ -319,13 +319,13 @@ namespace CMiX.Studio.Avalonia.Tests
                 Window = window,
                 Opener = picker,
                 IsOpen = () => picker.IsDropDownOpen,
-                Rows = () => Enumerable.Range(0, picker.ItemCount).Where(index => index != picker.SelectedIndex)
+                Entries = () => Enumerable.Range(0, picker.ItemCount).Where(index => index != picker.SelectedIndex)
                     .Select(picker.ContainerFromIndex).OfType<Control>(),
                 Picked = () => !ReferenceEquals(PanelChoice.Tabs, TestServiceProviderFactory.ChoiceAt(viewModel, PanelSidePosition.Left)),
             };
         }
 
-        // The swatch of a color selector. The picker has no row to pick.
+        // The swatch of a color selector. The picker has no entry to pick.
         private Shown ShowColorPicker()
         {
             var selector = new SelectorColor
@@ -341,13 +341,13 @@ namespace CMiX.Studio.Avalonia.Tests
             return new Shown { Window = window, Opener = selector.FindControl<ToggleButton>("popupToggle")!, IsOpen = () => popup.IsOpen };
         }
 
-        // A ToggleButtonPopup with two rows in its popup. A row of a popup is a ButtonItem.
+        // A ToggleButtonPopup with two entries in its popup. An entry of a popup is a ButtonItem.
         private Shown ShowToggleButtonPopup()
         {
             var runs = 0;
-            var rowTheme = (ControlTheme)Application.Current!.FindResource("ButtonItem")!;
-            var other = new Button { Content = "Other", Theme = rowTheme };
-            var run = new Button { Content = "Run", Command = new RelayCommand(() => runs++), Theme = rowTheme };
+            var entryTheme = (ControlTheme)Application.Current!.FindResource("ButtonItem")!;
+            var other = new Button { Content = "Other", Theme = entryTheme };
+            var run = new Button { Content = "Run", Command = new RelayCommand(() => runs++), Theme = entryTheme };
             var toggleButtonPopup = new ToggleButtonPopup
             {
                 Content = "Add",
@@ -364,12 +364,12 @@ namespace CMiX.Studio.Avalonia.Tests
                 Window = window,
                 Opener = toggleButtonPopup,
                 IsOpen = () => popup.IsOpen,
-                Rows = () => new Control[] { run },
+                Entries = () => new Control[] { run },
                 Picked = () => runs > 0,
             };
         }
 
-        // The settings of the clock source. The view has no source, so the test shows the toggle. The settings have no row to pick.
+        // The settings of the clock source. The view has no source, so the test shows the toggle. The settings have no entry to pick.
         private Shown ShowTempoSettings()
         {
             var view = new PanelTempo { Width = 380, VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Top };
@@ -401,12 +401,12 @@ namespace CMiX.Studio.Avalonia.Tests
                 Window = window,
                 Opener = toggle,
                 IsOpen = () => popup.IsOpen,
-                Rows = () => popup.Child!.GetVisualDescendants().OfType<Button>().Where(row => row.DataContext is IControl),
+                Entries = () => popup.Child!.GetVisualDescendants().OfType<Button>().Where(entry => entry.DataContext is IControl),
                 Picked = () => manager.ManagerData.Items.Count > 0,
             };
         }
 
-        // The color button of a Ramp. The picker has no row to pick.
+        // The color button of a Ramp. The picker has no entry to pick.
         private Shown ShowRamp()
         {
             var editor = new EditorRamp { Ramp = RampEdit.Default(), ResetCommand = new RelayCommand(() => { }), VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Top };
@@ -431,7 +431,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 Window = window,
                 Opener = edit,
                 IsOpen = () => edit.IsSubMenuOpen,
-                Rows = () => new Control[] { settings },
+                Entries = () => new Control[] { settings },
                 Picked = () => ReferenceEquals(PanelChoice.Settings, TestServiceProviderFactory.ChoiceAt(viewModel, PanelSidePosition.Right)),
             };
         }
@@ -459,7 +459,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 Opener = value,
                 Button = MouseButton.Right,
                 IsOpen = () => value.ContextMenu!.IsOpen,
-                Rows = () => value.ContextMenu!.Items.OfType<MenuItem>().Where(item => (string?)item.Header == "Reset"),
+                Entries = () => value.ContextMenu!.Items.OfType<MenuItem>().Where(item => (string?)item.Header == "Reset"),
                 Picked = () => resets > 0,
             };
         }

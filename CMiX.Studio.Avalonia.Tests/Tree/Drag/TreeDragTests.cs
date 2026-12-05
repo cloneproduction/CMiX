@@ -37,7 +37,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drag
         public TreeDragTests() => TestServiceProviderFactory.ExpandAll(scene.Tree);
 
         [Fact]
-        public void Start_APressOnARowOfASet_TakesTheSetAndMakesTheCandidates()
+        public void Start_APressOnAnEntryOfASet_TakesTheSetAndMakesTheCandidates()
         {
             scene.Tree.SelectByClick(EntityAt(0));
             scene.Tree.AddToSelection(EntityAt(2));
@@ -52,7 +52,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drag
         }
 
         [Fact]
-        public void Start_APressOnARowOutOfTheSet_TakesOnlyThatRow()
+        public void Start_APressOnAnEntryOutOfTheSet_TakesOnlyThatEntry()
         {
             scene.Tree.SelectByClick(EntityAt(0));
             scene.Tree.AddToSelection(EntityAt(2));
@@ -79,7 +79,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drag
             TreeDragNodes.Of(TreeSnapshot.Of(NodesScene.Tree.Roots), pressed, selected);
 
         [Fact]
-        public void DragNodesOf_SelectedRowsOfOneKind_TakesThemInTreeOrder()
+        public void DragNodesOf_SelectedEntriesOfOneKind_TakesThemInTreeOrder()
         {
             var nodes = NodesOf(NodeEntityAt(0), EntityOfLayer2, NodeEntityAt(2), NodeEntityAt(0));
 
@@ -88,7 +88,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drag
         }
 
         [Fact]
-        public void DragNodesOf_ARowThatIsNotSelected_TakesOnlyThatRow()
+        public void DragNodesOf_AnEntryThatIsNotSelected_TakesOnlyThatEntry()
         {
             var nodes = NodesOf(NodeEntityAt(1), NodeEntityAt(0), NodeEntityAt(2));
 
@@ -96,7 +96,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drag
         }
 
         [Fact]
-        public void DragNodesOf_RowsOfTwoKinds_TakesOnlyThePressedRow()
+        public void DragNodesOf_EntriesOfTwoKinds_TakesOnlyThePressedEntry()
         {
             var nodes = NodesOf(NodeEntityAt(0), NodeEntityAt(0), NodesScene.LayerNodeOfA(1));
 
@@ -104,7 +104,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drag
         }
 
         [Fact]
-        public void DragNodesOf_ARowUnderAnotherSelectedRow_LeavesItWithItsCard()
+        public void DragNodesOf_AnEntryUnderAnotherSelectedEntry_LeavesItWithItsCard()
         {
             var nodes = NodesOf(NodesScene.LayerNodeOfA(0), NodesScene.LayerNodeOfA(0), NodeEntityAt(1), NodesScene.LayerNodeOfA(1));
 
@@ -112,7 +112,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drag
         }
 
         [Fact]
-        public void DragNodesOf_OneItemThatShowsTwice_TakesOnlyThePressedRow()
+        public void DragNodesOf_OneItemThatShowsTwice_TakesOnlyThePressedEntry()
         {
             NodesScene.LayerOfA(1).ModelEntityManager.AddExistingItem((IPrefab)NodeEntityAt(0).Item!);
             var shared = NodesScene.Group<EntitiesGroup>(1).Children.Single(node => ReferenceEquals(node.Item, NodeEntityAt(0).Item));
@@ -151,12 +151,12 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drag
             Assert.Equal(TreeDragNote.Of(look), noKey);
         }
 
-        // A drag with the press at the left top of the row, as the keyboard grab starts it.
+        // A drag with the press at the left top of the entry, as the keyboard grab starts it.
         private TreeDrag GrabOf(TreeNode node) =>
             TreeDrag.Start(scene.Tree, node, new TreePress(new TreePoint(0, 0), 16, 0), new TreePick(TreeDragNumbers.Default), TreeSizes.Default);
 
         [Fact]
-        public void StartIndexOf_ADragWithNoPick_IsTheCandidateOfTheGrabbedRow()
+        public void StartIndexOf_ADragWithNoPick_IsTheCandidateOfTheGrabbedEntry()
         {
             var drag = GrabOf(EntityAt(1));
 

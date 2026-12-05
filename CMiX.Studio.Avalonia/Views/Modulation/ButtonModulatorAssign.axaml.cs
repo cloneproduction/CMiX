@@ -11,34 +11,34 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
     {
         static ButtonModulatorAssign()
         {
-            ModulatorManagerProperty.Changed.AddClassHandler<ButtonModulatorAssign>((c, e) => c.Rows.Watch(c.ModulatorManager));
+            ModulatorManagerProperty.Changed.AddClassHandler<ButtonModulatorAssign>((c, e) => c.Menu.Watch(c.ModulatorManager));
         }
 
         public ButtonModulatorAssign()
         {
             InitializeComponent();
-            ((MenuFlyout)assignButton.Flyout!).Opening += (s, e) => Rows.Rebuild();
+            ((MenuFlyout)assignButton.Flyout!).Opening += (s, e) => Menu.Rebuild();
         }
 
-        // The rows of the menu. The menu binds them.
-        public ModulatorAssignRows Rows { get; } = new();
+        // The entries of the menu. The menu binds them.
+        public ModulatorAssignEntries Menu { get; } = new();
 
         protected override void OnDataContextChanged(System.EventArgs e)
         {
             base.OnDataContextChanged(e);
-            Rows.ShowFor(DataContext as IModulatorBindable);
+            Menu.ShowFor(DataContext as IModulatorBindable);
         }
 
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
         {
             base.OnAttachedToVisualTree(e);
-            Rows.Watch(ModulatorManager);
+            Menu.Watch(ModulatorManager);
         }
 
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
         {
             base.OnDetachedFromVisualTree(e);
-            Rows.Unwatch();
+            Menu.Unwatch();
         }
     }
 }

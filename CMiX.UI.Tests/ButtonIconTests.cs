@@ -82,12 +82,12 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void DisabledReason_WhileTheButtonIsDisabled_ShowsInTheTooltip()
         {
-            var button = new ButtonIcon { IconKey = "Remove", Tip = "Remove", DisabledReason = "Select a row to remove." };
+            var button = new ButtonIcon { IconKey = "Remove", Tip = "Remove", DisabledReason = "Select an entry to remove." };
             Assert.Equal("Remove", ToolTip.GetTip(button));
 
             button.IsEnabled = false;
 
-            Assert.Equal(new TipContent("Remove", Reason: "Select a row to remove."), ToolTip.GetTip(button));
+            Assert.Equal(new TipContent("Remove", Reason: "Select an entry to remove."), ToolTip.GetTip(button));
             Assert.True(ToolTip.GetShowOnDisabled(button));
 
             button.IsEnabled = true;

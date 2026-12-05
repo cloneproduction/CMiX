@@ -187,20 +187,20 @@ namespace CMiX.UI.Popups.Input
             return ScreenOf.Rect(child).Contains(point);
         }
 
-        // The row of a submenu or the row that a flyout opens beside. A top row of the menu bar is not a row of a menu: a press on it
+        // The entry of a submenu or the entry that a flyout opens beside. A top entry of the menu bar is not an entry of a menu: a press on it
         // still closes its menu, and its popup keeps its light dismiss.
-        private static MenuItem? RowOf(Popup popup)
+        private static MenuItem? EntryOf(Popup popup)
         {
-            var row = popup.TemplatedParent as MenuItem ?? popup.PlacementTarget as MenuItem;
-            if (row is { Parent: Menu })
+            var entry = popup.TemplatedParent as MenuItem ?? popup.PlacementTarget as MenuItem;
+            if (entry is { Parent: Menu })
                 return null;
 
-            return row;
+            return entry;
         }
 
         private static void TurnOffLightDismiss(Popup popup)
         {
-            if (RowOf(popup) == null || !popup.IsLightDismissEnabled)
+            if (EntryOf(popup) == null || !popup.IsLightDismissEnabled)
                 return;
 
             popup.IsLightDismissEnabled = false;
@@ -217,7 +217,7 @@ namespace CMiX.UI.Popups.Input
         }
 
         private static bool OpensFromEntryAt(Popup popup, PixelPoint point) =>
-            RowOf(popup) is { } row && ScreenOf.Rect(row).Contains(point);
+            EntryOf(popup) is { } entry && ScreenOf.Rect(entry).Contains(point);
 
         // The press input of one window and of its popups.
         private sealed class Input

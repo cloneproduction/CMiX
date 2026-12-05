@@ -23,7 +23,7 @@ using CMiX.UI.Popups.Placement;
 
 namespace CMiX.Studio.Avalonia.Views.Menus
 {
-    // Beside a row, the search field lines up with the row, so the pointer moves only a little.
+    // Beside an entry, the search field lines up with the entry, so the pointer moves only a little.
     public sealed class PanelAdd
     {
         // The title of the panel in the tree.
@@ -71,8 +71,8 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         internal PopupCard Card => card;
         internal string? ShownTitle => PopupTitle.GetText(card);
 
-        // The row that goes under the pointer: the row of the add picked last, else the search field (D1).
-        // The list builds its rows each time it shows, so the row is known only while the panel is open.
+        // The entry that goes under the pointer: the entry of the add picked last, else the search field (D1).
+        // The list builds its entries each time it shows, so the entry is known only while the panel is open.
         internal Control? AnchorEntry
         {
             get
@@ -89,7 +89,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
         private Control? SearchField => list.FindControl<Control>("PART_Search");
 
-        // The rows are new each time the list shows, so the anchor is marked again then.
+        // The entries are new each time the list shows, so the anchor is marked again then.
         private void MarkAnchor()
         {
             var anchor = hasAnchorEntry ? AnchorEntry : null;
@@ -101,7 +101,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         }
 
         // Opens the panel at a place of PopupAnchoring. The place and the anchor hold while the panel is open.
-        // Only UnderCursor has an anchor row: under a button, no row goes on the button. Beside a row, the search field goes on the row.
+        // Only UnderCursor has an anchor entry: under a button, no entry goes on the button. Beside an entry, the search field goes on the entry.
         public void Open(PopupPlace place, PopupAnchor anchor, IReadOnlyList<TreeAddGroup> groups, PanelAddOptions options)
         {
             if (anchor.Target is not { } target || !Prepare(target, groups, options.Title))
@@ -131,7 +131,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             return true;
         }
 
-        // True when the panel marks a row to go on the point (see AnchorEntry).
+        // True when the panel marks an entry to go on the point (see AnchorEntry).
         private bool hasAnchorEntry = true;
 
         // The pass through keeps the pointer on the menu that opened the panel, in the overlay mode of the popups.
@@ -170,7 +170,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
                   .Where(group => group.Items.Count > 0)
                   .ToList();
 
-        // The same palette as the kind squares of a collapsed row, so the two never drift apart.
+        // The same palette as the kind squares of a collapsed entry, so the two never drift apart.
         internal static string? IconKeyOf(object? kind)
         {
             if (kind is not TreeCategory category)

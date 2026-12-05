@@ -13,8 +13,8 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // Every control is as high as a row, so a row fits its content and the rows are apart by the token SpacingItem.
-    public class ListRowHeightTests : IDisposable
+    // Every control is as high as an entry, so an entry fits its content and the entries are apart by the token SpacingItem.
+    public class ListEntryHeightTests : IDisposable
     {
         private readonly TestWindows windows = new();
 
@@ -23,7 +23,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private static double Token(string key) => (double)Application.Current!.FindResource(key)!;
 
         [AvaloniaFact]
-        public void AColorRow_IsAsHighAsTheRow_AndTheRowsAreApartBySpacing()
+        public void AColorEntry_IsAsHighAsTheEntry_AndTheEntriesAreApartBySpacing()
         {
             var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
             var palette = (ColorPaletteModifier)factory.Create(typeof(ColorPaletteModifier));
@@ -33,12 +33,12 @@ namespace CMiX.Studio.Avalonia.Tests
             windows.Add(new Window { Content = view, Width = 600, Height = 900 }).Show();
             Dispatcher.UIThread.RunJobs();
 
-            var rows = view.GetVisualDescendants().OfType<ListBoxItem>().ToList();
-            var swatch = rows[0].GetVisualDescendants().OfType<SelectorColor>().Single();
+            var entries = view.GetVisualDescendants().OfType<ListBoxItem>().ToList();
+            var swatch = entries[0].GetVisualDescendants().OfType<SelectorColor>().Single();
 
-            Assert.Equal(Token("ControlHeightMD"), rows[0].Bounds.Height);
-            Assert.Equal(rows[0].Bounds.Height, swatch.Bounds.Height);
-            Assert.Equal(Token("SpacingItem"), rows[1].Bounds.Y - rows[0].Bounds.Bottom);
+            Assert.Equal(Token("ControlHeightMD"), entries[0].Bounds.Height);
+            Assert.Equal(entries[0].Bounds.Height, swatch.Bounds.Height);
+            Assert.Equal(Token("SpacingItem"), entries[1].Bounds.Y - entries[0].Bounds.Bottom);
         }
     }
 }

@@ -30,7 +30,7 @@
                             x:Name="scopeHeader"
                             Text="{Binding Name}" />
 
-                        <ItemsControl ItemsSource="{Binding Rows}">
+                        <ItemsControl ItemsSource="{Binding Entries}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <StackPanel Spacing="{DynamicResource SpacingSM}" />

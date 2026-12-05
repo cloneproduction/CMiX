@@ -5,7 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     x:Name="listPickerSearch">
 
-    <!-- The search field, then the rows that match it. The rows are a ListPicker, so a long list scrolls. -->
+    <!-- The search field, then the entries that match it. The entries are a ListPicker, so a long list scrolls. -->
     <StackPanel Spacing="{DynamicResource SpacingSM}">
 
         <!-- The magnifier is inside the field, at its left. The text starts after it. -->

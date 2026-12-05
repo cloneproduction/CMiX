@@ -8,8 +8,8 @@ using Avalonia.Media;
 
 namespace CMiX.UI.Controls.Collection
 {
-    // A row of a list: an icon, a name that can be edited, and a toggle on the right (an eye).
-    // The application sets the properties. The row knows nothing about the model.
+    // An entry of a list: an icon, a name that can be edited, and a toggle on the right (an eye).
+    // The application sets the properties. The entry knows nothing about the model.
     public partial class EntryIcon : UserControl
     {
         static EntryIcon()

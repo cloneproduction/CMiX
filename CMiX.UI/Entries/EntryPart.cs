@@ -3,7 +3,7 @@
 
 namespace CMiX.UI.Entries
 {
-    // The part of a row that a press is on. Empty is the area after the name or the badges.
+    // The part of an entry that a press is on. Empty is the area after the name or the badges.
     public enum EntryPart
     {
         Disclosure,

@@ -14,7 +14,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Menus
 {
-    // The hover of the Add row: the panel opens after the delay, and not when the hover stops or goes before it.
+    // The hover of the Add entry: the panel opens after the delay, and not when the hover stops or goes before it.
     public class PanelAddHoverTests : IDisposable
     {
         private static readonly TimeSpan Delay = TimeSpan.FromMilliseconds(20);

@@ -226,13 +226,13 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void AClickOnARowInTheOpenPopup_AddsTheItem_AndClosesThePopup()
+        public void AClickOnAnEntryInTheOpenPopup_AddsTheItem_AndClosesThePopup()
         {
             var (view, manager, popup, list) = ShowWithOpenPopup(3);
 
             var window = (Window)TopLevel.GetTopLevel(list)!;
-            var row = list.GetVisualDescendants().OfType<Button>().ElementAt(2);
-            var point = row.TranslatePoint(new Point(10, 10), window)!.Value;
+            var entry = list.GetVisualDescendants().OfType<Button>().ElementAt(2);
+            var point = entry.TranslatePoint(new Point(10, 10), window)!.Value;
             window.MouseMove(point);
             window.MouseDown(point, MouseButton.Left);
             window.MouseUp(point, MouseButton.Left);

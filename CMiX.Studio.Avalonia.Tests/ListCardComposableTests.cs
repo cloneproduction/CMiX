@@ -87,7 +87,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var (layers, view) = Show(1);
             var card = Cards(view).Single();
 
-            var header = card.GetVisualDescendants().OfType<EntryContent>().Single(row => row.Name == "PART_Header");
+            var header = card.GetVisualDescendants().OfType<EntryContent>().Single(entry => entry.Name == "PART_Header");
             var toggles = Assert.IsType<TogglesComposable>(header.Toggles);
 
             Assert.True(toggles.IsEffectivelyVisible);
@@ -209,7 +209,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void RightClick_ACard_OpensTheRowMenu()
+        public void RightClick_ACard_OpensTheEntryMenu()
         {
             var (_, view) = Show(1);
             var card = Cards(view).Single();
@@ -217,7 +217,7 @@ namespace CMiX.Studio.Avalonia.Tests
             card.RaiseEvent(new ContextRequestedEventArgs { Source = card });
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Contains(card.ContextMenu!.Items.OfType<MenuItem>(), row => Equals(row.Header, "Duplicate"));
+            Assert.Contains(card.ContextMenu!.Items.OfType<MenuItem>(), entry => Equals(entry.Header, "Duplicate"));
         }
 
         // Presses the name of the first card and moves the pointer onto the lower half of the last card.
@@ -271,7 +271,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void RightPress_DuringACardDrag_MovesNothingAndOpensNoRowMenu()
+        public void RightPress_DuringACardDrag_MovesNothingAndOpensNoEntryMenu()
         {
             var (layers, view) = Show(3, out var window);
             var order = layers.ManagerData.Items.ToList();

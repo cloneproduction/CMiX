@@ -51,7 +51,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         [AvaloniaFact]
-        public void Show_TheRowsOfTheList_HaveNoVisibilityToggle()
+        public void Show_TheEntriesOfTheList_HaveNoVisibilityToggle()
         {
             var panel = Panel();
             Show(panel);

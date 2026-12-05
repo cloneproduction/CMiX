@@ -16,7 +16,7 @@
     d:DesignWidth="400"
     d:DesignHeight="600">
 
-    <!-- The editor of the row that is selected in the project tree. The DataContext is the ProjectTree.
+    <!-- The editor of the entry that is selected in the project tree. The DataContext is the ProjectTree.
          The editors are the views of the other tabs, so an item looks the same here and there. -->
 
     <UserControl.Styles>
@@ -25,12 +25,12 @@
             <Setter Property="FontSize" Value="{DynamicResource FontSizeMD}" />
             <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
-        <!-- The toggles of the title bar are the toggles of the inspected row of the tree: white on the tint. -->
+        <!-- The toggles of the title bar are the toggles of the inspected entry of the tree: white on the tint. -->
         <Style Selector="Composable|TogglesComposable#headerToggles ToggleButton">
             <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
 
-        <!-- The icon of a card of a structure group has the tone of the inspected row. -->
+        <!-- The icon of a card of a structure group has the tone of the inspected entry. -->
         <Style Selector="Composable|ListCardComposable">
             <Setter Property="IconBrush" Value="{Binding $parent[Panels:PanelInspector].DataContext.InspectedNode, Converter={StaticResource CategoryTone}, ConverterParameter=KindSelected}" />
         </Style>
@@ -38,7 +38,7 @@
 
     <DockPanel>
 
-        <!-- The title bar: the inspected row of the tree. The tint and the left border of its kind, its icon, its name and its toggles. -->
+        <!-- The title bar: the inspected entry of the tree. The tint and the left border of its kind, its icon, its name and its toggles. -->
         <Border
             Name="header"
             Height="{DynamicResource ControlHeightMD}"
@@ -46,7 +46,7 @@
             DockPanel.Dock="Top"
             IsVisible="{Binding InspectedNode, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
             <!-- The name of an item can be edited here, as in the tree. A group has a name that can not be changed, and no toggle.
-                 The toggles have the cells of the tree row (ControlHeightXS). -->
+                 The toggles have the cells of the tree entry (ControlHeightXS). -->
             <ui:EntryContent
                 Name="headerContent"
                 IconKey="{Binding InspectedNode.EntryIconKey}"
@@ -100,7 +100,7 @@
                         </StackPanel>
                     </DataTemplate>
 
-                    <!-- A group row of a layer shows the panel of the old tab for that kind: the list of the items and the editor of the
+                    <!-- A group entry of a layer shows the panel of the old tab for that kind: the list of the items and the editor of the
                          one that is chosen in it. The panels take the layer as their DataContext. -->
                     <DataTemplate DataType="{x:Type TreeNodes:EntitiesGroup}">
                         <Layer:TabLayerEntity DataContext="{Binding Layer}" />

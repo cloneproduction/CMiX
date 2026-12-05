@@ -25,20 +25,20 @@ namespace CMiX.UI.Tests.Support
         // The theme of a type: the theme that a control of that type takes when it names no theme.
         public static ControlTheme Theme(Type type) => Get<ControlTheme>(type);
 
-        public static double RowHeight => Get<double>("ControlHeightMD");
+        public static double EntryHeight => Get<double>("ControlHeightMD");
 
-        // The space above and below the rows of a ListBoxCMiX.
+        // The space above and below the entries of a ListBoxCMiX.
         public static double ListMargin => Get<Thickness>("ListScrollMargin").Top + Get<Thickness>("ListScrollMargin").Bottom;
 
         public static double SpacingItem => Get<double>("SpacingItem");
 
         public static double SpacingSM => Get<double>("SpacingSM");
 
-        // The distance from the top of a row to the top of the next one.
-        public static double RowPitch => RowHeight + SpacingItem;
+        // The distance from the top of an entry to the top of the next one.
+        public static double EntryPitch => EntryHeight + SpacingItem;
 
-        // The height of a ListBoxCMiX that shows the given number of rows.
-        public static double ListHeight(int rows) => rows * RowPitch - SpacingItem + ListMargin;
+        // The height of a ListBoxCMiX that shows the given number of entries.
+        public static double ListHeight(int entries) => entries * EntryPitch - SpacingItem + ListMargin;
 
         public static int ListVisibleItems => Get<int>("ListVisibleItems");
     }

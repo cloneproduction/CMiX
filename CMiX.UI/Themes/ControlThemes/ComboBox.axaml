@@ -106,14 +106,14 @@
         <Style Selector="^ /template/ Popup#PART_Popup">
             <Setter Property="ui:PopupAnchoring.Place" Value="UnderButton" />
         </Style>
-        <!-- The list is as wide as the box. A theme with ComboBoxListWidth.FollowsBoxWidth false sizes it by its rows (see PopupWidth). -->
+        <!-- The list is as wide as the box. A theme with ComboBoxListWidth.FollowsBoxWidth false sizes it by its entries (see PopupWidth). -->
         <Style Selector="^[(ui|ComboBoxListWidth.FollowsBoxWidth)=True] /template/ Popup#PART_Popup">
             <Setter Property="ui:PopupWidth.MatchesButton" Value="True" />
         </Style>
         <Style Selector="^:empty /template/ ui|DropdownFrame#DropDownBorder">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <!-- The rows get the width of the list, so a long row ends with an ellipsis. -->
+        <!-- The entries get the width of the list, so a long entry ends with an ellipsis. -->
         <Style Selector="^ /template/ ScrollViewer#DropDownScrollViewer">
             <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
         </Style>

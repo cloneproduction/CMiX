@@ -132,7 +132,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         [AvaloniaFact]
-        public void Select_AModifierRow_ShowsTheEditorOfThatModifier()
+        public void Select_AModifierEntry_ShowsTheEditorOfThatModifier()
         {
             var screen = PanelInspectorScreen.Show(windows);
             EntityOf(screen).ModifierManager.AddItem(typeof(CMiX.Core.Modulation.Modifiers.TranslateModifier));
@@ -149,7 +149,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         [AvaloniaFact]
-        public void Select_AModifierRow_ShowsAndAddsTheModulatorsOfThatModifier()
+        public void Select_AModifierEntry_ShowsAndAddsTheModulatorsOfThatModifier()
         {
             var screen = PanelInspectorScreen.Show(windows);
             EntityOf(screen).ModifierManager.AddItem(typeof(CMiX.Core.Modulation.Modifiers.TranslateModifier));
@@ -167,7 +167,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         [AvaloniaFact]
-        public void Select_AFilterRow_ShowsTheEditorOfThatFilter()
+        public void Select_AFilterEntry_ShowsTheEditorOfThatFilter()
         {
             var screen = PanelInspectorScreen.Show(windows);
             screen.Layer.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
@@ -182,7 +182,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         [AvaloniaFact]
-        public void Select_ATextureRow_ShowsTheEditorOfThatTexture()
+        public void Select_ATextureEntry_ShowsTheEditorOfThatTexture()
         {
             var screen = PanelInspectorScreen.Show(windows);
             EntityOf(screen).Texture.DiffuseTexture.TextureManager.AddItem(typeof(CMiX.Core.Texturing.Sources.Image));
@@ -319,7 +319,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         [AvaloniaFact]
-        public void Select_AnItemInAList_SelectsItsRowAndLeavesTheInspector()
+        public void Select_AnItemInAList_SelectsItsEntryAndLeavesTheInspector()
         {
             var screen = PanelInspectorScreen.Show(windows);
             // Selecting the first camera in its list moves the selection of the tree and not the inspector.

@@ -11,7 +11,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // EntryIcon is a row with an icon, a name and a toggle. It reads only its own properties.
+    // EntryIcon is an entry with an icon, a name and a toggle. It reads only its own properties.
     public class EntryIconTests
     {
         private static EntryIcon Show(EntryIcon item)

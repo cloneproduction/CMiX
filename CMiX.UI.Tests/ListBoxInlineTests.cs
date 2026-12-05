@@ -47,14 +47,14 @@ namespace CMiX.UI.Tests
         private static string NumberOf(ListBoxItem item) => item.GetVisualDescendants().OfType<TextBlock>().Single().Text!;
 
         [AvaloniaFact]
-        public void Items_ThreeItems_ShowTheNumbersOneToThreeInOneRow()
+        public void Items_ThreeItems_ShowTheNumbersOneToThreeInOneEntry()
         {
             var list = Show(new ObservableCollection<string> { "A", "B", "C" });
             var items = Items(list);
 
             Assert.Equal(new[] { "1", "2", "3" }, items.Select(NumberOf));
             Assert.All(items, item => Assert.Equal(items[0].Bounds.Top, item.Bounds.Top));
-            Assert.All(items, item => Assert.Equal(Tokens.RowHeight, item.Bounds.Height));
+            Assert.All(items, item => Assert.Equal(Tokens.EntryHeight, item.Bounds.Height));
         }
 
         [AvaloniaFact]

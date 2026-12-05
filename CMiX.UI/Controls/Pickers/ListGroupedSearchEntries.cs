@@ -11,10 +11,10 @@ using CMiX.UI.Themes;
 
 namespace CMiX.UI.Controls.Pickers
 {
-    // Builds the rows of a ListGroupedSearch in code: a header for each group and a row for each item. It reads the tokens once per build.
+    // Builds the entries of a ListGroupedSearch in code: a header for each group and an entry for each item. It reads the tokens once per build.
     internal sealed class ListGroupedSearchEntries
     {
-        // The tokens of the rows.
+        // The tokens of the entries.
         private sealed record EntryLook(ControlTheme? Theme, double IconSpacing, double ItemIndent)
         {
             // The text of an item starts under the text of its header: after the chevron and its gap, or a step in when there is no chevron.
@@ -67,7 +67,7 @@ namespace CMiX.UI.Controls.Pickers
             return entry;
         }
 
-        // The row of a group whose items open beside it: the kind icon, the header, and the arrow of a submenu at the end.
+        // The entry of a group whose items open beside it: the kind icon, the header, and the arrow of a submenu at the end.
         internal ContentControl GroupEntryOpensBeside(PickerGroup group)
         {
             var panel = new DockPanel { HorizontalSpacing = look.IconSpacing };
@@ -85,7 +85,7 @@ namespace CMiX.UI.Controls.Pickers
 
         internal ContentControl EntryOfItem(PickerItem item) => EntryOfItemIndented(item, look.ItemIndent);
 
-        // A row of the card that opens beside a group. The card has no header, so the text is not indented.
+        // An entry of the card that opens beside a group. The card has no header, so the text is not indented.
         internal ContentControl CardEntry(PickerItem item) => EntryOfItemIndented(item, 0);
 
         private void AddKindAndHeader(DockPanel panel, PickerGroup group)
@@ -119,7 +119,7 @@ namespace CMiX.UI.Controls.Pickers
             return entry;
         }
 
-        // A row has the look of Entry. The classes entry, header, highlighted, disabled and dimmed are for the styles of this list.
+        // An entry has the look of Entry. The classes entry, header, highlighted, disabled and dimmed are for the styles of this list.
         private ContentControl Entry(Control content)
         {
             var entry = new ContentControl { Content = content };

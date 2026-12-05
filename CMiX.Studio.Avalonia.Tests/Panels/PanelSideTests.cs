@@ -22,7 +22,7 @@ using Xunit;
 namespace CMiX.Studio.Avalonia.Tests.Panels
 {
     // PanelSide: Ctrl and the wheel over the picker button move the choice of the panel by one item. A plain wheel keeps the choice.
-    // A right click on the surface opens the Area menu. The menu of the tree ends with the Area row.
+    // A right click on the surface opens the Area menu. The menu of the tree ends with the Area entry.
     public class PanelSideTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -101,14 +101,14 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
 
             var menu = Assert.IsType<ContextMenu>(AreaMenuOf(screen));
             Assert.True(menu.IsOpen);
-            var rows = menu.ItemsSource!.OfType<MenuItem>().ToList();
+            var entries = menu.ItemsSource!.OfType<MenuItem>().ToList();
             Assert.Equal(AreaOptionsMenu.Title, PopupTitle.GetText(menu));
-            Assert.Equal("Vertical Split", rows.First(row => MenuAnchor.GetId(row) != null).Header);
+            Assert.Equal("Vertical Split", entries.First(entry => MenuAnchor.GetId(entry) != null).Header);
             menu.Close();
         }
 
         [AvaloniaFact]
-        public void RightClick_InTheTree_OpensTheMenuOfTheTreeThatEndsWithTheAreaRow()
+        public void RightClick_InTheTree_OpensTheMenuOfTheTreeThatEndsWithTheAreaEntry()
         {
             var screen = Show(PanelChoice.Tree);
             var center = new Point(screen.Left.Bounds.Width / 2, screen.Left.Bounds.Height / 2);

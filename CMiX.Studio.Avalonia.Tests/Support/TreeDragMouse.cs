@@ -7,14 +7,14 @@ using CMiX.Studio.Avalonia.Tree.Move;
 
 namespace CMiX.Studio.Avalonia.Tests.Support
 {
-    // Drives a drag of a row of the project tree with the mouse of the headless window: a press on the source row, a move past the
+    // Drives a drag of an entry of the project tree with the mouse of the headless window: a press on the source entry, a move past the
     // threshold, moves to the target, then a release (the drop) or an Escape (the cancel). The points are in the window.
     internal static class TreeDragMouse
     {
         // A move that starts the drag: longer than the threshold of the drag numbers.
         private static readonly Vector Start = new(0, 2 * TreeDragNumbers.Default.Threshold);
 
-        // The hit test of the window reads the last rendered scene. After a change of the rows it must be rendered first.
+        // The hit test of the window reads the last rendered scene. After a change of the entries it must be rendered first.
         public static void Render(Window window)
         {
             window.UpdateLayout();
@@ -22,7 +22,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             Dispatcher.UIThread.RunJobs();
         }
 
-        // Presses the source row and moves the pointer to the target. The drag runs and the button stays down.
+        // Presses the source entry and moves the pointer to the target. The drag runs and the button stays down.
         public static void Over(Window window, Point source, Point target)
         {
             Render(window);
@@ -46,7 +46,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             Dispatcher.UIThread.RunJobs();
         }
 
-        // Drags the source row to the target and drops it there.
+        // Drags the source entry to the target and drops it there.
         public static void Drop(Window window, Point source, Point target)
         {
             Over(window, source, target);

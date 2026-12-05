@@ -11,7 +11,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The list of a ListPrefabSlot shows the number of rows that the application asks for, and the
+    // The list of a ListPrefabSlot shows the number of entries that the application asks for, and the
     // token ListVisibleItems when it asks for none.
     public class ListPrefabSlotMinItemCountTests : IDisposable
     {
@@ -27,11 +27,11 @@ namespace CMiX.Studio.Avalonia.Tests
             return (T)value!;
         }
 
-        private static double HeightOfRows(int rows)
+        private static double HeightOfEntries(int entries)
         {
             var margin = Token<Thickness>("ListScrollMargin");
             var spacing = Token<double>("SpacingItem");
-            return rows * (Token<double>("ControlHeightMD") + spacing) - spacing + margin.Top + margin.Bottom;
+            return entries * (Token<double>("ControlHeightMD") + spacing) - spacing + margin.Top + margin.Bottom;
         }
 
         private ListBoxCMiX Show(ListPrefabSlot manager)
@@ -47,20 +47,20 @@ namespace CMiX.Studio.Avalonia.Tests
             var list = Show(new ListPrefabSlot());
 
             Assert.Equal(Token<int>("ListVisibleItems"), list.MinItemCount);
-            Assert.Equal(HeightOfRows(Token<int>("ListVisibleItems")), list.MinHeight);
+            Assert.Equal(HeightOfEntries(Token<int>("ListVisibleItems")), list.MinHeight);
         }
 
         [AvaloniaFact]
-        public void Show_AListWithACount_HasThatNumberOfRows()
+        public void Show_AListWithACount_HasThatNumberOfEntries()
         {
             var list = Show(new ListPrefabSlot { MinItemCount = 2 });
 
             Assert.Equal(2, list.MinItemCount);
-            Assert.Equal(HeightOfRows(2), list.MinHeight);
+            Assert.Equal(HeightOfEntries(2), list.MinHeight);
         }
 
         [AvaloniaFact]
-        public void Show_TheTextureList_HasTwoRows()
+        public void Show_TheTextureList_HasTwoEntries()
         {
             var texture = new DiffuseTexture();
             windows.Add(new Window { Content = texture, Width = 400, Height = 800 }).Show();
@@ -68,7 +68,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var list = texture.GetVisualDescendants().OfType<ListBoxCMiX>().First();
 
             Assert.Equal(2, list.MinItemCount);
-            Assert.Equal(HeightOfRows(2), list.MinHeight);
+            Assert.Equal(HeightOfEntries(2), list.MinHeight);
         }
 
         [AvaloniaFact]

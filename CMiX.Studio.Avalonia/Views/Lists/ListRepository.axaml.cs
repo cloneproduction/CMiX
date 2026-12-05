@@ -13,16 +13,16 @@ namespace CMiX.Studio.Avalonia.Views.Lists
         public ListRepository()
         {
             InitializeComponent();
-            detailList.ContainerPrepared += (_, e) => ContextMenuPrefab.AttachTo(e.Container, RowMenu);
+            detailList.ContainerPrepared += (_, e) => ContextMenuPrefab.AttachTo(e.Container, EntryMenu);
         }
 
-        // The menu of the rows. None, the default, gives them no menu.
-        public static readonly StyledProperty<RowMenuKind> RowMenuProperty =
-            AvaloniaProperty.Register<ListRepository, RowMenuKind>(nameof(RowMenu));
-        public RowMenuKind RowMenu
+        // The menu of the entries. None, the default, gives them no menu.
+        public static readonly StyledProperty<EntryMenuKind> EntryMenuProperty =
+            AvaloniaProperty.Register<ListRepository, EntryMenuKind>(nameof(EntryMenu));
+        public EntryMenuKind EntryMenu
         {
-            get => GetValue(RowMenuProperty);
-            set => SetValue(RowMenuProperty, value);
+            get => GetValue(EntryMenuProperty);
+            set => SetValue(EntryMenuProperty, value);
         }
 
         public static readonly StyledProperty<Control?> EditingPanelProperty =

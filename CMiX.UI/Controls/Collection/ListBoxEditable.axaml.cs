@@ -16,7 +16,7 @@ namespace CMiX.UI.Controls.Collection
     // A list of items of one type, with a column of buttons on its right: add and remove, then move up
     // and move down. The application sets the ItemTemplate, so an item can
     // be a DragValue, a SelectorColor or any other editor. A button shows only when its command is set.
-    // When ReorderTarget is set, each row has a drag handle and the user can drag the rows.
+    // When ReorderTarget is set, each entry has a drag handle and the user can drag the entries.
     public partial class ListBoxEditable : UserControl
     {
         static ListBoxEditable()
@@ -40,7 +40,7 @@ namespace CMiX.UI.Controls.Collection
             UpdateMinHeight();
         }
 
-        // Room for MinItemCount rows (or the token ListEditableVisibleItems) of ControlHeightMD, the spaces
+        // Room for MinItemCount entries (or the token ListEditableVisibleItems) of ControlHeightMD, the spaces
         // between them and the padding of the list. The numbers are tokens in Geometry.axaml. Before the list
         // is in a window they are not found, and the list calls this again when it is attached.
         private void UpdateMinHeight()
@@ -74,8 +74,8 @@ namespace CMiX.UI.Controls.Collection
             PositionedControl.SetPosition(second, both ? ControlPosition.Bottom : ControlPosition.All);
         }
 
-        // The least number of rows of the list, for example 6. Zero, the default, takes the token
-        // ListEditableVisibleItems. The list is as high as its items when it has more rows.
+        // The least number of entries of the list, for example 6. Zero, the default, takes the token
+        // ListEditableVisibleItems. The list is as high as its items when it has more entries.
         public static readonly StyledProperty<int> MinItemCountProperty =
             AvaloniaProperty.Register<ListBoxEditable, int>(nameof(MinItemCount));
 

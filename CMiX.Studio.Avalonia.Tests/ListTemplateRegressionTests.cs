@@ -14,7 +14,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // A list row of CheckerBoard, TouchBlob and ColorPaletteModifier is an EntryIcon, as for every other prefab type, not the full editor.
+    // A list entry of CheckerBoard, TouchBlob and ColorPaletteModifier is an EntryIcon, as for every other prefab type, not the full editor.
     public class ListTemplateRegressionTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -61,18 +61,18 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void ARow_ShowsThePrefabName_AndItsToggleWritesTheVisibility()
+        public void AnEntry_ShowsThePrefabName_AndItsToggleWritesTheVisibility()
         {
             var checkerBoard = (CheckerBoard)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(CheckerBoard));
             var listBox = CreateShownListRepository().GetVisualDescendants().OfType<ListBoxCMiX>().Single();
             listBox.ItemsSource = new List<IControl> { checkerBoard };
             TestServiceProviderFactory.Pump();
 
-            var row = listBox.ContainerFromItem(checkerBoard)!.GetVisualDescendants().OfType<EntryIcon>().Single();
-            Assert.Equal(checkerBoard.PrefabService.Name.Value, row.Title);
+            var entry = listBox.ContainerFromItem(checkerBoard)!.GetVisualDescendants().OfType<EntryIcon>().Single();
+            Assert.Equal(checkerBoard.PrefabService.Name.Value, entry.Title);
 
             var before = checkerBoard.PrefabService.Visibility.Value;
-            row.IsChecked = !before;
+            entry.IsChecked = !before;
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(!before, checkerBoard.PrefabService.Visibility.Value);

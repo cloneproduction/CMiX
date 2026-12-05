@@ -11,16 +11,16 @@ using CMiX.UI.Entries;
 
 namespace CMiX.Studio.Avalonia.Views.Controls.Composable
 {
-    public partial class RowComposable : UserControl
+    public partial class EntryComposable : UserControl
     {
-        public RowComposable()
+        public EntryComposable()
         {
             InitializeComponent();
-            ContextMenuPrefab.AttachTo(this, RowMenuKind.Composable, () => content.NameBox);
+            ContextMenuPrefab.AttachTo(this, EntryMenuKind.Composable, () => content.NameBox);
         }
 
         public static readonly StyledProperty<bool> DragHandleIsPressedProperty =
-            AvaloniaProperty.Register<RowComposable, bool>(nameof(DragHandleIsPressed), false, defaultBindingMode: BindingMode.TwoWay);
+            AvaloniaProperty.Register<EntryComposable, bool>(nameof(DragHandleIsPressed), false, defaultBindingMode: BindingMode.TwoWay);
         public bool DragHandleIsPressed
         {
             get => GetValue(DragHandleIsPressedProperty);
@@ -28,7 +28,7 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Composable
         }
 
         public static readonly StyledProperty<string?> IconKeyProperty =
-            AvaloniaProperty.Register<RowComposable, string?>(nameof(IconKey));
+            AvaloniaProperty.Register<EntryComposable, string?>(nameof(IconKey));
         public string? IconKey
         {
             get => GetValue(IconKeyProperty);
@@ -36,7 +36,7 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Composable
         }
 
         public static readonly StyledProperty<IBrush?> IconBrushProperty =
-            AvaloniaProperty.Register<RowComposable, IBrush?>(nameof(IconBrush));
+            AvaloniaProperty.Register<EntryComposable, IBrush?>(nameof(IconBrush));
         public IBrush? IconBrush
         {
             get => GetValue(IconBrushProperty);

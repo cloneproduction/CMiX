@@ -16,7 +16,7 @@ using Composition = CMiX.Core.Compositing.Composition;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The text of a name is at the same place when it is shown and when it is edited. Every name of the app is a
-    // TextBoxEditable: the rows of the tree and of the lists use the same control.
+    // TextBoxEditable: the entries of the tree and of the lists use the same control.
     public class NameBoxPositionTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -121,7 +121,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.SelectMainTab(window, "Composition");
             TestServiceProviderFactory.Pump();
             var tree = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
-            var box = window.GetVisualDescendants().OfType<RowComposable>().First()
+            var box = window.GetVisualDescendants().OfType<EntryComposable>().First()
                 .GetVisualDescendants().OfType<TextBoxEditable>().First();
             Assert.False(tree.IsVisualAncestorOf(box));
 

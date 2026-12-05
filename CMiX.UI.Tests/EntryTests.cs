@@ -18,7 +18,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The rows of the menus, of the lists to pick from and of the search lists have one look: Entry.
+    // The entries of the menus, of the lists to pick from and of the search lists have one look: Entry.
     public class EntryTests
     {
         [AvaloniaTheory]
@@ -29,79 +29,79 @@ namespace CMiX.UI.Tests
         [InlineData("ListBoxItem")]
         public void Theme_EveryEntry_IsBasedOnEntry(string key)
         {
-            var rowItem = Tokens.Theme("Entry");
+            var entryTheme = Tokens.Theme("Entry");
             var theme = ThemeOf(key).BasedOn;
-            while (theme is not null && theme != rowItem)
+            while (theme is not null && theme != entryTheme)
                 theme = theme.BasedOn;
-            Assert.Same(rowItem, theme);
+            Assert.Same(entryTheme, theme);
         }
 
-        // A setter of a theme also reaches the parts of the template that have its target type. Only the row itself is a row.
+        // A setter of a theme also reaches the parts of the template that have its target type. Only the entry itself is an entry.
         [AvaloniaTheory]
         [InlineData("MenuItemContext")]
         [InlineData("ButtonItem")]
         [InlineData("ContentControlEntry")]
         [InlineData("ComboBoxItem")]
         [InlineData("ListBoxItem")]
-        public void Show_EveryRow_IsARowAndItsPartsAreNot(string theme)
+        public void Show_EveryEntry_IsAnEntryAndItsPartsAreNot(string theme)
         {
-            var row = Row(theme);
-            TestWindow.Show(row, 300, 100);
+            var entry = Entry(theme);
+            TestWindow.Show(entry, 300, 100);
 
-            Assert.True(PopupPressDrag.GetIsEntry(row));
-            Assert.DoesNotContain(row.GetVisualDescendants().OfType<Control>(), PopupPressDrag.GetIsEntry);
+            Assert.True(PopupPressDrag.GetIsEntry(entry));
+            Assert.DoesNotContain(entry.GetVisualDescendants().OfType<Control>(), PopupPressDrag.GetIsEntry);
         }
 
         // ButtonItem, ComboBoxItem and ContentControlEntry use the one template of EntryWithContent.
         [AvaloniaFact]
-        public void Show_TheThreeContentRows_PutTheRootAndTheTextAtTheSamePlace()
+        public void Show_TheThreeContentEntries_PutTheRootAndTheTextAtTheSamePlace()
         {
             var places = new[] { "ButtonItem", "ComboBoxItem", "ContentControlEntry" }.Select(theme =>
             {
-                var row = Row(theme);
-                row.Width = 200;
-                TestWindow.Show(row, 300, 100);
-                var root = Parts.Find<Border>(row, "root");
-                var presenter = Parts.Find<ContentPresenter>(row, "PART_ContentPresenter");
+                var entry = Entry(theme);
+                entry.Width = 200;
+                TestWindow.Show(entry, 300, 100);
+                var root = Parts.Find<Border>(entry, "root");
+                var presenter = Parts.Find<ContentPresenter>(entry, "PART_ContentPresenter");
                 var text = presenter.GetVisualDescendants().OfType<TextBlock>().Single();
-                return (root.Bounds, Text: text.TranslatePoint(new Point(0, 0), row)!.Value);
+                return (root.Bounds, Text: text.TranslatePoint(new Point(0, 0), entry)!.Value);
             }).ToList();
 
             Assert.All(places, place => Assert.Equal(places[0].Bounds, place.Bounds));
             Assert.All(places, place => Assert.Equal(places[0].Text, place.Text));
         }
 
-        private static Control Row(string theme)
+        private static Control Entry(string theme)
         {
             if (theme == "ButtonItem")
-                return new Button { Theme = Tokens.Theme(theme), Content = "Row" };
+                return new Button { Theme = Tokens.Theme(theme), Content = "Entry" };
             if (theme == "ComboBoxItem")
-                return new ComboBoxItem { Content = "Row" };
+                return new ComboBoxItem { Content = "Entry" };
             if (theme == "ListBoxItem")
-                return new ListBoxItem { Content = "Row" };
+                return new ListBoxItem { Content = "Entry" };
             if (theme == "ContentControlEntry")
-                return new ContentControl { Theme = Tokens.Theme(theme), Content = "Row" };
-            return new MenuItem { Theme = Tokens.Theme(theme), Header = "Row" };
+                return new ContentControl { Theme = Tokens.Theme(theme), Content = "Entry" };
+            return new MenuItem { Theme = Tokens.Theme(theme), Header = "Entry" };
         }
 
         // A ComboBoxItem and a ListBoxItem name no theme: they take the theme of their type.
-        private static ControlTheme ThemeOf(string row)
+        private static ControlTheme ThemeOf(string entry)
         {
-            if (row == "ComboBoxItem")
+            if (entry == "ComboBoxItem")
                 return Tokens.Theme(typeof(ComboBoxItem));
-            if (row == "ListBoxItem")
+            if (entry == "ListBoxItem")
                 return Tokens.Theme(typeof(ListBoxItem));
-            return Tokens.Theme(row);
+            return Tokens.Theme(entry);
         }
 
         private static Color FillIn(string theme, params string[] states)
         {
-            var row = Row(theme);
-            TestWindow.Show(row, 300, 100);
+            var entry = Entry(theme);
+            TestWindow.Show(entry, 300, 100);
             foreach (var state in states)
-                PseudoClassInput.Set(row, state);
+                PseudoClassInput.Set(entry, state);
             Dispatcher.UIThread.RunJobs();
-            return ((ISolidColorBrush)Parts.Find<Border>(row, "root").Background!).Color;
+            return ((ISolidColorBrush)Parts.Find<Border>(entry, "root").Background!).Color;
         }
 
         [AvaloniaTheory]
@@ -122,33 +122,33 @@ namespace CMiX.UI.Tests
         {
             Assert.Equal(Colors.Transparent, FillIn("ContentControlEntry", ":pointerover"));
 
-            var row = Row("ContentControlEntry");
-            TestWindow.Show(row, 300, 100);
-            row.Classes.Add("highlighted");
-            PseudoClassInput.Set(row, ":pointerover");
+            var entry = Entry("ContentControlEntry");
+            TestWindow.Show(entry, 300, 100);
+            entry.Classes.Add("highlighted");
+            PseudoClassInput.Set(entry, ":pointerover");
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(Tokens.Color("EntryHoverBrush"), ((ISolidColorBrush)Parts.Find<Border>(row, "root").Background!).Color);
+            Assert.Equal(Tokens.Color("EntryHoverBrush"), ((ISolidColorBrush)Parts.Find<Border>(entry, "root").Background!).Color);
         }
 
-        private static double LeftIn(Visual row, Visual part) => part.TranslatePoint(new Point(0, 0), row)!.Value.X;
+        private static double LeftIn(Visual entry, Visual part) => part.TranslatePoint(new Point(0, 0), entry)!.Value.X;
 
-        private static double TextLeftIn(Visual row, TextBlock text) => LeftIn(row, text) + text.Padding.Left;
+        private static double TextLeftIn(Visual entry, TextBlock text) => LeftIn(entry, text) + text.Padding.Left;
 
         [AvaloniaFact]
-        public void Show_AMenuRowAndATreeRowWithAnIcon_PutTheIconAndTheTextAtTheSameX()
+        public void Show_AMenuEntryAndATreeEntryWithAnIcon_PutTheIconAndTheTextAtTheSameX()
         {
             var size = Tokens.Get<double>("IconSize");
-            var menuRow = new MenuItem { Theme = Tokens.Theme("MenuItemContext"), Header = "Row", Icon = new AppIcon { IconKey = "Close", Size = size }, Width = 200 };
-            var treeRow = new EntryContent { IconKey = "Close", Text = "Row", Width = 200 };
-            TestWindow.Show(menuRow, 300, 100);
-            TestWindow.Show(treeRow, 300, 100);
+            var menuEntry = new MenuItem { Theme = Tokens.Theme("MenuItemContext"), Header = "Entry", Icon = new AppIcon { IconKey = "Close", Size = size }, Width = 200 };
+            var treeEntry = new EntryContent { IconKey = "Close", Text = "Entry", Width = 200 };
+            TestWindow.Show(menuEntry, 300, 100);
+            TestWindow.Show(treeEntry, 300, 100);
 
-            var menuIcon = Parts.Find<ContentControl>(menuRow, "PART_IconPresenter");
-            var menuText = menuRow.GetVisualDescendants().OfType<AccessText>().Single();
-            var treeText = Parts.Find<TextBlock>(treeRow, "textDisplay");
+            var menuIcon = Parts.Find<ContentControl>(menuEntry, "PART_IconPresenter");
+            var menuText = menuEntry.GetVisualDescendants().OfType<AccessText>().Single();
+            var treeText = Parts.Find<TextBlock>(treeEntry, "textDisplay");
 
-            Assert.Equal(LeftIn(treeRow, treeRow.KindIcon!), LeftIn(menuRow, menuIcon), 0.5);
-            Assert.Equal(TextLeftIn(treeRow, treeText), TextLeftIn(menuRow, menuText), 0.5);
+            Assert.Equal(LeftIn(treeEntry, treeEntry.KindIcon!), LeftIn(menuEntry, menuIcon), 0.5);
+            Assert.Equal(TextLeftIn(treeEntry, treeText), TextLeftIn(menuEntry, menuText), 0.5);
         }
     }
 }

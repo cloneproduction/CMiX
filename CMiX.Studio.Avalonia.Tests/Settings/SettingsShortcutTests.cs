@@ -44,16 +44,16 @@ namespace CMiX.Studio.Avalonia.Tests.Settings
         }
 
         private static TextBoxKeyGesture Box(Control view, string name) =>
-            view.GetVisualDescendants().OfType<TextBoxKeyGesture>().Single(box => box.DataContext is ShortcutRow row && row.Name == name);
+            view.GetVisualDescendants().OfType<TextBoxKeyGesture>().Single(box => box.DataContext is ShortcutEntry entry && entry.Name == name);
 
         [AvaloniaFact]
-        public void Show_TheView_ShowsOneTextBoxKeyGesturePerRow()
+        public void Show_TheView_ShowsOneTextBoxKeyGesturePerEntry()
         {
             var (map, _, view) = Show();
 
             var boxes = view.GetVisualDescendants().OfType<TextBoxKeyGesture>().ToList();
 
-            Assert.Equal(map.Names, boxes.Select(box => ((ShortcutRow)box.DataContext!).Name));
+            Assert.Equal(map.Names, boxes.Select(box => ((ShortcutEntry)box.DataContext!).Name));
             Assert.Equal(map["List.Rename"], Box(view, "List.Rename").Gesture);
         }
 
@@ -91,7 +91,7 @@ namespace CMiX.Studio.Avalonia.Tests.Settings
         }
 
         [AvaloniaFact]
-        public void Show_AConflictRow_ShowsTheMark()
+        public void Show_AConflictEntry_ShowsTheMark()
         {
             var (map, _, view) = Show();
             map.Set("List.Rename", new KeyGesture(Key.Delete));
@@ -99,7 +99,7 @@ namespace CMiX.Studio.Avalonia.Tests.Settings
 
             var marks = view.GetVisualDescendants().OfType<Ellipse>().Where(e => e.Name == "conflictMark" && e.IsVisible).ToList();
 
-            Assert.Equal(new[] { "List.Rename", "List.Remove" }, marks.Select(mark => ((ShortcutRow)mark.DataContext!).Name));
+            Assert.Equal(new[] { "List.Rename", "List.Remove" }, marks.Select(mark => ((ShortcutEntry)mark.DataContext!).Name));
             var expected = ((ISolidColorBrush)Application.Current!.FindResource("WarningMutedBrush")!).Color;
             Assert.All(marks, mark => Assert.Equal(expected, ((ISolidColorBrush)mark.Fill!).Color));
             Assert.Contains("Remove", ToolTip.GetTip(Box(view, "List.Rename").GetVisualAncestors().OfType<CMiX.UI.Controls.Parts.ContentCaptioned>().First()) as string);
@@ -120,12 +120,12 @@ namespace CMiX.Studio.Avalonia.Tests.Settings
         {
             var (_, _, view) = Show();
             var box = Box(view, "Tree.Open");
-            var row = (ShortcutRow)box.DataContext!;
+            var entry = (ShortcutEntry)box.DataContext!;
 
             var reset = box.ContextMenu!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Reset"));
 
-            Assert.Same(row.ResetCommand, box.ResetCommand);
-            Assert.Same(row.ResetCommand, reset.Command);
+            Assert.Same(entry.ResetCommand, box.ResetCommand);
+            Assert.Same(entry.ResetCommand, reset.Command);
         }
 
         [AvaloniaFact]

@@ -36,7 +36,7 @@
     <!-- The least width of the visible panel of every menu and popup, without the margin of the shadow.
          More content makes it wider. A popup can follow the width of its button instead: PopupWidth.MatchesButton. -->
     <x:Double x:Key="PopupMinWidth">200</x:Double>
-    <!-- The most width of the visible panel of a popup at a place (see PopupWidth). A longer row ends with an ellipsis. -->
+    <!-- The most width of the visible panel of a popup at a place (see PopupWidth). A longer entry ends with an ellipsis. -->
     <x:Double x:Key="PopupMaxWidth">400</x:Double>
     <!-- The least width of the visible panel of a message dialog. -->
     <x:Double x:Key="DialogMinWidth">380</x:Double>
@@ -51,11 +51,11 @@
     <!-- The one size of every icon of CMiX. ControlHeight sizes the box of a control, not the icon. -->
     <x:Double x:Key="IconSize">14</x:Double>
 
-    <!-- Lists and drop downs. The height of each is a number of rows of ControlHeightMD, plus the
-         margins and the spaces around the rows. No other file holds one of these numbers.
-         ListBoxCMiX: ListVisibleItems rows + the top and bottom of ListScrollMargin.
-         ListBoxEditable: ListEditableVisibleItems rows + the spaces of SpacingItem + ListEditablePadding.
-         ComboBox: ComboBoxVisibleItems rows. -->
+    <!-- Lists and drop downs. The height of each is a number of entries of ControlHeightMD, plus the
+         margins and the spaces around the entries. No other file holds one of these numbers.
+         ListBoxCMiX: ListVisibleItems entries + the top and bottom of ListScrollMargin.
+         ListBoxEditable: ListEditableVisibleItems entries + the spaces of SpacingItem + ListEditablePadding.
+         ComboBox: ComboBoxVisibleItems entries. -->
     <x:Int32 x:Key="ListVisibleItems">5</x:Int32>
     <Thickness x:Key="ListScrollMargin">8</Thickness>
     <x:Double x:Key="ListResizeHandleHeight">12</x:Double>
@@ -79,7 +79,7 @@
     <!-- Minus OutlineThickness: the fields of a group that is one value (a vector, a range) overlap by one line, so they share it.
          An attached dropdown lies on the bottom line of its toggle by the same value. -->
     <x:Double x:Key="SpacingStitched">-1</x:Double>
-    <!-- The gap between two icon buttons at the end of a row. Each button is a box of ControlHeightXS. -->
+    <!-- The gap between two icon buttons at the end of an entry. Each button is a box of ControlHeightXS. -->
     <x:Double x:Key="SpacingIcons">4</x:Double>
 
     <!-- The space inside a container, around its content. A child has no margin at the edge of its parent. -->
@@ -93,7 +93,7 @@
     <Thickness x:Key="PaddingControlTight">4,0</Thickness>
     <!-- The space on every side inside a small box: a check mark, a toolbar, a text area, the content of a tab. -->
     <Thickness x:Key="PaddingTight">4</Thickness>
-    <!-- The space inside every popup of rows: a menu, a context menu, a menu flyout, a drop down, the Add panel. -->
+    <!-- The space inside every popup of entries: a menu, a context menu, a menu flyout, a drop down, the Add panel. -->
     <Thickness x:Key="PaddingPopup">4</Thickness>
     <!-- The space above and below a line that parts a menu or a tooltip. -->
     <Thickness x:Key="PaddingRule">0,4</Thickness>
@@ -156,7 +156,7 @@
     <x:Double x:Key="TempoTapMinWidth">64</x:Double>
 
     <!-- The project tree. Tests pin the numbers that the code also holds. -->
-    <!-- The square of a kind after the name of a collapsed row, and the sign of a missing asset: the icon (IconSize) sits in it with
+    <!-- The square of a kind after the name of a collapsed entry, and the sign of a missing asset: the icon (IconSize) sits in it with
          the same margin on every side, so every kind shows the same way. -->
     <x:Double x:Key="TreeKindSquareSize">14</x:Double>
     <!-- The count on the icon of a badge or a group: its outline in the background under it, and the margin that puts it at the bottom right. -->
@@ -171,21 +171,21 @@
     <!-- The gap before the first slot and the toggle column. A test keeps it in step. -->
     <x:Double x:Key="TreeToggleWidth">72</x:Double>
 
-    <!-- The rows of the tree, the lists, the menus and the cards. -->
-    <!-- The last icon of a row ends SpacingIcons before the end of the row. -->
+    <!-- The entries of the tree, the lists, the menus and the cards. -->
+    <!-- The last icon of an entry ends SpacingIcons before the end of the entry. -->
     <Thickness x:Key="EntryContentMargin">0,0,4,0</Thickness>
     <!-- A name after the icon cell: SpacingSM before the text, so the text starts the same distance after every icon. -->
     <Thickness x:Key="EntryNamePadding">4,0,6,0</Thickness>
     <!-- A name box after the icon cell: the box has its own SpacingSM before the text. -->
     <Thickness x:Key="EntryNameBoxPadding">0,0,6,0</Thickness>
 
-    <!-- The tree. A row is ControlHeightMD high. The corners are CornerRadiusAll. -->
+    <!-- The tree. An entry is ControlHeightMD high. The corners are CornerRadiusAll. -->
     <x:Double x:Key="TreeIndent">16</x:Double>
     <!-- The indentation of the toggle of an ExpanderIndented in a group of the inspector. It is an int, as the property. -->
     <x:Int32 x:Key="ExpanderIndent">4</x:Int32>
-    <!-- An alias of SpacingItem between two rows of the tree. Each row takes half of the gap above and below its box. -->
+    <!-- An alias of SpacingItem between two entries of the tree. Each entry takes half of the gap above and below its box. -->
     <StaticResource x:Key="TreeEntryGap" ResourceKey="SpacingItem" />
-    <!-- The space around the rows: SpacingMD at the left, top and bottom. The scroll bar gutter is at the right. -->
+    <!-- The space around the entries: SpacingMD at the left, top and bottom. The scroll bar gutter is at the right. -->
     <Thickness x:Key="TreeMargin">8,8,0,8</Thickness>
     <!-- The space inside the toolbar: SpacingSM. -->
     <Thickness x:Key="TreeToolbarPadding">4</Thickness>
@@ -193,13 +193,13 @@
     <Thickness x:Key="TreeToolbarPaddingSides">4,0</Thickness>
     <!-- The outline of the current drop target, inside the card at its edge. -->
     <x:Double x:Key="TreeDropOutlineThickness">1.5</x:Double>
-    <!-- The toggles at the right of a row: four slots and the three gaps between them make the column. -->
+    <!-- The toggles at the right of an entry: four slots and the three gaps between them make the column. -->
     <!-- The size and the gap are aliases of ControlHeightXS and SpacingIcons. A test keeps the column width in step. -->
     <StaticResource x:Key="TreeToggleSize" ResourceKey="ControlHeightXS" />
     <StaticResource x:Key="TreeToggleGap" ResourceKey="SpacingIcons" />
     <x:Double x:Key="TreeToggleColumnWidth">68</x:Double>
 
-    <!-- The accent frame around the rows of the tree during a grab. -->
+    <!-- The accent frame around the entries of the tree during a grab. -->
     <Thickness x:Key="CursorFrameThickness">2</Thickness>
 
     <!-- A key cap (ContentControlKeyCap): the line around the key text, and the space between the line and the text. -->

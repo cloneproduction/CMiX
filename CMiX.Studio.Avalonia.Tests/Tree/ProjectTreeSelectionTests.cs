@@ -7,7 +7,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree
 {
-    // The tree keeps the origin of each selection: the view brings a row into view only for some origins.
+    // The tree keeps the origin of each selection: the view brings an entry into view only for some origins.
     public class ProjectTreeSelectionTests
     {
         // A holds two layers. B holds one layer.

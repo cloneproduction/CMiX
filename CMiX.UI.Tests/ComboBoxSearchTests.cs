@@ -15,7 +15,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // A ComboBox with a search field filters its rows by their text, in any case, and Enter picks the first row that is left.
+    // A ComboBox with a search field filters its entries by their text, in any case, and Enter picks the first entry that is left.
     public class ComboBoxSearchTests
     {
         private static readonly string[] Modes = { "Add", "Multiply", "Screen", "Overlay", "Soft Light" };
@@ -204,7 +204,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
         }
 
-        // A press on the rows that selects nothing keeps the focus in the search field, so the typing goes on.
+        // A press on the entries that selects nothing keeps the focus in the search field, so the typing goes on.
         [AvaloniaFact]
         public void Press_OnTheEntriesWhileSearching_KeepsTheFocusInTheSearchField()
         {
@@ -231,13 +231,13 @@ namespace CMiX.UI.Tests
             var first = (Control)combo.ContainerFromIndex(0)!;
             var second = (Control)combo.ContainerFromIndex(1)!;
 
-            Assert.Equal(Tokens.RowPitch, second.Bounds.Y - first.Bounds.Y);
+            Assert.Equal(Tokens.EntryPitch, second.Bounds.Y - first.Bounds.Y);
 
             var scroll = ScrollOf(combo);
             foreach (var delta in new double[] { -1, -1, 1, -1 })
             {
                 Wheel(scroll, delta);
-                Assert.Equal(0, scroll.Offset.Y % Tokens.RowPitch);
+                Assert.Equal(0, scroll.Offset.Y % Tokens.EntryPitch);
             }
         }
 
@@ -253,7 +253,7 @@ namespace CMiX.UI.Tests
             var first = (Control)combo.ContainerFromIndex(3)!;
             var second = (Control)combo.ContainerFromIndex(4)!;
             Assert.Equal(0, first.Bounds.Y);
-            Assert.Equal(Tokens.RowPitch, second.Bounds.Y);
+            Assert.Equal(Tokens.EntryPitch, second.Bounds.Y);
         }
 
         [AvaloniaFact]

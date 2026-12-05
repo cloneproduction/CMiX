@@ -118,7 +118,7 @@ namespace CMiX.UI.Tests
 
         public static TheoryData<string> Expanders => new() { "default", "ExpanderItem", "indented" };
 
-        // The header of an ExpanderItem is an EntryContent: it draws the chevron cell, as a row of the tree.
+        // The header of an ExpanderItem is an EntryContent: it draws the chevron cell, as an entry of the tree.
         private static Expander ExpanderItem()
         {
             var card = new Expander { Theme = Tokens.Theme("ExpanderItem"), Content = new TextBlock { Text = "Content" } };

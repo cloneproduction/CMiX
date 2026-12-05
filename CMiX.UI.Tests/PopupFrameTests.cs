@@ -144,7 +144,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_ALongRow_MakesTheMenuWider()
+        public void Open_ALongEntry_MakesTheMenuWider()
         {
             Assert.True(OpenFrameWidth(new string('W', 60)) > Tokens.Get<double>("PopupMinWidth") + ShadowMargin);
         }

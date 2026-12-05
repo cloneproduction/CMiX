@@ -5,17 +5,17 @@ using System.Collections.Generic;
 
 namespace CMiX.Studio.Avalonia.ViewModels
 {
-    // The rows of one scope, for example "Tree".
+    // The entries of one scope, for example "Tree".
     public sealed class ShortcutScope
     {
-        public ShortcutScope(string name, IReadOnlyList<ShortcutRow> rows)
+        public ShortcutScope(string name, IReadOnlyList<ShortcutEntry> entries)
         {
             Name = name;
-            Rows = rows;
+            Entries = entries;
         }
 
         public string Name { get; }
 
-        public IReadOnlyList<ShortcutRow> Rows { get; }
+        public IReadOnlyList<ShortcutEntry> Entries { get; }
     }
 }

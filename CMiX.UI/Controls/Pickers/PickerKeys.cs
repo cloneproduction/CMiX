@@ -7,7 +7,7 @@ using Avalonia.Input;
 
 namespace CMiX.UI.Controls.Pickers
 {
-    // The cursor over the rows of a search list and the keys of its search field. The list keeps the highlighted row.
+    // The cursor over the entries of a search list and the keys of its search field. The list keeps the highlighted entry.
     internal sealed class PickerKeys
     {
         private readonly IPickerEntries entries;
@@ -17,7 +17,7 @@ namespace CMiX.UI.Controls.Pickers
             this.entries = entries;
         }
 
-        // Highlights the row at the index, kept inside the rows, or no row when there are none.
+        // Highlights the entry at the index, kept inside the entries, or no entry when there are none.
         public void Reset(int index) => entries.Highlight(entries.Count == 0 ? -1 : Math.Clamp(index, 0, entries.Count - 1));
 
         public void Next() => Reset(UsableAfter(entries.Highlighted, 1));
@@ -28,7 +28,7 @@ namespace CMiX.UI.Controls.Pickers
 
         public void Last() => Reset(UsableAfter(entries.Count, -1));
 
-        // Home and End from a text box move its caret, so they reach the rows only from another control.
+        // Home and End from a text box move its caret, so they reach the entries only from another control.
         public void OnKeyDown(object? sender, KeyEventArgs e)
         {
             switch (e.Key)
@@ -64,7 +64,7 @@ namespace CMiX.UI.Controls.Pickers
             }
         }
 
-        // The first usable row after the start in the direction, or the highlighted row when there is none.
+        // The first usable entry after the start in the direction, or the highlighted entry when there is none.
         private int UsableAfter(int start, int direction)
         {
             for (var index = start + direction; index >= 0 && index < entries.Count; index += direction)

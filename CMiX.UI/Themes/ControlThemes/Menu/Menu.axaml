@@ -8,7 +8,7 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
         <Setter Property="Padding" Value="{DynamicResource PaddingControl}" />
-        <!-- The drop down of the main menu has the look of a context menu: the rows of MenuItemContext in a PopupFrame. -->
+        <!-- The drop down of the main menu has the look of a context menu: the entries of MenuItemContext in a PopupFrame. -->
         <Setter Property="ItemContainerTheme" Value="{DynamicResource MenuItemContext}" />
         <Setter Property="ItemsPanel" Value="{StaticResource ItemsPanelEntries}" />
         <Setter Property="Template">

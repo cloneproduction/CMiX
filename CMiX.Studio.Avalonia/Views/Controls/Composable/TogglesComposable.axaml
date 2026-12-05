@@ -29,7 +29,7 @@
 
     <ui:StackPanelIcons>
 
-        <!-- Checked means that the filters are off: the same value as the hide button of the Filters row. -->
+        <!-- Checked means that the filters are off: the same value as the hide button of the Filters entry. -->
         <Border Classes="slot filters">
             <ContentControl Content="{Binding $parent[Composable:TogglesComposable].TextureModifiable}">
                 <ContentControl.DataTemplates>

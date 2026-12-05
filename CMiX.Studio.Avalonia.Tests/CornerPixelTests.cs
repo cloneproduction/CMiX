@@ -426,7 +426,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // The choices whose scrolled list reaches the bottom edge of the panel. Under the list of Tabs is the master beat.
         public static TheoryData<string> ScrolledChoiceNames() => new() { "Tree", "Assets", "Inspector", "Settings" };
 
-        // A composition of many layers. The tree selects every row and hides the key hints, the inspector shows the first layer.
+        // A composition of many layers. The tree selects every entry and hides the key hints, the inspector shows the first layer.
         private static PanelSide LongPanelSide(PanelChoice choice)
         {
             var provider = TestServiceProviderFactory.Create();
@@ -460,7 +460,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 .OrderByDescending(scroller => scroller.Extent.Height)
                 .FirstOrDefault();
 
-        // The list is longer than the panel and scrolled to the middle, then a step further, so a row edge and a row fill pass under the bottom corners.
+        // The list is longer than the panel and scrolled to the middle, then a step further, so an entry edge and an entry fill pass under the bottom corners.
         [AvaloniaTheory]
         [MemberData(nameof(ScrolledChoiceNames))]
         public void Render_PanelSideScrolled_MatchesTheCornersOfABorder(string choiceName)

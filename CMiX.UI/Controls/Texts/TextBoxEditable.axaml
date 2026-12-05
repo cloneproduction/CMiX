@@ -13,9 +13,9 @@
         <!-- The TextBox has a 1 border and the padding 3,1 (a ScrollViewer margin), so its text is 4,2 from its corner.
              The TextBlock has the padding 4,2 to have the same box: both boxes are centered with the same numbers,
              so the text does not move by a pixel when the edit mode starts. -->
-        <!-- Only as wide as its text: a double tap on the text starts the edit mode, a double tap on the rest of the row does not.
+        <!-- Only as wide as its text: a double tap on the text starts the edit mode, a double tap on the rest of the entry does not.
              The least width keeps an empty name easy to hit. -->
-        <!-- The suffix is something that follows the text, such as the counts of a row of a tree. It shows with the text. -->
+        <!-- The suffix is something that follows the text, such as the counts of an entry of a tree. It shows with the text. -->
         <StackPanel
             x:Name="displayRow"
             HorizontalAlignment="Left"

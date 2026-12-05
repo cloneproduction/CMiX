@@ -253,50 +253,50 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Use_UnderCursorWithAnAnchorEntry_PutsTheMiddleOfTheRowOnThePoint()
+        public void Use_UnderCursorWithAnAnchorEntry_PutsTheMiddleOfTheEntryOnThePoint()
         {
             var (window, button) = Show();
-            var row = new Border { Height = 30 };
-            MenuAnchor.SetIsAnchor(row, true);
-            var card = new StackPanel { Width = 100, Children = { new Border { Height = 20 }, row, new Border { Height = 20 } } };
+            var entry = new Border { Height = 30 };
+            MenuAnchor.SetIsAnchor(entry, true);
+            var card = new StackPanel { Width = 100, Children = { new Border { Height = 20 }, entry, new Border { Height = 20 } } };
 
             OpenAt(window, button, card, PopupPlace.UnderCursor, PopupAnchor.Point(new Point(150, 100), null));
 
-            var middle = RectIn(window, row).Center;
+            var middle = RectIn(window, entry).Center;
             Assert.Equal(new Point(150, 100), middle);
         }
 
         [AvaloniaFact]
-        public void Use_UnderCursorAndARowIsAddedAboveTheAnchorEntry_PlacesTheCardAgain()
+        public void Use_UnderCursorAndAnEntryIsAddedAboveTheAnchorEntry_PlacesTheCardAgain()
         {
             var (window, button) = Show();
-            var row = new Border { Height = 30 };
-            var card = new StackPanel { Width = 100, Children = { new Border { Height = 20 }, row } };
-            OpenAt(window, button, card, PopupPlace.UnderCursor, PopupAnchor.Point(new Point(150, 100), row));
+            var entry = new Border { Height = 30 };
+            var card = new StackPanel { Width = 100, Children = { new Border { Height = 20 }, entry } };
+            OpenAt(window, button, card, PopupPlace.UnderCursor, PopupAnchor.Point(new Point(150, 100), entry));
 
             card.Children.Insert(0, new Border { Height = 40 });
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(100, RectIn(window, row).Center.Y, 0.51);
+            Assert.Equal(100, RectIn(window, entry).Center.Y, 0.51);
         }
 
         [AvaloniaFact]
-        public void Use_BesideEntry_PutsTheCardAtTheRightOfTheCardAndTheFirstRowOnTheRow()
+        public void Use_BesideEntry_PutsTheCardAtTheRightOfTheCardAndTheFirstEntryOnTheEntry()
         {
-            var row = new Border { Height = 24 };
+            var entry = new Border { Height = 24 };
             var holder = new StackPanel
             {
                 Width = 120,
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Top,
                 Margin = new Thickness(20, 50, 0, 0),
-                Children = { new Border { Height = 30 }, row },
+                Children = { new Border { Height = 30 }, entry },
             };
             var (window, button) = Show(extra: holder);
             var first = new ListBoxItem { Content = "First" };
             var card = new StackPanel { Children = { new TextBlock { Text = "Title" }, first } };
 
-            var popup = OpenAt(window, button, card, PopupPlace.BesideEntry, PopupAnchor.Entry(row, holder));
+            var popup = OpenAt(window, button, card, PopupPlace.BesideEntry, PopupAnchor.Entry(entry, holder));
 
             Assert.Equal(20 + 120, RectIn(window, card).X, 0.51);
             Assert.Equal(50 + 30, RectIn(window, first).Y, 0.51);
@@ -304,23 +304,23 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Use_BesideEntryWithATip_PutsTheCardTheDepthOfTheTipAwayAndThePlacedTipOnTheRow()
+        public void Use_BesideEntryWithATip_PutsTheCardTheDepthOfTheTipAwayAndThePlacedTipOnTheEntry()
         {
-            var row = new Border { Height = 24 };
+            var entry = new Border { Height = 24 };
             var holder = new StackPanel
             {
                 Width = 120,
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Top,
                 Margin = new Thickness(20, 50, 0, 0),
-                Children = { new Border { Height = 30 }, row },
+                Children = { new Border { Height = 30 }, entry },
             };
             var (window, button) = Show(extra: holder);
             var card = new Border { Height = 60 };
             var popup = new Popup { Child = Framed(card), PlacementTarget = button, IsLightDismissEnabled = false };
             ((Panel)button.Parent!).Children.Add(popup);
             PopupTip.SetShows(popup, true);
-            var anchoring = PopupAnchoring.Use(popup, PopupPlace.BesideEntry, PopupAnchor.Entry(row, holder));
+            var anchoring = PopupAnchoring.Use(popup, PopupPlace.BesideEntry, PopupAnchor.Entry(entry, holder));
             PlacementResult? placed = null;
             anchoring.Placed += result => placed = result;
 
@@ -421,8 +421,8 @@ namespace CMiX.UI.Tests
         [InlineData(PopupSide.Bottom, ControlPosition.Bottom)]
         public void JoinedSide_OnAFrame_GivesTheSurfaceThePlaceOfTheJoin(PopupSide side, ControlPosition expected)
         {
-            var popupFrame = new PopupFrame { Content = new TextBlock { Text = "Row" } };
-            var dropdownFrame = new DropdownFrame { Content = new TextBlock { Text = "Row" } };
+            var popupFrame = new PopupFrame { Content = new TextBlock { Text = "Entry" } };
+            var dropdownFrame = new DropdownFrame { Content = new TextBlock { Text = "Entry" } };
             TestWindow.Show(new StackPanel { Children = { popupFrame, dropdownFrame } });
 
             PopupAnchoring.SetJoinedSide(popupFrame, side);
@@ -437,8 +437,8 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void JoinedSide_NullOnAFrame_KeepsTheLookOfTheFrame()
         {
-            var popupFrame = new PopupFrame { Content = new TextBlock { Text = "Row" } };
-            var dropdownFrame = new DropdownFrame { Content = new TextBlock { Text = "Row" } };
+            var popupFrame = new PopupFrame { Content = new TextBlock { Text = "Entry" } };
+            var dropdownFrame = new DropdownFrame { Content = new TextBlock { Text = "Entry" } };
             TestWindow.Show(new StackPanel { Children = { popupFrame, dropdownFrame } });
 
             Assert.Equal(ControlPosition.All, PositionedControl.GetPosition(popupFrame.GetVisualDescendants().OfType<PopupSurface>().First()));
@@ -473,22 +473,22 @@ namespace CMiX.UI.Tests
             Assert.Null(popup.CustomPopupPlacementCallback);
         }
 
-        // A flyout with three rows. The middle row is the anchor row.
-        private static (Flyout Flyout, Control Row) FlyoutWithAnAnchorEntry(Button button)
+        // A flyout with three entries. The middle entry is the anchor entry.
+        private static (Flyout Flyout, Control Entry) FlyoutWithAnAnchorEntry(Button button)
         {
-            var row = new Border { Height = 30 };
-            MenuAnchor.SetIsAnchor(row, true);
-            var flyout = new Flyout { Content = new StackPanel { Width = 100, Children = { new Border { Height = 20 }, row, new Border { Height = 20 } } } };
+            var entry = new Border { Height = 30 };
+            MenuAnchor.SetIsAnchor(entry, true);
+            var flyout = new Flyout { Content = new StackPanel { Width = 100, Children = { new Border { Height = 20 }, entry, new Border { Height = 20 } } } };
             PopupAnchoring.SetPlace(flyout, PopupPlace.UnderCursor);
             button.Flyout = flyout;
-            return (flyout, row);
+            return (flyout, entry);
         }
 
         [AvaloniaFact]
         public void Place_UnderCursorOnTheFlyoutOfAButton_OpensItWithTheAnchorEntryOnThePress()
         {
             var (window, button) = Show(top: 100, height: 300);
-            var (flyout, row) = FlyoutWithAnAnchorEntry(button);
+            var (flyout, entry) = FlyoutWithAnAnchorEntry(button);
             var press = new Point(50, 105);
 
             PointerInput.Press(window, button, Avalonia.Input.MouseButton.Left, press);
@@ -496,7 +496,7 @@ namespace CMiX.UI.Tests
 
             Assert.True(flyout.IsOpen);
             Assert.Equal(PlacementMode.Custom, flyout.Placement);
-            Assert.Equal(press.Y, RectIn(window, row).Center.Y, 0.51);
+            Assert.Equal(press.Y, RectIn(window, entry).Center.Y, 0.51);
             flyout.Hide();
             Dispatcher.UIThread.RunJobs();
         }
@@ -505,14 +505,14 @@ namespace CMiX.UI.Tests
         public void Place_UnderCursorOnTheFlyoutOfAButtonWithNoPress_OpensItWithTheAnchorEntryOnTheMiddleOfTheButton()
         {
             var (window, button) = Show(top: 100, height: 300);
-            var (flyout, row) = FlyoutWithAnAnchorEntry(button);
+            var (flyout, entry) = FlyoutWithAnAnchorEntry(button);
             button.Focus();
 
             flyout.ShowAt(button);
             Dispatcher.UIThread.RunJobs();
 
             var middle = PointerInput.CenterOf(window, button);
-            Assert.Equal(middle.Y, RectIn(window, row).Center.Y, 0.51);
+            Assert.Equal(middle.Y, RectIn(window, entry).Center.Y, 0.51);
             flyout.Hide();
             Dispatcher.UIThread.RunJobs();
         }
@@ -633,12 +633,12 @@ namespace CMiX.UI.Tests
             Assert.Equal(260, RectIn(window, card).Width, 0.51);
         }
 
-        // A trimmed row ends at a whole character, so the card can be a little narrower than its most width.
+        // A trimmed entry ends at a whole character, so the card can be a little narrower than its most width.
         [AvaloniaFact]
-        public void Use_UnderCursorAMenuWithAVeryLongRow_StaysInPopupMaxWidthAndTrimsTheRow()
+        public void Use_UnderCursorAMenuWithAVeryLongEntry_StaysInPopupMaxWidthAndTrimsTheEntry()
         {
-            var row = new MenuItem { Header = string.Concat(Enumerable.Repeat("redis://user@a.very.long.host.name:6379 ", 10)) };
-            var menu = new ContextMenu { ItemsSource = new[] { row } };
+            var entry = new MenuItem { Header = string.Concat(Enumerable.Repeat("redis://user@a.very.long.host.name:6379 ", 10)) };
+            var menu = new ContextMenu { ItemsSource = new[] { entry } };
             var owner = new Border { Width = 200, Height = 30, ContextMenu = menu };
             TestWindow.Show(owner, 800, 400);
             PopupAnchoring.Use(menu, PopupPlace.UnderCursor, PopupAnchor.Point(new Point(400, 100), null));
@@ -647,7 +647,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             var shadow = PopupFrame.ShadowMargin;
-            var text = row.GetVisualDescendants().OfType<AccessText>().Single();
+            var text = entry.GetVisualDescendants().OfType<AccessText>().Single();
             Assert.Equal(Token("PopupMaxWidth"), menu.MaxWidth - shadow.Left - shadow.Right, 0.51);
             Assert.True(menu.Bounds.Width <= menu.MaxWidth);
             Assert.Contains(text.TextLayout.TextLines, line => line.HasCollapsed);

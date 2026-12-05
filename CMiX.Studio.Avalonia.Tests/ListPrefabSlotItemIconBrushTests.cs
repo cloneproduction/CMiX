@@ -15,7 +15,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The list of each slot has the kind colour on the icons of its rows. The colour list has no kind.
+    // The list of each slot has the kind colour on the icons of its entries. The colour list has no kind.
     public class ListPrefabSlotItemIconBrushTests : IDisposable
     {
         private readonly TestWindows windows = new();

@@ -50,7 +50,7 @@ namespace CMiX.Studio.Avalonia.Views
                     new KeyHint(new[] { Click, Enter }, "place"),
                     new KeyHint(new[] { RightClick, Escape }, "cancel"),
                     new KeyHint(Arrows, "valid places"),
-                    KeyHint.Of("open row", shortcuts["Tree.Expand"])
+                    KeyHint.Of("open entry", shortcuts["Tree.Expand"])
                 },
                 _ => new[]
                 {

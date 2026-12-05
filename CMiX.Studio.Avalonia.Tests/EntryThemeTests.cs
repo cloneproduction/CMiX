@@ -12,21 +12,21 @@ using CMiX.Studio.Avalonia.Views.Controls.Composable;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // A row of a popup says that it is a row: its theme derives from Entry, and a theme of its BasedOn chain sets PopupPressDrag.IsEntry.
-    // PopupPressDrag picks only such a row on the release, and PopupAnchoring puts a BesideEntry card at the first one.
+    // An entry of a popup says that it is an entry: its theme derives from Entry, and a theme of its BasedOn chain sets PopupPressDrag.IsEntry.
+    // PopupPressDrag picks only such an entry on the release, and PopupAnchoring puts a BesideEntry card at the first one.
     public class EntryThemeTests
     {
-        // The start of the key of every theme of a row kind that a popup holds.
-        private static readonly string[] RowKinds = { "MenuItem", "ButtonItem", "ContentControlEntry", "ComboBoxItem", "ListBoxItem" };
+        // The start of the key of every theme of an entry kind that a popup holds.
+        private static readonly string[] EntryKinds = { "MenuItem", "ButtonItem", "ContentControlEntry", "ComboBoxItem", "ListBoxItem" };
 
         private static readonly string[] EntryRoots = { "Entry", "EntryWithContent" };
 
-        // A theme key and why it is not a row of a popup. The test fails for an entry that is a row of a popup now.
+        // A theme key and why it is not an entry of a popup. The test fails for an entry that is an entry of a popup now.
         private static readonly (string Key, string Reason)[] Allowed =
         {
-            ("ListBoxItemBasic", "The row of ListBoxEditable. The list is in a panel, not in a popup."),
-            ("ListBoxItemComposable", "The row of ListComposable. The list is in the inspector, not in a popup."),
-            ("ListBoxItemComposableBorder", "A Border of the row of ListComposable, not a row."),
+            ("ListBoxItemBasic", "The entry of ListBoxEditable. The list is in a panel, not in a popup."),
+            ("ListBoxItemComposable", "The entry of ListComposable. The list is in the inspector, not in a popup."),
+            ("ListBoxItemComposableBorder", "A Border of the entry of ListComposable, not an entry."),
             ("ListBoxItemInline", "A joined button of ListBoxInline, not a row of a popup."),
             ("MenuItemTop", "A top item of the menu bar. The bar is not in a popup."),
         };
@@ -88,7 +88,7 @@ namespace CMiX.Studio.Avalonia.Tests
             return themes;
         }
 
-        private static bool IsRowKind(string key) => RowKinds.Any(kind => key.StartsWith(kind, StringComparison.Ordinal));
+        private static bool IsEntryKind(string key) => EntryKinds.Any(kind => key.StartsWith(kind, StringComparison.Ordinal));
 
         // The theme derives from Entry or EntryWithContent, and a theme of its chain sets IsEntry.
         private static bool IsEntry(ThemeEntry theme, IReadOnlyDictionary<string, ThemeEntry> byKey)
@@ -113,20 +113,20 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var themes = Themes();
             var byKey = themes.GroupBy(theme => theme.Key).ToDictionary(group => group.Key, group => group.First());
-            return themes.Where(theme => IsRowKind(theme.Key) && !IsEntry(theme, byKey)).Select(theme => theme.Key).Distinct().ToList();
+            return themes.Where(theme => IsEntryKind(theme.Key) && !IsEntry(theme, byKey)).Select(theme => theme.Key).Distinct().ToList();
         }
 
         [Fact]
-        public void ControlTheme_EveryRowOfAPopup_DerivesFromEntryAndSetsIsEntry()
+        public void ControlTheme_EveryEntryOfAPopup_DerivesFromEntryAndSetsIsEntry()
         {
             var allowed = Allowed.Select(entry => entry.Key).ToHashSet();
             var breaks = Breaks().Where(key => !allowed.Contains(key)).ToList();
 
-            Assert.True(breaks.Count == 0, "These row themes do not derive from Entry or set no PopupPressDrag.IsEntry: " + string.Join(", ", breaks));
+            Assert.True(breaks.Count == 0, "These entry themes do not derive from Entry or set no PopupPressDrag.IsEntry: " + string.Join(", ", breaks));
         }
 
         [Fact]
-        public void Allowed_EveryEntry_IsStillnoRow()
+        public void Allowed_EveryEntry_IsStillnoEntry()
         {
             var breaks = Breaks();
             var stale = Allowed.Select(entry => entry.Key).Where(key => !breaks.Contains(key)).ToList();

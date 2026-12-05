@@ -321,25 +321,25 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Show_ATipContent_ShowsOnlyTheLinesThatItHas()
         {
-            var tip = ShowTip(new TipContent("Add", "Shift+A", "Adds under the row."));
+            var tip = ShowTip(new TipContent("Add", "Shift+A", "Adds under the entry."));
 
-            Assert.Equal(new[] { "Add", "Shift+A", "Adds under the row." }, Texts(tip));
+            Assert.Equal(new[] { "Add", "Shift+A", "Adds under the entry." }, Texts(tip));
         }
 
         [AvaloniaFact]
         public void Show_ATipContentWithAllTheLines_ShowsThemInOrder()
         {
-            var tip = ShowTip(new TipContent("Remove", "Del", "Takes the row out.", "Select a row first.", "List.Remove"));
+            var tip = ShowTip(new TipContent("Remove", "Del", "Takes the entry out.", "Select an entry first.", "List.Remove"));
 
-            Assert.Equal(new[] { "Remove", "Del", "Takes the row out.", "Select a row first.", "List.Remove" }, Texts(tip));
+            Assert.Equal(new[] { "Remove", "Del", "Takes the entry out.", "Select an entry first.", "List.Remove" }, Texts(tip));
         }
 
         [AvaloniaFact]
         public void Show_TheReasonLine_HasTheWarningColor()
         {
-            var tip = ShowTip(new TipContent("Remove", Reason: "Select a row first."));
+            var tip = ShowTip(new TipContent("Remove", Reason: "Select an entry first."));
 
-            var reason = tip.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "Select a row first.");
+            var reason = tip.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "Select an entry first.");
             var warning = Tokens.Color("StatusWarningBrush");
             Assert.Equal(warning, ((ISolidColorBrush)reason.Foreground!).Color);
         }
@@ -397,7 +397,7 @@ namespace CMiX.UI.Tests
         [Fact]
         public void ToString_OfATip_IsItsTitle()
         {
-            Assert.Equal("Remove", new TipContent("Remove", "Del", "Takes the row out.").ToString());
+            Assert.Equal("Remove", new TipContent("Remove", "Del", "Takes the entry out.").ToString());
         }
 
         [Fact]

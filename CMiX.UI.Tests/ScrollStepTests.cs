@@ -16,13 +16,13 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The attached property ScrollStep: the lists of CMiX show a whole number of rows, and the wheel moves them
-    // by one row, in a combo box, a plain list and a ListBoxCMiX. At an end the wheel goes on to the panel around.
+    // The attached property ScrollStep: the lists of CMiX show a whole number of entries, and the wheel moves them
+    // by one entry, in a combo box, a plain list and a ListBoxCMiX. At an end the wheel goes on to the panel around.
     public class ScrollStepTests
     {
-        // The lists of CMiX show a whole number of rows, and the wheel moves them by one row.
+        // The lists of CMiX show a whole number of entries, and the wheel moves them by one entry.
 
-        private static double RowPitch => Tokens.RowPitch;
+        private static double EntryPitch => Tokens.EntryPitch;
 
         private static T Show<T>(T list, int itemCount = 30) where T : ListBox
         {
@@ -49,7 +49,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void AListBoxCMiX_WithFiveVisibleItems_ShowsFiveWholeRows()
+        public void AListBoxCMiX_WithFiveVisibleItems_ShowsFiveWholeEntries()
         {
             var list = Show(new ListBoxCMiX { MinItemCount = Tokens.ListVisibleItems });
             var scroll = ScrollOf(list);
@@ -61,7 +61,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void AListBoxCMiX_WithoutVisibleItems_KeepsItsMinHeight()
         {
-            // A height that is not a whole number of rows, to see that the list leaves it alone.
+            // A height that is not a whole number of entries, to see that the list leaves it alone.
             var minimum = Tokens.ListHeight(3) + 1;
             var list = Show(new ListBoxCMiX { MinHeight = minimum });
 
@@ -70,7 +70,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_AListBoxRepository_ShowsFiveWholeRows()
+        public void Show_AListBoxRepository_ShowsFiveWholeEntries()
         {
             var detail = new ListBoxRepository
             {
@@ -82,27 +82,27 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Wheel_OnAListBoxCMiX_MovesOneRow()
+        public void Wheel_OnAListBoxCMiX_MovesOneEntry()
         {
             var scroll = ScrollOf(Show(new ListBoxCMiX { MinItemCount = Tokens.ListVisibleItems }));
 
             Wheel(scroll, -1);
-            Assert.Equal(RowPitch, scroll.Offset.Y);
+            Assert.Equal(EntryPitch, scroll.Offset.Y);
 
             Wheel(scroll, -1);
             Wheel(scroll, -1);
-            Assert.Equal(3 * RowPitch, scroll.Offset.Y);
+            Assert.Equal(3 * EntryPitch, scroll.Offset.Y);
         }
 
         [AvaloniaFact]
-        public void Wheel_OnAPlainListBox_MovesOneRow()
+        public void Wheel_OnAPlainListBox_MovesOneEntry()
         {
             var list = Show(new ListBox { MaxHeight = Tokens.ListHeight(Tokens.ListVisibleItems) });
             var scroll = ScrollOf(list);
 
             Wheel(scroll, -1);
 
-            Assert.Equal(RowPitch, scroll.Offset.Y);
+            Assert.Equal(EntryPitch, scroll.Offset.Y);
         }
 
         [AvaloniaFact]
@@ -132,7 +132,7 @@ namespace CMiX.UI.Tests
         }
 
         // ListBoxCMiX forwards the wheel to the scroll viewer around it when it is at its start or end.
-        // The step of a row must not stop this.
+        // The step of an entry must not stop this.
         [AvaloniaFact]
         public void Wheel_AtTheEndOfAListBoxCMiX_ScrollsThePanelAround()
         {
@@ -165,7 +165,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
         }
 
-        private static SliderCMiX AddSliderRow(ListBox list)
+        private static SliderCMiX AddSliderEntry(ListBox list)
         {
             var slider = new SliderCMiX { Minimum = 0, Maximum = 2, Value = 1, Width = 200 };
             list.Items.Add(new ListBoxItem { Content = slider });
@@ -178,7 +178,7 @@ namespace CMiX.UI.Tests
         public void Wheel_CtrlOnASliderInAScrollingList_LeavesTheOffsetToTheSlider()
         {
             var list = new ListBox { MaxHeight = Tokens.ListHeight(Tokens.ListVisibleItems) };
-            var slider = AddSliderRow(list);
+            var slider = AddSliderEntry(list);
             TestWindow.Show(list, 400, 800);
             var scroll = ScrollOf(list);
 
@@ -192,7 +192,7 @@ namespace CMiX.UI.Tests
         public void Wheel_CtrlOnASliderAtTheStartOfAListBoxCMiX_StepsTheSliderAndKeepsThePanelAround()
         {
             var list = new ListBoxCMiX { MinItemCount = Tokens.ListVisibleItems };
-            var slider = AddSliderRow(list);
+            var slider = AddSliderEntry(list);
             var around = new ScrollViewer { Content = new StackPanel { Children = { new Border { Height = 1500 }, list } } };
             TestWindow.Show(around, 400, 400);
             around.Offset = around.Offset.WithY(500);
@@ -244,15 +244,15 @@ namespace CMiX.UI.Tests
         [InlineData(37)]
         [InlineData(100)]
         [InlineData(251)]
-        public void Resize_AnyDistance_MakesTheListAWholeNumberOfRowsTaller(double distance)
+        public void Resize_AnyDistance_MakesTheListAWholeNumberOfEntriesTaller(double distance)
         {
             var height = Resize(distance);
 
-            Assert.Equal(0, (height - Tokens.ListMargin + Tokens.SpacingItem) % RowPitch, 6);
+            Assert.Equal(0, (height - Tokens.ListMargin + Tokens.SpacingItem) % EntryPitch, 6);
             Assert.True(height >= Tokens.ListHeight(Tokens.ListVisibleItems));
-            // The height is the nearest whole number of rows to where the pointer is.
+            // The height is the nearest whole number of entries to where the pointer is.
             var wanted = Tokens.ListHeight(Tokens.ListVisibleItems) + distance;
-            Assert.True(Math.Abs(height - wanted) <= RowPitch / 2 + 0.5);
+            Assert.True(Math.Abs(height - wanted) <= EntryPitch / 2 + 0.5);
         }
 
         [AvaloniaFact]
@@ -293,11 +293,11 @@ namespace CMiX.UI.Tests
             Assert.Equal(before, HeightBorderOf(list).Height);
         }
 
-        // The wheel moves the list of a ComboBox by whole items, so no row is cut at the top or at the bottom.
+        // The wheel moves the list of a ComboBox by whole items, so no entry is cut at the top or at the bottom.
 
-        private static double ItemHeight => Tokens.RowHeight;
+        private static double ItemHeight => Tokens.EntryHeight;
 
-        // A step of the combo box is a row and the gap under it.
+        // A step of the combo box is an entry and the gap under it.
         private static double ComboStep => ItemHeight + Tokens.SpacingItem;
 
         private static (ComboBox combo, ScrollViewer scroll) OpenCombo(int itemCount, int selectedIndex = 0)
@@ -326,7 +326,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_AComboBox_ShowsTheNumberOfRowsOfTheToken()
+        public void Open_AComboBox_ShowsTheNumberOfEntriesOfTheToken()
         {
             var (_, scroll) = OpenCombo(30);
 

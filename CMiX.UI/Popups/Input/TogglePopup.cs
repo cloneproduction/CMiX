@@ -82,7 +82,7 @@ namespace CMiX.UI.Popups.Input
                 popup.PlacementTarget = toggle;
                 PopupAnchoring.SetPlace(popup, PopupPlace.UnderButton);
 
-                // The popup opens on the press, so a drag to a row and the release pick it (see PopupPressDrag).
+                // The popup opens on the press, so a drag to an entry and the release pick it (see PopupPressDrag).
                 toggle.SetCurrentValue(PopupPressDrag.OpensProperty, true);
                 toggle.Classes.Add(DropdownClass);
 

@@ -12,7 +12,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds
 {
-    // The tones of a kind of row: the fills of the states, and the colors of the count squares.
+    // The tones of a kind of entry: the fills of the states, and the colors of the count squares.
     public class CategoryPaletteTests
     {
         private static readonly Color Background = Color.FromRgb(34, 34, 36);
@@ -68,7 +68,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds
         }
 
         [Fact]
-        public void FillStrength_ARowDeeperByAChangeOfKind_DropsByTheLevelFactorToTheFloor()
+        public void FillStrength_AnEntryDeeperByAChangeOfKind_DropsByTheLevelFactorToTheFloor()
         {
             var palette = Palette();
 
@@ -80,7 +80,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds
         }
 
         [Fact]
-        public void FillStrength_ADeepRow_StaysAColorAndEachStateStaysBrighter()
+        public void FillStrength_ADeepEntry_StaysAColorAndEachStateStaysBrighter()
         {
             var tone = Palette().For(TreeCategory.Light, 0, 40);
 
@@ -175,7 +175,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds
         }
 
         [Fact]
-        public void ForListTree_ALightRow_GivesTheDropOutlineTheKindColourWithItsAlpha()
+        public void ForListTree_ALightEntry_GivesTheDropOutlineTheKindColourWithItsAlpha()
         {
             var colors = Palette().ForListTree(TreeCategory.Light, 0);
 

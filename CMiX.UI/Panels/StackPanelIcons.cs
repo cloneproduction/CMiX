@@ -5,7 +5,7 @@ using Avalonia.Controls;
 
 namespace CMiX.UI.Panels
 {
-    // Icons next to each other in a row: the icons at the start and the icon buttons at the end. Its style sets the gap and the size of each button.
+    // Icons next to each other in an entry: the icons at the start and the icon buttons at the end. Its style sets the gap and the size of each button.
     public class StackPanelIcons : StackPanel
     {
     }

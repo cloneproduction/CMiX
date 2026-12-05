@@ -285,22 +285,22 @@ namespace CMiX.UI.Tests
             Assert.True(toggle.IsChecked);
         }
 
-        // The Add panel beside the Add row of a menu: a flyout that is the child of a context menu.
+        // The Add panel beside the Add entry of a menu: a flyout that is the child of a context menu.
         private sealed class MenuScreen
         {
             public Window Window { get; init; } = null!;
             public ContextMenu Menu { get; init; } = null!;
-            public MenuItem AddRow { get; init; } = null!;
+            public MenuItem AddEntry { get; init; } = null!;
             public Flyout Panel { get; init; } = null!;
             public Button PanelPick { get; init; } = null!;
         }
 
         private static MenuScreen ShowMenuWithPanel()
         {
-            var addRow = new MenuItem { Header = "Add" };
+            var addEntry = new MenuItem { Header = "Add" };
             var menu = new ContextMenu
             {
-                ItemsSource = new[] { addRow, new MenuItem { Header = "Rename" } },
+                ItemsSource = new[] { addEntry, new MenuItem { Header = "Rename" } },
             };
             var owner = new Border { Width = 200, Height = 30, Background = Brushes.Gray, ContextMenu = menu, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
             var window = TestWindow.Show(owner, 900, 600);
@@ -310,10 +310,10 @@ namespace CMiX.UI.Tests
 
             var panelPick = new Button { Content = "Sphere", Width = 80, Height = 24 };
             var panel = new Flyout { Content = new Border { Width = 300, Height = 400, Background = Brushes.Gray, Child = panelPick } };
-            PopupAnchoring.Use(panel, PopupPlace.BesideEntry, PopupAnchor.Entry(addRow, menu));
-            panel.ShowAt(addRow);
+            PopupAnchoring.Use(panel, PopupPlace.BesideEntry, PopupAnchor.Entry(addEntry, menu));
+            panel.ShowAt(addEntry);
             Dispatcher.UIThread.RunJobs();
-            return new MenuScreen { Window = window, Menu = menu, AddRow = addRow, Panel = panel, PanelPick = panelPick };
+            return new MenuScreen { Window = window, Menu = menu, AddEntry = addEntry, Panel = panel, PanelPick = panelPick };
         }
 
         // A point on the window under the panel: near the panel and far from the menu. A move over the panel itself does not reach the window.
@@ -404,16 +404,16 @@ namespace CMiX.UI.Tests
             public Window Window { get; init; } = null!;
             public Menu Bar { get; init; } = null!;
             public MenuItem File { get; init; } = null!;
-            public MenuItem FileRow { get; init; } = null!;
-            public MenuItem SaveRow { get; init; } = null!;
+            public MenuItem FileEntry { get; init; } = null!;
+            public MenuItem SaveEntry { get; init; } = null!;
             public MenuItem Edit { get; init; } = null!;
         }
 
         private static BarScreen ShowBarWithFileOpen()
         {
-            var fileRow = new MenuItem { Header = "Open" };
-            var saveRow = new MenuItem { Header = "Save" };
-            var file = new MenuItem { Header = "File", Theme = Tokens.Theme("MenuItemTop"), ItemsSource = new object[] { fileRow, saveRow } };
+            var fileEntry = new MenuItem { Header = "Open" };
+            var saveEntry = new MenuItem { Header = "Save" };
+            var file = new MenuItem { Header = "File", Theme = Tokens.Theme("MenuItemTop"), ItemsSource = new object[] { fileEntry, saveEntry } };
             var edit = new MenuItem
             {
                 Header = "Edit",
@@ -433,15 +433,15 @@ namespace CMiX.UI.Tests
             PointerInput.Click(window, MiddleOf(window, file));
             Assert.True(file.IsSubMenuOpen);
             Assert.True(bar.IsOpen);
-            return new BarScreen { Window = window, Bar = bar, File = file, FileRow = fileRow, SaveRow = saveRow, Edit = edit };
+            return new BarScreen { Window = window, Bar = bar, File = file, FileEntry = fileEntry, SaveEntry = saveEntry, Edit = edit };
         }
 
-        // The row Open of the File menu opens a submenu with the row Recent.
+        // The entry Open of the File menu opens a submenu with the entry Recent.
         private static BarScreen ShowBarWithASubmenuOpen()
         {
             var screen = ShowBarWithFileOpen();
-            screen.FileRow.Items.Add(new MenuItem { Header = "Recent" });
-            screen.FileRow.IsSubMenuOpen = true;
+            screen.FileEntry.Items.Add(new MenuItem { Header = "Recent" });
+            screen.FileEntry.IsSubMenuOpen = true;
             Dispatcher.UIThread.RunJobs();
             TestWindow.Render();
             return screen;
@@ -485,7 +485,7 @@ namespace CMiX.UI.Tests
         {
             var screen = ShowBarWithFileOpen();
 
-            KeyInput.Press(screen.FileRow, Key.Escape);
+            KeyInput.Press(screen.FileEntry, Key.Escape);
 
             Assert.False(screen.File.IsSubMenuOpen);
             Assert.False(screen.Bar.IsOpen);
@@ -493,45 +493,45 @@ namespace CMiX.UI.Tests
 
         // A move over the submenu itself does not reach the window, so the point is on the window just under the submenu card.
         [AvaloniaFact]
-        public void PointerAway_IntoTheSubmenuOfARowOfTheMenuBar_KeepsTheBarAndTheSubmenuOpen()
+        public void PointerAway_IntoTheSubmenuOfAnEntryOfTheMenuBar_KeepsTheBarAndTheSubmenuOpen()
         {
             var screen = ShowBarWithFileOpen();
-            // Many rows put the point under the submenu far from the bar too.
+            // Many entries put the point under the submenu far from the bar too.
             foreach (var index in Enumerable.Range(0, 10))
-                screen.FileRow.Items.Add(new MenuItem { Header = $"Recent {index}" });
-            screen.FileRow.IsSubMenuOpen = true;
+                screen.FileEntry.Items.Add(new MenuItem { Header = $"Recent {index}" });
+            screen.FileEntry.IsSubMenuOpen = true;
             Dispatcher.UIThread.RunJobs();
-            var submenu = (Control)DropdownOf(screen.FileRow).Child!;
+            var submenu = (Control)DropdownOf(screen.FileEntry).Child!;
             var dropdown = (Control)DropdownOf(screen.File).Child!;
             var underTheSubmenu = submenu.TranslatePoint(new Point(submenu.Bounds.Width - 10, submenu.Bounds.Height + 20), screen.Window)!.Value;
             Assert.True(underTheSubmenu.X - dropdown.TranslatePoint(new Point(dropdown.Bounds.Width, 0), screen.Window)!.Value.X > PointerAwayCloser.DefaultDistance);
 
             PointerInput.Move(screen.Window, underTheSubmenu);
 
-            Assert.True(screen.FileRow.IsSubMenuOpen);
+            Assert.True(screen.FileEntry.IsSubMenuOpen);
             Assert.True(screen.File.IsSubMenuOpen);
             Assert.True(screen.Bar.IsOpen);
         }
 
         [AvaloniaFact]
-        public void Click_OnTheRowOfAnOpenSubmenu_KeepsTheSubmenuOpen()
+        public void Click_OnTheEntryOfAnOpenSubmenu_KeepsTheSubmenuOpen()
         {
             var screen = ShowBarWithASubmenuOpen();
 
-            PointerInput.Click(screen.Window, MiddleOf(screen.Window, screen.FileRow));
+            PointerInput.Click(screen.Window, MiddleOf(screen.Window, screen.FileEntry));
 
-            Assert.True(screen.FileRow.IsSubMenuOpen);
-            Assert.True(DropdownOf(screen.FileRow).IsOpen);
+            Assert.True(screen.FileEntry.IsSubMenuOpen);
+            Assert.True(DropdownOf(screen.FileEntry).IsOpen);
         }
 
         [AvaloniaFact]
-        public void Click_OnTheRowOfAnOpenSubmenu_RunsNoRowAndKeepsTheMenuOpen()
+        public void Click_OnTheEntryOfAnOpenSubmenu_RunsNoEntryAndKeepsTheMenuOpen()
         {
             var screen = ShowBarWithASubmenuOpen();
             var clicks = 0;
             screen.Bar.AddHandler(MenuItem.ClickEvent, (_, _) => clicks++, handledEventsToo: true);
 
-            PointerInput.Click(screen.Window, MiddleOf(screen.Window, screen.FileRow));
+            PointerInput.Click(screen.Window, MiddleOf(screen.Window, screen.FileEntry));
 
             Assert.Equal(0, clicks);
             Assert.True(screen.File.IsSubMenuOpen);
@@ -539,14 +539,14 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Click_OnAnotherRowOfTheMenu_ClosesTheSubmenu()
+        public void Click_OnAnotherEntryOfTheMenu_ClosesTheSubmenu()
         {
             var screen = ShowBarWithASubmenuOpen();
 
-            PointerInput.Click(screen.Window, MiddleOf(screen.Window, screen.SaveRow));
+            PointerInput.Click(screen.Window, MiddleOf(screen.Window, screen.SaveEntry));
 
-            Assert.False(screen.FileRow.IsSubMenuOpen);
-            Assert.False(DropdownOf(screen.FileRow).IsOpen);
+            Assert.False(screen.FileEntry.IsSubMenuOpen);
+            Assert.False(DropdownOf(screen.FileEntry).IsOpen);
         }
 
         // Light dismiss and the close rule both see the press. The dropdown closes once.

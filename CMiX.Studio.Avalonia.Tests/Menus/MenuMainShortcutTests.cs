@@ -7,19 +7,19 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Menus
 {
-    // A row of the main menu shows the gesture of the shortcut map through InputGesture, with the shortcut look of every menu.
+    // An entry of the main menu shows the gesture of the shortcut map through InputGesture, with the shortcut look of every menu.
     public class MenuMainShortcutTests : IDisposable
     {
         private readonly TestWindows windows = new();
 
         public void Dispose() => windows.Dispose();
 
-        private (TextBlock Gesture, ViewModels.Main ViewModel) OpenAndFindGesture(string top, string row)
+        private (TextBlock Gesture, ViewModels.Main ViewModel) OpenAndFindGesture(string top, string entry)
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
             TestServiceProviderFactory.Pump();
-            var rowItem = MenuMainEntries.OpenEntry(window, top, row);
-            return (rowItem.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "PART_InputGestureText"), viewModel);
+            var menuItem = MenuMainEntries.OpenEntry(window, top, entry);
+            return (menuItem.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "PART_InputGestureText"), viewModel);
         }
 
         [AvaloniaTheory]
@@ -29,9 +29,9 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         [InlineData("File", "Open", "File.Open")]
         [InlineData("File", "Save", "File.Save")]
         [InlineData("File", "Save As", "File.SaveAs")]
-        public void Open_AMenuMainRow_ShowsTheGestureOfTheShortcutMap(string top, string row, string shortcut)
+        public void Open_AMenuMainEntry_ShowsTheGestureOfTheShortcutMap(string top, string entry, string shortcut)
         {
-            var (gesture, viewModel) = OpenAndFindGesture(top, row);
+            var (gesture, viewModel) = OpenAndFindGesture(top, entry);
 
             var expected = viewModel.Shortcuts[shortcut];
             Assert.True(gesture.IsEffectivelyVisible);
@@ -39,7 +39,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         }
 
         [AvaloniaFact]
-        public void Open_TheUndoRow_ShowsCtrlZInTheShortcutLook()
+        public void Open_TheUndoEntry_ShowsCtrlZInTheShortcutLook()
         {
             var (gesture, _) = OpenAndFindGesture("Edit", "Undo");
 

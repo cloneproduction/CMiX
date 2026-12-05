@@ -55,7 +55,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_ALayerRowWithAFilter_HasAFiltersASoloAMaskAndAVisibilityToggleWithNoFill()
+        public void Show_ALayerEntryWithAFilter_HasAFiltersASoloAMaskAndAVisibilityToggleWithNoFill()
         {
             var slots = Slots(Show(LayerWithAFilter()));
 
@@ -210,14 +210,14 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheRowOfALayer_PutsTheVisibilityAtTheFarRightAndTheMaskLeftOfIt()
+        public void Show_TheEntryOfALayer_PutsTheVisibilityAtTheFarRightAndTheMaskLeftOfIt()
         {
-            var row = new RowComposable { DataContext = Create(typeof(Layer)) };
-            var window = windows.Add(new Window { Content = row, Width = 400, Height = 60 });
+            var entry = new EntryComposable { DataContext = Create(typeof(Layer)) };
+            var window = windows.Add(new Window { Content = entry, Width = 400, Height = 60 });
             window.Show();
             Dispatcher.UIThread.RunJobs();
 
-            var toggles = row.GetVisualDescendants().OfType<ToggleButton>().Where(toggle => toggle.IsEffectivelyVisible).ToList();
+            var toggles = entry.GetVisualDescendants().OfType<ToggleButton>().Where(toggle => toggle.IsEffectivelyVisible).ToList();
             var visibility = toggles.Single(toggle => ReferenceEquals(toggle.Theme, Application.Current!.FindResource("ToggleButtonVisibility")));
             var mask = toggles.Single(toggle => ReferenceEquals(toggle.Theme, Application.Current!.FindResource("ToggleButtonMask")));
 

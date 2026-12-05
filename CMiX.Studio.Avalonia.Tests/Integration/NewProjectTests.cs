@@ -58,7 +58,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
                 .Single(p => ReferenceEquals(p.DataContext, manager));
             var item = panel.List.Groups!.SelectMany(group => group.Items).Single(i => (i.Value as Type) == prefabType);
 
-            // A search shows the item in one level, also when its group opens beside its row.
+            // A search shows the item in one level, also when its group opens beside its entry.
             panel.List.SearchText = item.Text;
             TestServiceProviderFactory.Pump();
             PointerInput.Click(window, panel.List.EntryOf(item)!, MouseButton.Left);

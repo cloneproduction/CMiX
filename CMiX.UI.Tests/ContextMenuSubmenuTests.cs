@@ -18,7 +18,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The submenu of a context menu opens BesideEntry: beside the card of the menu, with its first row at the height of its row.
+    // The submenu of a context menu opens BesideEntry: beside the card of the menu, with its first entry at the height of its entry.
     // A pick in the submenu closes the whole chain. A move into the submenu keeps the menu open.
     public class ContextMenuSubmenuTests
     {
@@ -33,10 +33,10 @@ namespace CMiX.UI.Tests
             public MenuItem Inner { get; init; } = null!;
         }
 
-        // A menu with a row Rename and a row More. More opens a submenu with the rows Inner and Other.
+        // A menu with an entry Rename and an entry More. More opens a submenu with the entries Inner and Other.
         private static ContextMenu NewMenu(MenuItem more) => new() { ItemsSource = new object[] { new MenuItem { Header = "Rename" }, more } };
 
-        private static (MenuItem More, MenuItem Inner) NewRows()
+        private static (MenuItem More, MenuItem Inner) NewEntries()
         {
             var inner = new MenuItem { Header = "Inner" };
             var more = new MenuItem { Header = "More", Items = { inner, new MenuItem { Header = "Other" } } };
@@ -46,7 +46,7 @@ namespace CMiX.UI.Tests
         // Opens the menu UnderCursor at the point, as a context menu of the Studio opens.
         private static Scene OpenMenuAt(Point point)
         {
-            var (more, inner) = NewRows();
+            var (more, inner) = NewEntries();
             var menu = NewMenu(more);
             var owner = new Border { Background = Brushes.Transparent, ContextMenu = menu };
             var window = TestWindow.Show(owner, ScreenWidth, 600);
@@ -56,9 +56,9 @@ namespace CMiX.UI.Tests
             return new Scene { Window = window, Menu = menu, More = more, Inner = inner };
         }
 
-        private static void OpenSubmenu(MenuItem row)
+        private static void OpenSubmenu(MenuItem entry)
         {
-            row.IsSubMenuOpen = true;
+            entry.IsSubMenuOpen = true;
             Dispatcher.UIThread.RunJobs();
         }
 
@@ -69,10 +69,10 @@ namespace CMiX.UI.Tests
         private static Rect CardIn(Window window, Visual frameHost) =>
             RectIn(window, frameHost.GetVisualDescendants().OfType<BorderPositioned>().First(part => part.Name == "PART_Surface"));
 
-        private static Popup SubmenuOf(MenuItem row) => Parts.Find<Popup>(row, "PART_Popup");
+        private static Popup SubmenuOf(MenuItem entry) => Parts.Find<Popup>(entry, "PART_Popup");
 
         [AvaloniaFact]
-        public void Open_ASubmenu_PutsItsCardBesideTheMenuAndItsFirstRowAtTheRowHeight()
+        public void Open_ASubmenu_PutsItsCardBesideTheMenuAndItsFirstEntryAtTheEntryHeight()
         {
             var screen = OpenMenuAt(new Point(300, 200));
 
@@ -102,7 +102,7 @@ namespace CMiX.UI.Tests
         [AvaloniaTheory]
         [InlineData(Key.Right)]
         [InlineData(Key.Enter)]
-        public void Key_OnARowWithASubmenu_OpensTheSubmenuBesideTheMenu(Key key)
+        public void Key_OnAnEntryWithASubmenu_OpensTheSubmenuBesideTheMenu(Key key)
         {
             var screen = OpenMenuAt(new Point(300, 200));
 
@@ -114,9 +114,9 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Click_OnARowOfASubmenuOfAMenuInAPopup_ClosesTheSubmenuTheMenuAndThePopup()
+        public void Click_OnAnEntryOfASubmenuOfAMenuInAPopup_ClosesTheSubmenuTheMenuAndThePopup()
         {
-            var (more, inner) = NewRows();
+            var (more, inner) = NewEntries();
             var menu = NewMenu(more);
             var owner = new Border { Width = 200, Height = 30, Background = Brushes.Gray, ContextMenu = menu };
             var opener = new Button
@@ -145,7 +145,7 @@ namespace CMiX.UI.Tests
 
         // A move over the submenu itself does not reach the window, so the point is on the window just under the submenu card.
         [AvaloniaFact]
-        public void PointerAway_FromTheRowIntoTheSubmenu_KeepsTheMenuAndTheSubmenuOpen()
+        public void PointerAway_FromTheEntryIntoTheSubmenu_KeepsTheMenuAndTheSubmenuOpen()
         {
             var screen = OpenMenuAt(new Point(300, 200));
             OpenSubmenu(screen.More);

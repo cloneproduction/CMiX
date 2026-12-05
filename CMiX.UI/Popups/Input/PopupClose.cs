@@ -270,7 +270,7 @@ namespace CMiX.UI.Popups.Input
                         return found;
                 }
 
-                // A row of the dropdown of a menu bar has the bar item as its logical parent. The popup that shows the row is the parent.
+                // An entry of the dropdown of a menu bar has the bar item as its logical parent. The popup that shows the entry is the parent.
                 if (ShownBy(control) is { } shown && openPopups.TryGetValue(shown, out var host) && host != this)
                     return host;
 
@@ -318,7 +318,7 @@ namespace CMiX.UI.Popups.Input
                 watchedContent = null;
             }
 
-            // A press, a drag and a release on a row also raise the click (see PopupPressDrag).
+            // A press, a drag and a release on an entry also raise the click (see PopupPressDrag).
             private void OnClick(object? sender, RoutedEventArgs e)
             {
                 if (e.Source is Button and not ToggleButton and not RepeatButton)

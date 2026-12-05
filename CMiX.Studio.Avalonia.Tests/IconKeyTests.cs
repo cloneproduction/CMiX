@@ -18,7 +18,7 @@ namespace CMiX.Studio.Avalonia.Tests
     {
         private static readonly Regex IconKey = new(@"IconKey=""([A-Za-z0-9_]+)""", RegexOptions.Compiled);
 
-        // Every icon has the one size IconSize, and a slot that holds an icon (the icon of a menu row) is not smaller than the icon.
+        // Every icon has the one size IconSize, and a slot that holds an icon (the icon of a menu entry) is not smaller than the icon.
         [Fact]
         public void Check_EveryIconSizeAndSlotInTheAxaml_IsIconSizeXS()
         {

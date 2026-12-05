@@ -19,7 +19,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The name of a row: a text that a double tap turns into an input, with a suffix that follows the text.
+    // The name of an entry: a text that a double tap turns into an input, with a suffix that follows the text.
     public class TextBoxEditableTests
     {
         private sealed record Shown(Window Window, TextBoxEditable Box, TextBlock Text, TextBox Input, Button Other);
@@ -33,20 +33,20 @@ namespace CMiX.UI.Tests
             return new Shown(window, box, box.FindControl<TextBlock>("textDisplay")!, box.FindControl<TextBox>("inputValue")!, other);
         }
 
-        // The box in a row of a list that has its own menu.
-        private static (Shown Shown, Border Row) ShowInARow()
+        // The box in an entry of a list that has its own menu.
+        private static (Shown Shown, Border Entry) ShowInAnEntry()
         {
             var box = new TextBoxEditable { Text = "Name" };
-            var row = new Border
+            var entry = new Border
             {
                 Width = 200,
                 Height = 30,
                 Child = box,
                 ContextMenu = new ContextMenu { ItemsSource = new[] { new MenuItem { Header = "Rename" } } }
             };
-            var window = TestWindow.Show(row, 300, 200);
+            var window = TestWindow.Show(entry, 300, 200);
             var shown = new Shown(window, box, box.FindControl<TextBlock>("textDisplay")!, box.FindControl<TextBox>("inputValue")!, new Button());
-            return (shown, row);
+            return (shown, entry);
         }
 
         private static void StartEdit(Shown shown, string newText)
@@ -89,7 +89,7 @@ namespace CMiX.UI.Tests
 
         private static double SuffixLeft(Shown shown, Control suffix) => suffix.TranslatePoint(new Point(0, 0), shown.Window)!.Value.X;
 
-        // The start of the edit: a double tap on the text starts it, a double tap on the rest of the row is left to the row.
+        // The start of the edit: a double tap on the text starts it, a double tap on the rest of the entry is left to the entry.
 
         [AvaloniaFact]
         public void DoubleTap_OnTheText_StartsTheEditModeAndHandlesTheTap()
@@ -143,7 +143,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void RightClick_AfterADoubleTap_CancelsTheEditAndOpensNoMenu()
         {
-            var (shown, row) = ShowInARow();
+            var (shown, entry) = ShowInAnEntry();
             DoubleTap(shown.Window, shown.Text);
             shown.Input.Text = "Floor";
 
@@ -152,7 +152,7 @@ namespace CMiX.UI.Tests
             Assert.Equal("Name", shown.Box.Text);
             Assert.False(shown.Box.IsEditing);
             Assert.False(shown.Input.IsVisible);
-            Assert.False(row.ContextMenu!.IsOpen);
+            Assert.False(entry.ContextMenu!.IsOpen);
         }
 
         [AvaloniaFact]
@@ -171,7 +171,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void DoubleTap_OnTheTextOfAReadOnlyBox_LeavesTheTapToTheRowAndStartsNoEdit()
+        public void DoubleTap_OnTheTextOfAReadOnlyBox_LeavesTheTapToTheEntryAndStartsNoEdit()
         {
             var shown = Show();
             shown.Box.IsReadOnly = true;
@@ -186,7 +186,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void DoubleTap_AwayFromTheText_LeavesTheTapToTheRow()
+        public void DoubleTap_AwayFromTheText_LeavesTheTapToTheEntry()
         {
             var shown = Show();
             var rest = (Grid)shown.Box.Content!;
@@ -212,7 +212,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void DoubleClick_OnTheTextOrTheRow_StartsTheEditModeOnTheTextOnly()
+        public void DoubleClick_OnTheTextOrTheEntry_StartsTheEditModeOnTheTextOnly()
         {
             var shown = Show();
             var onText = shown.Text.TranslatePoint(new Point(shown.Text.Bounds.Width / 2, shown.Text.Bounds.Height / 2), shown.Window)!.Value;
@@ -334,46 +334,46 @@ namespace CMiX.UI.Tests
             Assert.Equal("Changed outside", shown.Box.Text);
         }
 
-        // The menu of the row: it does not open in the edit mode, nor on the right click that ends the edit mode.
+        // The menu of the entry: it does not open in the edit mode, nor on the right click that ends the edit mode.
 
         [AvaloniaFact]
-        public void ContextRequest_OutsideTheEditMode_OpensTheMenuOfTheRow()
+        public void ContextRequest_OutsideTheEditMode_OpensTheMenuOfTheEntry()
         {
-            var (shown, row) = ShowInARow();
+            var (shown, entry) = ShowInAnEntry();
 
             ContextMenuInput.Request(shown.Input);
 
-            Assert.True(row.ContextMenu!.IsOpen);
+            Assert.True(entry.ContextMenu!.IsOpen);
         }
 
         [AvaloniaFact]
         public void ContextRequest_WhileEditing_OpensNoMenu()
         {
-            var (shown, row) = ShowInARow();
+            var (shown, entry) = ShowInAnEntry();
             shown.Box.IsEditing = true;
             Dispatcher.UIThread.RunJobs();
 
             ContextMenuInput.Request(shown.Input);
 
-            Assert.False(row.ContextMenu!.IsOpen);
+            Assert.False(entry.ContextMenu!.IsOpen);
         }
 
         [AvaloniaFact]
         public void ContextRequest_AfterADoubleClickEditMode_OpensNoMenu()
         {
-            var (shown, row) = ShowInARow();
+            var (shown, entry) = ShowInAnEntry();
             DoubleTap(shown.Window, shown.Text);
             Assert.True(shown.Input.IsVisible);
 
             ContextMenuInput.Request(shown.Input);
 
-            Assert.False(row.ContextMenu!.IsOpen);
+            Assert.False(entry.ContextMenu!.IsOpen);
         }
 
         [AvaloniaFact]
         public void RightClick_WhileEditing_EndsTheEditAndKeepsTheMenuClosed()
         {
-            var (shown, row) = ShowInARow();
+            var (shown, entry) = ShowInAnEntry();
             shown.Box.IsEditing = true;
             Dispatcher.UIThread.RunJobs();
 
@@ -381,20 +381,20 @@ namespace CMiX.UI.Tests
 
             Assert.False(shown.Box.IsEditing);
             Assert.False(shown.Input.IsVisible);
-            Assert.False(row.ContextMenu!.IsOpen);
+            Assert.False(entry.ContextMenu!.IsOpen);
         }
 
         [AvaloniaFact]
         public void ContextRequest_AfterTheRightClickThatEndedEditing_OpensTheMenu()
         {
-            var (shown, row) = ShowInARow();
+            var (shown, entry) = ShowInAnEntry();
             shown.Box.IsEditing = true;
             Dispatcher.UIThread.RunJobs();
             RightClick(shown.Window, shown.Box);
 
             ContextMenuInput.Request(shown.Input);
 
-            Assert.True(row.ContextMenu!.IsOpen);
+            Assert.True(entry.ContextMenu!.IsOpen);
         }
 
         // A press ends the edit as PressEndsMode says: a right press cancels and is taken, a left press outside the input commits.

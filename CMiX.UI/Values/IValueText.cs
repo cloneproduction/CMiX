@@ -4,7 +4,7 @@
 namespace CMiX.UI.Values
 {
     // A value editor that gives its value as text and takes a value from text.
-    // ValueMenu uses it for the Copy and Paste rows.
+    // ValueMenu uses it for the Copy and Paste entries.
     internal interface IValueText
     {
         // True when the editor has a value that can be text, so that Copy has something to copy.

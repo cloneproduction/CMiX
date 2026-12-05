@@ -13,7 +13,7 @@ using CMiX.UI.Popups.Placement;
 
 namespace CMiX.Studio.Avalonia.Views.Menus
 {
-    // Opens the Add panel beside the Add row of a menu, after the pointer rests on the row for the delay.
+    // Opens the Add panel beside the Add entry of a menu, after the pointer rests on the entry for the delay.
     internal sealed class PanelAddHover : IDisposable
     {
         private readonly PanelAdd _panel;
@@ -44,7 +44,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
         public void Stop() => _timer?.Stop();
 
-        // The panel goes beside the card of the menu, not beside the row, because the row is inside the padding of the card.
+        // The panel goes beside the card of the menu, not beside the entry, because the entry is inside the padding of the card.
         public void Open(IReadOnlyList<TreeAddGroup> groups)
         {
             var anchor = PopupAnchor.Entry(_item, PopupAnchoring.CardAround(_item) ?? _item);

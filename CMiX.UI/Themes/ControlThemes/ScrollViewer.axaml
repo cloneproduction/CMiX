@@ -59,7 +59,7 @@
         <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
     </ControlTheme>
 
-    <!-- The list of a drop down: no bars, the wheel moves by whole rows, and the list is ComboBoxVisibleItems rows high. -->
+    <!-- The list of a drop down: no bars, the wheel moves by whole entries, and the list is ComboBoxVisibleItems entries high. -->
     <ControlTheme x:Key="ScrollViewerDropdown" TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
         <Setter Property="HorizontalScrollBarVisibility" Value="Hidden" />
         <Setter Property="VerticalScrollBarVisibility" Value="Hidden" />

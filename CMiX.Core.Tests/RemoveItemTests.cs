@@ -143,7 +143,7 @@ namespace CMiX.Core.Tests
             Assert.Equal(1, setup.Manager.ManagerData.SelectedIndex);
         }
 
-        // The context menu removes any row without a confirmation, the last composition included, so undo must work.
+        // The context menu removes any entry without a confirmation, the last composition included, so undo must work.
         [Fact]
         public void RemoveItem_OfTheOnlyComposition_LeavesNoneAndUndoBringsItBack()
         {

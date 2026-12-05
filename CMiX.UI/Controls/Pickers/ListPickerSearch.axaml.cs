@@ -10,7 +10,7 @@ using CMiX.UI.Search;
 
 namespace CMiX.UI.Controls.Pickers
 {
-    // An ListPicker under a search field. The rows are the items whose text holds the search text, in any case.
+    // An ListPicker under a search field. The entries are the items whose text holds the search text, in any case.
     // The filter reads item names when the text changes. PickerKeys holds Down, Up, Home, End, Enter and Escape.
     public partial class ListPickerSearch : ListPickerBase, IPickerEntries
     {
@@ -30,7 +30,7 @@ namespace CMiX.UI.Controls.Pickers
             InitializeComponent();
             PART_Search.KeyDown += _keys.OnKeyDown;
 
-            // A click on a row is a pick of the whole control.
+            // A click on an entry is a pick of the whole control.
             PART_List.Picked += (_, _) => RaisePicked();
         }
 
@@ -103,7 +103,7 @@ namespace CMiX.UI.Controls.Pickers
             if (PART_NoMatch != null)
                 PART_NoMatch.IsVisible = any && Matches.Count == 0;
 
-            // A new filter starts on the first row.
+            // A new filter starts on the first entry.
             _keys.Reset(0);
         }
 
@@ -126,13 +126,13 @@ namespace CMiX.UI.Controls.Pickers
             return value?.ToString() ?? string.Empty;
         }
 
-        // The index of the row that Enter picks, in the rows that match. It is -1 when no row matches.
+        // The index of the entry that Enter picks, in the entries that match. It is -1 when no entry matches.
         public int HighlightedIndex => HighlightedItem == null ? -1 : Matches.IndexOf(HighlightedItem);
 
-        // The inner list holds the highlight, so the mouse and the keys move the same row.
+        // The inner list holds the highlight, so the mouse and the keys move the same entry.
         private object? HighlightedItem => PART_List?.HighlightedItem;
 
-        // The list scrolls to the row.
+        // The list scrolls to the entry.
         private void Highlight(int index)
         {
             if (PART_List != null)

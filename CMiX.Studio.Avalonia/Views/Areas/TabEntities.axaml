@@ -18,7 +18,7 @@
                     DataContext="{Binding EntityManager}"
                     DockPanel.Dock="Top"
                     ItemsSource="{Binding ControlRepository.Entities}"
-                    RowMenu="Repository">
+                    EntryMenu="Repository">
                     <Lists:ListRepository.AddContent>
                         <Button
                             Command="{Binding AddItemCommand}"

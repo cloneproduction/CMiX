@@ -26,29 +26,29 @@ namespace CMiX.Studio.Avalonia.Tests
         private static ScrollBar VerticalBarOf(Control control) =>
             control.GetVisualDescendants().OfType<ScrollBar>().First(bar => bar.Orientation == global::Avalonia.Layout.Orientation.Vertical);
 
-        // The width of the first row of a list with the number of rows. Many rows need a bar, few rows do not.
-        private static (double Width, bool BarShown) FirstRowOfAList(int count)
+        // The width of the first entry of a list with the number of entries. Many entries need a bar, few entries do not.
+        private static (double Width, bool BarShown) FirstEntryOfAList(int count)
         {
             var list = new ListBox { Width = 200, Height = 96 };
             for (var i = 0; i < count; i++)
-                list.Items.Add(new Border { Height = 24, Tag = "row" });
+                list.Items.Add(new Border { Height = 24, Tag = "entry" });
             var window = new Window { Content = list, Width = 300, Height = 200 };
             window.Show();
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
 
-            var row = list.GetVisualDescendants().OfType<ListBoxItem>().First();
-            var width = row.Bounds.Width;
+            var entry = list.GetVisualDescendants().OfType<ListBoxItem>().First();
+            var width = entry.Bounds.Width;
             var shown = VerticalBarOf(list).IsVisible;
             window.Close();
             return (width, shown);
         }
 
         [AvaloniaFact]
-        public void Show_AListWithManyRows_ShowsTheBarAndKeepsTheRowWidth()
+        public void Show_AListWithManyEntries_ShowsTheBarAndKeepsTheEntryWidth()
         {
-            var few = FirstRowOfAList(2);
-            var many = FirstRowOfAList(20);
+            var few = FirstEntryOfAList(2);
+            var many = FirstEntryOfAList(20);
 
             Assert.False(few.BarShown);
             Assert.True(many.BarShown);
@@ -75,7 +75,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.True(bar.IsVisible);
             Assert.True(bar.Bounds.Width > 0);
-            Assert.True(barBox.Left >= presenterBox.Right - 0.5, "The bar is over the rows.");
+            Assert.True(barBox.Left >= presenterBox.Right - 0.5, "The bar is over the entries.");
             Assert.True(barBox.Right <= viewerBox.Right + 0.5, "The bar is outside the scroll viewer.");
             window.Close();
         }
@@ -120,7 +120,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // The tree with a composition and the number of layers: many layers need a bar.
-        private (double RowWidth, bool BarShown) FirstRowOfTheTree(int layers)
+        private (double EntryWidth, bool BarShown) FirstEntryOfTheTree(int layers)
         {
             var (provider, window, viewModel) = windows.ShowMainWindow();
             viewModel.Project.CompositionManager.AddItem(typeof(Composition));
@@ -139,14 +139,14 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_ATreeWithManyRows_ShowsTheBarAndKeepsTheRowWidth()
+        public void Show_ATreeWithManyEntries_ShowsTheBarAndKeepsTheEntryWidth()
         {
-            var few = FirstRowOfTheTree(1);
-            var many = FirstRowOfTheTree(60);
+            var few = FirstEntryOfTheTree(1);
+            var many = FirstEntryOfTheTree(60);
 
             Assert.False(few.BarShown);
             Assert.True(many.BarShown);
-            Assert.Equal(few.RowWidth, many.RowWidth);
+            Assert.Equal(few.EntryWidth, many.EntryWidth);
         }
     }
 }

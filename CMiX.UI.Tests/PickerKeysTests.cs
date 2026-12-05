@@ -9,7 +9,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // Home and End highlight the first and the last usable row, and stay with the caret of a text box.
+    // Home and End highlight the first and the last usable entry, and stay with the caret of a text box.
     public class PickerKeysTests
     {
         private sealed class Entries : IPickerEntries

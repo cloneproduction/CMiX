@@ -61,7 +61,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             return setup;
         }
 
-        // Beside the anchor with a tip, as Ctrl+Right opens it beside a row of the tree. The anchor is its own card.
+        // Beside the anchor with a tip, as Ctrl+Right opens it beside an entry of the tree. The anchor is its own card.
         private static void OpenBeside(Shown setup, string? title = null, TreeNode? node = null)
         {
             Open(setup, PopupPlace.BesideEntry, PopupAnchor.Entry(setup.Anchor, setup.Anchor), new PanelAddOptions(title) { ShowsTip = true }, node);
@@ -74,7 +74,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             setup.Window.UpdateLayout();
         }
 
-        // At the middle of the anchor, as Shift+A opens it. The search field or the row picked last goes on the point.
+        // At the middle of the anchor, as Shift+A opens it. The search field or the entry picked last goes on the point.
         private static void OpenUnderCursor(Shown setup)
         {
             var middle = setup.Anchor.TranslatePoint(new Point(40, 12), setup.Window)!.Value;
@@ -124,7 +124,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         }
 
         [AvaloniaFact]
-        public void Open_BesideARowWithATip_PutsTheCardTheTipAwayAndTheSearchFieldAndTheTipOnTheRow()
+        public void Open_BesideAnEntryWithATip_PutsTheCardTheTipAwayAndTheSearchFieldAndTheTipOnTheEntry()
         {
             var setup = Show();
 
@@ -140,7 +140,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         }
 
         [AvaloniaFact]
-        public void Open_BesideARowWithoutATip_ShowsNoTipAndTouchesTheCard()
+        public void Open_BesideAnEntryWithoutATip_ShowsNoTipAndTouchesTheCard()
         {
             var setup = Show();
 
@@ -165,7 +165,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         }
 
         [AvaloniaFact]
-        public void Open_BesideARowWithATitle_KeepsTheSearchFieldOnTheRow()
+        public void Open_BesideAnEntryWithATitle_KeepsTheSearchFieldOnTheEntry()
         {
             var setup = Show();
 
@@ -202,7 +202,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         }
 
         [AvaloniaFact]
-        public void Open_BesideARowNearTheRightEdgeOfTheScreen_OpensOnTheLeft()
+        public void Open_BesideAnEntryNearTheRightEdgeOfTheScreen_OpensOnTheLeft()
         {
             var screenRight = PopupAnchoring.WorkingAreaOf(Show().Anchor).Right;
             var left = screenRight - 120;
@@ -258,7 +258,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         }
 
         [AvaloniaFact]
-        public void Pick_ARow_ClosesThePanelThenAddsTheItem()
+        public void Pick_AnEntry_ClosesThePanelThenAddsTheItem()
         {
             var setup = Show();
             OpenBeside(setup);
@@ -272,7 +272,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         }
 
         [AvaloniaFact]
-        public void AnchorEntry_BeforeAndAfterAPick_IsTheSearchFieldThenThePickedRow()
+        public void AnchorEntry_BeforeAndAfterAPick_IsTheSearchFieldThenThePickedEntry()
         {
             var setup = Show();
             OpenUnderCursor(setup);

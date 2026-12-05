@@ -567,9 +567,9 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // The right click of a user raises ContextRequested on the header of the card.
-        private static List<MenuItem> OpenRowMenu(Card card)
+        private static List<MenuItem> OpenEntryMenu(Card card)
         {
-            var header = card.GetVisualDescendants().OfType<CMiX.UI.Entries.EntryContent>().First(row => row.Name == "PART_Header");
+            var header = card.GetVisualDescendants().OfType<CMiX.UI.Entries.EntryContent>().First(entry => entry.Name == "PART_Header");
             header.RaiseEvent(new ContextRequestedEventArgs { Source = header });
             Dispatcher.UIThread.RunJobs();
             return card.ContextMenu!.Items.OfType<MenuItem>().ToList();
@@ -577,29 +577,29 @@ namespace CMiX.Studio.Avalonia.Tests
 
         [AvaloniaTheory]
         [MemberData(nameof(Kinds))]
-        public void RightClick_TheHeaderOfACard_OpensTheRowMenuOfTheTreeRowWithRenameDisabled(string kind)
+        public void RightClick_TheHeaderOfACard_OpensTheEntryMenuOfTheTreeEntryWithRenameDisabled(string kind)
         {
             var (manager, view, _) = ShowTwoOf(kind);
             var name = ((IPrefab)manager.ManagerData.Items[0]).PrefabService.Name.Value;
 
-            var rows = OpenRowMenu(Items(view)[0]);
+            var entries = OpenEntryMenu(Items(view)[0]);
 
             Assert.Equal(name, PopupTitle.GetText(Items(view)[0].ContextMenu!));
             Assert.Equal(
                 new object[] { "Duplicate", "Rename", "-", "Move Up", "Move Down", "Move To Top", "Move To Bottom", "-", "Remove" },
-                rows.Select(row => row.Header).ToArray());
-            Assert.False(rows.Single(row => Equals(row.Header, "Rename")).IsEnabled);
-            Assert.True(rows.Single(row => Equals(row.Header, "Duplicate")).IsEnabled);
+                entries.Select(entry => entry.Header).ToArray());
+            Assert.False(entries.Single(entry => Equals(entry.Header, "Rename")).IsEnabled);
+            Assert.True(entries.Single(entry => Equals(entry.Header, "Duplicate")).IsEnabled);
         }
 
         [AvaloniaTheory]
         [MemberData(nameof(Kinds))]
-        public void Remove_FromTheRowMenuOfACard_RemovesTheItemAsOneUndoStep(string kind)
+        public void Remove_FromTheEntryMenuOfACard_RemovesTheItemAsOneUndoStep(string kind)
         {
             var (manager, view, undo) = ShowTwoOf(kind);
             var item = manager.ManagerData.Items[0];
 
-            OpenRowMenu(Items(view)[0]).Single(row => Equals(row.Header, "Remove"))
+            OpenEntryMenu(Items(view)[0]).Single(entry => Equals(entry.Header, "Remove"))
                 .RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
             Dispatcher.UIThread.RunJobs();
 
@@ -784,13 +784,13 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var screen = ShowModifiersWithKeys(2);
 
-            var rows = OpenRowMenu(screen.Card(0));
+            var entries = OpenEntryMenu(screen.Card(0));
 
-            MenuItem Row(string header) => rows.Single(row => Equals(row.Header, header));
-            Assert.Equal(screen.Shortcuts["List.Remove"], Row("Remove").InputGesture);
-            Assert.Equal(screen.Shortcuts["List.Duplicate"], Row("Duplicate").InputGesture);
-            Assert.Equal(screen.Shortcuts["List.MoveDown"], Row("Move Down").InputGesture);
-            Assert.NotNull(Row("Remove").InputGesture);
+            MenuItem Entry(string header) => entries.Single(entry => Equals(entry.Header, header));
+            Assert.Equal(screen.Shortcuts["List.Remove"], Entry("Remove").InputGesture);
+            Assert.Equal(screen.Shortcuts["List.Duplicate"], Entry("Duplicate").InputGesture);
+            Assert.Equal(screen.Shortcuts["List.MoveDown"], Entry("Move Down").InputGesture);
+            Assert.NotNull(Entry("Remove").InputGesture);
         }
     }
 }

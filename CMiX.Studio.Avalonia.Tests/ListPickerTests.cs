@@ -12,7 +12,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The list of rows in a popup. A long list scrolls inside the popup and does not leave the screen.
+    // The list of entries in a popup. A long list scrolls inside the popup and does not leave the screen.
     public class ListPickerTests : IDisposable
     {
         private sealed record Item(string Name);
@@ -35,63 +35,63 @@ namespace CMiX.Studio.Avalonia.Tests
         private static ScrollViewer Scroll(ListPicker list) =>
             list.GetVisualDescendants().OfType<ScrollViewer>().Single(scroll => scroll.Name == "PART_Scroll");
 
-        private static IReadOnlyList<Button> Rows(ListPicker list) =>
+        private static IReadOnlyList<Button> Entries(ListPicker list) =>
             list.GetVisualDescendants().OfType<Button>().ToList();
 
         [AvaloniaFact]
-        public void Show_ALongList_IsAsHighAsTheVisibleRowsAndScrolls()
+        public void Show_ALongList_IsAsHighAsTheVisibleEntriesAndScrolls()
         {
             var (list, _) = Show(40);
 
-            var row = Token("ControlHeightMD");
+            var entry = Token("ControlHeightMD");
             var visible = (int)Token("ComboBoxVisibleItems");
             var scroll = Scroll(list);
 
             var gap = Token("SpacingItem");
-            Assert.Equal(visible * (row + gap) - gap, scroll.MaxHeight);
+            Assert.Equal(visible * (entry + gap) - gap, scroll.MaxHeight);
             Assert.True(scroll.Extent.Height > scroll.Viewport.Height);
             Assert.Equal(scroll.MaxHeight, scroll.Viewport.Height);
         }
 
         [AvaloniaFact]
-        public void Show_AShortList_IsAsHighAsItsRowsAndDoesNotScroll()
+        public void Show_AShortList_IsAsHighAsItsEntriesAndDoesNotScroll()
         {
             var (list, _) = Show(3);
 
             var scroll = Scroll(list);
 
             Assert.Equal(scroll.Extent.Height, scroll.Viewport.Height);
-            Assert.Equal(3, Rows(list).Count);
+            Assert.Equal(3, Entries(list).Count);
         }
 
         [AvaloniaFact]
-        public void Show_ARow_ShowsTheTextOfThePath()
+        public void Show_AnEntry_ShowsTheTextOfThePath()
         {
             var (list, _) = Show(2);
 
-            Assert.Equal(new object[] { "Entity 1", "Entity 2" }, Rows(list).Select(row => row.Content).ToArray());
+            Assert.Equal(new object[] { "Entity 1", "Entity 2" }, Entries(list).Select(entry => entry.Content).ToArray());
         }
 
         [AvaloniaFact]
-        public void Click_ARow_RunsTheCommandWithTheItem()
+        public void Click_AnEntry_RunsTheCommandWithTheItem()
         {
             object? received = null;
             var (list, items) = Show(5, new RelayCommand<object>(item => received = item));
 
-            Rows(list)[2].Command!.Execute(Rows(list)[2].CommandParameter);
+            Entries(list)[2].Command!.Execute(Entries(list)[2].CommandParameter);
 
             Assert.Same(items[2], received);
         }
 
         [AvaloniaFact]
-        public void Add_AnItem_AddsARow()
+        public void Add_AnItem_AddsAnEntry()
         {
             var (list, items) = Show(2);
 
             items.Add(new Item("Entity 3"));
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(3, Rows(list).Count);
+            Assert.Equal(3, Entries(list).Count);
         }
     }
 }

@@ -512,10 +512,10 @@ namespace CMiX.UI.Tests
         {
             Assert.Equal(AreaOptionsMenu.Title, entry.Header);
             Assert.Equal(AreaOptionsMenu.EntryId, MenuAnchor.GetId(entry));
-            var rows = entry.ItemsSource!.OfType<MenuItem>().ToList();
-            Assert.Equal(new object?[] { "Vertical Split", "Horizontal Split", "-", "Toggle Maximize Area", "Close Area" }, rows.Select(row => row.Header));
+            var entries = entry.ItemsSource!.OfType<MenuItem>().ToList();
+            Assert.Equal(new object?[] { "Vertical Split", "Horizontal Split", "-", "Toggle Maximize Area", "Close Area" }, entries.Select(entry => entry.Header));
             Assert.Equal(new[] { AreaOptionsMenu.SplitVerticalId, AreaOptionsMenu.SplitHorizontalId, AreaOptionsMenu.MaximizeId, AreaOptionsMenu.CloseId },
-                rows.Select(MenuAnchor.GetId).OfType<string>());
+                entries.Select(MenuAnchor.GetId).OfType<string>());
         }
 
         [AvaloniaFact]
@@ -547,7 +547,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_ATitledContentMenu_EndsWithALineAndTheAreaRow()
+        public void Open_ATitledContentMenu_EndsWithALineAndTheAreaEntry()
         {
             using var shown = ShowWithContent(TitledContent);
             var content = ContentOf(shown, shown.Inspector);
@@ -565,7 +565,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_ATitledContentMenuTwice_HasOneAreaRow()
+        public void Open_ATitledContentMenuTwice_HasOneAreaEntry()
         {
             using var shown = ShowWithContent(TitledContent);
             var content = ContentOf(shown, shown.Tabs);
@@ -597,7 +597,7 @@ namespace CMiX.UI.Tests
             Assert.True(menu.IsOpen);
             Assert.Equal(AreaOptionsMenu.Title, PopupTitle.GetText(menu));
             Assert.Equal(new object?[] { "Vertical Split", "Horizontal Split", "-", "Toggle Maximize Area", "Close Area" },
-                menu.ItemsSource!.OfType<MenuItem>().Select(row => row.Header));
+                menu.ItemsSource!.OfType<MenuItem>().Select(entry => entry.Header));
             menu.Close();
             Dispatcher.UIThread.RunJobs();
             Assert.Null(shown.Panel.OpenMenuOf(host));

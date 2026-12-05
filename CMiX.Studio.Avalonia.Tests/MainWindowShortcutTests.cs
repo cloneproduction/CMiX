@@ -148,12 +148,12 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.Pump();
 
             var open = window.KeyBindings.Single(binding => Equals(binding.Gesture, viewModel.Shortcuts["File.Open"]));
-            var row = window.GetVisualDescendants().OfType<Menu>().First().Items.OfType<MenuItem>().First()
+            var entry = window.GetVisualDescendants().OfType<Menu>().First().Items.OfType<MenuItem>().First()
                 .Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Open"));
 
             Assert.Equal(new KeyGesture(Key.O, KeyModifiers.Control), viewModel.Shortcuts["File.Open"]);
             Assert.Same(viewModel.ProjectFile.OpenProjectCommand, open.Command);
-            Assert.Equal(new KeyGesture(Key.O, KeyModifiers.Control), row.InputGesture);
+            Assert.Equal(new KeyGesture(Key.O, KeyModifiers.Control), entry.InputGesture);
         }
 
         [AvaloniaFact]
@@ -161,10 +161,10 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
             TestServiceProviderFactory.Pump();
-            var rows = window.GetVisualDescendants().OfType<Menu>().First().Items.OfType<MenuItem>().First().Items.OfType<MenuItem>().ToList();
+            var entries = window.GetVisualDescendants().OfType<Menu>().First().Items.OfType<MenuItem>().First().Items.OfType<MenuItem>().ToList();
 
             KeyBinding For(string name) => window.KeyBindings.Single(binding => Equals(binding.Gesture, viewModel.Shortcuts[name]));
-            MenuItem Row(string header) => rows.Single(item => Equals(item.Header, header));
+            MenuItem Entry(string header) => entries.Single(item => Equals(item.Header, header));
 
             Assert.Equal(new KeyGesture(Key.N, KeyModifiers.Control), viewModel.Shortcuts["File.New"]);
             Assert.Equal(new KeyGesture(Key.S, KeyModifiers.Control), viewModel.Shortcuts["File.Save"]);
@@ -172,9 +172,9 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Same(viewModel.ProjectFile.NewProjectCommand, For("File.New").Command);
             Assert.Same(viewModel.ProjectFile.SaveProjectCommand, For("File.Save").Command);
             Assert.Same(viewModel.ProjectFile.SaveAsProjectCommand, For("File.SaveAs").Command);
-            Assert.Equal(viewModel.Shortcuts["File.New"], Row("New").InputGesture);
-            Assert.Equal(viewModel.Shortcuts["File.Save"], Row("Save").InputGesture);
-            Assert.Equal(viewModel.Shortcuts["File.SaveAs"], Row("Save As").InputGesture);
+            Assert.Equal(viewModel.Shortcuts["File.New"], Entry("New").InputGesture);
+            Assert.Equal(viewModel.Shortcuts["File.Save"], Entry("Save").InputGesture);
+            Assert.Equal(viewModel.Shortcuts["File.SaveAs"], Entry("Save As").InputGesture);
         }
 
         // Alt is a part of the tree keys. Alone, it must not give the keyboard to the main menu.

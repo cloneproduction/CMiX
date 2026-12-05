@@ -22,7 +22,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The Modifiers section of an entity: its add button opens a popup with one row for each modifier
+    // The Modifiers section of an entity: its add button opens a popup with one entry for each modifier
     // that fits the entity, and a click on one adds that modifier to the entity.
     public class SectionEntityModifiersTests : IDisposable
     {
@@ -58,7 +58,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void TheAddButton_OpensThePopup_WithARowForEachModifierThatFitsTheEntity()
+        public void TheAddButton_OpensThePopup_WithAnEntryForEachModifierThatFitsTheEntity()
         {
             var (_, _, add, popup) = Show();
 
@@ -70,7 +70,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Click_AModifierRow_AddsItToTheEntity()
+        public void Click_AModifierEntry_AddsItToTheEntity()
         {
             var (entity, section, add, popup) = Show();
             add.IsChecked = true;
@@ -104,7 +104,7 @@ namespace CMiX.Studio.Avalonia.Tests
             add.IsChecked = false;
             Dispatcher.UIThread.RunJobs();
             var card = section.GetVisualDescendants().OfType<Card>().Single();
-            var header = card.GetVisualDescendants().OfType<EntryContent>().First(row => row.Name == "PART_Header");
+            var header = card.GetVisualDescendants().OfType<EntryContent>().First(entry => entry.Name == "PART_Header");
             Assert.False(EntryState.GetIsHidden(header));
 
             entity.ModifierManager.Hidden.Value = true;

@@ -13,19 +13,19 @@ namespace CMiX.Studio.Avalonia.Views.Lists
         public ListPrefabSlot()
         {
             InitializeComponent();
-            prefabListBox.ContainerPrepared += (_, e) => ContextMenuPrefab.AttachTo(e.Container, RowMenu);
+            prefabListBox.ContainerPrepared += (_, e) => ContextMenuPrefab.AttachTo(e.Container, EntryMenu);
         }
 
-        // The menu of the rows. None, the default, gives them no menu.
-        public static readonly StyledProperty<RowMenuKind> RowMenuProperty =
-            AvaloniaProperty.Register<ListPrefabSlot, RowMenuKind>(nameof(RowMenu));
-        public RowMenuKind RowMenu
+        // The menu of the entries. None, the default, gives them no menu.
+        public static readonly StyledProperty<EntryMenuKind> EntryMenuProperty =
+            AvaloniaProperty.Register<ListPrefabSlot, EntryMenuKind>(nameof(EntryMenu));
+        public EntryMenuKind EntryMenu
         {
-            get => GetValue(RowMenuProperty);
-            set => SetValue(RowMenuProperty, value);
+            get => GetValue(EntryMenuProperty);
+            set => SetValue(EntryMenuProperty, value);
         }
 
-        // The least number of rows of the list. Zero, the default, takes the token ListVisibleItems when the
+        // The least number of entries of the list. Zero, the default, takes the token ListVisibleItems when the
         // manager is in a window.
         public static readonly StyledProperty<int> MinItemCountProperty =
             AvaloniaProperty.Register<ListPrefabSlot, int>(nameof(MinItemCount));
@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Views.Lists
         public static readonly StyledProperty<IBrush?> ItemIconBrushProperty =
             AvaloniaProperty.Register<ListPrefabSlot, IBrush?>(nameof(ItemIconBrush));
 
-        // The colour of the icon of each row, for the ListBoxCMiX. Null keeps the grey icon.
+        // The colour of the icon of each entry, for the ListBoxCMiX. Null keeps the grey icon.
         public IBrush? ItemIconBrush
         {
             get => GetValue(ItemIconBrushProperty);
@@ -49,7 +49,7 @@ namespace CMiX.Studio.Avalonia.Views.Lists
         {
             base.OnAttachedToVisualTree(e);
 
-            if (MinItemCount == 0 && this.TryFindResource("ListVisibleItems", ActualThemeVariant, out var rows) && rows is int count)
+            if (MinItemCount == 0 && this.TryFindResource("ListVisibleItems", ActualThemeVariant, out var entries) && entries is int count)
                 SetCurrentValue(MinItemCountProperty, count);
         }
     }

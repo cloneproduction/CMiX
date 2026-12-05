@@ -13,7 +13,7 @@ namespace CMiX.UI
         {
             // A press outside the open popups only closes them (see OutsideClick).
             OutsideClick.Install();
-            // A press, a drag to a row of the popup and the release pick the row (see PopupPressDrag).
+            // A press, a drag to an entry of the popup and the release pick the entry (see PopupPressDrag).
             PopupPressDrag.Install();
             // A drag of the title of a menu under the cursor moves the menu (see PopupMove).
             PopupMove.Install();

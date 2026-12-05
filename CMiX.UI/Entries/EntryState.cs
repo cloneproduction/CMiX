@@ -6,7 +6,7 @@ using Avalonia.Controls;
 
 namespace CMiX.UI.Entries
 {
-    // A hidden row or card sets IsHidden on its EntryContent. The control gets the pseudo class :hidden.
+    // A hidden entry or card sets IsHidden on its EntryContent. The control gets the pseudo class :hidden.
     public static class EntryState
     {
         public const string HiddenClass = ":hidden";
@@ -17,7 +17,7 @@ namespace CMiX.UI.Entries
         public static bool GetIsHidden(Control control) => control.GetValue(IsHiddenProperty);
         public static void SetIsHidden(Control control, bool value) => control.SetValue(IsHiddenProperty, value);
 
-        // A row or card under a hidden parent sets it. It goes down to the toggles in the row, and ToggleButtonVisibility fades its eye.
+        // An entry or card under a hidden parent sets it. It goes down to the toggles in the entry, and ToggleButtonVisibility fades its eye.
         public static readonly AttachedProperty<bool> IsUnderHiddenParentProperty =
             AvaloniaProperty.RegisterAttached<Control, bool>("IsUnderHiddenParent", typeof(EntryState), inherits: true);
 

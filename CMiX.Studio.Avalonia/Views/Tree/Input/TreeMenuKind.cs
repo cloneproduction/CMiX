@@ -11,9 +11,9 @@ namespace CMiX.Studio.Avalonia.Views
     internal static class TreeMenuKind
     {
         // A group entry gets the inert menu, a layer or a composition the menu of a composable, every other item the menu of a slot.
-        public static RowMenuKind Of(TreeNode node) =>
-            node.Item == null ? RowMenuKind.Group
-            : node.Item is CompositionModel or LayerModel ? RowMenuKind.Composable
-            : RowMenuKind.Slot;
+        public static EntryMenuKind Of(TreeNode node) =>
+            node.Item == null ? EntryMenuKind.Group
+            : node.Item is CompositionModel or LayerModel ? EntryMenuKind.Composable
+            : EntryMenuKind.Slot;
     }
 }

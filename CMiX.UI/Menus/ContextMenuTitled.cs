@@ -13,17 +13,17 @@ using CMiX.UI.Popups.Placement;
 
 namespace CMiX.UI.Menus
 {
-    // Builds a context menu in the look of the app: the title of the owner above the rows (see PopupTitle).
+    // Builds a context menu in the look of the app: the title of the owner above the entries (see PopupTitle).
     // The menu shows no title row while the title is empty.
-    // The menu opens with the row that the user used last in the menus of its key under the pointer, as in Blender (see MenuAnchor).
-    // Before the first use it opens on the default row, else on the first row. PopupAnchoring places it UnderCursor.
+    // The menu opens with the entry that the user used last in the menus of its key under the pointer, as in Blender (see MenuAnchor).
+    // Before the first use it opens on the default entry, else on the first entry. PopupAnchoring places it UnderCursor.
     // The title and the anchor are read each time the menu opens, because both can change after the menu is built.
     public sealed class ContextMenuTitled
     {
         // A MenuItem with this header shows as a line.
         public const string LineHeader = "-";
 
-        // Raised on the owner each time the menu opens. The rows that the handlers add go at the end of the menu until the next opening.
+        // Raised on the owner each time the menu opens. The entries that the handlers add go at the end of the menu until the next opening.
         public static readonly RoutedEvent<MenuEntriesRequestedEventArgs> EntriesRequestedEvent =
             RoutedEvent.Register<ContextMenuTitled, MenuEntriesRequestedEventArgs>("EntriesRequested", RoutingStrategies.Bubble);
 
@@ -36,7 +36,7 @@ namespace CMiX.UI.Menus
         private readonly Func<string> title;
         private readonly string? defaultAnchorId;
         private readonly AvaloniaList<object> items = new();
-        private readonly List<MenuItem> actionRows = new();
+        private readonly List<MenuItem> actionEntries = new();
         private readonly List<MenuItem> requestedEntries = new();
 
         // The tunnel runs before the menu of Avalonia opens on the bubble.
@@ -45,7 +45,7 @@ namespace CMiX.UI.Menus
             Control.ContextRequestedEvent.AddClassHandler<Control>(OnContextRequested, RoutingStrategies.Tunnel);
         }
 
-        // The menus with the same key share the row used last, such as "value" for every value editor.
+        // The menus with the same key share the entry used last, such as "value" for every value editor.
         // The title is a function, so a rename of the owner shows in the next menu.
         public ContextMenuTitled(Control owner, string menuKey, Func<string> title, string? defaultAnchorId = null)
         {
@@ -55,30 +55,30 @@ namespace CMiX.UI.Menus
             this.defaultAnchorId = defaultAnchorId;
         }
 
-        // Adds a row that can open under the pointer. The id has a prefix for its menu, such as "value.copy".
-        // A click on the row is remembered by the window, unless the row replaces data. A row with a command marks its click as handled
+        // Adds an entry that can open under the pointer. The id has a prefix for its menu, such as "value.copy".
+        // A click on the entry is remembered by the window, unless the entry replaces data. An entry with a command marks its click as handled
         // when it runs the command, so the handler also takes handled clicks.
-        public MenuItem Action(string id, MenuItem row)
+        public MenuItem Action(string id, MenuItem entry)
         {
-            MenuAnchor.SetId(row, id);
-            row.AddHandler(MenuItem.ClickEvent, (_, _) =>
+            MenuAnchor.SetId(entry, id);
+            entry.AddHandler(MenuItem.ClickEvent, (_, _) =>
             {
-                if (!MenuAnchor.GetReplacesData(row) && TopLevel.GetTopLevel(owner) is { } window)
+                if (!MenuAnchor.GetReplacesData(entry) && TopLevel.GetTopLevel(owner) is { } window)
                     MenuAnchor.SetLastUsed(window, menuKey, id);
             }, RoutingStrategies.Bubble, handledEventsToo: true);
-            actionRows.Add(row);
-            items.Add(row);
-            return row;
+            actionEntries.Add(entry);
+            items.Add(entry);
+            return entry;
         }
 
         public MenuItem Action(string id, string header, Action onClick)
         {
-            var row = Action(id, new MenuItem { Header = header });
-            row.Click += (_, _) => onClick();
-            return row;
+            var entry = Action(id, new MenuItem { Header = header });
+            entry.Click += (_, _) => onClick();
+            return entry;
         }
 
-        // A thin line between two groups of rows.
+        // A thin line between two groups of entries.
         public void Line() => items.Add(new MenuItem { Header = LineHeader });
 
         public ContextMenu Build()
@@ -123,27 +123,27 @@ namespace CMiX.UI.Menus
         private void PlaceUnderCursor(ContextMenu menu, Point point, Control target) =>
             PopupAnchoring.Use(menu, PopupPlace.UnderCursor, PopupAnchor.Point(point, MarkAnchor(), target));
 
-        // The row with the id used last, if this menu has it. Else the default row. Else the first row.
-        // A row that replaces data is never the anchor.
+        // The entry with the id used last, if this menu has it. Else the default entry. Else the first entry.
+        // An entry that replaces data is never the anchor.
         private MenuItem? MarkAnchor()
         {
             var last = TopLevel.GetTopLevel(owner) is { } window ? MenuAnchor.GetLastUsed(window, menuKey) : null;
-            var candidates = actionRows.Where(row => !MenuAnchor.GetReplacesData(row)).ToList();
-            var anchor = candidates.FirstOrDefault(row => MenuAnchor.GetId(row) == last)
-                         ?? candidates.FirstOrDefault(row => MenuAnchor.GetId(row) == defaultAnchorId)
+            var candidates = actionEntries.Where(entry => !MenuAnchor.GetReplacesData(entry)).ToList();
+            var anchor = candidates.FirstOrDefault(entry => MenuAnchor.GetId(entry) == last)
+                         ?? candidates.FirstOrDefault(entry => MenuAnchor.GetId(entry) == defaultAnchorId)
                          ?? candidates.FirstOrDefault();
-            foreach (var row in actionRows)
-                MenuAnchor.SetIsAnchor(row, row == anchor);
+            foreach (var entry in actionEntries)
+                MenuAnchor.SetIsAnchor(entry, entry == anchor);
 
             return anchor;
         }
 
-        // The rows of the opening before go first.
+        // The entries of the opening before go first.
         private void RequestEntries()
         {
-            foreach (var row in requestedEntries)
+            foreach (var entry in requestedEntries)
             {
-                items.Remove(row);
+                items.Remove(entry);
             }
 
             requestedEntries.Clear();

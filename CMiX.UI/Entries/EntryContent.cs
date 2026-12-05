@@ -14,7 +14,7 @@ using CMiX.UI.VisualTree;
 namespace CMiX.UI.Entries
 {
     // The content of a one line item: the chevron cell, the kind icon, the name with its suffix and the toggles at the right end.
-    // A row of the tree, the title of the inspector, a composable row and the header of a card draw it. The host draws the surface around it.
+    // An entry of the tree, the title of the inspector, a composable entry and the header of a card draw it. The host draws the surface around it.
     public class EntryContent : TemplatedControl
     {
         private Control? _icons;
@@ -39,7 +39,7 @@ namespace CMiX.UI.Entries
         public static readonly StyledProperty<string?> HighlightTextProperty =
             AvaloniaProperty.Register<EntryContent, string?>(nameof(HighlightText));
 
-        // A row of a tree has the cell also when it can not open, so the icons of all rows line up.
+        // An entry of a tree has the cell also when it can not open, so the icons of all entries line up.
         public static readonly StyledProperty<bool> HasDisclosureCellProperty =
             AvaloniaProperty.Register<EntryContent, bool>(nameof(HasDisclosureCell));
 
@@ -55,11 +55,11 @@ namespace CMiX.UI.Entries
         public static readonly StyledProperty<object?> TogglesProperty =
             AvaloniaProperty.Register<EntryContent, object?>(nameof(Toggles));
 
-        // A suffix or toggles control is a logical child of the row, so the presenter that shows it leaves its template parent alone.
+        // A suffix or toggles control is a logical child of the entry, so the presenter that shows it leaves its template parent alone.
         static EntryContent()
         {
-            SuffixProperty.Changed.AddClassHandler<EntryContent>((row, e) => row.ReplaceLogicalChild(e));
-            TogglesProperty.Changed.AddClassHandler<EntryContent>((row, e) => row.ReplaceLogicalChild(e));
+            SuffixProperty.Changed.AddClassHandler<EntryContent>((entry, e) => entry.ReplaceLogicalChild(e));
+            TogglesProperty.Changed.AddClassHandler<EntryContent>((entry, e) => entry.ReplaceLogicalChild(e));
         }
 
         public string? IconKey
@@ -110,14 +110,14 @@ namespace CMiX.UI.Entries
             set => SetValue(IsOpenProperty, value);
         }
 
-        // What follows the name, such as the badges of a row of the tree.
+        // What follows the name, such as the badges of an entry of the tree.
         public object? Suffix
         {
             get => GetValue(SuffixProperty);
             set => SetValue(SuffixProperty, value);
         }
 
-        // The controls at the right end of the row.
+        // The controls at the right end of the entry.
         public object? Toggles
         {
             get => GetValue(TogglesProperty);
@@ -151,7 +151,7 @@ namespace CMiX.UI.Entries
             _toggles = e.NameScope.Find<Control>("PART_Toggles");
         }
 
-        // One rule for every row. A row that can not open has no disclosure, and its icon cell is a part of the empty area.
+        // One rule for every entry. An entry that can not open has no disclosure, and its icon cell is a part of the empty area.
         public EntryPart PartOf(object? source)
         {
             if (source is not Visual visual)
@@ -187,7 +187,7 @@ namespace CMiX.UI.Entries
                 _name.IsEditing = true;
         }
 
-        // A control that takes another row does not turn its chevron from the state of the row before.
+        // A control that takes another entry does not turn its chevron from the state of the entry before.
         public void ShowOpenStateAtOnce()
         {
             if (_chevron == null)

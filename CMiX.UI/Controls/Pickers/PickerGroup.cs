@@ -7,13 +7,13 @@ using System.Linq;
 
 namespace CMiX.UI.Controls.Pickers
 {
-    // A group of rows under one header. The list gives Kind to KindBrush and KindIconKey for the icon of the header.
+    // A group of entries under one header. The list gives Kind to KindBrush and KindIconKey for the icon of the header.
     public sealed record PickerGroup(string Header, IReadOnlyList<PickerItem> Items, object? Kind = null)
     {
-        // True when at least one row of the group can be picked. A group with none starts closed and its header is greyed.
+        // True when at least one entry of the group can be picked. A group with none starts closed and its header is greyed.
         public bool HasEnabledItems => Items.Any(item => item.IsEnabled);
 
-        // False when the header is empty. The list then shows no header row, and the group is always open.
+        // False when the header is empty. The list then shows no header entry, and the group is always open.
         public bool HasHeader => !string.IsNullOrEmpty(Header);
     }
 }

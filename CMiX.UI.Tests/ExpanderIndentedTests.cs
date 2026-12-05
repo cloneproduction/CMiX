@@ -18,7 +18,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The expander card: open by default, a rounded card with no margin of its own, the header row, the colors of the levels,
+    // The expander card: open by default, a rounded card with no margin of its own, the header entry, the colors of the levels,
     // a background set by the caller wins, the indentation, and one PanelCollapse per theme.
     public class ExpanderIndentedTests
     {
@@ -123,17 +123,17 @@ namespace CMiX.UI.Tests
             Assert.Equal(new Thickness(4, 0, 0, 0), toggle.Margin);
         }
 
-        // The header is a row of the tree: the chevron in the icon cell, the name in SemiBold, the rest band when closed.
+        // The header is an entry of the tree: the chevron in the icon cell, the name in SemiBold, the rest band when closed.
 
         private static Border HeaderBorder(ExpanderIndented expander) =>
             expander.GetVisualDescendants().OfType<Border>().First(border => border.Name == "mainBorder");
 
         [AvaloniaFact]
-        public void Show_AHeader_IsARowOfTheMediumHeight()
+        public void Show_AHeader_IsAnEntryOfTheMediumHeight()
         {
             var (_, first, _) = ShowTwoCards();
 
-            Assert.Equal(Tokens.RowHeight, HeaderBorder(first).Bounds.Height);
+            Assert.Equal(Tokens.EntryHeight, HeaderBorder(first).Bounds.Height);
         }
 
         [AvaloniaFact]
@@ -256,20 +256,20 @@ namespace CMiX.UI.Tests
             Assert.False(Part<Panel>(expander, "badge").IsVisible);
         }
 
-        // The title is where the text of a tree row without a kind icon starts: the header has the disclosure cell only.
+        // The title is where the text of a tree entry without a kind icon starts: the header has the disclosure cell only.
         [AvaloniaFact]
-        public void IconKey_Set_StartsTheTitleAtTheTextOfATreeRowWithoutIcon()
+        public void IconKey_Set_StartsTheTitleAtTheTextOfATreeEntryWithoutIcon()
         {
             var expander = ShowClosedGroup("Folder", Orange, null, 3);
             var title = HeaderBorder(expander).GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "Filters");
             var titleLeft = title.TranslatePoint(new Point(title.Padding.Left, 0), HeaderBorder(expander))!.Value.X;
 
-            var row = new EntryContent { HasDisclosureCell = true, Text = "Filters" };
-            TestWindow.Show(row, 400, 100);
-            var rowText = row.GetVisualDescendants().OfType<TextBlockHighlighted>().Single();
-            var rowTextLeft = rowText.TranslatePoint(new Point(rowText.Padding.Left, 0), row)!.Value.X;
+            var entry = new EntryContent { HasDisclosureCell = true, Text = "Filters" };
+            TestWindow.Show(entry, 400, 100);
+            var entryText = entry.GetVisualDescendants().OfType<TextBlockHighlighted>().Single();
+            var entryTextLeft = entryText.TranslatePoint(new Point(entryText.Padding.Left, 0), entry)!.Value.X;
 
-            Assert.Equal(rowTextLeft, titleLeft);
+            Assert.Equal(entryTextLeft, titleLeft);
         }
 
         [AvaloniaFact]

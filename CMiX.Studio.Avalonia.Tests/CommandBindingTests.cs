@@ -50,7 +50,7 @@ namespace CMiX.Studio.Avalonia.Tests
             view.GetVisualDescendants().OfType<ICommandSource>().Select(source => source.Command).ToList();
 
         [AvaloniaFact]
-        public void MenuMain_AboutRow_HoldsTheShowAboutCommand()
+        public void MenuMain_AboutEntry_HoldsTheShowAboutCommand()
         {
             var menu = new MainMenu();
             var view = new Views.Menus.MenuMain { DataContext = menu };
@@ -131,7 +131,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Scan_EachRowOfTheListCardModifier_ClosesWithTheRemoveCommandOfTheManager()
+        public void Scan_EachEntryOfTheListCardModifier_ClosesWithTheRemoveCommandOfTheManager()
         {
             var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
             blur.ModulatorManager.AddItem(typeof(FFTModulator));
@@ -139,10 +139,10 @@ namespace CMiX.Studio.Avalonia.Tests
             var view = new Views.Controls.Layer.ListCardModifier { DataContext = blur.ModulatorManager, Caption = "Add Modulator" };
             Show(view);
 
-            var rows = view.GetVisualDescendants().OfType<Card>().ToList();
+            var entries = view.GetVisualDescendants().OfType<Card>().ToList();
 
-            Assert.Equal(2, rows.Count);
-            Assert.All(rows, row => Assert.Same(blur.ModulatorManager.RemoveItemCommand, row.CloseCommand));
+            Assert.Equal(2, entries.Count);
+            Assert.All(entries, entry => Assert.Same(blur.ModulatorManager.RemoveItemCommand, entry.CloseCommand));
         }
 
         [AvaloniaFact]
@@ -213,7 +213,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void SettingsSync_ResolveSyncRows_HoldThePushAndPullCommands()
+        public void SettingsSync_ResolveSyncEntries_HoldThePushAndPullCommands()
         {
             var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SyncSetup>();
             var view = new Views.Settings.SettingsSync { DataContext = viewModel };
@@ -222,9 +222,9 @@ namespace CMiX.Studio.Avalonia.Tests
             syncButton.Flyout!.ShowAt(syncButton);
             Dispatcher.UIThread.RunJobs();
 
-            var rows = ((MenuFlyout)syncButton.Flyout).Items.OfType<MenuItem>().ToList();
+            var entries = ((MenuFlyout)syncButton.Flyout).Items.OfType<MenuItem>().ToList();
 
-            Assert.Equal(new ICommand?[] { viewModel.Peer.PushCommand, viewModel.Peer.PullCommand }, rows.Select(row => row.Command));
+            Assert.Equal(new ICommand?[] { viewModel.Peer.PushCommand, viewModel.Peer.PullCommand }, entries.Select(entry => entry.Command));
             syncButton.Flyout.Hide();
         }
 

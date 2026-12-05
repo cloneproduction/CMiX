@@ -51,7 +51,7 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Composable
         public ListCardComposable()
         {
             InitializeComponent();
-            cards.CardPrepared += (_, card) => ContextMenuPrefab.AttachToCard(card, RowMenuKind.Composable);
+            cards.CardPrepared += (_, card) => ContextMenuPrefab.AttachToCard(card, EntryMenuKind.Composable);
         }
     }
 }

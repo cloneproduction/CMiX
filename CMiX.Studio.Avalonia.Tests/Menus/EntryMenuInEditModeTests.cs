@@ -19,83 +19,83 @@ using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Menus
 {
-    // The menu of a row never opens while the name of the row is in the edit mode. This holds for every kind of list.
-    public class RowMenuInEditModeTests : IDisposable
+    // The menu of an entry never opens while the name of the entry is in the edit mode. This holds for every kind of list.
+    public class EntryMenuInEditModeTests : IDisposable
     {
-        public enum RowKind { LayerList, SlotList, RepositoryList }
+        public enum EntryKind { LayerList, SlotList, RepositoryList }
 
-        public static TheoryData<RowKind> Kinds => new() { RowKind.LayerList, RowKind.SlotList, RowKind.RepositoryList };
+        public static TheoryData<EntryKind> Kinds => new() { EntryKind.LayerList, EntryKind.SlotList, EntryKind.RepositoryList };
 
         private readonly TestWindows windows = new();
 
         public void Dispose() => windows.Dispose();
 
-        private Control FirstRow(RowKind kind)
+        private Control FirstEntry(EntryKind kind)
         {
             var provider = TestServiceProviderFactory.Create();
             Control view;
-            Func<Control> row;
+            Func<Control> entry;
 
-            if (kind == RowKind.LayerList)
+            if (kind == EntryKind.LayerList)
             {
                 var compositions = provider.GetRequiredService<PrefabManager>();
                 compositions.AddItem(typeof(Composition));
                 var layers = ((Composition)compositions.SelectedItem).LayerManager;
                 layers.AddItem(typeof(Layer));
                 view = new ListComposable { ItemType = typeof(Layer), DataContext = layers };
-                row = () => view.GetVisualDescendants().OfType<RowComposable>().First();
+                entry = () => view.GetVisualDescendants().OfType<EntryComposable>().First();
             }
             else
             {
                 var manager = provider.GetRequiredService<PrefabManager>();
-                view = kind == RowKind.SlotList
-                    ? new ListPrefabSlot { DataContext = manager, RowMenu = RowMenuKind.Slot }
-                    : new ListRepository { DataContext = manager, ItemsSource = manager.ManagerData.Items, RowMenu = RowMenuKind.Repository };
+                view = kind == EntryKind.SlotList
+                    ? new ListPrefabSlot { DataContext = manager, EntryMenu = EntryMenuKind.Slot }
+                    : new ListRepository { DataContext = manager, ItemsSource = manager.ManagerData.Items, EntryMenu = EntryMenuKind.Repository };
                 windows.Add(new Window { Content = view, Width = 500, Height = 600 }).Show();
                 Dispatcher.UIThread.RunJobs();
                 manager.AddItem(typeof(Entity));
                 Dispatcher.UIThread.RunJobs();
-                row = () => view.GetVisualDescendants().OfType<ListBoxItem>().First();
+                entry = () => view.GetVisualDescendants().OfType<ListBoxItem>().First();
             }
 
-            if (kind == RowKind.LayerList)
+            if (kind == EntryKind.LayerList)
             {
                 windows.Add(new Window { Content = view, Width = 500, Height = 600 }).Show();
                 Dispatcher.UIThread.RunJobs();
             }
 
-            return row();
+            return entry();
         }
 
-        private static void RequestMenuFrom(Control row)
+        private static void RequestMenuFrom(Control entry)
         {
-            var input = row.GetVisualDescendants().OfType<TextBox>().First();
+            var input = entry.GetVisualDescendants().OfType<TextBox>().First();
             input.RaiseEvent(new ContextRequestedEventArgs { Source = input });
             Dispatcher.UIThread.RunJobs();
         }
 
         [AvaloniaTheory]
         [MemberData(nameof(Kinds))]
-        public void ContextRequest_OnTheName_OpensTheMenuOfTheRow(RowKind kind)
+        public void ContextRequest_OnTheName_OpensTheMenuOfTheEntry(EntryKind kind)
         {
-            var row = FirstRow(kind);
+            var entry = FirstEntry(kind);
 
-            RequestMenuFrom(row);
+            RequestMenuFrom(entry);
 
-            Assert.True(row.ContextMenu!.IsOpen);
+            Assert.True(entry.ContextMenu!.IsOpen);
         }
 
         [AvaloniaTheory]
         [MemberData(nameof(Kinds))]
-        public void ContextRequest_WhileTheNameIsEdited_OpensNoMenu(RowKind kind)
+        public void ContextRequest_WhileTheNameIsEdited_OpensNoMenu(EntryKind kind)
         {
-            var row = FirstRow(kind);
-            row.GetVisualDescendants().OfType<TextBoxEditable>().First().IsEditing = true;
+            var entry = FirstEntry(kind);
+            entry.GetVisualDescendants().OfType<TextBoxEditable>().First().IsEditing = true;
             Dispatcher.UIThread.RunJobs();
 
-            RequestMenuFrom(row);
+            RequestMenuFrom(entry);
 
-            Assert.False(row.ContextMenu!.IsOpen);
+            Assert.False(entry.ContextMenu!.IsOpen);
         }
     }
 }

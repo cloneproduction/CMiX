@@ -41,7 +41,7 @@ namespace CMiX.UI.Controls.Pickers
             set => SetValue(TextPathProperty, value);
         }
 
-        // The path of the icon key of an item. Empty, the default, gives rows with the text only.
+        // The path of the icon key of an item. Empty, the default, gives entries with the text only.
         public static readonly StyledProperty<string> IconPathProperty =
             AvaloniaProperty.Register<ListPickerBase, string>(nameof(IconPath), string.Empty);
 

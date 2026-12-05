@@ -277,9 +277,9 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.False(button.Classes.Contains(TogglePopup.DropdownUpClass));
         }
 
-        // A Redis modulator with a long address gives a long row. The card stops at the margin of the screen, and the tip still points at the dot.
+        // A Redis modulator with a long address gives a long entry. The card stops at the margin of the screen, and the tip still points at the dot.
         [AvaloniaFact]
-        public void Press_TheDotNearTheRightEdgeWithALongRow_KeepsTheTipOnTheDotAndStaysOpenOnASmallMove()
+        public void Press_TheDotNearTheRightEdgeWithALongEntry_KeepsTheTipOnTheDotAndStaysOpenOnASmallMove()
         {
             var provider = TestServiceProviderFactory.Create();
             var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));

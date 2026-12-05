@@ -26,12 +26,12 @@ namespace CMiX.UI.Tests
         {
             var md = Size("ControlHeightMD");
 
-            // An icon sits in a row of ControlHeightMD with 5 on each side.
+            // An icon sits in an entry of ControlHeightMD with 5 on each side.
             Assert.Equal(md - 10, Size("IconSize"));
         }
 
         [AvaloniaFact]
-        public void TextAreas_EachToken_IsWholeLinesOfARow()
+        public void TextAreas_EachToken_IsWholeLinesOfAnEntry()
         {
             var line = Size("ControlHeightMD") - 4;
 
@@ -40,9 +40,9 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void FontSize_TheToken_IsInProportionToTheRow()
+        public void FontSize_TheToken_IsInProportionToTheEntry()
         {
-            // A little less than half a row: 12 in a row of 24.
+            // A little less than half an entry: 12 in an entry of 24.
             Assert.InRange(Size("FontSizeMD"), Size("ControlHeightMD") / 2 - 1, Size("ControlHeightMD") / 2);
         }
     }

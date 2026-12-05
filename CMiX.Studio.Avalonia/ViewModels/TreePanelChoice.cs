@@ -3,7 +3,7 @@
 
 namespace CMiX.Studio.Avalonia.ViewModels
 {
-    // The project tree: one flat list of rows.
+    // The project tree: one flat list of entries.
     public sealed class TreePanelChoice : PanelChoice
     {
         public TreePanelChoice() : base("Tree", "Tree") { }

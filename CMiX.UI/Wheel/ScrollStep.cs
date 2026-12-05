@@ -10,7 +10,7 @@ using Avalonia.Interactivity;
 namespace CMiX.UI.Wheel
 {
     // Makes the mouse wheel move a ScrollViewer by whole items. The default step is 50 pixels, which
-    // is not a multiple of the height of an item, so a row is cut at the top and at the bottom.
+    // is not a multiple of the height of an item, so an entry is cut at the top and at the bottom.
     // ItemHeight is the height of one item. Zero, the default, leaves the wheel as it is.
     // ItemSpacing is the space between two items. A step is an item and a space.
     // VisibleItemCount, when it is above zero, makes the ScrollViewer as high as that many items.
@@ -77,9 +77,9 @@ namespace CMiX.UI.Wheel
             step += GetItemSpacing(scroll);
 
             var maximum = Math.Max(0, scroll.Extent.Height - scroll.Viewport.Height);
-            var row = Math.Round(scroll.Offset.Y / step) + (e.Delta.Y > 0 ? -1 : 1);
+            var entry = Math.Round(scroll.Offset.Y / step) + (e.Delta.Y > 0 ? -1 : 1);
 
-            var target = Math.Clamp(row * step, 0, maximum);
+            var target = Math.Clamp(entry * step, 0, maximum);
 
             // At the start or at the end, and in a list that does not scroll, the wheel goes on to the
             // panel around the list.

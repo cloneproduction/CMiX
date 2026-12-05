@@ -15,7 +15,7 @@ using Xunit;
 namespace CMiX.UI.Tests
 {
     // The surface controls read the SurfaceRaised brushes, the value fields and the sliders the SurfaceInput brushes: the rest color,
-    // HoverRules.Fill of it under the pointer and HoverRules.Pressed of it while pressed. A control that is on and a selected row lie on
+    // HoverRules.Fill of it under the pointer and HoverRules.Pressed of it while pressed. A control that is on and a selected entry lie on
     // the muted accent, with ActiveForegroundBrush text.
     public class StateTokensTests
     {
@@ -196,7 +196,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(pressed, Background(surface));
         }
 
-        // A control that is on lies on SurfaceOnBrush and a row that is selected on SurfaceSelectedBrush, under the pointer too.
+        // A control that is on lies on SurfaceOnBrush and an entry that is selected on SurfaceSelectedBrush, under the pointer too.
         // Their text is ActiveForegroundBrush, so it can be read on the fill.
 
         private static Color TextColorOf(Control control) =>
@@ -255,23 +255,23 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Select_ARowOfAList_MakesItsTextTheActiveText()
+        public void Select_AnEntryOfAList_MakesItsTextTheActiveText()
         {
             var list = new ListBox { ItemsSource = new[] { "First", "Second" }, Width = 140, Height = 80 };
             TestWindow.Show(list, 300, 200);
             list.SelectedIndex = 0;
             Dispatcher.UIThread.RunJobs();
-            var rows = list.GetVisualDescendants().OfType<ListBoxItem>().ToList();
+            var entries = list.GetVisualDescendants().OfType<ListBoxItem>().ToList();
 
-            Assert.Equal(Tokens.Color("ActiveForegroundBrush"), TextColorOf(rows[0]));
-            Assert.Equal(Tokens.Color("TextQuietBrush"), TextColorOf(rows[1]));
+            Assert.Equal(Tokens.Color("ActiveForegroundBrush"), TextColorOf(entries[0]));
+            Assert.Equal(Tokens.Color("TextQuietBrush"), TextColorOf(entries[1]));
 
-            PseudoClassInput.Force(rows[0], ":pointerover");
-            Assert.Equal(Tokens.Color("EntrySelectedHoverBrush"), FillOf(rows[0], "root"));
+            PseudoClassInput.Force(entries[0], ":pointerover");
+            Assert.Equal(Tokens.Color("EntrySelectedHoverBrush"), FillOf(entries[0], "root"));
         }
 
         [AvaloniaFact]
-        public void Select_ARowOfAComboBox_MakesItsTextTheActiveText()
+        public void Select_AnEntryOfAComboBox_MakesItsTextTheActiveText()
         {
             var item = new ComboBoxItem { Content = "Item", Width = 140 };
             TestWindow.Show(item, 300, 200);

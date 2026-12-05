@@ -18,46 +18,46 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The row of ListBoxCMiX and of a plain ListBox has the surfaces of a tree row.
+    // The entry of ListBoxCMiX and of a plain ListBox has the surfaces of a tree entry.
     public class ListBoxItemCMiXTests
     {
-        private sealed class Row
+        private sealed class Entry
         {
-            public Row(string name) { Name = name; }
+            public Entry(string name) { Name = name; }
             public string Name { get; }
             public bool IsHidden { get; set; }
         }
 
         private static readonly IBrush Kind = new SolidColorBrush(Color.FromRgb(0x73, 0xBB, 0x43));
 
-        private static ObservableCollection<Row> Rows() => new() { new("one"), new("two") };
+        private static ObservableCollection<Entry> Entries() => new() { new("one"), new("two") };
 
-        private static FuncDataTemplate<Row> RowTemplate() =>
-            new((row, _) => new EntryIcon { Icon = "Folder", Title = row.Name, IsChecked = row.IsHidden });
+        private static FuncDataTemplate<Entry> EntryTemplate() =>
+            new((entry, _) => new EntryIcon { Icon = "Folder", Title = entry.Name, IsChecked = entry.IsHidden });
 
-        private static ListBoxCMiX ShowList(IBrush? brush, ObservableCollection<Row> rows)
+        private static ListBoxCMiX ShowList(IBrush? brush, ObservableCollection<Entry> entries)
         {
-            var list = new ListBoxCMiX { ItemsSource = rows, ItemIconBrush = brush, ItemTemplate = RowTemplate() };
+            var list = new ListBoxCMiX { ItemsSource = entries, ItemIconBrush = brush, ItemTemplate = EntryTemplate() };
             TestWindow.Show(list, 300, 300);
             return list;
         }
 
         private static ListBoxItem ContainerAt(ListBox list, int index) => Assert.IsType<ListBoxItem>(list.ContainerFromIndex(index));
 
-        private static Border Part(ListBoxItem row, string name) =>
-            row.GetVisualDescendants().OfType<Border>().Single(border => border.Name == name);
+        private static Border Part(ListBoxItem entry, string name) =>
+            entry.GetVisualDescendants().OfType<Border>().Single(border => border.Name == name);
 
         private static Color ColorOf(IBrush? brush) => Assert.IsAssignableFrom<ISolidColorBrush>(brush).Color;
 
-        private static Color TextOf(ListBoxItem row) => ColorOf(row.GetVisualDescendants().OfType<TextBoxEditable>().Single().Foreground);
+        private static Color TextOf(ListBoxItem entry) => ColorOf(entry.GetVisualDescendants().OfType<TextBoxEditable>().Single().Foreground);
 
-        private static AppIcon IconOf(ListBoxItem row) => row.GetVisualDescendants().OfType<EntryIcon>().Single().GetVisualDescendants().OfType<AppIcon>().First();
+        private static AppIcon IconOf(ListBoxItem entry) => entry.GetVisualDescendants().OfType<EntryIcon>().Single().GetVisualDescendants().OfType<AppIcon>().First();
 
         private static double LeftOf(Visual part, Visual item) => part.TranslatePoint(new Point(0, 0), item)!.Value.X;
 
-        private static void Hover(ListBoxItem row)
+        private static void Hover(ListBoxItem entry)
         {
-            PseudoClassInput.Set(row, ":pointerover");
+            PseudoClassInput.Set(entry, ":pointerover");
             Dispatcher.UIThread.RunJobs();
         }
 
@@ -68,68 +68,68 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_ARowAtRest_HasTheRestBandAndTheRestText()
+        public void Show_AnEntryAtRest_HasTheRestBandAndTheRestText()
         {
-            var row = ContainerAt(ShowList(Kind, Rows()), 0);
+            var entry = ContainerAt(ShowList(Kind, Entries()), 0);
 
-            Assert.Equal(Tokens.Color("EntryRestBandBrush"), ColorOf(Part(row, "root").Background));
-            Assert.Equal(Tokens.Color("TextQuietBrush"), TextOf(row));
+            Assert.Equal(Tokens.Color("EntryRestBandBrush"), ColorOf(Part(entry, "root").Background));
+            Assert.Equal(Tokens.Color("TextQuietBrush"), TextOf(entry));
         }
 
         [AvaloniaFact]
-        public void Hover_ARow_HasTheHoverSurface()
+        public void Hover_AnEntry_HasTheHoverSurface()
         {
-            var row = ContainerAt(ShowList(Kind, Rows()), 0);
+            var entry = ContainerAt(ShowList(Kind, Entries()), 0);
 
-            Hover(row);
+            Hover(entry);
 
-            Assert.Equal(Tokens.Color("EntryHoverBrush"), ColorOf(Part(row, "root").Background));
-            Assert.Equal(Tokens.Color("ForegroundBrush"), TextOf(row));
+            Assert.Equal(Tokens.Color("EntryHoverBrush"), ColorOf(Part(entry, "root").Background));
+            Assert.Equal(Tokens.Color("ForegroundBrush"), TextOf(entry));
         }
 
         [AvaloniaFact]
-        public void Select_ARow_HasTheSelectedSurfaceAndNoKindBar()
+        public void Select_AnEntry_HasTheSelectedSurfaceAndNoKindBar()
         {
-            var list = ShowList(Kind, Rows());
-            var row = ContainerAt(list, 0);
+            var list = ShowList(Kind, Entries());
+            var entry = ContainerAt(list, 0);
 
             Select(list, 0);
 
-            Assert.Equal(Tokens.Color("EntrySelectedBrush"), ColorOf(Part(row, "root").Background));
-            Assert.Equal(Tokens.Color("ActiveForegroundBrush"), TextOf(row));
-            Assert.DoesNotContain(row.GetVisualDescendants().OfType<Border>(), border => border.Name == "bar");
+            Assert.Equal(Tokens.Color("EntrySelectedBrush"), ColorOf(Part(entry, "root").Background));
+            Assert.Equal(Tokens.Color("ActiveForegroundBrush"), TextOf(entry));
+            Assert.DoesNotContain(entry.GetVisualDescendants().OfType<Border>(), border => border.Name == "bar");
         }
 
         [AvaloniaFact]
-        public void Hover_ASelectedRow_HasTheSelectedHoverSurface()
+        public void Hover_ASelectedEntry_HasTheSelectedHoverSurface()
         {
-            var list = ShowList(Kind, Rows());
-            var row = ContainerAt(list, 0);
+            var list = ShowList(Kind, Entries());
+            var entry = ContainerAt(list, 0);
             Select(list, 0);
 
-            Hover(row);
+            Hover(entry);
 
-            Assert.Equal(Tokens.Color("EntrySelectedHoverBrush"), ColorOf(Part(row, "root").Background));
+            Assert.Equal(Tokens.Color("EntrySelectedHoverBrush"), ColorOf(Part(entry, "root").Background));
         }
 
         [AvaloniaFact]
-        public void Select_ARowOfAListWithNoBrush_ShowsTheSelectedSurface()
+        public void Select_AnEntryOfAListWithNoBrush_ShowsTheSelectedSurface()
         {
-            var list = ShowList(null, Rows());
-            var row = ContainerAt(list, 0);
+            var list = ShowList(null, Entries());
+            var entry = ContainerAt(list, 0);
 
             Select(list, 0);
 
-            Assert.Equal(Tokens.Color("EntrySelectedBrush"), ColorOf(Part(row, "root").Background));
+            Assert.Equal(Tokens.Color("EntrySelectedBrush"), ColorOf(Part(entry, "root").Background));
         }
 
         [AvaloniaFact]
-        public void Select_ARowOfAPlainListBox_ShowsTheBand()
+        public void Select_AnEntryOfAPlainListBox_ShowsTheBand()
         {
             var list = new ListBox
             {
-                ItemsSource = Rows(),
-                ItemTemplate = new FuncDataTemplate<Row>((row, _) => new TextBlock { Text = row.Name }),
+                ItemsSource = Entries(),
+                ItemTemplate = new FuncDataTemplate<Entry>((entry, _) => new TextBlock { Text = entry.Name }),
             };
             TestWindow.Show(list, 300, 300);
             var rest = ContainerAt(list, 1);
@@ -144,113 +144,113 @@ namespace CMiX.UI.Tests
         {
             var list = new ListBox
             {
-                ItemsSource = Rows(),
-                ItemTemplate = new FuncDataTemplate<Row>((row, _) => new Border { Child = new TextBlockTrimmed { Text = row.Name } }),
+                ItemsSource = Entries(),
+                ItemTemplate = new FuncDataTemplate<Entry>((entry, _) => new Border { Child = new TextBlockTrimmed { Text = entry.Name } }),
             };
             TestWindow.Show(list, 300, 300);
             return list;
         }
 
-        private static Color TextBlockOf(ListBoxItem row) => ColorOf(row.GetVisualDescendants().OfType<TextBlock>().Single().Foreground);
+        private static Color TextBlockOf(ListBoxItem entry) => ColorOf(entry.GetVisualDescendants().OfType<TextBlock>().Single().Foreground);
 
         [AvaloniaFact]
-        public void Show_ATextBlockRowAtRest_HasTheRestText()
+        public void Show_ATextBlockEntryAtRest_HasTheRestText()
         {
-            var row = ContainerAt(ShowAssetList(), 0);
+            var entry = ContainerAt(ShowAssetList(), 0);
 
-            Assert.Equal(Tokens.Color("TextQuietBrush"), TextBlockOf(row));
+            Assert.Equal(Tokens.Color("TextQuietBrush"), TextBlockOf(entry));
         }
 
         [AvaloniaFact]
-        public void Hover_ATextBlockRow_HasTheHoverText()
+        public void Hover_ATextBlockEntry_HasTheHoverText()
         {
-            var row = ContainerAt(ShowAssetList(), 0);
+            var entry = ContainerAt(ShowAssetList(), 0);
 
-            Hover(row);
+            Hover(entry);
 
-            Assert.Equal(Tokens.Color("ForegroundBrush"), TextBlockOf(row));
+            Assert.Equal(Tokens.Color("ForegroundBrush"), TextBlockOf(entry));
         }
 
         [AvaloniaFact]
-        public void Select_ATextBlockRow_HasTheSelectedTextAlsoUnderThePointer()
+        public void Select_ATextBlockEntry_HasTheSelectedTextAlsoUnderThePointer()
         {
             var list = ShowAssetList();
-            var row = ContainerAt(list, 0);
+            var entry = ContainerAt(list, 0);
 
             Select(list, 0);
-            var selected = TextBlockOf(row);
-            Hover(row);
+            var selected = TextBlockOf(entry);
+            Hover(entry);
 
             Assert.Equal(Tokens.Color("ActiveForegroundBrush"), selected);
-            Assert.Equal(Tokens.Color("ActiveForegroundBrush"), TextBlockOf(row));
+            Assert.Equal(Tokens.Color("ActiveForegroundBrush"), TextBlockOf(entry));
         }
 
         private static ListBox ShowIconList()
         {
             var list = new ListBox
             {
-                ItemsSource = Rows(),
-                ItemTemplate = new FuncDataTemplate<Row>((row, _) => new AppIcon { IconKey = "Folder" }),
+                ItemsSource = Entries(),
+                ItemTemplate = new FuncDataTemplate<Entry>((entry, _) => new AppIcon { IconKey = "Folder" }),
             };
             TestWindow.Show(list, 300, 300);
             return list;
         }
 
-        private static Color PlainIconOf(ListBoxItem row) => ColorOf(row.GetVisualDescendants().OfType<AppIcon>().Single().Foreground);
+        private static Color PlainIconOf(ListBoxItem entry) => ColorOf(entry.GetVisualDescendants().OfType<AppIcon>().Single().Foreground);
 
         [AvaloniaFact]
-        public void Show_AnIconRow_HasTheTextColoursOfTheRow()
+        public void Show_AnIconEntry_HasTheTextColoursOfTheEntry()
         {
             var list = ShowIconList();
-            var row = ContainerAt(list, 0);
+            var entry = ContainerAt(list, 0);
 
-            var rest = PlainIconOf(row);
-            Hover(row);
-            var hover = PlainIconOf(row);
+            var rest = PlainIconOf(entry);
+            Hover(entry);
+            var hover = PlainIconOf(entry);
             Select(list, 0);
 
             Assert.Equal(Tokens.Color("TextQuietBrush"), rest);
             Assert.Equal(Tokens.Color("ForegroundBrush"), hover);
-            Assert.Equal(Tokens.Color("ActiveForegroundBrush"), PlainIconOf(row));
+            Assert.Equal(Tokens.Color("ActiveForegroundBrush"), PlainIconOf(entry));
         }
 
         [AvaloniaFact]
         public void Show_ATextBlockOutsideTheList_KeepsTheForeground()
         {
             var text = new TextBlock { Text = "outside" };
-            var list = new ListBox { ItemsSource = Rows(), ItemTemplate = new FuncDataTemplate<Row>((row, _) => new TextBlock { Text = row.Name }) };
+            var list = new ListBox { ItemsSource = Entries(), ItemTemplate = new FuncDataTemplate<Entry>((entry, _) => new TextBlock { Text = entry.Name }) };
             TestWindow.Show(new StackPanel { Children = { list, text } }, 300, 300);
 
             Assert.Equal(Tokens.Color("ForegroundBrush"), ColorOf(text.Foreground));
         }
 
         [AvaloniaFact]
-        public void Show_ARow_KeepsTheHeightAndTheOrderIconNameEye()
+        public void Show_AnEntry_KeepsTheHeightAndTheOrderIconNameEye()
         {
-            var row = ContainerAt(ShowList(Kind, Rows()), 0);
-            var item = row.GetVisualDescendants().OfType<EntryIcon>().Single();
+            var entry = ContainerAt(ShowList(Kind, Entries()), 0);
+            var item = entry.GetVisualDescendants().OfType<EntryIcon>().Single();
 
-            var icon = LeftOf(IconOf(row), item);
+            var icon = LeftOf(IconOf(entry), item);
             var name = LeftOf(item.GetVisualDescendants().OfType<TextBoxEditable>().Single(), item);
             var eye = LeftOf(item.GetVisualDescendants().OfType<ToggleButton>().Single(), item);
 
-            Assert.Equal(Tokens.RowHeight, row.Bounds.Height);
+            Assert.Equal(Tokens.EntryHeight, entry.Bounds.Height);
             Assert.True(icon < name && name < eye, $"icon {icon}, name {name}, eye {eye}");
         }
 
         [AvaloniaFact]
         public void Show_TheIconOfAListWithABrush_HasTheKindColourAtFullOpacity()
         {
-            var icon = IconOf(ContainerAt(ShowList(Kind, Rows()), 0));
+            var icon = IconOf(ContainerAt(ShowList(Kind, Entries()), 0));
 
             Assert.Equal(ColorOf(Kind), ColorOf(icon.Foreground));
             Assert.Equal(1, icon.Opacity);
         }
 
         [AvaloniaFact]
-        public void Show_TheIconOfAListWithNoBrush_HasTheTextColourOfTheRowAndIsBright()
+        public void Show_TheIconOfAListWithNoBrush_HasTheTextColourOfTheEntryAndIsBright()
         {
-            var icon = IconOf(ContainerAt(ShowList(null, Rows()), 0));
+            var icon = IconOf(ContainerAt(ShowList(null, Entries()), 0));
 
             Assert.Equal(Tokens.Color("TextQuietBrush"), ColorOf(icon.Foreground));
             Assert.Equal(1, icon.Opacity);
@@ -259,12 +259,12 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Show_AHiddenItem_HasTheMutedNameAndTheMutedIcon()
         {
-            var rows = Rows();
-            rows[0].IsHidden = true;
-            var row = ContainerAt(ShowList(Kind, rows), 0);
+            var entries = Entries();
+            entries[0].IsHidden = true;
+            var entry = ContainerAt(ShowList(Kind, entries), 0);
 
-            Assert.Equal(Tokens.Color("TextMutedBrush"), TextOf(row));
-            Assert.Equal(Tokens.Color("IconMutedBrush"), ColorOf(IconOf(row).Foreground));
+            Assert.Equal(Tokens.Color("TextMutedBrush"), TextOf(entry));
+            Assert.Equal(Tokens.Color("IconMutedBrush"), ColorOf(IconOf(entry).Foreground));
         }
 
         [AvaloniaFact]
@@ -274,13 +274,13 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_ARowThatIsNotEnabled_KeepsItsFullOpacity()
+        public void Show_AnEntryThatIsNotEnabled_KeepsItsFullOpacity()
         {
-            var row = ContainerAt(ShowList(Kind, Rows()), 0);
-            row.IsEnabled = false;
+            var entry = ContainerAt(ShowList(Kind, Entries()), 0);
+            entry.IsEnabled = false;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(1, Part(row, "root").Opacity);
+            Assert.Equal(1, Part(entry, "root").Opacity);
         }
     }
 }

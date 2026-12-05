@@ -10,6 +10,6 @@ using CMiX.UI.Menus;
 namespace CMiX.Studio.Avalonia.Views.Menus
 {
     // The Add entry of a context menu. It opens the Add panel beside the menu with the groups of Groups. One panel serves many menus.
-    // Primary is true when the menu opens on the Add row (see MenuAnchor), false when the row is more often duplicated or renamed.
+    // Primary is true when the menu opens on the Add entry (see MenuAnchor), false when the entry is more often duplicated or renamed.
     public sealed record MenuItemAddPanel(PanelAdd Panel, Func<IReadOnlyList<TreeAddGroup>> Groups, bool Primary);
 }

@@ -22,8 +22,8 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The rows of the modulator assign menu, built on a real filter value and real modulators, and the assign popup of a real
-    // filter view: its rows, its assigned row, and what a click does.
+    // The entries of the modulator assign menu, built on a real filter value and real modulators, and the assign popup of a real
+    // filter view: its entries, its assigned entry, and what a click does.
     public class ModulatorOutputChoiceTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -45,25 +45,25 @@ namespace CMiX.Studio.Avalonia.Tests
         private static List<ModulatorOutputSelection> Selections(params IModulator[] modulators) =>
             modulators.SelectMany(m => m.Outputs.Select(o => new ModulatorOutputSelection(m, o))).ToList();
 
-        private static ModulatorOutputChoice Row(IReadOnlyList<ModulatorOutputChoice> rows, IModulator modulator, string outputName) =>
-            rows.Single(r => r.Selection != null && r.Selection.Modulator == modulator && r.Selection.Output.Name == outputName);
+        private static ModulatorOutputChoice Entry(IReadOnlyList<ModulatorOutputChoice> entries, IModulator modulator, string outputName) =>
+            entries.Single(r => r.Selection != null && r.Selection.Modulator == modulator && r.Selection.Output.Name == outputName);
 
         private static void Bind(IModulatorBindable bindable, IModulator modulator, string outputName) =>
             bindable.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs.Single(o => o.Name == outputName)));
 
         [AvaloniaFact]
-        public void Build_TwoModulators_ListsOneRowPerOutputAndUnassignLast()
+        public void Build_TwoModulators_ListsOneEntryPerOutputAndUnassignLast()
         {
             var (blur, random, fft) = CreateBlurWithModulators();
             var selections = Selections(random, fft);
 
-            var rows = ModulatorOutputChoice.Build(selections, blur.Strength);
+            var entries = ModulatorOutputChoice.Build(selections, blur.Strength);
 
             Assert.Equal(
                 new[] { "Random Value", "FFT Bass", "FFT LowerMid", "FFT HigherMid", "FFT High", "Unassign" },
-                rows.Select(r => r.Label).ToArray());
-            Assert.Equal<ModulatorOutputSelection?>(selections, rows.Take(selections.Count).Select(r => r.Selection));
-            Assert.Null(rows[^1].Selection);
+                entries.Select(r => r.Label).ToArray());
+            Assert.Equal<ModulatorOutputSelection?>(selections, entries.Take(selections.Count).Select(r => r.Selection));
+            Assert.Null(entries[^1].Selection);
         }
 
         [AvaloniaFact]
@@ -73,12 +73,12 @@ namespace CMiX.Studio.Avalonia.Tests
             blur.ModulatorManager.AddItem(typeof(RedisBoolModulator));
             var refused = blur.ModulatorManager.ManagerData.Items.OfType<RedisBoolModulator>().Single();
 
-            var rows = ModulatorOutputChoice.ForBindable(blur.ModulatorManager.ManagerData.Items, blur.Strength);
+            var entries = ModulatorOutputChoice.ForBindable(blur.ModulatorManager.ManagerData.Items, blur.Strength);
 
             Assert.Equal(
                 new[] { "Random Value", "FFT Bass", "FFT LowerMid", "FFT HigherMid", "FFT High", "Unassign" },
-                rows.Select(r => r.Label).ToArray());
-            Assert.DoesNotContain(rows, r => r.Selection != null && r.Selection.Modulator == refused);
+                entries.Select(r => r.Label).ToArray());
+            Assert.DoesNotContain(entries, r => r.Selection != null && r.Selection.Modulator == refused);
         }
 
         [AvaloniaFact]
@@ -88,11 +88,11 @@ namespace CMiX.Studio.Avalonia.Tests
             blur.ModulatorManager.AddItem(typeof(RedisBoolModulator));
             var redisBool = blur.ModulatorManager.ManagerData.Items.OfType<RedisBoolModulator>().Single();
 
-            var rows = ModulatorOutputChoice.ForBindable(blur.ModulatorManager.ManagerData.Items, null);
+            var entries = ModulatorOutputChoice.ForBindable(blur.ModulatorManager.ManagerData.Items, null);
 
             Assert.Equal<ModulatorOutputSelection?>(
                 Selections(random, fft, redisBool),
-                rows.Take(rows.Count - 1).Select(r => r.Selection));
+                entries.Take(entries.Count - 1).Select(r => r.Selection));
         }
 
         [AvaloniaFact]
@@ -106,9 +106,9 @@ namespace CMiX.Studio.Avalonia.Tests
             address.Value = "cmix:speed";
             modulator.SelectedAddress = address;
 
-            var rows = ModulatorOutputChoice.Build(Selections(modulator), blur.Strength);
+            var entries = ModulatorOutputChoice.Build(Selections(modulator), blur.Strength);
 
-            Assert.EndsWith(" cmix:speed", rows[0].Label);
+            Assert.EndsWith(" cmix:speed", entries[0].Label);
         }
 
         [AvaloniaFact]
@@ -124,10 +124,10 @@ namespace CMiX.Studio.Avalonia.Tests
             modulator.SelectedAddress = address;
             Bind(player.Playing, modulator, "Value");
 
-            var rows = ModulatorOutputChoice.Build(Selections(modulator), player.Playing);
+            var entries = ModulatorOutputChoice.Build(Selections(modulator), player.Playing);
 
-            Assert.EndsWith(" cmix:play", rows[0].Label);
-            Assert.True(rows[0].IsAssigned);
+            Assert.EndsWith(" cmix:play", entries[0].Label);
+            Assert.True(entries[0].IsAssigned);
         }
 
         [AvaloniaFact]
@@ -143,10 +143,10 @@ namespace CMiX.Studio.Avalonia.Tests
             modulator.SelectedAddress = address;
             Bind(player.SeekTarget, modulator, "Value");
 
-            var rows = ModulatorOutputChoice.Build(Selections(modulator), player.SeekTarget);
+            var entries = ModulatorOutputChoice.Build(Selections(modulator), player.SeekTarget);
 
-            Assert.EndsWith(" cmix:seek", rows[0].Label);
-            Assert.True(rows[0].IsAssigned);
+            Assert.EndsWith(" cmix:seek", entries[0].Label);
+            Assert.True(entries[0].IsAssigned);
         }
 
         [AvaloniaFact]
@@ -156,9 +156,9 @@ namespace CMiX.Studio.Avalonia.Tests
             blur.ModulatorManager.AddItem(typeof(RedisFloatModulator));
             var modulator = blur.ModulatorManager.ManagerData.Items.OfType<RedisFloatModulator>().Single();
 
-            var rows = ModulatorOutputChoice.Build(Selections(modulator), blur.Strength);
+            var entries = ModulatorOutputChoice.Build(Selections(modulator), blur.Strength);
 
-            Assert.EndsWith(" Value", rows[0].Label);
+            Assert.EndsWith(" Value", entries[0].Label);
         }
 
         [AvaloniaFact]
@@ -167,18 +167,18 @@ namespace CMiX.Studio.Avalonia.Tests
             var (blur, random, fft) = CreateBlurWithModulators();
             Bind(blur.Strength, fft, "Bass");
 
-            var rows = ModulatorOutputChoice.Build(Selections(random, fft), blur.Strength);
+            var entries = ModulatorOutputChoice.Build(Selections(random, fft), blur.Strength);
 
-            Assert.True(Row(rows, fft, "Bass").IsAssigned);
-            Assert.Single(rows, r => r.IsAssigned);
+            Assert.True(Entry(entries, fft, "Bass").IsAssigned);
+            Assert.Single(entries, r => r.IsAssigned);
         }
 
         [AvaloniaFact]
-        public void Command_OfAnOutputRow_BindsTheModulatorOutput()
+        public void Command_OfAnOutputEntry_BindsTheModulatorOutput()
         {
             var (blur, random, fft) = CreateBlurWithModulators();
-            var rows = ModulatorOutputChoice.Build(Selections(random, fft), blur.Strength);
-            var command = Row(rows, fft, "Bass").Command!;
+            var entries = ModulatorOutputChoice.Build(Selections(random, fft), blur.Strength);
+            var command = Entry(entries, fft, "Bass").Command!;
 
             Assert.True(command.CanExecute(null));
             command.Execute(null);
@@ -208,16 +208,16 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Build_NoBindable_AssignsNoRowAndGivesNoCommand()
+        public void Build_NoBindable_AssignsNoEntryAndGivesNoCommand()
         {
             var (_, random, fft) = CreateBlurWithModulators();
 
-            var rows = ModulatorOutputChoice.Build(Selections(random, fft), null);
+            var entries = ModulatorOutputChoice.Build(Selections(random, fft), null);
 
-            Assert.DoesNotContain(rows, r => r.IsAssigned);
-            Assert.All(rows.Where(r => r.Selection != null), r => Assert.Null(r.Command));
-            Assert.False(rows[^1].Command!.CanExecute(null));
-            rows[^1].Command!.Execute(null);
+            Assert.DoesNotContain(entries, r => r.IsAssigned);
+            Assert.All(entries.Where(r => r.Selection != null), r => Assert.Null(r.Command));
+            Assert.False(entries[^1].Command!.CanExecute(null));
+            entries[^1].Command!.Execute(null);
         }
 
         private (Blur Blur, FFTModulator Fft, Window Window, ButtonModulatorAssign Button) Show()
@@ -245,41 +245,41 @@ namespace CMiX.Studio.Avalonia.Tests
             return window.GetVisualDescendants().OfType<MenuFlyoutPresenter>().Single().GetVisualDescendants().OfType<MenuItem>().ToList();
         }
 
-        private static MenuItem Row(List<MenuItem> rows, string header) => rows.Single(r => Equals(r.Header, header));
+        private static MenuItem Entry(List<MenuItem> entries, string header) => entries.Single(r => Equals(r.Header, header));
 
         [AvaloniaFact]
         public void AssignPopup_ListsTheOutputsAndUnassign_InAPopupFrameWithTheTitle()
         {
             var (_, _, window, button) = Show();
 
-            var rows = Open(window, button);
+            var entries = Open(window, button);
 
             Assert.Equal(
                 new object?[] { "Random Value", "FFT Bass", "FFT LowerMid", "FFT HigherMid", "FFT High", "Unassign" },
-                rows.Select(r => r.Header).ToArray());
-            Assert.All(rows, row => Assert.NotNull(row.FindAncestorOfType<PopupFrame>()));
-            Assert.Equal("Assign Modulator", PopupTitle.GetText(rows[0].FindAncestorOfType<PopupFrame>()!));
+                entries.Select(r => r.Header).ToArray());
+            Assert.All(entries, entry => Assert.NotNull(entry.FindAncestorOfType<PopupFrame>()));
+            Assert.Equal("Assign Modulator", PopupTitle.GetText(entries[0].FindAncestorOfType<PopupFrame>()!));
         }
 
         [AvaloniaFact]
-        public void Open_ThePopupWithNothingBound_HasNoCheckedRowAndADisabledUnassign()
+        public void Open_ThePopupWithNothingBound_HasNoCheckedEntryAndADisabledUnassign()
         {
             var (_, _, window, button) = Show();
 
-            var rows = Open(window, button);
+            var entries = Open(window, button);
 
-            Assert.DoesNotContain(rows, r => r.Classes.Contains(":checked"));
-            Assert.False(Row(rows, "Unassign").IsEffectivelyEnabled);
-            Assert.True(Row(rows, "FFT Bass").IsEffectivelyEnabled);
+            Assert.DoesNotContain(entries, r => r.Classes.Contains(":checked"));
+            Assert.False(Entry(entries, "Unassign").IsEffectivelyEnabled);
+            Assert.True(Entry(entries, "FFT Bass").IsEffectivelyEnabled);
         }
 
         [AvaloniaFact]
         public void Click_AnOutputInThePopup_BindsItAndClosesThePopup()
         {
             var (blur, fft, window, button) = Show();
-            var rows = Open(window, button);
+            var entries = Open(window, button);
 
-            PointerInput.Click(window, Row(rows, "FFT Bass"), MouseButton.Left);
+            PointerInput.Click(window, Entry(entries, "FFT Bass"), MouseButton.Left);
             TestServiceProviderFactory.Pump();
 
             Assert.Same(fft, blur.Strength.BoundModulator);
@@ -288,19 +288,19 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Open_ThePopupAgain_MarksTheAssignedRowAndUnassignClearsIt()
+        public void Open_ThePopupAgain_MarksTheAssignedEntryAndUnassignClearsIt()
         {
             var (blur, _, window, button) = Show();
-            PointerInput.Click(window, Row(Open(window, button), "FFT Bass"), MouseButton.Left);
+            PointerInput.Click(window, Entry(Open(window, button), "FFT Bass"), MouseButton.Left);
             TestServiceProviderFactory.Pump();
 
-            var rows = Open(window, button);
+            var entries = Open(window, button);
 
-            Assert.True(Row(rows, "FFT Bass").Classes.Contains(":checked"));
-            Assert.False(Row(rows, "Random Value").Classes.Contains(":checked"));
-            Assert.True(Row(rows, "Unassign").IsEffectivelyEnabled);
+            Assert.True(Entry(entries, "FFT Bass").Classes.Contains(":checked"));
+            Assert.False(Entry(entries, "Random Value").Classes.Contains(":checked"));
+            Assert.True(Entry(entries, "Unassign").IsEffectivelyEnabled);
 
-            PointerInput.Click(window, Row(rows, "Unassign"), MouseButton.Left);
+            PointerInput.Click(window, Entry(entries, "Unassign"), MouseButton.Left);
             TestServiceProviderFactory.Pump();
 
             Assert.Null(blur.Strength.BoundModulator);
@@ -326,9 +326,9 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
 
             blur.ModulatorManager.AddItem(typeof(RandomModulator));
-            var rows = Open(window, button);
+            var entries = Open(window, button);
 
-            Assert.Equal(before + 1, rows.Count);
+            Assert.Equal(before + 1, entries.Count);
         }
     }
 }

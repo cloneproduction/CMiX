@@ -34,7 +34,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         private static TreeNode Child<T>(TreeNode node) where T : TreeGroup => node.Children.Single(child => child.Group is T);
 
         [Fact]
-        public void Build_EveryRow_HasTheKindOfItsItems()
+        public void Build_EveryEntry_HasTheKindOfItsItems()
         {
             var composition = CreateTree().CompositionNodes()[0];
             var layer = composition.Children[0].Children[0];
@@ -56,7 +56,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         }
 
         [Fact]
-        public void ComposableDepth_ARow_CountsTheComposablesAroundIt()
+        public void ComposableDepth_AnEntry_CountsTheComposablesAroundIt()
         {
             var composition = CreateTree().CompositionNodes()[0];
             var layer = composition.Children[0].Children[0];
@@ -69,7 +69,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         }
 
         [Fact]
-        public void KindDepth_ARow_CountsTheChangesOfKindDownToIt()
+        public void KindDepth_AnEntry_CountsTheChangesOfKindDownToIt()
         {
             var composition = CreateTree().CompositionNodes()[0];
             var layer = composition.Children[0].Children[0];

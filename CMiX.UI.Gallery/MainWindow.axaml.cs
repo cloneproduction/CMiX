@@ -219,7 +219,7 @@ namespace CMiX.UI.Gallery
             return Frame("Chevrons", "chevrons", row);
         }
 
-        // The header of an ExpanderItem is an EntryContent: it draws the chevron cell, as a row of the tree.
+        // The header of an ExpanderItem is an EntryContent: it draws the chevron cell, as an entry of the tree.
         private static Expander ExpanderItem(Control content, bool open)
         {
             var card = new Expander { Theme = Theme("ExpanderItem"), Content = content, IsExpanded = open };
@@ -267,7 +267,7 @@ namespace CMiX.UI.Gallery
             (KeyState.Disabled, "Disabled"),
         };
 
-        // The states of the arrow keys on a list row and a menu row. In a menu, the cursor is the row of the arrow keys.
+        // The states of the arrow keys on a list entry and a menu entry. In a menu, the cursor is the entry of the arrow keys.
         private Control KeyboardStates()
         {
             var grid = new Grid { Margin = new Thickness(8) };
@@ -300,7 +300,7 @@ namespace CMiX.UI.Gallery
             return Frame("Keyboard states", "keyboard", holder);
         }
 
-        // A list row (the theme of the type ListBoxItem). A list row has no cursor.
+        // A list entry (the theme of the type ListBoxItem). A list entry has no cursor.
         private static Control? ListEntry(KeyState state)
         {
             if (state is KeyState.Cursor or KeyState.CursorSelected or KeyState.CursorUnfocused)
@@ -323,27 +323,27 @@ namespace CMiX.UI.Gallery
             return list;
         }
 
-        // A context menu row with a shortcut. A menu has no selection and no unfocused cursor.
+        // A context menu entry with a shortcut. A menu has no selection and no unfocused cursor.
         private static Control? MenuEntry(KeyState state)
         {
             if (state is KeyState.CursorSelected or KeyState.CursorUnfocused)
                 return null;
 
-            var row = MenuEntrySample();
+            var entry = MenuEntrySample();
             switch (state)
             {
                 case KeyState.Hover:
-                    Force(row, ":pointerover");
+                    Force(entry, ":pointerover");
                     break;
                 case KeyState.Cursor:
-                    row.IsSelected = true;
+                    entry.IsSelected = true;
                     break;
                 case KeyState.Disabled:
-                    row.IsEnabled = false;
+                    entry.IsEnabled = false;
                     break;
             }
 
-            return OnCard(row);
+            return OnCard(entry);
         }
 
         private static MenuItem MenuEntrySample() => new()
@@ -394,7 +394,7 @@ namespace CMiX.UI.Gallery
             return Frame("Panel focus line", "panelfocus", row);
         }
 
-        // Key caps (ContentControlKeyCap) next to the shortcut text of a tooltip and of a menu row, resting and hovered.
+        // Key caps (ContentControlKeyCap) next to the shortcut text of a tooltip and of a menu entry, resting and hovered.
         private Control KeyCaps()
         {
             Control Cap(string key) => new ContentControl { Theme = Theme("ContentControlKeyCap"), Content = key };
@@ -438,7 +438,7 @@ namespace CMiX.UI.Gallery
                 new KeyHint("Down", "to tree"), new KeyHint("Escape", "clear")));
             column.Children.Add(Strip("Menu open", new KeyHint("Escape", "close")));
             column.Children.Add(Strip("Grab", new KeyHint(new[] { "Click", "Return" }, "place"), new KeyHint(new[] { "Right click", "Escape" }, "cancel"),
-                new KeyHint("Arrows", "valid places"), new KeyHint("E", "open row")));
+                new KeyHint("Arrows", "valid places"), new KeyHint("E", "open entry")));
             return Frame("Key hint strip", "hintstrip", column);
         }
 

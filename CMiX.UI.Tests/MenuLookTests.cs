@@ -21,18 +21,18 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The main menu with no theme of its own and MenuItemTop: the dropdown is a PopupFrame with MenuItemContext rows on the card,
-    // hover and the arrow keys give a row the hover fill, the shortcut is readable on the fill, the open top item keeps the accent.
+    // The main menu with no theme of its own and MenuItemTop: the dropdown is a PopupFrame with MenuItemContext entries on the card,
+    // hover and the arrow keys give an entry the hover fill, the shortcut is readable on the fill, the open top item keeps the accent.
     public class MenuLookTests
     {
         // Shows a main menu with one top item and opens it.
-        private static MenuItem OpenTop(string header, params object[] rows)
+        private static MenuItem OpenTop(string header, params object[] entries)
         {
             var top = new MenuItem
             {
                 Header = header,
                 Theme = Tokens.Theme("MenuItemTop"),
-                ItemsSource = rows,
+                ItemsSource = entries,
             };
             var menu = new Menu { ItemsSource = new object[] { top } };
             TestWindow.Show(menu, 500, 400);
@@ -48,26 +48,26 @@ namespace CMiX.UI.Tests
             return (OpenTop("File", open, save), open, save);
         }
 
-        // The menu selects a row when the pointer enters it.
-        private static void Hover(MenuItem row) => RaisePointer(row, InputElement.PointerEnteredEvent);
+        // The menu selects an entry when the pointer enters it.
+        private static void Hover(MenuItem entry) => RaisePointer(entry, InputElement.PointerEnteredEvent);
 
-        // The pointer goes off the row.
-        private static void Leave(MenuItem row) => RaisePointer(row, InputElement.PointerExitedEvent);
+        // The pointer goes off the entry.
+        private static void Leave(MenuItem entry) => RaisePointer(entry, InputElement.PointerExitedEvent);
 
-        private static void RaisePointer(MenuItem row, RoutedEvent routedEvent)
+        private static void RaisePointer(MenuItem entry, RoutedEvent routedEvent)
         {
-            row.RaiseEvent(new PointerEventArgs(routedEvent, row,
-                new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true), TopLevel.GetTopLevel(row), default, 0,
+            entry.RaiseEvent(new PointerEventArgs(routedEvent, entry,
+                new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true), TopLevel.GetTopLevel(entry), default, 0,
                 new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.Other), KeyModifiers.None));
             Dispatcher.UIThread.RunJobs();
         }
 
-        private static Color? FillOf(MenuItem row) =>
-            (Parts.Find<Border>(row, "root").Background as ISolidColorBrush)?.Color;
+        private static Color? FillOf(MenuItem entry) =>
+            (Parts.Find<Border>(entry, "root").Background as ISolidColorBrush)?.Color;
 
-        private static TextBlock GestureOf(MenuItem row) => Parts.Find<TextBlock>(row, "PART_InputGestureText");
+        private static TextBlock GestureOf(MenuItem entry) => Parts.Find<TextBlock>(entry, "PART_InputGestureText");
 
-        private static Color ShortcutOf(MenuItem row) => ((ISolidColorBrush)GestureOf(row).Foreground!).Color;
+        private static Color ShortcutOf(MenuItem entry) => ((ISolidColorBrush)GestureOf(entry).Foreground!).Color;
 
         // The fill of the panel of the dropdown of an item: the one Border of the frame that has an opaque fill.
         private static Color BackgroundOf(MenuItem item)
@@ -77,14 +77,14 @@ namespace CMiX.UI.Tests
             return ((ISolidColorBrush)panel.Background!).Color;
         }
 
-        // The hover band of a row is white with alpha: the eye sees it over the card of the popup.
+        // The hover band of an entry is white with alpha: the eye sees it over the card of the popup.
         private static Color OverTheCard(Color band) =>
             ColorMix.Over(Color.FromRgb(band.R, band.G, band.B), Tokens.Get<Color>("SurfacePopup"), band.A / 255.0);
 
         private static Color HoverFill => Tokens.Color("EntryHoverBrush");
 
         [AvaloniaFact]
-        public void Open_ARowOfTheMenuBar_ShowsContextMenuRowsInAPopupFrame()
+        public void Open_AnEntryOfTheMenuBar_ShowsContextMenuEntriesInAPopupFrame()
         {
             var open = new MenuItem { Header = "Open" };
 
@@ -95,9 +95,9 @@ namespace CMiX.UI.Tests
             Assert.Equal(Tokens.Get<double>("ControlHeightMD"), open.Bounds.Height);
         }
 
-        // The label of a row has the whole height of the row: the row pads only its sides, so no text is cut at the bottom.
+        // The label of an entry has the whole height of the entry: the entry pads only its sides, so no text is cut at the bottom.
         [AvaloniaFact]
-        public void Open_ARowOfTheMenu_GivesItsLabelTheHeightOfTheRow()
+        public void Open_AnEntryOfTheMenu_GivesItsLabelTheHeightOfTheEntry()
         {
             var open = new MenuItem { Header = "Open" };
 
@@ -108,16 +108,16 @@ namespace CMiX.UI.Tests
             Assert.Equal(open.Bounds.Height, root.Bounds.Height - root.Padding.Top - root.Padding.Bottom);
         }
 
-        // A row without an icon keeps the empty icon cell, so the labels of all rows line up.
+        // An entry without an icon keeps the empty icon cell, so the labels of all entries line up.
         [AvaloniaFact]
-        public void MenuItemContext_RowWithoutIcon_KeepsTheIconCell()
+        public void MenuItemContext_EntryWithoutIcon_KeepsTheIconCell()
         {
             var withIcon = new MenuItem { Header = "Open", Icon = new AppIcon { IconKey = "Disclosure", Size = Tokens.Get<double>("IconSize") } };
             var withoutIcon = new MenuItem { Header = "Save" };
 
             var file = OpenTop("File", withIcon, withoutIcon);
             var panel = Parts.Find<Popup>(file, "PART_Popup").Child!;
-            double LeftOf(MenuItem row) => Parts.Find<ContentPresenter>(row, "PART_HeaderPresenter").TranslatePoint(default, panel)!.Value.X;
+            double LeftOf(MenuItem entry) => Parts.Find<ContentPresenter>(entry, "PART_HeaderPresenter").TranslatePoint(default, panel)!.Value.X;
 
             Assert.Equal(LeftOf(withIcon), LeftOf(withoutIcon));
         }
@@ -177,7 +177,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Hover_ARowOfTheDropdown_GivesItTheHoverFill()
+        public void Hover_AnEntryOfTheDropdown_GivesItTheHoverFill()
         {
             var (_, open, save) = OpenFile();
 
@@ -189,7 +189,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Down_InTheDropdown_MovesTheHoverFillToTheNextRow()
+        public void Down_InTheDropdown_MovesTheHoverFillToTheNextEntry()
         {
             var (_, open, save) = OpenFile();
             Hover(open);
@@ -204,7 +204,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Hover_ARowOfTheDropdown_MakesTheShortcutLighterAndReadable()
+        public void Hover_AnEntryOfTheDropdown_MakesTheShortcutLighterAndReadable()
         {
             var (_, open, save) = OpenFile();
 
@@ -217,7 +217,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_TheShortcutOfAMainMenuRow_HasTheShortcutLook()
+        public void Open_TheShortcutOfAMainMenuEntry_HasTheShortcutLook()
         {
             var undo = new MenuItem { Header = "Undo", InputGesture = new KeyGesture(Key.Z, KeyModifiers.Control) };
             var plain = new MenuItem { Header = "Save" };

@@ -43,7 +43,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         private static EntryContent HeaderOf(Card card) =>
-            card.GetVisualDescendants().OfType<EntryContent>().Single(row => row.Name == "PART_Header");
+            card.GetVisualDescendants().OfType<EntryContent>().Single(entry => entry.Name == "PART_Header");
 
         [AvaloniaFact]
         public void Show_ACard_HasTheMaskAndTheEyeAndNoCloseButton()

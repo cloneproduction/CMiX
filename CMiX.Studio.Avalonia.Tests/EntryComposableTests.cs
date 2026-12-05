@@ -31,10 +31,10 @@ using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // A row of the layer and composition list has the same colors as every other row of a list.
-    // A double click on the text of the name renames it. A double click on the rest of the row does nothing.
-    // A right click on a row selects it and opens its menu, as in the outliner of Blender. The menu acts on the row that owns it.
-    public class RowComposableTests : IDisposable
+    // An entry of the layer and composition list has the same colors as every other entry of a list.
+    // A double click on the text of the name renames it. A double click on the rest of the entry does nothing.
+    // A right click on an entry selects it and opens its menu, as in the outliner of Blender. The menu acts on the entry that owns it.
+    public class EntryComposableTests : IDisposable
     {
         private readonly TestWindows windows = new();
 
@@ -42,7 +42,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static Color Brush(string key) => ((ISolidColorBrush)Application.Current!.FindResource(key)!).Color;
 
-        private ListBoxItem FirstRow()
+        private ListBoxItem FirstEntry()
         {
             var list = new ListBox
             {
@@ -55,51 +55,51 @@ namespace CMiX.Studio.Avalonia.Tests
             return list.GetVisualDescendants().OfType<ListBoxItem>().First();
         }
 
-        private static Color? Background(ListBoxItem row) =>
-            (row.GetVisualDescendants().OfType<Border>().First(border => border.Name == "Bd").Background as ISolidColorBrush)?.Color;
+        private static Color? Background(ListBoxItem entry) =>
+            (entry.GetVisualDescendants().OfType<Border>().First(border => border.Name == "Bd").Background as ISolidColorBrush)?.Color;
 
-        private static void Pointer(ListBoxItem row, bool over)
+        private static void Pointer(ListBoxItem entry, bool over)
         {
-            ((IPseudoClasses)row.Classes).Set(":pointerover", over);
+            ((IPseudoClasses)entry.Classes).Set(":pointerover", over);
             Dispatcher.UIThread.RunJobs();
         }
 
         [AvaloniaFact]
-        public void Pointer_OverARow_MakesItGrey()
+        public void Pointer_OverAnEntry_MakesItGrey()
         {
-            var row = FirstRow();
+            var entry = FirstEntry();
 
-            Pointer(row, true);
+            Pointer(entry, true);
 
-            Assert.Equal(Brush("EntryHoverBrush"), Background(row));
+            Assert.Equal(Brush("EntryHoverBrush"), Background(entry));
         }
 
         [AvaloniaFact]
-        public void Select_ARow_GivesItTheSelectedSurface()
+        public void Select_AnEntry_GivesItTheSelectedSurface()
         {
-            var row = FirstRow();
+            var entry = FirstEntry();
 
-            row.IsSelected = true;
+            entry.IsSelected = true;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(Brush("SurfaceSelectedBrush"), Background(row));
+            Assert.Equal(Brush("SurfaceSelectedBrush"), Background(entry));
         }
 
         [AvaloniaFact]
-        public void Pointer_OverASelectedRow_KeepsTheSelectedSurface()
+        public void Pointer_OverASelectedEntry_KeepsTheSelectedSurface()
         {
-            var row = FirstRow();
+            var entry = FirstEntry();
 
-            row.IsSelected = true;
-            Pointer(row, true);
+            entry.IsSelected = true;
+            Pointer(entry, true);
 
-            Assert.Equal(Brush("SurfaceSelectedBrush"), Background(row));
+            Assert.Equal(Brush("SurfaceSelectedBrush"), Background(entry));
         }
 
-        private static Color DrawnTextOf(RowComposable row) =>
-            ((ISolidColorBrush)row.GetVisualDescendants().OfType<TextBlockHighlighted>().Single().Foreground!).Color;
+        private static Color DrawnTextOf(EntryComposable entry) =>
+            ((ISolidColorBrush)entry.GetVisualDescendants().OfType<TextBlockHighlighted>().Single().Foreground!).Color;
 
-        // The name of a composition in the Composition tab has the text colors of a row of the tree.
+        // The name of a composition in the Composition tab has the text colors of an entry of the tree.
         [AvaloniaFact]
         public void Show_ANameInTheCompositionList_HasTheTextColorsOfTheTree()
         {
@@ -108,19 +108,19 @@ namespace CMiX.Studio.Avalonia.Tests
             compositions.AddItem(typeof(Composition));
             compositions.ClearSelection();
             TestServiceProviderFactory.SelectMainTab(window, "Composition");
-            var row = window.GetVisualDescendants().OfType<RowComposable>().Single();
-            var item = row.FindAncestorOfType<ListBoxItem>()!;
+            var entry = window.GetVisualDescendants().OfType<EntryComposable>().Single();
+            var item = entry.FindAncestorOfType<ListBoxItem>()!;
 
-            var rest = DrawnTextOf(row);
+            var rest = DrawnTextOf(entry);
             Pointer(item, true);
-            var hover = DrawnTextOf(row);
+            var hover = DrawnTextOf(entry);
             Pointer(item, false);
             compositions.SelectAt(0);
             TestServiceProviderFactory.Pump();
 
             Assert.Equal(Brush("TextQuietBrush"), rest);
             Assert.Equal(Brush("ForegroundBrush"), hover);
-            Assert.Equal(Brush("ActiveForegroundBrush"), DrawnTextOf(row));
+            Assert.Equal(Brush("ActiveForegroundBrush"), DrawnTextOf(entry));
         }
 
         [AvaloniaFact]
@@ -130,72 +130,72 @@ namespace CMiX.Studio.Avalonia.Tests
             var compositions = viewModel.Project.CompositionManager;
             compositions.AddItem(typeof(Composition));
             TestServiceProviderFactory.SelectMainTab(window, "Composition");
-            var row = window.GetVisualDescendants().OfType<RowComposable>().Single();
+            var entry = window.GetVisualDescendants().OfType<EntryComposable>().Single();
 
             ((Composition)compositions.ManagerData.Items[0]).PrefabService.Visibility.Value = true;
             TestServiceProviderFactory.Pump();
 
-            Assert.Equal(Brush("TextMutedBrush"), DrawnTextOf(row));
+            Assert.Equal(Brush("TextMutedBrush"), DrawnTextOf(entry));
         }
 
         private (Window Window, TextBoxEditable Name) ShowName()
         {
             var layer = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Layer));
-            var row = new Views.Controls.Composable.RowComposable { DataContext = layer };
-            var window = windows.Add(new Window { Content = row, Width = 400, Height = 60 });
+            var entry = new Views.Controls.Composable.EntryComposable { DataContext = layer };
+            var window = windows.Add(new Window { Content = entry, Width = 400, Height = 60 });
             window.Show();
             Dispatcher.UIThread.RunJobs();
-            return (window, row.GetVisualDescendants().OfType<TextBoxEditable>().First());
+            return (window, entry.GetVisualDescendants().OfType<TextBoxEditable>().First());
         }
 
-        private (RowComposable Row, AppIcon Icon, TextBoxEditable Name) ShowIcon(Action<RowComposable> set)
+        private (EntryComposable Entry, AppIcon Icon, TextBoxEditable Name) ShowIcon(Action<EntryComposable> set)
         {
             var layer = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Layer));
-            var row = new Views.Controls.Composable.RowComposable { DataContext = layer };
-            set(row);
-            windows.Add(new Window { Content = row, Width = 400, Height = 60 }).Show();
+            var entry = new Views.Controls.Composable.EntryComposable { DataContext = layer };
+            set(entry);
+            windows.Add(new Window { Content = entry, Width = 400, Height = 60 }).Show();
             Dispatcher.UIThread.RunJobs();
-            var icon = row.GetVisualDescendants().OfType<AppIcon>().Single(found => found.Name == "PART_KindIcon");
-            return (row, icon, row.GetVisualDescendants().OfType<TextBoxEditable>().First());
+            var icon = entry.GetVisualDescendants().OfType<AppIcon>().Single(found => found.Name == "PART_KindIcon");
+            return (entry, icon, entry.GetVisualDescendants().OfType<TextBoxEditable>().First());
         }
 
         [AvaloniaFact]
-        public void Show_ARowWithoutIconKey_HidesTheIconCellAndTakesNoGap()
+        public void Show_AnEntryWithoutIconKey_HidesTheIconCellAndTakesNoGap()
         {
-            var (row, icon, name) = ShowIcon(_ => { });
+            var (entry, icon, name) = ShowIcon(_ => { });
 
             Assert.False(icon.IsEffectivelyVisible);
-            Assert.Equal(0, name.TranslatePoint(new Point(0, 0), row)!.Value.X);
+            Assert.Equal(0, name.TranslatePoint(new Point(0, 0), entry)!.Value.X);
         }
 
-        // The icon has the cell of a tree row: IconCellMargin on each side.
+        // The icon has the cell of a tree entry: IconCellMargin on each side.
         [AvaloniaFact]
-        public void Show_ARowWithIconKey_ShowsTheKeyAndTheBrushInTheIconCellBeforeTheName()
+        public void Show_AnEntryWithIconKey_ShowsTheKeyAndTheBrushInTheIconCellBeforeTheName()
         {
             var brush = new SolidColorBrush(Colors.Orange);
-            var (row, icon, name) = ShowIcon(set => { set.IconKey = "LayerScene"; set.IconBrush = brush; });
+            var (entry, icon, name) = ShowIcon(set => { set.IconKey = "LayerScene"; set.IconBrush = brush; });
 
             Assert.True(icon.IsVisible);
             Assert.Equal("LayerScene", icon.IconKey);
             Assert.Same(brush, icon.Foreground);
             var cell = (Thickness)Application.Current!.FindResource("IconCellMargin")!;
-            Assert.Equal(cell.Left, icon.TranslatePoint(new Point(0, 0), row)!.Value.X, 3);
-            Assert.Equal(icon.TranslatePoint(new Point(icon.Bounds.Width, 0), row)!.Value.X + cell.Right, name.TranslatePoint(new Point(0, 0), row)!.Value.X, 3);
+            Assert.Equal(cell.Left, icon.TranslatePoint(new Point(0, 0), entry)!.Value.X, 3);
+            Assert.Equal(icon.TranslatePoint(new Point(icon.Bounds.Width, 0), entry)!.Value.X + cell.Right, name.TranslatePoint(new Point(0, 0), entry)!.Value.X, 3);
         }
 
         [AvaloniaFact]
         public void Press_OnAToggle_DoesNotStartTheDrag()
         {
-            var (row, _, name) = ShowIcon(_ => { });
-            var window = (Window)TopLevel.GetTopLevel(row)!;
-            var toggle = row.GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.IsEffectivelyVisible);
+            var (entry, _, name) = ShowIcon(_ => { });
+            var window = (Window)TopLevel.GetTopLevel(entry)!;
+            var toggle = entry.GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.IsEffectivelyVisible);
 
             window.MouseDown(toggle.TranslatePoint(new Point(toggle.Bounds.Width / 2, toggle.Bounds.Height / 2), window)!.Value, MouseButton.Left);
-            Assert.False(row.DragHandleIsPressed);
+            Assert.False(entry.DragHandleIsPressed);
 
             window.MouseUp(toggle.TranslatePoint(new Point(toggle.Bounds.Width / 2, toggle.Bounds.Height / 2), window)!.Value, MouseButton.Left);
             window.MouseDown(name.TranslatePoint(new Point(name.Bounds.Width - 2, name.Bounds.Height / 2), window)!.Value, MouseButton.Left);
-            Assert.True(row.DragHandleIsPressed);
+            Assert.True(entry.DragHandleIsPressed);
         }
 
         private static bool IsRenaming(TextBoxEditable name) => name.GetVisualDescendants().OfType<TextBox>().Any(input => input.IsVisible);
@@ -238,25 +238,25 @@ namespace CMiX.Studio.Avalonia.Tests
             public Window Window { get; init; } = null!;
             public PrefabManager Layers { get; init; } = null!;
             public ListBox List { get; init; } = null!;
-            public List<RowComposable> Rows { get; init; } = null!;
+            public List<EntryComposable> Entries { get; init; } = null!;
             public UndoManager Undo { get; init; } = null!;
 
             public int UndoSteps => UndoCounts.StepsOf(Undo);
 
-            public bool AMenuIsOpen => Rows.Any(row => row.ContextMenu?.IsOpen == true);
+            public bool AMenuIsOpen => Entries.Any(entry => entry.ContextMenu?.IsOpen == true);
 
-            public void RightDown(int row)
+            public void RightDown(int entry)
             {
-                var point = Window.CenterOf(Rows[row]);
+                var point = Window.CenterOf(Entries[entry]);
                 Window.MouseMove(point);
                 Dispatcher.UIThread.RunJobs();
                 Window.MouseDown(point, MouseButton.Right);
                 Dispatcher.UIThread.RunJobs();
             }
 
-            public void RightUp(int row)
+            public void RightUp(int entry)
             {
-                Window.MouseUp(Window.CenterOf(Rows[row]), MouseButton.Right);
+                Window.MouseUp(Window.CenterOf(Entries[entry]), MouseButton.Right);
                 Dispatcher.UIThread.RunJobs();
             }
         }
@@ -282,13 +282,13 @@ namespace CMiX.Studio.Avalonia.Tests
                 Window = window,
                 Layers = layers,
                 List = view.GetVisualDescendants().OfType<ListBox>().First(),
-                Rows = view.GetVisualDescendants().OfType<RowComposable>().ToList(),
+                Entries = view.GetVisualDescendants().OfType<EntryComposable>().ToList(),
                 Undo = undo
             };
         }
 
         [AvaloniaFact]
-        public void RightClick_AnUnselectedRow_SelectsItAndOpensTheMenuOnThePress()
+        public void RightClick_AnUnselectedEntry_SelectsItAndOpensTheMenuOnThePress()
         {
             var screen = ShowForRightClick();
             Assert.Equal(2, screen.Layers.ManagerData.SelectedIndex);
@@ -297,16 +297,16 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(0, screen.Layers.ManagerData.SelectedIndex);
             Assert.Equal(0, screen.List.SelectedIndex);
-            Assert.True(screen.Rows[0].ContextMenu!.IsOpen);
+            Assert.True(screen.Entries[0].ContextMenu!.IsOpen);
 
             screen.RightUp(0);
 
-            Assert.True(screen.Rows[0].ContextMenu!.IsOpen);
+            Assert.True(screen.Entries[0].ContextMenu!.IsOpen);
             Assert.Equal(0, screen.Layers.ManagerData.SelectedIndex);
         }
 
         [AvaloniaFact]
-        public void RightClick_AnUnselectedRow_IsOneUndoStepLikeALeftClick()
+        public void RightClick_AnUnselectedEntry_IsOneUndoStepLikeALeftClick()
         {
             var screen = ShowForRightClick();
 
@@ -317,7 +317,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void RightClick_TheSelectedRow_KeepsTheSelectionAndAddsNoUndoStep()
+        public void RightClick_TheSelectedEntry_KeepsTheSelectionAndAddsNoUndoStep()
         {
             var screen = ShowForRightClick();
 
@@ -326,10 +326,10 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(2, screen.Layers.ManagerData.SelectedIndex);
             Assert.Equal(0, screen.UndoSteps);
-            Assert.True(screen.Rows[2].ContextMenu!.IsOpen);
+            Assert.True(screen.Entries[2].ContextMenu!.IsOpen);
         }
 
-        private (PrefabManager Manager, List<RowComposable> Rows, Window Window) ShowRows(int layerCount = 3)
+        private (PrefabManager Manager, List<EntryComposable> Entries, Window Window) ShowEntries(int layerCount = 3)
         {
             var provider = TestServiceProviderFactory.Create();
             var compositions = provider.GetRequiredService<PrefabManager>();
@@ -343,36 +343,36 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Show();
             Dispatcher.UIThread.RunJobs();
 
-            return (manager, view.GetVisualDescendants().OfType<RowComposable>().ToList(), window);
+            return (manager, view.GetVisualDescendants().OfType<EntryComposable>().ToList(), window);
         }
 
-        private static MenuItem Row(RowComposable item, string header) =>
-            item.ContextMenu!.Items.OfType<MenuItem>().Single(row => Equals(row.Header, header));
+        private static MenuItem Entry(EntryComposable item, string header) =>
+            item.ContextMenu!.Items.OfType<MenuItem>().Single(entry => Equals(entry.Header, header));
 
-        // The right click of a user raises ContextRequested on the row.
-        private static void OpenMenu(RowComposable item)
+        // The right click of a user raises ContextRequested on the entry.
+        private static void OpenMenu(EntryComposable item)
         {
             item.RaiseEvent(new ContextRequestedEventArgs { Source = item });
             Dispatcher.UIThread.RunJobs();
         }
 
-        private static void Click(RowComposable item, string header)
+        private static void Click(EntryComposable item, string header)
         {
             OpenMenu(item);
-            Row(item, header).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Entry(item, header).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             Dispatcher.UIThread.RunJobs();
         }
 
         [AvaloniaFact]
-        public void Menu_OfAnItem_HasItsNameAsTitleAndListsTheRows()
+        public void Menu_OfAnItem_HasItsNameAsTitleAndListsTheEntries()
         {
-            var (manager, rows, _) = ShowRows(1);
+            var (manager, entries, _) = ShowEntries(1);
             var name = ((Layer)manager.ManagerData.Items[0]).PrefabService.Name.Value;
 
-            OpenMenu(rows[0]);
-            var headers = rows[0].ContextMenu!.Items.OfType<MenuItem>().Select(row => row.Header).ToList();
+            OpenMenu(entries[0]);
+            var headers = entries[0].ContextMenu!.Items.OfType<MenuItem>().Select(entry => entry.Header).ToList();
 
-            Assert.Equal(name, PopupTitle.GetText(rows[0].ContextMenu!));
+            Assert.Equal(name, PopupTitle.GetText(entries[0].ContextMenu!));
             Assert.Equal(
                 new object[] { "Duplicate", "Rename", "-", "Move Up", "Move Down", "Move To Top", "Move To Bottom", "-", "Delete" },
                 headers);
@@ -381,46 +381,46 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Open_TheMenu_UsesTheSharedPopupTheme()
         {
-            var (_, rows, _) = ShowRows(1);
+            var (_, entries, _) = ShowEntries(1);
 
-            OpenMenu(rows[0]);
+            OpenMenu(entries[0]);
 
-            MenuLook.AssertHasTheCMiXLook(rows[0].ContextMenu!);
+            MenuLook.AssertHasTheCMiXLook(entries[0].ContextMenu!);
         }
 
         [AvaloniaFact]
         public void Rename_AnItem_ChangesTheTitleOfTheMenu()
         {
-            var (manager, rows, _) = ShowRows(1);
+            var (manager, entries, _) = ShowEntries(1);
             ((Layer)manager.ManagerData.Items[0]).PrefabService.Name.Value = "Hero";
 
-            OpenMenu(rows[0]);
+            OpenMenu(entries[0]);
 
-            Assert.Equal("Hero", PopupTitle.GetText(rows[0].ContextMenu!));
+            Assert.Equal("Hero", PopupTitle.GetText(entries[0].ContextMenu!));
         }
 
         [AvaloniaFact]
-        public void Open_TheMenu_PutsDuplicateThenTheRowUsedLastUnderThePointer()
+        public void Open_TheMenu_PutsDuplicateThenTheEntryUsedLastUnderThePointer()
         {
-            var (_, rows, _) = ShowRows();
-            OpenMenu(rows[0]);
-            Assert.True(MenuAnchor.GetIsAnchor(Row(rows[0], "Duplicate")));
+            var (_, entries, _) = ShowEntries();
+            OpenMenu(entries[0]);
+            Assert.True(MenuAnchor.GetIsAnchor(Entry(entries[0], "Duplicate")));
 
-            Click(rows[0], "Move To Bottom");
-            OpenMenu(rows[1]);
+            Click(entries[0], "Move To Bottom");
+            OpenMenu(entries[1]);
 
-            Assert.True(MenuAnchor.GetIsAnchor(Row(rows[1], "Move To Bottom")));
-            Assert.False(MenuAnchor.GetIsAnchor(Row(rows[1], "Duplicate")));
+            Assert.True(MenuAnchor.GetIsAnchor(Entry(entries[1], "Move To Bottom")));
+            Assert.False(MenuAnchor.GetIsAnchor(Entry(entries[1], "Duplicate")));
         }
 
         [AvaloniaFact]
-        public void Duplicate_OnARowThatIsNotSelected_CopiesThatRow()
+        public void Duplicate_OnAnEntryThatIsNotSelected_CopiesThatEntry()
         {
-            var (manager, rows, _) = ShowRows();
+            var (manager, entries, _) = ShowEntries();
             var first = manager.ManagerData.Items[0];
             manager.SelectAt(2);
 
-            Click(rows[0], "Duplicate");
+            Click(entries[0], "Duplicate");
 
             Assert.Equal(4, manager.ManagerData.Items.Count);
             Assert.Same(first, manager.ManagerData.Items[0]);
@@ -428,45 +428,45 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Remove_OnARow_RemovesThatRow()
+        public void Remove_OnAnEntry_RemovesThatEntry()
         {
-            var (manager, rows, _) = ShowRows();
+            var (manager, entries, _) = ShowEntries();
             var items = manager.ManagerData.Items.ToList();
 
-            Click(rows[1], "Delete");
+            Click(entries[1], "Delete");
 
             Assert.Equal(new[] { items[0], items[2] }, manager.ManagerData.Items);
         }
 
         [AvaloniaFact]
-        public void Move_Rows_MoveTheItemAndStopAtTheEdges()
+        public void Move_Entries_MoveTheItemAndStopAtTheEdges()
         {
-            var (manager, rows, _) = ShowRows();
+            var (manager, entries, _) = ShowEntries();
             var items = manager.ManagerData.Items.ToList();
 
-            OpenMenu(rows[0]);
-            Assert.False(Row(rows[0], "Move Up").IsEnabled);
-            Assert.False(Row(rows[0], "Move To Top").IsEnabled);
-            Assert.True(Row(rows[0], "Move Down").IsEnabled);
-            rows[0].ContextMenu!.Close();
+            OpenMenu(entries[0]);
+            Assert.False(Entry(entries[0], "Move Up").IsEnabled);
+            Assert.False(Entry(entries[0], "Move To Top").IsEnabled);
+            Assert.True(Entry(entries[0], "Move Down").IsEnabled);
+            entries[0].ContextMenu!.Close();
 
-            OpenMenu(rows[2]);
-            Assert.False(Row(rows[2], "Move Down").IsEnabled);
-            Assert.False(Row(rows[2], "Move To Bottom").IsEnabled);
-            rows[2].ContextMenu!.Close();
+            OpenMenu(entries[2]);
+            Assert.False(Entry(entries[2], "Move Down").IsEnabled);
+            Assert.False(Entry(entries[2], "Move To Bottom").IsEnabled);
+            entries[2].ContextMenu!.Close();
 
-            Click(rows[0], "Move To Bottom");
+            Click(entries[0], "Move To Bottom");
             Assert.Equal(new[] { items[1], items[2], items[0] }, manager.ManagerData.Items);
         }
 
         [AvaloniaFact]
         public void Rename_FromTheMenu_StartsTheEditModeOfTheNameBox()
         {
-            var (_, rows, _) = ShowRows(1);
+            var (_, entries, _) = ShowEntries(1);
 
-            Click(rows[0], "Rename");
+            Click(entries[0], "Rename");
 
-            Assert.True(rows[0].GetVisualDescendants().OfType<TextBoxEditable>().Single().IsEditing);
+            Assert.True(entries[0].GetVisualDescendants().OfType<TextBoxEditable>().Single().IsEditing);
         }
     }
 }

@@ -31,7 +31,7 @@
                 Theme="{StaticResource ListBoxComposable}">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <Composable:RowComposable DragHandleIsPressed="{Binding $parent[ListBox].DataContext.ManagerReorder.DragHandleIsPressed, Mode=TwoWay}" />
+                        <Composable:EntryComposable DragHandleIsPressed="{Binding $parent[ListBox].DataContext.ManagerReorder.DragHandleIsPressed, Mode=TwoWay}" />
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>

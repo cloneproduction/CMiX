@@ -9,7 +9,7 @@ using CMiX.UI.Popups.Placement;
 
 namespace CMiX.UI.Popups.Frames
 {
-    // Holds a menu or a popup of rows: the popup padding, a Tab loop, and a tip that PopupAnchoring places.
+    // Holds a menu or a popup of entries: the popup padding, a Tab loop, and a tip that PopupAnchoring places.
     public class PopupFrame : ContentControl
     {
         // The room around the visible panel, for the tip of a card. The popup is this much larger than the panel on every side.

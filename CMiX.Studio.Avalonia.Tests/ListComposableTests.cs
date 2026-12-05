@@ -56,12 +56,12 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void DragHandleIsPressed_OfARow_ReachesTheManagerReorder()
+        public void DragHandleIsPressed_OfAnEntry_ReachesTheManagerReorder()
         {
             var (layers, list, _) = Show();
-            var row = list.GetVisualDescendants().OfType<RowComposable>().First();
+            var entry = list.GetVisualDescendants().OfType<EntryComposable>().First();
 
-            row.DragHandleIsPressed = true;
+            entry.DragHandleIsPressed = true;
 
             Assert.True(((IReorderTarget)layers.ManagerReorder).DragHandleIsPressed);
         }
@@ -109,7 +109,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void CtrlClick_TheSelectedRow_LeavesTheListAndTheModelInAgreement()
+        public void CtrlClick_TheSelectedEntry_LeavesTheListAndTheModelInAgreement()
         {
             var provider = TestServiceProviderFactory.Create();
             var compositions = provider.GetRequiredService<PrefabManager>();
@@ -123,8 +123,8 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Show();
             Dispatcher.UIThread.RunJobs();
             var list = view.GetVisualDescendants().OfType<ListBox>().First();
-            var selectedRow = view.GetVisualDescendants().OfType<RowComposable>().ElementAt(2);
-            var point = selectedRow.TranslatePoint(new Point(selectedRow.Bounds.Width / 2, selectedRow.Bounds.Height / 2), window)!.Value;
+            var selectedEntry = view.GetVisualDescendants().OfType<EntryComposable>().ElementAt(2);
+            var point = selectedEntry.TranslatePoint(new Point(selectedEntry.Bounds.Width / 2, selectedEntry.Bounds.Height / 2), window)!.Value;
 
             window.MouseMove(point);
             Dispatcher.UIThread.RunJobs();

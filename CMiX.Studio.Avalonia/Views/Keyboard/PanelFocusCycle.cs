@@ -46,7 +46,7 @@ namespace CMiX.Studio.Avalonia.Views.Keyboard
         public IRelayCommand FocusPanel3Command { get; }
         public IRelayCommand FocusPanel4Command { get; }
 
-        // The focus goes to the cursor row of the tree, in the panel that shows the tree (see ProjectTree.FocusTree).
+        // The focus goes to the cursor entry of the tree, in the panel that shows the tree (see ProjectTree.FocusTree).
         public IRelayCommand FocusTreeCommand { get; }
 
         // The main window calls this once. The cycle then records the focused control of each panel, and Escape goes back to the tree.
@@ -69,7 +69,7 @@ namespace CMiX.Studio.Avalonia.Views.Keyboard
         private void OnKeyDownTunnel(object? sender, KeyEventArgs e) =>
             escapeToTree = e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None && !e.Handled && CanGoBackToTree();
 
-        // Escape that no control handled puts the focus on the cursor row of the tree. Escape backs out one level only: a text box,
+        // Escape that no control handled puts the focus on the cursor entry of the tree. Escape backs out one level only: a text box,
         // a popup, a drag and the tree itself keep their Escape.
         private void OnKeyDownBubble(object? sender, KeyEventArgs e)
         {
@@ -157,7 +157,7 @@ namespace CMiX.Studio.Avalonia.Views.Keyboard
             FocusFirst(panel);
         }
 
-        // The first control of the content of the panel, else of its bar. In a panel of the tree, the focus then goes to the cursor row.
+        // The first control of the content of the panel, else of its bar. In a panel of the tree, the focus then goes to the cursor entry.
         private void FocusFirst(PanelSide panel)
         {
             Visual content = panel.FindControl<ContentControl>("content") is { } found ? found : panel;

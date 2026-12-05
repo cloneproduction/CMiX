@@ -6,7 +6,7 @@ using Avalonia.Input;
 namespace CMiX.UI.Controls.Pickers
 {
     // The keys of a ListGroupedSearch. Right and Left open and close a header, Left with no text and Escape leave the list.
-    // Right opens the card of a group row that opens beside. While the card is open, Up, Down, Enter, Left and Escape act on the card.
+    // Right opens the card of a group entry that opens beside. While the card is open, Up, Down, Enter, Left and Escape act on the card.
     // PickerKeys holds Down, Up, Home, End, Enter and Escape in a search.
     internal sealed class ListGroupedSearchKeys
     {
@@ -19,7 +19,7 @@ namespace CMiX.UI.Controls.Pickers
             this.keys = keys;
         }
 
-        // With no search field, the list has the focus and gets the keys of the rows.
+        // With no search field, the list has the focus and gets the keys of the entries.
         internal void OnListKeyDown(object? sender, KeyEventArgs e)
         {
             if (!list.ShowsSearch)
@@ -53,7 +53,7 @@ namespace CMiX.UI.Controls.Pickers
                     e.Handled = true;
                     break;
 
-                // Left with no text leaves the list as Escape does: the panel is a leaf of a tree, and Left goes back to the row.
+                // Left with no text leaves the list as Escape does: the panel is a leaf of a tree, and Left goes back to the entry.
                 case Key.Left or Key.Escape when !list.Searching:
                     list.RaiseCancelled();
                     e.Handled = true;
@@ -65,7 +65,7 @@ namespace CMiX.UI.Controls.Pickers
             }
         }
 
-        // Up and Down move in the open card, Enter picks its row, Left and Escape close it. The other keys go to the list.
+        // Up and Down move in the open card, Enter picks its entry, Left and Escape close it. The other keys go to the list.
         private void OnCardKeyDown(KeyEventArgs e)
         {
             var card = list.Card;

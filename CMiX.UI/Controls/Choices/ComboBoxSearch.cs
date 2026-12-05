@@ -15,10 +15,10 @@ using CMiX.UI.Search;
 namespace CMiX.UI.Controls.Choices
 {
     // Gives a ComboBox a search field at the top of its drop-down. The theme of the ComboBox holds the field (a TextBoxSearch named
-    // PART_ComboSearch) and shows it when IsSearchable is true. The field filters the rows by their text, in any case. Down and Up move a highlight
-    // over the rows that are left, and Enter picks the highlighted row. The highlight starts on the selected row, or on the first row that is left.
+    // PART_ComboSearch) and shows it when IsSearchable is true. The field filters the entries by their text, in any case. Down and Up move a highlight
+    // over the entries that are left, and Enter picks the highlighted entry. The highlight starts on the selected entry, or on the first entry that is left.
     // The field is empty each time the drop-down opens, and it has the focus.
-    // The rows are not virtualized, so every row exists and the filter reaches all of them. Use it for a list of some tens of rows.
+    // The entries are not virtualized, so every entry exists and the filter reaches all of them. Use it for a list of some tens of entries.
     public static class ComboBoxSearch
     {
         public const string PartName = "PART_ComboSearch";
@@ -48,7 +48,7 @@ namespace CMiX.UI.Controls.Choices
             });
         }
 
-        // The rows that the filter keeps for a text: the text of an item is its ToString, as the drop-down shows it.
+        // The entries that the filter keeps for a text: the text of an item is its ToString, as the drop-down shows it.
         public static bool Matches(object? item, string? text) =>
             SearchRules.Matches(text, item?.ToString());
 
@@ -111,26 +111,26 @@ namespace CMiX.UI.Controls.Choices
                     Filter();
             }
 
-            // The rows that show, as indexes of the items.
+            // The entries that show, as indexes of the items.
             private List<int> Visible() =>
                 Enumerable.Range(0, comboBox.ItemCount).Where(IsShown).ToList();
 
-            // A row that does not match is hidden. The rows are in the order of the items. The highlight goes to the first row that is left,
-            // or to the selected row when the field is empty and the row shows.
+            // An entry that does not match is hidden. The entries are in the order of the items. The highlight goes to the first entry that is left,
+            // or to the selected entry when the field is empty and the entry shows.
             private void Filter()
             {
                 var text = box?.Text;
                 for (var index = 0; index < comboBox.ItemCount; index++)
                 {
-                    if (comboBox.ContainerFromIndex(index) is Control row)
-                        row.IsVisible = Matches(comboBox.Items[index], text);
+                    if (comboBox.ContainerFromIndex(index) is Control entry)
+                        entry.IsVisible = Matches(comboBox.Items[index], text);
                 }
 
                 var visible = Visible();
                 Highlight(string.IsNullOrEmpty(text) && visible.Contains(comboBox.SelectedIndex) ? comboBox.SelectedIndex : visible.FirstOrDefault(-1));
             }
 
-            // Marks one row as the highlighted row. -1 marks none.
+            // Marks one entry as the highlighted entry. -1 marks none.
             private void Highlight(int index)
             {
                 for (var i = 0; i < comboBox.ItemCount; i++)
@@ -151,7 +151,7 @@ namespace CMiX.UI.Controls.Choices
 
             bool IPickerEntries.IsUsable(int index) => IsShown(index);
 
-            // A hidden row is never highlighted.
+            // A hidden entry is never highlighted.
             void IPickerEntries.Highlight(int index)
             {
                 if (IsShown(index))
@@ -164,7 +164,7 @@ namespace CMiX.UI.Controls.Choices
                     box.Text = string.Empty;
             }
 
-            // Enter picks the highlighted row, or the first row that shows. Enter is used even when no row shows.
+            // Enter picks the highlighted entry, or the first entry that shows. Enter is used even when no entry shows.
             bool IPickerEntries.TryActivate(int index)
             {
                 var pick = IsShown(index) ? index : Visible().FirstOrDefault(-1);

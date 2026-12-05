@@ -10,7 +10,7 @@
     d:DesignWidth="400">
 
     <Modulation:UserControlModulatable.Resources>
-        <!-- A menu row bound to a ModulatorOutputChoice. -->
+        <!-- A menu entry bound to a ModulatorOutputChoice. -->
         <ControlTheme x:Key="MenuItemModulatorOutput" TargetType="MenuItem" BasedOn="{StaticResource MenuItemContext}">
             <Setter Property="Header" Value="{Binding Label}" />
             <Setter Property="IsChecked" Value="{Binding IsAssigned}" />
@@ -49,7 +49,7 @@
         <Button.Flyout>
             <MenuFlyout
                 ItemContainerTheme="{StaticResource MenuItemModulatorOutput}"
-                ItemsSource="{Binding #buttonModulatorAssign.Rows.Items}"
+                ItemsSource="{Binding #buttonModulatorAssign.Menu.Items}"
                 ui:PopupAnchoring.Place="UnderButton"
                 ui:PopupTip.Shows="True"
                 ui:PopupTitle.Text="Assign Modulator" />

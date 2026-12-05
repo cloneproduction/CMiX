@@ -107,8 +107,8 @@
         </Setter>
     </ControlTheme>
 
-    <!-- The row of ListBoxEditable: transparent, EntryHoverBrush under the pointer, SurfaceSelectedBrush when selected.
-         The text has the colors of a row of the tree: TextQuietBrush, ForegroundBrush under the pointer, ActiveForegroundBrush when selected.
+    <!-- The entry of ListBoxEditable: transparent, EntryHoverBrush under the pointer, SurfaceSelectedBrush when selected.
+         The text has the colors of an entry of the tree: TextQuietBrush, ForegroundBrush under the pointer, ActiveForegroundBrush when selected.
          The colors are on the item, so a theme that replaces the template (ListBoxItemComposable) keeps them. -->
     <ControlTheme x:Key="ListBoxItemBasic" TargetType="ListBoxItem">
         <Setter Property="Background" Value="Transparent" />
@@ -146,7 +146,7 @@
         </Style>
     </ControlTheme>
 
-    <!-- A row of one control height, with the surfaces of a tree row. The space between the rows is the token SpacingItem. -->
+    <!-- An entry of one control height, with the surfaces of a tree entry. The space between the entries is the token SpacingItem. -->
     <ControlTheme x:Key="{x:Type ListBoxItem}" BasedOn="{StaticResource Entry}" TargetType="ListBoxItem">
         <Setter Property="ui:PopupPressDrag.IsEntry" Value="True" />
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
@@ -163,7 +163,7 @@
                     Background="{TemplateBinding Background}"
                     ClipToBounds="True"
                     CornerRadius="{TemplateBinding CornerRadius}">
-                    <!-- A TextBlock in the row has the text colours of the row. These styles are nearer than the TextBlock style, so they win. -->
+                    <!-- A TextBlock in the entry has the text colours of the entry. These styles are nearer than the TextBlock style, so they win. -->
                     <Border.Styles>
                         <Style Selector="TextBlock">
                             <Setter Property="Foreground" Value="{DynamicResource TextQuietBrush}" />
@@ -187,7 +187,7 @@
         <Style Selector="^ /template/ Border#root">
             <Setter Property="TextElement.Foreground" Value="{DynamicResource TextQuietBrush}" />
         </Style>
-        <!-- A row of a list keeps its full opacity when it is disabled. -->
+        <!-- An entry of a list keeps its full opacity when it is disabled. -->
         <Style Selector="^:disabled /template/ Border#root">
             <Setter Property="Opacity" Value="1" />
         </Style>

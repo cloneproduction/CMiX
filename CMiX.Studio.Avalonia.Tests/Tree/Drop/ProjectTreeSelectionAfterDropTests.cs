@@ -39,7 +39,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
         }
 
         [Fact]
-        public async Task Drop_AnItem_OpensTheRowsThatHoldIt()
+        public async Task Drop_AnItem_OpensTheEntriesThatHoldIt()
         {
             var scene = CreateScene();
             var node = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0];

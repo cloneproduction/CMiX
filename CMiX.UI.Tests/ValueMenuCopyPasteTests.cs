@@ -45,12 +45,12 @@ namespace CMiX.UI.Tests
         private static DragValue Drag(double value = 0, string caption = "Position X") =>
             Show(new DragValue { Caption = caption, Value = value, Minimum = 0, Maximum = 10, ResetCommand = new RelayCommand(() => { }) });
 
-        private static MenuItem Row(Control editor, string header) =>
+        private static MenuItem Entry(Control editor, string header) =>
             editor.ContextMenu!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, header));
 
-        private static void Click(MenuItem row)
+        private static void Click(MenuItem entry)
         {
-            row.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            entry.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             Dispatcher.UIThread.RunJobs();
         }
 
@@ -63,8 +63,8 @@ namespace CMiX.UI.Tests
             ValueMenu.SetClipboard(TopLevel.GetTopLevel(source)!, clipboard);
             ValueMenu.SetClipboard(TopLevel.GetTopLevel(target)!, clipboard);
 
-            Click(Row(source, "Copy"));
-            Click(Row(target, "Paste"));
+            Click(Entry(source, "Copy"));
+            Click(Entry(target, "Paste"));
 
             Assert.Equal(2.5, target.Value);
         }

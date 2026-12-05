@@ -14,14 +14,14 @@ using Project = CMiX.Core.Compositing.Project;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
 {
-    // A row knows what it holds, by kind, so a collapsed row can tell the user.
+    // An entry knows what it holds, by kind, so a collapsed entry can tell the user.
     public class ProjectTreeKindCountsTests
     {
         // A composition with two layers. The first layer has two entities, one filter and three modifiers.
         private static Scene CreateScene() => TreeFixtures.CreateScene([2], scene => AddKinds(scene.Layer));
 
         [Fact]
-        public void KindCounts_ALayer_CountsItsItemsByKindInTheOrderOfItsRows()
+        public void KindCounts_ALayer_CountsItsItemsByKindInTheOrderOfItsEntries()
         {
             var scene = CreateScene();
 
@@ -50,7 +50,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
         }
 
         [Fact]
-        public void KindCounts_AnEmptyRow_IsEmpty()
+        public void KindCounts_AnEmptyEntry_IsEmpty()
         {
             var scene = CreateScene();
             var secondLayer = scene.CompositionNode.Children[0].Children[1];
@@ -79,7 +79,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
         }
 
         [Fact]
-        public void ShowCounts_ARow_IsTrueOnlyWhenCollapsedAndNotEmpty()
+        public void ShowCounts_AnEntry_IsTrueOnlyWhenCollapsedAndNotEmpty()
         {
             var scene = CreateScene();
             var changes = new List<string?>();

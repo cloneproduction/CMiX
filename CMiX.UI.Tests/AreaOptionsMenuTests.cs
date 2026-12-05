@@ -20,7 +20,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The Area menu of an edge and of an area: a right press on an edge opens it, its words follow the direction, and each row changes the tree.
+    // The Area menu of an edge and of an area: a right press on an edge opens it, its words follow the direction, and each entry changes the tree.
     public class AreaOptionsMenuTests
     {
         private const double TreeRatio = 0.3;
@@ -152,28 +152,28 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_AHorizontalSplit_ShowsTheRowsWithJoinLeftAndRight()
+        public void Open_AHorizontalSplit_ShowsTheEntriesWithJoinLeftAndRight()
         {
             using var areas = Show();
 
             var menu = Open(areas, areas.Root);
-            var rows = menu.ItemsSource!.OfType<MenuItem>().ToList();
+            var entries = menu.ItemsSource!.OfType<MenuItem>().ToList();
 
             Assert.Equal(AreaOptionsMenu.Title, PopupTitle.GetText(menu));
             Assert.Equal(new object?[] { "Vertical Split", "Horizontal Split", "-", "Join Right", "Join Left", "Swap Areas" },
-                rows.Select(row => row.Header));
+                entries.Select(entry => entry.Header));
             Assert.Equal(new[] { "area.split-vertical", "area.split-horizontal", "area.join-first", "area.join-second", "area.swap" },
-                rows.Select(MenuAnchor.GetId).OfType<string>());
+                entries.Select(MenuAnchor.GetId).OfType<string>());
             Assert.Equal("Join Right", MenuEntries.ById(menu.ItemsSource!,AreaOptionsMenu.JoinFirstId).Header);
             Assert.Equal("Join Left", MenuEntries.ById(menu.ItemsSource!,AreaOptionsMenu.JoinSecondId).Header);
             Assert.True(MenuAnchor.GetIsAnchor(MenuEntries.ById(menu.ItemsSource!,AreaOptionsMenu.SplitVerticalId)));
         }
 
-        private static string?[] IconKeysOf(System.Collections.IEnumerable rows) =>
-            rows.OfType<MenuItem>().Where(row => MenuAnchor.GetId(row) != null).Select(row => (row.Icon as AppIcon)?.IconKey).ToArray();
+        private static string?[] IconKeysOf(System.Collections.IEnumerable entries) =>
+            entries.OfType<MenuItem>().Where(entry => MenuAnchor.GetId(entry) != null).Select(entry => (entry.Icon as AppIcon)?.IconKey).ToArray();
 
         [AvaloniaFact]
-        public void Open_AHorizontalSplit_GivesEveryRowItsIcon()
+        public void Open_AHorizontalSplit_GivesEveryEntryItsIcon()
         {
             using var areas = Show();
 
@@ -193,7 +193,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void BuildForArea_AnArea_GivesEveryRowItsIcon()
+        public void BuildForArea_AnArea_GivesEveryEntryItsIcon()
         {
             using var areas = Show();
 
@@ -313,7 +313,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void SwapAreas_Clicked_KeepsTheRowUsedLastOfTheValueMenu()
+        public void SwapAreas_Clicked_KeepsTheEntryUsedLastOfTheValueMenu()
         {
             using var areas = Show();
             MenuAnchor.SetLastUsed(areas.Window, "value", "value.reset");
@@ -336,7 +336,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_TheMenuOfAnEdge_MarksTheJoinEntriesAsRowsThatReplaceData()
+        public void Open_TheMenuOfAnEdge_MarksTheJoinEntriesAsEntriesThatReplaceData()
         {
             using var areas = Show();
 
@@ -351,22 +351,22 @@ namespace CMiX.UI.Tests
             AreaOptionsMenu.BuildForArea(areas.Panel, leaf, areas.Panel.HostOf(leaf)!);
 
         [AvaloniaFact]
-        public void BuildForArea_AnArea_ShowsTheRowsOfTheArea()
+        public void BuildForArea_AnArea_ShowsTheEntriesOfTheArea()
         {
             using var areas = Show();
 
             var menu = OpenArea(areas, areas.Inspector);
-            var rows = menu.ItemsSource!.OfType<MenuItem>().ToList();
+            var entries = menu.ItemsSource!.OfType<MenuItem>().ToList();
 
             Assert.Equal(AreaOptionsMenu.Title, PopupTitle.GetText(menu));
             Assert.Equal(new object?[] { "Vertical Split", "Horizontal Split", "-", "Toggle Maximize Area", "Close Area" },
-                rows.Select(row => row.Header));
+                entries.Select(entry => entry.Header));
             Assert.Equal(new[] { "area.split-vertical", "area.split-horizontal", "area.maximize", "area.close" },
-                rows.Select(MenuAnchor.GetId).OfType<string>());
+                entries.Select(MenuAnchor.GetId).OfType<string>());
         }
 
         [AvaloniaFact]
-        public void BuildForArea_WithAMaximizeGesture_ShowsTheGestureOnTheMaximizeRow()
+        public void BuildForArea_WithAMaximizeGesture_ShowsTheGestureOnTheMaximizeEntry()
         {
             using var areas = Show();
             var gesture = new KeyGesture(Key.Space, KeyModifiers.Control);
@@ -483,23 +483,23 @@ namespace CMiX.UI.Tests
             Assert.Same(leaf, split.First);
         }
 
-        private static void Click(MenuItem row)
+        private static void Click(MenuItem entry)
         {
-            row.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            entry.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             Dispatcher.UIThread.RunJobs();
         }
 
         [AvaloniaFact]
-        public void AreaEntries_AnArea_ReturnsTheRowsWithTheirIds()
+        public void AreaEntries_AnArea_ReturnsTheEntriesWithTheirIds()
         {
             using var areas = Show();
 
-            var rows = AreaOptionsMenu.AreaEntries(areas.Panel, areas.Inspector);
+            var entries = AreaOptionsMenu.AreaEntries(areas.Panel, areas.Inspector);
 
             Assert.Equal(new object?[] { "Vertical Split", "Horizontal Split", "-", "Toggle Maximize Area", "Close Area" },
-                rows.Select(row => row.Header));
+                entries.Select(entry => entry.Header));
             Assert.Equal(new string?[] { "area.split-vertical", "area.split-horizontal", null, "area.maximize", "area.close" },
-                rows.Select(MenuAnchor.GetId));
+                entries.Select(MenuAnchor.GetId));
         }
 
         [AvaloniaFact]
@@ -556,10 +556,10 @@ namespace CMiX.UI.Tests
             var panel = new PanelAreas { Tree = tree };
             var window = TestWindow.Show(panel, WindowHeight, WindowHeight);
             TestWindow.Render();
-            var rows = AreaOptionsMenu.AreaEntries(panel, leaf);
+            var entries = AreaOptionsMenu.AreaEntries(panel, leaf);
 
-            Assert.False(MenuEntries.ById(rows, AreaOptionsMenu.CloseId).IsEnabled);
-            Click(MenuEntries.ById(rows, AreaOptionsMenu.SplitHorizontalId));
+            Assert.False(MenuEntries.ById(entries, AreaOptionsMenu.CloseId).IsEnabled);
+            Click(MenuEntries.ById(entries, AreaOptionsMenu.SplitHorizontalId));
             Place(window, panel.HostOf(leaf)!);
 
             var split = Assert.IsType<AreaSplit>(tree.Root);

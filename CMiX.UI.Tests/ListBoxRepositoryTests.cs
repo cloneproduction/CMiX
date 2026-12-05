@@ -16,19 +16,19 @@ namespace CMiX.UI.Tests
     // ListBoxRepository is a list with a delete button, an add area and the detail of the selected item.
     public class ListBoxRepositoryTests
     {
-        private sealed class Row
+        private sealed class Entry
         {
-            public Row(string name) { Name = name; }
+            public Entry(string name) { Name = name; }
             public string Name { get; }
         }
 
-        private static (Window window, ListBoxRepository detail, ObservableCollection<Row> rows) Show(Action<ListBoxRepository>? configure = null)
+        private static (Window window, ListBoxRepository detail, ObservableCollection<Entry> entries) Show(Action<ListBoxRepository>? configure = null)
         {
-            var rows = new ObservableCollection<Row> { new("one"), new("two") };
-            var detail = new ListBoxRepository { ItemsSource = rows };
-            detail.DataTemplates.Add(new FuncDataTemplate<Row>((row, _) => new TextBlock { Text = "row " + row.Name }));
+            var entries = new ObservableCollection<Entry> { new("one"), new("two") };
+            var detail = new ListBoxRepository { ItemsSource = entries };
+            detail.DataTemplates.Add(new FuncDataTemplate<Entry>((entry, _) => new TextBlock { Text = "entry " + entry.Name }));
             configure?.Invoke(detail);
-            return (TestWindow.Show(detail, 400, 600), detail, rows);
+            return (TestWindow.Show(detail, 400, 600), detail, entries);
         }
 
         private static ListBoxCMiX ListOf(ListBoxRepository detail) => detail.GetVisualDescendants().OfType<ListBoxCMiX>().Single();
@@ -44,13 +44,13 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void ContainerPrepared_IsRaisedForEachRow_WithTheItemAsDataContext()
+        public void ContainerPrepared_IsRaisedForEachEntry_WithTheItemAsDataContext()
         {
             var prepared = new List<object?>();
 
-            var (_, _, rows) = Show(detail => detail.ContainerPrepared += (_, e) => prepared.Add(e.Container.DataContext));
+            var (_, _, entries) = Show(detail => detail.ContainerPrepared += (_, e) => prepared.Add(e.Container.DataContext));
 
-            Assert.Equal(rows.Cast<object?>(), prepared);
+            Assert.Equal(entries.Cast<object?>(), prepared);
         }
 
         [AvaloniaFact]
@@ -60,22 +60,22 @@ namespace CMiX.UI.Tests
 
             var texts = detail.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).ToList();
 
-            Assert.Contains("row one", texts);
-            Assert.Contains("row two", texts);
+            Assert.Contains("entry one", texts);
+            Assert.Contains("entry two", texts);
         }
 
         [AvaloniaFact]
-        public void ThePickOfARow_IsWrittenToSelectedItem_AndBack()
+        public void ThePickOfAnEntry_IsWrittenToSelectedItem_AndBack()
         {
-            var (_, detail, rows) = Show();
+            var (_, detail, entries) = Show();
 
-            ListOf(detail).SelectedItem = rows[1];
+            ListOf(detail).SelectedItem = entries[1];
             Dispatcher.UIThread.RunJobs();
-            Assert.Same(rows[1], detail.SelectedItem);
+            Assert.Same(entries[1], detail.SelectedItem);
 
-            detail.SelectedItem = rows[0];
+            detail.SelectedItem = entries[0];
             Dispatcher.UIThread.RunJobs();
-            Assert.Same(rows[0], ListOf(detail).SelectedItem);
+            Assert.Same(entries[0], ListOf(detail).SelectedItem);
         }
 
         [AvaloniaFact]
@@ -83,16 +83,16 @@ namespace CMiX.UI.Tests
         {
             object? received = null;
             var command = new RelayCommand<object?>(p => received = p);
-            var (_, detail, rows) = Show(d => d.DeleteCommand = command);
-            detail.SelectedItem = rows[1];
+            var (_, detail, entries) = Show(d => d.DeleteCommand = command);
+            detail.SelectedItem = entries[1];
             Dispatcher.UIThread.RunJobs();
             var delete = detail.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "removeButton");
 
             Assert.Same(command, delete.Command);
-            Assert.Same(rows[1], delete.CommandParameter);
+            Assert.Same(entries[1], delete.CommandParameter);
 
             delete.Command!.Execute(delete.CommandParameter);
-            Assert.Same(rows[1], received);
+            Assert.Same(entries[1], received);
         }
 
         [AvaloniaFact]
@@ -110,9 +110,9 @@ namespace CMiX.UI.Tests
         {
             var content = new Button();
             content.Bind(ContentControl.ContentProperty, new Binding("Name"));
-            var (_, detail, rows) = Show(d => d.DetailContent = content);
+            var (_, detail, entries) = Show(d => d.DetailContent = content);
 
-            detail.SelectedItem = rows[1];
+            detail.SelectedItem = entries[1];
             Dispatcher.UIThread.RunJobs();
 
             Assert.True(content.IsEffectivelyVisible);

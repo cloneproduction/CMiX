@@ -22,7 +22,7 @@
             <Lists:ListPrefabSlot
                 MinItemCount="3"
                 ItemIconBrush="{DynamicResource CategoryEntityBrush}"
-                RowMenu="Slot"
+                EntryMenu="Slot"
                 DataContext="{Binding ModelEntityManager}"
                 ItemsSource="{Binding ControlRepository.ModelEntities}">
 

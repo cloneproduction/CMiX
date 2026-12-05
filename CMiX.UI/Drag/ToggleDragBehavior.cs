@@ -17,7 +17,7 @@ namespace CMiX.UI.Drag
     // Gives the state of the pressed toggle of a ToggleDrag.Group to each toggle of the group that the drag passes over. Install it once on a window.
     public class ToggleDragBehavior : Behavior<Control>
     {
-        // The pointer is checked at least every few pixels, so a fast move does not skip a row.
+        // The pointer is checked at least every few pixels, so a fast move does not skip an entry.
         private const double SampleStep = 6.0;
 
         private ToggleButton? first;

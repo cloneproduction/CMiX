@@ -390,7 +390,7 @@ namespace CMiX.UI.Popups.Placement
             return result with { Position = position };
         }
 
-        // A popup with no anchor opens at its placement target. A target row in a popup card gives a BesideEntry anchor the width of that card.
+        // A popup with no anchor opens at its placement target. A target entry in a popup card gives a BesideEntry anchor the width of that card.
         private PopupAnchor AnchorAtTarget(Control target)
         {
             if (place == PopupPlace.BesideEntry && CardAround(target) is { } card)
@@ -471,8 +471,8 @@ namespace CMiX.UI.Popups.Placement
             return 0;
         }
 
-        // The distance from the top of the card to the anchor row: to its middle for UnderCursor, to the top of the first row for BesideEntry.
-        // The first row of a BesideEntry card is a control with PopupPressDrag.IsEntry or a search field. The other places have no anchor row.
+        // The distance from the top of the card to the anchor entry: to its middle for UnderCursor, to the top of the first entry for BesideEntry.
+        // The first entry of a BesideEntry card is a control with PopupPressDrag.IsEntry or a search field. The other places have no anchor entry.
         private double EntryOffset(Control? content, Size card)
         {
             if (content == null || place is PopupPlace.UnderButton or PopupPlace.CenterOfWindow)
@@ -480,7 +480,7 @@ namespace CMiX.UI.Popups.Placement
 
             if (place == PopupPlace.BesideEntry)
             {
-                var first = content.GetVisualDescendants().OfType<Control>().FirstOrDefault(row => row.IsVisible && (PopupPressDrag.GetIsEntry(row) || row is TextBox));
+                var first = content.GetVisualDescendants().OfType<Control>().FirstOrDefault(entry => entry.IsVisible && (PopupPressDrag.GetIsEntry(entry) || entry is TextBox));
                 if (first?.TranslatePoint(default, content) is { } top)
                     return top.Y - Shadow.Top;
 
@@ -591,7 +591,7 @@ namespace CMiX.UI.Popups.Placement
 
         private void OnLayoutUpdated(object? sender, EventArgs e) => PlaceAgainWhenTheEntryMoved();
 
-        // The offset of the anchor row is known only after the content is arranged. A change of the offset places the popup again.
+        // The offset of the anchor entry is known only after the content is arranged. A change of the offset places the popup again.
         private void PlaceAgainWhenTheEntryMoved()
         {
             if (used is not { } request || followed == null)

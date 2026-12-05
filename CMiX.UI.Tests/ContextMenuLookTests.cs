@@ -21,13 +21,13 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The look of a menu with no theme of its own: the card, the separator row,
-    // the rows (shortcut, arrow, danger, disabled), the row of the arrow keys, the submenu and the inset.
+    // The look of a menu with no theme of its own: the card, the separator entry,
+    // the entries (shortcut, arrow, danger, disabled), the entry of the arrow keys, the submenu and the inset.
     public class ContextMenuLookTests
     {
         private static ContextMenu NewMenu(params object[] items) => new() { ItemsSource = items };
 
-        // Opens a menu with the rows on a small border.
+        // Opens a menu with the entries on a small border.
         private static ContextMenu Open(params object[] items)
         {
             var menu = NewMenu(items);
@@ -38,8 +38,8 @@ namespace CMiX.UI.Tests
             return menu;
         }
 
-        // A menu with a separator, rows with and without a shortcut, a submenu and a danger row.
-        private static (ContextMenu Menu, Dictionary<string, MenuItem> Rows) OpenFull()
+        // A menu with a separator, entries with and without a shortcut, a submenu and a danger entry.
+        private static (ContextMenu Menu, Dictionary<string, MenuItem> Entries) OpenFull()
         {
             var add = new MenuItem { Header = "Add", InputGesture = new KeyGesture(Key.A, KeyModifiers.Shift) };
             add.Classes.Add("opens");
@@ -54,28 +54,28 @@ namespace CMiX.UI.Tests
                 submenu,
                 danger);
 
-            var rows = menu.Items.OfType<MenuItem>().Where(item => item.Header is string header && header != "-")
+            var entries = menu.Items.OfType<MenuItem>().Where(item => item.Header is string header && header != "-")
                 .ToDictionary(item => (string)item.Header!);
-            return (menu, rows);
+            return (menu, entries);
         }
 
-        private static IBrush? FillOf(MenuItem row) => Parts.Find<Border>(row, "root").Background;
+        private static IBrush? FillOf(MenuItem entry) => Parts.Find<Border>(entry, "root").Background;
 
-        // The hover band of a row is white with alpha: the eye sees it over the card of the popup.
+        // The hover band of an entry is white with alpha: the eye sees it over the card of the popup.
         private static Color OverTheCard(Color band) =>
             ColorMix.Over(Color.FromRgb(band.R, band.G, band.B), Tokens.Get<Color>("SurfacePopup"), band.A / 255.0);
 
-        private static bool HasHoverFill(MenuItem row) =>
-            FillOf(row) is ISolidColorBrush brush && brush.Color == Tokens.Color("EntryHoverBrush");
+        private static bool HasHoverFill(MenuItem entry) =>
+            FillOf(entry) is ISolidColorBrush brush && brush.Color == Tokens.Color("EntryHoverBrush");
 
-        private static TextBlock GestureOf(MenuItem row) => Parts.Find<TextBlock>(row, "PART_InputGestureText");
+        private static TextBlock GestureOf(MenuItem entry) => Parts.Find<TextBlock>(entry, "PART_InputGestureText");
 
-        private static Color ShortcutOf(MenuItem row) => ((ISolidColorBrush)GestureOf(row).Foreground!).Color;
+        private static Color ShortcutOf(MenuItem entry) => ((ISolidColorBrush)GestureOf(entry).Foreground!).Color;
 
         // The card and the separator.
 
         [AvaloniaFact]
-        public void Open_TheResetMenuOfASlider_ShowsItsRowInAPopupFrame()
+        public void Open_TheResetMenuOfASlider_ShowsItsEntryInAPopupFrame()
         {
             var slider = new SliderCMiX { Width = 200, Height = 30, ResetCommand = new RelayCommand(() => { }) };
             TestWindow.Show(slider, 400, 300);
@@ -88,7 +88,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_AMenu_ShowsItsRowsOnTheCard()
+        public void Open_AMenu_ShowsItsEntriesOnTheCard()
         {
             var (menu, _) = OpenFull();
 
@@ -101,24 +101,24 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_ADashRow_ShowsAThinSeparator()
+        public void Open_ADashEntry_ShowsAThinSeparator()
         {
             var menu = Open(new MenuItem { Header = "A" }, new MenuItem { Header = "-" }, new MenuItem { Header = "B" });
 
-            var row = menu.GetVisualDescendants().OfType<MenuItem>().Single(i => Equals(i.Header, "-"));
-            var line = row.GetVisualDescendants().OfType<Separator>().Single();
+            var entry = menu.GetVisualDescendants().OfType<MenuItem>().Single(i => Equals(i.Header, "-"));
+            var line = entry.GetVisualDescendants().OfType<Separator>().Single();
             Assert.Equal(0.5, line.Height);
-            Assert.True(row.Bounds.Height < 12, $"The separator row is {row.Bounds.Height} px high.");
+            Assert.True(entry.Bounds.Height < 12, $"The separator entry is {entry.Bounds.Height} px high.");
         }
 
-        // The rows.
+        // The entries.
 
         [AvaloniaFact]
-        public void Open_ARowWithAShortcut_ShowsItInTheMonoFont()
+        public void Open_AnEntryWithAShortcut_ShowsItInTheMonoFont()
         {
-            var (_, rows) = OpenFull();
+            var (_, entries) = OpenFull();
 
-            var gesture = GestureOf(rows["Duplicate"]);
+            var gesture = GestureOf(entries["Duplicate"]);
 
             Assert.True(gesture.IsEffectivelyVisible);
             Assert.Equal("Ctrl+D", gesture.Text);
@@ -126,7 +126,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_TheShortcutOfAContextMenuRow_HasTheShortcutLook()
+        public void Open_TheShortcutOfAContextMenuEntry_HasTheShortcutLook()
         {
             var menu = Open(new MenuItem { Header = "Duplicate", InputGesture = new KeyGesture(Key.D, KeyModifiers.Control) });
 
@@ -138,55 +138,55 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_ARowWithoutAShortcut_ShowsNone()
+        public void Open_AnEntryWithoutAShortcut_ShowsNone()
         {
-            var (_, rows) = OpenFull();
+            var (_, entries) = OpenFull();
 
-            Assert.False(GestureOf(rows["Rename"]).IsEffectivelyVisible);
+            Assert.False(GestureOf(entries["Rename"]).IsEffectivelyVisible);
         }
 
         [AvaloniaFact]
-        public void Open_TheShortcuts_LineUpAcrossTheRows()
+        public void Open_TheShortcuts_LineUpAcrossTheEntries()
         {
-            var (menu, rows) = OpenFull();
+            var (menu, entries) = OpenFull();
 
-            double LeftOf(string header) => GestureOf(rows[header]).TranslatePoint(default, menu)!.Value.X;
+            double LeftOf(string header) => GestureOf(entries[header]).TranslatePoint(default, menu)!.Value.X;
 
             Assert.Equal(LeftOf("Add"), LeftOf("Duplicate"), 0.51);
             Assert.Equal(LeftOf("Add"), LeftOf("Delete"), 0.51);
         }
 
         [AvaloniaFact]
-        public void Open_ARowWithASubmenu_ShowsTheArrow()
+        public void Open_AnEntryWithASubmenu_ShowsTheArrow()
         {
-            var (_, rows) = OpenFull();
+            var (_, entries) = OpenFull();
 
-            Assert.True(Parts.Find<Chevron>(rows["More"], "PART_Arrow").IsEffectivelyVisible);
-            Assert.False(Parts.Find<Chevron>(rows["Rename"], "PART_Arrow").IsEffectivelyVisible);
-            Assert.Equal(-90, Parts.Find<Chevron>(rows["More"], "PART_Arrow").Angle);
+            Assert.True(Parts.Find<Chevron>(entries["More"], "PART_Arrow").IsEffectivelyVisible);
+            Assert.False(Parts.Find<Chevron>(entries["Rename"], "PART_Arrow").IsEffectivelyVisible);
+            Assert.Equal(-90, Parts.Find<Chevron>(entries["More"], "PART_Arrow").Angle);
         }
 
         [AvaloniaFact]
-        public void Open_ARowOfTheClassOpens_ShowsTheArrowWithoutASubmenu()
+        public void Open_AnEntryOfTheClassOpens_ShowsTheArrowWithoutASubmenu()
         {
-            var (_, rows) = OpenFull();
+            var (_, entries) = OpenFull();
 
-            Assert.True(Parts.Find<Chevron>(rows["Add"], "PART_Arrow").IsEffectivelyVisible);
+            Assert.True(Parts.Find<Chevron>(entries["Add"], "PART_Arrow").IsEffectivelyVisible);
         }
 
         [AvaloniaFact]
-        public void Open_ARowWithAnIcon_GivesTheIconTheSizeOfTheMenuIcons()
+        public void Open_AnEntryWithAnIcon_GivesTheIconTheSizeOfTheMenuIcons()
         {
-            var row = MenuItemIcon.Set(new MenuItem { Header = "Copy" }, "Copy");
-            Open(row);
+            var entry = MenuItemIcon.Set(new MenuItem { Header = "Copy" }, "Copy");
+            Open(entry);
 
-            var icon = Assert.IsType<AppIcon>(row.Icon);
+            var icon = Assert.IsType<AppIcon>(entry.Icon);
             Assert.Equal(Tokens.Get<double>("IconSize"), icon.Size);
             Assert.Equal(Tokens.Get<double>("IconSize"), icon.Bounds.Width, 0.51);
         }
 
         [AvaloniaFact]
-        public void Open_TheMenuOfASlider_GivesTheRowsTheirIcons()
+        public void Open_TheMenuOfASlider_GivesTheEntriesTheirIcons()
         {
             var slider = new SliderCMiX { Width = 200, Height = 30, ResetCommand = new RelayCommand(() => { }) };
             var window = TestWindow.Show(slider, 400, 300);
@@ -202,41 +202,41 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_ARowOfTheClassDanger_HasTheWarningColor()
+        public void Open_AnEntryOfTheClassDanger_HasTheWarningColor()
         {
-            var (_, rows) = OpenFull();
+            var (_, entries) = OpenFull();
 
-            var header = Parts.Find<ContentPresenter>(rows["Delete"], "PART_HeaderPresenter");
+            var header = Parts.Find<ContentPresenter>(entries["Delete"], "PART_HeaderPresenter");
 
             Assert.Equal(Tokens.Color("StatusDangerBrush"), ((ISolidColorBrush)header.Foreground!).Color);
         }
 
         [AvaloniaFact]
-        public void Open_ADisabledRowThatIsNotATitle_IsDimmed()
+        public void Open_ADisabledEntryThatIsNotATitle_IsDimmed()
         {
             var menu = Open(new MenuItem { Header = "Off", IsEnabled = false });
 
-            var row = menu.Items.OfType<MenuItem>().Single();
+            var entry = menu.Items.OfType<MenuItem>().Single();
 
-            Assert.Equal(Tokens.Get<double>("OpacityDisabled"), Parts.Find<Border>(row, "root").Opacity);
+            Assert.Equal(Tokens.Get<double>("OpacityDisabled"), Parts.Find<Border>(entry, "root").Opacity);
         }
 
         [AvaloniaFact]
-        public void Show_ARowOfAMenu_StartsItsIconCellAtTheEdge()
+        public void Show_AnEntryOfAMenu_StartsItsIconCellAtTheEdge()
         {
-            var row = new MenuItem { Header = "Duplicate", Theme = Tokens.Theme("MenuItemContext"), Width = 140 };
-            TestWindow.Show(row, 300, 200);
+            var entry = new MenuItem { Header = "Duplicate", Theme = Tokens.Theme("MenuItemContext"), Width = 140 };
+            TestWindow.Show(entry, 300, 200);
 
-            var root = Parts.Find<Border>(row, "root");
+            var root = Parts.Find<Border>(entry, "root");
 
             Assert.Equal(0, root.Padding.Left);
             Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusAll"), root.CornerRadius);
         }
 
-        // The row of the arrow keys has the hover fill, and its shortcut is lighter and readable on it.
+        // The entry of the arrow keys has the hover fill, and its shortcut is lighter and readable on it.
 
         [AvaloniaFact]
-        public void Down_InAnOpenMenu_GivesTheRowTheHoverFill()
+        public void Down_InAnOpenMenu_GivesTheEntryTheHoverFill()
         {
             var first = new MenuItem { Header = "One" };
             var second = new MenuItem { Header = "Two" };
@@ -250,7 +250,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Down_PastADisabledRow_SkipsItAndKeepsItsDimLook()
+        public void Down_PastADisabledEntry_SkipsItAndKeepsItsDimLook()
         {
             var first = new MenuItem { Header = "One" };
             var off = new MenuItem { Header = "Off", IsEnabled = false };
@@ -266,7 +266,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Down_InAnOpenSubmenu_GivesTheRowTheHoverFill()
+        public void Down_InAnOpenSubmenu_GivesTheEntryTheHoverFill()
         {
             var inner = new MenuItem { Header = "Inner" };
             var more = new MenuItem { Header = "More", Items = { inner, new MenuItem { Header = "Other" } } };
@@ -296,7 +296,7 @@ namespace CMiX.UI.Tests
             Assert.True(ColorMix.Contrast(ShortcutOf(second), Tokens.Get<Color>("SurfacePopup")) >= 4.5);
         }
 
-        // The submenu: its panel is a PopupFrame and its rows have the theme of the rows of the menu.
+        // The submenu: its panel is a PopupFrame and its entries have the theme of the entries of the menu.
 
         [AvaloniaFact]
         public void Open_TheSubmenuPanel_IsAPopupFrame()
@@ -309,19 +309,19 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_TheRowsOfTheSubmenu_HaveTheThemeOfTheMenuRows()
+        public void Open_TheEntriesOfTheSubmenu_HaveTheThemeOfTheMenuEntries()
         {
-            var row = new MenuItem { Header = "One" };
+            var entry = new MenuItem { Header = "One" };
 
-            var submenu = OpenSubmenu(row);
+            var submenu = OpenSubmenu(entry);
 
             Assert.Same(Tokens.Theme("MenuItemContext"), submenu.Theme);
-            Assert.Same(Tokens.Theme("MenuItemContext"), row.Theme);
+            Assert.Same(Tokens.Theme("MenuItemContext"), entry.Theme);
         }
 
-        // Avalonia gives the theme of a row to the TemplatedControls of its template. The size of the row stays on the row.
+        // Avalonia gives the theme of an entry to the TemplatedControls of its template. The size of the entry stays on the entry.
         [AvaloniaFact]
-        public void Open_ASubmenu_KeepsTheSizeOfTheRowOffItsParts()
+        public void Open_ASubmenu_KeepsTheSizeOfTheEntryOffItsParts()
         {
             var height = Tokens.Get<double>("ControlHeightMD");
             var padding = Tokens.Get<Thickness>("PaddingControl");
@@ -343,10 +343,10 @@ namespace CMiX.UI.Tests
             Assert.True(frame.Bounds.Height > 3 * height);
         }
 
-        private static MenuItem OpenSubmenu(MenuItem row)
+        private static MenuItem OpenSubmenu(MenuItem entry)
         {
             var submenu = new MenuItem { Header = "Add" };
-            submenu.Items.Add(row);
+            submenu.Items.Add(entry);
             Open(submenu);
             submenu.IsSubMenuOpen = true;
             Dispatcher.UIThread.RunJobs();

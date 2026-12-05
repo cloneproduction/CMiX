@@ -16,7 +16,7 @@ namespace CMiX.UI.Values
     // Builds the menu of a value editor: the title, Copy and Paste for an IValueText, Reset, and Reset All when the owner has it.
     internal static class ValueMenu
     {
-        // The ids of the rows (see MenuAnchor.Id). The labels can change without touching them.
+        // The ids of the entries (see MenuAnchor.Id). The labels can change without touching them.
         private const string CopyId = "value.copy";
         private const string PasteId = "value.paste";
         private const string ResetId = "value.reset";
@@ -25,13 +25,13 @@ namespace CMiX.UI.Values
 
         public static ContextMenu Create(Control owner)
         {
-            var builder = StartWithValueRows(owner);
+            var builder = StartWithValueEntries(owner);
             return Finish(owner, builder);
         }
 
         public static ContextMenu CreateWithResetAll(Control owner)
         {
-            var builder = StartWithValueRows(owner);
+            var builder = StartWithValueEntries(owner);
             var resetAllItem = builder.Action(ResetAllId, new MenuItem { Header = "Reset All" });
             MenuAnchor.SetReplacesData(resetAllItem, true);
             resetAllItem.Bind(MenuItem.CommandProperty, new Binding("ResetAllCommand") { Source = owner });
@@ -39,7 +39,7 @@ namespace CMiX.UI.Values
         }
 
         // The title, Copy and Paste for an IValueText, and Reset.
-        private static ContextMenuTitled StartWithValueRows(Control owner)
+        private static ContextMenuTitled StartWithValueEntries(Control owner)
         {
             var builder = new ContextMenuTitled(owner, MenuKey, () => ControlTitle.Of(owner), CopyId);
 
@@ -60,9 +60,9 @@ namespace CMiX.UI.Values
         private static ContextMenu Finish(Control owner, ContextMenuTitled builder)
         {
             var menu = builder.Build();
-            var copyItem = RowOf(menu, CopyId);
-            var pasteItem = RowOf(menu, PasteId);
-            var resetItem = RowOf(menu, ResetId)!;
+            var copyItem = EntryOf(menu, CopyId);
+            var pasteItem = EntryOf(menu, PasteId);
+            var resetItem = EntryOf(menu, ResetId)!;
 
             // The clipboard can change after the menu is built, so it is read each time the menu opens.
             menu.Opening += async (_, _) =>
@@ -80,7 +80,7 @@ namespace CMiX.UI.Values
             return menu;
         }
 
-        private static MenuItem? RowOf(ContextMenu menu, string id) =>
+        private static MenuItem? EntryOf(ContextMenu menu, string id) =>
             menu.Items.OfType<MenuItem>().FirstOrDefault(item => MenuAnchor.GetId(item) == id);
 
         // The icons are made the first time the menu opens, because most menus never open.
@@ -191,6 +191,6 @@ namespace CMiX.UI.Values
             owner.ContextMenu = ownMenu;
         }
 
-        private static bool HasResetAll(ContextMenu menu) => RowOf(menu, ResetAllId) != null;
+        private static bool HasResetAll(ContextMenu menu) => EntryOf(menu, ResetAllId) != null;
     }
 }

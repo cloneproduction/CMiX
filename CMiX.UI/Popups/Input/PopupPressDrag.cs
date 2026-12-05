@@ -18,15 +18,15 @@ using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Popups.Input
 {
-    // A press opens a popup, a drag goes to a row of it, and the release picks the row, as in Blender. The popup then closes.
+    // A press opens a popup, a drag goes to an entry of it, and the release picks the entry, as in Blender. The popup then closes.
     // A release before the pointer moved PickDistance keeps the popup open, so a click opens it and a second click picks.
-    // A right press opens the context menu at once, so the same drag picks a row of the menu.
+    // A right press opens the context menu at once, so the same drag picks an entry of the menu.
     // The buttons with a flyout open it on the press. Install it once for the application, after OutsideClick.
     public static class PopupPressDrag
     {
         public const double PickDistance = 4;
 
-        // True on a row of a popup. The row themes set it: EntryWithContent, the theme of the type ListBoxItem and MenuItemContext.
+        // True on an entry of a popup. The entry themes set it: EntryWithContent, the theme of the type ListBoxItem and MenuItemContext.
         public static readonly AttachedProperty<bool> IsEntryProperty =
             AvaloniaProperty.RegisterAttached<Control, bool>("IsEntry", typeof(PopupPressDrag));
 
@@ -54,7 +54,7 @@ namespace CMiX.UI.Popups.Input
             button.SetCurrentValue(Button.ClickModeProperty, Button.ClickModeProperty.GetDefaultValue(button.GetType()));
         }
 
-        // The release raises it on a row with IsEntry that Pick does not know. The list that holds the row runs it.
+        // The release raises it on an entry with IsEntry that Pick does not know. The list that holds the entry runs it.
         public static readonly RoutedEvent<RoutedEventArgs> PickEvent =
             RoutedEvent.Register<RoutedEventArgs>("Pick", RoutingStrategies.Bubble, typeof(PopupPressDrag));
 
@@ -134,18 +134,18 @@ namespace CMiX.UI.Popups.Input
 
         private static void OnReleased(TopLevel root, PointerReleasedEventArgs e) => PressOf(root)?.OnReleased(root, e);
 
-        // A row has IsEntry. A text box of the popup and a disabled row are no row.
-        private static Control? RowOf(Visual hit, Control popupContent)
+        // An entry has IsEntry. A text box of the popup and a disabled entry are no entry.
+        private static Control? EntryOf(Visual hit, Control popupContent)
         {
             foreach (var visual in hit.GetSelfAndVisualAncestors())
             {
                 if (visual is TextBox)
                     return null;
 
-                if (visual is Control row && GetIsEntry(row))
+                if (visual is Control entry && GetIsEntry(entry))
                 {
-                    if (row.IsEffectivelyEnabled)
-                        return row;
+                    if (entry.IsEffectivelyEnabled)
+                        return entry;
                     return null;
                 }
 
@@ -156,19 +156,19 @@ namespace CMiX.UI.Popups.Input
             return null;
         }
 
-        private static void Unlight(Control? row)
+        private static void Unlight(Control? entry)
         {
-            if (row is MenuItem item)
+            if (entry is MenuItem item)
             {
                 if (!item.IsSubMenuOpen)
                     item.IsSelected = false;
                 return;
             }
 
-            row?.Classes.Set("highlighted", false);
+            entry?.Classes.Set("highlighted", false);
         }
 
-        // The pointer over a menu row selects it and opens its submenu. The submenus of the other rows of that menu close.
+        // The pointer over a menu entry selects it and opens its submenu. The submenus of the other entries of that menu close.
         private static void LightMenuItem(MenuItem item)
         {
             if (ItemsControl.ItemsControlFromItemContainer(item) is { } menu)
@@ -187,9 +187,9 @@ namespace CMiX.UI.Popups.Input
                 item.Open();
         }
 
-        private static void Pick(Control row)
+        private static void Pick(Control entry)
         {
-            switch (row)
+            switch (entry)
             {
                 case ComboBoxItem comboItem when ItemsControl.ItemsControlFromItemContainer(comboItem) is ComboBox combo:
                     combo.SelectedIndex = combo.IndexFromContainer(comboItem);
@@ -209,12 +209,12 @@ namespace CMiX.UI.Popups.Input
                     break;
 
                 default:
-                    row.RaiseEvent(new RoutedEventArgs(PickEvent, row));
+                    entry.RaiseEvent(new RoutedEventArgs(PickEvent, entry));
                     break;
             }
         }
 
-        // The same as a click of the menu: a check row toggles, the row runs its command, and the menu closes.
+        // The same as a click of the menu: a check entry toggles, the entry runs its command, and the menu closes.
         private static void PickMenuItem(MenuItem item)
         {
             if (item.HasSubMenu)
@@ -366,15 +366,15 @@ namespace CMiX.UI.Popups.Input
                 if (pointerId != e.Pointer.Id)
                     return;
 
-                var row = moved ? EntryAt(ScreenOf.Pointer(e, root)) : null;
+                var entry = moved ? EntryAt(ScreenOf.Pointer(e, root)) : null;
                 End();
                 Dispatcher.UIThread.Post(() => contextRequestedOnPress = false);
 
-                if (row == null)
+                if (entry == null)
                     return;
 
                 e.Handled = true;
-                Pick(row);
+                Pick(entry);
             }
 
             private void End()
@@ -392,13 +392,13 @@ namespace CMiX.UI.Popups.Input
                 return Math.Sqrt(dx * dx + dy * dy) >= PickDistance;
             }
 
-            // The row under the point in the popups that opened during the press, the last one first.
+            // The entry under the point in the popups that opened during the press, the last one first.
             private Control? EntryAt(PixelPoint screen)
             {
                 if (HitAt(screen, out var content) is not { } hit)
                     return null;
 
-                return RowOf(hit, content!);
+                return EntryOf(hit, content!);
             }
 
             // The visual under the point in the popups that opened during the press, the last one first, and the content of its popup.
@@ -420,21 +420,21 @@ namespace CMiX.UI.Popups.Input
                 return null;
             }
 
-            private void Light(Control? row)
+            private void Light(Control? entry)
             {
-                if (ReferenceEquals(row, lit))
+                if (ReferenceEquals(entry, lit))
                     return;
 
                 Unlight(lit);
-                lit = row;
+                lit = entry;
 
-                if (row is MenuItem item)
+                if (entry is MenuItem item)
                 {
                     LightMenuItem(item);
                     return;
                 }
 
-                row?.Classes.Set("highlighted", true);
+                entry?.Classes.Set("highlighted", true);
             }
         }
     }

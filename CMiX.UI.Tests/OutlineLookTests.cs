@@ -20,7 +20,7 @@ using Xunit;
 namespace CMiX.UI.Tests
 {
     // Every widget has a one pixel outline of OutlineThickness: a widget reads OutlineWidgetBrush, an input reads OutlineInputBrush.
-    // Under the pointer the outline is the Hover brush of its role. A row and a tab have no outline.
+    // Under the pointer the outline is the Hover brush of its role. An entry and a tab have no outline.
     public class OutlineLookTests
     {
         private static Thickness Outline => Tokens.Get<Thickness>("OutlineThickness");
@@ -306,17 +306,17 @@ namespace CMiX.UI.Tests
             root.GetVisualDescendants().OfType<Border>().All(border => border.BorderThickness == default || border.BorderBrush == null);
 
         [AvaloniaFact]
-        public void Show_ARowAndATab_HaveNoOutline()
+        public void Show_AnEntryAndATab_HaveNoOutline()
         {
             var list = new ListBox { ItemsSource = new[] { "First", "Second" }, Width = 140, Height = 80 };
             TestWindow.Show(list, 300, 200);
-            var row = list.GetVisualDescendants().OfType<ListBoxItem>().First();
+            var entry = list.GetVisualDescendants().OfType<ListBoxItem>().First();
 
             var tab = new TabItem { Header = "Tab", Width = 100 };
             TestWindow.Show(tab, 300, 100);
             Dispatcher.UIThread.RunJobs();
 
-            Assert.True(HasNoOutline(row));
+            Assert.True(HasNoOutline(entry));
             Assert.True(HasNoOutline(tab));
         }
 

@@ -86,7 +86,7 @@ namespace CMiX.UI.Areas
             set => SetValue(LeafTemplateProperty, value);
         }
 
-        // The gesture of ToggleMaximizeCommand. The Area menu shows it on its row.
+        // The gesture of ToggleMaximizeCommand. The Area menu shows it on its entry.
         public KeyGesture? MaximizeGesture
         {
             get => GetValue(MaximizeGestureProperty);

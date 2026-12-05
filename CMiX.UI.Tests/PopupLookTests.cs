@@ -59,7 +59,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Show_ADropdownAndACard_DrawOneLineEach()
         {
-            var dropdown = new DropdownFrame { Content = new TextBlock { Text = "Row" } };
+            var dropdown = new DropdownFrame { Content = new TextBlock { Text = "Entry" } };
             var card = new PopupCard { Content = new TextBlock { Text = "Text" } };
             Surface(dropdown);
             Surface(card);

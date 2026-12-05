@@ -82,11 +82,11 @@ namespace CMiX.UI.Popups.Input
             return surface.GetLogicalAncestors().OfType<Popup>().FirstOrDefault();
         }
 
-        // The submenus of the rows of the popup close. A row with the pointer over it opens its submenu again.
+        // The submenus of the entries of the popup close. An entry with the pointer over it opens its submenu again.
         private static void CloseSubmenus(PopupSurface surface)
         {
-            foreach (var row in surface.GetVisualDescendants().OfType<MenuItem>().Where(row => row.IsSubMenuOpen))
-                row.Close();
+            foreach (var entry in surface.GetVisualDescendants().OfType<MenuItem>().Where(entry => entry.IsSubMenuOpen))
+                entry.Close();
         }
 
         // The press, the move and the release of the title of one surface.

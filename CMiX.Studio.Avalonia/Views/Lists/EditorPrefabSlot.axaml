@@ -10,7 +10,7 @@
             <Lists:ListPrefabSlot
                 MinItemCount="3"
                 ItemIconBrush="{Binding ItemIconBrush, ElementName=editorPrefabSlot}"
-                RowMenu="Slot"
+                EntryMenu="Slot"
                 ItemsSource="{Binding ItemsSource, ElementName=editorPrefabSlot}"
                 AddContent="{Binding AddContent, ElementName=editorPrefabSlot}" />
         </Border>

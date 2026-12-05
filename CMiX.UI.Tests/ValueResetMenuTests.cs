@@ -101,7 +101,7 @@ namespace CMiX.UI.Tests
             Assert.Same(own, drag.ContextMenu);
         }
 
-        // The menu of a value editor starts with the name of the control, then a line, then the rows.
+        // The menu of a value editor starts with the name of the control, then a line, then the entries.
 
         private static DragValue Show(DragValue box)
         {
@@ -110,7 +110,7 @@ namespace CMiX.UI.Tests
             return box;
         }
 
-        private static MenuItem[] Rows(Control box) => box.ContextMenu!.Items.OfType<MenuItem>().ToArray();
+        private static MenuItem[] Entries(Control box) => box.ContextMenu!.Items.OfType<MenuItem>().ToArray();
 
         [AvaloniaFact]
         public void Title_ACaption_IsTheCaptionWithoutTheSpacesAtTheEnds()
@@ -118,7 +118,7 @@ namespace CMiX.UI.Tests
             var box = Show(new DragValue { Caption = " Position X" });
 
             Assert.Equal("Position X", PopupTitle.GetText(box.ContextMenu!));
-            Assert.Equal("Copy", Rows(box)[0].Header);
+            Assert.Equal("Copy", Entries(box)[0].Header);
         }
 
         [AvaloniaFact]
@@ -137,7 +137,7 @@ namespace CMiX.UI.Tests
             var box = Show(new DragValue());
 
             Assert.Equal(string.Empty, PopupTitle.GetText(box.ContextMenu!));
-            Assert.Equal("Copy", Rows(box)[0].Header);
+            Assert.Equal("Copy", Entries(box)[0].Header);
         }
 
         [AvaloniaFact]
@@ -146,20 +146,20 @@ namespace CMiX.UI.Tests
             var box = new DragValue { Caption = "Position X", ResetAllCommand = new RelayCommand(() => { }) };
             Show(box);
 
-            Assert.Equal(new object?[] { "Copy", "Paste", "-", "Reset", "Reset All" }, Rows(box).Select(r => r.Header).ToArray());
+            Assert.Equal(new object?[] { "Copy", "Paste", "-", "Reset", "Reset All" }, Entries(box).Select(r => r.Header).ToArray());
         }
 
         [AvaloniaFact]
-        public void EditorRamp_WithResetCommand_HasTheRowsWithoutResetAllAndAResetThatRunsIt()
+        public void EditorRamp_WithResetCommand_HasTheEntriesWithoutResetAllAndAResetThatRunsIt()
         {
             var ran = false;
             var editor = new EditorRamp { Caption = "Ramp", ResetCommand = new RelayCommand(() => ran = true) };
             TestWindow.Show(editor, 300, 300);
 
-            var rows = Rows(editor);
-            Assert.Equal(new object?[] { "Copy", "Paste", "-", "Reset" }, rows.Select(r => r.Header).ToArray());
-            Assert.DoesNotContain(rows, r => Equals(r.Header, "Reset All"));
-            rows.Single(r => Equals(r.Header, "Reset")).Command!.Execute(null);
+            var entries = Entries(editor);
+            Assert.Equal(new object?[] { "Copy", "Paste", "-", "Reset" }, entries.Select(r => r.Header).ToArray());
+            Assert.DoesNotContain(entries, r => Equals(r.Header, "Reset All"));
+            entries.Single(r => Equals(r.Header, "Reset")).Command!.Execute(null);
 
             Assert.True(ran);
         }
@@ -184,8 +184,8 @@ namespace CMiX.UI.Tests
         private static void Run(DragValue drag, string header)
         {
             ContextMenuInput.Request(drag);
-            var row = drag.ContextMenu!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, header));
-            row.Command!.Execute(row.CommandParameter);
+            var entry = drag.ContextMenu!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, header));
+            entry.Command!.Execute(entry.CommandParameter);
             drag.ContextMenu.Close();
             Dispatcher.UIThread.RunJobs();
         }

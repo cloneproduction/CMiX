@@ -45,8 +45,8 @@ namespace CMiX.UI.Tests
                 return handle.TranslatePoint(center, Window)!.Value;
             }
 
-            // Presses the handle and moves the pointer three rows down.
-            public void ResizeThreeRowsDown() => Resize(Tokens.RowPitch * 3);
+            // Presses the handle and moves the pointer three entries down.
+            public void ResizeThreeEntriesDown() => Resize(Tokens.EntryPitch * 3);
 
             // Presses the handle and moves the pointer by dy.
             public void Resize(double dy)
@@ -61,11 +61,11 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Resize_ThreeRowsDown_SnapsToWholeRows()
+        public void Resize_ThreeEntriesDown_SnapsToWholeEntries()
         {
             var scene = new Scene();
 
-            scene.ResizeThreeRowsDown();
+            scene.ResizeThreeEntriesDown();
 
             Assert.Equal(Tokens.ListHeight(Tokens.ListVisibleItems + 3), scene.Bd.Height);
         }
@@ -85,7 +85,7 @@ namespace CMiX.UI.Tests
         {
             var scene = new Scene();
 
-            scene.ResizeThreeRowsDown();
+            scene.ResizeThreeEntriesDown();
             Assert.NotEqual(scene.HeightAtPress, scene.Bd.Height);
             scene.Window.MouseDown(scene.List.TranslatePoint(new Point(20, 20), scene.Window)!.Value, MouseButton.Right, RawInputModifiers.LeftMouseButton);
             Dispatcher.UIThread.RunJobs();
@@ -98,7 +98,7 @@ namespace CMiX.UI.Tests
         {
             var scene = new Scene();
 
-            scene.ResizeThreeRowsDown();
+            scene.ResizeThreeEntriesDown();
             Assert.NotEqual(scene.HeightAtPress, scene.Bd.Height);
             scene.Window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.LeftMouseButton);
             Dispatcher.UIThread.RunJobs();

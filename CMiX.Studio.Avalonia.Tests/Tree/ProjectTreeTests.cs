@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         // The node of a layer of A.
         private static TreeNode LayerNode(Scene scene, int index) => scene.Tree.CompositionNodes()[0].Children[0].Children[index];
 
-        // The layers of a composition: the rows under its Layers group, which is the first row under the composition.
+        // The layers of a composition: the entries under its Layers group, which is the first entry under the composition.
         private static IEnumerable<TreeNode> LayersOf(TreeNode composition) => composition.Children[0].Children.Where(child => child.Item != null);
 
         private static TreeNode GroupNode<T>(TreeNode layerNode) where T : TreeGroup =>
@@ -75,20 +75,20 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         }
 
         [Fact]
-        public void ApplySnapshot_AProjectLoads_EveryRowStartsCollapsed()
+        public void ApplySnapshot_AProjectLoads_EveryEntryStartsCollapsed()
         {
             var scene = CreateScene();
             var model = (ProjectModel)scene.Project.ToModel();
 
             scene.Project.ApplySnapshot(model);
 
-            // Every row of the loaded project is collapsed: the compositions, the Layers rows and the layers. The Compositions row is the top of the
+            // Every entry of the loaded project is collapsed: the compositions, the Layers entries and the layers. The Compositions entry is the top of the
             // tree and it stays open, so the compositions are in view.
             Assert.NotEmpty(scene.Tree.CompositionNodes());
             Assert.True(scene.Tree.CompositionsNode().IsExpanded);
             Assert.All(TreeTestScreen.All(scene.Tree.CompositionNodes()), node => Assert.False(node.IsExpanded, node.Header));
 
-            // An item that the user adds after the load is expanded again, and so are the rows above it.
+            // An item that the user adds after the load is expanded again, and so are the entries above it.
             var loaded = (Composition)scene.Project.CompositionManager.ManagerData.Items[0];
             loaded.LayerManager.AddItem(typeof(Layer));
             Assert.True(scene.Tree.CompositionNodes()[0].IsExpanded);
@@ -96,7 +96,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         }
 
         [Fact]
-        public void Build_TheTree_PutsTheCompositionsUnderTheCompositionsRowInListOrder()
+        public void Build_TheTree_PutsTheCompositionsUnderTheCompositionsEntryInListOrder()
         {
             var scene = CreateScene();
 
@@ -109,7 +109,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         }
 
         [Fact]
-        public void Build_ACompositionNode_HasItsLayersUnderTheLayersRow()
+        public void Build_ACompositionNode_HasItsLayersUnderTheLayersEntry()
         {
             var scene = CreateScene();
 
@@ -369,7 +369,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
 
             scene.Project.CompositionManager.RemoveItem(scene.B);
 
-            // The Compositions row is the top of the tree: it is not selected for the inspector, so the selection is empty.
+            // The Compositions entry is the top of the tree: it is not selected for the inspector, so the selection is empty.
             Assert.Null(scene.Tree.SelectedNode);
         }
 
@@ -386,7 +386,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         }
 
         [Fact]
-        public void IsAnySoloOn_ASoloOnALayerThenClearedOnTheRow_FollowsTheSolo()
+        public void IsAnySoloOn_ASoloOnALayerThenClearedOnTheEntry_FollowsTheSolo()
         {
             var scene = CreateScene();
             Assert.False(scene.Tree.IsAnySoloOn);

@@ -17,7 +17,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // A press opens a popup, a drag to a row and the release pick the row. A click without a drag keeps the popup open.
+    // A press opens a popup, a drag to an entry and the release pick the entry. A click without a drag keeps the popup open.
     public class PopupPressDragTests
     {
         private static Point Center(Window window, Control control)
@@ -42,10 +42,10 @@ namespace CMiX.UI.Tests
             return (window, combo);
         }
 
-        private static ComboBoxItem Row(ComboBox combo, int index) => (ComboBoxItem)combo.ContainerFromIndex(index)!;
+        private static ComboBoxItem Entry(ComboBox combo, int index) => (ComboBoxItem)combo.ContainerFromIndex(index)!;
 
         [AvaloniaFact]
-        public void ComboBox_PressDragRelease_SelectsTheRowAndCloses()
+        public void ComboBox_PressDragRelease_SelectsTheEntryAndCloses()
         {
             var (window, combo) = ShowCombo();
             var start = Center(window, combo);
@@ -56,9 +56,9 @@ namespace CMiX.UI.Tests
             TestWindow.Render();
             Assert.True(combo.IsDropDownOpen);
 
-            var target = Center(window, Row(combo, 2));
+            var target = Center(window, Entry(combo, 2));
             Drag(window, target);
-            Assert.Contains("highlighted", Row(combo, 2).Classes);
+            Assert.Contains("highlighted", Entry(combo, 2).Classes);
 
             window.MouseUp(target, MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
@@ -68,7 +68,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void ComboBox_PressWheelRelease_SelectsTheScrolledRow()
+        public void ComboBox_PressWheelRelease_SelectsTheScrolledEntry()
         {
             var items = Enumerable.Range(0, 30).Select(i => $"Item {i}").ToArray();
             var combo = new ComboBox { Width = 200, Height = 24, ItemsSource = items, SelectedIndex = 0, MaxDropDownHeight = 80 };
@@ -82,7 +82,7 @@ namespace CMiX.UI.Tests
             TestWindow.Render();
             Assert.True(combo.IsDropDownOpen);
 
-            var scroll = Row(combo, 0).FindAncestorOfType<ScrollViewer>()!;
+            var scroll = Entry(combo, 0).FindAncestorOfType<ScrollViewer>()!;
             var hiddenFrom = scroll.Offset.Y + scroll.Viewport.Height;
             var over = Center(window, scroll);
 
@@ -93,7 +93,7 @@ namespace CMiX.UI.Tests
             var target = Enumerable.Range(0, items.Length)
                 .Select(i => combo.ContainerFromIndex(i))
                 .OfType<ComboBoxItem>()
-                .First(row => row.Bounds.Top >= hiddenFrom && row.Bounds.Bottom <= scroll.Offset.Y + scroll.Viewport.Height);
+                .First(entry => entry.Bounds.Top >= hiddenFrom && entry.Bounds.Bottom <= scroll.Offset.Y + scroll.Viewport.Height);
             var index = combo.IndexFromContainer(target);
             var at = Center(window, target);
 
@@ -157,11 +157,11 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void ButtonFlyout_PressDragRelease_RunsTheMenuRow()
+        public void ButtonFlyout_PressDragRelease_RunsTheMenuEntry()
         {
             var runs = 0;
-            var row = new MenuItem { Header = "Run", Command = new RelayCommand(() => runs++) };
-            var flyout = new MenuFlyout { Items = { new MenuItem { Header = "Other" }, row } };
+            var entry = new MenuItem { Header = "Run", Command = new RelayCommand(() => runs++) };
+            var flyout = new MenuFlyout { Items = { new MenuItem { Header = "Other" }, entry } };
             var button = new Button { Width = 100, Height = 24, Content = "Open", Flyout = flyout };
             var window = TestWindow.Show(button, 400, 300);
             var start = Center(window, button);
@@ -172,7 +172,7 @@ namespace CMiX.UI.Tests
             TestWindow.Render();
             Assert.True(flyout.IsOpen);
 
-            var target = Center(window, row);
+            var target = Center(window, entry);
             Drag(window, target);
             window.MouseUp(target, MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
@@ -183,20 +183,20 @@ namespace CMiX.UI.Tests
 
         private static (Window, ToggleButton, Popup, Button) ShowTogglePopup(Action run)
         {
-            var row = new Button { Content = "Run", Command = new RelayCommand(run), Theme = Tokens.Theme("ButtonItem") };
+            var entry = new Button { Content = "Run", Command = new RelayCommand(run), Theme = Tokens.Theme("ButtonItem") };
             var other = new Button { Content = "Other", Theme = Tokens.Theme("ButtonItem") };
             var toggle = new ToggleButton { Width = 100, Height = 24, Content = "Add" };
-            var popup = new Popup { Placement = PlacementMode.Bottom, Child = new StackPanel { Children = { other, row } } };
+            var popup = new Popup { Placement = PlacementMode.Bottom, Child = new StackPanel { Children = { other, entry } } };
             TogglePopup.SetToggle(popup, toggle);
             var window = TestWindow.Show(new Panel { Children = { toggle, popup } }, 400, 300);
-            return (window, toggle, popup, row);
+            return (window, toggle, popup, entry);
         }
 
         [AvaloniaFact]
         public void TogglePopup_PressDragRelease_RunsTheButtonAndCloses()
         {
             var runs = 0;
-            var (window, toggle, popup, row) = ShowTogglePopup(() => runs++);
+            var (window, toggle, popup, entry) = ShowTogglePopup(() => runs++);
             var start = Center(window, toggle);
 
             window.MouseMove(start);
@@ -205,7 +205,7 @@ namespace CMiX.UI.Tests
             TestWindow.Render();
             Assert.True(popup.IsOpen);
 
-            var target = Center(window, row);
+            var target = Center(window, entry);
             Drag(window, target);
             window.MouseUp(target, MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
@@ -219,14 +219,14 @@ namespace CMiX.UI.Tests
         public void TogglePopup_ClickOnAButton_RunsTheButtonAndCloses()
         {
             var runs = 0;
-            var (_, toggle, popup, row) = ShowTogglePopup(() => runs++);
+            var (_, toggle, popup, entry) = ShowTogglePopup(() => runs++);
             toggle.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
             TestWindow.Render();
             Assert.True(popup.IsOpen);
 
-            var host = TopLevel.GetTopLevel(row)!;
-            var at = row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), host)!.Value;
+            var host = TopLevel.GetTopLevel(entry)!;
+            var at = entry.TranslatePoint(new Point(entry.Bounds.Width / 2, entry.Bounds.Height / 2), host)!.Value;
             host.MouseMove(at);
             host.MouseDown(at, MouseButton.Left);
             host.MouseUp(at, MouseButton.Left);
@@ -237,7 +237,7 @@ namespace CMiX.UI.Tests
             Assert.False(toggle.IsChecked);
         }
 
-        // The rows of ListGroupedSearch are ContentControlEntry. The release raises PickEvent on the row, and the list picks its item.
+        // The entries of ListGroupedSearch are ContentControlEntry. The release raises PickEvent on the entry, and the list picks its item.
         [AvaloniaFact]
         public void ListGroupedSearch_PressDragRelease_PicksTheItem()
         {
@@ -268,11 +268,11 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void ContextMenu_RightPressDragRelease_RunsTheRowOnce()
+        public void ContextMenu_RightPressDragRelease_RunsTheEntryOnce()
         {
             var runs = 0;
-            var row = new MenuItem { Header = "Run", Command = new RelayCommand(() => runs++) };
-            var menu = new ContextMenu { Items = { new MenuItem { Header = "Other" }, row } };
+            var entry = new MenuItem { Header = "Run", Command = new RelayCommand(() => runs++) };
+            var menu = new ContextMenu { Items = { new MenuItem { Header = "Other" }, entry } };
             var target = new Border { Width = 200, Height = 100, Background = Avalonia.Media.Brushes.Gray, ContextMenu = menu };
             var window = TestWindow.Show(target, 400, 300);
             var start = Center(window, target);
@@ -283,7 +283,7 @@ namespace CMiX.UI.Tests
             TestWindow.Render();
             Assert.True(menu.IsOpen);
 
-            var to = Center(window, row);
+            var to = Center(window, entry);
             window.MouseMove(to, RawInputModifiers.RightMouseButton);
             Dispatcher.UIThread.RunJobs();
             TestWindow.Render();

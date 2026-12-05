@@ -151,12 +151,12 @@ namespace CMiX.UI.Tests
         {
             var (_, item) = Show();
             var header = HeaderOf(item);
-            var row = Assert.IsType<EntryContent>(header.Content);
-            var buttons = Assert.IsType<StackPanelIcons>(row.Toggles);
+            var entry = Assert.IsType<EntryContent>(header.Content);
+            var buttons = Assert.IsType<StackPanelIcons>(entry.Toggles);
             var chevron = header.GetVisualDescendants().OfType<Chevron>().Single(found => found.IsVisible);
 
-            Assert.True(row.IsReadOnly);
-            Assert.Equal(item.Title, row.NameBox!.Text);
+            Assert.True(entry.IsReadOnly);
+            Assert.Equal(item.Title, entry.NameBox!.Text);
             Assert.Equal(new Control[] { EyeOf(item), ButtonWithIcon(item, "Close") }, buttons.Children);
             Assert.Equal(2, header.GetVisualDescendants().OfType<Button>().Count());
             var lefts = new Control[] { chevron, NameOf(item), EyeOf(item), ButtonWithIcon(item, "Close") }
@@ -189,36 +189,36 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void IsChecked_AVisibleCard_HasTheKindIconAndTheTextOfTheHeader()
         {
-            var row = ShowCard(new Card { IsChecked = false });
-            var icon = Parts.Find<AppIcon>(row, "PART_KindIcon");
+            var entry = ShowCard(new Card { IsChecked = false });
+            var icon = Parts.Find<AppIcon>(entry, "PART_KindIcon");
 
             Assert.False(IconState.GetIsMuted(icon));
             Assert.Same(Brushes.Crimson, icon.Foreground);
-            Assert.Same(row.Foreground, row.NameBox!.Foreground);
-            Assert.NotEqual(Tokens.Color("TextMutedBrush"), ((ISolidColorBrush)row.NameBox.Foreground!).Color);
+            Assert.Same(entry.Foreground, entry.NameBox!.Foreground);
+            Assert.NotEqual(Tokens.Color("TextMutedBrush"), ((ISolidColorBrush)entry.NameBox.Foreground!).Color);
         }
 
         [AvaloniaFact]
         public void IsChecked_AHiddenCard_HasTheMutedNameAndTheMutedIcon()
         {
-            var row = ShowCard(new Card { IsChecked = true });
-            var icon = Parts.Find<AppIcon>(row, "PART_KindIcon");
+            var entry = ShowCard(new Card { IsChecked = true });
+            var icon = Parts.Find<AppIcon>(entry, "PART_KindIcon");
 
             Assert.True(IconState.GetIsMuted(icon));
             Assert.Equal(Tokens.Color("IconMutedBrush"), ((ISolidColorBrush)icon.Foreground!).Color);
-            Assert.Equal(Tokens.Color("TextMutedBrush"), ((ISolidColorBrush)row.NameBox!.Foreground!).Color);
+            Assert.Equal(Tokens.Color("TextMutedBrush"), ((ISolidColorBrush)entry.NameBox!.Foreground!).Color);
         }
 
         [AvaloniaFact]
         public void IsListHidden_AVisibleCardInAHiddenList_HasTheMutedNameAndKeepsItsEye()
         {
             var item = new Card { IsChecked = false, IsListHidden = true };
-            var row = ShowCard(item);
-            var icon = Parts.Find<AppIcon>(row, "PART_KindIcon");
-            var eye = Parts.Find<StackPanelIcons>(row, "PART_Toggles").GetVisualDescendants().OfType<ToggleButton>().Single();
+            var entry = ShowCard(item);
+            var icon = Parts.Find<AppIcon>(entry, "PART_KindIcon");
+            var eye = Parts.Find<StackPanelIcons>(entry, "PART_Toggles").GetVisualDescendants().OfType<ToggleButton>().Single();
 
             Assert.True(IconState.GetIsMuted(icon));
-            Assert.Equal(Tokens.Color("TextMutedBrush"), ((ISolidColorBrush)row.NameBox!.Foreground!).Color);
+            Assert.Equal(Tokens.Color("TextMutedBrush"), ((ISolidColorBrush)entry.NameBox!.Foreground!).Color);
             Assert.False(eye.IsChecked);
             Assert.False(item.IsChecked);
         }

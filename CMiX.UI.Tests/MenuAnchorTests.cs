@@ -13,7 +13,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // A menu that opens at the pointer puts the row that was used last under the pointer, as in Blender.
+    // A menu that opens at the pointer puts the entry that was used last under the pointer, as in Blender.
     public class MenuAnchorTests
     {
         private static DragValue Box(bool withResetAll = false) => new()
@@ -45,12 +45,12 @@ namespace CMiX.UI.Tests
 
         private static void Use(Control editor, string header)
         {
-            var row = editor.ContextMenu!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, header));
-            row.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            var entry = editor.ContextMenu!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, header));
+            entry.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             Dispatcher.UIThread.RunJobs();
         }
 
-        private static MenuItem RowOf(Control editor, string header) =>
+        private static MenuItem EntryOf(Control editor, string header) =>
             editor.ContextMenu!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, header));
 
         [AvaloniaFact]
@@ -61,11 +61,11 @@ namespace CMiX.UI.Tests
 
             var frame = Open(box);
 
-            Assert.Same(RowOf(box, "Copy"), MenuAnchor.EntryIn(frame));
+            Assert.Same(EntryOf(box, "Copy"), MenuAnchor.EntryIn(frame));
         }
 
         [AvaloniaFact]
-        public void TheRowUsedLast_IsUnderThePointer_OnAnotherEditorOfTheWindow()
+        public void TheEntryUsedLast_IsUnderThePointer_OnAnotherEditorOfTheWindow()
         {
             var first = Box();
             var second = Box();
@@ -75,7 +75,7 @@ namespace CMiX.UI.Tests
             Use(first, "Reset");
             var frame = Open(second);
 
-            Assert.Same(RowOf(second, "Reset"), MenuAnchor.EntryIn(frame));
+            Assert.Same(EntryOf(second, "Reset"), MenuAnchor.EntryIn(frame));
         }
 
         [AvaloniaFact]
@@ -89,8 +89,8 @@ namespace CMiX.UI.Tests
             var frame = Open(withAll);
 
             Assert.Null(MenuAnchor.GetLastUsed(window, "value"));
-            Assert.False(MenuAnchor.GetIsAnchor(RowOf(withAll, "Reset All")));
-            Assert.Same(RowOf(withAll, "Copy"), MenuAnchor.EntryIn(frame));
+            Assert.False(MenuAnchor.GetIsAnchor(EntryOf(withAll, "Reset All")));
+            Assert.Same(EntryOf(withAll, "Copy"), MenuAnchor.EntryIn(frame));
         }
 
         [AvaloniaFact]
@@ -107,11 +107,11 @@ namespace CMiX.UI.Tests
 
             var frame = Open(second);
 
-            Assert.Same(RowOf(second, "Copy"), MenuAnchor.EntryIn(frame));
+            Assert.Same(EntryOf(second, "Copy"), MenuAnchor.EntryIn(frame));
         }
 
         [AvaloniaFact]
-        public void Open_AfterANewLabel_FindsTheRowByItsId()
+        public void Open_AfterANewLabel_FindsTheEntryByItsId()
         {
             var first = Box();
             var second = Box();
@@ -119,11 +119,11 @@ namespace CMiX.UI.Tests
             Open(first);
             Use(first, "Reset");
 
-            // The label of the row in the other menu is not the same, as in a translation.
-            RowOf(second, "Reset").Header = "Réinitialiser";
+            // The label of the entry in the other menu is not the same, as in a translation.
+            EntryOf(second, "Reset").Header = "Réinitialiser";
             var frame = Open(second);
 
-            Assert.Same(RowOf(second, "Réinitialiser"), MenuAnchor.EntryIn(frame));
+            Assert.Same(EntryOf(second, "Réinitialiser"), MenuAnchor.EntryIn(frame));
         }
 
         [AvaloniaFact]
@@ -131,13 +131,13 @@ namespace CMiX.UI.Tests
         {
             var box = Box(withResetAll: true);
             ShowIn(box);
-            var resetAllRow = RowOf(box, "Reset All");
-            resetAllRow.Header = "Tout réinitialiser";
+            var resetAllEntry = EntryOf(box, "Reset All");
+            resetAllEntry.Header = "Tout réinitialiser";
 
             box.ResetAllCommand = null;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.DoesNotContain(resetAllRow, box.ContextMenu!.Items.OfType<MenuItem>());
+            Assert.DoesNotContain(resetAllEntry, box.ContextMenu!.Items.OfType<MenuItem>());
         }
 
         [AvaloniaFact]

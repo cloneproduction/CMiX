@@ -15,7 +15,7 @@ using CMiX.UI.Themes;
 
 namespace CMiX.UI.Controls.Pickers
 {
-    // Rows to pick from, at most ComboBoxVisibleItems at once. The owner moves HighlightedItem.
+    // Entries to pick from, at most ComboBoxVisibleItems at once. The owner moves HighlightedItem.
     public partial class ListPicker : ListPickerBase
     {
         static ListPicker()
@@ -51,7 +51,7 @@ namespace CMiX.UI.Controls.Pickers
             // The click runs the command first. Picked follows after it, so a host that closes its popup does not cut the command.
             entry.Click += (_, _) => Dispatcher.UIThread.Post(RaisePicked);
 
-            // Only a real move of the mouse counts. A row that scrolls under a still pointer does not take the highlight.
+            // Only a real move of the mouse counts. An entry that scrolls under a still pointer does not take the highlight.
             entry.PointerMoved += (_, _) => HighlightedItem = item;
 
             if (string.IsNullOrEmpty(IconPath))
@@ -91,7 +91,7 @@ namespace CMiX.UI.Controls.Pickers
                     highlighted = entry;
             }
 
-            // The scroll moves after the layout, so a row that was just made has its place.
+            // The scroll moves after the layout, so an entry that was just made has its place.
             if (highlighted != null)
                 Dispatcher.UIThread.Post(() => highlighted.BringIntoView(), DispatcherPriority.Loaded);
         }

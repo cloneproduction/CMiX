@@ -18,7 +18,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // A menu of ContextMenuTitled asks the controls around its owner for more rows each time it opens.
+    // A menu of ContextMenuTitled asks the controls around its owner for more entries each time it opens.
     public class ContextMenuTitledTests
     {
         private sealed class Shown
@@ -38,10 +38,10 @@ namespace CMiX.UI.Tests
 
             public int Requests { get; set; }
 
-            public string[] Headers() => Menu.ItemsSource!.OfType<MenuItem>().Select(row => row.Header?.ToString() ?? string.Empty).ToArray();
+            public string[] Headers() => Menu.ItemsSource!.OfType<MenuItem>().Select(entry => entry.Header?.ToString() ?? string.Empty).ToArray();
         }
 
-        // The parent of the owner adds a line and the row Extra at each opening.
+        // The parent of the owner adds a line and the entry Extra at each opening.
         private static Shown Show()
         {
             var owner = new Border();
@@ -92,7 +92,7 @@ namespace CMiX.UI.Tests
             Token("ShadowMargin").Top + Token("OutlineThickness").Top + Token("PaddingPopup").Top);
 
         [AvaloniaFact]
-        public void Open_ATitle_PutsTheTitleTheLineAndTheFirstRowWhereTheRowsOfTheMenuPutThem()
+        public void Open_ATitle_PutsTheTitleTheLineAndTheFirstEntryWhereTheEntriesOfTheMenuPutThem()
         {
             var (window, menu, first) = OpenTitled("Owner");
 
@@ -102,14 +102,14 @@ namespace CMiX.UI.Tests
             var start = ContentStart();
             var textStart = text.TranslatePoint(new Point(text.Padding.Left, text.Bounds.Height / 2), frame)!.Value;
             var lineTop = line.TranslatePoint(default, frame)!.Value.Y;
-            var rowTop = first.TranslatePoint(default, frame)!.Value.Y;
+            var entryTop = first.TranslatePoint(default, frame)!.Value.Y;
 
             var textLeft = start.X + Token("GapEndMD").Left + Token("IconCellMargin").Left;
-            var expectedLineTop = start.Y + Tokens.RowHeight + Tokens.SpacingItem + Token("PaddingRule").Top;
+            var expectedLineTop = start.Y + Tokens.EntryHeight + Tokens.SpacingItem + Token("PaddingRule").Top;
             Assert.Equal(textLeft, textStart.X, 0.5);
-            Assert.Equal(start.Y + Tokens.RowHeight / 2, textStart.Y, 0.5);
+            Assert.Equal(start.Y + Tokens.EntryHeight / 2, textStart.Y, 0.5);
             Assert.Equal(expectedLineTop, lineTop, 0.5);
-            Assert.Equal(lineTop + line.Bounds.Height + Token("PaddingRule").Bottom + Tokens.SpacingItem, rowTop, 0.5);
+            Assert.Equal(lineTop + line.Bounds.Height + Token("PaddingRule").Bottom + Tokens.SpacingItem, entryTop, 0.5);
             Assert.Equal(Tokens.Color("TextMutedBrush"), ((ISolidColorBrush)text.Foreground!).Color);
             Assert.Equal(FontWeight.Medium, text.FontWeight);
             menu.Close();
@@ -117,7 +117,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_ATitle_StartsTheTitleTextAtTheLeftOfTheIconCellOfTheFirstRow()
+        public void Open_ATitle_StartsTheTitleTextAtTheLeftOfTheIconCellOfTheFirstEntry()
         {
             var (window, menu, first) = OpenTitled("Owner");
 
@@ -131,7 +131,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_AnEmptyTitle_ShowsNoTitleRowAndPutsTheFirstRowAtTheTop()
+        public void Open_AnEmptyTitle_ShowsNoTitleRowAndPutsTheFirstEntryAtTheTop()
         {
             var (window, menu, first) = OpenTitled(string.Empty);
 
@@ -144,7 +144,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Down_InAnOpenTitledMenu_SelectsTheFirstRow()
+        public void Down_InAnOpenTitledMenu_SelectsTheFirstEntry()
         {
             var (window, menu, first) = OpenTitled("Owner");
 
@@ -156,7 +156,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_Twice_RaisesTheEventOnTheOwnerAtEachOpeningAndKeepsOneCopyOfTheAddedRows()
+        public void Open_Twice_RaisesTheEventOnTheOwnerAtEachOpeningAndKeepsOneCopyOfTheAddedEntries()
         {
             var shown = Show();
 
@@ -184,7 +184,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_WithTheOwner_PutsTheRowUsedLastUnderThePointer()
+        public void Open_WithTheOwner_PutsTheEntryUsedLastUnderThePointer()
         {
             var owner = new Border();
             var window = TestWindow.Show(owner);
@@ -206,7 +206,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Click_ARowThatReplacesData_IsNotRememberedAndTheMenuOpensOnTheNextRow()
+        public void Click_AnEntryThatReplacesData_IsNotRememberedAndTheMenuOpensOnTheNextEntry()
         {
             var owner = new Border();
             var window = TestWindow.Show(owner);
@@ -228,7 +228,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_AfterAPickInAMenuOfAnotherKey_KeepsItsOwnRowUsedLast()
+        public void Open_AfterAPickInAMenuOfAnotherKey_KeepsItsOwnEntryUsedLast()
         {
             var owner = new Border();
             var other = new Border();
@@ -238,11 +238,11 @@ namespace CMiX.UI.Tests
             var two = builder.Action("test.two", "Two", () => { });
             var menu = builder.Build();
             var otherBuilder = new ContextMenuTitled(other, "other", () => "Other");
-            var otherRow = otherBuilder.Action("other.one", "One", () => { });
+            var otherEntry = otherBuilder.Action("other.one", "One", () => { });
             otherBuilder.Build();
 
             two.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-            otherRow.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            otherEntry.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             menu.Open(owner);
             Dispatcher.UIThread.RunJobs();
 
@@ -303,7 +303,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void ContextRequest_AfterAPick_PutsTheRowUsedLastAtTheHeightOfThePointer()
+        public void ContextRequest_AfterAPick_PutsTheEntryUsedLastAtTheHeightOfThePointer()
         {
             var (window, owner) = ShowWideOwner();
             var builder = new ContextMenuTitled(owner, "test", () => "Owner");
@@ -325,7 +325,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void ContextRequest_ADefaultRowThatReplacesData_PutsTheNextRowUnderThePointer()
+        public void ContextRequest_ADefaultEntryThatReplacesData_PutsTheNextEntryUnderThePointer()
         {
             var (window, owner) = ShowWideOwner();
             var builder = new ContextMenuTitled(owner, "test", () => "Owner", "test.replace");

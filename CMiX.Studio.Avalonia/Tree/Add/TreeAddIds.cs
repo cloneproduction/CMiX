@@ -7,15 +7,15 @@ namespace CMiX.Studio.Avalonia.Tree.Add
 {
     public static class TreeAddIds
     {
-        private const string Prefix = "row.add-";
+        private const string Prefix = "entry.add-";
 
-        public const string Composition = "row.add-composition";
-        public const string Layer = "row.add-layer";
-        public const string Entity = "row.add-entity";
-        public const string FullscreenQuad = "row.add-fullscreen-quad";
-        public const string TextEntity = "row.add-text-entity";
-        public const string Camera = "row.add-camera";
-        public const string Light = "row.add-light";
+        public const string Composition = "entry.add-composition";
+        public const string Layer = "entry.add-layer";
+        public const string Entity = "entry.add-entity";
+        public const string FullscreenQuad = "entry.add-fullscreen-quad";
+        public const string TextEntity = "entry.add-text-entity";
+        public const string Camera = "entry.add-camera";
+        public const string Light = "entry.add-light";
 
         public static string ForType(Type type) => Prefix + type.Name;
 

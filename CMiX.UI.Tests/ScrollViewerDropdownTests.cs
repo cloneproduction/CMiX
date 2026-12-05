@@ -14,7 +14,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The list of each drop down has the theme ScrollViewerDropdown and is ComboBoxVisibleItems rows high.
+    // The list of each drop down has the theme ScrollViewerDropdown and is ComboBoxVisibleItems entries high.
     public class ScrollViewerDropdownTests
     {
         private static ScrollViewer OpenCombo(ControlTheme? theme)
@@ -47,7 +47,7 @@ namespace CMiX.UI.Tests
         public void Show_TheListOfEachDropdown_HasTheThemeAndTheHeightOfTheTokens()
         {
             var dropdown = Tokens.Theme("ScrollViewerDropdown");
-            var maxHeight = Tokens.Get<int>("ComboBoxVisibleItems") * Tokens.RowPitch - Tokens.SpacingItem;
+            var maxHeight = Tokens.Get<int>("ComboBoxVisibleItems") * Tokens.EntryPitch - Tokens.SpacingItem;
             var combos = new[] { OpenCombo(null), OpenCombo(Tokens.Theme("ComboBoxWithButton")) };
             var scrolls = combos.Append(ShowPicker()).ToArray();
 
@@ -60,7 +60,7 @@ namespace CMiX.UI.Tests
             });
         }
 
-        // The rows of a ComboBox list get the width of the list, so a long row ends with an ellipsis.
+        // The entries of a ComboBox list get the width of the list, so a long entry ends with an ellipsis.
         [AvaloniaFact]
         public void Show_TheListOfAComboBox_HasNoSideScroll()
         {

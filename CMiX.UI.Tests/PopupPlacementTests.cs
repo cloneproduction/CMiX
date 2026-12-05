@@ -412,7 +412,7 @@ namespace CMiX.UI.Tests
         }
 
         [Fact]
-        public void Place_BesideEntryWithRoomOnTheRight_PutsTheTopOfTheCardAtTheTopOfTheRow()
+        public void Place_BesideEntryWithRoomOnTheRight_PutsTheTopOfTheCardAtTheTopOfTheEntry()
         {
             var result = PopupPlacement.Place(PopupPlace.BesideEntry, At(new Rect(100, 200, 220, 24)));
 
@@ -423,7 +423,7 @@ namespace CMiX.UI.Tests
         }
 
         [Fact]
-        public void Place_BesideEntryWithAFirstRowOffset_PointsTheTipAtTheMiddleOfTheRow()
+        public void Place_BesideEntryWithAFirstEntryOffset_PointsTheTipAtTheMiddleOfTheEntry()
         {
             var request = At(new Rect(100, 200, 220, 24)) with { AnchorEntryOffset = 30 };
 
@@ -467,7 +467,7 @@ namespace CMiX.UI.Tests
         }
 
         [Fact]
-        public void Place_BesideEntryWithAFirstRowOffset_LinesUpTheFirstRowWithTheRow()
+        public void Place_BesideEntryWithAFirstEntryOffset_LinesUpTheFirstEntryWithTheEntry()
         {
             var request = At(new Rect(100, 200, 220, 24)) with { AnchorEntryOffset = 12 };
 

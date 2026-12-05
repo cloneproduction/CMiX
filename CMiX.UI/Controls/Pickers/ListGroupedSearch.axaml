@@ -5,10 +5,10 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     x:Name="listGroupedSearch">
 
-    <!-- The row under the highlight is lit. The mouse moves the highlight, as in ListPicker. A header is quieter than a row.
-         A row of a group that opens beside it has the class opens. The styles also give the look to the rows of its card. -->
+    <!-- The entry under the highlight is lit. The mouse moves the highlight, as in ListPicker. A header is quieter than an entry.
+         An entry of a group that opens beside it has the class opens. The styles also give the look to the entries of its card. -->
     <UserControl.Styles>
-        <!-- The look of a row is ContentControlEntry. -->
+        <!-- The look of an entry is ContentControlEntry. -->
         <Style Selector="ContentControl.entry.disabled">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
         </Style>
@@ -20,7 +20,7 @@
         </Style>
     </UserControl.Styles>
 
-    <!-- The search field, then the groups. The rows scroll when there are more than VisibleEntries. A hidden field takes its gap with it. -->
+    <!-- The search field, then the groups. The entries scroll when there are more than VisibleEntries. A hidden field takes its gap with it. -->
     <StackPanel Spacing="{DynamicResource SpacingSM}">
 
         <ui:TextBoxSearch

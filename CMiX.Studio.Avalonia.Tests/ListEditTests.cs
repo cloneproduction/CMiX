@@ -12,7 +12,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The edits that the tree and the row menu share.
+    // The edits that the tree and the entry menu share.
     public class ListEditTests
     {
         private static (PrefabManager List, UndoManager Undo, IControl[] Items) Create(int itemCount)

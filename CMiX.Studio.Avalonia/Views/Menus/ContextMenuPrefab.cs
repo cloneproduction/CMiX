@@ -23,21 +23,21 @@ using CMiX.UI.Popups.Input;
 
 namespace CMiX.Studio.Avalonia.Views.Menus
 {
-    // The menu of a row of a list of prefabs, in the look of ContextMenuTitled. It starts with the name of the item and acts on the item
-    // of the row, not on the selected item. The data context of the items control of the row is the manager of the list.
-    // The caller picks the rows and the lines between them.
+    // The menu of an entry of a list of prefabs, in the look of ContextMenuTitled. It starts with the name of the item and acts on the item
+    // of the entry, not on the selected item. The data context of the items control of the entry is the manager of the list.
+    // The caller picks the entries and the lines between them.
     public sealed class ContextMenuPrefab
     {
-        // The ids of the rows (see MenuAnchor.Id). The labels can change without touching them.
-        private const string AddId = "row.add";
-        private const string DuplicateId = "row.duplicate";
-        private const string RenameId = "row.rename";
-        private const string MoveUpId = "row.move-up";
-        private const string MoveDownId = "row.move-down";
-        private const string MoveToTopId = "row.move-to-top";
-        private const string MoveToBottomId = "row.move-to-bottom";
-        private const string RemoveId = "row.remove";
-        private const string RemoveEverywhereId = "row.remove-everywhere";
+        // The ids of the entries (see MenuAnchor.Id). The labels can change without touching them.
+        private const string AddId = "entry.add";
+        private const string DuplicateId = "entry.duplicate";
+        private const string RenameId = "entry.rename";
+        private const string MoveUpId = "entry.move-up";
+        private const string MoveDownId = "entry.move-down";
+        private const string MoveToTopId = "entry.move-to-top";
+        private const string MoveToBottomId = "entry.move-to-bottom";
+        private const string RemoveId = "entry.remove";
+        private const string RemoveEverywhereId = "entry.remove-everywhere";
 
         // The keys of the menus (see MenuAnchor.GetLastUsed). The menus of a list box take the name of their kind.
         private const string TreeMenuKey = "tree";
@@ -46,58 +46,58 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         private readonly Func<TextBoxEditable?> _nameBox;
         private readonly Func<TargetPlace?> _target;
         private readonly IReadOnlyList<MenuItemAdd> _adds;
-        private readonly MenuItemAddPanel? _addRow;
+        private readonly MenuItemAddPanel? _addPanel;
         private readonly Func<string, KeyGesture?>? _gestureOf;
         private readonly ContextMenuTitled _builder;
         private readonly List<MenuItem> _towardsTheStart = new();
         private readonly List<MenuItem> _towardsTheEnd = new();
-        private readonly List<MenuItem> _inertRows = new();
-        private readonly List<(MenuItem Row, string Command)> _shortcutRows = new();
+        private readonly List<MenuItem> _inertEntries = new();
+        private readonly List<(MenuItem Entry, string Command)> _shortcutEntries = new();
         private readonly Dictionary<MenuItem, Action> _runs = new();
         private bool _inert;
         private MenuItem? _addItem;
-        private MenuItem? _renameRow;
+        private MenuItem? _renameEntry;
         private ContextMenu? _menu;
         private PanelAddHover? _hover;
 
-        private ContextMenuPrefab(Control row, string menuKey, Func<TextBoxEditable?> nameBox, Func<TargetPlace?> target,
-                              IReadOnlyList<MenuItemAdd> adds, Func<string>? title, MenuItemAddPanel? addRow = null, Func<string, KeyGesture?>? gestureOf = null)
+        private ContextMenuPrefab(Control entry, string menuKey, Func<TextBoxEditable?> nameBox, Func<TargetPlace?> target,
+                              IReadOnlyList<MenuItemAdd> adds, Func<string>? title, MenuItemAddPanel? addPanel = null, Func<string, KeyGesture?>? gestureOf = null)
         {
             _nameBox = nameBox;
             _target = target;
             _adds = adds;
-            _addRow = addRow;
+            _addPanel = addPanel;
             _gestureOf = gestureOf;
-            // The menu opens on the row that was used last, if it has it. Before that it opens on the first row that adds, so a click
-            // right after the creation of an item can add what goes in it (a layer in a composition). Rows without such an add open on Duplicate.
-            // The Add row of the panel counts as such an add.
-            _builder = new ContextMenuTitled(row, menuKey, title ?? (() => (row.DataContext as IPrefab)?.PrefabService.Name.Value?.Trim() ?? string.Empty),
-                                             addRow is { Primary: true } ? AddId : adds.FirstOrDefault()?.Id ?? DuplicateId);
+            // The menu opens on the entry that was used last, if it has it. Before that it opens on the first entry that adds, so a click
+            // right after the creation of an item can add what goes in it (a layer in a composition). Entries without such an add open on Duplicate.
+            // The Add entry of the panel counts as such an add.
+            _builder = new ContextMenuTitled(entry, menuKey, title ?? (() => (entry.DataContext as IPrefab)?.PrefabService.Name.Value?.Trim() ?? string.Empty),
+                                             addPanel is { Primary: true } ? AddId : adds.FirstOrDefault()?.Id ?? DuplicateId);
         }
 
-        // Gives a row of a list the menu of the kind of the list. Rename edits the first name box of the row.
-        public static void AttachTo(Control row, RowMenuKind kind) =>
-            AttachTo(row, kind, () => row.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault());
+        // Gives an entry of a list the menu of the kind of the list. Rename edits the first name box of the entry.
+        public static void AttachTo(Control entry, EntryMenuKind kind) =>
+            AttachTo(entry, kind, () => entry.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault());
 
-        // Gives a row of a list the menu of the kind of the list. The menu is built once the row is in the window,
+        // Gives an entry of a list the menu of the kind of the list. The menu is built once the entry is in the window,
         // because the theme of the menu comes from the resources of the app.
         // The name box is the box that Rename edits.
-        public static void AttachTo(Control row, RowMenuKind kind, Func<TextBoxEditable?> nameBox)
+        public static void AttachTo(Control entry, EntryMenuKind kind, Func<TextBoxEditable?> nameBox)
         {
-            if (kind == RowMenuKind.None || row.ContextMenu != null) return;
+            if (kind == EntryMenuKind.None || entry.ContextMenu != null) return;
 
             var menuKey = kind.ToString().ToLowerInvariant();
-            if (row.IsAttachedToVisualTree())
-                row.ContextMenu = new ContextMenuPrefab(row, menuKey, nameBox, () => ListTarget(row), Array.Empty<MenuItemAdd>(), null).BuildFor(kind);
+            if (entry.IsAttachedToVisualTree())
+                entry.ContextMenu = new ContextMenuPrefab(entry, menuKey, nameBox, () => ListTarget(entry), Array.Empty<MenuItemAdd>(), null).BuildFor(kind);
             else
-                row.AttachedToVisualTree += (_, _) => row.ContextMenu ??= new ContextMenuPrefab(row, menuKey, nameBox, () => ListTarget(row), Array.Empty<MenuItemAdd>(), null).BuildFor(kind);
+                entry.AttachedToVisualTree += (_, _) => entry.ContextMenu ??= new ContextMenuPrefab(entry, menuKey, nameBox, () => ListTarget(entry), Array.Empty<MenuItemAdd>(), null).BuildFor(kind);
         }
 
         // Gives a card of a ListCard the menu of the kind of the list, with the shortcuts of the window.
-        // A key on the header of the card runs the row of the menu with that gesture. List.Add presses the add button of the list.
-        public static void AttachToCard(Card card, RowMenuKind kind)
+        // A key on the header of the card runs the entry of the menu with that gesture. List.Add presses the add button of the list.
+        public static void AttachToCard(Card card, EntryMenuKind kind)
         {
-            if (kind == RowMenuKind.None || card.ContextMenu != null) return;
+            if (kind == EntryMenuKind.None || card.ContextMenu != null) return;
 
             var builder = new ContextMenuPrefab(card, CardMenuKey, () => card.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault(), () => ListTarget(card),
                                             Array.Empty<MenuItemAdd>(), null, gestureOf: command => ShortcutsOf(card)?[command]);
@@ -106,14 +106,14 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             else
                 card.AttachedToVisualTree += (_, _) => card.ContextMenu ??= builder.BuildFor(kind);
 
-            card.KeyDown += (_, e) => builder.RunRowOfKey(card, e);
+            card.KeyDown += (_, e) => builder.RunEntryOfKey(card, e);
         }
 
         // The shortcut map of the main window.
-        private static ShortcutMap? ShortcutsOf(Control row) => WindowContext.Of(row)?.Shortcuts;
+        private static ShortcutMap? ShortcutsOf(Control entry) => WindowContext.Of(entry)?.Shortcuts;
 
-        // Only a key on the header runs a row. A key in a text box, or while a mode of the card or of its list runs, does nothing.
-        private void RunRowOfKey(Card card, KeyEventArgs e)
+        // Only a key on the header runs an entry. A key in a text box, or while a mode of the card or of its list runs, does nothing.
+        private void RunEntryOfKey(Card card, KeyEventArgs e)
         {
             if (e.Handled || _menu == null || !card.IsInHeader(e.Source) || TreeFocus.IsInTextBox(e.Source) || IsInMode(card))
                 return;
@@ -125,13 +125,13 @@ namespace CMiX.Studio.Avalonia.Views.Menus
                 return;
             }
 
-            foreach (var (row, command) in _shortcutRows)
+            foreach (var (entry, command) in _shortcutEntries)
             {
                 if (_gestureOf?.Invoke(command)?.Matches(e) != true)
                     continue;
 
-                RefreshRows();
-                if (row.IsEnabled && _runs.TryGetValue(row, out var run))
+                RefreshEntries();
+                if (entry.IsEnabled && _runs.TryGetValue(entry, out var run))
                 {
                     run();
                     e.Handled = true;
@@ -144,76 +144,76 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             card.FindAncestorOfType<ListCard>() is { IsDragging: true }
             || card.GetVisualDescendants().OfType<IModeTemporary>().Any(mode => mode.IsInMode);
 
-        // Makes the menu of a row that is not in a list box, such as a row of the project tree. The target says which item
-        // the menu acts on, and in which list it is. The adds are the rows at the top. The title is the first line of the menu.
-        public static ContextMenu Create(Control row, RowMenuKind kind, Func<TargetPlace?> target,
+        // Makes the menu of an entry that is not in a list box, such as an entry of the project tree. The target says which item
+        // the menu acts on, and in which list it is. The adds are the entries at the top. The title is the first line of the menu.
+        public static ContextMenu Create(Control entry, EntryMenuKind kind, Func<TargetPlace?> target,
                                          IReadOnlyList<MenuItemAdd> adds, Func<string> title, Func<TextBoxEditable?>? nameBox = null,
-                                         MenuItemAddPanel? addRow = null, Func<string, KeyGesture?>? gestureOf = null)
+                                         MenuItemAddPanel? addPanel = null, Func<string, KeyGesture?>? gestureOf = null)
         {
-            nameBox ??= () => row.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault();
-            var builder = new ContextMenuPrefab(row, TreeMenuKey, nameBox, target, adds, title, addRow, gestureOf);
+            nameBox ??= () => entry.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault();
+            var builder = new ContextMenuPrefab(entry, TreeMenuKey, nameBox, target, adds, title, addPanel, gestureOf);
             var menu = builder.BuildFor(kind);
 
             // The caller opens the menu in code, which does not raise Opening, and builds a new menu for each opening.
-            builder.RefreshRows();
+            builder.RefreshEntries();
             return menu;
         }
 
-        private ContextMenu BuildFor(RowMenuKind kind)
+        private ContextMenu BuildFor(EntryMenuKind kind)
         {
-            if (_addRow != null)
-                AddPanelRow();
+            if (_addPanel != null)
+                AddPanelEntry();
 
             foreach (var add in _adds)
                 Add(add);
 
-            if (_adds.Count > 0 || _addRow != null)
+            if (_adds.Count > 0 || _addPanel != null)
                 Line();
 
-            // A group has no item of its own, so it shows the rows of an item greyed, and they do nothing.
-            _inert = kind == RowMenuKind.Group;
+            // A group has no item of its own, so it shows the entries of an item greyed, and they do nothing.
+            _inert = kind == EntryMenuKind.Group;
             if (_inert)
-                kind = RowMenuKind.Slot;
+                kind = EntryMenuKind.Slot;
 
             Duplicate();
             Rename();
             Line();
             switch (kind)
             {
-                case RowMenuKind.Slot:
+                case EntryMenuKind.Slot:
                     Moves();
                     Line();
                     Remove("Remove");
                     break;
-                case RowMenuKind.Composable:
+                case EntryMenuKind.Composable:
                     Moves();
                     Line();
                     Remove("Delete");
                     break;
-                case RowMenuKind.Repository:
+                case EntryMenuKind.Repository:
                     RemoveEverywhere("Delete Everywhere");
                     break;
             }
             return Build();
         }
 
-        // A row that adds one thing. Posted so the popup closes before the bound list changes.
+        // An entry that adds one thing. Posted so the popup closes before the bound list changes.
         private void Add(MenuItemAdd add) =>
             Iconed(_builder.Action(add.Id, add.Header, () => Dispatcher.UIThread.Post(() => add.Execute?.Invoke())), "Add");
 
-        // The Add row opens the Add panel beside the menu. The pointer resting on the row, a click, Enter and the Right key open it.
-        // The menu stays open while the panel is open. The row does not close the menu itself.
-        private void AddPanelRow()
+        // The Add entry opens the Add panel beside the menu. The pointer resting on the entry, a click, Enter and the Right key open it.
+        // The menu stays open while the panel is open. The entry does not close the menu itself.
+        private void AddPanelEntry()
         {
             _addItem = Iconed(_builder.Action(AddId, new MenuItem { Header = "Add", StaysOpenOnClick = true }), "Add");
             _addItem.Classes.Add("opens");
             ShowShortcut(_addItem, "List.Add");
-            _hover = new PanelAddHover(_addRow!.Panel, _addItem, PopupSubmenu.OpenDelay, OpenAddPanel);
+            _hover = new PanelAddHover(_addPanel!.Panel, _addItem, PopupSubmenu.OpenDelay, OpenAddPanel);
             _addItem.Click += (_, _) => OpenAddPanel();
             _addItem.PointerEntered += (_, _) => _hover?.Schedule();
             _addItem.PointerExited += (_, _) =>
             {
-                if (_addRow?.Panel.IsOpen != true)
+                if (_addPanel?.Panel.IsOpen != true)
                     _hover?.Stop();
             };
             _addItem.KeyDown += (_, e) =>
@@ -226,28 +226,28 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             };
         }
 
-        // Opens the panel beside the menu, with its search field on the Add row.
+        // Opens the panel beside the menu, with its search field on the Add entry.
         private void OpenAddPanel()
         {
             _hover?.Stop();
-            if (_addRow == null || _hover == null || _menu is not { IsOpen: true } || _addRow.Panel.IsOpen)
+            if (_addPanel == null || _hover == null || _menu is not { IsOpen: true } || _addPanel.Panel.IsOpen)
                 return;
 
-            var groups = _addRow.Groups();
+            var groups = _addPanel.Groups();
             if (groups.Count == 0)
                 return;
 
             _hover.Open(groups);
         }
 
-        // The shortcut of a command, on the right of its row. Only a menu that is given the gestures shows them (the menus of the tree and of the cards).
-        private MenuItem ShowShortcut(MenuItem row, string command)
+        // The shortcut of a command, on the right of its entry. Only a menu that is given the gestures shows them (the menus of the tree and of the cards).
+        private MenuItem ShowShortcut(MenuItem entry, string command)
         {
-            _shortcutRows.Add((row, command));
+            _shortcutEntries.Add((entry, command));
             if (_gestureOf?.Invoke(command) is { } gesture)
-                row.InputGesture = gesture;
+                entry.InputGesture = gesture;
 
-            return row;
+            return entry;
         }
 
         // A card keeps its menu, so the menu shows the gestures of the map at each opening.
@@ -256,12 +256,12 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             if (_gestureOf == null)
                 return;
 
-            foreach (var (row, command) in _shortcutRows)
-                row.InputGesture = _gestureOf(command);
+            foreach (var (entry, command) in _shortcutEntries)
+                entry.InputGesture = _gestureOf(command);
         }
-        private void Duplicate() => ShowShortcut(Row(DuplicateId, "Duplicate", "Duplicate", ListEdit.DuplicateItem), "List.Duplicate");
+        private void Duplicate() => ShowShortcut(Entry(DuplicateId, "Duplicate", "Duplicate", ListEdit.DuplicateItem), "List.Duplicate");
 
-        private void Rename() => _renameRow = ShowShortcut(Row(RenameId, "Rename", "Rename", _ =>
+        private void Rename() => _renameEntry = ShowShortcut(Entry(RenameId, "Rename", "Rename", _ =>
         {
             if (_nameBox() is { } nameBox)
                 nameBox.IsEditing = true;
@@ -269,36 +269,36 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
         private void Moves()
         {
-            _towardsTheStart.Add(ShowShortcut(Row(MoveUpId, "Move Up", "ArrowUp", ListEdit.MoveItemUp), "List.MoveUp"));
-            _towardsTheEnd.Add(ShowShortcut(Row(MoveDownId, "Move Down", "ArrowDown", ListEdit.MoveItemDown), "List.MoveDown"));
-            _towardsTheStart.Add(Row(MoveToTopId, "Move To Top", "MoveToTop", ListEdit.MoveItemToTop));
-            _towardsTheEnd.Add(Row(MoveToBottomId, "Move To Bottom", "MoveToBottom", ListEdit.MoveItemToBottom));
+            _towardsTheStart.Add(ShowShortcut(Entry(MoveUpId, "Move Up", "ArrowUp", ListEdit.MoveItemUp), "List.MoveUp"));
+            _towardsTheEnd.Add(ShowShortcut(Entry(MoveDownId, "Move Down", "ArrowDown", ListEdit.MoveItemDown), "List.MoveDown"));
+            _towardsTheStart.Add(Entry(MoveToTopId, "Move To Top", "MoveToTop", ListEdit.MoveItemToTop));
+            _towardsTheEnd.Add(Entry(MoveToBottomId, "Move To Bottom", "MoveToBottom", ListEdit.MoveItemToBottom));
         }
 
         private void Remove(string header) =>
-            MenuAnchor.SetReplacesData(ShowShortcut(Row(RemoveId, header, "Remove", ListEdit.RemoveItem), "List.Remove"), true);
+            MenuAnchor.SetReplacesData(ShowShortcut(Entry(RemoveId, header, "Remove", ListEdit.RemoveItem), "List.Remove"), true);
 
         private void RemoveEverywhere(string header) =>
-            MenuAnchor.SetReplacesData(Row(RemoveEverywhereId, header, "Remove", place => place.List.RemoveEverywhere(place.Item)), true);
+            MenuAnchor.SetReplacesData(Entry(RemoveEverywhereId, header, "Remove", place => place.List.RemoveEverywhere(place.Item)), true);
 
         private void Line() => _builder.Line();
 
         private ContextMenu Build()
         {
             var menu = _builder.Build();
-            foreach (var row in _inertRows)
-                row.IsEnabled = false;
+            foreach (var entry in _inertEntries)
+                entry.IsEnabled = false;
 
             _menu = menu;
-            menu.Opening += (_, _) => RefreshRows();
-            if (_addRow != null)
+            menu.Opening += (_, _) => RefreshEntries();
+            if (_addPanel != null)
                 WireAddPanel(menu);
 
             return menu;
         }
 
         // The panel is a child of the menu in PopupClose: a pick in the panel closes the menu too, and the pointer on the panel is near
-        // the menu. The pointer on another row closes only the panel. The menu looks after the panel only while it is open, because
+        // the menu. The pointer on another entry closes only the panel. The menu looks after the panel only while it is open, because
         // one panel serves many menus.
         private void WireAddPanel(ContextMenu menu)
         {
@@ -308,7 +308,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
                     item.PointerEntered += (_, _) => _hover?.Close();
             }
 
-            // The Add row can open under the pointer (see MenuAnchor), and then no enter comes.
+            // The Add entry can open under the pointer (see MenuAnchor), and then no enter comes.
             menu.Opened += (_, _) =>
             {
                 if (_addItem != null && MenuAnchor.GetIsAnchor(_addItem))
@@ -321,7 +321,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             };
         }
 
-        private MenuItem Row(string id, string header, string icon, Action<TargetPlace> action)
+        private MenuItem Entry(string id, string header, string icon, Action<TargetPlace> action)
         {
             Action run = () =>
             {
@@ -333,48 +333,48 @@ namespace CMiX.Studio.Avalonia.Views.Menus
                         action(place);
                 });
             };
-            var row = Iconed(_builder.Action(id, header, run), icon);
-            _runs[row] = run;
-            return row;
+            var entry = Iconed(_builder.Action(id, header, run), icon);
+            _runs[entry] = run;
+            return entry;
         }
 
-        // The icon of a row, at the size of the icons of the menus.
-        private MenuItem Iconed(MenuItem row, string icon)
+        // The icon of an entry, at the size of the icons of the menus.
+        private MenuItem Iconed(MenuItem entry, string icon)
         {
             if (_inert)
-                _inertRows.Add(row);
+                _inertEntries.Add(entry);
 
-            return MenuItemIcon.Set(row, icon);
+            return MenuItemIcon.Set(entry, icon);
         }
 
-        // The item of a row of a list, and the manager of the list.
-        private static TargetPlace? ListTarget(Control row) =>
-            TargetPlace.Reached(row.FindAncestorOfType<ItemsControl>()?.DataContext as PrefabManager, row.DataContext as IControl);
+        // The item of an entry of a list, and the manager of the list.
+        private static TargetPlace? ListTarget(Control entry) =>
+            TargetPlace.Reached(entry.FindAncestorOfType<ItemsControl>()?.DataContext as PrefabManager, entry.DataContext as IControl);
 
         private TargetPlace? Target() => _target();
 
-        private void RefreshRows()
+        private void RefreshEntries()
         {
-            RefreshMoveRows();
-            RefreshRenameRow();
+            RefreshMoveEntries();
+            RefreshRenameEntry();
             RefreshShortcuts();
         }
 
-        // The Rename row is disabled when the name box of the row is read only, as on a modifier card.
-        private void RefreshRenameRow()
+        // The Rename entry is disabled when the name box of the entry is read only, as on a modifier card.
+        private void RefreshRenameEntry()
         {
-            if (_renameRow != null && !_inert)
-                _renameRow.IsEnabled = _nameBox() is { IsReadOnly: false };
+            if (_renameEntry != null && !_inert)
+                _renameEntry.IsEnabled = _nameBox() is { IsReadOnly: false };
         }
 
-        // A move row that cannot move the item is disabled.
-        private void RefreshMoveRows()
+        // A move entry that cannot move the item is disabled.
+        private void RefreshMoveEntries()
         {
             var place = Target();
-            foreach (var row in _towardsTheStart)
-                row.IsEnabled = place != null && ListEdit.CanMoveItemUp(place);
-            foreach (var row in _towardsTheEnd)
-                row.IsEnabled = place != null && ListEdit.CanMoveItemDown(place);
+            foreach (var entry in _towardsTheStart)
+                entry.IsEnabled = place != null && ListEdit.CanMoveItemUp(place);
+            foreach (var entry in _towardsTheEnd)
+                entry.IsEnabled = place != null && ListEdit.CanMoveItemDown(place);
         }
     }
 }

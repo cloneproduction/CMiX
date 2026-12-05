@@ -3,7 +3,7 @@
 
 namespace CMiX.UI.Controls.Pickers
 {
-    // One row that can be picked in a ListGroupedSearch. Value is what the owner gets back.
-    // A row that is not enabled shows greyed. It cannot be picked, and the keys skip it.
+    // One entry that can be picked in a ListGroupedSearch. Value is what the owner gets back.
+    // An entry that is not enabled shows greyed. It cannot be picked, and the keys skip it.
     public sealed record PickerItem(string Text, object? Value = null, bool IsEnabled = true);
 }

@@ -3,7 +3,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Tests.Support
 {
-    // The tree has one row under its root, the Compositions group. The tests ask for the rows of the compositions under it.
+    // The tree has one entry under its root, the Compositions group. The tests ask for the entries of the compositions under it.
     internal static class ProjectTreeTestExtensions
     {
         public static TreeNode CompositionsNode(this ProjectTree tree) => tree.Roots[0];

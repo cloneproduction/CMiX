@@ -504,18 +504,18 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
         }
 
         [Fact]
-        public void Drop_AnEntityOnALayerRow_GoesToTheEntitiesGroup()
+        public void Drop_AnEntityOnALayerEntry_GoesToTheEntitiesGroup()
         {
             var scene = CreateScene();
             scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
             var entity = scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
             var source = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0];
-            var layerRow = scene.LayerNodeOfB(0);
+            var layerEntry = scene.LayerNodeOfB(0);
 
-            Assert.Same(Scene.Group<EntitiesGroup>(layerRow), TreeDropRules.InsideOf(source, layerRow));
-            Assert.True(service.IsInsideTarget(source, layerRow));
+            Assert.Same(Scene.Group<EntitiesGroup>(layerEntry), TreeDropRules.InsideOf(source, layerEntry));
+            Assert.True(service.IsInsideTarget(source, layerEntry));
 
-            var outcome = service.Drop(source, layerRow, DropPosition.Inside);
+            var outcome = service.Drop(source, layerEntry, DropPosition.Inside);
 
             Assert.True(outcome.Moved);
             Assert.Same(entity, Assert.Single(SceneOfB.LayerOfB(scene).ModelEntityManager.ManagerData.Items));

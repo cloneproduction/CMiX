@@ -28,7 +28,7 @@
     <ControlTheme x:Key="ToggleButtonIcon" TargetType="ToggleButton">
         <Setter Property="ui:ToggleButtonWheel.IsSteppable" Value="True" />
         <Setter Property="Background" Value="Transparent" />
-        <!-- The colour of the icon (it follows the Foreground of the toggle). A row of the tree gives its toggles the colour of its text. -->
+        <!-- The colour of the icon (it follows the Foreground of the toggle). An entry of the tree gives its toggles the colour of its text. -->
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />

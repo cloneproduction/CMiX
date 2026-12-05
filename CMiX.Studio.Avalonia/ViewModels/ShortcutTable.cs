@@ -43,10 +43,10 @@ namespace CMiX.Studio.Avalonia.ViewModels
             ["Tree.Search"] = "Search",
             ["Tree.ClearSearch"] = "Clear the search",
             ["Tree.Open"] = "Open",
-            ["Tree.Reveal"] = "Reveal the selected row",
+            ["Tree.Reveal"] = "Reveal the selected entry",
             ["Tree.Hide"] = "Hide or show",
-            ["Tree.ShowAll"] = "Show all rows",
-            ["Tree.Grab"] = "Grab the row",
+            ["Tree.ShowAll"] = "Show all entries",
+            ["Tree.Grab"] = "Grab the entry",
             ["List.Add"] = "Add",
             ["List.Rename"] = "Rename",
             ["List.Remove"] = "Remove",
@@ -56,7 +56,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
         };
 
         private readonly ShortcutMap map;
-        private readonly List<ShortcutRow> rows = new();
+        private readonly List<ShortcutEntry> entries = new();
 
         public ShortcutTable(ShortcutMap map)
         {
@@ -64,9 +64,9 @@ namespace CMiX.Studio.Avalonia.ViewModels
 
             Scopes = map.Names
                 .GroupBy(ShortcutMap.ScopeOf)
-                .Select(group => new ShortcutScope(group.Key, group.Select(name => new ShortcutRow(this, name, LabelOf(name))).ToList()))
+                .Select(group => new ShortcutScope(group.Key, group.Select(name => new ShortcutEntry(this, name, LabelOf(name))).ToList()))
                 .ToList();
-            rows.AddRange(Scopes.SelectMany(scope => scope.Rows));
+            entries.AddRange(Scopes.SelectMany(scope => scope.Entries));
 
             ResetAllCommand = new RelayCommand(ResetAll);
             map.PropertyChanged += OnMapChanged;
@@ -157,8 +157,8 @@ namespace CMiX.Studio.Avalonia.ViewModels
             if (e.PropertyName != "Item[]")
                 return;
 
-            foreach (var row in rows)
-                row.Refresh();
+            foreach (var entry in entries)
+                entry.Refresh();
         }
     }
 }

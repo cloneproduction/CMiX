@@ -77,7 +77,7 @@
                 DataContext="{Binding CameraManager}"
                 Icon="Camera"
                 ItemsSource="{Binding ControlRepository.Cameras}"
-                RowMenu="Repository"
+                EntryMenu="Repository"
                 ToolTipText="Cameras">
                 <Lists:TabRepository.AddContent>
                     <Button
@@ -94,7 +94,7 @@
                 DataContext="{Binding LightManager}"
                 Icon="MeshLight"
                 ItemsSource="{Binding ControlRepository.Lights}"
-                RowMenu="Repository"
+                EntryMenu="Repository"
                 ToolTipText="Lights">
                 <Lists:TabRepository.AddContent>
                     <Button

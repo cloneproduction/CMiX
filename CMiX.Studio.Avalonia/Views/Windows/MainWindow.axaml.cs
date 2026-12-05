@@ -99,7 +99,7 @@ namespace CMiX.Studio.Avalonia.Views.Windows
 
         private MainMenu? _menu;
 
-        // The Quit row of the menu closes the window through OnClosing, so unsaved changes are asked about first.
+        // The Quit entry of the menu closes the window through OnClosing, so unsaved changes are asked about first.
         protected override void OnDataContextChanged(EventArgs e)
         {
             base.OnDataContextChanged(e);

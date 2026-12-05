@@ -76,7 +76,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         private static Color ColorOf(TextBlock text) => Assert.IsAssignableFrom<ISolidColorBrush>(text.Foreground).Color;
 
         [AvaloniaFact]
-        public void Show_AnAddressInARowThatIsNotSelected_DrawsItsTextInTheQuietColor()
+        public void Show_AnAddressInAnEntryThatIsNotSelected_DrawsItsTextInTheQuietColor()
         {
             var texts = ShowAddressTextsInSettings();
 

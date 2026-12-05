@@ -7,7 +7,7 @@ using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Popups.Placement
 {
-    // What a popup opens at: a point, a button, or a row of a card. PopupAnchoring reads the rectangle once, when the popup opens.
+    // What a popup opens at: a point, a button, or an entry of a card. PopupAnchoring reads the rectangle once, when the popup opens.
     // The rectangle is in the coordinates of the window, in device independent pixels.
     public sealed class PopupAnchor
     {
@@ -23,10 +23,10 @@ namespace CMiX.UI.Popups.Placement
             AnchorEntry = anchorEntry;
         }
 
-        // The row of the popup that goes on the point (UnderCursor). When it is null, the row of MenuAnchor is used.
+        // The entry of the popup that goes on the point (UnderCursor). When it is null, the entry of MenuAnchor is used.
         public Control? AnchorEntry { get; }
 
-        // The button or the row that the popup opens at. It is null for a point without a target.
+        // The button or the entry that the popup opens at. It is null for a point without a target.
         public Control? Target => control;
 
         // A point in the coordinates of the window of the placement target, such as the pointer of a right press.
@@ -37,7 +37,7 @@ namespace CMiX.UI.Popups.Placement
 
         public static PopupAnchor Button(Control button) => new(null, button, null, null);
 
-        // The anchor is as tall as the row and as wide as the card that holds the row.
+        // The anchor is as tall as the entry and as wide as the card that holds the entry.
         public static PopupAnchor Entry(Control entry, Control card) => new(null, entry, card, null);
 
         // The rectangle of the anchor. A point anchor uses the window of the target.

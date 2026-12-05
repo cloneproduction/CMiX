@@ -157,7 +157,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Solo_InARowWithAColor_TakesTheColorOfTheRowWhileOff()
+        public void Solo_InAnEntryWithAColor_TakesTheColorOfTheEntryWhileOff()
         {
             var (_, toggle) = Show("ToggleButtonSolo");
             toggle.Foreground = new SolidColorBrush(Colors.Red);

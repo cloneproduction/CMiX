@@ -161,7 +161,7 @@ namespace CMiX.UI.Tests
             Assert.False(list.EntryVisuals[0].Classes.Contains("highlighted"));
         }
 
-        // The field and its gap go together: the rows start at the top of the list, and the list has the focus.
+        // The field and its gap go together: the entries start at the top of the list, and the list has the focus.
         [AvaloniaFact]
         public void Show_WithNoSearch_HidesTheFieldAndPutsTheEntriesAtTheTop()
         {
@@ -547,7 +547,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(4, list.HighlightedIndex);
         }
 
-        // As in the add menu of Blender: a press on a header or a row keeps the focus in the search field, so the typing goes on.
+        // As in the add menu of Blender: a press on a header or an entry keeps the focus in the search field, so the typing goes on.
         [AvaloniaFact]
         public void Press_OnAHeaderAndAnEntryWhileSearching_KeepsTheFocusInTheSearchField()
         {
@@ -577,7 +577,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(new[] { "Content", "Filter", "Modifier" }, list.VisibleTexts);
         }
 
-        // As the Add Modifier menu of Blender: a group is one row, and its items open in a card beside the row.
+        // As the Add Modifier menu of Blender: a group is one entry, and its items open in a card beside the entry.
         private static (Window Window, ListGroupedSearch List, List<PickerPickedEventArgs> Picks) ShowBeside()
         {
             var list = NewList();
@@ -683,7 +683,7 @@ namespace CMiX.UI.Tests
             return (window, toggle);
         }
 
-        // The card is taller than the dropdown. The pointer on its last row is far from the dropdown, and the dropdown stays open.
+        // The card is taller than the dropdown. The pointer on its last entry is far from the dropdown, and the dropdown stays open.
         [AvaloniaFact]
         public void Move_ThePointerToTheLastEntryOfTheCard_KeepsTheDropdownAndTheCardOpen()
         {

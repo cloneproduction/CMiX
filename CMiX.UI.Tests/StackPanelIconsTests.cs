@@ -12,7 +12,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // Every icon button at the end of a row is a box of ControlHeightXS, SpacingIcons from the next.
+    // Every icon button at the end of an entry is a box of ControlHeightXS, SpacingIcons from the next.
     public class StackPanelIconsTests
     {
         [AvaloniaFact]

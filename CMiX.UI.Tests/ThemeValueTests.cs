@@ -67,7 +67,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void SurfaceSelected_TheRole_IsTheBandOfASelectedRow()
+        public void SurfaceSelected_TheRole_IsTheBandOfASelectedEntry()
         {
             Assert.Equal(Tokens.Get<Color>("EntrySelected"), Tokens.Get<Color>("SurfaceSelected"));
         }

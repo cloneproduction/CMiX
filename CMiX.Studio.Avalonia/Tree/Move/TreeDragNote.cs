@@ -9,7 +9,7 @@ namespace CMiX.Studio.Avalonia.Tree.Move
     // The line under the tree during a drag: where the entry goes and what the grey entries mean.
     public static class TreeDragNote
     {
-        public static string Of(TreeDragLook look) => $"Move into {NameOf(look)}. Grey rows can not take it.";
+        public static string Of(TreeDragLook look) => $"Move into {NameOf(look)}. Grey entries can not take it.";
 
         // The key is the gesture that opens the card at once.
         public static string OfNearCard(TreeDragLook look, TreeNode card, string key) => $"{Of(look)} {key} opens {card.Header} now.";

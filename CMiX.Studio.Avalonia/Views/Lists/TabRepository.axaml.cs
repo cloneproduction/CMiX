@@ -41,13 +41,13 @@ namespace CMiX.Studio.Avalonia.Views.Lists
             set => SetValue(ItemsSourceProperty, value);
         }
 
-        // The menu of the rows of the list. None, the default, gives them no menu.
-        public static readonly StyledProperty<RowMenuKind> RowMenuProperty =
-            AvaloniaProperty.Register<TabRepository, RowMenuKind>(nameof(RowMenu));
-        public RowMenuKind RowMenu
+        // The menu of the entries of the list. None, the default, gives them no menu.
+        public static readonly StyledProperty<EntryMenuKind> EntryMenuProperty =
+            AvaloniaProperty.Register<TabRepository, EntryMenuKind>(nameof(EntryMenu));
+        public EntryMenuKind EntryMenu
         {
-            get => GetValue(RowMenuProperty);
-            set => SetValue(RowMenuProperty, value);
+            get => GetValue(EntryMenuProperty);
+            set => SetValue(EntryMenuProperty, value);
         }
 
         public static readonly StyledProperty<Control?> AddContentProperty =

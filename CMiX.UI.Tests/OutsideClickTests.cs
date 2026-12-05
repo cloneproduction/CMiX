@@ -172,24 +172,24 @@ namespace CMiX.UI.Tests
             ToolTip.SetIsOpen(screen.Toggle, false);
         }
 
-        // ---------------------------------------------------------------- a flyout beside the row of a menu
+        // ---------------------------------------------------------------- a flyout beside the entry of a menu
 
-        // A popup with the rows Add and Rename, and a flyout beside the row Add, as the Add panel of the tree. The popup is not a context
+        // A popup with the entries Add and Rename, and a flyout beside the entry Add, as the Add panel of the tree. The popup is not a context
         // menu: a press that a test raises on the window has the window as its source, and a context menu closes on it.
         private sealed class FlyoutScreen
         {
             public Window Window { get; init; } = null!;
             public Popup Menu { get; init; } = null!;
-            public MenuItem AddRow { get; init; } = null!;
-            public MenuItem RenameRow { get; init; } = null!;
+            public MenuItem AddEntry { get; init; } = null!;
+            public MenuItem RenameEntry { get; init; } = null!;
             public Flyout Flyout { get; init; } = null!;
         }
 
-        private static FlyoutScreen ShowFlyoutBesideARow()
+        private static FlyoutScreen ShowFlyoutBesideAnEntry()
         {
-            var addRow = new MenuItem { Header = "Add" };
-            var renameRow = new MenuItem { Header = "Rename" };
-            var card = new Border { Width = 200, Background = Avalonia.Media.Brushes.Gray, Child = new StackPanel { Children = { addRow, renameRow } } };
+            var addEntry = new MenuItem { Header = "Add" };
+            var renameEntry = new MenuItem { Header = "Rename" };
+            var card = new Border { Width = 200, Background = Avalonia.Media.Brushes.Gray, Child = new StackPanel { Children = { addEntry, renameEntry } } };
             var opener = new Button { Content = "Open", Width = 120, Height = 24, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
             var menu = new Popup { Child = card, PlacementTarget = opener, IsLightDismissEnabled = false };
             var window = TestWindow.Show(new Panel { Children = { opener, menu } }, 900, 600);
@@ -198,39 +198,39 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             var flyout = new Flyout { Content = new Border { Width = 300, Height = 400, Background = Avalonia.Media.Brushes.Gray } };
-            PopupAnchoring.Use(flyout, PopupPlace.BesideEntry, PopupAnchor.Entry(addRow, card));
-            flyout.ShowAt(addRow);
+            PopupAnchoring.Use(flyout, PopupPlace.BesideEntry, PopupAnchor.Entry(addEntry, card));
+            flyout.ShowAt(addEntry);
             Dispatcher.UIThread.RunJobs();
-            return new FlyoutScreen { Window = window, Menu = menu, AddRow = addRow, RenameRow = renameRow, Flyout = flyout };
+            return new FlyoutScreen { Window = window, Menu = menu, AddEntry = addEntry, RenameEntry = renameEntry, Flyout = flyout };
         }
 
         // A press on a popup of the headless platform never reaches the window. In the Studio it reaches the top level of the popup.
-        // So the press goes to the window, at the middle of the row.
-        private static void PressOnTheWindow(Window window, Control row)
+        // So the press goes to the window, at the middle of the entry.
+        private static void PressOnTheWindow(Window window, Control entry)
         {
             var pointer = PointerInput.NewPointer();
-            var at = PointerInput.CenterOf(window, row);
+            var at = PointerInput.CenterOf(window, entry);
             PointerInput.Press(window, pointer, at, window);
             PointerInput.Release(window, pointer, at, window);
         }
 
         [AvaloniaFact]
-        public void Press_OnTheRowThatAFlyoutOpensBeside_KeepsTheFlyoutOpen()
+        public void Press_OnTheEntryThatAFlyoutOpensBeside_KeepsTheFlyoutOpen()
         {
-            var screen = ShowFlyoutBesideARow();
+            var screen = ShowFlyoutBesideAnEntry();
 
-            PressOnTheWindow(screen.Window, screen.AddRow);
+            PressOnTheWindow(screen.Window, screen.AddEntry);
 
             Assert.True(screen.Flyout.IsOpen);
             Assert.True(screen.Menu.IsOpen);
         }
 
         [AvaloniaFact]
-        public void Press_OutsideTheFlyoutAndItsRow_ClosesTheFlyout()
+        public void Press_OutsideTheFlyoutAndItsEntry_ClosesTheFlyout()
         {
-            var screen = ShowFlyoutBesideARow();
+            var screen = ShowFlyoutBesideAnEntry();
 
-            PressOnTheWindow(screen.Window, screen.RenameRow);
+            PressOnTheWindow(screen.Window, screen.RenameEntry);
 
             Assert.False(screen.Flyout.IsOpen);
             Assert.True(screen.Menu.IsOpen);
@@ -238,9 +238,9 @@ namespace CMiX.UI.Tests
 
         // A flyout uses one popup for each open, so the popup must keep the light dismiss that the flyout gave it.
         [AvaloniaFact]
-        public void Close_APopupBesideARow_GivesBackItsLightDismiss()
+        public void Close_APopupBesideAnEntry_GivesBackItsLightDismiss()
         {
-            var screen = ShowFlyoutBesideARow();
+            var screen = ShowFlyoutBesideAnEntry();
             var popup = ((Control)screen.Flyout.Content!).GetVisualAncestors().OfType<OverlayPopupHost>().Select(host => host.Parent).OfType<Popup>().First();
             Assert.False(popup.IsLightDismissEnabled);
 

@@ -12,7 +12,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         public static MenuItem TopItem(Window window, string header) =>
             window.GetVisualDescendants().OfType<Menu>().First().Items.OfType<MenuItem>().Single(item => (string?)item.Header == header);
 
-        // Opens the top item and returns its rows, the separators too.
+        // Opens the top item and returns its entries, the separators too.
         public static List<MenuItem> EntriesOf(Window window, string top)
         {
             var item = TopItem(window, top);
@@ -21,8 +21,8 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             return item.Items.OfType<MenuItem>().ToList();
         }
 
-        // Opens the top item and returns one of its rows.
-        public static MenuItem OpenEntry(Window window, string top, string row) =>
-            EntriesOf(window, top).Single(menuItem => (string?)menuItem.Header == row);
+        // Opens the top item and returns one of its entries.
+        public static MenuItem OpenEntry(Window window, string top, string entry) =>
+            EntriesOf(window, top).Single(menuItem => (string?)menuItem.Header == entry);
     }
 }

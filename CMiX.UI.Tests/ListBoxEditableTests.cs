@@ -55,44 +55,44 @@ namespace CMiX.UI.Tests
             return list;
         }
 
-        private static ListBoxItem FirstRow(ListBoxEditable list) => list.GetVisualDescendants().OfType<ListBoxItem>().First();
+        private static ListBoxItem FirstEntry(ListBoxEditable list) => list.GetVisualDescendants().OfType<ListBoxItem>().First();
 
-        private static Color NameColorOf(ListBoxItem row) =>
-            ((ISolidColorBrush)row.GetVisualDescendants().OfType<CMiX.UI.Controls.Texts.TextBlockHighlighted>().Single().Foreground!).Color;
+        private static Color NameColorOf(ListBoxItem entry) =>
+            ((ISolidColorBrush)entry.GetVisualDescendants().OfType<CMiX.UI.Controls.Texts.TextBlockHighlighted>().Single().Foreground!).Color;
 
-        // A name in a row has the text colors of a row of the tree.
+        // A name in an entry has the text colors of an entry of the tree.
         [AvaloniaFact]
-        public void Show_ANameInARowAtRest_HasTheQuietText()
+        public void Show_ANameInAnEntryAtRest_HasTheQuietText()
         {
-            var row = FirstRow(ShowNameList());
+            var entry = FirstEntry(ShowNameList());
 
-            Assert.Equal(Tokens.Color("TextQuietBrush"), NameColorOf(row));
+            Assert.Equal(Tokens.Color("TextQuietBrush"), NameColorOf(entry));
         }
 
         [AvaloniaFact]
-        public void Hover_ANameInARow_HasTheForegroundText()
+        public void Hover_ANameInAnEntry_HasTheForegroundText()
         {
-            var row = FirstRow(ShowNameList());
+            var entry = FirstEntry(ShowNameList());
 
-            PseudoClassInput.Set(row, ":pointerover");
+            PseudoClassInput.Set(entry, ":pointerover");
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(Tokens.Color("ForegroundBrush"), NameColorOf(row));
+            Assert.Equal(Tokens.Color("ForegroundBrush"), NameColorOf(entry));
         }
 
         [AvaloniaFact]
-        public void Select_ANameInARow_HasTheWhiteTextAlsoUnderThePointer()
+        public void Select_ANameInAnEntry_HasTheWhiteTextAlsoUnderThePointer()
         {
-            var row = FirstRow(ShowNameList());
+            var entry = FirstEntry(ShowNameList());
 
-            row.IsSelected = true;
+            entry.IsSelected = true;
             Dispatcher.UIThread.RunJobs();
-            var selected = NameColorOf(row);
-            PseudoClassInput.Set(row, ":pointerover");
+            var selected = NameColorOf(entry);
+            PseudoClassInput.Set(entry, ":pointerover");
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(Tokens.Color("ActiveForegroundBrush"), selected);
-            Assert.Equal(Tokens.Color("ActiveForegroundBrush"), NameColorOf(row));
+            Assert.Equal(Tokens.Color("ActiveForegroundBrush"), NameColorOf(entry));
         }
 
         // The add button has the icon Add ("+"), the remove button has the icon Remove ("-").
@@ -264,7 +264,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void ReorderTarget_Set_ShowsADragHandleOnEachRow()
+        public void ReorderTarget_Set_ShowsADragHandleOnEachEntry()
         {
             var list = NewList("one", "two");
             Show(list);
@@ -321,52 +321,52 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void ARow_IsTransparent_AndHasTheSelectedSurfaceWhenItIsSelected()
+        public void AnEntry_IsTransparent_AndHasTheSelectedSurfaceWhenItIsSelected()
         {
             var list = NewList("one", "two");
             Show(list);
             var box = list.GetVisualDescendants().OfType<ListBox>().Single();
             var selected = Tokens.Brush("SurfaceSelectedBrush");
 
-            var rows = box.GetVisualDescendants().OfType<ListBoxItem>().OrderBy(r => r.Bounds.Y).ToList();
-            ISolidColorBrush? RowBackground(ListBoxItem row) =>
-                row.GetVisualDescendants().OfType<Border>().First(b => b.Name == "Bd").Background as ISolidColorBrush;
+            var entries = box.GetVisualDescendants().OfType<ListBoxItem>().OrderBy(r => r.Bounds.Y).ToList();
+            ISolidColorBrush? EntryBackground(ListBoxItem entry) =>
+                entry.GetVisualDescendants().OfType<Border>().First(b => b.Name == "Bd").Background as ISolidColorBrush;
 
-            Assert.True(RowBackground(rows[0]) is null or { Color.A: 0 });
+            Assert.True(EntryBackground(entries[0]) is null or { Color.A: 0 });
 
             box.SelectedIndex = 1;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(selected.Color, RowBackground(rows[1])!.Color);
-            Assert.True(RowBackground(rows[0]) is null or { Color.A: 0 });
+            Assert.Equal(selected.Color, EntryBackground(entries[1])!.Color);
+            Assert.True(EntryBackground(entries[0]) is null or { Color.A: 0 });
         }
 
         [AvaloniaFact]
-        public void TheRows_AreTwoApart_AndTheHighlightHasTheSizeOfTheContent()
+        public void TheEntries_AreTwoApart_AndTheHighlightHasTheSizeOfTheContent()
         {
             var list = NewList("one", "two");
             Show(list);
             var box = list.GetVisualDescendants().OfType<ListBox>().Single();
-            var rows = box.GetVisualDescendants().OfType<ListBoxItem>().OrderBy(r => r.Bounds.Y).ToList();
-            var text = rows[0].GetVisualDescendants().OfType<TextBlock>().Single();
+            var entries = box.GetVisualDescendants().OfType<ListBoxItem>().OrderBy(r => r.Bounds.Y).ToList();
+            var text = entries[0].GetVisualDescendants().OfType<TextBlock>().Single();
 
-            Assert.Equal(Tokens.Get<double>("SpacingItem"), rows[1].Bounds.Y - rows[0].Bounds.Bottom, 0.5);
-            Assert.Equal(text.Bounds.Height, rows[0].Bounds.Height, 0.5);
+            Assert.Equal(Tokens.Get<double>("SpacingItem"), entries[1].Bounds.Y - entries[0].Bounds.Bottom, 0.5);
+            Assert.Equal(text.Bounds.Height, entries[0].Bounds.Height, 0.5);
         }
 
         [AvaloniaFact]
-        public void TheList_HasItsPadding_AndRoomForTheRowsOfTheTokenEvenWhenItIsEmpty()
+        public void TheList_HasItsPadding_AndRoomForTheEntriesOfTheTokenEvenWhenItIsEmpty()
         {
             var list = NewList("one");
             Show(list);
             var box = list.GetVisualDescendants().OfType<ListBox>().Single();
-            var row = box.GetVisualDescendants().OfType<ListBoxItem>().Single();
+            var entry = box.GetVisualDescendants().OfType<ListBoxItem>().Single();
             var padding = Tokens.Get<Thickness>("ListEditablePadding");
-            var rows = Tokens.Get<int>("ListEditableVisibleItems");
-            var room = rows * Tokens.RowHeight + (rows - 1) * Tokens.Get<double>("SpacingItem") + padding.Top + padding.Bottom;
+            var entries = Tokens.Get<int>("ListEditableVisibleItems");
+            var room = entries * Tokens.EntryHeight + (entries - 1) * Tokens.Get<double>("SpacingItem") + padding.Top + padding.Bottom;
 
-            Assert.Equal(padding.Left, Position(row, box).X, 0.5);
-            Assert.Equal(padding.Top, Position(row, box).Y, 0.5);
+            Assert.Equal(padding.Left, Position(entry, box).X, 0.5);
+            Assert.Equal(padding.Top, Position(entry, box).Y, 0.5);
             Assert.True(box.Bounds.Height >= room - 0.5);
 
             ((ObservableCollection<string>)list.ItemsSource!).Clear();
@@ -375,44 +375,44 @@ namespace CMiX.UI.Tests
             Assert.True(box.Bounds.Height >= room - 0.5);
         }
 
-        private static double RoomForRows(int rows)
+        private static double RoomForEntries(int entries)
         {
             var padding = Tokens.Get<Thickness>("ListEditablePadding");
-            return rows * Tokens.RowHeight + (rows - 1) * Tokens.Get<double>("SpacingItem") + padding.Top + padding.Bottom;
+            return entries * Tokens.EntryHeight + (entries - 1) * Tokens.Get<double>("SpacingItem") + padding.Top + padding.Bottom;
         }
 
         [AvaloniaFact]
-        public void MinItemCount_SetsTheLeastNumberOfRows_AndZeroTakesTheToken()
+        public void MinItemCount_SetsTheLeastNumberOfEntries_AndZeroTakesTheToken()
         {
             var list = NewList("one");
             Show(list);
             var box = list.GetVisualDescendants().OfType<ListBox>().Single();
 
             Assert.Equal(0, list.MinItemCount);
-            Assert.Equal(RoomForRows(Tokens.Get<int>("ListEditableVisibleItems")), box.MinHeight, 0.5);
+            Assert.Equal(RoomForEntries(Tokens.Get<int>("ListEditableVisibleItems")), box.MinHeight, 0.5);
 
             list.MinItemCount = 7;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(RoomForRows(7), box.MinHeight, 0.5);
+            Assert.Equal(RoomForEntries(7), box.MinHeight, 0.5);
 
             list.MinItemCount = 0;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(RoomForRows(Tokens.Get<int>("ListEditableVisibleItems")), box.MinHeight, 0.5);
+            Assert.Equal(RoomForEntries(Tokens.Get<int>("ListEditableVisibleItems")), box.MinHeight, 0.5);
         }
 
         [AvaloniaFact]
         public void Show_MoreItems_MakeTheListGrow()
         {
             var list = NewList("one");
-            // Rows of the height of a CMiX control, as a DragValue has.
-            list.ItemTemplate = new FuncDataTemplate<string>((text, _) => new Border { Height = Tokens.RowHeight });
+            // Entries of the height of a CMiX control, as a DragValue has.
+            list.ItemTemplate = new FuncDataTemplate<string>((text, _) => new Border { Height = Tokens.EntryHeight });
             Show(list);
             var box = list.GetVisualDescendants().OfType<ListBox>().Single();
             var before = box.Bounds.Height;
 
-            // Four rows fit in the minimum height, so it grows only after the fourth.
+            // Four entries fit in the minimum height, so it grows only after the fourth.
             var items = (ObservableCollection<string>)list.ItemsSource!;
             foreach (var name in new[] { "two", "three", "four", "five", "six", "seven" })
                 items.Add(name);
@@ -423,7 +423,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void EachRow_KnowsItsNumber_AlsoAfterAMove()
+        public void EachEntry_KnowsItsNumber_AlsoAfterAMove()
         {
             var list = NewList("one", "two", "three");
             Show(list);
@@ -431,9 +431,9 @@ namespace CMiX.UI.Tests
 
             void AssertNumbers()
             {
-                var rows = box.GetVisualDescendants().OfType<ListBoxItem>().ToList();
-                Assert.Equal(3, rows.Count);
-                Assert.All(rows, row => Assert.Equal(box.IndexFromContainer(row) + 1, EntryNumber.GetValue(row)));
+                var entries = box.GetVisualDescendants().OfType<ListBoxItem>().ToList();
+                Assert.Equal(3, entries.Count);
+                Assert.All(entries, entry => Assert.Equal(box.IndexFromContainer(entry) + 1, EntryNumber.GetValue(entry)));
             }
 
             AssertNumbers();
@@ -445,7 +445,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheDragHandle_IsAtTheEndOfTheRow()
+        public void Show_TheDragHandle_IsAtTheEndOfTheEntry()
         {
             var list = NewList("one");
             list.ReorderTarget = new FakeReorder();

@@ -8,11 +8,11 @@ using CommunityToolkit.Mvvm.Input;
 namespace CMiX.Studio.Avalonia.ViewModels
 {
     // One command of the shortcut map.
-    public sealed class ShortcutRow : ObservableObject
+    public sealed class ShortcutEntry : ObservableObject
     {
         private readonly ShortcutTable owner;
 
-        internal ShortcutRow(ShortcutTable owner, string name, string label)
+        internal ShortcutEntry(ShortcutTable owner, string name, string label)
         {
             this.owner = owner;
             Name = name;

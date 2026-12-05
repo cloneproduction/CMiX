@@ -551,7 +551,7 @@ namespace CMiX.Studio.Avalonia.Tests
             AssertStopsAtTheBar(areas, (AreaLeaf)root.First, (Grid)edge.Parent!);
         }
 
-        // The split comes from the split mode, as in the Studio: a split row, then a click in the area.
+        // The split comes from the split mode, as in the Studio: a split entry, then a click in the area.
         [AvaloniaFact]
         public void Drag_TheEdgeOfANewStackedSplitUp_StopsAtTheBarOfTheUpperArea()
         {

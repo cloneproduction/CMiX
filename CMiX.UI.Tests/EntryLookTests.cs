@@ -12,13 +12,13 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The look of a row in every list: the fill states, the height, the inset of the content and the corners.
-    // The row of the editable list is ListBoxItemBasic. The row of the standard list has the surfaces of a tree row.
+    // The look of an entry in every list: the fill states, the height, the inset of the content and the corners.
+    // The entry of the editable list is ListBoxItemBasic. The entry of the standard list has the surfaces of a tree entry.
     public class EntryLookTests
     {
-        // A row of the editable list is transparent, grey with the pointer over, and blue when selected.
+        // An entry of the editable list is transparent, grey with the pointer over, and blue when selected.
 
-        private static ListBoxItem FirstRow(ListBox list)
+        private static ListBoxItem FirstEntry(ListBox list)
         {
             list.ItemsSource = new[] { "One", "Two" };
             list.ItemTemplate = new FuncDataTemplate<string>((text, _) => new TextBlock { Text = text });
@@ -26,88 +26,88 @@ namespace CMiX.UI.Tests
             return list.GetVisualDescendants().OfType<ListBoxItem>().First();
         }
 
-        private static Color? Background(ListBoxItem row) => (Parts.Find<Border>(row, "Bd").Background as ISolidColorBrush)?.Color;
+        private static Color? Background(ListBoxItem entry) => (Parts.Find<Border>(entry, "Bd").Background as ISolidColorBrush)?.Color;
 
-        private static Color? Band(ListBoxItem row) => (Parts.Find<Border>(row, "root").Background as ISolidColorBrush)?.Color;
+        private static Color? Band(ListBoxItem entry) => (Parts.Find<Border>(entry, "root").Background as ISolidColorBrush)?.Color;
 
-        private static void Pointer(ListBoxItem row, bool over)
+        private static void Pointer(ListBoxItem entry, bool over)
         {
-            PseudoClassInput.Set(row, ":pointerover", over);
+            PseudoClassInput.Set(entry, ":pointerover", over);
             Dispatcher.UIThread.RunJobs();
         }
 
         private static ListBox EditableList() => new() { Theme = Tokens.Theme("ListBoxEditableList") };
 
         [AvaloniaFact]
-        public void ARow_IsTransparent_UntilThePointerOrTheSelectionTouchesIt()
+        public void AnEntry_IsTransparent_UntilThePointerOrTheSelectionTouchesIt()
         {
-            var row = FirstRow(EditableList());
+            var entry = FirstEntry(EditableList());
 
-            Assert.Equal(Colors.Transparent, Background(row));
+            Assert.Equal(Colors.Transparent, Background(entry));
         }
 
         [AvaloniaFact]
-        public void Hover_ARow_MakesItGrey()
+        public void Hover_AnEntry_MakesItGrey()
         {
-            var row = FirstRow(EditableList());
+            var entry = FirstEntry(EditableList());
 
-            Pointer(row, true);
+            Pointer(entry, true);
 
-            Assert.Equal(Tokens.Color("EntryHoverBrush"), Background(row));
+            Assert.Equal(Tokens.Color("EntryHoverBrush"), Background(entry));
         }
 
         [AvaloniaFact]
-        public void Select_ARow_GivesItTheSelectedSurface()
+        public void Select_AnEntry_GivesItTheSelectedSurface()
         {
-            var row = FirstRow(EditableList());
+            var entry = FirstEntry(EditableList());
 
-            row.IsSelected = true;
+            entry.IsSelected = true;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(Tokens.Color("SurfaceSelectedBrush"), Background(row));
+            Assert.Equal(Tokens.Color("SurfaceSelectedBrush"), Background(entry));
         }
 
         [AvaloniaFact]
-        public void Hover_ASelectedRow_KeepsTheSelectedSurface()
+        public void Hover_ASelectedEntry_KeepsTheSelectedSurface()
         {
-            var row = FirstRow(EditableList());
+            var entry = FirstEntry(EditableList());
 
-            row.IsSelected = true;
-            Pointer(row, true);
+            entry.IsSelected = true;
+            Pointer(entry, true);
 
-            Assert.Equal(Tokens.Color("SurfaceSelectedBrush"), Background(row));
+            Assert.Equal(Tokens.Color("SurfaceSelectedBrush"), Background(entry));
         }
 
-        // A row of the standard list has the rest band, the hover surface, the selected surface and the selected hover surface.
+        // An entry of the standard list has the rest band, the hover surface, the selected surface and the selected hover surface.
         [AvaloniaFact]
-        public void Show_ARowOfTheStandardList_HasTheSurfacesOfATreeRow()
+        public void Show_AnEntryOfTheStandardList_HasTheSurfacesOfATreeEntry()
         {
-            var row = FirstRow(new ListBox());
-            Assert.Equal(Tokens.Color("EntryRestBandBrush"), Band(row));
+            var entry = FirstEntry(new ListBox());
+            Assert.Equal(Tokens.Color("EntryRestBandBrush"), Band(entry));
 
-            Pointer(row, true);
-            Assert.Equal(Tokens.Color("EntryHoverBrush"), Band(row));
+            Pointer(entry, true);
+            Assert.Equal(Tokens.Color("EntryHoverBrush"), Band(entry));
 
-            row.IsSelected = true;
+            entry.IsSelected = true;
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(Tokens.Color("EntrySelectedHoverBrush"), Band(row));
+            Assert.Equal(Tokens.Color("EntrySelectedHoverBrush"), Band(entry));
 
-            Pointer(row, false);
-            Assert.Equal(Tokens.Color("EntrySelectedBrush"), Band(row));
+            Pointer(entry, false);
+            Assert.Equal(Tokens.Color("EntrySelectedBrush"), Band(entry));
         }
 
         [AvaloniaFact]
-        public void TheStandardRow_IsOneControlHeightHigh_AndTheEditableRowIsAsHighAsItsContent()
+        public void TheStandardEntry_IsOneControlHeightHigh_AndTheEditableEntryIsAsHighAsItsContent()
         {
-            var standard = FirstRow(new ListBox());
-            var editable = FirstRow(EditableList());
+            var standard = FirstEntry(new ListBox());
+            var editable = FirstEntry(EditableList());
 
-            Assert.Equal(Tokens.RowHeight, standard.Bounds.Height);
-            Assert.True(editable.Bounds.Height < Tokens.RowHeight);
+            Assert.Equal(Tokens.EntryHeight, standard.Bounds.Height);
+            Assert.True(editable.Bounds.Height < Tokens.EntryHeight);
         }
 
-        // Every row starts its content 8 from its left edge and has the round corners of the theme: a list row and a combo row.
-        // ContextMenuLookTests tests the menu row.
+        // Every entry starts its content 8 from its left edge and has the round corners of the theme: a list entry and a combo entry.
+        // ContextMenuLookTests tests the menu entry.
 
         private static T Show<T>(T control) where T : Control
         {
@@ -118,19 +118,19 @@ namespace CMiX.UI.Tests
         private static CornerRadius Round => Tokens.Get<CornerRadius>("CornerRadiusAll");
 
         [AvaloniaFact]
-        public void Show_ARowOfAList_StartsItsContentAtEight()
+        public void Show_AnEntryOfAList_StartsItsContentAtEight()
         {
-            var list = Show(new ListBox { ItemsSource = new[] { "Row" }, Width = 140, Height = 40 });
+            var list = Show(new ListBox { ItemsSource = new[] { "Entry" }, Width = 140, Height = 40 });
 
-            var row = list.GetVisualDescendants().OfType<ListBoxItem>().First();
-            var presenter = Parts.Find<ContentPresenter>(row, "PART_ContentPresenter");
+            var entry = list.GetVisualDescendants().OfType<ListBoxItem>().First();
+            var presenter = Parts.Find<ContentPresenter>(entry, "PART_ContentPresenter");
 
-            Assert.Equal(8, presenter.TranslatePoint(new Point(0, 0), row)!.Value.X);
-            Assert.Equal(Round, Parts.Find<Border>(row, "root").CornerRadius);
+            Assert.Equal(8, presenter.TranslatePoint(new Point(0, 0), entry)!.Value.X);
+            Assert.Equal(Round, Parts.Find<Border>(entry, "root").CornerRadius);
         }
 
         [AvaloniaFact]
-        public void Show_ARowOfAComboBox_StartsItsContentAtEight()
+        public void Show_AnEntryOfAComboBox_StartsItsContentAtEight()
         {
             var item = Show(new ComboBoxItem { Content = "Item", Width = 140 });
 

@@ -19,7 +19,7 @@ namespace CMiX.Studio.Avalonia.Views.Lists
         public static readonly StyledProperty<IBrush?> ItemIconBrushProperty =
             AvaloniaProperty.Register<EditorPrefabSlot, IBrush?>(nameof(ItemIconBrush));
 
-        // The colour of the icon of each row, for the ListBoxCMiX. Null keeps the grey icon.
+        // The colour of the icon of each entry, for the ListBoxCMiX. Null keeps the grey icon.
         public IBrush? ItemIconBrush
         {
             get => GetValue(ItemIconBrushProperty);

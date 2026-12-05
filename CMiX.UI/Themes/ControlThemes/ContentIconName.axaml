@@ -3,7 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- The icon, then the name, SpacingIcon apart. Both are centered on the height of the row. -->
+    <!-- The icon, then the name, SpacingIcon apart. Both are centered on the height of the entry. -->
     <ControlTheme x:Key="{x:Type ui:ContentIconName}" TargetType="ui:ContentIconName">
         <Setter Property="Template">
             <ControlTemplate>

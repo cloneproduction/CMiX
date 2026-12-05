@@ -20,7 +20,7 @@
             x:Name="duplicateButton"
 Command="{Binding DuplicateItemCommand}"
             IconKey="Duplicate"
-            DisabledReason="Select a row to duplicate."
+            DisabledReason="Select an entry to duplicate."
             Tip="Duplicate"
             TipShortcut="{Binding Shortcuts[List.Duplicate], Converter={StaticResource KeyGestureToText}}" />
 
@@ -28,7 +28,7 @@ Command="{Binding DuplicateItemCommand}"
             x:Name="moveUpButton"
 Command="{Binding MoveItemUpCommand}"
             IconKey="ArrowUp"
-            DisabledReason="Select a row that can move up."
+            DisabledReason="Select an entry that can move up."
             Tip="Move up"
             TipShortcut="{Binding Shortcuts[List.MoveUp], Converter={StaticResource KeyGestureToText}}" />
 
@@ -36,7 +36,7 @@ Command="{Binding MoveItemUpCommand}"
             x:Name="moveDownButton"
 Command="{Binding MoveItemDownCommand}"
             IconKey="ArrowDown"
-            DisabledReason="Select a row that can move down."
+            DisabledReason="Select an entry that can move down."
             Tip="Move down"
             TipShortcut="{Binding Shortcuts[List.MoveDown], Converter={StaticResource KeyGestureToText}}" />
 
@@ -45,7 +45,7 @@ Command="{Binding MoveItemDownCommand}"
 Command="{Binding RemoveItemCommand}"
             DockPanel.Dock="Right"
             IconKey="Remove"
-            DisabledReason="Select a row to remove."
+            DisabledReason="Select an entry to remove."
             Tip="Remove"
             TipShortcut="{Binding Shortcuts[List.Remove], Converter={StaticResource KeyGestureToText}}" />
 

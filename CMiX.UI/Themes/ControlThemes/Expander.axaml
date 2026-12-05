@@ -94,7 +94,7 @@
                       Content="{Binding $parent[ui:ExpanderIndented].IconContent}"
                       IsVisible="{Binding $parent[ui:ExpanderIndented].IconContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </ui:StackPanelIcons>
-                <!-- The toggles end SpacingIcons before the end of the header, as on a row. A header without toggles has no part here. -->
+                <!-- The toggles end SpacingIcons before the end of the header, as on an entry. A header without toggles has no part here. -->
                 <ContentPresenter
                     Name="PART_Toggles"
                     DockPanel.Dock="Right"
@@ -116,7 +116,7 @@
                     </MultiBinding>
                   </TextBlock.IsVisible>
                 </TextBlock>
-                <!-- The badge follows the title as the suffix of a row of the tree, and shows only when the section is closed. -->
+                <!-- The badge follows the title as the suffix of an entry of the tree, and shows only when the section is closed. -->
                 <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingSM}">
                   <ContentPresenter
                       Name="PART_ContentPresenter"
@@ -172,7 +172,7 @@
 
       </ControlTheme>
 
-    <!-- The header shows the fill of the card, open or closed. Its content is an EntryContent with the chevron cell, as a row of the tree. -->
+    <!-- The header shows the fill of the card, open or closed. Its content is an EntryContent with the chevron cell, as an entry of the tree. -->
     <ControlTheme x:Key="ToggleButtonExpanderItem" TargetType="ToggleButton" BasedOn="{StaticResource ToggleButtonExpanderIndented}">
         <Setter Property="Focusable" Value="True" />
         <Setter Property="Background" Value="Transparent" />
@@ -234,7 +234,7 @@
         <Setter Property="VerticalContentAlignment" Value="Stretch" />
         <Setter Property="Template">
             <ControlTemplate>
-                <!-- The outline lies over the card, as on a row of the tree, so the header content starts at the same X. -->
+                <!-- The outline lies over the card, as on an entry of the tree, so the header content starts at the same X. -->
                 <Panel>
                     <ui:BorderPositioned
                         Name="border"

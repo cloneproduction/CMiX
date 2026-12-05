@@ -75,7 +75,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheHeaderOfAnEntityPanel_IsARowOfTheMediumHeight()
+        public void Show_TheHeaderOfAnEntityPanel_IsAnEntryOfTheMediumHeight()
         {
             var provider = TestServiceProviderFactory.Create();
             var entity = (Entity)provider.GetRequiredService<ControlFactory>().Create(typeof(Entity));

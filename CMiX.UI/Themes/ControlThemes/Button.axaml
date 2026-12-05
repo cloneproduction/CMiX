@@ -155,7 +155,7 @@
             <Setter Property="Background" Value="{DynamicResource SurfaceInputPressedBrush}" />
         </Style>
 
-        <!-- Handle: the handle that drags a row or a panel. It has no fill and the hand cursor. -->
+        <!-- Handle: the handle that drags an entry or a panel. It has no fill and the hand cursor. -->
         <Style Selector="^[(ui|ButtonLook.Surface)=Handle]">
             <Setter Property="Cursor" Value="Hand" />
         </Style>
@@ -191,7 +191,7 @@
         </Style>
     </ControlTheme>
 
-    <!-- A row of a list to pick from. The look of the row is Entry. -->
+    <!-- An entry of a list to pick from. The look of the entry is Entry. -->
     <ControlTheme x:Key="ButtonItem" TargetType="Button" BasedOn="{StaticResource EntryWithContent}">
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />

@@ -12,7 +12,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Views.Modulation
 {
-    // One row of the modulator assign menu.
+    // One entry of the modulator assign menu.
     public sealed class ModulatorOutputChoice
     {
         private const string ModulatorSuffix = " Modulator";

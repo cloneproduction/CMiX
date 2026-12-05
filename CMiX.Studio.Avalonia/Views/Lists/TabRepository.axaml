@@ -30,7 +30,7 @@
         <Border Background="Transparent">
             <Lists:ListRepository
                 ItemsSource="{Binding ItemsSource, ElementName=tabRepository}"
-                RowMenu="{Binding RowMenu, ElementName=tabRepository}"
+                EntryMenu="{Binding EntryMenu, ElementName=tabRepository}"
                 AddContent="{Binding AddContent, ElementName=tabRepository}"
                 EditingPanel="{Binding EditingPanel, ElementName=tabRepository}" />
         </Border>

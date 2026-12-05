@@ -95,7 +95,7 @@ namespace CMiX.UI.Controls.Texts
         {
             InitializeComponent();
             SetInputVisible(false);
-            // The menu of a row must not open in the edit mode.
+            // The menu of an entry must not open in the edit mode.
             _contextMenuGuard = ContextMenuGuard.InstallWithEditMode(this, () => IsEditing);
             _edit = TextEdit.Of(inputValue);
             DoubleTapped += TextBoxEditable_DoubleTapped;
@@ -119,9 +119,9 @@ namespace CMiX.UI.Controls.Texts
                 item.IsSelected = true;
         }
 
-        // Only a double tap on the text starts the edit mode. A double tap on the rest of the row is for the row.
+        // Only a double tap on the text starts the edit mode. A double tap on the rest of the entry is for the entry.
         // A double tap on the text, or in the input while it is edited
-        // (to select a word), is taken here, so the row does not see it.
+        // (to select a word), is taken here, so the entry does not see it.
         private void TextBoxEditable_DoubleTapped(object? sender, TappedEventArgs e)
         {
             if (IsReadOnly)

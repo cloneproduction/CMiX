@@ -8,7 +8,7 @@ using Avalonia.Input;
 
 namespace CMiX.Studio.Avalonia.Tests.Support
 {
-    // The headless mouse on a popup opener and on the rows of its popup. A point is the middle of the control.
+    // The headless mouse on a popup opener and on the entries of its popup. A point is the middle of the control.
     // A point in a popup is taken through the screen, so it is right also when the popup has its own top level.
     internal static class PopupMouse
     {
@@ -49,11 +49,11 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             Release(window, control, button);
         }
 
-        // A left click on a row, in the top level that holds the row.
-        public static void ClickEntry(Control row)
+        // A left click on an entry, in the top level that holds the entry.
+        public static void ClickEntry(Control entry)
         {
-            var host = TopLevel.GetTopLevel(row)!;
-            var point = row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), host)!.Value;
+            var host = TopLevel.GetTopLevel(entry)!;
+            var point = entry.TranslatePoint(new Point(entry.Bounds.Width / 2, entry.Bounds.Height / 2), host)!.Value;
             host.MouseMove(point);
             host.MouseDown(point, MouseButton.Left);
             host.MouseUp(point, MouseButton.Left);

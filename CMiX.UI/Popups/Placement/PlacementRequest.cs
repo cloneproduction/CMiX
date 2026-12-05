@@ -7,7 +7,7 @@ namespace CMiX.UI.Popups.Placement
 {
     // What the rule needs to place a card, in the coordinates of the window, in device independent pixels.
     internal readonly record struct PlacementRequest(
-        // What the card stays away from: a control or a row.
+        // What the card stays away from: a control or an entry.
         Rect Anchor,
         // The size of the visible card, without the room of the shadow.
         Size Card,
@@ -24,7 +24,7 @@ namespace CMiX.UI.Popups.Placement
         double? AlignOffset = null,
         // The least distance between the tip and a corner of the card.
         double TipInset = 6,
-        // From the top of the card to the middle of the anchor row (UnderCursor), or to the top of the first row (BesideEntry).
+        // From the top of the card to the middle of the anchor entry (UnderCursor), or to the top of the first entry (BesideEntry).
         double AnchorEntryOffset = 0,
         // The side chosen on open. When it is set, the side is not chosen again.
         PopupSide? LockedSide = null,

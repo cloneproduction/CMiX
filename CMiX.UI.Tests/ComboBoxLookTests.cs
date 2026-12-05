@@ -110,9 +110,9 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_AComboBoxWithARowLongerThanTheList_TrimsTheRowText()
+        public void Open_AComboBoxWithAnEntryLongerThanTheList_TrimsTheEntryText()
         {
-            var combo = new ComboBox { ItemsSource = new[] { "A row with a text much longer than the narrow box" }, Width = 100 };
+            var combo = new ComboBox { ItemsSource = new[] { "An entry with a text much longer than the narrow box" }, Width = 100 };
             TestWindow.Show(combo, 300, 200);
 
             combo.IsDropDownOpen = true;

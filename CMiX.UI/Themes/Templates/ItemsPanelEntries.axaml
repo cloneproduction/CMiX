@@ -2,7 +2,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- The panel of every list of rows: a list, a menu and a drop down. The rows are SpacingItem apart. -->
+    <!-- The panel of every list of entries: a list, a menu and a drop down. The entries are SpacingItem apart. -->
     <ItemsPanelTemplate x:Key="ItemsPanelEntries">
         <StackPanel Spacing="{DynamicResource SpacingItem}" />
     </ItemsPanelTemplate>

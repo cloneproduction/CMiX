@@ -25,9 +25,9 @@ using LightEntity = CMiX.Core.Rendering.Lights.LightEntity;
 
 namespace CMiX.Studio.Avalonia.Tests.Menus
 {
-    // The context menu of a row in the lists of entities, cameras and lights of a layer.
-    // It acts on the row that owns it, as the menu of the layer list does.
-    public class SlotRowMenuTests : IDisposable
+    // The context menu of an entry in the lists of entities, cameras and lights of a layer.
+    // It acts on the entry that owns it, as the menu of the layer list does.
+    public class SlotEntryMenuTests : IDisposable
     {
         public static IEnumerable<object[]> Kinds() =>
             new[] { typeof(Entity), typeof(Camera), typeof(LightEntity) }.Select(kind => new object[] { kind });
@@ -44,7 +44,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             public ListBoxCMiX List { get; init; } = null!;
             public UndoManager Undo { get; init; } = null!;
 
-            public List<EntryIcon> Rows => List.GetVisualDescendants().OfType<EntryIcon>().ToList();
+            public List<EntryIcon> Entries => List.GetVisualDescendants().OfType<EntryIcon>().ToList();
         }
 
         private static PrefabManager ManagerOf(Layer layer, Type kind) =>
@@ -79,38 +79,38 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             };
         }
 
-        private static ContextMenu? MenuOf(Control row) =>
-            row.GetSelfAndVisualAncestors().OfType<Control>().Select(control => control.ContextMenu).FirstOrDefault(menu => menu != null);
+        private static ContextMenu? MenuOf(Control entry) =>
+            entry.GetSelfAndVisualAncestors().OfType<Control>().Select(control => control.ContextMenu).FirstOrDefault(menu => menu != null);
 
-        private static MenuItem Row(Control row, string header) =>
-            MenuOf(row)!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, header));
+        private static MenuItem Entry(Control entry, string header) =>
+            MenuOf(entry)!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, header));
 
-        // The right click of a user raises ContextRequested on the row.
-        private static void OpenMenu(Control row)
+        // The right click of a user raises ContextRequested on the entry.
+        private static void OpenMenu(Control entry)
         {
-            row.RaiseEvent(new ContextRequestedEventArgs { Source = row });
+            entry.RaiseEvent(new ContextRequestedEventArgs { Source = entry });
             Dispatcher.UIThread.RunJobs();
         }
 
-        private static void Click(Control row, string header)
+        private static void Click(Control entry, string header)
         {
-            OpenMenu(row);
-            Row(row, header).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            OpenMenu(entry);
+            Entry(entry, header).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             Dispatcher.UIThread.RunJobs();
         }
 
         [AvaloniaTheory]
         [MemberData(nameof(Kinds))]
-        public void Menu_OfAnItem_HasItsNameAsTitleAndListsTheSlotRows(Type kind)
+        public void Menu_OfAnItem_HasItsNameAsTitleAndListsTheSlotEntries(Type kind)
         {
             var screen = Show(kind, 1);
             var name = ((IPrefab)screen.Manager.ManagerData.Items[0]).PrefabService.Name.Value;
-            var row = screen.Rows.Single();
+            var entry = screen.Entries.Single();
 
-            OpenMenu(row);
-            var headers = MenuOf(row)!.Items.OfType<MenuItem>().Select(item => item.Header).ToList();
+            OpenMenu(entry);
+            var headers = MenuOf(entry)!.Items.OfType<MenuItem>().Select(item => item.Header).ToList();
 
-            Assert.Equal(name, PopupTitle.GetText(MenuOf(row)!));
+            Assert.Equal(name, PopupTitle.GetText(MenuOf(entry)!));
             Assert.Equal(
                 new object[] { "Duplicate", "Rename", "-", "Move Up", "Move Down", "Move To Top", "Move To Bottom", "-", "Remove" },
                 headers);
@@ -120,21 +120,21 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         public void Open_TheMenu_UsesTheSharedPopupTheme()
         {
             var screen = Show(typeof(Entity), 1);
-            var row = screen.Rows.Single();
+            var entry = screen.Entries.Single();
 
-            OpenMenu(row);
+            OpenMenu(entry);
 
-            MenuLook.AssertHasTheCMiXLook(MenuOf(row)!);
+            MenuLook.AssertHasTheCMiXLook(MenuOf(entry)!);
         }
 
         [AvaloniaTheory]
         [MemberData(nameof(Kinds))]
-        public void RightClick_AnUnselectedRow_SelectsItAndOpensTheMenuOnThePress(Type kind)
+        public void RightClick_AnUnselectedEntry_SelectsItAndOpensTheMenuOnThePress(Type kind)
         {
             var screen = Show(kind);
-            var rows = screen.Rows;
+            var entries = screen.Entries;
             Assert.Equal(2, screen.Manager.ManagerData.SelectedIndex);
-            var point = screen.Window.CenterOf(rows[0]);
+            var point = screen.Window.CenterOf(entries[0]);
 
             screen.Window.MouseMove(point);
             Dispatcher.UIThread.RunJobs();
@@ -142,25 +142,25 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(0, screen.Manager.ManagerData.SelectedIndex);
-            Assert.True(MenuOf(rows[0])!.IsOpen);
+            Assert.True(MenuOf(entries[0])!.IsOpen);
 
             screen.Window.MouseUp(point, MouseButton.Right);
             Dispatcher.UIThread.RunJobs();
 
-            Assert.True(MenuOf(rows[0])!.IsOpen);
-            Assert.False(rows[0].GetVisualDescendants().OfType<TextBoxEditable>().Single().IsEditing);
+            Assert.True(MenuOf(entries[0])!.IsOpen);
+            Assert.False(entries[0].GetVisualDescendants().OfType<TextBoxEditable>().Single().IsEditing);
         }
 
         [AvaloniaTheory]
         [MemberData(nameof(Kinds))]
-        public void Duplicate_OnARowThatIsNotSelected_CopiesThatRowAsOneUndoStep(Type kind)
+        public void Duplicate_OnAnEntryThatIsNotSelected_CopiesThatEntryAsOneUndoStep(Type kind)
         {
             var screen = Show(kind);
             var items = screen.Manager.ManagerData.Items.ToList();
             screen.Manager.SelectAt(2);
             screen.Undo.Clear();
 
-            Click(screen.Rows[0], "Duplicate");
+            Click(screen.Entries[0], "Duplicate");
 
             Assert.Equal(4, screen.Manager.ManagerData.Items.Count);
             Assert.Same(items[0], screen.Manager.ManagerData.Items[0]);
@@ -174,24 +174,24 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
 
         [AvaloniaTheory]
         [MemberData(nameof(Kinds))]
-        public void Move_Rows_MoveTheItemAndStopAtTheEdges(Type kind)
+        public void Move_Entries_MoveTheItemAndStopAtTheEdges(Type kind)
         {
             var screen = Show(kind);
             var items = screen.Manager.ManagerData.Items.ToList();
-            var rows = screen.Rows;
+            var entries = screen.Entries;
 
-            OpenMenu(rows[0]);
-            Assert.False(Row(rows[0], "Move Up").IsEnabled);
-            Assert.False(Row(rows[0], "Move To Top").IsEnabled);
-            Assert.True(Row(rows[0], "Move Down").IsEnabled);
-            MenuOf(rows[0])!.Close();
+            OpenMenu(entries[0]);
+            Assert.False(Entry(entries[0], "Move Up").IsEnabled);
+            Assert.False(Entry(entries[0], "Move To Top").IsEnabled);
+            Assert.True(Entry(entries[0], "Move Down").IsEnabled);
+            MenuOf(entries[0])!.Close();
 
-            OpenMenu(rows[2]);
-            Assert.False(Row(rows[2], "Move Down").IsEnabled);
-            Assert.False(Row(rows[2], "Move To Bottom").IsEnabled);
-            MenuOf(rows[2])!.Close();
+            OpenMenu(entries[2]);
+            Assert.False(Entry(entries[2], "Move Down").IsEnabled);
+            Assert.False(Entry(entries[2], "Move To Bottom").IsEnabled);
+            MenuOf(entries[2])!.Close();
 
-            Click(rows[0], "Move To Bottom");
+            Click(entries[0], "Move To Bottom");
 
             Assert.Equal(new[] { items[1], items[2], items[0] }, screen.Manager.ManagerData.Items);
         }
@@ -201,15 +201,15 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         public void Rename_FromTheMenu_StartsTheEditModeOfTheNameBox(Type kind)
         {
             var screen = Show(kind, 1);
-            var row = screen.Rows.Single();
+            var entry = screen.Entries.Single();
 
-            Click(row, "Rename");
+            Click(entry, "Rename");
 
-            Assert.True(row.GetVisualDescendants().OfType<TextBoxEditable>().Single().IsEditing);
+            Assert.True(entry.GetVisualDescendants().OfType<TextBoxEditable>().Single().IsEditing);
         }
 
         [AvaloniaFact]
-        public void Remove_OnARow_TakesThatItemOutOfThisLayerOnly()
+        public void Remove_OnAnEntry_TakesThatItemOutOfThisLayerOnly()
         {
             var provider = TestServiceProviderFactory.Create();
             var screen = Show(typeof(Entity), 3, provider);
@@ -217,18 +217,18 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             var otherLayer = (Layer)provider.GetRequiredService<ControlFactory>().Create(typeof(Layer));
             otherLayer.ModelEntityManager.AddExistingItem(items[1]);
 
-            Click(screen.Rows[1], "Remove");
+            Click(screen.Entries[1], "Remove");
 
             Assert.Equal(new[] { items[0], items[2] }, screen.Manager.ManagerData.Items);
             Assert.Same(items[1], Assert.Single(otherLayer.ModelEntityManager.ManagerData.Items));
         }
 
         [AvaloniaFact]
-        public void RightClick_BelowTheRows_OpensNoMenu()
+        public void RightClick_BelowTheEntries_OpensNoMenu()
         {
             var screen = Show(typeof(Entity), 1);
-            var row = screen.Rows.Single();
-            var below = screen.Window.CenterOf(row) + new Point(0, row.Bounds.Height * 1.5);
+            var entry = screen.Entries.Single();
+            var below = screen.Window.CenterOf(entry) + new Point(0, entry.Bounds.Height * 1.5);
 
             screen.Window.MouseMove(below);
             Dispatcher.UIThread.RunJobs();
@@ -236,7 +236,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             screen.Window.MouseUp(below, MouseButton.Right);
             Dispatcher.UIThread.RunJobs();
 
-            Assert.False(MenuOf(row)?.IsOpen ?? false);
+            Assert.False(MenuOf(entry)?.IsOpen ?? false);
         }
     }
 }

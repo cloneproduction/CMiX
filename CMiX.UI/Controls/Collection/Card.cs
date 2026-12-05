@@ -19,7 +19,7 @@ namespace CMiX.UI.Controls.Collection
     // It knows nothing about the model: the application sets the properties. A theme chooses which
     // parts of the header exist, so a variant is a theme and not a switch. The default theme has
     // a body that collapses, the IsChecked toggle as an eye and a close button.
-    // A press on the header follows EntryPressRules, as a row of the tree.
+    // A press on the header follows EntryPressRules, as an entry of the tree.
     public class Card : ContentControl
     {
         private Expander? _expander;

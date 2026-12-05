@@ -21,14 +21,14 @@ using CMiX.UI.Controls.Parts;
 
 namespace CMiX.Studio.Avalonia.Tests.Menus
 {
-    // A row of the main menu holds the command of its source. The title bar shows the open project.
+    // An entry of the main menu holds the command of its source. The title bar shows the open project.
     public class MenuMainBindingTests : IDisposable
     {
         private readonly TestWindows windows = new();
 
         public void Dispose() => windows.Dispose();
 
-        private static ICommand ExpectedCommand(Main viewModel, string top, string row) => (top, row) switch
+        private static ICommand ExpectedCommand(Main viewModel, string top, string entry) => (top, entry) switch
         {
             ("File", "New") => viewModel.ProjectFile.NewProjectCommand,
             ("File", "Open") => viewModel.ProjectFile.OpenProjectCommand,
@@ -40,7 +40,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             ("Edit", "Settings") => viewModel.ShowSettingsCommand,
             ("Edit", "Shortcuts") => viewModel.ShowShortcutsCommand,
             ("Edit", "About CMiX") => viewModel.MainMenu.ShowAboutCommand,
-            _ => throw new ArgumentOutOfRangeException(nameof(row), $"{top} > {row}")
+            _ => throw new ArgumentOutOfRangeException(nameof(entry), $"{top} > {entry}")
         };
 
         private static TextBlockTrimmed TitleBarText(Window window) =>
@@ -57,13 +57,13 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         [InlineData("Edit", "Settings")]
         [InlineData("Edit", "Shortcuts")]
         [InlineData("Edit", "About CMiX")]
-        public void Open_AMenuMainRow_HoldsTheCommandOfItsSource(string top, string row)
+        public void Open_AMenuMainEntry_HoldsTheCommandOfItsSource(string top, string entry)
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
 
-            var rowItem = MenuMainEntries.OpenEntry(window, top, row);
+            var menuItem = MenuMainEntries.OpenEntry(window, top, entry);
 
-            Assert.Same(ExpectedCommand(viewModel, top, row), rowItem.Command);
+            Assert.Same(ExpectedCommand(viewModel, top, entry), menuItem.Command);
         }
 
         [AvaloniaFact]
@@ -79,13 +79,13 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         [AvaloniaTheory]
         [InlineData("File", "New,Open,-,Save,Save As,-,Quit")]
         [InlineData("Edit", "Undo,Redo,-,Settings,Shortcuts,-,About CMiX")]
-        public void Open_ATopItem_ShowsItsRowsInOrder(string top, string rows)
+        public void Open_ATopItem_ShowsItsEntriesInOrder(string top, string entries)
         {
             var (_, window, _) = windows.ShowMainWindow();
 
             var headers = MenuMainEntries.EntriesOf(window, top).Select(item => (string?)item.Header);
 
-            Assert.Equal(rows.Split(','), headers);
+            Assert.Equal(entries.Split(','), headers);
         }
 
         [AvaloniaTheory]
@@ -99,17 +99,17 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         [InlineData("Edit", "Settings", "Settings")]
         [InlineData("Edit", "Shortcuts", "Shortcuts")]
         [InlineData("Edit", "About CMiX", "Info")]
-        public void Open_AMenuMainRow_ShowsItsIcon(string top, string row, string iconKey)
+        public void Open_AMenuMainEntry_ShowsItsIcon(string top, string entry, string iconKey)
         {
             var (_, window, _) = windows.ShowMainWindow();
 
-            var rowItem = MenuMainEntries.OpenEntry(window, top, row);
+            var menuItem = MenuMainEntries.OpenEntry(window, top, entry);
 
-            Assert.Equal(iconKey, (rowItem.Icon as AppIcon)?.IconKey);
+            Assert.Equal(iconKey, (menuItem.Icon as AppIcon)?.IconKey);
         }
 
         [AvaloniaFact]
-        public void Open_AMenuMainRow_DrawsItsIconAtIconSize()
+        public void Open_AMenuMainEntry_DrawsItsIconAtIconSize()
         {
             var (_, window, _) = windows.ShowMainWindow();
 

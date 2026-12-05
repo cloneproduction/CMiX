@@ -161,7 +161,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
         }
 
         [Fact]
-        public void GetAddGroups_AGroupRow_EnablesOnlyTheKindOfItsOwnList()
+        public void GetAddGroups_AGroupEntry_EnablesOnlyTheKindOfItsOwnList()
         {
             var scene = CreateScene();
 
@@ -226,11 +226,11 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
 
             foreach (var node in scene.All())
             {
-                var choices = scene.Tree.GetAddChoices(node).Where(add => add.Id != "row.add-composition").ToList();
+                var choices = scene.Tree.GetAddChoices(node).Where(add => add.Id != "entry.add-composition").ToList();
                 var expectedIds = choices.Where(add => add.Execute != null).Select(add => add.Id).OrderBy(id => id, StringComparer.Ordinal).ToList();
                 var expectedKinds = choices.Where(add => add.Execute == null).Select(add => add.Header["Add ".Length..]).OrderBy(kind => kind, StringComparer.Ordinal).ToList();
                 var enabled = scene.Tree.GetAddGroups(node)
-                    .SelectMany(group => group.Items.Where(item => item.Enabled && item.Id != "row.add-composition").Select(item => new { group.Header, item.Id }))
+                    .SelectMany(group => group.Items.Where(item => item.Enabled && item.Id != "entry.add-composition").Select(item => new { group.Header, item.Id }))
                     .ToList();
                 var enabledIds = enabled.Where(entry => !expectedKinds.Contains(entry.Header)).Select(entry => entry.Id).OrderBy(id => id, StringComparer.Ordinal).ToList();
                 var enabledKinds = enabled.Where(entry => expectedKinds.Contains(entry.Header)).Select(entry => entry.Header).Distinct().OrderBy(kind => kind, StringComparer.Ordinal).ToList();
@@ -332,7 +332,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             var scene = TreeFixtures.CreateScene();
             scene.Tree.SelectedNode = scene.Tree.CompositionNodes()[1];
 
-            // The toolbar opens a menu for a selected node. Its first row is the layer.
+            // The toolbar opens a menu for a selected node. Its first entry is the layer.
             scene.Tree.GetAddChoices(scene.Tree.SelectedNode).Single(choice => choice.Header == "Add Layer").Execute!.Invoke();
 
             Assert.Equal(2, scene.B.LayerManager.ManagerData.Items.Count);
@@ -397,7 +397,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             var scene = TreeFixtures.CreateScene();
             var layer = scene.LayerOfA(0);
 
-            // The toolbar opens a menu for a group, so the test takes the row of the kind from the choices.
+            // The toolbar opens a menu for a group, so the test takes the entry of the kind from the choices.
             scene.Tree.GetAddChoices(scene.Group<CamerasGroup>(0)).Single(choice => choice.Header == "Add Camera").Execute!.Invoke();
             scene.Tree.GetAddChoices(scene.Group<LightsGroup>(0)).Single(choice => choice.Header == "Add Light").Execute!.Invoke();
 
@@ -502,7 +502,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
         }
 
         [Fact]
-        public void CanExecute_TheCursorOnAnotherRow_FollowsTheCursorRow()
+        public void CanExecute_TheCursorOnAnotherEntry_FollowsTheCursorEntry()
         {
             var scene = TreeFixtures.CreateScene();
             scene.Tree.SelectedNode = scene.LayerNodeOfA(0);
@@ -517,7 +517,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
         }
 
         [Fact]
-        public void TargetAdds_TheCursorOnAGroup_FollowTheCursorRow()
+        public void TargetAdds_TheCursorOnAGroup_FollowTheCursorEntry()
         {
             var scene = TreeFixtures.CreateScene();
             scene.Tree.SelectedNode = scene.LayerNodeOfA(0);

@@ -6,13 +6,13 @@ using CMiX.UI.Controls.Parts;
 
 namespace CMiX.UI.Menus
 {
-    // The icon of a menu row. The theme of the row gives it the size of the menu icons.
+    // The icon of a menu entry. The theme of the entry gives it the size of the menu icons.
     public static class MenuItemIcon
     {
-        public static MenuItem Set(MenuItem row, string iconKey)
+        public static MenuItem Set(MenuItem entry, string iconKey)
         {
-            row.Icon = new AppIcon { IconKey = iconKey };
-            return row;
+            entry.Icon = new AppIcon { IconKey = iconKey };
+            return entry;
         }
     }
 }
