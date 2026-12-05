@@ -4,7 +4,9 @@
 using Avalonia;
 using Avalonia.Controls;
 using CMiX.Core.Assets;
+using CMiX.Core.Presets;
 using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Presets;
 using CMiX.Studio.Avalonia.Settings;
 
 namespace CMiX.Studio.Avalonia.Views.Windows
@@ -16,11 +18,14 @@ namespace CMiX.Studio.Avalonia.Views.Windows
         public static readonly AttachedProperty<WindowContext?> ContextProperty =
             AvaloniaProperty.RegisterAttached<WindowContext, TopLevel, WindowContext?>("Context");
 
-        public WindowContext(PathDropRules pathDropRules, IMessageNotice messageNotice, ShortcutMap shortcuts)
+        public WindowContext(PathDropRules pathDropRules, IMessageNotice messageNotice, ShortcutMap shortcuts,
+                             FactoryPresets factoryPresets, PresetFiles presetFiles)
         {
             PathDropRules = pathDropRules;
             MessageNotice = messageNotice;
             Shortcuts = shortcuts;
+            FactoryPresets = factoryPresets;
+            PresetFiles = presetFiles;
         }
 
         public PathDropRules PathDropRules { get; }
@@ -28,6 +33,10 @@ namespace CMiX.Studio.Avalonia.Views.Windows
         public IMessageNotice MessageNotice { get; }
 
         public ShortcutMap Shortcuts { get; }
+
+        public FactoryPresets FactoryPresets { get; }
+
+        public PresetFiles PresetFiles { get; }
 
         public static WindowContext? GetContext(TopLevel window) => window.GetValue(ContextProperty);
 
