@@ -11,21 +11,19 @@
 
     <ui:StackPanelSections>
 
-        <ui:DragValueInteger
-            Caption="Divisions"
+        <Modulation:DragValueModulatable
+            Caption="Count"
             Minimum="1"
-            DataContext="{Binding Divisions}"
-            Value="{Binding Value}"
-            ResetCommand="{Binding ResetCommand}" />
+            DataContext="{Binding Count}"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kaleidoscope}" />
 
         <ui:StackPanelPositioned>
 
-            <ui:DragValueInteger
+            <Modulation:DragValueModulatable
                 Caption="Iterations"
                 Minimum="1"
                 DataContext="{Binding Iterations}"
-                Value="{Binding Value}"
-                ResetCommand="{Binding ResetCommand}" />
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kaleidoscope}" />
 
             <Modulation:DragValueModulatable
                 Caption="Iteration Zoom"

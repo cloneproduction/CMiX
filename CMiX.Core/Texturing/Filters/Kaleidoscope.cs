@@ -12,13 +12,15 @@ namespace CMiX.Core.Texturing.Filters
     public class Kaleidoscope : TextureFilterBase
     {
         public Kaleidoscope(PrefabService prefabService,
-                            GenericValue<int> divisions,
-                            GenericValue<int> iterations,
-                            ModulatableValue<float> iterationZoom,
+                            ModulatableVector2 center,
+                            ModulatableValue<float> amount,
+                            ModulatableValue<float> count,
                             ModulatableValue<float> rotation,
                             ModulatableValue<float> zoom,
+                            ModulatableValue<float> iterations,
+                            ModulatableValue<float> iterationZoom,
+                            ModulatableValue<float> foldRadius,
                             ModulatableValue<float> cellRotation,
-                            ModulatableVector2 center,
                             ModulatableVector2 cellOffset,
                             ModulatableVector2 cellScale,
                             Blend blend,
@@ -27,28 +29,28 @@ namespace CMiX.Core.Texturing.Filters
                             ModulatorHost modulators)
             : base(prefabService, blend, transform2D, sampleMode, modulators)
         {
-            Divisions = divisions;
-            Iterations = iterations;
             Center = center;
             CellOffset = cellOffset;
             CellScale = cellScale;
 
             Bindables = new List<ModulatableValue<float>>
             {
-                iterationZoom, rotation, zoom, cellRotation,
                 center.X, center.Y,
+                amount, count, rotation, zoom, iterations, iterationZoom, foldRadius, cellRotation,
                 cellOffset.X, cellOffset.Y,
                 cellScale.X, cellScale.Y
             };
         }
 
-        public GenericValue<int> Divisions { get; set; }
-        public GenericValue<int> Iterations { get; set; }
-        public ModulatableValue<float> IterationZoom => Bindables[0];
-        public ModulatableValue<float> Rotation => Bindables[1];
-        public ModulatableValue<float> Zoom => Bindables[2];
-        public ModulatableValue<float> CellRotation => Bindables[3];
         public ModulatableVector2 Center { get; }
+        public ModulatableValue<float> Amount => Bindables[2];
+        public ModulatableValue<float> Count => Bindables[3];
+        public ModulatableValue<float> Rotation => Bindables[4];
+        public ModulatableValue<float> Zoom => Bindables[5];
+        public ModulatableValue<float> Iterations => Bindables[6];
+        public ModulatableValue<float> IterationZoom => Bindables[7];
+        public ModulatableValue<float> FoldRadius => Bindables[8];
+        public ModulatableValue<float> CellRotation => Bindables[9];
         public ModulatableVector2 CellOffset { get; }
         public ModulatableVector2 CellScale { get; }
 
@@ -56,13 +58,15 @@ namespace CMiX.Core.Texturing.Filters
         {
             var model = new KaleidoscopeModel
             {
-                Divisions = (GenericValueModel<int>)Divisions.ToModel(),
-                Iterations = (GenericValueModel<int>)Iterations.ToModel(),
-                IterationZoom = (ModulatableValueModel<float>)IterationZoom.ToModel(),
+                Center = (ModulatableVector2Model)Center.ToModel(),
+                Amount = (ModulatableValueModel<float>)Amount.ToModel(),
+                Count = (ModulatableValueModel<float>)Count.ToModel(),
                 Rotation = (ModulatableValueModel<float>)Rotation.ToModel(),
                 Zoom = (ModulatableValueModel<float>)Zoom.ToModel(),
+                Iterations = (ModulatableValueModel<float>)Iterations.ToModel(),
+                IterationZoom = (ModulatableValueModel<float>)IterationZoom.ToModel(),
+                FoldRadius = (ModulatableValueModel<float>)FoldRadius.ToModel(),
                 CellRotation = (ModulatableValueModel<float>)CellRotation.ToModel(),
-                Center = (ModulatableVector2Model)Center.ToModel(),
                 CellOffset = (ModulatableVector2Model)CellOffset.ToModel(),
                 CellScale = (ModulatableVector2Model)CellScale.ToModel()
             };
@@ -74,15 +78,17 @@ namespace CMiX.Core.Texturing.Filters
         {
             var m = (KaleidoscopeModel)model;
             LoadBaseModel(m);
-            IterationZoom.FromModel(m.IterationZoom);
+            Center.FromModel(m.Center);
+            Amount.FromModel(m.Amount);
+            Count.FromModel(m.Count);
             Rotation.FromModel(m.Rotation);
             Zoom.FromModel(m.Zoom);
+            Iterations.FromModel(m.Iterations);
+            IterationZoom.FromModel(m.IterationZoom);
+            FoldRadius.FromModel(m.FoldRadius);
             CellRotation.FromModel(m.CellRotation);
-            Center.FromModel(m.Center);
             CellOffset.FromModel(m.CellOffset);
             CellScale.FromModel(m.CellScale);
-            Divisions.FromModel(m.Divisions);
-            Iterations.FromModel(m.Iterations);
         }
     }
 }
