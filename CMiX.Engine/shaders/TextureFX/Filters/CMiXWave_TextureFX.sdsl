@@ -3,17 +3,18 @@
 [Tags("wave, sine, square, saw, warp, distort")]
 shader CMiXWave_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXTurn
 {
-    // The read offset at the peak of the wave, in composition heights. 0 gives the exact input.
-    [Default(0.0f)]
-    compose ComputeFloat Amplitude;
+    // The read offset at the peak of each wave, in composition heights. x is the wave along Angle, y is the cross wave,
+    // a quarter turn counterclockwise. 0 gives the exact input.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Amplitude;
 
-    // The number of waves per composition height.
-    [Default(4.0f)]
-    compose ComputeFloat Frequency;
+    // The number of waves per composition height, x for the wave along Angle and y for the cross wave.
+    [Default(4.0f, 4.0f)]
+    compose ComputeFloat2 Frequency;
 
-    // Moves the wave along its direction, in cycles.
-    [Default(0.0f)]
-    compose ComputeFloat Phase;
+    // Moves each wave along its direction, in cycles.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Phase;
 
     // Turns the wave counterclockwise, in cycles. At 0 the wave runs along x and moves the read along y. y points up, as the Transform.
     [Default(0.0f)]
@@ -23,10 +24,6 @@ shader CMiXWave_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXTurn
     // Between 0 and 1 the direction is a lerp of the two.
     [Default(0.0f)]
     compose ComputeFloat Direction;
-
-    // Adds the same wave turned a quarter turn counterclockwise, with this part of Amplitude. 1 moves x and y alike, as the old DistortSin.
-    [Default(0.0f)]
-    compose ComputeFloat Cross;
 
     // The shape of the wave. -1 is a triangle, 0 is a sine, 1 is a square.
     [Default(0.0f)]
@@ -81,15 +78,14 @@ shader CMiXWave_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXTurn
 
     float4 Core(float2 cuv, float4 src)
     {
-        float amplitude = Amplitude.Compute();
+        float2 amplitude = Amplitude.Compute();
         int octaves = clamp(Octaves, 0, 8);
-        if (amplitude == 0 || octaves == 0)
+        if (all(amplitude == 0) || octaves == 0)
             return src;
 
-        float frequency = Frequency.Compute();
-        float phase = Phase.Compute();
+        float2 frequency = Frequency.Compute();
+        float2 phase = Phase.Compute();
         float direction = saturate(Direction.Compute());
-        float cross = Cross.Compute();
         float sharpness = clamp(Sharpness.Compute(), -1, 1);
         float peak = 0.5 + 0.5 * saturate(Skew.Compute());
         float octaveScale = OctaveScale.Compute();
@@ -107,10 +103,10 @@ shader CMiXWave_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXTurn
         float2 q = start;
         for (int k = 0; k < octaves; k++)
         {
-            float2 offset = Wave(dot(q, along), frequency, phase, sharpness, peak, noise, noiseScale, k) * move;
-            if (cross != 0)
-                offset += cross * Wave(dot(q, across), frequency, phase, sharpness, peak, noise, noiseScale, k + 0.5) * moveCross;
-            q += amplitude * offset;
+            float2 offset = amplitude.x * Wave(dot(q, along), frequency.x, phase.x, sharpness, peak, noise, noiseScale, k) * move;
+            if (amplitude.y != 0)
+                offset += amplitude.y * Wave(dot(q, across), frequency.y, phase.y, sharpness, peak, noise, noiseScale, k + 0.5) * moveCross;
+            q += offset;
             amplitude *= octaveScale;
             frequency *= 2;
         }
