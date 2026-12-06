@@ -17,8 +17,8 @@
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=edge}" />
 
         <Modulation:SliderModulatable
-            Caption="Brightness"
-            DataContext="{Binding Brightness}"
+            Caption="Gain"
+            DataContext="{Binding Gain}"
             Maximum="1"
             Minimum="0"
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=edge}" />
