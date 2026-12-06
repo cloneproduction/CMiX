@@ -5,16 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     x:Name="ambientOcclusion">
 
-    <ui:ExpanderIndented Classes.enabled="{Binding IsEnabled.Value}" Header="Ambient Occlusion">
-
-        <ui:ExpanderIndented.Styles>
-            <Style Selector="ui|ExpanderIndented">
-                <Setter Property="Summary" Value="Off" />
-            </Style>
-            <Style Selector="ui|ExpanderIndented.enabled">
-                <Setter Property="Summary" Value="On" />
-            </Style>
-        </ui:ExpanderIndented.Styles>
+    <ui:ExpanderIndented Header="Ambient Occlusion">
 
         <ui:ExpanderIndented.Toggles>
             <ui:ToggleButtonCMiX
