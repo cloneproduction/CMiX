@@ -5,6 +5,7 @@
 shader CMiXEdge_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXGradientLookup
 {
     // 0 Sobel, 1 MotorSaw, 2 AieKick, 3 CharcoalTinted, 4 Charcoal.
+    [EnumType("CMiX.Shaders.EdgeMethod, CMiX.Shaders")]
     int Method;
 
     // The distance of the taps in composition texels, the same on both axes.

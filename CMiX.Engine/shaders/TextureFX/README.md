@@ -28,6 +28,7 @@ The uber shaders have three layers: the enum package, the bases and the mixins.
 | `ColorSpace` | The five spaces: RGB, HSV, HSL, CMYK and Oklab. |
 | `NoiseKind` | The noise of Noise and Fbm: Value, Gradient and White. Fbm renders Value for White. |
 | `DisplaceMode` | The five modes of Displace: Vector, Height, Normal, Direction and Radial. |
+| `EdgeMethod` | The five methods of Edge: Sobel, MotorSaw, AieKick, CharcoalTinted and Charcoal. |
 
 ### The bases
 
