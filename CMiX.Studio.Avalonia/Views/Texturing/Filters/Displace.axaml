@@ -27,14 +27,9 @@
 
       </Lists:SelectorPrefab>
       
-        <Modulation:Vector2Modulatable
-            Caption="Offset"
-            DataContext="{Binding Offset}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=displace}" />
-
-        <Modulation:Vector2Modulatable
-            Caption="OffsetScale"
-            DataContext="{Binding OffsetScale}"
+        <Modulation:DragValueModulatable
+            Caption="Amount"
+            DataContext="{Binding Amount}"
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=displace}" />
 
     </ui:StackPanelSections>

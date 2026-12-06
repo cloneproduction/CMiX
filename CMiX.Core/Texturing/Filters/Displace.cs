@@ -15,8 +15,14 @@ namespace CMiX.Core.Texturing.Filters
     {
         public Displace(PrefabService prefabService,
                         PrefabManager textureSelector,
-                        ModulatableVector2 offset,
-                        ModulatableVector2 offsetScale,
+                        GenericValue<TextureSpace> mapSpace,
+                        GenericValue<Read> mapRead,
+                        GenericValue<DisplaceMode> mode,
+                        ModulatableValue<float> neutral,
+                        ModulatableValue<float> amount,
+                        ModulatableValue<float> angle,
+                        ModulatableValue<float> step,
+                        ModulatableValue<float> chromatic,
                         Blend blend,
                         Transform2D transform2D,
                         GenericValue<SampleMode> sampleMode,
@@ -24,14 +30,10 @@ namespace CMiX.Core.Texturing.Filters
             : base(prefabService, blend, transform2D, sampleMode, modulators)
         {
             TextureSelector = textureSelector;
-            Offset = offset;
-            OffsetScale = offsetScale;
-
-            Bindables = new List<ModulatableValue<float>>
-            {
-                offset.X, offset.Y,
-                offsetScale.X, offsetScale.Y
-            };
+            MapSpace = mapSpace;
+            MapRead = mapRead;
+            Mode = mode;
+            Bindables = new List<ModulatableValue<float>> { neutral, amount, angle, step, chromatic };
 
             TextureSelector.CanAddExistingItem = control => control is not ITextureSource texture || !WouldLoop(texture);
         }
@@ -72,16 +74,28 @@ namespace CMiX.Core.Texturing.Filters
                 TextureSelector.CompositionID = value;
             }
         }
-        public ModulatableVector2 Offset { get; }
-        public ModulatableVector2 OffsetScale { get; }
+        public GenericValue<TextureSpace> MapSpace { get; set; }
+        public GenericValue<Read> MapRead { get; set; }
+        public GenericValue<DisplaceMode> Mode { get; set; }
+        public ModulatableValue<float> Neutral => Bindables[0];
+        public ModulatableValue<float> Amount => Bindables[1];
+        public ModulatableValue<float> Angle => Bindables[2];
+        public ModulatableValue<float> Step => Bindables[3];
+        public ModulatableValue<float> Chromatic => Bindables[4];
 
         public override IControlModel ToModel()
         {
             var model = new DisplaceModel
             {
                 TextureSelector = (PrefabManagerModel)TextureSelector.ToModel(),
-                Offset = (ModulatableVector2Model)Offset.ToModel(),
-                OffsetScale = (ModulatableVector2Model)OffsetScale.ToModel()
+                MapSpace = (GenericValueModel<TextureSpace>)MapSpace.ToModel(),
+                MapRead = (GenericValueModel<Read>)MapRead.ToModel(),
+                Mode = (GenericValueModel<DisplaceMode>)Mode.ToModel(),
+                Neutral = (ModulatableValueModel<float>)Neutral.ToModel(),
+                Amount = (ModulatableValueModel<float>)Amount.ToModel(),
+                Angle = (ModulatableValueModel<float>)Angle.ToModel(),
+                Step = (ModulatableValueModel<float>)Step.ToModel(),
+                Chromatic = (ModulatableValueModel<float>)Chromatic.ToModel()
             };
             PopulateBaseModel(model);
             return model;
@@ -91,8 +105,14 @@ namespace CMiX.Core.Texturing.Filters
         {
             var m = (DisplaceModel)model;
             LoadBaseModel(m);
-            Offset.FromModel(m.Offset);
-            OffsetScale.FromModel(m.OffsetScale);
+            MapSpace.FromModel(m.MapSpace);
+            MapRead.FromModel(m.MapRead);
+            Mode.FromModel(m.Mode);
+            Neutral.FromModel(m.Neutral);
+            Amount.FromModel(m.Amount);
+            Angle.FromModel(m.Angle);
+            Step.FromModel(m.Step);
+            Chromatic.FromModel(m.Chromatic);
 
             TextureSelector.LoadFrom(m.TextureSelector);
         }
