@@ -12,12 +12,14 @@ using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views.Areas;
 using CMiX.Studio.Avalonia.Views.Panels;
+using CMiX.UI.Areas;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Views.Keyboard
 {
     // Moves the keyboard focus between the panels of the main window (Window.NextPanel, Window.PreviousPanel, Window.FocusPanel1 to 4)
-    // and to the tree (Tree.Focus). The panels are the visible side panels (PanelSide), from left to right. Each panel keeps its
+    // and to the tree (Tree.Focus). The panels are the visible side panels (PanelSide), in the reading order of the area tree. A press
+    // in a panel gives it the focus. Each panel keeps its
     // last focused control. The focus goes back to that control, else to the first control of the panel that can take the focus.
     public sealed class PanelFocusCycle
     {
@@ -55,6 +57,7 @@ namespace CMiX.Studio.Avalonia.Views.Keyboard
             window = mainWindow;
             mainWindow.AddHandler(InputElement.GotFocusEvent, OnGotFocus, RoutingStrategies.Bubble, handledEventsToo: true);
             mainWindow.AddHandler(InputElement.PointerPressedEvent, (_, e) => lastPointer = e.Pointer, RoutingStrategies.Tunnel, handledEventsToo: true);
+            mainWindow.AddHandler(InputElement.PointerPressedEvent, OnPointerPressed, RoutingStrategies.Bubble);
             mainWindow.AddHandler(InputElement.KeyDownEvent, OnKeyDownTunnel, RoutingStrategies.Tunnel, handledEventsToo: true);
             mainWindow.AddHandler(InputElement.KeyDownEvent, OnKeyDownBubble, RoutingStrategies.Bubble);
         }
@@ -95,16 +98,26 @@ namespace CMiX.Studio.Avalonia.Views.Keyboard
                 && focused is not PanelProjectTree && focused.FindAncestorOfType<PanelProjectTree>() == null;
         }
 
-        // The visible side panels, from left to right. A Tempo panel is not in the cycle.
+        // The visible side panels, in the reading order of the area tree (AreaTree.Leaves). A Tempo panel is not in the cycle.
         public IReadOnlyList<PanelSide> Panels()
         {
-            if (window is not { } top)
+            if (window?.GetVisualDescendants().OfType<PanelAreas>().FirstOrDefault() is not { Tree: { } areaTree } areas)
                 return new List<PanelSide>();
 
-            return top.GetVisualDescendants().OfType<PanelSide>()
+            return areaTree.Leaves()
+                .Select(leaf => areas.HostOf(leaf)?.Child as PanelSide)
+                .OfType<PanelSide>()
                 .Where(panel => panel.IsEffectivelyVisible && panel.Choice != PanelChoice.Tempo)
-                .OrderBy(panel => panel.TranslatePoint(default, top)?.X ?? 0)
                 .ToList();
+        }
+
+        // A press in a panel gives the panel the focus, also on a part that takes no focus: the surface or an empty space.
+        private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
+        {
+            if (e.Source is not Visual source || PanelOf(source) is not { } panel || FocusedPanel() == panel)
+                return;
+
+            FocusPanel(panel);
         }
 
         private void OnGotFocus(object? sender, GotFocusEventArgs e)

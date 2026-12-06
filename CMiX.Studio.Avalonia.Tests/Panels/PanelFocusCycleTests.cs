@@ -13,13 +13,16 @@ using CMiX.Studio.Avalonia.Views.Areas;
 using CMiX.Studio.Avalonia.Views.Controls.Tree;
 using CMiX.Studio.Avalonia.Views.Panels;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.UI.Areas;
+using CMiX.UI.Positioning;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
 
 namespace CMiX.Studio.Avalonia.Tests.Panels
 {
     // Ctrl+Tab, Ctrl+Shift+Tab and Ctrl+1 to Ctrl+4 move the keyboard focus between the side panels. Each panel keeps its last
-    // focused control. The accent line of the panel follows the focus.
+    // focused control. The white frame of the panel follows the focus. The panels are in the reading order of the area tree, and a
+    // press in a panel gives it the focus.
     public class PanelFocusCycleTests : IDisposable
     {
         private sealed record Scene(Views.Windows.MainWindow Window, Main ViewModel, PanelSide Left, PanelSide Right)
@@ -63,7 +66,8 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         private static bool IsIn(PanelSide panel, object? focused) =>
             focused is Visual visual && panel.IsVisualAncestorOf(visual);
 
-        private static bool IsLineOn(PanelSide panel) => panel.FindControl<Border>("focusLine")!.IsEffectivelyVisible;
+        private static bool IsFrameOn(PanelSide panel) =>
+            ReferenceEquals(panel.FindControl<BorderPositioned>("surface")!.BorderBrush, panel.FindResource("OutlinePanelActiveBrush"));
 
         [AvaloniaFact]
         public void Panels_OfTheMainWindow_AreTheTwoSidePanelsFromLeftToRight()
@@ -74,6 +78,42 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         [AvaloniaFact]
+        public void Panels_AStackedSplit_AreInTheReadingOrderOfTheTree()
+        {
+            var screen = Show();
+            screen.ViewModel.Areas.SplitArea(screen.ViewModel.Areas.Leaves()[1], SplitDirection.Vertical);
+            Settle(screen.Window);
+            var areas = screen.Window.GetVisualDescendants().OfType<PanelAreas>().Single();
+
+            var expected = screen.ViewModel.Areas.Leaves()
+                .Select(leaf => (PanelSide)areas.HostOf(leaf)!.Child!)
+                .Where(panel => panel.Choice != PanelChoice.Tempo)
+                .ToList();
+
+            Assert.Equal(3, expected.Count);
+            Assert.Equal(expected, screen.Window.PanelFocus!.Panels());
+        }
+
+        // A press on an empty place of the bar takes no focus of its own. The panel gets the focus, as in Cubase.
+        [AvaloniaFact]
+        public void Press_OnTheSurfaceOfAPanel_GivesThePanelTheFocus()
+        {
+            var screen = Show();
+            var bar = screen.Right.FindControl<Border>("bar")!;
+            var picker = screen.RightPicker;
+            var empty = new Point((picker.Bounds.Right + bar.Bounds.Width) / 2, bar.Bounds.Height / 2);
+            var point = bar.TranslatePoint(empty, screen.Window)!.Value;
+            Assert.True(IsIn(screen.Left, screen.Focused));
+
+            screen.Window.MouseDown(point, MouseButton.Left);
+            screen.Window.MouseUp(point, MouseButton.Left);
+            Settle(screen.Window);
+
+            Assert.True(IsIn(screen.Right, screen.Focused), $"The focus is on {screen.Focused}.");
+            Assert.True(IsFrameOn(screen.Right));
+        }
+
+        [AvaloniaFact]
         public void Press_CtrlTab_MovesTheFocusToTheNextPanelAndBack()
         {
             var screen = Show();
@@ -81,14 +121,14 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             screen.Window.Press(PhysicalKey.Tab, RawInputModifiers.Control);
 
             Assert.True(IsIn(screen.Right, screen.Focused));
-            Assert.True(IsLineOn(screen.Right));
-            Assert.False(IsLineOn(screen.Left));
+            Assert.True(IsFrameOn(screen.Right));
+            Assert.False(IsFrameOn(screen.Left));
 
             screen.Window.Press(PhysicalKey.Tab, RawInputModifiers.Control);
 
             Assert.Same(screen.LayerItem, screen.Focused);
-            Assert.True(IsLineOn(screen.Left));
-            Assert.False(IsLineOn(screen.Right));
+            Assert.True(IsFrameOn(screen.Left));
+            Assert.False(IsFrameOn(screen.Right));
         }
 
         [AvaloniaFact]
@@ -125,11 +165,11 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
 
             screen.Window.Press(PhysicalKey.Digit2, RawInputModifiers.Control);
             Assert.True(IsIn(screen.Right, screen.Focused));
-            Assert.True(IsLineOn(screen.Right));
+            Assert.True(IsFrameOn(screen.Right));
 
             screen.Window.Press(PhysicalKey.Digit1, RawInputModifiers.Control);
             Assert.Same(screen.LayerItem, screen.Focused);
-            Assert.True(IsLineOn(screen.Left));
+            Assert.True(IsFrameOn(screen.Left));
 
             // There are two panels: Ctrl+3 and Ctrl+4 do nothing.
             screen.Window.Press(PhysicalKey.Digit3, RawInputModifiers.Control);
@@ -182,7 +222,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             Settle(screen.Window);
 
             Assert.Same(screen.LayerItem, screen.Focused);
-            Assert.True(IsLineOn(screen.Left));
+            Assert.True(IsFrameOn(screen.Left));
         }
 
         // Tree.Focus has no default gesture. A gesture that the user sets works.

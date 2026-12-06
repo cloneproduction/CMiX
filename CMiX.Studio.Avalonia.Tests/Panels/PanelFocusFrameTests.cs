@@ -18,8 +18,8 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
 
 namespace CMiX.Studio.Avalonia.Tests.Panels
 {
-    // The panel with the keyboard focus shows a 2 px accent line under its header. The line stays on while a popup of the panel is open.
-    public class PanelFocusLineTests : IDisposable
+    // The panel with the keyboard focus shows a white frame all around. The frame stays on while a popup of the panel is open.
+    public class PanelFocusFrameTests : IDisposable
     {
         private sealed record Scene(Views.Windows.MainWindow Window, Main ViewModel, PanelSide Left, PanelSide Right)
         {
@@ -56,80 +56,75 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             return screen;
         }
 
-        private static Border LineOf(PanelSide host) => host.FindControl<Border>("focusLine")!;
+        private static Border SurfaceOf(PanelSide host) => host.FindControl<Border>("surface")!;
 
-        // The line is shown, as thick as SplitterIndicatorSize, in AccentBrush, and at the bottom of the bar.
-        private static void AssertLineOn(PanelSide host)
+        // The frame is OutlinePanelActiveBrush, white, as thick as OutlineThickness on every side.
+        private static void AssertFrameOn(PanelSide host)
         {
-            var line = LineOf(host);
-            var bar = host.FindControl<Border>("bar")!;
-            Assert.True(line.IsEffectivelyVisible);
-            Assert.Equal((double)host.FindResource("SplitterIndicatorSize")!, line.Bounds.Height);
-            Assert.Equal(2, line.Bounds.Height);
-            Assert.Same(host.FindResource("AccentBrush"), line.Background);
-            Assert.Equal(((ISolidColorBrush)host.FindResource("AccentBrush")!).Color, ((ISolidColorBrush)line.Background!).Color);
-            Assert.Equal(bar.TranslatePoint(new Point(0, bar.Bounds.Height), host)!.Value.Y, line.TranslatePoint(new Point(0, line.Bounds.Height), host)!.Value.Y);
-            Assert.Equal(bar.Bounds.Width, line.Bounds.Width);
+            var surface = SurfaceOf(host);
+            Assert.Same(host.FindResource("OutlinePanelActiveBrush"), surface.BorderBrush);
+            Assert.Equal(Colors.White, ((ISolidColorBrush)surface.BorderBrush!).Color);
+            Assert.Equal((Thickness)host.FindResource("OutlineThickness")!, surface.BorderThickness);
         }
 
-        private static void AssertLineOff(PanelSide host) => Assert.False(LineOf(host).IsEffectivelyVisible);
+        private static void AssertFrameOff(PanelSide host) => Assert.Same(host.FindResource("OutlinePanelBrush"), SurfaceOf(host).BorderBrush);
 
         [AvaloniaFact]
-        public void FocusLine_FocusInTree_ShowsTheLineOfTheTreePanelOnly()
+        public void FocusFrame_FocusInTree_ShowsTheFrameOfTheTreePanelOnly()
         {
             var screen = Show();
 
-            AssertLineOn(screen.Left);
-            AssertLineOff(screen.Right);
+            AssertFrameOn(screen.Left);
+            AssertFrameOff(screen.Right);
         }
 
         [AvaloniaFact]
-        public void FocusLine_FocusInOtherPanel_MovesTheLineToThatPanel()
+        public void FocusFrame_FocusInOtherPanel_MovesTheFrameToThatPanel()
         {
             var screen = Show();
 
             screen.Right.FindControl<ComboBox>("picker")!.Focus();
             Settle(screen.Window);
 
-            AssertLineOff(screen.Left);
-            AssertLineOn(screen.Right);
+            AssertFrameOff(screen.Left);
+            AssertFrameOn(screen.Right);
         }
 
         [AvaloniaFact]
-        public void FocusLine_TreeContextMenuOpen_KeepsTheLineOfTheTreePanel()
+        public void FocusFrame_TreeContextMenuOpen_KeepsTheFrameOfTheTreePanel()
         {
             var screen = Show();
 
             screen.Window.Press(PhysicalKey.W);
 
             Assert.True(screen.View.Menu?.IsOpen);
-            AssertLineOn(screen.Left);
-            AssertLineOff(screen.Right);
+            AssertFrameOn(screen.Left);
+            AssertFrameOff(screen.Right);
 
             screen.View.Menu!.Close();
             screen.Right.FindControl<ComboBox>("picker")!.Focus();
             Settle(screen.Window);
 
-            AssertLineOff(screen.Left);
-            AssertLineOn(screen.Right);
+            AssertFrameOff(screen.Left);
+            AssertFrameOn(screen.Right);
         }
 
         [AvaloniaFact]
-        public void FocusLine_AddPanelOpen_KeepsTheLineOfTheTreePanel()
+        public void FocusFrame_AddPanelOpen_KeepsTheFrameOfTheTreePanel()
         {
             var screen = Show();
 
             screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
 
             Assert.True(screen.View.MenuAddPanel.IsOpen);
-            AssertLineOn(screen.Left);
-            AssertLineOff(screen.Right);
+            AssertFrameOn(screen.Left);
+            AssertFrameOff(screen.Right);
 
             screen.View.MenuAddPanel.Close();
             screen.Right.FindControl<ComboBox>("picker")!.Focus();
             Settle(screen.Window);
 
-            AssertLineOff(screen.Left);
+            AssertFrameOff(screen.Left);
         }
     }
 }

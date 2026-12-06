@@ -15,11 +15,11 @@
     <!-- A panel of the window with a ComboBox at the top. The ComboBox shows the icon of what the panel shows. A click opens the list
          of the choices (a PanelChoice), with the icon and the name of each choice.
          Use it for every panel that can show different things: the Choice is the choice of the user, the Choices are the options.
-         The views of the choices get their data from the Context (the Main). The window sets it. -->
+         The views of the choices get their data from the Context (the Main). The window sets it.
+         The outline of the surface comes from PanelFocus.axaml in CMiX.UI: a white frame when the panel has the keyboard focus. -->
     <ui:BorderPositioned
         Name="surface"
-        Background="{DynamicResource SurfaceSideBrush}"
-        BorderBrush="{DynamicResource OutlinePanelBrush}">
+        Background="{DynamicResource SurfaceSideBrush}">
     <DockPanel>
 
         <Panel DockPanel.Dock="Top">
@@ -67,9 +67,6 @@
 
                 </DockPanel>
             </Border>
-
-            <!-- The accent line of the panel with the keyboard focus, over the bottom of the bar (see PanelFocus.axaml in CMiX.UI). -->
-            <Border Name="focusLine" Classes="focusline" />
 
         </Panel>
 

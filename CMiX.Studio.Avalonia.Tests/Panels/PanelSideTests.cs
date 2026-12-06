@@ -22,7 +22,8 @@ using Xunit;
 namespace CMiX.Studio.Avalonia.Tests.Panels
 {
     // PanelSide: Ctrl and the wheel over the picker button move the choice of the panel by one item. A plain wheel keeps the choice.
-    // A right click on the surface opens the Area menu. The menu of the tree ends with the Area entry.
+    // A right click on the surface opens the Area menu. The menu of the tree ends with the Area entry. The panel with the keyboard
+    // focus shows a white frame.
     public class PanelSideTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -167,6 +168,20 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             screen.Left.Arrange(new Rect(0, 0, 400, least / 2));
 
             Assert.Equal(least, AreaLeastHeight.GetValue(screen.Left));
+        }
+
+        // The panel with the keyboard focus shows a white frame all around, as the active zone in Cubase.
+        [AvaloniaFact]
+        public void Focus_APanel_PaintsTheActiveOutlineOnItsSurface()
+        {
+            var screen = Show(PanelChoice.Tabs);
+            var right = TestServiceProviderFactory.PanelSideAt(screen.Window, PanelSidePosition.Right);
+
+            screen.Left.FindControl<ComboBox>("picker")!.Focus();
+            TestServiceProviderFactory.Pump();
+
+            Assert.Same(Application.Current!.FindResource("OutlinePanelActiveBrush"), screen.Left.FindControl<Border>("surface")!.BorderBrush);
+            Assert.Same(Application.Current!.FindResource("OutlinePanelBrush"), right.FindControl<Border>("surface")!.BorderBrush);
         }
     }
 }

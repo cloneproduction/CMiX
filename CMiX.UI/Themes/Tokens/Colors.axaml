@@ -74,6 +74,8 @@
     <!-- The outline of the card of a tooltip (Blender wcol_tooltip.outline). -->
     <Color x:Key="OutlineTooltip">#FF242424</Color>
     <Color x:Key="OutlinePanel">#11FFFFFF</Color>
+    <!-- The frame of the panel with the keyboard focus: the active area. -->
+    <Color x:Key="OutlinePanelActive">#FFFFFFFF</Color>
     <!-- The line that separates two areas. -->
     <Color x:Key="Separator">#FF414141</Color>
     <!-- The text of an entry of the tree at rest: a step under Text, so the white of the cursor entry and of the selected entry stands out. -->
@@ -83,7 +85,7 @@
     <StaticResource x:Key="TextOn" ResourceKey="ActiveText" />
     <!-- A Category icon in a muted entry or card, a dimmed icon of the tree and the dot of a pending sync. -->
     <Color x:Key="IconMuted">#FF808080</Color>
-    <!-- The one accent: the lines, such as the focus line and the drop line. -->
+    <!-- The one accent: the lines, such as the drop line. -->
     <Color x:Key="Accent">#FF5680C2</Color>
     <!-- The fill of a checked check box. A control that is on reads SurfaceOn, a selected entry SurfaceSelected. -->
     <Color x:Key="AccentMuted">#FF4d6490</Color>

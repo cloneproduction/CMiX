@@ -1,25 +1,23 @@
 <Styles
     xmlns="https://github.com/avaloniaui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- The accent line under the header of the panel with the keyboard focus. To use it: give the panel the class focuspanel and
-         ui:PopupOwner.IsEnabled="True", and put a Border with the class focusline at the bottom of its header, over the header.
-         The line also stays on while a popup of the panel is open (:popup-open): a menu or a flyout is out of the visual tree of
+    <!-- The white frame all around the panel with the keyboard focus: the active area. To use it: give the panel the class
+         focuspanel and ui:PopupOwner.IsEnabled="True", and make its content a BorderPositioned with the name surface. Set no
+         BorderBrush on the surface: these styles set it.
+         The frame also stays on while a popup of the panel is open (:popup-open): a menu or a flyout is out of the visual tree of
          the panel, so :focus-within goes off while it has the focus. -->
-    <Style Selector="Border.focusline">
-        <Setter Property="Height" Value="{DynamicResource SplitterIndicatorSize}" />
-        <Setter Property="VerticalAlignment" Value="Bottom" />
-        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
-        <Setter Property="IsHitTestVisible" Value="False" />
-        <Setter Property="IsVisible" Value="False" />
+    <Style Selector=".focuspanel > ui|BorderPositioned#surface">
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlinePanelBrush}" />
     </Style>
 
-    <Style Selector=".focuspanel:focus-within Border.focusline">
-        <Setter Property="IsVisible" Value="True" />
+    <Style Selector=".focuspanel:focus-within > ui|BorderPositioned#surface">
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlinePanelActiveBrush}" />
     </Style>
 
-    <Style Selector=".focuspanel:popup-open Border.focusline">
-        <Setter Property="IsVisible" Value="True" />
+    <Style Selector=".focuspanel:popup-open > ui|BorderPositioned#surface">
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlinePanelActiveBrush}" />
     </Style>
 
 </Styles>

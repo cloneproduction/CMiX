@@ -100,7 +100,7 @@ namespace CMiX.UI.Areas
         public ICommand ToggleMaximizeCommand { get; }
 
         // The host of the leaf, or null when the leaf is not in the tree.
-        internal Border? HostOf(AreaLeaf leaf)
+        public Border? HostOf(AreaLeaf leaf)
         {
             if (hosts.TryGetValue(leaf, out var host))
             {

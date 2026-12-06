@@ -20,12 +20,13 @@ using CMiX.UI.KeyHints;
 using CMiX.UI.Panels;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Input;
+using CMiX.UI.Positioning;
 using CMiX.UI.Entries;
 
 namespace CMiX.UI.Gallery
 {
     // Shows every kind of control in its states: idle, hover, pressed, on and on with the pointer over it.
-    // The keyboard states (cursor, disabled, panel focus line, key caps) have their own sections.
+    // The keyboard states (cursor, disabled, panel focus frame, key caps) have their own sections.
     // The states are forced with pseudo classes, so they can be compared side by side.
     public partial class MainWindow : Window
     {
@@ -363,25 +364,26 @@ namespace CMiX.UI.Gallery
             Child = content,
         };
 
-        // A panel with the focus line (classes focuspanel and focusline). Click in the text box to move the focus.
+        // A panel with the focus frame (class focuspanel and a BorderPositioned with the name surface). Click in the text box to move the focus.
         private Control PanelFocus()
         {
             Control FocusPanel(string title, bool focused)
             {
-                var header = new Panel();
-                header.Children.Add(new Border
+                var header = new Border
                 {
                     Background = Brush("SurfaceWindowBrush"),
                     Padding = new Thickness(8),
                     Child = new TextBlock { Text = title },
-                });
-                header.Children.Add(new Border { Classes = { "focusline" } });
+                };
 
-                var panel = new DockPanel { Width = 220, Classes = { "focuspanel" } };
-                PopupOwner.SetIsEnabled(panel, true);
+                var content = new DockPanel();
                 DockPanel.SetDock(header, Dock.Top);
-                panel.Children.Add(header);
-                panel.Children.Add(new TextBox { Text = "Click to focus", Margin = new Thickness(8) });
+                content.Children.Add(header);
+                content.Children.Add(new TextBox { Text = "Click to focus", Margin = new Thickness(8) });
+
+                var panel = new Panel { Width = 220, Classes = { "focuspanel" } };
+                PopupOwner.SetIsEnabled(panel, true);
+                panel.Children.Add(new BorderPositioned { Name = "surface", Child = content });
 
                 if (focused)
                     Force(panel, ":focus-within");
@@ -391,7 +393,7 @@ namespace CMiX.UI.Gallery
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Margin = new Thickness(8) };
             row.Children.Add(FocusPanel("Focused panel", true));
             row.Children.Add(FocusPanel("Unfocused panel", false));
-            return Frame("Panel focus line", "panelfocus", row);
+            return Frame("Panel focus frame","panelfocus", row);
         }
 
         // Key caps (ContentControlKeyCap) next to the shortcut text of a tooltip and of a menu entry, resting and hovered.

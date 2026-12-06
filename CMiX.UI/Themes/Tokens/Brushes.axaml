@@ -95,6 +95,7 @@
     <SolidColorBrush x:Key="OutlinePopupBrush" Color="{DynamicResource OutlinePopup}" />
     <SolidColorBrush x:Key="OutlineTooltipBrush" Color="{DynamicResource OutlineTooltip}" />
     <SolidColorBrush x:Key="OutlinePanelBrush" Color="{DynamicResource OutlinePanel}" />
+    <SolidColorBrush x:Key="OutlinePanelActiveBrush" Color="{DynamicResource OutlinePanelActive}" />
     <SolidColorBrush x:Key="SeparatorBrush" Color="{DynamicResource Separator}" />
     <SolidColorBrush x:Key="TextBrush" Color="{DynamicResource Text}" />
     <SolidColorBrush x:Key="TextQuietBrush" Color="{DynamicResource TextQuiet}" />
