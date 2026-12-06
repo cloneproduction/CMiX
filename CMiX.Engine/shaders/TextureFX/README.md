@@ -27,6 +27,7 @@ The uber shaders have three layers: the enum package, the bases and the mixins.
 | `BlendMode` | The 41 blend modes of `CMiX.Core.Texturing.BlendMode`, in the same order. |
 | `ColorSpace` | The five spaces: RGB, HSV, HSL, CMYK and Oklab. |
 | `NoiseKind` | The noise of Noise and Fbm: Value, Gradient and White. Fbm renders Value for White. |
+| `DisplaceMode` | The five modes of Displace: Vector, Height, Normal, Direction and Radial. |
 
 ### The bases
 

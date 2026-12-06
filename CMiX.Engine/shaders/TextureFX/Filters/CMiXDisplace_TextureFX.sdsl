@@ -16,6 +16,7 @@ shader CMiXDisplace_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXTurn
     int MapRead;
 
     // 0 Vector, 1 Height, 2 Normal, 3 Direction, 4 Radial. The cases of MapOffset say what each mode reads.
+    [EnumType("CMiX.Shaders.DisplaceMode, CMiX.Shaders")]
     int Mode;
 
     // The map value that gives no offset. An 8 bit map stores 128/255. A float map sets 0.5.
