@@ -7,7 +7,7 @@
     xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core"
     xmlns:Texturing="clr-namespace:CMiX.Core.Texturing;assembly=CMiX.Core">
 
-    <!-- The filters toggle, the solo toggle, the mask toggle and the visibility toggle of an item, on four slots of ControlHeightXS, SpacingIcons apart.
+    <!-- The filters toggle, the mask toggle, the solo toggle and the visibility toggle of an item, on four slots of ControlHeightXS, SpacingIcons apart.
          A slot with no button stays empty: the filters, solo and visibility slots of a group, the filters slot of an item with no filter
          and the mask slot of an item that is not an IComposable.
          The filters and mask templates are for one interface only, because a template for any object also catches the text of the tooltip.
@@ -46,16 +46,6 @@
             </ContentControl>
         </Border>
 
-        <Border Classes="slot solo">
-            <ToggleButton
-                x:Name="soloToggle"
-                Focusable="False"
-                IsChecked="{Binding PrefabService.Solo.Value}"
-                IsVisible="{Binding $parent[Composable:TogglesComposable].DataContext, Converter={x:Static ObjectConverters.IsNotNull}}"
-                Theme="{DynamicResource ToggleButtonSolo}"
-                ToolTip.Tip="Solo" />
-        </Border>
-
         <Border Classes="slot mask">
             <ContentControl Content="{Binding $parent[Composable:TogglesComposable].Composable}">
                 <ContentControl.DataTemplates>
@@ -69,6 +59,16 @@
                     </DataTemplate>
                 </ContentControl.DataTemplates>
             </ContentControl>
+        </Border>
+
+        <Border Classes="slot solo">
+            <ToggleButton
+                x:Name="soloToggle"
+                Focusable="False"
+                IsChecked="{Binding PrefabService.Solo.Value}"
+                IsVisible="{Binding $parent[Composable:TogglesComposable].DataContext, Converter={x:Static ObjectConverters.IsNotNull}}"
+                Theme="{DynamicResource ToggleButtonSolo}"
+                ToolTip.Tip="Solo" />
         </Border>
 
         <Border Classes="slot visibility">

@@ -142,7 +142,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.Equal(layerEye.TranslatePoint(new Point(0, 0), window)!.Value.X, groupEye.TranslatePoint(new Point(0, 0), window)!.Value.X, 0.5);
             Assert.Equal((double)Application.Current!.FindResource("TreeToggleWidth")!, toggles.Bounds.Width, 0.5);
             Assert.Equal(gap, filters.TranslatePoint(new Point(0, 0), toggles)!.Value.X, 0.5);
-            Assert.Equal(gap + size + gap, solo.TranslatePoint(new Point(0, 0), toggles)!.Value.X, 0.5);
+            Assert.Equal(gap + 2 * (size + gap), solo.TranslatePoint(new Point(0, 0), toggles)!.Value.X, 0.5);
             Assert.Equal(gap + 3 * (size + gap), layerEye.TranslatePoint(new Point(0, 0), toggles)!.Value.X, 0.5);
         }
 
