@@ -62,5 +62,25 @@ namespace CMiX.Core.Tests
                 Assert.Equal(preset.Name, ((MosaicModel)control.ToModel()).PresetName);
             }
         }
+
+        [Fact]
+        public void For_WaveModel_GivesSixPresetsWithDistinctNames()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(WaveModel));
+
+            Assert.Equal(6, presets.Count);
+            Assert.Equal(6, presets.Select(p => p.Name).Distinct().Count());
+            foreach (var preset in presets)
+                Assert.Equal(preset.Name, Assert.IsType<WaveModel>(preset.Model).PresetName);
+        }
+
+        [Fact]
+        public void All_DistortSin_HasThreeOctavesAndCrossOne()
+        {
+            var model = (WaveModel)WavePresets.All().Single(p => p.Name == "Distort Sin").Model;
+
+            Assert.Equal(3, model.Octaves.Value);
+            Assert.Equal(1f, model.Cross.Value.Value);
+        }
     }
 }

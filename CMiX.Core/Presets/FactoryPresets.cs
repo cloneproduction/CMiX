@@ -15,6 +15,7 @@ namespace CMiX.Core.Presets
             _presets = new Dictionary<Type, IReadOnlyList<Preset>>
             {
                 [typeof(MosaicModel)] = MosaicPresets.All(),
+                [typeof(WaveModel)] = WavePresets.All(),
             };
         }
 
