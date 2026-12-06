@@ -150,5 +150,27 @@ namespace CMiX.Core.Tests
             Assert.True(hue.Blend.IsEnabled.Value);
             Assert.Equal(CMiX.Shaders.BlendMode.Hue, hue.Blend.BlendMode.Value);
         }
+
+        [Fact]
+        public void For_KaleidoscopeModel_GivesFivePresetsWithDistinctNames()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(KaleidoscopeModel));
+
+            Assert.Equal(5, presets.Count);
+            Assert.Equal(5, presets.Select(p => p.Name).Distinct().Count());
+            foreach (var preset in presets)
+                Assert.Equal(preset.Name, Assert.IsType<KaleidoscopeModel>(preset.Model).PresetName);
+        }
+
+        [Fact]
+        public void All_FoldsAndSpin_HaveFourIterationsAndCellScaleTwo()
+        {
+            var presets = KaleidoscopePresets.All();
+            var folds = (KaleidoscopeModel)presets.Single(p => p.Name == "Folds").Model;
+            var spin = (KaleidoscopeModel)presets.Single(p => p.Name == "Spin").Model;
+
+            Assert.Equal(4f, folds.Iterations.Value.Value);
+            Assert.Equal(2f, spin.CellScale.X.Value.Value);
+        }
     }
 }

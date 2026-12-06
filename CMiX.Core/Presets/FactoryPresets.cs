@@ -19,6 +19,7 @@ namespace CMiX.Core.Presets
                 [typeof(GradientMapModel)] = GradientMapPresets.All(),
                 [typeof(ColorGradingModel)] = ColorGradingPresets.All(),
                 [typeof(DisplaceModel)] = DisplacePresets.All(),
+                [typeof(KaleidoscopeModel)] = KaleidoscopePresets.All(),
             };
         }
 
