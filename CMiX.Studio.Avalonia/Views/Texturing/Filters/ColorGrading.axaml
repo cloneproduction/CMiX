@@ -1,0 +1,147 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.ColorGrading"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    x:Name="colorGrading"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400">
+
+  <ui:StackPanelSections>
+
+    <ui:StackPanelPositioned>
+
+      <Modulation:DragValueModulatable
+          Caption="Exposure"
+          DataContext="{Binding Exposure}"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorGrading}" />
+
+    </ui:StackPanelPositioned>
+
+    <ui:ExpanderIndented
+        Background="{DynamicResource SurfaceCardBrush}"
+        Header="Levels"
+        IsExpanded="{Binding LevelsIsExpanded}">
+
+      <ui:StackPanelPositioned>
+
+        <Modulation:DragValueModulatable
+            Caption="In Low"
+            DataContext="{Binding InLow}"
+            Maximum="1"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorGrading}" />
+
+        <Modulation:DragValueModulatable
+            Caption="In High"
+            DataContext="{Binding InHigh}"
+            Maximum="1"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorGrading}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Out Low"
+            DataContext="{Binding OutLow}"
+            Maximum="1"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorGrading}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Out High"
+            DataContext="{Binding OutHigh}"
+            Maximum="1"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorGrading}" />
+
+      </ui:StackPanelPositioned>
+
+    </ui:ExpanderIndented>
+
+    <ui:ExpanderIndented
+        Background="{DynamicResource SurfaceCardBrush}"
+        Header="Wheels"
+        IsExpanded="{Binding WheelsIsExpanded}">
+
+      <ui:StackPanelPositioned>
+
+        <ui:SelectorColor
+            Caption="Lift"
+            DataContext="{Binding Lift}" />
+
+        <ui:SelectorColor
+            Caption="Gamma"
+            DataContext="{Binding Gamma}" />
+
+        <ui:SelectorColor
+            Caption="Gain"
+            DataContext="{Binding Gain}" />
+
+      </ui:StackPanelPositioned>
+
+    </ui:ExpanderIndented>
+
+    <ui:ExpanderIndented
+        Background="{DynamicResource SurfaceCardBrush}"
+        Header="Tone"
+        IsExpanded="{Binding ToneIsExpanded}">
+
+      <ui:StackPanelPositioned>
+
+        <Modulation:DragValueModulatable
+            Caption="Contrast"
+            DataContext="{Binding Contrast}"
+            Maximum="1"
+            Minimum="-1"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorGrading}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Pivot"
+            DataContext="{Binding Pivot}"
+            Maximum="1"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorGrading}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Saturation"
+            DataContext="{Binding Saturation}"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorGrading}" />
+
+        <ui:SelectorColor
+            Caption="Vibrance"
+            DataContext="{Binding Vibrance}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Hue"
+            DataContext="{Binding Hue}"
+            Maximum="1"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorGrading}" />
+
+      </ui:StackPanelPositioned>
+
+    </ui:ExpanderIndented>
+
+    <ui:StackPanelPositioned>
+
+      <Modulation:DragValueModulatable
+          Caption="Invert"
+          DataContext="{Binding Invert}"
+          Maximum="1"
+          Minimum="0"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorGrading}" />
+
+      <Modulation:DragValueModulatable
+          Caption="Clip"
+          DataContext="{Binding Clip}"
+          Maximum="1"
+          Minimum="0"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorGrading}" />
+
+    </ui:StackPanelPositioned>
+
+  </ui:StackPanelSections>
+
+</Panels:PanelFilter>
