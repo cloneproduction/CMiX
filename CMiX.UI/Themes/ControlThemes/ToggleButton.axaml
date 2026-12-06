@@ -147,7 +147,7 @@
 
     <ControlTheme x:Key="ToggleButtonPopupSurface" TargetType="ToggleButton">
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
-        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template">
             <ControlTemplate>
@@ -171,6 +171,7 @@
                         <ContentPresenter
                             Name="PART_ContentPresenter"
                             Padding="{DynamicResource EntryNamePadding}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                             VerticalAlignment="Center"
                             Content="{TemplateBinding Content}"
                             ContentTemplate="{TemplateBinding ContentTemplate}" />
