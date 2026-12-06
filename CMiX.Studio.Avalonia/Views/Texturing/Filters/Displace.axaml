@@ -7,6 +7,7 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
     x:Name="displace">
@@ -26,11 +27,69 @@
         </Lists:SelectorPrefab.AddContent>
 
       </Lists:SelectorPrefab>
-      
+
+      <ui:ComboBoxCaptioned
+          Caption="Mode"
+          ItemsSource="{x:Static Views:EnumValues.DisplaceMode}"
+          ResetCommand="{Binding Mode.ResetCommand}"
+          SelectedItem="{Binding Mode.Value}" />
+
+      <ui:StackPanelPositioned>
+
         <Modulation:DragValueModulatable
             Caption="Amount"
             DataContext="{Binding Amount}"
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=displace}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Angle"
+            DataContext="{Binding Angle}"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=displace}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Chromatic"
+            DataContext="{Binding Chromatic}"
+            Maximum="1"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=displace}" />
+
+      </ui:StackPanelPositioned>
+
+      <ui:ExpanderIndented
+          Background="{DynamicResource SurfaceCardBrush}"
+          Header="Map"
+          IsExpanded="{Binding MapIsExpanded}">
+
+        <ui:StackPanelPositioned>
+
+          <ui:ComboBoxCaptioned
+              Caption="Map Space"
+              ItemsSource="{x:Static Views:EnumValues.TextureSpace}"
+              ResetCommand="{Binding MapSpace.ResetCommand}"
+              SelectedItem="{Binding MapSpace.Value}" />
+
+          <ui:ComboBoxCaptioned
+              Caption="Map Read"
+              ItemsSource="{x:Static Views:EnumValues.Read}"
+              ResetCommand="{Binding MapRead.ResetCommand}"
+              SelectedItem="{Binding MapRead.Value}" />
+
+          <Modulation:DragValueModulatable
+              Caption="Neutral"
+              DataContext="{Binding Neutral}"
+              Maximum="1"
+              Minimum="0"
+              ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=displace}" />
+
+          <Modulation:DragValueModulatable
+              Caption="Step"
+              DataContext="{Binding Step}"
+              Minimum="0"
+              ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=displace}" />
+
+        </ui:StackPanelPositioned>
+
+      </ui:ExpanderIndented>
 
     </ui:StackPanelSections>
 

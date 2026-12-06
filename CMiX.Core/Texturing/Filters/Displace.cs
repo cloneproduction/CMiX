@@ -8,10 +8,11 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public class Displace : TextureFilterBase
+    public partial class Displace : TextureFilterBase
     {
         public Displace(PrefabService prefabService,
                         PrefabManager textureSelector,
@@ -82,6 +83,9 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Angle => Bindables[2];
         public ModulatableValue<float> Step => Bindables[3];
         public ModulatableValue<float> Chromatic => Bindables[4];
+
+        [ObservableProperty]
+        private bool mapIsExpanded;
 
         public override IControlModel ToModel()
         {
