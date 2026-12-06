@@ -20,9 +20,10 @@ shader CMiXLens_TextureFX : CMiXFilterBase, CMiXPolarCoords
     [Default(0.0f)]
     compose ComputeFloat Twirl;
 
-    // The read scale at the center is 2 ^ -Magnify, and it fades to 1 at Radius. 1 doubles the size, -1 halves it.
-    [Default(0.0f)]
-    compose ComputeFloat Magnify;
+    // The read scale at the center is 2 ^ -Magnify on x and on y, and it fades to 1 at Radius. (1, 1) doubles the size,
+    // (-1, -1) halves it, (1, 0) stretches x only.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Magnify;
 
     // 1 reads the input in polar coordinates: x is the angle around Center, y is the distance. Between 0 and 1 the
     // read position is a lerp of the two positions.
@@ -63,10 +64,10 @@ shader CMiXLens_TextureFX : CMiXFilterBase, CMiXPolarCoords
     float4 Core(float2 cuv, float4 src)
     {
         float twirl = Twirl.Compute();
-        float magnify = Magnify.Compute();
+        float2 magnify = Magnify.Compute();
         float polar = Polar.Compute();
         float rings = Rings.Compute();
-        bool lens = twirl != 0 || magnify != 0 || rings != 0;
+        bool lens = twirl != 0 || any(magnify != 0) || rings != 0;
         if (!lens && polar == 0)
             return src;
 
@@ -84,9 +85,10 @@ shader CMiXLens_TextureFX : CMiXFilterBase, CMiXPolarCoords
             return SampleComposition(Texture0, position);
         }
 
-        float scale = lerp(1, exp2(-magnify), weight);
+        float2 scale = lerp(float2(1, 1), exp2(-magnify), weight);
         float ripple = rings * weight * sin(TwoPi * (RingCount.Compute() * p.y / radius - RingPhase.Compute()));
-        float2 warped = float2(p.x - twirl * weight, p.y * scale + ripple);
-        return SampleComposition(Texture0, PositionToUV(FromPolar(warped) + center));
+        float2 direction = FromPolar(float2(p.x - twirl * weight, 1));
+        float2 offset = direction * (p.y * scale + ripple);
+        return SampleComposition(Texture0, PositionToUV(offset + center));
     }
 };

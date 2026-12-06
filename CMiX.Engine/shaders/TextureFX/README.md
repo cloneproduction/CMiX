@@ -555,9 +555,9 @@ other pins keep their defaults, Blend Mode is Normal and Mix is (1, 1, 1, 1). a 
 All effects turn around one Center, in composition heights: 0 is the composition center and y points up, as the
 Transform. Radius is the reach of the lens. Softness sets the fade from Center to Radius: 0 is a hard edge at Radius, 1
 is a smooth fade from the center. Twirl turns the picture counterclockwise, in cycles at the center. Magnify scales the
-read by `lerp(1, 2 ^ -Magnify, weight)`: 1 doubles the size at the center, -1 halves it. Rings moves the read along the
-distance by `Rings * weight * sin(2 pi (RingCount * distance / Radius - RingPhase))`. Polar 1 reads the input in polar
-coordinates: x from 0 to 1 is one turn counterclockwise from straight up, y from top to bottom is the distance 0 to
+read by `lerp(1, 2 ^ -Magnify, weight)` on x and on y apart: (1, 1) doubles the size at the center, (-1, -1) halves it,
+(1, 0) stretches x only. Rings moves the read along the distance by
+`Rings * weight * sin(2 pi (RingCount * distance / Radius - RingPhase))`. Polar 1 reads the input in polar coordinates: x from 0 to 1 is one turn counterclockwise from straight up, y from top to bottom is the distance 0 to
 Radius; between 0 and 1 the read position is a lerp of the two positions, and the lens works on the result. Angle turns
 the start of the polar frame, in cycles. With Twirl, Magnify, Polar and Rings at 0, the node gives the exact input. The
 read clamps at the edge of the input. A row names only the pins that it sets. The other pins keep their defaults, Blend
@@ -566,7 +566,7 @@ Mode is Normal and Mix is (1, 1, 1, 1). a is R.x / R.y.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Twirl | Twirl: the Angle of the old node divided by 2 pi. Radius: the Radius of the old node. Softness 1. Center (a * Center.x, -Center.y) of the old node | The turn keeps the composition aspect: the old node turned in texture units, so a twirl sheared a wide image. The read clamps in place of the mirror sampler |
-| Magnify | Magnify: log2 of the Magnification of the old node (1 at its default). Radius: the OuterRadius of the old node. Softness: 1 - InnerRadius / OuterRadius (0.5 at its defaults). Center (a * (Center.x - 0.5), 0.5 - Center.y) of the old node | The lens is a circle in composition heights: the old node measured the distance in texture units, so the lens was an ellipse on a wide image. A smoothstep replaces the cosine of the fade |
+| Magnify | Magnify: log2 of the Magnification of the old node on x and on y (1, 1 at its default). Radius: the OuterRadius of the old node. Softness: 1 - InnerRadius / OuterRadius (0.5 at its defaults). Center (a * (Center.x - 0.5), 0.5 - Center.y) of the old node | The lens is a circle in composition heights: the old node measured the distance in texture units, so the lens was an ellipse on a wide image. A smoothstep replaces the cosine of the fade |
 | PolarToCartesian | Polar: the Interpolation of the old node (1 at its default). Radius 0.5. Center (a * Offset.x, -Offset.y) of the old node | The circle is round in composition heights: the old node read an ellipse that filled the width of a wide image. Offset moves the center of the circle, not the whole read. The read clamps in place of the repeat sampler |
 | Rings | Rings: the amplitude, for example 0.01. RingCount 8. Softness 1 | New. A radial ripple around Center. Muffy, a ripple along each axis, is its own file |
 
