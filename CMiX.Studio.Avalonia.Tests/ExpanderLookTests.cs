@@ -227,35 +227,36 @@ namespace CMiX.Studio.Avalonia.Tests
 
         [AvaloniaTheory]
         [MemberData(nameof(PanelsWithAToggle))]
-        public void Show_TheHeaderToggleOfAPanel_SitsInTheIconCellAfterTheChevron(string panel)
+        public void Show_TheHeaderToggleOfAPanel_SitsInTheTogglesSlot(string panel)
         {
             var view = Create(panel);
             windows.Add(new Window { Content = view, Width = 400, Height = 400 }).Show();
             Dispatcher.UIThread.RunJobs();
 
             var expander = view.GetVisualDescendants().OfType<ExpanderIndented>().First();
-            var box = expander.GetVisualDescendants().OfType<ToggleButtonCMiX>().First();
-            var chevron = expander.GetVisualDescendants().OfType<Chevron>().First();
-            var chevronEnd = chevron.TranslatePoint(new Point(chevron.Bounds.Width, 0), expander)!.Value.X;
-            var boxStart = box.TranslatePoint(new Point(0, 0), expander)!.Value.X;
+            var eye = expander.GetVisualDescendants().OfType<ToggleButtonCMiX>().First();
+            var eyeEnd = eye.TranslatePoint(new Point(eye.Bounds.Width, 0), expander)!.Value.X;
 
-            Assert.Equal("PART_IconContent", box.FindAncestorOfType<global::Avalonia.Controls.Presenters.ContentPresenter>()!.Name);
-            Assert.Equal((double)Application.Current!.FindResource("SpacingIcons")!, boxStart - chevronEnd, 3);
+            Assert.Equal("PART_Toggles", eye.FindAncestorOfType<global::Avalonia.Controls.Presenters.ContentPresenter>()!.Name);
+            Assert.Equal((double)Application.Current!.FindResource("SpacingIcons")!, expander.Bounds.Width - eyeEnd, 3);
         }
 
         [AvaloniaTheory]
         [MemberData(nameof(PanelsWithAToggle))]
-        public void Show_TheHeaderToggleOfAPanel_IsTheBoxOfTheCaptionedToggle(string panel)
+        public void Show_TheHeaderToggleOfAPanel_IsTheEye(string panel)
         {
             var view = Create(panel);
             windows.Add(new Window { Content = view, Width = 400, Height = 400 }).Show();
             Dispatcher.UIThread.RunJobs();
 
             var toggle = view.GetVisualDescendants().OfType<ToggleButtonCMiX>().First();
+            toggle.IsChecked = false;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal("Visible", toggle.GetVisualDescendants().OfType<AppIcon>().Single().IconKey);
 
-            Assert.Equal("IsChecked", toggle.GetVisualDescendants().OfType<AppIcon>().Single().IconKey);
-            Assert.Contains(toggle.GetVisualDescendants().OfType<Border>(), border => border.Name == "box");
-            Assert.Equal((double)Application.Current!.FindResource("ControlHeightXS")!, toggle.Bounds.Height);
+            toggle.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal("NotVisible", toggle.GetVisualDescendants().OfType<AppIcon>().Single().IconKey);
         }
     }
 }

@@ -20,12 +20,12 @@
             Header="Blend"
             IsExpanded="{Binding BlendIsExpanded}">
 
-            <ui:ExpanderIndented.IconContent>
+            <ui:ExpanderIndented.Toggles>
               <ui:ToggleButtonCMiX
-                  IsChecked="{Binding Blend.IsEnabled.Value}"
+                  IsChecked="{Binding !Blend.IsEnabled.Value}"
                   ResetCommand="{Binding Blend.IsEnabled.ResetCommand}"
-                  Theme="{DynamicResource ToggleButtonBox}" />
-            </ui:ExpanderIndented.IconContent>
+                  Theme="{DynamicResource ToggleButtonVisibility}" />
+            </ui:ExpanderIndented.Toggles>
 
               <StackPanel
                   IsEnabled="{Binding Blend.IsEnabled.Value}"

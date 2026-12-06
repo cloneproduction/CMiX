@@ -7,12 +7,12 @@
 
     <ui:ExpanderIndented Header="Local Reflection">
 
-        <ui:ExpanderIndented.IconContent>
+        <ui:ExpanderIndented.Toggles>
             <ui:ToggleButtonCMiX
-                IsChecked="{Binding DataContext.IsEnabled.Value, ElementName=localReflection, Mode=TwoWay}"
+                IsChecked="{Binding !DataContext.IsEnabled.Value, ElementName=localReflection, Mode=TwoWay}"
                 ResetCommand="{Binding DataContext.IsEnabled.ResetCommand, ElementName=localReflection}"
-                Theme="{DynamicResource ToggleButtonBox}" />
-        </ui:ExpanderIndented.IconContent>
+                Theme="{DynamicResource ToggleButtonVisibility}" />
+        </ui:ExpanderIndented.Toggles>
 
         <Border IsEnabled="{Binding IsEnabled.Value}">
 
