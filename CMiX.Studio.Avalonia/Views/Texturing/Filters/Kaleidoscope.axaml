@@ -11,28 +11,20 @@
 
     <ui:StackPanelSections>
 
-        <Modulation:DragValueModulatable
-            Caption="Count"
-            Minimum="1"
-            DataContext="{Binding Count}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kaleidoscope}" />
-
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Iterations"
+                Caption="Amount"
+                Minimum="0"
+                Maximum="1"
+                DataContext="{Binding Amount}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kaleidoscope}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Count"
                 Minimum="1"
-                DataContext="{Binding Iterations}"
+                DataContext="{Binding Count}"
                 ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kaleidoscope}" />
-
-            <Modulation:DragValueModulatable
-                Caption="Iteration Zoom"
-                DataContext="{Binding IterationZoom}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kaleidoscope}" />
-
-        </ui:StackPanelPositioned>
-
-        <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
                 Caption="Rotation"
@@ -51,20 +43,60 @@
             DataContext="{Binding Center}"
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kaleidoscope}" />
 
-        <Modulation:DragValueModulatable
-            Caption="Cell Rotation"
-            DataContext="{Binding CellRotation}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kaleidoscope}" />
+        <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Folds"
+            IsExpanded="{Binding FoldsIsExpanded}">
 
-        <Modulation:Vector2Modulatable
-            Caption="Cell Offset"
-            DataContext="{Binding CellOffset}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kaleidoscope}" />
+            <ui:StackPanelPositioned>
 
-        <Modulation:Vector2Modulatable
-            Caption="Cell Scale"
-            DataContext="{Binding CellScale}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kaleidoscope}" />
+                <Modulation:DragValueModulatable
+                    Caption="Iterations"
+                    Minimum="1"
+                    Maximum="90"
+                    DataContext="{Binding Iterations}"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kaleidoscope}" />
+
+                <Modulation:DragValueModulatable
+                    Caption="Iteration Zoom"
+                    DataContext="{Binding IterationZoom}"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kaleidoscope}" />
+
+                <Modulation:DragValueModulatable
+                    Caption="Fold Radius"
+                    Minimum="0"
+                    DataContext="{Binding FoldRadius}"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kaleidoscope}" />
+
+            </ui:StackPanelPositioned>
+
+        </ui:ExpanderIndented>
+
+        <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Cell"
+            IsExpanded="{Binding CellIsExpanded}">
+
+            <ui:StackPanelPositioned>
+
+                <Modulation:DragValueModulatable
+                    Caption="Cell Rotation"
+                    DataContext="{Binding CellRotation}"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kaleidoscope}" />
+
+                <Modulation:Vector2Modulatable
+                    Caption="Cell Offset"
+                    DataContext="{Binding CellOffset}"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kaleidoscope}" />
+
+                <Modulation:Vector2Modulatable
+                    Caption="Cell Scale"
+                    DataContext="{Binding CellScale}"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kaleidoscope}" />
+
+            </ui:StackPanelPositioned>
+
+        </ui:ExpanderIndented>
 
     </ui:StackPanelSections>
 

@@ -6,10 +6,11 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public class Kaleidoscope : TextureFilterBase
+    public partial class Kaleidoscope : TextureFilterBase
     {
         public Kaleidoscope(PrefabService prefabService,
                             ModulatableVector2 center,
@@ -53,6 +54,12 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> CellRotation => Bindables[9];
         public ModulatableVector2 CellOffset { get; }
         public ModulatableVector2 CellScale { get; }
+
+        [ObservableProperty]
+        private bool foldsIsExpanded;
+
+        [ObservableProperty]
+        private bool cellIsExpanded;
 
         public override IControlModel ToModel()
         {
