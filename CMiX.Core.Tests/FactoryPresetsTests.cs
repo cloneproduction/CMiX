@@ -82,5 +82,27 @@ namespace CMiX.Core.Tests
             Assert.Equal(3, model.Octaves.Value);
             Assert.Equal(1f, model.Cross.Value.Value);
         }
+
+        [Fact]
+        public void For_GradientMapModel_Gives13PresetsWithDistinctNames()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(GradientMapModel));
+
+            Assert.Equal(13, presets.Count);
+            Assert.Equal(13, presets.Select(p => p.Name).Distinct().Count());
+            foreach (var preset in presets)
+                Assert.Equal(preset.Name, Assert.IsType<GradientMapModel>(preset.Model).PresetName);
+        }
+
+        [Fact]
+        public void All_ColoramaAndMapHue_HaveSevenStopsAndReadHue()
+        {
+            var presets = GradientMapPresets.All();
+            var colorama = (GradientMapModel)presets.Single(p => p.Name == "Colorama").Model;
+            var mapHue = (GradientMapModel)presets.Single(p => p.Name == "Map Hue").Model;
+
+            Assert.Equal(7, colorama.Ramp.Value.Stops.Count);
+            Assert.Equal(CMiX.Shaders.Read.Hue, mapHue.Read.Value);
+        }
     }
 }

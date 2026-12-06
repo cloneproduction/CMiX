@@ -16,6 +16,7 @@ namespace CMiX.Core.Presets
             {
                 [typeof(MosaicModel)] = MosaicPresets.All(),
                 [typeof(WaveModel)] = WavePresets.All(),
+                [typeof(GradientMapModel)] = GradientMapPresets.All(),
             };
         }
 
