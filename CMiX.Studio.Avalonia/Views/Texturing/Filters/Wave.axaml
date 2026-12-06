@@ -1,0 +1,130 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.Wave"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    x:Name="wave"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400">
+
+  <ui:StackPanelSections>
+
+    <ui:StackPanelPositioned>
+
+      <Modulation:DragValueModulatable
+          Caption="Amplitude"
+          DataContext="{Binding Amplitude}"
+          Minimum="0"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
+
+      <Modulation:DragValueModulatable
+          Caption="Frequency"
+          DataContext="{Binding Frequency}"
+          Minimum="0"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
+
+      <Modulation:DragValueModulatable
+          Caption="Phase"
+          DataContext="{Binding Phase}"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
+
+      <Modulation:DragValueModulatable
+          Caption="Angle"
+          DataContext="{Binding Angle}"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
+
+      <Modulation:DragValueModulatable
+          Caption="Direction"
+          DataContext="{Binding Direction}"
+          Maximum="1"
+          Minimum="0"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
+
+      <Modulation:DragValueModulatable
+          Caption="Cross"
+          DataContext="{Binding Cross}"
+          Maximum="1"
+          Minimum="0"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
+
+    </ui:StackPanelPositioned>
+
+    <ui:ExpanderIndented
+        Background="{DynamicResource SurfaceCardBrush}"
+        Header="Shape"
+        IsExpanded="{Binding ShapeIsExpanded}">
+
+      <ui:StackPanelPositioned>
+
+        <Modulation:DragValueModulatable
+            Caption="Sharpness"
+            DataContext="{Binding Sharpness}"
+            Maximum="1"
+            Minimum="-1"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Skew"
+            DataContext="{Binding Skew}"
+            Maximum="1"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
+
+      </ui:StackPanelPositioned>
+
+    </ui:ExpanderIndented>
+
+    <ui:ExpanderIndented
+        Background="{DynamicResource SurfaceCardBrush}"
+        Header="Octaves"
+        IsExpanded="{Binding OctavesIsExpanded}">
+
+      <ui:StackPanelPositioned>
+
+        <ui:DragValueInteger
+            Caption="Octaves"
+            Maximum="8"
+            Minimum="0"
+            DataContext="{Binding Octaves}"
+            Value="{Binding Value}"
+            ResetCommand="{Binding ResetCommand}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Octave Scale"
+            DataContext="{Binding OctaveScale}"
+            Maximum="1"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
+
+      </ui:StackPanelPositioned>
+
+    </ui:ExpanderIndented>
+
+    <ui:ExpanderIndented
+        Background="{DynamicResource SurfaceCardBrush}"
+        Header="Noise"
+        IsExpanded="{Binding NoiseIsExpanded}">
+
+      <ui:StackPanelPositioned>
+
+        <Modulation:DragValueModulatable
+            Caption="Noise"
+            DataContext="{Binding Noise}"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Noise Scale"
+            DataContext="{Binding NoiseScale}"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
+
+      </ui:StackPanelPositioned>
+
+    </ui:ExpanderIndented>
+
+  </ui:StackPanelSections>
+
+</Panels:PanelFilter>

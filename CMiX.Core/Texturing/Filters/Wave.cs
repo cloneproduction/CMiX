@@ -6,6 +6,7 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -50,6 +51,15 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> OctaveScale => Bindables[8];
         public ModulatableValue<float> Noise => Bindables[9];
         public ModulatableValue<float> NoiseScale => Bindables[10];
+
+        [ObservableProperty]
+        private bool shapeIsExpanded;
+
+        [ObservableProperty]
+        private bool octavesIsExpanded;
+
+        [ObservableProperty]
+        private bool noiseIsExpanded;
 
         public override IControlModel ToModel()
         {
