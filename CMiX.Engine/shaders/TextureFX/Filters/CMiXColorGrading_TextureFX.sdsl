@@ -19,18 +19,19 @@ shader CMiXColorGrading_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     compose ComputeFloat OutHigh;
 
     // The three wheels of DaVinci Resolve, grey is neutral. Lift and Gain: p = p * 2 * Gain + (Lift - 0.5) * (1 - p).
+    // The pins arrive linear: the default 0.2140 is the encoded grey 0.5.
     [Color]
-    [Default(0.5f, 0.5f, 0.5f, 1.0f)]
+    [Default(0.2140f, 0.2140f, 0.2140f, 1.0f)]
     compose ComputeColor Lift;
 
     // p = pow(p, 1 / max(2 * Gamma, 1e-3)). A light wheel makes the mid tones lighter.
     [Color]
-    [Default(0.5f, 0.5f, 0.5f, 1.0f)]
+    [Default(0.2140f, 0.2140f, 0.2140f, 1.0f)]
     compose ComputeColor Gamma;
 
     // Multiplies p by 2 * Gain, in the step of Lift.
     [Color]
-    [Default(0.5f, 0.5f, 0.5f, 1.0f)]
+    [Default(0.2140f, 0.2140f, 0.2140f, 1.0f)]
     compose ComputeColor Gain;
 
     [Default(0.0f)]
@@ -45,7 +46,7 @@ shader CMiXColorGrading_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 
     // A factor per channel: 2 * Vibrance - 1. Grey is neutral. A light wheel boosts the dull colors more than the strong colors.
     [Color]
-    [Default(0.5f, 0.5f, 0.5f, 1.0f)]
+    [Default(0.2140f, 0.2140f, 0.2140f, 1.0f)]
     compose ComputeColor Vibrance;
 
     // A turn of the hue, from 0 to 1.
