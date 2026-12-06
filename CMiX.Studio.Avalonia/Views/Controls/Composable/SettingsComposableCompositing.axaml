@@ -18,10 +18,6 @@
             Value="{Binding Value}"
             ResetCommand="{Binding ResetCommand}" />
 
-        <ui:SelectorColor
-            Caption="Background"
-            DataContext="{Binding Compositing.BackgroundColor}" />
-
         <ui:ComboBoxCaptioned
             IsVisible="{Binding !Mask.IsMask.Value}"
             Caption="Blend Mode"
@@ -29,6 +25,10 @@
             ItemsSource="{x:Static Views:EnumValues.BlendMode}"
             ResetCommand="{Binding Compositing.BlendMode.ResetCommand}"
             SelectedItem="{Binding Compositing.BlendMode.Value, Mode=TwoWay}" />
+
+        <ui:SelectorColor
+            Caption="Background"
+            DataContext="{Binding Compositing.BackgroundColor}" />
 
     </ui:StackPanelSections>
 
