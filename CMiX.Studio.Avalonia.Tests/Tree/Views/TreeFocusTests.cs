@@ -168,7 +168,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Tree.CursorNode = Entity;
             window.Settle();
 
-            Assert.Equal(Token("TreeEntryCursorFrameBrush"), ColorOf(Named(EntryOf(Entity), "cursorFrame").BorderBrush));
+            Assert.Equal(Token("OutlineActiveBrush"), ColorOf(Named(EntryOf(Entity), "cursorFrame").BorderBrush));
         }
 
         [AvaloniaFact]

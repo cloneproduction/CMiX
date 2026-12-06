@@ -170,7 +170,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             Assert.Equal(least, AreaLeastHeight.GetValue(screen.Left));
         }
 
-        // The panel with the keyboard focus shows a white frame all around, as the active zone in Cubase.
+        // The focus of a control makes its panel the active area. The active area shows a white frame all around, as in Cubase.
         [AvaloniaFact]
         public void Focus_APanel_PaintsTheActiveOutlineOnItsSurface()
         {
@@ -180,7 +180,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             screen.Left.FindControl<ComboBox>("picker")!.Focus();
             TestServiceProviderFactory.Pump();
 
-            Assert.Same(Application.Current!.FindResource("OutlinePanelActiveBrush"), screen.Left.FindControl<Border>("surface")!.BorderBrush);
+            Assert.Same(Application.Current!.FindResource("OutlineActiveBrush"), screen.Left.FindControl<Border>("surface")!.BorderBrush);
             Assert.Same(Application.Current!.FindResource("OutlinePanelBrush"), right.FindControl<Border>("surface")!.BorderBrush);
         }
     }

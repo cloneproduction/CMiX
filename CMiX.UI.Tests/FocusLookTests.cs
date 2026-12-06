@@ -2,49 +2,55 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
-using Avalonia.Styling;
 using Avalonia.Threading;
-using Avalonia.VisualTree;
 using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The mark of the keyboard focus: the focus frame of a panel.
+    // The frame of the active area. CMiXTheme frames the BorderPositioned with the name surface of a .focuspanel: white while the
+    // panel has the class active, subtle under the pointer, else the outline of a panel. The keyboard focus changes nothing.
     public class FocusLookTests
     {
-        // CMiXTheme has the panel focus frame: the BorderPositioned with the name surface of a .focuspanel is white only while the
-        // panel has the keyboard focus.
-
-        private static (Border Surface, TextBox Inside, Button Outside) ShowPanel()
+        private static (Panel Panel, Border Surface, TextBox Inside) ShowPanel()
         {
             var inside = new TextBox();
             var surface = new BorderPositioned { Name = "surface", Child = inside };
             var panel = new Panel { Classes = { "focuspanel" } };
             panel.Children.Add(surface);
-
-            var outside = new Button { Content = "Other" };
-            var root = new StackPanel();
-            root.Children.Add(panel);
-            root.Children.Add(outside);
-            TestWindow.Show(root, 300, 200);
-            return (surface, inside, outside);
+            TestWindow.Show(panel, 300, 200);
+            return (panel, surface, inside);
         }
 
-        [AvaloniaFact]
-        public void FocusFrame_FocusInAndOut_ShowsTheWhiteFrameOnlyWithTheFocus()
-        {
-            var (surface, inside, outside) = ShowPanel();
+        private static Color ColorOf(Border surface) => ((ISolidColorBrush)surface.BorderBrush!).Color;
 
-            outside.Focus();
-            Dispatcher.UIThread.RunJobs();
-            Assert.Equal(Tokens.Color("OutlinePanelBrush"), ((ISolidColorBrush)surface.BorderBrush!).Color);
+        [AvaloniaFact]
+        public void Frame_TheClassActive_ShowsTheActiveFrameAndTheFocusChangesNothing()
+        {
+            var (panel, surface, inside) = ShowPanel();
 
             inside.Focus();
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(Tokens.Color("OutlinePanelActiveBrush"), ((ISolidColorBrush)surface.BorderBrush!).Color);
-            Assert.Equal(Colors.White, ((ISolidColorBrush)surface.BorderBrush!).Color);
+            Assert.Equal(Tokens.Color("OutlinePanelBrush"), ColorOf(surface));
+
+            panel.Classes.Add("active");
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(Tokens.Color("OutlineActiveBrush"), ColorOf(surface));
+        }
+
+        [AvaloniaFact]
+        public void Frame_PointerOver_ShowsTheHoverFrameAndTheActiveFrameWins()
+        {
+            var (panel, surface, _) = ShowPanel();
+
+            ((IPseudoClasses)panel.Classes).Set(":pointerover", true);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(Tokens.Color("OutlineHoverBrush"), ColorOf(surface));
+
+            panel.Classes.Add("active");
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(Tokens.Color("OutlineActiveBrush"), ColorOf(surface));
         }
     }
 }

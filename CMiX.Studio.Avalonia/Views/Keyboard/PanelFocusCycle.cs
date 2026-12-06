@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
@@ -17,49 +18,95 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Views.Keyboard
 {
-    // Moves the keyboard focus between the panels of the main window (Window.NextPanel, Window.PreviousPanel, Window.FocusPanel1 to 4)
-    // and to the tree (Tree.Focus). The panels are the visible side panels (PanelSide), in the reading order of the area tree. A press
-    // in a panel gives it the focus. Each panel keeps its
-    // last focused control. The focus goes back to that control, else to the first control of the panel that can take the focus.
+    // Moves the keyboard focus between the panels of the main window (Window.NextPanel, Window.PreviousPanel) and to the tree
+    // (Tree.Focus). The panels are the visible side panels (PanelSide), in the reading order of the area tree. A press in a panel
+    // gives it the focus. Each panel keeps its last focused control. The focus goes back to that control, else to the first control
+    // of the panel that can take the focus.
+    // One panel is the active area, as in Cubase: it has the class active. A press in a panel, Ctrl+Tab, Ctrl+Shift+Tab and the focus
+    // of a control in a panel make that panel active. The active area stays when the focus goes to a popup or to the window. When the
+    // active panel leaves the window, the first panel becomes active.
     public sealed class PanelFocusCycle
     {
+        private const string ActiveClass = "active";
+
         private readonly ProjectTree tree;
         private readonly Dictionary<PanelSide, Control> lastFocused = new();
         private TopLevel? window;
+        private PanelSide? active;
 
         public PanelFocusCycle(ProjectTree tree)
         {
             this.tree = tree;
             NextPanelCommand = new RelayCommand(() => MoveBy(1));
             PreviousPanelCommand = new RelayCommand(() => MoveBy(-1));
-            FocusPanel1Command = new RelayCommand(() => FocusPanelAt(0));
-            FocusPanel2Command = new RelayCommand(() => FocusPanelAt(1));
-            FocusPanel3Command = new RelayCommand(() => FocusPanelAt(2));
-            FocusPanel4Command = new RelayCommand(() => FocusPanelAt(3));
             FocusTreeCommand = new RelayCommand(tree.FocusTree);
         }
 
         public IRelayCommand NextPanelCommand { get; }
         public IRelayCommand PreviousPanelCommand { get; }
 
-        // A panel that is not there does nothing.
-        public IRelayCommand FocusPanel1Command { get; }
-        public IRelayCommand FocusPanel2Command { get; }
-        public IRelayCommand FocusPanel3Command { get; }
-        public IRelayCommand FocusPanel4Command { get; }
-
         // The focus goes to the cursor entry of the tree, in the panel that shows the tree (see ProjectTree.FocusTree).
         public IRelayCommand FocusTreeCommand { get; }
 
         // The main window calls this once. The cycle then records the focused control of each panel, and Escape goes back to the tree.
+        // The first panel becomes active.
         public void Attach(TopLevel mainWindow)
         {
             window = mainWindow;
             mainWindow.AddHandler(InputElement.GotFocusEvent, OnGotFocus, RoutingStrategies.Bubble, handledEventsToo: true);
-            mainWindow.AddHandler(InputElement.PointerPressedEvent, (_, e) => lastPointer = e.Pointer, RoutingStrategies.Tunnel, handledEventsToo: true);
+            mainWindow.AddHandler(InputElement.PointerPressedEvent, OnPointerPressedTunnel, RoutingStrategies.Tunnel, handledEventsToo: true);
             mainWindow.AddHandler(InputElement.PointerPressedEvent, OnPointerPressed, RoutingStrategies.Bubble);
             mainWindow.AddHandler(InputElement.KeyDownEvent, OnKeyDownTunnel, RoutingStrategies.Tunnel, handledEventsToo: true);
             mainWindow.AddHandler(InputElement.KeyDownEvent, OnKeyDownBubble, RoutingStrategies.Bubble);
+
+            Panels();
+            if (active == null)
+                ActivateTheFirstPanelAfterLayout();
+        }
+
+        // Unmarks the active panel and marks this panel.
+        private void Activate(PanelSide panel)
+        {
+            if (ReferenceEquals(active, panel))
+                return;
+
+            if (active != null)
+            {
+                active.Classes.Set(ActiveClass, false);
+                active.DetachedFromVisualTree -= OnActiveDetached;
+            }
+
+            active = panel;
+            panel.Classes.Set(ActiveClass, true);
+            panel.DetachedFromVisualTree += OnActiveDetached;
+        }
+
+        // The area of the active panel closed. The area tree builds its hosts again, so the first panel is known after the layout.
+        private void OnActiveDetached(object? sender, VisualTreeAttachmentEventArgs e) => ActivateTheFirstPanelAfterLayout();
+
+        private void ActivateTheFirstPanelAfterLayout()
+        {
+            if (window == null)
+                return;
+
+            window.LayoutUpdated -= OnLayoutUpdated;
+            window.LayoutUpdated += OnLayoutUpdated;
+        }
+
+        // Panels makes the first panel active when the active panel is not one of them. The layouts go on until a panel is active.
+        private void OnLayoutUpdated(object? sender, EventArgs e)
+        {
+            Panels();
+            if (active?.GetVisualRoot() != null && window != null)
+                window.LayoutUpdated -= OnLayoutUpdated;
+        }
+
+        // The pointer of the press is recorded, and the panel of the press becomes active, also when a control handles the press.
+        private void OnPointerPressedTunnel(object? sender, PointerPressedEventArgs e)
+        {
+            lastPointer = e.Pointer;
+            if (e.Source is Visual source && PanelOf(source) is { } panel)
+                Activate(panel);
         }
 
         // The pointer of the last press. While it has a capture, a drag runs.
@@ -99,16 +146,22 @@ namespace CMiX.Studio.Avalonia.Views.Keyboard
         }
 
         // The visible side panels, in the reading order of the area tree (AreaTree.Leaves). A Tempo panel is not in the cycle.
+        // When the active panel is not one of them, the first panel becomes active.
         public IReadOnlyList<PanelSide> Panels()
         {
             if (window?.GetVisualDescendants().OfType<PanelAreas>().FirstOrDefault() is not { Tree: { } areaTree } areas)
                 return new List<PanelSide>();
 
-            return areaTree.Leaves()
+            var panels = areaTree.Leaves()
                 .Select(leaf => areas.HostOf(leaf)?.Child as PanelSide)
                 .OfType<PanelSide>()
                 .Where(panel => panel.IsEffectivelyVisible && panel.Choice != PanelChoice.Tempo)
                 .ToList();
+
+            if (panels.Count > 0 && (active == null || IndexOf(panels, active) < 0))
+                Activate(panels[0]);
+
+            return panels;
         }
 
         // A press in a panel gives the panel the focus, also on a part that takes no focus: the surface or an empty space.
@@ -122,8 +175,11 @@ namespace CMiX.Studio.Avalonia.Views.Keyboard
 
         private void OnGotFocus(object? sender, GotFocusEventArgs e)
         {
-            if (e.Source is Control control && PanelOf(control) is { } panel)
-                lastFocused[panel] = control;
+            if (e.Source is not Control control || PanelOf(control) is not { } panel)
+                return;
+
+            lastFocused[panel] = control;
+            Activate(panel);
         }
 
         private static PanelSide? PanelOf(Visual visual) =>
@@ -132,17 +188,14 @@ namespace CMiX.Studio.Avalonia.Views.Keyboard
         private PanelSide? FocusedPanel() =>
             window?.FocusManager?.GetFocusedElement() is Visual focused ? PanelOf(focused) : null;
 
-        // With no panel focused, the next panel is the first panel and the previous panel is the last panel.
+        // The step counts from the active panel. Panels makes a panel active when there is a panel.
         private void MoveBy(int step)
         {
             var panels = Panels();
-            if (panels.Count == 0)
+            if (panels.Count == 0 || active == null)
                 return;
 
-            var current = FocusedPanel() is { } focused ? IndexOf(panels, focused) : -1;
-            var next = current < 0
-                ? (step > 0 ? 0 : panels.Count - 1)
-                : (current + step + panels.Count) % panels.Count;
+            var next = (IndexOf(panels, active) + step + panels.Count) % panels.Count;
             FocusPanel(panels[next]);
         }
 
@@ -155,15 +208,10 @@ namespace CMiX.Studio.Avalonia.Views.Keyboard
             return -1;
         }
 
-        private void FocusPanelAt(int index)
-        {
-            var panels = Panels();
-            if (index < panels.Count)
-                FocusPanel(panels[index]);
-        }
-
+        // The panel becomes active, also when it has no control that can take the focus.
         public void FocusPanel(PanelSide panel)
         {
+            Activate(panel);
             if (lastFocused.TryGetValue(panel, out var last) && CanFocus(last) && panel.IsVisualAncestorOf(last) && last.Focus(NavigationMethod.Tab))
                 return;
 

@@ -30,7 +30,6 @@
     <!-- The tree. -->
     <SolidColorBrush x:Key="TreeEntryDraggedBrush" Color="{DynamicResource TreeEntryDragged}" />
     <SolidColorBrush x:Key="TreeEntryDimmedBandBrush" Color="{DynamicResource TreeEntryDimmedBand}" />
-    <SolidColorBrush x:Key="TreeEntryCursorFrameBrush" Color="{DynamicResource TreeEntryCursorFrame}" />
     <SolidColorBrush x:Key="TreeCardDropTargetBrush" Color="{DynamicResource TreeCardDropTarget}" />
 
     <!-- The states of the controls. Surface controls (buttons, toggles, combo boxes) read SurfaceRaisedBrush at rest,
@@ -95,7 +94,8 @@
     <SolidColorBrush x:Key="OutlinePopupBrush" Color="{DynamicResource OutlinePopup}" />
     <SolidColorBrush x:Key="OutlineTooltipBrush" Color="{DynamicResource OutlineTooltip}" />
     <SolidColorBrush x:Key="OutlinePanelBrush" Color="{DynamicResource OutlinePanel}" />
-    <SolidColorBrush x:Key="OutlinePanelActiveBrush" Color="{DynamicResource OutlinePanelActive}" />
+    <SolidColorBrush x:Key="OutlineActiveBrush" Color="{DynamicResource OutlineActive}" />
+    <SolidColorBrush x:Key="OutlineHoverBrush" Color="{DynamicResource OutlineHover}" />
     <SolidColorBrush x:Key="SeparatorBrush" Color="{DynamicResource Separator}" />
     <SolidColorBrush x:Key="TextBrush" Color="{DynamicResource Text}" />
     <SolidColorBrush x:Key="TextQuietBrush" Color="{DynamicResource TextQuiet}" />

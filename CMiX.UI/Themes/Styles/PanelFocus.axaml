@@ -3,21 +3,20 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- The white frame all around the panel with the keyboard focus: the active area. To use it: give the panel the class
-         focuspanel and ui:PopupOwner.IsEnabled="True", and make its content a BorderPositioned with the name surface. Set no
-         BorderBrush on the surface: these styles set it.
-         The frame also stays on while a popup of the panel is open (:popup-open): a menu or a flyout is out of the visual tree of
-         the panel, so :focus-within goes off while it has the focus. -->
+    <!-- The frame all around the active area. The active area is a state: PanelFocusCycle sets it with the class active. It does
+         not follow the keyboard focus. A subtle frame shows the area under the pointer. To use it: give the panel the class
+         focuspanel, and make its content a BorderPositioned with the name surface. Set no BorderBrush on the surface: these styles
+         set it. The order counts: a later style wins, so the active frame wins over the hover frame. -->
     <Style Selector=".focuspanel > ui|BorderPositioned#surface">
         <Setter Property="BorderBrush" Value="{DynamicResource OutlinePanelBrush}" />
     </Style>
 
-    <Style Selector=".focuspanel:focus-within > ui|BorderPositioned#surface">
-        <Setter Property="BorderBrush" Value="{DynamicResource OutlinePanelActiveBrush}" />
+    <Style Selector=".focuspanel:pointerover > ui|BorderPositioned#surface">
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlineHoverBrush}" />
     </Style>
 
-    <Style Selector=".focuspanel:popup-open > ui|BorderPositioned#surface">
-        <Setter Property="BorderBrush" Value="{DynamicResource OutlinePanelActiveBrush}" />
+    <Style Selector=".focuspanel.active > ui|BorderPositioned#surface">
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlineActiveBrush}" />
     </Style>
 
 </Styles>

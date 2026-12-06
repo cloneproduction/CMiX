@@ -43,7 +43,6 @@
     <!-- The tree. An opaque surface is white at a strength over SurfaceSide. A band is white with alpha over what is under it. -->
     <Color x:Key="TreeEntryDragged">#FF424242</Color>
     <Color x:Key="TreeEntryDimmedBand">#05FFFFFF</Color>
-    <Color x:Key="TreeEntryCursorFrame">#73FFFFFF</Color>
     <Color x:Key="TreeCardDropTarget">#FF292929</Color>
 
     <!-- The roles of the theme. A style and a view read a role, never a grey. -->
@@ -74,8 +73,10 @@
     <!-- The outline of the card of a tooltip (Blender wcol_tooltip.outline). -->
     <Color x:Key="OutlineTooltip">#FF242424</Color>
     <Color x:Key="OutlinePanel">#11FFFFFF</Color>
-    <!-- The frame of the panel with the keyboard focus: the active area. -->
-    <Color x:Key="OutlinePanelActive">#FFFFFFFF</Color>
+    <!-- The frame of the thing the user acts on: the cursor entry of the tree, the active area. -->
+    <Color x:Key="OutlineActive">#73FFFFFF</Color>
+    <!-- The frame of the area under the pointer. -->
+    <Color x:Key="OutlineHover">#26FFFFFF</Color>
     <!-- The line that separates two areas. -->
     <Color x:Key="Separator">#FF414141</Color>
     <!-- The text of an entry of the tree at rest: a step under Text, so the white of the cursor entry and of the selected entry stands out. -->

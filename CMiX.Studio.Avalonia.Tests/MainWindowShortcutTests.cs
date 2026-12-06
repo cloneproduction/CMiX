@@ -76,10 +76,6 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Same(panelFocus.NextPanelCommand, For("Window.NextPanel").Command);
             Assert.Same(panelFocus.PreviousPanelCommand, For("Window.PreviousPanel").Command);
-            Assert.Same(panelFocus.FocusPanel1Command, For("Window.FocusPanel1").Command);
-            Assert.Same(panelFocus.FocusPanel2Command, For("Window.FocusPanel2").Command);
-            Assert.Same(panelFocus.FocusPanel3Command, For("Window.FocusPanel3").Command);
-            Assert.Same(panelFocus.FocusPanel4Command, For("Window.FocusPanel4").Command);
 
             // Tree.Focus has no default gesture. Its binding takes the gesture that the user sets.
             var gesture = new KeyGesture(Key.T, KeyModifiers.Control);

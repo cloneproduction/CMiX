@@ -16,7 +16,7 @@
          of the choices (a PanelChoice), with the icon and the name of each choice.
          Use it for every panel that can show different things: the Choice is the choice of the user, the Choices are the options.
          The views of the choices get their data from the Context (the Main). The window sets it.
-         The outline of the surface comes from PanelFocus.axaml in CMiX.UI: a white frame when the panel has the keyboard focus. -->
+         The outline of the surface comes from PanelFocus.axaml in CMiX.UI: a white frame when the panel is the active area (the class active). -->
     <ui:BorderPositioned
         Name="surface"
         Background="{DynamicResource SurfaceSideBrush}">

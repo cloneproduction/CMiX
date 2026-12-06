@@ -364,10 +364,11 @@ namespace CMiX.UI.Gallery
             Child = content,
         };
 
-        // A panel with the focus frame (class focuspanel and a BorderPositioned with the name surface). Click in the text box to move the focus.
+        // A panel with the frame of the active area (class focuspanel and a BorderPositioned with the name surface). The class active
+        // marks the active panel. The pointer over a panel shows the hover frame.
         private Control PanelFocus()
         {
-            Control FocusPanel(string title, bool focused)
+            Control FocusPanel(string title, bool isActive)
             {
                 var header = new Border
                 {
@@ -385,14 +386,14 @@ namespace CMiX.UI.Gallery
                 PopupOwner.SetIsEnabled(panel, true);
                 panel.Children.Add(new BorderPositioned { Name = "surface", Child = content });
 
-                if (focused)
-                    Force(panel, ":focus-within");
+                if (isActive)
+                    panel.Classes.Add("active");
                 return panel;
             }
 
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Margin = new Thickness(8) };
-            row.Children.Add(FocusPanel("Focused panel", true));
-            row.Children.Add(FocusPanel("Unfocused panel", false));
+            row.Children.Add(FocusPanel("Active panel", true));
+            row.Children.Add(FocusPanel("Other panel", false));
             return Frame("Panel focus frame","panelfocus", row);
         }
 

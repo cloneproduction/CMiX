@@ -595,7 +595,6 @@ These names do not follow the grammar yet. The new names are a proposal: no rena
 | `SliderFill` | `SurfaceFill` |
 | `OutlineWidget` | `OutlineControl` |
 | `Separator` | `OutlineSeparator` |
-| `TreeEntryCursorFrame` | `OutlineEntryCursor` (open: Cursor is not in a list yet) |
 | `TextQuiet` | `TextEntry`: the text of an entry at rest (tree, list, Expander header) |
 | (new) | `TextEntrySelected`: the text of the selected entry and of the cursor entry, now `TextOn` |
 | `TextMuted` on a hidden entry (`EntryTree`, `EntryIcon`) | `TextEntryMuted` |
@@ -856,7 +855,6 @@ The file maps a command name to a gesture:
 | `File.SaveAs` | Ctrl+Shift+S | Save the project to a new file |
 | `Window.NextPanel` | Ctrl+Tab | Put the focus in the next panel |
 | `Window.PreviousPanel` | Ctrl+Shift+Tab | Put the focus in the previous panel |
-| `Window.FocusPanel1` to `Window.FocusPanel4` | Ctrl+1 to Ctrl+4 | Put the focus in panel 1 to 4. A panel that is not there does nothing |
 | `Tree.Focus` | none | Put the focus on the cursor entry of the tree |
 | `List.Add` | Shift+A | Open the Add panel on the target entry |
 | `Tree.Menu` | W | Open the menu of the target entry under the entry |
@@ -881,7 +879,7 @@ The file maps a command name to a gesture:
 
 The part of a name before the dot is its scope. Two names of one scope must not have the same gesture. The `Edit`, `File` and `Window` keys work in every scope, so their gestures must not be the gesture of any other name. The `List` keys also work in the tree, so a `List` name and a `Tree` name must not have the same gesture. An entry with an unknown name, or with a gesture that does not parse, is ignored and the default stays. An empty gesture removes the shortcut. In the file, a digit key is `D1` to `D9` and `D0`, for example `"Ctrl+D1"`.
 
-The panels are the side panels of the window, in the reading order of the area tree: panel 1 is the first area. The active area works as in Cubase. The panel with the keyboard focus shows a white frame all around (`OutlinePanelActiveBrush`, see `PanelFocus.axaml`). Ctrl+Tab and Ctrl+Shift+Tab move the focus to the next and the previous panel. A click in a panel gives it the focus, also on a part that takes no focus. The pointer position alone changes nothing. Each panel keeps the control that had the focus last, and the focus goes back to that control. When no control of the panel had the focus, the focus goes to the cursor entry of the tree, or to the first control of the panel. The panel keys also work while a text box has the focus. `Tree.Focus` has no default gesture, because Ctrl+1 to Ctrl+4 go to the panels. Set one in the Shortcuts section of the Settings panel.
+The panels are the side panels of the window, in the reading order of the area tree. The active area works as in Cubase: it is a state that `PanelFocusCycle` holds, and it does not follow the keyboard focus. A press in an area, Ctrl+Tab, Ctrl+Shift+Tab and the focus of a control in an area make that area active. The active area stays when the focus goes to a popup or to the window, for example after the add of a tree item. At the start the first area is active. When the active area closes, the first area becomes active. `PanelFocusCycle` marks the active `PanelSide` with the class `active`, and `PanelFocus.axaml` gives it a white frame all around (`OutlineActiveBrush`). The area under the pointer shows a subtle frame (`OutlineHoverBrush`). The pointer alone does not change the active area. Ctrl+Tab and Ctrl+Shift+Tab move the focus to the panel after and before the active panel. A click in a panel gives it the focus, also on a part that takes no focus. Each panel keeps the control that had the focus last, and the focus goes back to that control. When no control of the panel had the focus, the focus goes to the cursor entry of the tree, or to the first control of the panel. The panel keys also work while a text box has the focus. `Tree.Focus` has no default gesture. Set one in the Shortcuts section of the Settings panel.
 
 Every tree shortcut but `Tree.Open` and `Tree.ClearSearch` has one condition. The keyboard focus comes first: the shortcut works while the tree has the focus, with the pointer anywhere. It also works while the pointer is over the tree and no other panel has the focus, for example after a click on an empty part of the window. While a control of another panel has the focus, the pointer over the tree is not enough: click the tree first. No tree shortcut works while a text box has the focus. No tree shortcut works while an entry is dragged, but `Tree.Expand`, which then opens or closes the entry under the pointer. `Tree.Open`, Enter and the arrow keys need the focus in the tree. The file holds every default since its first save, so a default of an earlier version that is still in the file gives the default of now: a `List.Duplicate` of Ctrl+D becomes Shift+D, and a `List.Rename` of F2 becomes Ctrl+R. The six `List` names had the scope `Tree` in earlier versions. A file with an old name gives its gesture to the `List` name, and the next save writes the `List` name. When the file has both names, the `List` name wins.
 
@@ -1038,7 +1036,7 @@ The look of an entry is in `Views/Controls/Tree/EntryTree.axaml`. The converters
 
 - Rest: a faint band from the indent. Only the icon has the kind colour.
 - Hover: the hover surface and a 3 px left mark in the kind colour at 45 %. A card header gets the same marks as an item. The children of a card stay at rest.
-- Cursor (`TreeNode.IsCursor`): the rest band at full width and a neutral frame of 1 px inside the entry (`TreeEntryCursorFrameBrush`), also on a selected entry. The frame and the drop outline frame the box of the entry, not the gap. The frame hides while the view has the class `dragging`.
+- Cursor (`TreeNode.IsCursor`): the rest band at full width and a neutral frame of 1 px inside the entry (`OutlineActiveBrush`), also on a selected entry. The frame and the drop outline frame the box of the entry, not the gap. The frame hides while the view has the class `dragging`.
 - Selected: the selected surface, a 3 px left mark in the full kind colour, and a white name.
 - Inspected (`TreeNode.IsInspected`): the kind colour at 18 % as the surface, 25 % on hover, and white text and toggles. A selected inspected entry keeps its left mark. The header of `PanelInspector` has the same tint.
 - Search parent (`TreeNode.IsSearchParent`): a parent that the search shows only for a match below it has the dimmed look of a drag. A selected or inspected parent keeps its own look.

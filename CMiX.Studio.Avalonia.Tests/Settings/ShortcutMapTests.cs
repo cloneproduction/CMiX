@@ -24,18 +24,16 @@ namespace CMiX.Studio.Avalonia.Tests.Settings
             var map = new ShortcutMap(FilePath);
 
             Assert.Equal(
-                new[] { "Edit.Undo", "Edit.Redo", "Edit.RedoAlt", "File.New", "File.Open", "File.Save", "File.SaveAs", "Window.NextPanel", "Window.PreviousPanel", "Window.FocusPanel1",
-                    "Window.FocusPanel2", "Window.FocusPanel3", "Window.FocusPanel4", "Window.MaximizeArea", "Tree.Focus", "Tree.Inspect", "Tree.Menu", "Tree.Expand", "Tree.CollapseOthers", "Tree.ExpandBranch", "Tree.CloseLevel", "Tree.OpenLevel", "Tree.CollapseAll", "Tree.Search", "Tree.ClearSearch", "Tree.Open", "Tree.Reveal", "Tree.Hide", "Tree.ShowAll", "Tree.Grab",
+                new[] { "Edit.Undo", "Edit.Redo", "Edit.RedoAlt", "File.New", "File.Open", "File.Save", "File.SaveAs", "Window.NextPanel", "Window.PreviousPanel",
+                    "Window.MaximizeArea", "Tree.Focus", "Tree.Inspect", "Tree.Menu", "Tree.Expand", "Tree.CollapseOthers", "Tree.ExpandBranch", "Tree.CloseLevel", "Tree.OpenLevel", "Tree.CollapseAll", "Tree.Search", "Tree.ClearSearch", "Tree.Open", "Tree.Reveal", "Tree.Hide", "Tree.ShowAll", "Tree.Grab",
                     "List.Add", "List.Rename", "List.Remove", "List.Duplicate", "List.MoveUp", "List.MoveDown" },
                 map.Names);
-            // Tree.Focus has no default: Ctrl+1 to Ctrl+4 go to the panels.
+            // Tree.Focus has no default gesture.
             foreach (var name in map.Names.Where(name => name != "Tree.Focus"))
                 Assert.NotNull(map[name]);
             Assert.Null(map["Tree.Focus"]);
             Assert.Equal(new KeyGesture(Key.Tab, KeyModifiers.Control), map["Window.NextPanel"]);
             Assert.Equal(new KeyGesture(Key.Tab, KeyModifiers.Control | KeyModifiers.Shift), map["Window.PreviousPanel"]);
-            Assert.Equal(new KeyGesture(Key.D1, KeyModifiers.Control), map["Window.FocusPanel1"]);
-            Assert.Equal(new KeyGesture(Key.D4, KeyModifiers.Control), map["Window.FocusPanel4"]);
             Assert.Equal(new KeyGesture(Key.Space, KeyModifiers.Control), map["Window.MaximizeArea"]);
 
             Assert.Equal(new KeyGesture(Key.Z, KeyModifiers.Control | KeyModifiers.Shift), map["Edit.Redo"]);
@@ -212,15 +210,30 @@ namespace CMiX.Studio.Avalonia.Tests.Settings
         [Fact]
         public void Load_ADigitKey_GivesTheNumberKey()
         {
-            WriteFile("{ \"Shortcuts\": { \"Window.FocusPanel1\": \"Ctrl+1\", \"Window.FocusPanel3\": \"Ctrl+3\", \"Window.FocusPanel4\": \"Ctrl+Shift+1\", \"Tree.Focus\": \"Ctrl+D2\" } }");
+            WriteFile("{ \"Shortcuts\": { \"Edit.Undo\": \"Ctrl+1\", \"Edit.Redo\": \"Ctrl+3\", \"File.New\": \"Ctrl+Shift+1\", \"Tree.Focus\": \"Ctrl+D2\" } }");
             var map = new ShortcutMap(FilePath);
 
             map.Load();
 
-            Assert.Equal(new KeyGesture(Key.D1, KeyModifiers.Control), map["Window.FocusPanel1"]);
-            Assert.Equal(new KeyGesture(Key.D3, KeyModifiers.Control), map["Window.FocusPanel3"]);
-            Assert.Equal(new KeyGesture(Key.D1, KeyModifiers.Control | KeyModifiers.Shift), map["Window.FocusPanel4"]);
+            Assert.Equal(new KeyGesture(Key.D1, KeyModifiers.Control), map["Edit.Undo"]);
+            Assert.Equal(new KeyGesture(Key.D3, KeyModifiers.Control), map["Edit.Redo"]);
+            Assert.Equal(new KeyGesture(Key.D1, KeyModifiers.Control | KeyModifiers.Shift), map["File.New"]);
             Assert.Equal(new KeyGesture(Key.D2, KeyModifiers.Control), map["Tree.Focus"]);
+        }
+
+        // A file saved before the panel keys Ctrl+1 to Ctrl+4 went away still loads. Their names are ignored, and the other names load.
+        [Fact]
+        public void Load_AFileWithTheRemovedPanelKeys_IgnoresThemAndLoadsTheRest()
+        {
+            WriteFile("{ \"Shortcuts\": { \"Window.FocusPanel1\": \"Ctrl+D1\", \"Window.FocusPanel4\": \"Ctrl+D4\", \"Tree.Focus\": \"Ctrl+D1\" } }");
+            var map = new ShortcutMap(FilePath);
+
+            map.Load();
+
+            Assert.DoesNotContain("Window.FocusPanel1", map.Names);
+            Assert.Null(map["Window.FocusPanel1"]);
+            Assert.Equal(new KeyGesture(Key.D1, KeyModifiers.Control), map["Tree.Focus"]);
+            Assert.Empty(map.Conflicts);
         }
 
         [Fact]

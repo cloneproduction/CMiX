@@ -20,9 +20,8 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
 
 namespace CMiX.Studio.Avalonia.Tests.Panels
 {
-    // Ctrl+Tab, Ctrl+Shift+Tab and Ctrl+1 to Ctrl+4 move the keyboard focus between the side panels. Each panel keeps its last
-    // focused control. The white frame of the panel follows the focus. The panels are in the reading order of the area tree, and a
-    // press in a panel gives it the focus.
+    // Ctrl+Tab and Ctrl+Shift+Tab move the keyboard focus between the side panels and make the panel active. Each panel keeps its
+    // last focused control. The panels are in the reading order of the area tree, and a press in a panel gives it the focus.
     public class PanelFocusCycleTests : IDisposable
     {
         private sealed record Scene(Views.Windows.MainWindow Window, Main ViewModel, PanelSide Left, PanelSide Right)
@@ -67,7 +66,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             focused is Visual visual && panel.IsVisualAncestorOf(visual);
 
         private static bool IsFrameOn(PanelSide panel) =>
-            ReferenceEquals(panel.FindControl<BorderPositioned>("surface")!.BorderBrush, panel.FindResource("OutlinePanelActiveBrush"));
+            ReferenceEquals(panel.FindControl<BorderPositioned>("surface")!.BorderBrush, panel.FindResource("OutlineActiveBrush"));
 
         [AvaloniaFact]
         public void Panels_OfTheMainWindow_AreTheTwoSidePanelsFromLeftToRight()
@@ -158,37 +157,30 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             Assert.Same(screen.RightPicker, screen.Focused);
         }
 
-        [AvaloniaFact]
-        public void Press_CtrlNumber_JumpsToThatPanel()
-        {
-            var screen = Show();
-
-            screen.Window.Press(PhysicalKey.Digit2, RawInputModifiers.Control);
-            Assert.True(IsIn(screen.Right, screen.Focused));
-            Assert.True(IsFrameOn(screen.Right));
-
-            screen.Window.Press(PhysicalKey.Digit1, RawInputModifiers.Control);
-            Assert.Same(screen.LayerItem, screen.Focused);
-            Assert.True(IsFrameOn(screen.Left));
-
-            // There are two panels: Ctrl+3 and Ctrl+4 do nothing.
-            screen.Window.Press(PhysicalKey.Digit3, RawInputModifiers.Control);
-            Assert.Same(screen.LayerItem, screen.Focused);
-            screen.Window.Press(PhysicalKey.Digit4, RawInputModifiers.Control);
-            Assert.Same(screen.LayerItem, screen.Focused);
-        }
-
         // With no last focused control, the focus goes to the cursor entry of the tree.
         [AvaloniaFact]
-        public void Press_CtrlOneIntoATreePanelNeverFocused_FocusesTheCursorEntry()
+        public void Press_CtrlTabIntoATreePanelNeverFocused_FocusesTheCursorEntry()
         {
             var screen = Show(focusTree: false);
             screen.RightPicker.Focus();
             Settle(screen.Window);
 
-            screen.Window.Press(PhysicalKey.Digit1, RawInputModifiers.Control);
+            screen.Window.Press(PhysicalKey.Tab, RawInputModifiers.Control);
 
             Assert.Same(screen.LayerItem, screen.Focused);
+        }
+
+        [AvaloniaFact]
+        public void NextPanelCommand_FromTheActivePanel_MarksTheNextPanelActive()
+        {
+            var screen = Show();
+            Assert.True(screen.Left.Classes.Contains("active"));
+
+            screen.Window.PanelFocus!.NextPanelCommand.Execute(null);
+            Settle(screen.Window);
+
+            Assert.True(screen.Right.Classes.Contains("active"));
+            Assert.False(screen.Left.Classes.Contains("active"));
         }
 
         // Ctrl+Tab in a text box moves the focus to the next panel. It types nothing.

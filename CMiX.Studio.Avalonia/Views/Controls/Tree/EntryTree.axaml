@@ -96,7 +96,7 @@
         </Style>
         <Style Selector="Tree|EntryTree.cursor Border#cursorFrame">
             <Setter Property="IsVisible" Value="True" />
-            <Setter Property="BorderBrush" Value="{DynamicResource TreeEntryCursorFrameBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineActiveBrush}" />
         </Style>
         <Style Selector="Panels|PanelProjectTree.dragging Tree|EntryTree Border#cursorFrame">
             <Setter Property="IsVisible" Value="False" />

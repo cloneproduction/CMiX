@@ -40,10 +40,6 @@
         <!-- The panel keys move the focus between the side panels (see PanelFocusCycle). They also run with the focus in a text box. -->
         <KeyBinding Command="{Binding #mainWindow.PanelFocus.NextPanelCommand}" Gesture="{Binding Shortcuts[Window.NextPanel]}" />
         <KeyBinding Command="{Binding #mainWindow.PanelFocus.PreviousPanelCommand}" Gesture="{Binding Shortcuts[Window.PreviousPanel]}" />
-        <KeyBinding Command="{Binding #mainWindow.PanelFocus.FocusPanel1Command}" Gesture="{Binding Shortcuts[Window.FocusPanel1]}" />
-        <KeyBinding Command="{Binding #mainWindow.PanelFocus.FocusPanel2Command}" Gesture="{Binding Shortcuts[Window.FocusPanel2]}" />
-        <KeyBinding Command="{Binding #mainWindow.PanelFocus.FocusPanel3Command}" Gesture="{Binding Shortcuts[Window.FocusPanel3]}" />
-        <KeyBinding Command="{Binding #mainWindow.PanelFocus.FocusPanel4Command}" Gesture="{Binding Shortcuts[Window.FocusPanel4]}" />
         <KeyBinding Command="{Binding #panelAreas.ToggleMaximizeCommand}" Gesture="{Binding Shortcuts[Window.MaximizeArea]}" />
         <KeyBinding Command="{Binding #mainWindow.PanelFocus.FocusTreeCommand}" Gesture="{Binding Shortcuts[Tree.Focus]}" />
         <KeyBinding Command="{Binding ProjectTree.AddAtTargetCommand}" Gesture="{Binding Shortcuts[List.Add]}" />
