@@ -63,10 +63,10 @@ shader CMiXWave_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXTurn
     // sin(pi / 2 * triangle) is the sine. Below 0, a lerp to the triangle. Above 0, the sine scaled by 1 / (1 - sharpness) and clamped.
     float Shape(float t, float sharpness, float peak)
     {
-        float triangle = Triangle(t, peak);
-        float sine = sin((Pi * 0.5) * triangle);
+        float tri = Triangle(t, peak);
+        float sine = sin((Pi * 0.5) * tri);
         if (sharpness < 0)
-            return lerp(sine, triangle, -sharpness);
+            return lerp(sine, tri, -sharpness);
         return clamp(sine / max(1 - sharpness, 1e-4), -1, 1);
     }
 
