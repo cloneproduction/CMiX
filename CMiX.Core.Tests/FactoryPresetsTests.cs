@@ -126,5 +126,29 @@ namespace CMiX.Core.Tests
             Assert.Equal(1f, levels.Clip.Value.Value);
             Assert.Equal("#FFFFFFFF", vibrance.Vibrance.Value);
         }
+
+        [Fact]
+        public void For_DisplaceModel_GivesNinePresetsWithDistinctNames()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(DisplaceModel));
+
+            Assert.Equal(9, presets.Count);
+            Assert.Equal(9, presets.Select(p => p.Name).Distinct().Count());
+            foreach (var preset in presets)
+                Assert.Equal(preset.Name, Assert.IsType<DisplaceModel>(preset.Model).PresetName);
+        }
+
+        [Fact]
+        public void All_DistortFlowAndDisplaceHue_HaveHeightStepEightAndAnEnabledHueBlend()
+        {
+            var presets = DisplacePresets.All();
+            var flow = (DisplaceModel)presets.Single(p => p.Name == "Distort Flow").Model;
+            var hue = (DisplaceModel)presets.Single(p => p.Name == "Displace Hue").Model;
+
+            Assert.Equal(CMiX.Shaders.DisplaceMode.Height, flow.Mode.Value);
+            Assert.Equal(8f, flow.Step.Value.Value);
+            Assert.True(hue.Blend.IsEnabled.Value);
+            Assert.Equal(CMiX.Shaders.BlendMode.Hue, hue.Blend.BlendMode.Value);
+        }
     }
 }

@@ -18,6 +18,7 @@ namespace CMiX.Core.Presets
                 [typeof(WaveModel)] = WavePresets.All(),
                 [typeof(GradientMapModel)] = GradientMapPresets.All(),
                 [typeof(ColorGradingModel)] = ColorGradingPresets.All(),
+                [typeof(DisplaceModel)] = DisplacePresets.All(),
             };
         }
 
