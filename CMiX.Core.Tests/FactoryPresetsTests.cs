@@ -104,5 +104,27 @@ namespace CMiX.Core.Tests
             Assert.Equal(7, colorama.Ramp.Value.Stops.Count);
             Assert.Equal(CMiX.Shaders.Read.Hue, mapHue.Read.Value);
         }
+
+        [Fact]
+        public void For_ColorGradingModel_GivesSevenPresetsWithDistinctNames()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ColorGradingModel));
+
+            Assert.Equal(7, presets.Count);
+            Assert.Equal(7, presets.Select(p => p.Name).Distinct().Count());
+            foreach (var preset in presets)
+                Assert.Equal(preset.Name, Assert.IsType<ColorGradingModel>(preset.Model).PresetName);
+        }
+
+        [Fact]
+        public void All_LevelsAndVibrance_HaveClipOneAndWhiteVibrance()
+        {
+            var presets = ColorGradingPresets.All();
+            var levels = (ColorGradingModel)presets.Single(p => p.Name == "Levels").Model;
+            var vibrance = (ColorGradingModel)presets.Single(p => p.Name == "Vibrance").Model;
+
+            Assert.Equal(1f, levels.Clip.Value.Value);
+            Assert.Equal("#FFFFFFFF", vibrance.Vibrance.Value);
+        }
     }
 }
