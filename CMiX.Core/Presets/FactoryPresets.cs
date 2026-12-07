@@ -47,6 +47,7 @@ namespace CMiX.Core.Presets
                 [typeof(ColorMatrixModel)] = ColorMatrixPresets.All(),
                 [typeof(MapColor2DModel)] = MapColor2DPresets.All(),
                 [typeof(ScanlineModel)] = ScanlinePresets.All(),
+                [typeof(TransformColorChannelModel)] = TransformColorChannelPresets.All(),
             };
         }
 

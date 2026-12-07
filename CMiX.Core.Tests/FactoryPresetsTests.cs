@@ -682,6 +682,27 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_TransformColorChannelModel_GivesOnePresetWithTheIdentityTransforms()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(TransformColorChannelModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("TransformColorChannel", preset.Name);
+            var model = Assert.IsType<TransformColorChannelModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(CMiX.Shaders.ColorSpace.RGB, model.Space.Value);
+            foreach (var transform in new[] { model.Transform0, model.Transform1, model.Transform2, model.Transform3 })
+            {
+                Assert.Equal(0f, transform.Translate.X.Value);
+                Assert.Equal(0f, transform.Translate.Y.Value);
+                Assert.Equal(1f, transform.Scale.X.Value);
+                Assert.Equal(1f, transform.Scale.Y.Value);
+                Assert.Equal(0f, transform.Rotate.Value);
+                Assert.Equal(1f, transform.UniformScale.Value);
+            }
+        }
+
+        [Fact]
         public void All_ColorMatrix_IsTheIdentityWithClip()
         {
             var colorMatrix = (ColorMatrixModel)ColorMatrixPresets.All().Single(p => p.Name == "ColorMatrix").Model;
