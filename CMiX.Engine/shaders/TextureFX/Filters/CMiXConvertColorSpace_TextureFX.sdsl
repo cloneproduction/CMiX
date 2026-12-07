@@ -9,6 +9,7 @@ shader CMiXConvertColorSpace_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     int Mode;
 
     // 0 Gamma uses the pin Gamma. 1 SRgb uses the exact sRGB curve.
+    [EnumType("CMiX.Shaders.TransferCurve, CMiX.Shaders")]
     int Curve;
 
     // Decode gives pow(c, Gamma), Encode gives pow(c, 1 / Gamma). 1 gives the exact input.
