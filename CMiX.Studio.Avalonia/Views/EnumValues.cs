@@ -123,6 +123,9 @@ namespace CMiX.Studio.Avalonia.Views
         public static CMiX.Shaders.TransferCurve[] TransferCurve { get; } =
             Enum.GetValues<CMiX.Shaders.TransferCurve>();
 
+        public static CMiX.Shaders.ToneMappingCurve[] ToneMappingCurve { get; } =
+            Enum.GetValues<CMiX.Shaders.ToneMappingCurve>();
+
         public static CMiX.Core.Texturing.Filters.HalftoneMode[] HalftoneMode { get; } =
             Enum.GetValues<CMiX.Core.Texturing.Filters.HalftoneMode>();
 
