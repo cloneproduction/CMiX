@@ -11,10 +11,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("Polar To Cartesian", new PolarToCartesianModel
-            {
-                Amount = Of("Amount", 1f), Radius = Of("Radius", 0.5f),
-            }),
+            Factory("Polar To Cartesian", new PolarToCartesianModel()),
         };
 
         private static Preset Factory(string name, PolarToCartesianModel model)
@@ -22,8 +19,5 @@ namespace CMiX.Core.Texturing.Filters
             model.PresetName = name;
             return new Preset(name, model);
         }
-
-        private static ModulatableValueModel<float> Of(string label, float value) =>
-            ModulatableValueModel<float>.Of(label, value);
     }
 }
