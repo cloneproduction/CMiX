@@ -24,6 +24,7 @@ namespace CMiX.Core.Presets
                 [typeof(DisplaceModel)] = DisplacePresets.All(),
                 [typeof(KaleidoscopeModel)] = KaleidoscopePresets.All(),
                 [typeof(EdgeModel)] = EdgePresets.All(),
+                [typeof(ThresholdModel)] = ThresholdPresets.All(),
             };
         }
 

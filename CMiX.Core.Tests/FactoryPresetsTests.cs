@@ -27,7 +27,7 @@ namespace CMiX.Core.Tests
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
 
-            Assert.Empty(presets.For(typeof(ThresholdModel)));
+            Assert.Empty(presets.For(typeof(TransformTextureModel)));
         }
 
         public static TheoryData<Type> ModelTypesWithPresets()
@@ -261,6 +261,26 @@ namespace CMiX.Core.Tests
 
             Assert.Equal(CMiX.Shaders.EdgeMethod.Charcoal, charcoal.Method.Value);
             Assert.Equal(0.2f, charcoal.Threshold.Value.Value);
+        }
+
+        [Fact]
+        public void For_ThresholdModel_GivesEightPresetsWithDistinctNames()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ThresholdModel));
+
+            Assert.Equal(8, presets.Count);
+            Assert.Equal(8, presets.Select(p => p.Name).Distinct().Count());
+            foreach (var preset in presets)
+                Assert.Equal(preset.Name, Assert.IsType<ThresholdModel>(preset.Model).PresetName);
+        }
+
+        [Fact]
+        public void All_Shadows_MultipliesAnEnabledBlend()
+        {
+            var shadows = (ThresholdModel)ThresholdPresets.All().Single(p => p.Name == "Shadows").Model;
+
+            Assert.True(shadows.Blend.IsEnabled.Value);
+            Assert.Equal(CMiX.Shaders.BlendMode.Multiply, shadows.Blend.BlendMode.Value);
         }
     }
 }
