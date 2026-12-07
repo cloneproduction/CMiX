@@ -51,6 +51,7 @@ namespace CMiX.Core.Presets
                 [typeof(GrainModel)] = GrainPresets.All(),
                 [typeof(ColorEncoderLUTZModel)] = ColorEncoderLUTZPresets.All(),
                 [typeof(BackgroundSubtractionModel)] = BackgroundSubtractionPresets.All(),
+                [typeof(HatchFromTextureModel)] = HatchFromTexturePresets.All(),
             };
         }
 

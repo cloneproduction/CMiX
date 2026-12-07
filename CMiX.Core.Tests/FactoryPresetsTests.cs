@@ -746,6 +746,21 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_HatchFromTextureModel_GivesOnePresetWithTheValuesOfTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(HatchFromTextureModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Hatch_FromTexture", preset.Name);
+            var model = Assert.IsType<HatchFromTextureModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal("#FFBCBCBC", model.Color.Value);
+            Assert.Equal(2.5f, model.Brightness.Value.Value);
+            Assert.Equal(8f, model.Size.Value.Value);
+            Assert.Equal(1f, model.Amount.Value.Value);
+        }
+
+        [Fact]
         public void All_ColorMatrix_IsTheIdentityWithClip()
         {
             var colorMatrix = (ColorMatrixModel)ColorMatrixPresets.All().Single(p => p.Name == "ColorMatrix").Model;
