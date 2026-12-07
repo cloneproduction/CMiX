@@ -354,5 +354,19 @@ namespace CMiX.Core.Tests
             Assert.Contains(match.ID, processor.GetTextureSourceIds(composition.ID));
             Assert.Contains(other.ID, processor.GetTextureSourceIds(composition.ID));
         }
+
+        [Fact]
+        public void GetTextureSourceIds_ASourceInAMapColor2DFilter_IsListed()
+        {
+            var (processor, project) = Create();
+            var composition = AddComposition(project, 1);
+            var layer = (Layer)Layers(composition)[0];
+            layer.TextureModifierManager.AddItem(typeof(MapColor2D));
+            var mapColor2D = (MapColor2D)layer.TextureModifierManager.SelectedItem;
+
+            var map = AddSourceTo(mapColor2D.MapTextureSelector);
+
+            Assert.Contains(map.ID, processor.GetTextureSourceIds(composition.ID));
+        }
     }
 }
