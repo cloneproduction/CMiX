@@ -25,6 +25,7 @@ shader CMiXGradientMesh_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpac
     compose ComputeFloat Seed;
 
     // 0 Perceptual: the lerp on encoded colors. 1 Spectral: the mix of paints, on linear colors.
+    [EnumType("CMiX.Shaders.GradientMeshInterpolation, CMiX.Shaders")]
     int Interpolation = 0;
 
     // The color at the top left.
@@ -57,12 +58,17 @@ shader CMiXGradientMesh_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpac
     // The colors are levels: Perceptual lerps the encoded colors and decodes at the end.
     float3 MixCorners(float3 a, float3 b, float3 c, float3 d, float toLeft, float toBottom)
     {
-        if (Interpolation == 1)
-            return spectral_lerp(spectral_lerp(b, a, toLeft), spectral_lerp(d, c, toLeft), toBottom);
-
-        float3 top = lerp(ToPerceptual(b), ToPerceptual(a), toLeft);
-        float3 bottom = lerp(ToPerceptual(d), ToPerceptual(c), toLeft);
-        return ToLinear(lerp(top, bottom, toBottom));
+        switch (Interpolation)
+        {
+            case 1: // Spectral
+                return spectral_lerp(spectral_lerp(b, a, toLeft), spectral_lerp(d, c, toLeft), toBottom);
+            default: // Perceptual
+            {
+                float3 top = lerp(ToPerceptual(b), ToPerceptual(a), toLeft);
+                float3 bottom = lerp(ToPerceptual(d), ToPerceptual(c), toLeft);
+                return ToLinear(lerp(top, bottom, toBottom));
+            }
+        }
     }
 
     float4 Core(float2 cuv)
