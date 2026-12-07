@@ -1,6 +1,7 @@
 using System;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -190,7 +191,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             var chevron = combo.GetVisualDescendants().OfType<Chevron>().Single();
-            var presenter = combo.GetVisualDescendants().OfType<ContentControl>().Single(control => control.Name == "contentPresenter");
+            var presenter = Parts.Find<ToggleButton>(combo, "toggle").Presenter!;
             var text = presenter.GetVisualDescendants().OfType<TextBlock>().Single();
             var textRight = text.TranslatePoint(new Point(text.Bounds.Width, 0), combo)!.Value.X;
             var chevronLeft = chevron.TranslatePoint(default, combo)!.Value.X;

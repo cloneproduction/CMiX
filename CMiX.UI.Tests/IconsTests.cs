@@ -160,7 +160,7 @@ namespace CMiX.UI.Tests
             TestWindow.Show(editor, 400, 100);
 
             var combo = editor.GetVisualDescendants().OfType<ComboBox>().Single();
-            var box = combo.GetVisualDescendants().OfType<ContentControl>().Single(control => control.Name == "contentPresenter");
+            var box = Parts.Find<ToggleButton>(combo, "toggle").Presenter!;
             Assert.Equal("AnchorCenter", box.GetVisualDescendants().OfType<AppIcon>().Single().IconKey);
             Assert.Equal("Second", box.GetVisualDescendants().OfType<TextBlock>().Single().Text);
 

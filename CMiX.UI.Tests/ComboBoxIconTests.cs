@@ -59,7 +59,7 @@ namespace CMiX.UI.Tests
         }
 
         private static AppIcon IconOfTheBox(ComboBox combo) =>
-            Parts.Find<ContentControl>(combo, "contentPresenter").GetVisualDescendants().OfType<AppIcon>().Single();
+            Parts.Find<ToggleButton>(combo, "toggle").Presenter!.GetVisualDescendants().OfType<AppIcon>().Single();
 
         [AvaloniaFact]
         public void Show_TheBox_ShowsOnlyTheIconOfTheSelectedItem()

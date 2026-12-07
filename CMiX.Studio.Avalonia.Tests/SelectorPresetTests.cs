@@ -17,6 +17,8 @@ using CMiX.Studio.Avalonia.Presets;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Controls.Presets;
 using CMiX.UI.Controls.Buttons;
+using CMiX.UI.Controls.Choices;
+using CMiX.UI.Controls.Parts;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -664,6 +666,20 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Empty(screen.Files.For(typeof(BlurModel)));
             Assert.False(screen.Selector.IsVisible);
+        }
+
+        [AvaloniaFact]
+        public void Selector_OnANewMosaic_HasTheLookOfAComboBoxCaptioned()
+        {
+            var screen = Show(typeof(Mosaic));
+            var combo = new ComboBoxCaptioned { Caption = "Mode", ItemsSource = new[] { "Tiles" }, SelectedItem = "Tiles" };
+            windows.Add(new Window { Content = combo, Width = 400, Height = 100 }).Show();
+            Dispatcher.UIThread.RunJobs();
+
+            var toggle = screen.Selector.Toggle;
+            Assert.Single(toggle.GetVisualDescendants().OfType<Chevron>());
+            Assert.Equal("Preset", toggle.FindAncestorOfType<ContentCaptioned>()!.Caption);
+            Assert.Equal(combo.GetVisualDescendants().OfType<ComboBox>().Single().Bounds.Height, toggle.Bounds.Height);
         }
     }
 }
