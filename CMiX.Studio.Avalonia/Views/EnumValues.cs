@@ -117,6 +117,12 @@ namespace CMiX.Studio.Avalonia.Views
         public static CMiX.Shaders.ColorSpace[] ColorSpace { get; } =
             Enum.GetValues<CMiX.Shaders.ColorSpace>();
 
+        public static CMiX.Shaders.ConvertColorSpaceMode[] ConvertColorSpaceMode { get; } =
+            Enum.GetValues<CMiX.Shaders.ConvertColorSpaceMode>();
+
+        public static CMiX.Shaders.TransferCurve[] TransferCurve { get; } =
+            Enum.GetValues<CMiX.Shaders.TransferCurve>();
+
         public static CMiX.Core.Texturing.Filters.HalftoneMode[] HalftoneMode { get; } =
             Enum.GetValues<CMiX.Core.Texturing.Filters.HalftoneMode>();
 
