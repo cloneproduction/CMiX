@@ -344,6 +344,18 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_ShiftRGBModel_GivesOnePreset()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ShiftRGBModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("ShiftRGB", preset.Name);
+            var model = Assert.IsType<ShiftRGBModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(0.018f, model.Shift.Value.Value);
+        }
+
+        [Fact]
         public void All_UnPremultiply_DividesTheColorByTheSquareRootOfTheAlpha()
         {
             var unPremultiply = (SetAlphaModel)SetAlphaPresets.All().Single(p => p.Name == "UnPremultiply").Model;

@@ -28,6 +28,7 @@ namespace CMiX.Core.Presets
                 [typeof(BlurModel)] = BlurPresets.All(),
                 [typeof(KuwaharaModel)] = KuwaharaPresets.All(),
                 [typeof(SetAlphaModel)] = SetAlphaPresets.All(),
+                [typeof(ShiftRGBModel)] = ShiftRGBPresets.All(),
             };
         }
 
