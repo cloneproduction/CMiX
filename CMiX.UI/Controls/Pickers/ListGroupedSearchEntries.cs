@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
@@ -58,8 +59,12 @@ namespace CMiX.UI.Controls.Pickers
         internal static ListGroupedSearchEntries For(ListGroupedSearch list)
         {
             var groups = list.Groups ?? Array.Empty<PickerGroup>();
-            return new(list, EntryLook.Read(list), groups.Any(group => HasKindIcon(list, group)));
+            return new(list, EntryLook.Read(list), groups.SelectMany(GroupAndNested).Any(group => HasKindIcon(list, group)));
         }
+
+        // The group and the groups of its items, at every depth.
+        private static IEnumerable<PickerGroup> GroupAndNested(PickerGroup group) =>
+            new[] { group }.Concat(group.Items.Where(item => item.OpensGroup).SelectMany(item => GroupAndNested(item.Group!)));
 
         // The chevron of a header. A list that is not collapsible shows the name of the category only, with no chevron.
         internal Chevron? ChevronOf(PickerGroup group)
@@ -76,7 +81,7 @@ namespace CMiX.UI.Controls.Pickers
             if (chevron != null)
                 panel.Children.Add(chevron);
 
-            AddKindAndHeader(panel, group);
+            AddKindAndText(panel, group, group.Header);
 
             var entry = Entry(panel);
             entry.Classes.Add("header");
@@ -85,14 +90,24 @@ namespace CMiX.UI.Controls.Pickers
         }
 
         // The entry of a group whose items open beside it: the kind icon, the header, and the arrow of a submenu at the end.
-        internal ContentControl GroupEntryOpensBeside(PickerGroup group)
+        internal ContentControl GroupEntryOpensBeside(PickerGroup group) => EntryOpensBeside(group, group.Header);
+
+        // The entry of an item that opens its group beside it. It has the look of the entry of a group, with the text of the item.
+        internal ContentControl ItemEntryOpensBeside(PickerItem item) => EntryOpensBeside(item.Group!, item.Text);
+
+        internal ContentControl EntryOfItem(PickerItem item) => EntryOfItemIndented(item, look.ItemIndent);
+
+        // An entry of the card that opens beside a group. The card has no header, so the text is not indented.
+        internal ContentControl CardEntry(PickerItem item) => EntryOfItemIndented(item, 0);
+
+        private ContentControl EntryOpensBeside(PickerGroup group, string text)
         {
             var panel = new DockPanel { HorizontalSpacing = look.IconSpacing };
             var arrow = new Chevron { VerticalAlignment = VerticalAlignment.Center };
             DockPanel.SetDock(arrow, Dock.Right);
             panel.Children.Add(arrow);
 
-            AddKindAndHeader(panel, group);
+            AddKindAndText(panel, group, text);
 
             var entry = Entry(panel);
             entry.Classes.Add("opens");
@@ -100,12 +115,7 @@ namespace CMiX.UI.Controls.Pickers
             return entry;
         }
 
-        internal ContentControl EntryOfItem(PickerItem item) => EntryOfItemIndented(item, look.ItemIndent);
-
-        // An entry of the card that opens beside a group. The card has no header, so the text is not indented.
-        internal ContentControl CardEntry(PickerItem item) => EntryOfItemIndented(item, 0);
-
-        private void AddKindAndHeader(DockPanel panel, PickerGroup group)
+        private void AddKindAndText(DockPanel panel, PickerGroup group, string text)
         {
             var icon = KindIconOf(list, group);
             if (icon != null)
@@ -113,7 +123,7 @@ namespace CMiX.UI.Controls.Pickers
             else if (hasKindIcons)
                 panel.Children.Add(new Control { Width = look.IconSize });
 
-            panel.Children.Add(new TextBlock { Text = group.Header, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+            panel.Children.Add(new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
         }
 
         private static bool HasKindIcon(ListGroupedSearch list, PickerGroup group) => list.KindIconKey?.Invoke(group.Kind) != null;

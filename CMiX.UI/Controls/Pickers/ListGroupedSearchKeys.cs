@@ -6,8 +6,8 @@ using Avalonia.Input;
 namespace CMiX.UI.Controls.Pickers
 {
     // The keys of a ListGroupedSearch. Right and Left open and close a header, Left with no text and Escape leave the list.
-    // Right opens the card of a group entry that opens beside. While the card is open, Up, Down, Enter, Left and Escape act on the card.
-    // PickerKeys holds Down, Up, Home, End, Enter and Escape in a search.
+    // Right opens the card of an entry that opens beside. While a card is open, Up, Down, Enter, Right, Left and Escape act on the
+    // innermost open card. PickerKeys holds Down, Up, Home, End, Enter and Escape in a search.
     internal sealed class ListGroupedSearchKeys
     {
         private readonly ListGroupedSearch list;
@@ -38,7 +38,7 @@ namespace CMiX.UI.Controls.Pickers
             var header = list.HighlightedHeader;
             switch (e.Key)
             {
-                case Key.Right when header != null && list.OpensBeside(header) && !list.Searching:
+                case Key.Right when list.HighlightedOpensBeside && !list.Searching:
                     list.OpenCardFromKeys();
                     e.Handled = true;
                     break;
@@ -48,7 +48,7 @@ namespace CMiX.UI.Controls.Pickers
                     e.Handled = true;
                     break;
 
-                case Key.Left when header != null && !list.OpensBeside(header) && !list.Searching:
+                case Key.Left when header != null && !list.HighlightedOpensBeside && !list.Searching:
                     list.Close(header);
                     e.Handled = true;
                     break;
@@ -65,10 +65,11 @@ namespace CMiX.UI.Controls.Pickers
             }
         }
 
-        // Up and Down move in the open card, Enter picks its entry, Left and Escape close it. The other keys go to the list.
+        // Up and Down move in the innermost open card, Enter runs its entry, Right opens the card of a row that opens a group,
+        // Left and Escape close the innermost card. The other keys go to the list.
         private void OnCardKeyDown(KeyEventArgs e)
         {
-            var card = list.Card;
+            var card = list.Card.Innermost;
             switch (e.Key)
             {
                 case Key.Down:
@@ -82,7 +83,12 @@ namespace CMiX.UI.Controls.Pickers
                     break;
 
                 case Key.Enter:
-                    card.PickHighlighted();
+                    card.ActivateHighlighted();
+                    e.Handled = true;
+                    break;
+
+                case Key.Right when card.HighlightedOpensGroup:
+                    card.OpenHighlighted();
                     e.Handled = true;
                     break;
 

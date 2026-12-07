@@ -845,6 +845,150 @@ namespace CMiX.UI.Tests
             Assert.Equal("Filter", list.Card.Group!.Header);
         }
 
+        private static readonly string[] ColorFilters = { "Dither", "HSCB", "Invert" };
+
+        private static readonly string[] BlurFilters = { "Blur", "Spread" };
+
+        // The Filter row opens the rows Color and Blur, which open their filters beside them, and the leaf Echo.
+        private static (Window Window, ListGroupedSearch List, List<PickerPickedEventArgs> Picks) ShowNested()
+        {
+            var list = NewList();
+            list.Collapsible = false;
+            list.GroupsOpenBeside = true;
+            list.Groups = new[]
+            {
+                Group("Content", Content, "content"),
+                new PickerGroup("Filter", new[]
+                {
+                    new PickerItem("Color", "Color", Group: Group("Color", ColorFilters, "filter")),
+                    new PickerItem("Blur", "Blur", Group: Group("Blur", BlurFilters, "filter")),
+                    new PickerItem("Echo", "Echo"),
+                }, "filter"),
+                Group("Modifier", Modifiers, "modifier"),
+            };
+            return Show(list);
+        }
+
+        private static string[] CardTexts(ListGroupedSearchCard card) =>
+            card.EntryVisuals.Select(entry => entry.GetVisualDescendants().OfType<TextBlock>().Single().Text!).ToArray();
+
+        private static void PressFilterThenColor(Window window, ListGroupedSearch list)
+        {
+            window.UpdateLayout();
+            PointerInput.Press(window, GroupEntry(list, "Filter"), MouseButton.Left);
+            Settle(window);
+            PointerInput.Press(window, list.Card.EntryVisuals[0], MouseButton.Left);
+            Settle(window);
+        }
+
+        [AvaloniaFact]
+        public void Press_OnAnItemWithAGroup_OpensTheGroupBeside()
+        {
+            var (window, list, picks) = ShowNested();
+
+            PressFilterThenColor(window, list);
+
+            Assert.Equal(new[] { "Color", "Blur", "Echo" }, CardTexts(list.Card));
+            Assert.Equal(new[] { true, true, false }, list.Card.EntryVisuals.Select(entry => entry.Classes.Contains("opens")));
+            Assert.True(list.Card.Next!.IsOpen);
+            Assert.Equal("Color", list.Card.Next.Group!.Header);
+            Assert.Equal(ColorFilters, CardTexts(list.Card.Next));
+            Assert.Same(list.Card.Next, list.Card.Innermost);
+
+            var first = PopupAnchoring.CardAround(list.Card.EntryVisuals[0])!;
+            var second = PopupAnchoring.CardAround(list.Card.Next.EntryVisuals[0])!;
+            Assert.Equal(RectIn(window, first).Right, RectIn(window, second).X, 0.51);
+
+            PointerInput.Click(window, list.Card.Next.EntryVisuals[1], MouseButton.Left);
+
+            var pick = Assert.Single(picks);
+            Assert.Equal("Color", pick.Group.Header);
+            Assert.Equal("HSCB", pick.Item.Text);
+            Assert.False(list.Card.Next.IsOpen);
+            Assert.False(list.Card.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void Right_OnAnItemWithAGroup_OpensItAndLeftClosesIt()
+        {
+            var (_, list, picks) = ShowNested();
+
+            Press(list, Key.Down);
+            Press(list, Key.Right);
+            Assert.True(list.Card.IsOpen);
+            Assert.Equal(0, list.Card.HighlightedIndex);
+
+            Press(list, Key.Right);
+            Assert.True(list.Card.Next!.IsOpen);
+            Assert.Equal("Color", list.Card.Next.Group!.Header);
+            Assert.Equal(0, list.Card.Next.HighlightedIndex);
+
+            Press(list, Key.Down);
+            Press(list, Key.Enter);
+            var pick = Assert.Single(picks);
+            Assert.Equal("HSCB", pick.Item.Text);
+            Assert.False(list.Card.IsOpen);
+
+            Press(list, Key.Right);
+            Press(list, Key.Down);
+            Press(list, Key.Enter);
+            Assert.True(list.Card.Next.IsOpen);
+            Assert.Equal("Blur", list.Card.Next.Group!.Header);
+
+            Press(list, Key.Left);
+            Assert.False(list.Card.Next.IsOpen);
+            Assert.True(list.Card.IsOpen);
+            Assert.Equal(1, list.Card.HighlightedIndex);
+
+            Press(list, Key.Left);
+            Assert.False(list.Card.IsOpen);
+            Assert.Equal(1, list.HighlightedIndex);
+        }
+
+        [AvaloniaFact]
+        public void Search_WithNestedGroups_ShowsTheMatchingLeavesInOneLevel()
+        {
+            var (_, list, picks) = ShowNested();
+
+            Type(list, "hscb");
+            Assert.Equal(new[] { "HSCB" }, list.VisibleTexts);
+            Assert.DoesNotContain(list.EntryVisuals, entry => entry.Classes.Contains("opens"));
+            var hscb = list.Groups!.SelectMany(group => group.Leaves).Single(item => item.Text == "HSCB");
+            Assert.Same(list.EntryVisuals[0], list.EntryOf(hscb));
+
+            // The text of the row Color is not matched: the match is the modifier Color.
+            Type(list, "color");
+            Assert.Equal(new[] { "Color" }, list.VisibleTexts);
+            Press(list, Key.Enter);
+            Assert.Equal("Modifier", Assert.Single(picks).Group.Header);
+
+            Type(list, string.Empty);
+            Assert.Equal(new[] { "Content", "Filter", "Modifier" }, list.VisibleTexts);
+        }
+
+        [AvaloniaFact]
+        public async Task Hover_OnAnotherRow_ClosesTheCardsAfterIt()
+        {
+            var (window, list, _) = ShowNested();
+            PressFilterThenColor(window, list);
+            var echo = list.Card.EntryVisuals[2];
+
+            window.MouseMove(echo.TranslatePoint(new Point(10, 10), window)!.Value);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(list.Card.Next!.IsOpen);
+
+            var waited = System.Diagnostics.Stopwatch.StartNew();
+            while (list.Card.Next.IsOpen && waited.Elapsed < TimeSpan.FromSeconds(5))
+            {
+                await Task.Delay(20);
+                Settle(window);
+            }
+
+            Assert.False(list.Card.Next.IsOpen);
+            Assert.True(list.Card.IsOpen);
+            Assert.Equal(2, list.Card.HighlightedIndex);
+        }
+
         // Each entry but Light gets a button at its end. A click on the button adds the text of its entry to runs.
         private static (Window Window, ListGroupedSearch List, List<PickerPickedEventArgs> Picks) ShowWithTrailing(List<string> runs)
         {

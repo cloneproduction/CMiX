@@ -14,7 +14,8 @@ using CMiX.UI.Themes;
 namespace CMiX.UI.Controls.Pickers
 {
     // The card of a ListGroupedSearch that shows the items of one group beside the entry of the group, as a submenu.
-    // A hover opens it after PopupSubmenu.OpenDelay. A press, Enter and Right open it at once. One card is open at a time.
+    // A hover opens it after PopupSubmenu.OpenDelay. A press, Enter and Right open it at once.
+    // An item with a Group is a row of the card that opens one more card beside it, Next. The cards along one path are open at once.
     internal sealed class ListGroupedSearchCard
     {
         private sealed record CardEntry(PickerItem Item, ContentControl Visual);
@@ -25,6 +26,7 @@ namespace CMiX.UI.Controls.Pickers
         private readonly DispatcherTimer timer = new() { Interval = PopupSubmenu.OpenDelay };
         private Action? due;
         private int highlighted = -1;
+        private ListGroupedSearchCard? next;
 
         public ListGroupedSearchCard(ListGroupedSearch list)
         {
@@ -44,6 +46,12 @@ namespace CMiX.UI.Controls.Pickers
         public IReadOnlyList<ContentControl> EntryVisuals => entries.Select(entry => entry.Visual).ToList();
 
         public int HighlightedIndex => highlighted;
+
+        // The card that a row of this card opens, or null when no row has opened one yet.
+        public ListGroupedSearchCard? Next => next;
+
+        // The last open card along the path, this card when its Next is closed. The keys act on it.
+        public ListGroupedSearchCard Innermost => next is { IsOpen: true } ? next.Innermost : this;
 
         public event EventHandler? Closed;
 
@@ -77,9 +85,11 @@ namespace CMiX.UI.Controls.Pickers
             PopupSubmenu.OpenBeside(Popup, entry, list);
         }
 
+        // Closes this card and the cards after it.
         public void Close()
         {
             CancelPending();
+            next?.Close();
             if (Popup.IsOpen)
                 Popup.IsOpen = false;
             else
@@ -91,10 +101,21 @@ namespace CMiX.UI.Controls.Pickers
         // Up and Down stop at the first and the last usable entry.
         public void MoveHighlight(int direction) => Highlight(UsableAfter(highlighted, direction));
 
-        public void PickHighlighted()
+        // True when the highlighted row opens a group beside it.
+        public bool HighlightedOpensGroup => highlighted >= 0 && highlighted < entries.Count && entries[highlighted].Item.OpensGroup;
+
+        // Enter: a row that opens a group opens its card with the first entry highlighted, an entry is picked.
+        public void ActivateHighlighted()
         {
             if (highlighted >= 0 && highlighted < entries.Count)
-                Pick(entries[highlighted]);
+                Activate(entries[highlighted]);
+        }
+
+        // Right: opens the card of the highlighted row and highlights its first entry.
+        public void OpenHighlighted()
+        {
+            if (HighlightedOpensGroup)
+                OpenNext(entries[highlighted]);
         }
 
         private void Schedule(Action action)
@@ -120,47 +141,95 @@ namespace CMiX.UI.Controls.Pickers
 
             var build = ListGroupedSearchEntries.For(list);
             foreach (var item in group.Items)
-                Add(new CardEntry(item, build.CardEntry(item)));
+                Add(new CardEntry(item, EntryOf(build, item)));
         }
 
+        private static ContentControl EntryOf(ListGroupedSearchEntries build, PickerItem item)
+        {
+            if (item.OpensGroup)
+                return build.ItemEntryOpensBeside(item);
+
+            return build.CardEntry(item);
+        }
+
+        // A hover on a row that opens a group opens its card after the delay. A hover on another row closes the cards after this one.
+        // A press on a row that opens a group opens its card at once. A release and the release of a press and drag run the row.
         private void Add(CardEntry entry)
         {
             entries.Add(entry);
             panel.Children.Add(entry.Visual);
             entry.Visual.PointerEntered += (_, _) =>
             {
-                if (entry.Item.IsEnabled)
+                if (IsUsable(entry))
                     Highlight(entries.IndexOf(entry));
+
+                ScheduleNext(entry);
+            };
+            entry.Visual.PointerExited += (_, _) => next?.CancelPending();
+            entry.Visual.PointerPressed += (_, e) =>
+            {
+                if (entry.Item.OpensGroup && e.GetCurrentPoint(entry.Visual).Properties.IsLeftButtonPressed)
+                    OpenNext(entry);
             };
             entry.Visual.PointerReleased += (_, e) =>
             {
                 if (e.InitialPressMouseButton != MouseButton.Left)
                     return;
 
-                Pick(entry);
+                Activate(entry);
                 e.Handled = true;
             };
             entry.Visual.AddHandler(PopupPressDrag.PickEvent, (_, e) =>
             {
-                Pick(entry);
+                Activate(entry);
                 e.Handled = true;
             });
         }
 
+        private void ScheduleNext(CardEntry entry)
+        {
+            if (entry.Item.OpensGroup)
+                NextCard.ScheduleOpen(entry.Item.Group!, entry.Visual);
+            else
+                next?.ScheduleClose();
+        }
+
+        // The card after this one, made on the first use.
+        private ListGroupedSearchCard NextCard => next ??= list.NewCard();
+
+        private void Activate(CardEntry entry)
+        {
+            if (entry.Item.OpensGroup)
+                OpenNext(entry);
+            else
+                Pick(entry);
+        }
+
+        private void OpenNext(CardEntry entry)
+        {
+            Highlight(entries.IndexOf(entry));
+            NextCard.Open(entry.Item.Group!, entry.Visual);
+            NextCard.HighlightFirst();
+        }
+
+        // A pick closes every card of the list.
         private void Pick(CardEntry entry)
         {
             if (!entry.Item.IsEnabled || Group is not { } group)
                 return;
 
-            Close();
+            list.Card.Close();
             list.Pick(group, entry.Item);
         }
+
+        // A row that opens a group can always be highlighted, as a group entry of the list.
+        private static bool IsUsable(CardEntry entry) => entry.Item.OpensGroup || entry.Item.IsEnabled;
 
         private int UsableAfter(int start, int direction)
         {
             for (var index = start + direction; index >= 0 && index < entries.Count; index += direction)
             {
-                if (entries[index].Item.IsEnabled)
+                if (IsUsable(entries[index]))
                     return index;
             }
 
@@ -190,6 +259,7 @@ namespace CMiX.UI.Controls.Pickers
 
         private void OnClosed(object? sender, EventArgs e)
         {
+            next?.Close();
             Clear();
             Closed?.Invoke(this, EventArgs.Empty);
         }
