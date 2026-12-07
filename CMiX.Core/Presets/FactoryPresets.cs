@@ -35,6 +35,7 @@ namespace CMiX.Core.Presets
                 [typeof(AsciiModel)] = AsciiPresets.All(),
                 [typeof(KeyingModel)] = KeyingPresets.All(),
                 [typeof(ConvertColorModel)] = ConvertColorPresets.All(),
+                [typeof(ConvertColorSpaceModel)] = ConvertColorSpacePresets.All(),
             };
         }
 

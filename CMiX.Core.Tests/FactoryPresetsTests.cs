@@ -471,6 +471,20 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_ConvertColorSpaceModel_GivesOnePreset()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ConvertColorSpaceModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("ConvertColorSpace", preset.Name);
+            var model = Assert.IsType<ConvertColorSpaceModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(CMiX.Shaders.ConvertColorSpaceMode.Decode, model.Mode.Value);
+            Assert.Equal(CMiX.Shaders.TransferCurve.Gamma, model.Curve.Value);
+            Assert.Equal(1f, model.Gamma.Value.Value);
+        }
+
+        [Fact]
         public void All_UnPremultiply_DividesTheColorByTheSquareRootOfTheAlpha()
         {
             var unPremultiply = (SetAlphaModel)SetAlphaPresets.All().Single(p => p.Name == "UnPremultiply").Model;
