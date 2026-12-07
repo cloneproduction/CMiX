@@ -356,6 +356,19 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_LEDPanelModel_GivesOnePreset()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(LEDPanelModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("LEDPanel", preset.Name);
+            var model = Assert.IsType<LEDPanelModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(8.0f, model.Size.Value.Value);
+            Assert.Equal(0.5f, model.Stagger.Value.Value);
+        }
+
+        [Fact]
         public void All_UnPremultiply_DividesTheColorByTheSquareRootOfTheAlpha()
         {
             var unPremultiply = (SetAlphaModel)SetAlphaPresets.All().Single(p => p.Name == "UnPremultiply").Model;

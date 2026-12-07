@@ -29,6 +29,7 @@ namespace CMiX.Core.Presets
                 [typeof(KuwaharaModel)] = KuwaharaPresets.All(),
                 [typeof(SetAlphaModel)] = SetAlphaPresets.All(),
                 [typeof(ShiftRGBModel)] = ShiftRGBPresets.All(),
+                [typeof(LEDPanelModel)] = LEDPanelPresets.All(),
             };
         }
 
