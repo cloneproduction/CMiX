@@ -114,6 +114,9 @@ namespace CMiX.Studio.Avalonia.Views
         public static CMiX.Shaders.KuwaharaWeight[] KuwaharaWeight { get; } =
             Enum.GetValues<CMiX.Shaders.KuwaharaWeight>();
 
+        public static CMiX.Shaders.ColorSpace[] ColorSpace { get; } =
+            Enum.GetValues<CMiX.Shaders.ColorSpace>();
+
         public static CMiX.Core.Texturing.Filters.HalftoneMode[] HalftoneMode { get; } =
             Enum.GetValues<CMiX.Core.Texturing.Filters.HalftoneMode>();
 

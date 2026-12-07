@@ -1,0 +1,31 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.ConvertColor"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <ui:ComboBoxCaptioned
+                Caption="From"
+                ItemsSource="{x:Static Views:EnumValues.ColorSpace}"
+                ResetCommand="{Binding From.ResetCommand}"
+                SelectedItem="{Binding From.Value}" />
+
+            <ui:ComboBoxCaptioned
+                Caption="To"
+                ItemsSource="{x:Static Views:EnumValues.ColorSpace}"
+                ResetCommand="{Binding To.ResetCommand}"
+                SelectedItem="{Binding To.Value}" />
+
+        </ui:StackPanelPositioned>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>
