@@ -84,6 +84,26 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_LensModel_GivesFourPresetsWithDistinctNames()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(LensModel));
+
+            Assert.Equal(4, presets.Count);
+            Assert.Equal(4, presets.Select(p => p.Name).Distinct().Count());
+            foreach (var preset in presets)
+                Assert.Equal(preset.Name, Assert.IsType<LensModel>(preset.Model).PresetName);
+        }
+
+        [Fact]
+        public void All_Magnify_DoublesOnXAndY()
+        {
+            var model = (LensModel)LensPresets.All().Single(p => p.Name == "Magnify").Model;
+
+            Assert.Equal(1f, model.Magnify.X.Value.Value);
+            Assert.Equal(1f, model.Magnify.Y.Value.Value);
+        }
+
+        [Fact]
         public void For_GradientMapModel_Gives13PresetsWithDistinctNames()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(GradientMapModel));
