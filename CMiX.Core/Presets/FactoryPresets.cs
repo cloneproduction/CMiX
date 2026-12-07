@@ -27,6 +27,7 @@ namespace CMiX.Core.Presets
                 [typeof(ThresholdModel)] = ThresholdPresets.All(),
                 [typeof(BlurModel)] = BlurPresets.All(),
                 [typeof(KuwaharaModel)] = KuwaharaPresets.All(),
+                [typeof(SetAlphaModel)] = SetAlphaPresets.All(),
             };
         }
 

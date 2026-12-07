@@ -331,5 +331,25 @@ namespace CMiX.Core.Tests
             Assert.Equal(CMiX.Shaders.KuwaharaWeight.Polynomial, polynomial.Weight.Value);
             Assert.Equal(32, polynomial.Samples.Value);
         }
+
+        [Fact]
+        public void For_SetAlphaModel_GivesThreePresetsWithDistinctNames()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(SetAlphaModel));
+
+            Assert.Equal(3, presets.Count);
+            Assert.Equal(3, presets.Select(p => p.Name).Distinct().Count());
+            foreach (var preset in presets)
+                Assert.Equal(preset.Name, Assert.IsType<SetAlphaModel>(preset.Model).PresetName);
+        }
+
+        [Fact]
+        public void All_UnPremultiply_DividesTheColorByTheSquareRootOfTheAlpha()
+        {
+            var unPremultiply = (SetAlphaModel)SetAlphaPresets.All().Single(p => p.Name == "UnPremultiply").Model;
+
+            Assert.Equal(CMiX.Shaders.Read.Alpha, unPremultiply.Read.Value);
+            Assert.Equal(-0.5f, unPremultiply.Premultiply.Value.Value);
+        }
     }
 }
