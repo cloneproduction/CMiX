@@ -126,6 +126,9 @@ namespace CMiX.Studio.Avalonia.Views
         public static CMiX.Shaders.ToneMappingCurve[] ToneMappingCurve { get; } =
             Enum.GetValues<CMiX.Shaders.ToneMappingCurve>();
 
+        public static CMiX.Shaders.ToneMappingChannelCurve[] ToneMappingChannelCurve { get; } =
+            Enum.GetValues<CMiX.Shaders.ToneMappingChannelCurve>();
+
         public static CMiX.Core.Texturing.Filters.HalftoneMode[] HalftoneMode { get; } =
             Enum.GetValues<CMiX.Core.Texturing.Filters.HalftoneMode>();
 

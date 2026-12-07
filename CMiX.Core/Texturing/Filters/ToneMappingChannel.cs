@@ -6,11 +6,12 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Color)]
-    public class ToneMappingChannel : TextureFilterBase
+    public partial class ToneMappingChannel : TextureFilterBase
     {
         public ToneMappingChannel(PrefabService prefabService,
                                   GenericValue<ToneMappingChannelCurve> curve,
@@ -36,6 +37,9 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> AverageLuminance => Bindables[2];
         public ModulatableValue<float> MaxValue => Bindables[3];
         public ModulatableValue<float> Amount => Bindables[4];
+
+        [ObservableProperty]
+        private bool luminanceIsExpanded;
 
         public override IControlModel ToModel()
         {

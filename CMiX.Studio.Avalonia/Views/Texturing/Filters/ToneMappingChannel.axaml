@@ -1,0 +1,68 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.ToneMappingChannel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:Name="toneMappingChannel">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <ui:ComboBoxCaptioned
+                Caption="Curve"
+                ItemsSource="{x:Static Views:EnumValues.ToneMappingChannelCurve}"
+                ResetCommand="{Binding Curve.ResetCommand}"
+                SelectedItem="{Binding Curve.Value}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Exposure"
+                DataContext="{Binding Exposure}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingChannel}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Amount"
+                DataContext="{Binding Amount}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingChannel}" />
+
+        </ui:StackPanelPositioned>
+
+        <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Luminance"
+            IsExpanded="{Binding LuminanceIsExpanded}">
+
+            <ui:StackPanelPositioned>
+
+                <Modulation:DragValueModulatable
+                    Caption="Key Value"
+                    DataContext="{Binding KeyValue}"
+                    Minimum="0"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingChannel}" />
+
+                <Modulation:DragValueModulatable
+                    Caption="Average Luminance"
+                    DataContext="{Binding AverageLuminance}"
+                    Minimum="0"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingChannel}" />
+
+                <Modulation:DragValueModulatable
+                    Caption="Max Value"
+                    DataContext="{Binding MaxValue}"
+                    Minimum="0"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingChannel}" />
+
+            </ui:StackPanelPositioned>
+
+        </ui:ExpanderIndented>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>
