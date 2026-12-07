@@ -19,7 +19,7 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
         public string PresetName { get; set; }
         public ModulatableVector2Model Center { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
-        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of("Amount", 0.0f);
+        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of("Amount", 1.0f);
         public ModulatableValueModel<float> Radius { get; set; } = ModulatableValueModel<float>.Of("Radius", 0.5f);
         public ModulatableValueModel<float> Repeats { get; set; } = ModulatableValueModel<float>.Of("Repeats", 1.0f);
         public ModulatableValueModel<float> Squeeze { get; set; } = ModulatableValueModel<float>.Of("Squeeze", 1.0f);

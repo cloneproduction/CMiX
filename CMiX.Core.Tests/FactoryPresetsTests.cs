@@ -133,6 +133,18 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_CartesianToPolarModel_GivesOnePreset()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(CartesianToPolarModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Cartesian To Polar", preset.Name);
+            var model = Assert.IsType<CartesianToPolarModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(1f, model.Amount.Value.Value);
+        }
+
+        [Fact]
         public void All_Magnify_DoublesOnXAndY()
         {
             var model = (LensModel)LensPresets.All().Single(p => p.Name == "Magnify").Model;
