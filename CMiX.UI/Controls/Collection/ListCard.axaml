@@ -5,7 +5,8 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     x:Name="listCard">
 
-    <!-- The items, then the add button. The popup of the button shows AddContent.
+    <!-- The items, then the add control: the button of AddCommand, else the toggle whose popup shows AddContent,
+         else the button that raises AddRequested. The code shows one of the three.
          This control is not a templated control on purpose: a control that shows foreign content
          in its template takes over the template parent of that content, and the bindings of the
          application to its own template would break. -->
@@ -41,13 +42,18 @@
                     Content="{Binding AddCaption, ElementName=listCard}"
                     ui:PopupAnchoring.Place="UnderCursor"
                     ui:PopupTitle.Text="{Binding AddCaption, ElementName=listCard}"
-                    IconKey="{Binding AddIconKey, ElementName=listCard}"
-                    IconBrush="{Binding AddIconBrush, ElementName=listCard}"
                     ui:PopupClose.ClosesOnPointerAway="{Binding AddClosesOnPointerAway, ElementName=listCard}"
-                    IsVisible="{Binding AddCommand, ElementName=listCard, Converter={x:Static ObjectConverters.IsNull}}"
                     ui:PopupClose.PointerAwayDistance="{Binding AddPointerAwayDistance, ElementName=listCard}"
                     PopupContent="{Binding AddContent, ElementName=listCard}"
                     Theme="{StaticResource ToggleButtonPopupSurface}"
+                    ToolTip.Tip="{Binding AddCaption, ElementName=listCard}" />
+
+                <Button
+                    x:Name="addRequestButton"
+                    Click="OnAddRequestClick"
+                    Content="{Binding AddCaption, ElementName=listCard}"
+                    ui:PopupPressDrag.Opens="True"
+                    Theme="{StaticResource ButtonPopupSurface}"
                     ToolTip.Tip="{Binding AddCaption, ElementName=listCard}" />
 
                 <Button
@@ -55,7 +61,6 @@
                     Background="{DynamicResource SurfaceRaisedBrush}"
                     Command="{Binding AddCommand, ElementName=listCard}"
                     CommandParameter="{Binding AddCommandParameter, ElementName=listCard}"
-                    IsVisible="{Binding AddCommand, ElementName=listCard, Converter={x:Static ObjectConverters.IsNotNull}}"
                     ToolTip.Tip="{Binding AddCaption, ElementName=listCard}">
                     <ui:AppIcon IconKey="Add" />
                 </Button>

@@ -202,6 +202,57 @@
         </Style>
     </ControlTheme>
 
+    <!-- The add button of a ListCard: the plus in the place of the chevron of a card, the kind icon of the list (AddIconKey) in the place
+         of its kind icon, then the caption. The content is beside the border, not in it, so the outline does not move it: the icons line
+         up with the icons of the cards. A Button asks its owner to add (ListCard.AddRequested). ToggleButtonPopupSurface is the same
+         look on the toggle that opens the add popup. -->
+    <ControlTheme x:Key="ButtonPopupSurface" TargetType="Button">
+        <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <ui:BorderPositioned
+                        Name="border"
+                        ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
+                        Background="{DynamicResource SurfaceRaisedBrush}"
+                        BorderBrush="{DynamicResource OutlineWidgetBrush}" />
+                    <DockPanel>
+                        <ui:StackPanelIcons Margin="{DynamicResource IconCellMargin}" VerticalAlignment="Center">
+                            <ui:AppIcon Name="icon" IconKey="Add" />
+                            <ui:AppIcon
+                                Name="kindIcon"
+                                IconKey="{Binding $parent[ui:ListCard].AddIconKey}"
+                                CategoryBrush="{Binding $parent[ui:ListCard].AddIconBrush}"
+                                IsVisible="{Binding $parent[ui:ListCard].AddIconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
+                        </ui:StackPanelIcons>
+                        <ContentPresenter
+                            Name="PART_ContentPresenter"
+                            Padding="{DynamicResource EntryNamePadding}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    </DockPanel>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^ /template/ ui|AppIcon#icon">
+            <Setter Property="Opacity" Value="{DynamicResource OpacityIconAction}" />
+        </Style>
+
+        <Style Selector="^:pointerover /template/ ui|AppIcon#icon">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+
+        <Style Selector="^:pointerover /template/ ui|BorderPositioned#border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetHoverBrush}" />
+        </Style>
+    </ControlTheme>
+
     <!-- A button whose Caption is its label. Under the pointer and while pressed it has the accent. -->
     <ControlTheme x:Key="{x:Type ui:ButtonCaptioned}"
         BasedOn="{StaticResource {x:Type Button}}"

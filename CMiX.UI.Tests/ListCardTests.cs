@@ -44,7 +44,8 @@ namespace CMiX.UI.Tests
             {
                 ItemsSource = items ?? new[] { "one", "two", "three" },
                 ItemTemplate = new FuncDataTemplate<string>((text, _) => new Card { Title = text }),
-                AddCaption = "Add"
+                AddCaption = "Add",
+                AddContent = new Panel()
             };
         }
 
@@ -205,6 +206,24 @@ namespace CMiX.UI.Tests
 
             Assert.True(AddToggleOf(list).IsVisible);
             Assert.False(button.IsVisible);
+        }
+
+        [AvaloniaFact]
+        public void Press_OnTheAddButtonWithNoAddContent_RaisesAddRequested()
+        {
+            var list = NewList();
+            list.AddContent = null;
+            var (window, _) = Show(list);
+            var button = list.FindControl<Button>("addRequestButton")!;
+            object? source = null;
+            list.AddRequested += (_, e) => source = e.Source;
+            Assert.True(button.IsVisible);
+            Assert.False(AddToggleOf(list).IsVisible);
+            Assert.Equal("Add", ToolTip.GetTip(button));
+
+            PointerInput.Press(window, button, MouseButton.Left);
+
+            Assert.Same(button, source);
         }
 
         [AvaloniaFact]

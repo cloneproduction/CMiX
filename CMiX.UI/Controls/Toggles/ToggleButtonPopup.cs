@@ -7,7 +7,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Media;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
 using CMiX.UI.VisualTree;
@@ -76,23 +75,6 @@ namespace CMiX.UI.Controls.Toggles
         {
             get => GetValue(PopupContentProperty);
             set => SetValue(PopupContentProperty, value);
-        }
-
-        // The kind icon after the plus of ToggleButtonPopupSurface. Null shows no kind icon.
-        public static readonly StyledProperty<string?> IconKeyProperty =
-            AvaloniaProperty.Register<ToggleButtonPopup, string?>(nameof(IconKey));
-        public string? IconKey
-        {
-            get => GetValue(IconKeyProperty);
-            set => SetValue(IconKeyProperty, value);
-        }
-
-        public static readonly StyledProperty<IBrush?> IconBrushProperty =
-            AvaloniaProperty.Register<ToggleButtonPopup, IBrush?>(nameof(IconBrush));
-        public IBrush? IconBrush
-        {
-            get => GetValue(IconBrushProperty);
-            set => SetValue(IconBrushProperty, value);
         }
 
         public void Open() => IsChecked = true;

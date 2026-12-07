@@ -52,7 +52,7 @@ namespace CMiX.Studio.Avalonia.Tests
             for (var i = 0; i < modulators; i++)
                 blur.ModulatorManager.AddItem(typeof(FFTModulator));
 
-            var view = new Views.Controls.Layer.ListCardModifier { DataContext = blur.ModulatorManager, Caption = "Add Modulator" };
+            var view = new Views.Controls.Layer.ListCardModifier { DataContext = blur.ModulatorManager, Caption = "Add Modulator", AddContent = new Panel() };
             var window = windows.Add(new Window { Content = view, Width = 400, Height = 600 });
             window.Show();
             Dispatcher.UIThread.RunJobs();

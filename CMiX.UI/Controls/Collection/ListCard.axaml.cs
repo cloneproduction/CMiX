@@ -19,7 +19,8 @@ using CMiX.UI.VisualTree;
 namespace CMiX.UI.Controls.Collection
 {
     // A list of items with an add button under it. The application sets the ItemTemplate, usually with
-    // a Card. The add button opens a popup that shows AddContent. The list is reordered by the user
+    // a Card. The add button runs AddCommand, else opens a popup that shows AddContent, else raises
+    // AddRequested so that the owner opens what it adds. The list is reordered by the user
     // only when ReorderTarget is set. A click on the header of a card selects its item, and the card of
     // SelectedItem is selected. This works only when the Card is the root of the ItemTemplate.
     public partial class ListCard : UserControl
@@ -28,11 +29,15 @@ namespace CMiX.UI.Controls.Collection
         {
             SelectedItemProperty.Changed.AddClassHandler<ListCard>((list, e) => list.UpdateSelectedCards());
             Card.HeaderClickedEvent.AddClassHandler<ListCard>((list, e) => list.OnHeaderClicked(e));
+            AddCommandProperty.Changed.AddClassHandler<ListCard>((list, e) => list.UpdateAddControls());
+            AddContentProperty.Changed.AddClassHandler<ListCard>((list, e) => list.UpdateAddControls());
+            AddCaptionProperty.Changed.AddClassHandler<ListCard>((list, e) => list.UpdateAddControls());
         }
 
         public ListCard()
         {
             InitializeComponent();
+            UpdateAddControls();
         }
 
         public static readonly StyledProperty<IEnumerable?> ItemsSourceProperty =
@@ -151,17 +156,46 @@ namespace CMiX.UI.Controls.Collection
         // Tells the application that the card of an item is made, so that it can attach a menu to it.
         public event EventHandler<Card>? CardPrepared;
 
-        // Does what a click on the add button does: runs AddCommand, else opens the add popup.
+        // Raised by a press on the add button of a list with no AddCommand and no AddContent. The source is the button.
+        public static readonly RoutedEvent<RoutedEventArgs> AddRequestedEvent =
+            RoutedEvent.Register<ListCard, RoutedEventArgs>(nameof(AddRequested), RoutingStrategies.Bubble);
+
+        public event EventHandler<RoutedEventArgs>? AddRequested
+        {
+            add => AddHandler(AddRequestedEvent, value);
+            remove => RemoveHandler(AddRequestedEvent, value);
+        }
+
+        // Does what a click on the add button does: runs AddCommand, else opens the add popup, else raises AddRequested.
         public void PressAddButton()
         {
-            if (AddCommand == null)
+            if (AddCommand != null)
+            {
+                if (AddCommand.CanExecute(AddCommandParameter))
+                    AddCommand.Execute(AddCommandParameter);
+                return;
+            }
+
+            if (AddContent != null)
             {
                 addToggle.Open();
                 return;
             }
 
-            if (AddCommand.CanExecute(AddCommandParameter))
-                AddCommand.Execute(AddCommandParameter);
+            RaiseAddRequested();
+        }
+
+        private void OnAddRequestClick(object? sender, RoutedEventArgs e) => RaiseAddRequested();
+
+        // The event bubbles from the button, so its source is the button.
+        private void RaiseAddRequested() => addRequestButton.RaiseEvent(new RoutedEventArgs(AddRequestedEvent));
+
+        // One add control shows: the button of AddCommand, else the toggle of AddContent, else the button of AddRequested.
+        private void UpdateAddControls()
+        {
+            addButton.IsVisible = AddCommand != null;
+            addToggle.IsVisible = AddCommand == null && AddContent != null;
+            addRequestButton.IsVisible = AddCommand == null && AddContent == null && !string.IsNullOrEmpty(AddCaption);
         }
 
         // True while a card of this list is dragged to a new place.

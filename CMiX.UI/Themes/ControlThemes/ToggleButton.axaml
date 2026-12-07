@@ -145,54 +145,8 @@
         </Setter>
     </ControlTheme>
 
-    <ControlTheme x:Key="ToggleButtonPopupSurface" TargetType="ToggleButton">
-        <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="Template">
-            <ControlTemplate>
-                <Panel>
-                    <ui:BorderPositioned
-                        Name="border"
-                        ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
-                        Background="{DynamicResource SurfaceRaisedBrush}"
-                        BorderBrush="{DynamicResource OutlineWidgetBrush}" />
-                    <!-- The plus in the place of the chevron of a card, the kind icon of a ToggleButtonPopup in the place of its kind icon, then the caption.
-                         The content is beside the border, not in it, so the outline does not move it: the icons line up with the icons of the cards. -->
-                    <DockPanel>
-                        <ui:StackPanelIcons Margin="{DynamicResource IconCellMargin}" VerticalAlignment="Center">
-                            <ui:AppIcon Name="icon" IconKey="Add" />
-                            <ui:AppIcon
-                                Name="kindIcon"
-                                IconKey="{Binding $parent[ui:ToggleButtonPopup].IconKey}"
-                                CategoryBrush="{Binding $parent[ui:ToggleButtonPopup].IconBrush}"
-                                IsVisible="{Binding $parent[ui:ToggleButtonPopup].IconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
-                        </ui:StackPanelIcons>
-                        <ContentPresenter
-                            Name="PART_ContentPresenter"
-                            Padding="{DynamicResource EntryNamePadding}"
-                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                            VerticalAlignment="Center"
-                            Content="{TemplateBinding Content}"
-                            ContentTemplate="{TemplateBinding ContentTemplate}" />
-                    </DockPanel>
-                </Panel>
-            </ControlTemplate>
-        </Setter>
-
-        <Style Selector="^ /template/ ui|AppIcon#icon">
-            <Setter Property="Opacity" Value="{DynamicResource OpacityIconAction}" />
-        </Style>
-
-        <Style Selector="^:pointerover /template/ ui|AppIcon#icon">
-            <Setter Property="Opacity" Value="1" />
-        </Style>
-
-        <Style Selector="^:pointerover /template/ ui|BorderPositioned#border">
-            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetHoverBrush}" />
-        </Style>
-
+    <!-- The add toggle of a ListCard: the look of ButtonPopupSurface, and the fill of an open popup while checked. -->
+    <ControlTheme x:Key="ToggleButtonPopupSurface" TargetType="ToggleButton" BasedOn="{StaticResource ButtonPopupSurface}">
         <Style Selector="^:checked /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceOnBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />
