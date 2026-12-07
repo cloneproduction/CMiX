@@ -382,5 +382,19 @@ namespace CMiX.Core.Tests
 
             Assert.Contains(lut.ID, processor.GetTextureSourceIds(composition.ID));
         }
+
+        [Fact]
+        public void GetTextureSourceIds_ASourceInABackgroundSubtractionFilter_IsListed()
+        {
+            var (processor, project) = Create();
+            var composition = AddComposition(project, 1);
+            var layer = (Layer)Layers(composition)[0];
+            layer.TextureModifierManager.AddItem(typeof(BackgroundSubtraction));
+            var backgroundSubtraction = (BackgroundSubtraction)layer.TextureModifierManager.SelectedItem;
+
+            var background = AddSourceTo(backgroundSubtraction.BackgroundSelector);
+
+            Assert.Contains(background.ID, processor.GetTextureSourceIds(composition.ID));
+        }
     }
 }
