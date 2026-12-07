@@ -43,6 +43,7 @@ namespace CMiX.Core.Presets
                 [typeof(PhotoFilmModel)] = PhotoFilmPresets.All(),
                 [typeof(LomographModel)] = LomographPresets.All(),
                 [typeof(ColorWaveShaperModel)] = ColorWaveShaperPresets.All(),
+                [typeof(SiftHSVModel)] = SiftHSVPresets.All(),
             };
         }
 

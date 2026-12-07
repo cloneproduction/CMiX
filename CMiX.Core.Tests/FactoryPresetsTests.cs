@@ -611,6 +611,27 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_SiftHSVModel_GivesOnePresetWithTheValuesOfTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(SiftHSVModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("SiftHSV", preset.Name);
+            var model = Assert.IsType<SiftHSVModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal("#FFFFFFFF", model.KeyColor.Value);
+            Assert.Equal(1f, model.HueRange.Value.Value);
+            Assert.Equal(1f, model.SaturationRange.Value.Value);
+            Assert.Equal(1f, model.ValueRange.Value.Value);
+            Assert.Equal("#FF000000", model.MatchColor.Value);
+            Assert.Equal("#FF000000", model.OtherColor.Value);
+            Assert.Equal(CMiX.Shaders.TextureSpace.Tile, model.MatchSpace.Value);
+            Assert.Equal(CMiX.Shaders.TextureSpace.Tile, model.OtherSpace.Value);
+            Assert.Equal(1f, model.MatchAmount.Value.Value);
+            Assert.Equal(1f, model.OtherAmount.Value.Value);
+        }
+
+        [Fact]
         public void All_UnPremultiply_DividesTheColorByTheSquareRootOfTheAlpha()
         {
             var unPremultiply = (SetAlphaModel)SetAlphaPresets.All().Single(p => p.Name == "UnPremultiply").Model;
