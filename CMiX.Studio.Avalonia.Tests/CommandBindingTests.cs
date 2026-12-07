@@ -84,19 +84,6 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void MenuMain_ShortcutsEntry_HoldsTheOpenPageCommandWithTheKeymapPage()
-        {
-            var menu = TestServiceProviderFactory.Create().GetRequiredService<MainMenu>();
-            var view = new Views.Menus.MenuMain { DataContext = menu };
-            Show(view);
-
-            var shortcuts = EditEntry(view, "Shortcuts");
-
-            Assert.Same(menu.Preferences.OpenPageCommand, shortcuts.Command);
-            Assert.Equal(PreferencesPage.Keymap, shortcuts.CommandParameter);
-        }
-
-        [AvaloniaFact]
         public void TheSelectorPrefab_MinusButton_HoldsTheCommandThatClearsTheSelection()
         {
             var manager = LayerManagerWithItems(2);

@@ -148,24 +148,6 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         }
 
         [AvaloniaFact]
-        public void Enter_OnShortcutsInTheEditMenu_OpensThePreferencesOnKeymapAndClosesTheMenu()
-        {
-            var (window, viewModel) = ShowWithViewModel();
-            var entry = OpenEditEntry(window, "Shortcuts");
-            entry.Focus();
-            TestServiceProviderFactory.Pump();
-
-            TopLevel.GetTopLevel(entry)!.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
-            TestServiceProviderFactory.Pump();
-
-            var flyout = PreferencesFlyout(window);
-            Assert.True(flyout.IsOpen);
-            Assert.Equal(PreferencesPage.Keymap, viewModel.MainMenu.Preferences.Page);
-            Assert.False(PopupOf(MenuMainEntries.TopItem(window, "Edit")).IsOpen);
-            flyout.Hide();
-        }
-
-        [AvaloniaFact]
         public void Press_OutsideThePreferences_ClosesItAndAboutStillOpens()
         {
             var (window, _) = ShowWithViewModel();

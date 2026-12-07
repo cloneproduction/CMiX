@@ -1359,7 +1359,7 @@ The main window shows a tree of areas, like Blender. The words:
 
 A workspace (a saved tree with a name) is not part of the code yet.
 
-At first the Tree is on the left and the Inspector is on the right. Right click an edge or an area to split, join, swap, close or maximize. Ctrl+Space maximizes the area under the pointer. Edit > Preferences opens the Preferences window (`Preferences.OpenCommand`). Edit > Shortcuts opens it on the Keymap page (`Preferences.OpenPageCommand`).
+At first the Tree is on the left and the Inspector is on the right. Right click an edge or an area to split, join, swap, close or maximize. Ctrl+Space maximizes the area under the pointer. Edit > Preferences opens the Preferences window (`Preferences.OpenCommand`). The shortcuts are on its Keymap page. The Connection button of the Sync settings opens it on the Sync page (`Preferences.OpenPageCommand`).
 
 Each area shows one `PanelChoice`: `Tree`, `Tabs`, `Assets`, `Inspector` or `Settings` (`PanelChoice.All`). Each
 choice is its own type, and `PanelSide` picks the view with a data template. To add a choice, add a type, add it to

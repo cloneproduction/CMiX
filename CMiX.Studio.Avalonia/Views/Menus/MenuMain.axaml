@@ -3,8 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Dialogs="clr-namespace:CMiX.Studio.Avalonia.Views.Dialogs"
-    xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels">
+    xmlns:Dialogs="clr-namespace:CMiX.Studio.Avalonia.Views.Dialogs">
 
     <!-- The About screen. A press outside or Escape closes it. -->
     <FlyoutBase.AttachedFlyout>
@@ -124,15 +123,6 @@
                         Header="Preferences">
                         <MenuItem.Icon>
                             <ui:AppIcon IconKey="Settings" />
-                        </MenuItem.Icon>
-                    </MenuItem>
-
-                    <MenuItem
-                        Command="{Binding Preferences.OpenPageCommand}"
-                        CommandParameter="{x:Static StudioViewModels:PreferencesPage.Keymap}"
-                        Header="Shortcuts">
-                        <MenuItem.Icon>
-                            <ui:AppIcon IconKey="Shortcuts" />
                         </MenuItem.Icon>
                     </MenuItem>
 
