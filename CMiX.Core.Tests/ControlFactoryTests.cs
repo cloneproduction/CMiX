@@ -23,13 +23,13 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void Create_Blur_HasNoPresetName()
+        public void Create_TransformTexture_HasNoPresetName()
         {
             var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
 
-            var blur = Assert.IsType<Blur>(factory.Create(typeof(Blur)));
+            var transform = Assert.IsType<TransformTexture>(factory.Create(typeof(TransformTexture)));
 
-            Assert.Null(blur.PresetName);
+            Assert.Null(transform.PresetName);
         }
 
         public static TheoryData<Type> ModelTypesWithPresets()
