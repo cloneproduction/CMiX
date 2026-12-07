@@ -410,5 +410,19 @@ namespace CMiX.Core.Tests
 
             Assert.Contains(hatch.ID, processor.GetTextureSourceIds(composition.ID));
         }
+
+        [Fact]
+        public void GetTextureSourceIds_ASourceInAMotionFilter_IsListed()
+        {
+            var (processor, project) = Create();
+            var composition = AddComposition(project, 1);
+            var layer = (Layer)Layers(composition)[0];
+            layer.TextureModifierManager.AddItem(typeof(Motion));
+            var motion = (Motion)layer.TextureModifierManager.SelectedItem;
+
+            var flowMap = AddSourceTo(motion.FlowMapSelector);
+
+            Assert.Contains(flowMap.ID, processor.GetTextureSourceIds(composition.ID));
+        }
     }
 }
