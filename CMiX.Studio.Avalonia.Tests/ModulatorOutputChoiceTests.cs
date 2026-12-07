@@ -232,7 +232,7 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Show();
             Dispatcher.UIThread.RunJobs();
 
-            var button = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single(b => b.DataContext == blur.Radius);
+            var button = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single(b => b.DataContext == blur.Amount);
             return (blur, blur.ModulatorManager.ManagerData.Items.OfType<FFTModulator>().Single(), window, button);
         }
 
@@ -282,8 +282,8 @@ namespace CMiX.Studio.Avalonia.Tests
             PointerInput.Click(window, Entry(entries, "FFT Bass"), MouseButton.Left);
             TestServiceProviderFactory.Pump();
 
-            Assert.Same(fft, blur.Radius.BoundModulator);
-            Assert.Equal("Bass", blur.Radius.BoundOutputName);
+            Assert.Same(fft, blur.Amount.BoundModulator);
+            Assert.Equal("Bass", blur.Amount.BoundOutputName);
             Assert.False(FlyoutOf(button).IsOpen);
         }
 
@@ -303,7 +303,7 @@ namespace CMiX.Studio.Avalonia.Tests
             PointerInput.Click(window, Entry(entries, "Unassign"), MouseButton.Left);
             TestServiceProviderFactory.Pump();
 
-            Assert.Null(blur.Radius.BoundModulator);
+            Assert.Null(blur.Amount.BoundModulator);
             Assert.False(FlyoutOf(button).IsOpen);
         }
 
