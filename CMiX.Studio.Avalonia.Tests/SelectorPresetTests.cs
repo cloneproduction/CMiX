@@ -219,9 +219,9 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Selector_OnABlur_HasNoGroupAndIsHidden()
+        public void Selector_OnATransformTexture_HasNoGroupAndIsHidden()
         {
-            var screen = Show(typeof(Blur));
+            var screen = Show(typeof(TransformTexture));
 
             Assert.Empty(screen.Selector.Selection!.Groups);
             Assert.False(screen.Selector.Selection.HasPresets);
@@ -627,9 +627,9 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void SavePresetEntry_OnABlurCard_ShowsTheSelectorAndPutsTheFocusInTheField()
+        public void SavePresetEntry_OnATransformTextureCard_ShowsTheSelectorAndPutsTheFocusInTheField()
         {
-            var screen = Show(typeof(Blur));
+            var screen = Show(typeof(TransformTexture));
             Assert.False(screen.Selector.IsVisible);
 
             RunSavePresetEntry(screen);
@@ -643,14 +643,14 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void SavePresetEntry_ThenAName_WritesTheFileAndKeepsTheSelectorVisible()
         {
-            var screen = Show(typeof(Blur));
+            var screen = Show(typeof(TransformTexture));
 
             RunSavePresetEntry(screen);
             TopLevel.GetTopLevel(screen.Selector.NewName)!.KeyTextInput("Mine");
             TestServiceProviderFactory.Pump();
             PressEnter(screen);
 
-            Assert.Equal(new[] { "Mine" }, screen.Files.For(typeof(BlurModel)).Select(preset => preset.Name));
+            Assert.Equal(new[] { "Mine" }, screen.Files.For(typeof(TransformTextureModel)).Select(preset => preset.Name));
             Assert.False(screen.Selector.Toggle.IsChecked);
             Assert.True(screen.Selector.IsVisible);
         }
@@ -658,13 +658,13 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void SavePresetEntry_ThenAClose_HidesTheSelectorAgain()
         {
-            var screen = Show(typeof(Blur));
+            var screen = Show(typeof(TransformTexture));
 
             RunSavePresetEntry(screen);
             screen.Selector.Toggle.IsChecked = false;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Empty(screen.Files.For(typeof(BlurModel)));
+            Assert.Empty(screen.Files.For(typeof(TransformTextureModel)));
             Assert.False(screen.Selector.IsVisible);
         }
 
