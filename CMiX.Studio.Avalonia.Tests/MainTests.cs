@@ -81,24 +81,6 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Panels_SavedChoices_ComeBack()
-        {
-            var (viewModel, _) = ShowWithSettingsFile(new InterfaceSettings { LeftPanel = "Assets", RightPanel = "Tree" });
-
-            Assert.Same(PanelChoice.Assets, LeftOf(viewModel));
-            Assert.Same(PanelChoice.Tree, RightOf(viewModel));
-        }
-
-        [AvaloniaFact]
-        public void Panels_SavedNamesThatNoChoiceHas_AreTheTreeLeftAndTheInspectorRight()
-        {
-            var (viewModel, _) = ShowWithSettingsFile(new InterfaceSettings { LeftPanel = "Timeline", RightPanel = null! });
-
-            Assert.Same(PanelChoice.Tree, LeftOf(viewModel));
-            Assert.Same(PanelChoice.Inspector, RightOf(viewModel));
-        }
-
-        [AvaloniaFact]
         public void Areas_InterfaceStateChanges_RaisesPropertyChanged()
         {
             var (_, _, viewModel) = windows.ShowMainWindow();

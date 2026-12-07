@@ -4,27 +4,17 @@
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using CMiX.Studio.Avalonia.ViewModels;
 
 namespace CMiX.Studio.Avalonia.Settings
 {
     // The look of the Studio, in the same file. InterfaceState reads and writes it. Example:
-    // { "Interface": { "ShowKeyHints": true, "LeftPanel": "Tree", "RightPanel": "Inspector", "LeftColumnShare": 0.5 } }
+    // { "Interface": { "ShowKeyHints": true, "Areas": { ... } } }
     public class InterfaceSettings
     {
         // The hint strip of the keys under the tree (KeyHintStrip).
         public bool ShowKeyHints { get; set; } = true;
 
-        // The Name of the PanelChoice of the left side panel.
-        public string LeftPanel { get; set; } = PanelChoice.Tree.Name;
-
-        // The Name of the PanelChoice of the right side panel.
-        public string RightPanel { get; set; } = PanelChoice.Inspector.Name;
-
-        // The part of the width of the two side panels that the left panel takes, from 0 to 1.
-        public double LeftColumnShare { get; set; } = 0.5;
-
-        // The tree of areas of the window. With no tree, InterfaceState makes one from LeftPanel, RightPanel and LeftColumnShare.
+        // The tree of areas of the window. With no tree, InterfaceState makes the default tree.
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public AreaSettings? Areas { get; set; }
 

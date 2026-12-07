@@ -27,6 +27,9 @@ namespace CMiX.Studio.Avalonia.Settings
         // The part of the height that the Tempo area takes in the default tree, from 0 to 1.
         private const double TempoRowShare = 0.12;
 
+        // The part of the width that the Tree area takes next to the Inspector area in the default tree.
+        private const double SidePanelShare = 0.5;
+
         // The hint strip of the keys under the tree. On by default.
         [ObservableProperty]
         private bool showKeyHints = Defaults.ShowKeyHints;
@@ -34,9 +37,9 @@ namespace CMiX.Studio.Avalonia.Settings
         // The tree of areas of the window. The Changed event of the tree writes the tree into the settings. Maximized is not saved.
         // The default tree has no handler. Only a tree from Load writes into the settings.
         [ObservableProperty]
-        private AreaTree areas = TreeOfSidePanels(Defaults);
+        private AreaTree areas = DefaultTree();
 
-        // A missing or broken file gives the defaults. A share that is not between 0 and 1 gives the default share.
+        // A missing or broken file gives the defaults.
         public void Load()
         {
             if (file == null)
@@ -47,19 +50,15 @@ namespace CMiX.Studio.Avalonia.Settings
             if (settings.Areas != null)
                 Areas = new AreaTree(settings.Areas.ToNode(PanelChoice.Tree.Name));
             else
-                Areas = TreeOfSidePanels(settings);
+                Areas = DefaultTree();
         }
 
-        // The tree of the keys of the two side panels under the Tempo area: the left panel side by side with the right panel.
-        private static AreaTree TreeOfSidePanels(InterfaceSettings settings)
+        // The Tempo area above the Tree area side by side with the Inspector area.
+        private static AreaTree DefaultTree()
         {
-            var ratio = Defaults.LeftColumnShare;
-            if (AreaSplitShare.IsShare(settings.LeftColumnShare))
-                ratio = settings.LeftColumnShare;
-
-            var left = new AreaLeaf(PanelChoice.OfAreaKey(settings.LeftPanel).Name);
-            var right = new AreaLeaf(PanelChoice.NamedOr(settings.RightPanel, PanelChoice.Inspector).Name);
-            var sidePanels = new AreaSplit(SplitDirection.Horizontal, ratio, left, right);
+            var left = new AreaLeaf(PanelChoice.Tree.Name);
+            var right = new AreaLeaf(PanelChoice.Inspector.Name);
+            var sidePanels = new AreaSplit(SplitDirection.Horizontal, SidePanelShare, left, right);
             var tempo = new AreaLeaf(PanelChoice.Tempo.Name);
             return new AreaTree(new AreaSplit(SplitDirection.Vertical, TempoRowShare, tempo, sidePanels));
         }

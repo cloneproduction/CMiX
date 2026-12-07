@@ -166,11 +166,11 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             using var temp = TempFolder.Create("studiosettingsfile");
             var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
-            file.Current.Interface.LeftColumnShare = 0.3;
+            file.Current.Interface.ShowKeyHints = false;
 
             file.SaveCurrent();
 
-            Assert.Equal(0.3, new StudioSettingsFile(file.FilePath).Load().Interface.LeftColumnShare);
+            Assert.False(new StudioSettingsFile(file.FilePath).Load().Interface.ShowKeyHints);
         }
 
         [Fact]

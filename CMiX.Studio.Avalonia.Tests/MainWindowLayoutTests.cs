@@ -303,7 +303,6 @@ namespace CMiX.Studio.Avalonia.Tests
             var saved = file.Load().Interface;
             Assert.True(LeftShare(grid) > 0.5, "The drag did not move the edge.");
             Assert.Equal(LeftShare(grid), saved.Areas!.Second!.Ratio, 3);
-            Assert.Equal(0.5, saved.LeftColumnShare);
         }
 
         [AvaloniaFact]
@@ -329,27 +328,6 @@ namespace CMiX.Studio.Avalonia.Tests
             shown.Close();
 
             Assert.Equal(0.3, file.Load().Interface.Areas!.Ratio);
-        }
-
-        [AvaloniaFact]
-        public void Show_ASavedShare_GivesTheLeftColumnThatShareInEveryWindowWidth()
-        {
-            var (shown, grid, _) = ShowWithSettingsFile(new StudioSettings { Interface = new InterfaceSettings { LeftColumnShare = 0.35 } });
-
-            Assert.Equal(0.35, LeftShare(grid), 2);
-
-            shown.Width = 1400;
-            shown.UpdateLayout();
-
-            Assert.Equal(0.35, LeftShare(grid), 2);
-        }
-
-        [AvaloniaFact]
-        public void Show_ASavedShareOutOfRange_GivesTwoColumnsOfTheSameWidth()
-        {
-            var (_, grid, _) = ShowWithSettingsFile(new StudioSettings { Interface = new InterfaceSettings { LeftColumnShare = 4 } });
-
-            Assert.Equal(grid.ColumnDefinitions[0].ActualWidth, grid.ColumnDefinitions[2].ActualWidth, 0.5);
         }
 
         [AvaloniaFact]

@@ -65,7 +65,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Key_Changed_KeepsTheUnknownKeysOfTheInterfaceAndTheRoot()
         {
             var path = temp.File(StudioSettings.FileName,
-                "{ \"Future\": { \"A\": 1 }, \"Interface\": { \"LeftPanel\": \"Tree\", \"Zoom\": 2.5 } }");
+                "{ \"Future\": { \"A\": 1 }, \"Interface\": { \"Zoom\": 2.5 } }");
             var file = new StudioSettingsFile(path);
             var state = new InterfaceState(file);
             state.Load();
@@ -95,51 +95,12 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [Fact]
-        public void ShowKeyHints_Changed_KeepsTheSavedSidePanels()
-        {
-            var path = temp.File(StudioSettings.FileName,
-                "{ \"Interface\": { \"ShowKeyHints\": true, \"LeftPanel\": \"Assets\", \"RightPanel\": \"Settings\", \"LeftColumnShare\": 0.3 } }");
-            var file = new StudioSettingsFile(path);
-            var state = new InterfaceState(file);
-            state.Load();
-
-            state.ShowKeyHints = false;
-            file.SaveCurrent();
-
-            var saved = file.Load().Interface;
-            Assert.False(saved.ShowKeyHints);
-            Assert.Equal("Assets", saved.LeftPanel);
-            Assert.Equal("Settings", saved.RightPanel);
-            Assert.Equal(0.3, saved.LeftColumnShare);
-        }
-
-        [Fact]
         public void Defaults_InterfaceStateAndInterfaceSettings_AreTheSame()
         {
             var state = new InterfaceState();
             var settings = new InterfaceSettings();
 
             Assert.Equal(settings.ShowKeyHints, state.ShowKeyHints);
-            var split = SidePanelsOf(state);
-            Assert.Equal(settings.LeftColumnShare, split.Ratio);
-            AssertLeaf(settings.LeftPanel, split.First);
-            AssertLeaf(settings.RightPanel, split.Second);
-        }
-
-        [Theory]
-        [InlineData(0)]
-        [InlineData(1)]
-        [InlineData(-0.2)]
-        [InlineData(7)]
-        public void Load_AShareThatIsNotBetweenZeroAndOne_GivesTheDefaultShare(double share)
-        {
-            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
-            file.Save(new StudioSettings { Interface = new InterfaceSettings { LeftColumnShare = share } });
-            var state = new InterfaceState(file);
-
-            state.Load();
-
-            Assert.Equal(0.5, SidePanelsOf(state).Ratio);
         }
 
         private InterfaceState LoadFrom(string json)
@@ -156,15 +117,14 @@ namespace CMiX.Studio.Avalonia.Tests
         private static AreaSplit SidePanelsOf(InterfaceState state) => Assert.IsType<AreaSplit>(((AreaSplit)state.Areas.Root).Second);
 
         [Fact]
-        public void Load_AFileWithNoAreas_GivesTheTreeOfTheSidePanels()
+        public void Load_AFileWithTheOldSidePanelKeysAndNoAreas_GivesTheDefaultTree()
         {
             var state = LoadFrom("{ \"Interface\": { \"LeftPanel\": \"Assets\", \"RightPanel\": \"Settings\", \"LeftColumnShare\": 0.3 } }");
 
             var split = SidePanelsOf(state);
-            Assert.Equal(SplitDirection.Horizontal, split.Direction);
-            Assert.Equal(0.3, split.Ratio);
-            AssertLeaf("Assets", split.First);
-            AssertLeaf("Settings", split.Second);
+            Assert.Equal(0.5, split.Ratio);
+            AssertLeaf("Tree", split.First);
+            AssertLeaf("Inspector", split.Second);
         }
 
         [Fact]
@@ -185,7 +145,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void Load_AFileWithAreas_GivesThatTree()
         {
-            var state = LoadFrom("{ \"Interface\": { \"LeftPanel\": \"Assets\", \"Areas\": { \"Direction\": \"Horizontal\", \"Ratio\": 0.25, " +
+            var state = LoadFrom("{ \"Interface\": { \"Areas\": { \"Direction\": \"Horizontal\", \"Ratio\": 0.25, " +
                 "\"First\": { \"Choice\": \"Tree\" }, \"Second\": { \"Direction\": \"Vertical\", \"Ratio\": 0.6, " +
                 "\"First\": { \"Choice\": \"Inspector\" }, \"Second\": { \"Choice\": \"Assets\" } } } } }");
 

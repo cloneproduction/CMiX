@@ -1467,10 +1467,7 @@ is not saved.
 
 A node that is not valid gives a leaf with the Tree. A name that no choice has gives the Tree.
 
-`LeftPanel`, `RightPanel` and `LeftColumnShare` are the three old keys. `InterfaceSettings` keeps them, so an old
-file opens, and `InterfaceState.Load` reads them only when the file has no `Areas`. Then the tree is a horizontal
-split of the leaf `LeftPanel` and the leaf `RightPanel` with the ratio `LeftColumnShare`. The three keys are no
-longer the truth: the Studio does not write them.
+A file with no `Areas` gives the default tree: the Tempo area above the Tree area and the Inspector area, side by side.
 
 ### Load
 
