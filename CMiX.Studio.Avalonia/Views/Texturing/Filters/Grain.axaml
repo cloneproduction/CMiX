@@ -1,0 +1,52 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.Grain"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:Name="grain">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueModulatable
+                Caption="Amount"
+                DataContext="{Binding Amount}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=grain}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Size"
+                DataContext="{Binding Size}"
+                Minimum="1"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=grain}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Time"
+                DataContext="{Binding Time}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=grain}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Seed"
+                DataContext="{Binding Seed}"
+                Maximum="65535"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=grain}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Grey Scale"
+                DataContext="{Binding GreyScale}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=grain}" />
+
+        </ui:StackPanelPositioned>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>
