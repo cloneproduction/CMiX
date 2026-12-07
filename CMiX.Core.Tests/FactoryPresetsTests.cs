@@ -808,6 +808,23 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_UndistortOpenCVModel_GivesOnePresetWithA1080CalibrationAndNoDistortion()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(UndistortOpenCVModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Undistort_OpenCV", preset.Name);
+            var model = Assert.IsType<UndistortOpenCVModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(1920f, model.FocalLength.X.Value.Value);
+            Assert.Equal(960f, model.OpticalCenter.X.Value.Value);
+            Assert.Equal(540f, model.OpticalCenter.Y.Value.Value);
+            Assert.Equal(0f, model.RadialCoefficients.X.Value.Value);
+            Assert.Equal(0f, model.TangentialCoefficients.X.Value.Value);
+            Assert.Equal(CMiX.Shaders.PixelCenter.Integer, model.PixelCenter.Value);
+        }
+
+        [Fact]
         public void All_ColorMatrix_IsTheIdentityWithClip()
         {
             var colorMatrix = (ColorMatrixModel)ColorMatrixPresets.All().Single(p => p.Name == "ColorMatrix").Model;

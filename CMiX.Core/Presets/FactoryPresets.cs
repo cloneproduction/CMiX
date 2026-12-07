@@ -55,6 +55,7 @@ namespace CMiX.Core.Presets
                 [typeof(MirrorModel)] = MirrorPresets.All(),
                 [typeof(TunnelsModel)] = TunnelsPresets.All(),
                 [typeof(MuffyModel)] = MuffyPresets.All(),
+                [typeof(UndistortOpenCVModel)] = UndistortOpenCVPresets.All(),
             };
         }
 
