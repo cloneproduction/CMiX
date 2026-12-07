@@ -528,6 +528,20 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_ToneMappingDragoModel_GivesOnePreset()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ToneMappingDragoModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("ToneMapping_Logarithmic_Drago", preset.Name);
+            var model = Assert.IsType<ToneMappingDragoModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(1f, model.WhiteLevel.Value.Value);
+            Assert.Equal(0.85f, model.Bias.Value.Value);
+            Assert.Equal(1f, model.Amount.Value.Value);
+        }
+
+        [Fact]
         public void All_UnPremultiply_DividesTheColorByTheSquareRootOfTheAlpha()
         {
             var unPremultiply = (SetAlphaModel)SetAlphaPresets.All().Single(p => p.Name == "UnPremultiply").Model;

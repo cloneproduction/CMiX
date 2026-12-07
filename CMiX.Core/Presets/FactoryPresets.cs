@@ -38,6 +38,7 @@ namespace CMiX.Core.Presets
                 [typeof(ConvertColorSpaceModel)] = ConvertColorSpacePresets.All(),
                 [typeof(ToneMappingModel)] = ToneMappingPresets.All(),
                 [typeof(ToneMappingChannelModel)] = ToneMappingChannelPresets.All(),
+                [typeof(ToneMappingDragoModel)] = ToneMappingDragoPresets.All(),
             };
         }
 
