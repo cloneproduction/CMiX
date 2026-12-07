@@ -176,6 +176,19 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void All_WaveDisplayColorizeAndTriColor_HoldTheColorsOfTheOldNodes()
+        {
+            var presets = GradientMapPresets.All();
+            var waveDisplay = (GradientMapModel)presets.Single(p => p.Name == "Wave Display").Model;
+            var colorize = (GradientMapModel)presets.Single(p => p.Name == "Colorize").Model;
+            var triColor = (GradientMapModel)presets.Single(p => p.Name == "Tri Color").Model;
+
+            Assert.Equal("#FF000000", waveDisplay.Ramp.Value.Stops[0].Color);
+            Assert.Equal("#FFFFFFFF", colorize.Ramp.Value.Stops[1].Color);
+            Assert.Equal("#FFFFFFFF", triColor.Ramp.Value.Stops[1].Color);
+        }
+
+        [Fact]
         public void For_ColorGradingModel_GivesSevenPresetsWithDistinctNames()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ColorGradingModel));

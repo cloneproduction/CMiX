@@ -16,7 +16,7 @@ namespace CMiX.Core.Texturing.Filters
             Factory("Gradient Map", new GradientMapModel()),
             Factory("Wave Display", new GradientMapModel
             {
-                Ramp = RampOf(new RampStop(0f, "#FF101830"), new RampStop(1f, "#FFFFFFFF")),
+                Ramp = RampOf(new RampStop(0f, "#FF000000"), new RampStop(1f, "#FFFFFFFF")),
             }),
             Factory("Colorama", new GradientMapModel
             {
@@ -32,11 +32,11 @@ namespace CMiX.Core.Texturing.Filters
             Factory("Colorize", new GradientMapModel
             {
                 Read = ReadOf(Shaders.Read.Length),
-                Ramp = RampOf(new RampStop(0f, "#FF000000"), new RampStop(0.5f, "#FFFF00FF"), new RampStop(1f, "#FFFFFFFF")),
+                Ramp = RampOf(new RampStop(0f, "#FF000000"), new RampStop(0.5f, "#FFFFFFFF"), new RampStop(1f, "#FFFFFFFF")),
             }),
             Factory("Tri Color", new GradientMapModel
             {
-                Ramp = RampOf(new RampStop(0f, "#FF000000"), new RampStop(0.5f, "#FFFF00FF"), new RampStop(1f, "#FFFFFFFF")),
+                Ramp = RampOf(new RampStop(0f, "#FF000000"), new RampStop(0.5f, "#FFFFFFFF"), new RampStop(1f, "#FFFFFFFF")),
             }),
             Factory("Map Luma", new GradientMapModel()),
             Factory("Map Red", new GradientMapModel { Read = ReadOf(Shaders.Read.Red) }),
