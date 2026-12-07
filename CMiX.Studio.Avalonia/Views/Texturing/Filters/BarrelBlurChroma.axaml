@@ -1,0 +1,33 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.BarrelBlurChroma"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:Name="barrelBlurChroma">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueModulatable
+                Caption="Distort"
+                DataContext="{Binding Distort}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=barrelBlurChroma}" />
+
+            <ui:DragValueInteger
+                Caption="Samples"
+                Maximum="64"
+                Minimum="3"
+                DataContext="{Binding Samples}"
+                Value="{Binding Value}"
+                ResetCommand="{Binding ResetCommand}" />
+
+        </ui:StackPanelPositioned>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>
