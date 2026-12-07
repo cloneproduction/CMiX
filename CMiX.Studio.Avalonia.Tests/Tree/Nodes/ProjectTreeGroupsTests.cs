@@ -389,14 +389,14 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
         }
 
         [Fact]
-        public void GetAddGroups_TheLayersEntry_EnablesTheLayerAndTheComposition()
+        public void GetAddGroups_TheLayersEntry_EnablesTheCompositionAndTheLayer()
         {
             var scene = CreateScene();
 
             var enabled = scene.Tree.GetAddGroups(Scene.LayersOf(scene.CompositionNode))
                 .SelectMany(group => group.Items).Where(item => item.Enabled).Select(item => item.Id).ToList();
 
-            Assert.Equal(new[] { "entry.add-layer", "entry.add-composition" }, enabled);
+            Assert.Equal(new[] { "entry.add-composition", "entry.add-layer" }, enabled);
         }
 
         [Fact]
