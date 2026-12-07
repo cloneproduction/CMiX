@@ -1,0 +1,33 @@
+﻿[Category("Filter.Distortion")]
+[Summary("Unwraps the input around Center: the angle around Center reads x of the input, the distance reads y")]
+[Tags("polar, cartesian, unwrap, circle")]
+shader CMiXPolarToCartesian_TextureFX : CMiXFilterBase, CMiXPolarCoords
+{
+    // The center of the circle in composition heights. 0 is the composition center, and y points up, as the Transform.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Center;
+
+    // Moves the read from the pixel (0) to the polar position (1). 0 gives the exact input.
+    [Default(0.0f)]
+    compose ComputeFloat Amount;
+
+    // The distance from Center that the bottom of the output reads, in composition heights.
+    [Default(0.5f)]
+    compose ComputeFloat Radius;
+
+    // Turns the start of the circle counterclockwise, in cycles. At 0 the left edge of the output reads straight up from Center.
+    [Default(0.0f)]
+    compose ComputeFloat Angle;
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float amount = Amount.Compute();
+        if (amount == 0)
+            return src;
+
+        // x from 0 to 1 is one turn counterclockwise from straight up. y from top to bottom is the distance 0 to Radius.
+        float cycles = cuv.x + Angle.Compute() + 0.25;
+        float2 polar = PositionToUV(FromPolar(float2(cycles, cuv.y * max(Radius.Compute(), 1e-5))) + Center.Compute());
+        return SampleComposition(Texture0, lerp(cuv, polar, amount));
+    }
+};

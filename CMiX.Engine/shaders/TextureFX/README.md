@@ -130,7 +130,7 @@ A source adds `ScreenTile` as the last entry of its inheritance list. `ScreenTil
 
 `Common/CMiXTurn.sdsl` holds `Turn(v, cycles)` and `AngleToDirection(cycles)`: a turn in cycles, counterclockwise with y up.
 
-`Common/CMiXPolarCoords.sdsl` holds `ToPolar(p)` and `FromPolar(polar)`. p is a point in heights, y up, from the center of the polar frame. x of the polar value is the angle in cycles, 0 to 1, counterclockwise from +x. y is the distance in heights. Lens and Motion use it.
+`Common/CMiXPolarCoords.sdsl` holds `ToPolar(p)` and `FromPolar(polar)`. p is a point in heights, y up, from the center of the polar frame. x of the polar value is the angle in cycles, 0 to 1, counterclockwise from +x. y is the distance in heights. Lens, PolarToCartesian and Motion use it.
 
 `Common/CMiXLevelColor.sdsl` holds `LevelContrast(n, contrast, bias)`: the contrast and the bias of a level from 0 to 1, as the noise sources apply them. BubbleNoise, Fbm, Lava, Mandelbrot, Neurons, Noise, Plasma, QuasiCrystal, Voronoi, Voronoise and WhiteNoise use it.
 
@@ -242,6 +242,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXTunnels_TextureFX.sdsl` | G5 unbounded | New. The own file of Tunnels. Kind Square, Cylinder or Fly maps the position around Center, in composition heights, to a place along and around a tunnel, one read, with a fog toward the far end. The input repeats in the position math, so the read clamps. Amount 0 gives the exact input | the whole composition | Single machine: the tunnel reads across the composition |
 | `Filters/CMiXUndistortOpenCV_TextureFX.sdsl` | G5 bounded | New. The own file of Undistort_OpenCV. The camera model of OpenCV in composition texels: the position goes into the normalized camera plane with FocalLength and OpticalCenter, takes the radial and the tangential distortion, and comes back, one read. The coefficients 0 give the exact input | the largest distance between a pixel and its read position, in composition texels: it follows from the calibration. Plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes, while the reach is inside the pad. Transform rotation and scale are single machine |
 | `Filters/CMiXCartesianToPolar_TextureFX.sdsl` | G5 unbounded | New. The own file of CartesianToPolar. The angle around Center, in composition heights, reads x of the input and the distance reads y, with Squeeze, Zoom, Lens and Twirl on the distance, one read. The input repeats in the position math, so the read clamps. Amount 0 gives the exact input | the whole composition | Single machine: the polar read reads across the composition |
+| `Filters/CMiXPolarToCartesian_TextureFX.sdsl` | G5 unbounded | New. The own file of PolarToCartesian, the unwrap. The angle around Center, in composition heights, reads x of the output and the distance reads y, one read. The read clamps to the edge of the input: the repeat sampler of the old node is gone. Amount 0 gives the exact input | the whole composition | Single machine: the polar read reads across the composition |
 | `Filters/CMiXTransformColorChannel_TextureFX.sdsl` | G5 bounded | New. The own file of TransformColorChannel. Four reads, each at a position that its own matrix moves around the composition center, as the Transform of the base: the three components of Space and the alpha, or the black in CMYK. HSV, HSL and CMYK work on the encoded color. The identity matrices give the exact input | the largest translation of the four matrices times R, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes, while the reach is inside the pad. A rotation or a scale in a matrix is single machine, as the Transform rotation and scale |
 | `Filters/CMiXAnaglyph_TextureFX.sdsl` | G5 bounded, Mip | New. The own file of Anaglyph. The depth is a value of the input itself at the mip level Mip. Red reads at the offset `-Shift * (depth - Neutral)` along x, green and blue at the opposite offset, in composition heights: three reads. Shift 0 gives the exact input | `abs(Shift) * max(Neutral, 1 - Neutral) * R.y`, plus `2 ^ Mip`, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes, while the reach is inside the pad, and exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Transform rotation and scale are single machine |
 | `Filters/CMiXMuffy_TextureFX.sdsl` | G5 bounded | New. The own file of Muffy. The read moves along x by a sine of x and along y by a sine of y, in composition heights from the composition center, one read. A read past the edge mirrors back into the input in the position math, so the read clamps. Amount 0 gives the exact input | `abs(Amount) * R.y`, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes, while the reach is inside the pad. Transform rotation and scale are single machine |
@@ -571,6 +572,18 @@ Mode is Normal and Mix is (1, 1, 1, 1). a is R.x / R.y.
 | Twirl | Twirl: the Angle of the old node divided by 2 pi. Radius: the Radius of the old node. Softness 1. Center (a * Center.x, -Center.y) of the old node | The turn keeps the composition aspect: the old node turned in texture units, so a twirl sheared a wide image. The read clamps in place of the mirror sampler |
 | Magnify | Magnify: log2 of the Magnification of the old node on x and on y (1, 1 at its default). Radius: the OuterRadius of the old node. Softness: 1 - InnerRadius / OuterRadius (0.5 at its defaults). Center (a * (Center.x - 0.5), 0.5 - Center.y) of the old node | The lens is a circle in composition heights: the old node measured the distance in texture units, so the lens was an ellipse on a wide image. A smoothstep replaces the cosine of the fade |
 | Rings | Rings: the amplitude, for example 0.01. RingCount 8. Softness 1 | New. A radial ripple around Center. Muffy, a ripple along each axis, is its own file |
+
+### PolarToCartesian
+
+PolarToCartesian unwraps the input around Center, in composition heights: 0 is the composition center and y points up,
+as the Transform. x of the output, 0 to 1, is one turn counterclockwise from straight up. y of the output, top to
+bottom, is the distance 0 to Radius. Angle turns the start of the circle, in cycles. Amount moves the read from the pixel
+to the polar position. At the default, Amount 0, the node gives the exact input. The read clamps at the edge of the
+input. A row names only the pins that it sets. The other pins keep their defaults. a is R.x / R.y.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| PolarToCartesian | Amount: the Interpolation of the old node (1 at its default). Radius 0.5. Center (a * Offset.x, -Offset.y) of the old node | The circle is round in composition heights: the old node read an ellipse that filled the width of a wide image. Offset moves the center of the circle, not the whole read. The read clamps in place of the repeat sampler |
 
 ### Wave
 
