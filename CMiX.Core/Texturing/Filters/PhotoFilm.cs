@@ -6,11 +6,12 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Color)]
-    public class PhotoFilm : TextureFilterBase
+    public partial class PhotoFilm : TextureFilterBase
     {
         public PhotoFilm(PrefabService prefabService,
                          GenericValue<string> colorA,
@@ -37,6 +38,9 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Chroma => Bindables[1];
         public ModulatableValue<float> ChromaGamma => Bindables[2];
         public ModulatableValue<float> Gamma => Bindables[3];
+
+        [ObservableProperty]
+        private bool chromaIsExpanded;
 
         public override IControlModel ToModel()
         {

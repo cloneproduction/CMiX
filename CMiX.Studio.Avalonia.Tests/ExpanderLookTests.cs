@@ -153,7 +153,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal((double)view.FindResource("SpacingMD")!, blendTop - contentBottom, 3);
         }
 
-        public static TheoryData<string> FiltersWithSections => new() { "Blur", "Kuwahara", "Threshold", "GradientMap", "Mosaic", "Wave", "Lens", "CartesianToPolar", "ColorGrading", "Displace", "Kaleidoscope", "Edge", "SetAlpha", "ShiftRGB", "LEDPanel", "Shadow", "Ascii", "Keying", "ToneMapping", "ToneMappingChannel", "ToneMappingDrago", "ToneMappingFilmicU2" };
+        public static TheoryData<string> FiltersWithSections => new() { "Blur", "Kuwahara", "Threshold", "GradientMap", "Mosaic", "Wave", "Lens", "CartesianToPolar", "ColorGrading", "Displace", "Kaleidoscope", "Edge", "SetAlpha", "ShiftRGB", "LEDPanel", "Shadow", "Ascii", "Keying", "ToneMapping", "ToneMappingChannel", "ToneMappingDrago", "ToneMappingFilmicU2", "PhotoFilm" };
 
         private static Control CreateFilterView(string filter) => filter switch
         {
@@ -176,6 +176,7 @@ namespace CMiX.Studio.Avalonia.Tests
             "ToneMappingChannel" => new Views.ToneMappingChannel(),
             "ToneMappingDrago" => new Views.ToneMappingDrago(),
             "ToneMappingFilmicU2" => new Views.ToneMappingFilmicU2(),
+            "PhotoFilm" => new Views.PhotoFilm(),
             "Kaleidoscope" => new Views.Kaleidoscope(),
             "Edge" => new Views.Edge(),
             _ => new Views.Threshold()
@@ -202,6 +203,7 @@ namespace CMiX.Studio.Avalonia.Tests
             "ToneMappingChannel" => typeof(CMiX.Core.Texturing.Filters.ToneMappingChannel),
             "ToneMappingDrago" => typeof(CMiX.Core.Texturing.Filters.ToneMappingDrago),
             "ToneMappingFilmicU2" => typeof(CMiX.Core.Texturing.Filters.ToneMappingFilmicU2),
+            "PhotoFilm" => typeof(CMiX.Core.Texturing.Filters.PhotoFilm),
             "Kaleidoscope" => typeof(CMiX.Core.Texturing.Filters.Kaleidoscope),
             "Edge" => typeof(CMiX.Core.Texturing.Filters.Edge),
             _ => typeof(CMiX.Core.Texturing.Filters.Threshold)
