@@ -719,6 +719,18 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_ColorEncoderLUTZModel_GivesOnePresetWithTheSizeOfTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ColorEncoderLUTZModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("ColorEncoder_LUTZ", preset.Name);
+            var model = Assert.IsType<ColorEncoderLUTZModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(32f, model.Size.Value.Value);
+        }
+
+        [Fact]
         public void All_ColorMatrix_IsTheIdentityWithClip()
         {
             var colorMatrix = (ColorMatrixModel)ColorMatrixPresets.All().Single(p => p.Name == "ColorMatrix").Model;

@@ -49,6 +49,7 @@ namespace CMiX.Core.Presets
                 [typeof(ScanlineModel)] = ScanlinePresets.All(),
                 [typeof(TransformColorChannelModel)] = TransformColorChannelPresets.All(),
                 [typeof(GrainModel)] = GrainPresets.All(),
+                [typeof(ColorEncoderLUTZModel)] = ColorEncoderLUTZPresets.All(),
             };
         }
 
