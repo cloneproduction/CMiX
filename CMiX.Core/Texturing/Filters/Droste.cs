@@ -6,11 +6,12 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Stylize)]
-    public class Droste : TextureFilterBase
+    public partial class Droste : TextureFilterBase
     {
         public Droste(PrefabService prefabService,
                       ModulatableVector2 center,
@@ -37,6 +38,9 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Strands => Bindables[2];
         public ModulatableValue<float> Periodicity => Bindables[3];
         public ModulatableVector2 Phase { get; }
+
+        [ObservableProperty]
+        private bool spiralIsExpanded;
 
         public override IControlModel ToModel()
         {

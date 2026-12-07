@@ -1,0 +1,64 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.Droste"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:Name="droste">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueModulatable
+                Caption="Amount"
+                DataContext="{Binding Amount}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=droste}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Scale"
+                DataContext="{Binding Scale}"
+                Minimum="1"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=droste}" />
+
+            <Modulation:Vector2Modulatable
+                Caption="Center"
+                DataContext="{Binding Center}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=droste}" />
+
+            <Modulation:Vector2Modulatable
+                Caption="Phase"
+                DataContext="{Binding Phase}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=droste}" />
+
+        </ui:StackPanelPositioned>
+
+        <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Spiral"
+            IsExpanded="{Binding SpiralIsExpanded}">
+
+            <ui:StackPanelPositioned>
+
+                <Modulation:DragValueModulatable
+                    Caption="Strands"
+                    DataContext="{Binding Strands}"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=droste}" />
+
+                <Modulation:DragValueModulatable
+                    Caption="Periodicity"
+                    DataContext="{Binding Periodicity}"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=droste}" />
+
+            </ui:StackPanelPositioned>
+
+        </ui:ExpanderIndented>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>
