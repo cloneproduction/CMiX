@@ -312,6 +312,18 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void All_Kaleidoscope_HoldsTheValuesOfTheOldNodeAt16By9()
+        {
+            var model = (KaleidoscopeModel)KaleidoscopePresets.All().Single(p => p.Name == "Kaleidoscope").Model;
+
+            Assert.Equal(5f, model.Iterations.Value.Value);
+            Assert.Equal(0.889f, model.FoldRadius.Value.Value);
+            Assert.Equal(-1.778f, model.CellOffset.X.Value.Value);
+            Assert.Equal(1f, model.CellOffset.Y.Value.Value);
+            Assert.Equal(-3f, model.MapFactors.X.Value.Value);
+        }
+
+        [Fact]
         public void For_EdgeModel_GivesFivePresetsWithDistinctNames()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(EdgeModel));
