@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Ellipse = Avalonia.Controls.Shapes.Ellipse;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -20,7 +21,7 @@ using CMiX.Core.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Settings
 {
-    // The Shortcuts section of the Settings tab.
+    // The Shortcuts view of the Keymap page of Preferences.
     public class SettingsShortcutTests : IDisposable
     {
         private readonly TempFolder temp = TempFolder.PathOnly("shortcuts");
@@ -71,16 +72,17 @@ namespace CMiX.Studio.Avalonia.Tests.Settings
         public void Chord_PressedInABox_ChangesTheTreeBinding()
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
-            TestServiceProviderFactory.ShowChoice(window, PanelChoice.Settings, PanelSidePosition.Right);
-            var expander = window.GetVisualDescendants().OfType<ExpanderIndented>().Single(e => Equals(e.Header, "Shortcuts"));
-            expander.IsExpanded = true;
+            viewModel.MainMenu.Preferences.OpenPageCommand.Execute(PreferencesPage.Keymap);
             TestServiceProviderFactory.Pump();
-            var box = Box(window, "List.Rename");
+            var menu = window.GetVisualDescendants().OfType<Views.Menus.MenuMain>().Single();
+            var flyout = (Flyout)FlyoutBase.GetAttachedFlyout(menu.FindControl<Border>("preferencesHost")!)!;
+            Assert.True(flyout.IsOpen);
+            var box = Box((Control)flyout.Content!, "List.Rename");
             box.Focus();
             TestServiceProviderFactory.Pump();
             Assert.True(box.IsFocused);
 
-            window.KeyPress(Key.R, RawInputModifiers.Control | RawInputModifiers.Shift, PhysicalKey.None, null);
+            TopLevel.GetTopLevel(box)!.KeyPress(Key.R, RawInputModifiers.Control | RawInputModifiers.Shift, PhysicalKey.None, null);
             TestServiceProviderFactory.Pump();
 
             var gesture = new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Shift);

@@ -17,13 +17,6 @@
                 <Settings:PanelRedisAddresses DataContext="{Binding Project.RedisAddressRegistry}" />
             </ui:ExpanderIndented>
 
-            <ui:ExpanderIndented
-                Header="Shortcuts"
-                IsExpanded="{Binding SettingsShortcut.IsSectionOpen, Mode=TwoWay}"
-                ui:BringIntoView.When="{Binding SettingsShortcut.IsSectionOpen}">
-                <Settings:SettingsShortcut DataContext="{Binding SettingsShortcut}" />
-            </ui:ExpanderIndented>
-
         </StackPanel>
     </ScrollViewer>
 

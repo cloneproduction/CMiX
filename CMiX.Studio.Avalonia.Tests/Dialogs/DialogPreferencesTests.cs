@@ -13,6 +13,8 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views.Dialogs;
+using CMiX.Studio.Avalonia.Views.Settings;
+using CMiX.UI.Controls.Texts;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
@@ -190,6 +192,121 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
             TestServiceProviderFactory.Pump();
 
             Assert.False(flyout.IsOpen);
+        }
+
+        // The dialog in a flyout, on the Keymap page.
+        private (Flyout Flyout, DialogPreferences Dialog) ShowKeymapInFlyout()
+        {
+            var (flyout, dialog) = ShowInFlyout();
+            ((Preferences)dialog.DataContext!).Page = PreferencesPage.Keymap;
+            WindowOf(flyout).Settle();
+            return (flyout, dialog);
+        }
+
+        private static Window WindowOf(Flyout flyout) => (Window)TopLevel.GetTopLevel(flyout.Target!)!;
+
+        // The first key box of the page. It is in view without a scroll.
+        private static TextBoxKeyGesture FirstKeyBox(DialogPreferences dialog) =>
+            dialog.GetVisualDescendants().OfType<TextBoxKeyGesture>().First();
+
+        // A left press in the box starts the recording.
+        private static void StartRecording(TextBoxKeyGesture box)
+        {
+            PopupMouse.ClickEntry(box);
+            Assert.True(box.IsFocused);
+        }
+
+        // A left click in the corner of the window, outside the dialog.
+        private static void ClickOutside(Window window)
+        {
+            var point = new Point(10, 10);
+            window.MouseMove(point);
+            window.MouseDown(point, MouseButton.Left);
+            window.MouseUp(point, MouseButton.Left);
+            window.Settle();
+        }
+
+        [AvaloniaFact]
+        public void Show_TheKeymapPage_HasTheShortcutsOfPreferences()
+        {
+            var (preferences, dialog) = Show();
+            preferences.Page = PreferencesPage.Keymap;
+            TestServiceProviderFactory.Pump();
+
+            var view = dialog.GetVisualDescendants().OfType<SettingsShortcut>().Single();
+
+            Assert.Same(preferences.Shortcuts, view.DataContext);
+            Assert.Same(Tabs(dialog)[1], view.FindAncestorOfType<TabControl>()!.SelectedItem);
+        }
+
+        [AvaloniaFact]
+        public void Press_OutsideWhileAKeyRecords_EndsTheRecordingAndKeepsPreferencesOpen()
+        {
+            var (flyout, dialog) = ShowKeymapInFlyout();
+            var box = FirstKeyBox(dialog);
+            StartRecording(box);
+
+            ClickOutside(WindowOf(flyout));
+
+            Assert.False(box.IsFocused);
+            Assert.True(flyout.IsOpen);
+
+            ClickOutside(WindowOf(flyout));
+
+            Assert.False(flyout.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void Escape_AfterARecording_ClosesPreferences()
+        {
+            var (flyout, dialog) = ShowKeymapInFlyout();
+            var box = FirstKeyBox(dialog);
+            StartRecording(box);
+            TopLevel.GetTopLevel(box)!.KeyPress(Key.R, RawInputModifiers.Control | RawInputModifiers.Shift, PhysicalKey.None, null);
+            TestServiceProviderFactory.Pump();
+            Assert.False(box.IsFocused);
+            Assert.Equal(new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Shift), box.Gesture);
+
+            TopLevel.GetTopLevel(box)!.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+            TestServiceProviderFactory.Pump();
+
+            Assert.False(flyout.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void Pick_AnEntryOfTheValueMenuOfAKeyBox_KeepsPreferencesOpen()
+        {
+            var (flyout, dialog) = ShowKeymapInFlyout();
+            var box = FirstKeyBox(dialog);
+            var entry = (ShortcutEntry)box.DataContext!;
+            var original = box.Gesture;
+            entry.Gesture = new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Shift);
+            TestServiceProviderFactory.Pump();
+            var host = TopLevel.GetTopLevel(box)!;
+            var point = box.TranslatePoint(new Point(box.Bounds.Width / 2, box.Bounds.Height / 2), host)!.Value;
+            host.MouseMove(point);
+            host.MouseDown(point, MouseButton.Right);
+            host.MouseUp(point, MouseButton.Right);
+            TestServiceProviderFactory.Pump();
+            var menu = box.ContextMenu!;
+            Assert.True(menu.IsOpen);
+
+            PopupMouse.ClickEntry(menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Reset")));
+
+            Assert.Equal(original, box.Gesture);
+            Assert.False(menu.IsOpen);
+            Assert.True(flyout.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void Click_ResetAll_KeepsPreferencesOpen()
+        {
+            var (flyout, dialog) = ShowKeymapInFlyout();
+            var button = dialog.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "resetAllButton");
+
+            PopupMouse.ClickEntry(button);
+
+            Assert.True(flyout.IsOpen);
         }
     }
 }

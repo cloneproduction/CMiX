@@ -3,8 +3,10 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using CMiX.UI.Controls.Texts;
 using CMiX.UI.Popups.Input;
 
 namespace CMiX.Studio.Avalonia.Views.Dialogs
@@ -16,6 +18,7 @@ namespace CMiX.Studio.Avalonia.Views.Dialogs
         public DialogPreferences()
         {
             InitializeComponent();
+            AddHandler(InputElement.LostFocusEvent, OnKeyBoxLostFocus, RoutingStrategies.Bubble, handledEventsToo: true);
         }
 
         private void OnCloseClick(object? sender, RoutedEventArgs e) => PopupClose.RaisePicked(closeButton);
@@ -25,6 +28,20 @@ namespace CMiX.Studio.Avalonia.Views.Dialogs
         {
             base.OnAttachedToVisualTree(e);
             Dispatcher.UIThread.Post(() => closeButton.Focus());
+        }
+
+        // A key box clears the focus after a recording. The Close button takes the focus back, so Escape still closes.
+        private void OnKeyBoxLostFocus(object? sender, RoutedEventArgs e)
+        {
+            if (e.Source is TextBoxKeyGesture)
+                Dispatcher.UIThread.Post(FocusCloseWhenNothingHasFocus);
+        }
+
+        private void FocusCloseWhenNothingHasFocus()
+        {
+            var focusManager = TopLevel.GetTopLevel(this)?.FocusManager;
+            if (focusManager != null && focusManager.GetFocusedElement() == null)
+                closeButton.Focus();
         }
     }
 }

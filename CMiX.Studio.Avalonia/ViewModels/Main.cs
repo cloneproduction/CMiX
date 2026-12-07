@@ -53,7 +53,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
                 UndoCommand.NotifyCanExecuteChanged();
                 RedoCommand.NotifyCanExecuteChanged();
             };
-            ShowShortcutsCommand = new RelayCommand(ShowShortcuts);
             ProjectTree = projectTree;
             Sync = sync;
             WindowCommands = windowCommands;
@@ -107,28 +106,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
         {
             if (e.PropertyName == nameof(InterfaceState.Areas))
                 OnPropertyChanged(nameof(Areas));
-        }
-
-        // An area shows the settings: the area that shows them already, else the last area. The Shortcuts section opens and comes into view.
-        public IRelayCommand ShowShortcutsCommand { get; }
-
-        private void ShowShortcuts()
-        {
-            ShowChoice(PanelChoice.Settings);
-            SettingsShortcut.IsSectionOpen = true;
-        }
-
-        // An area that shows the choice keeps it. Else the last area in reading order shows it from now on.
-        private void ShowChoice(PanelChoice choice)
-        {
-            var leaves = Areas.Leaves();
-            foreach (var leaf in leaves)
-            {
-                if (PanelChoice.OfAreaKey(leaf.Key) == choice)
-                    return;
-            }
-
-            leaves[leaves.Count - 1].Key = choice.Name;
         }
 
         public AssetManager AssetManager { get; }

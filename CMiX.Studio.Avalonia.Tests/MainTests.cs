@@ -2,66 +2,24 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia.Headless.XUnit;
-using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.UI.Areas;
 using Xunit;
-using CMiX.Core.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The settings show in an area: an area that shows them keeps them, else the last area shows them.
+    // The main view model: the panels of the areas and the shortcut table.
     public class MainTests : IDisposable
     {
         private readonly TestWindows windows = new();
-        private readonly TempFolder temp = TempFolder.Create("mainviewmodel");
 
-        public void Dispose()
-        {
-            windows.Dispose();
-            temp.Dispose();
-        }
-
-        // The interface settings read from and saved to a file in the temp folder.
-        private (Main ViewModel, StudioSettingsFile File) ShowWithSettingsFile(InterfaceSettings saved)
-        {
-            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
-            file.Save(new StudioSettings { Interface = saved });
-            var (_, _, viewModel) = windows.ShowMainWindow(services => services.AddSingleton(_ =>
-            {
-                var state = new InterfaceState(file);
-                state.Load();
-                return state;
-            }));
-            return (viewModel, file);
-        }
-
-        private Main Show(PanelChoice left, PanelChoice right)
-        {
-            var (_, _, viewModel) = windows.ShowMainWindow();
-            TestServiceProviderFactory.ShowChoice(viewModel, left, PanelSidePosition.Left);
-            TestServiceProviderFactory.ShowChoice(viewModel, right, PanelSidePosition.Right);
-            return viewModel;
-        }
+        public void Dispose() => windows.Dispose();
 
         private static PanelChoice LeftOf(Main viewModel) => TestServiceProviderFactory.ChoiceAt(viewModel, PanelSidePosition.Left);
 
         private static PanelChoice RightOf(Main viewModel) => TestServiceProviderFactory.ChoiceAt(viewModel, PanelSidePosition.Right);
-
-        private static PanelChoice ChoiceOf(string name) => PanelChoice.All.Single(choice => choice.Name == name);
-
-        // The panels of the two sides before the command, and after it.
-        public static TheoryData<string, string, string, string> Sides => new()
-        {
-            { "Tree", "Inspector", "Tree", "Settings" },
-            { "Tree", "Tabs", "Tree", "Settings" },
-            { "Settings", "Tree", "Settings", "Tree" },
-            { "Tree", "Settings", "Tree", "Settings" },
-            { "Settings", "Settings", "Settings", "Settings" },
-            { "Assets", "Tree", "Assets", "Settings" },
-        };
 
         [AvaloniaFact]
         public void Panels_ByDefault_AreTheTreeLeftAndTheInspectorRight()
@@ -92,58 +50,6 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Contains(nameof(Main.Areas), raised);
             Assert.Same(areas, viewModel.Areas);
-        }
-
-        [AvaloniaFact]
-        public void ShowShortcutsCommand_TheTreeAndTheInspector_SavesTheSettingsInTheSecondArea()
-        {
-            var (viewModel, file) = ShowWithSettingsFile(new InterfaceSettings());
-
-            viewModel.ShowShortcutsCommand.Execute(null);
-            file.SaveCurrent();
-
-            var sidePanels = file.Load().Interface.Areas!.Second!;
-            Assert.Equal("Tree", sidePanels.First!.Choice);
-            Assert.Equal("Settings", sidePanels.Second!.Choice);
-        }
-
-        [AvaloniaFact]
-        public void ShowShortcutsCommand_FourAreas_ShowsTheSettingsInTheLastArea()
-        {
-            var (_, _, viewModel) = windows.ShowMainWindow();
-            var leaves = viewModel.Areas.Leaves();
-            viewModel.Areas.SplitArea(leaves[1], SplitDirection.Vertical);
-
-            viewModel.ShowShortcutsCommand.Execute(null);
-
-            Assert.Equal(new[] { "Tempo", "Tree", "Tree", "Settings" }, viewModel.Areas.Leaves().Select(leaf => leaf.Key));
-        }
-
-        [AvaloniaFact]
-        public void ShowShortcutsCommand_AnAreaThatShowsTheSettings_KeepsEveryArea()
-        {
-            var (_, _, viewModel) = windows.ShowMainWindow();
-            var leaves = viewModel.Areas.Leaves();
-            var split = viewModel.Areas.SplitArea(leaves[1], SplitDirection.Vertical);
-            ((AreaLeaf)split.Second).Key = PanelChoice.Settings.Name;
-
-            viewModel.ShowShortcutsCommand.Execute(null);
-
-            Assert.Equal(new[] { "Tempo", "Tree", "Settings", "Inspector" }, viewModel.Areas.Leaves().Select(leaf => leaf.Key));
-        }
-
-        [AvaloniaTheory]
-        [MemberData(nameof(Sides))]
-        public void ShowShortcutsCommand_ThePanelsOfTheSides_ShowsTheSettingsAndOpensTheShortcuts(string left, string right, string expectedLeft, string expectedRight)
-        {
-            var viewModel = Show(ChoiceOf(left), ChoiceOf(right));
-
-            viewModel.ShowShortcutsCommand.Execute(null);
-            TestServiceProviderFactory.Pump();
-
-            Assert.Same(ChoiceOf(expectedLeft), LeftOf(viewModel));
-            Assert.Same(ChoiceOf(expectedRight), RightOf(viewModel));
-            Assert.True(viewModel.SettingsShortcut.IsSectionOpen);
         }
     }
 }

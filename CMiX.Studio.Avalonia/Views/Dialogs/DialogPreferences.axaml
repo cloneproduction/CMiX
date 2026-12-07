@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels"
+    xmlns:Settings="clr-namespace:CMiX.Studio.Avalonia.Views.Settings"
     x:DataType="StudioViewModels:Preferences"
     x:CompileBindings="True">
 
@@ -32,7 +33,11 @@
                         </ui:StackPanelSections>
                     </Border>
                 </TabItem>
-                <TabItem Header="Keymap" />
+                <TabItem Header="Keymap">
+                    <Border Padding="{DynamicResource PaddingPanel}">
+                        <Settings:SettingsShortcut DataContext="{Binding Shortcuts}" />
+                    </Border>
+                </TabItem>
                 <TabItem Header="Sync" />
             </TabControl>
 
