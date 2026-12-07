@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preferences</title>
+<!-- Mockup: the Preferences window, CenterOfWindow, from Edit > Preferences. The sections at the left, the content at the right.
+     It links the kit and copies nothing. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../tokens.js"></script>
+<script src="../icons.js"></script>
+<script src="../cmix.js"></script>
+<style>
+    body { margin: 0; }
+    main.cmix { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .prefs { width: 640px; display: flex; flex-direction: column; gap: var(--SpacingSM); }
+    .prefs > .title { height: var(--ControlHeightMD); display: flex; align-items: center; color: var(--ForegroundBrush); font-weight: 500; }
+    .prefs > .body { display: flex; gap: var(--SpacingMD); height: 420px; }
+    .prefs .sections { width: 140px; flex: none; }
+    .prefs .page { flex: 1; min-width: 0; display: none; flex-direction: column; gap: var(--SpacingMD); overflow: auto; }
+    .prefs .page.shown { display: flex; }
+    .prefs .page .TextBox { height: var(--ControlHeightMD); }
+</style>
+</head>
+<body>
+<main class="cmix">
+    <div class="PopupFrame prefs">
+        <div class="title">Preferences</div>
+        <div class="body">
+            <div class="ListBox sections">
+                <div class="ListBoxItemCMiX selected" data-page="interface">Interface</div>
+                <div class="ListBoxItemCMiX" data-page="themes">Themes</div>
+                <div class="ListBoxItemCMiX" data-page="keymap">Keymap</div>
+                <div class="ListBoxItemCMiX" data-page="sync">Sync</div>
+                <div class="ListBoxItemCMiX" data-page="save">Save &amp; Load</div>
+            </div>
+
+            <div class="page shown" id="interface">
+                <button class="ToggleButtonCaptioned checked" data-caption="Show key hints under the tree"></button>
+            </div>
+
+            <div class="page" id="themes">
+                <div class="ExpanderIndented" data-header="Surfaces">
+                    <div class="SelectorColor" data-caption="Background" data-color="#1E1E1E"></div>
+                    <div class="SelectorColor" data-caption="Panel" data-color="#252526"></div>
+                    <div class="SelectorColor" data-caption="Card" data-color="#2D2D30"></div>
+                </div>
+                <div class="ExpanderIndented" data-header="Outlines"></div>
+                <div class="ExpanderIndented" data-header="Texts"></div>
+                <div class="ExpanderIndented" data-header="Accents">
+                    <div class="SelectorColor" data-caption="Primary" data-color="#3D8BFD"></div>
+                </div>
+                <div class="ExpanderIndented" data-header="Slider"></div>
+            </div>
+
+            <div class="page" id="keymap">
+                <div class="SettingsShortcut">
+                    <button class="Button resetAllButton">Reset all</button>
+                    <div class="scopes">
+                        <div class="scope">
+                            <span class="scopeHeader">Tree</span>
+                            <div class="ContentCaptioned" data-caption="Add"><input class="TextBoxKeyGesture" value="Shift+A"></div>
+                            <div class="ContentCaptioned" data-caption="Duplicate"><input class="TextBoxKeyGesture" value="Shift+D"></div>
+                            <div class="ContentCaptioned" data-caption="Rename"><input class="TextBoxKeyGesture" value="F2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="page" id="sync">
+                <div class="TextBoxIP" data-caption="Address" data-ip="127.0.0.1"></div>
+                <div class="ContentCaptioned" data-caption="Port"><input class="TextBox" type="text" value="6379"></div>
+                <div class="ContentCaptioned" data-caption="Database"><input class="TextBox" type="text" value="0"></div>
+                <button class="ToggleButtonCaptioned" data-caption="Use Credential Manager"></button>
+                <div class="ContentCaptioned" data-caption="User"><input class="TextBox" type="text" value=""></div>
+                <div class="ContentCaptioned" data-caption="Password"><input class="TextBox" type="password" value="secret"></div>
+                <div class="ContentCaptioned" data-caption="Key Prefix"><input class="TextBox" type="text" value="cmix"></div>
+                <div class="ContentCaptioned" data-caption="Peer Name"><input class="TextBox" type="text" value="Studio"></div>
+            </div>
+
+            <div class="page" id="save">
+                <div class="ComboBoxPath" data-caption="Crash save folder" data-selected-index="0">
+                    <div class="ComboBoxItem">%LOCALAPPDATA%\CMiX</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<script>
+    document.querySelectorAll('.sections [data-page]').forEach(function (row) {
+        row.addEventListener('click', function () {
+            document.querySelectorAll('.sections [data-page]').forEach(function (r) { r.classList.toggle('selected', r === row); });
+            document.querySelectorAll('.prefs .page').forEach(function (p) { p.classList.toggle('shown', p.id === row.dataset.page); });
+        });
+    });
+</script>
+</body>
+</html>
