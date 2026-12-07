@@ -13,7 +13,12 @@ namespace CMiX.Core.Texturing.Filters
     public class Dither : TextureFilterBase
     {
         public Dither(PrefabService prefabService,
-                      ModulatableValue<float> threshold,
+                      ModulatableValue<float> levels,
+                      ModulatableValue<float> bias,
+                      ModulatableValue<float> dither,
+                      ModulatableValue<float> ditherNoise,
+                      ModulatableVector2 offset,
+                      ModulatableValue<float> softness,
                       Blend blend,
                       Transform2D transform2D,
                       GenericValue<SampleMode> sampleMode,
@@ -21,14 +26,29 @@ namespace CMiX.Core.Texturing.Filters
                       ModulatorHost modulators)
             : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
         {
-            Bindables = new List<ModulatableValue<float>> { threshold };
+            Offset = offset;
+            Bindables = new List<ModulatableValue<float>> { levels, bias, dither, ditherNoise, softness, offset.X, offset.Y };
         }
 
-        public ModulatableValue<float> Threshold => Bindables[0];
+        public ModulatableValue<float> Levels => Bindables[0];
+        public ModulatableValue<float> Bias => Bindables[1];
+        // The pin Dither has the name of the type, so the property carries one more word.
+        public ModulatableValue<float> DitherAmount => Bindables[2];
+        public ModulatableValue<float> DitherNoise => Bindables[3];
+        public ModulatableValue<float> Softness => Bindables[4];
+        public ModulatableVector2 Offset { get; }
 
         public override IControlModel ToModel()
         {
-            var model = new DitherModel { Threshold = (ModulatableValueModel<float>)Threshold.ToModel() };
+            var model = new DitherModel
+            {
+                Levels = (ModulatableValueModel<float>)Levels.ToModel(),
+                Bias = (ModulatableValueModel<float>)Bias.ToModel(),
+                Dither = (ModulatableValueModel<float>)DitherAmount.ToModel(),
+                DitherNoise = (ModulatableValueModel<float>)DitherNoise.ToModel(),
+                Offset = (ModulatableVector2Model)Offset.ToModel(),
+                Softness = (ModulatableValueModel<float>)Softness.ToModel()
+            };
             PopulateBaseModel(model);
             return model;
         }
@@ -37,7 +57,12 @@ namespace CMiX.Core.Texturing.Filters
         {
             var m = (DitherModel)model;
             LoadBaseModel(m);
-            Threshold.FromModel(m.Threshold);
+            Levels.FromModel(m.Levels);
+            Bias.FromModel(m.Bias);
+            DitherAmount.FromModel(m.Dither);
+            DitherNoise.FromModel(m.DitherNoise);
+            Offset.FromModel(m.Offset);
+            Softness.FromModel(m.Softness);
         }
     }
 }
