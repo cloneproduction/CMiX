@@ -31,14 +31,6 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void ShortcutSettings_FromAddCMiXStudio_IsTheSingletonOfTheContainer()
-        {
-            var (provider, _, viewModel) = windows.ShowMainWindow();
-
-            Assert.Same(provider.GetRequiredService<ShortcutTable>(), viewModel.SettingsShortcut);
-        }
-
-        [AvaloniaFact]
         public void Areas_InterfaceStateChanges_RaisesPropertyChanged()
         {
             var (_, _, viewModel) = windows.ShowMainWindow();

@@ -34,7 +34,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
                              ControlRegistry registry,
                              UndoManager undoManager,
                              ShortcutMap shortcuts,
-                             ShortcutTable settingsShortcut,
                              InterfaceState interfaceState,
                              ProjectTree projectTree,
                              ITempoStrip tempo)
@@ -46,7 +45,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
             Shortcuts = shortcuts;
             Interface = interfaceState;
             interfaceState.PropertyChanged += OnInterfacePropertyChanged;
-            SettingsShortcut = settingsShortcut;
             UndoCommand = new RelayCommand(undoManager.Undo, () => undoManager.CanUndo);
             RedoCommand = new RelayCommand(undoManager.Redo, () => undoManager.CanRedo);
             undoManager.Changed += () =>
@@ -87,9 +85,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
 
         // The keyboard shortcuts. The key bindings of the window and of the tree read their gestures here.
         public ShortcutMap Shortcuts { get; }
-
-        // The settings panel edits the shortcuts with this.
-        public ShortcutTable SettingsShortcut { get; }
 
         // The settings panel edits the interface settings with this. The tree uses the same object.
         public InterfaceState Interface { get; }
