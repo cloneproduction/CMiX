@@ -13,15 +13,7 @@
         ui:PopupAnchoring.Place="UnderButton"
         ui:PopupWidth.MatchesButton="True">
 
-        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingIcon}">
-            <TextBlock x:Name="presetName" Text="{Binding PresetName, TargetNullValue='No preset'}" />
-            <Ellipse
-                x:Name="modifiedDot"
-                Width="{DynamicResource IndicatorSize}"
-                Height="{DynamicResource IndicatorSize}"
-                Fill="{DynamicResource AccentBrush}"
-                IsVisible="{Binding IsModified}" />
-        </StackPanel>
+        <TextBlock x:Name="presetName" Text="{Binding DisplayName}" />
 
         <ui:ToggleButtonPopup.PopupContent>
             <StackPanel Spacing="{DynamicResource SpacingItem}">

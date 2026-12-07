@@ -26,11 +26,13 @@ namespace CMiX.Studio.Avalonia.ViewModels
         private readonly Type modelType;
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(DisplayName))]
         private bool isModified;
 
         // Null when the filter was not applied from a preset.
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(CurrentPreset))]
+        [NotifyPropertyChangedFor(nameof(DisplayName))]
         [NotifyCanExecuteChangedFor(nameof(RemovePresetCommand))]
         private string? presetName;
 
@@ -67,6 +69,21 @@ namespace CMiX.Studio.Avalonia.ViewModels
                     return null;
 
                 return Find(PresetName);
+            }
+        }
+
+        // The preset name, with an asterisk when the filter differs from the preset. No preset when there is no name.
+        public string DisplayName
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(PresetName))
+                    return "No preset";
+
+                if (IsModified)
+                    return PresetName + "*";
+
+                return PresetName;
             }
         }
 

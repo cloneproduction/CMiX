@@ -224,7 +224,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.True(screen.Selector.Selection!.IsModified);
-            Assert.True(screen.Selector.GetVisualDescendants().OfType<global::Avalonia.Controls.Shapes.Ellipse>().Single(dot => dot.Name == "modifiedDot").IsVisible);
+            Assert.Equal("Dots*", screen.ShownName);
         }
 
         [AvaloniaFact]
@@ -241,6 +241,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Same(mosaic, screen.Manager.ManagerData.Items[0]);
             Assert.False(screen.Selector.Selection!.IsModified);
+            Assert.Equal("Dots", screen.ShownName);
         }
 
         [AvaloniaFact]
