@@ -25,6 +25,7 @@ namespace CMiX.Core.Presets
                 [typeof(KaleidoscopeModel)] = KaleidoscopePresets.All(),
                 [typeof(EdgeModel)] = EdgePresets.All(),
                 [typeof(ThresholdModel)] = ThresholdPresets.All(),
+                [typeof(BlurModel)] = BlurPresets.All(),
             };
         }
 

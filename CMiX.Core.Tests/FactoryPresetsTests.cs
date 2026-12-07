@@ -282,5 +282,25 @@ namespace CMiX.Core.Tests
             Assert.True(shadows.Blend.IsEnabled.Value);
             Assert.Equal(CMiX.Shaders.BlendMode.Multiply, shadows.Blend.BlendMode.Value);
         }
+
+        [Fact]
+        public void For_BlurModel_GivesSevenPresetsWithDistinctNames()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(BlurModel));
+
+            Assert.Equal(7, presets.Count);
+            Assert.Equal(7, presets.Select(p => p.Name).Distinct().Count());
+            foreach (var preset in presets)
+                Assert.Equal(preset.Name, Assert.IsType<BlurModel>(preset.Model).PresetName);
+        }
+
+        [Fact]
+        public void All_Erode_TakesTheMinPixel()
+        {
+            var erode = (BlurModel)BlurPresets.All().Single(p => p.Name == "Erode").Model;
+
+            Assert.Equal(-1f, erode.Reduce.Value.Value);
+            Assert.Equal(CMiX.Shaders.ReduceBy.Pixel, erode.ReduceBy.Value);
+        }
     }
 }
