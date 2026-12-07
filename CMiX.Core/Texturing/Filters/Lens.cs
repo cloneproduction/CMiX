@@ -6,6 +6,7 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -47,6 +48,15 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> RingCount => Bindables[5];
         public ModulatableValue<float> RingPhase => Bindables[6];
         public ModulatableValue<float> Angle => Bindables[7];
+
+        [ObservableProperty]
+        private bool twirlIsExpanded;
+
+        [ObservableProperty]
+        private bool polarIsExpanded;
+
+        [ObservableProperty]
+        private bool ringsIsExpanded;
 
         public override IControlModel ToModel()
         {

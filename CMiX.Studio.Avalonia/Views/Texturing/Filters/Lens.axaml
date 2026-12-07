@@ -1,0 +1,110 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.Lens"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    x:Name="lens"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400">
+
+  <ui:StackPanelSections>
+
+    <ui:StackPanelPositioned>
+
+      <Modulation:Vector2Modulatable
+          Caption="Center"
+          DataContext="{Binding Center}"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=lens}" />
+
+      <Modulation:DragValueModulatable
+          Caption="Radius"
+          DataContext="{Binding Radius}"
+          Minimum="0"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=lens}" />
+
+      <Modulation:DragValueModulatable
+          Caption="Softness"
+          DataContext="{Binding Softness}"
+          Maximum="1"
+          Minimum="0"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=lens}" />
+
+    </ui:StackPanelPositioned>
+
+    <ui:ExpanderIndented
+        Background="{DynamicResource SurfaceCardBrush}"
+        Header="Twirl"
+        IsExpanded="{Binding TwirlIsExpanded}">
+
+      <ui:StackPanelPositioned>
+
+        <Modulation:DragValueModulatable
+            Caption="Twirl"
+            DataContext="{Binding Twirl}"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=lens}" />
+
+        <Modulation:Vector2Modulatable
+            Caption="Magnify"
+            DataContext="{Binding Magnify}"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=lens}" />
+
+      </ui:StackPanelPositioned>
+
+    </ui:ExpanderIndented>
+
+    <ui:ExpanderIndented
+        Background="{DynamicResource SurfaceCardBrush}"
+        Header="Polar"
+        IsExpanded="{Binding PolarIsExpanded}">
+
+      <ui:StackPanelPositioned>
+
+        <Modulation:DragValueModulatable
+            Caption="Polar"
+            DataContext="{Binding Polar}"
+            Maximum="1"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=lens}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Angle"
+            DataContext="{Binding Angle}"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=lens}" />
+
+      </ui:StackPanelPositioned>
+
+    </ui:ExpanderIndented>
+
+    <ui:ExpanderIndented
+        Background="{DynamicResource SurfaceCardBrush}"
+        Header="Rings"
+        IsExpanded="{Binding RingsIsExpanded}">
+
+      <ui:StackPanelPositioned>
+
+        <Modulation:DragValueModulatable
+            Caption="Rings"
+            DataContext="{Binding Rings}"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=lens}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Ring Count"
+            DataContext="{Binding RingCount}"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=lens}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Ring Phase"
+            DataContext="{Binding RingPhase}"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=lens}" />
+
+      </ui:StackPanelPositioned>
+
+    </ui:ExpanderIndented>
+
+  </ui:StackPanelSections>
+
+</Panels:PanelFilter>

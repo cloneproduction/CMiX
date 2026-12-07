@@ -153,7 +153,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal((double)view.FindResource("SpacingMD")!, blendTop - contentBottom, 3);
         }
 
-        public static TheoryData<string> FiltersWithSections => new() { "Blur", "Threshold", "GradientMap", "Mosaic", "Wave", "ColorGrading", "Displace", "Kaleidoscope", "Edge" };
+        public static TheoryData<string> FiltersWithSections => new() { "Blur", "Threshold", "GradientMap", "Mosaic", "Wave", "Lens", "ColorGrading", "Displace", "Kaleidoscope", "Edge" };
 
         private static Control CreateFilterView(string filter) => filter switch
         {
@@ -161,6 +161,7 @@ namespace CMiX.Studio.Avalonia.Tests
             "GradientMap" => new Views.GradientMap(),
             "Mosaic" => new Views.Mosaic(),
             "Wave" => new Views.Wave(),
+            "Lens" => new Views.Lens(),
             "ColorGrading" => new Views.ColorGrading(),
             "Displace" => new Views.Displace(),
             "Kaleidoscope" => new Views.Kaleidoscope(),
@@ -174,6 +175,7 @@ namespace CMiX.Studio.Avalonia.Tests
             "GradientMap" => typeof(CMiX.Core.Texturing.Filters.GradientMap),
             "Mosaic" => typeof(CMiX.Core.Texturing.Filters.Mosaic),
             "Wave" => typeof(CMiX.Core.Texturing.Filters.Wave),
+            "Lens" => typeof(CMiX.Core.Texturing.Filters.Lens),
             "ColorGrading" => typeof(CMiX.Core.Texturing.Filters.ColorGrading),
             "Displace" => typeof(CMiX.Core.Texturing.Filters.Displace),
             "Kaleidoscope" => typeof(CMiX.Core.Texturing.Filters.Kaleidoscope),
