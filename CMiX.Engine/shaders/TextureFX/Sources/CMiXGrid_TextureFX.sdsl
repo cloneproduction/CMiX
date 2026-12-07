@@ -29,6 +29,7 @@ shader CMiXGrid_TextureFX : CMiXSourceBase, CMiXLatticeCells, CMiXNoiseHash, CMi
     compose ComputeFloat Softness;
 
     // 0 Lines, 1 Dots, 2 Cells.
+    [EnumType("CMiX.Shaders.GridShape, CMiX.Shaders")]
     int Shape = 0;
 
     // The radius of a dot of Dots, as a part of Size.
