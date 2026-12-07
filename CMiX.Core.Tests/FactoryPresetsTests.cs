@@ -507,6 +507,27 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_ToneMappingChannelModel_GivesTwoPresetsWithDistinctNames()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ToneMappingChannelModel));
+
+            Assert.Equal(2, presets.Count);
+            Assert.Equal(2, presets.Select(p => p.Name).Distinct().Count());
+            Assert.Equal("Linear", presets[0].Name);
+            foreach (var preset in presets)
+                Assert.Equal(preset.Name, Assert.IsType<ToneMappingChannelModel>(preset.Model).PresetName);
+        }
+
+        [Fact]
+        public void All_FilmicALU_MapsEachChannelWithTheFilmicCurve()
+        {
+            var filmic = (ToneMappingChannelModel)ToneMappingChannelPresets.All().Single(p => p.Name == "Filmic_ALU").Model;
+
+            Assert.Equal(CMiX.Shaders.ToneMappingChannelCurve.FilmicAlu, filmic.Curve.Value);
+            Assert.Equal(1f, filmic.Amount.Value.Value);
+        }
+
+        [Fact]
         public void All_UnPremultiply_DividesTheColorByTheSquareRootOfTheAlpha()
         {
             var unPremultiply = (SetAlphaModel)SetAlphaPresets.All().Single(p => p.Name == "UnPremultiply").Model;
