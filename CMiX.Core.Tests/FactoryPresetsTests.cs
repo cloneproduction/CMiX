@@ -121,12 +121,29 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void All_DistortSin_HasThreeOctavesAndACrossWave()
+        public void All_DistortSin_HasOneOctaveAndACrossWave()
         {
             var model = (WaveModel)WavePresets.All().Single(p => p.Name == "Distort Sin").Model;
 
-            Assert.Equal(3, model.Octaves.Value);
+            Assert.Equal(1, model.Octaves.Value);
             Assert.Equal(0.04f, model.Amplitude.Y.Value.Value);
+            Assert.Equal(-0.06f, model.Phase.X.Value.Value);
+        }
+
+        [Fact]
+        public void All_TheWaveWarpRows_HoldTheValuesOfTheOldNode()
+        {
+            var presets = WavePresets.All();
+            var sine = (WaveModel)presets.Single(p => p.Name == "Wave Sine").Model;
+            var square = (WaveModel)presets.Single(p => p.Name == "Wave Square").Model;
+            var saw = (WaveModel)presets.Single(p => p.Name == "Wave Saw").Model;
+
+            Assert.Equal(0.178f, sine.Amplitude.X.Value.Value);
+            Assert.Equal(0.788f, sine.Frequency.X.Value.Value);
+            Assert.Equal(-0.315f, sine.Phase.X.Value.Value);
+            Assert.Equal(0.0889f, square.Amplitude.X.Value.Value);
+            Assert.Equal(-0.25f, square.Angle.Value.Value);
+            Assert.Equal(-0.25f, saw.Angle.Value.Value);
         }
 
         [Fact]
