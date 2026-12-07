@@ -153,7 +153,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal((double)view.FindResource("SpacingMD")!, blendTop - contentBottom, 3);
         }
 
-        public static TheoryData<string> FiltersWithSections => new() { "Blur", "Kuwahara", "Threshold", "GradientMap", "Mosaic", "Wave", "Lens", "CartesianToPolar", "ColorGrading", "Displace", "Kaleidoscope", "Edge", "SetAlpha", "ShiftRGB", "LEDPanel", "Shadow", "Ascii", "Keying", "ToneMapping", "ToneMappingChannel" };
+        public static TheoryData<string> FiltersWithSections => new() { "Blur", "Kuwahara", "Threshold", "GradientMap", "Mosaic", "Wave", "Lens", "CartesianToPolar", "ColorGrading", "Displace", "Kaleidoscope", "Edge", "SetAlpha", "ShiftRGB", "LEDPanel", "Shadow", "Ascii", "Keying", "ToneMapping", "ToneMappingChannel", "ToneMappingDrago" };
 
         private static Control CreateFilterView(string filter) => filter switch
         {
@@ -174,6 +174,7 @@ namespace CMiX.Studio.Avalonia.Tests
             "Keying" => new Views.Keying(),
             "ToneMapping" => new Views.ToneMapping(),
             "ToneMappingChannel" => new Views.ToneMappingChannel(),
+            "ToneMappingDrago" => new Views.ToneMappingDrago(),
             "Kaleidoscope" => new Views.Kaleidoscope(),
             "Edge" => new Views.Edge(),
             _ => new Views.Threshold()
@@ -198,6 +199,7 @@ namespace CMiX.Studio.Avalonia.Tests
             "Keying" => typeof(CMiX.Core.Texturing.Filters.Keying),
             "ToneMapping" => typeof(CMiX.Core.Texturing.Filters.ToneMapping),
             "ToneMappingChannel" => typeof(CMiX.Core.Texturing.Filters.ToneMappingChannel),
+            "ToneMappingDrago" => typeof(CMiX.Core.Texturing.Filters.ToneMappingDrago),
             "Kaleidoscope" => typeof(CMiX.Core.Texturing.Filters.Kaleidoscope),
             "Edge" => typeof(CMiX.Core.Texturing.Filters.Edge),
             _ => typeof(CMiX.Core.Texturing.Filters.Threshold)

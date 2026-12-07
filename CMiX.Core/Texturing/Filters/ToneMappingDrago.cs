@@ -6,11 +6,12 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Color)]
-    public class ToneMappingDrago : TextureFilterBase
+    public partial class ToneMappingDrago : TextureFilterBase
     {
         public ToneMappingDrago(PrefabService prefabService,
                                 ModulatableValue<float> exposure,
@@ -39,6 +40,9 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Saturation => Bindables[5];
         public ModulatableValue<float> MaxValue => Bindables[6];
         public ModulatableValue<float> Amount => Bindables[7];
+
+        [ObservableProperty]
+        private bool luminanceIsExpanded;
 
         public override IControlModel ToModel()
         {
