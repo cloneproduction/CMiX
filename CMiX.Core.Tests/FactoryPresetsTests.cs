@@ -878,6 +878,29 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_SpreadModel_GivesThreePresetsWithDistinctNames()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(SpreadModel));
+
+            Assert.Equal(3, presets.Count);
+            Assert.Equal(3, presets.Select(p => p.Name).Distinct().Count());
+            Assert.Equal("CircleSpread", presets[0].Name);
+            foreach (var preset in presets)
+                Assert.Equal(preset.Name, Assert.IsType<SpreadModel>(preset.Model).PresetName);
+        }
+
+        [Fact]
+        public void All_RandomSpread_PutsTheCopiesAtRandomPlaces()
+        {
+            var randomSpread = (SpreadModel)SpreadPresets.All().Single(p => p.Name == "RandomSpread").Model;
+
+            Assert.Equal(1f, randomSpread.Jitter.Value.Value);
+            Assert.Equal(0f, randomSpread.Curve.Value.Value);
+            Assert.Equal(1, randomSpread.Count.Value);
+            Assert.Equal(CMiX.Shaders.BlendMode.Normal, randomSpread.TapBlend.Value);
+        }
+
+        [Fact]
         public void For_AnaglyphModel_GivesOnePresetWithTheRedDepthOfTheOldNodeOnA1080Composition()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(AnaglyphModel));

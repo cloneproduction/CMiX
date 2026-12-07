@@ -60,6 +60,7 @@ namespace CMiX.Core.Presets
                 [typeof(LegoModel)] = LegoPresets.All(),
                 [typeof(CRTModel)] = CRTPresets.All(),
                 [typeof(AnaglyphModel)] = AnaglyphPresets.All(),
+                [typeof(SpreadModel)] = SpreadPresets.All(),
             };
         }
 
