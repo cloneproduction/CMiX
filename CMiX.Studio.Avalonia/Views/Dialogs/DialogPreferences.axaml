@@ -31,6 +31,7 @@
                 x:Name="closeButton"
                 Grid.Row="1"
                 HorizontalAlignment="Right"
+                Click="OnCloseClick"
                 Content="Close" />
 
         </Grid>

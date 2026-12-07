@@ -768,7 +768,8 @@ The rules that the shared parts keep:
 5. A popup opened from a popup is its child: the pointer on the child is near the parent, and a pick closes the chain.
 6. A close gives the focus back to the control that opened the popup.
 7. A pick closes the popup (`PopupClose.RaisePicked`).
-8. The close rules are set per use (`PopupClose.ClosesOnPointerAway`, `PointerAwayDistance`).
+8. The close rules are set per use (`PopupClose.ClosesOnPointerAway`, `PointerAwayDistance`, `ClosesOnClick`).
+   With `ClosesOnClick` false, a click on a button in the popup does not close it, as the Preferences window. A click in a child closes only the child. A pick still closes it.
 9. A button opens its menu on the press (`PopupPressDrag`).
 10. An entry that replaces data (`MenuAnchor.ReplacesData`) is never the anchor entry.
 11. A popup stays where it opens. After the first arrange, the offset of the anchor entry is fixed. A scroll, a filter or a collapsed group moves the entries, not the card. A popup `UnderCursor` keeps its position, and a drag of its title changes it.

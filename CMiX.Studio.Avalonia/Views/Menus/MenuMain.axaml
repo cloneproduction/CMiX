@@ -18,14 +18,15 @@
 
     <Panel>
 
-        <!-- The Preferences window. MenuMain holds the About flyout, so this empty host holds it. A press outside or Escape closes it. -->
+        <!-- The Preferences window. MenuMain holds the About flyout, so this empty host holds it. Close, a press outside or Escape closes it. A click on another button does not. -->
         <Border x:Name="preferencesHost">
             <FlyoutBase.AttachedFlyout>
                 <Flyout
                     FlyoutPresenterTheme="{StaticResource FlyoutPresenterCard}"
                     ui:PopupAnchoring.Place="CenterOfWindow"
                     ui:PopupTitle.Text="Preferences"
-                    ui:PopupClose.ClosesOnPointerAway="False">
+                    ui:PopupClose.ClosesOnPointerAway="False"
+                    ui:PopupClose.ClosesOnClick="False">
                     <Dialogs:DialogPreferences DataContext="{Binding Preferences}" />
                 </Flyout>
             </FlyoutBase.AttachedFlyout>

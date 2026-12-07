@@ -8,6 +8,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
+using CMiX.UI.Popups.Input;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Menus
@@ -118,6 +119,14 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             Assert.Equal(PreferencesPage.Sync, viewModel.MainMenu.Preferences.Page);
             Assert.False(PopupOf(MenuMainEntries.TopItem(window, "Edit")).IsOpen);
             flyout.Hide();
+        }
+
+        [AvaloniaFact]
+        public void Show_TheMainMenu_ThePreferencesKeepOpenOnAClick()
+        {
+            var (window, _) = ShowWithViewModel();
+
+            Assert.False(PopupClose.GetClosesOnClick(PreferencesFlyout(window)));
         }
 
         [AvaloniaFact]

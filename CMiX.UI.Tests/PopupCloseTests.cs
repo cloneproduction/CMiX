@@ -176,6 +176,59 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void Click_OnAButtonOfAPlainPopup_ClosesThePopup()
+        {
+            var screen = Show();
+            Open(screen.Parent);
+
+            screen.Inner.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(screen.Parent.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void Click_OnAButtonWithClosesOnClickFalse_KeepsThePopupOpen()
+        {
+            var screen = Show();
+            PopupClose.SetClosesOnClick(screen.Parent, false);
+            Open(screen.Parent);
+
+            screen.Inner.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(screen.Parent.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void Click_OnAButtonOfAChildOfAParentWithClosesOnClickFalse_ClosesOnlyTheChild()
+        {
+            var screen = Show();
+            PopupClose.SetClosesOnClick(screen.Parent, false);
+            Open(screen.Parent);
+            Open(screen.Child);
+
+            screen.ChildPick.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(screen.Child.IsOpen);
+            Assert.True(screen.Parent.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void Picked_WithClosesOnClickFalse_ClosesThePopup()
+        {
+            var screen = Show();
+            PopupClose.SetClosesOnClick(screen.Parent, false);
+            Open(screen.Parent);
+
+            PopupClose.RaisePicked(screen.Inner);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(screen.Parent.IsOpen);
+        }
+
+        [AvaloniaFact]
         public void Close_TheParent_ClosesTheChild()
         {
             var screen = ShowBothOpen();

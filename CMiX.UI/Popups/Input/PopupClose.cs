@@ -22,6 +22,13 @@ namespace CMiX.UI.Popups.Input
         public static void SetPointerAwayDistance(AvaloniaObject host, double value) => host.SetValue(PointerAwayDistanceProperty, value);
         public static double GetPointerAwayDistance(AvaloniaObject host) => host.GetValue(PointerAwayDistanceProperty);
 
+        // True (the default): a click on a Button or a MenuItem in the popup closes it. False: only a pick, Escape or a press outside closes it.
+        public static readonly AttachedProperty<bool> ClosesOnClickProperty =
+            AvaloniaProperty.RegisterAttached<AvaloniaObject, bool>("ClosesOnClick", typeof(PopupClose), true);
+
+        public static void SetClosesOnClick(AvaloniaObject host, bool value) => host.SetValue(ClosesOnClickProperty, value);
+        public static bool GetClosesOnClick(AvaloniaObject host) => host.GetValue(ClosesOnClickProperty);
+
         // Raised by the content of a popup when the user picks an item, for example Enter in a search list. It closes the popup.
         public static readonly RoutedEvent<RoutedEventArgs> PickedEvent =
             RoutedEvent.Register<RoutedEventArgs>("Picked", RoutingStrategies.Bubble, typeof(PopupClose));

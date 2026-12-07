@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
             return (preferences, dialog);
         }
 
-        // The dialog in a flyout at the middle of a window, as the About screen.
+        // The dialog in a flyout at the middle of a window, with the options of MenuMain.
         private (Flyout Flyout, DialogPreferences Dialog) ShowInFlyout()
         {
             var dialog = new DialogPreferences { DataContext = TestServiceProviderFactory.Create().GetRequiredService<Preferences>() };
@@ -49,6 +49,7 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
             };
             PopupAnchoring.SetPlace(flyout, PopupPlace.CenterOfWindow);
             PopupClose.SetClosesOnPointerAway(flyout, false);
+            PopupClose.SetClosesOnClick(flyout, false);
             var host = new Border();
             FlyoutBase.SetAttachedFlyout(host, flyout);
             windows.Add(new Window { Content = host, Width = 1000, Height = 800 }).Show();
@@ -133,6 +134,21 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
             TestServiceProviderFactory.Pump();
 
             Assert.False(flyout.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void Click_AButtonInAPage_KeepsThePopupOpen()
+        {
+            var (flyout, dialog) = ShowInFlyout();
+            var button = new Button { Content = "Connect" };
+            Tabs(dialog)[0].Content = button;
+            TestServiceProviderFactory.Pump();
+            Assert.Same(dialog, button.FindAncestorOfType<DialogPreferences>());
+
+            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            TestServiceProviderFactory.Pump();
+
+            Assert.True(flyout.IsOpen);
         }
 
         [AvaloniaFact]

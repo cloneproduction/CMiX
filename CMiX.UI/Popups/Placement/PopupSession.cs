@@ -595,13 +595,24 @@ namespace CMiX.UI.Popups.Placement
             private void OnClick(object? sender, RoutedEventArgs e)
             {
                 if (e.Source is Button and not ToggleButton and not RepeatButton)
-                    PostCloseChain();
+                    PostCloseOnClick();
             }
 
             private void OnMenuItemClick(object? sender, RoutedEventArgs e)
             {
                 if (e.Source is MenuItem { HasSubMenu: false, StaysOpenOnClick: false })
-                    PostCloseChain();
+                    PostCloseOnClick();
+            }
+
+            // A click closes the chain up to the first popup that keeps open on a click (PopupClose.ClosesOnClick false).
+            private void PostCloseOnClick()
+            {
+                CloseRules? last = null;
+                for (var rules = this; rules != null && PopupClose.GetClosesOnClick(rules.host); rules = rules.parent)
+                    last = rules;
+
+                if (last != null)
+                    Dispatcher.UIThread.Post(last.Close);
             }
 
             private void OnPicked(object? sender, RoutedEventArgs e) => PostCloseChain();
