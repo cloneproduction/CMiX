@@ -1041,8 +1041,8 @@ namespace CMiX.Core.Tests
             Assert.Equal(0.256f, model.Length.Value.Value);
             Assert.Equal(1.36f, model.Gain.Value.Value);
             Assert.Equal(0.5f, model.Emboss.Value.Value);
-            Assert.Equal("#FF99B3B3", model.TintA.Value);
-            Assert.Equal("#FFFFF2E6", model.TintB.Value);
+            Assert.Equal("#FFCBDADA", model.TintA.Value);
+            Assert.Equal("#FFFFF9F3", model.TintB.Value);
         }
 
         [Fact]
