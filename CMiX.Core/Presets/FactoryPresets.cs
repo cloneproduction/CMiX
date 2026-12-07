@@ -32,6 +32,7 @@ namespace CMiX.Core.Presets
                 [typeof(LEDPanelModel)] = LEDPanelPresets.All(),
                 [typeof(ShadowModel)] = ShadowPresets.All(),
                 [typeof(DitherModel)] = DitherPresets.All(),
+                [typeof(AsciiModel)] = AsciiPresets.All(),
             };
         }
 

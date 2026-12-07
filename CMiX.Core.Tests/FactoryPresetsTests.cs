@@ -405,6 +405,28 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_AsciiModel_GivesThreePresetsWithDistinctNames()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(AsciiModel));
+
+            Assert.Equal(3, presets.Count);
+            Assert.Equal(3, presets.Select(p => p.Name).Distinct().Count());
+            Assert.Equal("ASCII", presets[0].Name);
+            foreach (var preset in presets)
+                Assert.Equal(preset.Name, Assert.IsType<AsciiModel>(preset.Model).PresetName);
+        }
+
+        [Fact]
+        public void All_HalftoneTextured_HasOneGlyphAndSize54()
+        {
+            var halftone = (AsciiModel)AsciiPresets.All().Single(p => p.Name == "Halftone_Textured").Model;
+
+            Assert.Equal(1, halftone.GlyphCount.Value);
+            Assert.Equal(54f, halftone.Size.Value.Value);
+            Assert.Equal(1f, halftone.Response.Value.Value);
+        }
+
+        [Fact]
         public void All_UnPremultiply_DividesTheColorByTheSquareRootOfTheAlpha()
         {
             var unPremultiply = (SetAlphaModel)SetAlphaPresets.All().Single(p => p.Name == "UnPremultiply").Model;
