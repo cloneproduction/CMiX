@@ -210,7 +210,7 @@ Names that collide:
 
 | Class | What it uses |
 |---|---|
-| `MainMenu` | Clean since 2026-11-19: no Avalonia type. It holds only `QuitCommand`. |
+| `MainMenu` | Clean since 2026-11-19: no Avalonia type. It holds `QuitCommand`, `ShowAboutCommand` and `Preferences`. |
 | `WindowCommands` | Takes an Avalonia `Window` as the command parameter and changes its state. |
 | `ShortcutTable`, `ShortcutMap` | Avalonia input types. |
 | `PanelFocusCycle` | Uses `CMiX.Studio.Avalonia.Views` and Avalonia. |

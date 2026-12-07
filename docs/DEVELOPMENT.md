@@ -1327,6 +1327,23 @@ The same file holds an `Interface` object (`InterfaceSettings`, read and written
 `Areas` is the tree of the areas of the main window (see The areas). A save of one key keeps the other keys of the
 file, also the `Redis` object.
 
+### Preferences
+
+Edit > Preferences opens one window in the middle of the main window. It is a `CenterOfWindow` popup, as the About screen.
+
+- What goes in Preferences: a setting of the user or of the machine. It is saved in `studio-settings.json` or in its own
+  file, never in the `.cmix` project.
+- What stays on the main UI: the data of the project, and the live state of a show (the sync status, Push and Pull).
+- The pages and the state that each binds: Interface (`InterfaceState`), Keymap (`ShortcutTable`), Sync (`SyncSetup`).
+  `Preferences` holds these three and the selected `PreferencesPage`. A change applies at once. There is no OK.
+- The rules of the window: the flyout sets `PopupClose.ClosesOnClick` to false, so a button in a page never closes it.
+  The Close button of `DialogPreferences` calls `PopupClose.RaisePicked`. A press outside and Escape close as in any
+  popup. `CenterOfWindow` sets no most width, so the frame keeps its size from `PreferencesWidth` and `PreferencesHeight`.
+- The load rule of the Sync page: `SyncSetup.LoadConnectionOnce` loads the saved values at the first show of the page.
+  The typed values stay when the window closes. Revert (`LoadConnectionCommand`) loads the saved values again.
+- To add a page: add a value to `PreferencesPage`, add a `TabItem` to `DialogPreferences` in the same order, and show a
+  state that `Preferences` holds. Add a test to `DialogPreferencesTests`.
+
 ### The areas
 
 The main window shows a tree of areas, like Blender. The words:
@@ -1342,13 +1359,12 @@ The main window shows a tree of areas, like Blender. The words:
 
 A workspace (a saved tree with a name) is not part of the code yet.
 
-At first the Tree is on the left and the Inspector is on the right. Right click an edge or an area to split, join, swap, close or maximize. Ctrl+Space maximizes the area under the pointer. The Settings and Shortcuts entries of the Edit menu show the settings.
+At first the Tree is on the left and the Inspector is on the right. Right click an edge or an area to split, join, swap, close or maximize. Ctrl+Space maximizes the area under the pointer. Edit > Preferences opens the Preferences window (`Preferences.OpenCommand`). Edit > Shortcuts opens it on the Keymap page (`Preferences.OpenPageCommand`).
 
 Each area shows one `PanelChoice`: `Tree`, `Tabs`, `Assets`, `Inspector` or `Settings` (`PanelChoice.All`). Each
 choice is its own type, and `PanelSide` picks the view with a data template. To add a choice, add a type, add it to
-`All` and add a data template. `ShowSettingsCommand` and `ShowShortcutsCommand` (the Edit menu) keep an area that
-shows the settings. Else the last area in reading order shows them. `ShowShortcutsCommand` also opens the Shortcuts
-section of `TabSettings`.
+`All` and add a data template. The choice Settings has the key `Settings` and the caption Project. It shows the data
+of the project: Output Mappings and Redis Addresses. No menu entry opens it: the user picks it in the area list.
 
 #### The model
 

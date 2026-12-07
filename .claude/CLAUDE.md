@@ -86,6 +86,8 @@ and they win over the first rule of Answers.
   `ValueDragSource.BeginDragHandler`, `ToolTipDefaults.applied`, and the icon keys (`Icons.Register`,
   `StudioIcons.Register`). Each host starts its peer
   with `SyncPeerStartup` (`StartAsStudio`, `StartAsEngineInline`, `StartAsEngineOnQueue`).
+- A setting of the user or of the machine goes into Preferences (DialogPreferences), never into a panel of the main UI.
+  Project data stays in the project.
 - Wire data uses MessagePack through VL.Serialization.MessagePack. Project
   files and hashes use System.Text.Json with ProjectSerializer.Options.
 - Namespaces follow the folder. The views of CMiX.Studio.Avalonia keep the one namespace
