@@ -2,28 +2,90 @@
     x:Class="CMiX.Studio.Avalonia.Views.Ascii"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:TextureSources="clr-namespace:CMiX.Core.Texturing.Sources;assembly=CMiX.Core"
+    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
     x:Name="ascii">
 
     <ui:StackPanelSections>
 
+      <ui:StackPanelPositioned>
+
         <Modulation:DragValueModulatable
-            Caption="Grid Size"
-            DataContext="{Binding GridSize}"
+            Caption="Size"
+            DataContext="{Binding Size}"
+            Minimum="1"
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=ascii}" />
 
-        <Modulation:Vector2Modulatable
-            Caption="Character Size"
+        <ui:ComboBoxCaptioned
+            Caption="Read"
+            ItemsSource="{x:Static Views:EnumValues.Read}"
+            ResetCommand="{Binding Read.ResetCommand}"
+            SelectedItem="{Binding Read.Value}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Response"
+            DataContext="{Binding Response}"
+            Minimum="0"
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=ascii}" />
 
-        <ui:ToggleButtonCaptioned
-            Caption="Grayscale"
-            IsChecked="{Binding Grayscale.Value}"
-            ResetCommand="{Binding Grayscale.ResetCommand}" />
+        <Modulation:DragValueModulatable
+            Caption="Colorize"
+            DataContext="{Binding Colorize}"
+            Maximum="1"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=ascii}" />
+
+        <ui:SelectorColor
+            Caption="Outside"
+            DataContext="{Binding Outside}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Invert"
+            DataContext="{Binding Invert}"
+            Maximum="1"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=ascii}" />
+
+      </ui:StackPanelPositioned>
+
+      <ui:ExpanderIndented
+          Background="{DynamicResource SurfaceCardBrush}"
+          Header="Glyphs"
+          IsExpanded="{Binding GlyphsIsExpanded}">
+
+        <ui:StackPanelPositioned>
+
+          <Lists:SelectorPrefab
+            DataContext="{Binding TextureSelector}"
+            ItemsSource="{Binding ControlRepository.Textures}">
+
+            <Lists:SelectorPrefab.AddContent>
+              <ui:ToggleButtonPopup Content="New Control Texture" ui:PopupAnchoring.Place="UnderCursor" ui:PopupTitle.Text="New Control Texture">
+                <ui:ToggleButtonPopup.PopupContent>
+                  <Panels:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
+                </ui:ToggleButtonPopup.PopupContent>
+              </ui:ToggleButtonPopup>
+            </Lists:SelectorPrefab.AddContent>
+
+          </Lists:SelectorPrefab>
+
+          <ui:DragValueInteger
+            Caption="Glyph Count"
+            Maximum="256"
+            Minimum="1"
+            DataContext="{Binding GlyphCount}"
+            Value="{Binding Value}"
+            ResetCommand="{Binding ResetCommand}" />
+
+        </ui:StackPanelPositioned>
+
+      </ui:ExpanderIndented>
 
     </ui:StackPanelSections>
 
