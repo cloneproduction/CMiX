@@ -3,16 +3,56 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     x:Name="dither">
 
+    <ui:StackPanelSections>
 
-        <Modulation:SliderModulatable
-            Caption="Threshold"
-            DataContext="{Binding Threshold}"
-            Maximum="1"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=dither}" />
+        <ui:StackPanelPositioned>
 
+            <Modulation:DragValueModulatable
+                Caption="Levels"
+                DataContext="{Binding Levels}"
+                Maximum="256"
+                Minimum="1"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=dither}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Bias"
+                DataContext="{Binding Bias}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=dither}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Dither"
+                DataContext="{Binding DitherAmount}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=dither}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Dither Noise"
+                DataContext="{Binding DitherNoise}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=dither}" />
+
+            <Modulation:Vector2Modulatable
+                Caption="Offset"
+                DataContext="{Binding Offset}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=dither}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Softness"
+                DataContext="{Binding Softness}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=dither}" />
+
+        </ui:StackPanelPositioned>
+
+    </ui:StackPanelSections>
 
 </Panels:PanelFilter>
