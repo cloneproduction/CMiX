@@ -9,6 +9,14 @@ namespace CMiX.Studio.Avalonia.ViewModels
 {
     public sealed partial class MainMenu : ObservableObject
     {
+        public MainMenu(Preferences preferences)
+        {
+            Preferences = preferences;
+        }
+
+        // The Edit menu opens the Preferences window with this.
+        public Preferences Preferences { get; }
+
         public event EventHandler? QuitRequested;
 
         // The menu view opens the About screen.

@@ -95,11 +95,11 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void ShowSettingsCommand_TheTreeAndTheInspector_SavesTheSettingsInTheSecondArea()
+        public void ShowShortcutsCommand_TheTreeAndTheInspector_SavesTheSettingsInTheSecondArea()
         {
             var (viewModel, file) = ShowWithSettingsFile(new InterfaceSettings());
 
-            viewModel.ShowSettingsCommand.Execute(null);
+            viewModel.ShowShortcutsCommand.Execute(null);
             file.SaveCurrent();
 
             var sidePanels = file.Load().Interface.Areas!.Second!;
@@ -108,41 +108,28 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void ShowSettingsCommand_FourAreas_ShowsTheSettingsInTheLastArea()
+        public void ShowShortcutsCommand_FourAreas_ShowsTheSettingsInTheLastArea()
         {
             var (_, _, viewModel) = windows.ShowMainWindow();
             var leaves = viewModel.Areas.Leaves();
             viewModel.Areas.SplitArea(leaves[1], SplitDirection.Vertical);
 
-            viewModel.ShowSettingsCommand.Execute(null);
+            viewModel.ShowShortcutsCommand.Execute(null);
 
             Assert.Equal(new[] { "Tempo", "Tree", "Tree", "Settings" }, viewModel.Areas.Leaves().Select(leaf => leaf.Key));
         }
 
         [AvaloniaFact]
-        public void ShowSettingsCommand_AnAreaThatShowsTheSettings_KeepsEveryArea()
+        public void ShowShortcutsCommand_AnAreaThatShowsTheSettings_KeepsEveryArea()
         {
             var (_, _, viewModel) = windows.ShowMainWindow();
             var leaves = viewModel.Areas.Leaves();
             var split = viewModel.Areas.SplitArea(leaves[1], SplitDirection.Vertical);
             ((AreaLeaf)split.Second).Key = PanelChoice.Settings.Name;
 
-            viewModel.ShowSettingsCommand.Execute(null);
+            viewModel.ShowShortcutsCommand.Execute(null);
 
             Assert.Equal(new[] { "Tempo", "Tree", "Settings", "Inspector" }, viewModel.Areas.Leaves().Select(leaf => leaf.Key));
-        }
-
-        [AvaloniaTheory]
-        [MemberData(nameof(Sides))]
-        public void ShowSettingsCommand_ThePanelsOfTheSides_ShowsTheSettingsOnOneSide(string left, string right, string expectedLeft, string expectedRight)
-        {
-            var viewModel = Show(ChoiceOf(left), ChoiceOf(right));
-
-            viewModel.ShowSettingsCommand.Execute(null);
-
-            Assert.Same(ChoiceOf(expectedLeft), LeftOf(viewModel));
-            Assert.Same(ChoiceOf(expectedRight), RightOf(viewModel));
-            Assert.False(viewModel.SettingsShortcut.IsSectionOpen);
         }
 
         [AvaloniaTheory]

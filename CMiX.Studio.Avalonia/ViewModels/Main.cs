@@ -53,7 +53,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
                 UndoCommand.NotifyCanExecuteChanged();
                 RedoCommand.NotifyCanExecuteChanged();
             };
-            ShowSettingsCommand = new RelayCommand(ShowSettings);
             ShowShortcutsCommand = new RelayCommand(ShowShortcuts);
             ProjectTree = projectTree;
             Sync = sync;
@@ -110,13 +109,8 @@ namespace CMiX.Studio.Avalonia.ViewModels
                 OnPropertyChanged(nameof(Areas));
         }
 
-        // An area shows the settings: the area that shows them already, else the last area.
-        public IRelayCommand ShowSettingsCommand { get; }
-
-        // The same as ShowSettingsCommand, and the Shortcuts section opens and comes into view.
+        // An area shows the settings: the area that shows them already, else the last area. The Shortcuts section opens and comes into view.
         public IRelayCommand ShowShortcutsCommand { get; }
-
-        private void ShowSettings() => ShowChoice(PanelChoice.Settings);
 
         private void ShowShortcuts()
         {

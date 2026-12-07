@@ -427,22 +427,25 @@ namespace CMiX.Studio.Avalonia.Tests
             return new Shown { Window = window, Opener = toggle, IsOpen = () => popup.IsOpen };
         }
 
-        // The Edit item of the main menu. A pick of Settings shows the settings on the right side.
+        // The Edit item of the main menu. A pick of Preferences opens the Preferences window.
         private Shown ShowMenuMain()
         {
-            var (_, window, viewModel) = windows.ShowMainWindow();
+            var (_, window, _) = windows.ShowMainWindow();
             window.Settle();
             var edit = MenuMainEntries.TopItem(window, "Edit");
-            var settings = edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "Settings");
+            var preferences = edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "Preferences");
+            var menu = window.GetVisualDescendants().OfType<Views.Menus.MenuMain>().Single();
+            var flyout = FlyoutBase.GetAttachedFlyout(menu.FindControl<Border>("preferencesHost")!)!;
             closes.Add(edit.Close);
+            closes.Add(flyout.Hide);
 
             return new Shown
             {
                 Window = window,
                 Opener = edit,
                 IsOpen = () => edit.IsSubMenuOpen,
-                Entries = () => new Control[] { settings },
-                Picked = () => ReferenceEquals(PanelChoice.Settings, TestServiceProviderFactory.ChoiceAt(viewModel, PanelSidePosition.Right)),
+                Entries = () => new Control[] { preferences },
+                Picked = () => flyout.IsOpen,
             };
         }
 

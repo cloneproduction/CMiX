@@ -89,18 +89,35 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             }
         }
 
-        [AvaloniaFact]
-        public void Click_SettingsInTheEditMenu_ShowsTheSettingsAndClosesTheMenu()
+        private static Flyout PreferencesFlyout(Window window)
         {
-            var (window, viewModel) = ShowWithViewModel();
+            var menu = window.GetVisualDescendants().OfType<Views.Menus.MenuMain>().Single();
+            return Assert.IsType<Flyout>(FlyoutBase.GetAttachedFlyout(menu.FindControl<Border>("preferencesHost")!));
+        }
+
+        private static MenuItem OpenEditEntry(Window window, string header)
+        {
             var edit = MenuMainEntries.TopItem(window, "Edit");
             Click(window, edit);
-            var entry = edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "Settings");
+            return edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == header);
+        }
+
+        [AvaloniaFact]
+        public void Click_PreferencesInTheEditMenu_OpensThePreferencesAndClosesTheMenu()
+        {
+            var (window, viewModel) = ShowWithViewModel();
+            viewModel.MainMenu.Preferences.Page = PreferencesPage.Sync;
+            var entry = OpenEditEntry(window, "Preferences");
 
             ClickEntry(entry);
 
-            Assert.Same(PanelChoice.Settings, TestServiceProviderFactory.ChoiceAt(viewModel, PanelSidePosition.Right));
-            Assert.False(PopupOf(edit).IsOpen);
+            var flyout = PreferencesFlyout(window);
+            Assert.True(flyout.IsOpen);
+            var dialog = Assert.IsType<Views.Dialogs.DialogPreferences>(flyout.Content);
+            Assert.Same(viewModel.MainMenu.Preferences, dialog.DataContext);
+            Assert.Equal(PreferencesPage.Sync, viewModel.MainMenu.Preferences.Page);
+            Assert.False(PopupOf(MenuMainEntries.TopItem(window, "Edit")).IsOpen);
+            flyout.Hide();
         }
 
         [AvaloniaFact]
@@ -122,21 +139,40 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         }
 
         [AvaloniaFact]
-        public void Enter_OnShortcutsInTheEditMenu_ShowsTheShortcutsAndClosesTheMenu()
+        public void Enter_OnShortcutsInTheEditMenu_OpensThePreferencesOnKeymapAndClosesTheMenu()
         {
             var (window, viewModel) = ShowWithViewModel();
-            var edit = MenuMainEntries.TopItem(window, "Edit");
-            Click(window, edit);
-            var entry = edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "Shortcuts");
+            var entry = OpenEditEntry(window, "Shortcuts");
             entry.Focus();
             TestServiceProviderFactory.Pump();
 
             TopLevel.GetTopLevel(entry)!.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
             TestServiceProviderFactory.Pump();
 
-            Assert.Same(PanelChoice.Settings, TestServiceProviderFactory.ChoiceAt(viewModel, PanelSidePosition.Right));
-            Assert.True(viewModel.SettingsShortcut.IsSectionOpen);
-            Assert.False(PopupOf(edit).IsOpen);
+            var flyout = PreferencesFlyout(window);
+            Assert.True(flyout.IsOpen);
+            Assert.Equal(PreferencesPage.Keymap, viewModel.MainMenu.Preferences.Page);
+            Assert.False(PopupOf(MenuMainEntries.TopItem(window, "Edit")).IsOpen);
+            flyout.Hide();
+        }
+
+        [AvaloniaFact]
+        public void Press_OutsideThePreferences_ClosesItAndAboutStillOpens()
+        {
+            var (window, _) = ShowWithViewModel();
+            ClickEntry(OpenEditEntry(window, "Preferences"));
+            var flyout = PreferencesFlyout(window);
+            Assert.True(flyout.IsOpen);
+
+            ClickAt(window, new Point(window.Bounds.Width / 2, window.Bounds.Height - 20));
+            Assert.False(flyout.IsOpen);
+
+            ClickEntry(OpenEditEntry(window, "About CMiX"));
+            var menu = window.GetVisualDescendants().OfType<Views.Menus.MenuMain>().Single();
+            var about = Assert.IsType<Flyout>(FlyoutBase.GetAttachedFlyout(menu));
+            Assert.True(about.IsOpen);
+            Assert.False(flyout.IsOpen);
+            about.Hide();
         }
     }
 }

@@ -56,14 +56,44 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void MenuMain_AboutEntry_HoldsTheShowAboutCommand()
         {
-            var menu = new MainMenu();
+            var menu = TestServiceProviderFactory.Create().GetRequiredService<MainMenu>();
             var view = new Views.Menus.MenuMain { DataContext = menu };
             Show(view);
 
-            var edit = view.GetVisualDescendants().OfType<Menu>().Single().Items.OfType<MenuItem>().Single(item => (string?)item.Header == "Edit");
-            var about = edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "About CMiX");
+            var about = EditEntry(view, "About CMiX");
 
             Assert.Same(menu.ShowAboutCommand, about.Command);
+        }
+
+        private static MenuItem EditEntry(Views.Menus.MenuMain view, string header)
+        {
+            var edit = view.GetVisualDescendants().OfType<Menu>().Single().Items.OfType<MenuItem>().Single(item => (string?)item.Header == "Edit");
+            return edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == header);
+        }
+
+        [AvaloniaFact]
+        public void MenuMain_PreferencesEntry_HoldsTheOpenCommandOfThePreferences()
+        {
+            var menu = TestServiceProviderFactory.Create().GetRequiredService<MainMenu>();
+            var view = new Views.Menus.MenuMain { DataContext = menu };
+            Show(view);
+
+            var preferences = EditEntry(view, "Preferences");
+
+            Assert.Same(menu.Preferences.OpenCommand, preferences.Command);
+        }
+
+        [AvaloniaFact]
+        public void MenuMain_ShortcutsEntry_HoldsTheOpenPageCommandWithTheKeymapPage()
+        {
+            var menu = TestServiceProviderFactory.Create().GetRequiredService<MainMenu>();
+            var view = new Views.Menus.MenuMain { DataContext = menu };
+            Show(view);
+
+            var shortcuts = EditEntry(view, "Shortcuts");
+
+            Assert.Same(menu.Preferences.OpenPageCommand, shortcuts.Command);
+            Assert.Equal(PreferencesPage.Keymap, shortcuts.CommandParameter);
         }
 
         [AvaloniaFact]

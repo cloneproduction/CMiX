@@ -37,8 +37,8 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             ("File", "Quit") => viewModel.MainMenu.QuitCommand,
             ("Edit", "Undo") => viewModel.UndoCommand,
             ("Edit", "Redo") => viewModel.RedoCommand,
-            ("Edit", "Settings") => viewModel.ShowSettingsCommand,
-            ("Edit", "Shortcuts") => viewModel.ShowShortcutsCommand,
+            ("Edit", "Preferences") => viewModel.MainMenu.Preferences.OpenCommand,
+            ("Edit", "Shortcuts") => viewModel.MainMenu.Preferences.OpenPageCommand,
             ("Edit", "About CMiX") => viewModel.MainMenu.ShowAboutCommand,
             _ => throw new ArgumentOutOfRangeException(nameof(entry), $"{top} > {entry}")
         };
@@ -54,7 +54,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         [InlineData("File", "Quit")]
         [InlineData("Edit", "Undo")]
         [InlineData("Edit", "Redo")]
-        [InlineData("Edit", "Settings")]
+        [InlineData("Edit", "Preferences")]
         [InlineData("Edit", "Shortcuts")]
         [InlineData("Edit", "About CMiX")]
         public void Open_AMenuMainEntry_HoldsTheCommandOfItsSource(string top, string entry)
@@ -78,7 +78,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
 
         [AvaloniaTheory]
         [InlineData("File", "New,Open,-,Save,Save As,-,Quit")]
-        [InlineData("Edit", "Undo,Redo,-,Settings,Shortcuts,-,About CMiX")]
+        [InlineData("Edit", "Undo,Redo,-,Preferences,Shortcuts,-,About CMiX")]
         public void Open_ATopItem_ShowsItsEntriesInOrder(string top, string entries)
         {
             var (_, window, _) = windows.ShowMainWindow();
@@ -96,7 +96,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         [InlineData("File", "Quit", "Power")]
         [InlineData("Edit", "Undo", "Undo")]
         [InlineData("Edit", "Redo", "Redo")]
-        [InlineData("Edit", "Settings", "Settings")]
+        [InlineData("Edit", "Preferences", "Settings")]
         [InlineData("Edit", "Shortcuts", "Shortcuts")]
         [InlineData("Edit", "About CMiX", "Info")]
         public void Open_AMenuMainEntry_ShowsItsIcon(string top, string entry, string iconKey)

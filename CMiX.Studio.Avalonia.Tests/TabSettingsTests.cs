@@ -87,17 +87,6 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void ShowSettingsCommand_ByDefault_ShowsTheSettingsOnTheRightWithTheShortcutsClosed()
-        {
-            (_, var window, var viewModel) = windows.ShowMainWindow();
-
-            viewModel.ShowSettingsCommand.Execute(null);
-            TestServiceProviderFactory.Pump();
-
-            Assert.False(ShortcutsOf(window, PanelSidePosition.Right).IsExpanded);
-        }
-
-        [AvaloniaFact]
         public void ShowShortcutsCommand_ByDefault_OpensTheShortcutsOfTheNewSettingsInView()
         {
             (_, var window, var viewModel) = windows.ShowMainWindow();
