@@ -7,11 +7,12 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Blur)]
-    public class Motion : TextureFilterBase
+    public partial class Motion : TextureFilterBase
     {
         public Motion(PrefabService prefabService,
                       ModulatableValue<float> length,
@@ -67,6 +68,12 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Mip => Bindables[6];
         public ModulatableValue<float> Spread => Bindables[7];
         public ModulatableValue<float> Softness => Bindables[8];
+
+        [ObservableProperty]
+        private bool flowIsExpanded;
+
+        [ObservableProperty]
+        private bool fineIsExpanded;
 
         public override IControlModel ToModel()
         {

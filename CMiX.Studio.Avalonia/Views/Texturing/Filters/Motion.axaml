@@ -1,0 +1,130 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.Motion"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:TextureSources="clr-namespace:CMiX.Core.Texturing.Sources;assembly=CMiX.Core"
+    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:Name="motion">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueModulatable
+                Caption="Length"
+                DataContext="{Binding Length}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=motion}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Angle"
+                DataContext="{Binding Angle}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=motion}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Zoom"
+                DataContext="{Binding Zoom}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=motion}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Spin"
+                DataContext="{Binding Spin}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=motion}" />
+
+            <Modulation:Vector2Modulatable
+                Caption="Center"
+                DataContext="{Binding Center}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=motion}" />
+
+        </ui:StackPanelPositioned>
+
+        <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Flow"
+            IsExpanded="{Binding FlowIsExpanded}">
+
+            <ui:StackPanelPositioned>
+
+                <ui:ContentCaptioned Caption="Flow Map">
+                    <Lists:SelectorPrefab
+                        DataContext="{Binding FlowMapSelector}"
+                        ItemsSource="{Binding ControlRepository.Textures}">
+                        <Lists:SelectorPrefab.AddContent>
+                            <ui:ToggleButtonPopup Content="New Control Texture" ui:PopupAnchoring.Place="UnderCursor" ui:PopupTitle.Text="New Control Texture">
+                                <ui:ToggleButtonPopup.PopupContent>
+                                    <Panels:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
+                                </ui:ToggleButtonPopup.PopupContent>
+                            </ui:ToggleButtonPopup>
+                        </Lists:SelectorPrefab.AddContent>
+                    </Lists:SelectorPrefab>
+                </ui:ContentCaptioned>
+
+                <ui:ComboBoxCaptioned
+                    Caption="Flow Space"
+                    ItemsSource="{x:Static Views:EnumValues.TextureSpace}"
+                    ResetCommand="{Binding FlowSpace.ResetCommand}"
+                    SelectedItem="{Binding FlowSpace.Value}" />
+
+                <Modulation:DragValueModulatable
+                    Caption="Flow"
+                    DataContext="{Binding Flow}"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=motion}" />
+
+                <Modulation:DragValueModulatable
+                    Caption="Flow Neutral"
+                    DataContext="{Binding FlowNeutral}"
+                    Maximum="1"
+                    Minimum="0"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=motion}" />
+
+            </ui:StackPanelPositioned>
+
+        </ui:ExpanderIndented>
+
+        <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Fine"
+            IsExpanded="{Binding FineIsExpanded}">
+
+            <ui:StackPanelPositioned>
+
+                <ui:DragValueInteger
+                    Caption="Samples"
+                    Maximum="64"
+                    Minimum="1"
+                    DataContext="{Binding Samples}"
+                    Value="{Binding Value}"
+                    ResetCommand="{Binding ResetCommand}" />
+
+                <Modulation:DragValueModulatable
+                    Caption="Mip"
+                    DataContext="{Binding Mip}"
+                    Minimum="0"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=motion}" />
+
+                <Modulation:DragValueModulatable
+                    Caption="Spread"
+                    DataContext="{Binding Spread}"
+                    Maximum="1"
+                    Minimum="0"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=motion}" />
+
+                <Modulation:DragValueModulatable
+                    Caption="Softness"
+                    DataContext="{Binding Softness}"
+                    Maximum="1"
+                    Minimum="0"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=motion}" />
+
+            </ui:StackPanelPositioned>
+
+        </ui:ExpanderIndented>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>
