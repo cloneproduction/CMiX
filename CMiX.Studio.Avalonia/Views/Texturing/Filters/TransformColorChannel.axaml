@@ -1,0 +1,62 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.TransformColorChannel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:Name="transformColorChannel">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <ui:ComboBoxCaptioned
+                Caption="Space"
+                ItemsSource="{x:Static Views:EnumValues.ColorSpace}"
+                ResetCommand="{Binding Space.ResetCommand}"
+                SelectedItem="{Binding Space.Value}" />
+
+        </ui:StackPanelPositioned>
+
+        <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Transform 0"
+            IsExpanded="{Binding Transform0IsExpanded}">
+
+            <Views:Transform2D DataContext="{Binding Transform0}" />
+
+        </ui:ExpanderIndented>
+
+        <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Transform 1"
+            IsExpanded="{Binding Transform1IsExpanded}">
+
+            <Views:Transform2D DataContext="{Binding Transform1}" />
+
+        </ui:ExpanderIndented>
+
+        <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Transform 2"
+            IsExpanded="{Binding Transform2IsExpanded}">
+
+            <Views:Transform2D DataContext="{Binding Transform2}" />
+
+        </ui:ExpanderIndented>
+
+        <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Transform 3"
+            IsExpanded="{Binding Transform3IsExpanded}">
+
+            <Views:Transform2D DataContext="{Binding Transform3}" />
+
+        </ui:ExpanderIndented>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>
