@@ -271,3 +271,16 @@ A row with no factory preset is a finding. The owner fills the column Live check
 - F5 The preset names of the old Studio filters use spaces (Edge Sobel, Blur No Mips, Wave Sine, Polynomial Weighting) where the README rows use underscores or no space (Edge_Sobel, BlurNoMips, Wave_Warp_Sine, PolynomalWeighting). The new filters use the README names. `PresetCoverageTests` compares the names without spaces, underscores and case. Decision: one convention for the names the user sees.
 - F6 Kuwahara_Anisotropic is outside the package (one of a kind). The README still lists it in the tile table. No preset.
 - F7 The sources (26 rows) wait for phase 6 (D4). Their README rows exist; no Studio side yet.
+
+## Known differences for the live check (7.5)
+
+The uber plan (docs/plans/texturefx-uber-plan.md, section 6.2) names the merges that give a result that is close, not the same.
+Each one has its row above. The owner decides each one with the picture of the live check (7.4).
+
+| Old node | Row above | What differs |
+|---|---|---|
+| Shadows, Midtones, Highlights | `Filters/Shadows_Internal_TextureFX.sdsl`, Midtones, Highlights | The Threshold presets are close to the curve of ColorGradingOperations |
+| Invert HSV, HSL, CMYK modes | `Filters/Invert_Internal_TextureFX.sdsl` (the 16 ColorMatrix rows) | The CMYK of the encoded color, with no clamp of the components to 1e-8 |
+| ConvertColorSpace custom gamma | `Utils/ConvertColorSpace_Internal_TextureFX.sdsl` | The two custom gamma modes keep their own file; the sRGB modes are ConvertColor presets |
+| MapColor 2D lookups | `Filters/MapColor_Internal_TextureFX.sdsl` | GradientMap reads one value; the 2D lookups (Hue and Saturation, Hue and Value, Red Blue) are MapColor2D |
+| Colorize, LumaDots, ThermalPrinter, OldGlass, Hexagonize, Crochet | the Mosaic and GradientMap rows of these names | The merged math is close, not identical |
