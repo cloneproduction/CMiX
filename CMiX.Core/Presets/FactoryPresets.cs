@@ -70,6 +70,7 @@ namespace CMiX.Core.Presets
                 [typeof(ConvolutionModel)] = ConvolutionPresets.All(),
                 [typeof(SharpenModel)] = SharpenPresets.All(),
                 [typeof(NormalMapModel)] = NormalMapPresets.All(),
+                [typeof(EmbossModel)] = EmbossPresets.All(),
             };
         }
 

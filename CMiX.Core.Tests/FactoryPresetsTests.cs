@@ -1085,6 +1085,25 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_EmbossModel_GivesOnePresetWithTheLightOfTheOldNodeOnA1080Composition()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(EmbossModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Emboss", preset.Name);
+            var model = Assert.IsType<EmbossModel>(preset.Model);
+            Assert.Equal("Emboss", model.PresetName);
+            Assert.Equal(CMiX.Shaders.Read.Length, model.HeightRead.Value);
+            Assert.Equal(CMiX.Shaders.TextureSpace.Tile, model.HeightSpace.Value);
+            Assert.Equal(1f, model.Amount.Value.Value);
+            Assert.Equal(0f, model.Colored.Value.Value);
+            Assert.Equal(-1f, model.Direction.Y.Value.Value);
+            Assert.Equal(2.065f, model.Radius.Value.Value);
+            Assert.Equal(2.09f, model.Mip.Value.Value);
+            Assert.Equal(1f, model.Sharpness.Value.Value);
+        }
+
+        [Fact]
         public void For_AnaglyphModel_GivesOnePresetWithTheRedDepthOfTheOldNodeOnA1080Composition()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(AnaglyphModel));
