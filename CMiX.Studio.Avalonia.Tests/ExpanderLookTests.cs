@@ -153,7 +153,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal((double)view.FindResource("SpacingMD")!, blendTop - contentBottom, 3);
         }
 
-        public static TheoryData<string> FiltersWithSections => new() { "Blur", "Kuwahara", "Threshold", "GradientMap", "Mosaic", "Wave", "Lens", "CartesianToPolar", "ColorGrading", "Displace", "Kaleidoscope", "Edge", "SetAlpha", "ShiftRGB", "LEDPanel", "Shadow", "Ascii", "Keying", "ToneMapping", "ToneMappingChannel", "ToneMappingDrago", "ToneMappingFilmicU2", "PhotoFilm", "Lomograph", "SiftHSV", "ColorMatrix", "Scanline", "TransformColorChannel", "Tunnels", "Droste", "CRT", "Spread", "BlurNoise", "Motion", "Convolution" };
+        public static TheoryData<string> FiltersWithSections => new() { "Blur", "Kuwahara", "Threshold", "GradientMap", "Mosaic", "Wave", "Lens", "CartesianToPolar", "ColorGrading", "Displace", "Kaleidoscope", "Edge", "SetAlpha", "ShiftRGB", "LEDPanel", "Shadow", "Ascii", "Keying", "ToneMapping", "ToneMappingChannel", "ToneMappingDrago", "ToneMappingFilmicU2", "PhotoFilm", "Lomograph", "SiftHSV", "ColorMatrix", "Scanline", "TransformColorChannel", "Tunnels", "Droste", "CRT", "Spread", "BlurNoise", "Motion", "Convolution", "Sharpen" };
 
         private static Control CreateFilterView(string filter) => filter switch
         {
@@ -189,6 +189,7 @@ namespace CMiX.Studio.Avalonia.Tests
             "BlurNoise" => new Views.BlurNoise(),
             "Motion" => new Views.Motion(),
             "Convolution" => new Views.Convolution(),
+            "Sharpen" => new Views.Sharpen(),
             "Kaleidoscope" => new Views.Kaleidoscope(),
             "Edge" => new Views.Edge(),
             _ => new Views.Threshold()
@@ -228,6 +229,7 @@ namespace CMiX.Studio.Avalonia.Tests
             "BlurNoise" => typeof(CMiX.Core.Texturing.Filters.BlurNoise),
             "Motion" => typeof(CMiX.Core.Texturing.Filters.Motion),
             "Convolution" => typeof(CMiX.Core.Texturing.Filters.Convolution),
+            "Sharpen" => typeof(CMiX.Core.Texturing.Filters.Sharpen),
             "Kaleidoscope" => typeof(CMiX.Core.Texturing.Filters.Kaleidoscope),
             "Edge" => typeof(CMiX.Core.Texturing.Filters.Edge),
             _ => typeof(CMiX.Core.Texturing.Filters.Threshold)

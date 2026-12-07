@@ -1,0 +1,69 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.Sharpen"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:Name="sharpen">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueModulatable
+                Caption="Amount"
+                DataContext="{Binding Amount}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=sharpen}" />
+
+            <ui:ComboBoxCaptioned
+                Caption="Combine"
+                ItemsSource="{x:Static Views:EnumValues.SharpenCombine}"
+                ResetCommand="{Binding Combine.ResetCommand}"
+                SelectedItem="{Binding Combine.Value}" />
+
+            <ui:DragValueInteger
+                Caption="Levels"
+                Maximum="7"
+                Minimum="1"
+                DataContext="{Binding Levels}"
+                Value="{Binding Value}"
+                ResetCommand="{Binding ResetCommand}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Shape"
+                DataContext="{Binding Shape}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=sharpen}" />
+
+        </ui:StackPanelPositioned>
+
+        <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Fine"
+            IsExpanded="{Binding FineIsExpanded}">
+
+            <ui:StackPanelPositioned>
+
+                <Modulation:DragValueModulatable
+                    Caption="Radius"
+                    DataContext="{Binding Radius}"
+                    Minimum="0"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=sharpen}" />
+
+                <Modulation:DragValueModulatable
+                    Caption="Clip"
+                    DataContext="{Binding Clip}"
+                    Maximum="1"
+                    Minimum="0"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=sharpen}" />
+
+            </ui:StackPanelPositioned>
+
+        </ui:ExpanderIndented>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>
