@@ -39,6 +39,7 @@ The uber shaders have three layers: the enum package, the bases and the mixins.
 | `SharpenCombine` | How Sharpen combines the detail with the input: Add (src + Amount * detail) or Multiply (src * (1 + Amount * detail)). |
 | `ToneMappingCurve` | The curve of Tone Mapping on the luminance: Reinhard, ReinhardModified, Exponential and Logarithmic. |
 | `ToneMappingChannelCurve` | The curve of Tone Mapping Channel on each channel: Linear or FilmicAlu. |
+| `TunnelKind` | The tunnel of Tunnels: Square, Cylinder or Fly (a floor and a ceiling). |
 
 ### The bases
 

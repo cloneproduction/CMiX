@@ -3,7 +3,8 @@
 [Tags("tunnel, cylinder, fly, depth, fog")]
 shader CMiXTunnels_TextureFX : CMiXFilterBase, CMiXTurn
 {
-    // 0 Square, 1 Cylinder, 2 Fly. The branches of TunnelPosition say what each kind reads.
+    // 0 Square, 1 Cylinder, 2 Fly. The cases of TunnelPosition say what each kind reads.
+    [EnumType("CMiX.Shaders.TunnelKind, CMiX.Shaders")]
     int Kind = 0;
 
     // The far end of the tunnel in composition heights. 0 is the composition center, and y points up, as the Transform.
@@ -43,24 +44,28 @@ shader CMiXTunnels_TextureFX : CMiXFilterBase, CMiXTurn
     float3 TunnelPosition(float2 p, float distance)
     {
         float offset = Offset.Compute();
-        if (Kind == 2) // Fly
-        {
-            float y = max(abs(p.y), 1e-6);
-            return float3(0.25 * p.x / y * distance + offset + 0.5, Phase.Compute() + 0.25 / y * distance, y);
-        }
 
         // The input wraps clockwise, as the old node with y down.
         float around = atan2(-p.y, p.x) / Pi + offset;
-        if (Kind == 1) // Cylinder
+        switch (Kind)
         {
-            float r = max(length(p) * (1 - distance), 1e-6);
-            return float3(Phase.Compute() + 0.5 / r, around, r);
+            case 2: // Fly
+            {
+                float y = max(abs(p.y), 1e-6);
+                return float3(0.25 * p.x / y * distance + offset + 0.5, Phase.Compute() + 0.25 / y * distance, y);
+            }
+            case 1: // Cylinder
+            {
+                float r = max(length(p) * (1 - distance), 1e-6);
+                return float3(Phase.Compute() + 0.5 / r, around, r);
+            }
+            default: // Square
+            {
+                float2 q = p * p;
+                float r = max(pow(q.x * q.x * q.x + q.y * q.y * q.y, 1 / (distance * 8)), 1e-6);
+                return float3(Phase.Compute() + 0.5 / r, around, r);
+            }
         }
-
-        // Square
-        float2 q = p * p;
-        float r = max(pow(q.x * q.x * q.x + q.y * q.y * q.y, 1 / (distance * 8)), 1e-6);
-        return float3(Phase.Compute() + 0.5 / r, around, r);
     }
 
     float4 Core(float2 cuv, float4 src)
