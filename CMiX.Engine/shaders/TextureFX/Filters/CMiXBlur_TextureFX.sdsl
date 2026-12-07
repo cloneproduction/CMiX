@@ -4,14 +4,19 @@
 [WantsMips("Texture0")]
 shader CMiXBlur_TextureFX : CMiXFilterBase, CMiXKernelReduce
 {
-    // The radius of the disk in composition texels. With Radius 0 and Mip 0, the node gives the exact input.
+    // The blur in one value, 0 to 1, as the Strength of the old node: it adds 2.6 * 2 ^ lod texels to Radius and
+    // lod - 1 to Mip, with lod = Amount * log2(max R). With Amount, Radius and Mip at 0, the node gives the exact input.
+    [Default(0.0f)]
+    compose ComputeFloat Amount;
+
+    // The radius of the disk in composition texels, added to the radius of Amount.
     [Default(0.0f)]
     compose ComputeFloat Radius;
 
     // The number of taps on the disk, 1 to 64. The first tap is at the center.
-    int Samples = 16;
+    int Samples = 32;
 
-    // The mip level of every read. The level is the same on every machine. The mip chain belongs to the tile.
+    // The mip level of every read, added to the level of Amount. The level is the same on every machine. The mip chain belongs to the tile.
     [Default(0.0f)]
     compose ComputeFloat Mip;
 
@@ -45,8 +50,9 @@ shader CMiXBlur_TextureFX : CMiXFilterBase, CMiXKernelReduce
     // The kernel reduces the alpha with the color, as the old blurs do.
     float4 Core(float2 cuv, float4 src)
     {
-        float radius = max(Radius.Compute(), 0);
-        float mip = max(Mip.Compute(), 0);
+        float lod = saturate(Amount.Compute()) * log2(max(CompositionResolution.x, CompositionResolution.y));
+        float radius = max(Radius.Compute() + 2.6 * exp2(lod) * saturate(lod), 0);
+        float mip = max(Mip.Compute() + lod - 1, 0);
         if (radius == 0 && mip == 0)
             return src;
 

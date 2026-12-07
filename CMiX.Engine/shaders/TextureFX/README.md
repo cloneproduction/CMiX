@@ -615,20 +615,21 @@ the Time of the old node. a is R.x / R.y. k is `lerp(0.5, 45, W)` and k1 is `ler
 
 ### Blur
 
-Samples taps lie on a disk of Radius composition texels: tap i is at the distance `sqrt(i / Samples) * Radius` and at
+Amount is the blur in one value, 0 to 1, as the Strength of the old node: with `lod = Amount * L` it adds
+`2.6 * 2 ^ lod` texels to Radius and `lod - 1` to Mip, so Amount alone gives the look of the old chain. Samples taps lie on a disk of Radius composition texels: tap i is at the distance `sqrt(i / Samples) * Radius` and at
 the angle `i * pi * (3 - sqrt(5))`, a Vogel spiral, so each tap covers the same area. The first tap is at the center.
 Every tap reads the input at the mip level Mip. Reduce -1 gives the min of the taps, 0 the mean, 1 the max; a value
 between is a lerp of the mean and the end. Reduce By Channel takes the min or the max of each channel. Reduce By Pixel
 takes the whole tap with the lowest or the highest Read value: its color and its alpha. The weight of a tap in the mean
 is `lerp(1, (1 - d * d) ^ 2, Softness)`, with d the distance of the tap as a fraction of Radius: 0 is a flat disk, 1 falls
 smoothly to 0 at the edge. The min and the max take no weight. The kernel reduces the alpha with the color, as the old
-blurs do. A blur is an amount of light, so it runs on linear values. With Radius 0 and Mip 0, the node gives the exact
-input. A row names only the pins that it sets. The other pins keep their defaults, Blend Mode is Normal and Mix is
+blurs do. A blur is an amount of light, so it runs on linear values. With Amount, Radius and Mip at 0, the node gives the
+exact input. A row names only the pins that it sets. The other pins keep their defaults, Blend Mode is Normal and Mix is
 (1, 1, 1, 1). S is the Strength of the old node, W its Width, L is `log2(max R)`. A Mip below 0 reads level 0.
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| AddonBlur | Radius `2.6 * 2 ^ (S * L)`. Mip `S * L - 1`. Samples 48 | One node replaces the chain of AddonBlurPass1, 2 and 3: 48 taps fill a disk as wide as the whole chain, and the level comes from the composition, not from the size of the tile |
+| AddonBlur | Amount S. Samples 48 | One node replaces the chain of AddonBlurPass1, 2 and 3: 48 taps fill a disk as wide as the whole chain, and the level comes from the composition, not from the size of the tile |
 | BlurNoMips | Radius `3.1 * 2 ^ (S * L)`. Softness 1. Samples 64 | The taps fill a disk with a smooth weight in place of 9 taps at two distances, and the offset comes from the composition, not from the size of the tile |
 | BlurMips | Mip `S * L` | The level comes from the composition, so every machine reads the same level |
 | BlurMax | Reduce 1. Reduce By Channel. Radius `0.93 * (2 * 2 ^ (W * L) + 2 ^ (0.75 * W * L))`. Mip `W * L - 2`. Samples 32 | One node replaces the three passes, and Radius is the reach of the three passes together, and the max starts at the first tap, not at 0, so a negative value of a float input stays |
