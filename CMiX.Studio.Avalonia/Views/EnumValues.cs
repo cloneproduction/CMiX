@@ -108,6 +108,9 @@ namespace CMiX.Studio.Avalonia.Views
         public static CMiX.Shaders.ReduceBy[] ReduceBy { get; } =
             Enum.GetValues<CMiX.Shaders.ReduceBy>();
 
+        public static CMiX.Shaders.AlphaBlend[] AlphaBlend { get; } =
+            Enum.GetValues<CMiX.Shaders.AlphaBlend>();
+
         public static CMiX.Shaders.KuwaharaWeight[] KuwaharaWeight { get; } =
             Enum.GetValues<CMiX.Shaders.KuwaharaWeight>();
 

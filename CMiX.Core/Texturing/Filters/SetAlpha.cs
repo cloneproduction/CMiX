@@ -7,11 +7,12 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Color)]
-    public class SetAlpha : TextureFilterBase
+    public partial class SetAlpha : TextureFilterBase
     {
         public SetAlpha(PrefabService prefabService,
                         PrefabManager textureSelector,
@@ -53,6 +54,9 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Opacity => Bindables[1];
         public GenericValue<AlphaBlend> AlphaBlend { get; set; }
         public ModulatableValue<float> Premultiply => Bindables[2];
+
+        [ObservableProperty]
+        private bool alphaFromIsExpanded;
 
         public override IControlModel ToModel()
         {

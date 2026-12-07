@@ -119,18 +119,18 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Reset_TheSetAlphaReadCombo_RestoresTheModelDefault()
+        public void Reset_TheSetAlphaAlphaBlendCombo_RestoresTheModelDefault()
         {
             var filter = (SetAlpha)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(SetAlpha));
             var view = new Views.SetAlpha { DataContext = filter };
             Host(view);
-            var original = filter.Read.Value;
-            filter.Read.Value = Enum.GetValues<CMiX.Shaders.Read>().First(v => v != original);
+            var original = filter.AlphaBlend.Value;
+            filter.AlphaBlend.Value = Enum.GetValues<CMiX.Shaders.AlphaBlend>().First(v => v != original);
 
-            var combo = view.GetVisualDescendants().OfType<ComboBoxCaptioned>().Single(c => c.Caption == "Read");
+            var combo = view.GetVisualDescendants().OfType<ComboBoxCaptioned>().Single(c => c.Caption == "Alpha Blend");
             combo.ContextMenu!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")).Command!.Execute(null);
 
-            Assert.Equal(original, filter.Read.Value);
+            Assert.Equal(original, filter.AlphaBlend.Value);
         }
     }
 }

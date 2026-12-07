@@ -2,21 +2,33 @@
     x:Class="CMiX.Studio.Avalonia.Views.SetAlpha"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:TextureSources="clr-namespace:CMiX.Core.Texturing.Sources;assembly=CMiX.Core"
+    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"    
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
     x:Name="setAlpha">
 
     <ui:StackPanelSections>
 
-        <ui:ComboBoxCaptioned
-            Caption="Read"
-            ItemsSource="{x:Static Views:EnumValues.Read}"
-            ResetCommand="{Binding Read.ResetCommand}"
-            SelectedItem="{Binding Read.Value}" />
+      <Lists:SelectorPrefab
+        DataContext="{Binding TextureSelector}"
+        ItemsSource="{Binding ControlRepository.Textures}">
+
+        <Lists:SelectorPrefab.AddContent>
+          <ui:ToggleButtonPopup Content="New Control Texture" ui:PopupAnchoring.Place="UnderCursor" ui:PopupTitle.Text="New Control Texture">
+            <ui:ToggleButtonPopup.PopupContent>
+              <Panels:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
+            </ui:ToggleButtonPopup.PopupContent>
+          </ui:ToggleButtonPopup>
+        </Lists:SelectorPrefab.AddContent>
+
+      </Lists:SelectorPrefab>
+
+      <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
             Caption="Invert"
@@ -24,6 +36,50 @@
             Maximum="1"
             Minimum="0"
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=setAlpha}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Opacity"
+            DataContext="{Binding Opacity}"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=setAlpha}" />
+
+        <ui:ComboBoxCaptioned
+            Caption="Alpha Blend"
+            ItemsSource="{x:Static Views:EnumValues.AlphaBlend}"
+            ResetCommand="{Binding AlphaBlend.ResetCommand}"
+            SelectedItem="{Binding AlphaBlend.Value}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Premultiply"
+            DataContext="{Binding Premultiply}"
+            Maximum="1"
+            Minimum="-1"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=setAlpha}" />
+
+      </ui:StackPanelPositioned>
+
+      <ui:ExpanderIndented
+          Background="{DynamicResource SurfaceCardBrush}"
+          Header="Alpha From"
+          IsExpanded="{Binding AlphaFromIsExpanded}">
+
+        <ui:StackPanelPositioned>
+
+          <ui:ComboBoxCaptioned
+              Caption="Alpha From Space"
+              ItemsSource="{x:Static Views:EnumValues.TextureSpace}"
+              ResetCommand="{Binding AlphaFromSpace.ResetCommand}"
+              SelectedItem="{Binding AlphaFromSpace.Value}" />
+
+          <ui:ComboBoxCaptioned
+              Caption="Read"
+              ItemsSource="{x:Static Views:EnumValues.Read}"
+              ResetCommand="{Binding Read.ResetCommand}"
+              SelectedItem="{Binding Read.Value}" />
+
+        </ui:StackPanelPositioned>
+
+      </ui:ExpanderIndented>
 
     </ui:StackPanelSections>
 
