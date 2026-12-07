@@ -32,6 +32,7 @@ The uber shaders have three layers: the enum package, the bases and the mixins.
 | `ReduceBy` | How Blur takes the min or the max: Channel (each channel) or Pixel (the whole tap with the min or the max Read value). |
 | `KuwaharaWeight` | The weight of a tap in a sector of Kuwahara: Gaussian or Polynomial. |
 | `WaveShaperCurve` | The wave of Color Wave Shaper: Linear, Inverse, Triangle, Sine, Square and Sawtooth. |
+| `LomographKind` | The film curve of Lomograph: Shape1 to Shape5, E6C41, BlackWhite and Sepia. |
 
 ### The bases
 
