@@ -45,6 +45,7 @@ namespace CMiX.Core.Presets
                 [typeof(ColorWaveShaperModel)] = ColorWaveShaperPresets.All(),
                 [typeof(SiftHSVModel)] = SiftHSVPresets.All(),
                 [typeof(ColorMatrixModel)] = ColorMatrixPresets.All(),
+                [typeof(MapColor2DModel)] = MapColor2DPresets.All(),
             };
         }
 

@@ -644,6 +644,23 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_MapColor2DModel_GivesOnePresetWithTheValuesOfTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(MapColor2DModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("MapColor 2D", preset.Name);
+            var model = Assert.IsType<MapColor2DModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(CMiX.Shaders.MapColor2DMode.HueSaturation, model.Mode.Value);
+            Assert.Equal(0f, model.Start.X.Value.Value);
+            Assert.Equal(0f, model.Start.Y.Value.Value);
+            Assert.Equal(1f, model.End.X.Value.Value);
+            Assert.Equal(1f, model.End.Y.Value.Value);
+            Assert.Equal(0f, model.Soften.Value.Value);
+        }
+
+        [Fact]
         public void All_ColorMatrix_IsTheIdentityWithClip()
         {
             var colorMatrix = (ColorMatrixModel)ColorMatrixPresets.All().Single(p => p.Name == "ColorMatrix").Model;
