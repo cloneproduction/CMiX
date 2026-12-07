@@ -16,12 +16,13 @@ using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Presets;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Controls.Presets;
+using CMiX.UI.Controls.Buttons;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The preset selector of a filter card: the name, the list, the apply as one undo step, the modified dot, the save and the remove.
+    // The preset selector of a filter card: the name, the list, the apply as one undo step, the asterisk of a modified preset, the selected entry, the save and the remove.
     public class SelectorPresetTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -95,6 +96,32 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             TopLevel.GetTopLevel(screen.Selector.SaveName)!.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
             TestServiceProviderFactory.Pump();
+        }
+
+        // Opens the dropdown and gives the entry of the preset with the name.
+        private static ContentControl OpenEntryOf(Screen screen, string name)
+        {
+            var selector = screen.Selector;
+            selector.Toggle.Open();
+            screen.Window.Settle();
+            var item = selector.List.Groups!.SelectMany(group => group.Items).Single(entry => entry.Text == name);
+            return (ContentControl)selector.List.EntryOf(item)!;
+        }
+
+        private static ButtonIcon? MinusOf(Control entry) => entry.GetVisualDescendants().OfType<ButtonIcon>().SingleOrDefault();
+
+        // Moves the pointer over the entry, so its minus shows, and clicks the minus. The mouse is the one of the top level of the popup.
+        private static void ClickMinus(Screen screen, string name)
+        {
+            var entry = OpenEntryOf(screen, name);
+            var host = TopLevel.GetTopLevel(entry)!;
+            host.MouseMove(entry.TranslatePoint(new Point(entry.Bounds.Width / 2, entry.Bounds.Height / 2), host)!.Value);
+            screen.Window.Settle();
+            var minus = MinusOf(entry)!;
+            Assert.True(minus.IsEffectivelyVisible);
+
+            PopupMouse.ClickEntry(minus);
+            screen.Window.Settle();
         }
 
         private string FileOf(string name) => Path.Combine(presetsRoot.Path, nameof(MosaicModel), name + ".json");
@@ -300,16 +327,71 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void RemovePreset_OnTheCurrentUserPreset_RemovesTheFileAndShowsNoPreset()
+        public void List_OnTheCurrentPreset_MarksItsEntrySelected()
+        {
+            var screen = Show(typeof(Mosaic));
+            Pick(screen, "Dots");
+
+            var entry = OpenEntryOf(screen, "Dots");
+
+            Assert.Contains("selected", entry.Classes);
+            Assert.DoesNotContain("selected", OpenEntryOf(screen, "Tiles").Classes);
+        }
+
+        [AvaloniaFact]
+        public void List_OnAModifiedPreset_StillMarksItsEntrySelected()
+        {
+            var screen = Show(typeof(Mosaic));
+            Pick(screen, "Dots");
+            var mosaic = (Mosaic)screen.Manager.ManagerData.Items[0];
+            screen.Manager.UndoManager.RecordAsOneStep(mosaic, () => mosaic.Roundness.Value = 0.5f);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal("Dots*", screen.ShownName);
+
+            var entry = OpenEntryOf(screen, "Dots");
+
+            Assert.Contains("selected", entry.Classes);
+        }
+
+        [AvaloniaFact]
+        public void Entries_OfAUserAndAFactoryPreset_OnlyTheUserEntryHoldsTheMinus()
         {
             var screen = Show(typeof(Mosaic));
             screen.Selector.Selection!.SavePresetCommand.Execute("Mine");
             Dispatcher.UIThread.RunJobs();
-            screen.Selector.Toggle.Open();
-            Dispatcher.UIThread.RunJobs();
-            Assert.True(screen.Selector.RemoveEntry.IsEffectivelyEnabled);
 
-            PopupMouse.ClickEntry(screen.Selector.RemoveEntry);
+            var minus = MinusOf(OpenEntryOf(screen, "Mine"));
+
+            Assert.NotNull(minus);
+            Assert.Equal("Sub", minus!.IconKey);
+            Assert.Null(MinusOf(OpenEntryOf(screen, "Dots")));
+        }
+
+        [AvaloniaFact]
+        public void ClickMinus_OfAUserPresetThatIsNotCurrent_RemovesTheFileAndTheEntryAndKeepsTheListOpen()
+        {
+            var screen = Show(typeof(Mosaic));
+            screen.Selector.Selection!.SavePresetCommand.Execute("Mine");
+            Pick(screen, "Dots");
+            Assert.True(File.Exists(FileOf("Mine")));
+
+            ClickMinus(screen, "Mine");
+
+            Assert.False(File.Exists(FileOf("Mine")));
+            Assert.Empty(screen.Files.For(typeof(MosaicModel)));
+            Assert.DoesNotContain(screen.Selector.List.VisibleTexts, text => text == "Mine");
+            Assert.True(screen.Selector.Toggle.IsChecked);
+            Assert.Equal("Dots", screen.ShownName);
+        }
+
+        [AvaloniaFact]
+        public void ClickMinus_OfTheCurrentUserPreset_RemovesTheFileAndShowsNoPreset()
+        {
+            var screen = Show(typeof(Mosaic));
+            screen.Selector.Selection!.SavePresetCommand.Execute("Mine");
+            Dispatcher.UIThread.RunJobs();
+
+            ClickMinus(screen, "Mine");
 
             Assert.Empty(screen.Files.For(typeof(MosaicModel)));
             Assert.False(File.Exists(FileOf("Mine")));
@@ -317,6 +399,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal("No preset", screen.ShownName);
             Assert.Null(screen.Selector.Selection.CurrentPreset);
             Assert.DoesNotContain(Assert.Single(screen.Selector.Selection.Groups).Items, item => item.Text == "Mine");
+            Assert.True(screen.Selector.Toggle.IsChecked);
         }
 
         [AvaloniaFact]
@@ -384,7 +467,6 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var selection = screen.Selector.Selection!;
             Assert.False(selection.CanRemove(selection.CurrentPreset));
-            Assert.False(screen.Selector.RemoveEntry.IsEffectivelyEnabled);
             Assert.False(selection.RemovePresetCommand.CanExecute(selection.CurrentPreset));
             Assert.False(selection.RemovePresetCommand.CanExecute(null));
         }

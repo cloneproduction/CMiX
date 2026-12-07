@@ -15,6 +15,7 @@ using CMiX.Core.Presets;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views.Controls.Layer;
 using CMiX.Studio.Avalonia.Views.Windows;
+using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Controls.Toggles;
@@ -56,8 +57,6 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Presets
 
         internal TextBoxEditable SaveName => saveName;
 
-        internal Button RemoveEntry => removeEntry;
-
         protected override void OnDataContextChanged(EventArgs e)
         {
             base.OnDataContextChanged(e);
@@ -88,6 +87,7 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Presets
                 return;
 
             selection = new PresetSelection(filter, manager, context.FactoryPresets, context.PresetFiles);
+            list.TrailingContent = RemoveButtonOf;
             toggle.DataContext = selection;
             IsVisible = selection.HasPresets;
         }
@@ -134,6 +134,15 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Presets
                 .OfType<ListCardModifier>()
                 .Select(cards => cards.DataContext as PrefabManager)
                 .FirstOrDefault(manager => manager != null && manager.ManagerData.Items.Contains(filter));
+
+        // The button at the end of the entry of a user preset: a click removes the preset. A factory preset gets no button.
+        private Control? RemoveButtonOf(PickerItem item)
+        {
+            if (selection == null || item.Value is not Preset preset || !selection.CanRemove(preset))
+                return null;
+
+            return new ButtonIcon { IconKey = "Sub", Command = selection.RemovePresetCommand, CommandParameter = preset };
+        }
 
         private void OnPicked(object? sender, PickerPickedEventArgs e)
         {

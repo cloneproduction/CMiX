@@ -11,6 +11,7 @@
     <ui:ToggleButtonPopup
         x:Name="toggle"
         ui:PopupAnchoring.Place="UnderButton"
+        ui:PopupClose.ClosesOnClick="False"
         ui:PopupWidth.MatchesButton="True">
 
         <TextBlock x:Name="presetName" Text="{Binding DisplayName}" />
@@ -21,7 +22,9 @@
                     x:Name="list"
                     Collapsible="False"
                     Groups="{Binding Groups}"
-                    ShowsSearch="False" />
+                    SelectedValue="{Binding CurrentPreset}"
+                    ShowsSearch="False"
+                    VisibleEntries="{DynamicResource PresetListVisibleEntries}" />
                 <!-- A click starts the edit of a new name. The code behind saves the preset when the edit commits. -->
                 <ContentControl
                     x:Name="saveEntry"
@@ -29,12 +32,6 @@
                     Theme="{StaticResource EntryWithContent}">
                     <ui:TextBoxEditable x:Name="saveName" />
                 </ContentControl>
-                <Button
-                    x:Name="removeEntry"
-                    Command="{Binding RemovePresetCommand}"
-                    CommandParameter="{Binding CurrentPreset}"
-                    Content="Remove preset"
-                    Theme="{StaticResource ButtonItem}" />
             </StackPanel>
         </ui:ToggleButtonPopup.PopupContent>
 
