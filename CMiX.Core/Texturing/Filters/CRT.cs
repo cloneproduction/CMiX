@@ -6,11 +6,12 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Stylize)]
-    public class CRT : TextureFilterBase
+    public partial class CRT : TextureFilterBase
     {
         public CRT(PrefabService prefabService,
                    ModulatableValue<float> size,
@@ -36,6 +37,9 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> MaskDark => Bindables[3];
         public ModulatableValue<float> MaskLight => Bindables[4];
         public ModulatableVector2 Warp { get; }
+
+        [ObservableProperty]
+        private bool maskIsExpanded;
 
         public override IControlModel ToModel()
         {
