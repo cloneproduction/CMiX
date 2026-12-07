@@ -59,6 +59,7 @@ namespace CMiX.Core.Presets
                 [typeof(DrosteModel)] = DrostePresets.All(),
                 [typeof(LegoModel)] = LegoPresets.All(),
                 [typeof(CRTModel)] = CRTPresets.All(),
+                [typeof(AnaglyphModel)] = AnaglyphPresets.All(),
             };
         }
 

@@ -878,6 +878,21 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_AnaglyphModel_GivesOnePresetWithTheRedDepthOfTheOldNodeOnA1080Composition()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(AnaglyphModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Anaglyph", preset.Name);
+            var model = Assert.IsType<AnaglyphModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(0.00694f, model.Shift.Value.Value);
+            Assert.Equal(0.1f, model.Neutral.Value.Value);
+            Assert.Equal(CMiX.Shaders.Read.Red, model.DepthRead.Value);
+            Assert.Equal(2.09f, model.Mip.Value.Value);
+        }
+
+        [Fact]
         public void All_ColorMatrix_IsTheIdentityWithClip()
         {
             var colorMatrix = (ColorMatrixModel)ColorMatrixPresets.All().Single(p => p.Name == "ColorMatrix").Model;
