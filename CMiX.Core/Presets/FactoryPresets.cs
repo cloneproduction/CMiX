@@ -26,6 +26,7 @@ namespace CMiX.Core.Presets
                 [typeof(EdgeModel)] = EdgePresets.All(),
                 [typeof(ThresholdModel)] = ThresholdPresets.All(),
                 [typeof(BlurModel)] = BlurPresets.All(),
+                [typeof(KuwaharaModel)] = KuwaharaPresets.All(),
             };
         }
 

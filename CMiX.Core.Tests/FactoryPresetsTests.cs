@@ -311,5 +311,25 @@ namespace CMiX.Core.Tests
             Assert.Equal(-1f, erode.Reduce.Value.Value);
             Assert.Equal(CMiX.Shaders.ReduceBy.Pixel, erode.ReduceBy.Value);
         }
+
+        [Fact]
+        public void For_KuwaharaModel_GivesThreePresetsWithDistinctNames()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(KuwaharaModel));
+
+            Assert.Equal(3, presets.Count);
+            Assert.Equal(3, presets.Select(p => p.Name).Distinct().Count());
+            foreach (var preset in presets)
+                Assert.Equal(preset.Name, Assert.IsType<KuwaharaModel>(preset.Model).PresetName);
+        }
+
+        [Fact]
+        public void All_PolynomialWeighting_UsesThePolynomialWeight()
+        {
+            var polynomial = (KuwaharaModel)KuwaharaPresets.All().Single(p => p.Name == "Polynomial Weighting").Model;
+
+            Assert.Equal(CMiX.Shaders.KuwaharaWeight.Polynomial, polynomial.Weight.Value);
+            Assert.Equal(32, polynomial.Samples.Value);
+        }
     }
 }
