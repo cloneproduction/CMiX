@@ -4,6 +4,7 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
+using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
@@ -13,9 +14,13 @@ namespace CMiX.Core.Texturing.Filters
     public class SetAlpha : TextureFilterBase
     {
         public SetAlpha(PrefabService prefabService,
-                        GenericValue<bool> invert,
-                        GenericValue<bool> keepOriginalAlpha,
-                        GenericValue<AlphaChannel> alphaChannel,
+                        PrefabManager textureSelector,
+                        GenericValue<TextureSpace> alphaFromSpace,
+                        GenericValue<Read> read,
+                        ModulatableValue<float> invert,
+                        ModulatableValue<float> opacity,
+                        GenericValue<AlphaBlend> alphaBlend,
+                        ModulatableValue<float> premultiply,
                         Blend blend,
                         Transform2D transform2D,
                         GenericValue<SampleMode> sampleMode,
@@ -23,22 +28,43 @@ namespace CMiX.Core.Texturing.Filters
                         ModulatorHost modulators)
             : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
         {
-            Invert = invert;
-            KeepOriginalAlpha = keepOriginalAlpha;
-            AlphaChannel = alphaChannel;
+            TextureSelector = textureSelector;
+            AlphaFromSpace = alphaFromSpace;
+            Read = read;
+            AlphaBlend = alphaBlend;
+            Bindables = new List<ModulatableValue<float>> { invert, opacity, premultiply };
         }
 
-        public GenericValue<bool> Invert { get; set; }
-        public GenericValue<bool> KeepOriginalAlpha { get; set; }
-        public GenericValue<AlphaChannel> AlphaChannel { get; set; }
+        // The texture the alpha is read from, Input 2 of the node.
+        public PrefabManager TextureSelector { get; set; }
+
+        public override Guid CompositionID
+        {
+            get => base.CompositionID;
+            set
+            {
+                base.CompositionID = value;
+                TextureSelector.CompositionID = value;
+            }
+        }
+        public GenericValue<TextureSpace> AlphaFromSpace { get; set; }
+        public GenericValue<Read> Read { get; set; }
+        public ModulatableValue<float> Invert => Bindables[0];
+        public ModulatableValue<float> Opacity => Bindables[1];
+        public GenericValue<AlphaBlend> AlphaBlend { get; set; }
+        public ModulatableValue<float> Premultiply => Bindables[2];
 
         public override IControlModel ToModel()
         {
             var model = new SetAlphaModel
             {
-                Invert = (GenericValueModel<bool>)Invert.ToModel(),
-                KeepOriginalAlpha = (GenericValueModel<bool>)KeepOriginalAlpha.ToModel(),
-                AlphaChannel = (GenericValueModel<AlphaChannel>)AlphaChannel.ToModel()
+                TextureSelector = (PrefabManagerModel)TextureSelector.ToModel(),
+                AlphaFromSpace = (GenericValueModel<TextureSpace>)AlphaFromSpace.ToModel(),
+                Read = (GenericValueModel<Read>)Read.ToModel(),
+                Invert = (ModulatableValueModel<float>)Invert.ToModel(),
+                Opacity = (ModulatableValueModel<float>)Opacity.ToModel(),
+                AlphaBlend = (GenericValueModel<AlphaBlend>)AlphaBlend.ToModel(),
+                Premultiply = (ModulatableValueModel<float>)Premultiply.ToModel()
             };
             PopulateBaseModel(model);
             return model;
@@ -48,9 +74,21 @@ namespace CMiX.Core.Texturing.Filters
         {
             var m = (SetAlphaModel)model;
             LoadBaseModel(m);
+            AlphaFromSpace.FromModel(m.AlphaFromSpace);
+            Read.FromModel(m.Read);
             Invert.FromModel(m.Invert);
-            KeepOriginalAlpha.FromModel(m.KeepOriginalAlpha);
-            AlphaChannel.FromModel(m.AlphaChannel);
+            Opacity.FromModel(m.Opacity);
+            AlphaBlend.FromModel(m.AlphaBlend);
+            Premultiply.FromModel(m.Premultiply);
+
+            TextureSelector.LoadFrom(m.TextureSelector);
+        }
+
+        // The selector holds the texture that this filter reads the alpha from, so Dispose releases it.
+        public override void Dispose()
+        {
+            base.Dispose();
+            TextureSelector.Dispose();
         }
     }
 }

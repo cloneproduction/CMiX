@@ -3,28 +3,27 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"    
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    d:DesignWidth="400">
+    d:DesignWidth="400"
+    x:Name="setAlpha">
 
     <ui:StackPanelSections>
 
         <ui:ComboBoxCaptioned
-            Caption="Channel"
-            ItemsSource="{x:Static Views:EnumValues.AlphaChannel}"
-            ResetCommand="{Binding AlphaChannel.ResetCommand}"
-            SelectedItem="{Binding AlphaChannel.Value}" />
+            Caption="Read"
+            ItemsSource="{x:Static Views:EnumValues.Read}"
+            ResetCommand="{Binding Read.ResetCommand}"
+            SelectedItem="{Binding Read.Value}" />
 
-        <ui:ToggleButtonCaptioned
+        <Modulation:DragValueModulatable
             Caption="Invert"
-            IsChecked="{Binding Invert.Value}"
-            ResetCommand="{Binding Invert.ResetCommand}" />
-
-        <ui:ToggleButtonCaptioned
-            Caption="Keep Original Alpha"
-            IsChecked="{Binding KeepOriginalAlpha.Value}"
-            ResetCommand="{Binding KeepOriginalAlpha.ResetCommand}" />
+            DataContext="{Binding Invert}"
+            Maximum="1"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=setAlpha}" />
 
     </ui:StackPanelSections>
 

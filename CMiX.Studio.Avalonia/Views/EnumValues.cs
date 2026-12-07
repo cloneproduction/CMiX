@@ -90,9 +90,6 @@ namespace CMiX.Studio.Avalonia.Views
         public static CMiX.Core.Texturing.MaskChannel[] MaskChannel { get; } =
             Enum.GetValues<CMiX.Core.Texturing.MaskChannel>();
 
-        public static CMiX.Core.Texturing.Filters.AlphaChannel[] AlphaChannel { get; } =
-            Enum.GetValues<CMiX.Core.Texturing.Filters.AlphaChannel>();
-
         public static CMiX.Shaders.Read[] Read { get; } =
             Enum.GetValues<CMiX.Shaders.Read>();
 

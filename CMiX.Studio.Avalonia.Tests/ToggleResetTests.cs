@@ -60,18 +60,18 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Reset_TheSetAlphaKeepOriginalAlphaToggle_RestoresTheModelDefault()
+        public void Reset_TheTriColorSingleChannelToggle_RestoresTheModelDefault()
         {
-            var setAlpha = (SetAlpha)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(SetAlpha));
-            var view = new Views.SetAlpha { DataContext = setAlpha };
+            var triColor = (TriColor)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(TriColor));
+            var view = new Views.TriColor { DataContext = triColor };
             Host(view);
-            Assert.True(setAlpha.KeepOriginalAlpha.Value);
-            setAlpha.KeepOriginalAlpha.Value = false;
+            Assert.True(triColor.SingleChannel.Value);
+            triColor.SingleChannel.Value = false;
 
-            var toggle = view.GetVisualDescendants().OfType<ToggleButtonCaptioned>().Single(t => t.Caption == "Keep Original Alpha");
+            var toggle = view.GetVisualDescendants().OfType<ToggleButtonCaptioned>().Single(t => t.Caption == "Single Channel");
             toggle.ContextMenu!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")).Command!.Execute(null);
 
-            Assert.True(setAlpha.KeepOriginalAlpha.Value);
+            Assert.True(triColor.SingleChannel.Value);
         }
 
         [AvaloniaFact]
