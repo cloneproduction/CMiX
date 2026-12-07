@@ -731,6 +731,21 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_BackgroundSubtractionModel_GivesOnePresetWithTheValuesOfTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(BackgroundSubtractionModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("BackgroundSubtraction", preset.Name);
+            var model = Assert.IsType<BackgroundSubtractionModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(CMiX.Shaders.TextureSpace.Tile, model.BackgroundSpace.Value);
+            Assert.Equal(0.05f, model.Threshold.Value.Value);
+            Assert.Equal(0.05f, model.Softness.Value.Value);
+            Assert.Equal(0f, model.Invert.Value.Value);
+        }
+
+        [Fact]
         public void All_ColorMatrix_IsTheIdentityWithClip()
         {
             var colorMatrix = (ColorMatrixModel)ColorMatrixPresets.All().Single(p => p.Name == "ColorMatrix").Model;
