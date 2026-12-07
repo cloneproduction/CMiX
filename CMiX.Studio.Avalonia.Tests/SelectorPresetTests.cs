@@ -110,12 +110,12 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Selector_OnAMosaic_ShowsNoPresetAndTheTwoGroups()
+        public void Selector_OnANewMosaic_ShowsTilesAndTheFactoryGroup()
         {
             var screen = Show(typeof(Mosaic));
 
             Assert.True(screen.Selector.IsVisible);
-            Assert.Equal("No preset", screen.ShownName);
+            Assert.Equal("Tiles", screen.ShownName);
             var group = Assert.Single(screen.Selector.Selection!.Groups);
             Assert.Equal("Factory", group.Header);
             Assert.Equal(18, group.Items.Count);
@@ -222,7 +222,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(screen.Selector.Toggle.IsChecked);
             Assert.True(screen.Selector.SaveName.IsEditing);
             Assert.Equal("Dots", screen.Selector.SaveName.Text);
-            Assert.Equal("No preset", screen.ShownName);
+            Assert.Equal("Tiles", screen.ShownName);
         }
 
         [AvaloniaFact]
@@ -241,7 +241,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.False(box.IsEditing);
             Assert.Equal("Save preset", box.Text);
             Assert.Empty(screen.Files.For(typeof(MosaicModel)));
-            Assert.Equal("No preset", screen.ShownName);
+            Assert.Equal("Tiles", screen.ShownName);
             var menus = box.GetVisualAncestors().Concat(screen.Selector.GetVisualAncestors())
                 .OfType<Control>().Select(control => control.ContextMenu).Where(menu => menu != null);
             Assert.DoesNotContain(menus, menu => menu!.IsOpen);

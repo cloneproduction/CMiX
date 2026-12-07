@@ -58,6 +58,18 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void ResetItem_OfAMosaicWithAnotherPreset_ShowsTiles()
+        {
+            var manager = FilterListWithAMosaic(TestServiceProviderFactory.Create());
+            var control = manager.ManagerData.Items[0];
+            manager.ReplaceItem(control, ApplyPresetRules.ModelFor(control, Dots));
+
+            manager.ResetItem(manager.ManagerData.Items[0]);
+
+            Assert.Equal("Tiles", Assert.IsType<Mosaic>(manager.ManagerData.Items[0]).PresetName);
+        }
+
+        [Fact]
         public void ModelFor_OfAPreset_KeepsTheNameTheVisibilityAndTheSoloOfTheFilter()
         {
             var manager = FilterListWithAMosaic(TestServiceProviderFactory.Create());

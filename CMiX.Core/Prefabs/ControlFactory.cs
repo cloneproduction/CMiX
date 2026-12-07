@@ -4,6 +4,8 @@
 using System.ComponentModel;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modifiers;
+using CMiX.Core.Presets;
+using CMiX.Core.Texturing.Filters;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CMiX.Core.Prefabs
@@ -13,15 +15,18 @@ namespace CMiX.Core.Prefabs
         private readonly IServiceProvider _serviceProvider;
         private readonly ControlRegistry _registry;
         private readonly ControlRepository _controlRepository;
+        private readonly FactoryPresets _factoryPresets;
 
         public ControlFactory(
             ControlRegistry registry,
             ControlRepository controlRepository,
+            FactoryPresets factoryPresets,
             IServiceProvider services)
         {
             _serviceProvider = services;
             _registry = registry;
             _controlRepository = controlRepository;
+            _factoryPresets = factoryPresets;
             _tracker = new CollectionTracker<IPrefab>(controlRepository.Controls, Track, Untrack);
             _tracker.Start();
         }
@@ -81,6 +86,11 @@ namespace CMiX.Core.Prefabs
             var modelType = viewModelType.Assembly.GetType(modelTypeName)
                             ?? throw new InvalidOperationException($"No model type found for {viewModelType.Name}");
             var controlModel = (IControlModel)Activator.CreateInstance(modelType)!;
+
+            // A new filter shows its first factory preset, which holds the defaults of its model.
+            if (controlModel is ITextureFilterModel filterModel)
+                filterModel.PresetName = _factoryPresets.For(modelType).FirstOrDefault()?.Name;
+
             return Create(controlModel);
         }
 
