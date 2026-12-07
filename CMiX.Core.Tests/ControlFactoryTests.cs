@@ -40,6 +40,7 @@ namespace CMiX.Core.Tests
         [InlineData(typeof(DisplaceModel))]
         [InlineData(typeof(KaleidoscopeModel))]
         [InlineData(typeof(EdgeModel))]
+        [InlineData(typeof(LensModel))]
         public void Create_EveryTypeWithPresets_EqualsTheFirstPreset(Type modelType)
         {
             var provider = TestServiceProviderFactory.Create();

@@ -11,17 +11,14 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("Twirl", new LensModel
-            {
-                Twirl = Of("Twirl", 0.25f), Radius = Of("Radius", 0.5f), Softness = Of("Softness", 1f),
-            }),
+            Factory("Twirl", new LensModel()),
             Factory("Magnify", new LensModel
             {
-                Magnify = ModulatableVector2Model.Of(1f, 1f), Radius = Of("Radius", 0.5f), Softness = Of("Softness", 0.5f),
+                Twirl = Of("Twirl", 0f), Magnify = ModulatableVector2Model.Of(1f, 1f), Radius = Of("Radius", 0.5f), Softness = Of("Softness", 0.5f),
             }),
             Factory("Rings", new LensModel
             {
-                Rings = Of("Rings", 0.01f), RingCount = Of("Ring Count", 8f), Softness = Of("Softness", 1f),
+                Twirl = Of("Twirl", 0f), Rings = Of("Rings", 0.01f), RingCount = Of("Ring Count", 8f), Softness = Of("Softness", 1f),
             }),
         };
 
