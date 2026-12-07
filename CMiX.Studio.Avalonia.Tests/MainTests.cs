@@ -44,7 +44,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var (_, _, viewModel) = windows.ShowMainWindow();
             var raised = new List<string?>();
             viewModel.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
-            var areas = new AreaTree(new AreaLeaf(PanelChoice.Assets.Name));
+            var areas = new AreaTree(new AreaLeaf(PanelChoice.Assets.Key));
 
             viewModel.Interface.Areas = areas;
 

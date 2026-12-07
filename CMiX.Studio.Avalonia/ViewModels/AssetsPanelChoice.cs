@@ -6,6 +6,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
     // The assets of the project: the folders and files that the items point to.
     public sealed class AssetsPanelChoice : PanelChoice
     {
-        public AssetsPanelChoice() : base("Assets", "Resources") { }
+        public AssetsPanelChoice() : base(key: "Assets", name: "Assets", iconKey: "Resources") { }
     }
 }

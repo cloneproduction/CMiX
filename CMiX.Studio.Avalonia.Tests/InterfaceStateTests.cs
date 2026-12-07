@@ -4,6 +4,7 @@
 using System.IO;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.UI.Areas;
 using Xunit;
 using CMiX.Core.Tests.Support;
@@ -157,6 +158,16 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(0.6, nested.Ratio);
             AssertLeaf("Inspector", nested.First);
             AssertLeaf("Assets", nested.Second);
+        }
+
+        [Fact]
+        public void Load_ASavedSettingsKey_GivesThePanelChoiceSettings()
+        {
+            var state = LoadFrom("{ \"Interface\": { \"Areas\": { \"Choice\": \"Settings\" } } }");
+
+            var choice = PanelChoice.OfAreaKey(Assert.IsType<AreaLeaf>(state.Areas.Root).Key);
+            Assert.Same(PanelChoice.Settings, choice);
+            Assert.Equal("Project", choice.Name);
         }
 
         [Fact]

@@ -64,6 +64,19 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         [AvaloniaFact]
+        public void Pick_TheEntryProject_SavesTheKeySettings()
+        {
+            var screen = Show(PanelChoice.Tabs);
+            var picker = screen.Left.FindControl<ComboBox>("picker")!;
+
+            picker.SelectedItem = PanelChoice.Settings;
+            TestServiceProviderFactory.Pump();
+
+            Assert.Equal("Settings", screen.ViewModel.Areas.Leaves()[(int)PanelSidePosition.Left].Key);
+            Assert.Equal("Project", ToolTip.GetTip(picker));
+        }
+
+        [AvaloniaFact]
         public void Wheel_CtrlUpOverThePicker_ShowsTheChoiceBefore()
         {
             var screen = Show(PanelChoice.Tabs);

@@ -6,6 +6,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
     // The editor of the item that is selected in the tree.
     public sealed class InspectorPanelChoice : PanelChoice
     {
-        public InspectorPanelChoice() : base("Inspector", "Inspector") { }
+        public InspectorPanelChoice() : base(key: "Inspector", name: "Inspector", iconKey: "Inspector") { }
     }
 }

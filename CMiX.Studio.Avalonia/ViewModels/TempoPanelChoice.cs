@@ -6,6 +6,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
     // The tempo strip.
     public sealed class TempoPanelChoice : PanelChoice
     {
-        public TempoPanelChoice() : base("Tempo", "Beat") { }
+        public TempoPanelChoice() : base(key: "Tempo", name: "Tempo", iconKey: "Beat") { }
     }
 }

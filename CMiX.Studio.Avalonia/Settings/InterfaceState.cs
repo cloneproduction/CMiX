@@ -48,7 +48,7 @@ namespace CMiX.Studio.Avalonia.Settings
             var settings = file.Load().Interface ?? new InterfaceSettings();
             ShowKeyHints = settings.ShowKeyHints;
             if (settings.Areas != null)
-                Areas = new AreaTree(settings.Areas.ToNode(PanelChoice.Tree.Name));
+                Areas = new AreaTree(settings.Areas.ToNode(PanelChoice.Tree.Key));
             else
                 Areas = DefaultTree();
         }
@@ -56,10 +56,10 @@ namespace CMiX.Studio.Avalonia.Settings
         // The Tempo area above the Tree area side by side with the Inspector area.
         private static AreaTree DefaultTree()
         {
-            var left = new AreaLeaf(PanelChoice.Tree.Name);
-            var right = new AreaLeaf(PanelChoice.Inspector.Name);
+            var left = new AreaLeaf(PanelChoice.Tree.Key);
+            var right = new AreaLeaf(PanelChoice.Inspector.Key);
             var sidePanels = new AreaSplit(SplitDirection.Horizontal, SidePanelShare, left, right);
-            var tempo = new AreaLeaf(PanelChoice.Tempo.Name);
+            var tempo = new AreaLeaf(PanelChoice.Tempo.Key);
             return new AreaTree(new AreaSplit(SplitDirection.Vertical, TempoRowShare, tempo, sidePanels));
         }
 

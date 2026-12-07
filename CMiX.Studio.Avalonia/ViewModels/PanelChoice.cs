@@ -10,11 +10,15 @@ namespace CMiX.Studio.Avalonia.ViewModels
     // To add a choice: add a type here, add it to All, and add a data template for it in PanelSide.
     public abstract class PanelChoice
     {
-        protected PanelChoice(string name, string iconKey)
+        protected PanelChoice(string key, string name, string iconKey)
         {
+            Key = key;
             Name = name;
             IconKey = iconKey;
         }
+
+        // The key of the choice in the area tree of studio-settings.json. Saved layouts use it: do not change it.
+        public string Key { get; }
 
         // The text of the choice in the list. The panel shows only the icon.
         public string Name { get; }
@@ -31,12 +35,12 @@ namespace CMiX.Studio.Avalonia.ViewModels
 
         public static IReadOnlyList<PanelChoice> All { get; } = new[] { Tree, Tabs, Assets, Inspector, Settings, Tempo };
 
-        // The choice with this Name. A name that no choice has gives the fallback.
-        public static PanelChoice NamedOr(string? name, PanelChoice fallback)
+        // The choice with this Key. A key that no choice has gives the fallback.
+        public static PanelChoice KeyedOr(string? key, PanelChoice fallback)
         {
             foreach (var choice in All)
             {
-                if (choice.Name == name)
+                if (choice.Key == key)
                     return choice;
             }
 
@@ -44,7 +48,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
         }
 
         // The choice that an area with this key shows. A key that no choice has gives the Tree.
-        public static PanelChoice OfAreaKey(string? key) => NamedOr(key, Tree);
+        public static PanelChoice OfAreaKey(string? key) => KeyedOr(key, Tree);
 
         public override string ToString() => Name;
     }

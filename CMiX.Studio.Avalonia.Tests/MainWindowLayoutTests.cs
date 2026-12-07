@@ -146,7 +146,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 var panel = Assert.IsType<PanelSide>(areas.HostOf(leaf)!.Child);
                 Assert.Same(viewModel, panel.Context);
                 Assert.Same(ViewModels.PanelChoice.All, panel.Choices);
-                Assert.Equal(leaf.Key, panel.Choice!.Name);
+                Assert.Equal(leaf.Key, panel.Choice!.Key);
             });
         }
 
@@ -157,7 +157,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Same(viewModel, panel.Context);
             Assert.Same(ViewModels.PanelChoice.All, panel.Choices);
             Assert.Same(ViewModels.PanelChoice.Tree, panel.Choice);
-            Assert.Equal(ViewModels.PanelChoice.Tree.Name, leaf.Key);
+            Assert.Equal(ViewModels.PanelChoice.Tree.Key, leaf.Key);
             var tree = panel.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             Assert.Same(viewModel.ProjectTree, tree.DataContext);
         }
@@ -168,7 +168,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var (_, window, viewModel) = windows.ShowMainWindow();
             var areas = window.FindControl<PanelAreas>("panelAreas")!;
             var first = viewModel.Areas.Leaves()[1];
-            Assert.Equal(ViewModels.PanelChoice.Tree.Name, first.Key);
+            Assert.Equal(ViewModels.PanelChoice.Tree.Key, first.Key);
 
             var split = viewModel.Areas.SplitArea(first, SplitDirection.Horizontal);
             TestServiceProviderFactory.Pump();
@@ -536,7 +536,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var (_, window, viewModel) = windows.ShowMainWindow();
             var areas = window.FindControl<PanelAreas>("panelAreas")!;
             var leaf = viewModel.Areas.Leaves()[1];
-            leaf.Key = ViewModels.PanelChoice.Tabs.Name;
+            leaf.Key = ViewModels.PanelChoice.Tabs.Key;
             TestServiceProviderFactory.Pump();
             var host = areas.HostOf(leaf)!;
             var center = host.TranslatePoint(new Point(host.Bounds.Width / 2, host.Bounds.Height / 2), window)!.Value;

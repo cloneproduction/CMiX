@@ -137,7 +137,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         // The area of the side is the leaf at the index of the side, in reading order: Left is the second leaf, Right the third.
         public static void ShowChoice(Main viewModel, PanelChoice choice, PanelSidePosition position)
         {
-            viewModel.Areas.Leaves()[(int)position].Key = choice.Name;
+            viewModel.Areas.Leaves()[(int)position].Key = choice.Key;
             Pump();
         }
 

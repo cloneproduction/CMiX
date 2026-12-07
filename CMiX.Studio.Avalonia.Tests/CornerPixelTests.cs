@@ -424,7 +424,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private const int ScrollSteps = 7;
 
         // The choices whose scrolled list reaches the bottom edge of the panel. Under the list of Tabs is the master beat.
-        public static TheoryData<string> ScrolledChoiceNames() => new() { "Tree", "Assets", "Inspector", "Settings" };
+        public static TheoryData<string> ScrolledChoiceNames() => new() { "Tree", "Assets", "Inspector", "Project" };
 
         // A composition of many layers. The tree selects every entry and hides the key hints, the inspector shows the first layer.
         private static PanelSide LongPanelSide(PanelChoice choice)

@@ -13,7 +13,7 @@
     <Views:SyncPhaseToIsConnectingConverter x:Key="SyncPhaseToIsConnecting" />
     <Views:SyncPhaseToConnectTextConverter x:Key="SyncPhaseToConnectText" />
     <Views:PeerSyncStateConverter x:Key="PeerSyncState" />
-    <Areas:NameToPanelChoiceConverter x:Key="NameToPanelChoice" />
+    <Areas:KeyToPanelChoiceConverter x:Key="KeyToPanelChoice" />
 
     <!-- The tones of an entry of the tree by its kind (see CategoryPalette). -->
     <Kinds:CategoryToneConverter x:Key="CategoryTone" />

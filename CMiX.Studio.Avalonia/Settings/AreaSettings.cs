@@ -9,7 +9,7 @@ namespace CMiX.Studio.Avalonia.Settings
     // One node of the tree of areas in studio-settings.json. A leaf has Choice. A split has Direction, Ratio, First and Second.
     public class AreaSettings
     {
-        // The Name of the PanelChoice of a leaf.
+        // The Key of the PanelChoice of a leaf.
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? Choice { get; set; }
 

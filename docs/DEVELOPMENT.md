@@ -1334,7 +1334,7 @@ The main window shows a tree of areas, like Blender. The words:
 | Word | Meaning |
 |---|---|
 | Area | One leaf of the tree. One `PanelSide` with its picker at the top. |
-| Choice | What the area shows: a `PanelChoice`. The tree holds only its `Name`. |
+| Choice | What the area shows: a `PanelChoice`. The tree holds only its `Key`. The `Name` is the caption in the list. |
 | Split | One branch of the tree: a direction, a ratio and two children. |
 | Edge | The line between the two children of a split. Drag it to resize. Right click it for the Area Options. |
 | Area menu | The Area entries in the context menu of an area. |
@@ -1382,7 +1382,7 @@ of the split. The styles in `Themes/Styles/GridSplitterEdge.axaml` give it the t
 `PanelAreas` sets its overlap as its margin, from the tokens `SplitterColumnOverlap` and `SplitterRowOverlap`. It takes
 no room: the overlap tokens cover it. The end of a drag writes the ratio into the split. The leaf is the data context of
 its host. In `MainWindow.axaml` the template makes a `PanelSide` whose `Choice` binds to `Key` through
-`NameToPanelChoiceConverter`. The `PanelSide` binds its `Context` to `$parent[Window].DataContext`, the `Main`.
+`KeyToPanelChoiceConverter`. The `PanelSide` binds its `Context` to `$parent[Window].DataContext`, the `Main`.
 The host never leaves the window, so this binding, the focus and the attach hooks of the content stay. An area is never
 lower than the bar of its content, as in Blender, so the picker of the panel stays visible. The content sets
 `AreaLeastHeight.Value`: `PanelSide` sets it in `MeasureOverride` to the measured height of its bar plus the outline of its

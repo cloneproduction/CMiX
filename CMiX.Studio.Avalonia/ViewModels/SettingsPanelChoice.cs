@@ -3,9 +3,9 @@
 
 namespace CMiX.Studio.Avalonia.ViewModels
 {
-    // The settings of the Studio.
+    // The data of the project: the output mappings and the Redis addresses.
     public sealed class SettingsPanelChoice : PanelChoice
     {
-        public SettingsPanelChoice() : base("Settings", "Settings") { }
+        public SettingsPanelChoice() : base(key: "Settings", name: "Project", iconKey: "Settings") { }
     }
 }

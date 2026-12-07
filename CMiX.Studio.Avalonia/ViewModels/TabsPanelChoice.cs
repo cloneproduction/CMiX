@@ -6,6 +6,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
     // The tabs of the app.
     public sealed class TabsPanelChoice : PanelChoice
     {
-        public TabsPanelChoice() : base("Tabs", "Tabs") { }
+        public TabsPanelChoice() : base(key: "Tabs", name: "Tabs", iconKey: "Tabs") { }
     }
 }

@@ -9,8 +9,8 @@ using CMiX.Studio.Avalonia.ViewModels;
 
 namespace CMiX.Studio.Avalonia.Views.Areas
 {
-    // The key of an area is the Name of a PanelChoice. A name that no choice has gives the Tree.
-    public sealed class NameToPanelChoiceConverter : IValueConverter
+    // The key of an area is the Key of a PanelChoice. A key that no choice has gives the Tree.
+    public sealed class KeyToPanelChoiceConverter : IValueConverter
     {
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
@@ -20,7 +20,7 @@ namespace CMiX.Studio.Avalonia.Views.Areas
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             if (value is PanelChoice choice)
-                return choice.Name;
+                return choice.Key;
 
             return BindingOperations.DoNothing;
         }
