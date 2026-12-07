@@ -3,11 +3,9 @@
 
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 using CMiX.Core.Networking;
@@ -16,16 +14,15 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views.Dialogs;
 using CMiX.Studio.Avalonia.Views.Settings;
+using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Controls.Toggles;
-using CMiX.UI.Popups.Input;
-using CMiX.UI.Popups.Placement;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Dialogs
 {
-    // The Preferences window: a strip of three text tabs that follows Preferences.Page, the pages, and a Close button.
+    // The pages of Preferences: a strip of three text tabs that follows Preferences.Page. They show in the Preferences window.
     public class DialogPreferencesTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -43,36 +40,24 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
             return (preferences, dialog);
         }
 
-        // The dialog in a flyout at the middle of a window, with the options of MenuMain.
-        private (Flyout Flyout, DialogPreferences Dialog) ShowInFlyout() =>
-            ShowInFlyout(TestServiceProviderFactory.Create());
+        // The dialog in the Preferences window, owned by a window.
+        private (WindowPreferences Window, DialogPreferences Dialog) ShowInWindow() =>
+            ShowInWindow(TestServiceProviderFactory.Create());
 
-        private (Flyout Flyout, DialogPreferences Dialog) ShowInFlyout(IServiceProvider provider)
+        private (WindowPreferences Window, DialogPreferences Dialog) ShowInWindow(IServiceProvider provider)
         {
-            var dialog = new DialogPreferences { DataContext = provider.GetRequiredService<Preferences>() };
-            var flyout = new Flyout
-            {
-                Content = dialog,
-                FlyoutPresenterTheme = (ControlTheme)Application.Current!.FindResource("FlyoutPresenterCard")!
-            };
-            PopupAnchoring.SetPlace(flyout, PopupPlace.CenterOfWindow);
-            PopupClose.SetClosesOnPointerAway(flyout, false);
-            PopupClose.SetClosesOnClick(flyout, false);
-            var host = new Border();
-            FlyoutBase.SetAttachedFlyout(host, flyout);
-            windows.Add(new Window { Content = host, Width = 1000, Height = 800 }).Show();
-            FlyoutBase.ShowAttachedFlyout(host);
+            var owner = windows.Add(new Window { Width = 1000, Height = 800 });
+            owner.Show();
+            var window = windows.Add(new WindowPreferences { DataContext = provider.GetRequiredService<Preferences>() });
+            window.Show(owner);
             TestServiceProviderFactory.Pump();
-            return (flyout, dialog);
+            return (window, window.GetVisualDescendants().OfType<DialogPreferences>().Single());
         }
 
         private static TabControl Pages(DialogPreferences dialog) =>
             dialog.GetVisualDescendants().OfType<TabControl>().Single(control => control.Name == "pages");
 
         private static List<TabItem> Tabs(DialogPreferences dialog) => Pages(dialog).Items.OfType<TabItem>().ToList();
-
-        private static Button CloseButton(DialogPreferences dialog) =>
-            dialog.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "closeButton");
 
         [AvaloniaFact]
         public void Show_TheDialog_ShowsThreeTabsWithTextHeaders()
@@ -111,14 +96,14 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
         }
 
         [AvaloniaFact]
-        public void Show_TheDialog_HasTheSizeOfThePreferencesTokens()
+        public void Show_TheDialog_ThePagesHaveTheSizeOfThePreferencesTokens()
         {
             var (_, dialog) = Show();
 
-            var body = dialog.GetVisualDescendants().OfType<Grid>().Single(grid => grid.Name == "body");
+            var pages = Pages(dialog);
 
-            Assert.Equal(Token("PreferencesWidth"), body.Bounds.Width);
-            Assert.Equal(Token("PreferencesHeight"), body.Bounds.Height);
+            Assert.Equal(Token("PreferencesWidth"), pages.Bounds.Width);
+            Assert.Equal(Token("PreferencesHeight"), pages.Bounds.Height);
         }
 
         [AvaloniaFact]
@@ -130,33 +115,6 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
 
             Assert.Equal(Token("TabStripWidth"), strip.Bounds.Width);
             Assert.All(Tabs(dialog), tab => Assert.Equal(Token("TabStripWidth"), tab.Bounds.Width));
-        }
-
-        [AvaloniaFact]
-        public void Click_TheCloseButton_ClosesThePopup()
-        {
-            var (flyout, dialog) = ShowInFlyout();
-            Assert.True(flyout.IsOpen);
-
-            CloseButton(dialog).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            TestServiceProviderFactory.Pump();
-
-            Assert.False(flyout.IsOpen);
-        }
-
-        [AvaloniaFact]
-        public void Click_AButtonInAPage_KeepsThePopupOpen()
-        {
-            var (flyout, dialog) = ShowInFlyout();
-            var button = new Button { Content = "Connect" };
-            Tabs(dialog)[0].Content = button;
-            TestServiceProviderFactory.Pump();
-            Assert.Same(dialog, button.FindAncestorOfType<DialogPreferences>());
-
-            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            TestServiceProviderFactory.Pump();
-
-            Assert.True(flyout.IsOpen);
         }
 
         private static ToggleButtonCaptioned KeyHintsToggle(DialogPreferences dialog) =>
@@ -175,40 +133,25 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
         }
 
         [AvaloniaFact]
-        public void Click_TheKeyHintsToggle_ChangesTheInterfaceStateAndKeepsThePopupOpen()
+        public void Click_TheKeyHintsToggle_ChangesTheInterfaceStateAndKeepsPreferencesOpen()
         {
-            var (flyout, dialog) = ShowInFlyout();
+            var (window, dialog) = ShowInWindow();
             var preferences = (Preferences)dialog.DataContext!;
 
             PopupMouse.ClickEntry(KeyHintsToggle(dialog));
 
             Assert.False(preferences.Interface.ShowKeyHints);
-            Assert.True(flyout.IsOpen);
+            Assert.True(window.IsVisible);
         }
 
-        [AvaloniaFact]
-        public void Escape_InTheDialog_ClosesThePopup()
+        // The dialog in the Preferences window, on the Keymap page.
+        private (WindowPreferences Window, DialogPreferences Dialog) ShowKeymapInWindow()
         {
-            var (flyout, dialog) = ShowInFlyout();
-            var close = CloseButton(dialog);
-            Assert.True(close.IsFocused);
-
-            TopLevel.GetTopLevel(close)!.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
-            TestServiceProviderFactory.Pump();
-
-            Assert.False(flyout.IsOpen);
-        }
-
-        // The dialog in a flyout, on the Keymap page.
-        private (Flyout Flyout, DialogPreferences Dialog) ShowKeymapInFlyout()
-        {
-            var (flyout, dialog) = ShowInFlyout();
+            var (window, dialog) = ShowInWindow();
             ((Preferences)dialog.DataContext!).Page = PreferencesPage.Keymap;
-            WindowOf(flyout).Settle();
-            return (flyout, dialog);
+            window.Settle();
+            return (window, dialog);
         }
-
-        private static Window WindowOf(Flyout flyout) => (Window)TopLevel.GetTopLevel(flyout.Target!)!;
 
         // The first key box of the page. It is in view without a scroll.
         private static TextBoxKeyGesture FirstKeyBox(DialogPreferences dialog) =>
@@ -221,10 +164,10 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
             Assert.True(box.IsFocused);
         }
 
-        // A left click in the corner of the window, outside the dialog.
-        private static void ClickOutside(Window window)
+        // A left click in the padding of the dialog, outside the pages.
+        private static void ClickBesideThePages(WindowPreferences window, DialogPreferences dialog)
         {
-            var point = new Point(10, 10);
+            var point = dialog.TranslatePoint(new Point(1, 1), window)!.Value;
             window.MouseMove(point);
             window.MouseDown(point, MouseButton.Left);
             window.MouseUp(point, MouseButton.Left);
@@ -245,53 +188,73 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
         }
 
         [AvaloniaFact]
-        public void Press_OutsideWhileAKeyRecords_EndsTheRecordingAndKeepsPreferencesOpen()
+        public void Press_BesideThePagesWhileAKeyRecords_EndsTheRecordingAndKeepsPreferencesOpen()
         {
-            var (flyout, dialog) = ShowKeymapInFlyout();
+            var (window, dialog) = ShowKeymapInWindow();
             var box = FirstKeyBox(dialog);
             StartRecording(box);
 
-            ClickOutside(WindowOf(flyout));
+            ClickBesideThePages(window, dialog);
 
             Assert.False(box.IsFocused);
-            Assert.True(flyout.IsOpen);
+            Assert.True(window.IsVisible);
 
-            ClickOutside(WindowOf(flyout));
+            ClickBesideThePages(window, dialog);
 
-            Assert.False(flyout.IsOpen);
+            Assert.True(window.IsVisible);
         }
 
         [AvaloniaFact]
         public void Escape_AfterARecording_ClosesPreferences()
         {
-            var (flyout, dialog) = ShowKeymapInFlyout();
+            var (window, dialog) = ShowKeymapInWindow();
             var box = FirstKeyBox(dialog);
             StartRecording(box);
-            TopLevel.GetTopLevel(box)!.KeyPress(Key.R, RawInputModifiers.Control | RawInputModifiers.Shift, PhysicalKey.None, null);
+            window.KeyPress(Key.R, RawInputModifiers.Control | RawInputModifiers.Shift, PhysicalKey.None, null);
             TestServiceProviderFactory.Pump();
             Assert.False(box.IsFocused);
             Assert.Equal(new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Shift), box.Gesture);
 
-            TopLevel.GetTopLevel(box)!.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
             TestServiceProviderFactory.Pump();
 
-            Assert.False(flyout.IsOpen);
+            Assert.False(window.IsVisible);
+        }
+
+        [AvaloniaFact]
+        public void Escape_DuringARecording_EndsOnlyTheRecording()
+        {
+            var (window, dialog) = ShowKeymapInWindow();
+            var box = FirstKeyBox(dialog);
+            var original = box.Gesture;
+            StartRecording(box);
+
+            window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+            TestServiceProviderFactory.Pump();
+
+            Assert.False(box.IsFocused);
+            Assert.Equal(original, box.Gesture);
+            Assert.True(window.IsVisible);
+
+            window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+            TestServiceProviderFactory.Pump();
+
+            Assert.False(window.IsVisible);
         }
 
         [AvaloniaFact]
         public void Pick_AnEntryOfTheValueMenuOfAKeyBox_KeepsPreferencesOpen()
         {
-            var (flyout, dialog) = ShowKeymapInFlyout();
+            var (window, dialog) = ShowKeymapInWindow();
             var box = FirstKeyBox(dialog);
             var entry = (ShortcutEntry)box.DataContext!;
             var original = box.Gesture;
             entry.Gesture = new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Shift);
             TestServiceProviderFactory.Pump();
-            var host = TopLevel.GetTopLevel(box)!;
-            var point = box.TranslatePoint(new Point(box.Bounds.Width / 2, box.Bounds.Height / 2), host)!.Value;
-            host.MouseMove(point);
-            host.MouseDown(point, MouseButton.Right);
-            host.MouseUp(point, MouseButton.Right);
+            var point = box.TranslatePoint(new Point(box.Bounds.Width / 2, box.Bounds.Height / 2), window)!.Value;
+            window.MouseMove(point);
+            window.MouseDown(point, MouseButton.Right);
+            window.MouseUp(point, MouseButton.Right);
             TestServiceProviderFactory.Pump();
             var menu = box.ContextMenu!;
             Assert.True(menu.IsOpen);
@@ -300,46 +263,45 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
 
             Assert.Equal(original, box.Gesture);
             Assert.False(menu.IsOpen);
-            Assert.True(flyout.IsOpen);
+            Assert.True(window.IsVisible);
         }
 
         [AvaloniaFact]
         public void Click_ResetAll_KeepsPreferencesOpen()
         {
-            var (flyout, dialog) = ShowKeymapInFlyout();
+            var (window, dialog) = ShowKeymapInWindow();
             var button = dialog.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "resetAllButton");
 
             PopupMouse.ClickEntry(button);
 
-            Assert.True(flyout.IsOpen);
+            Assert.True(window.IsVisible);
         }
 
         [AvaloniaFact]
         public void Wheel_OverTheGapBetweenTwoKeyBoxes_ScrollsThePage()
         {
-            var (_, dialog) = ShowKeymapInFlyout();
+            var (window, dialog) = ShowKeymapInWindow();
             var boxes = dialog.GetVisualDescendants().OfType<TextBoxKeyGesture>().Take(2).ToList();
             var scroller = Pages(dialog).GetVisualDescendants().OfType<ScrollViewer>().First();
-            var host = TopLevel.GetTopLevel(boxes[0])!;
-            var bottom = boxes[0].TranslatePoint(new Point(boxes[0].Bounds.Width / 2, boxes[0].Bounds.Height), host)!.Value;
-            var top = boxes[1].TranslatePoint(new Point(boxes[1].Bounds.Width / 2, 0), host)!.Value;
+            var bottom = boxes[0].TranslatePoint(new Point(boxes[0].Bounds.Width / 2, boxes[0].Bounds.Height), window)!.Value;
+            var top = boxes[1].TranslatePoint(new Point(boxes[1].Bounds.Width / 2, 0), window)!.Value;
             var gap = new Point(bottom.X, (bottom.Y + top.Y) / 2);
             Assert.True(top.Y > bottom.Y);
 
-            host.MouseMove(gap);
-            host.MouseWheel(gap, new Vector(0, -1));
+            window.MouseMove(gap);
+            window.MouseWheel(gap, new Vector(0, -1));
             TestServiceProviderFactory.Pump();
 
             Assert.True(scroller.Offset.Y > 0);
         }
 
-        // The dialog in a flyout, on the Sync page.
-        private (Flyout Flyout, DialogPreferences Dialog) ShowSyncInFlyout(IServiceProvider provider)
+        // The dialog in the Preferences window, on the Sync page.
+        private (WindowPreferences Window, DialogPreferences Dialog) ShowSyncInWindow(IServiceProvider provider)
         {
-            var (flyout, dialog) = ShowInFlyout(provider);
+            var (window, dialog) = ShowInWindow(provider);
             ((Preferences)dialog.DataContext!).Page = PreferencesPage.Sync;
-            WindowOf(flyout).Settle();
-            return (flyout, dialog);
+            window.Settle();
+            return (window, dialog);
         }
 
         private static T Named<T>(DialogPreferences dialog, string name) where T : Control =>
@@ -387,7 +349,7 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
             var preferences = provider.GetRequiredService<Preferences>();
             Assert.Null(preferences.Sync.Port);
 
-            var (_, dialog) = ShowSyncInFlyout(provider);
+            var (_, dialog) = ShowSyncInWindow(provider);
 
             Assert.Equal("7001", preferences.Sync.Port);
             Assert.Equal("7001", Named<TextBox>(dialog, "portBox").Text);
@@ -396,18 +358,17 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
         [AvaloniaFact]
         public void Reopen_AfterATypedPort_KeepsThePort()
         {
-            var (flyout, dialog) = ShowSyncInFlyout(TestServiceProviderFactory.Create());
-            var host = (Control)flyout.Target!;
+            var provider = TestServiceProviderFactory.Create();
+            var (window, dialog) = ShowSyncInWindow(provider);
             Named<TextBox>(dialog, "portBox").Text = "7002";
-            CloseButton(dialog).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            window.Close();
             TestServiceProviderFactory.Pump();
-            Assert.False(flyout.IsOpen);
+            Assert.False(window.IsVisible);
 
-            FlyoutBase.ShowAttachedFlyout(host);
-            TestServiceProviderFactory.Pump();
+            var (_, reopened) = ShowInWindow(provider);
 
-            Assert.True(flyout.IsOpen);
-            Assert.Equal("7002", Named<TextBox>(dialog, "portBox").Text);
+            Assert.Equal(PreferencesPage.Sync, ((Preferences)reopened.DataContext!).Page);
+            Assert.Equal("7002", Named<TextBox>(reopened, "portBox").Text);
         }
 
         [AvaloniaFact]
@@ -415,7 +376,7 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
         {
             var provider = TestServiceProviderFactory.Create();
             provider.GetRequiredService<StudioSettingsFile>().Current.Redis.Port = 7001;
-            var (flyout, dialog) = ShowSyncInFlyout(provider);
+            var (window, dialog) = ShowSyncInWindow(provider);
             var sync = ((Preferences)dialog.DataContext!).Sync;
             sync.Port = "7002";
             sync.KeyPrefix = "cmix:typed";
@@ -424,7 +385,7 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
 
             Assert.Equal("7001", sync.Port);
             Assert.NotEqual("cmix:typed", sync.KeyPrefix);
-            Assert.True(flyout.IsOpen);
+            Assert.True(window.IsVisible);
         }
 
         // Port 1 fails at once, so the test reaches no Redis server and no cmix:default key.
@@ -434,7 +395,7 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
             var provider = TestServiceProviderFactory.Create();
             var file = provider.GetRequiredService<StudioSettingsFile>();
             var peer = provider.GetRequiredService<SyncPeer>();
-            var (flyout, dialog) = ShowSyncInFlyout(provider);
+            var (window, dialog) = ShowSyncInWindow(provider);
             var sync = ((Preferences)dialog.DataContext!).Sync;
             sync.Port = "1";
             sync.KeyPrefix = "cmix:test-preferences";
@@ -445,7 +406,7 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
 
                 Assert.Equal(string.Empty, sync.ErrorText);
                 Assert.Equal(1, file.Load().Redis.Port);
-                Assert.True(flyout.IsOpen);
+                Assert.True(window.IsVisible);
             }
             finally
             {

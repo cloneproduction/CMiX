@@ -8,7 +8,6 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
-using CMiX.UI.Popups.Input;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Menus
@@ -90,12 +89,6 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             }
         }
 
-        private static Flyout PreferencesFlyout(Window window)
-        {
-            var menu = window.GetVisualDescendants().OfType<Views.Menus.MenuMain>().Single();
-            return Assert.IsType<Flyout>(FlyoutBase.GetAttachedFlyout(menu.FindControl<Border>("preferencesHost")!));
-        }
-
         private static MenuItem OpenEditEntry(Window window, string header)
         {
             var edit = MenuMainEntries.TopItem(window, "Edit");
@@ -112,21 +105,12 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
 
             ClickEntry(entry);
 
-            var flyout = PreferencesFlyout(window);
-            Assert.True(flyout.IsOpen);
-            var dialog = Assert.IsType<Views.Dialogs.DialogPreferences>(flyout.Content);
-            Assert.Same(viewModel.MainMenu.Preferences, dialog.DataContext);
+            var preferences = TestWindows.PreferencesOf(window);
+            Assert.NotNull(preferences);
+            Assert.True(preferences.IsVisible);
+            Assert.Same(viewModel.MainMenu.Preferences, preferences.DataContext);
             Assert.Equal(PreferencesPage.Sync, viewModel.MainMenu.Preferences.Page);
             Assert.False(PopupOf(MenuMainEntries.TopItem(window, "Edit")).IsOpen);
-            flyout.Hide();
-        }
-
-        [AvaloniaFact]
-        public void Show_TheMainMenu_ThePreferencesKeepOpenOnAClick()
-        {
-            var (window, _) = ShowWithViewModel();
-
-            Assert.False(PopupClose.GetClosesOnClick(PreferencesFlyout(window)));
         }
 
         [AvaloniaFact]
@@ -148,21 +132,21 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         }
 
         [AvaloniaFact]
-        public void Press_OutsideThePreferences_ClosesItAndAboutStillOpens()
+        public void Press_OnTheMainWindow_LeavesPreferencesOpenAndAboutStillOpens()
         {
             var (window, _) = ShowWithViewModel();
             ClickEntry(OpenEditEntry(window, "Preferences"));
-            var flyout = PreferencesFlyout(window);
-            Assert.True(flyout.IsOpen);
+            var preferences = TestWindows.PreferencesOf(window);
+            Assert.NotNull(preferences);
 
             ClickAt(window, new Point(window.Bounds.Width / 2, window.Bounds.Height - 20));
-            Assert.False(flyout.IsOpen);
+            Assert.True(preferences.IsVisible);
 
             ClickEntry(OpenEditEntry(window, "About CMiX"));
             var menu = window.GetVisualDescendants().OfType<Views.Menus.MenuMain>().Single();
             var about = Assert.IsType<Flyout>(FlyoutBase.GetAttachedFlyout(menu));
             Assert.True(about.IsOpen);
-            Assert.False(flyout.IsOpen);
+            Assert.True(preferences.IsVisible);
             about.Hide();
         }
     }

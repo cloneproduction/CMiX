@@ -8,55 +8,41 @@
     x:DataType="StudioViewModels:Preferences"
     x:CompileBindings="True">
 
-    <ui:PopupFrame>
+    <Border Padding="{DynamicResource PaddingPanel}">
 
-        <Grid
-            x:Name="body"
+        <!-- The order of the tabs is the order of PreferencesPage. -->
+        <TabControl
+            x:Name="pages"
             Width="{DynamicResource PreferencesWidth}"
             Height="{DynamicResource PreferencesHeight}"
-            RowDefinitions="*,Auto"
-            RowSpacing="{DynamicResource SpacingMD}">
+            Classes="text"
+            SelectedIndex="{Binding Page}"
+            Theme="{StaticResource TabControlVertical}">
+            <TabItem Header="Interface">
+                <Border Padding="{DynamicResource PaddingPanel}">
+                    <ui:StackPanelSections>
+                        <ui:ToggleButtonCaptioned
+                            x:Name="showKeyHintsToggle"
+                            Caption="Show key hints under the tree"
+                            IsChecked="{Binding Interface.ShowKeyHints, Mode=TwoWay}" />
+                    </ui:StackPanelSections>
+                </Border>
+            </TabItem>
+            <TabItem Header="Keymap">
+                <Border Padding="{DynamicResource PaddingPanel}">
+                    <Settings:SettingsShortcut DataContext="{Binding Shortcuts}" />
+                </Border>
+            </TabItem>
+            <TabItem Header="Sync">
+                <Border Padding="{DynamicResource PaddingPanel}">
+                    <ui:StackPanelSections DataContext="{Binding Sync}">
+                        <Settings:SettingsSyncStatus />
+                        <Settings:SettingsSyncConnection />
+                    </ui:StackPanelSections>
+                </Border>
+            </TabItem>
+        </TabControl>
 
-            <!-- The order of the tabs is the order of PreferencesPage. -->
-            <TabControl
-                x:Name="pages"
-                Classes="text"
-                SelectedIndex="{Binding Page}"
-                Theme="{StaticResource TabControlVertical}">
-                <TabItem Header="Interface">
-                    <Border Padding="{DynamicResource PaddingPanel}">
-                        <ui:StackPanelSections>
-                            <ui:ToggleButtonCaptioned
-                                x:Name="showKeyHintsToggle"
-                                Caption="Show key hints under the tree"
-                                IsChecked="{Binding Interface.ShowKeyHints, Mode=TwoWay}" />
-                        </ui:StackPanelSections>
-                    </Border>
-                </TabItem>
-                <TabItem Header="Keymap">
-                    <Border Padding="{DynamicResource PaddingPanel}">
-                        <Settings:SettingsShortcut DataContext="{Binding Shortcuts}" />
-                    </Border>
-                </TabItem>
-                <TabItem Header="Sync">
-                    <Border Padding="{DynamicResource PaddingPanel}">
-                        <ui:StackPanelSections DataContext="{Binding Sync}">
-                            <Settings:SettingsSyncStatus />
-                            <Settings:SettingsSyncConnection />
-                        </ui:StackPanelSections>
-                    </Border>
-                </TabItem>
-            </TabControl>
-
-            <Button
-                x:Name="closeButton"
-                Grid.Row="1"
-                HorizontalAlignment="Right"
-                Click="OnCloseClick"
-                Content="Close" />
-
-        </Grid>
-
-    </ui:PopupFrame>
+    </Border>
 
 </UserControl>

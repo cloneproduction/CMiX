@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Ellipse = Avalonia.Controls.Shapes.Ellipse;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -74,10 +73,9 @@ namespace CMiX.Studio.Avalonia.Tests.Settings
             var (_, window, viewModel) = windows.ShowMainWindow();
             viewModel.MainMenu.Preferences.OpenPageCommand.Execute(PreferencesPage.Keymap);
             TestServiceProviderFactory.Pump();
-            var menu = window.GetVisualDescendants().OfType<Views.Menus.MenuMain>().Single();
-            var flyout = (Flyout)FlyoutBase.GetAttachedFlyout(menu.FindControl<Border>("preferencesHost")!)!;
-            Assert.True(flyout.IsOpen);
-            var box = Box((Control)flyout.Content!, "List.Rename");
+            var preferences = TestWindows.PreferencesOf(window);
+            Assert.NotNull(preferences);
+            var box = Box(preferences, "List.Rename");
             box.Focus();
             TestServiceProviderFactory.Pump();
             Assert.True(box.IsFocused);

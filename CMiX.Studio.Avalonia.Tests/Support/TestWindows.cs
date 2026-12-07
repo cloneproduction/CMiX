@@ -25,8 +25,11 @@ namespace CMiX.Studio.Avalonia.Tests.Support
 
         // The headless platform gives each window its own keyboard device. Its input method manager hangs on a static
         // property subscription and keeps the focused element and its window alive. A cleared focus lets the window go.
+        // An owned window, as the Preferences window, closes first.
         public static void Close(Window window)
         {
+            foreach (var owned in window.OwnedWindows.ToArray())
+                Close(owned);
             CloseMenus(window);
             window.FocusManager?.ClearFocus();
             window.Close();
@@ -48,6 +51,10 @@ namespace CMiX.Studio.Avalonia.Tests.Support
                     popup.IsOpen = false;
             }
         }
+
+        // The Preferences window that a window owns, or null when it is not open.
+        public static Views.Windows.WindowPreferences? PreferencesOf(Window window) =>
+            window.OwnedWindows.OfType<Views.Windows.WindowPreferences>().SingleOrDefault();
 
         public (IServiceProvider Provider, Views.Windows.MainWindow Window, Main ViewModel) ShowMainWindow() =>
             ShowMainWindow(_ => { });

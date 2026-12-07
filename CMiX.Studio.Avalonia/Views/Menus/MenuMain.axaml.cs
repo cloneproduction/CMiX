@@ -22,24 +22,14 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         {
             base.OnDataContextChanged(e);
             if (menu != null)
-            {
                 menu.AboutRequested -= OnAboutRequested;
-                menu.Preferences.OpenRequested -= OnPreferencesOpenRequested;
-            }
             menu = DataContext as MainMenu;
             if (menu != null)
-            {
                 menu.AboutRequested += OnAboutRequested;
-                menu.Preferences.OpenRequested += OnPreferencesOpenRequested;
-            }
         }
 
         // Posted after the close of the menu, so the menu does not take the focus back from the About screen.
         private void OnAboutRequested(object? sender, EventArgs e) =>
             Dispatcher.UIThread.Post(() => FlyoutBase.ShowAttachedFlyout(this), DispatcherPriority.Background);
-
-        // Posted after the close of the menu, as the About screen.
-        private void OnPreferencesOpenRequested(object? sender, EventArgs e) =>
-            Dispatcher.UIThread.Post(() => FlyoutBase.ShowAttachedFlyout(preferencesHost), DispatcherPriority.Background);
     }
 }

@@ -15,130 +15,113 @@
         </Flyout>
     </FlyoutBase.AttachedFlyout>
 
-    <Panel>
+    <Border
+        Padding="{DynamicResource MenuBarPadding}"
+        Background="Transparent"
+        BorderBrush="{DynamicResource SurfaceWindowBrush}"
+        DockPanel.Dock="Top">
+        <Menu HorizontalAlignment="Left">
 
-        <!-- The Preferences window. MenuMain holds the About flyout, so this empty host holds it. Close, a press outside or Escape closes it. A click on another button does not. -->
-        <Border x:Name="preferencesHost">
-            <FlyoutBase.AttachedFlyout>
-                <Flyout
-                    FlyoutPresenterTheme="{StaticResource FlyoutPresenterCard}"
-                    ui:PopupAnchoring.Place="CenterOfWindow"
-                    ui:PopupTitle.Text="Preferences"
-                    ui:PopupClose.ClosesOnPointerAway="False"
-                    ui:PopupClose.ClosesOnClick="False">
-                    <Dialogs:DialogPreferences DataContext="{Binding Preferences}" />
-                </Flyout>
-            </FlyoutBase.AttachedFlyout>
-        </Border>
+            <MenuItem
+                Header="File"
+                Theme="{DynamicResource MenuItemTop}">
 
-        <Border
-            Padding="{DynamicResource MenuBarPadding}"
-            Background="Transparent"
-            BorderBrush="{DynamicResource SurfaceWindowBrush}"
-            DockPanel.Dock="Top">
-            <Menu HorizontalAlignment="Left">
-
+                <!-- The gestures come from the shortcut map of the window, as the key bindings of the window. -->
                 <MenuItem
-                    Header="File"
-                    Theme="{DynamicResource MenuItemTop}">
-
-                    <!-- The gestures come from the shortcut map of the window, as the key bindings of the window. -->
-                    <MenuItem
-                        Command="{Binding $parent[Window].DataContext.ProjectFile.NewProjectCommand}"
-                        Header="New"
-                        InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.New]}">
-                        <MenuItem.Icon>
-                            <ui:AppIcon IconKey="New" />
-                        </MenuItem.Icon>
-                    </MenuItem>
-
-                    <MenuItem
-                        Command="{Binding $parent[Window].DataContext.ProjectFile.OpenProjectCommand}"
-                        Header="Open"
-                        InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.Open]}">
-                        <MenuItem.Icon>
-                            <ui:AppIcon IconKey="Folder_Opened" />
-                        </MenuItem.Icon>
-                    </MenuItem>
-
-                    <MenuItem Header="-" />
-
-                    <MenuItem
-                        Command="{Binding $parent[Window].DataContext.ProjectFile.SaveProjectCommand}"
-                        Header="Save"
-                        InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.Save]}">
-                        <MenuItem.Icon>
-                            <ui:AppIcon IconKey="Save" />
-                        </MenuItem.Icon>
-                    </MenuItem>
-
-                    <MenuItem
-                        Command="{Binding $parent[Window].DataContext.ProjectFile.SaveAsProjectCommand}"
-                        Header="Save As"
-                        InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.SaveAs]}">
-                        <MenuItem.Icon>
-                            <ui:AppIcon IconKey="SaveAs" />
-                        </MenuItem.Icon>
-                    </MenuItem>
-
-                    <MenuItem Header="-" />
-
-                    <MenuItem
-                        Command="{Binding QuitCommand}"
-                        Header="Quit">
-                        <MenuItem.Icon>
-                            <ui:AppIcon IconKey="Power" />
-                        </MenuItem.Icon>
-                    </MenuItem>
-
+                    Command="{Binding $parent[Window].DataContext.ProjectFile.NewProjectCommand}"
+                    Header="New"
+                    InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.New]}">
+                    <MenuItem.Icon>
+                        <ui:AppIcon IconKey="New" />
+                    </MenuItem.Icon>
                 </MenuItem>
 
                 <MenuItem
-                    Header="Edit"
-                    Theme="{DynamicResource MenuItemTop}">
-
-                    <!-- The gestures come from the shortcut map of the window (Edit.Undo, Edit.Redo), as the key bindings of the window. -->
-                    <MenuItem
-                        Command="{Binding $parent[Window].DataContext.UndoCommand}"
-                        Header="Undo"
-                        InputGesture="{Binding $parent[Window].DataContext.Shortcuts[Edit.Undo]}">
-                        <MenuItem.Icon>
-                            <ui:AppIcon IconKey="Undo" />
-                        </MenuItem.Icon>
-                    </MenuItem>
-
-                    <MenuItem
-                        Command="{Binding $parent[Window].DataContext.RedoCommand}"
-                        Header="Redo"
-                        InputGesture="{Binding $parent[Window].DataContext.Shortcuts[Edit.Redo]}">
-                        <MenuItem.Icon>
-                            <ui:AppIcon IconKey="Redo" />
-                        </MenuItem.Icon>
-                    </MenuItem>
-
-                    <MenuItem Header="-" />
-
-                    <MenuItem
-                        Command="{Binding Preferences.OpenCommand}"
-                        Header="Preferences">
-                        <MenuItem.Icon>
-                            <ui:AppIcon IconKey="Settings" />
-                        </MenuItem.Icon>
-                    </MenuItem>
-
-                    <MenuItem Header="-" />
-
-                    <MenuItem
-                        Command="{Binding ShowAboutCommand}"
-                        Header="About CMiX">
-                        <MenuItem.Icon>
-                            <ui:AppIcon IconKey="Info" />
-                        </MenuItem.Icon>
-                    </MenuItem>
-
+                    Command="{Binding $parent[Window].DataContext.ProjectFile.OpenProjectCommand}"
+                    Header="Open"
+                    InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.Open]}">
+                    <MenuItem.Icon>
+                        <ui:AppIcon IconKey="Folder_Opened" />
+                    </MenuItem.Icon>
                 </MenuItem>
 
-            </Menu>
-        </Border>
-    </Panel>
+                <MenuItem Header="-" />
+
+                <MenuItem
+                    Command="{Binding $parent[Window].DataContext.ProjectFile.SaveProjectCommand}"
+                    Header="Save"
+                    InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.Save]}">
+                    <MenuItem.Icon>
+                        <ui:AppIcon IconKey="Save" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <MenuItem
+                    Command="{Binding $parent[Window].DataContext.ProjectFile.SaveAsProjectCommand}"
+                    Header="Save As"
+                    InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.SaveAs]}">
+                    <MenuItem.Icon>
+                        <ui:AppIcon IconKey="SaveAs" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <MenuItem Header="-" />
+
+                <MenuItem
+                    Command="{Binding QuitCommand}"
+                    Header="Quit">
+                    <MenuItem.Icon>
+                        <ui:AppIcon IconKey="Power" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+            </MenuItem>
+
+            <MenuItem
+                Header="Edit"
+                Theme="{DynamicResource MenuItemTop}">
+
+                <!-- The gestures come from the shortcut map of the window (Edit.Undo, Edit.Redo), as the key bindings of the window. -->
+                <MenuItem
+                    Command="{Binding $parent[Window].DataContext.UndoCommand}"
+                    Header="Undo"
+                    InputGesture="{Binding $parent[Window].DataContext.Shortcuts[Edit.Undo]}">
+                    <MenuItem.Icon>
+                        <ui:AppIcon IconKey="Undo" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <MenuItem
+                    Command="{Binding $parent[Window].DataContext.RedoCommand}"
+                    Header="Redo"
+                    InputGesture="{Binding $parent[Window].DataContext.Shortcuts[Edit.Redo]}">
+                    <MenuItem.Icon>
+                        <ui:AppIcon IconKey="Redo" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <MenuItem Header="-" />
+
+                <MenuItem
+                    Command="{Binding Preferences.OpenCommand}"
+                    Header="Preferences">
+                    <MenuItem.Icon>
+                        <ui:AppIcon IconKey="Settings" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <MenuItem Header="-" />
+
+                <MenuItem
+                    Command="{Binding ShowAboutCommand}"
+                    Header="About CMiX">
+                    <MenuItem.Icon>
+                        <ui:AppIcon IconKey="Info" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+            </MenuItem>
+
+        </Menu>
+    </Border>
 </UserControl>

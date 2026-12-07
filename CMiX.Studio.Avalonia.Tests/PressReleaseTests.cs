@@ -434,18 +434,16 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Settle();
             var edit = MenuMainEntries.TopItem(window, "Edit");
             var preferences = edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "Preferences");
-            var menu = window.GetVisualDescendants().OfType<Views.Menus.MenuMain>().Single();
-            var flyout = FlyoutBase.GetAttachedFlyout(menu.FindControl<Border>("preferencesHost")!)!;
             closes.Add(edit.Close);
-            closes.Add(flyout.Hide);
 
+            // The Preferences window closes with the main window (TestWindows.Close).
             return new Shown
             {
                 Window = window,
                 Opener = edit,
                 IsOpen = () => edit.IsSubMenuOpen,
                 Entries = () => new Control[] { preferences },
-                Picked = () => flyout.IsOpen,
+                Picked = () => TestWindows.PreferencesOf(window) != null,
             };
         }
 

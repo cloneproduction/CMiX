@@ -7,6 +7,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views.Dialogs;
@@ -97,6 +98,72 @@ namespace CMiX.Studio.Avalonia.Tests.Windows
             var (_, window) = Show();
 
             Assert.False(window.ShowInTaskbar);
+        }
+
+        [AvaloniaFact]
+        public void OpenCommand_FromTheMainWindow_ShowsAWindowOwnedByTheMainWindow()
+        {
+            var (_, mainWindow, main) = windows.ShowMainWindow();
+
+            main.Preferences.OpenCommand.Execute(null);
+            TestServiceProviderFactory.Pump();
+
+            var window = TestWindows.PreferencesOf(mainWindow);
+            Assert.NotNull(window);
+            Assert.True(window.IsVisible);
+            Assert.Same(mainWindow, window.Owner);
+            Assert.Same(main.Preferences, window.DataContext);
+        }
+
+        [AvaloniaFact]
+        public void OpenCommand_ASecondTime_ActivatesTheSameWindow()
+        {
+            var (_, mainWindow, main) = windows.ShowMainWindow();
+            main.Preferences.OpenCommand.Execute(null);
+            TestServiceProviderFactory.Pump();
+            var window = TestWindows.PreferencesOf(mainWindow)!;
+            var activations = 0;
+            window.Activated += (_, _) => activations++;
+
+            main.Preferences.OpenCommand.Execute(null);
+            TestServiceProviderFactory.Pump();
+
+            Assert.Same(window, Assert.Single(mainWindow.OwnedWindows));
+            Assert.Equal(1, activations);
+        }
+
+        [AvaloniaFact]
+        public void OpenCommand_AfterAClose_ShowsANewWindow()
+        {
+            var (_, mainWindow, main) = windows.ShowMainWindow();
+            main.Preferences.OpenCommand.Execute(null);
+            TestServiceProviderFactory.Pump();
+            var first = TestWindows.PreferencesOf(mainWindow)!;
+            TestWindows.Close(first);
+            TestServiceProviderFactory.Pump();
+
+            main.Preferences.OpenCommand.Execute(null);
+            TestServiceProviderFactory.Pump();
+
+            var second = TestWindows.PreferencesOf(mainWindow);
+            Assert.NotNull(second);
+            Assert.NotSame(first, second);
+            Assert.True(second.IsVisible);
+        }
+
+        [AvaloniaFact]
+        public void Close_TheMainWindow_ClosesPreferences()
+        {
+            var (provider, mainWindow, main) = windows.ShowMainWindow();
+            main.Preferences.OpenCommand.Execute(null);
+            TestServiceProviderFactory.Pump();
+            var window = TestWindows.PreferencesOf(mainWindow)!;
+
+            Assert.True(ClosesOn(window, () =>
+            {
+                provider.GetRequiredService<UnsavedChanges>().MarkSaved();
+                mainWindow.Close();
+            }));
         }
     }
 }

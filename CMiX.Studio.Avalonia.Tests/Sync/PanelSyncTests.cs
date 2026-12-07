@@ -39,17 +39,22 @@ namespace CMiX.Studio.Avalonia.Tests.Sync
         }
 
         [AvaloniaFact]
-        public void Click_TheConnectionButton_OpensPreferencesOnTheSyncPage()
+        public void Click_TheConnectionButton_OpensThePreferencesWindowOnTheSyncPage()
         {
-            var (main, panel) = Show();
-            var opened = false;
-            main.Preferences.OpenRequested += (_, _) => opened = true;
+            var (_, mainWindow, main) = windows.ShowMainWindow();
+            var panel = new PanelSync { DataContext = main.SettingsSync };
+            windows.Add(new Window { DataContext = main, Content = panel, Width = 400, Height = 800 }).Show();
+            TestServiceProviderFactory.Pump();
             var button = panel.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "connectionButton");
 
             PopupMouse.ClickEntry(button);
 
-            Assert.True(opened);
+            var preferences = TestWindows.PreferencesOf(mainWindow);
+            Assert.NotNull(preferences);
+            Assert.Same(main.Preferences, preferences.DataContext);
             Assert.Equal(PreferencesPage.Sync, main.Preferences.Page);
+            var pages = preferences.GetVisualDescendants().OfType<TabControl>().Single(control => control.Name == "pages");
+            Assert.Equal((int)PreferencesPage.Sync, pages.SelectedIndex);
         }
     }
 }

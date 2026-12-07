@@ -10,6 +10,7 @@ using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using Avalonia.LogicalTree;
+using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views.Keyboard;
@@ -99,18 +100,55 @@ namespace CMiX.Studio.Avalonia.Views.Windows
 
         private MainMenu? _menu;
 
+        private Preferences? _preferences;
+
+        private WindowPreferences? preferencesWindow;
+
         // The Quit entry of the menu closes the window through OnClosing, so unsaved changes are asked about first.
         protected override void OnDataContextChanged(EventArgs e)
         {
             base.OnDataContextChanged(e);
             if (_menu != null)
                 _menu.QuitRequested -= OnQuitRequested;
+            if (_preferences != null)
+                _preferences.OpenRequested -= OnPreferencesOpenRequested;
             _menu = (DataContext as Main)?.MainMenu;
+            _preferences = (DataContext as Main)?.Preferences;
             if (_menu != null)
                 _menu.QuitRequested += OnQuitRequested;
+            if (_preferences != null)
+                _preferences.OpenRequested += OnPreferencesOpenRequested;
         }
 
         private void OnQuitRequested(object? sender, EventArgs e) => Close();
+
+        // Posted after the close of the menu, so the menu does not take the focus back from the Preferences window.
+        private void OnPreferencesOpenRequested(object? sender, EventArgs e) =>
+            Dispatcher.UIThread.Post(ShowPreferences, DispatcherPriority.Background);
+
+        // One Preferences window, owned by this window. When it is open, it comes to the front.
+        private void ShowPreferences()
+        {
+            if (preferencesWindow != null)
+            {
+                preferencesWindow.Activate();
+                return;
+            }
+
+            if (_preferences == null)
+                return;
+
+            preferencesWindow = new WindowPreferences { DataContext = _preferences };
+            preferencesWindow.Closed += OnPreferencesClosed;
+            preferencesWindow.Show(this);
+        }
+
+        private void OnPreferencesClosed(object? sender, EventArgs e)
+        {
+            if (preferencesWindow != null)
+                preferencesWindow.Closed -= OnPreferencesClosed;
+            preferencesWindow = null;
+        }
 
         private void TitleBar_PointerPressed(object? sender, PointerPressedEventArgs e)
         {
