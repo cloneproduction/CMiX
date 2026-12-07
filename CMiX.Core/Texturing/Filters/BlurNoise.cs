@@ -6,11 +6,12 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Blur)]
-    public class BlurNoise : TextureFilterBase
+    public partial class BlurNoise : TextureFilterBase
     {
         public BlurNoise(PrefabService prefabService,
                          ModulatableValue<float> amount,
@@ -46,6 +47,9 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Emboss => Bindables[4];
         public ModulatableValue<float> Vignette => Bindables[5];
         public ModulatableValue<float> Gain => Bindables[6];
+
+        [ObservableProperty]
+        private bool fineIsExpanded;
 
         public override IControlModel ToModel()
         {

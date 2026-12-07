@@ -1,0 +1,88 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.BlurNoise"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:Name="blurNoise">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueModulatable
+                Caption="Amount"
+                DataContext="{Binding Amount}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blurNoise}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Length"
+                DataContext="{Binding Length}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blurNoise}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Size"
+                DataContext="{Binding Size}"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blurNoise}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Time"
+                DataContext="{Binding Time}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blurNoise}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Emboss"
+                DataContext="{Binding Emboss}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blurNoise}" />
+
+        </ui:StackPanelPositioned>
+
+        <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Fine"
+            IsExpanded="{Binding FineIsExpanded}">
+
+            <ui:StackPanelPositioned>
+
+                <ui:DragValueInteger
+                    Caption="Samples"
+                    Maximum="64"
+                    Minimum="1"
+                    DataContext="{Binding Samples}"
+                    Value="{Binding Value}"
+                    ResetCommand="{Binding ResetCommand}" />
+
+                <ui:SelectorColor
+                    Caption="Tint A"
+                    DataContext="{Binding TintA}" />
+
+                <ui:SelectorColor
+                    Caption="Tint B"
+                    DataContext="{Binding TintB}" />
+
+                <Modulation:DragValueModulatable
+                    Caption="Vignette"
+                    DataContext="{Binding Vignette}"
+                    Maximum="1"
+                    Minimum="0"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blurNoise}" />
+
+                <Modulation:DragValueModulatable
+                    Caption="Gain"
+                    DataContext="{Binding Gain}"
+                    Minimum="0"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blurNoise}" />
+
+            </ui:StackPanelPositioned>
+
+        </ui:ExpanderIndented>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>
