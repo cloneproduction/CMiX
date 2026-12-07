@@ -1,0 +1,83 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.Metallica"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:Name="metallica">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueModulatable
+                Caption="Amount"
+                DataContext="{Binding Amount}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=metallica}" />
+
+            <ui:SelectorColor
+                Caption="Color A"
+                DataContext="{Binding ColorA}" />
+
+            <ui:SelectorColor
+                Caption="Color B"
+                DataContext="{Binding ColorB}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Emboss"
+                DataContext="{Binding Emboss}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=metallica}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Mip"
+                DataContext="{Binding Mip}"
+                Maximum="14"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=metallica}" />
+
+        </ui:StackPanelPositioned>
+
+        <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Bump"
+            IsExpanded="{Binding BumpIsExpanded}">
+
+            <ui:StackPanelPositioned>
+
+                <Modulation:Vector2Modulatable
+                    Caption="Angle"
+                    DataContext="{Binding Angle}"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=metallica}" />
+
+                <Modulation:Vector2Modulatable
+                    Caption="Bump Amount"
+                    DataContext="{Binding BumpAmount}"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=metallica}" />
+
+                <Modulation:Vector2Modulatable
+                    Caption="Bump Gamma"
+                    DataContext="{Binding BumpGamma}"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=metallica}" />
+
+                <Modulation:Vector2Modulatable
+                    Caption="Brightness"
+                    DataContext="{Binding Brightness}"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=metallica}" />
+
+                <Modulation:DragValueModulatable
+                    Caption="Shape"
+                    DataContext="{Binding Shape}"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=metallica}" />
+
+            </ui:StackPanelPositioned>
+
+        </ui:ExpanderIndented>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>

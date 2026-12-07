@@ -6,11 +6,12 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Rendering)]
-    public class Metallica : TextureFilterBase
+    public partial class Metallica : TextureFilterBase
     {
         public Metallica(PrefabService prefabService,
                          ModulatableValue<float> amount,
@@ -49,6 +50,9 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Emboss => Bindables[1];
         public ModulatableValue<float> Shape => Bindables[2];
         public ModulatableValue<float> Mip => Bindables[3];
+
+        [ObservableProperty]
+        private bool bumpIsExpanded;
 
         public override IControlModel ToModel()
         {

@@ -153,7 +153,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal((double)view.FindResource("SpacingMD")!, blendTop - contentBottom, 3);
         }
 
-        public static TheoryData<string> FiltersWithSections => new() { "Blur", "Kuwahara", "Threshold", "GradientMap", "Mosaic", "Wave", "Lens", "CartesianToPolar", "ColorGrading", "Displace", "Kaleidoscope", "Edge", "SetAlpha", "ShiftRGB", "LEDPanel", "Shadow", "Ascii", "Keying", "ToneMapping", "ToneMappingChannel", "ToneMappingDrago", "ToneMappingFilmicU2", "PhotoFilm", "Lomograph", "SiftHSV", "ColorMatrix", "Scanline", "TransformColorChannel", "Tunnels", "Droste", "CRT", "Spread", "BlurNoise", "Motion", "Convolution", "Sharpen", "NormalMap", "Emboss" };
+        public static TheoryData<string> FiltersWithSections => new() { "Blur", "Kuwahara", "Threshold", "GradientMap", "Mosaic", "Wave", "Lens", "CartesianToPolar", "ColorGrading", "Displace", "Kaleidoscope", "Edge", "SetAlpha", "ShiftRGB", "LEDPanel", "Shadow", "Ascii", "Keying", "ToneMapping", "ToneMappingChannel", "ToneMappingDrago", "ToneMappingFilmicU2", "PhotoFilm", "Lomograph", "SiftHSV", "ColorMatrix", "Scanline", "TransformColorChannel", "Tunnels", "Droste", "CRT", "Spread", "BlurNoise", "Motion", "Convolution", "Sharpen", "NormalMap", "Emboss", "Metallica" };
 
         private static Control CreateFilterView(string filter) => filter switch
         {
@@ -192,6 +192,7 @@ namespace CMiX.Studio.Avalonia.Tests
             "Sharpen" => new Views.Sharpen(),
             "NormalMap" => new Views.NormalMap(),
             "Emboss" => new Views.Emboss(),
+            "Metallica" => new Views.Metallica(),
             "Kaleidoscope" => new Views.Kaleidoscope(),
             "Edge" => new Views.Edge(),
             _ => new Views.Threshold()
@@ -234,6 +235,7 @@ namespace CMiX.Studio.Avalonia.Tests
             "Sharpen" => typeof(CMiX.Core.Texturing.Filters.Sharpen),
             "NormalMap" => typeof(CMiX.Core.Texturing.Filters.NormalMap),
             "Emboss" => typeof(CMiX.Core.Texturing.Filters.Emboss),
+            "Metallica" => typeof(CMiX.Core.Texturing.Filters.Metallica),
             "Kaleidoscope" => typeof(CMiX.Core.Texturing.Filters.Kaleidoscope),
             "Edge" => typeof(CMiX.Core.Texturing.Filters.Edge),
             _ => typeof(CMiX.Core.Texturing.Filters.Threshold)
