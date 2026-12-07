@@ -935,6 +935,19 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_BarrelBlurChromaModel_GivesOnePresetWithTheDistortOfTheOldFile()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(BarrelBlurChromaModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("BarrelBlurChroma", preset.Name);
+            var model = Assert.IsType<BarrelBlurChromaModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(0.15f, model.Distort.Value.Value);
+            Assert.Equal(12, model.Samples.Value);
+        }
+
+        [Fact]
         public void For_AnaglyphModel_GivesOnePresetWithTheRedDepthOfTheOldNodeOnA1080Composition()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(AnaglyphModel));

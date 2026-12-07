@@ -63,6 +63,7 @@ namespace CMiX.Core.Presets
                 [typeof(SpreadModel)] = SpreadPresets.All(),
                 [typeof(BlurGlowModel)] = BlurGlowPresets.All(),
                 [typeof(BlurNoiseModel)] = BlurNoisePresets.All(),
+                [typeof(BarrelBlurChromaModel)] = BarrelBlurChromaPresets.All(),
             };
         }
 
