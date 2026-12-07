@@ -20,6 +20,7 @@ shader CMiXUndistortOpenCV_TextureFX : CMiXFilterBase
     compose ComputeFloat2 TangentialCoefficients;
 
     // Where the center of a texel is in the calibration. 0 Integer: at an integer, as OpenCV. 1 Half: at an integer + 0.5.
+    [EnumType("CMiX.Shaders.PixelCenter, CMiX.Shaders")]
     int PixelCenter;
 
     float4 Core(float2 cuv, float4 src)
@@ -29,9 +30,12 @@ shader CMiXUndistortOpenCV_TextureFX : CMiXFilterBase
         if (all(k == 0) && all(t == 0))
             return src;
 
-        float shift = 0;
-        if (PixelCenter == 0) // Integer
-            shift = 0.5;
+        float shift;
+        switch (PixelCenter)
+        {
+            case 1:  shift = 0;   break;    // Half
+            default: shift = 0.5; break;    // Integer
+        }
 
         // The position in texels of the calibration, then in the normalized camera plane.
         float2 focal = max(FocalLength.Compute(), 1e-3);
