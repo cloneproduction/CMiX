@@ -35,6 +35,7 @@ The uber shaders have three layers: the enum package, the bases and the mixins.
 | `LomographKind` | The film curve of Lomograph: Shape1 to Shape5, E6C41, BlackWhite and Sepia. |
 | `ConvertColorSpaceMode` | The direction of Convert Color Space: Decode (encoded values to linear) or Encode (linear to encoded values). |
 | `TransferCurve` | The transfer curve of Convert Color Space: Gamma (the pin Gamma) or SRgb (the exact sRGB curve). |
+| `MapColor2DMode` | The two values of a pixel that Map Color 2D reads: HueSaturation, HueValue, SaturationValue, Tone and RedBlue. |
 
 ### The bases
 

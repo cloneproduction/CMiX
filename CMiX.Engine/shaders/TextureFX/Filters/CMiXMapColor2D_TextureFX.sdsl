@@ -9,6 +9,7 @@ shader CMiXMapColor2D_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 
     // The two values that give the place on the map, in x and y.
     // 0 HueSaturation, 1 HueValue, 2 SaturationValue, 3 Tone, 4 RedBlue. The cases of Place say what each mode reads.
+    [EnumType("CMiX.Shaders.MapColor2DMode, CMiX.Shaders")]
     int Mode;
 
     // The place on the map of the values (0, 0).
