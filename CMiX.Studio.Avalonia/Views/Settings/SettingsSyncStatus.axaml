@@ -1,0 +1,39 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Settings.SettingsSyncStatus"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:conv="clr-namespace:Avalonia.Data.Converters;assembly=Avalonia.Base"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    d:DesignHeight="100">
+
+    <ui:StackPanelSections>
+
+        <ui:ContentCaptioned Caption="Status">
+            <Border>
+                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingSM}">
+                    <Ellipse
+                        Width="{DynamicResource IndicatorSize}"
+                        VerticalAlignment="Center"
+                        Height="{DynamicResource IndicatorSize}"
+                        Classes.connected="{Binding Peer.IsConnected}"
+                        Classes.unsynced="{Binding !Peer.IsInSync}"
+                        Classes.connecting="{Binding Peer.Phase, Converter={StaticResource SyncPhaseToIsConnecting}}"
+                        Theme="{StaticResource EllipseSyncConnection}" />
+                    <TextBlock
+                        Text="{Binding Peer.Status}" />
+                </StackPanel>
+            </Border>
+        </ui:ContentCaptioned>
+
+        <!-- Shows the reason of a failed connection. It stays visible until the peer clears ErrorMessage. -->
+        <TextBlock
+            x:Name="peerErrorText"
+            Foreground="{DynamicResource StatusDangerBrush}"
+            TextWrapping="Wrap"
+            Text="{Binding Peer.ErrorMessage}"
+            IsVisible="{Binding Peer.ErrorMessage, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
+
+    </ui:StackPanelSections>
+</UserControl>

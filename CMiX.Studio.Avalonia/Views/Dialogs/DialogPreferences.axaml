@@ -38,7 +38,14 @@
                         <Settings:SettingsShortcut DataContext="{Binding Shortcuts}" />
                     </Border>
                 </TabItem>
-                <TabItem Header="Sync" />
+                <TabItem Header="Sync">
+                    <Border Padding="{DynamicResource PaddingPanel}">
+                        <ui:StackPanelSections DataContext="{Binding Sync}">
+                            <Settings:SettingsSyncStatus />
+                            <Settings:SettingsSyncConnection />
+                        </ui:StackPanelSections>
+                    </Border>
+                </TabItem>
             </TabControl>
 
             <Button

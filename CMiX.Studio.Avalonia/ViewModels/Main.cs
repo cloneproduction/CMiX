@@ -30,6 +30,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
                              MainMenu mainMenu,
                              ProjectFile projectFile,
                              SyncSetup settingsSync,
+                             Preferences preferences,
                              ControlRegistry registry,
                              UndoManager undoManager,
                              ShortcutMap shortcuts,
@@ -60,6 +61,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
             MainMenu = mainMenu;
             ProjectFile = projectFile;
             SettingsSync = settingsSync;
+            Preferences = preferences;
             ControlRepository = controlRepository;
             // This clear runs last. The session activates the six lists by hand, so a nested control must not activate them again.
             registry.Clear();
@@ -112,6 +114,9 @@ namespace CMiX.Studio.Avalonia.ViewModels
         public MainMenu MainMenu { get; }
         public ProjectFile ProjectFile { get; }
         public SyncSetup SettingsSync { get; }
+
+        // The sync panel opens the Sync page of Preferences with this.
+        public Preferences Preferences { get; }
         public Views.Windows.WindowCommands WindowCommands { get; }
     }
 }

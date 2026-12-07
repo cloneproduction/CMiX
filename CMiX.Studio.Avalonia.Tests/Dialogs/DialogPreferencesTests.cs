@@ -10,6 +10,8 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
+using CMiX.Core.Networking;
+using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views.Dialogs;
@@ -42,9 +44,12 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
         }
 
         // The dialog in a flyout at the middle of a window, with the options of MenuMain.
-        private (Flyout Flyout, DialogPreferences Dialog) ShowInFlyout()
+        private (Flyout Flyout, DialogPreferences Dialog) ShowInFlyout() =>
+            ShowInFlyout(TestServiceProviderFactory.Create());
+
+        private (Flyout Flyout, DialogPreferences Dialog) ShowInFlyout(IServiceProvider provider)
         {
-            var dialog = new DialogPreferences { DataContext = TestServiceProviderFactory.Create().GetRequiredService<Preferences>() };
+            var dialog = new DialogPreferences { DataContext = provider.GetRequiredService<Preferences>() };
             var flyout = new Flyout
             {
                 Content = dialog,
@@ -307,6 +312,127 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
             PopupMouse.ClickEntry(button);
 
             Assert.True(flyout.IsOpen);
+        }
+
+        // The dialog in a flyout, on the Sync page.
+        private (Flyout Flyout, DialogPreferences Dialog) ShowSyncInFlyout(IServiceProvider provider)
+        {
+            var (flyout, dialog) = ShowInFlyout(provider);
+            ((Preferences)dialog.DataContext!).Page = PreferencesPage.Sync;
+            WindowOf(flyout).Settle();
+            return (flyout, dialog);
+        }
+
+        private static T Named<T>(DialogPreferences dialog, string name) where T : Control =>
+            dialog.GetVisualDescendants().OfType<T>().Single(control => control.Name == name);
+
+        // The page scrolls, so the click first brings the button into view.
+        private static void ClickInView(Button button)
+        {
+            button.BringIntoView();
+            TestServiceProviderFactory.Pump();
+            PopupMouse.ClickEntry(button);
+        }
+
+        [AvaloniaFact]
+        public void Show_TheSyncPage_HoldsTheStatusAndTheConnectionFieldsOfSync()
+        {
+            var (preferences, dialog) = Show();
+            preferences.Page = PreferencesPage.Sync;
+            TestServiceProviderFactory.Pump();
+
+            var status = dialog.GetVisualDescendants().OfType<SettingsSyncStatus>().Single();
+            var connection = dialog.GetVisualDescendants().OfType<SettingsSyncConnection>().Single();
+
+            Assert.Same(preferences.Sync, status.DataContext);
+            Assert.Same(preferences.Sync, connection.DataContext);
+            Assert.Same(Tabs(dialog)[2], connection.FindAncestorOfType<TabControl>()!.SelectedItem);
+            Assert.Same(connection, Named<TextBox>(dialog, "portBox").FindAncestorOfType<SettingsSyncConnection>());
+        }
+
+        [AvaloniaFact]
+        public void Show_TheSyncPage_ThePasswordBoxHasPasswordChar()
+        {
+            var (preferences, dialog) = Show();
+            preferences.Page = PreferencesPage.Sync;
+            TestServiceProviderFactory.Pump();
+
+            Assert.Equal('*', Named<TextBox>(dialog, "passwordBox").PasswordChar);
+        }
+
+        [AvaloniaFact]
+        public void Show_TheSyncPageTheFirstTime_LoadsTheSavedValues()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            provider.GetRequiredService<StudioSettingsFile>().Current.Redis.Port = 7001;
+            var preferences = provider.GetRequiredService<Preferences>();
+            Assert.Null(preferences.Sync.Port);
+
+            var (_, dialog) = ShowSyncInFlyout(provider);
+
+            Assert.Equal("7001", preferences.Sync.Port);
+            Assert.Equal("7001", Named<TextBox>(dialog, "portBox").Text);
+        }
+
+        [AvaloniaFact]
+        public void Reopen_AfterATypedPort_KeepsThePort()
+        {
+            var (flyout, dialog) = ShowSyncInFlyout(TestServiceProviderFactory.Create());
+            var host = (Control)flyout.Target!;
+            Named<TextBox>(dialog, "portBox").Text = "7002";
+            CloseButton(dialog).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            TestServiceProviderFactory.Pump();
+            Assert.False(flyout.IsOpen);
+
+            FlyoutBase.ShowAttachedFlyout(host);
+            TestServiceProviderFactory.Pump();
+
+            Assert.True(flyout.IsOpen);
+            Assert.Equal("7002", Named<TextBox>(dialog, "portBox").Text);
+        }
+
+        [AvaloniaFact]
+        public void Click_Revert_GivesTheSavedValuesBackAndKeepsPreferencesOpen()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            provider.GetRequiredService<StudioSettingsFile>().Current.Redis.Port = 7001;
+            var (flyout, dialog) = ShowSyncInFlyout(provider);
+            var sync = ((Preferences)dialog.DataContext!).Sync;
+            sync.Port = "7002";
+            sync.KeyPrefix = "cmix:typed";
+
+            ClickInView(Named<Button>(dialog, "revertButton"));
+
+            Assert.Equal("7001", sync.Port);
+            Assert.NotEqual("cmix:typed", sync.KeyPrefix);
+            Assert.True(flyout.IsOpen);
+        }
+
+        // Port 1 fails at once, so the test reaches no Redis server and no cmix:default key.
+        [AvaloniaFact]
+        public void Click_Connect_KeepsPreferencesOpen()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var file = provider.GetRequiredService<StudioSettingsFile>();
+            var peer = provider.GetRequiredService<SyncPeer>();
+            var (flyout, dialog) = ShowSyncInFlyout(provider);
+            var sync = ((Preferences)dialog.DataContext!).Sync;
+            sync.Port = "1";
+            sync.KeyPrefix = "cmix:test-preferences";
+
+            try
+            {
+                ClickInView(Named<Button>(dialog, "connectButton"));
+
+                Assert.Equal(string.Empty, sync.ErrorText);
+                Assert.Equal(1, file.Load().Redis.Port);
+                Assert.True(flyout.IsOpen);
+            }
+            finally
+            {
+                peer.Dispose();
+                TestServiceProviderFactory.RemoveSettingsFolderOf(file);
+            }
         }
     }
 }

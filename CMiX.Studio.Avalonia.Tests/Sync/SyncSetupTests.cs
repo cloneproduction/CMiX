@@ -160,6 +160,21 @@ namespace CMiX.Studio.Avalonia.Tests.Sync
         }
 
         [Fact]
+        public void LoadConnectionOnce_ASecondCall_KeepsTheTypedValues()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var viewModel = provider.GetRequiredService<SyncSetup>();
+            provider.GetRequiredService<StudioSettingsFile>().Current.Redis.Port = 6390;
+
+            viewModel.LoadConnectionOnce();
+            Assert.Equal("6390", viewModel.Port);
+            viewModel.Port = "7002";
+            viewModel.LoadConnectionOnce();
+
+            Assert.Equal("7002", viewModel.Port);
+        }
+
+        [Fact]
         public void IsUserEditable_ACredentialNameAndTheToggle_IsFalse()
         {
             var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SyncSetup>();

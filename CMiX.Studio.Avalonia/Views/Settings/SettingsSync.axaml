@@ -2,8 +2,9 @@
     x:Class="CMiX.Studio.Avalonia.Views.Settings.SettingsSync"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:conv="clr-namespace:Avalonia.Data.Converters;assembly=Avalonia.Base"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Settings="clr-namespace:CMiX.Studio.Avalonia.Views.Settings"
+    xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
     d:DesignHeight="600"
@@ -11,31 +12,7 @@
 
     <ui:StackPanelSections>
 
-        <ui:ContentCaptioned Caption="Status">
-            <Border>
-                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingSM}">
-                    <Ellipse
-                        Width="{DynamicResource IndicatorSize}"
-                        VerticalAlignment="Center"
-                        Height="{DynamicResource IndicatorSize}"
-                        Classes.connected="{Binding Peer.IsConnected}"
-                        Classes.unsynced="{Binding !Peer.IsInSync}"
-                        Classes.connecting="{Binding Peer.Phase, Converter={StaticResource SyncPhaseToIsConnecting}}"
-                        Theme="{StaticResource EllipseSyncConnection}" />
-                    <TextBlock
-                        Text="{Binding Peer.Status}" />
-                </StackPanel>
-            </Border>
-        </ui:ContentCaptioned>
-
-        <!-- Shows the reason of a failed connection. It stays outside the Connection section, so the text is
-             visible right away. It stays visible until the peer clears ErrorMessage. -->
-        <TextBlock
-
-            Foreground="{DynamicResource StatusDangerBrush}"
-            TextWrapping="Wrap"
-            Text="{Binding Peer.ErrorMessage}"
-            IsVisible="{Binding Peer.ErrorMessage, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
+        <Settings:SettingsSyncStatus />
 
         <!-- The one entry point to resolve a state that is not in sync. It is disabled while in sync.
              A press opens the menu Resolve Sync under the cursor. -->
@@ -85,64 +62,12 @@
                 Text="{Binding EndpointText}" />
         </ui:ContentCaptioned>
 
-        <ui:ExpanderIndented
-            x:Name="connectionExpander"
-            Header="Connection"
-            IsExpanded="{Binding IsConnectionOpen, Mode=TwoWay}">
-            <StackPanel Spacing="{DynamicResource SpacingMD}">
-
-                <ui:TextBoxIP x:Name="ipBox" IPAddress="{Binding Ip, Mode=TwoWay}"/>
-
-                <ui:ContentCaptioned Caption="Port">
-                    <TextBox x:Name="portBox" Text="{Binding Port}" />
-                </ui:ContentCaptioned>
-
-                <ui:ContentCaptioned Caption="Database">
-                    <TextBox x:Name="databaseBox" Text="{Binding Database}" />
-                </ui:ContentCaptioned>
-
-                <ui:ToggleButtonCaptioned x:Name="useCredentialManagerBox" Caption="Use Credential Manager" IsChecked="{Binding UseCredentialManager}" />
-
-                <ui:ContentCaptioned Caption="Credential Name">
-                    <TextBox x:Name="credentialNameBox" Text="{Binding CredentialName}" />
-                </ui:ContentCaptioned>
-
-                <ui:ContentCaptioned Caption="User">
-                    <TextBox Grid.Column="1" x:Name="userBox" Text="{Binding User}" IsEnabled="{Binding IsUserEditable}" />
-                </ui:ContentCaptioned>
-
-                <ui:ContentCaptioned Caption="Password">
-                    <TextBox Grid.Column="1" x:Name="passwordBox" PasswordChar="*" Text="{Binding Password}" IsEnabled="{Binding IsUserEditable}" />
-                </ui:ContentCaptioned>
-
-                <ui:ContentCaptioned Caption="Key Prefix">
-                    <TextBox Grid.Column="1" x:Name="keyPrefixBox" Text="{Binding KeyPrefix}" />
-                </ui:ContentCaptioned>
-
-                <ui:ContentCaptioned Caption="Peer Name">
-                    <TextBox Grid.Column="1" x:Name="peerNameBox" Text="{Binding PeerName}" />
-                </ui:ContentCaptioned>
-
-                <!-- Reserves space so the section does not resize when a message appears. -->
-                <TextBlock
-                    x:Name="errorText"
-                    MinHeight="{DynamicResource SettingsSyncErrorMinHeight}"
-                    Text="{Binding ErrorText}"
-                    Foreground="{DynamicResource StatusDangerBrush}"
-                    TextWrapping="Wrap" />
-
-                <UniformGrid ColumnSpacing="{DynamicResource SpacingMD}" Columns="2">
-                    <Button
-                        x:Name="connectButton"
-                        Command="{Binding ConnectCommand}"
-                        Content="{Binding Peer.Phase, Converter={StaticResource SyncPhaseToConnectText}}" />
-                    <Button
-                        x:Name="cancelConnectionButton"
-                        Command="{Binding CancelConnectionCommand}"
-                        Content="Cancel" />
-                </UniformGrid>
-            </StackPanel>
-        </ui:ExpanderIndented>
+        <!-- The connection fields are on the Sync page of Preferences. -->
+        <Button
+            x:Name="connectionButton"
+            Command="{Binding $parent[Window].DataContext.Preferences.OpenPageCommand}"
+            CommandParameter="{x:Static StudioViewModels:PreferencesPage.Sync}"
+            Content="Connection..." />
 
     </ui:StackPanelSections>
 </UserControl>

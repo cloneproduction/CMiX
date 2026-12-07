@@ -1,0 +1,65 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Settings.SettingsSyncConnection"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    d:DesignHeight="600">
+
+    <ui:StackPanelSections>
+
+        <ui:TextBoxIP x:Name="ipBox" IPAddress="{Binding Ip, Mode=TwoWay}"/>
+
+        <ui:ContentCaptioned Caption="Port">
+            <TextBox x:Name="portBox" Text="{Binding Port}" />
+        </ui:ContentCaptioned>
+
+        <ui:ContentCaptioned Caption="Database">
+            <TextBox x:Name="databaseBox" Text="{Binding Database}" />
+        </ui:ContentCaptioned>
+
+        <ui:ToggleButtonCaptioned x:Name="useCredentialManagerBox" Caption="Use Credential Manager" IsChecked="{Binding UseCredentialManager}" />
+
+        <ui:ContentCaptioned Caption="Credential Name">
+            <TextBox x:Name="credentialNameBox" Text="{Binding CredentialName}" />
+        </ui:ContentCaptioned>
+
+        <ui:ContentCaptioned Caption="User">
+            <TextBox x:Name="userBox" Text="{Binding User}" IsEnabled="{Binding IsUserEditable}" />
+        </ui:ContentCaptioned>
+
+        <ui:ContentCaptioned Caption="Password">
+            <TextBox x:Name="passwordBox" PasswordChar="*" Text="{Binding Password}" IsEnabled="{Binding IsUserEditable}" />
+        </ui:ContentCaptioned>
+
+        <ui:ContentCaptioned Caption="Key Prefix">
+            <TextBox x:Name="keyPrefixBox" Text="{Binding KeyPrefix}" />
+        </ui:ContentCaptioned>
+
+        <ui:ContentCaptioned Caption="Peer Name">
+            <TextBox x:Name="peerNameBox" Text="{Binding PeerName}" />
+        </ui:ContentCaptioned>
+
+        <!-- Reserves space so the section does not resize when a message appears. -->
+        <TextBlock
+            x:Name="errorText"
+            MinHeight="{DynamicResource SettingsSyncErrorMinHeight}"
+            Text="{Binding ErrorText}"
+            Foreground="{DynamicResource StatusDangerBrush}"
+            TextWrapping="Wrap" />
+
+        <!-- Revert loads the saved values again. -->
+        <UniformGrid ColumnSpacing="{DynamicResource SpacingMD}" Columns="2">
+            <Button
+                x:Name="connectButton"
+                Command="{Binding ConnectCommand}"
+                Content="{Binding Peer.Phase, Converter={StaticResource SyncPhaseToConnectText}}" />
+            <Button
+                x:Name="revertButton"
+                Command="{Binding LoadConnectionCommand}"
+                Content="Revert" />
+        </UniformGrid>
+
+    </ui:StackPanelSections>
+</UserControl>

@@ -63,18 +63,16 @@ namespace CMiX.Studio.Avalonia.ViewModels
         [ObservableProperty]
         private string endpointText = string.Empty;
 
-        // True while the Connection section is open. It loads the fields of the peer each time it opens, and closes after a connect.
-        [ObservableProperty]
-        private bool isConnectionOpen;
+        private bool _isConnectionLoaded;
 
-        partial void OnIsConnectionOpenChanged(bool value)
+        // The Sync page of Preferences calls this when it shows. Only the first call loads the saved values, so the typed values stay.
+        public void LoadConnectionOnce()
         {
-            if (value)
-                LoadConnection();
-        }
+            if (_isConnectionLoaded)
+                return;
 
-        [RelayCommand]
-        private void CancelConnection() => IsConnectionOpen = false;
+            LoadConnection();
+        }
 
         // The credential gives the user and the password, so the two boxes are off.
         public bool IsUserEditable => !(UseCredentialManager && !string.IsNullOrEmpty(CredentialName));
@@ -105,6 +103,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
             UseCredentialManager = settings.Redis.UseCredentialManager;
             CredentialName = settings.Redis.CredentialName;
             ErrorText = string.Empty;
+            _isConnectionLoaded = true;
         }
 
         [RelayCommand]
@@ -140,7 +139,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
             Peer.Stop();
             Peer.Start(settings.Resolve(_store).Options);
             ShowEndpoint();
-            IsConnectionOpen = false;
             ConnectionApplied?.Invoke(this, EventArgs.Empty);
         }
 

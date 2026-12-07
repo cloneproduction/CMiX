@@ -9,7 +9,6 @@ using CMiX.Core.Networking;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views.Settings;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -47,13 +46,11 @@ namespace CMiX.Studio.Avalonia.Tests.Sync
         {
             var provider = TestServiceProviderFactory.Create();
             var peer = provider.GetRequiredService<SyncPeer>();
-            var view = new SettingsSync { DataContext = provider.GetRequiredService<SyncSetup>() };
+            var view = new SettingsSyncConnection { DataContext = provider.GetRequiredService<SyncSetup>() };
             var window = new Window { Content = view, Width = 400, Height = 600 };
             window.Show();
             Dispatcher.UIThread.RunJobs();
 
-            view.FindControl<ExpanderIndented>("connectionExpander")!.IsExpanded = true;
-            TestServiceProviderFactory.Pump();
             var content = view.FindControl<Button>("connectButton")!.Content;
 
             Assert.Equal("Connect", content);
@@ -66,14 +63,13 @@ namespace CMiX.Studio.Avalonia.Tests.Sync
         {
             var provider = TestServiceProviderFactory.Create();
             var peer = provider.GetRequiredService<SyncPeer>();
-            var view = new SettingsSync { DataContext = provider.GetRequiredService<SyncSetup>() };
+            var view = new SettingsSyncConnection { DataContext = provider.GetRequiredService<SyncSetup>() };
             var window = new Window { Content = view, Width = 400, Height = 600 };
             window.Show();
             peer.Start(SyncOptions.Defaults with { Port = 1, KeyPrefix = "cmix:test-connecttext" });
 
             try
             {
-                view.FindControl<ExpanderIndented>("connectionExpander")!.IsExpanded = true;
                 Dispatcher.UIThread.RunJobs();
                 var content = view.FindControl<Button>("connectButton")!.Content;
 

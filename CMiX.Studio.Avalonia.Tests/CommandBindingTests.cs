@@ -219,13 +219,11 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void SettingsSync_ConnectButton_HoldsTheConnectCommand()
+        public void SettingsSyncConnection_ConnectButton_HoldsTheConnectCommand()
         {
             var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SyncSetup>();
-            var view = new Views.Settings.SettingsSync { DataContext = viewModel };
+            var view = new Views.Settings.SettingsSyncConnection { DataContext = viewModel };
             Show(view);
-            view.FindControl<ExpanderIndented>("connectionExpander")!.IsExpanded = true;
-            Dispatcher.UIThread.RunJobs();
 
             var button = view.FindControl<Button>("connectButton")!;
 
@@ -233,17 +231,29 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void SettingsSync_CancelButton_HoldsTheCancelConnectionCommand()
+        public void SettingsSyncConnection_RevertButton_HoldsTheLoadConnectionCommand()
         {
             var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SyncSetup>();
-            var view = new Views.Settings.SettingsSync { DataContext = viewModel };
+            var view = new Views.Settings.SettingsSyncConnection { DataContext = viewModel };
             Show(view);
-            view.FindControl<ExpanderIndented>("connectionExpander")!.IsExpanded = true;
+
+            var button = view.FindControl<Button>("revertButton")!;
+
+            Assert.Same(viewModel.LoadConnectionCommand, button.Command);
+        }
+
+        [AvaloniaFact]
+        public void SettingsSync_ConnectionButton_HoldsTheOpenPageCommandOfPreferencesWithSync()
+        {
+            var main = TestServiceProviderFactory.Create().GetRequiredService<Main>();
+            var view = new Views.Settings.SettingsSync { DataContext = main.SettingsSync };
+            windows.Add(new Window { DataContext = main, Content = view, Width = 400, Height = 400 }).Show();
             Dispatcher.UIThread.RunJobs();
 
-            var button = view.FindControl<Button>("cancelConnectionButton")!;
+            var button = view.FindControl<Button>("connectionButton")!;
 
-            Assert.Same(viewModel.CancelConnectionCommand, button.Command);
+            Assert.Same(main.Preferences.OpenPageCommand, button.Command);
+            Assert.Equal(PreferencesPage.Sync, button.CommandParameter);
         }
 
         [AvaloniaFact]
