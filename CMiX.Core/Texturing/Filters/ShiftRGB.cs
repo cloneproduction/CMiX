@@ -6,11 +6,12 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Stylize)]
-    public class ShiftRGB : TextureFilterBase
+    public partial class ShiftRGB : TextureFilterBase
     {
         public ShiftRGB(PrefabService prefabService,
                         ModulatableValue<float> shift,
@@ -36,6 +37,9 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Angle => Bindables[1];
         public ModulatableVector3 ChannelFactors { get; }
         public ModulatableValue<float> Hue => Bindables[2];
+
+        [ObservableProperty]
+        private bool channelsIsExpanded;
 
         public override IControlModel ToModel()
         {

@@ -5,31 +5,49 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
     x:Name="shiftRGB">
 
-    <ui:StackPanelPositioned>
+    <ui:StackPanelSections>
 
-        <Modulation:SliderModulatable
+      <ui:StackPanelPositioned>
+
+        <Modulation:DragValueModulatable
             Caption="Shift"
             DataContext="{Binding Shift}"
-            Maximum="1"
-            Minimum="0"
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shiftRGB}" />
 
-        <Modulation:SliderModulatable
+        <Modulation:DragValueModulatable
             Caption="Angle"
             DataContext="{Binding Angle}"
-            Maximum="1"
-            Minimum="0"
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shiftRGB}" />
 
-        <Modulation:SliderModulatable
-            Caption="Hue"
-            DataContext="{Binding Hue}"
-            Maximum="1"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shiftRGB}" />
+      </ui:StackPanelPositioned>
 
-    </ui:StackPanelPositioned>
+      <ui:ExpanderIndented
+          Background="{DynamicResource SurfaceCardBrush}"
+          Header="Channels"
+          IsExpanded="{Binding ChannelsIsExpanded}">
+
+        <ui:StackPanelPositioned>
+
+          <Modulation:Vector3Modulatable
+              Caption="Channel Factors"
+              DataContext="{Binding ChannelFactors}"
+              ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shiftRGB}" />
+
+          <Modulation:DragValueModulatable
+              Caption="Hue"
+              DataContext="{Binding Hue}"
+              Maximum="1"
+              Minimum="0"
+              ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shiftRGB}" />
+
+        </ui:StackPanelPositioned>
+
+      </ui:ExpanderIndented>
+
+    </ui:StackPanelSections>
 
 </Panels:PanelFilter>
