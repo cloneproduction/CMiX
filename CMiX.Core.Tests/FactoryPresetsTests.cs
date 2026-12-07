@@ -1005,6 +1005,35 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_ConvolutionModel_GivesFourPresetsWithTheKernelsOfTheOldNodes()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ConvolutionModel));
+
+            Assert.Equal(4, presets.Count);
+            Assert.Equal(4, presets.Select(p => p.Name).Distinct().Count());
+            foreach (var preset in presets)
+                Assert.Equal(preset.Name, Assert.IsType<ConvolutionModel>(preset.Model).PresetName);
+
+            var convolution = Assert.IsType<ConvolutionModel>(presets[0].Model);
+            Assert.Equal("Convolution", presets[0].Name);
+            Assert.Equal(-3f, convolution.Row1.Y.Value.Value);
+            Assert.Equal(1f, convolution.Normalize.Value.Value);
+
+            var highPass = Assert.IsType<ConvolutionModel>(presets[1].Model);
+            Assert.Equal("HighPass", presets[1].Name);
+            Assert.Equal(4f, highPass.Row1.Y.Value.Value);
+            Assert.Equal(-0.5f, highPass.Row0.X.Value.Value);
+            Assert.Equal(0.5f, highPass.Bias.Value.Value);
+            Assert.True(highPass.Blend.IsEnabled.Value);
+            Assert.Equal(CMiX.Shaders.BlendMode.Overlay, highPass.Blend.BlendMode.Value);
+
+            var emboss = Assert.IsType<ConvolutionModel>(presets[3].Model);
+            Assert.Equal(-2f, emboss.Row0.X.Value.Value);
+            Assert.Equal(2f, emboss.Row2.Z.Value.Value);
+            Assert.Equal(0.5f, emboss.Bias.Value.Value);
+        }
+
+        [Fact]
         public void For_AnaglyphModel_GivesOnePresetWithTheRedDepthOfTheOldNodeOnA1080Composition()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(AnaglyphModel));

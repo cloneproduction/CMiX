@@ -67,6 +67,7 @@ namespace CMiX.Core.Presets
                 [typeof(MotionModel)] = MotionPresets.All(),
                 [typeof(KuwaharaSquareModel)] = KuwaharaSquarePresets.All(),
                 [typeof(RemoveGrainModel)] = RemoveGrainPresets.All(),
+                [typeof(ConvolutionModel)] = ConvolutionPresets.All(),
             };
         }
 
