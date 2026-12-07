@@ -632,6 +632,53 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_ColorMatrixModel_GivesEighteenPresetsWithDistinctNames()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ColorMatrixModel));
+
+            Assert.Equal(18, presets.Count);
+            Assert.Equal(18, presets.Select(p => p.Name).Distinct().Count());
+            Assert.Equal("ColorMatrix", presets[0].Name);
+            foreach (var preset in presets)
+                Assert.Equal(preset.Name, Assert.IsType<ColorMatrixModel>(preset.Model).PresetName);
+        }
+
+        [Fact]
+        public void All_ColorMatrix_IsTheIdentityWithClip()
+        {
+            var colorMatrix = (ColorMatrixModel)ColorMatrixPresets.All().Single(p => p.Name == "ColorMatrix").Model;
+
+            Assert.Equal(CMiX.Shaders.ColorSpace.RGB, colorMatrix.Space.Value);
+            Assert.Equal(1f, colorMatrix.Row0.X.Value.Value);
+            Assert.Equal(0f, colorMatrix.Row0.Y.Value.Value);
+            Assert.Equal(1f, colorMatrix.Row3.W.Value.Value);
+            Assert.Equal(0f, colorMatrix.Offset.X.Value.Value);
+            Assert.Equal(1f, colorMatrix.Clip.Value.Value);
+        }
+
+        [Fact]
+        public void All_InvertBlack_InvertsTheFourthComponentInCMYK()
+        {
+            var invertBlack = (ColorMatrixModel)ColorMatrixPresets.All().Single(p => p.Name == "Invert Black").Model;
+
+            Assert.Equal(CMiX.Shaders.ColorSpace.CMYK, invertBlack.Space.Value);
+            Assert.Equal(-1f, invertBlack.Row3.W.Value.Value);
+            Assert.Equal(1f, invertBlack.Offset.W.Value.Value);
+            Assert.Equal(1f, invertBlack.Row0.X.Value.Value);
+            Assert.Equal(0f, invertBlack.Clip.Value.Value);
+        }
+
+        [Fact]
+        public void All_InvertHue_AddsHalfACycleInHSV()
+        {
+            var invertHue = (ColorMatrixModel)ColorMatrixPresets.All().Single(p => p.Name == "Invert Hue").Model;
+
+            Assert.Equal(CMiX.Shaders.ColorSpace.HSV, invertHue.Space.Value);
+            Assert.Equal(0.5f, invertHue.Offset.X.Value.Value);
+            Assert.Equal(1f, invertHue.Row0.X.Value.Value);
+        }
+
+        [Fact]
         public void All_UnPremultiply_DividesTheColorByTheSquareRootOfTheAlpha()
         {
             var unPremultiply = (SetAlphaModel)SetAlphaPresets.All().Single(p => p.Name == "UnPremultiply").Model;

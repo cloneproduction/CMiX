@@ -44,6 +44,7 @@ namespace CMiX.Core.Presets
                 [typeof(LomographModel)] = LomographPresets.All(),
                 [typeof(ColorWaveShaperModel)] = ColorWaveShaperPresets.All(),
                 [typeof(SiftHSVModel)] = SiftHSVPresets.All(),
+                [typeof(ColorMatrixModel)] = ColorMatrixPresets.All(),
             };
         }
 
