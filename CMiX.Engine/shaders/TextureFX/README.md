@@ -65,10 +65,10 @@ A file follows these rules:
 
 ## Counts
 
-* `Filters` holds 60 `CMiX` files, `Sources` 21, `Mixer` 17 and `Common` 20 (the bases and the mixins). `Common` also holds `TileParams` and `ScreenTile`.
-* The 35 files of the waves 1 to 3 each stand for several old nodes. The preset tables list them.
-* Wave 4 added 63 own files.
-* The old copies are the `_CMiX` files in the folders: 17 in `Filters` and 9 in `Sources`.
+* `Filters` holds 61 `CMiX` files, `Sources` 21, `Mixer` 1 and `Common` 19 (the bases and the mixins). `Common` also holds `TileParams` and `ScreenTile`.
+* The 31 files of the waves 1 to 3 each stand for several old nodes. The preset tables list them.
+* Wave 4 added 52 own files. The 16 mixers other than Blend were removed on 2026-12-08: the owner does not need them.
+* The old copies are the `_CMiX` files in the folders: 16 in `Filters` and 9 in `Sources`.
 * The old nodes come from VL.Addons.Stride (221 `_TextureFX` files) and from the VL.Stride TextureFX pack.
 
 ## Naming
@@ -99,7 +99,7 @@ A source adds `ScreenTile` as the last entry of its inheritance list. `ScreenTil
 * `RgbToHsv(c)`, `HsvToRgb(c)`, `RgbToHsl(c)`, `HslToRgb(c)`: on the encoded color.
 * `RgbToCmyk(c)` gives cyan, magenta and yellow in xyz and black in w. `CmykToRgb(c)` takes the same `float4`. On the encoded color.
 * `RgbToOklab(c)` and `OklabToRgb(c)`: on the linear color.
-* `OklabDistance(a, b)`: the distance of two linear colors in Oklab, with the difference of the alpha. Black to white is 1. ColorDistance and ThresholdDiscard use it.
+* `OklabDistance(a, b)`: the distance of two linear colors in Oklab, with the difference of the alpha. Black to white is 1.
 * `FromRgb(rgb, space)` and `ToRgb(c, space)`: a switch on the enum `CMiX.Shaders.ColorSpace`. The fourth component is the black of CMYK, and 0 for the other spaces. The caller gives the encoded color for RGB, HSV, HSL and CMYK, and the linear color for Oklab.
 
 `Common/CMiXLatticeCells.sdsl` holds `Cell(ctex, compositionResolution, size, stagger, rowHeight, gridRotation)`. It gives a `LatticeHit`:
@@ -125,8 +125,6 @@ A source adds `ScreenTile` as the last entry of its inheritance list. `ScreenTil
 * `ValueNoise3(p, seed)` and `GradientNoise3(p, seed)`: a value noise and a Perlin style gradient noise from 0 to 1. p.xy is in cells, p.z is the shared time pin, so the noise changes smoothly in time.
 * `SmoothNoise(p, seed, kind)`: a switch on the enum `CMiX.Shaders.NoiseKind`. Value is `ValueNoise3`, Gradient is `GradientNoise3`. White has no case: Noise handles it before the call, and the default gives `ValueNoise3`.
 * `Fbm(p, seed, kind, octaves, lacunarity, gain, ridged)`: the sum of up to 8 octaves of `SmoothNoise`, divided by the sum of the amplitudes, so it stays in 0 to 1.
-
-`Common/CMiXWipeSweep.sdsl` holds `Sweep(t, length, fader, softness, invert)`: the share of B, 0 to 1, at the place `t` of a travel of the given length. The edge moves from 0 to `length + softness` with a smoothstep shape. `invert` 1 turns the travel end to end. `SweepExtent(direction)` and `SweepPlace(p, direction, extent)` give the length and the place of a travel along a direction. Blood, CircleStretch, ColorDistance, Slide, ThresholdDiscard, Wipe, WipeDrip and WipeRadial use it.
 
 `Common/CMiXCompositionSpace.sdsl` holds the steps between composition UV and a point in heights: y up, 0 at the composition center, a unit is one composition height. `UVToPosition(cuv)` and `PositionToUV(p)` step a point, `HeightsToUV(v)` steps a vector, and `TransformUV(cuv, m)` applies the Transform matrix. `Aspect()` gives the composition aspect. The filter base and the source base inherit it.
 
@@ -213,10 +211,6 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Sources/CMiXGradient_TextureFX.sdsl` | G1 | New. The file of Gradient, AddonHalo and AddonHalo_Gradient. A linear, radial, angular or diamond position from the composition position, between two colors or along the ramp strip | 0 | Yes |
 | `Sources/CMiXRectangle_TextureFX.sdsl` | G1 | New. The file of Rectangle_Glow; Pillow keeps its own file. A rectangle, a polygon or an ellipse with a glow outside its edge, in composition heights | 0 | Yes |
 | `Mixer/CMiXBlend_TextureFX.sdsl` | G8 | New. The file of Blend; the node of Pulse and GeometryFX after patch step P7. Blends input B over input A with Mix Mode. Fader 0 gives the exact input A | 0 | Yes. `Texture1` must be the same tile as `Texture0` |
-| `Mixer/CMiXWipe_TextureFX.sdsl` | G8, G9 (Dissolve) | New. The file of Blind, Circle_Reveal and Dissolve. A mask from 0 to 1 per pixel lerps from A to B, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | 0 | Yes. `Texture1` must be the same tile as `Texture0`. Dissolve hashes the integer composition texel, so it is exact |
-| `Mixer/CMiXWipeRadial_TextureFX.sdsl` | G8, G5 | New. The file of Ripple and BandedSwirl. A and B read at a position that moves around Center: rings along the radius and a turn in bands. A takes the move with the weight Fader, B with the weight Fader - 1. Kind Fade lerps A and B by Fader, Kind Circle by the circle of Wipe, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `abs(Amplitude) * R.y`, plus the turn of Twist: up to `2 * D * sin(min(pi * abs(Twist), pi / 2))` with D the distance of the pixel to Center in composition texels, plus 1 texel for BSpline and CatmullRom on A and B, plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. Twist grows with the distance to Center: beyond the pad it is single machine. Transform rotation and scale are single machine |
-| `Mixer/CMiXWipeChromatic_TextureFX.sdsl` | G8, G5, G4 | New. The file of FlyEye; Wave_Scrawler keeps its own file. Hexagons of Size composition texels, centered on the composition center, magnify about their centers: A with the weight Fader, B with the weight 1 - Fader. Red and blue read at their own zoom: six reads. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | one cell: `0.58 * Size`, plus 1 texel for BSpline and CatmullRom on A and B, plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. A cell edge can move by one pixel between two machines: the cell of a pixel comes from a float position. Transform rotation and scale are single machine |
-| `Mixer/CMiXWipeDrip_TextureFX.sdsl` | G8, G5, G9 | New. The file of DropFade and Leaking. The edge of Wipe Linear, with a lag from a value noise across the wipe, so the edge drips. Stretch pulls A ahead of the edge toward it, with one read. The mask lerps A and B, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `Stretch * R.y`, plus 1 texel for BSpline and CatmullRom on A and B, plus the Transform reach. Noise moves the edge, not a read | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. The noise reads the composition position, so it is the same on every machine. Transform rotation and scale are single machine |
 | `Filters/CMiXShiftRGB_TextureFX.sdsl` | G5 bounded | New. The own file of ShiftRGB. Red, green and blue read the input at their own offset along Angle, in composition heights: three reads. Hue turns the hue of each read before the split and back after it, on the encoded color. Shift 0 gives the exact input | `abs(Shift) * max(abs(ChannelFactors)) * R.y`, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Sources/CMiXBubbleNoise_TextureFX.sdsl` | G1, G9 | New. The own file of BubbleNoise. The sum of Octaves octaves of the absolute value of the gradient noise of `CMiXNoiseHash`, at the position of Fbm, between two colors. Four neighbour taps Softness composition texels away soften the creases. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
 | `Sources/CMiXLiquish_TextureFX.sdsl` | G1, G9 | New. The own file of Liquish. A fractal value noise, warped twice by two more fractal noises, colors three colors and a shade. The noise hashes the integer cell corners of `CMiXNoiseHash`. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
@@ -269,18 +263,6 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Sources/CMiXTexCoord_TextureFX.sdsl` | G1 | New. The own file of TexCoord. Red and green hold x and y of the composition position after Transform, 0 to 1, y down; blue is 0 and alpha 1. The output is data, not a color, in a 32 bit float texture. The position is the composition position, so a sub rectangle equals the crop of the whole composition | 0 | Yes. The value is the float composition position of the pixel center, so two machines can differ by a bit |
 | `Sources/CMiXLava_TextureFX.sdsl` | G1, G9 | New. The own file of Lava. The sum of Octaves octaves of the absolute value of a gradient noise, between two colors. The noise is the classic noise of the old node, with its gradients near an octahedron, its scale `2.2` and the gradient scale `1.79 - 4.27 * Phi * g . g` that Phi changes; the integer hash of the cell corners of `CMiXNoiseHash` replaces its permutation polynomial. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
 | `Sources/CMiXPillow_TextureFX.sdsl` | G1 | New. The own file of Pillow. The product of two one axis smoothsteps of the distance to the composition edges, each with a flat middle of Size and a curve of Falloff, mixes two colors in linear light. The position is in parts of the composition, so a sub rectangle equals the crop of the whole composition | 0 | Yes. The shape is smooth, so a float position that differs by a bit gives the same color |
-| `Mixer/CMiXColorDistance_TextureFX.sdsl` | G8 | New. The own file of ColorDistance. The edge of Wipe travels over the Oklab distance of A and B with Softness and Invert, so the pixels where A and B are alike change to B first, and a fade by `Fader ^ FadePower` covers the rest. The alpha is mixed with the color. Fader 0 gives the exact input A, Fader 1 gives B | 0, plus the Transform reach | Yes. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
-| `Mixer/CMiXWaveWipe_TextureFX.sdsl` | G8, G5 | New. The own file of the mixer Wave; the name `CMiXWave` belongs to the warp. A sine wave across Angle moves the read along Angle. A takes the move with the weight Fader, B with the weight Fader - 1; the weight scales the move and the number of waves. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `abs(Amplitude) * R.y`, plus 1 texel for BSpline and CatmullRom on A and B, plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
-| `Mixer/CMiXCircleStretch_TextureFX.sdsl` | G8, G5 unbounded | New. The own file of Circle_Stretch. A circle grows from Center until it covers the farthest corner, with the edge of Wipe Circle, Softness and Invert. Each pixel reads along the ray from Center through it: the disk squeezes the whole ray of B, the ring outside squeezes the whole ray of A. The mask lerps A and B, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | the pad: a read moves along the ray from Center up to the edge of the composition | Single machine. A tile reads the ray across the composition |
-| `Mixer/CMiXSlide_TextureFX.sdsl` | G8, G5 unbounded | New. The own file of Slide. A moves along Angle by Fader times the width of the composition along Angle, and B follows it one width behind. The seam is the edge of Wipe Linear, with Softness and Invert. The mask lerps A and B, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | the pad: a read moves up to the width of the composition | Single machine. A tile reads the part of the composition that moves onto it |
-| `Mixer/CMiXMorph_TextureFX.sdsl` | G8, G5 | New. The own file of Morph. The mean luma of A and B on the encoded color, from -1 to 1, times Strength moves the read along Angle. A takes the move with the weight Fader, B with the weight Fader - 1. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `abs(Strength) * R.y`, plus 1 texel for BSpline and CatmullRom on A and B, plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
-| `Mixer/CMiXBlood_TextureFX.sdsl` | G8, G5 unbounded, G9 | New. The own file of Blood. Slide, with a progress per column of `min(Fader * (1 + Drip * n), 1)`, n a value noise across the move from `CMiXNoiseHash`, so some columns lead and the change drips. The mask lerps A and B, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | the pad: a read moves up to the width of the composition | Single machine. A tile reads the part of the composition that moves onto it. The noise reads the composition position, so it is the same on every machine |
-| `Mixer/CMiXDispersionBlur_TextureFX.sdsl` | G8, G5 | New. The own file of Dispersion_Blur. A disk blur of Samples taps on the golden angle spiral, in linear light: A with the radius `Fader * Radius`, B with `(1 - Fader) * Radius`, in composition heights. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `abs(Radius) * R.y`, plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
-| `Mixer/CMiXAngularFlow_TextureFX.sdsl` | G8, G4, G5 | New. The own file of AngularFlow, a filter with two inputs that is now a mixer. The composition is cut into square cells of Size composition texels, centered on the composition center. The map on Input 3 is read once per cell, at its center; the sign of its red and its green gives a diagonal step of Amount, and Direction adds a move. A stays in place, B reads at the move times 1 - Fader. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | B: `(1.42 * abs(Amount) + length(Direction)) * R.y`. The map: `0.71 * Size`. Plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` and the map must be the same tile as `Texture0`. Transform rotation and scale are single machine |
-| `Mixer/CMiXVerticalFlow_TextureFX.sdsl` | G8, G5 | New. The own file of VerticalFlow, a filter with two inputs that is now a mixer. The value of A by Read, on the encoded color, times Amount moves the read of B along Angle. A stays in place, B reads at the move times 1 - Fader. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `abs(Amount) * v * R.y`, v the largest value of the Read (1, or 1.73 for Length, more for a value above 1), plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
-| `Mixer/CMiXDisplaceEcho_TextureFX.sdsl` | G8, G5 | New. The own file of Displace_Echo, the Echo of the shader audit (B2), a filter with three inputs that is now a mixer. Input B is the last frame: the engine feeds the output of the node back. The map on Input 3 holds a composition position in red and green, as the output of TexCoord, read as data at the texel center. A stays in place, B reads at `lerp(pixel, map position, Speed * (1 - Fader))`. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `abs(Speed) * D`, D the largest distance in composition texels from a pixel to its map position, plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` and the map must be the same tile as `Texture0`, and the map holds composition positions, not tile positions. Transform rotation and scale are single machine |
-| `Mixer/CMiXWaveScrawler_TextureFX.sdsl` | G8, G5 | New. The own file of Wave_Scrawler. The butterfly curve of Temple Fay at the angle from Center times Waves, times Amplitude, moves the read along Angle. A takes the move with the weight Fader, its red at `1 - Chromatic` and its blue at `1 + Chromatic` times the move; B takes the move with the weight 1 - Fader. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `5.72 * abs(Amplitude) * (1 + abs(Chromatic)) * R.y`, plus 1 texel for BSpline and CatmullRom on A and B, plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
-| `Mixer/CMiXThresholdDiscard_TextureFX.sdsl` | G8 | New. The own file of ThresholdDiscard, a filter with two inputs that is now a mixer. The edge of Wipe travels over the Oklab distance of A to Key Color, from 0 to Range, with Softness and Invert: `Fader * Range` is the threshold, and B shows where A is near the key. The mask lerps A and B, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | 0, plus the Transform reach | Yes. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -890,67 +872,6 @@ pins that it sets. The other pins keep their defaults.
 | Preset | Pins | What differs |
 |---|---|---|
 | Blend | Mix Mode: Type of the old node. Mix Compute Alpha: ComputeAlpha of the old node | The compositing has the missing `as / ar` factor, so a half transparent B is not too bright. The pivot and component modes run on encoded values, so mid grey is neutral. Divide, ColorDodge, GeometricMean and AdditiveSubstractive give no NaN, and B with no coverage gives the exact A. GrainMerge is `c0 + c1 - 0.5` in place of the old `c0 - c1 - 0.5`. With Compute Alpha off, the old node returned the raw result of the mode |
-
-### Wipe
-
-Wipe gives each pixel a mask m from 0 to 1 and returns `lerp(A, B, m)`, the alpha too. An edge travels over the pixels
-as Fader goes from 0 to 1: Fader 0 gives m 0 at every pixel, Fader 1 gives m 1. Kind Linear moves a straight edge along
-Angle across the composition. Kind Blind cuts the composition into Count stripes along Angle, and the edge moves in all
-stripes at the same time. Kind Circle grows a circle from Center until it covers the farthest corner. Kind Dissolve
-compares the hash of the integer composition texel with Fader, Kind Mask the value of Mask. Softness is the width of
-the edge: in composition heights for Linear, Blind and Circle, in mask values for Dissolve and Mask. Invert turns the
-travel end to end. A row names only the pins that it sets. The other pins keep their defaults.
-
-| Preset | Pins | What differs |
-|---|---|---|
-| Blind | Kind Blind. Count: LineAmount of the old node. Angle 0, or -0.25 when Horizontal. Softness 0 | The stripes are across the composition in place of the tile, so they continue over the tiles. Softness gives a soft edge. Count is a whole number, so a fraction of LineAmount is lost. LineAmount 0 showed B everywhere: Kind Mask with Mask 0 gives it |
-| Circle_Reveal | Kind Circle. Softness `2 * Fuzzy` | The circle is round on any composition and reaches the farthest corner from any Center. Fuzzy 0, the old default, divided by zero. The edge is a smoothstep in place of the old linear edge. One circle covers the composition in place of one circle per tile |
-| Dissolve | Kind Mask. Mask: Noise of the old node. Softness 0 | Fader 1 gives B at every pixel without the old 0.99 scale. Kind Dissolve gives a white noise from the hash of the composition texel with no Mask input, the same on every tile |
-
-### WipeRadial
-
-WipeRadial reads A and B at a position that moves around Center, in composition heights: 0 is the composition center and
-y points up. The rings move the read along the radius by `Amplitude * cos(2 pi (Frequency * r - Speed * Fader))`, with r
-the distance to Center. The bands turn the read by `Twist * sin(2 pi * Bands * r)` cycles. A takes the move with the
-weight Fader, B with the weight Fader - 1, so the rings and the turn run on through the change and each input is in place
-at its own end. Kind Fade lerps A and B by Fader. Kind Circle lerps them by the circle of Wipe, with Softness and Invert.
-Fader 0 gives the exact A, Fader 1 the exact B. The read clamps at the edge of the input. A row names only the pins that
-it sets. The other pins keep their defaults. a is R.x / R.y.
-
-| Preset | Pins | What differs |
-|---|---|---|
-| Ripple | Center `(a * Center.x, -Center.y)` of the old node. Frequency `Frequency / (2 pi)` (3.18 at the old default). Speed `Speed / (2 pi)` (1.59). Amplitude: the Amplitude of the old node | The rings are round in composition heights and continue over the tiles: the old node measured in tile texture units, so the rings were ellipses on a wide image. B moves inward while it settles, so the rings run on through the change: the old B moved outward. The pixel at Center gives no NaN |
-| BandedSwirl | Amplitude 0. Twist `-Twist / (2 pi)` (-0.08 at the old default). Bands `Frequency / (2 pi)` (2.39) | The bands are round and the turn keeps the composition aspect: the old node turned in tile texture units. The old swirl turned the other way, so Twist takes the minus sign. Center is a pin: the old center was fixed. The pixel at Center gives no NaN |
-
-### WipeChromatic
-
-WipeChromatic cuts the composition into hexagons of Size composition texels, centered on the composition center. Each
-cell magnifies about its center: the read moves from the pixel toward the cell center by `L * (1 - 1 / (1 + z))`, with L
-the pixel seen from the cell center and z the zoom. A takes the zoom `Zoom * Fader`, B the zoom `Zoom * (1 - Fader)`, so
-each input is in place at its own end. A zoom of 0 and below gives no magnification. Red reads at `1 - Chromatic` times
-the zoom, blue at `1 + Chromatic` times the zoom, green and the alpha at the zoom: six reads. A and B mix by Fader, the
-alpha too. The read clamps at the edge of the input. A row names only the pins that it sets. The other pins keep their
-defaults.
-
-| Preset | Pins | What differs |
-|---|---|---|
-| FlyEye | Size `2 pi / Zoom * R.y` of the old node (0.21 R.y at its default). Zoom `20 * Size` of the old node (1 at its default 0.05): the old Size was the move of the read. Chromatic: the ColorSeparation of the old node | Hexagon cells magnify in place of a sine offset in tile texture units, so the cells keep their shape on any composition and continue over the tiles. B splits its channels as A does. The alpha of A and B is mixed: the old node set the alpha to 1 |
-
-### WipeDrip
-
-WipeDrip moves the edge of Wipe Linear along Angle, in cycles counterclockwise with y up: -0.25 drips down. A value
-noise of the position across the wipe lags the edge by 0 to Noise composition heights, with NoiseScale cells per
-composition height and Seed. The noise hashes the integer cell corners, so it is the same on every machine. Softness is
-the width of the edge in composition heights, and Invert turns the travel end to end. Stretch pulls A ahead of the edge
-toward it: a pixel at the distance d ahead of the edge reads A at `min(d, Stretch * Fader)` back toward the edge. So the
-first part ahead of the edge shows the color at the edge, and the rest moves with the edge. A is read once. Fader 0 gives
-the exact A, Fader 1 the exact B. The read clamps at the edge of the input. A row names only the pins that it sets. The
-other pins keep their defaults.
-
-| Preset | Pins | What differs |
-|---|---|---|
-| DropFade | Angle 0.25, or -0.25 when Up. Noise 0.5. NoiseScale: the DistortAmount of the old node. Softness 0. Stretch 1 | The noise is the hash of the composition position: the old node read its noise from the colors of Texture1, so B also set the drip. B is B. The old node cut A at the border and showed B where A was black; here the edge shows B, and A stretches from the edge. The edge continues over the tiles. The old crossfade by Fader over the whole picture is gone. RandomSeed of the old node has no match: Seed gives another pattern |
-| Leaking | Softness 0.3. Stretch `5 * Amount` of the old node | Close, not the same: a broad soft edge in place of the plain fade by Fader. The drip comes from the noise of the edge, not from a texture on a third input, so no Texture2 is needed |
 
 ### ShiftRGB
 
@@ -1653,158 +1574,6 @@ alpha too. A row names only the pins that it sets. The other pins keep their def
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Pillow | Size: Amount of the old node. Falloff `2 ^ Gamma` of the old node. ColorA BackgroundColor, ColorB VignetteColor | The Transform of the base is the identity by default: the old tTex was all zeros by default, so the old default showed only VignetteColor. Size is clamped to 0 to 1, so the smoothstep never turns around. The Transform turns around the composition center with the composition aspect |
-
-### ColorDistance
-
-ColorDistance measures the distance d of A and B at each pixel in Oklab, with the difference of the alpha: black to
-white is 1. The edge of Wipe travels over d from 0 to 1 as Fader goes from 0 to 1, so the pixels where A and B are alike
-change to B first. Softness is the width of the edge in Oklab distance, and Invert turns the travel end to end. Then B
-covers every pixel by `Fader ^ FadePower`. Fader 0 gives the exact A, Fader 1 the exact B. A row names only the pins
-that it sets. The other pins keep their defaults.
-
-| Preset | Pins | What the preset corrects |
-|---|---|---|
-| ColorDistance | FadePower: InterpolationPower of the old node. Softness 0 | The distance is perceptual: the old node took the length of the linear RGBA difference, so the dark pixels changed first. The inputs are read with a clamp in place of a repeat, and B is the same tile as A |
-
-### WaveWipe
-
-WaveWipe moves the read along Angle, in cycles counterclockwise with y up, by `Amplitude * w * sin(2 pi * Frequency * w * x)`,
-with x the place of the pixel across Angle in composition heights from the composition center. A takes the weight
-`w = Fader`, B the weight `w = Fader - 1`, so the wave grows and gets denser toward the middle of the change, and each
-input is in place at its own end. A and B mix by Fader, the alpha too. Fader 0 gives the exact A, Fader 1 the exact B.
-The read clamps at the edge of the input. A row names only the pins that it sets. The other pins keep their defaults.
-a is R.x / R.y.
-
-| Preset | Pins | What the preset corrects |
-|---|---|---|
-| Wave | Angle -0.25, Amplitude: Deform of the old node, Frequency `Frequency / (2 pi * a)`. Horizontal: Angle 0, Amplitude `-a * Deform`, Frequency `Frequency / (2 pi)` | Close, not the same: the wave starts at the composition center, not at the left or the top edge of the tile, so it continues over the tiles. B takes the wave on its way in: the old B stayed in place. The read clamps at the edge in place of the sampler of the old node |
-
-### CircleStretch
-
-CircleStretch grows a circle from Center, in composition heights with y up, as Wipe Circle: at Fader 1 it covers the
-farthest corner. Softness is the width of the edge and Invert turns the travel end to end, so the circle closes on
-Center. Each pixel reads along the ray from Center through it, and E is the distance from Center to the edge of the
-composition on that ray. Inside the circle of radius r, a pixel at the distance d reads B at `d * E / min(r, E)`: the
-whole ray of B squeezed into the disk. Outside, it reads A at `(d - r) * E / (E - r)`: the whole ray of A squeezed into
-the ring. Fader 0 gives the exact A, Fader 1 the exact B. A row names only the pins that it sets. The other pins keep
-their defaults.
-
-| Preset | Pins | What the preset corrects |
-|---|---|---|
-| Circle_Stretch | Input A: Input 2 of the old node. Input B: Input of the old node. Softness 0 | The old node showed its second input at Fader 0, so the inputs swap. The circle grows to the farthest corner, so Fader 1 gives the exact B: the old radius was `Fader * Radius`, and Radius 0, its default, never showed the first input. The circle is round on any composition, and the disk reads B along the ray from Center. The ring reads the whole ray of A up to the edge of the composition: the old ring stopped short of the edge |
-
-### Slide
-
-Slide moves the two inputs along Angle, in cycles counterclockwise with y up, as two pictures side by side. W is the
-width of the composition along Angle. A moves by `Fader * W` and B follows it at W behind, so B is in place at Fader 1.
-The seam is the edge of Wipe Linear: Softness is its width in composition heights, and Invert turns the travel end to
-end, so the pictures move against Angle. Fader 0 gives the exact A, Fader 1 the exact B. A row names only the pins that
-it sets. The other pins keep their defaults.
-
-| Preset | Pins | What the preset corrects |
-|---|---|---|
-| Slide | Angle 0.5, or 0.25 when Horizontal | The slide moves the whole composition: the old node moved each tile on its own and wrapped B with `frac`. Angle gives every direction. Softness gives a soft seam |
-
-### Morph
-
-Morph takes the luma of A and of B on the encoded color at each pixel, and `v = luma A + luma B - 1`, from -1 to 1. The
-read moves by `v * Strength` composition heights along Angle, in cycles counterclockwise with y up. A takes the move
-with the weight Fader, B with the weight Fader - 1, so the two pictures flow into each other and each input is in place
-at its own end. A and B mix by Fader, the alpha too. Fader 0 gives the exact A, Fader 1 the exact B. The read clamps at
-the edge of the input. A row names only the pins that it sets. The other pins keep their defaults. a is R.x / R.y.
-
-| Preset | Pins | What the preset corrects |
-|---|---|---|
-| Morph | Angle -0.25, Strength: Strength of the old node. Horizontal: Angle 0, Strength `a * Strength` | The value is the luma: the old node put a `float2` into a `float`, so it took red plus blue minus 1. The read clamps at the edge in place of a repeat, and the move is in composition heights, so it continues over the tiles. The neutral luma is encoded 0.5: the old neutral was linear 0.5, encoded 0.735 |
-
-### Blood
-
-Blood is Slide with a progress per column. A value noise n of the place across the move, with NoiseScale cells per
-composition height and Seed, gives each column the progress `min(Fader * (1 + Drip * n), 1)`: a column with a high n
-leads, so the change drips. Each column then moves as Slide: A by its progress times W, B one width W behind, with the
-seam of Wipe Linear, Softness and Invert. Angle is in cycles counterclockwise with y up: -0.25 drips down. Fader 0 gives
-the exact A, Fader 1 the exact B. A row names only the pins that it sets. The other pins keep their defaults.
-
-| Preset | Pins | What the preset corrects |
-|---|---|---|
-| Blood | Seed: from RandomSeed of the old node | The lead of a column comes from the noise of the composition position: the old node read the red of A along the row RandomSeed.y, a read across the composition, so the drip changed with the picture. The slide moves the whole composition: the old node moved each tile on its own and wrapped B with `frac` |
-
-### DispersionBlur
-
-DispersionBlur blurs A with a disk of the radius `Fader * Radius` and B with a disk of the radius `(1 - Fader) * Radius`,
-in composition heights, so A blurs out while B comes in sharp. Each disk is the mean of Samples taps, 1 to 64, on the
-golden angle spiral, the alpha too. A blur is light, so it runs on the linear color. A and B mix by Fader. Fader 0 gives
-the exact A, Fader 1 the exact B. The read clamps at the edge of the input. A row names only the pins that it sets. The
-other pins keep their defaults.
-
-| Preset | Pins | What the preset corrects |
-|---|---|---|
-| Dispersion_Blur | Radius: Radius of the old node. Samples 64 | The disk is round on any composition: the old radius was in tile texture units, so the disk was an ellipse on a wide image. The alpha is the mean of the taps: the old sum started at an alpha of 1. The taps sit in the middle of their rings, so the first tap is not on the pixel |
-
-### AngularFlow
-
-AngularFlow cuts the composition into square cells of Size composition texels, with a cell center at the composition
-center. The map on Input 3 is read once per cell, at its center, in linear and then encoded, as the map of Displace.
-Red above Neutral steps right and below steps left; green above Neutral steps down and below steps up. The step is
-Amount composition heights on each axis, and Direction, in composition heights with y up, adds the same move to every
-cell. A stays in place. B reads at the move times `1 - Fader`, so it flows into place. A and B mix by Fader. Fader 0
-gives the exact A, Fader 1 the exact B. With no map, only Direction moves B. A row names only the pins that it sets. The
-other pins keep their defaults.
-
-| Preset | Pins | What the preset corrects |
-|---|---|---|
-| AngularFlow | Input 3: Input 3 of the old node. Size `R.y / SquareSize`. Amount `0.01 * Scale`. Direction `0.01 * (a * Direction.x, -Direction.y)` of the old node, a is R.x / R.y. Fader: Progress of the old node | The cells are square and continue over the tiles: the old cells were in tile texture units. The map is read at the center of a cell, not at a cell corner. B moves into place at Fader 1, so Fader 1 gives the exact B: the old B kept its step at Progress 1. Green steps down above the neutral value, as the map of Displace: the old green stepped up. The step is the same on x and y: the old x step was a times the new one. The map is encoded before the compare: the old node compared the linear map with 0.5 |
-
-### VerticalFlow
-
-VerticalFlow reads a value of A by Read, on the encoded color, and moves the read of B by `value * Amount` composition
-heights along Angle, in cycles counterclockwise with y up: -0.25 reads below. A stays in place. B reads at the move times
-`1 - Fader`, so the bright parts of A pull B the most and B flows into place. A and B mix by Fader. Fader 0 gives the
-exact A, Fader 1 the exact B. The read clamps at the edge of the input. A row names only the pins that it sets. The
-other pins keep their defaults.
-
-| Preset | Pins | What the preset corrects |
-|---|---|---|
-| VerticalFlow | Read Red. Amount: Scale of the old node. Fader: Progress of the old node | B moves into place at Fader 1, so Fader 1 gives the exact B: the old B kept its move at Progress 1. The red is read on the encoded color, so mid grey moves B by half of Amount on any texture. The read clamps at the edge in place of a repeat. Angle gives every direction |
-
-### DisplaceEcho
-
-DisplaceEcho is a feedback. Input B is the last frame: the engine feeds the output of the node back into it. The map on
-Input 3 holds in red and green the composition position, 0 to 1 with y down, that each pixel reads from, as the output of
-TexCoord: TexCoord itself moves nothing. The map values are data, read as they are, at the center of the texel. A stays
-in place. B reads at `lerp(pixel, map position, Speed * (1 - Fader))`, so each frame moves the trails by the map, and
-Fader is the part of the last frame that stays. With no map, B stays in place. Fader 0 gives the exact A, Fader 1 the
-exact B. A row names only the pins that it sets. The other pins keep their defaults.
-
-| Preset | Pins | What the preset corrects |
-|---|---|---|
-| Displace_Echo | Input B: the output one frame before, Input 3 of the old node. Input 3: the map, Input 2 of the old node, as a composition position. Fader: Fade of the old node. Speed `Speed / (1 - Fade)` | The map is read at the texel center: the old node read it half a texel off, at the corner of four texels, so the trails slid 0.25 pixel to the bottom right each frame and blurred (audit B2). A stays in place: the old node moved A too. The map holds composition positions, so the trails continue over the tiles. Fader 1 gives the exact B |
-
-### WaveScrawler
-
-WaveScrawler takes the angle t of the pixel seen from Center, in composition heights with y up: 0 on +x, a half turn on
--x, the same above and below. The butterfly curve of Temple Fay, `exp(cos u) - 2 cos(4u) + sin((2u - pi) / 24) ^ 5` at
-`u = t * Waves`, from -2.7 to 5.7, times Amplitude gives the move of the read in composition heights along Angle, in
-cycles counterclockwise. A takes the move with the weight Fader: red at `1 - Chromatic` and blue at `1 + Chromatic`
-times the move, green and the alpha at the move. B takes the move with the weight `1 - Fader`, so each input is in place
-at its own end. A and B mix by Fader. Fader 0 gives the exact A, Fader 1 the exact B. The read clamps at the edge of the
-input. A row names only the pins that it sets. The other pins keep their defaults.
-
-| Preset | Pins | What the preset corrects |
-|---|---|---|
-| Wave_Scrawler | Amplitude 0.1. Waves: Waves of the old node. Chromatic: ColorSeparation of the old node | Close, not the same: the curve takes the angle from Center. The old node took the arc cosine of x of a vector that it did not normalize, with a pole that moved with Fader and Amplitude, so the old Amplitude has no pin. The move is in composition heights along Angle: the old move was the same number on both axes of the tile texture. The fifth power gives no NaN on a negative base. The alpha of A is kept: the old node set it to 1 |
-
-### ThresholdDiscard
-
-ThresholdDiscard measures the distance d of A to Key Color in Oklab, with the difference of the alpha, as Keying. The
-edge of Wipe travels over d from 0 to Range as Fader goes from 0 to 1, so `Fader * Range` is the threshold: B shows
-where A is nearer to the key. A pixel farther than Range changes at Fader 1. Softness is the width of the edge in Oklab
-distance, and Invert turns the travel end to end, so B shows where A is far from the key. Fader 0 gives the exact A,
-Fader 1 the exact B. A row names only the pins that it sets. The other pins keep their defaults.
-
-| Preset | Pins | What the preset corrects |
-|---|---|---|
-| ThresholdDiscard | Key Color: the sRGB encode of Discard of the old node, a raw value compared with the linear color. Invert 1. Fader `1 - Threshold`. Softness 0 | The old node kept A near Discard and showed B elsewhere, so the preset inverts. The distance is perceptual: the old node took the length of the linear RGBA difference. Softness gives a soft edge in place of the hard compare, and Fader 1 gives the exact B |
 
 ## Removed shaders
 
