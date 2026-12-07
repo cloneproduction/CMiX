@@ -314,6 +314,25 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
             Assert.True(flyout.IsOpen);
         }
 
+        [AvaloniaFact]
+        public void Wheel_OverTheGapBetweenTwoKeyBoxes_ScrollsThePage()
+        {
+            var (_, dialog) = ShowKeymapInFlyout();
+            var boxes = dialog.GetVisualDescendants().OfType<TextBoxKeyGesture>().Take(2).ToList();
+            var scroller = Pages(dialog).GetVisualDescendants().OfType<ScrollViewer>().First();
+            var host = TopLevel.GetTopLevel(boxes[0])!;
+            var bottom = boxes[0].TranslatePoint(new Point(boxes[0].Bounds.Width / 2, boxes[0].Bounds.Height), host)!.Value;
+            var top = boxes[1].TranslatePoint(new Point(boxes[1].Bounds.Width / 2, 0), host)!.Value;
+            var gap = new Point(bottom.X, (bottom.Y + top.Y) / 2);
+            Assert.True(top.Y > bottom.Y);
+
+            host.MouseMove(gap);
+            host.MouseWheel(gap, new Vector(0, -1));
+            TestServiceProviderFactory.Pump();
+
+            Assert.True(scroller.Offset.Y > 0);
+        }
+
         // The dialog in a flyout, on the Sync page.
         private (Flyout Flyout, DialogPreferences Dialog) ShowSyncInFlyout(IServiceProvider provider)
         {

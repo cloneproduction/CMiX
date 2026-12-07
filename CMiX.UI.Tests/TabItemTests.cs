@@ -84,5 +84,26 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(0, ((ISolidColorBrush)content.Background!).Color.A);
         }
+
+        // The page of a vertical tab control scrolls with the wheel, also over a gap between two of its children.
+
+        [AvaloniaFact]
+        public void Wheel_OverAGapOfATallPage_ScrollsThePage()
+        {
+            var page = new StackPanel { Spacing = 20 };
+            for (var i = 0; i < 6; i++)
+                page.Children.Add(new Border { Height = 100, Background = Brushes.Gray });
+            var tabs = new TabControl { Theme = Tokens.Theme("TabControlVertical") };
+            tabs.Items.Add(new TabItem { Theme = Tokens.Theme("TabItemHorizontal"), Header = "A", Content = page });
+            var window = TestWindow.Show(tabs, 300, 200);
+            TestWindow.Render();
+            var scroller = tabs.GetVisualDescendants().OfType<ScrollViewer>().Single();
+            var first = (Border)page.Children[0];
+            var gap = first.TranslatePoint(new Point(first.Bounds.Width / 2, first.Bounds.Height + 10), window)!.Value;
+
+            PointerInput.Wheel(window, gap, new Vector(0, -1), RawInputModifiers.None);
+
+            Assert.True(scroller.Offset.Y > 0);
+        }
     }
 }

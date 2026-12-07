@@ -192,7 +192,8 @@
                         Background="Transparent"
                         Grid.Column="1">
                         <!-- The content of the selected tab scrolls. The views of the tabs do not scroll. -->
-                        <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
+                        <!-- A transparent background catches the wheel over the gaps of the page. -->
+                        <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}" Background="Transparent">
                             <ContentPresenter
                                 Name="PART_SelectedContentHost"
                                 Content="{TemplateBinding SelectedContent}"
