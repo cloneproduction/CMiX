@@ -6,11 +6,12 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Stylize)]
-    public class Scanline : TextureFilterBase
+    public partial class Scanline : TextureFilterBase
     {
         public Scanline(PrefabService prefabService,
                         ModulatableValue<float> amount,
@@ -46,6 +47,9 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableVector2 RedShift { get; }
         public ModulatableVector2 GreenShift { get; }
         public ModulatableVector2 BlueShift { get; }
+
+        [ObservableProperty]
+        private bool shiftIsExpanded;
 
         public override IControlModel ToModel()
         {

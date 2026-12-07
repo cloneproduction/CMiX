@@ -1,0 +1,64 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.Scanline"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:Name="scanline">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueModulatable
+                Caption="Amount"
+                DataContext="{Binding Amount}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=scanline}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Brightness"
+                DataContext="{Binding Brightness}"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=scanline}" />
+
+            <Modulation:Vector2Modulatable
+                Caption="Frequency"
+                DataContext="{Binding Frequency}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=scanline}" />
+
+        </ui:StackPanelPositioned>
+
+        <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Shift"
+            IsExpanded="{Binding ShiftIsExpanded}">
+
+            <ui:StackPanelPositioned>
+
+                <Modulation:Vector2Modulatable
+                    Caption="Red Shift"
+                    DataContext="{Binding RedShift}"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=scanline}" />
+
+                <Modulation:Vector2Modulatable
+                    Caption="Green Shift"
+                    DataContext="{Binding GreenShift}"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=scanline}" />
+
+                <Modulation:Vector2Modulatable
+                    Caption="Blue Shift"
+                    DataContext="{Binding BlueShift}"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=scanline}" />
+
+            </ui:StackPanelPositioned>
+
+        </ui:ExpanderIndented>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>
