@@ -825,6 +825,24 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_DrosteModel_GivesOnePresetWithTheSpiralOnAndACubicRead()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(DrosteModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Droste", preset.Name);
+            var model = Assert.IsType<DrosteModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(1f, model.Amount.Value.Value);
+            Assert.Equal(4f, model.Scale.Value.Value);
+            Assert.Equal(1f, model.Strands.Value.Value);
+            Assert.Equal(1f, model.Periodicity.Value.Value);
+            Assert.Equal(0f, model.Center.X.Value.Value);
+            Assert.Equal(0f, model.Phase.Y.Value.Value);
+            Assert.Equal(CMiX.Shaders.SampleMode.CubicBSpline, model.SampleMode.Value);
+        }
+
+        [Fact]
         public void All_ColorMatrix_IsTheIdentityWithClip()
         {
             var colorMatrix = (ColorMatrixModel)ColorMatrixPresets.All().Single(p => p.Name == "ColorMatrix").Model;

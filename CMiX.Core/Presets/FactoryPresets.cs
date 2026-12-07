@@ -56,6 +56,7 @@ namespace CMiX.Core.Presets
                 [typeof(TunnelsModel)] = TunnelsPresets.All(),
                 [typeof(MuffyModel)] = MuffyPresets.All(),
                 [typeof(UndistortOpenCVModel)] = UndistortOpenCVPresets.All(),
+                [typeof(DrosteModel)] = DrostePresets.All(),
             };
         }
 
