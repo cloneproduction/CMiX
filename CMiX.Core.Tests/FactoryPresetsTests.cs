@@ -542,6 +542,21 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_ToneMappingFilmicU2Model_GivesOnePresetWithTheCurveOfHable()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ToneMappingFilmicU2Model));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("ToneMapping_Filmic_U2", preset.Name);
+            var model = Assert.IsType<ToneMappingFilmicU2Model>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(1f, model.Exposure.Value.Value);
+            Assert.Equal(0.15f, model.ShoulderStrength.Value.Value);
+            Assert.Equal(11.2f, model.LinearWhite.Value.Value);
+            Assert.Equal(1f, model.Amount.Value.Value);
+        }
+
+        [Fact]
         public void All_UnPremultiply_DividesTheColorByTheSquareRootOfTheAlpha()
         {
             var unPremultiply = (SetAlphaModel)SetAlphaPresets.All().Single(p => p.Name == "UnPremultiply").Model;
