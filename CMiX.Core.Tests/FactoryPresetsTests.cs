@@ -594,6 +594,23 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_ColorWaveShaperModel_GivesOnePresetWithTheValuesOfTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ColorWaveShaperModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("ColorWaveShaper", preset.Name);
+            var model = Assert.IsType<ColorWaveShaperModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(CMiX.Shaders.WaveShaperCurve.Linear, model.Curve.Value);
+            Assert.Equal(1f, model.Frequency.X.Value.Value);
+            Assert.Equal(1f, model.Frequency.W.Value.Value);
+            Assert.Equal(0f, model.Phase.X.Value.Value);
+            Assert.Equal(0f, model.Grayscale.Value.Value);
+            Assert.Equal(0f, model.ShapeAlpha.Value.Value);
+        }
+
+        [Fact]
         public void All_UnPremultiply_DividesTheColorByTheSquareRootOfTheAlpha()
         {
             var unPremultiply = (SetAlphaModel)SetAlphaPresets.All().Single(p => p.Name == "UnPremultiply").Model;

@@ -42,6 +42,7 @@ namespace CMiX.Core.Presets
                 [typeof(ToneMappingFilmicU2Model)] = ToneMappingFilmicU2Presets.All(),
                 [typeof(PhotoFilmModel)] = PhotoFilmPresets.All(),
                 [typeof(LomographModel)] = LomographPresets.All(),
+                [typeof(ColorWaveShaperModel)] = ColorWaveShaperPresets.All(),
             };
         }
 
