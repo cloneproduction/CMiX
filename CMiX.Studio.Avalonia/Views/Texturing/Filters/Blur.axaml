@@ -13,26 +13,44 @@
     <ui:StackPanelPositioned>
 
       <Modulation:DragValueModulatable
-          Caption="Radius"
-          DataContext="{Binding Radius}"
+          Caption="Amount"
+          DataContext="{Binding Amount}"
+          Maximum="1"
           Minimum="0"
           ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blur}" />
-
-      <Modulation:DragValueModulatable
-          Caption="Mip"
-          DataContext="{Binding Mip}"
-          Minimum="0"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blur}" />
-
-      <ui:DragValueInteger
-          Caption="Samples"
-          Maximum="64"
-          Minimum="1"
-          DataContext="{Binding Samples}"
-          Value="{Binding Value}"
-          ResetCommand="{Binding ResetCommand}" />
 
     </ui:StackPanelPositioned>
+
+    <ui:ExpanderIndented
+        Background="{DynamicResource SurfaceCardBrush}"
+        Header="Fine"
+        IsExpanded="{Binding FineIsExpanded}">
+
+      <ui:StackPanelPositioned>
+
+        <Modulation:DragValueModulatable
+            Caption="Radius"
+            DataContext="{Binding Radius}"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blur}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Mip"
+            DataContext="{Binding Mip}"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blur}" />
+
+        <ui:DragValueInteger
+            Caption="Samples"
+            Maximum="64"
+            Minimum="1"
+            DataContext="{Binding Samples}"
+            Value="{Binding Value}"
+            ResetCommand="{Binding ResetCommand}" />
+
+      </ui:StackPanelPositioned>
+
+    </ui:ExpanderIndented>
 
     <ui:ExpanderIndented
         Background="{DynamicResource SurfaceCardBrush}"

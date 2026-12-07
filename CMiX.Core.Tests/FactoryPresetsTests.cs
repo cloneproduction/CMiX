@@ -295,6 +295,15 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void All_AddonBlur_UsesAmount()
+        {
+            var addon = (BlurModel)BlurPresets.All().Single(p => p.Name == "Addon Blur").Model;
+
+            Assert.Equal(0.3f, addon.Amount.Value.Value);
+            Assert.Equal(48, addon.Samples.Value);
+        }
+
+        [Fact]
         public void All_Erode_TakesTheMinPixel()
         {
             var erode = (BlurModel)BlurPresets.All().Single(p => p.Name == "Erode").Model;

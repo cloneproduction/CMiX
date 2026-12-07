@@ -87,10 +87,10 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (blur, view) = Show<Blur, Views.Blur>();
 
-            Bind(blur, blur.Radius);
+            Bind(blur, blur.Amount);
 
-            Assert.True(Find<ButtonModulatorAssign>(view, blur.Radius).IsEffectivelyEnabled);
-            Assert.True(AssignButton(view, blur.Radius).IsEffectivelyEnabled);
+            Assert.True(Find<ButtonModulatorAssign>(view, blur.Amount).IsEffectivelyEnabled);
+            Assert.True(AssignButton(view, blur.Amount).IsEffectivelyEnabled);
         }
 
         [AvaloniaFact]

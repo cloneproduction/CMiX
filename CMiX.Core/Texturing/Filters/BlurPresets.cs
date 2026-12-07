@@ -16,15 +16,15 @@ namespace CMiX.Core.Texturing.Filters
             Factory("Blur", new BlurModel()),
             Factory("Addon Blur", new BlurModel
             {
-                Radius = Of("Radius", 25f), Mip = Of("Mip", 2f), Samples = SamplesOf(48),
+                Amount = Of("Amount", 0.3f), Samples = SamplesOf(48),
             }),
             Factory("Blur No Mips", new BlurModel
             {
-                Radius = Of("Radius", 30f), Samples = SamplesOf(64),
+                Amount = Of("Amount", 0.3f), Radius = Of("Radius", 30f), Samples = SamplesOf(64),
             }),
             Factory("Blur Mips", new BlurModel
             {
-                Mip = Of("Mip", 3f),
+                Amount = Of("Amount", 0.3f), Mip = Of("Mip", 3f),
             }),
             Factory("Blur Max", new BlurModel
             {

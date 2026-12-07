@@ -13,6 +13,7 @@ namespace CMiX.Core.Texturing.Filters
     public partial class Blur : TextureFilterBase
     {
         public Blur(PrefabService prefabService,
+                    ModulatableValue<float> amount,
                     ModulatableValue<float> radius,
                     GenericValue<int> samples,
                     ModulatableValue<float> mip,
@@ -30,16 +31,20 @@ namespace CMiX.Core.Texturing.Filters
             Samples = samples;
             ReduceBy = reduceBy;
             Read = read;
-            Bindables = new List<ModulatableValue<float>> { radius, mip, reduce, softness };
+            Bindables = new List<ModulatableValue<float>> { amount, radius, mip, reduce, softness };
         }
 
-        public ModulatableValue<float> Radius => Bindables[0];
+        public ModulatableValue<float> Amount => Bindables[0];
+        public ModulatableValue<float> Radius => Bindables[1];
         public GenericValue<int> Samples { get; set; }
-        public ModulatableValue<float> Mip => Bindables[1];
-        public ModulatableValue<float> Reduce => Bindables[2];
+        public ModulatableValue<float> Mip => Bindables[2];
+        public ModulatableValue<float> Reduce => Bindables[3];
         public GenericValue<ReduceBy> ReduceBy { get; set; }
         public GenericValue<Read> Read { get; set; }
-        public ModulatableValue<float> Softness => Bindables[3];
+        public ModulatableValue<float> Softness => Bindables[4];
+
+        [ObservableProperty]
+        private bool fineIsExpanded;
 
         [ObservableProperty]
         private bool reduceIsExpanded;
@@ -48,6 +53,7 @@ namespace CMiX.Core.Texturing.Filters
         {
             var model = new BlurModel
             {
+                Amount = (ModulatableValueModel<float>)Amount.ToModel(),
                 Radius = (ModulatableValueModel<float>)Radius.ToModel(),
                 Samples = (GenericValueModel<int>)Samples.ToModel(),
                 Mip = (ModulatableValueModel<float>)Mip.ToModel(),
@@ -64,6 +70,7 @@ namespace CMiX.Core.Texturing.Filters
         {
             var m = (BlurModel)model;
             LoadBaseModel(m);
+            Amount.FromModel(m.Amount);
             Radius.FromModel(m.Radius);
             Samples.FromModel(m.Samples);
             Mip.FromModel(m.Mip);
