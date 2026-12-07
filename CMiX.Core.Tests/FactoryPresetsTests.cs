@@ -1104,6 +1104,27 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_MetallicaModel_GivesOnePresetWithTheColorsAndTheLevelsOfTheOldNodeOnA1080Composition()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(MetallicaModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Metallica", preset.Name);
+            var model = Assert.IsType<MetallicaModel>(preset.Model);
+            Assert.Equal("Metallica", model.PresetName);
+            Assert.Equal(1f, model.Amount.Value.Value);
+            Assert.Equal("#FF99FCF5", model.ColorA.Value);
+            Assert.Equal("#FF916912", model.ColorB.Value);
+            Assert.Equal(0f, model.Angle.X.Value.Value);
+            Assert.Equal(1f, model.BumpAmount.Y.Value.Value);
+            Assert.Equal(0f, model.BumpGamma.X.Value.Value);
+            Assert.Equal(0f, model.Brightness.Y.Value.Value);
+            Assert.Equal(1f, model.Emboss.Value.Value);
+            Assert.Equal(0f, model.Shape.Value.Value);
+            Assert.Equal(10.9f, model.Mip.Value.Value);
+        }
+
+        [Fact]
         public void For_AnaglyphModel_GivesOnePresetWithTheRedDepthOfTheOldNodeOnA1080Composition()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(AnaglyphModel));
