@@ -30,8 +30,8 @@ shader CMiXColorEncoderLUTZ_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         float2 texel = index.rg + 0.5 + float2(slice * size, 0);
 
         float2 toUV = 1 / float2(width, height);
-        float3 lower = Lut.SampleLevel(Sampler, texel * toUV, 0).rgb;
-        float3 upper = Lut.SampleLevel(Sampler, (texel + float2(size, 0)) * toUV, 0).rgb;
+        float3 lower = Lut.SampleLevel(TileSampler, texel * toUV, 0).rgb;
+        float3 upper = Lut.SampleLevel(TileSampler, (texel + float2(size, 0)) * toUV, 0).rgb;
         return float4(lerp(lower, upper, index.b - slice), src.a);
     }
 };

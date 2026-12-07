@@ -26,7 +26,7 @@ shader CMiXAnaglyph_TextureFX : CMiXFilterBase, CMiXValueRead
         if (shift == 0)
             return src;
 
-        float4 blurred = Texture0.SampleLevel(Sampler, CompositionToTileUV(cuv), max(Mip.Compute(), 0));
+        float4 blurred = Texture0.SampleLevel(TileSampler, CompositionToTileUV(cuv), max(Mip.Compute(), 0));
         float depth = ReadValue(blurred, DepthRead) - Neutral.Compute();
         float2 offset = HeightsToUV(float2(shift * depth, 0));
 

@@ -41,9 +41,9 @@ shader CMiXFilterBase : TextureFX, CMiXBlendModes, CMiXCompositionSpace, Texture
         switch (SampleMode)
         {
             case 0: return t.SampleLevel(PointSampler, uv, 0);
-            case 2: return SampleCubicBSpline(t, Sampler, uv);
-            case 3: return SampleCubicCatmullRom(t, Sampler, uv);
-            default: return t.SampleLevel(Sampler, uv, 0);
+            case 2: return SampleCubicBSpline(t, TileSampler, uv);
+            case 3: return SampleCubicCatmullRom(t, TileSampler, uv);
+            default: return t.SampleLevel(TileSampler, uv, 0);
         }
     }
 
@@ -54,13 +54,13 @@ shader CMiXFilterBase : TextureFX, CMiXBlendModes, CMiXCompositionSpace, Texture
         if (space == 0)
             uv = CompositionToTileUV(cuv);
 
-        return t.SampleLevel(Sampler, uv, mip);
+        return t.SampleLevel(TileSampler, uv, mip);
     }
 
     // Reads the input at an offset in composition texels.
     float4 Tap(float2 cuv, float2 offset, float mip)
     {
-        return Texture0.SampleLevel(Sampler, CompositionToTileUV(cuv + TexelsToUV(offset)), mip);
+        return Texture0.SampleLevel(TileSampler, CompositionToTileUV(cuv + TexelsToUV(offset)), mip);
     }
 
     // Mirrors a position into 0 to 1, as a mirror sampler, so the read never wraps a tile.

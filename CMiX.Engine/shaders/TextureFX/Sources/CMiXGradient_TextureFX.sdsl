@@ -88,7 +88,7 @@ shader CMiXGradient_TextureFX : CMiXSourceBase, CMiXColorSpaceMath, CMiXGradient
 
         // With no ramp, ColorA and ColorB give the colors.
         if (IsConnected(Ramp))
-            return LookupGradient(Ramp, Sampler, t, cycles, phase, 0);
+            return LookupGradient(Ramp, TileSampler, t, cycles, phase, 0);
 
         float n = Repeat(t * cycles + phase);
         float4 a = ColorA.Compute();

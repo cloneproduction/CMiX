@@ -32,7 +32,7 @@ shader CMiXHatchFromTexture_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 
         // The pattern starts at the composition origin and repeats with frac, so it continues across the seam of two tiles.
         float2 texel = cuv * CompositionResolution - 0.5;
-        float3 strokes = Hatch.SampleLevel(Sampler, frac(texel / max(Size.Compute(), 1e-3)), 0).rgb;
+        float3 strokes = Hatch.SampleLevel(TileSampler, frac(texel / max(Size.Compute(), 1e-3)), 0).rgb;
 
         // The tone is a level, so it is the luma of the encoded color, in three bands.
         float tone = Luma(ToPerceptual(src.rgb)) * Brightness.Compute() * 3;

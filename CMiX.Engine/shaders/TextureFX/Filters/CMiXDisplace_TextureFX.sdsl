@@ -41,7 +41,7 @@ shader CMiXDisplace_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXTurn
 
     float4 ReadMap(float2 uv)
     {
-        return Map.SampleLevel(Sampler, uv, 0);
+        return Map.SampleLevel(TileSampler, uv, 0);
     }
 
     float MapValue(float2 uv)

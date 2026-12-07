@@ -48,7 +48,7 @@ shader CMiXBarrelBlurChroma_TextureFX : CMiXFilterBase
         {
             float t = float(i) / float(samples);
             float3 w = SpectrumWeight(t);
-            float4 c = Texture0.SampleLevel(Sampler, CompositionToTileUV(Barrel(cuv, -distort * t)), 0);
+            float4 c = Texture0.SampleLevel(TileSampler, CompositionToTileUV(Barrel(cuv, -distort * t)), 0);
             colorSum += c.rgb * w;
             weights += w;
 

@@ -60,7 +60,7 @@ shader CMiXDropShadow_TextureFX : CMiXFilterBase, CMiXKernelReduce, CMiXTurn
             samples = 1;
 
         float2 shift = HeightsToUV(Offset.Compute() * AngleToDirection(Angle.Compute()));
-        float blurred = SumKernel(Texture0, Sampler, cuv - shift, radius, samples, max(Mip.Compute(), 0), 1).a;
+        float blurred = SumKernel(Texture0, TileSampler, cuv - shift, radius, samples, max(Mip.Compute(), 0), 1).a;
         float cover = saturate(exp2(Extension.Compute()) * blurred) * opacity;
 
         float4 color = Color.Compute();

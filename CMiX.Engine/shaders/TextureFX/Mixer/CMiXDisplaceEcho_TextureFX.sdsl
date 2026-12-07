@@ -17,7 +17,7 @@ shader CMiXDisplaceEcho_TextureFX : CMiXMixerBase
         if (!IsConnected(Map))
             return cuv;
 
-        return Map.SampleLevel(Sampler, CompositionToTileUV(cuv), 0).rg;
+        return Map.SampleLevel(TileSampler, CompositionToTileUV(cuv), 0).rg;
     }
 
     // Input B is the last frame. A stays in place. B reads at lerp(pixel, map position, Speed * (1 - Fader)),
