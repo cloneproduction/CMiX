@@ -32,15 +32,14 @@ namespace CMiX.Core.Tests
             Assert.Null(blur.PresetName);
         }
 
+        public static TheoryData<Type> ModelTypesWithPresets()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
+            return new TheoryData<Type>(presets.ModelTypes);
+        }
+
         [Theory]
-        [InlineData(typeof(MosaicModel))]
-        [InlineData(typeof(WaveModel))]
-        [InlineData(typeof(GradientMapModel))]
-        [InlineData(typeof(ColorGradingModel))]
-        [InlineData(typeof(DisplaceModel))]
-        [InlineData(typeof(KaleidoscopeModel))]
-        [InlineData(typeof(EdgeModel))]
-        [InlineData(typeof(LensModel))]
+        [MemberData(nameof(ModelTypesWithPresets))]
         public void Create_EveryTypeWithPresets_EqualsTheFirstPreset(Type modelType)
         {
             var provider = TestServiceProviderFactory.Create();

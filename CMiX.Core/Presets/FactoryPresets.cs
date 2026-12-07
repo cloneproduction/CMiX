@@ -26,6 +26,8 @@ namespace CMiX.Core.Presets
             };
         }
 
+        public IReadOnlyCollection<Type> ModelTypes => _presets.Keys;
+
         public IReadOnlyList<Preset> For(Type modelType)
         {
             if (_presets.TryGetValue(modelType, out var presets))

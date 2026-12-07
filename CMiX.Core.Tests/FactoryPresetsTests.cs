@@ -30,14 +30,24 @@ namespace CMiX.Core.Tests
             Assert.Empty(presets.For(typeof(ThresholdModel)));
         }
 
+        public static TheoryData<Type> ModelTypesWithPresets()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
+            return new TheoryData<Type>(presets.ModelTypes);
+        }
+
+        [Fact]
+        public void ModelTypes_Always_HoldsMosaicLensAndPolarToCartesian()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
+
+            Assert.Contains(typeof(MosaicModel), presets.ModelTypes);
+            Assert.Contains(typeof(LensModel), presets.ModelTypes);
+            Assert.Contains(typeof(PolarToCartesianModel), presets.ModelTypes);
+        }
+
         [Theory]
-        [InlineData(typeof(MosaicModel))]
-        [InlineData(typeof(WaveModel))]
-        [InlineData(typeof(GradientMapModel))]
-        [InlineData(typeof(ColorGradingModel))]
-        [InlineData(typeof(DisplaceModel))]
-        [InlineData(typeof(KaleidoscopeModel))]
-        [InlineData(typeof(EdgeModel))]
+        [MemberData(nameof(ModelTypesWithPresets))]
         public void For_EveryType_TheFirstPresetIsTheDefaultModel(Type modelType)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
