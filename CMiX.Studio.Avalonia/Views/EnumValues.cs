@@ -108,6 +108,9 @@ namespace CMiX.Studio.Avalonia.Views
         public static CMiX.Shaders.DisplaceMode[] DisplaceMode { get; } =
             Enum.GetValues<CMiX.Shaders.DisplaceMode>();
 
+        public static CMiX.Shaders.EdgeMethod[] EdgeMethod { get; } =
+            Enum.GetValues<CMiX.Shaders.EdgeMethod>();
+
         public static CMiX.Core.Texturing.Filters.HalftoneMode[] HalftoneMode { get; } =
             Enum.GetValues<CMiX.Core.Texturing.Filters.HalftoneMode>();
 

@@ -153,7 +153,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal((double)view.FindResource("SpacingMD")!, blendTop - contentBottom, 3);
         }
 
-        public static TheoryData<string> FiltersWithSections => new() { "Blur", "Threshold", "GradientMap", "Mosaic", "Wave", "ColorGrading", "Displace", "Kaleidoscope" };
+        public static TheoryData<string> FiltersWithSections => new() { "Blur", "Threshold", "GradientMap", "Mosaic", "Wave", "ColorGrading", "Displace", "Kaleidoscope", "Edge" };
 
         private static Control CreateFilterView(string filter) => filter switch
         {
@@ -164,6 +164,7 @@ namespace CMiX.Studio.Avalonia.Tests
             "ColorGrading" => new Views.ColorGrading(),
             "Displace" => new Views.Displace(),
             "Kaleidoscope" => new Views.Kaleidoscope(),
+            "Edge" => new Views.Edge(),
             _ => new Views.Threshold()
         };
 
@@ -176,6 +177,7 @@ namespace CMiX.Studio.Avalonia.Tests
             "ColorGrading" => typeof(CMiX.Core.Texturing.Filters.ColorGrading),
             "Displace" => typeof(CMiX.Core.Texturing.Filters.Displace),
             "Kaleidoscope" => typeof(CMiX.Core.Texturing.Filters.Kaleidoscope),
+            "Edge" => typeof(CMiX.Core.Texturing.Filters.Edge),
             _ => typeof(CMiX.Core.Texturing.Filters.Threshold)
         };
 

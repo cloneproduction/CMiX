@@ -2,27 +2,99 @@
     x:Class="CMiX.Studio.Avalonia.Views.Edge"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Texture="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Texture"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     x:Name="edge">
 
+  <ui:StackPanelSections>
+
+    <ui:ComboBoxCaptioned
+        Caption="Method"
+        ItemsSource="{x:Static Views:EnumValues.EdgeMethod}"
+        ResetCommand="{Binding Method.ResetCommand}"
+        SelectedItem="{Binding Method.Value}" />
+
     <ui:StackPanelPositioned>
 
-        <Modulation:SliderModulatable
-            Caption="Radius"
-            DataContext="{Binding Radius}"
-            Maximum="1"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=edge}" />
+      <Modulation:DragValueModulatable
+          Caption="Radius"
+          DataContext="{Binding Radius}"
+          Minimum="0"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=edge}" />
 
-        <Modulation:SliderModulatable
-            Caption="Gain"
-            DataContext="{Binding Gain}"
-            Maximum="1"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=edge}" />
+      <Modulation:DragValueModulatable
+          Caption="Mip"
+          DataContext="{Binding Mip}"
+          Minimum="0"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=edge}" />
+
+      <Modulation:DragValueModulatable
+          Caption="Gain"
+          DataContext="{Binding Gain}"
+          Minimum="0"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=edge}" />
+
+      <Modulation:DragValueModulatable
+          Caption="Threshold"
+          DataContext="{Binding Threshold}"
+          Minimum="0"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=edge}" />
+
+      <Modulation:DragValueModulatable
+          Caption="Softness"
+          DataContext="{Binding Softness}"
+          Minimum="0"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=edge}" />
+
+      <Modulation:DragValueModulatable
+          Caption="Invert"
+          DataContext="{Binding Invert}"
+          Maximum="1"
+          Minimum="0"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=edge}" />
+
+      <Modulation:DragValueModulatable
+          Caption="Desaturate"
+          DataContext="{Binding Desaturate}"
+          Maximum="1"
+          Minimum="0"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=edge}" />
 
     </ui:StackPanelPositioned>
+
+    <ui:ExpanderIndented
+        Background="{DynamicResource SurfaceCardBrush}"
+        Header="Ramp"
+        IsExpanded="{Binding RampIsExpanded}">
+
+      <StackPanel Spacing="{DynamicResource SpacingMD}">
+
+        <Texture:EditorRampValue
+            Caption="Ramp"
+            DataContext="{Binding Ramp}" />
+
+        <ui:StackPanelPositioned>
+
+          <Modulation:DragValueModulatable
+              Caption="Cycles"
+              DataContext="{Binding Cycles}"
+              Minimum="0"
+              ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=edge}" />
+
+          <Modulation:DragValueModulatable
+              Caption="Phase"
+              DataContext="{Binding Phase}"
+              ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=edge}" />
+
+        </ui:StackPanelPositioned>
+
+      </StackPanel>
+
+    </ui:ExpanderIndented>
+
+  </ui:StackPanelSections>
 
 </Panels:PanelFilter>
