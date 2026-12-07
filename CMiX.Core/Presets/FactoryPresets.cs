@@ -46,6 +46,7 @@ namespace CMiX.Core.Presets
                 [typeof(SiftHSVModel)] = SiftHSVPresets.All(),
                 [typeof(ColorMatrixModel)] = ColorMatrixPresets.All(),
                 [typeof(MapColor2DModel)] = MapColor2DPresets.All(),
+                [typeof(ScanlineModel)] = ScanlinePresets.All(),
             };
         }
 

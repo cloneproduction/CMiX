@@ -661,6 +661,27 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_ScanlineModel_GivesOnePresetWithTheValuesOfTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ScanlineModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Scanline", preset.Name);
+            var model = Assert.IsType<ScanlineModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(1f, model.Amount.Value.Value);
+            Assert.Equal(1f, model.Brightness.Value.Value);
+            Assert.Equal(8.95f, model.Frequency.X.Value.Value);
+            Assert.Equal(15.9f, model.Frequency.Y.Value.Value);
+            Assert.Equal(-0.25f, model.RedShift.X.Value.Value);
+            Assert.Equal(-0.25f, model.RedShift.Y.Value.Value);
+            Assert.Equal(-0.25f, model.GreenShift.X.Value.Value);
+            Assert.Equal(-0.25f, model.GreenShift.Y.Value.Value);
+            Assert.Equal(-0.25f, model.BlueShift.X.Value.Value);
+            Assert.Equal(-0.25f, model.BlueShift.Y.Value.Value);
+        }
+
+        [Fact]
         public void All_ColorMatrix_IsTheIdentityWithClip()
         {
             var colorMatrix = (ColorMatrixModel)ColorMatrixPresets.All().Single(p => p.Name == "ColorMatrix").Model;
