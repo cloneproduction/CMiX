@@ -1,0 +1,81 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using CMiX.Core.BaseControls;
+using CMiX.Core.Modulation;
+using CMiX.Core.Prefabs;
+using CMiX.Core.Transformation;
+using CMiX.Shaders;
+
+namespace CMiX.Core.Texturing.Filters
+{
+    [FilterCategory(FilterCategory.Blur)]
+    public class Spread : TextureFilterBase
+    {
+        public Spread(PrefabService prefabService,
+                      ModulatableValue<float> width,
+                      GenericValue<int> count,
+                      ModulatableValue<float> curve,
+                      ModulatableValue<float> angle,
+                      ModulatableValue<float> jitter,
+                      GenericValue<int> seed,
+                      GenericValue<BlendMode> tapBlend,
+                      ModulatableValue<float> fade,
+                      ModulatableValue<float> mip,
+                      Blend blend,
+                      Transform2D transform2D,
+                      GenericValue<SampleMode> sampleMode,
+                      SamplerState samplerState,
+                      ModulatorHost modulators)
+            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+        {
+            Count = count;
+            Seed = seed;
+            TapBlend = tapBlend;
+            Bindables = new List<ModulatableValue<float>> { width, curve, angle, jitter, fade, mip };
+        }
+
+        public ModulatableValue<float> Width => Bindables[0];
+        public GenericValue<int> Count { get; set; }
+        public ModulatableValue<float> Curve => Bindables[1];
+        public ModulatableValue<float> Angle => Bindables[2];
+        public ModulatableValue<float> Jitter => Bindables[3];
+        public GenericValue<int> Seed { get; set; }
+        public GenericValue<BlendMode> TapBlend { get; set; }
+        public ModulatableValue<float> Fade => Bindables[4];
+        public ModulatableValue<float> Mip => Bindables[5];
+
+        public override IControlModel ToModel()
+        {
+            var model = new SpreadModel
+            {
+                Width = (ModulatableValueModel<float>)Width.ToModel(),
+                Count = (GenericValueModel<int>)Count.ToModel(),
+                Curve = (ModulatableValueModel<float>)Curve.ToModel(),
+                Angle = (ModulatableValueModel<float>)Angle.ToModel(),
+                Jitter = (ModulatableValueModel<float>)Jitter.ToModel(),
+                Seed = (GenericValueModel<int>)Seed.ToModel(),
+                TapBlend = (GenericValueModel<BlendMode>)TapBlend.ToModel(),
+                Fade = (ModulatableValueModel<float>)Fade.ToModel(),
+                Mip = (ModulatableValueModel<float>)Mip.ToModel()
+            };
+            PopulateBaseModel(model);
+            return model;
+        }
+
+        public override void FromModel(IControlModel model)
+        {
+            var m = (SpreadModel)model;
+            LoadBaseModel(m);
+            Width.FromModel(m.Width);
+            Count.FromModel(m.Count);
+            Curve.FromModel(m.Curve);
+            Angle.FromModel(m.Angle);
+            Jitter.FromModel(m.Jitter);
+            Seed.FromModel(m.Seed);
+            TapBlend.FromModel(m.TapBlend);
+            Fade.FromModel(m.Fade);
+            Mip.FromModel(m.Mip);
+        }
+    }
+}
