@@ -1,0 +1,92 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.Spread"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:Name="spread">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueModulatable
+                Caption="Width"
+                DataContext="{Binding Width}"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=spread}" />
+
+            <ui:DragValueInteger
+                Caption="Count"
+                Maximum="64"
+                Minimum="1"
+                DataContext="{Binding Count}"
+                Value="{Binding Value}"
+                ResetCommand="{Binding ResetCommand}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Curve"
+                DataContext="{Binding Curve}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=spread}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Angle"
+                DataContext="{Binding Angle}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=spread}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Jitter"
+                DataContext="{Binding Jitter}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=spread}" />
+
+        </ui:StackPanelPositioned>
+
+        <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Fine"
+            IsExpanded="{Binding FineIsExpanded}">
+
+            <ui:StackPanelPositioned>
+
+                <ui:DragValueInteger
+                    Caption="Seed"
+                    Maximum="65535"
+                    Minimum="0"
+                    DataContext="{Binding Seed}"
+                    Value="{Binding Value}"
+                    ResetCommand="{Binding ResetCommand}" />
+
+                <ui:ComboBoxCaptioned
+                    Caption="Tap Blend"
+                    ItemsSource="{x:Static Views:EnumValues.BlendMode}"
+                    ResetCommand="{Binding TapBlend.ResetCommand}"
+                    SelectedItem="{Binding TapBlend.Value}" />
+
+                <Modulation:DragValueModulatable
+                    Caption="Fade"
+                    DataContext="{Binding Fade}"
+                    Maximum="1"
+                    Minimum="0"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=spread}" />
+
+                <Modulation:DragValueModulatable
+                    Caption="Mip"
+                    DataContext="{Binding Mip}"
+                    Minimum="0"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=spread}" />
+
+            </ui:StackPanelPositioned>
+
+        </ui:ExpanderIndented>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>

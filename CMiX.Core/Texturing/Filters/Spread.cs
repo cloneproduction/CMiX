@@ -6,11 +6,12 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Blur)]
-    public class Spread : TextureFilterBase
+    public partial class Spread : TextureFilterBase
     {
         public Spread(PrefabService prefabService,
                       ModulatableValue<float> width,
@@ -44,6 +45,9 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValue<BlendMode> TapBlend { get; set; }
         public ModulatableValue<float> Fade => Bindables[4];
         public ModulatableValue<float> Mip => Bindables[5];
+
+        [ObservableProperty]
+        private bool fineIsExpanded;
 
         public override IControlModel ToModel()
         {
