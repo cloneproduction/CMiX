@@ -12,7 +12,7 @@ using Xunit;
 namespace CMiX.UI.Tests
 {
     // A PanelCollapse opens and closes its content with an animation, and it does not lay the content out again for it.
-    // Its time comes from Motion, as the time of the chevron.
+    // Its time comes from ThemeMotion, as the time of the chevron.
     public class PanelCollapseTests
     {
         // A PanelCollapse opens and closes its content with an animation, and it does not lay the content out again for it.
@@ -153,13 +153,13 @@ namespace CMiX.UI.Tests
             Assert.False(panel.ClipToBounds);
         }
 
-        // Every expander moves the same way: the panel and the chevron take their time from Motion.
+        // Every expander moves the same way: the panel and the chevron take their time from ThemeMotion.
 
         [AvaloniaFact]
-        public void Duration_APanelAndAChevron_AreTheDurationOfMotion()
+        public void Duration_APanelAndAChevron_AreTheDurationOfThemeMotion()
         {
-            Assert.Equal(Motion.Duration, new PanelCollapse().Duration);
-            Assert.Equal(Motion.Duration, new Chevron().Duration);
+            Assert.Equal(ThemeMotion.Duration, new PanelCollapse().Duration);
+            Assert.Equal(ThemeMotion.Duration, new Chevron().Duration);
         }
     }
 }

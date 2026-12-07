@@ -158,7 +158,7 @@
         <!-- After a drop: the accent colour over the surface of the entry fades out once. -->
         <Style Selector="Tree|EntryTree:flash Border#flash">
             <Style.Animations>
-                <Animation Duration="{x:Static ui:Motion.FlashDuration}" Easing="CubicEaseOut">
+                <Animation Duration="{x:Static ui:ThemeMotion.FlashDuration}" Easing="CubicEaseOut">
                     <KeyFrame Cue="0%">
                         <Setter Property="Opacity" Value="{StaticResource OpacityFlash}" />
                     </KeyFrame>

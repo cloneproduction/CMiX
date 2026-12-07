@@ -33,7 +33,7 @@ namespace CMiX.Studio.Avalonia.Views
             entry.RenderTransform = TranslateBy(offset);
             entry.Transitions = new Transitions
             {
-                new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = duration, Easing = Motion.Easing }
+                new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = duration, Easing = ThemeMotion.Easing }
             };
             entry.RenderTransform = TransformOperations.Identity;
         }

@@ -32,7 +32,7 @@ namespace CMiX.UI.Panels
         }
 
         public static readonly StyledProperty<TimeSpan> DurationProperty =
-            AvaloniaProperty.Register<PanelCollapse, TimeSpan>(nameof(Duration), Motion.Duration);
+            AvaloniaProperty.Register<PanelCollapse, TimeSpan>(nameof(Duration), ThemeMotion.Duration);
 
         public TimeSpan Duration
         {
@@ -81,7 +81,7 @@ namespace CMiX.UI.Panels
             if (!IsLoaded)
                 return;
 
-            Transitions = new Transitions { new DoubleTransition { Property = ProgressProperty, Duration = Duration, Easing = Motion.Easing } };
+            Transitions = new Transitions { new DoubleTransition { Property = ProgressProperty, Duration = Duration, Easing = ThemeMotion.Easing } };
         }
 
         // The content is measured once at full size, so the animation does not lay it out again.

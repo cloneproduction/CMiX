@@ -127,8 +127,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
             var animation = entry.Styles.OfType<Style>().SelectMany(style => style.Animations).OfType<Animation>().Single();
 
-            Assert.Equal(TimeSpan.FromSeconds(0.7), Motion.FlashDuration);
-            Assert.Equal(Motion.FlashDuration, animation.Duration);
+            Assert.Equal(TimeSpan.FromSeconds(0.7), ThemeMotion.FlashDuration);
+            Assert.Equal(ThemeMotion.FlashDuration, animation.Duration);
             Assert.Equal(Application.Current!.FindResource("OpacityFlash"), ((Setter)animation.Children[0].Setters[0]).Value);
         }
 

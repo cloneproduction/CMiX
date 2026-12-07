@@ -7,7 +7,7 @@ using Avalonia.Animation.Easings;
 namespace CMiX.UI.Themes
 {
     // The time and the easing of the animations of the library, so that every animation moves the same way.
-    public static class Motion
+    public static class ThemeMotion
     {
         // Every expander opens and closes with this time and this easing: the panel and its chevron both use them.
         public static readonly TimeSpan Duration = TimeSpan.FromMilliseconds(160);

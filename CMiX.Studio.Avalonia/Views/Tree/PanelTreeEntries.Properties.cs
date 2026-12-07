@@ -37,7 +37,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         // The time of an entry move. A test sets zero, so the entries are at their place at once.
         public static readonly StyledProperty<TimeSpan> MoveDurationProperty =
-            AvaloniaProperty.Register<PanelTreeEntries, TimeSpan>(nameof(MoveDuration), Motion.Duration);
+            AvaloniaProperty.Register<PanelTreeEntries, TimeSpan>(nameof(MoveDuration), ThemeMotion.Duration);
 
         // The top of an entry in the layout. TreeEntrySlide slides its render to it.
         public static readonly AttachedProperty<double> TopProperty =

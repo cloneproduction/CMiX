@@ -55,7 +55,7 @@ namespace CMiX.UI.Controls.Parts
         }
 
         public static readonly StyledProperty<TimeSpan> DurationProperty =
-            AvaloniaProperty.Register<Chevron, TimeSpan>(nameof(Duration), Motion.Duration);
+            AvaloniaProperty.Register<Chevron, TimeSpan>(nameof(Duration), ThemeMotion.Duration);
 
         public TimeSpan Duration
         {
@@ -96,7 +96,7 @@ namespace CMiX.UI.Controls.Parts
             if (!IsLoaded)
                 return;
 
-            Transitions = new Transitions { new DoubleTransition { Property = AngleProperty, Duration = Duration, Easing = Motion.Easing } };
+            Transitions = new Transitions { new DoubleTransition { Property = AngleProperty, Duration = Duration, Easing = ThemeMotion.Easing } };
         }
     }
 }

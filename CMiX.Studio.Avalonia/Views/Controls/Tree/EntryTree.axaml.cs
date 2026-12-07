@@ -152,7 +152,7 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Tree
         public void Flash()
         {
             PseudoClasses.Set(FlashClass, true);
-            DispatcherTimer.RunOnce(StopFlash, Motion.FlashDuration);
+            DispatcherTimer.RunOnce(StopFlash, ThemeMotion.FlashDuration);
         }
 
         public void StopFlash() => PseudoClasses.Set(FlashClass, false);
