@@ -61,6 +61,7 @@ namespace CMiX.Core.Presets
                 [typeof(CRTModel)] = CRTPresets.All(),
                 [typeof(AnaglyphModel)] = AnaglyphPresets.All(),
                 [typeof(SpreadModel)] = SpreadPresets.All(),
+                [typeof(BlurGlowModel)] = BlurGlowPresets.All(),
             };
         }
 

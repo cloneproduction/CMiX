@@ -901,6 +901,22 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_BlurGlowModel_GivesOnePresetWithTheMipOfTheOldNodeOnA1080Composition()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(BlurGlowModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("BlurGlow", preset.Name);
+            var model = Assert.IsType<BlurGlowModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(1f, model.Amount.Value.Value);
+            Assert.Equal(6.45f, model.Mip.Value.Value);
+            Assert.Equal(0.5f, model.Shape.Value.Value);
+            Assert.Equal(2f, model.Brightness.Value.Value);
+            Assert.Equal(0f, model.GlowAlpha.Value.Value);
+        }
+
+        [Fact]
         public void For_AnaglyphModel_GivesOnePresetWithTheRedDepthOfTheOldNodeOnA1080Composition()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(AnaglyphModel));
