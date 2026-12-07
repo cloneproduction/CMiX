@@ -368,5 +368,19 @@ namespace CMiX.Core.Tests
 
             Assert.Contains(map.ID, processor.GetTextureSourceIds(composition.ID));
         }
+
+        [Fact]
+        public void GetTextureSourceIds_ASourceInAColorEncoderLUTZFilter_IsListed()
+        {
+            var (processor, project) = Create();
+            var composition = AddComposition(project, 1);
+            var layer = (Layer)Layers(composition)[0];
+            layer.TextureModifierManager.AddItem(typeof(ColorEncoderLUTZ));
+            var colorEncoderLUTZ = (ColorEncoderLUTZ)layer.TextureModifierManager.SelectedItem;
+
+            var lut = AddSourceTo(colorEncoderLUTZ.LutSelector);
+
+            Assert.Contains(lut.ID, processor.GetTextureSourceIds(composition.ID));
+        }
     }
 }
