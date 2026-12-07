@@ -20,8 +20,8 @@ namespace CMiX.Core.Texturing.Filters
         public SamplerStateModel SamplerState { get; set; } = new();
         public string PresetName { get; set; }
         public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of("Amount", 1.0f);
-        public GenericValueModel<string> ColorA { get; set; } = new("#FF99FCF5");
-        public GenericValueModel<string> ColorB { get; set; } = new("#FF916912");
+        public GenericValueModel<string> ColorA { get; set; } = new("#FFCBFEFA");
+        public GenericValueModel<string> ColorB { get; set; } = new("#FFC7AC4B");
         public ModulatableVector2Model Angle { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
         public ModulatableVector2Model BumpAmount { get; set; } = ModulatableVector2Model.Of(1.0f, 1.0f);
         public ModulatableVector2Model BumpGamma { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
