@@ -413,5 +413,45 @@ namespace CMiX.UI.Tests
             Assert.Contains(TogglePopup.DropdownClass, shown.Button.Classes);
             Assert.Equal(ControlPosition.Bottom, PositionedControl.GetPosition(shown.Popup.Child!));
         }
+
+        [AvaloniaFact]
+        public void Wheel_OverAPopupThatDoesNotScroll_LeavesThePanelBehindInPlace()
+        {
+            var content = new TextBlock { Text = "Short" };
+            var button = new ToggleButtonPopup { Content = "Add", PopupContent = content };
+            var tall = new StackPanel { Height = 2000 };
+            tall.Children.Add(button);
+            var panel = new ScrollViewer { Content = tall };
+            TestWindow.Show(panel, 400, 400);
+            Open(button);
+
+            RaiseWheel(content);
+
+            Assert.Equal(0, panel.Offset.Y);
+            button.IsChecked = false;
+        }
+
+        [AvaloniaFact]
+        public void Wheel_OverAScrollViewerInAPopup_ScrollsTheList()
+        {
+            var entry = new TextBlock { Text = "Entry", Height = 2000 };
+            var list = new ScrollViewer { Content = entry, Height = 100 };
+            var shown = ShowOpen(list);
+
+            RaiseWheel(entry);
+
+            Assert.True(list.Offset.Y > 0);
+            Close(shown);
+        }
+
+        private static void RaiseWheel(Control control)
+        {
+            control.RaiseEvent(new PointerWheelEventArgs(
+                control, new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true), TopLevel.GetTopLevel(control)!,
+                new Point(5, 5), 0, new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.Other),
+                KeyModifiers.None, new Vector(0, -1))
+            { RoutedEvent = InputElement.PointerWheelChangedEvent });
+            Dispatcher.UIThread.RunJobs();
+        }
     }
 }

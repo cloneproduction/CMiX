@@ -229,6 +229,7 @@ namespace CMiX.UI.Popups.Placement
             Unfollow();
             followed = popup;
             followedChild = child;
+            child.AddHandler(InputElement.PointerWheelChangedEvent, StopWheel, RoutingStrategies.Bubble);
             StartFollowing(child);
             PopupDecorations.ApplyWidth(child, place, anchorRect, source.Options, shadow);
             PopupDecorations.GiveTitle(child, source.Options);
@@ -265,11 +266,17 @@ namespace CMiX.UI.Popups.Placement
         private void Unfollow()
         {
             if (followedChild != null)
+            {
                 StopFollowing(followedChild);
+                followedChild.RemoveHandler(InputElement.PointerWheelChangedEvent, StopWheel);
+            }
 
             followed = null;
             followedChild = null;
         }
+
+        // A wheel that the popup does not use stops at the popup, so the panel behind it does not scroll.
+        private static void StopWheel(object? sender, PointerWheelEventArgs e) => e.Handled = true;
 
         private void OnLayoutUpdated(object? sender, EventArgs e) => SettleTheEntryOffset();
 
