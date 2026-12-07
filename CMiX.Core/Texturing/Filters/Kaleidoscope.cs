@@ -88,6 +88,9 @@ namespace CMiX.Core.Texturing.Filters
         [ObservableProperty]
         private bool cellIsExpanded;
 
+        [ObservableProperty]
+        private bool mapIsExpanded;
+
         public override IControlModel ToModel()
         {
             var model = new KaleidoscopeModel
