@@ -1,0 +1,55 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.Frost"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:TextureSources="clr-namespace:CMiX.Core.Texturing.Sources;assembly=CMiX.Core"
+    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:Name="frost">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:Vector2Modulatable
+                Caption="Radius"
+                DataContext="{Binding Radius}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=frost}" />
+
+            <ui:ContentCaptioned Caption="Noise Map">
+                <Lists:SelectorPrefab
+                    DataContext="{Binding NoiseMapSelector}"
+                    ItemsSource="{Binding ControlRepository.Textures}">
+                    <Lists:SelectorPrefab.AddContent>
+                        <ui:ToggleButtonPopup Content="New Control Texture" ui:PopupAnchoring.Place="UnderCursor" ui:PopupTitle.Text="New Control Texture">
+                            <ui:ToggleButtonPopup.PopupContent>
+                                <Panels:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
+                            </ui:ToggleButtonPopup.PopupContent>
+                        </ui:ToggleButtonPopup>
+                    </Lists:SelectorPrefab.AddContent>
+                </Lists:SelectorPrefab>
+            </ui:ContentCaptioned>
+
+            <Modulation:DragValueModulatable
+                Caption="Frequency"
+                DataContext="{Binding Frequency}"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=frost}" />
+
+            <ui:DragValueInteger
+                Caption="Seed"
+                Maximum="65535"
+                Minimum="0"
+                DataContext="{Binding Seed}"
+                Value="{Binding Value}"
+                ResetCommand="{Binding ResetCommand}" />
+
+        </ui:StackPanelPositioned>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>
