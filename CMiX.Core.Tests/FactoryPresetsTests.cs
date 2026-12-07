@@ -90,6 +90,26 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void All_TheMosaicRowsOfTheOldNodes_HoldTheCellSizesOfTheOldNodes()
+        {
+            var presets = MosaicPresets.All();
+            MosaicModel Of(string name) => (MosaicModel)presets.Single(p => p.Name == name).Model;
+
+            Assert.Equal(32f, Of("Dots").CellWidth.Value.Value);
+            Assert.Equal(8f, Of("Luma Dots").CellWidth.Value.Value);
+            Assert.Equal("#FFFFFFFF", Of("Luma Dots").Background.Value);
+            Assert.Equal(10f, Of("Cross Stitch").CellWidth.Value.Value);
+            Assert.Equal(8f, Of("Crochet").CellWidth.Value.Value);
+            Assert.Equal(2f, Of("Crochet").Edge.Value.Value);
+            Assert.Equal(4f, Of("Hatch Line").CellWidth.Value.Value);
+            Assert.Equal(0.36f, Of("Hatch Line").GridAngle.Value.Value);
+            Assert.Equal(1.25f, Of("Hatch Line").ShapeSize.Value.Value);
+            Assert.Equal(12f, Of("Hatch Dot").CellWidth.Value.Value);
+            Assert.Equal(0.08f, Of("Hatch Square").ShapeAngle.Value.Value);
+            Assert.Equal(12f, Of("Hatch Cross").CellWidth.Value.Value);
+        }
+
+        [Fact]
         public void For_WaveModel_GivesSixPresetsWithDistinctNames()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(WaveModel));

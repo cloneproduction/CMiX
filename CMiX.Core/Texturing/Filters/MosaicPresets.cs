@@ -26,7 +26,7 @@ namespace CMiX.Core.Texturing.Filters
             }),
             Factory("Dots", new MosaicModel
             {
-                CellWidth = Of("Cell Width", 16f), CellHeight = Of("Cell Height", 16f),
+                CellWidth = Of("Cell Width", 32f), CellHeight = Of("Cell Height", 32f),
                 Roundness = Of("Roundness", 1f), ShapeSize = Of("Shape Size", 0.96f),
                 SizeBy = new GenericValueModel<Read>(Read.Max), SizeResponse = Of("Size Response", 1f),
                 Background = new GenericValueModel<string>("#FF000000"),
@@ -69,10 +69,10 @@ namespace CMiX.Core.Texturing.Filters
             }),
             Factory("Luma Dots", new MosaicModel
             {
-                CellWidth = Of("Cell Width", 16f), CellHeight = Of("Cell Height", 16f),
+                CellWidth = Of("Cell Width", 8f), CellHeight = Of("Cell Height", 8f),
                 Roundness = Of("Roundness", 1f), ShapeSize = Of("Shape Size", 1.2f),
                 SizeBy = new GenericValueModel<Read>(Read.Luma), SizeResponse = Of("Size Response", 1f),
-                Background = new GenericValueModel<string>("#FF000000"),
+                Background = new GenericValueModel<string>("#FFFFFFFF"),
             }),
             Factory("Thermal Printer", new MosaicModel
             {
@@ -84,15 +84,15 @@ namespace CMiX.Core.Texturing.Filters
             }),
             Factory("Cross Stitch", new MosaicModel
             {
-                CellWidth = Of("Cell Width", 12f), CellHeight = Of("Cell Height", 12f),
+                CellWidth = Of("Cell Width", 10f), CellHeight = Of("Cell Height", 10f),
                 Star = Of("Star", 0.85f), ShapeSize = Of("Shape Size", 0.95f),
                 Background = new GenericValueModel<string>("#FF000000"),
             }),
             Factory("Crochet", new MosaicModel
             {
-                CellWidth = Of("Cell Width", 16f), CellHeight = Of("Cell Height", 16f),
+                CellWidth = Of("Cell Width", 8f), CellHeight = Of("Cell Height", 8f),
                 Roundness = Of("Roundness", 1f), ShapeStretch = Of("Shape Stretch", 0.16f),
-                ShapeAngle = Of("Shape Angle", 0.18f), Mirror = Of("Mirror", 1f), Edge = Of("Edge", 4f),
+                ShapeAngle = Of("Shape Angle", 0.18f), Mirror = Of("Mirror", 1f), Edge = Of("Edge", 2f),
                 Background = new GenericValueModel<string>("#FF000000"),
             }),
             Factory("Hexagonize", new MosaicModel
@@ -102,16 +102,16 @@ namespace CMiX.Core.Texturing.Filters
             }),
             Factory("Hatch Line", new MosaicModel
             {
-                CellWidth = Of("Cell Width", 8f), CellHeight = Of("Cell Height", 8f),
-                GridAngle = Of("Grid Angle", 0.125f), ShapeAngle = Of("Shape Angle", 0.125f),
-                ShapeStretch = Of("Shape Stretch", 1f),
+                CellWidth = Of("Cell Width", 4f), CellHeight = Of("Cell Height", 4f),
+                GridAngle = Of("Grid Angle", 0.36f), ShapeAngle = Of("Shape Angle", 0.36f),
+                ShapeStretch = Of("Shape Stretch", 1f), ShapeSize = Of("Shape Size", 1.25f),
                 SizeBy = new GenericValueModel<Read>(Read.Max), SizeResponse = Of("Size Response", -1f),
                 Flatten = Of("Flatten", 0f),
                 Background = new GenericValueModel<string>("#FFFFFFFF"),
             }),
             Factory("Hatch Dot", new MosaicModel
             {
-                CellWidth = Of("Cell Width", 8f), CellHeight = Of("Cell Height", 8f),
+                CellWidth = Of("Cell Width", 12f), CellHeight = Of("Cell Height", 12f),
                 Roundness = Of("Roundness", 1f),
                 SizeBy = new GenericValueModel<Read>(Read.Max), SizeResponse = Of("Size Response", -1f),
                 Flatten = Of("Flatten", 0f),
@@ -120,13 +120,14 @@ namespace CMiX.Core.Texturing.Filters
             Factory("Hatch Square", new MosaicModel
             {
                 CellWidth = Of("Cell Width", 8f), CellHeight = Of("Cell Height", 8f),
+                GridAngle = Of("Grid Angle", 0.08f), ShapeAngle = Of("Shape Angle", 0.08f),
                 SizeBy = new GenericValueModel<Read>(Read.Luma), SizeResponse = Of("Size Response", 1f),
                 Flatten = Of("Flatten", 0f),
                 Background = new GenericValueModel<string>("#FF000000"),
             }),
             Factory("Hatch Cross", new MosaicModel
             {
-                CellWidth = Of("Cell Width", 8f), CellHeight = Of("Cell Height", 8f),
+                CellWidth = Of("Cell Width", 12f), CellHeight = Of("Cell Height", 12f),
                 GridAngle = Of("Grid Angle", 0.125f), ShapeAngle = Of("Shape Angle", 0.125f),
                 SizeBy = new GenericValueModel<Read>(Read.Luma), SizeResponse = Of("Size Response", 1f),
                 Flatten = Of("Flatten", 0f),
