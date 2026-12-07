@@ -6,10 +6,11 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public class Kuwahara : TextureFilterBase
+    public partial class Kuwahara : TextureFilterBase
     {
         public Kuwahara(PrefabService prefabService,
                         ModulatableValue<float> radius,
@@ -37,6 +38,9 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Sharpness => Bindables[1];
         public GenericValue<int> Samples { get; set; }
         public ModulatableValue<float> Mip => Bindables[2];
+
+        [ObservableProperty]
+        private bool fineIsExpanded;
 
         public override IControlModel ToModel()
         {

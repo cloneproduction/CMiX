@@ -10,12 +10,61 @@
 
     <ui:StackPanelSections>
 
-        <Modulation:SliderModulatable
-            Caption="Radius"
-            DataContext="{Binding Radius}"
-            Maximum="64"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kuwahara}" />
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueModulatable
+                Caption="Radius"
+                DataContext="{Binding Radius}"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kuwahara}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Sharpness"
+                DataContext="{Binding Sharpness}"
+                Maximum="12"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kuwahara}" />
+
+            <ui:ComboBoxCaptioned
+                Caption="Weight"
+                ItemsSource="{x:Static Views:EnumValues.KuwaharaWeight}"
+                ResetCommand="{Binding Weight.ResetCommand}"
+                SelectedItem="{Binding Weight.Value}" />
+
+        </ui:StackPanelPositioned>
+
+        <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Fine"
+            IsExpanded="{Binding FineIsExpanded}">
+
+            <ui:StackPanelPositioned>
+
+                <ui:DragValueInteger
+                    Caption="Sectors"
+                    Maximum="8"
+                    Minimum="2"
+                    DataContext="{Binding Sectors}"
+                    Value="{Binding Value}"
+                    ResetCommand="{Binding ResetCommand}" />
+
+                <ui:DragValueInteger
+                    Caption="Samples"
+                    Maximum="32"
+                    Minimum="1"
+                    DataContext="{Binding Samples}"
+                    Value="{Binding Value}"
+                    ResetCommand="{Binding ResetCommand}" />
+
+                <Modulation:DragValueModulatable
+                    Caption="Mip"
+                    DataContext="{Binding Mip}"
+                    Minimum="0"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kuwahara}" />
+
+            </ui:StackPanelPositioned>
+
+        </ui:ExpanderIndented>
 
     </ui:StackPanelSections>
 
