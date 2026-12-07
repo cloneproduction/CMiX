@@ -1034,6 +1034,30 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_SharpenModel_GivesTwoPresetsWithTheAmountsOfTheOldNodes()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(SharpenModel));
+
+            Assert.Equal(2, presets.Count);
+            foreach (var preset in presets)
+                Assert.Equal(preset.Name, Assert.IsType<SharpenModel>(preset.Model).PresetName);
+
+            var unsharpMask = Assert.IsType<SharpenModel>(presets[0].Model);
+            Assert.Equal("UnsharpMask", presets[0].Name);
+            Assert.Equal(CMiX.Shaders.SharpenCombine.Add, unsharpMask.Combine.Value);
+            Assert.Equal(7, unsharpMask.Levels.Value);
+            Assert.Equal(0.5f, unsharpMask.Shape.Value.Value);
+            Assert.Equal(0.5f, unsharpMask.Amount.Value.Value);
+
+            var sharpen = Assert.IsType<SharpenModel>(presets[1].Model);
+            Assert.Equal("Sharpen", presets[1].Name);
+            Assert.Equal(CMiX.Shaders.SharpenCombine.Multiply, sharpen.Combine.Value);
+            Assert.Equal(1, sharpen.Levels.Value);
+            Assert.Equal(0f, sharpen.Shape.Value.Value);
+            Assert.Equal(6f, sharpen.Amount.Value.Value);
+        }
+
+        [Fact]
         public void For_AnaglyphModel_GivesOnePresetWithTheRedDepthOfTheOldNodeOnA1080Composition()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(AnaglyphModel));
