@@ -66,6 +66,7 @@ namespace CMiX.Core.Presets
                 [typeof(BarrelBlurChromaModel)] = BarrelBlurChromaPresets.All(),
                 [typeof(MotionModel)] = MotionPresets.All(),
                 [typeof(KuwaharaSquareModel)] = KuwaharaSquarePresets.All(),
+                [typeof(RemoveGrainModel)] = RemoveGrainPresets.All(),
             };
         }
 

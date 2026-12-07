@@ -989,6 +989,22 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_RemoveGrainModel_GivesOnePresetWithTheWidthOfTheOldNodeOnA1080Composition()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(RemoveGrainModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("RemoveGrain", preset.Name);
+            var model = Assert.IsType<RemoveGrainModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(2.636f, model.Mip.Value.Value);
+            Assert.Equal(1f, model.EdgeMip.Value.Value);
+            Assert.Equal(1f, model.Falloff.Value.Value);
+            Assert.Equal(0.25f, model.SharpEdges.Value.Value);
+            Assert.Equal(0f, model.Balance.Value.Value);
+        }
+
+        [Fact]
         public void For_AnaglyphModel_GivesOnePresetWithTheRedDepthOfTheOldNodeOnA1080Composition()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(AnaglyphModel));
