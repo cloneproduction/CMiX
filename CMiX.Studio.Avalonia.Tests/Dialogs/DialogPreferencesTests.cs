@@ -13,6 +13,7 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views.Dialogs;
+using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,7 +21,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Dialogs
 {
-    // The Preferences window: a strip of three text tabs that follows Preferences.Page, and a Close button.
+    // The Preferences window: a strip of three text tabs that follows Preferences.Page, the pages, and a Close button.
     public class DialogPreferencesTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -148,6 +149,33 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
             button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             TestServiceProviderFactory.Pump();
 
+            Assert.True(flyout.IsOpen);
+        }
+
+        private static ToggleButtonCaptioned KeyHintsToggle(DialogPreferences dialog) =>
+            dialog.GetVisualDescendants().OfType<ToggleButtonCaptioned>().Single(toggle => toggle.Name == "showKeyHintsToggle");
+
+        [AvaloniaFact]
+        public void Show_TheInterfacePage_HasTheKeyHintsToggleOfTheInterfaceState()
+        {
+            var (preferences, dialog) = Show();
+
+            var toggle = KeyHintsToggle(dialog);
+
+            Assert.Same(Tabs(dialog)[0], toggle.FindAncestorOfType<TabControl>()!.SelectedItem);
+            Assert.True(preferences.Interface.ShowKeyHints);
+            Assert.True(toggle.IsChecked);
+        }
+
+        [AvaloniaFact]
+        public void Click_TheKeyHintsToggle_ChangesTheInterfaceStateAndKeepsThePopupOpen()
+        {
+            var (flyout, dialog) = ShowInFlyout();
+            var preferences = (Preferences)dialog.DataContext!;
+
+            PopupMouse.ClickEntry(KeyHintsToggle(dialog));
+
+            Assert.False(preferences.Interface.ShowKeyHints);
             Assert.True(flyout.IsOpen);
         }
 

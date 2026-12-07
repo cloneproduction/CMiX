@@ -7,21 +7,18 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views.Areas;
-using CMiX.Studio.Avalonia.Views.Panels;
 using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The Settings tab: its panels, the closed Shortcuts panel and the key hints toggle.
+    // The Settings tab: its panels and the closed Shortcuts panel.
     public class TabSettingsTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -29,7 +26,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Dispose() => windows.Dispose();
 
         [AvaloniaFact]
-        public void Show_TheTab_HasTheOutputMappingsTheRedisAddressesTheInterfaceAndTheShortcuts()
+        public void Show_TheTab_HasTheOutputMappingsTheRedisAddressesAndTheShortcuts()
         {
             var tab = new TabSettings();
             var window = windows.Add(new Window { Content = tab, Width = 400, Height = 400 });
@@ -40,7 +37,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 .Where(expander => expander.IsEffectivelyVisible)
                 .Select(expander => expander.Header);
 
-            Assert.Equal(new object[] { "Output Mappings", "Redis Addresses", "Interface", "Shortcuts" }, headers);
+            Assert.Equal(new object[] { "Output Mappings", "Redis Addresses", "Shortcuts" }, headers);
         }
 
         [AvaloniaFact]
@@ -58,25 +55,6 @@ namespace CMiX.Studio.Avalonia.Tests
             expander.IsExpanded = true;
             TestServiceProviderFactory.Pump();
             Assert.Same(viewModel.SettingsShortcut, ((Control)expander.Content!).DataContext);
-        }
-
-        [AvaloniaFact]
-        public void Show_TheTab_HasTheKeyHintsToggleOnTheInterfaceOptions()
-        {
-            var (provider, mainWindow, viewModel) = windows.ShowMainWindow();
-            TestServiceProviderFactory.ShowChoice(mainWindow, PanelChoice.Settings, PanelSidePosition.Right);
-
-            var tab = mainWindow.GetVisualDescendants().OfType<TabSettings>().Single();
-            var toggle = tab.GetVisualDescendants().OfType<ToggleButtonCaptioned>().Single(t => t.Name == "showKeyHintsToggle");
-
-            Assert.Same(provider.GetRequiredService<InterfaceState>(), viewModel.Interface);
-            Assert.True(toggle.IsChecked);
-
-            toggle.IsChecked = false;
-            TestServiceProviderFactory.Pump();
-
-            Assert.False(viewModel.Interface.ShowKeyHints);
-            Assert.False(mainWindow.GetVisualDescendants().OfType<PanelProjectTree>().First().HintStrip.IsVisible);
         }
 
         private static ExpanderIndented ShortcutsOf(MainWindow window, PanelSidePosition position)

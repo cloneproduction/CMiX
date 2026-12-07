@@ -22,7 +22,16 @@
                 Classes="text"
                 SelectedIndex="{Binding Page}"
                 Theme="{StaticResource TabControlVertical}">
-                <TabItem Header="Interface" />
+                <TabItem Header="Interface">
+                    <Border Padding="{DynamicResource PaddingPanel}">
+                        <ui:StackPanelSections>
+                            <ui:ToggleButtonCaptioned
+                                x:Name="showKeyHintsToggle"
+                                Caption="Show key hints under the tree"
+                                IsChecked="{Binding Interface.ShowKeyHints, Mode=TwoWay}" />
+                        </ui:StackPanelSections>
+                    </Border>
+                </TabItem>
                 <TabItem Header="Keymap" />
                 <TabItem Header="Sync" />
             </TabControl>

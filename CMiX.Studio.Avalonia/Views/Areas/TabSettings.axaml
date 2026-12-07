@@ -17,14 +17,6 @@
                 <Settings:PanelRedisAddresses DataContext="{Binding Project.RedisAddressRegistry}" />
             </ui:ExpanderIndented>
 
-            <!-- Saved in studio-settings.json at once (see InterfaceState). -->
-            <ui:ExpanderIndented Header="Interface">
-                <ui:ToggleButtonCaptioned
-                    x:Name="showKeyHintsToggle"
-                    Caption="Show key hints under the tree"
-                    IsChecked="{Binding Interface.ShowKeyHints, Mode=TwoWay}" />
-            </ui:ExpanderIndented>
-
             <ui:ExpanderIndented
                 Header="Shortcuts"
                 IsExpanded="{Binding SettingsShortcut.IsSectionOpen, Mode=TwoWay}"
