@@ -5,6 +5,7 @@ using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -20,10 +21,12 @@ using CMiX.Studio.Avalonia.Editing;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Themes;
+using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Number;
@@ -541,6 +544,68 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.True(popup.IsOpen);
             Assert.Same(panel, ((ContentControl)popup.Child!).Content);
+        }
+
+        // The filters of a composition with the Add Filter button that opens the Add panel of the window.
+        private (PrefabManager Manager, Window Window, Button AddFilter) ShowAddFilter()
+        {
+            var composition = (Composition)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Composition));
+            var view = new Views.Controls.Layer.ListCardModifier
+            {
+                DataContext = composition.TextureModifierManager,
+                Caption = "Add Filter",
+                Category = TreeCategory.Filter,
+                AddPanelInterface = typeof(ITextureFilter),
+            };
+            // The window is wide, so the card of a category opens beside the panel inside the window.
+            var window = windows.Add(new Window { Content = new Panel { Width = 400, HorizontalAlignment = HorizontalAlignment.Left, Children = { view } }, Width = 1200, Height = 800 });
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+
+            var button = view.GetVisualDescendants().OfType<Button>().Single(candidate => candidate.Name == "addRequestButton");
+            return (composition.TextureModifierManager, window, button);
+        }
+
+        [AvaloniaFact]
+        public void Press_OnAddFilter_OpensTheAddPanelWithOneRowPerCategory()
+        {
+            var (_, window, addFilter) = ShowAddFilter();
+            Assert.Empty(window.GetVisualDescendants().OfType<ToggleButtonPopup>().Where(toggle => toggle.IsVisible));
+
+            window.Click(addFilter);
+            Dispatcher.UIThread.RunJobs();
+
+            var panel = PanelAdd.Of(addFilter)!;
+            Assert.True(panel.IsOpen);
+            Assert.Equal("Add Filter", panel.ShownTitle);
+            Assert.True(panel.List.ShowsSearch);
+            var group = Assert.Single(panel.List.Groups!);
+            Assert.False(group.HasHeader);
+            Assert.Equal(Enum.GetNames<FilterCategory>(), group.Items.Select(item => item.Text));
+            Assert.All(group.Items, item => Assert.NotNull(item.Group));
+            Assert.All(panel.List.EntryVisuals, row => Assert.Contains("opens", row.Classes));
+            panel.Close();
+        }
+
+        [AvaloniaFact]
+        public void Pick_AFilterInTheAddPanel_AddsItToTheManager()
+        {
+            var (manager, window, addFilter) = ShowAddFilter();
+            window.Click(addFilter);
+            Dispatcher.UIThread.RunJobs();
+            var panel = PanelAdd.Of(addFilter)!;
+            var list = panel.List;
+            var blurs = list.Groups!.Single().Items.ToList().FindIndex(item => item.Text == FilterCategory.Blur.ToString());
+
+            window.Click(list.EntryVisuals[blurs]);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(list.Card.IsOpen);
+            var blur = list.Card.Group!.Items.ToList().FindIndex(item => item.Text == AddableTypes.LabelOf(typeof(Blur)));
+            window.Click(list.Card.EntryVisuals[blur]);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(panel.IsOpen);
+            Assert.IsType<Blur>(Assert.Single(manager.ManagerData.Items));
         }
 
         public static TheoryData<string> Kinds => new() { "modifier", "modulator", "filter" };

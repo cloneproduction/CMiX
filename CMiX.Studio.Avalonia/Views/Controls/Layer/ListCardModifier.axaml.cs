@@ -1,24 +1,37 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Avalonia.Media;
+using CMiX.Core.Prefabs.Managers;
+using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Popups.Input;
+using CMiX.UI.Popups.Placement;
 using CMiX.UI.VisualTree;
 
 namespace CMiX.Studio.Avalonia.Views.Controls.Layer
 {
+    // The add button of the list opens the popup of AddContent, or the Add panel of the window with the types of AddPanelInterface.
     public partial class ListCardModifier : UserControl
     {
+        static ListCardModifier()
+        {
+            AddContentProperty.Changed.AddClassHandler<ListCardModifier>((list, e) => list.UpdateAddContent());
+            AddPanelInterfaceProperty.Changed.AddClassHandler<ListCardModifier>((list, e) => list.UpdateAddContent());
+        }
+
         public ListCardModifier()
         {
             InitializeComponent();
             cards.CardPrepared += (_, card) => ContextMenuPrefab.AttachToCard(card, EntryMenuKind.Slot);
+            cards.AddRequested += OnAddRequested;
         }
 
         public static readonly StyledProperty<Control?> AddContentProperty =
@@ -27,6 +40,16 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Layer
         {
             get => GetValue(AddContentProperty);
             set => SetValue(AddContentProperty, value);
+        }
+
+        // The interface of the types that the add button offers in the Add panel of the window, one row per category.
+        // Set, it replaces AddContent: the list shows a button in place of the toggle.
+        public static readonly StyledProperty<Type?> AddPanelInterfaceProperty =
+            AvaloniaProperty.Register<ListCardModifier, Type?>(nameof(AddPanelInterface));
+        public Type? AddPanelInterface
+        {
+            get => GetValue(AddPanelInterfaceProperty);
+            set => SetValue(AddPanelInterfaceProperty, value);
         }
 
         public static readonly StyledProperty<string> CaptionProperty =
@@ -75,5 +98,34 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Layer
             get => GetValue(AddPointerAwayDistanceProperty);
             set => SetValue(AddPointerAwayDistanceProperty, value);
         }
+
+        private void UpdateAddContent()
+        {
+            if (AddPanelInterface != null)
+            {
+                cards.AddContent = null;
+                return;
+            }
+
+            cards.AddContent = AddContent;
+        }
+
+        // Opens the Add panel of the window on the pressed button, with the caption as its title and one row per category.
+        // A pick adds the type to the manager of the list as one undo step.
+        private void OnAddRequested(object? sender, RoutedEventArgs e)
+        {
+            if (e.Source is not Control button || AddPanelInterface is not { } interfaceType || DataContext is not PrefabManager manager)
+                return;
+
+            if (PanelAdd.Of(button) is not { } panel)
+                return;
+
+            var categories = TreeAddCatalogue.FilterCategoryEntries(AddableTypes.ForInterface(interfaceType), type => AddOf(manager, type));
+            var group = new TreeAddGroup("group.add-" + TreeCategories.Label(TreeCategory.Filter, 1).ToLowerInvariant(), string.Empty, TreeCategory.Filter, categories);
+            panel.Open(PopupPlace.UnderCursor, PopupAnchor.Button(button), new[] { group }, new PanelAddOptions(Caption));
+        }
+
+        private static TreeAdd AddOf(PrefabManager manager, Type type) =>
+            new(TreeAddIds.ForType(type), AddableTypes.LabelOf(type), () => manager.AddItemCommand.Execute(type), TreeCategory.Filter, Enabled: true);
     }
 }

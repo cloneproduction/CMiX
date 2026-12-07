@@ -128,11 +128,11 @@
 
                     <DataTemplate DataType="{x:Type TreeNodes:FiltersGroup}">
                         <Border Padding="{DynamicResource PaddingSection}">
-                            <Layer:ListCardModifier Caption="Add Filter" Category="Filter" DataContext="{Binding Manager}">
-                                <Layer:ListCardModifier.AddContent>
-                                    <Panels:PanelAddTypes Interface="{x:Type Filters:ITextureFilter}" />
-                                </Layer:ListCardModifier.AddContent>
-                            </Layer:ListCardModifier>
+                            <Layer:ListCardModifier
+                                Caption="Add Filter"
+                                Category="Filter"
+                                AddPanelInterface="{x:Type Filters:ITextureFilter}"
+                                DataContext="{Binding Manager}" />
                         </Border>
                     </DataTemplate>
 

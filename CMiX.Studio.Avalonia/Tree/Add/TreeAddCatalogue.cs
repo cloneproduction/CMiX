@@ -46,22 +46,11 @@ namespace CMiX.Studio.Avalonia.Tree.Add
                 return GroupOf("group.add-" + name.ToLowerInvariant(), name, category, types);
             }
 
-            // One entry per category that has a filter, in the order of FilterCategory. The entry opens the filters of its category beside it.
-            TreeAdd FilterCategoryEntry(IGrouping<FilterCategory, Type> category)
-            {
-                var name = TreeCategories.Label(TreeCategory.Filter, 1).ToLowerInvariant() + "-" + category.Key.ToString().ToLowerInvariant();
-                var group = GroupOf("group.add-" + name, category.Key.ToString(), TreeCategory.Filter, category);
-                return new TreeAdd(TreeAddIds.ForKindMenu(name), group.Header, Execute: null, TreeCategory.Filter, group.Items.Any(item => item.Enabled), group);
-            }
-
             TreeAddGroup Filters()
             {
                 var name = TreeCategories.Label(TreeCategory.Filter, 1);
-                var categories = AddableTypes.ForInterface(typeof(ITextureFilter))
-                    .GroupBy(FilterCategoryAttribute.Of)
-                    .OrderBy(category => category.Key)
-                    .Select(FilterCategoryEntry)
-                    .ToList();
+                var categories = FilterCategoryEntries(AddableTypes.ForInterface(typeof(ITextureFilter)),
+                    type => Entry(TreeAddIds.ForType(type), AddableTypes.LabelOf(type), TreeCategory.Filter));
                 return new TreeAddGroup("group.add-" + name.ToLowerInvariant(), name, TreeCategory.Filter, categories);
             }
 
@@ -83,6 +72,26 @@ namespace CMiX.Studio.Avalonia.Tree.Add
                 Filters(),
                 Held(TreeCategory.Modifier, AddableTypes.AllModifiers()),
             };
+        }
+
+        // One entry per category that has a filter, in the order of FilterCategory. An entry opens the filters of its category
+        // beside it. EntryOf gives the entry of one filter. The Add panel of the tree and the Add Filter button of a card share it.
+        public static IReadOnlyList<TreeAdd> FilterCategoryEntries(IReadOnlyList<Type> filters, Func<Type, TreeAdd> entryOf)
+        {
+            var prefix = TreeCategories.Label(TreeCategory.Filter, 1).ToLowerInvariant() + "-";
+
+            TreeAdd CategoryEntry(IGrouping<FilterCategory, Type> category)
+            {
+                var name = prefix + category.Key.ToString().ToLowerInvariant();
+                var group = new TreeAddGroup("group.add-" + name, category.Key.ToString(), TreeCategory.Filter, category.Select(entryOf).ToList());
+                return new TreeAdd(TreeAddIds.ForKindMenu(name), group.Header, Execute: null, TreeCategory.Filter, group.Items.Any(item => item.Enabled), group);
+            }
+
+            return filters
+                .GroupBy(FilterCategoryAttribute.Of)
+                .OrderBy(category => category.Key)
+                .Select(CategoryEntry)
+                .ToList();
         }
 
         // The composition can be added whatever the target is, so it comes last for every target.

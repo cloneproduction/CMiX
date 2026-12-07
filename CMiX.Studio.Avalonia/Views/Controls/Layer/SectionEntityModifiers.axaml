@@ -21,10 +21,15 @@
                     <ui:ExpanderIndented.Toggles>
                         <Lists:ToggleButtonListHide Manager="{Binding Manager, RelativeSource={RelativeSource TemplatedParent}}" />
                     </ui:ExpanderIndented.Toggles>
-                    <Layer:ListCardModifier Caption="{TemplateBinding Caption}" Category="{TemplateBinding Category}" DataContext="{TemplateBinding Manager}">
+                    <!-- With an Interface the add button opens the Add panel of the window, and AddContent is not shown. -->
+                    <Layer:ListCardModifier
+                        Caption="{TemplateBinding Caption}"
+                        Category="{TemplateBinding Category}"
+                        AddPanelInterface="{TemplateBinding Interface}"
+                        DataContext="{TemplateBinding Manager}">
                         <Layer:ListCardModifier.AddContent>
                             <StackPanel>
-                                <Panels:PanelAddTypes PanelOwner="{TemplateBinding PanelOwner}" Interface="{TemplateBinding Interface}" />
+                                <Panels:PanelAddTypes PanelOwner="{TemplateBinding PanelOwner}" />
                                 <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
                             </StackPanel>
                         </Layer:ListCardModifier.AddContent>

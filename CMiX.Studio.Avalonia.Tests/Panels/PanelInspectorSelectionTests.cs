@@ -101,7 +101,8 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             var layerPanel = screen.Find<ListCardModifier>()!;
             Assert.Same(screen.Layer.TextureModifierManager, layerPanel.DataContext);
             Assert.Equal("Add Filter", layerPanel.Caption);
-            Assert.Equal(typeof(CMiX.Core.Texturing.Filters.ITextureFilter), ((PanelAddTypes)layerPanel.AddContent!).Interface);
+            Assert.Equal(typeof(CMiX.Core.Texturing.Filters.ITextureFilter), layerPanel.AddPanelInterface);
+            Assert.Null(layerPanel.AddContent);
 
             screen.Select(screen.CompositionNode.Children.Single(group => group.Group is FiltersGroup));
             Assert.Same(((Composition)screen.CompositionNode.Item!).TextureModifierManager, screen.Find<ListCardModifier>()!.DataContext);

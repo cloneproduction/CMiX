@@ -11,7 +11,8 @@ using CMiX.Studio.Avalonia.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.Views.Controls.Layer
 {
-    // The section that lists the modifiers or the filters of an item and adds one from PanelAddTypes.
+    // The section that lists the modifiers or the filters of an item and adds one: the modifiers from PanelAddTypes,
+    // the filters from the Add panel of the window (ListCardModifier.AddPanelInterface).
     // The theme binds Manager to ModifierManager and IsExpanded to ModifierManagerIsExpanded of the DataContext.
     // Content shows an extra PanelAddTypes below the first, for example the generic Entity modifiers of TextEntity.
     public class SectionEntityModifiers : ContentControl
@@ -92,7 +93,7 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Layer
             set => SetValue(PanelOwnerProperty, value);
         }
 
-        // PanelAddTypes lists the types that implement this interface, when PanelOwner is not set.
+        // The Add panel of the window lists the types that implement this interface, one row per category, when PanelOwner is not set.
         public static readonly StyledProperty<Type> InterfaceProperty =
             AvaloniaProperty.Register<SectionEntityModifiers, Type>(nameof(Interface));
 

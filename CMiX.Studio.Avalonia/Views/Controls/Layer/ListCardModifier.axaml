@@ -10,7 +10,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-    <!-- The list is from the library. This control tells it which properties of the manager to show. -->
+    <!-- The list is from the library. This control tells it which properties of the manager to show. The code gives it AddContent. -->
     <ui:ListCard
         x:Name="cards"
         ReorderTarget="{Binding ManagerReorder}"
@@ -19,7 +19,6 @@
         AddIconBrush="{Binding Category, ElementName=modifierManager, Converter={StaticResource CategoryTone}, ConverterParameter=KindSelected}"
         AddClosesOnPointerAway="{Binding AddClosesOnPointerAway, ElementName=modifierManager}"
         AddPointerAwayDistance="{Binding AddPointerAwayDistance, ElementName=modifierManager}"
-        AddContent="{Binding AddContent, ElementName=modifierManager}"
         ItemsSource="{Binding ManagerData.Items}"
         SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
 
