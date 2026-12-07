@@ -11,56 +11,52 @@
 
     <ui:StackPanelSections>
 
-        <Modulation:Vector3Modulatable
-            Caption="Light Position"
-            DataContext="{Binding LightDirection}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shadow}" />
-
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Height"
-                DataContext="{Binding Height}"
+                Caption="Opacity"
+                DataContext="{Binding Opacity}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shadow}" />
+
+            <ui:SelectorColor
+                Caption="Color"
+                DataContext="{Binding Color}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Offset"
+                DataContext="{Binding Offset}"
                 ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shadow}" />
 
             <Modulation:DragValueModulatable
-                Caption="Dot Tolerance"
-                DataContext="{Binding DotTolerance}"
+                Caption="Angle"
+                DataContext="{Binding Angle}"
                 ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shadow}" />
 
             <Modulation:DragValueModulatable
-                Caption="Ray Jitter"
-                DataContext="{Binding RayJitter}"
+                Caption="Radius"
+                DataContext="{Binding Radius}"
+                Minimum="0"
                 ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shadow}" />
 
             <Modulation:DragValueModulatable
-                Caption="Ray Length"
-                DataContext="{Binding RayLength}"
+                Caption="Mip"
+                DataContext="{Binding Mip}"
+                Minimum="0"
                 ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shadow}" />
 
-            <Modulation:DragValueModulatable
-                Caption="Shadow Fade"
-                DataContext="{Binding ShadowFade}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shadow}" />
+            <ui:DragValueInteger
+                Caption="Samples"
+                Maximum="64"
+                Minimum="1"
+                DataContext="{Binding Samples}"
+                Value="{Binding Value}"
+                ResetCommand="{Binding ResetCommand}" />
 
             <Modulation:DragValueModulatable
-                Caption="Shadow FallOff Pow"
-                DataContext="{Binding ShadowFallOffPow}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shadow}" />
-
-            <Modulation:DragValueModulatable
-                Caption="Shadow Blur"
-                DataContext="{Binding ShadowBlur}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shadow}" />
-
-            <Modulation:DragValueModulatable
-                Caption="Shadow Blur Pow"
-                DataContext="{Binding ShadowBlurPow}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shadow}" />
-
-            <Modulation:DragValueModulatable
-                Caption="Sharp Offset"
-                DataContext="{Binding SharpOffset}"
+                Caption="Extension"
+                DataContext="{Binding Extension}"
                 ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shadow}" />
 
         </ui:StackPanelPositioned>

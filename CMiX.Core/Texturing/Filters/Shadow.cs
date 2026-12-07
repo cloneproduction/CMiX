@@ -13,16 +13,14 @@ namespace CMiX.Core.Texturing.Filters
     public class Shadow : TextureFilterBase
     {
         public Shadow(PrefabService prefabService,
-                      ModulatableVector3 lightDirection,
-                      ModulatableValue<float> height,
-                      ModulatableValue<float> dotTolerance,
-                      ModulatableValue<float> rayJitter,
-                      ModulatableValue<float> rayLength,
-                      ModulatableValue<float> shadowFade,
-                      ModulatableValue<float> shadowFallOffPow,
-                      ModulatableValue<float> shadowBlur,
-                      ModulatableValue<float> shadowBlurPow,
-                      ModulatableValue<float> sharpOffset,
+                      ModulatableValue<float> opacity,
+                      GenericValue<string> color,
+                      ModulatableValue<float> offset,
+                      ModulatableValue<float> angle,
+                      ModulatableValue<float> radius,
+                      GenericValue<int> samples,
+                      ModulatableValue<float> mip,
+                      ModulatableValue<float> extension,
                       Blend blend,
                       Transform2D transform2D,
                       GenericValue<SampleMode> sampleMode,
@@ -30,41 +28,32 @@ namespace CMiX.Core.Texturing.Filters
                       ModulatorHost modulators)
             : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
         {
-            LightDirection = lightDirection;
-
-            Bindables = new List<ModulatableValue<float>>
-            {
-                height, dotTolerance, rayJitter, rayLength, shadowFade,
-                shadowFallOffPow, shadowBlur, shadowBlurPow, sharpOffset,
-                lightDirection.X, lightDirection.Y, lightDirection.Z
-            };
+            Color = color;
+            Samples = samples;
+            Bindables = new List<ModulatableValue<float>> { opacity, offset, angle, radius, mip, extension };
         }
 
-        public ModulatableVector3 LightDirection { get; }
-        public ModulatableValue<float> Height => Bindables[0];
-        public ModulatableValue<float> DotTolerance => Bindables[1];
-        public ModulatableValue<float> RayJitter => Bindables[2];
-        public ModulatableValue<float> RayLength => Bindables[3];
-        public ModulatableValue<float> ShadowFade => Bindables[4];
-        public ModulatableValue<float> ShadowFallOffPow => Bindables[5];
-        public ModulatableValue<float> ShadowBlur => Bindables[6];
-        public ModulatableValue<float> ShadowBlurPow => Bindables[7];
-        public ModulatableValue<float> SharpOffset => Bindables[8];
+        public ModulatableValue<float> Opacity => Bindables[0];
+        public GenericValue<string> Color { get; set; }
+        public ModulatableValue<float> Offset => Bindables[1];
+        public ModulatableValue<float> Angle => Bindables[2];
+        public ModulatableValue<float> Radius => Bindables[3];
+        public GenericValue<int> Samples { get; set; }
+        public ModulatableValue<float> Mip => Bindables[4];
+        public ModulatableValue<float> Extension => Bindables[5];
 
         public override IControlModel ToModel()
         {
             var model = new ShadowModel
             {
-                Height = (ModulatableValueModel<float>)Height.ToModel(),
-                DotTolerance = (ModulatableValueModel<float>)DotTolerance.ToModel(),
-                RayJitter = (ModulatableValueModel<float>)RayJitter.ToModel(),
-                RayLength = (ModulatableValueModel<float>)RayLength.ToModel(),
-                ShadowFade = (ModulatableValueModel<float>)ShadowFade.ToModel(),
-                ShadowFallOffPow = (ModulatableValueModel<float>)ShadowFallOffPow.ToModel(),
-                ShadowBlur = (ModulatableValueModel<float>)ShadowBlur.ToModel(),
-                ShadowBlurPow = (ModulatableValueModel<float>)ShadowBlurPow.ToModel(),
-                SharpOffset = (ModulatableValueModel<float>)SharpOffset.ToModel(),
-                LightDirection = (ModulatableVector3Model)LightDirection.ToModel()
+                Opacity = (ModulatableValueModel<float>)Opacity.ToModel(),
+                Color = (GenericValueModel<string>)Color.ToModel(),
+                Offset = (ModulatableValueModel<float>)Offset.ToModel(),
+                Angle = (ModulatableValueModel<float>)Angle.ToModel(),
+                Radius = (ModulatableValueModel<float>)Radius.ToModel(),
+                Samples = (GenericValueModel<int>)Samples.ToModel(),
+                Mip = (ModulatableValueModel<float>)Mip.ToModel(),
+                Extension = (ModulatableValueModel<float>)Extension.ToModel()
             };
             PopulateBaseModel(model);
             return model;
@@ -74,16 +63,14 @@ namespace CMiX.Core.Texturing.Filters
         {
             var m = (ShadowModel)model;
             LoadBaseModel(m);
-            Height.FromModel(m.Height);
-            DotTolerance.FromModel(m.DotTolerance);
-            RayJitter.FromModel(m.RayJitter);
-            RayLength.FromModel(m.RayLength);
-            ShadowFade.FromModel(m.ShadowFade);
-            ShadowFallOffPow.FromModel(m.ShadowFallOffPow);
-            ShadowBlur.FromModel(m.ShadowBlur);
-            ShadowBlurPow.FromModel(m.ShadowBlurPow);
-            SharpOffset.FromModel(m.SharpOffset);
-            LightDirection.FromModel(m.LightDirection);
+            Opacity.FromModel(m.Opacity);
+            Color.FromModel(m.Color);
+            Offset.FromModel(m.Offset);
+            Angle.FromModel(m.Angle);
+            Radius.FromModel(m.Radius);
+            Samples.FromModel(m.Samples);
+            Mip.FromModel(m.Mip);
+            Extension.FromModel(m.Extension);
         }
     }
 }

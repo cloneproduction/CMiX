@@ -19,16 +19,14 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
         public SamplerStateModel SamplerState { get; set; } = new();
         public string PresetName { get; set; }
-        public ModulatableValueModel<float> Height { get; set; } = ModulatableValueModel<float>.Of("Height", 0.85f);
-        public ModulatableValueModel<float> DotTolerance { get; set; } = ModulatableValueModel<float>.Of("Dot Tolerance", 0.36f);
-        public ModulatableValueModel<float> RayJitter { get; set; } = ModulatableValueModel<float>.Of("Ray Jitter", 0.0f);
-        public ModulatableValueModel<float> RayLength { get; set; } = ModulatableValueModel<float>.Of("Ray Length", -0.07f);
-        public ModulatableValueModel<float> ShadowFade { get; set; } = ModulatableValueModel<float>.Of("Shadow Fade", 0.04f);
-        public ModulatableValueModel<float> ShadowFallOffPow { get; set; } = ModulatableValueModel<float>.Of("Shadow FallOff Pow", 0.6f);
-        public ModulatableValueModel<float> ShadowBlur { get; set; } = ModulatableValueModel<float>.Of("Shadow Blur", 0.001f);
-        public ModulatableValueModel<float> ShadowBlurPow { get; set; } = ModulatableValueModel<float>.Of("Shadow Blur Pow", -0.49f);
-        public ModulatableValueModel<float> SharpOffset { get; set; } = ModulatableValueModel<float>.Of("Sharp Offset", -0.05f);
-        public ModulatableVector3Model LightDirection { get; set; } = ModulatableVector3Model.Of(2.51f, -0.91f, 1.15f);
+        public ModulatableValueModel<float> Opacity { get; set; } = ModulatableValueModel<float>.Of("Opacity", 1.0f);
+        public GenericValueModel<string> Color { get; set; } = new("#FF000000");
+        public ModulatableValueModel<float> Offset { get; set; } = ModulatableValueModel<float>.Of("Offset", 0.0705f);
+        public ModulatableValueModel<float> Angle { get; set; } = ModulatableValueModel<float>.Of("Angle", 0.85f);
+        public ModulatableValueModel<float> Radius { get; set; } = ModulatableValueModel<float>.Of("Radius", 57.0f);
+        public GenericValueModel<int> Samples { get; set; } = new(32);
+        public ModulatableValueModel<float> Mip { get; set; } = ModulatableValueModel<float>.Of("Mip", 5.45f);
+        public ModulatableValueModel<float> Extension { get; set; } = ModulatableValueModel<float>.Of("Extension", 0.0f);
         public PrefabManagerModel ModulatorManager { get; set; } = new();
     }
 }
