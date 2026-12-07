@@ -200,13 +200,18 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void All_LevelsAndVibrance_HaveClipOneAndWhiteVibrance()
+        public void All_HscbLevelsAndVibrance_HoldTheValuesOfTheOldNodes()
         {
             var presets = ColorGradingPresets.All();
+            var hscb = (ColorGradingModel)presets.Single(p => p.Name == "HSCB").Model;
             var levels = (ColorGradingModel)presets.Single(p => p.Name == "Levels").Model;
             var vibrance = (ColorGradingModel)presets.Single(p => p.Name == "Vibrance").Model;
 
-            Assert.Equal(1f, levels.Clip.Value.Value);
+            Assert.Equal(0f, hscb.Contrast.Value.Value);
+            Assert.Equal(1f, hscb.Saturation.Value.Value);
+            Assert.Equal(0f, levels.InLow.Value.Value);
+            Assert.Equal(1f, levels.InHigh.Value.Value);
+            Assert.Equal(0f, levels.Clip.Value.Value);
             Assert.Equal("#FFFFFFFF", vibrance.Vibrance.Value);
         }
 

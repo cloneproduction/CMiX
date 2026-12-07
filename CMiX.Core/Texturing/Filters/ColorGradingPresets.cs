@@ -15,11 +15,11 @@ namespace CMiX.Core.Texturing.Filters
             Factory("Neutral", new ColorGradingModel()),
             Factory("HSCB", new ColorGradingModel
             {
-                Contrast = Of("Contrast", 0.2f), Saturation = Of("Saturation", 1.2f),
+                Contrast = Of("Contrast", 0f), Saturation = Of("Saturation", 1f),
             }),
             Factory("Levels", new ColorGradingModel
             {
-                InLow = Of("In Low", 0.1f), InHigh = Of("In High", 0.9f), Clip = Of("Clip", 1f),
+                InLow = Of("In Low", 0f), InHigh = Of("In High", 1f), Clip = Of("Clip", 0f),
             }),
             Factory("Vibrance", new ColorGradingModel { Vibrance = ColorOf("#FFFFFFFF") }),
             Factory("Bias", new ColorGradingModel { Gamma = ColorOf("#FF494949") }),
