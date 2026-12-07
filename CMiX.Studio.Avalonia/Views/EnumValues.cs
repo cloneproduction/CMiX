@@ -141,6 +141,9 @@ namespace CMiX.Studio.Avalonia.Views
         public static CMiX.Shaders.TunnelKind[] TunnelKind { get; } =
             Enum.GetValues<CMiX.Shaders.TunnelKind>();
 
+        public static CMiX.Shaders.PixelCenter[] PixelCenter { get; } =
+            Enum.GetValues<CMiX.Shaders.PixelCenter>();
+
         public static CMiX.Core.Texturing.Filters.HalftoneMode[] HalftoneMode { get; } =
             Enum.GetValues<CMiX.Core.Texturing.Filters.HalftoneMode>();
 

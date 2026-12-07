@@ -1,0 +1,47 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.UndistortOpenCV"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:Name="undistortOpenCV">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:Vector2Modulatable
+                Caption="Focal Length"
+                DataContext="{Binding FocalLength}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=undistortOpenCV}" />
+
+            <Modulation:Vector2Modulatable
+                Caption="Optical Center"
+                DataContext="{Binding OpticalCenter}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=undistortOpenCV}" />
+
+            <Modulation:Vector3Modulatable
+                Caption="Radial Coefficients"
+                DataContext="{Binding RadialCoefficients}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=undistortOpenCV}" />
+
+            <Modulation:Vector2Modulatable
+                Caption="Tangential Coefficients"
+                DataContext="{Binding TangentialCoefficients}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=undistortOpenCV}" />
+
+            <ui:ComboBoxCaptioned
+                Caption="Pixel Center"
+                ItemsSource="{x:Static Views:EnumValues.PixelCenter}"
+                ResetCommand="{Binding PixelCenter.ResetCommand}"
+                SelectedItem="{Binding PixelCenter.Value}" />
+
+        </ui:StackPanelPositioned>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>
