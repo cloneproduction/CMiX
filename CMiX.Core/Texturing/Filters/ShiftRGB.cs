@@ -13,8 +13,9 @@ namespace CMiX.Core.Texturing.Filters
     public class ShiftRGB : TextureFilterBase
     {
         public ShiftRGB(PrefabService prefabService,
-                        ModulatableValue<float> direction,
                         ModulatableValue<float> shift,
+                        ModulatableValue<float> angle,
+                        ModulatableVector3 channelFactors,
                         ModulatableValue<float> hue,
                         Blend blend,
                         Transform2D transform2D,
@@ -23,19 +24,26 @@ namespace CMiX.Core.Texturing.Filters
                         ModulatorHost modulators)
             : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
         {
-            Bindables = new List<ModulatableValue<float>> { direction, shift, hue };
+            ChannelFactors = channelFactors;
+            Bindables = new List<ModulatableValue<float>>
+            {
+                shift, angle, hue,
+                channelFactors.X, channelFactors.Y, channelFactors.Z
+            };
         }
 
-        public ModulatableValue<float> Direction => Bindables[0];
-        public ModulatableValue<float> Shift => Bindables[1];
+        public ModulatableValue<float> Shift => Bindables[0];
+        public ModulatableValue<float> Angle => Bindables[1];
+        public ModulatableVector3 ChannelFactors { get; }
         public ModulatableValue<float> Hue => Bindables[2];
 
         public override IControlModel ToModel()
         {
             var model = new ShiftRGBModel
             {
-                Direction = (ModulatableValueModel<float>)Direction.ToModel(),
                 Shift = (ModulatableValueModel<float>)Shift.ToModel(),
+                Angle = (ModulatableValueModel<float>)Angle.ToModel(),
+                ChannelFactors = (ModulatableVector3Model)ChannelFactors.ToModel(),
                 Hue = (ModulatableValueModel<float>)Hue.ToModel()
             };
             PopulateBaseModel(model);
@@ -46,8 +54,9 @@ namespace CMiX.Core.Texturing.Filters
         {
             var m = (ShiftRGBModel)model;
             LoadBaseModel(m);
-            Direction.FromModel(m.Direction);
             Shift.FromModel(m.Shift);
+            Angle.FromModel(m.Angle);
+            ChannelFactors.FromModel(m.ChannelFactors);
             Hue.FromModel(m.Hue);
         }
     }

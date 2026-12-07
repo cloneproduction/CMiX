@@ -10,15 +10,15 @@
     <ui:StackPanelPositioned>
 
         <Modulation:SliderModulatable
-            Caption="Direction"
-            DataContext="{Binding Direction}"
+            Caption="Shift"
+            DataContext="{Binding Shift}"
             Maximum="1"
             Minimum="0"
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shiftRGB}" />
 
         <Modulation:SliderModulatable
-            Caption="Shift"
-            DataContext="{Binding Shift}"
+            Caption="Angle"
+            DataContext="{Binding Angle}"
             Maximum="1"
             Minimum="0"
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shiftRGB}" />

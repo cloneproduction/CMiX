@@ -19,9 +19,10 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
         public SamplerStateModel SamplerState { get; set; } = new();
         public string PresetName { get; set; }
-        public ModulatableValueModel<float> Direction { get; set; } = ModulatableValueModel<float>.Of("Direction", 0.25f);
-        public ModulatableValueModel<float> Shift { get; set; } = ModulatableValueModel<float>.Of("Shift", 0.2f);
-        public ModulatableValueModel<float> Hue { get; set; } = ModulatableValueModel<float>.Of("Hue", 0.0f);
+        public ModulatableValueModel<float> Shift { get; set; } = ModulatableValueModel<float>.Of("Shift", 0.018f);
+        public ModulatableValueModel<float> Angle { get; set; } = ModulatableValueModel<float>.Of("Angle", 0.0f);
+        public ModulatableVector3Model ChannelFactors { get; set; } = ModulatableVector3Model.Of(1.0f, 0.0f, -1.0f);
+        public ModulatableValueModel<float> Hue { get; set; } = ModulatableValueModel<float>.Of("Hue", 0.1f);
         public PrefabManagerModel ModulatorManager { get; set; } = new();
     }
 }
