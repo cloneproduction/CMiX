@@ -87,7 +87,7 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Presets
             if (context == null || manager == null)
                 return;
 
-            selection = new PresetSelection(filter, manager, context.FactoryPresets, context.PresetFiles, context.RemovePrompt);
+            selection = new PresetSelection(filter, manager, context.FactoryPresets, context.PresetFiles);
             toggle.DataContext = selection;
             IsVisible = selection.HasPresets;
         }
@@ -113,11 +113,19 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Presets
             Dispatcher.UIThread.Post(() => StartSaveEdit(), DispatcherPriority.Background);
         }
 
-        // A closed dropdown shows the selector only when the filter type has a preset.
+        // An open dropdown reads the presets again. A closed dropdown shows the selector only when the filter type has a preset.
         private void OnToggleCheckedChanged(object? sender, RoutedEventArgs e)
         {
-            if (toggle.IsChecked != true && selection != null)
-                IsVisible = selection.HasPresets;
+            if (selection == null)
+                return;
+
+            if (toggle.IsChecked == true)
+            {
+                selection.Refresh();
+                return;
+            }
+
+            IsVisible = selection.HasPresets;
         }
 
         // The filter list above the selector: the first ListCardModifier whose manager holds the filter.

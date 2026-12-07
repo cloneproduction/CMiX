@@ -21,7 +21,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The preset selector of a filter card: the name, the groups, the apply as one undo step, the modified dot, the save and the remove.
+    // The preset selector of a filter card: the name, the list, the apply as one undo step, the modified dot, the save and the remove.
     public class SelectorPresetTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -39,8 +39,6 @@ namespace CMiX.Studio.Avalonia.Tests
         private sealed record Screen(PrefabManager Manager, Views.Controls.Layer.ListCardModifier View, Window Window, IServiceProvider Provider)
         {
             public PresetFiles Files => Provider.GetRequiredService<PresetFiles>();
-
-            public FakePresetRemovePrompt RemovePrompt => Provider.GetRequiredService<FakePresetRemovePrompt>();
 
             public SelectorPreset Selector => View.GetVisualDescendants().OfType<SelectorPreset>().Single();
 
@@ -73,7 +71,11 @@ namespace CMiX.Studio.Avalonia.Tests
             selector.Toggle.Open();
             Dispatcher.UIThread.RunJobs();
             var item = selector.List.Groups!.SelectMany(group => group.Items).Single(entry => entry.Text == name);
-            PopupMouse.ClickEntry(selector.List.EntryOf(item)!);
+            var entry = selector.List.EntryOf(item)!;
+            // The list is sorted by name, so the entry can be below the visible entries.
+            entry.BringIntoView();
+            Dispatcher.UIThread.RunJobs();
+            PopupMouse.ClickEntry(entry);
             TestServiceProviderFactory.Pump();
         }
 
@@ -110,16 +112,34 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Selector_OnANewMosaic_ShowsTilesAndTheFactoryGroup()
+        public void Selector_OnANewMosaic_ShowsTilesAndOneGroupWithNoHeader()
         {
             var screen = Show(typeof(Mosaic));
 
             Assert.True(screen.Selector.IsVisible);
             Assert.Equal("Tiles", screen.ShownName);
             var group = Assert.Single(screen.Selector.Selection!.Groups);
-            Assert.Equal("Factory", group.Header);
+            Assert.False(group.HasHeader);
             Assert.Equal(18, group.Items.Count);
+            var names = group.Items.Select(item => item.Text).ToList();
+            Assert.Equal(names.OrderBy(name => name, StringComparer.OrdinalIgnoreCase), names);
             Assert.False(screen.Selector.Selection.IsModified);
+        }
+
+        [AvaloniaFact]
+        public void Groups_WithAUserPreset_PutItAmongTheFactoryPresetsByName()
+        {
+            var screen = Show(typeof(Mosaic));
+
+            screen.Selector.Selection!.SavePresetCommand.Execute("Mine");
+            Dispatcher.UIThread.RunJobs();
+
+            var group = Assert.Single(screen.Selector.Selection.Groups);
+            var names = group.Items.Select(item => item.Text).ToList();
+            Assert.Contains("Mine", names);
+            Assert.Equal(19, names.Count);
+            Assert.Equal(names.OrderBy(name => name, StringComparer.OrdinalIgnoreCase), names);
+            Assert.NotEqual("Mine", names[^1]);
         }
 
         [AvaloniaFact]
@@ -152,10 +172,12 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Selector_OnABlur_IsHidden()
+        public void Selector_OnABlur_HasNoGroupAndIsHidden()
         {
             var screen = Show(typeof(Blur));
 
+            Assert.Empty(screen.Selector.Selection!.Groups);
+            Assert.False(screen.Selector.Selection.HasPresets);
             Assert.False(screen.Selector.IsVisible);
         }
 
@@ -235,7 +257,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal("Mine", screen.ShownName);
             Assert.False(screen.Selector.Selection!.IsModified);
             Assert.False(screen.Selector.Toggle.IsChecked);
-            Assert.Equal(new[] { "Factory", "User" }, screen.Selector.Selection.Groups.Select(group => group.Header));
+            Assert.Contains(Assert.Single(screen.Selector.Selection.Groups).Items, item => item.Text == "Mine");
         }
 
         [AvaloniaFact]
@@ -277,42 +299,77 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void RemovePreset_OnAUserPreset_AsksThenDeletesTheFile()
+        public void RemovePreset_OnTheCurrentUserPreset_RemovesTheFileAndShowsNoPreset()
         {
             var screen = Show(typeof(Mosaic));
             screen.Selector.Selection!.SavePresetCommand.Execute("Mine");
             Dispatcher.UIThread.RunJobs();
-            screen.RemovePrompt.Answer = true;
             screen.Selector.Toggle.Open();
             Dispatcher.UIThread.RunJobs();
             Assert.True(screen.Selector.RemoveEntry.IsEffectivelyEnabled);
 
             PopupMouse.ClickEntry(screen.Selector.RemoveEntry);
 
-            Assert.Equal(new[] { "Mine" }, screen.RemovePrompt.Asked);
             Assert.Empty(screen.Files.For(typeof(MosaicModel)));
             Assert.False(File.Exists(FileOf("Mine")));
             Assert.Null(((Mosaic)screen.Manager.ManagerData.Items[0]).PresetName);
             Assert.Equal("No preset", screen.ShownName);
-            Assert.False(screen.Selector.Selection.CanRemove);
+            Assert.Null(screen.Selector.Selection.CurrentPreset);
+            Assert.DoesNotContain(Assert.Single(screen.Selector.Selection.Groups).Items, item => item.Text == "Mine");
         }
 
         [AvaloniaFact]
-        public void RemovePreset_WhenTheUserCancels_KeepsTheFile()
+        public void RemovePreset_OnAUserPresetThatIsNotCurrent_KeepsTheNameAndDropsTheEntry()
         {
             var screen = Show(typeof(Mosaic));
-            screen.Selector.Selection!.SavePresetCommand.Execute("Mine");
-            Dispatcher.UIThread.RunJobs();
-            screen.RemovePrompt.Answer = false;
-            screen.Selector.Toggle.Open();
+            var selection = screen.Selector.Selection!;
+            selection.SavePresetCommand.Execute("Mine");
+            var mine = selection.CurrentPreset!;
+            Pick(screen, "Dots");
+            selection = screen.Selector.Selection!;
+
+            selection.RemovePresetCommand.Execute(mine);
             Dispatcher.UIThread.RunJobs();
 
-            PopupMouse.ClickEntry(screen.Selector.RemoveEntry);
+            Assert.False(File.Exists(FileOf("Mine")));
+            Assert.Equal("Dots", screen.ShownName);
+            Assert.Equal("Dots", selection.CurrentPreset!.Name);
+            Assert.DoesNotContain(Assert.Single(selection.Groups).Items, item => item.Text == "Mine");
+        }
 
-            Assert.Equal(new[] { "Mine" }, screen.RemovePrompt.Asked);
-            Assert.True(File.Exists(FileOf("Mine")));
-            Assert.Equal("Mine", screen.ShownName);
-            Assert.True(screen.Selector.Selection.CanRemove);
+        [AvaloniaFact]
+        public void CanRemove_OnAUserPreset_IsTrue()
+        {
+            var screen = Show(typeof(Mosaic));
+            var selection = screen.Selector.Selection!;
+
+            selection.SavePresetCommand.Execute("Mine");
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(selection.CanRemove(selection.CurrentPreset));
+            Assert.True(selection.RemovePresetCommand.CanExecute(selection.CurrentPreset));
+        }
+
+        [AvaloniaFact]
+        public void Refresh_AfterARemoveOnAnotherCard_DropsThePreset()
+        {
+            var screen = Show(typeof(Mosaic));
+            screen.Manager.AddItem(typeof(Mosaic));
+            Dispatcher.UIThread.RunJobs();
+            var selectors = screen.View.GetVisualDescendants().OfType<SelectorPreset>().ToList();
+            Assert.Equal(2, selectors.Count);
+            var first = selectors[0].Selection!;
+            var second = selectors[1].Selection!;
+            first.SavePresetCommand.Execute("Mine");
+            var mine = first.CurrentPreset!;
+            second.Refresh();
+            Assert.Contains(Assert.Single(second.Groups).Items, item => item.Text == "Mine");
+
+            first.RemovePresetCommand.Execute(mine);
+            selectors[1].Toggle.Open();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.DoesNotContain(Assert.Single(second.Groups).Items, item => item.Text == "Mine");
         }
 
         [AvaloniaFact]
@@ -324,9 +381,11 @@ namespace CMiX.Studio.Avalonia.Tests
             screen.Selector.Toggle.Open();
             Dispatcher.UIThread.RunJobs();
 
-            Assert.False(screen.Selector.Selection!.CanRemove);
+            var selection = screen.Selector.Selection!;
+            Assert.False(selection.CanRemove(selection.CurrentPreset));
             Assert.False(screen.Selector.RemoveEntry.IsEffectivelyEnabled);
-            Assert.False(screen.Selector.Selection.RemovePresetCommand.CanExecute(null));
+            Assert.False(selection.RemovePresetCommand.CanExecute(selection.CurrentPreset));
+            Assert.False(selection.RemovePresetCommand.CanExecute(null));
         }
 
         [AvaloniaFact]

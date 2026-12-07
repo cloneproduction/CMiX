@@ -4,13 +4,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Presets;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Presets;
-using CMiX.Studio.Avalonia.Prompts;
 using CMiX.UI.Controls.Pickers;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -21,14 +19,10 @@ namespace CMiX.Studio.Avalonia.ViewModels
     // An apply swaps the filter for a new instance. The card of the new instance builds its own selection.
     public sealed partial class PresetSelection : ObservableObject, IDisposable
     {
-        private const string FactoryHeader = "Factory";
-        private const string UserHeader = "User";
-
         private readonly IControl control;
         private readonly PrefabManager manager;
         private readonly FactoryPresets factoryPresets;
         private readonly PresetFiles presetFiles;
-        private readonly IPresetRemovePrompt removePrompt;
         private readonly Type modelType;
 
         [ObservableProperty]
@@ -36,24 +30,21 @@ namespace CMiX.Studio.Avalonia.ViewModels
 
         // Null when the filter was not applied from a preset.
         [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(CanRemove))]
         [NotifyPropertyChangedFor(nameof(CurrentPreset))]
         [NotifyCanExecuteChangedFor(nameof(RemovePresetCommand))]
         private string? presetName;
 
-        // The group Factory and the group User. A group with no preset is left out.
+        // One group with no header that holds every preset by name. Empty when the type has no preset.
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(HasPresets))]
         private IReadOnlyList<PickerGroup> groups;
 
-        public PresetSelection(IControl control, PrefabManager manager, FactoryPresets factoryPresets, PresetFiles presetFiles,
-                               IPresetRemovePrompt removePrompt)
+        public PresetSelection(IControl control, PrefabManager manager, FactoryPresets factoryPresets, PresetFiles presetFiles)
         {
             this.control = control;
             this.manager = manager;
             this.factoryPresets = factoryPresets;
             this.presetFiles = presetFiles;
-            this.removePrompt = removePrompt;
             modelType = control.ToModel().GetType();
             presetName = (control as TextureFilterBase)?.PresetName;
             groups = GroupsOf(factoryPresets.For(modelType), presetFiles.For(modelType));
@@ -68,10 +59,32 @@ namespace CMiX.Studio.Avalonia.ViewModels
         public bool CanSave => true;
 
         // The factory preset or the user preset with the current name. Null when there is none.
-        public Preset? CurrentPreset => string.IsNullOrEmpty(PresetName) ? null : Find(PresetName);
+        public Preset? CurrentPreset
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(PresetName))
+                    return null;
 
-        // True when the current preset is a user preset.
-        public bool CanRemove => UserPreset() != null;
+                return Find(PresetName);
+            }
+        }
+
+        // True for a user preset. A factory preset can not be removed.
+        public bool CanRemove(Preset? preset)
+        {
+            if (preset == null)
+                return false;
+
+            return presetFiles.For(modelType).Contains(preset);
+        }
+
+        // Reads the presets again, so a save or a remove on another card shows here too.
+        public void Refresh()
+        {
+            Groups = GroupsOf(factoryPresets.For(modelType), presetFiles.For(modelType));
+            IsModified = ComputeIsModified();
+        }
 
         // True when the name is a valid file name and no factory preset has it.
         public bool IsNameAccepted(string name)
@@ -98,19 +111,21 @@ namespace CMiX.Studio.Avalonia.ViewModels
             ShowPreset(trimmed);
         }
 
-        // Asks the user, then deletes the file of the current user preset. The filter then has no preset.
+        // Removes the file of the user preset. When it is the current preset, the filter then has no preset.
         [RelayCommand(CanExecute = nameof(CanRemove))]
-        private async Task RemovePresetAsync()
+        private void RemovePreset(Preset preset)
         {
-            var preset = UserPreset();
-            if (preset == null)
-                return;
-
-            if (!await removePrompt.AskAsync(preset.Name))
+            if (!CanRemove(preset))
                 return;
 
             presetFiles.Remove(preset, modelType);
-            ShowPreset(null);
+            if (preset.Name == PresetName)
+            {
+                ShowPreset(null);
+                return;
+            }
+
+            Refresh();
         }
 
         public void Dispose() => manager.UndoManager.Changed -= OnUndoChanged;
@@ -124,17 +139,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
                 filter.PresetName = name;
 
             PresetName = name;
-            Groups = GroupsOf(factoryPresets.For(modelType), presetFiles.For(modelType));
-            IsModified = ComputeIsModified();
-        }
-
-        // The user preset with the current name. Null when the current preset is a factory preset or there is none.
-        private Preset? UserPreset()
-        {
-            if (string.IsNullOrEmpty(PresetName))
-                return null;
-
-            return presetFiles.For(modelType).FirstOrDefault(preset => preset.Name == PresetName);
+            Refresh();
         }
 
         // True when a pin, the Blend or a modulator differs from the preset with the current name.
@@ -162,12 +167,11 @@ namespace CMiX.Studio.Avalonia.ViewModels
 
         private static IReadOnlyList<PickerGroup> GroupsOf(IReadOnlyList<Preset> factory, IReadOnlyList<Preset> user)
         {
-            var groups = new List<PickerGroup>();
-            if (factory.Count > 0)
-                groups.Add(new PickerGroup(FactoryHeader, ItemsOf(factory)));
-            if (user.Count > 0)
-                groups.Add(new PickerGroup(UserHeader, ItemsOf(user)));
-            return groups;
+            var all = factory.Concat(user).OrderBy(preset => preset.Name, StringComparer.OrdinalIgnoreCase).ToList();
+            if (all.Count == 0)
+                return Array.Empty<PickerGroup>();
+
+            return new[] { new PickerGroup(string.Empty, ItemsOf(all)) };
         }
 
         private static IReadOnlyList<PickerItem> ItemsOf(IReadOnlyList<Preset> presets) =>

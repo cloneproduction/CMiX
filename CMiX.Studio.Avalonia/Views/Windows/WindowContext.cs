@@ -7,7 +7,6 @@ using CMiX.Core.Assets;
 using CMiX.Core.Presets;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Presets;
-using CMiX.Studio.Avalonia.Prompts;
 using CMiX.Studio.Avalonia.Settings;
 
 namespace CMiX.Studio.Avalonia.Views.Windows
@@ -20,14 +19,13 @@ namespace CMiX.Studio.Avalonia.Views.Windows
             AvaloniaProperty.RegisterAttached<WindowContext, TopLevel, WindowContext?>("Context");
 
         public WindowContext(PathDropRules pathDropRules, IMessageNotice messageNotice, ShortcutMap shortcuts,
-                             FactoryPresets factoryPresets, PresetFiles presetFiles, IPresetRemovePrompt removePrompt)
+                             FactoryPresets factoryPresets, PresetFiles presetFiles)
         {
             PathDropRules = pathDropRules;
             MessageNotice = messageNotice;
             Shortcuts = shortcuts;
             FactoryPresets = factoryPresets;
             PresetFiles = presetFiles;
-            RemovePrompt = removePrompt;
         }
 
         public PathDropRules PathDropRules { get; }
@@ -39,8 +37,6 @@ namespace CMiX.Studio.Avalonia.Views.Windows
         public FactoryPresets FactoryPresets { get; }
 
         public PresetFiles PresetFiles { get; }
-
-        public IPresetRemovePrompt RemovePrompt { get; }
 
         public static WindowContext? GetContext(TopLevel window) => window.GetValue(ContextProperty);
 
