@@ -703,6 +703,22 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_GrainModel_GivesOnePresetWithAFineGreyGrain()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(GrainModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Grain", preset.Name);
+            var model = Assert.IsType<GrainModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(0.1f, model.Amount.Value.Value);
+            Assert.Equal(1f, model.Size.Value.Value);
+            Assert.Equal(0f, model.Time.Value.Value);
+            Assert.Equal(0f, model.Seed.Value.Value);
+            Assert.Equal(1f, model.GreyScale.Value.Value);
+        }
+
+        [Fact]
         public void All_ColorMatrix_IsTheIdentityWithClip()
         {
             var colorMatrix = (ColorMatrixModel)ColorMatrixPresets.All().Single(p => p.Name == "ColorMatrix").Model;

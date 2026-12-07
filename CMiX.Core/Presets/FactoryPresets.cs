@@ -48,6 +48,7 @@ namespace CMiX.Core.Presets
                 [typeof(MapColor2DModel)] = MapColor2DPresets.All(),
                 [typeof(ScanlineModel)] = ScanlinePresets.All(),
                 [typeof(TransformColorChannelModel)] = TransformColorChannelPresets.All(),
+                [typeof(GrainModel)] = GrainPresets.All(),
             };
         }
 
