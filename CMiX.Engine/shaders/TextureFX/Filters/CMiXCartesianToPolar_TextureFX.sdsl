@@ -39,9 +39,6 @@ shader CMiXCartesianToPolar_TextureFX : CMiXFilterBase
     [Default(0.0f, 0.0f)]
     compose ComputeFloat2 Phase;
 
-    // What the read does past the bottom of the input. 0 Repeat: the input repeats outward. 1 Clamp: the bottom row stretches outward.
-    int Outside;
-
     float4 Core(float2 cuv, float4 src)
     {
         float amount = Amount.Compute();
@@ -61,13 +58,11 @@ shader CMiXCartesianToPolar_TextureFX : CMiXFilterBase
         distance = lerp(distance, distance * distance / sqrt(2.0), Lens.Compute());
         around += (1 - smoothstep(-1, 1, distance)) * Twirl.Compute();
 
-        // The input repeats around the circle in the position math, so the read never wraps a tile.
+        // The input repeats around the circle in the position math, so the read never wraps a tile. Past Radius the
+        // read clamps at the bottom row. A Wrap sampler on the Tile Sampler pin repeats the input outward, on one machine.
         float2 position = lerp(cuv, float2(around, distance) + Phase.Compute(), amount);
         position.x = frac(position.x);
-        if (Outside == 1) // Clamp
-            position.y = saturate(position.y);
-        else              // Repeat
-            position.y = frac(position.y);
+        position.y = saturate(position.y);
 
         return SampleComposition(Texture0, position);
     }

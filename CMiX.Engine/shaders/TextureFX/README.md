@@ -1303,13 +1303,14 @@ CartesianToPolar wraps the input around Center, in composition heights: 0 is the
 the Transform. The angle reads x of the input: x from 0 to 1 is one turn counterclockwise from straight up, Repeats
 times per turn. The distance d, 0 at Center and 1 at Radius, reads y: `d ^ (1 / Squeeze) * Zoom`, then
 `lerp(d, d * d / sqrt(2), Lens)`. Twirl adds `(1 - smoothstep(-1, 1, d)) * Twirl` to x. Phase moves the read. x repeats
-in the position math; y repeats with Outside Repeat, or stops at the bottom row with Outside Clamp. Amount moves the read
+in the position math; y stops at the bottom row, and a Wrap sampler on the Tile Sampler pin repeats it outward on one
+machine. Amount moves the read
 from the pixel to the polar position. At the default, Amount 0, the node gives the exact input. A row names only the pins
 that it sets. The other pins keep their defaults. a is R.x / R.y.
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| CartesianToPolar | Amount: Interpolation of the old node (1). Center `(a * Offset.x, -Offset.y)` of the old node. Radius `0.5 / Scale` of the old node. Repeats, Squeeze, Zoom, Lens and Twirl as the old node. Phase: Tunnel of the old node. Outside Repeat for Clamp on, Clamp for Clamp off | The circle is round in composition heights: the old node measured in texture units, so it was an ellipse on a wide composition. The old Clamp pin did the opposite of its name. Clamp stops the read at the bottom row: the old one clamped the distance before Zoom and Tunnel, and the repeat sampler still wrapped the read. The repeat is done in the position math: the old repeat sampler wrapped each tile on its own |
+| CartesianToPolar | Amount: Interpolation of the old node (1). Center `(a * Offset.x, -Offset.y)` of the old node. Radius `0.5 / Scale` of the old node. Repeats, Squeeze, Zoom, Lens and Twirl as the old node. Phase: Tunnel of the old node | The circle is round in composition heights: the old node measured in texture units, so it was an ellipse on a wide composition. The old Clamp pin did the opposite of its name and is gone: the read stops at the bottom row, and a Wrap sampler on the Tile Sampler pin repeats it. The repeat around the circle is done in the position math: the old repeat sampler wrapped each tile on its own |
 
 ### TransformColorChannel
 
