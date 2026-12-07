@@ -6,11 +6,12 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Color)]
-    public class Lomograph : TextureFilterBase
+    public partial class Lomograph : TextureFilterBase
     {
         public Lomograph(PrefabService prefabService,
                          GenericValue<LomographKind> kind,
@@ -43,6 +44,9 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> VignetteAmount => Bindables[5];
         public ModulatableValue<float> VignetteDodge => Bindables[6];
         public GenericValue<int> Iterations { get; set; }
+
+        [ObservableProperty]
+        private bool vignetteIsExpanded;
 
         public override IControlModel ToModel()
         {
