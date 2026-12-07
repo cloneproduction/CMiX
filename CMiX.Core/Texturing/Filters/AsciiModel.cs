@@ -13,16 +13,20 @@ namespace CMiX.Core.Texturing.Filters
     public record AsciiModel : IPrefabModel, ITextureFilterModel
     {
         public Guid ID { get; set; } = Guid.NewGuid();
+        public PrefabManagerModel TextureSelector { get; set; } = new();
         public PrefabServiceModel PrefabService { get; set; } = new();
-        public GenericValueModel<bool> Grayscale { get; set; } = new(false);
+        public GenericValueModel<int> GlyphCount { get; set; } = new(176);
+        public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of("Size", 12.0f);
+        public GenericValueModel<Read> Read { get; set; } = new(Shaders.Read.Max);
+        public ModulatableValueModel<float> Response { get; set; } = ModulatableValueModel<float>.Of("Response", 5.0f);
+        public ModulatableValueModel<float> Colorize { get; set; } = ModulatableValueModel<float>.Of("Colorize", 1.0f);
+        public GenericValueModel<string> Outside { get; set; } = new("#FF000000");
+        public ModulatableValueModel<float> Invert { get; set; } = ModulatableValueModel<float>.Of("Invert", 0.0f);
         public BlendModel Blend { get; set; } = new();
         public Transform2DModel Transform2D { get; set; } = new();
         public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
         public SamplerStateModel SamplerState { get; set; } = new();
         public string PresetName { get; set; }
-        public ModulatableValueModel<float> GridSize { get; set; } = ModulatableValueModel<float>.Of("Grid Size", 0.66f);
-        public ModulatableValueModel<float> X { get; set; } = ModulatableValueModel<float>.Of("X", 16.0f);
-        public ModulatableValueModel<float> Y { get; set; } = ModulatableValueModel<float>.Of("Y", 16.0f);
         public PrefabManagerModel ModulatorManager { get; set; } = new();
     }
 }
