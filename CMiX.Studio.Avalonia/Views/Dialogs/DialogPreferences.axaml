@@ -19,33 +19,27 @@
             SelectedIndex="{Binding Page}"
             Theme="{StaticResource TabControlVertical}">
             <TabItem Header="Interface">
-                <Border Padding="{DynamicResource PaddingPanel}">
-                    <ui:StackPanelSections>
-                        <ui:ExpanderIndented x:Name="treeCard" Header="Tree" Background="{DynamicResource SurfaceCardBrush}">
-                            <ui:ToggleButtonCaptioned
-                                x:Name="showKeyHintsToggle"
-                                Caption="Show key hints under the tree"
-                                IsChecked="{Binding Interface.ShowKeyHints, Mode=TwoWay}" />
-                        </ui:ExpanderIndented>
-                    </ui:StackPanelSections>
-                </Border>
+                <StackPanel Spacing="{DynamicResource SpacingItem}">
+                    <ui:ExpanderIndented x:Name="treeCard" Header="Tree" Background="{DynamicResource SurfaceCardBrush}">
+                        <ui:ToggleButtonCaptioned
+                            x:Name="showKeyHintsToggle"
+                            Caption="Show key hints under the tree"
+                            IsChecked="{Binding Interface.ShowKeyHints, Mode=TwoWay}" />
+                    </ui:ExpanderIndented>
+                </StackPanel>
             </TabItem>
             <TabItem Header="Keymap">
-                <Border Padding="{DynamicResource PaddingPanel}">
-                    <Settings:SettingsShortcut DataContext="{Binding Shortcuts}" />
-                </Border>
+                <Settings:SettingsShortcut DataContext="{Binding Shortcuts}" />
             </TabItem>
             <TabItem Header="Sync">
-                <Border Padding="{DynamicResource PaddingPanel}">
-                    <ui:StackPanelSections DataContext="{Binding Sync}">
-                        <ui:ExpanderIndented x:Name="statusCard" Header="Status" Background="{DynamicResource SurfaceCardBrush}">
-                            <Settings:SettingsSyncStatus />
-                        </ui:ExpanderIndented>
-                        <ui:ExpanderIndented x:Name="connectionCard" Header="Connection" Background="{DynamicResource SurfaceCardBrush}">
-                            <Settings:SettingsSyncConnection />
-                        </ui:ExpanderIndented>
-                    </ui:StackPanelSections>
-                </Border>
+                <StackPanel Spacing="{DynamicResource SpacingItem}" DataContext="{Binding Sync}">
+                    <ui:ExpanderIndented x:Name="statusCard" Header="Status" Background="{DynamicResource SurfaceCardBrush}">
+                        <Settings:SettingsSyncStatus />
+                    </ui:ExpanderIndented>
+                    <ui:ExpanderIndented x:Name="connectionCard" Header="Connection" Background="{DynamicResource SurfaceCardBrush}">
+                        <Settings:SettingsSyncConnection />
+                    </ui:ExpanderIndented>
+                </StackPanel>
             </TabItem>
         </TabControl>
 

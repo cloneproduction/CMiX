@@ -360,6 +360,27 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
         }
 
         [AvaloniaFact]
+        public void Show_TheSyncPage_TheCardsArePaddingPanelInsideThePageAndSpacingItemApart()
+        {
+            var (preferences, dialog) = Show();
+            preferences.Page = PreferencesPage.Sync;
+            TestServiceProviderFactory.Pump();
+
+            var page = dialog.GetVisualDescendants().OfType<Control>().Single(c => c.Name == "ContentPanel");
+            var status = dialog.GetVisualDescendants().OfType<SettingsSyncStatus>().Single().FindAncestorOfType<ExpanderIndented>()!;
+            var connection = dialog.GetVisualDescendants().OfType<SettingsSyncConnection>().Single().FindAncestorOfType<ExpanderIndented>()!;
+            var inset = ((Thickness)Application.Current!.FindResource("PaddingPanel")!).Left;
+
+            var statusTopLeft = status.TranslatePoint(new Point(0, 0), page)!.Value;
+            var statusBottom = status.TranslatePoint(new Point(0, status.Bounds.Height), page)!.Value.Y;
+            var connectionTop = connection.TranslatePoint(new Point(0, 0), page)!.Value.Y;
+
+            Assert.Equal(inset, statusTopLeft.X);
+            Assert.Equal(inset, statusTopLeft.Y);
+            Assert.Equal(Token("SpacingItem"), connectionTop - statusBottom);
+        }
+
+        [AvaloniaFact]
         public void Show_TheKeymapPage_ShowsOneOpenCardPerScopeUnderResetAll()
         {
             var (preferences, dialog) = Show();
