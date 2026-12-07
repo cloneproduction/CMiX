@@ -1140,6 +1140,23 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_CartoonModel_GivesOnePresetWithTheEdgeAndTheShadeOfTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(CartoonModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Cartoon", preset.Name);
+            var model = Assert.IsType<CartoonModel>(preset.Model);
+            Assert.Equal("Cartoon", model.PresetName);
+            Assert.Equal(1f, model.Amount.Value.Value);
+            Assert.Equal(1f, model.Radius.Value.Value);
+            Assert.Equal(16, model.Samples.Value);
+            Assert.Equal(0.25f, model.EdgeBoost.Value.Value);
+            Assert.Equal(0.25f, model.ColorBoost.Value.Value);
+            Assert.Equal(0.5f, model.ShadeGamma.Value.Value);
+        }
+
+        [Fact]
         public void For_AnaglyphModel_GivesOnePresetWithTheRedDepthOfTheOldNodeOnA1080Composition()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(AnaglyphModel));
