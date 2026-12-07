@@ -17,10 +17,7 @@ using CMiX.Studio.Avalonia.Views.Controls.Layer;
 using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Pickers;
-using CMiX.UI.Controls.Texts;
 using CMiX.UI.Controls.Toggles;
-using CMiX.UI.Modes;
-using CMiX.UI.Popups.Input;
 
 namespace CMiX.Studio.Avalonia.Views.Controls.Presets
 {
@@ -28,21 +25,15 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Presets
     // The selection lives while the control is in the visual tree. The control is hidden when the filter type has no preset.
     public partial class SelectorPreset : UserControl
     {
-        private const string SaveCaption = "Save preset";
-
         private PresetSelection? selection;
-
-        // The text of the name box when its edit started. An edit that ends with this text saves nothing.
-        private string editStartText = string.Empty;
 
         public SelectorPreset()
         {
             InitializeComponent();
-            saveName.Text = SaveCaption;
             list.Picked += OnPicked;
-            saveEntry.PointerReleased += OnSaveEntryReleased;
-            saveEntry.AddHandler(PopupPressDrag.PickEvent, OnSaveEntryPicked);
-            saveName.AddHandler(TextEdit.EndedEvent, OnSaveNameEnded);
+            addPreset.Click += OnAddPresetClick;
+            newName.KeyDown += OnNewNameKeyDown;
+            newName.GotFocus += OnNewNameGotFocus;
             toggle.IsCheckedChanged += OnToggleCheckedChanged;
         }
 
@@ -53,9 +44,11 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Presets
 
         internal ListGroupedSearch List => list;
 
-        internal ContentControl SaveEntry => saveEntry;
+        internal TextBox NewName => newName;
 
-        internal TextBoxEditable SaveName => saveName;
+        internal ButtonIcon AddPreset => addPreset;
+
+        internal TextBlock NameWarningLine => nameWarningLine;
 
         protected override void OnDataContextChanged(EventArgs e)
         {
@@ -100,7 +93,7 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Presets
             selection = null;
         }
 
-        // Shows the selector, opens the dropdown and starts the edit of a new name, as the Save preset entry does.
+        // Shows the selector, opens the dropdown, puts the focus in the name field and selects its text.
         // The selector of a type with no preset shows until the dropdown closes.
         public void BeginSave()
         {
@@ -109,11 +102,11 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Presets
 
             IsVisible = true;
             toggle.Open();
-            // The edit starts after the layout of the dropdown: a size change of the dropdown ends an edit.
-            Dispatcher.UIThread.Post(() => StartSaveEdit(), DispatcherPriority.Background);
+            // The list takes the focus when it opens, so the field takes it after that.
+            Dispatcher.UIThread.Post(FocusNewName, DispatcherPriority.Background);
         }
 
-        // An open dropdown reads the presets again. A closed dropdown shows the selector only when the filter type has a preset.
+        // An open dropdown reads the presets again and puts the default name into the name field. A closed dropdown shows the selector only when the filter type has a preset.
         private void OnToggleCheckedChanged(object? sender, RoutedEventArgs e)
         {
             if (selection == null)
@@ -122,6 +115,7 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Presets
             if (toggle.IsChecked == true)
             {
                 selection.Refresh();
+                selection.ResetNewPresetName();
                 return;
             }
 
@@ -150,69 +144,46 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Presets
                 selection.ApplyPresetCommand.Execute(preset);
         }
 
-        private void OnSaveEntryReleased(object? sender, PointerReleasedEventArgs e)
+        private void OnAddPresetClick(object? sender, RoutedEventArgs e) => Save();
+
+        // Enter in the name field saves the preset.
+        private void OnNewNameKeyDown(object? sender, KeyEventArgs e)
         {
-            if (e.InitialPressMouseButton == MouseButton.Left && StartSaveEdit())
-                e.Handled = true;
+            if (e.Key != Key.Enter)
+                return;
+
+            Save();
+            e.Handled = true;
         }
 
-        private void OnSaveEntryPicked(object? sender, RoutedEventArgs e)
+        // A focus in the name field selects its text, so the first key replaces it.
+        // A press places the caret after the focus, so the text is selected again after the press.
+        private void OnNewNameGotFocus(object? sender, GotFocusEventArgs e)
         {
-            if (StartSaveEdit())
-                e.Handled = true;
+            newName.SelectAll();
+            if (e.NavigationMethod == NavigationMethod.Pointer)
+                Dispatcher.UIThread.Post(newName.SelectAll);
         }
 
-        // The edit of a new name starts with an empty text. False when an edit runs already.
-        private bool StartSaveEdit()
+        // A saved preset closes the list. A refused name keeps the list open and selects the text of the field.
+        private void Save()
         {
-            if (saveName.IsEditing)
-                return false;
+            if (selection == null)
+                return;
 
-            saveName.Text = string.Empty;
-            editStartText = string.Empty;
-            saveName.IsEditing = true;
-            return true;
-        }
-
-        // A commit writes the typed text to Text. A cancel keeps the text of the start.
-        // A name that is not accepted keeps the edit open with the text, so the user can change it.
-        private void OnSaveNameEnded(object? sender, RoutedEventArgs e)
-        {
-            var name = saveName.Text;
-            if (selection == null || string.IsNullOrEmpty(name) || name == editStartText)
+            if (selection.TrySavePreset(newName.Text ?? string.Empty))
             {
-                ShowSaveCaption();
+                toggle.IsChecked = false;
                 return;
             }
 
-            if (!selection.IsNameAccepted(name))
-            {
-                editStartText = name;
-                // TextEdit clears the focus after Ended, so the edit starts again after that.
-                Dispatcher.UIThread.Post(RestartSaveEdit);
-                return;
-            }
-
-            selection.SavePresetCommand.Execute(name);
-            ShowSaveCaption();
-            toggle.IsChecked = false;
+            FocusNewName();
         }
 
-        private void RestartSaveEdit()
+        private void FocusNewName()
         {
-            if (toggle.IsChecked != true)
-            {
-                ShowSaveCaption();
-                return;
-            }
-
-            saveName.IsEditing = true;
-        }
-
-        private void ShowSaveCaption()
-        {
-            saveName.Text = SaveCaption;
-            editStartText = string.Empty;
+            newName.Focus();
+            newName.SelectAll();
         }
     }
 }

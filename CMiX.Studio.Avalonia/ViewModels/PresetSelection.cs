@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
@@ -41,6 +42,17 @@ namespace CMiX.Studio.Avalonia.ViewModels
         [NotifyPropertyChangedFor(nameof(HasPresets))]
         private IReadOnlyList<PickerGroup> groups;
 
+        // The text of the name field at the end of the list.
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(CanSave))]
+        private string newPresetName = NewPresetDefaultName;
+
+        // The line under the name field that says why a save was refused. Null when there is no warning.
+        [ObservableProperty]
+        private string? nameWarning;
+
+        private const string NewPresetDefaultName = "New Preset";
+
         public PresetSelection(IControl control, PrefabManager manager, FactoryPresets factoryPresets, PresetFiles presetFiles)
         {
             this.control = control;
@@ -57,8 +69,8 @@ namespace CMiX.Studio.Avalonia.ViewModels
         // True when the type of the filter has a preset. The selector shows only then.
         public bool HasPresets => Groups.Count > 0;
 
-        // A filter can always be saved as a preset.
-        public bool CanSave => true;
+        // False while the name field is empty or holds only spaces.
+        public bool CanSave => !string.IsNullOrWhiteSpace(NewPresetName);
 
         // The factory preset or the user preset with the current name. Null when there is none.
         public Preset? CurrentPreset
@@ -103,11 +115,35 @@ namespace CMiX.Studio.Avalonia.ViewModels
             IsModified = ComputeIsModified();
         }
 
-        // True when the name is a valid file name and no factory preset has it.
+        // Puts the default name back into the name field and removes the warning.
+        public void ResetNewPresetName()
+        {
+            NewPresetName = NewPresetDefaultName;
+            NameWarning = null;
+        }
+
+        // True when the name is a valid file name and no factory preset or user preset has it.
         public bool IsNameAccepted(string name)
         {
             var trimmed = name.Trim();
             return PresetFiles.IsValidName(trimmed) && presetFiles.IsFree(modelType, trimmed);
+        }
+
+        // Writes the filter as a user preset with the name and makes it the current preset.
+        // A name that is not accepted saves nothing, sets the warning and gives false.
+        public bool TrySavePreset(string name)
+        {
+            var trimmed = name.Trim();
+            if (!IsNameAccepted(trimmed))
+            {
+                NameWarning = WarningOf(trimmed);
+                return false;
+            }
+
+            presetFiles.Save(control, trimmed);
+            ShowPreset(trimmed);
+            NameWarning = null;
+            return true;
         }
 
         [RelayCommand]
@@ -116,16 +152,19 @@ namespace CMiX.Studio.Avalonia.ViewModels
             manager.ReplaceItem(control, ApplyPresetRules.ModelFor(control, preset));
         }
 
-        // Writes the filter as a user preset with the name and makes it the current preset. A name that is not accepted saves nothing.
-        [RelayCommand]
-        private void SavePreset(string name)
-        {
-            var trimmed = name.Trim();
-            if (!IsNameAccepted(trimmed))
-                return;
+        partial void OnNewPresetNameChanged(string value) => NameWarning = null;
 
-            presetFiles.Save(control, trimmed);
-            ShowPreset(trimmed);
+        // The warning of a name that is not accepted. An empty name gets no warning: the add button is disabled then.
+        private static string? WarningOf(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                return null;
+
+            var invalid = name.IndexOfAny(Path.GetInvalidFileNameChars());
+            if (invalid >= 0)
+                return $"A preset name can not hold \"{name[invalid]}\".";
+
+            return $"The preset \"{name}\" exists.";
         }
 
         // Removes the file of the user preset. When it is the current preset, the filter then has no preset.

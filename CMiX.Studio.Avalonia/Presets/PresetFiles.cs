@@ -37,9 +37,10 @@ namespace CMiX.Studio.Avalonia.Presets
             return name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
         }
 
-        // False when a factory preset of the type has the name.
+        // False when a factory preset or a user preset of the type has the name. The case is ignored.
         public bool IsFree(Type modelType, string name) =>
-            !_factoryPresets.For(modelType).Any(preset => string.Equals(preset.Name, name, StringComparison.OrdinalIgnoreCase));
+            !_factoryPresets.For(modelType).Concat(CachedFor(modelType))
+                .Any(preset => string.Equals(preset.Name, name, StringComparison.OrdinalIgnoreCase));
 
         // The user presets of the model type. The folder is read once. A file that does not parse is skipped.
         public IReadOnlyList<Preset> For(Type modelType) => CachedFor(modelType);

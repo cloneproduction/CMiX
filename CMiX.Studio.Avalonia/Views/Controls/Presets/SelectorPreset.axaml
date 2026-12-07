@@ -25,13 +25,25 @@
                     SelectedValue="{Binding CurrentPreset}"
                     ShowsSearch="False"
                     VisibleEntries="{DynamicResource PresetListVisibleEntries}" />
-                <!-- A click starts the edit of a new name. The code behind saves the preset when the edit commits. -->
-                <ContentControl
-                    x:Name="saveEntry"
-                    Padding="{DynamicResource PaddingControlTight}"
-                    Theme="{StaticResource EntryWithContent}">
-                    <ui:TextBoxEditable x:Name="saveName" />
-                </ContentControl>
+                <!-- The add button and Enter in the field save the preset. The code behind handles both. Tab goes from the list to the field. -->
+                <ui:DockPanelPositioned>
+                    <ui:ButtonIcon
+                        x:Name="addPreset"
+                        DockPanel.Dock="Right"
+                        IconKey="Add"
+                        IsEnabled="{Binding CanSave}"
+                        IsTabStop="False" />
+                    <TextBox
+                        x:Name="newName"
+                        ContextFlyout="{x:Null}"
+                        Text="{Binding NewPresetName}" />
+                </ui:DockPanelPositioned>
+                <TextBlock
+                    x:Name="nameWarningLine"
+                    Foreground="{DynamicResource StatusWarningBrush}"
+                    IsVisible="{Binding NameWarning, Converter={x:Static ObjectConverters.IsNotNull}}"
+                    Text="{Binding NameWarning}"
+                    TextWrapping="Wrap" />
             </StackPanel>
         </ui:ToggleButtonPopup.PopupContent>
 

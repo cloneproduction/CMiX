@@ -80,22 +80,40 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.Pump();
         }
 
-        // Opens the dropdown, clicks the Save preset entry and types the name.
-        private static void TypeSaveName(Screen screen, string name)
+        // Opens the dropdown, clicks the name field and types the name. The click selects the text, so the name replaces it.
+        private static void TypeNewName(Screen screen, string name)
         {
             var selector = screen.Selector;
             selector.Toggle.Open();
-            Dispatcher.UIThread.RunJobs();
-            PopupMouse.ClickEntry(selector.SaveEntry);
-            Assert.True(selector.SaveName.IsEditing);
-            TopLevel.GetTopLevel(selector.SaveName)!.KeyTextInput(name);
+            screen.Window.Settle();
+            PopupMouse.ClickEntry(selector.NewName);
+            Assert.True(selector.NewName.IsFocused);
+            Assert.Equal(selector.NewName.Text, selector.NewName.SelectedText);
+            TopLevel.GetTopLevel(selector.NewName)!.KeyTextInput(name);
             TestServiceProviderFactory.Pump();
         }
 
         private static void PressEnter(Screen screen)
         {
-            TopLevel.GetTopLevel(screen.Selector.SaveName)!.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+            TopLevel.GetTopLevel(screen.Selector.NewName)!.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
             TestServiceProviderFactory.Pump();
+        }
+
+        private static void ClickAdd(Screen screen)
+        {
+            PopupMouse.ClickEntry(screen.Selector.AddPreset);
+            TestServiceProviderFactory.Pump();
+        }
+
+        // The list is open, the field has the focus and its whole text is selected.
+        private static void AssertRefusedAndSelected(Screen screen, string text)
+        {
+            var field = screen.Selector.NewName;
+            Assert.True(screen.Selector.Toggle.IsChecked);
+            Assert.True(field.IsFocused);
+            Assert.Equal(text, field.Text);
+            Assert.Equal(text, field.SelectedText);
+            Assert.True(screen.Selector.NameWarningLine.IsVisible);
         }
 
         // Opens the dropdown and gives the entry of the preset with the name.
@@ -158,7 +176,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var screen = Show(typeof(Mosaic));
 
-            screen.Selector.Selection!.SavePresetCommand.Execute("Mine");
+            screen.Selector.Selection!.TrySavePreset("Mine");
             Dispatcher.UIThread.RunJobs();
 
             var group = Assert.Single(screen.Selector.Selection.Groups);
@@ -192,8 +210,8 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var screen = Show(typeof(Mosaic));
 
-            TypeSaveName(screen, "Mine");
-            PressEnter(screen);
+            TypeNewName(screen, "Mine");
+            ClickAdd(screen);
 
             Assert.Equal("Mine", screen.Selector.Selection!.CurrentPreset!.Name);
         }
@@ -272,12 +290,12 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void SavePreset_WithAName_WritesTheFileAndShowsTheName()
+        public void ClickAdd_WithAName_WritesTheFileClosesTheListAndShowsTheName()
         {
             var screen = Show(typeof(Mosaic));
 
-            TypeSaveName(screen, "Mine");
-            PressEnter(screen);
+            TypeNewName(screen, "Mine");
+            ClickAdd(screen);
 
             Assert.Contains(screen.Files.For(typeof(MosaicModel)), preset => preset.Name == "Mine");
             Assert.True(File.Exists(FileOf("Mine")));
@@ -289,27 +307,121 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void SavePreset_WithAFactoryName_KeepsTheBoxOpenAndWritesNothing()
+        public void Enter_WithAName_WritesTheFileClosesTheListAndShowsTheName()
         {
             var screen = Show(typeof(Mosaic));
 
-            TypeSaveName(screen, "Dots");
+            TypeNewName(screen, "Mine");
             PressEnter(screen);
+
+            Assert.True(File.Exists(FileOf("Mine")));
+            Assert.Equal("Mine", screen.ShownName);
+            Assert.False(screen.Selector.Toggle.IsChecked);
+        }
+
+        [AvaloniaTheory]
+        [InlineData("Dots")]
+        [InlineData("dots")]
+        public void ClickAdd_WithAFactoryName_WritesNothingShowsTheWarningAndKeepsTheListOpen(string name)
+        {
+            var screen = Show(typeof(Mosaic));
+
+            TypeNewName(screen, name);
+            ClickAdd(screen);
 
             Assert.Empty(screen.Files.For(typeof(MosaicModel)));
             Assert.False(Directory.Exists(Path.Combine(presetsRoot.Path, nameof(MosaicModel))));
-            Assert.True(screen.Selector.Toggle.IsChecked);
-            Assert.True(screen.Selector.SaveName.IsEditing);
-            Assert.Equal("Dots", screen.Selector.SaveName.Text);
+            Assert.Equal($"The preset \"{name}\" exists.", screen.Selector.Selection!.NameWarning);
+            AssertRefusedAndSelected(screen, name);
             Assert.Equal("Tiles", screen.ShownName);
         }
 
-        [AvaloniaFact]
-        public void SavePreset_RightPress_CancelsAndOpensNoMenu()
+        [AvaloniaTheory]
+        [InlineData("Mine")]
+        [InlineData("MINE")]
+        public void Enter_WithAUserName_WritesNothingShowsTheWarningAndKeepsTheListOpen(string name)
         {
             var screen = Show(typeof(Mosaic));
-            TypeSaveName(screen, "Mine");
-            var box = screen.Selector.SaveName;
+            screen.Selector.Selection!.TrySavePreset("Mine");
+            Pick(screen, "Dots");
+            var written = File.GetLastWriteTimeUtc(FileOf("Mine"));
+
+            TypeNewName(screen, name);
+            PressEnter(screen);
+
+            Assert.Equal(new[] { "Mine" }, screen.Files.For(typeof(MosaicModel)).Select(preset => preset.Name));
+            Assert.Equal(written, File.GetLastWriteTimeUtc(FileOf("Mine")));
+            Assert.Equal($"The preset \"{name}\" exists.", screen.Selector.Selection!.NameWarning);
+            AssertRefusedAndSelected(screen, name);
+            Assert.Equal("Dots", screen.ShownName);
+        }
+
+        [AvaloniaFact]
+        public void ClickAdd_WithASlash_ShowsTheWarningOfTheCharacter()
+        {
+            var screen = Show(typeof(Mosaic));
+
+            TypeNewName(screen, "a/b");
+            ClickAdd(screen);
+
+            Assert.Empty(screen.Files.For(typeof(MosaicModel)));
+            Assert.Equal("A preset name can not hold \"/\".", screen.Selector.Selection!.NameWarning);
+            AssertRefusedAndSelected(screen, "a/b");
+        }
+
+        [AvaloniaFact]
+        public void KeyInTheField_AfterAWarning_ClearsTheWarning()
+        {
+            var screen = Show(typeof(Mosaic));
+            TypeNewName(screen, "Dots");
+            PressEnter(screen);
+            Assert.NotNull(screen.Selector.Selection!.NameWarning);
+
+            TopLevel.GetTopLevel(screen.Selector.NewName)!.KeyTextInput("X");
+            TestServiceProviderFactory.Pump();
+
+            Assert.Equal("X", screen.Selector.NewName.Text);
+            Assert.Null(screen.Selector.Selection.NameWarning);
+            Assert.False(screen.Selector.NameWarningLine.IsVisible);
+        }
+
+        [AvaloniaFact]
+        public void NewName_SpacesOnly_DisablesTheAdd()
+        {
+            var screen = Show(typeof(Mosaic));
+            TypeNewName(screen, "Mine");
+            Assert.True(screen.Selector.AddPreset.IsEnabled);
+
+            TypeNewName(screen, "   ");
+
+            Assert.False(screen.Selector.Selection!.CanSave);
+            Assert.False(screen.Selector.AddPreset.IsEnabled);
+            PressEnter(screen);
+            Assert.Empty(screen.Files.For(typeof(MosaicModel)));
+            Assert.Null(screen.Selector.Selection.NameWarning);
+        }
+
+        [AvaloniaFact]
+        public void NewName_AtEachOpen_HoldsNewPreset()
+        {
+            var screen = Show(typeof(Mosaic));
+            TypeNewName(screen, "Mine");
+            screen.Selector.Toggle.IsChecked = false;
+            Dispatcher.UIThread.RunJobs();
+
+            screen.Selector.Toggle.Open();
+            screen.Window.Settle();
+
+            Assert.Equal("New Preset", screen.Selector.NewName.Text);
+            Assert.Equal("New Preset", screen.Selector.Selection!.NewPresetName);
+        }
+
+        [AvaloniaFact]
+        public void RightPress_InTheField_OpensNoMenu()
+        {
+            var screen = Show(typeof(Mosaic));
+            TypeNewName(screen, "Mine");
+            var box = screen.Selector.NewName;
             var host = TopLevel.GetTopLevel(box)!;
             var point = box.TranslatePoint(new Point(box.Bounds.Width / 2, box.Bounds.Height / 2), host)!.Value;
 
@@ -317,13 +429,54 @@ namespace CMiX.Studio.Avalonia.Tests
             host.MouseUp(point, MouseButton.Right);
             TestServiceProviderFactory.Pump();
 
-            Assert.False(box.IsEditing);
-            Assert.Equal("Save preset", box.Text);
+            Assert.Null(box.ContextFlyout);
+            Assert.Null(box.ContextMenu);
             Assert.Empty(screen.Files.For(typeof(MosaicModel)));
             Assert.Equal("Tiles", screen.ShownName);
             var menus = box.GetVisualAncestors().Concat(screen.Selector.GetVisualAncestors())
                 .OfType<Control>().Select(control => control.ContextMenu).Where(menu => menu != null);
             Assert.DoesNotContain(menus, menu => menu!.IsOpen);
+        }
+
+        // A key in the field goes into the field. It runs no key binding of the window, as in the main window, and the list does not take it.
+        [AvaloniaFact]
+        public void TypedA_InTheField_GoesIntoTheFieldAndRunsNoShortcut()
+        {
+            var screen = Show(typeof(Mosaic));
+            var shortcuts = 0;
+            screen.Window.KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.A), Command = new CommunityToolkit.Mvvm.Input.RelayCommand(() => shortcuts++) });
+            Views.Keyboard.KeyBindingTextGuard.Install(screen.Window);
+            TypeNewName(screen, "Mine");
+            var highlighted = screen.Selector.List.HighlightedIndex;
+            var host = TopLevel.GetTopLevel(screen.Selector.NewName)!;
+
+            host.KeyPress(Key.A, RawInputModifiers.None, PhysicalKey.A, "a");
+            host.KeyTextInput("A");
+            host.KeyRelease(Key.A, RawInputModifiers.None, PhysicalKey.A, "a");
+            TestServiceProviderFactory.Pump();
+
+            Assert.Equal("MineA", screen.Selector.NewName.Text);
+            Assert.True(screen.Selector.NewName.IsFocused);
+            Assert.Equal(0, shortcuts);
+            Assert.Equal(highlighted, screen.Selector.List.HighlightedIndex);
+            Assert.True(screen.Selector.Toggle.IsChecked);
+            Assert.DoesNotContain(screen.Window.GetVisualDescendants().OfType<Control>(), control => control.ContextMenu?.IsOpen == true);
+        }
+
+        [AvaloniaFact]
+        public void Tab_FromTheList_PutsTheFocusInTheFieldAndSelectsItsText()
+        {
+            var screen = Show(typeof(Mosaic));
+            screen.Selector.Toggle.Open();
+            screen.Window.Settle();
+            TestServiceProviderFactory.Pump();
+            Assert.True(screen.Selector.List.IsFocused);
+
+            TopLevel.GetTopLevel(screen.Selector.List)!.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
+            TestServiceProviderFactory.Pump();
+
+            Assert.True(screen.Selector.NewName.IsFocused);
+            Assert.Equal("New Preset", screen.Selector.NewName.SelectedText);
         }
 
         [AvaloniaFact]
@@ -357,7 +510,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Entries_OfAUserAndAFactoryPreset_OnlyTheUserEntryHoldsTheMinus()
         {
             var screen = Show(typeof(Mosaic));
-            screen.Selector.Selection!.SavePresetCommand.Execute("Mine");
+            screen.Selector.Selection!.TrySavePreset("Mine");
             Dispatcher.UIThread.RunJobs();
 
             var minus = MinusOf(OpenEntryOf(screen, "Mine"));
@@ -371,7 +524,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void ClickMinus_OfAUserPresetThatIsNotCurrent_RemovesTheFileAndTheEntryAndKeepsTheListOpen()
         {
             var screen = Show(typeof(Mosaic));
-            screen.Selector.Selection!.SavePresetCommand.Execute("Mine");
+            screen.Selector.Selection!.TrySavePreset("Mine");
             Pick(screen, "Dots");
             Assert.True(File.Exists(FileOf("Mine")));
 
@@ -388,7 +541,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void ClickMinus_OfTheCurrentUserPreset_RemovesTheFileAndShowsNoPreset()
         {
             var screen = Show(typeof(Mosaic));
-            screen.Selector.Selection!.SavePresetCommand.Execute("Mine");
+            screen.Selector.Selection!.TrySavePreset("Mine");
             Dispatcher.UIThread.RunJobs();
 
             ClickMinus(screen, "Mine");
@@ -407,7 +560,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var screen = Show(typeof(Mosaic));
             var selection = screen.Selector.Selection!;
-            selection.SavePresetCommand.Execute("Mine");
+            selection.TrySavePreset("Mine");
             var mine = selection.CurrentPreset!;
             Pick(screen, "Dots");
             selection = screen.Selector.Selection!;
@@ -427,7 +580,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var screen = Show(typeof(Mosaic));
             var selection = screen.Selector.Selection!;
 
-            selection.SavePresetCommand.Execute("Mine");
+            selection.TrySavePreset("Mine");
             Dispatcher.UIThread.RunJobs();
 
             Assert.True(selection.CanRemove(selection.CurrentPreset));
@@ -444,7 +597,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(2, selectors.Count);
             var first = selectors[0].Selection!;
             var second = selectors[1].Selection!;
-            first.SavePresetCommand.Execute("Mine");
+            first.TrySavePreset("Mine");
             var mine = first.CurrentPreset!;
             second.Refresh();
             Assert.Contains(Assert.Single(second.Groups).Items, item => item.Text == "Mine");
@@ -472,7 +625,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void SavePresetEntry_OnABlurCard_ShowsTheSelectorAndStartsTheNameEdit()
+        public void SavePresetEntry_OnABlurCard_ShowsTheSelectorAndPutsTheFocusInTheField()
         {
             var screen = Show(typeof(Blur));
             Assert.False(screen.Selector.IsVisible);
@@ -481,7 +634,8 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.True(screen.Selector.IsVisible);
             Assert.True(screen.Selector.Toggle.IsChecked);
-            Assert.True(screen.Selector.SaveName.IsEditing);
+            Assert.True(screen.Selector.NewName.IsFocused);
+            Assert.Equal("New Preset", screen.Selector.NewName.SelectedText);
         }
 
         [AvaloniaFact]
@@ -490,7 +644,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var screen = Show(typeof(Blur));
 
             RunSavePresetEntry(screen);
-            TopLevel.GetTopLevel(screen.Selector.SaveName)!.KeyTextInput("Mine");
+            TopLevel.GetTopLevel(screen.Selector.NewName)!.KeyTextInput("Mine");
             TestServiceProviderFactory.Pump();
             PressEnter(screen);
 
@@ -500,15 +654,11 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void SavePresetEntry_ThenEscape_HidesTheSelectorAgain()
+        public void SavePresetEntry_ThenAClose_HidesTheSelectorAgain()
         {
             var screen = Show(typeof(Blur));
 
             RunSavePresetEntry(screen);
-            var topLevel = TopLevel.GetTopLevel(screen.Selector.SaveName)!;
-            topLevel.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
-            TestServiceProviderFactory.Pump();
-            Assert.False(screen.Selector.SaveName.IsEditing);
             screen.Selector.Toggle.IsChecked = false;
             Dispatcher.UIThread.RunJobs();
 

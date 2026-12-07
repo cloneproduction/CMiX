@@ -90,6 +90,20 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [Fact]
+        public void IsFree_OfAUserName_IsFalseInEveryCase()
+        {
+            using var root = TempFolder.Create("presets");
+            var provider = TestServiceProviderFactory.Create();
+            var files = FilesIn(root, provider);
+
+            files.Save(MosaicFrom(provider), "Round");
+
+            Assert.False(files.IsFree(typeof(MosaicModel), "Round"));
+            Assert.False(files.IsFree(typeof(MosaicModel), "ROUND"));
+            Assert.True(files.IsFree(typeof(MosaicModel), "Square"));
+        }
+
+        [Fact]
         public void Remove_ThenFor_GivesNoPreset()
         {
             using var root = TempFolder.Create("presets");
