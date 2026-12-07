@@ -367,8 +367,27 @@ namespace CMiX.Core.Tests
         {
             var addon = (BlurModel)BlurPresets.All().Single(p => p.Name == "Addon Blur").Model;
 
-            Assert.Equal(0.3f, addon.Amount.Value.Value);
+            Assert.Equal(0.25f, addon.Amount.Value.Value);
             Assert.Equal(48, addon.Samples.Value);
+        }
+
+        [Fact]
+        public void All_TheBlurRows_HoldTheReachOfTheOldNodesAt1080p()
+        {
+            var presets = BlurPresets.All();
+            var noMips = (BlurModel)presets.Single(p => p.Name == "Blur No Mips").Model;
+            var mips = (BlurModel)presets.Single(p => p.Name == "Blur Mips").Model;
+            var max = (BlurModel)presets.Single(p => p.Name == "Blur Max").Model;
+            var dilate = (BlurModel)presets.Single(p => p.Name == "Dilate").Model;
+
+            Assert.Equal(0f, noMips.Amount.Value.Value);
+            Assert.Equal(136f, noMips.Radius.Value.Value);
+            Assert.Equal(0f, mips.Amount.Value.Value);
+            Assert.Equal(2.73f, mips.Mip.Value.Value);
+            Assert.Equal(97f, max.Radius.Value.Value);
+            Assert.Equal(3.45f, max.Mip.Value.Value);
+            Assert.Equal(1f, dilate.Radius.Value.Value);
+            Assert.Equal(9, dilate.Samples.Value);
         }
 
         [Fact]

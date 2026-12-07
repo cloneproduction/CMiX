@@ -16,27 +16,27 @@ namespace CMiX.Core.Texturing.Filters
             Factory("Blur", new BlurModel()),
             Factory("Addon Blur", new BlurModel
             {
-                Amount = Of("Amount", 0.3f), Samples = SamplesOf(48),
+                Amount = Of("Amount", 0.25f), Samples = SamplesOf(48),
             }),
             Factory("Blur No Mips", new BlurModel
             {
-                Amount = Of("Amount", 0.3f), Radius = Of("Radius", 30f), Samples = SamplesOf(64),
+                Radius = Of("Radius", 136f), Samples = SamplesOf(64),
             }),
             Factory("Blur Mips", new BlurModel
             {
-                Amount = Of("Amount", 0.3f), Mip = Of("Mip", 3f),
+                Mip = Of("Mip", 2.73f),
             }),
             Factory("Blur Max", new BlurModel
             {
-                Reduce = Of("Reduce", 1f), Radius = Of("Radius", 24f), Mip = Of("Mip", 1f), Samples = SamplesOf(32),
+                Reduce = Of("Reduce", 1f), Radius = Of("Radius", 97f), Mip = Of("Mip", 3.45f), Samples = SamplesOf(32),
             }),
             Factory("Dilate", new BlurModel
             {
-                Reduce = Of("Reduce", 1f), ReduceBy = ReduceByOf(Shaders.ReduceBy.Pixel), Radius = Of("Radius", 3f), Samples = SamplesOf(49),
+                Reduce = Of("Reduce", 1f), ReduceBy = ReduceByOf(Shaders.ReduceBy.Pixel), Radius = Of("Radius", 1f), Samples = SamplesOf(9),
             }),
             Factory("Erode", new BlurModel
             {
-                Reduce = Of("Reduce", -1f), ReduceBy = ReduceByOf(Shaders.ReduceBy.Pixel), Radius = Of("Radius", 3f), Samples = SamplesOf(49),
+                Reduce = Of("Reduce", -1f), ReduceBy = ReduceByOf(Shaders.ReduceBy.Pixel), Radius = Of("Radius", 1f), Samples = SamplesOf(9),
             }),
         };
 
