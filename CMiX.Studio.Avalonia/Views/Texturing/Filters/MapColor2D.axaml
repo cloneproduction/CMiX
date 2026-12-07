@@ -1,0 +1,60 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.MapColor2D"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:TextureSources="clr-namespace:CMiX.Core.Texturing.Sources;assembly=CMiX.Core"
+    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:Name="mapColor2D">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <ui:ContentCaptioned Caption="Map">
+                <Lists:SelectorPrefab
+                    DataContext="{Binding MapTextureSelector}"
+                    ItemsSource="{Binding ControlRepository.Textures}">
+                    <Lists:SelectorPrefab.AddContent>
+                        <ui:ToggleButtonPopup Content="New Control Texture" ui:PopupAnchoring.Place="UnderCursor" ui:PopupTitle.Text="New Control Texture">
+                            <ui:ToggleButtonPopup.PopupContent>
+                                <Panels:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
+                            </ui:ToggleButtonPopup.PopupContent>
+                        </ui:ToggleButtonPopup>
+                    </Lists:SelectorPrefab.AddContent>
+                </Lists:SelectorPrefab>
+            </ui:ContentCaptioned>
+
+            <ui:ComboBoxCaptioned
+                Caption="Mode"
+                ItemsSource="{x:Static Views:EnumValues.MapColor2DMode}"
+                ResetCommand="{Binding Mode.ResetCommand}"
+                SelectedItem="{Binding Mode.Value}" />
+
+            <Modulation:Vector2Modulatable
+                Caption="Start"
+                DataContext="{Binding Start}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mapColor2D}" />
+
+            <Modulation:Vector2Modulatable
+                Caption="End"
+                DataContext="{Binding End}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mapColor2D}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Soften"
+                DataContext="{Binding Soften}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mapColor2D}" />
+
+        </ui:StackPanelPositioned>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>
