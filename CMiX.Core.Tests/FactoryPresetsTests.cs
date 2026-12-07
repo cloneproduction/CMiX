@@ -1058,6 +1058,33 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_NormalMapModel_GivesTwoPresetsWithTheDepthOfTheOldNodes()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(NormalMapModel));
+
+            Assert.Equal(2, presets.Count);
+            foreach (var preset in presets)
+                Assert.Equal(preset.Name, Assert.IsType<NormalMapModel>(preset.Model).PresetName);
+
+            var normalMap = Assert.IsType<NormalMapModel>(presets[0].Model);
+            Assert.Equal("NormalMap", presets[0].Name);
+            Assert.Equal(CMiX.Shaders.Read.Luma, normalMap.Read.Value);
+            Assert.Equal(2f, normalMap.Strength.Value.Value);
+            Assert.Equal(1f, normalMap.Radius.Value.Value);
+            Assert.Equal(0f, normalMap.Mip.Value.Value);
+            Assert.Equal(1f, normalMap.FlipY.Value.Value);
+
+            var normalGlow = Assert.IsType<NormalMapModel>(presets[1].Model);
+            Assert.Equal("NormalGlow", presets[1].Name);
+            Assert.Equal(CMiX.Shaders.Read.Max, normalGlow.Read.Value);
+            Assert.Equal(1f, normalGlow.Strength.Value.Value);
+            Assert.Equal(1f, normalGlow.Mip.Value.Value);
+            Assert.Equal(1f, normalGlow.Shape.Value.Value);
+            Assert.Equal(7, normalGlow.Levels.Value);
+            Assert.Equal(0f, normalGlow.FlipY.Value.Value);
+        }
+
+        [Fact]
         public void For_AnaglyphModel_GivesOnePresetWithTheRedDepthOfTheOldNodeOnA1080Composition()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(AnaglyphModel));

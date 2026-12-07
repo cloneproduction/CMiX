@@ -69,6 +69,7 @@ namespace CMiX.Core.Presets
                 [typeof(RemoveGrainModel)] = RemoveGrainPresets.All(),
                 [typeof(ConvolutionModel)] = ConvolutionPresets.All(),
                 [typeof(SharpenModel)] = SharpenPresets.All(),
+                [typeof(NormalMapModel)] = NormalMapPresets.All(),
             };
         }
 
