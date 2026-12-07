@@ -25,7 +25,7 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void Constructor_GivesTheLabelsXYZW()
+        public void Constructor_AFreshVector_GivesTheLabelsXYZW()
         {
             var vector = TestServiceProviderFactory.Create().GetRequiredService<ModulatableVector4>();
 
