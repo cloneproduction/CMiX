@@ -769,7 +769,7 @@ The rules that the shared parts keep:
 6. A close gives the focus back to the control that opened the popup.
 7. A pick closes the popup (`PopupClose.RaisePicked`).
 8. The close rules are set per use (`PopupClose.ClosesOnPointerAway`, `PointerAwayDistance`, `ClosesOnClick`).
-   With `ClosesOnClick` false, a click on a button in the popup does not close it, as the Preferences window. A click in a child closes only the child. A pick still closes it.
+   With `ClosesOnClick` false, a click on a button in the popup does not close it, as the preset list of `SelectorPreset`. A click in a child closes only the child. A pick still closes it.
 9. A button opens its menu on the press (`PopupPressDrag`).
 10. An entry that replaces data (`MenuAnchor.ReplacesData`) is never the anchor entry.
 11. A popup stays where it opens. After the first arrange, the offset of the anchor entry is fixed. A scroll, a filter or a collapsed group moves the entries, not the card. A popup `UnderCursor` keeps its position, and a drag of its title changes it.
@@ -1329,16 +1329,19 @@ file, also the `Redis` object.
 
 ### Preferences
 
-Edit > Preferences opens one window in the middle of the main window. It is a `CenterOfWindow` popup, as the About screen.
+Edit > Preferences opens `WindowPreferences`, an OS window that the main window owns, in the middle of the main window.
+It is a window and not a popup, so the user can copy a value from another application while it stays open, as in Blender.
 
 - What goes in Preferences: a setting of the user or of the machine. It is saved in `studio-settings.json` or in its own
   file, never in the `.cmix` project.
 - What stays on the main UI: the data of the project, and the live state of a show (the sync status, Push and Pull).
 - The pages and the state that each binds: Interface (`InterfaceState`), Keymap (`ShortcutTable`), Sync (`SyncSetup`).
   `Preferences` holds these three and the selected `PreferencesPage`. A change applies at once. There is no OK.
-- The rules of the window: the flyout sets `PopupClose.ClosesOnClick` to false, so a button in a page never closes it.
-  The Close button of `DialogPreferences` calls `PopupClose.RaisePicked`. A press outside and Escape close as in any
-  popup. `CenterOfWindow` sets no most width, so the frame keeps its size from `PreferencesWidth` and `PreferencesHeight`.
+- The rules of the window: `MainWindow` shows one `WindowPreferences` on `Preferences.OpenRequested`, or activates the
+  open one. A button in a page never closes it. The close button of its title bar and Escape close it. A drag of the
+  title bar moves it. The page size comes from `PreferencesWidth` and `PreferencesHeight`.
+- The look: the section strip is on `SurfaceWindowBrush`. The class `text` of `TabControlVertical` gives the page
+  `SurfacePanelBrush`. Each page groups its settings in `ExpanderIndented` cards on `SurfaceCardBrush`.
 - The load rule of the Sync page: `SyncSetup.LoadConnectionOnce` loads the saved values at the first show of the page.
   The typed values stay when the window closes. Revert (`LoadConnectionCommand`) loads the saved values again.
 - To add a page: add a value to `PreferencesPage`, add a `TabItem` to `DialogPreferences` in the same order, and show a
