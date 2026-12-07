@@ -1,0 +1,46 @@
+<Window
+    x:Class="CMiX.Studio.Avalonia.Views.Windows.WindowPreferences"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Dialogs="clr-namespace:CMiX.Studio.Avalonia.Views.Dialogs"
+    Title="Preferences"
+    Background="{DynamicResource SurfaceWindowBrush}"
+    CanResize="True"
+    ExtendClientAreaChromeHints="NoChrome"
+    ExtendClientAreaTitleBarHeightHint="-1"
+    ExtendClientAreaToDecorationsHint="True"
+    ShowInTaskbar="False"
+    SizeToContent="WidthAndHeight"
+    WindowStartupLocation="CenterOwner">
+
+    <DockPanel>
+
+        <!-- The title bar has the look of the title bar of MainWindow. A press on it moves the window. -->
+        <Border
+            x:Name="titleBar"
+            Background="{DynamicResource SurfaceWindowBrush}"
+            DockPanel.Dock="Top"
+            PointerPressed="TitleBar_PointerPressed">
+
+            <DockPanel>
+
+                <ui:ButtonIcon
+                    x:Name="closeWindowButton"
+                    Theme="{StaticResource ButtonWindow}"
+                    Click="OnCloseWindowClick"
+                    DockPanel.Dock="Right"
+                    IconKey="Close" />
+
+                <Border Padding="{DynamicResource PaddingControl}" HorizontalAlignment="Left">
+                    <ui:ContentIconName x:Name="titleContent" IconKey="Settings" Text="Preferences" />
+                </Border>
+
+            </DockPanel>
+        </Border>
+
+        <Dialogs:DialogPreferences x:Name="dialog" />
+
+    </DockPanel>
+
+</Window>
