@@ -66,6 +66,8 @@
                   ResetCommand="{Binding SampleMode.ResetCommand}"
                   SelectedItem="{Binding SampleMode.Value}" />
 
+              <Views:SamplerState DataContext="{Binding SamplerState}" />
+
             </StackPanel>
 
           </ui:ExpanderIndented>
