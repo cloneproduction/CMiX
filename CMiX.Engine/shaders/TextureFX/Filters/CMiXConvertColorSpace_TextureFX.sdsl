@@ -5,6 +5,7 @@ shader CMiXConvertColorSpace_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 {
     // 0 Decode reads the input as encoded values and gives linear values. 1 Encode gives encoded values.
     // An encoded result needs a float output texture: an sRGB texture encodes it again.
+    [EnumType("CMiX.Shaders.ConvertColorSpaceMode, CMiX.Shaders")]
     int Mode;
 
     // 0 Gamma uses the pin Gamma. 1 SRgb uses the exact sRGB curve.
@@ -40,9 +41,10 @@ shader CMiXConvertColorSpace_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 
         // A negative channel gives NaN in pow and in the sRGB curve, so it converts as 0.
         float3 c = max(src.rgb, 0);
-        if (Mode == 1) // Encode
-            return float4(EncodeRgb(c, gamma), src.a);
-
-        return float4(DecodeRgb(c, gamma), src.a);
+        switch (Mode)
+        {
+            case 1:  return float4(EncodeRgb(c, gamma), src.a);     // Encode
+            default: return float4(DecodeRgb(c, gamma), src.a);     // Decode
+        }
     }
 };
