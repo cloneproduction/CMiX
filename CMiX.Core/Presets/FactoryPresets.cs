@@ -30,6 +30,7 @@ namespace CMiX.Core.Presets
                 [typeof(SetAlphaModel)] = SetAlphaPresets.All(),
                 [typeof(ShiftRGBModel)] = ShiftRGBPresets.All(),
                 [typeof(LEDPanelModel)] = LEDPanelPresets.All(),
+                [typeof(ShadowModel)] = ShadowPresets.All(),
             };
         }
 

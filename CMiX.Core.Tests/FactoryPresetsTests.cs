@@ -369,6 +369,20 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_ShadowModel_GivesOnePreset()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ShadowModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("DropShadow", preset.Name);
+            var model = Assert.IsType<ShadowModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(1.0f, model.Opacity.Value.Value);
+            Assert.Equal(0.85f, model.Angle.Value.Value);
+            Assert.Equal(32, model.Samples.Value);
+        }
+
+        [Fact]
         public void All_UnPremultiply_DividesTheColorByTheSquareRootOfTheAlpha()
         {
             var unPremultiply = (SetAlphaModel)SetAlphaPresets.All().Single(p => p.Name == "UnPremultiply").Model;
