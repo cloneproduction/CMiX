@@ -100,12 +100,12 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void For_LensModel_GivesFourPresetsWithDistinctNames()
+        public void For_LensModel_GivesThreePresetsWithDistinctNames()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(LensModel));
 
-            Assert.Equal(4, presets.Count);
-            Assert.Equal(4, presets.Select(p => p.Name).Distinct().Count());
+            Assert.Equal(3, presets.Count);
+            Assert.Equal(3, presets.Select(p => p.Name).Distinct().Count());
             foreach (var preset in presets)
                 Assert.Equal(preset.Name, Assert.IsType<LensModel>(preset.Model).PresetName);
         }

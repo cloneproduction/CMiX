@@ -19,10 +19,6 @@ namespace CMiX.Core.Texturing.Filters
             {
                 Magnify = ModulatableVector2Model.Of(1f, 1f), Radius = Of("Radius", 0.5f), Softness = Of("Softness", 0.5f),
             }),
-            Factory("Polar To Cartesian", new LensModel
-            {
-                Polar = Of("Polar", 1f), Radius = Of("Radius", 0.5f),
-            }),
             Factory("Rings", new LensModel
             {
                 Rings = Of("Rings", 0.01f), RingCount = Of("Ring Count", 8f), Softness = Of("Softness", 1f),

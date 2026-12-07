@@ -18,11 +18,9 @@ namespace CMiX.Core.Texturing.Filters
                     ModulatableValue<float> softness,
                     ModulatableValue<float> twirl,
                     ModulatableVector2 magnify,
-                    ModulatableValue<float> polar,
                     ModulatableValue<float> rings,
                     ModulatableValue<float> ringCount,
                     ModulatableValue<float> ringPhase,
-                    ModulatableValue<float> angle,
                     Blend blend,
                     Transform2D transform2D,
                     GenericValue<SampleMode> sampleMode,
@@ -33,7 +31,7 @@ namespace CMiX.Core.Texturing.Filters
             Magnify = magnify;
             Bindables = new List<ModulatableValue<float>>
             {
-                radius, softness, twirl, polar, rings, ringCount, ringPhase, angle,
+                radius, softness, twirl, rings, ringCount, ringPhase,
                 center.X, center.Y, magnify.X, magnify.Y
             };
         }
@@ -43,17 +41,12 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Softness => Bindables[1];
         public ModulatableValue<float> Twirl => Bindables[2];
         public ModulatableVector2 Magnify { get; }
-        public ModulatableValue<float> Polar => Bindables[3];
-        public ModulatableValue<float> Rings => Bindables[4];
-        public ModulatableValue<float> RingCount => Bindables[5];
-        public ModulatableValue<float> RingPhase => Bindables[6];
-        public ModulatableValue<float> Angle => Bindables[7];
+        public ModulatableValue<float> Rings => Bindables[3];
+        public ModulatableValue<float> RingCount => Bindables[4];
+        public ModulatableValue<float> RingPhase => Bindables[5];
 
         [ObservableProperty]
         private bool twirlIsExpanded;
-
-        [ObservableProperty]
-        private bool polarIsExpanded;
 
         [ObservableProperty]
         private bool ringsIsExpanded;
@@ -67,11 +60,9 @@ namespace CMiX.Core.Texturing.Filters
                 Softness = (ModulatableValueModel<float>)Softness.ToModel(),
                 Twirl = (ModulatableValueModel<float>)Twirl.ToModel(),
                 Magnify = (ModulatableVector2Model)Magnify.ToModel(),
-                Polar = (ModulatableValueModel<float>)Polar.ToModel(),
                 Rings = (ModulatableValueModel<float>)Rings.ToModel(),
                 RingCount = (ModulatableValueModel<float>)RingCount.ToModel(),
-                RingPhase = (ModulatableValueModel<float>)RingPhase.ToModel(),
-                Angle = (ModulatableValueModel<float>)Angle.ToModel()
+                RingPhase = (ModulatableValueModel<float>)RingPhase.ToModel()
             };
             PopulateBaseModel(model);
             return model;
@@ -86,11 +77,9 @@ namespace CMiX.Core.Texturing.Filters
             Softness.FromModel(m.Softness);
             Twirl.FromModel(m.Twirl);
             Magnify.FromModel(m.Magnify);
-            Polar.FromModel(m.Polar);
             Rings.FromModel(m.Rings);
             RingCount.FromModel(m.RingCount);
             RingPhase.FromModel(m.RingPhase);
-            Angle.FromModel(m.Angle);
         }
     }
 }

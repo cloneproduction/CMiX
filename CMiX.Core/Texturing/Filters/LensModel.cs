@@ -23,11 +23,9 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValueModel<float> Softness { get; set; } = ModulatableValueModel<float>.Of("Softness", 0.5f);
         public ModulatableValueModel<float> Twirl { get; set; } = ModulatableValueModel<float>.Of("Twirl", 0.0f);
         public ModulatableVector2Model Magnify { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
-        public ModulatableValueModel<float> Polar { get; set; } = ModulatableValueModel<float>.Of("Polar", 0.0f);
         public ModulatableValueModel<float> Rings { get; set; } = ModulatableValueModel<float>.Of("Rings", 0.0f);
         public ModulatableValueModel<float> RingCount { get; set; } = ModulatableValueModel<float>.Of("Ring Count", 8.0f);
         public ModulatableValueModel<float> RingPhase { get; set; } = ModulatableValueModel<float>.Of("Ring Phase", 0.0f);
-        public ModulatableValueModel<float> Angle { get; set; } = ModulatableValueModel<float>.Of("Angle", 0.0f);
         public PrefabManagerModel ModulatorManager { get; set; } = new();
     }
 }

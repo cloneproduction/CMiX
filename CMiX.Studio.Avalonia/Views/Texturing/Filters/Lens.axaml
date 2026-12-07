@@ -56,29 +56,6 @@
 
     <ui:ExpanderIndented
         Background="{DynamicResource SurfaceCardBrush}"
-        Header="Polar"
-        IsExpanded="{Binding PolarIsExpanded}">
-
-      <ui:StackPanelPositioned>
-
-        <Modulation:DragValueModulatable
-            Caption="Polar"
-            DataContext="{Binding Polar}"
-            Maximum="1"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=lens}" />
-
-        <Modulation:DragValueModulatable
-            Caption="Angle"
-            DataContext="{Binding Angle}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=lens}" />
-
-      </ui:StackPanelPositioned>
-
-    </ui:ExpanderIndented>
-
-    <ui:ExpanderIndented
-        Background="{DynamicResource SurfaceCardBrush}"
         Header="Rings"
         IsExpanded="{Binding RingsIsExpanded}">
 
