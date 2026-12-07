@@ -37,6 +37,7 @@ The uber shaders have three layers: the enum package, the bases and the mixins.
 | `TransferCurve` | The transfer curve of Convert Color Space: Gamma (the pin Gamma) or SRgb (the exact sRGB curve). |
 | `MapColor2DMode` | The two values of a pixel that Map Color 2D reads: HueSaturation, HueValue, SaturationValue, Tone and RedBlue. |
 | `SharpenCombine` | How Sharpen combines the detail with the input: Add (src + Amount * detail) or Multiply (src * (1 + Amount * detail)). |
+| `ToneMappingCurve` | The curve of Tone Mapping on the luminance: Reinhard, ReinhardModified, Exponential and Logarithmic. |
 
 ### The bases
 
