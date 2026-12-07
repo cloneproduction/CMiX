@@ -1,0 +1,45 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.Anaglyph"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:Name="anaglyph">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueModulatable
+                Caption="Shift"
+                DataContext="{Binding Shift}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=anaglyph}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Neutral"
+                DataContext="{Binding Neutral}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=anaglyph}" />
+
+            <ui:ComboBoxCaptioned
+                Caption="Depth Read"
+                ItemsSource="{x:Static Views:EnumValues.Read}"
+                ResetCommand="{Binding DepthRead.ResetCommand}"
+                SelectedItem="{Binding DepthRead.Value}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Mip"
+                DataContext="{Binding Mip}"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=anaglyph}" />
+
+        </ui:StackPanelPositioned>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>
