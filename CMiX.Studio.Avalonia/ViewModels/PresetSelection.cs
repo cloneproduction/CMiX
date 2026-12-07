@@ -37,6 +37,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
         // Null when the filter was not applied from a preset.
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(CanRemove))]
+        [NotifyPropertyChangedFor(nameof(CurrentPreset))]
         [NotifyCanExecuteChangedFor(nameof(RemovePresetCommand))]
         private string? presetName;
 
@@ -65,6 +66,9 @@ namespace CMiX.Studio.Avalonia.ViewModels
 
         // A filter can always be saved as a preset.
         public bool CanSave => true;
+
+        // The factory preset or the user preset with the current name. Null when there is none.
+        public Preset? CurrentPreset => string.IsNullOrEmpty(PresetName) ? null : Find(PresetName);
 
         // True when the current preset is a user preset.
         public bool CanRemove => UserPreset() != null;

@@ -123,6 +123,35 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void CurrentPreset_OnANewMosaic_IsTiles()
+        {
+            var screen = Show(typeof(Mosaic));
+
+            Assert.Equal("Tiles", screen.Selector.Selection!.CurrentPreset!.Name);
+        }
+
+        [AvaloniaFact]
+        public void CurrentPreset_AfterAPickOfDots_IsDots()
+        {
+            var screen = Show(typeof(Mosaic));
+
+            Pick(screen, "Dots");
+
+            Assert.Equal("Dots", screen.Selector.Selection!.CurrentPreset!.Name);
+        }
+
+        [AvaloniaFact]
+        public void CurrentPreset_AfterASave_IsTheNewUserPreset()
+        {
+            var screen = Show(typeof(Mosaic));
+
+            TypeSaveName(screen, "Mine");
+            PressEnter(screen);
+
+            Assert.Equal("Mine", screen.Selector.Selection!.CurrentPreset!.Name);
+        }
+
+        [AvaloniaFact]
         public void Selector_OnABlur_IsHidden()
         {
             var screen = Show(typeof(Blur));

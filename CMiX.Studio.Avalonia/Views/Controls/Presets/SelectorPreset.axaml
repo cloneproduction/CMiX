@@ -40,6 +40,7 @@
                 <Button
                     x:Name="removeEntry"
                     Command="{Binding RemovePresetCommand}"
+                    CommandParameter="{Binding CurrentPreset}"
                     Content="Remove preset"
                     Theme="{StaticResource ButtonItem}" />
             </StackPanel>
