@@ -10,13 +10,9 @@ shader CMiXTileParams
     // The default is a placeholder. Set the real value. Texel unit math depends on it.
     float2 CompositionResolution = float2(1, 1);
 
-    // Every tile read uses this sampler. It is a visible pin on the node (Linear Clamp).
-    SamplerState LinearClamp
-    {
-        Filter = MIN_MAG_MIP_LINEAR;
-        AddressU = Clamp;
-        AddressV = Clamp;
-    };
+    // Every tile read uses this sampler, the Sampler pin of the node. Leave it unconnected for Linear Clamp.
+    // A Wrap or a Mirror sampler wraps at the edge of the tile, so it is for one machine, not for a multi machine setup.
+    stage SamplerState Sampler;
 
     // Tile UV to composition UV.
     float2 TileToCompositionUV(float2 tileUV)

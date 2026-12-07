@@ -114,7 +114,7 @@ shader CMiXMotion_TextureFX : CMiXFilterBase, CMiXPolarCoords, CMiXColorSpaceMat
             float falloff = 1 - d * d;
             float w = lerp(1, falloff * falloff, softness);
 
-            sum += Texture0.SampleLevel(LinearClamp, CompositionToTileUV(position), mip) * w;
+            sum += Texture0.SampleLevel(Sampler, CompositionToTileUV(position), mip) * w;
             weights += w;
         }
 

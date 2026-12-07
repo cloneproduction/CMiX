@@ -159,10 +159,10 @@ shader CMiXEdge_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXGradientLook
         // Each channel looks up its own position. The alpha looks up the position of the luma.
         float cycles = Cycles.Compute();
         float phase = Phase.Compute();
-        float red = LookupGradient(Ramp, LinearClamp, p.r, cycles, phase, 0).r;
-        float green = LookupGradient(Ramp, LinearClamp, p.g, cycles, phase, 0).g;
-        float blue = LookupGradient(Ramp, LinearClamp, p.b, cycles, phase, 0).b;
-        float alpha = LookupGradient(Ramp, LinearClamp, pa, cycles, phase, 0).a;
+        float red = LookupGradient(Ramp, Sampler, p.r, cycles, phase, 0).r;
+        float green = LookupGradient(Ramp, Sampler, p.g, cycles, phase, 0).g;
+        float blue = LookupGradient(Ramp, Sampler, p.b, cycles, phase, 0).b;
+        float alpha = LookupGradient(Ramp, Sampler, pa, cycles, phase, 0).a;
         return float4(red, green, blue, alpha * src.a);
     }
 };

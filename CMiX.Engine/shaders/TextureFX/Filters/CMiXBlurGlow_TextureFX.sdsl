@@ -44,7 +44,7 @@ shader CMiXBlurGlow_TextureFX : CMiXFilterBase
             if (w <= 0)
                 break;
 
-            sum += Texture0.SampleLevel(LinearClamp, uv, level) * w;
+            sum += Texture0.SampleLevel(Sampler, uv, level) * w;
             weights += w;
         }
 

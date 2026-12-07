@@ -40,7 +40,7 @@ shader CMiXSharpen_TextureFX : CMiXFilterBase
                 break;
 
             float weight = exp2(-i * shape);
-            float3 blurred = Texture0.SampleLevel(LinearClamp, uv, i + 1 + radius).rgb;
+            float3 blurred = Texture0.SampleLevel(Sampler, uv, i + 1 + radius).rgb;
             detail += weight * (center - blurred);
             weightSum += weight;
         }

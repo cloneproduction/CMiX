@@ -79,7 +79,7 @@ shader CMiXSpread_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXTurn
             float2 scatter = sqrt(TapHash(i, 1)) * float2(scatterCos, scatterSin);
 
             float2 offset = width * lerp(even, scatter, jitter);
-            float4 tap = Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + HeightsToUV(offset)), mip);
+            float4 tap = Texture0.SampleLevel(Sampler, CompositionToTileUV(cuv + HeightsToUV(offset)), mip);
 
             // The fold starts at the first copy, so the first copy enters as it is in every mode.
             if (i == 0)

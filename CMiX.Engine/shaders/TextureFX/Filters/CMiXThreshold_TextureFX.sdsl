@@ -37,13 +37,13 @@ shader CMiXThreshold_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXBandSelect, 
         float4 c = src;
         float blur = Blur.Compute();
         if (blur > 0)
-            c = Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv), blur);
+            c = Texture0.SampleLevel(Sampler, CompositionToTileUV(cuv), blur);
 
         float m = Band(ReadValue(c, Read), Low.Compute(), High.Compute(), Softness.Compute());
         m = lerp(m, 1 - m, Invert.Compute());
 
         // The alpha of the result is the alpha of the strip color times the alpha of the input, so a key preset uses a strip with its matte in the alpha.
-        float4 color = LookupGradient(Ramp, LinearClamp, m, Cycles.Compute(), Phase.Compute(), 0);
+        float4 color = LookupGradient(Ramp, Sampler, m, Cycles.Compute(), Phase.Compute(), 0);
         return float4(color.rgb, color.a * src.a);
     }
 };

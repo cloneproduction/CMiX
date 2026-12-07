@@ -71,7 +71,7 @@ shader CMiXBlurNoise_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXColorSpaceMa
             float2 dir = FlowDirection(position * Aspect(), time, size);
             float t = (float(i) + 0.5) / float(samples);
             float w = 4 * t * (1 - t);
-            float4 c = Texture0.SampleLevel(LinearClamp, CompositionToTileUV(position), 0);
+            float4 c = Texture0.SampleLevel(Sampler, CompositionToTileUV(position), 0);
 
             // A tint lerps on encoded values.
             float f = 0.5 - 0.5 * 0.70710678 * (dir.y - dir.x);

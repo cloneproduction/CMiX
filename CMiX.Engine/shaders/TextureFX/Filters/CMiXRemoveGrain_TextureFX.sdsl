@@ -54,7 +54,7 @@ shader CMiXRemoveGrain_TextureFX : CMiXFilterBase
 
         float flatness = saturate(1 - pow(max(sharp * SharpEdges.Compute(), 0), 0.05));
         float level = lerp(edgeMip, flatMip, pow(flatness, max(Falloff.Compute(), 1e-3)));
-        float4 c = Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv), level);
+        float4 c = Texture0.SampleLevel(Sampler, CompositionToTileUV(cuv), level);
         return float4(c.rgb, src.a);
     }
 };

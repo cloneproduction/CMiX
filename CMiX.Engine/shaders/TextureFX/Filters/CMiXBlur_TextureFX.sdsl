@@ -57,8 +57,8 @@ shader CMiXBlur_TextureFX : CMiXFilterBase, CMiXKernelReduce
         float softness = saturate(Softness.Compute());
         switch (ReduceBy)
         {
-            case 1:  return ReducePixel(Texture0, LinearClamp, cuv, radius, samples, reduce, mip, softness, Read);   // Pixel
-            default: return ReduceKernel(Texture0, LinearClamp, cuv, radius, samples, reduce, mip, softness);        // Channel
+            case 1:  return ReducePixel(Texture0, Sampler, cuv, radius, samples, reduce, mip, softness, Read);   // Pixel
+            default: return ReduceKernel(Texture0, Sampler, cuv, radius, samples, reduce, mip, softness);        // Channel
         }
     }
 };

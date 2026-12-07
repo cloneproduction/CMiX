@@ -45,10 +45,10 @@ shader CMiXGradientMap_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXGradientLo
         float4 c = src;
         float blur = Blur.Compute();
         if (blur > 0)
-            c = Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv), blur);
+            c = Texture0.SampleLevel(Sampler, CompositionToTileUV(cuv), blur);
 
         float t = MapRange(ReadValue(c, Read), Low.Compute(), High.Compute());
-        float4 color = LookupGradient(Ramp, LinearClamp, t, Cycles.Compute(), Phase.Compute(), Soften.Compute());
+        float4 color = LookupGradient(Ramp, Sampler, t, Cycles.Compute(), Phase.Compute(), Soften.Compute());
         return float4(color.rgb, color.a * src.a);
     }
 };

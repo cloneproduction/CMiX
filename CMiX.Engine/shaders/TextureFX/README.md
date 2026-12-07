@@ -38,10 +38,12 @@ The bases are in `Common`. A file inherits one base and writes `Core`.
 * `CMiXTurn` holds the turns: `Turn(v, cycles)` and `AngleToDirection(cycles)`, counterclockwise with y up.
 * `IsConnected(t)` of `CMiXTileParams` and `SampleInSpace(t, space, cuv, mip)` of the filter base read an optional second texture.
 * `Tap(cuv, offset, mip)` of the filter base reads the input at an offset in composition texels.
+* Every tile read uses `Sampler` of `CMiXTileParams`, the Sampler pin of the node. Unconnected it is Linear Clamp. A Wrap or
+  a Mirror sampler wraps at the edge of the tile, so it is for one machine, not for a multi machine setup.
 
 | Base | Pins | Core | Notes |
 |---|---|---|---|
-| `CMiXFilterBase` | Input, Transform, SampleMode, BlendMode, ComputeAlpha, Mix | `Core(cuv, src)` | The core color composites at full coverage. The alpha of the result is the alpha of the core. y points up. A unit is one composition height. |
+| `CMiXFilterBase` | Input, Sampler, Transform, SampleMode, BlendMode, ComputeAlpha, Mix | `Core(cuv, src)` | The core color composites at full coverage. The alpha of the result is the alpha of the core. y points up. A unit is one composition height. |
 | `CMiXSourceBase` | Transform. No Input, no Mix, no Blend. | `Core(cuv)` | A file carries `[TextureSource]`. A pattern over a picture is a Blend node after the source. |
 | `CMiXMixerBase` | The pins of the filter base, Input B and Fader | `CoreMix` | Input B must be the same tile. B follows SampleMode, as A does. |
 

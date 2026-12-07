@@ -48,7 +48,7 @@ shader CMiXMapColor2D_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 
         float2 uv = lerp(Start.Compute(), End.Compute(), Place(ToPerceptual(src.rgb)));
         float lod = saturate(Soften.Compute()) * (float(max(levels, 1)) - 1);
-        float4 color = Map.SampleLevel(LinearClamp, uv, lod);
+        float4 color = Map.SampleLevel(Sampler, uv, lod);
         return float4(color.rgb, color.a * src.a);
     }
 };

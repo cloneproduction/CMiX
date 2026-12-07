@@ -31,7 +31,7 @@ shader CMiXAngularFlow_TextureFX : CMiXMixerBase, CMiXLatticeCells, CMiXColorSpa
 
         LatticeHit hit = Cell(cuv * CompositionResolution, CompositionResolution, max(Size.Compute(), 1), 0, 1, 0);
         float2 uv = CompositionToTileUV(hit.Center / CompositionResolution);
-        float2 v = ToPerceptual(Map.SampleLevel(LinearClamp, uv, 0).rgb).rg - Neutral.Compute();
+        float2 v = ToPerceptual(Map.SampleLevel(Sampler, uv, 0).rgb).rg - Neutral.Compute();
         return sign(v) * float2(1, -1);
     }
 
