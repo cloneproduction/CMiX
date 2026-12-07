@@ -4,6 +4,7 @@
 shader CMiXColorWaveShaper_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 {
     // 0 Linear, 1 Inverse, 2 Triangle, 3 Sine, 4 Square, 5 Sawtooth. The cases of Shape say what each curve gives.
+    [EnumType("CMiX.Shaders.WaveShaperCurve, CMiX.Shaders")]
     int Curve;
 
     // The number of waves from 0 to 1, per channel: red, green, blue and alpha.
