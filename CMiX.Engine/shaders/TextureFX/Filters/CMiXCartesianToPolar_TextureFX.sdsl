@@ -58,11 +58,11 @@ shader CMiXCartesianToPolar_TextureFX : CMiXFilterBase
         distance = lerp(distance, distance * distance / sqrt(2.0), Lens.Compute());
         around += (1 - smoothstep(-1, 1, distance)) * Twirl.Compute();
 
-        // The input repeats around the circle in the position math, so the read never wraps a tile. Past Radius the
-        // read clamps at the bottom row. A Wrap sampler on the Tile Sampler pin repeats the input outward, on one machine.
+        // The input repeats around the circle in the position math, so the seam is closed with every sampler. Past
+        // Radius the Tile Sampler pin decides: Linear Clamp stretches the bottom row, Wrap or Mirror repeats the input
+        // outward, on one machine.
         float2 position = lerp(cuv, float2(around, distance) + Phase.Compute(), amount);
         position.x = frac(position.x);
-        position.y = saturate(position.y);
 
         return SampleComposition(Texture0, position);
     }
