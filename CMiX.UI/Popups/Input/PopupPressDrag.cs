@@ -135,12 +135,32 @@ namespace CMiX.UI.Popups.Input
 
         private static void OnReleased(TopLevel root, PointerReleasedEventArgs e) => PressOf(root)?.OnReleased(root, e);
 
-        // An entry has IsEntry. A text box of the popup and a disabled entry are no entry.
+        // A control with this class at the end of an entry runs on its own. A release on it picks no entry.
+        public const string TrailingClass = "trailing";
+
+        private static bool IsTrailing(Visual visual) => visual is Control control && control.Classes.Contains(TrailingClass);
+
+        // True when the visual is in a trailing control of the entry.
+        public static bool IsInTrailing(Visual visual, Visual entry)
+        {
+            foreach (var ancestor in visual.GetSelfAndVisualAncestors())
+            {
+                if (ancestor == entry)
+                    return false;
+
+                if (IsTrailing(ancestor))
+                    return true;
+            }
+
+            return false;
+        }
+
+        // An entry has IsEntry. A text box of the popup, a trailing control and a disabled entry are no entry.
         private static Control? EntryOf(Visual hit, Control popupContent)
         {
             foreach (var visual in hit.GetSelfAndVisualAncestors())
             {
-                if (visual is TextBox)
+                if (visual is TextBox || IsTrailing(visual))
                     return null;
 
                 if (visual is Control entry && GetIsEntry(entry))

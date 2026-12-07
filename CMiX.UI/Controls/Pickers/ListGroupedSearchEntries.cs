@@ -9,6 +9,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Popups.Input;
 using CMiX.UI.Themes;
 
 namespace CMiX.UI.Controls.Pickers
@@ -17,7 +18,8 @@ namespace CMiX.UI.Controls.Pickers
     internal sealed class ListGroupedSearchEntries
     {
         // The tokens of the entries.
-        private sealed record EntryLook(ControlTheme? Theme, double IconSpacing, double IconSize, double ItemIndent)
+        // An entry with a trailing control ends SpacingIcons after it.
+        private sealed record EntryLook(ControlTheme? Theme, double IconSpacing, double IconSize, double ItemIndent, Thickness TrailingPadding)
         {
             // The text of an item starts under the text of its header: after the chevron and its gap, or a step in when there is no chevron.
             public static EntryLook Read(ListGroupedSearch list)
@@ -28,11 +30,15 @@ namespace CMiX.UI.Controls.Pickers
                 if (list.Collapsible)
                     itemIndent = iconSize + iconSpacing;
 
+                var padding = ThemeResource.Get(list, "PaddingControl", new Thickness(8, 0));
+                var iconsSpacing = ThemeResource.Get(list, "SpacingIcons", 4.0);
+
                 return new EntryLook(
                     ThemeResource.Find<ControlTheme>(list, "ContentControlEntry"),
                     iconSpacing,
                     iconSize,
-                    itemIndent);
+                    itemIndent,
+                    new Thickness(padding.Left, padding.Top, iconsSpacing, padding.Bottom));
             }
         }
 
@@ -131,17 +137,27 @@ namespace CMiX.UI.Controls.Pickers
 
         private ContentControl EntryOfItemIndented(PickerItem item, double indent)
         {
-            var panel = new DockPanel { Margin = new Thickness(indent, 0, 0, 0) };
+            var panel = new DockPanel { Margin = new Thickness(indent, 0, 0, 0), HorizontalSpacing = look.IconSpacing };
+            var trailing = list.TrailingContent?.Invoke(item);
+            if (trailing != null)
+            {
+                DockPanel.SetDock(trailing, Dock.Right);
+                trailing.Classes.Add(PopupPressDrag.TrailingClass);
+                panel.Children.Add(trailing);
+            }
+
             panel.Children.Add(new TextBlock { Text = item.Text, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
 
             var entry = Entry(panel);
+            if (trailing != null)
+                entry.Padding = look.TrailingPadding;
             if (!item.IsEnabled)
                 entry.Classes.Add("disabled");
 
             return entry;
         }
 
-        // An entry has the look of Entry. The classes entry, header, highlighted, disabled and dimmed are for the styles of this list.
+        // An entry has the look of Entry. The classes entry, header, highlighted, disabled and dimmed are for the styles of this list. A trailing control has the class trailing.
         private ContentControl Entry(Control content)
         {
             var entry = new ContentControl { Content = content };

@@ -131,6 +131,19 @@ namespace CMiX.UI.Controls.Pickers
         // The key of the category icon of a header, from the Kind of the group. A header shows no icon when it gives null.
         public Func<object?, string?>? KindIconKey { get; set; }
 
+        private Func<PickerItem, Control?>? trailingContent;
+
+        // Gives the control at the end of each entry, one per item, or null for no control. It shows while the pointer is over the entry.
+        public Func<PickerItem, Control?>? TrailingContent
+        {
+            get => trailingContent;
+            set
+            {
+                trailingContent = value;
+                RebuildIfAttached();
+            }
+        }
+
         public event EventHandler<PickerPickedEventArgs>? Picked;
 
         // The user asked to leave the list: Escape or Left with an empty field.
@@ -345,6 +358,9 @@ namespace CMiX.UI.Controls.Pickers
             };
             entry.Visual.PointerReleased += (_, e) =>
             {
+                if (e.Source is Visual source && PopupPressDrag.IsInTrailing(source, entry.Visual))
+                    return;
+
                 if (e.InitialPressMouseButton == MouseButton.Left && TryActivateEntry(entry))
                     e.Handled = true;
             };

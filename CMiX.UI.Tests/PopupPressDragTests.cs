@@ -268,6 +268,43 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void TogglePopup_PressDragReleaseOnATrailingControl_RunsNothingAndKeepsThePopupOpen()
+        {
+            var entryRuns = 0;
+            var trailingRuns = 0;
+            var trailing = new Button { Content = "-", Command = new RelayCommand(() => trailingRuns++) };
+            trailing.Classes.Add(PopupPressDrag.TrailingClass);
+            DockPanel.SetDock(trailing, Dock.Right);
+            var entry = new Button
+            {
+                Command = new RelayCommand(() => entryRuns++),
+                Theme = Tokens.Theme("ButtonItem"),
+                Content = new DockPanel { Children = { trailing, new TextBlock { Text = "Run" } } },
+            };
+            var toggle = new ToggleButton { Width = 100, Height = 24, Content = "Add" };
+            var popup = new Popup { Placement = PlacementMode.Bottom, Child = new StackPanel { Width = 200, Children = { entry } } };
+            TogglePopup.SetToggle(popup, toggle);
+            var window = TestWindow.Show(new Panel { Children = { toggle, popup } }, 400, 300);
+            var start = Center(window, toggle);
+
+            window.MouseMove(start);
+            window.MouseDown(start, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            TestWindow.Render();
+            Assert.True(popup.IsOpen);
+
+            var target = Center(window, trailing);
+            Drag(window, target);
+            Assert.DoesNotContain("highlighted", entry.Classes);
+            window.MouseUp(target, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(0, entryRuns);
+            Assert.Equal(0, trailingRuns);
+            Assert.True(popup.IsOpen);
+        }
+
+        [AvaloniaFact]
         public void ContextMenu_RightPressDragRelease_RunsTheEntryOnce()
         {
             var runs = 0;

@@ -4,15 +4,18 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
 using CMiX.UI.Tests.Support;
+using CommunityToolkit.Mvvm.Input;
 using Xunit;
 
 namespace CMiX.UI.Tests
@@ -840,6 +843,106 @@ namespace CMiX.UI.Tests
 
             Assert.True(list.Card.IsOpen);
             Assert.Equal("Filter", list.Card.Group!.Header);
+        }
+
+        // Each entry but Light gets a button at its end. A click on the button adds the text of its entry to runs.
+        private static (Window Window, ListGroupedSearch List, List<PickerPickedEventArgs> Picks) ShowWithTrailing(List<string> runs)
+        {
+            var list = NewList();
+            list.Groups = new[] { Group(string.Empty, Content, "content") };
+            list.TrailingContent = item =>
+            {
+                if (item.Text == "Light")
+                    return null;
+
+                return new ButtonIcon { IconKey = "Remove", Command = new RelayCommand(() => runs.Add(item.Text)) };
+            };
+            return Show(list);
+        }
+
+        private static ButtonIcon? TrailingOf(ListGroupedSearch list, string text) =>
+            list.EntryVisuals[Array.IndexOf(Content, text)].GetLogicalDescendants().OfType<ButtonIcon>().SingleOrDefault();
+
+        private static void Hover(Window window, Control entry)
+        {
+            PointerInput.Move(window, entry.TranslatePoint(new Point(10, 10), window)!.Value);
+            TestWindow.Render();
+        }
+
+        [AvaloniaFact]
+        public void TrailingContent_Set_EachEntryHoldsItsControlWithTheClassTrailing()
+        {
+            var (_, list, _) = ShowWithTrailing(new List<string>());
+
+            var trailing = TrailingOf(list, "Text");
+
+            Assert.NotNull(trailing);
+            Assert.Contains("trailing", trailing!.Classes);
+        }
+
+        [AvaloniaFact]
+        public void TrailingContent_GivesNull_TheEntryHoldsNoControl()
+        {
+            var (_, list, _) = ShowWithTrailing(new List<string>());
+
+            Assert.Null(TrailingOf(list, "Light"));
+        }
+
+        [AvaloniaFact]
+        public void Click_TheTrailingControl_RunsItsCommandAndPicksNothing()
+        {
+            var runs = new List<string>();
+            var (window, list, picks) = ShowWithTrailing(runs);
+            var index = Array.IndexOf(Content, "Text");
+            Hover(window, list.EntryVisuals[index]);
+            Assert.Equal(index, list.HighlightedIndex);
+
+            PointerInput.Click(window, TrailingOf(list, "Text")!, MouseButton.Left);
+
+            Assert.Equal(new[] { "Text" }, runs);
+            Assert.Empty(picks);
+            Assert.Equal(index, list.HighlightedIndex);
+        }
+
+        [AvaloniaFact]
+        public void Click_TheTextOfAnEntryWithATrailingControl_PicksTheEntry()
+        {
+            var runs = new List<string>();
+            var (window, list, picks) = ShowWithTrailing(runs);
+
+            Click(window, list.EntryVisuals[Array.IndexOf(Content, "Text")].GetLogicalDescendants().OfType<TextBlock>().Single());
+
+            Assert.Equal("Text", Assert.Single(picks).Item.Text);
+            Assert.Empty(runs);
+        }
+
+        [AvaloniaFact]
+        public void Release_OnTheTrailingControlAfterAPressElsewhere_PicksNothingAndRunsNothing()
+        {
+            var runs = new List<string>();
+            var (window, list, picks) = ShowWithTrailing(runs);
+            var entry = list.EntryVisuals[Array.IndexOf(Content, "Text")];
+
+            PointerInput.Press(window, list.EntryVisuals[0], MouseButton.Left);
+            Hover(window, entry);
+            PointerInput.Release(window, TrailingOf(list, "Text")!, MouseButton.Left);
+
+            Assert.Empty(picks);
+            Assert.Empty(runs);
+        }
+
+        [AvaloniaFact]
+        public void Highlight_AnEntryWithNoPointer_HidesItsTrailingControlUntilThePointerIsOverIt()
+        {
+            var (window, list, _) = ShowWithTrailing(new List<string>());
+            var index = Array.IndexOf(Content, "Text");
+
+            Press(list, Key.Down, index);
+            Assert.Equal(index, list.HighlightedIndex);
+            Assert.False(TrailingOf(list, "Text")!.IsVisible);
+
+            Hover(window, list.EntryVisuals[index]);
+            Assert.True(TrailingOf(list, "Text")!.IsVisible);
         }
     }
 }

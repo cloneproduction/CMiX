@@ -22,6 +22,16 @@
         <Style Selector="ContentControl.entry.header TextBlock, ContentControl.entry.header ui|AppIcon">
             <Setter Property="TextElement.Foreground" Value="{DynamicResource TextQuietBrush}" />
         </Style>
+        <!-- The control at the end of an entry is a box of ControlHeightXS. It shows only while the pointer is over its entry, not on the highlight. -->
+        <Style Selector="ContentControl.entry :is(Control).trailing">
+            <Setter Property="Width" Value="{DynamicResource ControlHeightXS}" />
+            <Setter Property="Height" Value="{DynamicResource ControlHeightXS}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="ContentControl.entry:pointerover :is(Control).trailing">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
     </UserControl.Styles>
 
     <!-- The search field, then the groups. The entries scroll when there are more than VisibleEntries. A hidden field takes its gap with it.
