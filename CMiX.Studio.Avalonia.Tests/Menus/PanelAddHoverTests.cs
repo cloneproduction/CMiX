@@ -21,7 +21,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         private static readonly TimeSpan WaitLimit = TimeSpan.FromSeconds(5);
 
         private readonly Window window;
-        private readonly PanelAdd panel = new();
+        private readonly PanelAdd panel;
         private readonly PanelAddHover hover;
 
         public PanelAddHoverTests()
@@ -37,6 +37,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             window = new Window { Content = new Panel { Children = { item } }, Width = 900, Height = 600 };
             window.Show();
             Dispatcher.UIThread.RunJobs();
+            panel = PanelAdd.Of(item)!;
             hover = new PanelAddHover(panel, item, Delay, () => hover!.Open(scene.Tree.GetAddGroups(scene.LayerNode)));
         }
 

@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -22,20 +23,25 @@ using CMiX.UI.Popups.Placement;
 namespace CMiX.Studio.Avalonia.Views.Menus
 {
     // Beside an entry, the search field lines up with the entry, so the pointer moves only a little.
+    // One panel serves a window: Of gives it from any control of the window.
     public sealed class PanelAdd
     {
         // The title of the panel in the tree.
         public const string Title = "Add";
+
+        // The one panel of a window, on the window.
+        private static readonly AttachedProperty<PanelAdd?> PanelProperty =
+            AvaloniaProperty.RegisterAttached<TopLevel, PanelAdd?>("Panel", typeof(PanelAdd));
 
         private readonly Flyout flyout = new() { ShowMode = FlyoutShowMode.Standard };
         private PopupAnchoring? anchoring;
         private readonly PopupCard card = new() { Classes = { "entries" } };
         private readonly ListGroupedSearch list = new() { Collapsible = false, GroupsOpenBeside = true };
 
-        // The Id of the add that the user picked last. A tree has one panel, so the panel keeps it for that tree, for the session.
+        // The Id of the add that the user picked last. A window has one panel, so every opener of the window shares it, for the session.
         private string? lastPickedId;
 
-        public PanelAdd()
+        private PanelAdd()
         {
             card.Content = list;
             flyout.Content = card;
@@ -45,6 +51,25 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             list.Picked += OnPicked;
             list.Cancelled += (_, _) => Close();
             list.AttachedToVisualTree += (_, _) => MarkAnchor();
+        }
+
+        // The panel of the window of a control. It is made on the first use. Null when the control is not in a window.
+        // A control in a popup gives the panel of the window that opened the popup.
+        public static PanelAdd? Of(Control control)
+        {
+            var topLevel = TopLevel.GetTopLevel(control);
+            while (topLevel is PopupRoot { ParentTopLevel: { } parent })
+                topLevel = parent;
+
+            if (topLevel is not { } window)
+                return null;
+
+            if (window.GetValue(PanelProperty) is { } panel)
+                return panel;
+
+            panel = new PanelAdd();
+            window.SetValue(PanelProperty, panel);
+            return panel;
         }
 
         public bool IsOpen => flyout.IsOpen;
@@ -63,6 +88,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
         // For the tests.
         internal PopupAnchoring? Anchoring => anchoring;
+        internal Control? Target => flyout.Target;
         internal ListGroupedSearch List => list;
         internal PopupCard Card => card;
         internal string? ShownTitle => PopupTitle.GetText(card);

@@ -10,7 +10,7 @@ using CMiX.UI.Popups.Placement;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // The one Add panel of the tree. Open puts it beside the cursor entry.
+    // The Add panel of the window beside the cursor entry of the tree.
     internal sealed class TreeAddBeside : TreeBehavior
     {
         private ProjectTree? tree;

@@ -58,7 +58,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             var window = new Window { Content = new Panel { Children = { anchor } }, Width = width, Height = 600 };
             window.Show();
             Dispatcher.UIThread.RunJobs();
-            var setup = new Shown(window, anchor, new PanelAdd(), scene);
+            var setup = new Shown(window, anchor, PanelAdd.Of(anchor)!, scene);
             shown.Add(setup);
             return setup;
         }
@@ -98,6 +98,25 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         {
             var search = setup.Panel.List.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "PART_Search");
             return new Rect(search.TranslatePoint(default, setup.Window)!.Value, search.Bounds.Size);
+        }
+
+        [AvaloniaFact]
+        public void Of_TwoControlsOfOneWindow_GiveTheSamePanel()
+        {
+            var setup = Show();
+            var other = new Button();
+            ((Panel)setup.Window.Content!).Children.Add(other);
+
+            Assert.Same(setup.Panel, PanelAdd.Of(other));
+        }
+
+        [AvaloniaFact]
+        public void Of_TwoWindows_GiveTwoPanels()
+        {
+            var first = Show();
+            var second = Show();
+
+            Assert.NotSame(first.Panel, second.Panel);
         }
 
         [AvaloniaFact]

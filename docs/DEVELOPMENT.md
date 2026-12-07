@@ -803,7 +803,7 @@ A view sets `ToolTip.Tip` and nothing else. `ToolTipDefaults` gives the control 
 
 ### The Add panel
 
-The Add panel adds something under a node of the tree. One `PanelAdd` serves each place that opens it. It is in the Studio, and it uses the list `ListGroupedSearch` of CMiX.UI.
+The Add panel adds something under a node of the tree. One `PanelAdd` serves a window: every place that opens it finds it with `PanelAdd.Of(control)`, and the entry picked last is shared. It is in the Studio, and it uses the list `ListGroupedSearch` of CMiX.UI.
 
 One panel adds things under an entry. It has a search field, then the same groups for every entry, in this order: Composable (Composition and Layer), Content, Texture, Filter and Modifier. Each group is a submenu that opens beside its row, as in Blender. An entry that the target cannot take shows greyed, and a group with no entry to take shows dimmed. A layer takes content (entities, fullscreen quads, text, cameras and lights), filters and modifiers. An entity takes textures and modifiers. A group of entries takes only its own kind. A group row shows the icon of its kind in the color of its text: in a menu, an icon has no color. A group does not show a number. A search shows the matching entries of every group in one list. A long list has a scroll bar. The menu of an entry shows Add, Duplicate, Rename, the moves and Remove with an icon each. An entry that cannot do one of them shows it greyed, and a group entry shows all of them greyed.
 

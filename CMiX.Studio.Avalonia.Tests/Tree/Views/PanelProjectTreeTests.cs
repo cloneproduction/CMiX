@@ -134,7 +134,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         [AvaloniaTheory]
         [InlineData(0)]
         [InlineData(1)]
-        public void AddRequested_TwoViews_OpensTheAddPanelOfTheActiveViewOnly(int active)
+        public void AddRequested_TwoViews_OpensTheOnePanelOfTheWindowOnTheActiveView(int active)
         {
             var scene = CreateScene();
             var (first, second) = Show(scene);
@@ -143,9 +143,11 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             scene.Tree.AddAtTargetCommand.Execute(null);
             TreeTestScreen.Settle(window!);
 
-            Assert.True(Pick(first, second, active).MenuAddPanel.IsOpen);
-            Assert.False(Pick(first, second, 1 - active).MenuAddPanel.IsOpen);
-            Pick(first, second, active).MenuAddPanel.Close();
+            var panel = Pick(first, second, active).MenuAddPanel;
+            Assert.Same(panel, Pick(first, second, 1 - active).MenuAddPanel);
+            Assert.True(panel.IsOpen);
+            Assert.Same(Pick(first, second, active).Scroller, panel.Target);
+            panel.Close();
         }
 
         [AvaloniaTheory]

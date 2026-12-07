@@ -28,8 +28,9 @@ namespace CMiX.Studio.Avalonia.Views
             Lifetime = new TreeViewLifetime();
             State = new TreeViewState();
             Focus = new TreeFocus(owner);
-            PanelAdd = new PanelAdd();
         }
+
+        private PanelAdd? panelAdd;
 
         public PanelProjectTree Owner { get; }
 
@@ -49,7 +50,8 @@ namespace CMiX.Studio.Avalonia.Views
 
         public TreeFocus Focus { get; }
 
-        public PanelAdd PanelAdd { get; }
+        // The one Add panel of the window. The context keeps the panel it found first, so a behavior unwatches the panel it watched.
+        public PanelAdd PanelAdd => panelAdd ??= PanelAdd.Of(Owner) ?? throw new InvalidOperationException("The tree is not in a window.");
 
         public TreeInputOwner InputOwner { get; set; }
 
