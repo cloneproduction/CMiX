@@ -948,6 +948,33 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_MotionModel_GivesFivePresetsWithTheTapsOfTheOldNodesOnA1080Composition()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(MotionModel));
+
+            Assert.Equal(5, presets.Count);
+            Assert.Equal(5, presets.Select(p => p.Name).Distinct().Count());
+            foreach (var preset in presets)
+                Assert.Equal(preset.Name, Assert.IsType<MotionModel>(preset.Model).PresetName);
+
+            var directional = Assert.IsType<MotionModel>(presets[0].Model);
+            Assert.Equal("BlurDirectional", presets[0].Name);
+            Assert.Equal(new MotionModel().Length.Value.Value, directional.Length.Value.Value);
+            Assert.Equal(0.21875f, directional.Spread.Value.Value);
+
+            var radial = Assert.IsType<MotionModel>(presets[1].Model);
+            Assert.Equal(0f, radial.Length.Value.Value);
+            Assert.Equal(-0.69f, radial.Zoom.Value.Value);
+            Assert.Equal(0.71875f, radial.Spread.Value.Value);
+
+            var glow = Assert.IsType<MotionModel>(presets[4].Model);
+            Assert.Equal(32, glow.Samples.Value);
+            Assert.Equal(0.35f, glow.Zoom.Value.Value);
+            Assert.True(glow.Blend.IsEnabled.Value);
+            Assert.Equal(CMiX.Shaders.BlendMode.Add, glow.Blend.BlendMode.Value);
+        }
+
+        [Fact]
         public void For_AnaglyphModel_GivesOnePresetWithTheRedDepthOfTheOldNodeOnA1080Composition()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(AnaglyphModel));
