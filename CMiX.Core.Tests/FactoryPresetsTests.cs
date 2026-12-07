@@ -574,6 +574,26 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_LomographModel_GivesOnePresetWithTheValuesOfTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(LomographModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Lomograph", preset.Name);
+            var model = Assert.IsType<LomographModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(CMiX.Shaders.LomographKind.Shape1, model.Kind.Value);
+            Assert.Equal(1f, model.Effect.Value.Value);
+            Assert.Equal(0.6f, model.Color.Value.Value);
+            Assert.Equal(0.5f, model.Contrast.Value.Value);
+            Assert.Equal(0.5f, model.Level.Value.Value);
+            Assert.Equal(0.1f, model.VignetteStart.Value.Value);
+            Assert.Equal(0.25f, model.VignetteAmount.Value.Value);
+            Assert.Equal(0.1f, model.VignetteDodge.Value.Value);
+            Assert.Equal(4, model.Iterations.Value);
+        }
+
+        [Fact]
         public void All_UnPremultiply_DividesTheColorByTheSquareRootOfTheAlpha()
         {
             var unPremultiply = (SetAlphaModel)SetAlphaPresets.All().Single(p => p.Name == "UnPremultiply").Model;
