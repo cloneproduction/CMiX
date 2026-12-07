@@ -6,11 +6,12 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Stylize)]
-    public class LEDPanel : TextureFilterBase
+    public partial class LEDPanel : TextureFilterBase
     {
         public LEDPanel(PrefabService prefabService,
                         ModulatableValue<float> size,
@@ -31,6 +32,9 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Stagger => Bindables[1];
         public ModulatableValue<float> MaskBorder => Bindables[2];
         public ModulatableValue<float> MaskIntensity => Bindables[3];
+
+        [ObservableProperty]
+        private bool maskIsExpanded;
 
         public override IControlModel ToModel()
         {

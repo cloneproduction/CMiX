@@ -5,9 +5,13 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
     x:Name="ledPanel">
 
-    <ui:StackPanelPositioned>
+    <ui:StackPanelSections>
+
+      <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
             Caption="Size"
@@ -21,18 +25,31 @@
             Minimum="0"
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=ledPanel}" />
 
-        <Modulation:DragValueModulatable
-            Caption="Mask Border"
-            DataContext="{Binding MaskBorder}"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=ledPanel}" />
+      </ui:StackPanelPositioned>
 
-        <Modulation:DragValueModulatable
-            Caption="Mask Intensity"
-            DataContext="{Binding MaskIntensity}"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=ledPanel}" />
+      <ui:ExpanderIndented
+          Background="{DynamicResource SurfaceCardBrush}"
+          Header="Mask"
+          IsExpanded="{Binding MaskIsExpanded}">
 
-    </ui:StackPanelPositioned>
+        <ui:StackPanelPositioned>
+
+          <Modulation:DragValueModulatable
+              Caption="Border"
+              DataContext="{Binding MaskBorder}"
+              Minimum="0"
+              ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=ledPanel}" />
+
+          <Modulation:DragValueModulatable
+              Caption="Intensity"
+              DataContext="{Binding MaskIntensity}"
+              Minimum="0"
+              ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=ledPanel}" />
+
+        </ui:StackPanelPositioned>
+
+      </ui:ExpanderIndented>
+
+    </ui:StackPanelSections>
 
 </Panels:PanelFilter>
