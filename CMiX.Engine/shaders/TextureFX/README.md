@@ -38,6 +38,7 @@ The uber shaders have three layers: the enum package, the bases and the mixins.
 | `MapColor2DMode` | The two values of a pixel that Map Color 2D reads: HueSaturation, HueValue, SaturationValue, Tone and RedBlue. |
 | `SharpenCombine` | How Sharpen combines the detail with the input: Add (src + Amount * detail) or Multiply (src * (1 + Amount * detail)). |
 | `ToneMappingCurve` | The curve of Tone Mapping on the luminance: Reinhard, ReinhardModified, Exponential and Logarithmic. |
+| `ToneMappingChannelCurve` | The curve of Tone Mapping Channel on each channel: Linear or FilmicAlu. |
 
 ### The bases
 
