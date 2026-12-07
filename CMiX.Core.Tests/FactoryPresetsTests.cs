@@ -423,6 +423,18 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void All_QuantizeAndPosterize_HoldTheLevelsOfTheOldNodes()
+        {
+            var presets = DitherPresets.All();
+            var quantize = (DitherModel)presets.Single(p => p.Name == "Quantize").Model;
+            var posterize = (DitherModel)presets.Single(p => p.Name == "Posterize").Model;
+
+            Assert.Equal(11f, quantize.Levels.Value.Value);
+            Assert.Equal(5f, posterize.Levels.Value.Value);
+            Assert.Equal(0.1f, posterize.Softness.Value.Value);
+        }
+
+        [Fact]
         public void For_AsciiModel_GivesThreePresetsWithDistinctNames()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(AsciiModel));

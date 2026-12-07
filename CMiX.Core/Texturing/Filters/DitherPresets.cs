@@ -18,11 +18,11 @@ namespace CMiX.Core.Texturing.Filters
             }),
             Factory("Quantize", new DitherModel
             {
-                Levels = Of("Levels", 8f), Dither = Of("Dither", 0f),
+                Levels = Of("Levels", 11f), Dither = Of("Dither", 0f),
             }),
             Factory("Posterize", new DitherModel
             {
-                Levels = Of("Levels", 4f), Dither = Of("Dither", 0f),
+                Levels = Of("Levels", 5f), Dither = Of("Dither", 0f), Softness = Of("Softness", 0.1f),
             }),
             Factory("NoiseDithering", new DitherModel
             {
