@@ -1,0 +1,52 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.BlurGlow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:Name="blurGlow">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueModulatable
+                Caption="Amount"
+                DataContext="{Binding Amount}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blurGlow}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Mip"
+                DataContext="{Binding Mip}"
+                Maximum="14"
+                Minimum="1"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blurGlow}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Shape"
+                DataContext="{Binding Shape}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blurGlow}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Brightness"
+                DataContext="{Binding Brightness}"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blurGlow}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Glow Alpha"
+                DataContext="{Binding GlowAlpha}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blurGlow}" />
+
+        </ui:StackPanelPositioned>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>
