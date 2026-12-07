@@ -18,6 +18,7 @@ namespace CMiX.Core.Texturing.Filters
         BlendModel Blend { get; set; }
         Transform2DModel Transform2D { get; set; }
         GenericValueModel<SampleMode> SampleMode { get; set; }
+        SamplerStateModel SamplerState { get; set; }
         // The name of the preset that the filter was applied from. Null when there is none.
         string PresetName { get; set; }
         PrefabManagerModel ModulatorManager { get; set; }

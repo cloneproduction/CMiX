@@ -15,12 +15,13 @@ namespace CMiX.Core.Texturing.Filters
 {
     public abstract partial class TextureFilterBase : ObservableObject, IPrefab, ITextureFilter, IModulatable, IHasCompositionID, IDisposable
     {
-        protected TextureFilterBase(PrefabService prefabService, Blend blend, Transform2D transform2D, GenericValue<SampleMode> sampleMode, ModulatorHost modulators)
+        protected TextureFilterBase(PrefabService prefabService, Blend blend, Transform2D transform2D, GenericValue<SampleMode> sampleMode, SamplerState samplerState, ModulatorHost modulators)
         {
             PrefabService = prefabService;
             Blend = blend;
             Transform2D = transform2D;
             SampleMode = sampleMode;
+            SamplerState = samplerState;
             Modulators = modulators;
         }
 
@@ -43,6 +44,7 @@ namespace CMiX.Core.Texturing.Filters
         public Blend Blend { get; set; }
         public Transform2D Transform2D { get; set; }
         public GenericValue<SampleMode> SampleMode { get; set; }
+        public SamplerState SamplerState { get; set; }
         public string PresetName { get; set; }
         public ModulatorHost Modulators { get; }
         public PrefabManager ModulatorManager => Modulators.Manager;
@@ -65,6 +67,7 @@ namespace CMiX.Core.Texturing.Filters
             model.Blend = (BlendModel)Blend.ToModel();
             model.Transform2D = (Transform2DModel)Transform2D.ToModel();
             model.SampleMode = (GenericValueModel<SampleMode>)SampleMode.ToModel();
+            model.SamplerState = (SamplerStateModel)SamplerState.ToModel();
             model.PresetName = PresetName;
             model.ModulatorManager = (PrefabManagerModel)ModulatorManager.ToModel();
         }
@@ -76,6 +79,7 @@ namespace CMiX.Core.Texturing.Filters
             Blend.FromModel(model.Blend);
             Transform2D.FromModel(model.Transform2D);
             SampleMode.FromModel(model.SampleMode);
+            SamplerState.FromModel(model.SamplerState);
             PresetName = model.PresetName;
 
             // The subclass makes its own bindables after the base constructor runs.

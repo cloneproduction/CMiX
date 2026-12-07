@@ -17,6 +17,7 @@ namespace CMiX.Core.Texturing.Filters
         public BlendModel Blend { get; set; } = new();
         public Transform2DModel Transform2D { get; set; } = new();
         public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
+        public SamplerStateModel SamplerState { get; set; } = new();
         public string PresetName { get; set; }
         public ModulatableValueModel<float> Direction { get; set; } = ModulatableValueModel<float>.Of("Direction", 0.25f);
         public ModulatableValueModel<float> Shift { get; set; } = ModulatableValueModel<float>.Of("Shift", 0.2f);

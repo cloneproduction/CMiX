@@ -17,8 +17,9 @@ namespace CMiX.Core.Texturing.Filters
                         Blend blend,
                         Transform2D transform2D,
                         GenericValue<SampleMode> sampleMode,
+                        SamplerState samplerState,
                         ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, modulators)
+            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
         {
             Bindables = new List<ModulatableValue<float>> { factorX, factorY };
         }

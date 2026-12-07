@@ -12,7 +12,6 @@ namespace CMiX.Core.Texturing.Filters
     public class TransformTexture : TextureFilterBase
     {
         public TransformTexture(PrefabService prefabService,
-                        SamplerState samplerState,
                         ModulatableVector2 location,
                         ModulatableVector2 scale,
                         ModulatableValue<float> rotation,
@@ -20,10 +19,10 @@ namespace CMiX.Core.Texturing.Filters
                         Blend blend,
                         Transform2D transform2D,
                         GenericValue<SampleMode> sampleMode,
+                        SamplerState samplerState,
                         ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, modulators)
+            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
         {
-            SamplerState = samplerState;
             Location = location;
             Scale = scale;
 
@@ -39,13 +38,11 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableVector2 Scale { get; }
         public ModulatableValue<float> Rotation => Bindables[0];
         public ModulatableValue<float> Uniform => Bindables[1];
-        public SamplerState SamplerState { get; set; }
 
         public override IControlModel ToModel()
         {
             var model = new TransformTextureModel
             {
-                SamplerState = (SamplerStateModel)SamplerState.ToModel(),
                 Rotation = (ModulatableValueModel<float>)Rotation.ToModel(),
                 Uniform = (ModulatableValueModel<float>)Uniform.ToModel(),
                 Location = (ModulatableVector2Model)Location.ToModel(),
@@ -63,7 +60,6 @@ namespace CMiX.Core.Texturing.Filters
             Uniform.FromModel(m.Uniform);
             Location.FromModel(m.Location);
             Scale.FromModel(m.Scale);
-            SamplerState.FromModel(m.SamplerState);
         }
     }
 }
