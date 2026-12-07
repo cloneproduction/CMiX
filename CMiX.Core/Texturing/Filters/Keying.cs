@@ -6,11 +6,12 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Color)]
-    public class Keying : TextureFilterBase
+    public partial class Keying : TextureFilterBase
     {
         public Keying(PrefabService prefabService,
                       GenericValue<string> keyColor,
@@ -38,6 +39,9 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Softness => Bindables[3];
         public ModulatableValue<float> Invert => Bindables[4];
         public ModulatableValue<float> Despill => Bindables[5];
+
+        [ObservableProperty]
+        private bool matteIsExpanded;
 
         public override IControlModel ToModel()
         {
