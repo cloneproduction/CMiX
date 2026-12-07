@@ -39,6 +39,7 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
             services.AddSingleton<MainMenu>();
             services.AddSingleton<ProjectFile>();
             services.AddSingleton<SyncSetup>();
+            services.AddSingleton<Preferences>();
             services.AddSingleton(ProjectSession.Create);
             services.AddSingleton<UnsavedChanges>();
             services.AddSingleton(provider => new CrashSave(provider.GetRequiredService<CMiX.Core.Compositing.Project>(),
