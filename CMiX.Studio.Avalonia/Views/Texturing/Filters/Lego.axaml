@@ -1,0 +1,51 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.Lego"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:Name="lego">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueModulatable
+                Caption="Size"
+                DataContext="{Binding Size}"
+                Minimum="1"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=lego}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Levels"
+                DataContext="{Binding Levels}"
+                Maximum="256"
+                Minimum="2"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=lego}" />
+
+            <Modulation:Vector2Modulatable
+                Caption="Light"
+                DataContext="{Binding Light}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=lego}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Mask Border"
+                DataContext="{Binding MaskBorder}"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=lego}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Hue Jitter"
+                DataContext="{Binding HueJitter}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=lego}" />
+
+        </ui:StackPanelPositioned>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>
