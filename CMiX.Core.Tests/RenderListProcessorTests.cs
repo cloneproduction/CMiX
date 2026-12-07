@@ -412,6 +412,20 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void GetTextureSourceIds_ASourceInAFrostFilter_IsListed()
+        {
+            var (processor, project) = Create();
+            var composition = AddComposition(project, 1);
+            var layer = (Layer)Layers(composition)[0];
+            layer.TextureModifierManager.AddItem(typeof(Frost));
+            var frost = (Frost)layer.TextureModifierManager.SelectedItem;
+
+            var noiseMap = AddSourceTo(frost.NoiseMapSelector);
+
+            Assert.Contains(noiseMap.ID, processor.GetTextureSourceIds(composition.ID));
+        }
+
+        [Fact]
         public void GetTextureSourceIds_ASourceInAHatchFromTextureFilter_IsListed()
         {
             var (processor, project) = Create();
