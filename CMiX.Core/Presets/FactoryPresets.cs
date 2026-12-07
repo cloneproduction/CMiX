@@ -53,6 +53,7 @@ namespace CMiX.Core.Presets
                 [typeof(BackgroundSubtractionModel)] = BackgroundSubtractionPresets.All(),
                 [typeof(HatchFromTextureModel)] = HatchFromTexturePresets.All(),
                 [typeof(MirrorModel)] = MirrorPresets.All(),
+                [typeof(TunnelsModel)] = TunnelsPresets.All(),
             };
         }
 

@@ -776,6 +776,23 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_TunnelsModel_GivesOnePresetWithTheSquareTunnelOfTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(TunnelsModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Tunnels", preset.Name);
+            var model = Assert.IsType<TunnelsModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(CMiX.Shaders.TunnelKind.Square, model.Kind.Value);
+            Assert.Equal(1f, model.Amount.Value.Value);
+            Assert.Equal(0.5f, model.Distance.Value.Value);
+            Assert.Equal(0.5f, model.Phase.Value.Value);
+            Assert.Equal(0.5f, model.FogDistance.Value.Value);
+            Assert.Equal("#00000000", model.FogColor.Value);
+        }
+
+        [Fact]
         public void All_ColorMatrix_IsTheIdentityWithClip()
         {
             var colorMatrix = (ColorMatrixModel)ColorMatrixPresets.All().Single(p => p.Name == "ColorMatrix").Model;
