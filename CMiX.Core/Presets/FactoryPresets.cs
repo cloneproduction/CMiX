@@ -65,6 +65,7 @@ namespace CMiX.Core.Presets
                 [typeof(BlurNoiseModel)] = BlurNoisePresets.All(),
                 [typeof(BarrelBlurChromaModel)] = BarrelBlurChromaPresets.All(),
                 [typeof(MotionModel)] = MotionPresets.All(),
+                [typeof(KuwaharaSquareModel)] = KuwaharaSquarePresets.All(),
             };
         }
 

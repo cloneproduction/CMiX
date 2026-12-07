@@ -975,6 +975,20 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_KuwaharaSquareModel_GivesOnePresetWithTheKernelSizeOfTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(KuwaharaSquareModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Kuwahara", preset.Name);
+            var model = Assert.IsType<KuwaharaSquareModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(8f, model.Radius.Value.Value);
+            Assert.Equal(9, model.Samples.Value);
+            Assert.Equal(0f, model.Mip.Value.Value);
+        }
+
+        [Fact]
         public void For_AnaglyphModel_GivesOnePresetWithTheRedDepthOfTheOldNodeOnA1080Composition()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(AnaglyphModel));
