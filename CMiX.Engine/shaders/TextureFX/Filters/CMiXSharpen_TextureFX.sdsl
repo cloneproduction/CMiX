@@ -16,6 +16,7 @@ shader CMiXSharpen_TextureFX : CMiXFilterBase
     compose ComputeFloat Shape;
 
     // 0 Add: src + Amount * detail. 1 Multiply: src * (1 + Amount * detail).
+    [EnumType("CMiX.Shaders.SharpenCombine, CMiX.Shaders")]
     int Combine;
 
     // A mip offset for every level. Level i reads the mip i + 1 + Radius. 0 reads the mip 1 as the first blur.

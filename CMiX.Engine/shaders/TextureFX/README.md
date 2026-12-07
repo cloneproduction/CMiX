@@ -36,6 +36,7 @@ The uber shaders have three layers: the enum package, the bases and the mixins.
 | `ConvertColorSpaceMode` | The direction of Convert Color Space: Decode (encoded values to linear) or Encode (linear to encoded values). |
 | `TransferCurve` | The transfer curve of Convert Color Space: Gamma (the pin Gamma) or SRgb (the exact sRGB curve). |
 | `MapColor2DMode` | The two values of a pixel that Map Color 2D reads: HueSaturation, HueValue, SaturationValue, Tone and RedBlue. |
+| `SharpenCombine` | How Sharpen combines the detail with the input: Add (src + Amount * detail) or Multiply (src * (1 + Amount * detail)). |
 
 ### The bases
 
