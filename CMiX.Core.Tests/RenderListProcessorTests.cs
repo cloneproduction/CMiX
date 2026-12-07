@@ -338,5 +338,21 @@ namespace CMiX.Core.Tests
 
             Assert.Contains(source.ID, processor.GetTextureSourceIds(composition.ID));
         }
+
+        [Fact]
+        public void GetTextureSourceIds_ASourceInASiftHSVFilter_IsListed()
+        {
+            var (processor, project) = Create();
+            var composition = AddComposition(project, 1);
+            var layer = (Layer)Layers(composition)[0];
+            layer.TextureModifierManager.AddItem(typeof(SiftHSV));
+            var siftHSV = (SiftHSV)layer.TextureModifierManager.SelectedItem;
+
+            var match = AddSourceTo(siftHSV.MatchTextureSelector);
+            var other = AddSourceTo(siftHSV.OtherTextureSelector);
+
+            Assert.Contains(match.ID, processor.GetTextureSourceIds(composition.ID));
+            Assert.Contains(other.ID, processor.GetTextureSourceIds(composition.ID));
+        }
     }
 }
