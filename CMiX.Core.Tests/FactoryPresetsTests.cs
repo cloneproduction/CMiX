@@ -174,6 +174,15 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void All_Twirl_HoldsTheAngleAndRadiusOfTheOldNode()
+        {
+            var model = (LensModel)LensPresets.All().Single(p => p.Name == "Twirl").Model;
+
+            Assert.Equal(0.159f, model.Twirl.Value.Value);
+            Assert.Equal(1f, model.Radius.Value.Value);
+        }
+
+        [Fact]
         public void For_GradientMapModel_Gives13PresetsWithDistinctNames()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(GradientMapModel));
