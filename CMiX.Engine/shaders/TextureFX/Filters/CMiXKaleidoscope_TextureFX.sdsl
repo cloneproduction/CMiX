@@ -110,7 +110,8 @@ shader CMiXKaleidoscope_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXTurn
         }
 
         v = Turn(v, rotation - cellRotation) * CellScale.Compute() + cellOffset;
-        float2 folded = MirrorInside(PositionToUV(v));
-        return SampleComposition(Texture0, lerp(cuv, folded, amount));
+        // Past the edge of the input the Tile Sampler pin decides: Linear Clamp stretches the edge, Mirror or Wrap
+        // repeats the input, on one machine.
+        return SampleComposition(Texture0, lerp(cuv, PositionToUV(v), amount));
     }
 };

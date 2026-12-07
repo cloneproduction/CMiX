@@ -51,7 +51,8 @@ shader CMiXDroste_TextureFX : CMiXFilterBase
         spiral.x = (angle * c + radius * s) * stretch / TwoPi;
         spiral.y = (-angle * s + radius * c) * stretch / period;
 
-        float2 folded = MirrorInside(spiral - Phase.Compute());
-        return SampleComposition(Texture0, lerp(cuv, folded, amount));
+        // Past the edge of the input the Tile Sampler pin decides: Linear Clamp stretches the edge, Mirror or Wrap
+        // repeats the input, on one machine.
+        return SampleComposition(Texture0, lerp(cuv, spiral - Phase.Compute(), amount));
     }
 };

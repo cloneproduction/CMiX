@@ -73,8 +73,9 @@ shader CMiXTunnels_TextureFX : CMiXFilterBase, CMiXTurn
         float distance = max(Distance.Compute(), 1e-3);
         float3 tunnel = TunnelPosition(p, distance);
 
-        // The input repeats along and around the tunnel in the position math, so the read never wraps a tile.
-        float4 color = SampleComposition(Texture0, lerp(cuv, frac(tunnel.xy), amount));
+        // Along and around the tunnel the Tile Sampler pin decides: Linear Clamp stretches the edge of the input, Wrap
+        // repeats it, on one machine.
+        float4 color = SampleComposition(Texture0, lerp(cuv, tunnel.xy, amount));
 
         // The fog is light: it mixes the linear color toward FogColor, near 1 at the far end.
         float depth = tunnel.z / distance;
