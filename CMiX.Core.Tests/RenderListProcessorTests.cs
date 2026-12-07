@@ -396,5 +396,19 @@ namespace CMiX.Core.Tests
 
             Assert.Contains(background.ID, processor.GetTextureSourceIds(composition.ID));
         }
+
+        [Fact]
+        public void GetTextureSourceIds_ASourceInAHatchFromTextureFilter_IsListed()
+        {
+            var (processor, project) = Create();
+            var composition = AddComposition(project, 1);
+            var layer = (Layer)Layers(composition)[0];
+            layer.TextureModifierManager.AddItem(typeof(HatchFromTexture));
+            var hatchFromTexture = (HatchFromTexture)layer.TextureModifierManager.SelectedItem;
+
+            var hatch = AddSourceTo(hatchFromTexture.HatchSelector);
+
+            Assert.Contains(hatch.ID, processor.GetTextureSourceIds(composition.ID));
+        }
     }
 }
