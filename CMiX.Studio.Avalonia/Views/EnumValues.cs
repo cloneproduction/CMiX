@@ -129,6 +129,9 @@ namespace CMiX.Studio.Avalonia.Views
         public static CMiX.Shaders.LomographKind[] LomographKind { get; } =
             Enum.GetValues<CMiX.Shaders.LomographKind>();
 
+        public static CMiX.Shaders.WaveShaperCurve[] WaveShaperCurve { get; } =
+            Enum.GetValues<CMiX.Shaders.WaveShaperCurve>();
+
         public static CMiX.Shaders.ToneMappingChannelCurve[] ToneMappingChannelCurve { get; } =
             Enum.GetValues<CMiX.Shaders.ToneMappingChannelCurve>();
 
