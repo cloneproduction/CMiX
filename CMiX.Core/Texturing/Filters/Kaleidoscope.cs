@@ -4,6 +4,7 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
+using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -14,6 +15,9 @@ namespace CMiX.Core.Texturing.Filters
     public partial class Kaleidoscope : TextureFilterBase
     {
         public Kaleidoscope(PrefabService prefabService,
+                            PrefabManager mapSelector,
+                            GenericValue<TextureSpace> mapSpace,
+                            ModulatableVector4 mapFactors,
                             ModulatableVector2 center,
                             ModulatableValue<float> amount,
                             ModulatableValue<float> count,
@@ -32,6 +36,9 @@ namespace CMiX.Core.Texturing.Filters
                             ModulatorHost modulators)
             : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
         {
+            MapSelector = mapSelector;
+            MapSpace = mapSpace;
+            MapFactors = mapFactors;
             Center = center;
             CellOffset = cellOffset;
             CellScale = cellScale;
@@ -41,10 +48,28 @@ namespace CMiX.Core.Texturing.Filters
                 center.X, center.Y,
                 amount, count, rotation, zoom, iterations, iterationZoom, foldRadius, cellRotation,
                 cellOffset.X, cellOffset.Y,
-                cellScale.X, cellScale.Y
+                cellScale.X, cellScale.Y,
+                mapFactors.X, mapFactors.Y, mapFactors.Z, mapFactors.W
             };
+            RefuseLoops();
         }
 
+        // The map, Input 2 of the node. An empty selector changes nothing.
+        public PrefabManager MapSelector { get; set; }
+        public override IEnumerable<PrefabManager> TextureSelectors => new[] { MapSelector };
+
+        public override Guid CompositionID
+        {
+            get => base.CompositionID;
+            set
+            {
+                base.CompositionID = value;
+                MapSelector.CompositionID = value;
+            }
+        }
+
+        public GenericValue<TextureSpace> MapSpace { get; set; }
+        public ModulatableVector4 MapFactors { get; }
         public ModulatableVector2 Center { get; }
         public ModulatableValue<float> Amount => Bindables[2];
         public ModulatableValue<float> Count => Bindables[3];
@@ -67,6 +92,9 @@ namespace CMiX.Core.Texturing.Filters
         {
             var model = new KaleidoscopeModel
             {
+                MapSelector = (PrefabManagerModel)MapSelector.ToModel(),
+                MapSpace = (GenericValueModel<TextureSpace>)MapSpace.ToModel(),
+                MapFactors = (ModulatableVector4Model)MapFactors.ToModel(),
                 Center = (ModulatableVector2Model)Center.ToModel(),
                 Amount = (ModulatableValueModel<float>)Amount.ToModel(),
                 Count = (ModulatableValueModel<float>)Count.ToModel(),
@@ -87,6 +115,8 @@ namespace CMiX.Core.Texturing.Filters
         {
             var m = (KaleidoscopeModel)model;
             LoadBaseModel(m);
+            MapSpace.FromModel(m.MapSpace);
+            MapFactors.FromModel(m.MapFactors);
             Center.FromModel(m.Center);
             Amount.FromModel(m.Amount);
             Count.FromModel(m.Count);
@@ -98,6 +128,15 @@ namespace CMiX.Core.Texturing.Filters
             CellRotation.FromModel(m.CellRotation);
             CellOffset.FromModel(m.CellOffset);
             CellScale.FromModel(m.CellScale);
+
+            MapSelector.LoadFrom(m.MapSelector);
+        }
+
+        // The selector holds the map that this filter reads, so Dispose releases it.
+        public override void Dispose()
+        {
+            base.Dispose();
+            MapSelector.Dispose();
         }
     }
 }

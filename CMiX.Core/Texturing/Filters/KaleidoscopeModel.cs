@@ -13,12 +13,15 @@ namespace CMiX.Core.Texturing.Filters
     public record KaleidoscopeModel : IPrefabModel, ITextureFilterModel
     {
         public Guid ID { get; set; } = Guid.NewGuid();
+        public PrefabManagerModel MapSelector { get; set; } = new();
         public PrefabServiceModel PrefabService { get; set; } = new();
         public BlendModel Blend { get; set; } = new();
         public Transform2DModel Transform2D { get; set; } = new();
         public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
         public SamplerStateModel SamplerState { get; set; } = new();
         public string PresetName { get; set; }
+        public GenericValueModel<TextureSpace> MapSpace { get; set; } = new(TextureSpace.Tile);
+        public ModulatableVector4Model MapFactors { get; set; } = ModulatableVector4Model.Of(0.0f, 0.0f, 0.0f, 0.0f);
         public ModulatableVector2Model Center { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
         public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of("Amount", 1.0f);
         public ModulatableValueModel<float> Count { get; set; } = ModulatableValueModel<float>.Of("Count", 3.0f);

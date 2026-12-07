@@ -412,6 +412,20 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void GetTextureSourceIds_ASourceInAKaleidoscopeFilter_IsListed()
+        {
+            var (processor, project) = Create();
+            var composition = AddComposition(project, 1);
+            var layer = (Layer)Layers(composition)[0];
+            layer.TextureModifierManager.AddItem(typeof(Kaleidoscope));
+            var kaleidoscope = (Kaleidoscope)layer.TextureModifierManager.SelectedItem;
+
+            var map = AddSourceTo(kaleidoscope.MapSelector);
+
+            Assert.Contains(map.ID, processor.GetTextureSourceIds(composition.ID));
+        }
+
+        [Fact]
         public void GetTextureSourceIds_ASourceInAFrostFilter_IsListed()
         {
             var (processor, project) = Create();
