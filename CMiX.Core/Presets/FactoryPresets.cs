@@ -72,6 +72,7 @@ namespace CMiX.Core.Presets
                 [typeof(NormalMapModel)] = NormalMapPresets.All(),
                 [typeof(EmbossModel)] = EmbossPresets.All(),
                 [typeof(MetallicaModel)] = MetallicaPresets.All(),
+                [typeof(FrostModel)] = FrostPresets.All(),
             };
         }
 

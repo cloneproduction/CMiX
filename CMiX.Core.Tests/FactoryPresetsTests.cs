@@ -1125,6 +1125,21 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_FrostModel_GivesOnePresetWithTheRadiusAndTheFrequencyOfTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(FrostModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Frost", preset.Name);
+            var model = Assert.IsType<FrostModel>(preset.Model);
+            Assert.Equal("Frost", model.PresetName);
+            Assert.Equal(10f, model.Radius.X.Value.Value);
+            Assert.Equal(10f, model.Radius.Y.Value.Value);
+            Assert.Equal(0, model.Seed.Value);
+            Assert.Equal(3f, model.Frequency.Value.Value);
+        }
+
+        [Fact]
         public void For_AnaglyphModel_GivesOnePresetWithTheRedDepthOfTheOldNodeOnA1080Composition()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(AnaglyphModel));
