@@ -1,0 +1,59 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.HatchFromTexture"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:TextureSources="clr-namespace:CMiX.Core.Texturing.Sources;assembly=CMiX.Core"
+    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:Name="hatchFromTexture">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <ui:ContentCaptioned Caption="Hatch">
+                <Lists:SelectorPrefab
+                    DataContext="{Binding HatchSelector}"
+                    ItemsSource="{Binding ControlRepository.Textures}">
+                    <Lists:SelectorPrefab.AddContent>
+                        <ui:ToggleButtonPopup Content="New Control Texture" ui:PopupAnchoring.Place="UnderCursor" ui:PopupTitle.Text="New Control Texture">
+                            <ui:ToggleButtonPopup.PopupContent>
+                                <Panels:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
+                            </ui:ToggleButtonPopup.PopupContent>
+                        </ui:ToggleButtonPopup>
+                    </Lists:SelectorPrefab.AddContent>
+                </Lists:SelectorPrefab>
+            </ui:ContentCaptioned>
+
+            <ui:SelectorColor
+                Caption="Color"
+                DataContext="{Binding Color}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Brightness"
+                DataContext="{Binding Brightness}"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=hatchFromTexture}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Size"
+                DataContext="{Binding Size}"
+                Minimum="1"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=hatchFromTexture}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Amount"
+                DataContext="{Binding Amount}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=hatchFromTexture}" />
+
+        </ui:StackPanelPositioned>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>
