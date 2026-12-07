@@ -1,0 +1,70 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.Convolution"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:Name="convolution">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:Vector3Modulatable
+                Caption="Row 0"
+                DataContext="{Binding Row0}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=convolution}" />
+
+            <Modulation:Vector3Modulatable
+                Caption="Row 1"
+                DataContext="{Binding Row1}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=convolution}" />
+
+            <Modulation:Vector3Modulatable
+                Caption="Row 2"
+                DataContext="{Binding Row2}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=convolution}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Radius"
+                DataContext="{Binding Radius}"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=convolution}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Bias"
+                DataContext="{Binding Bias}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=convolution}" />
+
+        </ui:StackPanelPositioned>
+
+        <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Fine"
+            IsExpanded="{Binding FineIsExpanded}">
+
+            <ui:StackPanelPositioned>
+
+                <Modulation:DragValueModulatable
+                    Caption="Mip"
+                    DataContext="{Binding Mip}"
+                    Minimum="0"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=convolution}" />
+
+                <Modulation:DragValueModulatable
+                    Caption="Normalize"
+                    DataContext="{Binding Normalize}"
+                    Maximum="1"
+                    Minimum="0"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=convolution}" />
+
+            </ui:StackPanelPositioned>
+
+        </ui:ExpanderIndented>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>
