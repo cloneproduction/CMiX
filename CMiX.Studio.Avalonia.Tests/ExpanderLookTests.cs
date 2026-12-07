@@ -153,7 +153,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal((double)view.FindResource("SpacingMD")!, blendTop - contentBottom, 3);
         }
 
-        public static TheoryData<string> FiltersWithSections => new() { "Blur", "Kuwahara", "Threshold", "GradientMap", "Mosaic", "Wave", "Lens", "CartesianToPolar", "ColorGrading", "Displace", "Kaleidoscope", "Edge", "SetAlpha", "ShiftRGB", "LEDPanel", "Shadow", "Ascii", "Keying", "ToneMapping", "ToneMappingChannel", "ToneMappingDrago", "ToneMappingFilmicU2", "PhotoFilm", "Lomograph", "SiftHSV", "ColorMatrix", "Scanline", "TransformColorChannel" };
+        public static TheoryData<string> FiltersWithSections => new() { "Blur", "Kuwahara", "Threshold", "GradientMap", "Mosaic", "Wave", "Lens", "CartesianToPolar", "ColorGrading", "Displace", "Kaleidoscope", "Edge", "SetAlpha", "ShiftRGB", "LEDPanel", "Shadow", "Ascii", "Keying", "ToneMapping", "ToneMappingChannel", "ToneMappingDrago", "ToneMappingFilmicU2", "PhotoFilm", "Lomograph", "SiftHSV", "ColorMatrix", "Scanline", "TransformColorChannel", "Tunnels" };
 
         private static Control CreateFilterView(string filter) => filter switch
         {
@@ -182,6 +182,7 @@ namespace CMiX.Studio.Avalonia.Tests
             "ColorMatrix" => new Views.ColorMatrix(),
             "Scanline" => new Views.Scanline(),
             "TransformColorChannel" => new Views.TransformColorChannel(),
+            "Tunnels" => new Views.Tunnels(),
             "Kaleidoscope" => new Views.Kaleidoscope(),
             "Edge" => new Views.Edge(),
             _ => new Views.Threshold()
@@ -214,6 +215,7 @@ namespace CMiX.Studio.Avalonia.Tests
             "ColorMatrix" => typeof(CMiX.Core.Texturing.Filters.ColorMatrix),
             "Scanline" => typeof(CMiX.Core.Texturing.Filters.Scanline),
             "TransformColorChannel" => typeof(CMiX.Core.Texturing.Filters.TransformColorChannel),
+            "Tunnels" => typeof(CMiX.Core.Texturing.Filters.Tunnels),
             "Kaleidoscope" => typeof(CMiX.Core.Texturing.Filters.Kaleidoscope),
             "Edge" => typeof(CMiX.Core.Texturing.Filters.Edge),
             _ => typeof(CMiX.Core.Texturing.Filters.Threshold)

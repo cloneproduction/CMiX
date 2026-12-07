@@ -6,11 +6,12 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Distortion)]
-    public class Tunnels : TextureFilterBase
+    public partial class Tunnels : TextureFilterBase
     {
         public Tunnels(PrefabService prefabService,
                        GenericValue<TunnelKind> kind,
@@ -44,6 +45,9 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Offset => Bindables[4];
         public ModulatableValue<float> FogDistance => Bindables[5];
         public GenericValue<string> FogColor { get; set; }
+
+        [ObservableProperty]
+        private bool fogIsExpanded;
 
         public override IControlModel ToModel()
         {
