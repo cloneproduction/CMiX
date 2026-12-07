@@ -1309,8 +1309,8 @@ The user name and the password of the credential replace `User` and `Password`.
 When the credential does not exist, the file values apply. The sync panel shows
 the user name and its source in the Redis line: `from file`,
 `from credential <name>`, or `from file, credential <name> not found`. The
-connection flyout disables User and Password while the toggle is on and the name
-is not empty.
+Sync page of Preferences disables User and Password while the toggle is on and the
+name is not empty.
 
 The password of a generic credential is stored as UTF-16, the form that the
 Control Panel and `cmdkey` write. A credential that another tool stored as UTF-8
