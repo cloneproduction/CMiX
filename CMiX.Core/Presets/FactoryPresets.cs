@@ -58,6 +58,7 @@ namespace CMiX.Core.Presets
                 [typeof(UndistortOpenCVModel)] = UndistortOpenCVPresets.All(),
                 [typeof(DrosteModel)] = DrostePresets.All(),
                 [typeof(LegoModel)] = LegoPresets.All(),
+                [typeof(CRTModel)] = CRTPresets.All(),
             };
         }
 

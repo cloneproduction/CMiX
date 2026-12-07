@@ -860,6 +860,24 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_CRTModel_GivesOnePresetWithTheScreenOfTheOldNodeOnA1080Composition()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(CRTModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("CRT", preset.Name);
+            var model = Assert.IsType<CRTModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(21.6f, model.Size.Value.Value);
+            Assert.Equal(3f, model.PixelSharpness.Value.Value);
+            Assert.Equal(8f, model.LineSharpness.Value.Value);
+            Assert.Equal(0.5f, model.MaskDark.Value.Value);
+            Assert.Equal(1.5f, model.MaskLight.Value.Value);
+            Assert.Equal(0.1f, model.Warp.X.Value.Value);
+            Assert.Equal(0.1f, model.Warp.Y.Value.Value);
+        }
+
+        [Fact]
         public void All_ColorMatrix_IsTheIdentityWithClip()
         {
             var colorMatrix = (ColorMatrixModel)ColorMatrixPresets.All().Single(p => p.Name == "ColorMatrix").Model;
