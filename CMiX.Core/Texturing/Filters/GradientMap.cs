@@ -11,6 +11,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
+    [FilterCategory(FilterCategory.Color)]
     public partial class GradientMap : TextureFilterBase
     {
         public GradientMap(PrefabService prefabService,

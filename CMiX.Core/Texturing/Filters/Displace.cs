@@ -12,6 +12,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
+    [FilterCategory(FilterCategory.Distortion)]
     public partial class Displace : TextureFilterBase
     {
         public Displace(PrefabService prefabService,

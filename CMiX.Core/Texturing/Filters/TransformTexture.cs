@@ -9,6 +9,7 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
+    [FilterCategory(FilterCategory.Distortion)]
     public class TransformTexture : TextureFilterBase
     {
         public TransformTexture(PrefabService prefabService,

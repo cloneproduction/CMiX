@@ -10,6 +10,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
+    [FilterCategory(FilterCategory.Color)]
     public partial class ColorGrading : TextureFilterBase
     {
         public ColorGrading(PrefabService prefabService,

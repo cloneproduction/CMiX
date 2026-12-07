@@ -9,6 +9,7 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
+    [FilterCategory(FilterCategory.Blend)]
     public class Echo : TextureFilterBase
     {
         public Echo(PrefabService prefabService,

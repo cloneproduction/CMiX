@@ -10,6 +10,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
+    [FilterCategory(FilterCategory.Distortion)]
     public partial class CartesianToPolar : TextureFilterBase
     {
         public CartesianToPolar(PrefabService prefabService,

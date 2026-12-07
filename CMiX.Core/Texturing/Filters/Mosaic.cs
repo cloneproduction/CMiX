@@ -10,6 +10,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
+    [FilterCategory(FilterCategory.Stylize)]
     public partial class Mosaic : TextureFilterBase
     {
         public Mosaic(PrefabService prefabService,

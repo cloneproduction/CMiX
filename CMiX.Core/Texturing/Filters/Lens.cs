@@ -10,6 +10,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
+    [FilterCategory(FilterCategory.Distortion)]
     public partial class Lens : TextureFilterBase
     {
         public Lens(PrefabService prefabService,

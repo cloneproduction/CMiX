@@ -10,6 +10,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
+    [FilterCategory(FilterCategory.Blur)]
     public partial class Kuwahara : TextureFilterBase
     {
         public Kuwahara(PrefabService prefabService,

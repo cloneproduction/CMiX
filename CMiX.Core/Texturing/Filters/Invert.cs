@@ -9,6 +9,7 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
+    [FilterCategory(FilterCategory.Color)]
     public class Invert : TextureFilterBase
     {
         public Invert(PrefabService prefabService,

@@ -9,6 +9,7 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
+    [FilterCategory(FilterCategory.Rendering)]
     public class Shadow : TextureFilterBase
     {
         public Shadow(PrefabService prefabService,

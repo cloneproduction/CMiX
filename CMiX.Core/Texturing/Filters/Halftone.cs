@@ -9,6 +9,7 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
+    [FilterCategory(FilterCategory.Stylize)]
     public class Halftone : TextureFilterBase
     {
         public Halftone(PrefabService prefabService,
