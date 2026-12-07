@@ -427,6 +427,29 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_KeyingModel_GivesThreePresetsWithDistinctNames()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(KeyingModel));
+
+            Assert.Equal(3, presets.Count);
+            Assert.Equal(3, presets.Select(p => p.Name).Distinct().Count());
+            Assert.Equal("Keying_Chroma", presets[0].Name);
+            foreach (var preset in presets)
+                Assert.Equal(preset.Name, Assert.IsType<KeyingModel>(preset.Model).PresetName);
+        }
+
+        [Fact]
+        public void All_KeepColor_KeysGreenAndInvertsTheMatte()
+        {
+            var keepColor = (KeyingModel)KeyingPresets.All().Single(p => p.Name == "Keep_Color").Model;
+
+            Assert.Equal("#FF00FF00", keepColor.KeyColor.Value);
+            Assert.Equal(0.2f, keepColor.High.Value.Value);
+            Assert.Equal(0.05f, keepColor.Softness.Value.Value);
+            Assert.Equal(1f, keepColor.Invert.Value.Value);
+        }
+
+        [Fact]
         public void All_UnPremultiply_DividesTheColorByTheSquareRootOfTheAlpha()
         {
             var unPremultiply = (SetAlphaModel)SetAlphaPresets.All().Single(p => p.Name == "UnPremultiply").Model;
