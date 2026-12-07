@@ -2,14 +2,75 @@
     x:Class="CMiX.Studio.Avalonia.Views.Blur"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     x:Name="blur">
 
-    <Modulation:DragValueModulatable
-        Caption="Radius"
-        DataContext="{Binding Radius}"
-        Minimum="0"
-        ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blur}" />
+  <ui:StackPanelSections>
+
+    <ui:StackPanelPositioned>
+
+      <Modulation:DragValueModulatable
+          Caption="Radius"
+          DataContext="{Binding Radius}"
+          Minimum="0"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blur}" />
+
+      <Modulation:DragValueModulatable
+          Caption="Mip"
+          DataContext="{Binding Mip}"
+          Minimum="0"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blur}" />
+
+      <ui:DragValueInteger
+          Caption="Samples"
+          Maximum="64"
+          Minimum="1"
+          DataContext="{Binding Samples}"
+          Value="{Binding Value}"
+          ResetCommand="{Binding ResetCommand}" />
+
+    </ui:StackPanelPositioned>
+
+    <ui:ExpanderIndented
+        Background="{DynamicResource SurfaceCardBrush}"
+        Header="Reduce"
+        IsExpanded="{Binding ReduceIsExpanded}">
+
+      <ui:StackPanelPositioned>
+
+        <Modulation:DragValueModulatable
+            Caption="Reduce"
+            DataContext="{Binding Reduce}"
+            Maximum="1"
+            Minimum="-1"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blur}" />
+
+        <ui:ComboBoxCaptioned
+            Caption="Reduce By"
+            ItemsSource="{x:Static Views:EnumValues.ReduceBy}"
+            ResetCommand="{Binding ReduceBy.ResetCommand}"
+            SelectedItem="{Binding ReduceBy.Value}" />
+
+        <ui:ComboBoxCaptioned
+            Caption="Read"
+            ItemsSource="{x:Static Views:EnumValues.Read}"
+            ResetCommand="{Binding Read.ResetCommand}"
+            SelectedItem="{Binding Read.Value}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Softness"
+            DataContext="{Binding Softness}"
+            Maximum="1"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blur}" />
+
+      </ui:StackPanelPositioned>
+
+    </ui:ExpanderIndented>
+
+  </ui:StackPanelSections>
 
 </Panels:PanelFilter>

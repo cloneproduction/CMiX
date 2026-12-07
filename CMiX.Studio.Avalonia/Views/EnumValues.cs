@@ -111,6 +111,9 @@ namespace CMiX.Studio.Avalonia.Views
         public static CMiX.Shaders.EdgeMethod[] EdgeMethod { get; } =
             Enum.GetValues<CMiX.Shaders.EdgeMethod>();
 
+        public static CMiX.Shaders.ReduceBy[] ReduceBy { get; } =
+            Enum.GetValues<CMiX.Shaders.ReduceBy>();
+
         public static CMiX.Core.Texturing.Filters.HalftoneMode[] HalftoneMode { get; } =
             Enum.GetValues<CMiX.Core.Texturing.Filters.HalftoneMode>();
 

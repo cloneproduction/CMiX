@@ -6,10 +6,11 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public class Blur : TextureFilterBase
+    public partial class Blur : TextureFilterBase
     {
         public Blur(PrefabService prefabService,
                     ModulatableValue<float> radius,
@@ -39,6 +40,9 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValue<ReduceBy> ReduceBy { get; set; }
         public GenericValue<Read> Read { get; set; }
         public ModulatableValue<float> Softness => Bindables[3];
+
+        [ObservableProperty]
+        private bool reduceIsExpanded;
 
         public override IControlModel ToModel()
         {
