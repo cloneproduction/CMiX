@@ -398,6 +398,20 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void GetTextureSourceIds_ASourceInAnEmbossFilter_IsListed()
+        {
+            var (processor, project) = Create();
+            var composition = AddComposition(project, 1);
+            var layer = (Layer)Layers(composition)[0];
+            layer.TextureModifierManager.AddItem(typeof(Emboss));
+            var emboss = (Emboss)layer.TextureModifierManager.SelectedItem;
+
+            var heightMap = AddSourceTo(emboss.HeightMapSelector);
+
+            Assert.Contains(heightMap.ID, processor.GetTextureSourceIds(composition.ID));
+        }
+
+        [Fact]
         public void GetTextureSourceIds_ASourceInAHatchFromTextureFilter_IsListed()
         {
             var (processor, project) = Create();
