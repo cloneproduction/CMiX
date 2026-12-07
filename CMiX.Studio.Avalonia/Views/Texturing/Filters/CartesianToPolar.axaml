@@ -1,0 +1,95 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.CartesianToPolar"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    x:Name="cartesianToPolar"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400">
+
+  <ui:StackPanelSections>
+
+    <ui:StackPanelPositioned>
+
+      <Modulation:DragValueModulatable
+          Caption="Amount"
+          DataContext="{Binding Amount}"
+          Maximum="1"
+          Minimum="0"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartesianToPolar}" />
+
+      <Modulation:Vector2Modulatable
+          Caption="Center"
+          DataContext="{Binding Center}"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartesianToPolar}" />
+
+      <Modulation:DragValueModulatable
+          Caption="Radius"
+          DataContext="{Binding Radius}"
+          Minimum="0"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartesianToPolar}" />
+
+      <Modulation:DragValueModulatable
+          Caption="Repeats"
+          DataContext="{Binding Repeats}"
+          Minimum="0"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartesianToPolar}" />
+
+    </ui:StackPanelPositioned>
+
+    <ui:ExpanderIndented
+        Background="{DynamicResource SurfaceCardBrush}"
+        Header="Distance"
+        IsExpanded="{Binding DistanceIsExpanded}">
+
+      <ui:StackPanelPositioned>
+
+        <Modulation:DragValueModulatable
+            Caption="Squeeze"
+            DataContext="{Binding Squeeze}"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartesianToPolar}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Zoom"
+            DataContext="{Binding Zoom}"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartesianToPolar}" />
+
+        <Modulation:DragValueModulatable
+            Caption="Lens"
+            DataContext="{Binding Lens}"
+            Maximum="1"
+            Minimum="0"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartesianToPolar}" />
+
+      </ui:StackPanelPositioned>
+
+    </ui:ExpanderIndented>
+
+    <ui:ExpanderIndented
+        Background="{DynamicResource SurfaceCardBrush}"
+        Header="Motion"
+        IsExpanded="{Binding MotionIsExpanded}">
+
+      <ui:StackPanelPositioned>
+
+        <Modulation:DragValueModulatable
+            Caption="Twirl"
+            DataContext="{Binding Twirl}"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartesianToPolar}" />
+
+        <Modulation:Vector2Modulatable
+            Caption="Phase"
+            DataContext="{Binding Phase}"
+            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartesianToPolar}" />
+
+      </ui:StackPanelPositioned>
+
+    </ui:ExpanderIndented>
+
+  </ui:StackPanelSections>
+
+</Panels:PanelFilter>

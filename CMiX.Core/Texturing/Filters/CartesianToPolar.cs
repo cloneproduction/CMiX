@@ -6,6 +6,7 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -45,6 +46,12 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Lens => Bindables[5];
         public ModulatableValue<float> Twirl => Bindables[6];
         public ModulatableVector2 Phase { get; }
+
+        [ObservableProperty]
+        private bool distanceIsExpanded;
+
+        [ObservableProperty]
+        private bool motionIsExpanded;
 
         public override IControlModel ToModel()
         {
