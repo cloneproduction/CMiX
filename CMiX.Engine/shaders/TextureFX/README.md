@@ -29,6 +29,7 @@ The uber shaders have three layers: the enum package, the bases and the mixins.
 | `NoiseKind` | The noise of Noise and Fbm: Value, Gradient and White. Fbm renders Value for White. |
 | `DisplaceMode` | The five modes of Displace: Vector, Height, Normal, Direction and Radial. |
 | `EdgeMethod` | The five methods of Edge: Sobel, MotorSaw, AieKick, CharcoalTinted and Charcoal. |
+| `ReduceBy` | How Blur takes the min or the max: Channel (each channel) or Pixel (the whole tap with the min or the max Read value). |
 
 ### The bases
 

@@ -20,6 +20,7 @@ shader CMiXBlur_TextureFX : CMiXFilterBase, CMiXKernelReduce
     compose ComputeFloat Reduce;
 
     // 0 Channel: the min or the max of each channel. 1 Pixel: the whole tap with the min or the max Read value.
+    [EnumType("CMiX.Shaders.ReduceBy, CMiX.Shaders")]
     int ReduceBy;
 
     // The value that picks the tap when Reduce By is Pixel.
