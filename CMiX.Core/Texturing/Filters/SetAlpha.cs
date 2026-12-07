@@ -34,10 +34,12 @@ namespace CMiX.Core.Texturing.Filters
             Read = read;
             AlphaBlend = alphaBlend;
             Bindables = new List<ModulatableValue<float>> { invert, opacity, premultiply };
+            RefuseLoops();
         }
 
         // The texture the alpha is read from, Input 2 of the node.
         public PrefabManager TextureSelector { get; set; }
+        public override IEnumerable<PrefabManager> TextureSelectors => new[] { TextureSelector };
 
         public override Guid CompositionID
         {

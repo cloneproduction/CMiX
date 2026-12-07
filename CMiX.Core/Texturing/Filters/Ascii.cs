@@ -35,10 +35,12 @@ namespace CMiX.Core.Texturing.Filters
             Read = read;
             Outside = outside;
             Bindables = new List<ModulatableValue<float>> { size, response, colorize, invert };
+            RefuseLoops();
         }
 
         // The glyph atlas, Input 2 of the node. The engine binds Filters/charset_8x12.png when the selector is empty.
         public PrefabManager TextureSelector { get; set; }
+        public override IEnumerable<PrefabManager> TextureSelectors => new[] { TextureSelector };
 
         public override Guid CompositionID
         {

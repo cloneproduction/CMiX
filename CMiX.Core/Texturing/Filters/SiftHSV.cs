@@ -42,6 +42,7 @@ namespace CMiX.Core.Texturing.Filters
             MatchSpace = matchSpace;
             OtherSpace = otherSpace;
             Bindables = new List<ModulatableValue<float>> { hueRange, saturationRange, valueRange, matchAmount, otherAmount };
+            RefuseLoops();
         }
 
         // The texture of the matching pixels, Input 2 of the node.
@@ -49,6 +50,7 @@ namespace CMiX.Core.Texturing.Filters
 
         // The texture of the other pixels, Input 3 of the node.
         public PrefabManager OtherTextureSelector { get; set; }
+        public override IEnumerable<PrefabManager> TextureSelectors => new[] { MatchTextureSelector, OtherTextureSelector };
 
         public override Guid CompositionID
         {

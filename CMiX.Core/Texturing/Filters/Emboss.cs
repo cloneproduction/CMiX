@@ -36,10 +36,12 @@ namespace CMiX.Core.Texturing.Filters
             HeightRead = heightRead;
             Direction = direction;
             Bindables = new List<ModulatableValue<float>> { amount, colored, radius, mip, sharpness };
+            RefuseLoops();
         }
 
         // The height map, Input 2 of the node. The input gives the height when it is empty.
         public PrefabManager HeightMapSelector { get; set; }
+        public override IEnumerable<PrefabManager> TextureSelectors => new[] { HeightMapSelector };
 
         public override Guid CompositionID
         {

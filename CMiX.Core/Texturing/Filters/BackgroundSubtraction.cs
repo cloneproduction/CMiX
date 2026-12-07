@@ -29,10 +29,12 @@ namespace CMiX.Core.Texturing.Filters
             BackgroundSelector = backgroundSelector;
             BackgroundSpace = backgroundSpace;
             Bindables = new List<ModulatableValue<float>> { threshold, softness, invert };
+            RefuseLoops();
         }
 
         // The empty scene, Input 2 of the node.
         public PrefabManager BackgroundSelector { get; set; }
+        public override IEnumerable<PrefabManager> TextureSelectors => new[] { BackgroundSelector };
 
         public override Guid CompositionID
         {

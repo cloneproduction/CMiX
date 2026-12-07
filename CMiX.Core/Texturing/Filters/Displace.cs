@@ -5,7 +5,6 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Texturing.Sources;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -37,36 +36,11 @@ namespace CMiX.Core.Texturing.Filters
             MapRead = mapRead;
             Mode = mode;
             Bindables = new List<ModulatableValue<float>> { neutral, amount, angle, step, chromatic };
-
-            TextureSelector.CanAddExistingItem = control => control is not ITextureSource texture || !WouldLoop(texture);
-        }
-
-        // True when the texture, or a texture that it displaces with, has this filter. Taking it would
-        // make the filter displace with itself.
-        public bool WouldLoop(ITextureSource texture) => Reaches(texture, new HashSet<ITextureSource>());
-
-        private bool Reaches(ITextureSource texture, HashSet<ITextureSource> visited)
-        {
-            if (!visited.Add(texture))
-                return false;
-
-            var filters = texture.TextureModifierManager?.ManagerData.Items.OfType<Displace>();
-            if (filters == null)
-                return false;
-
-            foreach (var filter in filters)
-            {
-                if (ReferenceEquals(filter, this))
-                    return true;
-
-                if (filter.TextureSelector.ManagerData.Items.OfType<ITextureSource>().Any(source => Reaches(source, visited)))
-                    return true;
-            }
-
-            return false;
+            RefuseLoops();
         }
 
         public PrefabManager TextureSelector { get; set; }
+        public override IEnumerable<PrefabManager> TextureSelectors => new[] { TextureSelector };
 
         public override Guid CompositionID
         {

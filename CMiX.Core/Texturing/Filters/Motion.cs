@@ -40,6 +40,7 @@ namespace CMiX.Core.Texturing.Filters
             Center = center;
             Samples = samples;
             Bindables = new List<ModulatableValue<float>> { length, angle, zoom, spin, flow, flowNeutral, mip, spread, softness, center.X, center.Y };
+            RefuseLoops();
         }
 
         public ModulatableValue<float> Length => Bindables[0];
@@ -50,6 +51,7 @@ namespace CMiX.Core.Texturing.Filters
 
         // The flow map, Input 2 of the node.
         public PrefabManager FlowMapSelector { get; set; }
+        public override IEnumerable<PrefabManager> TextureSelectors => new[] { FlowMapSelector };
 
         public override Guid CompositionID
         {

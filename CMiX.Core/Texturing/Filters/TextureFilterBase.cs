@@ -7,6 +7,7 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Texturing.Sources;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -48,6 +49,16 @@ namespace CMiX.Core.Texturing.Filters
         public string PresetName { get; set; }
         public ModulatorHost Modulators { get; }
         public PrefabManager ModulatorManager => Modulators.Manager;
+
+        // The selectors that hold the textures this filter reads.
+        public virtual IEnumerable<PrefabManager> TextureSelectors => Enumerable.Empty<PrefabManager>();
+
+        // Every selector refuses a texture that would make this filter read itself.
+        protected void RefuseLoops()
+        {
+            foreach (var selector in TextureSelectors)
+                selector.CanAddExistingItem = control => control is not ITextureSource texture || !TextureLoopRules.WouldLoop(this, texture);
+        }
 
         [ObservableProperty]
         private bool isExpanded = true;

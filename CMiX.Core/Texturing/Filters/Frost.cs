@@ -29,10 +29,12 @@ namespace CMiX.Core.Texturing.Filters
             Radius = radius;
             Seed = seed;
             Bindables = new List<ModulatableValue<float>> { frequency };
+            RefuseLoops();
         }
 
         // The noise map, Input 2 of the node. A hash of the composition texel gives the random number when it is empty.
         public PrefabManager NoiseMapSelector { get; set; }
+        public override IEnumerable<PrefabManager> TextureSelectors => new[] { NoiseMapSelector };
 
         public override Guid CompositionID
         {

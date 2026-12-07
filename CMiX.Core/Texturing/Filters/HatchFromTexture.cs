@@ -29,10 +29,12 @@ namespace CMiX.Core.Texturing.Filters
             HatchSelector = hatchSelector;
             Color = color;
             Bindables = new List<ModulatableValue<float>> { brightness, size, amount };
+            RefuseLoops();
         }
 
         // The strokes of the dark, the middle and the light tones, Input 2 of the node.
         public PrefabManager HatchSelector { get; set; }
+        public override IEnumerable<PrefabManager> TextureSelectors => new[] { HatchSelector };
 
         public override Guid CompositionID
         {

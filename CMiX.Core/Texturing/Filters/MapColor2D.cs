@@ -31,10 +31,12 @@ namespace CMiX.Core.Texturing.Filters
             Start = start;
             End = end;
             Bindables = new List<ModulatableValue<float>> { soften, start.X, start.Y, end.X, end.Y };
+            RefuseLoops();
         }
 
         // The color map, Input 2 of the node.
         public PrefabManager MapTextureSelector { get; set; }
+        public override IEnumerable<PrefabManager> TextureSelectors => new[] { MapTextureSelector };
 
         public override Guid CompositionID
         {

@@ -25,10 +25,12 @@ namespace CMiX.Core.Texturing.Filters
         {
             LutSelector = lutSelector;
             Bindables = new List<ModulatableValue<float>> { size };
+            RefuseLoops();
         }
 
         // The lookup table, Input 2 of the node.
         public PrefabManager LutSelector { get; set; }
+        public override IEnumerable<PrefabManager> TextureSelectors => new[] { LutSelector };
 
         public override Guid CompositionID
         {
