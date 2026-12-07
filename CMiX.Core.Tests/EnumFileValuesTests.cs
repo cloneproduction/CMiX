@@ -47,7 +47,6 @@ namespace CMiX.Core.Tests
             { typeof(SplitType), ["Character", "Words", "Separator"] },
             { typeof(HalftoneMode), ["Pixels", "Halftone", "SoftHalftone", "BWHalftone", "LineHalftone"] },
             { typeof(InvertChannel), ["RGB", "LinearRGB", "Red", "Green", "Blue", "Value", "Luma", "Hue"] },
-            { typeof(KuwaharaType), ["Standard", "Polynomal", "Anisotropic", "Papari"] },
             { typeof(PulseChannel), ["Red", "Green", "Blue", "Hue", "Saturation", "Value", "Lightness", "Alpha"] },
             { typeof(AlphaChannel), ["Red", "Green", "Blue", "Alpha", "Value", "Lightness", "Saturation", "Hue", "Cyan", "Magenta", "Yellow", "Black", "AverageRGBA"] },
             { typeof(TextureAddressMode), ["Clamp", "Mirror", "Wrap", "Border", "MirrorOnce"] },

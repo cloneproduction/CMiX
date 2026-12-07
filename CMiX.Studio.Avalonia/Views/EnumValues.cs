@@ -12,9 +12,6 @@ namespace CMiX.Studio.Avalonia.Views
         public static CMiX.Core.Modulation.Modulators.WaveType[] WaveType { get; } =
             Enum.GetValues<CMiX.Core.Modulation.Modulators.WaveType>();
 
-        public static CMiX.Core.Texturing.Filters.KuwaharaType[] KuwaharaType { get; } =
-            Enum.GetValues<CMiX.Core.Texturing.Filters.KuwaharaType>();
-
         public static CMiX.Core.Compositing.ResamplingMethod[] ResamplingMethod { get; } =
             Enum.GetValues<CMiX.Core.Compositing.ResamplingMethod>();
 
@@ -113,6 +110,9 @@ namespace CMiX.Studio.Avalonia.Views
 
         public static CMiX.Shaders.ReduceBy[] ReduceBy { get; } =
             Enum.GetValues<CMiX.Shaders.ReduceBy>();
+
+        public static CMiX.Shaders.KuwaharaWeight[] KuwaharaWeight { get; } =
+            Enum.GetValues<CMiX.Shaders.KuwaharaWeight>();
 
         public static CMiX.Core.Texturing.Filters.HalftoneMode[] HalftoneMode { get; } =
             Enum.GetValues<CMiX.Core.Texturing.Filters.HalftoneMode>();

@@ -13,7 +13,11 @@ namespace CMiX.Core.Texturing.Filters
     {
         public Kuwahara(PrefabService prefabService,
                         ModulatableValue<float> radius,
-                        GenericValue<KuwaharaType> type,
+                        GenericValue<int> sectors,
+                        GenericValue<KuwaharaWeight> weight,
+                        ModulatableValue<float> sharpness,
+                        GenericValue<int> samples,
+                        ModulatableValue<float> mip,
                         Blend blend,
                         Transform2D transform2D,
                         GenericValue<SampleMode> sampleMode,
@@ -21,19 +25,29 @@ namespace CMiX.Core.Texturing.Filters
                         ModulatorHost modulators)
             : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
         {
-            Type = type;
-            Bindables = new List<ModulatableValue<float>> { radius };
+            Sectors = sectors;
+            Weight = weight;
+            Samples = samples;
+            Bindables = new List<ModulatableValue<float>> { radius, sharpness, mip };
         }
 
         public ModulatableValue<float> Radius => Bindables[0];
-        public GenericValue<KuwaharaType> Type { get; set; }
+        public GenericValue<int> Sectors { get; set; }
+        public GenericValue<KuwaharaWeight> Weight { get; set; }
+        public ModulatableValue<float> Sharpness => Bindables[1];
+        public GenericValue<int> Samples { get; set; }
+        public ModulatableValue<float> Mip => Bindables[2];
 
         public override IControlModel ToModel()
         {
             var model = new KuwaharaModel
             {
-                Type = (GenericValueModel<KuwaharaType>)Type.ToModel(),
-                Radius = (ModulatableValueModel<float>)Radius.ToModel()
+                Radius = (ModulatableValueModel<float>)Radius.ToModel(),
+                Sectors = (GenericValueModel<int>)Sectors.ToModel(),
+                Weight = (GenericValueModel<KuwaharaWeight>)Weight.ToModel(),
+                Sharpness = (ModulatableValueModel<float>)Sharpness.ToModel(),
+                Samples = (GenericValueModel<int>)Samples.ToModel(),
+                Mip = (ModulatableValueModel<float>)Mip.ToModel()
             };
             PopulateBaseModel(model);
             return model;
@@ -44,7 +58,11 @@ namespace CMiX.Core.Texturing.Filters
             var m = (KuwaharaModel)model;
             LoadBaseModel(m);
             Radius.FromModel(m.Radius);
-            Type.FromModel(m.Type);
+            Sectors.FromModel(m.Sectors);
+            Weight.FromModel(m.Weight);
+            Sharpness.FromModel(m.Sharpness);
+            Samples.FromModel(m.Samples);
+            Mip.FromModel(m.Mip);
         }
     }
 }

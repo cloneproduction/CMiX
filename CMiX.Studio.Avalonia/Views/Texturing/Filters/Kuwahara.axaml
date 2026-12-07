@@ -10,16 +10,10 @@
 
     <ui:StackPanelSections>
 
-        <ui:ComboBoxCaptioned
-            Caption="Type"
-            ItemsSource="{x:Static Views:EnumValues.KuwaharaType}"
-            ResetCommand="{Binding Type.ResetCommand}"
-            SelectedItem="{Binding Type.Value}" />
-
         <Modulation:SliderModulatable
             Caption="Radius"
             DataContext="{Binding Radius}"
-            Maximum="10"
+            Maximum="64"
             Minimum="0"
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kuwahara}" />
 
