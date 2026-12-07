@@ -54,6 +54,7 @@ namespace CMiX.Core.Presets
                 [typeof(HatchFromTextureModel)] = HatchFromTexturePresets.All(),
                 [typeof(MirrorModel)] = MirrorPresets.All(),
                 [typeof(TunnelsModel)] = TunnelsPresets.All(),
+                [typeof(MuffyModel)] = MuffyPresets.All(),
             };
         }
 

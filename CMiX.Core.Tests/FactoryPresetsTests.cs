@@ -793,6 +793,21 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_MuffyModel_GivesOnePresetWithTheRingsOfTheOldNodeOnA1080Composition()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(MuffyModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Muffy", preset.Name);
+            var model = Assert.IsType<MuffyModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(5f, model.Amount.Value.Value);
+            Assert.Equal(1.79f, model.Frequency.X.Value.Value);
+            Assert.Equal(3.18f, model.Frequency.Y.Value.Value);
+            Assert.Equal(0f, model.Phase.X.Value.Value);
+        }
+
+        [Fact]
         public void All_ColorMatrix_IsTheIdentityWithClip()
         {
             var colorMatrix = (ColorMatrixModel)ColorMatrixPresets.All().Single(p => p.Name == "ColorMatrix").Model;
