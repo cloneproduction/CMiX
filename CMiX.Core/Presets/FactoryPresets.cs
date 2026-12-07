@@ -31,6 +31,7 @@ namespace CMiX.Core.Presets
                 [typeof(ShiftRGBModel)] = ShiftRGBPresets.All(),
                 [typeof(LEDPanelModel)] = LEDPanelPresets.All(),
                 [typeof(ShadowModel)] = ShadowPresets.All(),
+                [typeof(DitherModel)] = DitherPresets.All(),
             };
         }
 

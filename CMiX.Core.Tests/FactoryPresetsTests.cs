@@ -383,6 +383,28 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_DitherModel_GivesFivePresetsWithDistinctNames()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(DitherModel));
+
+            Assert.Equal(5, presets.Count);
+            Assert.Equal(5, presets.Select(p => p.Name).Distinct().Count());
+            Assert.Equal("Dither", presets[0].Name);
+            foreach (var preset in presets)
+                Assert.Equal(preset.Name, Assert.IsType<DitherModel>(preset.Model).PresetName);
+        }
+
+        [Fact]
+        public void All_NoiseDithering_HasLevels256AndDitherNoiseOne()
+        {
+            var noise = (DitherModel)DitherPresets.All().Single(p => p.Name == "NoiseDithering").Model;
+
+            Assert.Equal(256f, noise.Levels.Value.Value);
+            Assert.Equal(1f, noise.Dither.Value.Value);
+            Assert.Equal(1f, noise.DitherNoise.Value.Value);
+        }
+
+        [Fact]
         public void All_UnPremultiply_DividesTheColorByTheSquareRootOfTheAlpha()
         {
             var unPremultiply = (SetAlphaModel)SetAlphaPresets.All().Single(p => p.Name == "UnPremultiply").Model;
