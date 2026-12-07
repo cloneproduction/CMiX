@@ -34,32 +34,43 @@
                 DataContext="{Binding Angle}"
                 ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shadow}" />
 
-            <Modulation:DragValueModulatable
-                Caption="Radius"
-                DataContext="{Binding Radius}"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shadow}" />
-
-            <Modulation:DragValueModulatable
-                Caption="Mip"
-                DataContext="{Binding Mip}"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shadow}" />
-
-            <ui:DragValueInteger
-                Caption="Samples"
-                Maximum="64"
-                Minimum="1"
-                DataContext="{Binding Samples}"
-                Value="{Binding Value}"
-                ResetCommand="{Binding ResetCommand}" />
-
-            <Modulation:DragValueModulatable
-                Caption="Extension"
-                DataContext="{Binding Extension}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shadow}" />
-
         </ui:StackPanelPositioned>
+
+        <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Blur"
+            IsExpanded="{Binding BlurIsExpanded}">
+
+            <ui:StackPanelPositioned>
+
+                <Modulation:DragValueModulatable
+                    Caption="Radius"
+                    DataContext="{Binding Radius}"
+                    Minimum="0"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shadow}" />
+
+                <Modulation:DragValueModulatable
+                    Caption="Mip"
+                    DataContext="{Binding Mip}"
+                    Minimum="0"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shadow}" />
+
+                <ui:DragValueInteger
+                    Caption="Samples"
+                    Maximum="64"
+                    Minimum="1"
+                    DataContext="{Binding Samples}"
+                    Value="{Binding Value}"
+                    ResetCommand="{Binding ResetCommand}" />
+
+                <Modulation:DragValueModulatable
+                    Caption="Extension"
+                    DataContext="{Binding Extension}"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shadow}" />
+
+            </ui:StackPanelPositioned>
+
+        </ui:ExpanderIndented>
 
     </ui:StackPanelSections>
 

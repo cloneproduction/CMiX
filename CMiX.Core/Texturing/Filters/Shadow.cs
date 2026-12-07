@@ -6,11 +6,12 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Rendering)]
-    public class Shadow : TextureFilterBase
+    public partial class Shadow : TextureFilterBase
     {
         public Shadow(PrefabService prefabService,
                       ModulatableValue<float> opacity,
@@ -41,6 +42,9 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValue<int> Samples { get; set; }
         public ModulatableValue<float> Mip => Bindables[4];
         public ModulatableValue<float> Extension => Bindables[5];
+
+        [ObservableProperty]
+        private bool blurIsExpanded;
 
         public override IControlModel ToModel()
         {

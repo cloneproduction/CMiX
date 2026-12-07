@@ -153,7 +153,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal((double)view.FindResource("SpacingMD")!, blendTop - contentBottom, 3);
         }
 
-        public static TheoryData<string> FiltersWithSections => new() { "Blur", "Kuwahara", "Threshold", "GradientMap", "Mosaic", "Wave", "Lens", "CartesianToPolar", "ColorGrading", "Displace", "Kaleidoscope", "Edge", "SetAlpha", "ShiftRGB", "LEDPanel" };
+        public static TheoryData<string> FiltersWithSections => new() { "Blur", "Kuwahara", "Threshold", "GradientMap", "Mosaic", "Wave", "Lens", "CartesianToPolar", "ColorGrading", "Displace", "Kaleidoscope", "Edge", "SetAlpha", "ShiftRGB", "LEDPanel", "Shadow" };
 
         private static Control CreateFilterView(string filter) => filter switch
         {
@@ -169,6 +169,7 @@ namespace CMiX.Studio.Avalonia.Tests
             "SetAlpha" => new Views.SetAlpha(),
             "ShiftRGB" => new Views.ShiftRGB(),
             "LEDPanel" => new Views.LEDPanel(),
+            "Shadow" => new Views.Shadow(),
             "Kaleidoscope" => new Views.Kaleidoscope(),
             "Edge" => new Views.Edge(),
             _ => new Views.Threshold()
@@ -188,6 +189,7 @@ namespace CMiX.Studio.Avalonia.Tests
             "SetAlpha" => typeof(CMiX.Core.Texturing.Filters.SetAlpha),
             "ShiftRGB" => typeof(CMiX.Core.Texturing.Filters.ShiftRGB),
             "LEDPanel" => typeof(CMiX.Core.Texturing.Filters.LEDPanel),
+            "Shadow" => typeof(CMiX.Core.Texturing.Filters.Shadow),
             "Kaleidoscope" => typeof(CMiX.Core.Texturing.Filters.Kaleidoscope),
             "Edge" => typeof(CMiX.Core.Texturing.Filters.Edge),
             _ => typeof(CMiX.Core.Texturing.Filters.Threshold)
