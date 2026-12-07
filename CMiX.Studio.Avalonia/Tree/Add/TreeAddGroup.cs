@@ -2,11 +2,16 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.Generic;
+using System.Linq;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.Tree.Add
 {
-    // The id has the prefix group. Category is null when the items have different kinds.
-    public sealed record TreeAddGroup(string Id, string Header, TreeCategory? Category, IReadOnlyList<TreeAdd> Items);
+    // The id has the prefix group. Category is null when the items have different kinds. An item can hold a Group of its own.
+    public sealed record TreeAddGroup(string Id, string Header, TreeCategory? Category, IReadOnlyList<TreeAdd> Items)
+    {
+        // The entries that add something, at every depth: the items without a Group, in order.
+        public IEnumerable<TreeAdd> Leaves => Items.SelectMany(item => item.Group?.Leaves ?? new[] { item });
+    }
 }

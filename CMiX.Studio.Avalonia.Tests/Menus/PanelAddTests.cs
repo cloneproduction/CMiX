@@ -8,6 +8,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Rendering.Cameras;
+using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
@@ -19,6 +20,7 @@ using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Placement;
 using Xunit;
+using Blur = CMiX.Core.Texturing.Filters.Blur;
 using Camera = CMiX.Core.Rendering.Cameras.Camera;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
@@ -367,6 +369,64 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
 
         private static Control? GroupEntryOf(Shown setup, string header) =>
             setup.Panel.List.EntryOf(setup.Panel.List.Groups!.Single(group => group.Header == header));
+
+        private static void Click(Shown setup, Control entry)
+        {
+            setup.Window.Click(entry);
+            Dispatcher.UIThread.RunJobs();
+            setup.Window.UpdateLayout();
+        }
+
+        // The Filter row opens one row per category, in the order of the enum. A category row opens its filters beside it.
+        [AvaloniaFact]
+        public void Open_FromShiftA_TheFilterRowOpensTheCategories()
+        {
+            var setup = Show();
+            OpenUnderCursor(setup);
+            var list = setup.Panel.List;
+
+            Click(setup, GroupEntryOf(setup, "Filter")!);
+
+            Assert.True(list.Card.IsOpen);
+            Assert.Equal(Enum.GetNames<FilterCategory>(), list.Card.Group!.Items.Select(item => item.Text));
+            Assert.All(list.Card.EntryVisuals, row => Assert.Contains("opens", row.Classes));
+            Assert.All(list.Card.EntryVisuals, row => Assert.Single(((Panel)row.Content!).Children.OfType<CMiX.UI.Controls.Parts.AppIcon>()));
+
+            Click(setup, list.Card.EntryVisuals[0]);
+
+            var colorFilters = AddableTypes.ForInterface(typeof(ITextureFilter))
+                .Where(type => FilterCategoryAttribute.Of(type) == FilterCategory.Color)
+                .Select(AddableTypes.LabelOf);
+            Assert.True(list.Card.Next!.IsOpen);
+            Assert.Equal("Color", list.Card.Next.Group!.Header);
+            Assert.Equal(colorFilters, list.Card.Next.Group.Items.Select(item => item.Text));
+            Assert.All(list.Card.Next.Group.Items, item => Assert.True(item.IsEnabled));
+        }
+
+        [AvaloniaFact]
+        public void Pick_AFilterInItsCategory_ClosesThePanelThenAddsTheFilter()
+        {
+            var setup = Show();
+            OpenBeside(setup);
+            var blur = PanelAddEntries.Reveal(setup.Window, setup.Panel, AddableTypes.LabelOf(typeof(Blur)));
+
+            setup.Window.Click(blur);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(setup.Panel.IsOpen);
+            Assert.IsType<Blur>(Assert.Single(setup.Scene.Layer.TextureModifierManager.ManagerData.Items));
+        }
+
+        [AvaloniaFact]
+        public void Open_UnderCursorAfterAPickOfAFilter_PutsTheFilterRowUnderThePointer()
+        {
+            var setup = Show(top: LowTop);
+
+            var anchor = OpenUnderCursorAfterAPickOf(setup, AddableTypes.LabelOf(typeof(Blur)));
+
+            Assert.Same(GroupEntryOf(setup, "Filter"), anchor);
+            Assert.True(MenuAnchor.GetIsAnchor(anchor));
+        }
 
         [AvaloniaFact]
         public void AnchorEntry_BeforeAndAfterAPick_IsTheSearchFieldThenTheEntryOfThePickedGroup()

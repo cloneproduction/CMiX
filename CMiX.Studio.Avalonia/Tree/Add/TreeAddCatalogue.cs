@@ -37,11 +37,32 @@ namespace CMiX.Studio.Avalonia.Tree.Add
                     ? add with { Header = header, Category = category }
                     : new TreeAdd(id, header, Execute: null, Category: category, Enabled: false);
 
+            TreeAddGroup GroupOf(string id, string header, TreeCategory category, IEnumerable<Type> types) =>
+                new(id, header, category, types.Select(type => Entry(TreeAddIds.ForType(type), AddableTypes.LabelOf(type), category)).ToList());
+
             TreeAddGroup Held(TreeCategory category, IReadOnlyList<Type> types)
             {
                 var name = TreeCategories.Label(category, 1);
-                var entries = types.Select(type => Entry(TreeAddIds.ForType(type), AddableTypes.LabelOf(type), category)).ToList();
-                return new TreeAddGroup("group.add-" + name.ToLowerInvariant(), name, category, entries);
+                return GroupOf("group.add-" + name.ToLowerInvariant(), name, category, types);
+            }
+
+            // One entry per category that has a filter, in the order of FilterCategory. The entry opens the filters of its category beside it.
+            TreeAdd FilterCategoryEntry(IGrouping<FilterCategory, Type> category)
+            {
+                var name = TreeCategories.Label(TreeCategory.Filter, 1).ToLowerInvariant() + "-" + category.Key.ToString().ToLowerInvariant();
+                var group = GroupOf("group.add-" + name, category.Key.ToString(), TreeCategory.Filter, category);
+                return new TreeAdd(TreeAddIds.ForKindMenu(name), group.Header, Execute: null, TreeCategory.Filter, group.Items.Any(item => item.Enabled), group);
+            }
+
+            TreeAddGroup Filters()
+            {
+                var name = TreeCategories.Label(TreeCategory.Filter, 1);
+                var categories = AddableTypes.ForInterface(typeof(ITextureFilter))
+                    .GroupBy(FilterCategoryAttribute.Of)
+                    .OrderBy(category => category.Key)
+                    .Select(FilterCategoryEntry)
+                    .ToList();
+                return new TreeAddGroup("group.add-" + name.ToLowerInvariant(), name, TreeCategory.Filter, categories);
             }
 
             var content = ContentTypes.Select(type =>
@@ -59,7 +80,7 @@ namespace CMiX.Studio.Avalonia.Tree.Add
                 }),
                 new TreeAddGroup("group.content", "Content", TreeCategory.Entity, content),
                 Held(TreeCategory.Texture, AddableTypes.ForInterface(typeof(ITextureSource))),
-                Held(TreeCategory.Filter, AddableTypes.ForInterface(typeof(ITextureFilter))),
+                Filters(),
                 Held(TreeCategory.Modifier, AddableTypes.AllModifiers()),
             };
         }

@@ -68,13 +68,13 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         internal string? ShownTitle => PopupTitle.GetText(card);
 
         // The entry that goes under the pointer: the entry of the add picked last, else the search field (D1).
-        // An add of a submenu gives the entry of its group, as Blender does.
+        // An add of a submenu, at any depth, gives the entry of its top group, as Blender does.
         // The list builds its entries each time it shows, so the entry is known only while the panel is open.
         internal Control? AnchorEntry
         {
             get
             {
-                var group = (list.Groups ?? Enumerable.Empty<PickerGroup>()).FirstOrDefault(candidate => candidate.Items.Any(IsPickedLast));
+                var group = (list.Groups ?? Enumerable.Empty<PickerGroup>()).FirstOrDefault(candidate => candidate.Leaves.Any(IsPickedLast));
                 if (group == null)
                     return SearchField;
 
@@ -82,13 +82,22 @@ namespace CMiX.Studio.Avalonia.Views.Menus
                 if (group.HasHeader)
                     entry = list.EntryOf(group);
                 else
-                    entry = list.EntryOf(group.Items.First(IsPickedLast));
+                    entry = list.EntryOf(group.Items.First(HoldsPickedLast));
 
                 return entry ?? SearchField;
             }
         }
 
         private bool IsPickedLast(PickerItem item) => item.Value is TreeAdd add && add.Id == lastPickedId;
+
+        // True for the add picked last, or for the entry whose group holds it.
+        private bool HoldsPickedLast(PickerItem item)
+        {
+            if (item.Group != null)
+                return item.Group.Leaves.Any(IsPickedLast);
+
+            return IsPickedLast(item);
+        }
 
         private Control SearchField => list.SearchField;
 
@@ -120,7 +129,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
         private bool Prepare(Control scope, IReadOnlyList<TreeAddGroup> groups, string? header)
         {
-            if (!groups.Any(group => group.Items.Any(item => item.Enabled)))
+            if (!groups.Any(group => group.Leaves.Any(item => item.Enabled)))
                 return false;
 
             Close();
@@ -165,7 +174,16 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
         // An add that the target cannot take shows greyed, so the panel has the same entries for every target.
         private static PickerGroup ToPicker(TreeAddGroup group) =>
-            new(group.Header, group.Items.Select(item => new PickerItem(item.Header, item, item.Enabled)).ToList(), group.Category);
+            new(group.Header, group.Items.Select(ToPicker).ToList(), group.Category);
+
+        // An entry with a group opens its group beside it, at any depth.
+        private static PickerItem ToPicker(TreeAdd item)
+        {
+            if (item.Group == null)
+                return new PickerItem(item.Header, item, item.Enabled);
+
+            return new PickerItem(item.Header, item, item.Enabled, ToPicker(item.Group));
+        }
 
         // The same icons as the kind squares of a collapsed entry, so the two never drift apart.
         internal static string? IconKeyOf(object? kind)

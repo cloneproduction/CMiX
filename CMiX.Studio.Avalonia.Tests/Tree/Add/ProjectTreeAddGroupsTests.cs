@@ -36,9 +36,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
 
         private static TreeAddGroup GroupOf(IEnumerable<TreeAddGroup> groups, string header) => groups.Single(group => group.Header == header);
 
-        // The headers of the entries of a group that the node can take.
+        // The headers of the entries of a group that the node can take, at every depth.
         private static string[] Enabled(IEnumerable<TreeAddGroup> groups, string header) =>
-            GroupOf(groups, header).Items.Where(item => item.Enabled).Select(item => item.Header).ToArray();
+            GroupOf(groups, header).Leaves.Where(item => item.Enabled).Select(item => item.Header).ToArray();
 
         private static int EnabledCount(IEnumerable<TreeAddGroup> groups, string header) => Enabled(groups, header).Length;
 
@@ -68,10 +68,39 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
         public void GetAddGroups_AnyNode_ListsTheSameEntries()
         {
             var scene = SceneWithContent();
-            var expected = scene.Tree.GetAddGroups(null).SelectMany(group => group.Items).Select(item => item.Id).ToList();
+            var expected = scene.Tree.GetAddGroups(null).SelectMany(group => group.Leaves).Select(item => item.Id).ToList();
 
             foreach (var node in scene.All())
-                Assert.Equal(expected, scene.Tree.GetAddGroups(node).SelectMany(group => group.Items).Select(item => item.Id));
+                Assert.Equal(expected, scene.Tree.GetAddGroups(node).SelectMany(group => group.Leaves).Select(item => item.Id));
+        }
+
+        [Fact]
+        public void GetAddGroups_TheFilterGroup_HoldsOneEntryPerCategoryThatOpensItsFilters()
+        {
+            var scene = CreateScene();
+            var filters = AddableTypes.ForInterface(typeof(ITextureFilter));
+
+            var filter = GroupOf(scene.Tree.GetAddGroups(scene.LayerNode), "Filter");
+
+            Assert.Equal(Enum.GetNames<FilterCategory>(), filter.Items.Select(item => item.Header));
+            Assert.All(filter.Items, item => Assert.Null(item.Execute));
+            Assert.All(filter.Items, item => Assert.True(item.Enabled));
+            Assert.All(filter.Items, item => Assert.Equal(TreeCategory.Filter, item.Group!.Category));
+            Assert.Equal(filters.Select(AddableTypes.LabelOf).OrderBy(label => label, StringComparer.Ordinal), filter.Leaves.Select(leaf => leaf.Header).OrderBy(label => label, StringComparer.Ordinal));
+            Assert.Equal(
+                filters.Where(type => FilterCategoryAttribute.Of(type) == FilterCategory.Blur).Select(AddableTypes.LabelOf),
+                filter.Items.Single(item => item.Header == "Blur").Group!.Items.Select(item => item.Header));
+        }
+
+        [Fact]
+        public void GetAddGroups_ANodeThatTakesNoFilter_DisablesEveryCategoryEntry()
+        {
+            var scene = CreateScene();
+
+            var filter = GroupOf(scene.Tree.GetAddGroups(null), "Filter");
+
+            Assert.All(filter.Items, item => Assert.False(item.Enabled));
+            Assert.All(filter.Leaves, item => Assert.False(item.Enabled));
         }
 
         [Fact]
@@ -196,7 +225,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
                 var groups = scene.Tree.GetAddGroups(node);
 
                 Assert.Contains("Composition", Enabled(groups, "Composable"));
-                foreach (var item in groups.SelectMany(group => group.Items))
+                foreach (var item in groups.SelectMany(group => group.Leaves))
                     Assert.Equal(item.Enabled, item.Execute != null);
             }
         }
@@ -208,12 +237,13 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
 
             var groups = scene.Tree.GetAddGroups(scene.LayerNode);
 
-            Assert.DoesNotContain(groups.SelectMany(group => group.Items), item => item.Header.StartsWith("Add ", StringComparison.Ordinal));
+            Assert.DoesNotContain(groups.SelectMany(group => group.Leaves), item => item.Header.StartsWith("Add ", StringComparison.Ordinal));
             Assert.Equal(
                 new TreeCategory?[] { TreeCategory.Entity, TreeCategory.Entity, TreeCategory.Entity, TreeCategory.Camera, TreeCategory.Light },
                 GroupOf(groups, "Content").Items.Select(item => item.Category));
             Assert.Equal(TreeCategory.Entity, GroupOf(groups, "Content").Category);
             Assert.All(GroupOf(groups, "Filter").Items, item => Assert.Equal(TreeCategory.Filter, item.Category));
+            Assert.All(GroupOf(groups, "Filter").Leaves, item => Assert.Equal(TreeCategory.Filter, item.Category));
             Assert.All(GroupOf(groups, "Modifier").Items, item => Assert.Equal(TreeCategory.Modifier, item.Category));
             Assert.All(GroupOf(groups, "Texture").Items, item => Assert.Equal(TreeCategory.Texture, item.Category));
         }
@@ -229,7 +259,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
                 var expectedIds = choices.Where(add => add.Execute != null).Select(add => add.Id).OrderBy(id => id, StringComparer.Ordinal).ToList();
                 var expectedKinds = choices.Where(add => add.Execute == null).Select(add => add.Header["Add ".Length..]).OrderBy(kind => kind, StringComparer.Ordinal).ToList();
                 var enabled = scene.Tree.GetAddGroups(node)
-                    .SelectMany(group => group.Items.Where(item => item.Enabled && item.Id != "entry.add-composition").Select(item => new { group.Header, item.Id }))
+                    .SelectMany(group => group.Leaves.Where(item => item.Enabled && item.Id != "entry.add-composition").Select(item => new { group.Header, item.Id }))
                     .ToList();
                 var enabledIds = enabled.Where(entry => !expectedKinds.Contains(entry.Header)).Select(entry => entry.Id).OrderBy(id => id, StringComparer.Ordinal).ToList();
                 var enabledKinds = enabled.Where(entry => expectedKinds.Contains(entry.Header)).Select(entry => entry.Header).Distinct().OrderBy(kind => kind, StringComparer.Ordinal).ToList();
