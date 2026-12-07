@@ -21,10 +21,12 @@
             <TabItem Header="Interface">
                 <Border Padding="{DynamicResource PaddingPanel}">
                     <ui:StackPanelSections>
-                        <ui:ToggleButtonCaptioned
-                            x:Name="showKeyHintsToggle"
-                            Caption="Show key hints under the tree"
-                            IsChecked="{Binding Interface.ShowKeyHints, Mode=TwoWay}" />
+                        <ui:ExpanderIndented x:Name="treeCard" Header="Tree" Background="{DynamicResource SurfaceCardBrush}">
+                            <ui:ToggleButtonCaptioned
+                                x:Name="showKeyHintsToggle"
+                                Caption="Show key hints under the tree"
+                                IsChecked="{Binding Interface.ShowKeyHints, Mode=TwoWay}" />
+                        </ui:ExpanderIndented>
                     </ui:StackPanelSections>
                 </Border>
             </TabItem>
@@ -36,8 +38,12 @@
             <TabItem Header="Sync">
                 <Border Padding="{DynamicResource PaddingPanel}">
                     <ui:StackPanelSections DataContext="{Binding Sync}">
-                        <Settings:SettingsSyncStatus />
-                        <Settings:SettingsSyncConnection />
+                        <ui:ExpanderIndented x:Name="statusCard" Header="Status" Background="{DynamicResource SurfaceCardBrush}">
+                            <Settings:SettingsSyncStatus />
+                        </ui:ExpanderIndented>
+                        <ui:ExpanderIndented x:Name="connectionCard" Header="Connection" Background="{DynamicResource SurfaceCardBrush}">
+                            <Settings:SettingsSyncConnection />
+                        </ui:ExpanderIndented>
                     </ui:StackPanelSections>
                 </Border>
             </TabItem>

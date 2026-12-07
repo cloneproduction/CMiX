@@ -19,16 +19,18 @@
         <ItemsControl x:Name="scopeList" ItemsSource="{Binding Scopes}">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                    <StackPanel Spacing="{DynamicResource SpacingLG}" />
+                    <StackPanel Spacing="{DynamicResource SpacingItem}" />
                 </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <StackPanel Spacing="{DynamicResource SpacingSM}">
-
-                        <TextBlock
-                            x:Name="scopeHeader"
-                            Text="{Binding Name}" />
+                    <!-- One card per scope. The page of Preferences is SurfacePanel, so the card is SurfaceCard. -->
+                    <ui:ExpanderIndented Background="{DynamicResource SurfaceCardBrush}">
+                        <ui:ExpanderIndented.Header>
+                            <TextBlock
+                                x:Name="scopeHeader"
+                                Text="{Binding Name}" />
+                        </ui:ExpanderIndented.Header>
 
                         <ItemsControl ItemsSource="{Binding Entries}">
                             <ItemsControl.ItemsPanel>
@@ -62,7 +64,7 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
 
-                    </StackPanel>
+                    </ui:ExpanderIndented>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>

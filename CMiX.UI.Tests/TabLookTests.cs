@@ -1,10 +1,12 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -61,6 +63,28 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(panel, Fill(tabs.Background));
             Assert.Equal(panel, Fill(Parts.Find<Border>(other, "mainBorder").Background));
+        }
+
+        [AvaloniaFact]
+        public void Show_AVerticalTabControlWithTheClassText_FillsThePageWithSurfacePanelAndRoundCorners()
+        {
+            var tabs = new TabControl { Theme = Tokens.Theme("TabControlVertical") };
+            tabs.Classes.Add("text");
+            Show(tabs);
+
+            var page = Parts.Find<BorderPositioned>(tabs, "ContentPanel");
+
+            Assert.Equal(Tokens.Color("SurfacePanelBrush"), Fill(page.Background));
+            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusAll"), page.CornerRadius);
+            Assert.Equal(Colors.Transparent, Fill(Parts.Find<Border>(tabs, "strip").Background));
+        }
+
+        [AvaloniaFact]
+        public void Show_AVerticalTabControlWithoutTheClassText_KeepsThePageTransparent()
+        {
+            var (tabs, _, _) = Show(new TabControl { Theme = Tokens.Theme("TabControlVertical") }, "TabItemHorizontal");
+
+            Assert.Equal(Colors.Transparent, Fill(Parts.Find<BorderPositioned>(tabs, "ContentPanel").Background));
         }
 
         [AvaloniaFact]

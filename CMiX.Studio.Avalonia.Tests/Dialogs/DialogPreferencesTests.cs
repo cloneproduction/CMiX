@@ -17,6 +17,7 @@ using CMiX.Studio.Avalonia.Views.Settings;
 using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Controls.Toggles;
+using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -130,6 +131,17 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
             Assert.Same(Tabs(dialog)[0], toggle.FindAncestorOfType<TabControl>()!.SelectedItem);
             Assert.True(preferences.Interface.ShowKeyHints);
             Assert.True(toggle.IsChecked);
+        }
+
+        [AvaloniaFact]
+        public void Show_TheInterfacePage_HoldsTheKeyHintsToggleInAnOpenCardTree()
+        {
+            var (_, dialog) = Show();
+
+            var card = KeyHintsToggle(dialog).FindAncestorOfType<ExpanderIndented>()!;
+
+            Assert.Equal("Tree", card.Header);
+            Assert.True(card.IsExpanded);
         }
 
         [AvaloniaFact]
@@ -329,6 +341,39 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
             Assert.Same(preferences.Sync, connection.DataContext);
             Assert.Same(Tabs(dialog)[2], connection.FindAncestorOfType<TabControl>()!.SelectedItem);
             Assert.Same(connection, Named<TextBox>(dialog, "portBox").FindAncestorOfType<SettingsSyncConnection>());
+        }
+
+        [AvaloniaFact]
+        public void Show_TheSyncPage_HoldsTheStatusAndTheConnectionInOpenCards()
+        {
+            var (preferences, dialog) = Show();
+            preferences.Page = PreferencesPage.Sync;
+            TestServiceProviderFactory.Pump();
+
+            var status = dialog.GetVisualDescendants().OfType<SettingsSyncStatus>().Single().FindAncestorOfType<ExpanderIndented>()!;
+            var connection = dialog.GetVisualDescendants().OfType<SettingsSyncConnection>().Single().FindAncestorOfType<ExpanderIndented>()!;
+
+            Assert.Equal("Status", status.Header);
+            Assert.Equal("Connection", connection.Header);
+            Assert.True(status.IsExpanded);
+            Assert.True(connection.IsExpanded);
+        }
+
+        [AvaloniaFact]
+        public void Show_TheKeymapPage_ShowsOneOpenCardPerScopeUnderResetAll()
+        {
+            var (preferences, dialog) = Show();
+            preferences.Page = PreferencesPage.Keymap;
+            TestServiceProviderFactory.Pump();
+
+            var view = dialog.GetVisualDescendants().OfType<SettingsShortcut>().Single();
+            var cards = view.GetVisualDescendants().OfType<ExpanderIndented>().ToList();
+            var resetAll = Named<Button>(dialog, "resetAllButton");
+
+            Assert.Equal(preferences.Shortcuts.Scopes.Count, cards.Count);
+            Assert.All(cards, card => Assert.True(card.IsExpanded));
+            var resetBottom = resetAll.TranslatePoint(new Point(0, resetAll.Bounds.Height), view)!.Value.Y;
+            Assert.True(cards[0].TranslatePoint(new Point(0, 0), view)!.Value.Y > resetBottom);
         }
 
         [AvaloniaFact]

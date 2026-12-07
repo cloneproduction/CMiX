@@ -187,9 +187,10 @@
                             Name="PART_ItemsPresenter"
                             ItemsPanel="{TemplateBinding ItemsPanel}" />
                     </Border>
-                    <Border
+                    <!-- The page. Its fill comes from the styles below, so the class text can change it. -->
+                    <ui:BorderPositioned
                         Name="ContentPanel"
-                        Background="Transparent"
+                        BorderThickness="0"
                         Grid.Column="1">
                         <!-- The content of the selected tab scrolls. The views of the tabs do not scroll. -->
                         <!-- A transparent background catches the wheel over the gaps of the page. -->
@@ -202,10 +203,14 @@
                                 VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
                                 ui:EditCycle.IsLoop="True" />
                         </ScrollViewer>
-                    </Border>
+                    </ui:BorderPositioned>
                 </Grid>
             </ControlTemplate>
         </Setter>
+
+        <Style Selector="^ /template/ ui|BorderPositioned#ContentPanel">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
 
         <!-- The class text: a strip of text tabs, TabStripWidth wide, as a list of entries beside the page. -->
         <Style Selector="^.text">
@@ -222,6 +227,10 @@
         </Style>
         <Style Selector="^.text /template/ Border#strip">
             <Setter Property="Width" Value="{DynamicResource TabStripWidth}" />
+        </Style>
+        <!-- The page of a text tab is a grey surface with round corners, beside the strip on the window background. -->
+        <Style Selector="^.text /template/ ui|BorderPositioned#ContentPanel">
+            <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
         </Style>
     </ControlTheme>
 
