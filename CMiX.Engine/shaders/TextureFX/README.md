@@ -30,6 +30,7 @@ The uber shaders have three layers: the enum package, the bases and the mixins.
 | `DisplaceMode` | The five modes of Displace: Vector, Height, Normal, Direction and Radial. |
 | `EdgeMethod` | The five methods of Edge: Sobel, MotorSaw, AieKick, CharcoalTinted and Charcoal. |
 | `ReduceBy` | How Blur takes the min or the max: Channel (each channel) or Pixel (the whole tap with the min or the max Read value). |
+| `KuwaharaWeight` | The weight of a tap in a sector of Kuwahara: Gaussian or Polynomial. |
 
 ### The bases
 
