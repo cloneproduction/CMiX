@@ -17,6 +17,7 @@ namespace CMiX.Core.Presets
                 [typeof(MosaicModel)] = MosaicPresets.All(),
                 [typeof(WaveModel)] = WavePresets.All(),
                 [typeof(LensModel)] = LensPresets.All(),
+                [typeof(PolarToCartesianModel)] = PolarToCartesianPresets.All(),
                 [typeof(GradientMapModel)] = GradientMapPresets.All(),
                 [typeof(ColorGradingModel)] = ColorGradingPresets.All(),
                 [typeof(DisplaceModel)] = DisplacePresets.All(),
