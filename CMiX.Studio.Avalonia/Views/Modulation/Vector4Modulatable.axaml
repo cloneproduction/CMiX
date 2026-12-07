@@ -1,0 +1,38 @@
+<Modulation:UserControlModulatable
+    x:Class="CMiX.Studio.Avalonia.Views.Modulation.Vector4Modulatable"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    x:Name="vector4Modulatable"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400">
+
+    <ui:StackPanelPositioned>
+
+        <Modulation:DragValueModulatable
+            Caption="{Binding Caption, ElementName=vector4Modulatable, StringFormat=' {0} X', Mode=OneWay}"
+            DataContext="{Binding X}"
+            ModulatorManager="{Binding ModulatorManager, ElementName=vector4Modulatable}" />
+
+        <Modulation:DragValueModulatable
+            ui:ControlTitle.Text="{Binding Caption, StringFormat=' {0} Y', ElementName=vector4Modulatable, Mode=OneWay}"
+            Caption="Y"
+            DataContext="{Binding Y}"
+            ModulatorManager="{Binding ModulatorManager, ElementName=vector4Modulatable}" />
+
+        <Modulation:DragValueModulatable
+            ui:ControlTitle.Text="{Binding Caption, StringFormat=' {0} Z', ElementName=vector4Modulatable, Mode=OneWay}"
+            Caption="Z"
+            DataContext="{Binding Z}"
+            ModulatorManager="{Binding ModulatorManager, ElementName=vector4Modulatable}" />
+
+        <Modulation:DragValueModulatable
+            ui:ControlTitle.Text="{Binding Caption, StringFormat=' {0} W', ElementName=vector4Modulatable, Mode=OneWay}"
+            Caption="W"
+            DataContext="{Binding W}"
+            ModulatorManager="{Binding ModulatorManager, ElementName=vector4Modulatable}" />
+
+    </ui:StackPanelPositioned>
+
+</Modulation:UserControlModulatable>
