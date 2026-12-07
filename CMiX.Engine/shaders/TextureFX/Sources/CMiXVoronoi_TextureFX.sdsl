@@ -25,6 +25,7 @@ shader CMiXVoronoi_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
     compose ComputeFloat Jitter;
 
     // 0 Euclid, 1 Manhattan, 2 Chebyshev.
+    [EnumType("CMiX.Shaders.VoronoiMetric, CMiX.Shaders")]
     int Metric = 0;
 
     // 0 Distance, 1 Border, 2 CellId, 3 Inside. The cases of VoronoiValue say what each output gives.
