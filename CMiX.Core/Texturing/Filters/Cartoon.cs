@@ -6,11 +6,12 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Stylize)]
-    public class Cartoon : TextureFilterBase
+    public partial class Cartoon : TextureFilterBase
     {
         public Cartoon(PrefabService prefabService,
                        ModulatableValue<float> amount,
@@ -36,6 +37,9 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> EdgeBoost => Bindables[2];
         public ModulatableValue<float> ColorBoost => Bindables[3];
         public ModulatableValue<float> ShadeGamma => Bindables[4];
+
+        [ObservableProperty]
+        private bool fineIsExpanded;
 
         public override IControlModel ToModel()
         {

@@ -1,0 +1,70 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.Cartoon"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:Name="cartoon">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueModulatable
+                Caption="Amount"
+                DataContext="{Binding Amount}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartoon}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Radius"
+                DataContext="{Binding Radius}"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartoon}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Edge Boost"
+                DataContext="{Binding EdgeBoost}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartoon}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Color Boost"
+                DataContext="{Binding ColorBoost}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartoon}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Shade Gamma"
+                DataContext="{Binding ShadeGamma}"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartoon}" />
+
+        </ui:StackPanelPositioned>
+
+        <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Fine"
+            IsExpanded="{Binding FineIsExpanded}">
+
+            <ui:StackPanelPositioned>
+
+                <ui:DragValueInteger
+                    Caption="Samples"
+                    Maximum="64"
+                    Minimum="1"
+                    DataContext="{Binding Samples}"
+                    Value="{Binding Value}"
+                    ResetCommand="{Binding ResetCommand}" />
+
+            </ui:StackPanelPositioned>
+
+        </ui:ExpanderIndented>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>
