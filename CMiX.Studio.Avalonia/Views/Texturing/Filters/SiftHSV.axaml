@@ -1,0 +1,121 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.SiftHSV"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:TextureSources="clr-namespace:CMiX.Core.Texturing.Sources;assembly=CMiX.Core"
+    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:Name="siftHSV">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <ui:SelectorColor
+                Caption="Key Color"
+                DataContext="{Binding KeyColor}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Hue Range"
+                DataContext="{Binding HueRange}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=siftHSV}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Saturation Range"
+                DataContext="{Binding SaturationRange}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=siftHSV}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Value Range"
+                DataContext="{Binding ValueRange}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=siftHSV}" />
+
+        </ui:StackPanelPositioned>
+
+        <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Replace"
+            IsExpanded="{Binding ReplaceIsExpanded}">
+
+            <ui:StackPanelPositioned>
+
+                <ui:ContentCaptioned Caption="Match Texture">
+                    <Lists:SelectorPrefab
+                        DataContext="{Binding MatchTextureSelector}"
+                        ItemsSource="{Binding ControlRepository.Textures}">
+                        <Lists:SelectorPrefab.AddContent>
+                            <ui:ToggleButtonPopup Content="New Control Texture" ui:PopupAnchoring.Place="UnderCursor" ui:PopupTitle.Text="New Control Texture">
+                                <ui:ToggleButtonPopup.PopupContent>
+                                    <Panels:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
+                                </ui:ToggleButtonPopup.PopupContent>
+                            </ui:ToggleButtonPopup>
+                        </Lists:SelectorPrefab.AddContent>
+                    </Lists:SelectorPrefab>
+                </ui:ContentCaptioned>
+
+                <ui:ComboBoxCaptioned
+                    Caption="Match Space"
+                    ItemsSource="{x:Static Views:EnumValues.TextureSpace}"
+                    ResetCommand="{Binding MatchSpace.ResetCommand}"
+                    SelectedItem="{Binding MatchSpace.Value}" />
+
+                <ui:SelectorColor
+                    Caption="Match Color"
+                    DataContext="{Binding MatchColor}" />
+
+                <Modulation:DragValueModulatable
+                    Caption="Match Amount"
+                    DataContext="{Binding MatchAmount}"
+                    Maximum="1"
+                    Minimum="0"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=siftHSV}" />
+
+                <ui:ContentCaptioned Caption="Other Texture">
+                    <Lists:SelectorPrefab
+                        DataContext="{Binding OtherTextureSelector}"
+                        ItemsSource="{Binding ControlRepository.Textures}">
+                        <Lists:SelectorPrefab.AddContent>
+                            <ui:ToggleButtonPopup Content="New Control Texture" ui:PopupAnchoring.Place="UnderCursor" ui:PopupTitle.Text="New Control Texture">
+                                <ui:ToggleButtonPopup.PopupContent>
+                                    <Panels:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
+                                </ui:ToggleButtonPopup.PopupContent>
+                            </ui:ToggleButtonPopup>
+                        </Lists:SelectorPrefab.AddContent>
+                    </Lists:SelectorPrefab>
+                </ui:ContentCaptioned>
+
+                <ui:ComboBoxCaptioned
+                    Caption="Other Space"
+                    ItemsSource="{x:Static Views:EnumValues.TextureSpace}"
+                    ResetCommand="{Binding OtherSpace.ResetCommand}"
+                    SelectedItem="{Binding OtherSpace.Value}" />
+
+                <ui:SelectorColor
+                    Caption="Other Color"
+                    DataContext="{Binding OtherColor}" />
+
+                <Modulation:DragValueModulatable
+                    Caption="Other Amount"
+                    DataContext="{Binding OtherAmount}"
+                    Maximum="1"
+                    Minimum="0"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=siftHSV}" />
+
+            </ui:StackPanelPositioned>
+
+        </ui:ExpanderIndented>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>

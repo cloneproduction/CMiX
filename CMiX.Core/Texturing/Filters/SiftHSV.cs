@@ -7,11 +7,12 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Color)]
-    public class SiftHSV : TextureFilterBase
+    public partial class SiftHSV : TextureFilterBase
     {
         public SiftHSV(PrefabService prefabService,
                        PrefabManager matchTextureSelector,
@@ -70,6 +71,9 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> ValueRange => Bindables[2];
         public ModulatableValue<float> MatchAmount => Bindables[3];
         public ModulatableValue<float> OtherAmount => Bindables[4];
+
+        [ObservableProperty]
+        private bool replaceIsExpanded;
 
         public override IControlModel ToModel()
         {
