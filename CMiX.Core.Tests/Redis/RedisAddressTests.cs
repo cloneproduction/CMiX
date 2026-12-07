@@ -72,12 +72,12 @@ namespace CMiX.Core.Tests.Redis
             var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
             var modulator = AddModulator(blur.ModulatorManager);
             var address = AddAddress("cmix:a");
-            Bind(blur.Strength, modulator, address);
+            Bind(blur.Radius, modulator, address);
 
             Registry.RemoveAddress(address);
 
-            Assert.Null(blur.Strength.ModulatorID);
-            Assert.False(blur.Strength.IsModulated);
+            Assert.Null(blur.Radius.ModulatorID);
+            Assert.False(blur.Radius.IsModulated);
             Assert.Null(modulator.SelectedAddress);
         }
 
@@ -146,12 +146,12 @@ namespace CMiX.Core.Tests.Redis
             var modulator = AddModulator(blur.ModulatorManager);
             var removed = AddAddress("cmix:a");
             var kept = AddAddress("cmix:b");
-            Bind(blur.Strength, modulator, kept);
+            Bind(blur.Radius, modulator, kept);
 
             Registry.RemoveAddress(removed);
 
-            Assert.Equal(modulator.ID, blur.Strength.ModulatorID);
-            Assert.Equal("Value", blur.Strength.BoundOutputName);
+            Assert.Equal(modulator.ID, blur.Radius.ModulatorID);
+            Assert.Equal("Value", blur.Radius.BoundOutputName);
             Assert.Same(kept, modulator.SelectedAddress);
         }
 
@@ -162,13 +162,13 @@ namespace CMiX.Core.Tests.Redis
             var modulator = AddModulator(blur.ModulatorManager);
             var first = AddAddress("cmix:a");
             AddAddress("cmix:b");
-            Bind(blur.Strength, modulator, first);
+            Bind(blur.Radius, modulator, first);
 
             first.Value = "cmix:changed";
             Registry.AddressManager.MoveItemTo(first, 1);
 
-            Assert.Equal("Value", blur.Strength.BoundOutputName);
-            Assert.True(blur.Strength.IsModulated);
+            Assert.Equal("Value", blur.Radius.BoundOutputName);
+            Assert.True(blur.Radius.IsModulated);
             Assert.Same(first, modulator.SelectedAddress);
         }
 
@@ -179,13 +179,13 @@ namespace CMiX.Core.Tests.Redis
             var modulator = AddModulator(blur.ModulatorManager);
             var first = AddAddress("cmix:a");
             var second = AddAddress("cmix:b");
-            Bind(blur.Strength, modulator, first);
+            Bind(blur.Radius, modulator, first);
 
             modulator.SelectedAddress = second;
 
-            Assert.Equal(modulator.ID, blur.Strength.ModulatorID);
-            Assert.Equal("Value", blur.Strength.BoundOutputName);
-            Assert.True(blur.Strength.IsModulated);
+            Assert.Equal(modulator.ID, blur.Radius.ModulatorID);
+            Assert.Equal("Value", blur.Radius.BoundOutputName);
+            Assert.True(blur.Radius.IsModulated);
         }
 
         [Fact]
@@ -194,13 +194,13 @@ namespace CMiX.Core.Tests.Redis
             var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
             var modulator = AddModulator(blur.ModulatorManager);
             var address = AddAddress("cmix:a");
-            Bind(blur.Strength, modulator, address);
+            Bind(blur.Radius, modulator, address);
             blur.ModulatorManager.RemoveItem(modulator);
 
             Registry.RemoveAddress(address);
 
             Assert.Empty(Registry.Addresses);
-            Assert.Null(blur.Strength.ModulatorID);
+            Assert.Null(blur.Radius.ModulatorID);
         }
 
         [Fact]
@@ -209,7 +209,7 @@ namespace CMiX.Core.Tests.Redis
             var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
             var modulator = AddModulator(blur.ModulatorManager);
             var address = AddAddress("cmix:a");
-            Bind(blur.Strength, modulator, address);
+            Bind(blur.Radius, modulator, address);
             _provider.GetRequiredService<UndoManager>().Clear();
 
             Registry.RemoveAddress(address);
@@ -218,8 +218,8 @@ namespace CMiX.Core.Tests.Redis
             Assert.Single(Registry.Addresses);
             Assert.Equal(address.ID, modulator.SelectedAddressID.Value);
             Assert.NotNull(modulator.SelectedAddress);
-            Assert.Equal(modulator.ID, blur.Strength.ModulatorID);
-            Assert.Equal("Value", blur.Strength.BoundOutputName);
+            Assert.Equal(modulator.ID, blur.Radius.ModulatorID);
+            Assert.Equal("Value", blur.Radius.BoundOutputName);
         }
 
         [Fact]

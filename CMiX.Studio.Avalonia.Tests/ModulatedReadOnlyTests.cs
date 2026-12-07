@@ -62,8 +62,8 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Slider_Unbound_IsEditable()
         {
-            var (blur, view) = Show<Blur, Views.Blur>();
-            var slider = Find<SliderCMiX>(view, blur.Strength);
+            var (invert, view) = Show<Invert, Views.Invert>();
+            var slider = Find<SliderCMiX>(view, invert.Factor);
 
             Assert.False(slider.IsReadOnly);
             Assert.True(TemplatePart<Border>(slider, "mainBorder").IsEnabled);
@@ -73,10 +73,10 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Slider_Bound_DisablesTheTrack()
         {
-            var (blur, view) = Show<Blur, Views.Blur>();
-            var slider = Find<SliderCMiX>(view, blur.Strength);
+            var (invert, view) = Show<Invert, Views.Invert>();
+            var slider = Find<SliderCMiX>(view, invert.Factor);
 
-            Bind(blur, blur.Strength);
+            Bind(invert, invert.Factor);
 
             Assert.True(slider.IsReadOnly);
             Assert.False(TemplatePart<Border>(slider, "mainBorder").IsEffectivelyEnabled);
@@ -87,20 +87,20 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (blur, view) = Show<Blur, Views.Blur>();
 
-            Bind(blur, blur.Strength);
+            Bind(blur, blur.Radius);
 
-            Assert.True(Find<ButtonModulatorAssign>(view, blur.Strength).IsEffectivelyEnabled);
-            Assert.True(AssignButton(view, blur.Strength).IsEffectivelyEnabled);
+            Assert.True(Find<ButtonModulatorAssign>(view, blur.Radius).IsEffectivelyEnabled);
+            Assert.True(AssignButton(view, blur.Radius).IsEffectivelyEnabled);
         }
 
         [AvaloniaFact]
         public void Slider_UnboundAfterBinding_EnablesTheTrackAgain()
         {
-            var (blur, view) = Show<Blur, Views.Blur>();
-            var slider = Find<SliderCMiX>(view, blur.Strength);
-            Bind(blur, blur.Strength);
+            var (invert, view) = Show<Invert, Views.Invert>();
+            var slider = Find<SliderCMiX>(view, invert.Factor);
+            Bind(invert, invert.Factor);
 
-            Unbind(blur.Strength);
+            Unbind(invert.Factor);
 
             Assert.False(slider.IsReadOnly);
             Assert.True(TemplatePart<Border>(slider, "mainBorder").IsEffectivelyEnabled);

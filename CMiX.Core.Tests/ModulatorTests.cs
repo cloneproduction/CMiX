@@ -132,9 +132,9 @@ namespace CMiX.Core.Tests
             blur.ModulatorManager.AddItem(type);
             var modulator = (IModulator)blur.ModulatorManager.SelectedItem;
 
-            blur.Strength.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs.Single(o => o.Name == outputName)));
+            blur.Radius.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs.Single(o => o.Name == outputName)));
 
-            Assert.True(blur.Strength.IsModulated);
+            Assert.True(blur.Radius.IsModulated);
         }
 
         [Fact]

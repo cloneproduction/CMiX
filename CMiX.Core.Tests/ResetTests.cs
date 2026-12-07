@@ -92,11 +92,11 @@ namespace CMiX.Core.Tests
         {
             var blur = (Blur)CreateFactory().Create(typeof(Blur));
 
-            Assert.Equal(0.5f, blur.Strength.Value);
-            blur.Strength.Value = 0.9f;
-            Assert.Equal(0.9f, blur.Strength.Value);
-            blur.Strength.ResetCommand.Execute(null);
-            Assert.Equal(0.5f, blur.Strength.Value);
+            Assert.Equal(0.0f, blur.Radius.Value);
+            blur.Radius.Value = 0.9f;
+            Assert.Equal(0.9f, blur.Radius.Value);
+            blur.Radius.ResetCommand.Execute(null);
+            Assert.Equal(0.0f, blur.Radius.Value);
         }
 
         [Fact]

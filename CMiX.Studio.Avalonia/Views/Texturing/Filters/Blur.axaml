@@ -6,10 +6,9 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     x:Name="blur">
 
-    <Modulation:SliderModulatable
-        Caption="Strength"
-        DataContext="{Binding Strength}"
-        Maximum="1"
+    <Modulation:DragValueModulatable
+        Caption="Radius"
+        DataContext="{Binding Radius}"
         Minimum="0"
         ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blur}" />
 

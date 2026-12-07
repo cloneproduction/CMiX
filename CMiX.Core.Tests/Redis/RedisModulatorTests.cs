@@ -181,9 +181,9 @@ namespace CMiX.Core.Tests.Redis
         [Theory]
         [InlineData(typeof(RedisBoolModulator), typeof(SequencePlayer), nameof(SequencePlayer.Playing), true)]
         [InlineData(typeof(RedisBoolModulator), typeof(VideoPlayer), nameof(VideoPlayer.DoSeek), true)]
-        [InlineData(typeof(RedisBoolModulator), typeof(Blur), nameof(Blur.Strength), false)]
+        [InlineData(typeof(RedisBoolModulator), typeof(Blur), nameof(Blur.Radius), false)]
         [InlineData(typeof(RedisIntModulator), typeof(SequencePlayer), nameof(SequencePlayer.SeekTarget), true)]
-        [InlineData(typeof(RedisIntModulator), typeof(Blur), nameof(Blur.Strength), false)]
+        [InlineData(typeof(RedisIntModulator), typeof(Blur), nameof(Blur.Radius), false)]
         public void CanBind_AValueOfARealControl_FollowsTheOutputType(Type modulatorType, Type controlType, string valueName, bool expected)
         {
             var control = _provider.GetRequiredService<ControlFactory>().Create(controlType);

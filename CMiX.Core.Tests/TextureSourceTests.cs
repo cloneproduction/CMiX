@@ -258,15 +258,15 @@ namespace CMiX.Core.Tests
             var provider = TestServiceProviderFactory.Create();
             var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
             using var host = new ModulatorHost(provider.GetRequiredService<PrefabManager>());
-            host.Add(blur.Strength);
+            host.Add(blur.Radius);
             host.Manager.AddItem(typeof(RandomModulator));
             var modulator = (RandomModulator)host.Manager.ManagerData.Items[0];
-            blur.Strength.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
-            Assert.Equal(modulator.ID, blur.Strength.ModulatorID);
+            blur.Radius.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
+            Assert.Equal(modulator.ID, blur.Radius.ModulatorID);
 
             host.Manager.RemoveItem(modulator);
 
-            Assert.Null(blur.Strength.ModulatorID);
+            Assert.Null(blur.Radius.ModulatorID);
         }
 
         [Fact]
@@ -275,15 +275,15 @@ namespace CMiX.Core.Tests
             var provider = TestServiceProviderFactory.Create();
             var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
             using var host = new ModulatorHost(provider.GetRequiredService<PrefabManager>());
-            host.Add(blur.Strength);
+            host.Add(blur.Radius);
             host.Manager.AddItem(typeof(RandomModulator));
             var modulator = (RandomModulator)host.Manager.ManagerData.Items[0];
             host.Manager.AddItem(typeof(RandomModulator));
-            blur.Strength.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
+            blur.Radius.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
 
             host.Manager.ManagerData.Items.Move(0, 1);
 
-            Assert.Equal(modulator.ID, blur.Strength.ModulatorID);
+            Assert.Equal(modulator.ID, blur.Radius.ModulatorID);
         }
     }
 }

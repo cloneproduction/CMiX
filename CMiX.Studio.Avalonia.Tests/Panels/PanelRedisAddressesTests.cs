@@ -140,12 +140,12 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             blur.ModulatorManager.AddItem(typeof(RedisFloatModulator));
             var modulator = blur.ModulatorManager.ManagerData.Items.OfType<RedisFloatModulator>().Single();
             modulator.SelectedAddress = registry.Addresses.Single();
-            blur.Strength.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
+            blur.Radius.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
             var list = panel.GetVisualDescendants().OfType<ListBoxEditable>().Single();
 
             list.RemoveCommand!.Execute(registry.AddressManager.ManagerData.Items[0]);
 
-            Assert.Null(blur.Strength.ModulatorID);
+            Assert.Null(blur.Radius.ModulatorID);
         }
     }
 }

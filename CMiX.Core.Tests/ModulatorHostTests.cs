@@ -20,8 +20,8 @@ namespace CMiX.Core.Tests
             var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
             using var host = provider.GetRequiredService<ModulatorHost>();
 
-            host.Add(blur.Strength);
-            host.Add(new IModulatorBindable[] { blur.Strength });
+            host.Add(blur.Radius);
+            host.Add(new IModulatorBindable[] { blur.Radius });
 
             Assert.Single(host.Bindables);
         }

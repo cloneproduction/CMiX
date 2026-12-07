@@ -47,15 +47,15 @@ namespace CMiX.Studio.Avalonia.Tests
             windows.Add(new Window { Content = view, Width = 500, Height = 800 }).Show();
             Dispatcher.UIThread.RunJobs();
 
-            var button = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single(b => b.DataContext == blur.Strength);
+            var button = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single(b => b.DataContext == blur.Radius);
             return (blur, button);
         }
 
         private static IModulator Bind(Blur blur, Type modulatorType)
         {
             var modulator = blur.ModulatorManager.ManagerData.Items.OfType<IModulator>().Single(m => m.GetType() == modulatorType);
-            var output = modulator.Outputs.First(((IModulatorBindable)blur.Strength).CanBind);
-            blur.Strength.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, output));
+            var output = modulator.Outputs.First(((IModulatorBindable)blur.Radius).CanBind);
+            blur.Radius.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, output));
             TestServiceProviderFactory.Pump();
             return modulator;
         }
@@ -99,7 +99,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var (blur, button) = Show(typeof(RedisFloatModulator));
             Bind(blur, typeof(RedisFloatModulator));
 
-            blur.Strength.SetModulatorCommand.Execute(null);
+            blur.Radius.SetModulatorCommand.Execute(null);
             TestServiceProviderFactory.Pump();
 
             Assert.Equal(Token("IconMutedBrush"), DotColor(button));
@@ -116,13 +116,13 @@ namespace CMiX.Studio.Avalonia.Tests
             windows.Add(new Window { Content = view, Width = 500, Height = 800 }).Show();
             Dispatcher.UIThread.RunJobs();
 
-            var button = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single(b => b.DataContext == blur.Strength);
+            var button = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single(b => b.DataContext == blur.Radius);
             return (blur, button, button.GetVisualDescendants().OfType<Button>().First());
         }
 
         private static void Bind(Blur blur, IModulator modulator, string outputName)
         {
-            blur.Strength.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs.Single(o => o.Name == outputName)));
+            blur.Radius.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs.Single(o => o.Name == outputName)));
             TestServiceProviderFactory.Pump();
         }
 
@@ -158,7 +158,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.Pump();
             Assert.Equal("Wobble Value", ToolTip.GetTip(inner));
 
-            blur.Strength.SetModulatorCommand.Execute(null);
+            blur.Radius.SetModulatorCommand.Execute(null);
             TestServiceProviderFactory.Pump();
             Assert.Equal("Assign Modulator", ToolTip.GetTip(inner));
         }
@@ -194,7 +194,7 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Show();
             Dispatcher.UIThread.RunJobs();
 
-            var assign = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single(b => b.DataContext == model.Strength);
+            var assign = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single(b => b.DataContext == model.Radius);
             var button = assign.FindControl<Button>("assignButton")!;
             button.Flyout!.ShowAt(button);
             Dispatcher.UIThread.RunJobs();
@@ -219,7 +219,7 @@ namespace CMiX.Studio.Avalonia.Tests
             return new PixelRect(topLeft, new PixelSize((int)size.Width, (int)size.Height));
         }
 
-        // The dot of the Strength is at the top of the view. The view starts at the given height in a window of the size of the screen.
+        // The dot of the Radius is at the top of the view. The view starts at the given height in a window of the size of the screen.
         // A press on the dot opens the menu.
         private (Window Window, Button Button, PopupFrame Frame) PressTheDot(double viewTop)
         {
@@ -233,7 +233,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var window = windows.Add(new Window { Content = content, Width = ScreenWidth, Height = ScreenHeight });
             window.Show();
             Dispatcher.UIThread.RunJobs();
-            var assign = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single(b => b.DataContext == blur.Strength);
+            var assign = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single(b => b.DataContext == blur.Radius);
             var button = assign.FindControl<Button>("assignButton")!;
 
             PointerInput.Press(window, button, MouseButton.Left);
@@ -295,7 +295,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var window = windows.Add(new Window { Content = view, Width = ScreenWidth, Height = 1000 });
             window.Show();
             Dispatcher.UIThread.RunJobs();
-            var assign = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single(b => b.DataContext == blur.Strength);
+            var assign = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single(b => b.DataContext == blur.Radius);
             var button = assign.FindControl<Button>("assignButton")!;
             var press = PointerInput.CenterOf(window, button);
             Assert.True(press.X > ScreenWidth - 100, $"The dot is at {press.X}, not near the right edge.");

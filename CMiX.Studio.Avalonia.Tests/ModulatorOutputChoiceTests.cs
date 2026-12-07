@@ -57,7 +57,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var (blur, random, fft) = CreateBlurWithModulators();
             var selections = Selections(random, fft);
 
-            var entries = ModulatorOutputChoice.Build(selections, blur.Strength);
+            var entries = ModulatorOutputChoice.Build(selections, blur.Radius);
 
             Assert.Equal(
                 new[] { "Random Value", "FFT Bass", "FFT LowerMid", "FFT HigherMid", "FFT High", "Unassign" },
@@ -73,7 +73,7 @@ namespace CMiX.Studio.Avalonia.Tests
             blur.ModulatorManager.AddItem(typeof(RedisBoolModulator));
             var refused = blur.ModulatorManager.ManagerData.Items.OfType<RedisBoolModulator>().Single();
 
-            var entries = ModulatorOutputChoice.ForBindable(blur.ModulatorManager.ManagerData.Items, blur.Strength);
+            var entries = ModulatorOutputChoice.ForBindable(blur.ModulatorManager.ManagerData.Items, blur.Radius);
 
             Assert.Equal(
                 new[] { "Random Value", "FFT Bass", "FFT LowerMid", "FFT HigherMid", "FFT High", "Unassign" },
@@ -106,7 +106,7 @@ namespace CMiX.Studio.Avalonia.Tests
             address.Value = "cmix:speed";
             modulator.SelectedAddress = address;
 
-            var entries = ModulatorOutputChoice.Build(Selections(modulator), blur.Strength);
+            var entries = ModulatorOutputChoice.Build(Selections(modulator), blur.Radius);
 
             Assert.EndsWith(" cmix:speed", entries[0].Label);
         }
@@ -156,7 +156,7 @@ namespace CMiX.Studio.Avalonia.Tests
             blur.ModulatorManager.AddItem(typeof(RedisFloatModulator));
             var modulator = blur.ModulatorManager.ManagerData.Items.OfType<RedisFloatModulator>().Single();
 
-            var entries = ModulatorOutputChoice.Build(Selections(modulator), blur.Strength);
+            var entries = ModulatorOutputChoice.Build(Selections(modulator), blur.Radius);
 
             Assert.EndsWith(" Value", entries[0].Label);
         }
@@ -165,9 +165,9 @@ namespace CMiX.Studio.Avalonia.Tests
         public void IsAssigned_ABoundOutput_IsTrueOnlyForThatOutput()
         {
             var (blur, random, fft) = CreateBlurWithModulators();
-            Bind(blur.Strength, fft, "Bass");
+            Bind(blur.Radius, fft, "Bass");
 
-            var entries = ModulatorOutputChoice.Build(Selections(random, fft), blur.Strength);
+            var entries = ModulatorOutputChoice.Build(Selections(random, fft), blur.Radius);
 
             Assert.True(Entry(entries, fft, "Bass").IsAssigned);
             Assert.Single(entries, r => r.IsAssigned);
@@ -177,33 +177,33 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Command_OfAnOutputEntry_BindsTheModulatorOutput()
         {
             var (blur, random, fft) = CreateBlurWithModulators();
-            var entries = ModulatorOutputChoice.Build(Selections(random, fft), blur.Strength);
+            var entries = ModulatorOutputChoice.Build(Selections(random, fft), blur.Radius);
             var command = Entry(entries, fft, "Bass").Command!;
 
             Assert.True(command.CanExecute(null));
             command.Execute(null);
 
-            Assert.Same(fft, blur.Strength.BoundModulator);
-            Assert.Equal("Bass", blur.Strength.BoundOutputName);
+            Assert.Same(fft, blur.Radius.BoundModulator);
+            Assert.Equal("Bass", blur.Radius.BoundOutputName);
         }
 
         [AvaloniaFact]
         public void Unassign_CannotExecuteWhenNothingIsBound_AndClearsTheBinding()
         {
             var (blur, random, fft) = CreateBlurWithModulators();
-            var unassign = ModulatorOutputChoice.Build(Selections(random, fft), blur.Strength)[^1];
+            var unassign = ModulatorOutputChoice.Build(Selections(random, fft), blur.Radius)[^1];
 
             Assert.Equal("Unassign", unassign.Label);
             Assert.False(unassign.IsAssigned);
             Assert.False(unassign.Command!.CanExecute(null));
 
-            Bind(blur.Strength, random, "Value");
+            Bind(blur.Radius, random, "Value");
             Assert.True(unassign.Command.CanExecute(null));
 
             unassign.Command.Execute(null);
 
-            Assert.Null(blur.Strength.BoundModulator);
-            Assert.Null(blur.Strength.BoundOutputName);
+            Assert.Null(blur.Radius.BoundModulator);
+            Assert.Null(blur.Radius.BoundOutputName);
             Assert.False(unassign.Command.CanExecute(null));
         }
 
@@ -232,7 +232,7 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Show();
             Dispatcher.UIThread.RunJobs();
 
-            var button = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single(b => b.DataContext == blur.Strength);
+            var button = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single(b => b.DataContext == blur.Radius);
             return (blur, blur.ModulatorManager.ManagerData.Items.OfType<FFTModulator>().Single(), window, button);
         }
 
@@ -282,8 +282,8 @@ namespace CMiX.Studio.Avalonia.Tests
             PointerInput.Click(window, Entry(entries, "FFT Bass"), MouseButton.Left);
             TestServiceProviderFactory.Pump();
 
-            Assert.Same(fft, blur.Strength.BoundModulator);
-            Assert.Equal("Bass", blur.Strength.BoundOutputName);
+            Assert.Same(fft, blur.Radius.BoundModulator);
+            Assert.Equal("Bass", blur.Radius.BoundOutputName);
             Assert.False(FlyoutOf(button).IsOpen);
         }
 
@@ -303,7 +303,7 @@ namespace CMiX.Studio.Avalonia.Tests
             PointerInput.Click(window, Entry(entries, "Unassign"), MouseButton.Left);
             TestServiceProviderFactory.Pump();
 
-            Assert.Null(blur.Strength.BoundModulator);
+            Assert.Null(blur.Radius.BoundModulator);
             Assert.False(FlyoutOf(button).IsOpen);
         }
 
