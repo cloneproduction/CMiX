@@ -19,11 +19,11 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
         public string PresetName { get; set; }
         public ModulatableVector2Model Center { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
-        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of("Amount", 0.0f);
+        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of("Amount", 1.0f);
         public ModulatableValueModel<float> Count { get; set; } = ModulatableValueModel<float>.Of("Count", 3.0f);
         public ModulatableValueModel<float> Rotation { get; set; } = ModulatableValueModel<float>.Of("Rotation", 0.0f);
-        public ModulatableValueModel<float> Zoom { get; set; } = ModulatableValueModel<float>.Of("Zoom", 0.0f);
-        public ModulatableValueModel<float> Iterations { get; set; } = ModulatableValueModel<float>.Of("Iterations", 1.0f);
+        public ModulatableValueModel<float> Zoom { get; set; } = ModulatableValueModel<float>.Of("Zoom", -1.5f);
+        public ModulatableValueModel<float> Iterations { get; set; } = ModulatableValueModel<float>.Of("Iterations", 2.0f);
         public ModulatableValueModel<float> IterationZoom { get; set; } = ModulatableValueModel<float>.Of("Iteration Zoom", 0.0f);
         public ModulatableValueModel<float> FoldRadius { get; set; } = ModulatableValueModel<float>.Of("Fold Radius", 0.5f);
         public ModulatableValueModel<float> CellRotation { get; set; } = ModulatableValueModel<float>.Of("Cell Rotation", 0.0f);

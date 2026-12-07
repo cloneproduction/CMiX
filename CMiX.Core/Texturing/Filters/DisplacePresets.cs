@@ -13,7 +13,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("Displace", new DisplaceModel { Amount = Of("Amount", 0.1f) }),
+            Factory("Displace", new DisplaceModel()),
             Factory("Displace Normal", new DisplaceModel
             {
                 Mode = new(DisplaceMode.Normal), Amount = Of("Amount", 0.025f),

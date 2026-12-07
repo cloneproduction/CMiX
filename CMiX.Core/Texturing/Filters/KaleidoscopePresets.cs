@@ -11,23 +11,23 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("Kaleidoscope", new KaleidoscopeModel
-            {
-                Amount = Of("Amount", 1f), Count = Of("Count", 3f), Zoom = Of("Zoom", -1.5f), Iterations = Of("Iterations", 2f),
-            }),
+            Factory("Kaleidoscope", new KaleidoscopeModel()),
             Factory("Mandala", new KaleidoscopeModel
             {
-                Amount = Of("Amount", 1f), Count = Of("Count", 8f), Zoom = Of("Zoom", -1f),
+                Amount = Of("Amount", 1f), Count = Of("Count", 8f), Zoom = Of("Zoom", -1f), Iterations = Of("Iterations", 1f),
             }),
-            Factory("Mirror", new KaleidoscopeModel { Amount = Of("Amount", 1f), Count = Of("Count", 1f) }),
+            Factory("Mirror", new KaleidoscopeModel
+            {
+                Amount = Of("Amount", 1f), Count = Of("Count", 1f), Zoom = Of("Zoom", 0f), Iterations = Of("Iterations", 1f),
+            }),
             Factory("Folds", new KaleidoscopeModel
             {
-                Amount = Of("Amount", 1f), Count = Of("Count", 4f), Iterations = Of("Iterations", 4f),
+                Amount = Of("Amount", 1f), Count = Of("Count", 4f), Zoom = Of("Zoom", 0f), Iterations = Of("Iterations", 4f),
                 IterationZoom = Of("Iteration Zoom", 0.5f), FoldRadius = Of("Fold Radius", 0.3f),
             }),
             Factory("Spin", new KaleidoscopeModel
             {
-                Amount = Of("Amount", 1f), Count = Of("Count", 6f), Zoom = Of("Zoom", -1f),
+                Amount = Of("Amount", 1f), Count = Of("Count", 6f), Zoom = Of("Zoom", -1f), Iterations = Of("Iterations", 1f),
                 CellRotation = Of("Cell Rotation", 0.125f), CellScale = ModulatableVector2Model.Of(2f, 2f),
             }),
         };

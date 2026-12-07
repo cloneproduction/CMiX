@@ -18,7 +18,10 @@ namespace CMiX.Core.Presets
             var json = JsonSerializer.Serialize(model, typeof(IControlModel), ProjectSerializer.Options);
             var node = JsonNode.Parse(json)!;
             if (node is JsonObject root)
+            {
                 root.Remove("PrefabService");
+                root.Remove("PresetName");
+            }
             RemoveSelection(node);
 
             return Regex.Replace(node.ToJsonString(), ControlCloner.GuidPattern, string.Empty);

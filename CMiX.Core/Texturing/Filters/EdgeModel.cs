@@ -22,8 +22,8 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValueModel<EdgeMethod> Method { get; set; } = new(EdgeMethod.Sobel);
         public ModulatableValueModel<float> Radius { get; set; } = ModulatableValueModel<float>.Of("Radius", 1.0f);
         public ModulatableValueModel<float> Mip { get; set; } = ModulatableValueModel<float>.Of("Mip", 0.0f);
-        public ModulatableValueModel<float> Gain { get; set; } = ModulatableValueModel<float>.Of("Gain", 1.0f);
-        public ModulatableValueModel<float> Threshold { get; set; } = ModulatableValueModel<float>.Of("Threshold", 0.0f);
+        public ModulatableValueModel<float> Gain { get; set; } = ModulatableValueModel<float>.Of("Gain", 4.0f);
+        public ModulatableValueModel<float> Threshold { get; set; } = ModulatableValueModel<float>.Of("Threshold", 0.5f);
         public ModulatableValueModel<float> Softness { get; set; } = ModulatableValueModel<float>.Of("Softness", 0.0f);
         public ModulatableValueModel<float> Invert { get; set; } = ModulatableValueModel<float>.Of("Invert", 0.0f);
         public GenericValueModel<Ramp> Ramp { get; set; } = new(Colors.Ramp.Default());

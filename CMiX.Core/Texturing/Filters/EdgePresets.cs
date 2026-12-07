@@ -12,10 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("Edge Sobel", new EdgeModel
-            {
-                Method = new(EdgeMethod.Sobel), Gain = Of("Gain", 4f), Threshold = Of("Threshold", 0.5f),
-            }),
+            Factory("Edge Sobel", new EdgeModel()),
             Factory("Motor Saw", new EdgeModel
             {
                 Method = new(EdgeMethod.MotorSaw), Gain = Of("Gain", 4f), Threshold = Of("Threshold", 0.5f),
@@ -30,7 +27,7 @@ namespace CMiX.Core.Texturing.Filters
             }),
             Factory("Charcoal", new EdgeModel
             {
-                Method = new(EdgeMethod.Charcoal), Threshold = Of("Threshold", 0.2f),
+                Method = new(EdgeMethod.Charcoal), Gain = Of("Gain", 1f), Threshold = Of("Threshold", 0.2f),
             }),
         };
 

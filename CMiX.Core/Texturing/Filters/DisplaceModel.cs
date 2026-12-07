@@ -23,7 +23,7 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValueModel<Read> MapRead { get; set; } = new(Read.Luma);
         public GenericValueModel<DisplaceMode> Mode { get; set; } = new(DisplaceMode.Vector);
         public ModulatableValueModel<float> Neutral { get; set; } = ModulatableValueModel<float>.Of("Neutral", 0.50196f);
-        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of("Amount", 0.0f);
+        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of("Amount", 0.1f);
         public ModulatableValueModel<float> Angle { get; set; } = ModulatableValueModel<float>.Of("Angle", 0.0f);
         public ModulatableValueModel<float> Step { get; set; } = ModulatableValueModel<float>.Of("Step", 1.0f);
         public ModulatableValueModel<float> Chromatic { get; set; } = ModulatableValueModel<float>.Of("Chromatic", 0.0f);

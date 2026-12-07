@@ -30,6 +30,22 @@ namespace CMiX.Core.Tests
             Assert.Empty(presets.For(typeof(ThresholdModel)));
         }
 
+        [Theory]
+        [InlineData(typeof(MosaicModel))]
+        [InlineData(typeof(WaveModel))]
+        [InlineData(typeof(GradientMapModel))]
+        [InlineData(typeof(ColorGradingModel))]
+        [InlineData(typeof(DisplaceModel))]
+        [InlineData(typeof(KaleidoscopeModel))]
+        [InlineData(typeof(EdgeModel))]
+        public void For_EveryType_TheFirstPresetIsTheDefaultModel(Type modelType)
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
+            var defaultModel = (IControlModel)Activator.CreateInstance(modelType)!;
+
+            Assert.Equal(PresetFingerprint.Of(defaultModel), PresetFingerprint.Of(presets.For(modelType)[0].Model));
+        }
+
         [Fact]
         public void All_EveryPreset_HasItsNameAsPresetName()
         {

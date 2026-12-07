@@ -12,11 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("Wave Sine", new WaveModel
-            {
-                Angle = Of("Angle", -0.25f), Frequency = XOf(0.8f),
-                Amplitude = XOf(0.18f), Phase = XOf(-0.32f),
-            }),
+            Factory("Wave Sine", new WaveModel()),
             Factory("Wave Triangle", new WaveModel
             {
                 Angle = Of("Angle", -0.25f), Sharpness = Of("Sharpness", -1f),
@@ -24,18 +20,19 @@ namespace CMiX.Core.Texturing.Filters
             }),
             Factory("Wave Square", new WaveModel
             {
-                Sharpness = Of("Sharpness", 1f),
+                Angle = Of("Angle", 0f), Sharpness = Of("Sharpness", 1f),
                 Frequency = XOf(5.4f), Amplitude = XOf(0.09f), Phase = XOf(-0.66f),
             }),
             Factory("Wave Saw", new WaveModel
             {
-                Sharpness = Of("Sharpness", -1f), Skew = Of("Skew", 1f),
+                Angle = Of("Angle", 0f), Sharpness = Of("Sharpness", -1f), Skew = Of("Skew", 1f),
                 Frequency = XOf(5.4f), Amplitude = XOf(0.09f), Phase = XOf(-0.66f),
             }),
             Factory("Wave Noise", new WaveModel
             {
                 Angle = Of("Angle", -0.25f), Sharpness = Of("Sharpness", -1f), Frequency = XOf(0f),
                 Noise = Of("Noise", 0.25f), NoiseScale = Of("Noise Scale", 20f), Amplitude = XOf(0.09f),
+                Phase = ModulatableVector2Model.Of(0f, 0f),
             }),
             Factory("Distort Sin", new WaveModel
             {
