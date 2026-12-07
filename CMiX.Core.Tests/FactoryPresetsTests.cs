@@ -557,6 +557,23 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_PhotoFilmModel_GivesOnePresetWithTheValuesOfTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(PhotoFilmModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("PhotoFilm", preset.Name);
+            var model = Assert.IsType<PhotoFilmModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal("#FFFFFFFF", model.ColorA.Value);
+            Assert.Equal("#FFFFFFFF", model.ColorB.Value);
+            Assert.Equal(0.1f, model.Brightness.Value.Value);
+            Assert.Equal(1.414f, model.Chroma.Value.Value);
+            Assert.Equal(1f, model.ChromaGamma.Value.Value);
+            Assert.Equal(0.1f, model.Gamma.Value.Value);
+        }
+
+        [Fact]
         public void All_UnPremultiply_DividesTheColorByTheSquareRootOfTheAlpha()
         {
             var unPremultiply = (SetAlphaModel)SetAlphaPresets.All().Single(p => p.Name == "UnPremultiply").Model;

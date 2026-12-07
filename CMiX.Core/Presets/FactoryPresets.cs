@@ -40,6 +40,7 @@ namespace CMiX.Core.Presets
                 [typeof(ToneMappingChannelModel)] = ToneMappingChannelPresets.All(),
                 [typeof(ToneMappingDragoModel)] = ToneMappingDragoPresets.All(),
                 [typeof(ToneMappingFilmicU2Model)] = ToneMappingFilmicU2Presets.All(),
+                [typeof(PhotoFilmModel)] = PhotoFilmPresets.All(),
             };
         }
 
