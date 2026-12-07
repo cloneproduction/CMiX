@@ -1,0 +1,76 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.NormalMap"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:Name="normalMap">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <ui:ComboBoxCaptioned
+                Caption="Read"
+                ItemsSource="{x:Static Views:EnumValues.Read}"
+                ResetCommand="{Binding Read.ResetCommand}"
+                SelectedItem="{Binding Read.Value}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Strength"
+                DataContext="{Binding Strength}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=normalMap}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Radius"
+                DataContext="{Binding Radius}"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=normalMap}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Shape"
+                DataContext="{Binding Shape}"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=normalMap}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Flip Y"
+                DataContext="{Binding FlipY}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=normalMap}" />
+
+        </ui:StackPanelPositioned>
+
+        <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Fine"
+            IsExpanded="{Binding FineIsExpanded}">
+
+            <ui:StackPanelPositioned>
+
+                <Modulation:DragValueModulatable
+                    Caption="Mip"
+                    DataContext="{Binding Mip}"
+                    Minimum="0"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=normalMap}" />
+
+                <ui:DragValueInteger
+                    Caption="Levels"
+                    Maximum="7"
+                    Minimum="1"
+                    DataContext="{Binding Levels}"
+                    Value="{Binding Value}"
+                    ResetCommand="{Binding ResetCommand}" />
+
+            </ui:StackPanelPositioned>
+
+        </ui:ExpanderIndented>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>
