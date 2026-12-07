@@ -42,6 +42,7 @@ The uber shaders have three layers: the enum package, the bases and the mixins.
 | `TunnelKind` | The tunnel of Tunnels: Square, Cylinder or Fly (a floor and a ceiling). |
 | `PixelCenter` | Where the center of a texel is in the calibration of Undistort OpenCV: Integer (as OpenCV) or Half (an integer + 0.5). |
 | `GradientMeshInterpolation` | The mix of the corner colors of Gradient Mesh: Perceptual (the lerp on encoded colors) or Spectral (the mix of paints, on linear colors). |
+| `GradientKind` | The gradient of Gradient: Linear, Radial, Angular or Diamond. |
 
 ### The bases
 

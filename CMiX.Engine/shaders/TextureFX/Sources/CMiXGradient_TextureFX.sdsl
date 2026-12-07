@@ -5,6 +5,7 @@
 shader CMiXGradient_TextureFX : CMiXSourceBase, CMiXColorSpaceMath, CMiXGradientLookup
 {
     // 0 Linear, 1 Radial, 2 Angular, 3 Diamond.
+    [EnumType("CMiX.Shaders.GradientKind, CMiX.Shaders")]
     int Kind = 0;
 
     // The axis of Linear. Horizontal goes from left to right, Vertical from top to bottom.
