@@ -7,11 +7,12 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Rendering)]
-    public class Emboss : TextureFilterBase
+    public partial class Emboss : TextureFilterBase
     {
         public Emboss(PrefabService prefabService,
                       PrefabManager heightMapSelector,
@@ -58,6 +59,9 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Radius => Bindables[2];
         public ModulatableValue<float> Mip => Bindables[3];
         public ModulatableValue<float> Sharpness => Bindables[4];
+
+        [ObservableProperty]
+        private bool heightIsExpanded;
 
         public override IControlModel ToModel()
         {

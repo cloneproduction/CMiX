@@ -1,0 +1,94 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.Emboss"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:TextureSources="clr-namespace:CMiX.Core.Texturing.Sources;assembly=CMiX.Core"
+    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:Name="emboss">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <ui:ContentCaptioned Caption="Height Map">
+                <Lists:SelectorPrefab
+                    DataContext="{Binding HeightMapSelector}"
+                    ItemsSource="{Binding ControlRepository.Textures}">
+                    <Lists:SelectorPrefab.AddContent>
+                        <ui:ToggleButtonPopup Content="New Control Texture" ui:PopupAnchoring.Place="UnderCursor" ui:PopupTitle.Text="New Control Texture">
+                            <ui:ToggleButtonPopup.PopupContent>
+                                <Panels:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
+                            </ui:ToggleButtonPopup.PopupContent>
+                        </ui:ToggleButtonPopup>
+                    </Lists:SelectorPrefab.AddContent>
+                </Lists:SelectorPrefab>
+            </ui:ContentCaptioned>
+
+            <Modulation:DragValueModulatable
+                Caption="Amount"
+                DataContext="{Binding Amount}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=emboss}" />
+
+            <Modulation:Vector3Modulatable
+                Caption="Direction"
+                DataContext="{Binding Direction}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=emboss}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Colored"
+                DataContext="{Binding Colored}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=emboss}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Sharpness"
+                DataContext="{Binding Sharpness}"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=emboss}" />
+
+        </ui:StackPanelPositioned>
+
+        <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Height"
+            IsExpanded="{Binding HeightIsExpanded}">
+
+            <ui:StackPanelPositioned>
+
+                <ui:ComboBoxCaptioned
+                    Caption="Height Read"
+                    ItemsSource="{x:Static Views:EnumValues.Read}"
+                    ResetCommand="{Binding HeightRead.ResetCommand}"
+                    SelectedItem="{Binding HeightRead.Value}" />
+
+                <ui:ComboBoxCaptioned
+                    Caption="Height Space"
+                    ItemsSource="{x:Static Views:EnumValues.TextureSpace}"
+                    ResetCommand="{Binding HeightSpace.ResetCommand}"
+                    SelectedItem="{Binding HeightSpace.Value}" />
+
+                <Modulation:DragValueModulatable
+                    Caption="Radius"
+                    DataContext="{Binding Radius}"
+                    Minimum="0"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=emboss}" />
+
+                <Modulation:DragValueModulatable
+                    Caption="Mip"
+                    DataContext="{Binding Mip}"
+                    Minimum="0"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=emboss}" />
+
+            </ui:StackPanelPositioned>
+
+        </ui:ExpanderIndented>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>
