@@ -75,12 +75,12 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void All_DistortSin_HasThreeOctavesAndCrossOne()
+        public void All_DistortSin_HasThreeOctavesAndACrossWave()
         {
             var model = (WaveModel)WavePresets.All().Single(p => p.Name == "Distort Sin").Model;
 
             Assert.Equal(3, model.Octaves.Value);
-            Assert.Equal(1f, model.Cross.Value.Value);
+            Assert.Equal(0.04f, model.Amplitude.Y.Value.Value);
         }
 
         [Fact]

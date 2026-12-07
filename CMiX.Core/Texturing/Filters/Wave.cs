@@ -13,12 +13,11 @@ namespace CMiX.Core.Texturing.Filters
     public partial class Wave : TextureFilterBase
     {
         public Wave(PrefabService prefabService,
-                    ModulatableValue<float> amplitude,
-                    ModulatableValue<float> frequency,
-                    ModulatableValue<float> phase,
+                    ModulatableVector2 amplitude,
+                    ModulatableVector2 frequency,
+                    ModulatableVector2 phase,
                     ModulatableValue<float> angle,
                     ModulatableValue<float> direction,
-                    ModulatableValue<float> cross,
                     ModulatableValue<float> sharpness,
                     ModulatableValue<float> skew,
                     GenericValue<int> octaves,
@@ -31,26 +30,28 @@ namespace CMiX.Core.Texturing.Filters
                     ModulatorHost modulators)
             : base(prefabService, blend, transform2D, sampleMode, modulators)
         {
+            Amplitude = amplitude;
+            Frequency = frequency;
+            Phase = phase;
             Octaves = octaves;
             Bindables = new List<ModulatableValue<float>>
             {
-                amplitude, frequency, phase, angle, direction, cross, sharpness, skew,
-                octaveScale, noise, noiseScale
+                angle, direction, sharpness, skew, octaveScale, noise, noiseScale,
+                amplitude.X, amplitude.Y, frequency.X, frequency.Y, phase.X, phase.Y
             };
         }
 
-        public ModulatableValue<float> Amplitude => Bindables[0];
-        public ModulatableValue<float> Frequency => Bindables[1];
-        public ModulatableValue<float> Phase => Bindables[2];
-        public ModulatableValue<float> Angle => Bindables[3];
-        public ModulatableValue<float> Direction => Bindables[4];
-        public ModulatableValue<float> Cross => Bindables[5];
-        public ModulatableValue<float> Sharpness => Bindables[6];
-        public ModulatableValue<float> Skew => Bindables[7];
+        public ModulatableVector2 Amplitude { get; }
+        public ModulatableVector2 Frequency { get; }
+        public ModulatableVector2 Phase { get; }
+        public ModulatableValue<float> Angle => Bindables[0];
+        public ModulatableValue<float> Direction => Bindables[1];
+        public ModulatableValue<float> Sharpness => Bindables[2];
+        public ModulatableValue<float> Skew => Bindables[3];
         public GenericValue<int> Octaves { get; set; }
-        public ModulatableValue<float> OctaveScale => Bindables[8];
-        public ModulatableValue<float> Noise => Bindables[9];
-        public ModulatableValue<float> NoiseScale => Bindables[10];
+        public ModulatableValue<float> OctaveScale => Bindables[4];
+        public ModulatableValue<float> Noise => Bindables[5];
+        public ModulatableValue<float> NoiseScale => Bindables[6];
 
         [ObservableProperty]
         private bool shapeIsExpanded;
@@ -65,12 +66,11 @@ namespace CMiX.Core.Texturing.Filters
         {
             var model = new WaveModel
             {
-                Amplitude = (ModulatableValueModel<float>)Amplitude.ToModel(),
-                Frequency = (ModulatableValueModel<float>)Frequency.ToModel(),
-                Phase = (ModulatableValueModel<float>)Phase.ToModel(),
+                Amplitude = (ModulatableVector2Model)Amplitude.ToModel(),
+                Frequency = (ModulatableVector2Model)Frequency.ToModel(),
+                Phase = (ModulatableVector2Model)Phase.ToModel(),
                 Angle = (ModulatableValueModel<float>)Angle.ToModel(),
                 Direction = (ModulatableValueModel<float>)Direction.ToModel(),
-                Cross = (ModulatableValueModel<float>)Cross.ToModel(),
                 Sharpness = (ModulatableValueModel<float>)Sharpness.ToModel(),
                 Skew = (ModulatableValueModel<float>)Skew.ToModel(),
                 Octaves = (GenericValueModel<int>)Octaves.ToModel(),
@@ -91,7 +91,6 @@ namespace CMiX.Core.Texturing.Filters
             Phase.FromModel(m.Phase);
             Angle.FromModel(m.Angle);
             Direction.FromModel(m.Direction);
-            Cross.FromModel(m.Cross);
             Sharpness.FromModel(m.Sharpness);
             Skew.FromModel(m.Skew);
             Octaves.FromModel(m.Octaves);

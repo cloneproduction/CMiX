@@ -13,19 +13,17 @@
 
     <ui:StackPanelPositioned>
 
-      <Modulation:DragValueModulatable
+      <Modulation:Vector2Modulatable
           Caption="Amplitude"
           DataContext="{Binding Amplitude}"
-          Minimum="0"
           ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
 
-      <Modulation:DragValueModulatable
+      <Modulation:Vector2Modulatable
           Caption="Frequency"
           DataContext="{Binding Frequency}"
-          Minimum="0"
           ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
 
-      <Modulation:DragValueModulatable
+      <Modulation:Vector2Modulatable
           Caption="Phase"
           DataContext="{Binding Phase}"
           ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
@@ -38,13 +36,6 @@
       <Modulation:DragValueModulatable
           Caption="Direction"
           DataContext="{Binding Direction}"
-          Maximum="1"
-          Minimum="0"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
-
-      <Modulation:DragValueModulatable
-          Caption="Cross"
-          DataContext="{Binding Cross}"
           Maximum="1"
           Minimum="0"
           ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />

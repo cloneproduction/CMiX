@@ -18,12 +18,11 @@ namespace CMiX.Core.Texturing.Filters
         public Transform2DModel Transform2D { get; set; } = new();
         public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
         public string PresetName { get; set; }
-        public ModulatableValueModel<float> Amplitude { get; set; } = ModulatableValueModel<float>.Of("Amplitude", 0.0f);
-        public ModulatableValueModel<float> Frequency { get; set; } = ModulatableValueModel<float>.Of("Frequency", 4.0f);
-        public ModulatableValueModel<float> Phase { get; set; } = ModulatableValueModel<float>.Of("Phase", 0.0f);
+        public ModulatableVector2Model Amplitude { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
+        public ModulatableVector2Model Frequency { get; set; } = ModulatableVector2Model.Of(4.0f, 4.0f);
+        public ModulatableVector2Model Phase { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
         public ModulatableValueModel<float> Angle { get; set; } = ModulatableValueModel<float>.Of("Angle", 0.0f);
         public ModulatableValueModel<float> Direction { get; set; } = ModulatableValueModel<float>.Of("Direction", 0.0f);
-        public ModulatableValueModel<float> Cross { get; set; } = ModulatableValueModel<float>.Of("Cross", 0.0f);
         public ModulatableValueModel<float> Sharpness { get; set; } = ModulatableValueModel<float>.Of("Sharpness", 0.0f);
         public ModulatableValueModel<float> Skew { get; set; } = ModulatableValueModel<float>.Of("Skew", 0.0f);
         public GenericValueModel<int> Octaves { get; set; } = new(1);
