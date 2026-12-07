@@ -15,10 +15,12 @@
     body { margin: 0; }
     main.cmix { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
     .prefs { width: 640px; display: flex; flex-direction: column; gap: var(--SpacingSM); }
-    .prefs > .title { height: var(--ControlHeightMD); display: flex; align-items: center; color: var(--ForegroundBrush); font-weight: 500; }
+    .prefs > .title { height: var(--ControlHeightMD); display: flex; align-items: center; gap: var(--SpacingIcon); padding: var(--IconCellMargin); color: var(--TextMutedBrush); font-weight: 500; cursor: move; }
+    .prefs > .title .AppIcon { width: var(--IconSize); height: var(--IconSize); }
+    .prefs > .rule { height: var(--SeparatorSize); background: var(--SeparatorBrush); }
     .prefs > .body { display: flex; gap: var(--SpacingMD); height: 420px; }
     .prefs .sections { width: 140px; flex: none; }
-    .prefs .page { flex: 1; min-width: 0; display: none; flex-direction: column; gap: var(--SpacingMD); overflow: auto; }
+    .prefs .page { flex: 1; min-width: 0; display: none; flex-direction: column; gap: var(--SpacingItem); overflow: auto; padding: var(--PaddingPanel); background: var(--SurfacePanelBrush); border-radius: var(--CornerRadiusAll); }
     .prefs .page.shown { display: flex; }
     .prefs .page .TextBox { height: var(--ControlHeightMD); }
 </style>
@@ -26,32 +28,19 @@
 <body>
 <main class="cmix">
     <div class="PopupFrame prefs">
-        <div class="title">Preferences</div>
+        <div class="title"><i class="AppIcon" data-icon-key="Settings"></i>Preferences</div>
+        <div class="rule"></div>
         <div class="body">
             <div class="ListBox sections">
                 <div class="ListBoxItemCMiX selected" data-page="interface">Interface</div>
-                <div class="ListBoxItemCMiX" data-page="themes">Themes</div>
                 <div class="ListBoxItemCMiX" data-page="keymap">Keymap</div>
                 <div class="ListBoxItemCMiX" data-page="sync">Sync</div>
-                <div class="ListBoxItemCMiX" data-page="save">Save &amp; Load</div>
             </div>
 
             <div class="page shown" id="interface">
-                <button class="ToggleButtonCaptioned checked" data-caption="Show key hints under the tree"></button>
-            </div>
-
-            <div class="page" id="themes">
-                <div class="ExpanderIndented" data-header="Surfaces">
-                    <div class="SelectorColor" data-caption="Background" data-color="#1E1E1E"></div>
-                    <div class="SelectorColor" data-caption="Panel" data-color="#252526"></div>
-                    <div class="SelectorColor" data-caption="Card" data-color="#2D2D30"></div>
+                <div class="ExpanderIndented open" data-header="Tree">
+                    <button class="ToggleButtonCaptioned checked" data-caption="Show key hints under the tree"></button>
                 </div>
-                <div class="ExpanderIndented" data-header="Outlines"></div>
-                <div class="ExpanderIndented" data-header="Texts"></div>
-                <div class="ExpanderIndented" data-header="Accents">
-                    <div class="SelectorColor" data-caption="Primary" data-color="#3D8BFD"></div>
-                </div>
-                <div class="ExpanderIndented" data-header="Slider"></div>
             </div>
 
             <div class="page" id="keymap">
@@ -69,6 +58,7 @@
             </div>
 
             <div class="page" id="sync">
+                <div class="ExpanderIndented open" data-header="Connection">
                 <div class="TextBoxIP" data-caption="Address" data-ip="127.0.0.1"></div>
                 <div class="ContentCaptioned" data-caption="Port"><input class="TextBox" type="text" value="6379"></div>
                 <div class="ContentCaptioned" data-caption="Database"><input class="TextBox" type="text" value="0"></div>
@@ -77,13 +67,9 @@
                 <div class="ContentCaptioned" data-caption="Password"><input class="TextBox" type="password" value="secret"></div>
                 <div class="ContentCaptioned" data-caption="Key Prefix"><input class="TextBox" type="text" value="cmix"></div>
                 <div class="ContentCaptioned" data-caption="Peer Name"><input class="TextBox" type="text" value="Studio"></div>
-            </div>
-
-            <div class="page" id="save">
-                <div class="ComboBoxPath" data-caption="Crash save folder" data-selected-index="0">
-                    <div class="ComboBoxItem">%LOCALAPPDATA%\CMiX</div>
                 </div>
             </div>
+
         </div>
     </div>
 </main>
