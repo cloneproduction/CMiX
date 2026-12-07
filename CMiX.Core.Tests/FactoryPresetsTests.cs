@@ -843,6 +843,23 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_LegoModel_GivesOnePresetWithTheBricksOfTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(LegoModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Lego", preset.Name);
+            var model = Assert.IsType<LegoModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(24f, model.Size.Value.Value);
+            Assert.Equal(16f, model.Levels.Value.Value);
+            Assert.Equal(0f, model.Light.X.Value.Value);
+            Assert.Equal(-0.8f, model.Light.Y.Value.Value);
+            Assert.Equal(1.5f, model.MaskBorder.Value.Value);
+            Assert.Equal(0.02f, model.HueJitter.Value.Value);
+        }
+
+        [Fact]
         public void All_ColorMatrix_IsTheIdentityWithClip()
         {
             var colorMatrix = (ColorMatrixModel)ColorMatrixPresets.All().Single(p => p.Name == "ColorMatrix").Model;

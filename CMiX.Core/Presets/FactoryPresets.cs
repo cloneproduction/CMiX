@@ -57,6 +57,7 @@ namespace CMiX.Core.Presets
                 [typeof(MuffyModel)] = MuffyPresets.All(),
                 [typeof(UndistortOpenCVModel)] = UndistortOpenCVPresets.All(),
                 [typeof(DrosteModel)] = DrostePresets.All(),
+                [typeof(LegoModel)] = LegoPresets.All(),
             };
         }
 
