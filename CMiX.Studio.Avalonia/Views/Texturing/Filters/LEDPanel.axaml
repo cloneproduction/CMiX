@@ -10,14 +10,14 @@
     <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="Pixel Size"
-            DataContext="{Binding PixelSize}"
+            Caption="Size"
+            DataContext="{Binding Size}"
             Minimum="0"
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=ledPanel}" />
 
         <Modulation:DragValueModulatable
-            Caption="Mask Stagger"
-            DataContext="{Binding MaskStagger}"
+            Caption="Stagger"
+            DataContext="{Binding Stagger}"
             Minimum="0"
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=ledPanel}" />
 

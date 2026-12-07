@@ -13,8 +13,8 @@ namespace CMiX.Core.Texturing.Filters
     public class LEDPanel : TextureFilterBase
     {
         public LEDPanel(PrefabService prefabService,
-                        ModulatableValue<float> pixelSize,
-                        ModulatableValue<float> maskStagger,
+                        ModulatableValue<float> size,
+                        ModulatableValue<float> stagger,
                         ModulatableValue<float> maskBorder,
                         ModulatableValue<float> maskIntensity,
                         Blend blend,
@@ -24,11 +24,11 @@ namespace CMiX.Core.Texturing.Filters
                         ModulatorHost modulators)
             : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
         {
-            Bindables = new List<ModulatableValue<float>> { pixelSize, maskStagger, maskBorder, maskIntensity };
+            Bindables = new List<ModulatableValue<float>> { size, stagger, maskBorder, maskIntensity };
         }
 
-        public ModulatableValue<float> PixelSize => Bindables[0];
-        public ModulatableValue<float> MaskStagger => Bindables[1];
+        public ModulatableValue<float> Size => Bindables[0];
+        public ModulatableValue<float> Stagger => Bindables[1];
         public ModulatableValue<float> MaskBorder => Bindables[2];
         public ModulatableValue<float> MaskIntensity => Bindables[3];
 
@@ -36,8 +36,8 @@ namespace CMiX.Core.Texturing.Filters
         {
             var model = new LEDPanelModel
             {
-                PixelSize = (ModulatableValueModel<float>)PixelSize.ToModel(),
-                MaskStagger = (ModulatableValueModel<float>)MaskStagger.ToModel(),
+                Size = (ModulatableValueModel<float>)Size.ToModel(),
+                Stagger = (ModulatableValueModel<float>)Stagger.ToModel(),
                 MaskBorder = (ModulatableValueModel<float>)MaskBorder.ToModel(),
                 MaskIntensity = (ModulatableValueModel<float>)MaskIntensity.ToModel()
             };
@@ -49,8 +49,8 @@ namespace CMiX.Core.Texturing.Filters
         {
             var m = (LEDPanelModel)model;
             LoadBaseModel(m);
-            PixelSize.FromModel(m.PixelSize);
-            MaskStagger.FromModel(m.MaskStagger);
+            Size.FromModel(m.Size);
+            Stagger.FromModel(m.Stagger);
             MaskBorder.FromModel(m.MaskBorder);
             MaskIntensity.FromModel(m.MaskIntensity);
         }

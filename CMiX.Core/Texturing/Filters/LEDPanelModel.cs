@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Text.Json.Serialization;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
@@ -19,10 +20,12 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
         public SamplerStateModel SamplerState { get; set; } = new();
         public string PresetName { get; set; }
-        public ModulatableValueModel<float> PixelSize { get; set; } = ModulatableValueModel<float>.Of("Pixel Size", 10.0f);
-        public ModulatableValueModel<float> MaskStagger { get; set; } = ModulatableValueModel<float>.Of("Mask Stagger", 0.0f);
-        public ModulatableValueModel<float> MaskBorder { get; set; } = ModulatableValueModel<float>.Of("Mask Border", 0.0f);
-        public ModulatableValueModel<float> MaskIntensity { get; set; } = ModulatableValueModel<float>.Of("Mask Intensity", 0.0f);
+        [JsonPropertyName("PixelSize")]
+        public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of("Size", 8.0f);
+        [JsonPropertyName("MaskStagger")]
+        public ModulatableValueModel<float> Stagger { get; set; } = ModulatableValueModel<float>.Of("Stagger", 0.5f);
+        public ModulatableValueModel<float> MaskBorder { get; set; } = ModulatableValueModel<float>.Of("Mask Border", 0.9f);
+        public ModulatableValueModel<float> MaskIntensity { get; set; } = ModulatableValueModel<float>.Of("Mask Intensity", 1.25f);
         public PrefabManagerModel ModulatorManager { get; set; } = new();
     }
 }
