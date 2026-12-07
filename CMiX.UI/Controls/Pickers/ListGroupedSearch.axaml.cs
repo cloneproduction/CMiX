@@ -43,6 +43,7 @@ namespace CMiX.UI.Controls.Pickers
             CollapsibleProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RebuildIfAttached());
             GroupsOpenBesideProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RebuildIfAttached());
             ShowsSearchProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.Focusable = !list.ShowsSearch);
+            SelectedValueProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.MarkSelected());
         }
 
         public ListGroupedSearch()
@@ -126,6 +127,16 @@ namespace CMiX.UI.Controls.Pickers
         {
             get => GetValue(VisibleEntriesProperty);
             set => SetValue(VisibleEntriesProperty, value);
+        }
+
+        // The entry whose item has this Value has the class selected, and the list opens with the highlight on it. Null selects nothing.
+        public static readonly StyledProperty<object?> SelectedValueProperty =
+            AvaloniaProperty.Register<ListGroupedSearch, object?>(nameof(SelectedValue));
+
+        public object? SelectedValue
+        {
+            get => GetValue(SelectedValueProperty);
+            set => SetValue(SelectedValueProperty, value);
         }
 
         // The key of the category icon of a header, from the Kind of the group. A header shows no icon when it gives null.
@@ -279,6 +290,16 @@ namespace CMiX.UI.Controls.Pickers
                 foreach (var item in group.Items)
                     Add(new EntryRef(group, item, build.EntryOfItem(item), null));
             }
+
+            MarkSelected();
+        }
+
+        private bool IsSelected(EntryRef entry) => entry.Item != null && SelectedValue != null && Equals(entry.Item.Value, SelectedValue);
+
+        private void MarkSelected()
+        {
+            foreach (var entry in allEntries)
+                entry.Visual.Classes.Set("selected", IsSelected(entry));
         }
 
         // A header shows when its group has a match. An item shows when it matches and its group is open.
@@ -328,9 +349,14 @@ namespace CMiX.UI.Controls.Pickers
             highlighted = -1;
         }
 
-        // The first entry that can be picked or that opens a group with an entry that can be picked, else the first header.
+        // The selected entry when it shows and can be picked.
+        // Else the first entry that can be picked or that opens a group with an entry that can be picked, else the first header.
         private int FirstStart()
         {
+            var selected = entries.FindIndex(IsSelected);
+            if (IsUsable(selected))
+                return selected;
+
             var start = entries.FindIndex(entry => entry.Item is { IsEnabled: true } || (entry.Item == null && OpensBeside(entry.Group) && entry.Group.HasEnabledItems));
             return start < 0 && entries.Count > 0 ? 0 : start;
         }

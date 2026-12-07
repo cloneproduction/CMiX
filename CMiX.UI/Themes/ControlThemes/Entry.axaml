@@ -19,6 +19,13 @@
         <Style Selector="^:selected:pointerover /template/ Border#root">
             <Setter Property="Background" Value="{DynamicResource EntrySelectedHoverBrush}" />
         </Style>
+        <!-- The current value of an entry that has no selected state, as a ContentControl. It looks like a selected entry. -->
+        <Style Selector="^.selected /template/ Border#root">
+            <Setter Property="Background" Value="{DynamicResource EntrySelectedBrush}" />
+        </Style>
+        <Style Selector="^.selected:pointerover /template/ Border#root, ^.selected.highlighted /template/ Border#root">
+            <Setter Property="Background" Value="{DynamicResource EntrySelectedHoverBrush}" />
+        </Style>
         <Style Selector="^:disabled /template/ Border#root">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
         </Style>
@@ -54,6 +61,9 @@
         <!-- The pointer does not light the entry. Only the highlight does. -->
         <Style Selector="^:pointerover:not(.highlighted) /template/ Border#root">
             <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="^.selected:pointerover:not(.highlighted) /template/ Border#root">
+            <Setter Property="Background" Value="{DynamicResource EntrySelectedBrush}" />
         </Style>
     </ControlTheme>
 

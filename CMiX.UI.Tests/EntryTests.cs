@@ -130,6 +130,26 @@ namespace CMiX.UI.Tests
             Assert.Equal(Tokens.Color("EntryHoverBrush"), ((ISolidColorBrush)Parts.Find<Border>(entry, "root").Background!).Color);
         }
 
+        // A ContentControl has no :selected state. The class selected gives it the look of a selected entry.
+        [AvaloniaFact]
+        public void Background_ContentControlEntryWithTheClassSelected_IsTheSelectedBrushOfEachState()
+        {
+            var entry = Entry("ContentControlEntry");
+            entry.Classes.Add("selected");
+            TestWindow.Show(entry, 300, 100);
+            Dispatcher.UIThread.RunJobs();
+            var root = Parts.Find<Border>(entry, "root");
+            Assert.Equal(Tokens.Color("EntrySelectedBrush"), ((ISolidColorBrush)root.Background!).Color);
+
+            PseudoClassInput.Set(entry, ":pointerover");
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(Tokens.Color("EntrySelectedBrush"), ((ISolidColorBrush)root.Background!).Color);
+
+            entry.Classes.Add("highlighted");
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(Tokens.Color("EntrySelectedHoverBrush"), ((ISolidColorBrush)root.Background!).Color);
+        }
+
         private static double LeftIn(Visual entry, Visual part) => part.TranslatePoint(new Point(0, 0), entry)!.Value.X;
 
         private static double TextLeftIn(Visual entry, TextBlock text) => LeftIn(entry, text) + text.Padding.Left;

@@ -944,5 +944,64 @@ namespace CMiX.UI.Tests
             Hover(window, list.EntryVisuals[index]);
             Assert.True(TrailingOf(list, "Text")!.IsVisible);
         }
+
+        private static ListGroupedSearch NewContentList(object? selected)
+        {
+            var list = NewList();
+            list.Groups = new[] { Group(string.Empty, Content, "content") };
+            list.SelectedValue = selected;
+            return list;
+        }
+
+        private static string[] SelectedTexts(ListGroupedSearch list) =>
+            list.VisibleTexts.Zip(list.EntryVisuals).Where(pair => pair.Second.Classes.Contains("selected")).Select(pair => pair.First).ToArray();
+
+        private static Color FillOf(Control entry) => ((ISolidColorBrush)Parts.Find<Border>(entry, "root").Background!).Color;
+
+        [AvaloniaFact]
+        public void SelectedValue_Set_GivesItsEntryTheClassSelectedAndTheSelectedBrush()
+        {
+            var (_, list, _) = Show(NewContentList("Camera"));
+            var index = Array.IndexOf(Content, "Camera");
+
+            Assert.Equal(new[] { "Camera" }, SelectedTexts(list));
+            Assert.Equal(Tokens.Color("EntrySelectedHoverBrush"), FillOf(list.EntryVisuals[index]));
+
+            Press(list, Key.Down);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(Tokens.Color("EntrySelectedBrush"), FillOf(list.EntryVisuals[index]));
+        }
+
+        [AvaloniaFact]
+        public void Show_ASelectedValue_StartsTheHighlightOnItsEntry()
+        {
+            var (_, list, _) = Show(NewContentList("Camera"));
+
+            Assert.Equal(Array.IndexOf(Content, "Camera"), list.HighlightedIndex);
+        }
+
+        [AvaloniaFact]
+        public void SelectedValue_Null_SelectsNothingAndHighlightsTheFirstEntry()
+        {
+            var (_, list, _) = Show(NewContentList(null));
+
+            Assert.Empty(SelectedTexts(list));
+            Assert.Equal(0, list.HighlightedIndex);
+        }
+
+        [AvaloniaFact]
+        public void SelectedValue_Changed_MovesTheClassSelected()
+        {
+            var (_, list, _) = Show(NewContentList("Camera"));
+
+            list.SelectedValue = "Text";
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(new[] { "Text" }, SelectedTexts(list));
+
+            list.SelectedValue = null;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Empty(SelectedTexts(list));
+        }
     }
 }
