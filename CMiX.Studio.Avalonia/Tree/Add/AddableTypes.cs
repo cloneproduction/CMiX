@@ -9,6 +9,7 @@ using CMiX.Core.Modifiers;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.UI.Controls.Pickers;
@@ -39,19 +40,30 @@ namespace CMiX.Studio.Avalonia.Tree.Add
                 .Where(IsAddable)
                 .Where(interfaceType.IsAssignableFrom));
 
-        // The modulators give one group for each category, in the order of ModulatorCategory. Other types give one group with no header.
+        // The modulators give one group for each category, in the order of ModulatorCategory. The texture filters give one group
+        // for each category, in the order of FilterCategory. Other types give one group with no header.
         // The value of an entry is its type. The entries keep the order of the types.
         public static IReadOnlyList<PickerGroup> GroupsOf(IReadOnlyList<Type> types)
         {
-            if (types.Count == 0 || !types.All(typeof(IModulator).IsAssignableFrom))
+            if (types.Count == 0)
                 return new[] { GroupOf(string.Empty, types, null) };
 
-            return types
-                .GroupBy(ModulatorCategoryAttribute.Of)
-                .OrderBy(group => group.Key)
-                .Select(group => GroupOf(group.Key.ToString(), group, TreeCategory.Modulator))
-                .ToList();
+            if (types.All(typeof(IModulator).IsAssignableFrom))
+                return GroupsByCategory(types, ModulatorCategoryAttribute.Of, TreeCategory.Modulator);
+
+            if (types.All(typeof(ITextureFilter).IsAssignableFrom))
+                return GroupsByCategory(types, FilterCategoryAttribute.Of, TreeCategory.Filter);
+
+            return new[] { GroupOf(string.Empty, types, null) };
         }
+
+        private static IReadOnlyList<PickerGroup> GroupsByCategory<TCategory>(IEnumerable<Type> types, Func<Type, TCategory> categoryOf, TreeCategory kind)
+            where TCategory : struct, Enum =>
+            types
+                .GroupBy(categoryOf)
+                .OrderBy(group => group.Key)
+                .Select(group => GroupOf(group.Key.ToString(), group, kind))
+                .ToList();
 
         private static PickerGroup GroupOf(string header, IEnumerable<Type> types, TreeCategory? kind) =>
             new(header, types.Select(type => new PickerItem(LabelOf(type), type)).ToList(), kind);

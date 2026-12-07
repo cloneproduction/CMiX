@@ -1,6 +1,8 @@
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
+using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tree.Add;
+using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using Xunit;
 using Image = CMiX.Core.Texturing.Sources.Image;
@@ -64,6 +66,23 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             Assert.Equal(new[] { "Internal", "External" }, groups.Select(group => group.Header));
             Assert.Equal(new[] { "LFO", "Random" }, groups[0].Items.Select(item => item.Text));
             Assert.Equal(new[] { "Redis Float" }, groups[1].Items.Select(item => item.Text));
+        }
+
+        [Fact]
+        public void GroupsOf_TheFilters_GivesOneGroupPerCategoryInTheOrderOfTheEnum()
+        {
+            var types = AddableTypes.ForInterface(typeof(ITextureFilter));
+
+            var groups = AddableTypes.GroupsOf(types);
+
+            var categories = Enum.GetValues<FilterCategory>().Where(category => types.Any(type => FilterCategoryAttribute.Of(type) == category));
+            Assert.Equal(categories.Select(category => category.ToString()), groups.Select(group => group.Header));
+            Assert.All(groups, group => Assert.Equal(TreeCategory.Filter, group.Kind));
+            foreach (var type in types)
+            {
+                var group = Assert.Single(groups, candidate => candidate.Items.Any(item => Equals(item.Value, type)));
+                Assert.Equal(FilterCategoryAttribute.Of(type).ToString(), group.Header);
+            }
         }
 
         private sealed class PlainModifier
