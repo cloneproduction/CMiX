@@ -450,6 +450,27 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_ConvertColorModel_GivesFourPresetsWithDistinctNames()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ConvertColorModel));
+
+            Assert.Equal(4, presets.Count);
+            Assert.Equal(4, presets.Select(p => p.Name).Distinct().Count());
+            Assert.Equal("HSVtoRGB", presets[0].Name);
+            foreach (var preset in presets)
+                Assert.Equal(preset.Name, Assert.IsType<ConvertColorModel>(preset.Model).PresetName);
+        }
+
+        [Fact]
+        public void All_RGBtoHSL_ReadsRGBAndWritesHSL()
+        {
+            var rgbToHsl = (ConvertColorModel)ConvertColorPresets.All().Single(p => p.Name == "RGBtoHSL").Model;
+
+            Assert.Equal(CMiX.Shaders.ColorSpace.RGB, rgbToHsl.From.Value);
+            Assert.Equal(CMiX.Shaders.ColorSpace.HSL, rgbToHsl.To.Value);
+        }
+
+        [Fact]
         public void All_UnPremultiply_DividesTheColorByTheSquareRootOfTheAlpha()
         {
             var unPremultiply = (SetAlphaModel)SetAlphaPresets.All().Single(p => p.Name == "UnPremultiply").Model;

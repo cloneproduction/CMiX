@@ -34,6 +34,7 @@ namespace CMiX.Core.Presets
                 [typeof(DitherModel)] = DitherPresets.All(),
                 [typeof(AsciiModel)] = AsciiPresets.All(),
                 [typeof(KeyingModel)] = KeyingPresets.All(),
+                [typeof(ConvertColorModel)] = ConvertColorPresets.All(),
             };
         }
 
