@@ -144,6 +144,11 @@
     <x:Double x:Key="TipMaxWidth">260</x:Double>
     <!-- The widest line of the title and of the text of a message dialog. A longer text wraps. -->
     <x:Double x:Key="DialogTextMaxWidth">420</x:Double>
+    <!-- The size of the content of the Preferences window, without the frame of the popup. The pages scroll inside it. -->
+    <x:Double x:Key="PreferencesWidth">640</x:Double>
+    <x:Double x:Key="PreferencesHeight">420</x:Double>
+    <!-- The width of the strip of text tabs of a TabControlVertical with the class text. -->
+    <x:Double x:Key="TabStripWidth">140</x:Double>
 
     <!-- The width of the list inside the Add panel, without the card around it. -->
     <x:Double x:Key="AddPanelWidth">200</x:Double>

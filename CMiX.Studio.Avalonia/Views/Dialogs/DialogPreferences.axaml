@@ -1,0 +1,40 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Dialogs.DialogPreferences"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels"
+    x:DataType="StudioViewModels:Preferences"
+    x:CompileBindings="True">
+
+    <ui:PopupFrame>
+
+        <Grid
+            x:Name="body"
+            Width="{DynamicResource PreferencesWidth}"
+            Height="{DynamicResource PreferencesHeight}"
+            RowDefinitions="*,Auto"
+            RowSpacing="{DynamicResource SpacingMD}">
+
+            <!-- The order of the tabs is the order of PreferencesPage. -->
+            <TabControl
+                x:Name="pages"
+                Classes="text"
+                SelectedIndex="{Binding Page}"
+                Theme="{StaticResource TabControlVertical}">
+                <TabItem Header="Interface" />
+                <TabItem Header="Keymap" />
+                <TabItem Header="Sync" />
+            </TabControl>
+
+            <Button
+                x:Name="closeButton"
+                Grid.Row="1"
+                HorizontalAlignment="Right"
+                Content="Close" />
+
+        </Grid>
+
+    </ui:PopupFrame>
+
+</UserControl>
