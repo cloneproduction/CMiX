@@ -56,16 +56,23 @@ and they win over the first rule of Answers.
 ## Plans and execution
 
 - Analyze first and report the findings.
+- A plan starts with its purpose, in one to three sentences: who uses the feature
+  at Dataland, at which moment of a show, and why.
 - A plan has phases and steps. Each step carries a complexity from 1 to 5:
   1 goes to a Sonnet subagent, 2, 3 and 4 to an Opus subagent.
   5 is a step needing the whole context and it goes to the main agent. 
   Execute phase by phase.
+- Each step names what the owner checks in the Studio to call it done. A step
+  with no visible change names the test that proves it.
 - Every subagent prompt carries these rules. A subagent reads its step and the
   code it touches first. When it finds a problem that can change other steps
   or the shared design, it stops and asks instead of working around it.
 - The main agent checks every commit before the next step starts: message
   form, no trailer, only the files of the step, no em or en dash, comments in
   STE.
+- After the last phase, the main agent gives a short retrospective in the answer:
+  what went wrong, and one change to CLAUDE.md or to memory that prevents it.
+  The owner approves the change before it is written. No retrospective file.
 
 ## Approval
 
