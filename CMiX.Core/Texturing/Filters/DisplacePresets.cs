@@ -21,7 +21,7 @@ namespace CMiX.Core.Texturing.Filters
             Factory("Displace Height", new DisplaceModel
             {
                 Mode = new(DisplaceMode.Radial), MapRead = new(Read.Luma),
-                Neutral = Of("Neutral", 0f), Amount = Of("Amount", 0.1f),
+                Neutral = Of("Neutral", 0f), Amount = Of("Amount", 0.5f),
             }),
             Factory("Distort Flow", new DisplaceModel
             {
@@ -31,7 +31,7 @@ namespace CMiX.Core.Texturing.Filters
             Factory("Displace Warp", new DisplaceModel
             {
                 Mode = new(DisplaceMode.Direction), MapRead = new(Read.Red),
-                Neutral = Of("Neutral", 0.5f), Angle = Of("Angle", -0.125f), Amount = Of("Amount", 0.18f),
+                Neutral = Of("Neutral", 0.5f), Angle = Of("Angle", -0.125f), Amount = Of("Amount", 0.089f),
             }),
             Factory("Displace Hue", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Hue) }),
             Factory("Displace Saturation", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Saturation) }),

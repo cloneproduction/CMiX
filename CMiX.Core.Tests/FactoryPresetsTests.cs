@@ -252,9 +252,13 @@ namespace CMiX.Core.Tests
             var presets = DisplacePresets.All();
             var flow = (DisplaceModel)presets.Single(p => p.Name == "Distort Flow").Model;
             var hue = (DisplaceModel)presets.Single(p => p.Name == "Displace Hue").Model;
+            var height = (DisplaceModel)presets.Single(p => p.Name == "Displace Height").Model;
+            var warp = (DisplaceModel)presets.Single(p => p.Name == "Displace Warp").Model;
 
             Assert.Equal(CMiX.Shaders.DisplaceMode.Height, flow.Mode.Value);
             Assert.Equal(8f, flow.Step.Value.Value);
+            Assert.Equal(0.5f, height.Amount.Value.Value);
+            Assert.Equal(0.089f, warp.Amount.Value.Value);
             Assert.True(hue.Blend.IsEnabled.Value);
             Assert.Equal(CMiX.Shaders.BlendMode.Hue, hue.Blend.BlendMode.Value);
         }
