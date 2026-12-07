@@ -21,7 +21,7 @@ namespace CMiX.Core.Texturing.Filters
         public string PresetName { get; set; }
         public GenericValueModel<ConvertColorSpaceMode> Mode { get; set; } = new(ConvertColorSpaceMode.Decode);
         public GenericValueModel<TransferCurve> Curve { get; set; } = new(TransferCurve.Gamma);
-        public ModulatableValueModel<float> Gamma { get; set; } = ModulatableValueModel<float>.Of("Gamma", 1.0f);
+        public ModulatableValueModel<float> Gamma { get; set; } = ModulatableValueModel<float>.Of("Gamma", 2.2f);
         public PrefabManagerModel ModulatorManager { get; set; } = new();
     }
 }

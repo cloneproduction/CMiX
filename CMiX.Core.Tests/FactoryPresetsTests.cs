@@ -592,7 +592,7 @@ namespace CMiX.Core.Tests
             Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(CMiX.Shaders.ConvertColorSpaceMode.Decode, model.Mode.Value);
             Assert.Equal(CMiX.Shaders.TransferCurve.Gamma, model.Curve.Value);
-            Assert.Equal(1f, model.Gamma.Value.Value);
+            Assert.Equal(2.2f, model.Gamma.Value.Value);
         }
 
         [Fact]
