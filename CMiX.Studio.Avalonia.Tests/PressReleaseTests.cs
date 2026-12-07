@@ -247,10 +247,10 @@ namespace CMiX.Studio.Avalonia.Tests
             var view = new Views.Blur { DataContext = blur };
             // The dot is at the right edge of the view. A window of the width of the screen holds the card, which stops at the edge of the screen.
             var window = ShowWindow(view, 1920, 900);
-            var assign = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single(button => button.DataContext == blur.Radius);
+            var assign = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single(button => button.DataContext == blur.Amount);
             var button = assign.FindControl<Button>("assignButton")!;
-            var modulatorBefore = blur.Radius.BoundModulator;
-            var outputBefore = blur.Radius.BoundOutputName;
+            var modulatorBefore = blur.Amount.BoundModulator;
+            var outputBefore = blur.Amount.BoundOutputName;
 
             return new Shown
             {
@@ -259,14 +259,14 @@ namespace CMiX.Studio.Avalonia.Tests
                 IsOpen = () => button.Flyout!.IsOpen,
                 Entries = () => window.GetVisualDescendants().OfType<MenuItem>()
                     .Where(entry => entry.DataContext is ModulatorOutputChoice { Selection: not null, IsAssigned: false }),
-                Picked = () => blur.Radius.BoundModulator != modulatorBefore || blur.Radius.BoundOutputName != outputBefore,
+                Picked = () => blur.Amount.BoundModulator != modulatorBefore || blur.Amount.BoundOutputName != outputBefore,
             };
         }
 
         private static void AssignRandomValue(Blur blur)
         {
             var random = blur.ModulatorManager.ManagerData.Items.OfType<RandomModulator>().Single();
-            blur.Radius.SetModulatorCommand.Execute(new ModulatorOutputSelection(random, random.Outputs.Single(output => output.Name == "Value")));
+            blur.Amount.SetModulatorCommand.Execute(new ModulatorOutputSelection(random, random.Outputs.Single(output => output.Name == "Value")));
             TestServiceProviderFactory.Pump();
         }
 
