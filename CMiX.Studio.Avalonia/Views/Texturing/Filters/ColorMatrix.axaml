@@ -1,0 +1,70 @@
+<Panels:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.ColorMatrix"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:Name="colorMatrix">
+
+    <ui:StackPanelSections>
+
+        <ui:StackPanelPositioned>
+
+            <ui:ComboBoxCaptioned
+                Caption="Space"
+                ItemsSource="{x:Static Views:EnumValues.ColorSpace}"
+                ResetCommand="{Binding Space.ResetCommand}"
+                SelectedItem="{Binding Space.Value}" />
+
+            <Modulation:DragValueModulatable
+                Caption="Clip"
+                DataContext="{Binding Clip}"
+                Maximum="1"
+                Minimum="0"
+                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorMatrix}" />
+
+        </ui:StackPanelPositioned>
+
+        <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Matrix"
+            IsExpanded="{Binding MatrixIsExpanded}">
+
+            <ui:StackPanelPositioned>
+
+                <Modulation:Vector4Modulatable
+                    Caption="Row 0"
+                    DataContext="{Binding Row0}"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorMatrix}" />
+
+                <Modulation:Vector4Modulatable
+                    Caption="Row 1"
+                    DataContext="{Binding Row1}"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorMatrix}" />
+
+                <Modulation:Vector4Modulatable
+                    Caption="Row 2"
+                    DataContext="{Binding Row2}"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorMatrix}" />
+
+                <Modulation:Vector4Modulatable
+                    Caption="Row 3"
+                    DataContext="{Binding Row3}"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorMatrix}" />
+
+                <Modulation:Vector4Modulatable
+                    Caption="Offset"
+                    DataContext="{Binding Offset}"
+                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorMatrix}" />
+
+            </ui:StackPanelPositioned>
+
+        </ui:ExpanderIndented>
+
+    </ui:StackPanelSections>
+
+</Panels:PanelFilter>

@@ -6,11 +6,12 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Color)]
-    public class ColorMatrix : TextureFilterBase
+    public partial class ColorMatrix : TextureFilterBase
     {
         public ColorMatrix(PrefabService prefabService,
                            GenericValue<ColorSpace> space,
@@ -51,6 +52,9 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableVector4 Row3 { get; }
         public ModulatableVector4 Offset { get; }
         public ModulatableValue<float> Clip => Bindables[0];
+
+        [ObservableProperty]
+        private bool matrixIsExpanded;
 
         public override IControlModel ToModel()
         {
