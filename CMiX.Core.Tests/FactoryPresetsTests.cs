@@ -172,5 +172,25 @@ namespace CMiX.Core.Tests
             Assert.Equal(4f, folds.Iterations.Value.Value);
             Assert.Equal(2f, spin.CellScale.X.Value.Value);
         }
+
+        [Fact]
+        public void For_EdgeModel_GivesFivePresetsWithDistinctNames()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(EdgeModel));
+
+            Assert.Equal(5, presets.Count);
+            Assert.Equal(5, presets.Select(p => p.Name).Distinct().Count());
+            foreach (var preset in presets)
+                Assert.Equal(preset.Name, Assert.IsType<EdgeModel>(preset.Model).PresetName);
+        }
+
+        [Fact]
+        public void All_Charcoal_HasMethodCharcoalAndThresholdPointTwo()
+        {
+            var charcoal = (EdgeModel)EdgePresets.All().Single(p => p.Name == "Charcoal").Model;
+
+            Assert.Equal(CMiX.Shaders.EdgeMethod.Charcoal, charcoal.Method.Value);
+            Assert.Equal(0.2f, charcoal.Threshold.Value.Value);
+        }
     }
 }
