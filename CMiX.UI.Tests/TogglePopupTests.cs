@@ -238,6 +238,42 @@ namespace CMiX.UI.Tests
             Assert.Equal(300, PopupClose.GetPointerAwayDistance(popup));
         }
 
+        // Shows the toggle and opens its popup.
+        private static void ShowOpenToggle(ToggleButtonPopup toggle)
+        {
+            ShowInPanel(toggle);
+            toggle.Open();
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(toggle.IsChecked);
+        }
+
+        [AvaloniaFact]
+        public void ClickOfAButton_InAToggleWithoutClosesOnClick_KeepsThePopupOpen()
+        {
+            var button = new Button { Content = "Run" };
+            var toggle = new ToggleButtonPopup { Content = "Open", PopupContent = button };
+            PopupClose.SetClosesOnClick(toggle, false);
+            ShowOpenToggle(toggle);
+
+            button.RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(toggle.IsChecked);
+        }
+
+        [AvaloniaFact]
+        public void ClickOfAButton_InAToggleByDefault_ClosesThePopup()
+        {
+            var button = new Button { Content = "Run" };
+            var toggle = new ToggleButtonPopup { Content = "Open", PopupContent = button };
+            ShowOpenToggle(toggle);
+
+            button.RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(toggle.IsChecked);
+        }
+
         [AvaloniaFact]
         public void DropdownOf_TheTitleOfTheToggle_GoesToTheFrame()
         {

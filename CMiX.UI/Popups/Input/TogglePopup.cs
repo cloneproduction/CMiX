@@ -42,7 +42,8 @@ namespace CMiX.UI.Popups.Input
                 [!PopupWidth.MatchesButtonProperty] = toggle[!PopupWidth.MatchesButtonProperty],
                 [!PopupAnchoring.AlignmentProperty] = toggle[!PopupAnchoring.AlignmentProperty],
                 [!PopupClose.ClosesOnPointerAwayProperty] = toggle[!PopupClose.ClosesOnPointerAwayProperty],
-                [!PopupClose.PointerAwayDistanceProperty] = toggle[!PopupClose.PointerAwayDistanceProperty]
+                [!PopupClose.PointerAwayDistanceProperty] = toggle[!PopupClose.PointerAwayDistanceProperty],
+                [!PopupClose.ClosesOnClickProperty] = toggle[!PopupClose.ClosesOnClickProperty]
             };
             SetToggle(popup, toggle);
             return popup;
