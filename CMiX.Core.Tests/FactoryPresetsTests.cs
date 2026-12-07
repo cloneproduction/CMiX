@@ -917,6 +917,24 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_BlurNoiseModel_GivesOnePresetWithTheGainAndTheEmbossOfTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(BlurNoiseModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Blur_Noise", preset.Name);
+            var model = Assert.IsType<BlurNoiseModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(1f, model.Amount.Value.Value);
+            Assert.Equal(32, model.Samples.Value);
+            Assert.Equal(0.256f, model.Length.Value.Value);
+            Assert.Equal(1.36f, model.Gain.Value.Value);
+            Assert.Equal(0.5f, model.Emboss.Value.Value);
+            Assert.Equal("#FF99B3B3", model.TintA.Value);
+            Assert.Equal("#FFFFF2E6", model.TintB.Value);
+        }
+
+        [Fact]
         public void For_AnaglyphModel_GivesOnePresetWithTheRedDepthOfTheOldNodeOnA1080Composition()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(AnaglyphModel));
