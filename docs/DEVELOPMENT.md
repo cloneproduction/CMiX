@@ -754,7 +754,7 @@ Every popup, flyout, menu and context menu opens with `PopupAnchoring` at one `P
 The options are set per use: `PopupTitle.Text` (a title row), `PopupWidth` (`MatchesButton`, `LeastWidth`, at most
 `PopupMaxWidth`), `PopupTip.Shows` (a tip that points at the anchor; the gap grows by `PopupTip.Depth`) and the close
 rule of `PopupClose`. An `UnderButton` popup has the width of its content, from `LeastWidth` (`PopupMinWidth` when not set) to
-`PopupMaxWidth`. `PopupWidth.MatchesButton` makes the popup as wide as its button, for a list. It is the default of a `ToggleButtonPopup`; a toggle with a narrow button sets it to false. A new place is a question for the owner. `PopupWiringGuardTests` fails on a popup with no place,
+`PopupMaxWidth`. A `CenterOfWindow` popup has no most width: its content sets its own size. `PopupWidth.MatchesButton` makes the popup as wide as its button, for a list. It is the default of a `ToggleButtonPopup`; a toggle with a narrow button sets it to false. A new place is a question for the owner. `PopupWiringGuardTests` fails on a popup with no place,
 on a `new Popup`, `new Flyout` or `new ContextMenu` outside the three folders of `CMiX.UI/Popups`, `CMiX.UI/Menus` and `PanelAdd`, and on a
 `Placement` or an offset on a popup.
 

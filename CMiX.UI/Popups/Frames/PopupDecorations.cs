@@ -22,11 +22,14 @@ namespace CMiX.UI.Popups.Frames
         internal static bool ShowsTip(AvaloniaObject? options) => options != null && PopupTip.GetShows(options);
 
         // Gives the card the width of its place (see PopupWidth). The child holds the room of the shadow around the card.
-        // The anchor of an UnderButton card is its button.
+        // The anchor of an UnderButton card is its button. A CenterOfWindow card sets its own size and has no most width.
         internal static void ApplyWidth(Control child, PopupPlace place, Rect? anchor, AvaloniaObject? options, Thickness shadow)
         {
             var least = ThemeResource.Get(child, "PopupMinWidth", 0d);
-            var most = ThemeResource.Get(child, "PopupMaxWidth", double.PositiveInfinity);
+            var most = double.PositiveInfinity;
+            if (place != PopupPlace.CenterOfWindow)
+                most = ThemeResource.Get(child, "PopupMaxWidth", double.PositiveInfinity);
+
             if (place == PopupPlace.UnderButton && anchor is { } button && options != null)
             {
                 var leastWidth = PopupWidth.GetLeastWidth(options);

@@ -1014,6 +1014,41 @@ namespace CMiX.UI.Tests
             Assert.Equal(new Point(150, 100), RectIn(window, card).Center);
         }
 
+        // A card wider than PopupMaxWidth in a wide window. The width of the card is the width of the popup child without the shadow.
+        private static double WidthOfAWideCardAt(PopupPlace place, PopupAnchor anchor, Button button, Window window)
+        {
+            var card = new Border { Width = Token("PopupMaxWidth") + 200, Height = 60 };
+            var popup = OpenAt(window, button, card, place, anchor);
+            var shadow = PopupFrame.ShadowMargin;
+            return ((Control)popup.Child!).Bounds.Width - shadow.Left - shadow.Right;
+        }
+
+        private static (Window Window, Button Button) ShowWide()
+        {
+            var button = new Button { Width = 80, Height = 24, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+            return (TestWindow.Show(new Panel { Children = { button } }, 1000, 400), button);
+        }
+
+        [AvaloniaFact]
+        public void Use_CenterOfWindowACardWiderThanPopupMaxWidth_KeepsItsWidth()
+        {
+            var (window, button) = ShowWide();
+
+            var width = WidthOfAWideCardAt(PopupPlace.CenterOfWindow, PopupAnchor.Button(button), button, window);
+
+            Assert.Equal(Token("PopupMaxWidth") + 200, width, 0.51);
+        }
+
+        [AvaloniaFact]
+        public void Use_UnderCursorACardWiderThanPopupMaxWidth_StaysInPopupMaxWidth()
+        {
+            var (window, button) = ShowWide();
+
+            var width = WidthOfAWideCardAt(PopupPlace.UnderCursor, PopupAnchor.Point(new Point(500, 100), null), button, window);
+
+            Assert.Equal(Token("PopupMaxWidth"), width, 0.51);
+        }
+
         [AvaloniaFact]
         public void Click_OutsideACenterOfWindowPopup_ClosesItAndClicksNothingElse()
         {
