@@ -485,6 +485,28 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_ToneMappingModel_GivesFourPresetsWithDistinctNames()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ToneMappingModel));
+
+            Assert.Equal(4, presets.Count);
+            Assert.Equal(4, presets.Select(p => p.Name).Distinct().Count());
+            Assert.Equal("Reinhard", presets[0].Name);
+            foreach (var preset in presets)
+                Assert.Equal(preset.Name, Assert.IsType<ToneMappingModel>(preset.Model).PresetName);
+        }
+
+        [Fact]
+        public void All_ReinhardModified_MapsWithWhiteLevelFour()
+        {
+            var reinhardModified = (ToneMappingModel)ToneMappingPresets.All().Single(p => p.Name == "Reinhard_Modified").Model;
+
+            Assert.Equal(CMiX.Shaders.ToneMappingCurve.ReinhardModified, reinhardModified.Curve.Value);
+            Assert.Equal(4f, reinhardModified.WhiteLevel.Value.Value);
+            Assert.Equal(1f, reinhardModified.Amount.Value.Value);
+        }
+
+        [Fact]
         public void All_UnPremultiply_DividesTheColorByTheSquareRootOfTheAlpha()
         {
             var unPremultiply = (SetAlphaModel)SetAlphaPresets.All().Single(p => p.Name == "UnPremultiply").Model;
