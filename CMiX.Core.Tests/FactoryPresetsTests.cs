@@ -761,6 +761,21 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void For_MirrorModel_GivesOnePresetThatKeepsTheRightSideOfTheCenterLine()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(MirrorModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Mirror", preset.Name);
+            var model = Assert.IsType<MirrorModel>(preset.Model);
+            Assert.Equal(preset.Name, model.PresetName);
+            Assert.Equal(0f, model.Center.X.Value.Value);
+            Assert.Equal(0f, model.Center.Y.Value.Value);
+            Assert.Equal(0f, model.Angle.Value.Value);
+            Assert.Equal(1f, model.Amount.Value.Value);
+        }
+
+        [Fact]
         public void All_ColorMatrix_IsTheIdentityWithClip()
         {
             var colorMatrix = (ColorMatrixModel)ColorMatrixPresets.All().Single(p => p.Name == "ColorMatrix").Model;

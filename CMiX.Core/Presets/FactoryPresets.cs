@@ -52,6 +52,7 @@ namespace CMiX.Core.Presets
                 [typeof(ColorEncoderLUTZModel)] = ColorEncoderLUTZPresets.All(),
                 [typeof(BackgroundSubtractionModel)] = BackgroundSubtractionPresets.All(),
                 [typeof(HatchFromTextureModel)] = HatchFromTexturePresets.All(),
+                [typeof(MirrorModel)] = MirrorPresets.All(),
             };
         }
 
