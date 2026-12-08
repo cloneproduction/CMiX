@@ -57,14 +57,14 @@ namespace CMiX.Core.Presets
             _defaults = new ConcurrentDictionary<Type, IReadOnlyList<Preset>>();
         }
 
-        public IReadOnlyCollection<Type> ModelTypes => _presets.Keys;
+        public IReadOnlyCollection<Type> ModelTypesWithAList => _presets.Keys;
 
         public IReadOnlyList<Preset> For(Type modelType)
         {
             if (_presets.TryGetValue(modelType, out var presets))
                 return presets.Value;
-            // A filter type with no list has one preset, its defaults, named after the filter.
-            if (typeof(ITextureFilterModel).IsAssignableFrom(modelType))
+            // A concrete filter type with no list has one preset, its defaults, named after the filter.
+            if (typeof(ITextureFilterModel).IsAssignableFrom(modelType) && !modelType.IsAbstract)
                 return _defaults.GetOrAdd(modelType, DefaultPresets);
             return Array.Empty<Preset>();
         }

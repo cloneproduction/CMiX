@@ -75,9 +75,22 @@ namespace CMiX.Core.Tests
 
             var matches = Regex.Matches(text, @"(?:case\s+(\d+)|default)\s*:(?:[^\r\n]*//\s*(\w+)|\s*col\s*=\s*(\w+)\s*\()");
             Assert.NotEmpty(matches);
-            return matches.ToDictionary(
-                m => m.Groups[2].Success ? m.Groups[2].Value : m.Groups[3].Value,
-                m => m.Groups[1].Success ? int.Parse(m.Groups[1].Value) : 0);
+            return matches.ToDictionary(CaseName, CaseNumber);
+        }
+
+        private static string CaseName(Match m)
+        {
+            if (m.Groups[2].Success)
+                return m.Groups[2].Value;
+            return m.Groups[3].Value;
+        }
+
+        // Gives the number of a case, or 0 for the default case.
+        private static int CaseNumber(Match m)
+        {
+            if (m.Groups[1].Success)
+                return int.Parse(m.Groups[1].Value);
+            return 0;
         }
     }
 }

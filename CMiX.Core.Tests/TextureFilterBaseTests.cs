@@ -4,6 +4,7 @@
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
+using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using Microsoft.Extensions.DependencyInjection;
@@ -54,6 +55,22 @@ namespace CMiX.Core.Tests
             Assert.Equal(12, types.Count);
             Assert.Contains(typeof(SetAlpha), types);
             Assert.Contains(typeof(SiftHSV), types);
+        }
+
+        [Fact]
+        public void TextureSelectors_OfEveryFilter_HoldEveryPrefabManagerProperty()
+        {
+            foreach (var type in FilterTypes().Select(row => (Type)row[0]))
+            {
+                var filter = Create(type);
+                var selectors = filter.TextureSelectors.ToList();
+                // ModulatorManager holds the modulators of the filter, not a texture.
+                var managers = type.GetProperties()
+                    .Where(p => typeof(PrefabManager).IsAssignableFrom(p.PropertyType) && p.Name != nameof(TextureFilterBase.ModulatorManager));
+
+                foreach (var property in managers)
+                    Assert.True(selectors.Contains((PrefabManager)property.GetValue(filter)), $"{type.Name}.{property.Name} is not in TextureSelectors.");
+            }
         }
 
         [Fact]

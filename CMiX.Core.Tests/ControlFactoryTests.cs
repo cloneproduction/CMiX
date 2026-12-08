@@ -33,7 +33,7 @@ namespace CMiX.Core.Tests
         }
 
         [Theory]
-        [MemberData(nameof(FactoryPresetsTests.ModelTypesWithPresets), MemberType = typeof(FactoryPresetsTests))]
+        [MemberData(nameof(FactoryPresetsTests.ModelTypesOfEveryFilter), MemberType = typeof(FactoryPresetsTests))]
         public void Create_EveryTypeWithPresets_EqualsTheFirstPreset(Type modelType)
         {
             var provider = TestServiceProviderFactory.Create();
