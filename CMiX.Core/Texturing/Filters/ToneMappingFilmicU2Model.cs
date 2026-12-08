@@ -10,15 +10,8 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public record ToneMappingFilmicU2Model : IPrefabModel, ITextureFilterModel
+    public record ToneMappingFilmicU2Model : TextureFilterModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
-        public BlendModel Blend { get; set; } = new();
-        public Transform2DModel Transform2D { get; set; } = new();
-        public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
-        public SamplerStateModel SamplerState { get; set; } = new();
-        public string PresetName { get; set; }
         public ModulatableValueModel<float> Exposure { get; set; } = ModulatableValueModel<float>.Of("Exposure", 1.0f);
         public ModulatableValueModel<float> KeyValue { get; set; } = ModulatableValueModel<float>.Of("Key Value", 1.0f);
         public ModulatableValueModel<float> AverageLuminance { get; set; } = ModulatableValueModel<float>.Of("Average Luminance", 1.0f);
@@ -31,6 +24,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValueModel<float> LinearWhite { get; set; } = ModulatableValueModel<float>.Of("Linear White", 11.2f);
         public ModulatableValueModel<float> MaxValue { get; set; } = ModulatableValueModel<float>.Of("Max Value", 1.25f);
         public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of("Amount", 1.0f);
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
     }
 }

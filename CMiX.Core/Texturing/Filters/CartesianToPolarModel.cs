@@ -10,15 +10,8 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public record CartesianToPolarModel : IPrefabModel, ITextureFilterModel
+    public record CartesianToPolarModel : TextureFilterModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
-        public BlendModel Blend { get; set; } = new();
-        public Transform2DModel Transform2D { get; set; } = new();
-        public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
-        public SamplerStateModel SamplerState { get; set; } = new();
-        public string PresetName { get; set; }
         public ModulatableVector2Model Center { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
         public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of("Amount", 1.0f);
         public ModulatableValueModel<float> Radius { get; set; } = ModulatableValueModel<float>.Of("Radius", 0.5f);
@@ -28,6 +21,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValueModel<float> Lens { get; set; } = ModulatableValueModel<float>.Of("Lens", 0.0f);
         public ModulatableValueModel<float> Twirl { get; set; } = ModulatableValueModel<float>.Of("Twirl", 0.0f);
         public ModulatableVector2Model Phase { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
     }
 }

@@ -56,6 +56,17 @@ namespace CMiX.Core.Tests
             Assert.Contains(typeof(SiftHSV), types);
         }
 
+        [Fact]
+        public void FilterModelTypes_OfTheCoreAssembly_DeriveFromTextureFilterModel()
+        {
+            var modelTypes = typeof(TextureFilterModel).Assembly.GetTypes()
+                .Where(t => t.IsClass && !t.IsAbstract && typeof(ITextureFilterModel).IsAssignableFrom(t))
+                .ToList();
+
+            Assert.True(modelTypes.Count >= 69, $"Only {modelTypes.Count} filter model types were found.");
+            Assert.All(modelTypes, t => Assert.True(t.IsSubclassOf(typeof(TextureFilterModel)), $"{t.Name} does not derive from TextureFilterModel."));
+        }
+
         [Theory]
         [MemberData(nameof(FilterTypesWithSelectors))]
         public void CompositionID_OfAFilterWithSelectors_ReachesEverySelector(Type type)

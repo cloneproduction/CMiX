@@ -10,15 +10,8 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public record MetallicaModel : IPrefabModel, ITextureFilterModel
+    public record MetallicaModel : TextureFilterModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
-        public BlendModel Blend { get; set; } = new();
-        public Transform2DModel Transform2D { get; set; } = new();
-        public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
-        public SamplerStateModel SamplerState { get; set; } = new();
-        public string PresetName { get; set; }
         public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of("Amount", 1.0f);
         public GenericValueModel<string> ColorA { get; set; } = new("#FFCBFEFA");
         public GenericValueModel<string> ColorB { get; set; } = new("#FFC7AC4B");
@@ -29,6 +22,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValueModel<float> Emboss { get; set; } = ModulatableValueModel<float>.Of("Emboss", 1.0f);
         public ModulatableValueModel<float> Shape { get; set; } = ModulatableValueModel<float>.Of("Shape", 0.0f);
         public ModulatableValueModel<float> Mip { get; set; } = ModulatableValueModel<float>.Of("Mip", 10.9f);
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
     }
 }

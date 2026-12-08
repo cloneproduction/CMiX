@@ -10,20 +10,12 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public record GrainModel : IPrefabModel, ITextureFilterModel
+    public record GrainModel : TextureFilterModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
-        public BlendModel Blend { get; set; } = new();
-        public Transform2DModel Transform2D { get; set; } = new();
-        public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
-        public SamplerStateModel SamplerState { get; set; } = new();
-        public string PresetName { get; set; }
         public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of("Amount", 0.1f);
         public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of("Size", 1.0f);
         public ModulatableValueModel<float> Time { get; set; } = ModulatableValueModel<float>.Of("Time", 0.0f);
         public ModulatableValueModel<float> Seed { get; set; } = ModulatableValueModel<float>.Of("Seed", 0.0f);
         public ModulatableValueModel<float> GreyScale { get; set; } = ModulatableValueModel<float>.Of("Grey Scale", 1.0f);
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
     }
 }

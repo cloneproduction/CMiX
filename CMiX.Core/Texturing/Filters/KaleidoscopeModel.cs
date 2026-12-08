@@ -10,16 +10,9 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public record KaleidoscopeModel : IPrefabModel, ITextureFilterModel
+    public record KaleidoscopeModel : TextureFilterModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
         public PrefabManagerModel MapSelector { get; set; } = new();
-        public PrefabServiceModel PrefabService { get; set; } = new();
-        public BlendModel Blend { get; set; } = new();
-        public Transform2DModel Transform2D { get; set; } = new();
-        public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
-        public SamplerStateModel SamplerState { get; set; } = new();
-        public string PresetName { get; set; }
         public GenericValueModel<TextureSpace> MapSpace { get; set; } = new(TextureSpace.Tile);
         public ModulatableVector4Model MapFactors { get; set; } = ModulatableVector4Model.Of(-3.0f, 0.0f, 0.0f, 0.0f);
         public ModulatableVector2Model Center { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
@@ -33,6 +26,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValueModel<float> CellRotation { get; set; } = ModulatableValueModel<float>.Of("Cell Rotation", 0.0f);
         public ModulatableVector2Model CellOffset { get; set; } = ModulatableVector2Model.Of(-1.778f, 1.0f);
         public ModulatableVector2Model CellScale { get; set; } = ModulatableVector2Model.Of(1.0f, 1.0f);
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
     }
 }

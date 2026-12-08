@@ -11,21 +11,13 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public record class LEDPanelModel : IPrefabModel, ITextureFilterModel
+    public record class LEDPanelModel : TextureFilterModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
-        public BlendModel Blend { get; set; } = new();
-        public Transform2DModel Transform2D { get; set; } = new();
-        public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
-        public SamplerStateModel SamplerState { get; set; } = new();
-        public string PresetName { get; set; }
         [JsonPropertyName("PixelSize")]
         public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of("Size", 8.0f);
         [JsonPropertyName("MaskStagger")]
         public ModulatableValueModel<float> Stagger { get; set; } = ModulatableValueModel<float>.Of("Stagger", 0.5f);
         public ModulatableValueModel<float> MaskBorder { get; set; } = ModulatableValueModel<float>.Of("Mask Border", 0.9f);
         public ModulatableValueModel<float> MaskIntensity { get; set; } = ModulatableValueModel<float>.Of("Mask Intensity", 1.25f);
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
     }
 }

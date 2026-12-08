@@ -10,15 +10,8 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public record TunnelsModel : IPrefabModel, ITextureFilterModel
+    public record TunnelsModel : TextureFilterModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
-        public BlendModel Blend { get; set; } = new();
-        public Transform2DModel Transform2D { get; set; } = new();
-        public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
-        public SamplerStateModel SamplerState { get; set; } = new();
-        public string PresetName { get; set; }
         public GenericValueModel<TunnelKind> Kind { get; set; } = new(TunnelKind.Square);
         public ModulatableVector2Model Center { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
         public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of("Amount", 1.0f);
@@ -28,6 +21,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValueModel<float> Offset { get; set; } = ModulatableValueModel<float>.Of("Offset", 0.0f);
         public ModulatableValueModel<float> FogDistance { get; set; } = ModulatableValueModel<float>.Of("Fog Distance", 0.5f);
         public GenericValueModel<string> FogColor { get; set; } = new("#00000000");
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
     }
 }

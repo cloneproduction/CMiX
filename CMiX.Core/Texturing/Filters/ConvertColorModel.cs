@@ -9,17 +9,9 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public record ConvertColorModel : IPrefabModel, ITextureFilterModel
+    public record ConvertColorModel : TextureFilterModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
-        public BlendModel Blend { get; set; } = new();
-        public Transform2DModel Transform2D { get; set; } = new();
-        public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
-        public SamplerStateModel SamplerState { get; set; } = new();
-        public string PresetName { get; set; }
         public GenericValueModel<ColorSpace> From { get; set; } = new(ColorSpace.HSV);
         public GenericValueModel<ColorSpace> To { get; set; } = new(ColorSpace.RGB);
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
     }
 }

@@ -10,15 +10,8 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public record SpreadModel : IPrefabModel, ITextureFilterModel
+    public record SpreadModel : TextureFilterModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
-        public BlendModel Blend { get; set; } = new();
-        public Transform2DModel Transform2D { get; set; } = new();
-        public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
-        public SamplerStateModel SamplerState { get; set; } = new();
-        public string PresetName { get; set; }
         public ModulatableValueModel<float> Width { get; set; } = ModulatableValueModel<float>.Of("Width", 0.0f);
         public GenericValueModel<int> Count { get; set; } = new(1);
         public ModulatableValueModel<float> Curve { get; set; } = ModulatableValueModel<float>.Of("Curve", 1.0f);
@@ -28,6 +21,5 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValueModel<BlendMode> TapBlend { get; set; } = new(Shaders.BlendMode.Normal);
         public ModulatableValueModel<float> Fade { get; set; } = ModulatableValueModel<float>.Of("Fade", 0.0f);
         public ModulatableValueModel<float> Mip { get; set; } = ModulatableValueModel<float>.Of("Mip", 0.0f);
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
     }
 }

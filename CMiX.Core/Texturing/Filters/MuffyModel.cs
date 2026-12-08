@@ -10,18 +10,10 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public record MuffyModel : IPrefabModel, ITextureFilterModel
+    public record MuffyModel : TextureFilterModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
-        public BlendModel Blend { get; set; } = new();
-        public Transform2DModel Transform2D { get; set; } = new();
-        public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
-        public SamplerStateModel SamplerState { get; set; } = new();
-        public string PresetName { get; set; }
         public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of("Amount", 5.0f);
         public ModulatableVector2Model Frequency { get; set; } = ModulatableVector2Model.Of(1.79f, 3.18f);
         public ModulatableVector2Model Phase { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
     }
 }

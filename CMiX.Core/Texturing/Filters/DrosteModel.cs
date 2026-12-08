@@ -10,21 +10,18 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public record DrosteModel : IPrefabModel, ITextureFilterModel
+    public record DrosteModel : TextureFilterModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
-        public BlendModel Blend { get; set; } = new();
-        public Transform2DModel Transform2D { get; set; } = new();
-        public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.CubicBSpline);
-        public SamplerStateModel SamplerState { get; set; } = new();
-        public string PresetName { get; set; }
+        public DrosteModel()
+        {
+            SampleMode = new(Shaders.SampleMode.CubicBSpline);
+        }
+
         public ModulatableVector2Model Center { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
         public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of("Amount", 1.0f);
         public ModulatableValueModel<float> Scale { get; set; } = ModulatableValueModel<float>.Of("Scale", 4.0f);
         public ModulatableValueModel<float> Strands { get; set; } = ModulatableValueModel<float>.Of("Strands", 1.0f);
         public ModulatableValueModel<float> Periodicity { get; set; } = ModulatableValueModel<float>.Of("Periodicity", 1.0f);
         public ModulatableVector2Model Phase { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
     }
 }

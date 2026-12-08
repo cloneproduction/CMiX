@@ -11,16 +11,9 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public record GradientMapModel : IPrefabModel, ITextureFilterModel
+    public record GradientMapModel : TextureFilterModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
         public GenericValueModel<Read> Read { get; set; } = new(Shaders.Read.Luma);
-        public BlendModel Blend { get; set; } = new();
-        public Transform2DModel Transform2D { get; set; } = new();
-        public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
-        public SamplerStateModel SamplerState { get; set; } = new();
-        public string PresetName { get; set; }
         public ModulatableValueModel<float> Low { get; set; } = ModulatableValueModel<float>.Of("Low", 0.0f);
         public ModulatableValueModel<float> High { get; set; } = ModulatableValueModel<float>.Of("High", 1.0f);
         public ModulatableValueModel<float> Blur { get; set; } = ModulatableValueModel<float>.Of("Blur", 0.0f);
@@ -28,6 +21,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValueModel<float> Cycles { get; set; } = ModulatableValueModel<float>.Of("Cycles", 1.0f);
         public ModulatableValueModel<float> Phase { get; set; } = ModulatableValueModel<float>.Of("Phase", 0.0f);
         public ModulatableValueModel<float> Soften { get; set; } = ModulatableValueModel<float>.Of("Soften", 0.0f);
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
     }
 }

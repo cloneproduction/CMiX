@@ -10,20 +10,12 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public record BlurGlowModel : IPrefabModel, ITextureFilterModel
+    public record BlurGlowModel : TextureFilterModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
-        public BlendModel Blend { get; set; } = new();
-        public Transform2DModel Transform2D { get; set; } = new();
-        public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
-        public SamplerStateModel SamplerState { get; set; } = new();
-        public string PresetName { get; set; }
         public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of("Amount", 1.0f);
         public ModulatableValueModel<float> Mip { get; set; } = ModulatableValueModel<float>.Of("Mip", 6.45f);
         public ModulatableValueModel<float> Shape { get; set; } = ModulatableValueModel<float>.Of("Shape", 0.5f);
         public ModulatableValueModel<float> Brightness { get; set; } = ModulatableValueModel<float>.Of("Brightness", 2.0f);
         public ModulatableValueModel<float> GlowAlpha { get; set; } = ModulatableValueModel<float>.Of("Glow Alpha", 0.0f);
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
     }
 }

@@ -10,17 +10,9 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public record ColorEncoderLUTZModel : IPrefabModel, ITextureFilterModel
+    public record ColorEncoderLUTZModel : TextureFilterModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
         public PrefabManagerModel LutSelector { get; set; } = new();
-        public PrefabServiceModel PrefabService { get; set; } = new();
-        public BlendModel Blend { get; set; } = new();
-        public Transform2DModel Transform2D { get; set; } = new();
-        public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
-        public SamplerStateModel SamplerState { get; set; } = new();
-        public string PresetName { get; set; }
         public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of("Size", 32.0f);
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
     }
 }

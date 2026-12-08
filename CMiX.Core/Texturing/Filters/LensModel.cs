@@ -10,15 +10,8 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public record LensModel : IPrefabModel, ITextureFilterModel
+    public record LensModel : TextureFilterModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
-        public BlendModel Blend { get; set; } = new();
-        public Transform2DModel Transform2D { get; set; } = new();
-        public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
-        public SamplerStateModel SamplerState { get; set; } = new();
-        public string PresetName { get; set; }
         public ModulatableVector2Model Center { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
         public ModulatableValueModel<float> Radius { get; set; } = ModulatableValueModel<float>.Of("Radius", 1.0f);
         public ModulatableValueModel<float> Softness { get; set; } = ModulatableValueModel<float>.Of("Softness", 1.0f);
@@ -27,6 +20,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValueModel<float> Rings { get; set; } = ModulatableValueModel<float>.Of("Rings", 0.0f);
         public ModulatableValueModel<float> RingCount { get; set; } = ModulatableValueModel<float>.Of("Ring Count", 8.0f);
         public ModulatableValueModel<float> RingPhase { get; set; } = ModulatableValueModel<float>.Of("Ring Phase", 0.0f);
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
     }
 }

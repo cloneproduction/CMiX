@@ -10,15 +10,8 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public record LomographModel : IPrefabModel, ITextureFilterModel
+    public record LomographModel : TextureFilterModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
-        public BlendModel Blend { get; set; } = new();
-        public Transform2DModel Transform2D { get; set; } = new();
-        public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
-        public SamplerStateModel SamplerState { get; set; } = new();
-        public string PresetName { get; set; }
         public GenericValueModel<LomographKind> Kind { get; set; } = new(LomographKind.Shape1);
         public ModulatableValueModel<float> Effect { get; set; } = ModulatableValueModel<float>.Of("Effect", 1.0f);
         public ModulatableValueModel<float> Color { get; set; } = ModulatableValueModel<float>.Of("Color", 0.6f);
@@ -28,6 +21,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValueModel<float> VignetteAmount { get; set; } = ModulatableValueModel<float>.Of("Vignette Amount", 0.25f);
         public ModulatableValueModel<float> VignetteDodge { get; set; } = ModulatableValueModel<float>.Of("Vignette Dodge", 0.1f);
         public GenericValueModel<int> Iterations { get; set; } = new(4);
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
     }
 }
