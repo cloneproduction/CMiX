@@ -219,13 +219,14 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Selector_OnATransformTexture_HasNoGroupAndIsHidden()
+        public void Selector_OnATransformTexture_ShowsTheOneDefaultPreset()
         {
             var screen = Show(typeof(TransformTexture));
 
-            Assert.Empty(screen.Selector.Selection!.Groups);
-            Assert.False(screen.Selector.Selection.HasPresets);
-            Assert.False(screen.Selector.IsVisible);
+            var group = Assert.Single(screen.Selector.Selection!.Groups);
+            Assert.Equal("Default", Assert.Single(group.Items).Text);
+            Assert.True(screen.Selector.Selection.HasPresets);
+            Assert.True(screen.Selector.IsVisible);
         }
 
         [AvaloniaFact]
@@ -627,10 +628,9 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void SavePresetEntry_OnATransformTextureCard_ShowsTheSelectorAndPutsTheFocusInTheField()
+        public void SavePresetEntry_OnATransformTextureCard_OpensTheSelectorAndPutsTheFocusInTheField()
         {
             var screen = Show(typeof(TransformTexture));
-            Assert.False(screen.Selector.IsVisible);
 
             RunSavePresetEntry(screen);
 
@@ -656,7 +656,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void SavePresetEntry_ThenAClose_HidesTheSelectorAgain()
+        public void SavePresetEntry_ThenAClose_WritesNoFileAndKeepsTheSelectorVisible()
         {
             var screen = Show(typeof(TransformTexture));
 
@@ -665,7 +665,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.Empty(screen.Files.For(typeof(TransformTextureModel)));
-            Assert.False(screen.Selector.IsVisible);
+            Assert.True(screen.Selector.IsVisible);
         }
 
         [AvaloniaFact]
