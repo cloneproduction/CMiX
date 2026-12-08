@@ -2,8 +2,7 @@
     x:Class="CMiX.Studio.Avalonia.Views.SetAlpha"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:TextureSources="clr-namespace:CMiX.Core.Texturing.Sources;assembly=CMiX.Core"
-    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
+    xmlns:Texture="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Texture"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
@@ -14,19 +13,7 @@
 
     <ui:StackPanelSections>
 
-      <Lists:SelectorPrefab
-        DataContext="{Binding TextureSelector}"
-        ItemsSource="{Binding ControlRepository.Textures}">
-
-        <Lists:SelectorPrefab.AddContent>
-          <ui:ToggleButtonPopup Content="New Control Texture" ui:PopupAnchoring.Place="UnderCursor" ui:PopupTitle.Text="New Control Texture">
-            <ui:ToggleButtonPopup.PopupContent>
-              <Panels:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
-            </ui:ToggleButtonPopup.PopupContent>
-          </ui:ToggleButtonPopup>
-        </Lists:SelectorPrefab.AddContent>
-
-      </Lists:SelectorPrefab>
+      <Texture:SelectorTexture DataContext="{Binding TextureSelector}" />
 
       <ui:StackPanelPositioned>
 
