@@ -6,7 +6,7 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
-    x:Name="kuwahara">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -15,15 +15,13 @@
             <Modulation:DragValueModulatable
                 Caption="Radius"
                 DataContext="{Binding Radius}"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kuwahara}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Sharpness"
                 DataContext="{Binding Sharpness}"
                 Maximum="12"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kuwahara}" />
+                Minimum="0" />
 
             <ui:ComboBoxCaptioned
                 Caption="Weight"
@@ -59,8 +57,7 @@
                 <Modulation:DragValueModulatable
                     Caption="Mip"
                     DataContext="{Binding Mip}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kuwahara}" />
+                    Minimum="0" />
 
             </ui:StackPanelPositioned>
 

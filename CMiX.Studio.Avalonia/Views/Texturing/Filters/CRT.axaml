@@ -7,7 +7,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="crt">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -16,27 +16,23 @@
             <Modulation:DragValueModulatable
                 Caption="Size"
                 DataContext="{Binding Size}"
-                Minimum="1"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=crt}" />
+                Minimum="1" />
 
             <Modulation:DragValueModulatable
                 Caption="Pixel Sharpness"
                 DataContext="{Binding PixelSharpness}"
                 Maximum="100"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=crt}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Line Sharpness"
                 DataContext="{Binding LineSharpness}"
                 Maximum="100"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=crt}" />
+                Minimum="0" />
 
             <Modulation:Vector2Modulatable
                 Caption="Warp"
-                DataContext="{Binding Warp}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=crt}" />
+                DataContext="{Binding Warp}" />
 
         </ui:StackPanelPositioned>
 
@@ -50,14 +46,12 @@
                 <Modulation:DragValueModulatable
                     Caption="Mask Dark"
                     DataContext="{Binding MaskDark}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=crt}" />
+                    Minimum="0" />
 
                 <Modulation:DragValueModulatable
                     Caption="Mask Light"
                     DataContext="{Binding MaskLight}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=crt}" />
+                    Minimum="0" />
 
             </ui:StackPanelPositioned>
 

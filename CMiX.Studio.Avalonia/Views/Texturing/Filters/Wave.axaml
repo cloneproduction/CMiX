@@ -5,7 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
-    x:Name="wave"
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
@@ -15,30 +15,25 @@
 
       <Modulation:Vector2Modulatable
           Caption="Amplitude"
-          DataContext="{Binding Amplitude}"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
+          DataContext="{Binding Amplitude}" />
 
       <Modulation:Vector2Modulatable
           Caption="Frequency"
-          DataContext="{Binding Frequency}"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
+          DataContext="{Binding Frequency}" />
 
       <Modulation:Vector2Modulatable
           Caption="Phase"
-          DataContext="{Binding Phase}"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
+          DataContext="{Binding Phase}" />
 
       <Modulation:DragValueModulatable
           Caption="Angle"
-          DataContext="{Binding Angle}"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
+          DataContext="{Binding Angle}" />
 
       <Modulation:DragValueModulatable
           Caption="Direction"
           DataContext="{Binding Direction}"
           Maximum="1"
-          Minimum="0"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
+          Minimum="0" />
 
     </ui:StackPanelPositioned>
 
@@ -53,15 +48,13 @@
             Caption="Sharpness"
             DataContext="{Binding Sharpness}"
             Maximum="1"
-            Minimum="-1"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
+            Minimum="-1" />
 
         <Modulation:DragValueModulatable
             Caption="Skew"
             DataContext="{Binding Skew}"
             Maximum="1"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
+            Minimum="0" />
 
       </ui:StackPanelPositioned>
 
@@ -86,8 +79,7 @@
             Caption="Octave Scale"
             DataContext="{Binding OctaveScale}"
             Maximum="1"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
+            Minimum="0" />
 
       </ui:StackPanelPositioned>
 
@@ -103,14 +95,12 @@
         <Modulation:DragValueModulatable
             Caption="Noise"
             DataContext="{Binding Noise}"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
+            Minimum="0" />
 
         <Modulation:DragValueModulatable
             Caption="Noise Scale"
             DataContext="{Binding NoiseScale}"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=wave}" />
+            Minimum="0" />
 
       </ui:StackPanelPositioned>
 

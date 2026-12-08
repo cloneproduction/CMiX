@@ -8,7 +8,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="tunnels">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -24,34 +24,28 @@
                 Caption="Amount"
                 DataContext="{Binding Amount}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=tunnels}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Distance"
                 DataContext="{Binding Distance}"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=tunnels}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Phase"
-                DataContext="{Binding Phase}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=tunnels}" />
+                DataContext="{Binding Phase}" />
 
             <Modulation:DragValueModulatable
                 Caption="Offset"
-                DataContext="{Binding Offset}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=tunnels}" />
+                DataContext="{Binding Offset}" />
 
             <Modulation:DragValueModulatable
                 Caption="Angle"
-                DataContext="{Binding Angle}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=tunnels}" />
+                DataContext="{Binding Angle}" />
 
             <Modulation:Vector2Modulatable
                 Caption="Center"
-                DataContext="{Binding Center}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=tunnels}" />
+                DataContext="{Binding Center}" />
 
         </ui:StackPanelPositioned>
 
@@ -65,8 +59,7 @@
                 <Modulation:DragValueModulatable
                     Caption="Fog Distance"
                     DataContext="{Binding FogDistance}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=tunnels}" />
+                    Minimum="0" />
 
                 <ui:SelectorColor
                     Caption="Fog Color"

@@ -7,7 +7,7 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
-    x:Name="edge">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
   <ui:StackPanelSections>
 
@@ -22,46 +22,39 @@
       <Modulation:DragValueModulatable
           Caption="Radius"
           DataContext="{Binding Radius}"
-          Minimum="0"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=edge}" />
+          Minimum="0" />
 
       <Modulation:DragValueModulatable
           Caption="Mip"
           DataContext="{Binding Mip}"
-          Minimum="0"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=edge}" />
+          Minimum="0" />
 
       <Modulation:DragValueModulatable
           Caption="Gain"
           DataContext="{Binding Gain}"
-          Minimum="0"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=edge}" />
+          Minimum="0" />
 
       <Modulation:DragValueModulatable
           Caption="Threshold"
           DataContext="{Binding Threshold}"
-          Minimum="0"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=edge}" />
+          Minimum="0" />
 
       <Modulation:DragValueModulatable
           Caption="Softness"
           DataContext="{Binding Softness}"
-          Minimum="0"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=edge}" />
+          Minimum="0" />
 
       <Modulation:DragValueModulatable
           Caption="Invert"
           DataContext="{Binding Invert}"
           Maximum="1"
-          Minimum="0"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=edge}" />
+          Minimum="0" />
 
       <Modulation:DragValueModulatable
           Caption="Desaturate"
           DataContext="{Binding Desaturate}"
           Maximum="1"
-          Minimum="0"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=edge}" />
+          Minimum="0" />
 
     </ui:StackPanelPositioned>
 
@@ -81,13 +74,11 @@
           <Modulation:DragValueModulatable
               Caption="Cycles"
               DataContext="{Binding Cycles}"
-              Minimum="0"
-              ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=edge}" />
+              Minimum="0" />
 
           <Modulation:DragValueModulatable
               Caption="Phase"
-              DataContext="{Binding Phase}"
-              ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=edge}" />
+              DataContext="{Binding Phase}" />
 
         </ui:StackPanelPositioned>
 

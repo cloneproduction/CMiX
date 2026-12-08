@@ -7,7 +7,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="photoFilm">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -23,13 +23,11 @@
 
             <Modulation:DragValueModulatable
                 Caption="Brightness"
-                DataContext="{Binding Brightness}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=photoFilm}" />
+                DataContext="{Binding Brightness}" />
 
             <Modulation:DragValueModulatable
                 Caption="Gamma"
-                DataContext="{Binding Gamma}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=photoFilm}" />
+                DataContext="{Binding Gamma}" />
 
         </ui:StackPanelPositioned>
 
@@ -43,13 +41,11 @@
                 <Modulation:DragValueModulatable
                     Caption="Chroma"
                     DataContext="{Binding Chroma}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=photoFilm}" />
+                    Minimum="0" />
 
                 <Modulation:DragValueModulatable
                     Caption="Chroma Gamma"
-                    DataContext="{Binding ChromaGamma}"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=photoFilm}" />
+                    DataContext="{Binding ChromaGamma}" />
 
             </ui:StackPanelPositioned>
 

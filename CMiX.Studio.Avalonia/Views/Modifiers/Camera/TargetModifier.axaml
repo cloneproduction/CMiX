@@ -3,12 +3,11 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
-    x:Name="targetModifier"
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
     <Modulation:Vector3Modulatable
-        Caption="Target"
-        ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=targetModifier}" />
+        Caption="Target" />
 
 </Modulation:PanelModulatable>

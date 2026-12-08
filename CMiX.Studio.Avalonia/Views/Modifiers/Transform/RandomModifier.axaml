@@ -5,32 +5,28 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    x:Name="randomModifier"
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
     <ui:StackPanelSections>
 
         <Views:ModifierModeSelector
-            DataContext="{Binding ModifierModeSelector}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=randomModifier}" />
+            DataContext="{Binding ModifierModeSelector}" />
 
         <ui:StackPanelPositioned>
             <Modulation:DragValueModulatable
                 Caption="Center"
-                DataContext="{Binding Center}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=randomModifier}" />
+                DataContext="{Binding Center}" />
 
             <Modulation:DragValueModulatable
                 Caption="Width"
-                DataContext="{Binding Width}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=randomModifier}" />
+                DataContext="{Binding Width}" />
         </ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
             Caption="Seed"
-            DataContext="{Binding Seed}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=randomModifier}" />
+            DataContext="{Binding Seed}" />
 
     </ui:StackPanelSections>
 

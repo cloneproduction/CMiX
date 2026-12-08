@@ -11,8 +11,7 @@
         <DockPanel>
 
             <Modulation:ButtonModulatorAssign
-                DockPanel.Dock="Right"
-                ModulatorManager="{Binding ModulatorManager, ElementName=toggleButtonModulatable}" />
+                DockPanel.Dock="Right" />
 
             <ui:ToggleButtonCMiX
                 Content="{Binding Caption, ElementName=toggleButtonModulatable, Mode=OneWay}"

@@ -10,7 +10,7 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="emboss">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -32,25 +32,21 @@
 
             <Modulation:DragValueModulatable
                 Caption="Amount"
-                DataContext="{Binding Amount}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=emboss}" />
+                DataContext="{Binding Amount}" />
 
             <Modulation:Vector3Modulatable
                 Caption="Direction"
-                DataContext="{Binding Direction}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=emboss}" />
+                DataContext="{Binding Direction}" />
 
             <Modulation:DragValueModulatable
                 Caption="Colored"
                 DataContext="{Binding Colored}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=emboss}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Sharpness"
-                DataContext="{Binding Sharpness}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=emboss}" />
+                DataContext="{Binding Sharpness}" />
 
         </ui:StackPanelPositioned>
 
@@ -76,14 +72,12 @@
                 <Modulation:DragValueModulatable
                     Caption="Radius"
                     DataContext="{Binding Radius}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=emboss}" />
+                    Minimum="0" />
 
                 <Modulation:DragValueModulatable
                     Caption="Mip"
                     DataContext="{Binding Mip}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=emboss}" />
+                    Minimum="0" />
 
             </ui:StackPanelPositioned>
 

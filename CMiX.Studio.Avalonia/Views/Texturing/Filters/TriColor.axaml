@@ -7,7 +7,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="triColor">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -43,15 +43,13 @@
                 Caption="Smooth"
                 DataContext="{Binding Smooth}"
                 Maximum="1.0"
-                Minimum="0.0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=triColor}" />
+                Minimum="0.0" />
 
             <Modulation:SliderModulatable
                 Caption="Center"
                 DataContext="{Binding Center}"
                 Maximum="1.0"
-                Minimum="0.0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=triColor}" />
+                Minimum="0.0" />
 
         </ui:StackPanelPositioned>
 

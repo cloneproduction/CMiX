@@ -5,19 +5,17 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    x:Name="rotationModifier"
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
     <ui:StackPanelSections>
 
         <Views:ModifierModeSelector
-            DataContext="{Binding ModifierModeSelector}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=rotationModifier}" />
+            DataContext="{Binding ModifierModeSelector}" />
 
         <Modulation:Vector3Modulatable
-            Caption="Rotation"
-            ModulatorManager="{Binding ModulatorManager}" />
+            Caption="Rotation" />
 
     </ui:StackPanelSections>
 

@@ -6,14 +6,13 @@
     xmlns:Texture="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Texture"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
-    x:Name="checkerBoard">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
         <Modulation:Vector2Modulatable
             Caption="Cell Count"
-            DataContext="{Binding CellCount}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=checkerBoard}" />
+            DataContext="{Binding CellCount}" />
 
         <ui:StackPanelPositioned>
 

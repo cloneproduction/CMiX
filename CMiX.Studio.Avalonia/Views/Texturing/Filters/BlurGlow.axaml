@@ -7,7 +7,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="blurGlow">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -17,33 +17,28 @@
                 Caption="Amount"
                 DataContext="{Binding Amount}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blurGlow}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Mip"
                 DataContext="{Binding Mip}"
                 Maximum="14"
-                Minimum="1"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blurGlow}" />
+                Minimum="1" />
 
             <Modulation:DragValueModulatable
                 Caption="Shape"
-                DataContext="{Binding Shape}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blurGlow}" />
+                DataContext="{Binding Shape}" />
 
             <Modulation:DragValueModulatable
                 Caption="Brightness"
                 DataContext="{Binding Brightness}"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blurGlow}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Glow Alpha"
                 DataContext="{Binding GlowAlpha}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blurGlow}" />
+                Minimum="0" />
 
         </ui:StackPanelPositioned>
 

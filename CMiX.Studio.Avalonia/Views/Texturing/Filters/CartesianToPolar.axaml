@@ -5,7 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
-    x:Name="cartesianToPolar"
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
@@ -17,25 +17,21 @@
           Caption="Amount"
           DataContext="{Binding Amount}"
           Maximum="1"
-          Minimum="0"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartesianToPolar}" />
+          Minimum="0" />
 
       <Modulation:Vector2Modulatable
           Caption="Center"
-          DataContext="{Binding Center}"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartesianToPolar}" />
+          DataContext="{Binding Center}" />
 
       <Modulation:DragValueModulatable
           Caption="Radius"
           DataContext="{Binding Radius}"
-          Minimum="0"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartesianToPolar}" />
+          Minimum="0" />
 
       <Modulation:DragValueModulatable
           Caption="Repeats"
           DataContext="{Binding Repeats}"
-          Minimum="0"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartesianToPolar}" />
+          Minimum="0" />
 
     </ui:StackPanelPositioned>
 
@@ -49,21 +45,18 @@
         <Modulation:DragValueModulatable
             Caption="Squeeze"
             DataContext="{Binding Squeeze}"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartesianToPolar}" />
+            Minimum="0" />
 
         <Modulation:DragValueModulatable
             Caption="Zoom"
             DataContext="{Binding Zoom}"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartesianToPolar}" />
+            Minimum="0" />
 
         <Modulation:DragValueModulatable
             Caption="Lens"
             DataContext="{Binding Lens}"
             Maximum="1"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartesianToPolar}" />
+            Minimum="0" />
 
       </ui:StackPanelPositioned>
 
@@ -78,13 +71,11 @@
 
         <Modulation:DragValueModulatable
             Caption="Twirl"
-            DataContext="{Binding Twirl}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartesianToPolar}" />
+            DataContext="{Binding Twirl}" />
 
         <Modulation:Vector2Modulatable
             Caption="Phase"
-            DataContext="{Binding Phase}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartesianToPolar}" />
+            DataContext="{Binding Phase}" />
 
       </ui:StackPanelPositioned>
 

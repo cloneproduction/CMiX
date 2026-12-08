@@ -7,7 +7,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="convolution">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -15,29 +15,24 @@
 
             <Modulation:Vector3Modulatable
                 Caption="Row 0"
-                DataContext="{Binding Row0}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=convolution}" />
+                DataContext="{Binding Row0}" />
 
             <Modulation:Vector3Modulatable
                 Caption="Row 1"
-                DataContext="{Binding Row1}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=convolution}" />
+                DataContext="{Binding Row1}" />
 
             <Modulation:Vector3Modulatable
                 Caption="Row 2"
-                DataContext="{Binding Row2}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=convolution}" />
+                DataContext="{Binding Row2}" />
 
             <Modulation:DragValueModulatable
                 Caption="Radius"
                 DataContext="{Binding Radius}"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=convolution}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Bias"
-                DataContext="{Binding Bias}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=convolution}" />
+                DataContext="{Binding Bias}" />
 
         </ui:StackPanelPositioned>
 
@@ -51,15 +46,13 @@
                 <Modulation:DragValueModulatable
                     Caption="Mip"
                     DataContext="{Binding Mip}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=convolution}" />
+                    Minimum="0" />
 
                 <Modulation:DragValueModulatable
                     Caption="Normalize"
                     DataContext="{Binding Normalize}"
                     Maximum="1"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=convolution}" />
+                    Minimum="0" />
 
             </ui:StackPanelPositioned>
 

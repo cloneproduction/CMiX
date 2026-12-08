@@ -6,14 +6,14 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     x:Name="colorModifier"
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
     <ui:StackPanelSections>
 
         <Views:ModifierModeSelector
-            DataContext="{Binding ModifierModeSelector}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorModifier}" />
+            DataContext="{Binding ModifierModeSelector}" />
 
         <ui:ListBoxCaptioned
             Caption="Color Mode"
@@ -29,23 +29,19 @@
 
             <Modulation:DragValueModulatable
                 Caption="{Binding DataContext.FirstCaption, ElementName=colorModifier}"
-                DataContext="{Binding Hue}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorModifier}" />
+                DataContext="{Binding Hue}" />
 
             <Modulation:DragValueModulatable
                 Caption="{Binding DataContext.SecondCaption, ElementName=colorModifier}"
-                DataContext="{Binding Saturation}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorModifier}" />
+                DataContext="{Binding Saturation}" />
 
             <Modulation:DragValueModulatable
                 Caption="{Binding DataContext.ThirdCaption, ElementName=colorModifier}"
-                DataContext="{Binding Value}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorModifier}" />
+                DataContext="{Binding Value}" />
 
             <Modulation:DragValueModulatable
                 Caption="Alpha"
-                DataContext="{Binding Alpha}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorModifier}" />
+                DataContext="{Binding Alpha}" />
 
         </ui:StackPanelPositioned>
 

@@ -7,7 +7,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="scanline">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -17,19 +17,16 @@
                 Caption="Amount"
                 DataContext="{Binding Amount}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=scanline}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Brightness"
                 DataContext="{Binding Brightness}"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=scanline}" />
+                Minimum="0" />
 
             <Modulation:Vector2Modulatable
                 Caption="Frequency"
-                DataContext="{Binding Frequency}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=scanline}" />
+                DataContext="{Binding Frequency}" />
 
         </ui:StackPanelPositioned>
 
@@ -42,18 +39,15 @@
 
                 <Modulation:Vector2Modulatable
                     Caption="Red Shift"
-                    DataContext="{Binding RedShift}"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=scanline}" />
+                    DataContext="{Binding RedShift}" />
 
                 <Modulation:Vector2Modulatable
                     Caption="Green Shift"
-                    DataContext="{Binding GreenShift}"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=scanline}" />
+                    DataContext="{Binding GreenShift}" />
 
                 <Modulation:Vector2Modulatable
                     Caption="Blue Shift"
-                    DataContext="{Binding BlueShift}"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=scanline}" />
+                    DataContext="{Binding BlueShift}" />
 
             </ui:StackPanelPositioned>
 

@@ -19,8 +19,7 @@
         Value="{Binding Value}">
 
         <ui:DragValue.TrailingContent>
-            <Modulation:ButtonModulatorAssign
-                ModulatorManager="{Binding ModulatorManager, ElementName=dragValueModulatable}" />
+            <Modulation:ButtonModulatorAssign />
         </ui:DragValue.TrailingContent>
     </ui:DragValue>
 

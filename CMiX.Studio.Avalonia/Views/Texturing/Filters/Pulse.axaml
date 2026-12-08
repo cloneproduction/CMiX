@@ -6,7 +6,7 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
-    x:Name="pulse">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -14,20 +14,17 @@
 
             <Modulation:DragValueModulatable
                 Caption="Center"
-                DataContext="{Binding Center}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=pulse}" />
+                DataContext="{Binding Center}" />
 
             <Modulation:DragValueModulatable
                 Caption="Slope Width"
                 Minimum="0"
-                DataContext="{Binding SlopeWidth}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=pulse}" />
+                DataContext="{Binding SlopeWidth}" />
 
             <Modulation:DragValueModulatable
                 Caption="Center Width"
                 Minimum="0"
-                DataContext="{Binding CenterWidth}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=pulse}" />
+                DataContext="{Binding CenterWidth}" />
 
         </ui:StackPanelPositioned>
 

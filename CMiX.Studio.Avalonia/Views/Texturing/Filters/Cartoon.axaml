@@ -7,7 +7,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="cartoon">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -17,32 +17,27 @@
                 Caption="Amount"
                 DataContext="{Binding Amount}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartoon}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Radius"
                 DataContext="{Binding Radius}"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartoon}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Edge Boost"
                 DataContext="{Binding EdgeBoost}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartoon}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Color Boost"
-                DataContext="{Binding ColorBoost}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartoon}" />
+                DataContext="{Binding ColorBoost}" />
 
             <Modulation:DragValueModulatable
                 Caption="Shade Gamma"
                 DataContext="{Binding ShadeGamma}"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=cartoon}" />
+                Minimum="0" />
 
         </ui:StackPanelPositioned>
 

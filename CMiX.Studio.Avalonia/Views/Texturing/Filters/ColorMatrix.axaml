@@ -8,7 +8,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="colorMatrix">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -24,8 +24,7 @@
                 Caption="Clip"
                 DataContext="{Binding Clip}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorMatrix}" />
+                Minimum="0" />
 
         </ui:StackPanelPositioned>
 
@@ -38,28 +37,23 @@
 
                 <Modulation:Vector4Modulatable
                     Caption="Row 0"
-                    DataContext="{Binding Row0}"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorMatrix}" />
+                    DataContext="{Binding Row0}" />
 
                 <Modulation:Vector4Modulatable
                     Caption="Row 1"
-                    DataContext="{Binding Row1}"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorMatrix}" />
+                    DataContext="{Binding Row1}" />
 
                 <Modulation:Vector4Modulatable
                     Caption="Row 2"
-                    DataContext="{Binding Row2}"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorMatrix}" />
+                    DataContext="{Binding Row2}" />
 
                 <Modulation:Vector4Modulatable
                     Caption="Row 3"
-                    DataContext="{Binding Row3}"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorMatrix}" />
+                    DataContext="{Binding Row3}" />
 
                 <Modulation:Vector4Modulatable
                     Caption="Offset"
-                    DataContext="{Binding Offset}"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorMatrix}" />
+                    DataContext="{Binding Offset}" />
 
             </ui:StackPanelPositioned>
 

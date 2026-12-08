@@ -5,24 +5,21 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    x:Name="scaleModifier"
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
     <ui:StackPanelSections>
 
         <Views:ModifierModeSelector
-            DataContext="{Binding ModifierModeSelector}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=scaleModifier}" />
+            DataContext="{Binding ModifierModeSelector}" />
 
         <Modulation:DragValueModulatable
             Caption="Uniform"
-            DataContext="{Binding Uniform}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=scaleModifier}" />
+            DataContext="{Binding Uniform}" />
 
         <Modulation:Vector3Modulatable
-            Caption="Scale"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=scaleModifier}" />
+            Caption="Scale" />
 
     </ui:StackPanelSections>
 

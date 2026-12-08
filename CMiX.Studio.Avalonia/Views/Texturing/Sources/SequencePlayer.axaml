@@ -5,15 +5,14 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Texture="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Texture"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
-    x:Name="sequencePlayer"
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
     <ui:StackPanelSections>
 
         <Texture:PlayerTransport
-            HasLoop="True"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=sequencePlayer}" />
+            HasLoop="True" />
 
         <Texture:ComboBoxAssetPath
             Caption="Image Folder"
@@ -25,8 +24,7 @@
         <Modulation:DragValueIntegerModulatable
             Caption="Seek Frame"
             DataContext="{Binding SeekTarget}"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=sequencePlayer}" />
+            Minimum="0" />
 
         <ui:DragValue
             Caption="FPS"

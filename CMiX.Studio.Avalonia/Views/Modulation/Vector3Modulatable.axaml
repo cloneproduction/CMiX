@@ -12,20 +12,17 @@
 
         <Modulation:DragValueModulatable
             Caption="{Binding Caption, ElementName=vector3Modulatable, StringFormat=' {0} X', Mode=OneWay}"
-            DataContext="{Binding X}"
-            ModulatorManager="{Binding ModulatorManager, ElementName=vector3Modulatable}" />
+            DataContext="{Binding X}" />
 
         <Modulation:DragValueModulatable
             ui:ControlTitle.Text="{Binding Caption, StringFormat=' {0} Y', ElementName=vector3Modulatable, Mode=OneWay}"
             Caption="Y"
-            DataContext="{Binding Y}"
-            ModulatorManager="{Binding ModulatorManager, ElementName=vector3Modulatable}" />
+            DataContext="{Binding Y}" />
 
         <Modulation:DragValueModulatable
             ui:ControlTitle.Text="{Binding Caption, StringFormat=' {0} Z', ElementName=vector3Modulatable, Mode=OneWay}"
             Caption="Z"
-            DataContext="{Binding Z}"
-            ModulatorManager="{Binding ModulatorManager, ElementName=vector3Modulatable}" />
+            DataContext="{Binding Z}" />
 
     </ui:StackPanelPositioned>
 

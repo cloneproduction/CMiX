@@ -6,7 +6,7 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
-    x:Name="blur">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
   <ui:StackPanelSections>
 
@@ -16,8 +16,7 @@
           Caption="Amount"
           DataContext="{Binding Amount}"
           Maximum="1"
-          Minimum="0"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blur}" />
+          Minimum="0" />
 
     </ui:StackPanelPositioned>
 
@@ -31,14 +30,12 @@
         <Modulation:DragValueModulatable
             Caption="Radius"
             DataContext="{Binding Radius}"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blur}" />
+            Minimum="0" />
 
         <Modulation:DragValueModulatable
             Caption="Mip"
             DataContext="{Binding Mip}"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blur}" />
+            Minimum="0" />
 
         <ui:DragValueInteger
             Caption="Samples"
@@ -63,8 +60,7 @@
             Caption="Reduce"
             DataContext="{Binding Reduce}"
             Maximum="1"
-            Minimum="-1"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blur}" />
+            Minimum="-1" />
 
         <ui:ComboBoxCaptioned
             Caption="Reduce By"
@@ -82,8 +78,7 @@
             Caption="Softness"
             DataContext="{Binding Softness}"
             Maximum="1"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=blur}" />
+            Minimum="0" />
 
       </ui:StackPanelPositioned>
 

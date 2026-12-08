@@ -8,7 +8,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="convertColorSpace">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -29,8 +29,7 @@
             <Modulation:DragValueModulatable
                 Caption="Gamma"
                 DataContext="{Binding Gamma}"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=convertColorSpace}" />
+                Minimum="0" />
 
         </ui:StackPanelPositioned>
 

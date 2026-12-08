@@ -9,7 +9,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="colorEncoderLUTZ">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -32,8 +32,7 @@
             <Modulation:DragValueModulatable
                 Caption="Size"
                 DataContext="{Binding Size}"
-                Minimum="2"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorEncoderLUTZ}" />
+                Minimum="2" />
 
         </ui:StackPanelPositioned>
 

@@ -7,7 +7,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="removeGrain">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -16,31 +16,26 @@
             <Modulation:DragValueModulatable
                 Caption="Mip"
                 DataContext="{Binding Mip}"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=removeGrain}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Edge Mip"
                 DataContext="{Binding EdgeMip}"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=removeGrain}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Falloff"
                 DataContext="{Binding Falloff}"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=removeGrain}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Sharp Edges"
                 DataContext="{Binding SharpEdges}"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=removeGrain}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Balance"
-                DataContext="{Binding Balance}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=removeGrain}" />
+                DataContext="{Binding Balance}" />
 
         </ui:StackPanelPositioned>
 

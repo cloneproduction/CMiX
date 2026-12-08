@@ -10,7 +10,7 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="mapColor2D">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -38,20 +38,17 @@
 
             <Modulation:Vector2Modulatable
                 Caption="Start"
-                DataContext="{Binding Start}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mapColor2D}" />
+                DataContext="{Binding Start}" />
 
             <Modulation:Vector2Modulatable
                 Caption="End"
-                DataContext="{Binding End}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mapColor2D}" />
+                DataContext="{Binding End}" />
 
             <Modulation:DragValueModulatable
                 Caption="Soften"
                 DataContext="{Binding Soften}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mapColor2D}" />
+                Minimum="0" />
 
         </ui:StackPanelPositioned>
 

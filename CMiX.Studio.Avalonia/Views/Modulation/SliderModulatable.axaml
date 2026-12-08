@@ -15,7 +15,7 @@
         ResetCommand="{Binding ResetCommand}"
         Value="{Binding Value}">
         <ui:SliderCMiX.TrailingContent>
-            <Modulation:ButtonModulatorAssign ModulatorManager="{Binding ModulatorManager, ElementName=sliderModulatable}" />
+            <Modulation:ButtonModulatorAssign />
         </ui:SliderCMiX.TrailingContent>
     </ui:SliderCMiX>
 

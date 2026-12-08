@@ -7,7 +7,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="toneMappingDrago">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -15,28 +15,24 @@
 
             <Modulation:DragValueModulatable
                 Caption="Exposure"
-                DataContext="{Binding Exposure}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingDrago}" />
+                DataContext="{Binding Exposure}" />
 
             <Modulation:DragValueModulatable
                 Caption="White Level"
                 DataContext="{Binding WhiteLevel}"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingDrago}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Bias"
                 DataContext="{Binding Bias}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingDrago}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Amount"
                 DataContext="{Binding Amount}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingDrago}" />
+                Minimum="0" />
 
         </ui:StackPanelPositioned>
 
@@ -50,26 +46,22 @@
                 <Modulation:DragValueModulatable
                     Caption="Key Value"
                     DataContext="{Binding KeyValue}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingDrago}" />
+                    Minimum="0" />
 
                 <Modulation:DragValueModulatable
                     Caption="Average Luminance"
                     DataContext="{Binding AverageLuminance}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingDrago}" />
+                    Minimum="0" />
 
                 <Modulation:DragValueModulatable
                     Caption="Saturation"
                     DataContext="{Binding Saturation}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingDrago}" />
+                    Minimum="0" />
 
                 <Modulation:DragValueModulatable
                     Caption="Max Value"
                     DataContext="{Binding MaxValue}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingDrago}" />
+                    Minimum="0" />
 
             </ui:StackPanelPositioned>
 

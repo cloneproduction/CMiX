@@ -5,12 +5,11 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Texture="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Texture"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
-    x:Name="videoPlayer">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
-        <Texture:PlayerTransport
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=videoPlayer}" />
+        <Texture:PlayerTransport />
 
         <Texture:ComboBoxAssetPath
             DataContext="{Binding AssetSelector}"
@@ -20,8 +19,7 @@
         <Modulation:DragValueIntegerModulatable
             Caption="Seek Frame"
             DataContext="{Binding SeekTarget}"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=videoPlayer}" />
+            Minimum="0" />
 
         <Texture:TextureResolution />
 

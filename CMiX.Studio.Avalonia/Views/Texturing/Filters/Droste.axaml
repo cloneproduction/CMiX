@@ -7,7 +7,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="droste">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -17,24 +17,20 @@
                 Caption="Amount"
                 DataContext="{Binding Amount}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=droste}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Scale"
                 DataContext="{Binding Scale}"
-                Minimum="1"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=droste}" />
+                Minimum="1" />
 
             <Modulation:Vector2Modulatable
                 Caption="Center"
-                DataContext="{Binding Center}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=droste}" />
+                DataContext="{Binding Center}" />
 
             <Modulation:Vector2Modulatable
                 Caption="Phase"
-                DataContext="{Binding Phase}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=droste}" />
+                DataContext="{Binding Phase}" />
 
         </ui:StackPanelPositioned>
 
@@ -47,13 +43,11 @@
 
                 <Modulation:DragValueModulatable
                     Caption="Strands"
-                    DataContext="{Binding Strands}"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=droste}" />
+                    DataContext="{Binding Strands}" />
 
                 <Modulation:DragValueModulatable
                     Caption="Periodicity"
-                    DataContext="{Binding Periodicity}"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=droste}" />
+                    DataContext="{Binding Periodicity}" />
 
             </ui:StackPanelPositioned>
 

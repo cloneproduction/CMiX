@@ -7,7 +7,7 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
-    x:Name="gradientMap"
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
@@ -23,19 +23,16 @@
 
       <Modulation:DragValueModulatable
           Caption="Low"
-          DataContext="{Binding Low}"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=gradientMap}" />
+          DataContext="{Binding Low}" />
 
       <Modulation:DragValueModulatable
           Caption="High"
-          DataContext="{Binding High}"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=gradientMap}" />
+          DataContext="{Binding High}" />
 
       <Modulation:DragValueModulatable
           Caption="Blur"
           DataContext="{Binding Blur}"
-          Minimum="0"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=gradientMap}" />
+          Minimum="0" />
 
     </ui:StackPanelPositioned>
 
@@ -55,20 +52,17 @@
           <Modulation:DragValueModulatable
               Caption="Cycles"
               DataContext="{Binding Cycles}"
-              Minimum="0"
-              ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=gradientMap}" />
+              Minimum="0" />
 
           <Modulation:DragValueModulatable
               Caption="Phase"
-              DataContext="{Binding Phase}"
-              ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=gradientMap}" />
+              DataContext="{Binding Phase}" />
 
           <Modulation:DragValueModulatable
               Caption="Soften"
               DataContext="{Binding Soften}"
               Maximum="1"
-              Minimum="0"
-              ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=gradientMap}" />
+              Minimum="0" />
 
         </ui:StackPanelPositioned>
 

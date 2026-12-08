@@ -7,7 +7,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="mirror">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -17,18 +17,15 @@
                 Caption="Amount"
                 DataContext="{Binding Amount}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mirror}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Angle"
-                DataContext="{Binding Angle}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mirror}" />
+                DataContext="{Binding Angle}" />
 
             <Modulation:Vector2Modulatable
                 Caption="Center"
-                DataContext="{Binding Center}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mirror}" />
+                DataContext="{Binding Center}" />
 
         </ui:StackPanelPositioned>
 

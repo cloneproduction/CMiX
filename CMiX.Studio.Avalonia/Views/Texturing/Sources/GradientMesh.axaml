@@ -6,7 +6,7 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Texture="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Texture"
-    x:Name="gradientMesh">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -14,13 +14,11 @@
 
             <Modulation:DragValueModulatable
                 Caption="Time"
-                DataContext="{Binding Time}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=gradientMesh}" />
+                DataContext="{Binding Time}" />
 
             <Modulation:DragValueModulatable
                 Caption="Rotation Speed"
-                DataContext="{Binding RotationSpeed}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=gradientMesh}" />
+                DataContext="{Binding RotationSpeed}" />
 
         </ui:StackPanelPositioned>
 

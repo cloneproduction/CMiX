@@ -318,6 +318,25 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(button.Flyout.IsOpen);
         }
 
+        // A view sets the modulator manager once on its root. Every modulatable control inside it and its assign button inherit it.
+        [AvaloniaFact]
+        public void ModulatorManager_SetOnTheRootOfAView_ReachesTheDragValueAndItsAssignButton()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
+            var dragValue = new DragValueModulatable { DataContext = blur.Amount };
+            var view = new UserControl { Content = new StackPanel { Children = { dragValue } } };
+            UserControlModulatable.SetModulatorManager(view, blur.ModulatorManager);
+            windows.Add(new Window { Content = view, Width = 500, Height = 800 }).Show();
+            Dispatcher.UIThread.RunJobs();
+
+            var assign = dragValue.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single();
+
+            Assert.Same(blur.ModulatorManager, UserControlModulatable.GetModulatorManager(view));
+            Assert.Same(blur.ModulatorManager, dragValue.ModulatorManager);
+            Assert.Same(blur.ModulatorManager, assign.ModulatorManager);
+        }
+
         // The assign button is flat, as the decorator of Blender: no fill and no outline, also under the pointer.
         [AvaloniaTheory]
         [InlineData(false)]

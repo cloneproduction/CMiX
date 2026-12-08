@@ -4,13 +4,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
-    x:Name="echo">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <Modulation:SliderModulatable
         Caption="Factor"
         DataContext="{Binding Factor}"
         Maximum="1"
-        Minimum="0"
-        ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=echo}" />
+        Minimum="0" />
 
 </Panels:PanelFilter>

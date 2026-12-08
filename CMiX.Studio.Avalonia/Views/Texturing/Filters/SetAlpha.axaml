@@ -10,7 +10,7 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="setAlpha">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -34,14 +34,12 @@
             Caption="Invert"
             DataContext="{Binding Invert}"
             Maximum="1"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=setAlpha}" />
+            Minimum="0" />
 
         <Modulation:DragValueModulatable
             Caption="Opacity"
             DataContext="{Binding Opacity}"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=setAlpha}" />
+            Minimum="0" />
 
         <ui:ComboBoxCaptioned
             Caption="Alpha Blend"
@@ -53,8 +51,7 @@
             Caption="Premultiply"
             DataContext="{Binding Premultiply}"
             Maximum="1"
-            Minimum="-1"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=setAlpha}" />
+            Minimum="-1" />
 
       </ui:StackPanelPositioned>
 

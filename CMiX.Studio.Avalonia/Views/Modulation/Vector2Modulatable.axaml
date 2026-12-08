@@ -10,14 +10,12 @@
 
         <Modulation:DragValueModulatable
             Caption="{Binding Caption, ElementName=vector2Modulatable, StringFormat=' {0} X', Mode=OneWay}"
-            DataContext="{Binding X}"
-            ModulatorManager="{Binding ModulatorManager, ElementName=vector2Modulatable}" />
+            DataContext="{Binding X}" />
 
         <Modulation:DragValueModulatable
             ui:ControlTitle.Text="{Binding Caption, StringFormat=' {0} Y', ElementName=vector2Modulatable, Mode=OneWay}"
             Caption="Y"
-            DataContext="{Binding Y}"
-            ModulatorManager="{Binding ModulatorManager, ElementName=vector2Modulatable}" />
+            DataContext="{Binding Y}" />
 
     </ui:StackPanelPositioned>
 

@@ -7,7 +7,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="muffy">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -15,18 +15,15 @@
 
             <Modulation:DragValueModulatable
                 Caption="Amount"
-                DataContext="{Binding Amount}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=muffy}" />
+                DataContext="{Binding Amount}" />
 
             <Modulation:Vector2Modulatable
                 Caption="Frequency"
-                DataContext="{Binding Frequency}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=muffy}" />
+                DataContext="{Binding Frequency}" />
 
             <Modulation:Vector2Modulatable
                 Caption="Phase"
-                DataContext="{Binding Phase}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=muffy}" />
+                DataContext="{Binding Phase}" />
 
         </ui:StackPanelPositioned>
 

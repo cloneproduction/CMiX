@@ -10,7 +10,7 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="displace">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -38,20 +38,17 @@
 
         <Modulation:DragValueModulatable
             Caption="Amount"
-            DataContext="{Binding Amount}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=displace}" />
+            DataContext="{Binding Amount}" />
 
         <Modulation:DragValueModulatable
             Caption="Angle"
-            DataContext="{Binding Angle}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=displace}" />
+            DataContext="{Binding Angle}" />
 
         <Modulation:DragValueModulatable
             Caption="Chromatic"
             DataContext="{Binding Chromatic}"
             Maximum="1"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=displace}" />
+            Minimum="0" />
 
       </ui:StackPanelPositioned>
 
@@ -78,14 +75,12 @@
               Caption="Neutral"
               DataContext="{Binding Neutral}"
               Maximum="1"
-              Minimum="0"
-              ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=displace}" />
+              Minimum="0" />
 
           <Modulation:DragValueModulatable
               Caption="Step"
               DataContext="{Binding Step}"
-              Minimum="0"
-              ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=displace}" />
+              Minimum="0" />
 
         </ui:StackPanelPositioned>
 

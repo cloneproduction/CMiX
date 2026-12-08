@@ -7,7 +7,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="shiftRGB">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -15,13 +15,11 @@
 
         <Modulation:DragValueModulatable
             Caption="Shift"
-            DataContext="{Binding Shift}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shiftRGB}" />
+            DataContext="{Binding Shift}" />
 
         <Modulation:DragValueModulatable
             Caption="Angle"
-            DataContext="{Binding Angle}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shiftRGB}" />
+            DataContext="{Binding Angle}" />
 
       </ui:StackPanelPositioned>
 
@@ -34,15 +32,13 @@
 
           <Modulation:Vector3Modulatable
               Caption="Channel Factors"
-              DataContext="{Binding ChannelFactors}"
-              ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shiftRGB}" />
+              DataContext="{Binding ChannelFactors}" />
 
           <Modulation:DragValueModulatable
               Caption="Hue"
               DataContext="{Binding Hue}"
               Maximum="1"
-              Minimum="0"
-              ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shiftRGB}" />
+              Minimum="0" />
 
         </ui:StackPanelPositioned>
 

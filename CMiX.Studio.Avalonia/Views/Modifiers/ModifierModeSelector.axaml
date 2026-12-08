@@ -25,8 +25,7 @@
         <Modulation:DragValueIntegerModulatable
             Caption="Count"
             DataContext="{Binding Count}"
-            IsEnabled="{Binding DataContext.Mode.Value, ElementName=modifierModeSelector, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static CoreModifiers:ModifierMode.ToSpread}}"
-            ModulatorManager="{Binding ModulatorManager, ElementName=modifierModeSelector}" />
+            IsEnabled="{Binding DataContext.Mode.Value, ElementName=modifierModeSelector, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static CoreModifiers:ModifierMode.ToSpread}}" />
 
     </ui:StackPanelPositioned>
 

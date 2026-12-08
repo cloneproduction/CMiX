@@ -8,7 +8,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="anaglyph">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -16,15 +16,13 @@
 
             <Modulation:DragValueModulatable
                 Caption="Shift"
-                DataContext="{Binding Shift}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=anaglyph}" />
+                DataContext="{Binding Shift}" />
 
             <Modulation:DragValueModulatable
                 Caption="Neutral"
                 DataContext="{Binding Neutral}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=anaglyph}" />
+                Minimum="0" />
 
             <ui:ComboBoxCaptioned
                 Caption="Depth Read"
@@ -35,8 +33,7 @@
             <Modulation:DragValueModulatable
                 Caption="Mip"
                 DataContext="{Binding Mip}"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=anaglyph}" />
+                Minimum="0" />
 
         </ui:StackPanelPositioned>
 

@@ -10,7 +10,7 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="ascii">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -19,8 +19,7 @@
         <Modulation:DragValueModulatable
             Caption="Size"
             DataContext="{Binding Size}"
-            Minimum="1"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=ascii}" />
+            Minimum="1" />
 
         <ui:ComboBoxCaptioned
             Caption="Read"
@@ -31,15 +30,13 @@
         <Modulation:DragValueModulatable
             Caption="Response"
             DataContext="{Binding Response}"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=ascii}" />
+            Minimum="0" />
 
         <Modulation:DragValueModulatable
             Caption="Colorize"
             DataContext="{Binding Colorize}"
             Maximum="1"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=ascii}" />
+            Minimum="0" />
 
         <ui:SelectorColor
             Caption="Outside"
@@ -49,8 +46,7 @@
             Caption="Invert"
             DataContext="{Binding Invert}"
             Maximum="1"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=ascii}" />
+            Minimum="0" />
 
       </ui:StackPanelPositioned>
 

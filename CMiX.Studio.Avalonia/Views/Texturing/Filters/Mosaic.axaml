@@ -6,7 +6,7 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
-    x:Name="mosaic"
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
@@ -17,26 +17,22 @@
       <Modulation:DragValueModulatable
           Caption="Cell Width"
           DataContext="{Binding CellWidth}"
-          Minimum="0"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+          Minimum="0" />
 
       <Modulation:DragValueModulatable
           Caption="Cell Height"
           DataContext="{Binding CellHeight}"
-          Minimum="0"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+          Minimum="0" />
 
       <Modulation:DragValueModulatable
           Caption="Stagger"
           DataContext="{Binding Stagger}"
           Maximum="1"
-          Minimum="0"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+          Minimum="0" />
 
       <Modulation:DragValueModulatable
           Caption="Grid Angle"
-          DataContext="{Binding GridAngle}"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+          DataContext="{Binding GridAngle}" />
 
     </ui:StackPanelPositioned>
 
@@ -50,52 +46,44 @@
         <Modulation:DragValueModulatable
             Caption="Sides"
             DataContext="{Binding Sides}"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+            Minimum="0" />
 
         <Modulation:DragValueModulatable
             Caption="Roundness"
             DataContext="{Binding Roundness}"
             Maximum="1"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+            Minimum="0" />
 
         <Modulation:DragValueModulatable
             Caption="Star"
             DataContext="{Binding Star}"
             Maximum="1"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+            Minimum="0" />
 
         <Modulation:DragValueModulatable
             Caption="Shape Stretch"
             DataContext="{Binding ShapeStretch}"
             Maximum="1"
-            Minimum="-1"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+            Minimum="-1" />
 
         <Modulation:DragValueModulatable
             Caption="Shape Angle"
-            DataContext="{Binding ShapeAngle}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+            DataContext="{Binding ShapeAngle}" />
 
         <Modulation:DragValueModulatable
             Caption="Shape Size"
             DataContext="{Binding ShapeSize}"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+            Minimum="0" />
 
         <Modulation:DragValueModulatable
             Caption="Edge"
             DataContext="{Binding Edge}"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+            Minimum="0" />
 
         <Modulation:DragValueModulatable
             Caption="Edge Glow"
             DataContext="{Binding EdgeGlow}"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+            Minimum="0" />
 
       </ui:StackPanelPositioned>
 
@@ -113,8 +101,7 @@
           Caption="Size Response"
           DataContext="{Binding SizeResponse}"
           Maximum="1"
-          Minimum="-1"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+          Minimum="-1" />
 
     </ui:StackPanelPositioned>
 
@@ -133,27 +120,23 @@
             Caption="Flatten"
             DataContext="{Binding Flatten}"
             Maximum="1"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+            Minimum="0" />
 
         <Modulation:DragValueModulatable
             Caption="Jitter"
             DataContext="{Binding Jitter}"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+            Minimum="0" />
 
         <Modulation:DragValueModulatable
             Caption="Repeat"
             DataContext="{Binding Repeat}"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+            Minimum="0" />
 
         <Modulation:DragValueModulatable
             Caption="Mirror"
             DataContext="{Binding Mirror}"
             Maximum="1"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=mosaic}" />
+            Minimum="0" />
 
       </ui:StackPanelPositioned>
 

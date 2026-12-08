@@ -8,7 +8,7 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="normalMap">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -22,27 +22,23 @@
 
             <Modulation:DragValueModulatable
                 Caption="Strength"
-                DataContext="{Binding Strength}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=normalMap}" />
+                DataContext="{Binding Strength}" />
 
             <Modulation:DragValueModulatable
                 Caption="Radius"
                 DataContext="{Binding Radius}"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=normalMap}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Shape"
                 DataContext="{Binding Shape}"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=normalMap}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Flip Y"
                 DataContext="{Binding FlipY}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=normalMap}" />
+                Minimum="0" />
 
         </ui:StackPanelPositioned>
 
@@ -56,8 +52,7 @@
                 <Modulation:DragValueModulatable
                     Caption="Mip"
                     DataContext="{Binding Mip}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=normalMap}" />
+                    Minimum="0" />
 
                 <ui:DragValueInteger
                     Caption="Levels"

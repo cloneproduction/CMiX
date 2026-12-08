@@ -7,7 +7,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="barrelBlurChroma">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -15,8 +15,7 @@
 
             <Modulation:DragValueModulatable
                 Caption="Distort"
-                DataContext="{Binding Distort}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=barrelBlurChroma}" />
+                DataContext="{Binding Distort}" />
 
             <ui:DragValueInteger
                 Caption="Samples"

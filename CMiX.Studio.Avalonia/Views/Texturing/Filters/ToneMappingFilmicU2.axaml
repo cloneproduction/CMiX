@@ -7,7 +7,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="toneMappingFilmicU2">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -15,21 +15,18 @@
 
             <Modulation:DragValueModulatable
                 Caption="Exposure"
-                DataContext="{Binding Exposure}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingFilmicU2}" />
+                DataContext="{Binding Exposure}" />
 
             <Modulation:DragValueModulatable
                 Caption="Linear White"
                 DataContext="{Binding LinearWhite}"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingFilmicU2}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Amount"
                 DataContext="{Binding Amount}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingFilmicU2}" />
+                Minimum="0" />
 
         </ui:StackPanelPositioned>
 
@@ -43,56 +40,47 @@
                 <Modulation:DragValueModulatable
                     Caption="Shoulder Strength"
                     DataContext="{Binding ShoulderStrength}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingFilmicU2}" />
+                    Minimum="0" />
 
                 <Modulation:DragValueModulatable
                     Caption="Linear Strength"
                     DataContext="{Binding LinearStrength}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingFilmicU2}" />
+                    Minimum="0" />
 
                 <Modulation:DragValueModulatable
                     Caption="Linear Angle"
                     DataContext="{Binding LinearAngle}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingFilmicU2}" />
+                    Minimum="0" />
 
                 <Modulation:DragValueModulatable
                     Caption="Toe Strength"
                     DataContext="{Binding ToeStrength}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingFilmicU2}" />
+                    Minimum="0" />
 
                 <Modulation:DragValueModulatable
                     Caption="Toe Numerator"
                     DataContext="{Binding ToeNumerator}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingFilmicU2}" />
+                    Minimum="0" />
 
                 <Modulation:DragValueModulatable
                     Caption="Toe Denominator"
                     DataContext="{Binding ToeDenominator}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingFilmicU2}" />
+                    Minimum="0" />
 
                 <Modulation:DragValueModulatable
                     Caption="Key Value"
                     DataContext="{Binding KeyValue}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingFilmicU2}" />
+                    Minimum="0" />
 
                 <Modulation:DragValueModulatable
                     Caption="Average Luminance"
                     DataContext="{Binding AverageLuminance}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingFilmicU2}" />
+                    Minimum="0" />
 
                 <Modulation:DragValueModulatable
                     Caption="Max Value"
                     DataContext="{Binding MaxValue}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=toneMappingFilmicU2}" />
+                    Minimum="0" />
 
             </ui:StackPanelPositioned>
 

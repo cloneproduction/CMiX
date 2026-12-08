@@ -5,13 +5,12 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
-    x:Name="pixelate">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelPositioned>
 
         <Modulation:Vector2Modulatable
-            Caption="Factor"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=pixelate}" />
+            Caption="Factor" />
 
     </ui:StackPanelPositioned>
 

@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    x:Name="orbitModifier"
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
@@ -12,13 +12,11 @@
 
         <Modulation:DragValueModulatable
             Caption="Yaw"
-            DataContext="{Binding Yaw}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=orbitModifier}" />
+            DataContext="{Binding Yaw}" />
 
         <Modulation:DragValueModulatable
             Caption="Pitch"
-            DataContext="{Binding Pitch}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=orbitModifier}" />
+            DataContext="{Binding Pitch}" />
 
     </ui:StackPanelPositioned>
 

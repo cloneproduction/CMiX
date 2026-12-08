@@ -5,7 +5,7 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
-    x:Name="hscb"
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
@@ -13,24 +13,20 @@
 
     <Modulation:DragValueModulatable
         Caption="Hue"
-        DataContext="{Binding Hue}"
-        ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=hscb}" />
+        DataContext="{Binding Hue}" />
 
     <Modulation:DragValueModulatable
         Caption="Saturation"
         Minimum="0"
-        DataContext="{Binding Saturation}"
-        ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=hscb}" />
+        DataContext="{Binding Saturation}" />
 
     <Modulation:DragValueModulatable
         Caption="Contrast"
-        DataContext="{Binding Contrast}"
-        ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=hscb}" />
+        DataContext="{Binding Contrast}" />
 
     <Modulation:DragValueModulatable
         Caption="Brightness"
-        DataContext="{Binding Brightness}"
-        ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=hscb}" />
+        DataContext="{Binding Brightness}" />
 
   </ui:StackPanelPositioned>
 

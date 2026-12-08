@@ -8,7 +8,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="lomograph">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -24,29 +24,25 @@
                 Caption="Effect"
                 DataContext="{Binding Effect}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=lomograph}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Color"
                 DataContext="{Binding Color}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=lomograph}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Contrast"
                 DataContext="{Binding Contrast}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=lomograph}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Level"
                 DataContext="{Binding Level}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=lomograph}" />
+                Minimum="0" />
 
         </ui:StackPanelPositioned>
 
@@ -60,20 +56,17 @@
                 <Modulation:DragValueModulatable
                     Caption="Vignette Start"
                     DataContext="{Binding VignetteStart}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=lomograph}" />
+                    Minimum="0" />
 
                 <Modulation:DragValueModulatable
                     Caption="Vignette Amount"
                     DataContext="{Binding VignetteAmount}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=lomograph}" />
+                    Minimum="0" />
 
                 <Modulation:DragValueModulatable
                     Caption="Vignette Dodge"
                     DataContext="{Binding VignetteDodge}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=lomograph}" />
+                    Minimum="0" />
 
                 <ui:DragValueInteger
                     Caption="Iterations"

@@ -5,35 +5,30 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    x:Name="texCoordModifier"
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
     <ui:StackPanelSections>
 
         <Views:ModifierModeSelector
-            DataContext="{Binding ModifierModeSelector}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=texCoordModifier}" />
+            DataContext="{Binding ModifierModeSelector}" />
 
         <Modulation:DragValueModulatable
             Caption="Uniform"
-            DataContext="{Binding Uniform}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=texCoordModifier}" />
+            DataContext="{Binding Uniform}" />
 
         <Modulation:Vector2Modulatable
             Caption="Scale"
-            DataContext="{Binding Scale}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=texCoordModifier}" />
+            DataContext="{Binding Scale}" />
 
         <Modulation:DragValueModulatable
             Caption="Rotation"
-            DataContext="{Binding Rotation}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=texCoordModifier}" />
+            DataContext="{Binding Rotation}" />
 
         <Modulation:Vector2Modulatable
             Caption="Translate"
-            DataContext="{Binding Location}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=texCoordModifier}" />
+            DataContext="{Binding Location}" />
 
 
     </ui:StackPanelSections>

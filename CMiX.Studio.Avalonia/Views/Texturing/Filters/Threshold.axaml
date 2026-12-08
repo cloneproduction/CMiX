@@ -7,7 +7,7 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
-    x:Name="threshold"
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
@@ -23,32 +23,27 @@
 
       <Modulation:DragValueModulatable
           Caption="Low"
-          DataContext="{Binding Low}"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=threshold}" />
+          DataContext="{Binding Low}" />
 
       <Modulation:DragValueModulatable
           Caption="High"
-          DataContext="{Binding High}"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=threshold}" />
+          DataContext="{Binding High}" />
 
       <Modulation:DragValueModulatable
           Caption="Softness"
           DataContext="{Binding Softness}"
-          Minimum="0"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=threshold}" />
+          Minimum="0" />
 
       <Modulation:DragValueModulatable
           Caption="Blur"
           DataContext="{Binding Blur}"
-          Minimum="0"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=threshold}" />
+          Minimum="0" />
 
       <Modulation:DragValueModulatable
           Caption="Invert"
           DataContext="{Binding Invert}"
           Maximum="1"
-          Minimum="0"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=threshold}" />
+          Minimum="0" />
 
     </ui:StackPanelPositioned>
 
@@ -67,13 +62,11 @@
 
           <Modulation:DragValueModulatable
               Caption="Cycles"
-              DataContext="{Binding Cycles}"
-              ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=threshold}" />
+              DataContext="{Binding Cycles}" />
 
           <Modulation:DragValueModulatable
               Caption="Phase"
-              DataContext="{Binding Phase}"
-              ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=threshold}" />
+              DataContext="{Binding Phase}" />
 
         </ui:StackPanelPositioned>
 

@@ -9,7 +9,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="hatchFromTexture">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -36,21 +36,18 @@
             <Modulation:DragValueModulatable
                 Caption="Brightness"
                 DataContext="{Binding Brightness}"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=hatchFromTexture}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Size"
                 DataContext="{Binding Size}"
-                Minimum="1"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=hatchFromTexture}" />
+                Minimum="1" />
 
             <Modulation:DragValueModulatable
                 Caption="Amount"
                 DataContext="{Binding Amount}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=hatchFromTexture}" />
+                Minimum="0" />
 
         </ui:StackPanelPositioned>
 

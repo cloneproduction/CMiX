@@ -9,7 +9,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="frost">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -17,8 +17,7 @@
 
             <Modulation:Vector2Modulatable
                 Caption="Radius"
-                DataContext="{Binding Radius}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=frost}" />
+                DataContext="{Binding Radius}" />
 
             <ui:ContentCaptioned Caption="Noise Map">
                 <Lists:SelectorPrefab
@@ -37,8 +36,7 @@
             <Modulation:DragValueModulatable
                 Caption="Frequency"
                 DataContext="{Binding Frequency}"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=frost}" />
+                Minimum="0" />
 
             <ui:DragValueInteger
                 Caption="Seed"

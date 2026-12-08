@@ -8,7 +8,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="spread">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -17,8 +17,7 @@
             <Modulation:DragValueModulatable
                 Caption="Width"
                 DataContext="{Binding Width}"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=spread}" />
+                Minimum="0" />
 
             <ui:DragValueInteger
                 Caption="Count"
@@ -32,20 +31,17 @@
                 Caption="Curve"
                 DataContext="{Binding Curve}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=spread}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Angle"
-                DataContext="{Binding Angle}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=spread}" />
+                DataContext="{Binding Angle}" />
 
             <Modulation:DragValueModulatable
                 Caption="Jitter"
                 DataContext="{Binding Jitter}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=spread}" />
+                Minimum="0" />
 
         </ui:StackPanelPositioned>
 
@@ -74,14 +70,12 @@
                     Caption="Fade"
                     DataContext="{Binding Fade}"
                     Maximum="1"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=spread}" />
+                    Minimum="0" />
 
                 <Modulation:DragValueModulatable
                     Caption="Mip"
                     DataContext="{Binding Mip}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=spread}" />
+                    Minimum="0" />
 
             </ui:StackPanelPositioned>
 

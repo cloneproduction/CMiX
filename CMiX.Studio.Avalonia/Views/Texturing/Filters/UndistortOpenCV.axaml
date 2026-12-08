@@ -8,7 +8,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="undistortOpenCV">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -16,23 +16,19 @@
 
             <Modulation:Vector2Modulatable
                 Caption="Focal Length"
-                DataContext="{Binding FocalLength}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=undistortOpenCV}" />
+                DataContext="{Binding FocalLength}" />
 
             <Modulation:Vector2Modulatable
                 Caption="Optical Center"
-                DataContext="{Binding OpticalCenter}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=undistortOpenCV}" />
+                DataContext="{Binding OpticalCenter}" />
 
             <Modulation:Vector3Modulatable
                 Caption="Radial Coefficients"
-                DataContext="{Binding RadialCoefficients}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=undistortOpenCV}" />
+                DataContext="{Binding RadialCoefficients}" />
 
             <Modulation:Vector2Modulatable
                 Caption="Tangential Coefficients"
-                DataContext="{Binding TangentialCoefficients}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=undistortOpenCV}" />
+                DataContext="{Binding TangentialCoefficients}" />
 
             <ui:ComboBoxCaptioned
                 Caption="Pixel Center"

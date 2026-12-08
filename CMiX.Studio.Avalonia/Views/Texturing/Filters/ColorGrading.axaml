@@ -5,7 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
-    x:Name="colorGrading"
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
@@ -15,8 +15,7 @@
 
       <Modulation:DragValueModulatable
           Caption="Exposure"
-          DataContext="{Binding Exposure}"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorGrading}" />
+          DataContext="{Binding Exposure}" />
 
     </ui:StackPanelPositioned>
 
@@ -31,29 +30,25 @@
             Caption="In Low"
             DataContext="{Binding InLow}"
             Maximum="1"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorGrading}" />
+            Minimum="0" />
 
         <Modulation:DragValueModulatable
             Caption="In High"
             DataContext="{Binding InHigh}"
             Maximum="1"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorGrading}" />
+            Minimum="0" />
 
         <Modulation:DragValueModulatable
             Caption="Out Low"
             DataContext="{Binding OutLow}"
             Maximum="1"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorGrading}" />
+            Minimum="0" />
 
         <Modulation:DragValueModulatable
             Caption="Out High"
             DataContext="{Binding OutHigh}"
             Maximum="1"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorGrading}" />
+            Minimum="0" />
 
       </ui:StackPanelPositioned>
 
@@ -93,21 +88,18 @@
             Caption="Contrast"
             DataContext="{Binding Contrast}"
             Maximum="1"
-            Minimum="-1"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorGrading}" />
+            Minimum="-1" />
 
         <Modulation:DragValueModulatable
             Caption="Pivot"
             DataContext="{Binding Pivot}"
             Maximum="1"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorGrading}" />
+            Minimum="0" />
 
         <Modulation:DragValueModulatable
             Caption="Saturation"
             DataContext="{Binding Saturation}"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorGrading}" />
+            Minimum="0" />
 
         <ui:SelectorColor
             Caption="Vibrance"
@@ -117,8 +109,7 @@
             Caption="Hue"
             DataContext="{Binding Hue}"
             Maximum="1"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorGrading}" />
+            Minimum="0" />
 
       </ui:StackPanelPositioned>
 
@@ -130,15 +121,13 @@
           Caption="Invert"
           DataContext="{Binding Invert}"
           Maximum="1"
-          Minimum="0"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorGrading}" />
+          Minimum="0" />
 
       <Modulation:DragValueModulatable
           Caption="Clip"
           DataContext="{Binding Clip}"
           Maximum="1"
-          Minimum="0"
-          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorGrading}" />
+          Minimum="0" />
 
     </ui:StackPanelPositioned>
 

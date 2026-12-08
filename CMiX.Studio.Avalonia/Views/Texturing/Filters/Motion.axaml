@@ -10,7 +10,7 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="motion">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -18,28 +18,23 @@
 
             <Modulation:DragValueModulatable
                 Caption="Length"
-                DataContext="{Binding Length}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=motion}" />
+                DataContext="{Binding Length}" />
 
             <Modulation:DragValueModulatable
                 Caption="Angle"
-                DataContext="{Binding Angle}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=motion}" />
+                DataContext="{Binding Angle}" />
 
             <Modulation:DragValueModulatable
                 Caption="Zoom"
-                DataContext="{Binding Zoom}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=motion}" />
+                DataContext="{Binding Zoom}" />
 
             <Modulation:DragValueModulatable
                 Caption="Spin"
-                DataContext="{Binding Spin}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=motion}" />
+                DataContext="{Binding Spin}" />
 
             <Modulation:Vector2Modulatable
                 Caption="Center"
-                DataContext="{Binding Center}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=motion}" />
+                DataContext="{Binding Center}" />
 
         </ui:StackPanelPositioned>
 
@@ -72,15 +67,13 @@
 
                 <Modulation:DragValueModulatable
                     Caption="Flow"
-                    DataContext="{Binding Flow}"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=motion}" />
+                    DataContext="{Binding Flow}" />
 
                 <Modulation:DragValueModulatable
                     Caption="Flow Neutral"
                     DataContext="{Binding FlowNeutral}"
                     Maximum="1"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=motion}" />
+                    Minimum="0" />
 
             </ui:StackPanelPositioned>
 
@@ -104,22 +97,19 @@
                 <Modulation:DragValueModulatable
                     Caption="Mip"
                     DataContext="{Binding Mip}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=motion}" />
+                    Minimum="0" />
 
                 <Modulation:DragValueModulatable
                     Caption="Spread"
                     DataContext="{Binding Spread}"
                     Maximum="1"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=motion}" />
+                    Minimum="0" />
 
                 <Modulation:DragValueModulatable
                     Caption="Softness"
                     DataContext="{Binding Softness}"
                     Maximum="1"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=motion}" />
+                    Minimum="0" />
 
             </ui:StackPanelPositioned>
 

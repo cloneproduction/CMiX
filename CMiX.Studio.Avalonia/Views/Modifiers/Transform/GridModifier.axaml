@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    x:Name="gridModifier"
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
@@ -14,32 +14,27 @@
 
             <Modulation:DragValueIntegerModulatable
                 Caption="Count X"
-                DataContext="{Binding Count.X}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=gridModifier}" />
+                DataContext="{Binding Count.X}" />
 
             <Modulation:DragValueIntegerModulatable
                 ui:ControlTitle.Text="Count Y"
                 Caption="Y"
-                DataContext="{Binding Count.Y}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=gridModifier}" />
+                DataContext="{Binding Count.Y}" />
 
             <Modulation:DragValueIntegerModulatable
                 ui:ControlTitle.Text="Count Z"
                 Caption="Z"
-                DataContext="{Binding Count.Z}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=gridModifier}" />
+                DataContext="{Binding Count.Z}" />
 
         </ui:StackPanelPositioned>
 
         <Modulation:Vector3Modulatable
             Caption="Width"
-            DataContext="{Binding Width}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=gridModifier}" />
+            DataContext="{Binding Width}" />
 
         <Modulation:Vector3Modulatable
             Caption="Phase"
-            DataContext="{Binding Phase}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=gridModifier}" />
+            DataContext="{Binding Phase}" />
 
     </ui:StackPanelSections>
 

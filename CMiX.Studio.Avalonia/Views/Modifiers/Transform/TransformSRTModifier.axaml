@@ -5,48 +5,43 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    x:Name="transformSRTModifier"    
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}"    
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
     <ui:StackPanelSections>
 
         <Views:ModifierModeSelector
-            DataContext="{Binding ModifierModeSelector}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=transformSRTModifier}" />
+            DataContext="{Binding ModifierModeSelector}" />
         
         <Modulation:DragValueModulatable
             Caption="Uniform"
-            DataContext="{Binding ScaleUniform}"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=transformSRTModifier}" />
+            DataContext="{Binding ScaleUniform}" />
 
         <ui:StackPanelPositioned>
-            <Modulation:DragValueModulatable Caption="Scale X" DataContext="{Binding ScaleX}" ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=transformSRTModifier}" />
-            <Modulation:DragValueModulatable ui:ControlTitle.Text="Scale Y" Caption="Y" DataContext="{Binding ScaleY}" ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=transformSRTModifier}" />
-            <Modulation:DragValueModulatable ui:ControlTitle.Text="Scale Z" Caption="Z" DataContext="{Binding ScaleZ}" ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=transformSRTModifier}" />
+            <Modulation:DragValueModulatable Caption="Scale X" DataContext="{Binding ScaleX}" />
+            <Modulation:DragValueModulatable ui:ControlTitle.Text="Scale Y" Caption="Y" DataContext="{Binding ScaleY}" />
+            <Modulation:DragValueModulatable ui:ControlTitle.Text="Scale Z" Caption="Z" DataContext="{Binding ScaleZ}" />
         </ui:StackPanelPositioned>
 
         <ui:StackPanelPositioned>
             <Modulation:DragValueModulatable 
                 Caption="Translate X" 
-                DataContext="{Binding TranslateX}" 
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=transformSRTModifier}" />
+                DataContext="{Binding TranslateX}" />
             <Modulation:DragValueModulatable 
                 ui:ControlTitle.Text="Translate Y" 
                 Caption="Y" 
-                DataContext="{Binding TranslateY}" 
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=transformSRTModifier}" />
+                DataContext="{Binding TranslateY}" />
             <Modulation:DragValueModulatable 
                 ui:ControlTitle.Text="Translate Z" 
                 Caption="Z" 
-                DataContext="{Binding TranslateZ}" 
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=transformSRTModifier}" />
+                DataContext="{Binding TranslateZ}" />
         </ui:StackPanelPositioned>
 
         <ui:StackPanelPositioned>
-            <Modulation:DragValueModulatable Caption="Rotation X" DataContext="{Binding RotationX}" ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=transformSRTModifier}" />
-            <Modulation:DragValueModulatable ui:ControlTitle.Text="Rotation Y" Caption="Y" DataContext="{Binding RotationY}" ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=transformSRTModifier}" />
-            <Modulation:DragValueModulatable ui:ControlTitle.Text="Rotation Z" Caption="Z" DataContext="{Binding RotationZ}" ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=transformSRTModifier}" />
+            <Modulation:DragValueModulatable Caption="Rotation X" DataContext="{Binding RotationX}" />
+            <Modulation:DragValueModulatable ui:ControlTitle.Text="Rotation Y" Caption="Y" DataContext="{Binding RotationY}" />
+            <Modulation:DragValueModulatable ui:ControlTitle.Text="Rotation Z" Caption="Z" DataContext="{Binding RotationZ}" />
         </ui:StackPanelPositioned>
 
         <ui:SelectorAxis3

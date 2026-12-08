@@ -10,7 +10,7 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="siftHSV">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -24,22 +24,19 @@
                 Caption="Hue Range"
                 DataContext="{Binding HueRange}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=siftHSV}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Saturation Range"
                 DataContext="{Binding SaturationRange}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=siftHSV}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Value Range"
                 DataContext="{Binding ValueRange}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=siftHSV}" />
+                Minimum="0" />
 
         </ui:StackPanelPositioned>
 
@@ -78,8 +75,7 @@
                     Caption="Match Amount"
                     DataContext="{Binding MatchAmount}"
                     Maximum="1"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=siftHSV}" />
+                    Minimum="0" />
 
                 <ui:ContentCaptioned Caption="Other Texture">
                     <Lists:SelectorPrefab
@@ -109,8 +105,7 @@
                     Caption="Other Amount"
                     DataContext="{Binding OtherAmount}"
                     Maximum="1"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=siftHSV}" />
+                    Minimum="0" />
 
             </ui:StackPanelPositioned>
 

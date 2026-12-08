@@ -6,7 +6,7 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
-    x:Name="invert">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -14,8 +14,7 @@
             Caption="Factor"
             DataContext="{Binding Factor}"
             Maximum="1.0"
-            Minimum="0.0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=invert}" />
+            Minimum="0.0" />
 
         <ui:ComboBoxCaptioned
             Caption="Channel"

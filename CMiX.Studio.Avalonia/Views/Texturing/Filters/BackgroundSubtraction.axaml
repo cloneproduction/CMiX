@@ -10,7 +10,7 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="backgroundSubtraction">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -40,22 +40,19 @@
                 Caption="Threshold"
                 DataContext="{Binding Threshold}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=backgroundSubtraction}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Softness"
                 DataContext="{Binding Softness}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=backgroundSubtraction}" />
+                Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="Invert"
                 DataContext="{Binding Invert}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=backgroundSubtraction}" />
+                Minimum="0" />
 
         </ui:StackPanelPositioned>
 

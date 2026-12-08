@@ -7,7 +7,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="ledPanel">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -16,14 +16,12 @@
         <Modulation:DragValueModulatable
             Caption="Size"
             DataContext="{Binding Size}"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=ledPanel}" />
+            Minimum="0" />
 
         <Modulation:DragValueModulatable
             Caption="Stagger"
             DataContext="{Binding Stagger}"
-            Minimum="0"
-            ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=ledPanel}" />
+            Minimum="0" />
 
       </ui:StackPanelPositioned>
 
@@ -37,14 +35,12 @@
           <Modulation:DragValueModulatable
               Caption="Border"
               DataContext="{Binding MaskBorder}"
-              Minimum="0"
-              ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=ledPanel}" />
+              Minimum="0" />
 
           <Modulation:DragValueModulatable
               Caption="Intensity"
               DataContext="{Binding MaskIntensity}"
-              Minimum="0"
-              ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=ledPanel}" />
+              Minimum="0" />
 
         </ui:StackPanelPositioned>
 

@@ -7,7 +7,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:Name="shadow">
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
@@ -17,8 +17,7 @@
                 Caption="Opacity"
                 DataContext="{Binding Opacity}"
                 Maximum="1"
-                Minimum="0"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shadow}" />
+                Minimum="0" />
 
             <ui:SelectorColor
                 Caption="Color"
@@ -26,13 +25,11 @@
 
             <Modulation:DragValueModulatable
                 Caption="Offset"
-                DataContext="{Binding Offset}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shadow}" />
+                DataContext="{Binding Offset}" />
 
             <Modulation:DragValueModulatable
                 Caption="Angle"
-                DataContext="{Binding Angle}"
-                ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shadow}" />
+                DataContext="{Binding Angle}" />
 
         </ui:StackPanelPositioned>
 
@@ -46,14 +43,12 @@
                 <Modulation:DragValueModulatable
                     Caption="Radius"
                     DataContext="{Binding Radius}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shadow}" />
+                    Minimum="0" />
 
                 <Modulation:DragValueModulatable
                     Caption="Mip"
                     DataContext="{Binding Mip}"
-                    Minimum="0"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shadow}" />
+                    Minimum="0" />
 
                 <ui:DragValueInteger
                     Caption="Samples"
@@ -65,8 +60,7 @@
 
                 <Modulation:DragValueModulatable
                     Caption="Extension"
-                    DataContext="{Binding Extension}"
-                    ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=shadow}" />
+                    DataContext="{Binding Extension}" />
 
             </ui:StackPanelPositioned>
 
