@@ -82,7 +82,7 @@ The report and the pages are not changed by this review. These parts of them are
 | `C:8-9`, `D:22` | `VL.Stride.Shaders.ShaderFX.SampleMode` with four values | the package enum `SampleMode` |
 | `C:10-11`, `R 6.5` | `VL.Stride.Effects.Common.BlendMode` | the package enum `BlendMode` |
 | `R 6.7`, `D:61-92` | Warp_Radial, Warp_Wave, Blur_Path, Mixer_* without a name | Lens, Wave, Motion, WipeRadial, WipeChromatic, WipeDrip |
-| `R 6.8` | the files in `CMiX.Engine/shaders/TextureFX` | still true; the enums are in `CMiX.Engine/csharp/CMiX.Shaders` |
+| `R 6.8` | the files in `CMiX.Engine/shaders/TextureFX` | still true; the enums are in `CMiX.Core/Shaders` since 2026-12-08 |
 | `R 6.2` | 50 old shaders keep their VL.Addons file | they move onto the base, wave 4 |
 | `C:321`, `R 6.7` | Gamma and Gamma Color | one Gamma wheel |
 | `C:237, 261` | Invert as a bool | a number |
@@ -846,7 +846,7 @@ ColorSpace, BlendMode, SampleMode, the Convert conversions, the Noise types, the
 ### 6.5 Standard enums and pin names
 
 Every file uses the same enum for the same idea, with the same values in the same order. The enums live in
-`CMiX.Engine/csharp/CMiX.Shaders`, one type per file. Section 1 lists their values.
+`CMiX.Core/Shaders`, one type per file. Section 1 lists their values.
 
 | Enum | Replaces in the old shaders |
 |---|---|

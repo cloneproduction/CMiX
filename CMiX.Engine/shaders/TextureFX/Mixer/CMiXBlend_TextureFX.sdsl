@@ -4,7 +4,7 @@
 shader CMiXBlend_TextureFX : CMiXMixerBase
 {
     // The mode that blends B over A. The base has BlendMode already: it blends the result over the input.
-    [EnumType("CMiX.Shaders.BlendMode, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.BlendMode, CMiX.Core")]
     int MixMode;
 
     // On: source over alpha compositing of B over A. Off: the alpha of A stays. The base has ComputeAlpha for its own stage.

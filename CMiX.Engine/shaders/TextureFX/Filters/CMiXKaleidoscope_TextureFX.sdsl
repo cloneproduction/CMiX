@@ -51,7 +51,7 @@ shader CMiXKaleidoscope_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXTurn
     stage Texture2D Map;
 
     // Tile reads the same tile as the input. Composition reads a whole picture once over the composition.
-    [EnumType("CMiX.Shaders.TextureSpace, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.TextureSpace, CMiX.Core")]
     int MapSpace;
 
     // x: the turn of CellRotation per unit of red, in cycles. y: the change of Zoom per unit of red.

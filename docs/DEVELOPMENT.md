@@ -31,8 +31,9 @@ server, so composing and rendering can run on separate machines.
     tile aware TextureFX shaders and the uber shaders.
   - `CMiX.Engine/csharp/CMiX_ENGINEUtils`: the C# nodes of the engine patch. The
     patch references the project with a project dependency.
-  - `CMiX.Engine/csharp/CMiX.Shaders`: the enums of the pins of the uber shaders.
-    The patch and CMiX.Core reference the project.
+  - `CMiX.Core/Shaders`: the enums of the pins of the uber shaders, in the namespace
+    `CMiX.Shaders`. They are in CMiX.Core because vvvv cannot build a document project
+    that has a project reference.
 - CMiX.Console: a headless engine. It joins the sync and applies the updates,
   without a window.
 - CMiX.Core.Tests, CMiX.UI.Tests and CMiX.Studio.Avalonia.Tests: automated
@@ -1557,7 +1558,7 @@ The design of tiled rendering is in `docs/tiled-rendering.md`.
 ## Shader library
 
 The shader library is described in `CMiX.Engine/shaders/TextureFX/README.md`.
-The enum package of the shader pins is described in `CMiX.Engine/csharp/CMiX.Shaders/README.md`.
+The enums of the shader pins are described in `CMiX.Core/Shaders/README.md`.
 
 ## Design research
 

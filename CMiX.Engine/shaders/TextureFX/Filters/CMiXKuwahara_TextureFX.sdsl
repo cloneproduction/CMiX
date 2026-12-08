@@ -12,7 +12,7 @@ shader CMiXKuwahara_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     compose ComputeFloat Radius;
 
     // The weight of a tap in its sector. 0 Gaussian, 1 Polynomial.
-    [EnumType("CMiX.Shaders.KuwaharaWeight, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.KuwaharaWeight, CMiX.Core")]
     int Weight;
 
     // The weight of a sector is 1 / (1 + s ^ Sharpness), s the standard deviation of its luma in 8 bit steps. 0 to 12.

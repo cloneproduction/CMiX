@@ -51,7 +51,7 @@ shader CMiXMosaic_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXShapeDistanc
     compose ComputeFloat EdgeGlow;
 
     // The value of the cell color that sets the size of the shape.
-    [EnumType("CMiX.Shaders.Read, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.Read, CMiX.Core")]
     int SizeBy;
 
     // 0 gives Shape Size, 1 Shape Size times the value, -1 Shape Size times 1 minus the value.

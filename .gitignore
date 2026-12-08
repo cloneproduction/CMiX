@@ -311,5 +311,4 @@ __pycache__/
 
 *.ini
 .fallout/temp/
-CMiX.Engine/csharp/CMiX.Shaders/lib/
 TestResults/

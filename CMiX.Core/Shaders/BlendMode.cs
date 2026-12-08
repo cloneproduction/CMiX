@@ -3,7 +3,7 @@
 
 namespace CMiX.Shaders;
 
-// The order matches the switch of CMiXBlendModes.sdsl in this package. A test checks it.
+// The order matches the switch of CMiXBlendModes.sdsl. A test checks it.
 public enum BlendMode
 {
     Normal,

@@ -7,7 +7,7 @@ shader CMiXBackgroundSubtraction_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     stage Texture2D Background;
 
     // Tile reads at the position of the input. Composition reads a whole picture once over the composition.
-    [EnumType("CMiX.Shaders.TextureSpace, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.TextureSpace, CMiX.Core")]
     int BackgroundSpace;
 
     // The color distance below which a pixel is background.

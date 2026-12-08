@@ -5,7 +5,7 @@
 shader CMiXNormalMap_TextureFX : CMiXFilterBase, CMiXValueRead
 {
     // The value that gives the height of a pixel. The read is encoded, so the slope is the slope of the level the user sees.
-    [EnumType("CMiX.Shaders.Read, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.Read, CMiX.Core")]
     int Read;
 
     // Multiplies the slope. 0 gives a flat normal, stored as (128, 128, 255).

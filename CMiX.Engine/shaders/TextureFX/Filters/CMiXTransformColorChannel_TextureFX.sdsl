@@ -4,7 +4,7 @@
 shader CMiXTransformColorChannel_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 {
     // The space of the components. RGB moves the channels of the linear color. HSV, HSL and CMYK use the encoded color, Oklab the linear color.
-    [EnumType("CMiX.Shaders.ColorSpace, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.ColorSpace, CMiX.Core")]
     int Space;
 
     // Each matrix moves the read of one component, as the Transform of the base: around the composition center, a unit is

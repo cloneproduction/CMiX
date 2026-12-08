@@ -25,7 +25,7 @@ shader CMiXGradientMesh_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpac
     compose ComputeFloat Seed;
 
     // 0 Perceptual: the lerp on encoded colors. 1 Spectral: the mix of paints, on linear colors.
-    [EnumType("CMiX.Shaders.GradientMeshInterpolation, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.GradientMeshInterpolation, CMiX.Core")]
     int Interpolation = 0;
 
     // The color at the top left.

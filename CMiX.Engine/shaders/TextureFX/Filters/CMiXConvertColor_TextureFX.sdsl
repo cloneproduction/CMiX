@@ -5,10 +5,10 @@ shader CMiXConvertColor_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 {
     // RGB is the color. HSV, HSL and CMYK are the plain components of the encoded color. Oklab is the components of the linear color.
     // The black of CMYK is in the alpha channel. A float output texture keeps the components as they are.
-    [EnumType("CMiX.Shaders.ColorSpace, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.ColorSpace, CMiX.Core")]
     int From;
 
-    [EnumType("CMiX.Shaders.ColorSpace, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.ColorSpace, CMiX.Core")]
     int To;
 
     // Gives the linear color of the input, read as the components of the space From.

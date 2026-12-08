@@ -19,8 +19,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\CMiX.Core\CMiX.Core.csproj" />
-    <ProjectReference Include="..\CMiX.Engine\csharp\CMiX.Shaders\src\CMiX.Shaders.csproj" />
-  </ItemGroup>
+    <ProjectReference Include="..\CMiX.Core\CMiX.Core.csproj" />  </ItemGroup>
 
 </Project>

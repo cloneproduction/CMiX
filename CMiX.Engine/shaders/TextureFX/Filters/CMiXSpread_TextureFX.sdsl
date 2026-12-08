@@ -27,7 +27,7 @@ shader CMiXSpread_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXTurn
     int Seed;
 
     // The mode that blends each copy onto the copies before it. Normal shows the last copy.
-    [EnumType("CMiX.Shaders.BlendMode, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.BlendMode, CMiX.Core")]
     int TapBlend;
 
     // The opacity of the copies from the first to the last. 0 keeps every copy opaque, 1 fades the last copy to 0.

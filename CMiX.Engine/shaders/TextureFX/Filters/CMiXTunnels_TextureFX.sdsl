@@ -4,7 +4,7 @@
 shader CMiXTunnels_TextureFX : CMiXFilterBase, CMiXTurn
 {
     // 0 Square, 1 Cylinder, 2 Fly. The cases of TunnelPosition say what each kind reads.
-    [EnumType("CMiX.Shaders.TunnelKind, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.TunnelKind, CMiX.Core")]
     int Kind = 0;
 
     // The far end of the tunnel in composition heights. 0 is the composition center, and y points up, as the Transform.

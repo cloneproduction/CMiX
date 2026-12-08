@@ -13,9 +13,9 @@ The shaders inherit `AddonShaderUtils`, `BlurUtils`, `NoiseFunctions` and `Spect
 
 The uber shaders have three layers: the enum package, the bases and the mixins.
 
-### The enum package
+### The enums
 
-`CMiX.Engine/csharp/CMiX.Shaders` is a C# project. It holds the enums that the pins show as drop downs. A pin binds one with `[EnumType("CMiX.Shaders.Read, CMiX.Shaders")]` on an `int`. To build it, run `dotnet build src` in that folder. The DLL lands in `lib/net10.0`. A vvvv document references `src\CMiX.Shaders.csproj` as a project dependency.
+`CMiX.Core/Shaders` holds the enums that the pins show as drop downs, in the namespace `CMiX.Shaders`. A pin binds one with `[EnumType("CMiX.Shaders.Read, CMiX.Core")]` on an `int`. A vvvv document gets them with its project dependency on `CMiX.Core.csproj`.
 
 | Enum | What it is for |
 |---|---|
@@ -1637,18 +1637,17 @@ Verification runs in vvvv. Follow section 4 of `docs/tiled-rendering.md`.
 
 ## Uber test patch
 
-This patch compares one uber shader with its old VL.Addons node in vvvv 8.0-0123. The uber files carry the prefix `CMiX` and live in this folder, next to the old copies. Their enums are in the C# project `CMiX.Engine\csharp\CMiX.Shaders`.
+This patch compares one uber shader with its old VL.Addons node in vvvv 8.0-0123. The uber files carry the prefix `CMiX` and live in this folder, next to the old copies. Their enums are in `CMiX.Core\Shaders`.
 
-1. Build the enums: run `dotnet build src` in `CMiX.Engine\csharp\CMiX.Shaders`.
-2. Create the test document in `CMiX.Engine`, next to `CMiX_ENGINE.vl`, so that vvvv finds this `shaders` folder.
-3. Reference `CMiX.Engine\csharp\CMiX.Shaders\src\CMiX.Shaders.csproj` as a project dependency of the document, as the engine does with `CMiX_ENGINEUtils`.
-4. Reference VL.Stride and VL.Addons.Stride.
-5. Connect a 4K picture to the old node and to the uber node.
-6. On the uber node, set `Composition Resolution` to the size of the texture, `Tile Offset` to (0, 0) and `Tile Size` to (1, 1). This is the identity.
-7. Set the pins of the uber node to the values of a preset. Set the old node to the same look.
-8. Show the two outputs side by side. Connect them to a Difference, then to a Max over the frame. The Max is the largest difference.
-9. Measure the frame time of both nodes with a GPU timer of VL.Stride. Search the help browser for Profiler, GPU, Timer and Query. Step 3.6 of the plan records the node that works.
-10. Do the four tile tests of the section Verification:
+1. Create the test document in `CMiX.Engine`, next to `CMiX_ENGINE.vl`, so that vvvv finds this `shaders` folder.
+2. Reference `CMiX.Core\CMiX.Core.csproj` as a project dependency of the document, as the engine does.
+3. Reference VL.Stride and VL.Addons.Stride.
+4. Connect a 4K picture to the old node and to the uber node.
+5. On the uber node, set `Composition Resolution` to the size of the texture, `Tile Offset` to (0, 0) and `Tile Size` to (1, 1). This is the identity.
+6. Set the pins of the uber node to the values of a preset. Set the old node to the same look.
+7. Show the two outputs side by side. Connect them to a Difference, then to a Max over the frame. The Max is the largest difference.
+8. Measure the frame time of both nodes with a GPU timer of VL.Stride. Search the help browser for Profiler, GPU, Timer and Query. Step 3.6 of the plan records the node that works.
+9. Do the four tile tests of the section Verification:
     * The identity: test 2.
     * Two overlapping tiles, subtracted: test 3.
     * The pad at zero: test 4.

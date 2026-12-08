@@ -33,11 +33,11 @@ shader CMiXEmboss_TextureFX : CMiXFilterBase, CMiXValueRead
     stage Texture2D HeightMap;
 
     // Tile reads the same tile as the input. Composition reads a whole picture once over the composition.
-    [EnumType("CMiX.Shaders.TextureSpace, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.TextureSpace, CMiX.Core")]
     int HeightSpace;
 
     // The value of a tap that gives the height, on the encoded color.
-    [EnumType("CMiX.Shaders.Read, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.Read, CMiX.Core")]
     int HeightRead;
 
     // The height of map at an offset in composition texels. space 0 reads the tile, 1 reads the composition.

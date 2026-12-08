@@ -28,7 +28,7 @@ shader CMiXMotion_TextureFX : CMiXFilterBase, CMiXPolarCoords, CMiXColorSpaceMat
     stage Texture2D FlowMap;
 
     // Tile reads the same tile as the input. Composition reads a whole picture once over the composition.
-    [EnumType("CMiX.Shaders.TextureSpace, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.TextureSpace, CMiX.Core")]
     int FlowSpace;
 
     // The map value that gives no flow. An 8 bit map stores 128/255. A float map sets 0.5.

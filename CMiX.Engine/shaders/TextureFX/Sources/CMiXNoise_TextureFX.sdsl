@@ -21,7 +21,7 @@ shader CMiXNoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath, 
     compose ComputeFloat Seed;
 
     // White: one value per composition texel, new at each whole unit of Time, so a frame counter gives new grain each frame. Scale, Offset and Transform do not apply to White.
-    [EnumType("CMiX.Shaders.NoiseKind, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.NoiseKind, CMiX.Core")]
     int Kind = 1;
 
     // Scales the noise around 0.5.

@@ -5,11 +5,11 @@ shader CMiXConvertColorSpace_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 {
     // 0 Decode reads the input as encoded values and gives linear values. 1 Encode gives encoded values.
     // An encoded result needs a float output texture: an sRGB texture encodes it again.
-    [EnumType("CMiX.Shaders.ConvertColorSpaceMode, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.ConvertColorSpaceMode, CMiX.Core")]
     int Mode;
 
     // 0 Gamma uses the pin Gamma. 1 SRgb uses the exact sRGB curve.
-    [EnumType("CMiX.Shaders.TransferCurve, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.TransferCurve, CMiX.Core")]
     int Curve;
 
     // Decode gives pow(c, Gamma), Encode gives pow(c, 1 / Gamma). 1 gives the exact input.

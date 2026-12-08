@@ -20,7 +20,7 @@ shader CMiXUndistortOpenCV_TextureFX : CMiXFilterBase
     compose ComputeFloat2 TangentialCoefficients;
 
     // Where the center of a texel is in the calibration. 0 Integer: at an integer, as OpenCV. 1 Half: at an integer + 0.5.
-    [EnumType("CMiX.Shaders.PixelCenter, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.PixelCenter, CMiX.Core")]
     int PixelCenter;
 
     float4 Core(float2 cuv, float4 src)

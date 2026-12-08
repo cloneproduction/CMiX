@@ -4,7 +4,7 @@
 [WantsMips("Texture0")]
 shader CMiXThreshold_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXBandSelect, CMiXGradientLookup
 {
-    [EnumType("CMiX.Shaders.Read, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.Read, CMiX.Core")]
     int Read;
 
     [Default(0.5f)]

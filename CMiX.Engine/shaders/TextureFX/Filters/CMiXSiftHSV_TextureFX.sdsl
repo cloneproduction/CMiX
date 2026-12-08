@@ -33,13 +33,13 @@ shader CMiXSiftHSV_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     stage Texture2D MatchTexture;
 
     // Tile reads at the position of the input. Composition reads a whole picture once over the composition.
-    [EnumType("CMiX.Shaders.TextureSpace, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.TextureSpace, CMiX.Core")]
     int MatchSpace;
 
     // Replaces the other pixels. The node shows it as Input 3.
     stage Texture2D OtherTexture;
 
-    [EnumType("CMiX.Shaders.TextureSpace, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.TextureSpace, CMiX.Core")]
     int OtherSpace;
 
     // 0 keeps the matching pixels, 1 replaces them.

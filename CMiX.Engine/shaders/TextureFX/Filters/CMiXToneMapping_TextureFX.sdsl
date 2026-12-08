@@ -6,7 +6,7 @@ shader CMiXToneMapping_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXToneM
     // The curve runs on the luminance of the linear color. The color keeps its hue: it is scaled by the ratio of the two luminances.
     // The result is a display value, kept linear, so the next filter and the sRGB write stay correct.
     // Amount 0 gives the exact input. The presets set Amount 1.
-    [EnumType("CMiX.Shaders.ToneMappingCurve, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.ToneMappingCurve, CMiX.Core")]
     int Curve;
 
     // In stops, on linear values.

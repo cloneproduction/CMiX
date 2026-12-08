@@ -50,7 +50,7 @@ and they win over the first rule of Answers.
   what the code does. No narrative, no history, no comment on obvious code.
 - Documentation goes into docs/DEVELOPMENT.md. README.md stays short. The other documentation files are
   `ARCHITECTURE.md`, `CMiX.Core.Tests/README-redis.md` (the Redis tests), `CMiX.Engine/shaders/TextureFX/README.md`
-  (the shader library), `CMiX.Engine/csharp/CMiX.Shaders/README.md` (the enums of the shader pins) and
+  (the shader library), `CMiX.Core/Shaders/README.md` (the enums of the shader pins) and
   `docs/tiled-rendering.md` (tiled rendering).
 
 ## Plans and execution
@@ -97,7 +97,8 @@ and they win over the first rule of Answers.
   Project data stays in the project.
 - Wire data uses MessagePack through VL.Serialization.MessagePack. Project
   files and hashes use System.Text.Json with ProjectSerializer.Options.
-- Namespaces follow the folder. The views of CMiX.Studio.Avalonia keep the one namespace
+- Namespaces follow the folder. The enums in `CMiX.Core/Shaders` keep the namespace `CMiX.Shaders`:
+  the VL patches and the `EnumType` of the shader files name it. The views of CMiX.Studio.Avalonia keep the one namespace
   CMiX.Studio.Avalonia.Views for the view locator (see docs/DEVELOPMENT.md).
   A support control that is not the view of a model is in a child namespace that
   `ViewModelToViewTemplate.ExcludedNamespaces` names: `Areas`, `Controls`, `Dialogs`, `Lists`, `Menus`, `Modulation`, `Panels`, `Settings`, `Windows`.

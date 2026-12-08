@@ -6,10 +6,10 @@ shader CMiXSetAlpha_TextureFX : CMiXFilterBase, CMiXValueRead
     stage Texture2D AlphaFrom;
 
     // Tile reads at the position of the input. Composition reads a whole picture once over the composition.
-    [EnumType("CMiX.Shaders.TextureSpace, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.TextureSpace, CMiX.Core")]
     int AlphaFromSpace;
 
-    [EnumType("CMiX.Shaders.Read, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.Read, CMiX.Core")]
     int Read = 15;
 
     [Default(0.0f)]
@@ -19,7 +19,7 @@ shader CMiXSetAlpha_TextureFX : CMiXFilterBase, CMiXValueRead
     [Default(1.0f)]
     compose ComputeFloat Opacity;
 
-    [EnumType("CMiX.Shaders.AlphaBlend, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.AlphaBlend, CMiX.Core")]
     int AlphaBlend;
 
     // -1 un-premultiplies the color by the alpha, 0 keeps the color straight, 1 premultiplies it.

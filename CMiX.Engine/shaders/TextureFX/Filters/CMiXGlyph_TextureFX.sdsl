@@ -13,7 +13,7 @@ shader CMiXGlyph_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXValueRead
     compose ComputeFloat Size;
 
     // The value of the cell color that selects the glyph.
-    [EnumType("CMiX.Shaders.Read, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.Read, CMiX.Core")]
     int Read;
 
     // The power on the read value before it selects the glyph. Above 1 gives more dark glyphs.

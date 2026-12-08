@@ -13,7 +13,7 @@ shader CMiXAnaglyph_TextureFX : CMiXFilterBase, CMiXValueRead
     compose ComputeFloat Neutral;
 
     // The value of the input that gives the depth. It is a level, so it reads the encoded color.
-    [EnumType("CMiX.Shaders.Read, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.Read, CMiX.Core")]
     int DepthRead;
 
     // The mip level of the depth read. A higher level gives a smoother depth.

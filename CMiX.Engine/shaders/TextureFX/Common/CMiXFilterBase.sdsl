@@ -7,10 +7,10 @@ shader CMiXFilterBase : TextureFX, CMiXBlendModes, CMiXCompositionSpace, Texture
     // The identity. A rotation or a scale is single machine.
     float4x4 Transform = float4x4(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
 
-    [EnumType("CMiX.Shaders.SampleMode, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.SampleMode, CMiX.Core")]
     int SampleMode = 1;
 
-    [EnumType("CMiX.Shaders.BlendMode, CMiX.Shaders")]
+    [EnumType("CMiX.Shaders.BlendMode, CMiX.Core")]
     int BlendMode;
 
     bool ComputeAlpha = true;
