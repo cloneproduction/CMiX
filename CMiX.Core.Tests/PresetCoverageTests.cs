@@ -26,7 +26,7 @@ namespace CMiX.Core.Tests
         // The Blend section is the Blend stage of every filter: BlendModel is not a filter.
         private static readonly HashSet<string> SkippedSections = new() { "Blend" };
 
-        // The README rows with no factory preset, each with its finding in docs/plans/preset-coverage.md.
+        // The README rows with no factory preset. The reason of each group is in the comment above it.
         // The test fails when a row here is no longer a miss: remove it then.
         private static readonly HashSet<string> Expected = new()
         {
