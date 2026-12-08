@@ -84,19 +84,19 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheAmbientOcclusionOfALayer_HasNoIconAndTheSummaryOnOrOff()
+        public void Show_TheAmbientOcclusionOfALayer_HasNoIconAndNoSummary()
         {
             var (layer, view) = ShowLayer();
             Show(view);
             var group = view.GetVisualDescendants().OfType<Views.AmbientOcclusion>().Single().GetVisualDescendants().OfType<ExpanderIndented>().First();
-            Assert.Equal("Off", group.Summary);
+            Assert.Null(group.Summary);
 
             layer.AmbientOcclusion.IsEnabled.Value = true;
             Dispatcher.UIThread.RunJobs();
 
             Assert.Null(group.IconKey);
             Assert.Null(group.IconBrush);
-            Assert.Equal("On", group.Summary);
+            Assert.Null(group.Summary);
         }
 
         [AvaloniaFact]
