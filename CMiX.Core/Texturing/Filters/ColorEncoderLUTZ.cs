@@ -32,16 +32,6 @@ namespace CMiX.Core.Texturing.Filters
         public PrefabManager LutSelector { get; set; }
         public override IEnumerable<PrefabManager> TextureSelectors => new[] { LutSelector };
 
-        public override Guid CompositionID
-        {
-            get => base.CompositionID;
-            set
-            {
-                base.CompositionID = value;
-                LutSelector.CompositionID = value;
-            }
-        }
-
         public ModulatableValue<float> Size => Bindables[0];
 
         public override IControlModel ToModel()
@@ -62,13 +52,6 @@ namespace CMiX.Core.Texturing.Filters
             Size.FromModel(m.Size);
 
             LutSelector.LoadFrom(m.LutSelector);
-        }
-
-        // The selector holds the table that this filter reads, so Dispose releases it.
-        public override void Dispose()
-        {
-            base.Dispose();
-            LutSelector.Dispose();
         }
     }
 }

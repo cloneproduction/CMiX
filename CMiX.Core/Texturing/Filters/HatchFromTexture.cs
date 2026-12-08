@@ -36,16 +36,6 @@ namespace CMiX.Core.Texturing.Filters
         public PrefabManager HatchSelector { get; set; }
         public override IEnumerable<PrefabManager> TextureSelectors => new[] { HatchSelector };
 
-        public override Guid CompositionID
-        {
-            get => base.CompositionID;
-            set
-            {
-                base.CompositionID = value;
-                HatchSelector.CompositionID = value;
-            }
-        }
-
         public GenericValue<string> Color { get; set; }
         public ModulatableValue<float> Brightness => Bindables[0];
         public ModulatableValue<float> Size => Bindables[1];
@@ -75,13 +65,6 @@ namespace CMiX.Core.Texturing.Filters
             Amount.FromModel(m.Amount);
 
             HatchSelector.LoadFrom(m.HatchSelector);
-        }
-
-        // The selector holds the hatch that this filter draws with, so Dispose releases it.
-        public override void Dispose()
-        {
-            base.Dispose();
-            HatchSelector.Dispose();
         }
     }
 }

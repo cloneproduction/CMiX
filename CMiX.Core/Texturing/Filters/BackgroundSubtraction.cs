@@ -36,16 +36,6 @@ namespace CMiX.Core.Texturing.Filters
         public PrefabManager BackgroundSelector { get; set; }
         public override IEnumerable<PrefabManager> TextureSelectors => new[] { BackgroundSelector };
 
-        public override Guid CompositionID
-        {
-            get => base.CompositionID;
-            set
-            {
-                base.CompositionID = value;
-                BackgroundSelector.CompositionID = value;
-            }
-        }
-
         public GenericValue<TextureSpace> BackgroundSpace { get; set; }
         public ModulatableValue<float> Threshold => Bindables[0];
         public ModulatableValue<float> Softness => Bindables[1];
@@ -75,13 +65,6 @@ namespace CMiX.Core.Texturing.Filters
             Invert.FromModel(m.Invert);
 
             BackgroundSelector.LoadFrom(m.BackgroundSelector);
-        }
-
-        // The selector holds the background that this filter compares with, so Dispose releases it.
-        public override void Dispose()
-        {
-            base.Dispose();
-            BackgroundSelector.Dispose();
         }
     }
 }

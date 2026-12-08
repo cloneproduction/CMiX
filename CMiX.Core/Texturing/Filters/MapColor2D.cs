@@ -38,16 +38,6 @@ namespace CMiX.Core.Texturing.Filters
         public PrefabManager MapTextureSelector { get; set; }
         public override IEnumerable<PrefabManager> TextureSelectors => new[] { MapTextureSelector };
 
-        public override Guid CompositionID
-        {
-            get => base.CompositionID;
-            set
-            {
-                base.CompositionID = value;
-                MapTextureSelector.CompositionID = value;
-            }
-        }
-
         public GenericValue<MapColor2DMode> Mode { get; set; }
         public ModulatableVector2 Start { get; }
         public ModulatableVector2 End { get; }
@@ -77,13 +67,6 @@ namespace CMiX.Core.Texturing.Filters
             Soften.FromModel(m.Soften);
 
             MapTextureSelector.LoadFrom(m.MapTextureSelector);
-        }
-
-        // The selector holds the map that this filter reads, so Dispose releases it.
-        public override void Dispose()
-        {
-            base.Dispose();
-            MapTextureSelector.Dispose();
         }
     }
 }

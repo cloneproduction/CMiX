@@ -36,16 +36,6 @@ namespace CMiX.Core.Texturing.Filters
         public PrefabManager NoiseMapSelector { get; set; }
         public override IEnumerable<PrefabManager> TextureSelectors => new[] { NoiseMapSelector };
 
-        public override Guid CompositionID
-        {
-            get => base.CompositionID;
-            set
-            {
-                base.CompositionID = value;
-                NoiseMapSelector.CompositionID = value;
-            }
-        }
-
         public ModulatableVector2 Radius { get; }
         public GenericValue<int> Seed { get; set; }
         public ModulatableValue<float> Frequency => Bindables[0];
@@ -72,13 +62,6 @@ namespace CMiX.Core.Texturing.Filters
             Frequency.FromModel(m.Frequency);
 
             NoiseMapSelector.LoadFrom(m.NoiseMapSelector);
-        }
-
-        // The selector holds the noise map that this filter reads, so Dispose releases it.
-        public override void Dispose()
-        {
-            base.Dispose();
-            NoiseMapSelector.Dispose();
         }
     }
 }

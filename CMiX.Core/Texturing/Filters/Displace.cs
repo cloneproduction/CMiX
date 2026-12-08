@@ -42,15 +42,6 @@ namespace CMiX.Core.Texturing.Filters
         public PrefabManager TextureSelector { get; set; }
         public override IEnumerable<PrefabManager> TextureSelectors => new[] { TextureSelector };
 
-        public override Guid CompositionID
-        {
-            get => base.CompositionID;
-            set
-            {
-                base.CompositionID = value;
-                TextureSelector.CompositionID = value;
-            }
-        }
         public GenericValue<TextureSpace> MapSpace { get; set; }
         public GenericValue<Read> MapRead { get; set; }
         public GenericValue<DisplaceMode> Mode { get; set; }
@@ -95,13 +86,6 @@ namespace CMiX.Core.Texturing.Filters
             Chromatic.FromModel(m.Chromatic);
 
             TextureSelector.LoadFrom(m.TextureSelector);
-        }
-
-        // The selector holds the texture that this filter displaces with, so Dispose releases it.
-        public override void Dispose()
-        {
-            base.Dispose();
-            TextureSelector.Dispose();
         }
     }
 }

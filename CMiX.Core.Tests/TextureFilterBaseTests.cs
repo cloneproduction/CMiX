@@ -5,6 +5,7 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing.Sources;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Core.Tests.Support;
@@ -19,6 +20,9 @@ namespace CMiX.Core.Tests
                 .Where(t => t.IsClass && !t.IsAbstract && typeof(TextureFilterBase).IsAssignableFrom(t))
                 .OrderBy(t => t.Name, StringComparer.Ordinal)
                 .Select(t => new object[] { t });
+
+        public static IEnumerable<object[]> FilterTypesWithSelectors() =>
+            FilterTypes().Where(row => Create((Type)row[0]).TextureSelectors.Any());
 
         private static TextureFilterBase Create(Type type) =>
             (TextureFilterBase)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(type);
@@ -40,6 +44,45 @@ namespace CMiX.Core.Tests
             Assert.True(types.Count >= 21, $"Only {types.Count} filter types were found.");
             Assert.Contains(typeof(Blur), types);
             Assert.Contains(typeof(SetAlpha), types);
+        }
+
+        [Fact]
+        public void FilterTypesWithSelectors_OfTheCoreAssembly_HoldEveryFilterWithASelector()
+        {
+            var types = FilterTypesWithSelectors().Select(row => (Type)row[0]).ToList();
+
+            Assert.Equal(12, types.Count);
+            Assert.Contains(typeof(SetAlpha), types);
+            Assert.Contains(typeof(SiftHSV), types);
+        }
+
+        [Theory]
+        [MemberData(nameof(FilterTypesWithSelectors))]
+        public void CompositionID_OfAFilterWithSelectors_ReachesEverySelector(Type type)
+        {
+            var filter = Create(type);
+            var compositionID = Guid.NewGuid();
+
+            filter.CompositionID = compositionID;
+
+            Assert.All(filter.TextureSelectors, selector => Assert.Equal(compositionID, selector.CompositionID));
+        }
+
+        [Theory]
+        [MemberData(nameof(FilterTypesWithSelectors))]
+        public void Dispose_OfAFilterWithSelectors_EmptiesEverySelector(Type type)
+        {
+            var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+            var filter = (TextureFilterBase)factory.Create(type);
+            foreach (var selector in filter.TextureSelectors)
+            {
+                selector.AddExistingItem(factory.Create(typeof(Gradient)));
+                Assert.Single(selector.ManagerData.Items);
+            }
+
+            filter.Dispose();
+
+            Assert.All(filter.TextureSelectors, selector => Assert.Empty(selector.ManagerData.Items));
         }
 
         [Theory]

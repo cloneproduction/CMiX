@@ -52,17 +52,6 @@ namespace CMiX.Core.Texturing.Filters
         public PrefabManager OtherTextureSelector { get; set; }
         public override IEnumerable<PrefabManager> TextureSelectors => new[] { MatchTextureSelector, OtherTextureSelector };
 
-        public override Guid CompositionID
-        {
-            get => base.CompositionID;
-            set
-            {
-                base.CompositionID = value;
-                MatchTextureSelector.CompositionID = value;
-                OtherTextureSelector.CompositionID = value;
-            }
-        }
-
         public GenericValue<string> KeyColor { get; set; }
         public GenericValue<string> MatchColor { get; set; }
         public GenericValue<string> OtherColor { get; set; }
@@ -115,14 +104,6 @@ namespace CMiX.Core.Texturing.Filters
 
             MatchTextureSelector.LoadFrom(m.MatchTextureSelector);
             OtherTextureSelector.LoadFrom(m.OtherTextureSelector);
-        }
-
-        // The selectors hold the textures that this filter replaces with, so Dispose releases them.
-        public override void Dispose()
-        {
-            base.Dispose();
-            MatchTextureSelector.Dispose();
-            OtherTextureSelector.Dispose();
         }
     }
 }

@@ -43,16 +43,6 @@ namespace CMiX.Core.Texturing.Filters
         public PrefabManager HeightMapSelector { get; set; }
         public override IEnumerable<PrefabManager> TextureSelectors => new[] { HeightMapSelector };
 
-        public override Guid CompositionID
-        {
-            get => base.CompositionID;
-            set
-            {
-                base.CompositionID = value;
-                HeightMapSelector.CompositionID = value;
-            }
-        }
-
         public GenericValue<TextureSpace> HeightSpace { get; set; }
         public GenericValue<Read> HeightRead { get; set; }
         public ModulatableValue<float> Amount => Bindables[0];
@@ -97,13 +87,6 @@ namespace CMiX.Core.Texturing.Filters
             Sharpness.FromModel(m.Sharpness);
 
             HeightMapSelector.LoadFrom(m.HeightMapSelector);
-        }
-
-        // The selector holds the height map that this filter reads, so Dispose releases it.
-        public override void Dispose()
-        {
-            base.Dispose();
-            HeightMapSelector.Dispose();
         }
     }
 }

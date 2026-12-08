@@ -26,18 +26,25 @@ namespace CMiX.Core.Texturing.Filters
             Modulators = modulators;
         }
 
-        public virtual void Dispose() => Modulators.Dispose();
+        public virtual void Dispose()
+        {
+            Modulators.Dispose();
+            foreach (var selector in TextureSelectors)
+                selector.Dispose();
+        }
 
         public Guid ID { get; set; } = Guid.NewGuid();
 
         private Guid _compositionID;
-        public virtual Guid CompositionID
+        public Guid CompositionID
         {
             get => _compositionID;
             set
             {
                 _compositionID = value;
                 ModulatorManager.CompositionID = value;
+                foreach (var selector in TextureSelectors)
+                    selector.CompositionID = value;
             }
         }
 

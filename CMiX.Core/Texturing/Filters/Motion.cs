@@ -53,16 +53,6 @@ namespace CMiX.Core.Texturing.Filters
         public PrefabManager FlowMapSelector { get; set; }
         public override IEnumerable<PrefabManager> TextureSelectors => new[] { FlowMapSelector };
 
-        public override Guid CompositionID
-        {
-            get => base.CompositionID;
-            set
-            {
-                base.CompositionID = value;
-                FlowMapSelector.CompositionID = value;
-            }
-        }
-
         public GenericValue<TextureSpace> FlowSpace { get; set; }
         public ModulatableValue<float> FlowNeutral => Bindables[5];
         public ModulatableVector2 Center { get; }
@@ -117,13 +107,6 @@ namespace CMiX.Core.Texturing.Filters
             Softness.FromModel(m.Softness);
 
             FlowMapSelector.LoadFrom(m.FlowMapSelector);
-        }
-
-        // The selector holds the flow map that this filter reads, so Dispose releases it.
-        public override void Dispose()
-        {
-            base.Dispose();
-            FlowMapSelector.Dispose();
         }
     }
 }

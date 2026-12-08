@@ -41,15 +41,6 @@ namespace CMiX.Core.Texturing.Filters
         public PrefabManager TextureSelector { get; set; }
         public override IEnumerable<PrefabManager> TextureSelectors => new[] { TextureSelector };
 
-        public override Guid CompositionID
-        {
-            get => base.CompositionID;
-            set
-            {
-                base.CompositionID = value;
-                TextureSelector.CompositionID = value;
-            }
-        }
         public GenericValue<TextureSpace> AlphaFromSpace { get; set; }
         public GenericValue<Read> Read { get; set; }
         public ModulatableValue<float> Invert => Bindables[0];
@@ -88,13 +79,6 @@ namespace CMiX.Core.Texturing.Filters
             Premultiply.FromModel(m.Premultiply);
 
             TextureSelector.LoadFrom(m.TextureSelector);
-        }
-
-        // The selector holds the texture that this filter reads the alpha from, so Dispose releases it.
-        public override void Dispose()
-        {
-            base.Dispose();
-            TextureSelector.Dispose();
         }
     }
 }
