@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add Filter panel</title>
+<!-- Mockup: the Add Filter popup. Before: the flat list of today. After: the Add panel of the tree with one row per category
+     of VL.Addons, a row opens its filters beside it. It links the kit and copies nothing. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../tokens.js"></script>
+<script src="../icons.js"></script>
+<script src="../cmix.js"></script>
+<style>
+    body { margin: 0; padding: 24px; background: var(--Grey100Brush); font-size: 12px; }
+    h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--ActiveText); }
+    main { display: flex; gap: 120px; align-items: flex-start; }
+    .AddPanel { position: relative; --Kind: var(--CategoryFilterBrush); }
+    .beside .TextBoxSearch { display: none; }
+    .row > .name { flex: 1; }
+    .scroll > .PART_Rows { max-height: 300px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 85%, transparent); }
+    .beside { position: absolute; left: calc(100% + 2px); top: 74px; }
+</style>
+</head>
+<body class="cmix">
+<main>
+<section>
+<h2>Before</h2>
+<div class="PopupCard rows AddPanel">
+    <div class="title">Add Filter</div>
+    <div class="ListGroupedSearch scroll">
+<div class="row"><span class="kind"></span><span>Ascii</span></div>
+<div class="row"><span class="kind"></span><span>Blend</span></div>
+<div class="row"><span class="kind"></span><span>Blur</span></div>
+<div class="row"><span class="kind"></span><span>CartesianToPolar</span></div>
+<div class="row"><span class="kind"></span><span>ColorGrading</span></div>
+<div class="row"><span class="kind"></span><span>Displace</span></div>
+<div class="row"><span class="kind"></span><span>Dither</span></div>
+<div class="row"><span class="kind"></span><span>Echo</span></div>
+<div class="row"><span class="kind"></span><span>Edge</span></div>
+<div class="row"><span class="kind"></span><span>Feedback</span></div>
+<div class="row"><span class="kind"></span><span>GradientMap</span></div>
+<div class="row"><span class="kind"></span><span>HSCB</span></div>
+<div class="row"><span class="kind"></span><span>Halftone</span></div>
+<div class="row"><span class="kind"></span><span>Invert</span></div>
+<div class="row"><span class="kind"></span><span>Kaleidoscope</span></div>
+<div class="row"><span class="kind"></span><span>Kuwahara</span></div>
+<div class="row"><span class="kind"></span><span>LEDPanel</span></div>
+<div class="row"><span class="kind"></span><span>Lens</span></div>
+<div class="row"><span class="kind"></span><span>Mosaic</span></div>
+<div class="row"><span class="kind"></span><span>Pixelate</span></div>
+<div class="row"><span class="kind"></span><span>PolarToCartesian</span></div>
+<div class="row"><span class="kind"></span><span>Pulse</span></div>
+<div class="row"><span class="kind"></span><span>SetAlpha</span></div>
+<div class="row"><span class="kind"></span><span>Shadow</span></div>
+<div class="row"><span class="kind"></span><span>ShiftRGB</span></div>
+<div class="row"><span class="kind"></span><span>Threshold</span></div>
+<div class="row"><span class="kind"></span><span>TransformTexture</span></div>
+<div class="row"><span class="kind"></span><span>TriColor</span></div>
+<div class="row"><span class="kind"></span><span>Wave</span></div>
+    </div>
+</div>
+</section>
+<section>
+<h2>After</h2>
+<div class="PopupCard rows AddPanel">
+    <div class="title">Add Filter</div>
+    <div class="ListGroupedSearch">
+<div class="row highlighted"><span class="kind"></span><span class="name">Color</span><i class="Chevron"></i></div>
+<div class="row"><span class="kind"></span><span class="name">Blur</span><i class="Chevron"></i></div>
+<div class="row"><span class="kind"></span><span class="name">Distortion</span><i class="Chevron"></i></div>
+<div class="row"><span class="kind"></span><span class="name">Stylize</span><i class="Chevron"></i></div>
+<div class="row"><span class="kind"></span><span class="name">Rendering</span><i class="Chevron"></i></div>
+<div class="row"><span class="kind"></span><span class="name">Blend</span><i class="Chevron"></i></div>
+    </div>
+    <div class="PopupCard rows AddPanel beside">
+        <div class="ListGroupedSearch">
+<div class="row"><span class="kind"></span><span>ColorGrading</span></div>
+<div class="row"><span class="kind"></span><span>HSCB</span></div>
+<div class="row"><span class="kind"></span><span>Invert</span></div>
+<div class="row"><span class="kind"></span><span>Threshold</span></div>
+<div class="row"><span class="kind"></span><span>Pulse</span></div>
+<div class="row"><span class="kind"></span><span>GradientMap</span></div>
+<div class="row"><span class="kind"></span><span>TriColor</span></div>
+<div class="row"><span class="kind"></span><span>SetAlpha</span></div>
+<div class="row"><span class="kind"></span><span>Keying</span></div>
+<div class="row"><span class="kind"></span><span>Dither</span></div>
+<div class="row"><span class="kind"></span><span>ColorMatrix</span></div>
+<div class="row"><span class="kind"></span><span>ConvertColor</span></div>
+<div class="row"><span class="kind"></span><span>ConvertColorSpace</span></div>
+<div class="row"><span class="kind"></span><span>ToneMapping</span></div>
+<div class="row"><span class="kind"></span><span>ToneMappingChannel</span></div>
+<div class="row"><span class="kind"></span><span>ToneMappingDrago</span></div>
+<div class="row"><span class="kind"></span><span>ToneMappingFilmicU2</span></div>
+<div class="row"><span class="kind"></span><span>PhotoFilm</span></div>
+<div class="row"><span class="kind"></span><span>SiftHSV</span></div>
+<div class="row"><span class="kind"></span><span>ColorWaveShaper</span></div>
+<div class="row"><span class="kind"></span><span>Lomograph</span></div>
+<div class="row"><span class="kind"></span><span>MapColor2D</span></div>
+<div class="row"><span class="kind"></span><span>TransformColorChannel</span></div>
+<div class="row"><span class="kind"></span><span>Anaglyph</span></div>
+        </div>
+    </div>
+</div>
+</section>
+</main>
+</body>
+</html>

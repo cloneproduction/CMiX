@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preset row</title>
+<!-- Mockup: the preset selector of a filter card. Before: a blue dot marks a change, Save preset and Remove preset are entries of the list.
+     After, as the preset popover of Blender: one list with no group headers, a - on each user preset only (a factory preset is
+     read-only), and the name field with a + at the end. The + refuses the name of a factory preset. An asterisk after the name marks a change. The switch marks the pins as changed. It links the kit and copies nothing. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../tokens.js"></script>
+<script src="../icons.js"></script>
+<script src="../cmix.js"></script>
+<style>
+    body { margin: 0; padding: 24px; background: var(--Grey100Brush); font-size: 12px; }
+    h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--ActiveText); }
+    .switches { display: flex; gap: 16px; color: var(--Text); margin-bottom: 16px; }
+    .switches label { display: flex; gap: 4px; align-items: center; }
+    main { display: flex; gap: 40px; align-items: flex-start; flex-wrap: wrap; }
+    .frame { width: 320px; background: var(--Grey100); border: 1px solid var(--Grey200); padding: 8px; }
+
+    .preset { position: relative; }
+    .preset > .head { display: flex; align-items: center; height: var(--ControlHeightMD); padding: 0 8px; gap: var(--SpacingSM);
+                      background: var(--AccentBrush); border-radius: var(--CornerRadiusTop); color: var(--ActiveText); cursor: pointer; }
+    .preset > .head > .name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
+    .preset > .head > .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--AccentPrimary); box-shadow: 0 0 0 1px var(--Grey100); display: none; }
+    .preset > .head > .Chevron { transform: rotate(180deg); }
+    .modified .preset > .head > .dot { display: block; }
+    .preset .star { display: none; }
+    .modified .preset .star { display: inline; }
+
+    .preset > .DropdownFrame { margin-top: 2px; }
+    .list { display: flex; flex-direction: column; gap: var(--SpacingItem); }
+    .list .ComboBoxItem { justify-content: space-between; cursor: pointer; }
+    .list .ComboBoxItem .ButtonIcon { width: var(--ControlHeightXS); height: var(--ControlHeightXS); visibility: hidden; }
+    .list .ComboBoxItem:hover .ButtonIcon { visibility: visible; }
+    .list .header { height: var(--ControlHeightMD); display: flex; align-items: center; padding: var(--PaddingControl); color: var(--Grey900Brush); }
+    .list .rule { height: 1px; background: var(--Grey300); margin: 2px 0; }
+    .list .add { display: flex; gap: 1px; margin-top: 2px; }
+    .list .add > .TextBox { flex: 1; min-width: 0; height: var(--ControlHeightMD); box-sizing: border-box; }
+    .list .add > .ButtonIcon { width: var(--ControlHeightMD); height: var(--ControlHeightMD); }
+
+    .pins { display: flex; flex-direction: column; gap: 1px; margin-top: 8px; }
+</style>
+</head>
+<body class="cmix">
+<div class="switches">
+  <label><input type="checkbox" id="changed" checked> Changed</label>
+</div>
+<main id="main" class="modified">
+  <section>
+    <h2>Before</h2>
+    <div class="frame">
+      <div class="PanelItem" data-title="Mosaic" data-icon-key="Filter">
+        <div class="preset">
+          <div class="head"><span class="name" data-name>Halftone</span><span class="dot"></span><i class="Chevron"></i></div>
+          <div class="DropdownFrame"><div class="list" data-before></div></div>
+        </div>
+        <div class="pins" data-pins></div>
+      </div>
+    </div>
+  </section>
+  <section>
+    <h2>After</h2>
+    <div class="frame">
+      <div class="PanelItem" data-title="Mosaic" data-icon-key="Filter">
+        <div class="preset">
+          <div class="head"><span class="name"><span data-name>Halftone</span><span class="star">*</span></span><i class="Chevron"></i></div>
+          <div class="DropdownFrame"><div class="list" data-after></div></div>
+        </div>
+        <div class="pins" data-pins></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+    var factory = ['Tiles', 'Dots', 'Halftone', 'Hexagonize', 'Crochet'];
+    var user = ['Club Night', 'Stage Left'];
+    var current = 'Halftone';
+
+    function item(name, extra) { return '<div class="ComboBoxItem' + (name === current ? ' selected' : '') + '" data-pick="' + name + '"><span>' + name + '</span>' + (extra || '') + '</div>'; }
+    function before() {
+        return '<div class="header">Factory</div>' + factory.map(function (n) { return item(n); }).join('')
+            + '<div class="header">User</div>' + user.map(function (n) { return item(n); }).join('')
+            + '<div class="rule"></div><div class="ComboBoxItem">Save preset</div><div class="ComboBoxItem">Remove preset</div>';
+    }
+    function after() {
+        return factory.map(function (n) { return item(n); }).join('')
+            + user.map(function (n) { return item(n, '<button class="ButtonIcon quiet" data-icon-key="Remove" data-remove="' + n + '"></button>'); }).join('')
+            + '<div class="add"><input class="TextBox" data-new value="New Preset"><button class="ButtonIcon filled" data-icon-key="Add" data-add></button></div>';
+    }
+    var pins = '<div class="SliderCMiX" data-caption="Cell Width" data-value="8"></div>'
+        + '<div class="SliderCMiX" data-caption="Roundness" data-value="1"></div>'
+        + '<div class="SliderCMiX" data-caption="Shape Size" data-value="1.3"></div>';
+
+    function render() {
+        document.querySelector('[data-before]').innerHTML = before();
+        document.querySelector('[data-after]').innerHTML = after();
+        document.querySelectorAll('[data-name]').forEach(function (n) { n.textContent = current; });
+        var changed = document.getElementById('changed').checked;
+        document.getElementById('main').classList.toggle('modified', changed);
+        CMiX.apply(document.getElementById('main'));
+        document.querySelectorAll('[data-pick]').forEach(function (p) {
+            p.addEventListener('click', function (e) {
+                if (e.target.closest('.ButtonIcon')) return;
+                current = p.getAttribute('data-pick');
+                document.getElementById('changed').checked = false;
+                render();
+            });
+        });
+        document.querySelectorAll('[data-remove]').forEach(function (b) {
+            b.addEventListener('click', function () { user = user.filter(function (n) { return n !== b.getAttribute('data-remove'); }); render(); });
+        });
+        document.querySelector('[data-add]').addEventListener('click', function () {
+            var name = document.querySelector('[data-new]').value.trim();
+            if (!name || factory.indexOf(name) >= 0) return;
+            if (user.indexOf(name) < 0) user.push(name);
+            current = name;
+            document.getElementById('changed').checked = false;
+            render();
+        });
+    }
+    document.querySelectorAll('[data-pins]').forEach(function (p) { p.innerHTML = pins; });
+    document.getElementById('changed').addEventListener('change', render);
+    render();
+</script>
+</body>
+</html>
