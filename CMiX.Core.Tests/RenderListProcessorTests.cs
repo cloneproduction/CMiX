@@ -325,146 +325,22 @@ namespace CMiX.Core.Tests
             Assert.Contains(source.ID, processor.GetTextureSourceIds(composition.ID));
         }
 
-        [Fact]
-        public void GetTextureSourceIds_ASourceInADisplaceFilter_IsListed()
+        [Theory]
+        [MemberData(nameof(TextureFilterBaseTests.FilterTypesWithSelectors), MemberType = typeof(TextureFilterBaseTests))]
+        public void GetTextureSourceIds_ASourceInAFilterSelector_IsListed(Type filterType)
         {
             var (processor, project) = Create();
             var composition = AddComposition(project, 1);
             var layer = (Layer)Layers(composition)[0];
-            layer.TextureModifierManager.AddItem(typeof(Displace));
-            var displace = (Displace)layer.TextureModifierManager.SelectedItem;
+            layer.TextureModifierManager.AddItem(filterType);
+            var filter = (TextureFilterBase)layer.TextureModifierManager.SelectedItem;
 
-            var source = AddSourceTo(displace.TextureSelector);
+            foreach (var selector in filter.TextureSelectors)
+            {
+                var source = AddSourceTo(selector);
 
-            Assert.Contains(source.ID, processor.GetTextureSourceIds(composition.ID));
-        }
-
-        [Fact]
-        public void GetTextureSourceIds_ASourceInASiftHSVFilter_IsListed()
-        {
-            var (processor, project) = Create();
-            var composition = AddComposition(project, 1);
-            var layer = (Layer)Layers(composition)[0];
-            layer.TextureModifierManager.AddItem(typeof(SiftHSV));
-            var siftHSV = (SiftHSV)layer.TextureModifierManager.SelectedItem;
-
-            var match = AddSourceTo(siftHSV.MatchTextureSelector);
-            var other = AddSourceTo(siftHSV.OtherTextureSelector);
-
-            Assert.Contains(match.ID, processor.GetTextureSourceIds(composition.ID));
-            Assert.Contains(other.ID, processor.GetTextureSourceIds(composition.ID));
-        }
-
-        [Fact]
-        public void GetTextureSourceIds_ASourceInAMapColor2DFilter_IsListed()
-        {
-            var (processor, project) = Create();
-            var composition = AddComposition(project, 1);
-            var layer = (Layer)Layers(composition)[0];
-            layer.TextureModifierManager.AddItem(typeof(MapColor2D));
-            var mapColor2D = (MapColor2D)layer.TextureModifierManager.SelectedItem;
-
-            var map = AddSourceTo(mapColor2D.MapTextureSelector);
-
-            Assert.Contains(map.ID, processor.GetTextureSourceIds(composition.ID));
-        }
-
-        [Fact]
-        public void GetTextureSourceIds_ASourceInAColorEncoderLUTZFilter_IsListed()
-        {
-            var (processor, project) = Create();
-            var composition = AddComposition(project, 1);
-            var layer = (Layer)Layers(composition)[0];
-            layer.TextureModifierManager.AddItem(typeof(ColorEncoderLUTZ));
-            var colorEncoderLUTZ = (ColorEncoderLUTZ)layer.TextureModifierManager.SelectedItem;
-
-            var lut = AddSourceTo(colorEncoderLUTZ.LutSelector);
-
-            Assert.Contains(lut.ID, processor.GetTextureSourceIds(composition.ID));
-        }
-
-        [Fact]
-        public void GetTextureSourceIds_ASourceInABackgroundSubtractionFilter_IsListed()
-        {
-            var (processor, project) = Create();
-            var composition = AddComposition(project, 1);
-            var layer = (Layer)Layers(composition)[0];
-            layer.TextureModifierManager.AddItem(typeof(BackgroundSubtraction));
-            var backgroundSubtraction = (BackgroundSubtraction)layer.TextureModifierManager.SelectedItem;
-
-            var background = AddSourceTo(backgroundSubtraction.BackgroundSelector);
-
-            Assert.Contains(background.ID, processor.GetTextureSourceIds(composition.ID));
-        }
-
-        [Fact]
-        public void GetTextureSourceIds_ASourceInAnEmbossFilter_IsListed()
-        {
-            var (processor, project) = Create();
-            var composition = AddComposition(project, 1);
-            var layer = (Layer)Layers(composition)[0];
-            layer.TextureModifierManager.AddItem(typeof(Emboss));
-            var emboss = (Emboss)layer.TextureModifierManager.SelectedItem;
-
-            var heightMap = AddSourceTo(emboss.HeightMapSelector);
-
-            Assert.Contains(heightMap.ID, processor.GetTextureSourceIds(composition.ID));
-        }
-
-        [Fact]
-        public void GetTextureSourceIds_ASourceInAKaleidoscopeFilter_IsListed()
-        {
-            var (processor, project) = Create();
-            var composition = AddComposition(project, 1);
-            var layer = (Layer)Layers(composition)[0];
-            layer.TextureModifierManager.AddItem(typeof(Kaleidoscope));
-            var kaleidoscope = (Kaleidoscope)layer.TextureModifierManager.SelectedItem;
-
-            var map = AddSourceTo(kaleidoscope.MapSelector);
-
-            Assert.Contains(map.ID, processor.GetTextureSourceIds(composition.ID));
-        }
-
-        [Fact]
-        public void GetTextureSourceIds_ASourceInAFrostFilter_IsListed()
-        {
-            var (processor, project) = Create();
-            var composition = AddComposition(project, 1);
-            var layer = (Layer)Layers(composition)[0];
-            layer.TextureModifierManager.AddItem(typeof(Frost));
-            var frost = (Frost)layer.TextureModifierManager.SelectedItem;
-
-            var noiseMap = AddSourceTo(frost.NoiseMapSelector);
-
-            Assert.Contains(noiseMap.ID, processor.GetTextureSourceIds(composition.ID));
-        }
-
-        [Fact]
-        public void GetTextureSourceIds_ASourceInAHatchFromTextureFilter_IsListed()
-        {
-            var (processor, project) = Create();
-            var composition = AddComposition(project, 1);
-            var layer = (Layer)Layers(composition)[0];
-            layer.TextureModifierManager.AddItem(typeof(HatchFromTexture));
-            var hatchFromTexture = (HatchFromTexture)layer.TextureModifierManager.SelectedItem;
-
-            var hatch = AddSourceTo(hatchFromTexture.HatchSelector);
-
-            Assert.Contains(hatch.ID, processor.GetTextureSourceIds(composition.ID));
-        }
-
-        [Fact]
-        public void GetTextureSourceIds_ASourceInAMotionFilter_IsListed()
-        {
-            var (processor, project) = Create();
-            var composition = AddComposition(project, 1);
-            var layer = (Layer)Layers(composition)[0];
-            layer.TextureModifierManager.AddItem(typeof(Motion));
-            var motion = (Motion)layer.TextureModifierManager.SelectedItem;
-
-            var flowMap = AddSourceTo(motion.FlowMapSelector);
-
-            Assert.Contains(flowMap.ID, processor.GetTextureSourceIds(composition.ID));
+                Assert.Contains(source.ID, processor.GetTextureSourceIds(composition.ID));
+            }
         }
     }
 }
