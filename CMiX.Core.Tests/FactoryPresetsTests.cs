@@ -27,7 +27,7 @@ namespace CMiX.Core.Tests
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
 
-            Assert.Empty(presets.For(typeof(TransformTextureModel)));
+            Assert.Empty(presets.For(typeof(EchoModel)));
         }
 
         public static TheoryData<Type> ModelTypesWithPresets()
@@ -54,6 +54,15 @@ namespace CMiX.Core.Tests
             var defaultModel = (IControlModel)Activator.CreateInstance(modelType)!;
 
             Assert.Equal(PresetFingerprint.Of(defaultModel), PresetFingerprint.Of(presets.For(modelType)[0].Model));
+        }
+
+        [Fact]
+        public void For_ColorGradingAndTransformTexture_GiveOnePresetNamedDefault()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
+
+            Assert.Equal("Default", Assert.Single(presets.For(typeof(ColorGradingModel))).Name);
+            Assert.Equal("Default", Assert.Single(presets.For(typeof(TransformTextureModel))).Name);
         }
 
         [Fact]

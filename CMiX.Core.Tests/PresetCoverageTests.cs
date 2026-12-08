@@ -31,7 +31,7 @@ namespace CMiX.Core.Tests
         // The test fails when a row here is no longer a miss: remove it then.
         private static readonly HashSet<string> Expected = new()
         {
-            // F1: the default TransformTexture is the identity, no preset.
+            // F1: TransformTexture has the one preset Default, the identity.
             "Transform: Transform",
             "Transform: TransformSRT",
             "Transform: Translate",
@@ -46,7 +46,7 @@ namespace CMiX.Core.Tests
             "Displace: DisplaceChannel RedGreen",
             "Displace: DisplaceChannel RedBlue",
             "Displace: DisplaceChannel GreenBlue",
-            // F4: ColorGrading does what its name says, no preset.
+            // F4: ColorGrading has the one preset Default.
             "ColorGrading: ColorGrading",
             "ColorGrading: HSCB",
             "ColorGrading: Levels",

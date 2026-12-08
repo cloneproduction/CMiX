@@ -20,6 +20,8 @@ namespace CMiX.Core.Presets
                 [typeof(PolarToCartesianModel)] = PolarToCartesianPresets.All(),
                 [typeof(CartesianToPolarModel)] = CartesianToPolarPresets.All(),
                 [typeof(GradientMapModel)] = GradientMapPresets.All(),
+                [typeof(ColorGradingModel)] = ColorGradingPresets.All(),
+                [typeof(TransformTextureModel)] = TransformTexturePresets.All(),
                 [typeof(DisplaceModel)] = DisplacePresets.All(),
                 [typeof(KaleidoscopeModel)] = KaleidoscopePresets.All(),
                 [typeof(EdgeModel)] = EdgePresets.All(),
