@@ -38,7 +38,7 @@ namespace CMiX.Core.Tests
             "Transform: Rotate",
             "Transform: Scale",
             "Transform: AddonCrop",
-            // F2: the Studio Blend has no Mix pin.
+            // F2: Mix is the Opacity of the Studio Blend. One value or four: the owner decides in the patch.
             "Displace: DisplaceChannel Red",
             "Displace: DisplaceChannel Green",
             "Displace: DisplaceChannel Blue",
@@ -46,8 +46,14 @@ namespace CMiX.Core.Tests
             "Displace: DisplaceChannel RedGreen",
             "Displace: DisplaceChannel RedBlue",
             "Displace: DisplaceChannel GreenBlue",
-            // F4: the preset is named Neutral.
+            // F4: ColorGrading does what its name says, no preset.
             "ColorGrading: ColorGrading",
+            "ColorGrading: HSCB",
+            "ColorGrading: Levels",
+            "ColorGrading: Vibrance",
+            "ColorGrading: Bias",
+            "ColorGrading: Invert",
+            "ColorGrading: Clamp",
             // F5: the preset names of the old Studio filters differ from the README names by more than spaces and case.
             "Wave: Wave_Warp_Sine",
             "Wave: Wave_Warp_Triangle",

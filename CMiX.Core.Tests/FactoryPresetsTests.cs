@@ -235,33 +235,6 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void For_ColorGradingModel_GivesSevenPresetsWithDistinctNames()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ColorGradingModel));
-
-            Assert.Equal(7, presets.Count);
-            Assert.Equal(7, presets.Select(p => p.Name).Distinct().Count());
-            foreach (var preset in presets)
-                Assert.Equal(preset.Name, Assert.IsType<ColorGradingModel>(preset.Model).PresetName);
-        }
-
-        [Fact]
-        public void All_HscbLevelsAndVibrance_HoldTheValuesOfTheOldNodes()
-        {
-            var presets = ColorGradingPresets.All();
-            var hscb = (ColorGradingModel)presets.Single(p => p.Name == "HSCB").Model;
-            var levels = (ColorGradingModel)presets.Single(p => p.Name == "Levels").Model;
-            var vibrance = (ColorGradingModel)presets.Single(p => p.Name == "Vibrance").Model;
-
-            Assert.Equal(0f, hscb.Contrast.Value.Value);
-            Assert.Equal(1f, hscb.Saturation.Value.Value);
-            Assert.Equal(0f, levels.InLow.Value.Value);
-            Assert.Equal(1f, levels.InHigh.Value.Value);
-            Assert.Equal(0f, levels.Clip.Value.Value);
-            Assert.Equal("#FFFFFFFF", vibrance.Vibrance.Value);
-        }
-
-        [Fact]
         public void For_DisplaceModel_GivesThirteenPresetsWithDistinctNames()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(DisplaceModel));
