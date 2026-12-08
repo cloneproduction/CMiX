@@ -13,10 +13,11 @@ namespace CMiX.Core.Presets
     // The selector of the Studio compares it to show the modified dot.
     public static class PresetFingerprint
     {
+        private static readonly Regex Guids = new(ControlCloner.GuidPattern, RegexOptions.Compiled);
+
         public static string Of(IControlModel model)
         {
-            var json = JsonSerializer.Serialize(model, typeof(IControlModel), ProjectSerializer.Options);
-            var node = JsonNode.Parse(json)!;
+            var node = JsonSerializer.SerializeToNode(model, typeof(IControlModel), ProjectSerializer.Options)!;
             if (node is JsonObject root)
             {
                 root.Remove("PrefabService");
@@ -24,7 +25,7 @@ namespace CMiX.Core.Presets
             }
             RemoveSelection(node);
 
-            return Regex.Replace(node.ToJsonString(), ControlCloner.GuidPattern, string.Empty);
+            return Guids.Replace(node.ToJsonString(), string.Empty);
         }
 
         // The selected index of a list is state, not data: a new model has 0, an empty live list has -1.
@@ -33,8 +34,8 @@ namespace CMiX.Core.Presets
             if (node is JsonObject obj)
             {
                 obj.Remove("SelectedIndex");
-                foreach (var child in obj.Select(p => p.Value).ToList())
-                    if (child != null) RemoveSelection(child);
+                foreach (var property in obj)
+                    if (property.Value != null) RemoveSelection(property.Value);
             }
             else if (node is JsonArray array)
             {

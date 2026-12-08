@@ -9,49 +9,50 @@ namespace CMiX.Core.Presets
     // Holds the presets that ship with CMiX, keyed by the model type.
     public class FactoryPresets
     {
-        private readonly Dictionary<Type, IReadOnlyList<Preset>> _presets;
+        // Each list is built on its first read.
+        private readonly Dictionary<Type, Lazy<IReadOnlyList<Preset>>> _presets;
         private readonly ConcurrentDictionary<Type, IReadOnlyList<Preset>> _defaults;
 
         public FactoryPresets()
         {
-            _presets = new Dictionary<Type, IReadOnlyList<Preset>>
+            _presets = new Dictionary<Type, Lazy<IReadOnlyList<Preset>>>
             {
-                [typeof(MosaicModel)] = MosaicPresets.All(),
-                [typeof(WaveModel)] = WavePresets.All(),
-                [typeof(LensModel)] = LensPresets.All(),
-                [typeof(PolarToCartesianModel)] = PolarToCartesianPresets.All(),
-                [typeof(CartesianToPolarModel)] = CartesianToPolarPresets.All(),
-                [typeof(GradientMapModel)] = GradientMapPresets.All(),
-                [typeof(ColorGradingModel)] = ColorGradingPresets.All(),
-                [typeof(TransformTextureModel)] = TransformTexturePresets.All(),
-                [typeof(DisplaceModel)] = DisplacePresets.All(),
-                [typeof(KaleidoscopeModel)] = KaleidoscopePresets.All(),
-                [typeof(EdgeModel)] = EdgePresets.All(),
-                [typeof(ThresholdModel)] = ThresholdPresets.All(),
-                [typeof(BlurModel)] = BlurPresets.All(),
-                [typeof(KuwaharaModel)] = KuwaharaPresets.All(),
-                [typeof(SetAlphaModel)] = SetAlphaPresets.All(),
-                [typeof(ShadowModel)] = ShadowPresets.All(),
-                [typeof(DitherModel)] = DitherPresets.All(),
-                [typeof(AsciiModel)] = AsciiPresets.All(),
-                [typeof(KeyingModel)] = KeyingPresets.All(),
-                [typeof(ConvertColorModel)] = ConvertColorPresets.All(),
-                [typeof(ToneMappingModel)] = ToneMappingPresets.All(),
-                [typeof(ToneMappingChannelModel)] = ToneMappingChannelPresets.All(),
-                [typeof(ToneMappingDragoModel)] = ToneMappingDragoPresets.All(),
-                [typeof(ToneMappingFilmicU2Model)] = ToneMappingFilmicU2Presets.All(),
-                [typeof(ColorMatrixModel)] = ColorMatrixPresets.All(),
-                [typeof(MapColor2DModel)] = MapColor2DPresets.All(),
-                [typeof(ColorEncoderLUTZModel)] = ColorEncoderLUTZPresets.All(),
-                [typeof(HatchFromTextureModel)] = HatchFromTexturePresets.All(),
-                [typeof(UndistortOpenCVModel)] = UndistortOpenCVPresets.All(),
-                [typeof(SpreadModel)] = SpreadPresets.All(),
-                [typeof(BlurNoiseModel)] = BlurNoisePresets.All(),
-                [typeof(MotionModel)] = MotionPresets.All(),
-                [typeof(KuwaharaSquareModel)] = KuwaharaSquarePresets.All(),
-                [typeof(ConvolutionModel)] = ConvolutionPresets.All(),
-                [typeof(SharpenModel)] = SharpenPresets.All(),
-                [typeof(NormalMapModel)] = NormalMapPresets.All(),
+                [typeof(MosaicModel)] = new(MosaicPresets.All),
+                [typeof(WaveModel)] = new(WavePresets.All),
+                [typeof(LensModel)] = new(LensPresets.All),
+                [typeof(PolarToCartesianModel)] = new(PolarToCartesianPresets.All),
+                [typeof(CartesianToPolarModel)] = new(CartesianToPolarPresets.All),
+                [typeof(GradientMapModel)] = new(GradientMapPresets.All),
+                [typeof(ColorGradingModel)] = new(ColorGradingPresets.All),
+                [typeof(TransformTextureModel)] = new(TransformTexturePresets.All),
+                [typeof(DisplaceModel)] = new(DisplacePresets.All),
+                [typeof(KaleidoscopeModel)] = new(KaleidoscopePresets.All),
+                [typeof(EdgeModel)] = new(EdgePresets.All),
+                [typeof(ThresholdModel)] = new(ThresholdPresets.All),
+                [typeof(BlurModel)] = new(BlurPresets.All),
+                [typeof(KuwaharaModel)] = new(KuwaharaPresets.All),
+                [typeof(SetAlphaModel)] = new(SetAlphaPresets.All),
+                [typeof(ShadowModel)] = new(ShadowPresets.All),
+                [typeof(DitherModel)] = new(DitherPresets.All),
+                [typeof(AsciiModel)] = new(AsciiPresets.All),
+                [typeof(KeyingModel)] = new(KeyingPresets.All),
+                [typeof(ConvertColorModel)] = new(ConvertColorPresets.All),
+                [typeof(ToneMappingModel)] = new(ToneMappingPresets.All),
+                [typeof(ToneMappingChannelModel)] = new(ToneMappingChannelPresets.All),
+                [typeof(ToneMappingDragoModel)] = new(ToneMappingDragoPresets.All),
+                [typeof(ToneMappingFilmicU2Model)] = new(ToneMappingFilmicU2Presets.All),
+                [typeof(ColorMatrixModel)] = new(ColorMatrixPresets.All),
+                [typeof(MapColor2DModel)] = new(MapColor2DPresets.All),
+                [typeof(ColorEncoderLUTZModel)] = new(ColorEncoderLUTZPresets.All),
+                [typeof(HatchFromTextureModel)] = new(HatchFromTexturePresets.All),
+                [typeof(UndistortOpenCVModel)] = new(UndistortOpenCVPresets.All),
+                [typeof(SpreadModel)] = new(SpreadPresets.All),
+                [typeof(BlurNoiseModel)] = new(BlurNoisePresets.All),
+                [typeof(MotionModel)] = new(MotionPresets.All),
+                [typeof(KuwaharaSquareModel)] = new(KuwaharaSquarePresets.All),
+                [typeof(ConvolutionModel)] = new(ConvolutionPresets.All),
+                [typeof(SharpenModel)] = new(SharpenPresets.All),
+                [typeof(NormalMapModel)] = new(NormalMapPresets.All),
             };
             _defaults = new ConcurrentDictionary<Type, IReadOnlyList<Preset>>();
         }
@@ -61,7 +62,7 @@ namespace CMiX.Core.Presets
         public IReadOnlyList<Preset> For(Type modelType)
         {
             if (_presets.TryGetValue(modelType, out var presets))
-                return presets;
+                return presets.Value;
             // A filter type with no list has one preset, its defaults, named after the filter.
             if (typeof(ITextureFilterModel).IsAssignableFrom(modelType))
                 return _defaults.GetOrAdd(modelType, DefaultPresets);

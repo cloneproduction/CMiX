@@ -26,6 +26,9 @@ namespace CMiX.Studio.Avalonia.ViewModels
         private readonly PresetFiles presetFiles;
         private readonly Type modelType;
 
+        // The fingerprint of the current preset. Null when there is no current preset.
+        private string? presetFingerprint;
+
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(DisplayName))]
         private bool isModified;
@@ -62,6 +65,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
             modelType = control.ToModel().GetType();
             presetName = (control as TextureFilterBase)?.PresetName;
             groups = GroupsOf(factoryPresets.For(modelType), presetFiles.For(modelType));
+            presetFingerprint = FingerprintOfCurrentPreset();
             isModified = ComputeIsModified();
             manager.UndoManager.Changed += OnUndoChanged;
         }
@@ -112,6 +116,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
         public void Refresh()
         {
             Groups = GroupsOf(factoryPresets.For(modelType), presetFiles.For(modelType));
+            presetFingerprint = FingerprintOfCurrentPreset();
             IsModified = ComputeIsModified();
         }
 
@@ -201,14 +206,19 @@ namespace CMiX.Studio.Avalonia.ViewModels
         // True when a pin, the Blend or a modulator differs from the preset with the current name.
         private bool ComputeIsModified()
         {
-            if (string.IsNullOrEmpty(PresetName))
+            if (presetFingerprint == null)
                 return false;
 
-            var preset = Find(PresetName);
+            return PresetFingerprint.Of(control.ToModel()) != presetFingerprint;
+        }
+
+        private string? FingerprintOfCurrentPreset()
+        {
+            var preset = CurrentPreset;
             if (preset == null)
-                return false;
+                return null;
 
-            return PresetFingerprint.Of(control.ToModel()) != PresetFingerprint.Of(preset.Model);
+            return PresetFingerprint.Of(preset.Model);
         }
 
         // The factory preset with the name, else the user preset with the name, else null.
