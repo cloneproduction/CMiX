@@ -133,15 +133,27 @@ namespace CMiX.Studio.Avalonia.Tests
             return names;
         }
 
-        [AvaloniaTheory]
-        [MemberData(nameof(EveryFilterView))]
-        public void Show_EveryFilter_PutsTheGapOfTheSectionsAboveTheBlend(string filter)
+        private Control ShowFilterView(string filter, double height)
         {
             var provider = TestServiceProviderFactory.Create();
             var view = (Control)Activator.CreateInstance(typeof(Views.Panels.PanelFilter).Assembly.GetType("CMiX.Studio.Avalonia.Views." + filter)!)!;
             view.DataContext = provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Texturing.Filters.Blur).Assembly.GetType("CMiX.Core.Texturing.Filters." + filter)!);
-            windows.Add(new Window { Content = view, Width = 500, Height = 2000 }).Show();
+            windows.Add(new Window { Content = view, Width = 500, Height = height }).Show();
             Dispatcher.UIThread.RunJobs();
+            return view;
+        }
+
+        // The sections of a filter view: every expander other than the Blend and the Transform of PanelFilter.
+        private static List<ExpanderIndented> Sections(Control view) =>
+            view.GetVisualDescendants().OfType<ExpanderIndented>()
+                .Where(expander => !Equals(expander.Header, "Blend") && !Equals(expander.Header, "Transform"))
+                .ToList();
+
+        [AvaloniaTheory]
+        [MemberData(nameof(EveryFilterView))]
+        public void Show_EveryFilter_PutsTheGapOfTheSectionsAboveTheBlend(string filter)
+        {
+            var view = ShowFilterView(filter, 2000);
 
             var blend = view.GetVisualDescendants().OfType<ExpanderIndented>().First(expander => Equals(expander.Header, "Blend"));
             var sections = blend.FindAncestorOfType<StackPanelSections>()!;
@@ -153,109 +165,24 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal((double)view.FindResource("SpacingMD")!, blendTop - contentBottom, 3);
         }
 
-        public static TheoryData<string> FiltersWithSections => new() { "Blur", "Kuwahara", "Threshold", "GradientMap", "Mosaic", "Wave", "Lens", "CartesianToPolar", "ColorGrading", "Displace", "Kaleidoscope", "Edge", "SetAlpha", "ShiftRGB", "LEDPanel", "Shadow", "Ascii", "Keying", "ToneMapping", "ToneMappingChannel", "ToneMappingDrago", "ToneMappingFilmicU2", "PhotoFilm", "Lomograph", "SiftHSV", "ColorMatrix", "Scanline", "TransformColorChannel", "Tunnels", "Droste", "CRT", "Spread", "BlurNoise", "Motion", "Convolution", "Sharpen", "NormalMap", "Emboss", "Metallica", "Cartoon" };
-
-        private static Control CreateFilterView(string filter) => filter switch
-        {
-            "Blur" => new Views.Blur(),
-            "Kuwahara" => new Views.Kuwahara(),
-            "GradientMap" => new Views.GradientMap(),
-            "Mosaic" => new Views.Mosaic(),
-            "Wave" => new Views.Wave(),
-            "Lens" => new Views.Lens(),
-            "CartesianToPolar" => new Views.CartesianToPolar(),
-            "ColorGrading" => new Views.ColorGrading(),
-            "Displace" => new Views.Displace(),
-            "SetAlpha" => new Views.SetAlpha(),
-            "Ascii" => new Views.Ascii(),
-            "ShiftRGB" => new Views.ShiftRGB(),
-            "LEDPanel" => new Views.LEDPanel(),
-            "Shadow" => new Views.Shadow(),
-            "Keying" => new Views.Keying(),
-            "ToneMapping" => new Views.ToneMapping(),
-            "ToneMappingChannel" => new Views.ToneMappingChannel(),
-            "ToneMappingDrago" => new Views.ToneMappingDrago(),
-            "ToneMappingFilmicU2" => new Views.ToneMappingFilmicU2(),
-            "PhotoFilm" => new Views.PhotoFilm(),
-            "Lomograph" => new Views.Lomograph(),
-            "SiftHSV" => new Views.SiftHSV(),
-            "ColorMatrix" => new Views.ColorMatrix(),
-            "Scanline" => new Views.Scanline(),
-            "TransformColorChannel" => new Views.TransformColorChannel(),
-            "Tunnels" => new Views.Tunnels(),
-            "Droste" => new Views.Droste(),
-            "CRT" => new Views.CRT(),
-            "Spread" => new Views.Spread(),
-            "BlurNoise" => new Views.BlurNoise(),
-            "Motion" => new Views.Motion(),
-            "Convolution" => new Views.Convolution(),
-            "Sharpen" => new Views.Sharpen(),
-            "NormalMap" => new Views.NormalMap(),
-            "Emboss" => new Views.Emboss(),
-            "Metallica" => new Views.Metallica(),
-            "Cartoon" => new Views.Cartoon(),
-            "Kaleidoscope" => new Views.Kaleidoscope(),
-            "Edge" => new Views.Edge(),
-            _ => new Views.Threshold()
-        };
-
-        private static Type FilterType(string filter) => filter switch
-        {
-            "Blur" => typeof(CMiX.Core.Texturing.Filters.Blur),
-            "Kuwahara" => typeof(CMiX.Core.Texturing.Filters.Kuwahara),
-            "GradientMap" => typeof(CMiX.Core.Texturing.Filters.GradientMap),
-            "Mosaic" => typeof(CMiX.Core.Texturing.Filters.Mosaic),
-            "Wave" => typeof(CMiX.Core.Texturing.Filters.Wave),
-            "Lens" => typeof(CMiX.Core.Texturing.Filters.Lens),
-            "CartesianToPolar" => typeof(CMiX.Core.Texturing.Filters.CartesianToPolar),
-            "ColorGrading" => typeof(CMiX.Core.Texturing.Filters.ColorGrading),
-            "Displace" => typeof(CMiX.Core.Texturing.Filters.Displace),
-            "SetAlpha" => typeof(CMiX.Core.Texturing.Filters.SetAlpha),
-            "Ascii" => typeof(CMiX.Core.Texturing.Filters.Ascii),
-            "ShiftRGB" => typeof(CMiX.Core.Texturing.Filters.ShiftRGB),
-            "LEDPanel" => typeof(CMiX.Core.Texturing.Filters.LEDPanel),
-            "Shadow" => typeof(CMiX.Core.Texturing.Filters.Shadow),
-            "Keying" => typeof(CMiX.Core.Texturing.Filters.Keying),
-            "ToneMapping" => typeof(CMiX.Core.Texturing.Filters.ToneMapping),
-            "ToneMappingChannel" => typeof(CMiX.Core.Texturing.Filters.ToneMappingChannel),
-            "ToneMappingDrago" => typeof(CMiX.Core.Texturing.Filters.ToneMappingDrago),
-            "ToneMappingFilmicU2" => typeof(CMiX.Core.Texturing.Filters.ToneMappingFilmicU2),
-            "PhotoFilm" => typeof(CMiX.Core.Texturing.Filters.PhotoFilm),
-            "Lomograph" => typeof(CMiX.Core.Texturing.Filters.Lomograph),
-            "SiftHSV" => typeof(CMiX.Core.Texturing.Filters.SiftHSV),
-            "ColorMatrix" => typeof(CMiX.Core.Texturing.Filters.ColorMatrix),
-            "Scanline" => typeof(CMiX.Core.Texturing.Filters.Scanline),
-            "TransformColorChannel" => typeof(CMiX.Core.Texturing.Filters.TransformColorChannel),
-            "Tunnels" => typeof(CMiX.Core.Texturing.Filters.Tunnels),
-            "Droste" => typeof(CMiX.Core.Texturing.Filters.Droste),
-            "CRT" => typeof(CMiX.Core.Texturing.Filters.CRT),
-            "Spread" => typeof(CMiX.Core.Texturing.Filters.Spread),
-            "BlurNoise" => typeof(CMiX.Core.Texturing.Filters.BlurNoise),
-            "Motion" => typeof(CMiX.Core.Texturing.Filters.Motion),
-            "Convolution" => typeof(CMiX.Core.Texturing.Filters.Convolution),
-            "Sharpen" => typeof(CMiX.Core.Texturing.Filters.Sharpen),
-            "NormalMap" => typeof(CMiX.Core.Texturing.Filters.NormalMap),
-            "Emboss" => typeof(CMiX.Core.Texturing.Filters.Emboss),
-            "Metallica" => typeof(CMiX.Core.Texturing.Filters.Metallica),
-            "Cartoon" => typeof(CMiX.Core.Texturing.Filters.Cartoon),
-            "Kaleidoscope" => typeof(CMiX.Core.Texturing.Filters.Kaleidoscope),
-            "Edge" => typeof(CMiX.Core.Texturing.Filters.Edge),
-            _ => typeof(CMiX.Core.Texturing.Filters.Threshold)
-        };
-
         [AvaloniaTheory]
-        [MemberData(nameof(FiltersWithSections))]
+        [MemberData(nameof(EveryFilterView))]
         public void Show_AFilter_ClosesEverySection(string filter)
         {
-            var provider = TestServiceProviderFactory.Create();
-            var view = CreateFilterView(filter);
-            view.DataContext = provider.GetRequiredService<ControlFactory>().Create(FilterType(filter));
-            windows.Add(new Window { Content = view, Width = 500, Height = 800 }).Show();
-            Dispatcher.UIThread.RunJobs();
+            var view = ShowFilterView(filter, 800);
+            if (Sections(view).Count == 0)
+                return;
 
-            var sections = view.GetVisualDescendants().OfType<ExpanderIndented>().ToList();
-            Assert.NotEmpty(sections);
-            Assert.All(sections, expander => Assert.False(expander.IsExpanded, "Open section: " + expander.Header));
+            var expanders = view.GetVisualDescendants().OfType<ExpanderIndented>().ToList();
+            Assert.All(expanders, expander => Assert.False(expander.IsExpanded, "Open section: " + expander.Header));
+        }
+
+        [AvaloniaFact]
+        public void Show_EveryFilterView_FindsAtLeastTheFortyViewsWithASection()
+        {
+            var count = EveryFilterView().Cast<object[]>().Count(row => Sections(ShowFilterView((string)row[0], 800)).Count > 0);
+
+            Assert.True(count >= 999,$"Only {count} filter views have a section.");
         }
 
         [AvaloniaFact]
