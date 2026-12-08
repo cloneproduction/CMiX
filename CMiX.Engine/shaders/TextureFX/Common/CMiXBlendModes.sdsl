@@ -42,6 +42,7 @@ shader CMiXBlendModes : ShaderUtils, CMiXColorSpaceMath
 
         // Linear, light math: 0 Normal, 1 Average, 2 GeometricMean, 3 Darken, 4 Multiply, 5 ColorBurn, 6 LinearBurn, 7 DarkerColor, 8 Lighten, 9 Screen, 10 Add, 11 LighterColor, 15 ColorDodge, 23 Difference, 25 Subtract, 26 Divide.
         // Encoded, a pivot at mid grey or a component: 12 Glow, 13 Overlay, 14 Softlight, 16 Reflect, 17 HardMix, 18 Freeze, 19 Pinlight, 20 Hardlight, 21 VividLight, 22 LinearLight, 24 Exclusion, 27 Negation, 28 AdditiveSubstractive, 29 Heat, 30 Phoenix, 31 GrainExtract, 32 GrainMerge, 33 Hue, 34 Saturation, 35 Color, 36 Lightness, 37 Value, 38 Red, 39 Green, 40 Blue.
+        // Encoded, an ink of CMYK: 41 Cyan, 42 Magenta, 43 Yellow, 44 Black.
         bool encoded = type >= 12 && type != 15 && type != 23 && type != 25 && type != 26;
         if (encoded)
         {
@@ -103,6 +104,12 @@ shader CMiXBlendModes : ShaderUtils, CMiXColorSpaceMath
             case 38 : col = BlendRed(c0, c1); break;
             case 39 : col = BlendGreen(c0, c1); break;
             case 40 : col = BlendBlue(c0, c1); break;
+
+            //INK
+            case 41 : col = BlendCyan(c0, c1); break;
+            case 42 : col = BlendMagenta(c0, c1); break;
+            case 43 : col = BlendYellow(c0, c1); break;
+            case 44 : col = BlendBlack(c0, c1); break;
         }
 
         // Only the color of the blend result is used: col.a is the blend mode applied to the alpha values.
@@ -340,5 +347,38 @@ shader CMiXBlendModes : ShaderUtils, CMiXColorSpaceMath
     float4 BlendAdditiveSubstractive(float4 c0, float4 c1)
     {
         return c1 - sqrt(max(c0, 0.0));
+    }
+
+    // The ink modes: one ink of the source replaces that ink of the backdrop. xyz are the inks, w is the black.
+    float4 BlendCyan(float4 c0, float4 c1)
+    {
+        float4 cmyk0 = RgbToCmyk(c0.rgb);
+        float4 cmyk1 = RgbToCmyk(c1.rgb);
+        float3 col = CmykToRgb(float4(cmyk1.x, cmyk0.y, cmyk0.z, cmyk0.w));
+        return float4(col, c1.a);
+    }
+
+    float4 BlendMagenta(float4 c0, float4 c1)
+    {
+        float4 cmyk0 = RgbToCmyk(c0.rgb);
+        float4 cmyk1 = RgbToCmyk(c1.rgb);
+        float3 col = CmykToRgb(float4(cmyk0.x, cmyk1.y, cmyk0.z, cmyk0.w));
+        return float4(col, c1.a);
+    }
+
+    float4 BlendYellow(float4 c0, float4 c1)
+    {
+        float4 cmyk0 = RgbToCmyk(c0.rgb);
+        float4 cmyk1 = RgbToCmyk(c1.rgb);
+        float3 col = CmykToRgb(float4(cmyk0.x, cmyk0.y, cmyk1.z, cmyk0.w));
+        return float4(col, c1.a);
+    }
+
+    float4 BlendBlack(float4 c0, float4 c1)
+    {
+        float4 cmyk0 = RgbToCmyk(c0.rgb);
+        float4 cmyk1 = RgbToCmyk(c1.rgb);
+        float3 col = CmykToRgb(float4(cmyk0.x, cmyk0.y, cmyk0.z, cmyk1.w));
+        return float4(col, c1.a);
     }
 };

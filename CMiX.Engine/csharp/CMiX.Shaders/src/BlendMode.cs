@@ -46,5 +46,9 @@ public enum BlendMode
     Value,
     Red,
     Green,
-    Blue
+    Blue,
+    Cyan,
+    Magenta,
+    Yellow,
+    Black
 }

@@ -1,4 +1,4 @@
-shader CMiXBlendOperations : ShaderUtils
+shader CMiXBlendOperations : ShaderUtils, CMiXColorSpaceMath
 {
     // CHANGED: added missing (as / ar) factor on the blend term.
     // W3C Compositing and Blending Level 1, section 5.8
@@ -89,6 +89,12 @@ shader CMiXBlendOperations : ShaderUtils
             case 38 : col = Red(c0, c1); break;
             case 39 : col = Green(c0, c1); break;
             case 40 : col = Blue(c0, c1); break;
+
+            //INK
+            case 41 : col = Cyan(c0, c1); break;
+            case 42 : col = Magenta(c0, c1); break;
+            case 43 : col = Yellow(c0, c1); break;
+            case 44 : col = Black(c0, c1); break;
         }
 
         // CHANGED: only the color part of the blend mode result is used.
@@ -327,5 +333,39 @@ shader CMiXBlendOperations : ShaderUtils
     float4 AdditiveSubstractive(float4 c0, float4 c1)
     {
         return c1 - sqrt(c0);
+    }
+
+    // The ink modes: one ink of the source replaces that ink of the backdrop. xyz are the inks, w is the black.
+    // This shader has no encode step: the ink modes run on the values the layer composite gives it.
+    float4 Cyan(float4 c0, float4 c1)
+    {
+        float4 cmyk0 = RgbToCmyk(c0.rgb);
+        float4 cmyk1 = RgbToCmyk(c1.rgb);
+        float3 col = CmykToRgb(float4(cmyk1.x, cmyk0.y, cmyk0.z, cmyk0.w));
+        return float4(col, c1.a);
+    }
+
+    float4 Magenta(float4 c0, float4 c1)
+    {
+        float4 cmyk0 = RgbToCmyk(c0.rgb);
+        float4 cmyk1 = RgbToCmyk(c1.rgb);
+        float3 col = CmykToRgb(float4(cmyk0.x, cmyk1.y, cmyk0.z, cmyk0.w));
+        return float4(col, c1.a);
+    }
+
+    float4 Yellow(float4 c0, float4 c1)
+    {
+        float4 cmyk0 = RgbToCmyk(c0.rgb);
+        float4 cmyk1 = RgbToCmyk(c1.rgb);
+        float3 col = CmykToRgb(float4(cmyk0.x, cmyk0.y, cmyk1.z, cmyk0.w));
+        return float4(col, c1.a);
+    }
+
+    float4 Black(float4 c0, float4 c1)
+    {
+        float4 cmyk0 = RgbToCmyk(c0.rgb);
+        float4 cmyk1 = RgbToCmyk(c1.rgb);
+        float3 col = CmykToRgb(float4(cmyk0.x, cmyk0.y, cmyk0.z, cmyk1.w));
+        return float4(col, c1.a);
     }
 };

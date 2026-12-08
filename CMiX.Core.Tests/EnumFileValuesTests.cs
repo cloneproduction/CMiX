@@ -32,7 +32,7 @@ namespace CMiX.Core.Tests
             { typeof(Assets.Mesh.Text3DHorizontalAlignment), ["Leading", "Trailing", "Center", "Justified"] },
             { typeof(Assets.Mesh.ParagraphAlignment), ["Leading", "Trailing", "Center", "Justified"] },
             { typeof(ResamplingMethod), ["Repeat", "Point", "Linear"] },
-            { typeof(BlendMode), ["Normal", "Average", "GeometricMean", "Darken", "Multiply", "ColorBurn", "LinearBurn", "DarkerColor", "Lighten", "Screen", "Add", "LighterColor", "Glow", "Overlay", "Softlight", "ColorDodge", "Reflect", "HardMix", "Freeze", "Pinlight", "Hardlight", "VividLight", "LinearLight", "Difference", "Exclusion", "Subtract", "Divide", "Negation", "AdditiveSubstractive", "Heat", "Phoenix", "GrainExtract", "GrainMerge", "Hue", "Saturation", "Color", "Lightness", "Value", "Red", "Green", "Blue"] },
+            { typeof(BlendMode), ["Normal", "Average", "GeometricMean", "Darken", "Multiply", "ColorBurn", "LinearBurn", "DarkerColor", "Lighten", "Screen", "Add", "LighterColor", "Glow", "Overlay", "Softlight", "ColorDodge", "Reflect", "HardMix", "Freeze", "Pinlight", "Hardlight", "VividLight", "LinearLight", "Difference", "Exclusion", "Subtract", "Divide", "Negation", "AdditiveSubstractive", "Heat", "Phoenix", "GrainExtract", "GrainMerge", "Hue", "Saturation", "Color", "Lightness", "Value", "Red", "Green", "Blue", "Cyan", "Magenta", "Yellow", "Black"] },
             { typeof(MaskChannel), ["Luma", "Value", "Saturation", "Alpha", "Hue", "Red", "Green", "Blue"] },
             { typeof(MaskMode), ["OneBelow", "AllBelow"] },
             { typeof(TextStyle), ["Normal", "Bold", "Italic", "BoldItalic"] },
