@@ -130,6 +130,21 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [Fact]
+        public void For_AFileWithTheNameOfAFactoryPreset_SkipsIt()
+        {
+            using var root = TempFolder.Create("presets");
+            var provider = TestServiceProviderFactory.Create();
+            var echo = provider.GetRequiredService<ControlFactory>().Create(typeof(Echo));
+            FilesIn(root, provider).Save(echo, "Echo");
+
+            var files = FilesIn(root, provider);
+
+            Assert.Empty(files.For(typeof(EchoModel)));
+            Assert.False(files.IsFree(typeof(EchoModel), "Echo"));
+            Assert.True(File.Exists(Path.Combine(root.Path, nameof(EchoModel), "Echo.json")));
+        }
+
+        [Fact]
         public void AddCMiXStudio_WithThePaths_RegistersPresetFiles()
         {
             var provider = TestServiceProviderFactory.Create();

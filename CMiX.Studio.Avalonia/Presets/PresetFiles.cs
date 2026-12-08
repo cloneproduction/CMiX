@@ -100,8 +100,13 @@ namespace CMiX.Studio.Avalonia.Presets
             if (!Directory.Exists(folder))
                 return presets;
 
+            var factoryNames = _factoryPresets.For(modelType).Select(preset => preset.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
             foreach (var path in Directory.GetFiles(folder, "*" + Extension).OrderBy(path => path, StringComparer.OrdinalIgnoreCase))
             {
+                // A factory preset wins over a user file of the same name. The file stays on disk.
+                if (factoryNames.Contains(Path.GetFileNameWithoutExtension(path)))
+                    continue;
+
                 var model = ReadModel(path);
                 if (model != null && model.GetType() == modelType)
                     presets.Add(new Preset(Path.GetFileNameWithoutExtension(path), model));

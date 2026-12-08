@@ -26,7 +26,8 @@ namespace CMiX.Studio.Avalonia.ViewModels
         private readonly PresetFiles presetFiles;
         private readonly Type modelType;
 
-        // The fingerprint of the current preset. Null when there is no current preset.
+        // The preset that gave presetFingerprint. A new current preset gets a new fingerprint.
+        private Preset? fingerprintPreset;
         private string? presetFingerprint;
 
         [ObservableProperty]
@@ -65,7 +66,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
             modelType = control.ToModel().GetType();
             presetName = (control as TextureFilterBase)?.PresetName;
             groups = GroupsOf(factoryPresets.For(modelType), presetFiles.For(modelType));
-            presetFingerprint = FingerprintOfCurrentPreset();
             isModified = ComputeIsModified();
             manager.UndoManager.Changed += OnUndoChanged;
         }
@@ -116,7 +116,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
         public void Refresh()
         {
             Groups = GroupsOf(factoryPresets.For(modelType), presetFiles.For(modelType));
-            presetFingerprint = FingerprintOfCurrentPreset();
             IsModified = ComputeIsModified();
         }
 
@@ -204,21 +203,20 @@ namespace CMiX.Studio.Avalonia.ViewModels
         }
 
         // True when a pin, the Blend or a modulator differs from the preset with the current name.
+        // A save or a remove on another card can give a new preset with the same name.
         private bool ComputeIsModified()
-        {
-            if (presetFingerprint == null)
-                return false;
-
-            return PresetFingerprint.Of(control.ToModel()) != presetFingerprint;
-        }
-
-        private string? FingerprintOfCurrentPreset()
         {
             var preset = CurrentPreset;
             if (preset == null)
-                return null;
+                return false;
 
-            return PresetFingerprint.Of(preset.Model);
+            if (!ReferenceEquals(preset, fingerprintPreset))
+            {
+                fingerprintPreset = preset;
+                presetFingerprint = PresetFingerprint.Of(preset.Model);
+            }
+
+            return PresetFingerprint.Of(control.ToModel()) != presetFingerprint;
         }
 
         // The factory preset with the name, else the user preset with the name, else null.

@@ -613,6 +613,32 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void IsModified_AfterANewPresetOfTheSameNameOnAnotherCard_ComparesWithTheNewPreset()
+        {
+            var screen = Show(typeof(Mosaic));
+            screen.Manager.AddItem(typeof(Mosaic));
+            Dispatcher.UIThread.RunJobs();
+            var selectors = screen.View.GetVisualDescendants().OfType<SelectorPreset>().ToList();
+            var first = selectors[0].Selection!;
+            var second = selectors[1].Selection!;
+            var firstMosaic = (Mosaic)screen.Manager.ManagerData.Items[0];
+            var secondMosaic = (Mosaic)screen.Manager.ManagerData.Items[1];
+            first.TrySavePreset("Warm");
+            second.Refresh();
+            second.RemovePresetCommand.Execute(first.CurrentPreset);
+            secondMosaic.Roundness.Value = 0.5f;
+            Assert.True(second.TrySavePreset("Warm"));
+
+            screen.Manager.UndoManager.RecordAsOneStep(firstMosaic, () => firstMosaic.Roundness.Value = 0f);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(first.IsModified);
+
+            screen.Manager.UndoManager.RecordAsOneStep(firstMosaic, () => firstMosaic.Roundness.Value = 0.5f);
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(first.IsModified);
+        }
+
+        [AvaloniaFact]
         public void RemovePreset_OnAFactoryPreset_IsDisabled()
         {
             var screen = Show(typeof(Mosaic));
