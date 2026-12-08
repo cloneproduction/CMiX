@@ -46,11 +46,6 @@ namespace CMiX.Core.Tests
             "Displace: DisplaceChannel RedGreen",
             "Displace: DisplaceChannel RedBlue",
             "Displace: DisplaceChannel GreenBlue",
-            // F3: the component blend modes of phase 5.2 are held.
-            "Displace: DisplaceChannel Black",
-            "Displace: DisplaceChannel Cyan",
-            "Displace: DisplaceChannel Magenta",
-            "Displace: DisplaceChannel Yellow",
             // F4: the preset is named Neutral.
             "ColorGrading: ColorGrading",
             // F5: the preset names of the old Studio filters differ from the README names by more than spaces and case.

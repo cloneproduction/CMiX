@@ -262,12 +262,12 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void For_DisplaceModel_GivesNinePresetsWithDistinctNames()
+        public void For_DisplaceModel_GivesThirteenPresetsWithDistinctNames()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(DisplaceModel));
 
-            Assert.Equal(9, presets.Count);
-            Assert.Equal(9, presets.Select(p => p.Name).Distinct().Count());
+            Assert.Equal(13, presets.Count);
+            Assert.Equal(13, presets.Select(p => p.Name).Distinct().Count());
             foreach (var preset in presets)
                 Assert.Equal(preset.Name, Assert.IsType<DisplaceModel>(preset.Model).PresetName);
         }

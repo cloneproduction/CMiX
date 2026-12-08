@@ -37,6 +37,10 @@ namespace CMiX.Core.Texturing.Filters
             Factory("Displace Saturation", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Saturation) }),
             Factory("Displace Value", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Value) }),
             Factory("Displace Lightness", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Lightness) }),
+            Factory("Displace Cyan", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Cyan) }),
+            Factory("Displace Magenta", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Magenta) }),
+            Factory("Displace Yellow", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Yellow) }),
+            Factory("Displace Black", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Black) }),
         };
 
         private static Preset Factory(string name, DisplaceModel model)
