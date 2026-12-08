@@ -15,316 +15,637 @@
       </p:NodeReference>
       <Patch Id="BjnNngzXQuqQR82LV9HIT9">
         <Canvas Id="JfmXxCYustaPonif9cOSKH" CanvasType="Group">
-          <Node Bounds="213,537,145,19" Id="DWdSQCC57A8ObImwRp53Df">
+          <Node Bounds="381,1715,663,371" Id="JKutNzeJ7m2MHlBlFzCGca">
+            <p:NodeReference LastCategoryFullName="Primitive" LastDependency="Builtin">
+              <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Primitive" />
+              <Choice Kind="ApplicationStatefulRegion" Name="If" />
+            </p:NodeReference>
+            <Pin Id="CbdQzTYl4TZNeKTRVkysUC" Name="Condition" Kind="InputPin" DefaultValue="False" />
+            <Patch Id="LM9wW75xbLCPNjt06zRugL" ManuallySortedPins="true">
+              <Patch Id="CnO8LX81PhOQSNaQp3nlPP" Name="Create" ManuallySortedPins="true" />
+              <Patch Id="VH4y4N79lKbPBKNyUmSyKt" Name="Then" ManuallySortedPins="true" />
+              <Node Bounds="393,1860,97,26" Id="U5QCMVIFxslNFFRACT9OoB">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Animations.BeatRandomModulator" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="BeatRandomModulator" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="CxDIZByL08MPeY9uBYfdoM" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="Run2ZeTvkatOqH7EfKhq5i" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="RsjgMBXUVVwO7iGA02o4xi" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="A9Fv0ZrA8JSNYHccMEPY9k" Name="ICMiXServiceMachineRole" Kind="InputPin" />
+                <Pin Id="Lbz9qgIUMZvPSj1U5qFKFl" Name="ICMiXServiceBeatSource" Kind="InputPin" />
+              </Node>
+              <Node Bounds="393,1830,79,26" Id="QtjhXXtHb1HLgSfQjvvlWY">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Animations.IEngineModulator" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="InterfaceTypeFlag" Name="IEngineModulator" />
+                  <Choice Kind="OperationCallFlag" Name="Outputs" />
+                </p:NodeReference>
+                <Pin Id="JEUawabTDJ6OfcR456u3WK" Name="Input" Kind="StateInputPin" />
+                <Pin Id="Mb3xo7NnmD2LZaZK5NUZDA" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="NBT9N1YoEHfLtOFYx5qnP4" Name="Outputs" Kind="OutputPin" />
+              </Node>
+              <Node Bounds="393,1920,66,26" Id="LTHCc0j4AN1OhkfEyGe55r">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Animations.LFOModulator" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="LFOModulator" />
+                  <CategoryReference Kind="ClassType" Name="LFOModulator" NeedsToBeDirectParent="true" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="RxYW0a7aslIMr6Ah7aXJXD" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="PtIxoWbaR3UMXRUPWwpLLE" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="MLYhAMhEU51PSiuqau4O1R" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="Aqbz1DB0fABOt5LMUCTa11" Name="ICMiXServiceMachineRole" Kind="InputPin" />
+              </Node>
+              <Node Bounds="393,1890,84,26" Id="K9FVMQWtqZaLvxtJ8jCVHT">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Animations.TrackingModulator" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="TrackingModulator" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="JoHTHs8WzoBQDMyOQtgVFE" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="KwSpP7TpkMINihztdbN2Yb" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="VTclJZprf9qMPzxqT0pT6Q" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="KOeldeEaCkZM54zmSQAv3i" Name="ICMiXServiceMachineRole" Kind="InputPin" />
+                <Pin Id="PQSreMYn834Ncmq5y98ZQO" Name="ICMiXServiceSignals" Kind="InputPin" />
+              </Node>
+              <Node Bounds="393,1981,82,26" Id="Tt7alZAXwp3LRU3gzwxUtX">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Animations.RandomModulator" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="RandomModulator" />
+                  <CategoryReference Kind="ClassType" Name="RandomModulator" NeedsToBeDirectParent="true" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="RWSMCs8n11dLjSbBBEt0RW" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="DakKpyeI0HjMAuZUnTLBBW" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="PvlSMvSx2XhLNuLvNLljNT" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="TyPZfV62jEtPn12JIknFxr" Name="ICMiXServiceMachineRole" Kind="InputPin" />
+              </Node>
+              <Node Bounds="393,1950,65,26" Id="Rp54CqTgzEMPrH9xqMNjee">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Animations.FFTModulator" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="FFTModulator" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="JojVQB3xMcIOj09j4wZEIR" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="GYeyzI7SHaFNwP2eCP3xtg" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="F6ow8HATAkCOrTz7TwebbI" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="DF2uf7rdYoRNE2tuMygbKU" Name="ICMiXServiceMachineRole" Kind="InputPin" />
+                <Pin Id="IfSSpKguYmgN1mjVa3tolZ" Name="ICMiXServiceSignals" Kind="InputPin" />
+              </Node>
+              <Node Bounds="531,1981,52,26" Id="Fl38U5f0dffPzY9JvOvOv6">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters.Displace" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="Category" Name="CMiX" />
+                  <CategoryReference Kind="ClassType" Name="Displace" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="LExOE68TalJMTjWQBJaqfH" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="AeG2NhXkZ7nMMcIjJR7S4c" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="Sl5bsdz4JYFPKDsiv5BMPP" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="JPVlBrD0PEnL6y2tVleecP" Name="EngineControlLookup" Kind="InputPin" />
+              </Node>
+              <Node Bounds="531,1950,52,26" Id="R9KGeVMtYj4N50JmeRsSSv">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters.Pixelate" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="Pixelate" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="KhGjWcjzRkyOjqpaTtfM8v" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="C6u0EhoGaLCOI3R1ChIfvt" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="CjxsWgZ40p5OLQXLTUbsGt" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="S21MNVVIIe7Ll83zxlFKJf" Name="EngineControlLookup" Kind="InputPin" />
+              </Node>
+              <Node Bounds="531,1920,52,26" Id="DgI94oKMVA0QK37cNco39D">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters.Threshold" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="Category" Name="CMiX" />
+                  <CategoryReference Kind="ClassType" Name="Threshold" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="FN6fHP8XsJBM3XJ8T7XXKj" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="MJRG8Joy6z2LG0AfciZYlI" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="MwJHdIO2JA3MnsM0JPDFrx" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="CoV4HC6wrxYLFg3R25IRRb" Name="EngineControlLookup" Kind="InputPin" />
+              </Node>
+              <Node Bounds="393,2010,82,26" Id="T1FJHNHUld9NO4238HEvDD">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Animations.BeatLFOModulator" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="BeatLFOModulator" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="HLgFJ7EO3FDOzRKNcZQAQ9" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="AGCItalbtZPMhYFOKOkrT5" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="IKF0iS1Knm6LPMYKmxpEMc" Name="ICMiXServiceMachineRole" Kind="InputPin" />
+                <Pin Id="S2HxE3wLpibLSylrL4toNo" Name="ICMiXServiceBeatSource" Kind="InputPin" />
+                <Pin Id="AMX9KufwMzQMRnLJnSZGzz" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="393,2040,83,26" Id="VcmnSwDVmI7Lhr3Kg0yUhx">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Animations.BeatStepModulator" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="BeatStepModulator" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="PjMU59p5x6VQElTA9z3HMm" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="QYmJL6eTeviOwozyUWAdS9" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="NtF9ugihVw1QXTbFSVk3ok" Name="ICMiXServiceMachineRole" Kind="InputPin" />
+                <Pin Id="PAWAhSsfGvFPAlcYYrZ4dM" Name="ICMiXServiceBeatSource" Kind="InputPin" />
+                <Pin Id="JoWS9jdQYHLNBDSo2Vcv6G" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="393,1800,76,26" Id="VYvg0IjOdEXOXlgdL7C9Pk">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Transformation.VisibilityModifier" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="VisibilityModifier" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="FMBmSLdqqUhMrieRW5Vszx" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="MsRWwGAyFOYLEh41xX1Jgb" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="S2AftrNg9lmQYM8bfGFuE4" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="M0UDvrQ7qGjLkuni3JHm1Z" Name="EngineControlLookup" Kind="InputPin" />
+              </Node>
+              <Node Bounds="393,1770,120,26" Id="MEjUsvJf2HCLS0c8mos7uK">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Layering.RenderRandomEntity" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="RenderRandomEntityModifier" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="VDfZLp61qfJOyBTCb3gwYn" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="SVT5qZ6p7VNMLse6h87OvV" Name="CompositionService" Kind="InputPin" />
+                <Pin Id="LXtHW2MIltUP1Wdxy7xGQX" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="O5YB8NNA3XnMYPX14jfpGd" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="531,1830,91,26" Id="BgzGmYwORUdOyCooYvvkg4">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.IO.ICMiXServiceNetwork" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="InterfaceTypeFlag" Name="ICMiXServiceNetwork" />
+                  <Choice Kind="OperationCallFlag" Name="RedisClient" />
+                </p:NodeReference>
+                <Pin Id="L9KxinaCBbMMT6uWlGiyJy" Name="Input" Kind="StateInputPin" />
+                <Pin Id="BrlOsVlo3tPMozsCzoJnHj" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="Dp8mYtxOmCzPZ86MonLR0Z" Name="RedisClient" Kind="OutputPin" />
+              </Node>
+              <Node Bounds="531,1890,62,26" Id="LgeqD62XUcMMkSo2iUoJ7d">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Compositing.Composition" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="Category" Name="CMiX" />
+                  <CategoryReference Kind="ClassType" Name="Composition" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="KM72Lprc5tLPRsc9ePGiWL" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="FJnFqOJpNWxPQWr1gmxvSm" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="GZVRlVn5H3WLWvPp4WVzyr" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="531,1860,104,26" Id="KEtN90AdyIxPYSFqdiz6bH">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.IO.ICMiXServiceNetwork" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="InterfaceTypeFlag" Name="ICMiXServiceNetwork" />
+                  <Choice Kind="OperationCallFlag" Name="ActivationKeyspace" />
+                </p:NodeReference>
+                <Pin Id="J7OQqoVnox0NFBAxLA83cd" Name="Input" Kind="StateInputPin" />
+                <Pin Id="Me2q6DlYU62QRfWBlJR4EU" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="ReMtzL0aMLdOwGRorIOgyy" Name="ActivationSpace" Kind="OutputPin" />
+              </Node>
+              <Node Bounds="531,1770,67,26" Id="P56p3P7FyGgP8S6sffDXfk">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.IO.SignalRegistry" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="SignalRegistry" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="RahbHpAjrz0NlTWF7ntdhG" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="QH2UMPHqJtBLmEjTvR41MQ" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="E9GvdZJ3uEhMTeyqDBVo2U" Name="Signals" Kind="InputPin" />
+              </Node>
+              <Node Bounds="531,2010,67,26" Id="BpUgCvQD849QEP7IKfmjhW">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.IO.Network" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="Category" Name="CMiX" />
+                  <CategoryReference Kind="ClassType" Name="Network" />
+                  <Choice Kind="OperationCallFlag" Name="RedisClient" />
+                </p:NodeReference>
+                <Pin Id="Tb1ug8ZR3s6PYcFl3TVJCA" Name="Input" Kind="StateInputPin" />
+                <Pin Id="M3HpUClGFPtMHy8TmwDhvC" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="POc7DTt0F2RNd43KOHkEQN" Name="RedisClient" Kind="OutputPin" />
+              </Node>
+              <Node Bounds="656,1768,54,19" Id="Q78tLDE3mufMz7Q9IeZ7Nt">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.IO" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="Category" Name="CMiX" />
+                  <Choice Kind="ProcessAppFlag" Name="Network" />
+                </p:NodeReference>
+                <Pin Id="Gj5X2LrCI9cOpWn4YsTYRN" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="B2xOA1876dNNrLJkXJDFsg" Name="ActivationSpace" Kind="InputPin" />
+                <Pin Id="EXRcnCTB4saPzpV85wHjyO" Name="Client" Kind="InputPin" />
+                <Pin Id="NbbAbQ44R8BMBSxhGyvQBm" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="656,1790,65,26" Id="ETyTKxaIoFuLoYmr2JDvSI">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Animations.FFTModulator" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="FFTModulator" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="EJOt6kX6lfMLfWn3E8Jg6g" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="LT36lkJjj75OOMON1TLKLO" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="Q16W6V4vQ6ROFZho9w939w" Name="ICMiXServiceMachineRole" Kind="InputPin" />
+                <Pin Id="Hxe7FmBJ4GqOx3RG8kWY8u" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="L5vjBbqYbbKLFQx7gKBpcw" Name="ICMiXServiceSignals" Kind="InputPin" />
+              </Node>
+              <Node Bounds="656,1880,84,26" Id="MJYK6gktA9qMrvQs0v4i4l">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Animations.TrackingModulator" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="TrackingModulator" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="P7koknNQY7wQRUtF0wqL9t" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="BxzfCnGg9P1P6Pka5htmeQ" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="KG3XqL2SJC1Oop5PmV2hmZ" Name="ICMiXServiceMachineRole" Kind="InputPin" />
+                <Pin Id="TxtpSiTWPseQWBIF4UuvsD" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="CzdIfLzYn5GN7eSIZXdeXd" Name="ICMiXServiceSignals" Kind="InputPin" />
+              </Node>
+              <Node Bounds="656,1850,46,26" Id="M7xNqTFU02aNf05sZUU3ks">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.IO.Signal" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="Category" Name="CMiX" />
+                  <CategoryReference Kind="ClassType" Name="Signal" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="IKyhSwhrNN8P2whVENdJbo" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="JImP6c8rvr4M5CZ98UUBkv" Name="Name" Kind="InputPin" />
+                <Pin Id="RgqoN3xfEDMLlXQ00NeLQR" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="656,1820,46,26" Id="PRkKCIo9MMYMoEE7IJnbWl">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Compositing.Layer" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="Category" Name="CMiX" />
+                  <CategoryReference Kind="ClassType" Name="Layer" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="PcLsf8tpKaMNu9XWrtZRBG" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="NS7qC6JThzwLJUdsUXMEem" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="BmeJGxIhiOFQQ5VTN9POYK" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="656,1950,79,26" Id="F5eRUuRx7hVNV0AviCjiZ7">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Transformation.TranslateModifier" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="TranslateModifier" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="AKrrtFpbESCMmgpcQtuX1c" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="L7ge1BLRDUUP1pbLWO8Jnj" Name="EngineControlLookup" Kind="InputPin" />
+                <Pin Id="OEPNSYOgqDLNiOpMn5SbY4" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="Ui4Ian62IS0LBUZdUZiL6N" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="393,1738,101,26" Id="PGlcIGOncH6QXQrRlYmEOy">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Animations.RedisAddressModulator" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="RedisFloatModulator" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="NoAVcK0iyAILOJDx12FOJQ" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="QbvUOZMFIZcOdjl9Ekg0oi" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="H21vsPgbhQUQHmsHPU4ucn" Name="ICMiXServiceMachineRole" Kind="InputPin" />
+                <Pin Id="EOMpChjtqUcQRV4I6NjjNj" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="AXCldHORwiMLsHlWmp05go" Name="ICMiXServiceRedisAddress" Kind="InputPin" />
+              </Node>
+              <Node Bounds="656,2012,87,26" Id="UMRreckql64NwX78aRLCJb">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.IO.ICMiXServiceSignals" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="InterfaceTypeFlag" Name="ICMiXServiceSignals" />
+                  <Choice Kind="OperationCallFlag" Name="GetSignal" />
+                </p:NodeReference>
+                <Pin Id="PtvtqDlFt9GOL55X4Pn5ct" Name="Input" Kind="StateInputPin" />
+                <Pin Id="JiVKZFZKvXcNhzfNIN8LFQ" Name="Key" Kind="InputPin" />
+                <Pin Id="Pryj7x0X19EOQu5B94fGUZ" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="MfjxNA97QNqL3dLz9xMbEx" Name="Signal" Kind="OutputPin" />
+              </Node>
+              <Node Bounds="531,1738,64,26" Id="M0ynuRfpyQYOm1A4Ayzn4e">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Transformation.ScaleModifier" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="ScaleModifier" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="TEoswO9r9bPOE6nP6F6Ld3" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="Np0dT6umaZnOBOe6tDrWyP" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="DdSFEzpRwmlPKHFHh8MW11" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="ETmspJGlKDTLMECaCfbg3V" Name="EngineControlLookup" Kind="InputPin" />
+              </Node>
+              <Node Bounds="627,1739,62,26" Id="NZ6noVCu6keMurj0IFfcER">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Compositing.Composition" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="Category" Name="CMiX" />
+                  <CategoryReference Kind="ClassType" Name="Composition" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="MQO0X3OPga3McvW5r6fuzy" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="Oi0cjENXZrbNlVMPM0VA0X" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="UrtPIHpp8SOLP7CsnH8wMY" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="735,1749,46,26" Id="UQksbYMkZe6MBy0rkd3iVq">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Compositing.Project" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="Category" Name="CMiX" />
+                  <CategoryReference Kind="ClassType" Name="Project" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="UF4jlaqFXtSNOnkNro9MSa" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="DuJ40qjeVxWPqx71k2SX0I" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="QlM1tdGBsuCO3MwlbutUFx" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="820,1789,64,26" Id="TwmO8b1P0c9NxbmecgAjzM">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Transformation.ScaleModifier" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="ScaleModifier" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="GqtaVuJdK5pMsrTORQZ23n" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="FyXedEuC646MMODrLMMvvf" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="B4DIbp0kNiaNYdQpZgotSr" Name="EngineControlLookup" Kind="InputPin" />
+                <Pin Id="CfrIknmYuHkL5y8Iu9IJJE" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="820,1819,76,26" Id="M0hUcz86SaqMsvksfvtZGf">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Transformation.RotationModifier" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="RotationModifier" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="FFhaXvTUbzLMzCHjh6coL3" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="LWutAKJczvjN4D74OM0XU2" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="HCj9SWF568RLE5zizVMtT8" Name="EngineControlLookup" Kind="InputPin" />
+                <Pin Id="MZMbD63pw7PL7H6F11Wvuw" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="820,1848,96,26" Id="LtPy7dIi3cNONCfcfi6QF9">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Transformation.TransformSRTModifier" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="TransformSRTModifier" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="Ielor73kp1iLoEMbCa29At" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="NoC08kBZOJXOcxZTH2QXn6" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="Mn6wDXL0u4ILqKOFSDQvsv" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="D8NRNNILl3TQDtMwhP9ejk" Name="EngineControlLookup" Kind="InputPin" />
+              </Node>
+              <Node Bounds="848,1909,68,26" Id="MhktxxNoF1vQSCGTpIPj2J">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Transformation.LinearModifier" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="LinearModifier" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="EUJJhYh4Ah7N8m0OyKd4jv" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="J5m9oeBOm21LGbosNVDVzw" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="G7Q5vbySDslPl1syRtpjyv" Name="EngineControlLookup" Kind="InputPin" />
+                <Pin Id="QUCpPCunuH5LQdKOHuaM48" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="855,1979,98,26" Id="A19OcyVjMAaOZRZ2ybvz8A">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Transformation.CircularSpreadModifier" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="CircularSpreadModifier" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="DM1hB9yuPqIQKTULd5wPR1" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="SJLtnjVK9BzOYGnU56j9wO" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="GV8Ls5VwRonOH8c0w8JuNf" Name="EngineControlLookup" Kind="InputPin" />
+                <Pin Id="GUi4UUXjaIeOzoBe8hoKKj" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="984,1778,46,26" Id="UzoFO2GqX8XPJXX7ikTNmt">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters.Echo" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="Category" Name="CMiX" />
+                  <CategoryReference Kind="ClassType" Name="Echo" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="DbQjYtU3wdSOxyJdMdXWcn" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="QCoUZG5JswzLIIPp2mdsUT" Name="EngineControlLookup" Kind="InputPin" />
+                <Pin Id="LQqG7JV3P5NN3SDguYEV7o" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="DFBiNP28SI3O5qDfMaA5Ti" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="986,1808,46,26" Id="PznKFO38yJ7Oh60azCogZK">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters.Ascii" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="Category" Name="CMiX" />
+                  <CategoryReference Kind="ClassType" Name="Ascii" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="JTCMbnuUlXAP8KqEdoZyvV" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="LvBacwcZ2B5Njp9LlqAQmr" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="LcZ7WsB73HENCq9OLG5CzU" Name="EngineControlLookup" Kind="InputPin" />
+                <Pin Id="F2wqoYUR3PMOcE6FcvHB64" Name="Output" Kind="StateOutputPin" />
+              </Node>
+            </Patch>
+          </Node>
+          <Node Bounds="520,848,78,19" Id="ACfocfb2zWJL1z3vlegnzx">
             <p:NodeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessAppFlag" Name="EngineService" />
             </p:NodeReference>
-            <Pin Id="SWiLCFajRMtNhIi0JuoMur" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <Pin Id="UOP76XCCabeOv4hMTdA3bz" Name="Repository" Kind="InputPin" />
-            <Pin Id="IMURzf7SvttPrKEk3whZ02" Name="CoreService" Kind="InputPin" />
-            <Pin Id="TeUuEeXmNnpNTK9d6tRlTy" Name="Services" Kind="InputPin" />
-            <Pin Id="MkfGSiIRritPc82cnknCxB" Name="Update" Kind="InputPin" />
-            <Pin Id="C4LgNvsoNqNNea6ZiUW2au" Name="Output" Kind="OutputPin" />
+            <Pin Id="NKJ5S63kXP4LRayVTwvVJ7" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="IJ3W4v7CvTwNDxTbmOAD3Z" Name="Repository" Kind="InputPin" />
+            <Pin Id="U5WgwI2icStLpYnH0qTu5r" Name="CoreService" Kind="InputPin" />
+            <Pin Id="QQR0qZgvpPgPF8zaNOGgGN" Name="Services" Kind="InputPin" />
+            <Pin Id="HUWOOdTQqY8Ne3nBR0ycl3" Name="Update" Kind="InputPin" DefaultValue="True" />
+            <Pin Id="JetXeueg4umLFEkwtE20sn" Name="Output" Kind="OutputPin" />
           </Node>
-          <Node Bounds="340,230,51,19" Id="HZ7DVrR6MakM3T5cKfytw4">
+          <Node Bounds="589,640,51,19" Id="Sp5OBz7DvllNOVsPgPEy32">
             <p:NodeReference LastCategoryFullName="CMiX.Engine.IO" LastDependency="CMiX_ENGINE.Definitions.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessAppFlag" Name="VideoIn" />
             </p:NodeReference>
-            <Pin Id="MOFzJu9GFbFP4tgJ2bSint" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <Pin Id="S5CaGfkz0uOP2KS8trXbVD" Name="Output" Kind="OutputPin" />
-            <Pin Id="DATCxf76bPALjijwniY9Se" Name="Update" Kind="InputPin" />
+            <Pin Id="Li6zejmlHNmLJvTELP9NZd" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="AM76x6opdGkMkzXBPsSKCW" Name="Output" Kind="OutputPin" />
+            <Pin Id="Tpuk8ngBPpEPjf1BF6EG0t" Name="Update" Kind="InputPin" />
           </Node>
-          <Node Bounds="812,440,205,19" Id="NeAGPNTIckLMPoVdhKNLTm">
-            <p:NodeReference LastCategoryFullName="IO.Redis" LastDependency="VL.IO.Redis.vl">
-              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="IO" />
-              <CategoryReference Kind="Category" Name="Redis" />
-              <Choice Kind="ProcessAppFlag" Name="RedisClient" />
-            </p:NodeReference>
-            <Pin Id="KqzrjFKCtq2OzDACgFgM6m" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <Pin Id="CuFiAC317snOlLG3ONQNfH" Name="Model" Kind="InputPin" IsHidden="true">
-              <p:DefaultValue r:Type="Dictionary [Collections]&lt;String [Primitive], BindingModel [IO.Redis]&gt;" xmlns:r="reflection" r:Version="2" />
-            </Pin>
-            <Pin Id="Mh8eOdnmM9qO4vhdlnnmLW" Name="Show Binding Column" Kind="InputPin" IsHidden="true" />
-            <Pin Id="QOTXcu0KflnPvTo8nNiRoh" Name="Configuration" Kind="InputPin" />
-            <Pin Id="VDyPnxVTLqfNQpQ8Cds2b6" Name="Nickname" Kind="InputPin" />
-            <Pin Id="B88133FOSTkQXSi22nrAQI" Name="Configure" Kind="InputPin" />
-            <Pin Id="LEVrPQwKeYWLj1bMbXzzPo" Name="Database" Kind="InputPin" />
-            <Pin Id="CYmMgA81GdPMZf22jUI2OV" Name="Initialization" Kind="InputPin" />
-            <Pin Id="EX5vT9Th2K2LqOtXGlc2BZ" Name="Binding Type" Kind="InputPin" />
-            <Pin Id="BwDcNRMBIaFO1XTNbRhYk5" Name="Collision Handling" Kind="InputPin" />
-            <Pin Id="Tp1zjJpJr6lNd8BPlgitFO" Name="Serialization Format" Kind="InputPin" />
-            <Pin Id="DMj9JysPjcmQTBkY3L34yS" Name="Expiry" Kind="InputPin" />
-            <Pin Id="RSBFHsEOZNnM8WeRg3AW2k" Name="When" Kind="InputPin" />
-            <Pin Id="JVjR5G1zFa3PJ901Ay4iV7" Name="Connect Async" Kind="InputPin" />
-            <Pin Id="UBE3CqxfBizLHe4iKu8t2V" Name="Output" Kind="OutputPin" />
-            <Pin Id="AE93xCNcBPtO92R7BJYHhB" Name="Is Connected" Kind="OutputPin" />
-            <Pin Id="Q1KbUcKtnWkOImEQSOhQh8" Name="Client Name" Kind="OutputPin" />
-            <Pin Id="KCjXYTaIDPTLPEaJGvW3s2" Name="Broadcast" Kind="InputPin" IsHidden="true" />
-            <Pin Id="G9dcEYG7GCrOxYssOag2Ru" Name="Broadcast Prefixes" Kind="InputPin" IsHidden="true" />
-          </Node>
-          <Pad Id="ASSeezjl4JTNcMFTztpKPv" Comment="Configuration" Bounds="814,211,79,15" ShowValueBox="true" isIOBox="true" Value="127.0.0.1:6379">
-            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
-              <Choice Kind="TypeFlag" Name="String" />
-            </p:TypeAnnotation>
-          </Pad>
-          <Pad Id="Aw9Y5tUXlKgP3l8swq1nbD" Comment="Is Connected" Bounds="914,500,35,35" ShowValueBox="true" isIOBox="true" />
-          <Pad Id="BlcdAhLGJugQCwrZgWLcrF" Comment="Nickname" Bounds="834,242,35,15" ShowValueBox="true" isIOBox="true" Value="">
-            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
-              <Choice Kind="TypeFlag" Name="String" />
-            </p:TypeAnnotation>
-          </Pad>
-          <Pad Id="UVkLl13niiqL1lJOV2botR" Comment="Initialization" Bounds="894,272,55,15" ShowValueBox="true" isIOBox="true" Value="Redis">
-            <p:TypeAnnotation LastCategoryFullName="IO.Redis" LastDependency="VL.IO.Redis.vl">
-              <Choice Kind="TypeFlag" Name="Initialization" />
-            </p:TypeAnnotation>
-          </Pad>
-          <Pad Id="ENxbzqZxL6KK9uCCXPxqoc" Comment="Binding Type" Bounds="914,306,56,15" ShowValueBox="true" isIOBox="true" Value="InOut">
-            <p:TypeAnnotation LastCategoryFullName="IO.Redis" LastDependency="VL.IO.Redis.vl">
-              <Choice Kind="TypeFlag" Name="BindingDirection" />
-            </p:TypeAnnotation>
-          </Pad>
-          <Pad Id="Q2nZfU0OrphLZVJ8gT4S09" Comment="Collision Handling" Bounds="934,341,76,15" ShowValueBox="true" isIOBox="true" Value="None">
-            <p:TypeAnnotation LastCategoryFullName="IO.Redis" LastDependency="VL.IO.Redis.vl">
-              <Choice Kind="TypeFlag" Name="CollisionHandling" />
-            </p:TypeAnnotation>
-          </Pad>
-          <Pad Id="Mg1fmP0b9X7MuwbBb71QAh" Comment="Serialization Format" Bounds="954,371,90,15" ShowValueBox="true" isIOBox="true" Value="MessagePack">
-            <p:TypeAnnotation LastCategoryFullName="IO.Redis" LastDependency="VL.IO.Redis.vl">
-              <Choice Kind="TypeFlag" Name="SerializationFormat" />
-            </p:TypeAnnotation>
-          </Pad>
-          <Pad Id="FkOx5kkQIVZNzu8486piY0" Comment="When" Bounds="994,401,73,15" ShowValueBox="true" isIOBox="true" Value="Always">
-            <p:TypeAnnotation LastCategoryFullName="IO.Redis" LastDependency="VL.IO.Redis.vl">
-              <Choice Kind="TypeFlag" Name="When" />
-            </p:TypeAnnotation>
-          </Pad>
-          <Node Bounds="812,580,84,26" Id="L0RfjjE7yE4NERIH85NEUE">
-            <p:NodeReference LastCategoryFullName="IO.Redis.ServerManagement" LastDependency="VL.IO.Redis.vl">
-              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <Choice Kind="OperationCallFlag" Name="FlushDB" />
-            </p:NodeReference>
-            <p:HelpFocus p:Assembly="VL.Lang" p:Type="VL.Model.HelpPriority">High</p:HelpFocus>
-            <Pin Id="BMgVZJChxgEOCXMkponjlo" Name="Input" Kind="InputPin" />
-            <Pin Id="UaHOF8n94t6P79kGiDpxfp" Name="Database" Kind="InputPin" IsHidden="true" />
-            <Pin Id="E2y5E1DVC5JMAmecLLanNY" Name="Apply" Kind="InputPin" />
-            <Pin Id="R8wpHXbHFJmMLN1Cmcqaaf" Name="Output" Kind="OutputPin" />
-          </Node>
-          <Pad Id="LVFkf7N2RW2QN7oh6MJHtx" Comment="Flush" Bounds="893,550,35,35" ShowValueBox="true" isIOBox="true" Value="False">
-            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
-              <Choice Kind="ImmutableTypeFlag" Name="Boolean" />
-            </p:TypeAnnotation>
-            <p:ValueBoxSettings>
-              <p:buttonmode p:Assembly="VL.UI.Forms" p:Type="VL.HDE.PatchEditor.Editors.ButtonModeEnum">Bang</p:buttonmode>
-            </p:ValueBoxSettings>
-          </Pad>
-          <Node Bounds="812,660,85,19" Id="UR8NFZlQSrlNSFU8mFupWX">
-            <p:NodeReference LastCategoryFullName="IO.Redis.ServerManagement" LastDependency="VL.IO.Redis.vl">
-              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <Choice Kind="ProcessAppFlag" Name="ScanAsync" />
-            </p:NodeReference>
-            <Pin Id="SIgyMAAoZdjLHZb1ff1lJO" Name="Client" Kind="InputPin" />
-            <Pin Id="DxdWZ9FKoELLCGCcXa7GYT" Name="Database" Kind="InputPin" IsHidden="true" />
-            <Pin Id="HYWAMGllF5FP1a6FyAeFFj" Name="Pattern" Kind="InputPin" />
-            <Pin Id="VoRmdZZLS0KPq8KAzMq2NK" Name="Period" Kind="InputPin" />
-            <Pin Id="RNy5UPGcjbVOGT59OucQSd" Name="Client" Kind="OutputPin" />
-            <Pin Id="ObDO17YWV2wNl0tbtIeVIN" Name="Stop Polling Once Connected" Kind="InputPin" />
-            <Pin Id="NB3NOVfGmvsLZtZRfhQGDn" Name="Force" Kind="InputPin" />
-          </Node>
-          <Node Bounds="812,700,65,19" Id="KgN5nZA5BMDMQfB8ggBJFF">
-            <p:NodeReference LastCategoryFullName="Reactive" LastDependency="VL.CoreLib.vl">
-              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <Choice Kind="ProcessAppFlag" Name="HoldLatest" />
-            </p:NodeReference>
-            <Pin Id="DQWF1P9k841M6VBJF0viTE" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <Pin Id="PpDgPQ9j5D0OL3zgRPJKIw" Name="Initial Result" Kind="InputPin" IsHidden="true" />
-            <Pin Id="KayHfpgA2qpL3Ag4IPqJnk" Name="Async Notifications" Kind="InputPin" />
-            <Pin Id="FXJ6SLAi8qWQE9Nk2hWSOa" Name="Reset" Kind="InputPin" />
-            <Pin Id="FskaR7cxdoHPl8APLPRjRj" Name="Output" Kind="OutputPin" IsHidden="true" />
-            <Pin Id="ByMBRP4R4GbM3u1h2YpONw" Name="Value" Kind="OutputPin" />
-            <Pin Id="EUvPKcorEnZMtFRg0XwN9Y" Name="On Data" Kind="OutputPin" />
-          </Node>
-          <Pad Id="PcdumIZOvgrPuoKEI43Hoz" Comment="Period" Bounds="854,630,35,15" ShowValueBox="true" isIOBox="true" Value="1">
-            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
-              <Choice Kind="TypeFlag" Name="Float32" />
-            </p:TypeAnnotation>
-          </Pad>
-          <Pad Id="GMEwgooIg32LOyxjv06pkh" Comment="" Bounds="814,751,327,249" ShowValueBox="true" isIOBox="true">
-            <p:ValueBoxSettings>
-              <p:maxvisibleentries p:Type="Int32">17</p:maxvisibleentries>
-            </p:ValueBoxSettings>
-            <p:Value>
-              <Item>ModulatorOutput.10174df1-904d-4d06-b4d7-1fe995ba2112.Value</Item>
-              <Item>cmix:default:peers:2acb4748-476b-4a13-b634-5950c7c738e7</Item>
-              <Item>ModulatorOutput.476d671c-d521-43ef-861c-91d2419928a8.Value</Item>
-              <Item>ModulatorOutput.46e2083f-703c-4173-9ac2-25cbeeec1fd3.Value</Item>
-              <Item>ModulatorOutput.24983923-0023-423f-996d-4244f7d6255b.Phase</Item>
-              <Item>ModulatorOutput.24983923-0023-423f-996d-4244f7d6255b.Cycles</Item>
-              <Item>ModulatorOutput.36f14273-5d07-4f65-b438-cf87b647fc33.Phase</Item>
-              <Item>ModulatorOutput.36f14273-5d07-4f65-b438-cf87b647fc33.Cycles</Item>
-              <Item>cmix:default:updates</Item>
-              <Item>ModulatorOutput.4c4cce70-df5d-4fac-98a9-15073373a52f.Value</Item>
-              <Item>cmix:default:tail</Item>
-              <Item>cmix:default:snapshot</Item>
-              <Item>cmix:default:peers:24db09e0-bd59-4f3b-a716-99a7e2f4e649</Item>
-              <Item>ModulatorOutput.b120e863-eb91-404c-8bc9-cf0e825990fa.Value</Item>
-              <Item>cmix:default:peers:662b7b23-ff86-4359-83bd-94e7a51b21e9</Item>
-            </p:Value>
-          </Pad>
-          <Node Bounds="202,704,97,62" Id="DSoHo83poSnL8BPV9dg323">
-            <p:NodeReference LastCategoryFullName="Control" LastDependency="VL.CoreLib.vl">
-              <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Control" />
-              <Choice Kind="ProcessAppFlag" Name="Do" />
-            </p:NodeReference>
-            <Patch Id="Hz8xE9pk0dnO07fbLMQNF2" ManuallySortedPins="true">
-              <Patch Id="En9nPD13I0UNbjwfCCOlYg" Name="Create" ManuallySortedPins="true" />
-              <Patch Id="UYvSfcpzNDcPHoYJcVZR2q" Name="Update" ParticipatingElements="VXKwRpKErYuOfZ2wqVzeIJ,Fsoo2kXPFNVOhbtBgJ1fVN" ManuallySortedPins="true" />
-              <Patch Id="S9Nfd8wa6MPOk9Eu66kmwd" Name="Dispose" ManuallySortedPins="true" />
-              <Node Bounds="232,727,55,19" Id="TfyqqrZLIDOO2ZdDMO0V1J">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.vl">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <Choice Kind="ProcessAppFlag" Name="Manager" />
-                </p:NodeReference>
-                <Pin Id="Om0rjt3RUiyPZAIzJC26h8" Name="Node Context" Kind="InputPin" IsHidden="true" />
-                <Pin Id="EXW8iG9cNzGN9V6SsKtTQa" Name="EngineService" Kind="InputPin" />
-                <Pin Id="RPVJK2wUTeRPjBhZuLqUE9" Name="Factory" Kind="InputPin" />
-              </Node>
-            </Patch>
-            <Pin Id="TlD2Oqwz8PIMAnLO7v8SGq" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <ControlPoint Id="BrTn8hqH8W2PPPgN3CTwAS" Bounds="215,710" Alignment="Top" />
-            <ControlPoint Id="D725r9MiKwpPE7tLSZInya" Bounds="215,760" Alignment="Bottom" />
-            <ControlPoint Id="Bmno50wJRnePRCfHFG4H6c" Bounds="284,710" Alignment="Top" />
-          </Node>
-          <Node Bounds="202,857,91,62" Id="JCHxaC00baoM9JGbTsN0bN">
-            <p:NodeReference LastCategoryFullName="Control" LastDependency="VL.CoreLib.vl">
-              <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Control" />
-              <Choice Kind="ProcessAppFlag" Name="Do" />
-            </p:NodeReference>
-            <Patch Id="PeMGSa9ykE8N3H9lBwkdYq" ManuallySortedPins="true">
-              <Patch Id="ETDDszg4SXHOytp66ZgAjX" Name="Create" ManuallySortedPins="true" />
-              <Patch Id="GTl5VmFkiGYMuy91ng1AJa" Name="Update" ManuallySortedPins="true" />
-              <Patch Id="VcLCVa4mRTbNoAU4j1PDwB" Name="Dispose" ManuallySortedPins="true" />
-              <Node Bounds="232,880,49,19" Id="PKvwtEXRaZmQHXmOaiPiNy">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.vl">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <Choice Kind="ProcessAppFlag" Name="Update" />
-                </p:NodeReference>
-                <Pin Id="GYJ6AdmKPfZLBOCcqfAwQ8" Name="Node Context" Kind="InputPin" IsHidden="true" />
-                <Pin Id="JpGFEfTorIYOT7sss7TfCe" Name="EngineService" Kind="InputPin" />
-              </Node>
-            </Patch>
-            <Pin Id="QLLz69KPwUkLeExc1QZBN9" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <ControlPoint Id="R5GDhwoHkfvLmzhlEn1e7s" Bounds="215,863" Name="" Alignment="Top" />
-            <ControlPoint Id="AJ1ydzZHQX9NexLBuTmdQG" Bounds="215,913" Alignment="Bottom" />
-          </Node>
-          <Node Bounds="202,781,107,62" Id="CSfvc8bbfUeMHwj2mrBUEz">
-            <p:NodeReference LastCategoryFullName="Control" LastDependency="VL.CoreLib.vl" OverloadStrategy="AllPinsThatAreNotCommon">
-              <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Control" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" NeedsToBeDirectParent="true" />
-              </CategoryReference>
-              <Choice Kind="ProcessAppFlag" Name="Do" />
-              <PinReference Kind="InputPin" Name="Node Context" />
-              <PinReference Kind="InputPin" Name="Region" />
-              <PinReference Kind="InputPin" Name="Update" />
-            </p:NodeReference>
-            <Patch Id="VKPXmPON4woPr7F68VS8w7" ManuallySortedPins="true">
-              <Patch Id="ENmBBB5nd5HLftLgukJq4w" Name="Create" ManuallySortedPins="true" />
-              <Patch Id="UkMysqbWcptPZKT6w0393w" Name="Update" ManuallySortedPins="true" />
-              <Patch Id="PNr2buCH7SUMwYNG47MMBd" Name="Dispose" ManuallySortedPins="true" />
-              <Node Bounds="232,804,65,19" Id="B5gQaKCM9V9MVK3PlJ1u5v">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.Definitions.vl">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <Choice Kind="ProcessAppFlag" Name="Sync" />
-                </p:NodeReference>
-                <Pin Id="B3s8nch2LSbPYL29bf7QuV" Name="Node Context" Kind="InputPin" IsHidden="true" />
-                <Pin Id="T77a6oIlgk9O0BKyZkucfo" Name="Output" Kind="OutputPin" IsHidden="true" />
-                <Pin Id="ABvp6hZibe9NkBw2s93qBT" Name="EngineService" Kind="InputPin" />
-                <Pin Id="E6uj9vJjxh1OTH8BE3SvUk" Name="Update" Kind="InputPin" />
-              </Node>
-            </Patch>
-            <Pin Id="Mz2EwdFhitqMdstmBlkMox" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <ControlPoint Id="AEOE4XouzyyPpUy0JMBvXr" Bounds="215,787" Alignment="Top" />
-            <ControlPoint Id="LUreF9WbAQ8L9ZJ2QcTW1F" Bounds="215,837" Alignment="Bottom" />
-          </Node>
-          <Node Bounds="202,937,107,62" Id="OjxcfeCQBr5NGYkF1ZpMiz">
-            <p:NodeReference LastCategoryFullName="Control" LastDependency="VL.CoreLib.vl" OverloadStrategy="AllPinsThatAreNotCommon">
-              <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
-              <CategoryReference Kind="Category" Name="Control" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" NeedsToBeDirectParent="true" />
-              </CategoryReference>
-              <Choice Kind="ProcessAppFlag" Name="Do" />
-              <PinReference Kind="InputPin" Name="Node Context" />
-              <PinReference Kind="InputPin" Name="Region" />
-              <PinReference Kind="InputPin" Name="Update" />
-            </p:NodeReference>
-            <Patch Id="HrQ7fFmjqsKQRQ3VsXF7Vj" ManuallySortedPins="true">
-              <Patch Id="NepsMV6hzvhL1a9tK7llal" Name="Create" ManuallySortedPins="true" />
-              <Patch Id="DSDlRevMkl1L4GwD6Xc6m3" Name="Update" ManuallySortedPins="true" />
-              <Patch Id="Q1b04iyUNgULIpOS5sK1lw" Name="Dispose" ManuallySortedPins="true" />
-              <Node Bounds="232,960,65,19" Id="Juv0IMkECnpPah7aWgvct2">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Rendering" LastDependency="CMiX.Extensions.vl">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="Category" Name="Rendering" NeedsToBeDirectParent="true">
-                    <p:OuterCategoryReference Kind="Category" Name="Engine" NeedsToBeDirectParent="true" />
-                  </CategoryReference>
-                  <Choice Kind="ProcessAppFlag" Name="Output" />
-                </p:NodeReference>
-                <Pin Id="PPOM6tnDWC7MfZ1OoSihpt" Name="Node Context" Kind="InputPin" IsHidden="true" />
-                <Pin Id="LhVhvQ4jolRMxqOyLFkCV6" Name="AdditionalOutputs" Kind="InputPin" />
-                <Pin Id="EkKsruf9a1BPrJFWGccZ45" Name="Window Config" Kind="InputPin" />
-                <Pin Id="FX9ycC93tf4MXWGsyus4oF" Name="EngineService" Kind="InputPin" />
-                <Pin Id="A98wVhUv0KkLPNylvNneS6" Name="Output" Kind="OutputPin" IsHidden="true" />
-              </Node>
-            </Patch>
-            <Pin Id="UOeO8hppTw3LTO5ecQU1pC" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <ControlPoint Id="HDPPO0aJjH2MJvzaROjli0" Bounds="215,943" Alignment="Top" />
-            <ControlPoint Id="TcOSKxvelWBPVZ4jsDra9n" Bounds="215,993" Alignment="Bottom" />
-          </Node>
-          <Node Bounds="260,150,69,19" Id="FQ2SpyQkVdKLNT4gHhS0DH">
+          <Node Bounds="544,550,69,19" Id="JySRA1UtGSeNBJpRjayKfZ">
             <p:NodeReference LastCategoryFullName="dl_pm" LastDependency="dl_pm.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessAppFlag" Name="CoreService" />
             </p:NodeReference>
-            <Pin Id="KOT4lKZBfqYOHdPBvOmukN" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <Pin Id="USC2PoPuDIMO2ShYG3CYlY" Name="Sync Options" Kind="InputPin" />
-            <Pin Id="NEERbp3Fd7aNO4VrzKmNHO" Name="Update" Kind="ApplyPin" />
-            <Pin Id="DGHhXW9SAvfOaO2ErptLwf" Name="Output" Kind="OutputPin" />
+            <Pin Id="PImz7Vs3WFSLJNLVOZjElm" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="GRWc2IlEzkXMAIvMMzmp9c" Name="Sync Options" Kind="InputPin" />
+            <Pin Id="HIxMOtO52SjP0dCqqxc5gv" Name="Update" Kind="ApplyPin" />
+            <Pin Id="NimdglRsm2JM0JASRXEqZD" Name="Output" Kind="OutputPin" />
           </Node>
-          <Node Bounds="306,190,66,19" Id="VWSjU2nK6CBLjWIpRlGTgr">
+          <Node Bounds="569,600,66,19" Id="VNNwBXDl0ZENezRnnV0S2x">
             <p:NodeReference LastCategoryFullName="CMiX.Engine.IO" LastDependency="CMiX_ENGINE.Definitions.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessAppFlag" Name="MasterBeat" />
             </p:NodeReference>
-            <Pin Id="OLOO5MjLD0PLbws4ktgy4G" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <Pin Id="TRJm661eZyqQU5YKQou2KO" Name="Output" Kind="OutputPin" />
-            <Pin Id="H1d34lPmAbYO7zGf2eQXYf" Name="CoreService" Kind="InputPin" />
-            <Pin Id="EDUVBWvyCkpO8u44wx02Ae" Name="Update" Kind="InputPin" />
+            <Pin Id="HSYR4dqNRxQOLFaXaSRR6F" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="S2Agqngd8nsL7WcxDCe200" Name="Output" Kind="OutputPin" />
+            <Pin Id="ERhdDhQtMmsMQaup6GKS0a" Name="CoreService" Kind="InputPin" />
+            <Pin Id="LbkIOZdZLLJMdwsCunLmc6" Name="Update" Kind="InputPin" />
           </Node>
-          <Node Bounds="213,110,65,19" Id="KtWQ1WiDypFL2UbFz0nsgb">
+          <Node Bounds="520,450,65,19" Id="GzjV630iYGdPNm1L0ycETD">
             <p:NodeReference LastCategoryFullName="CMiX.Engine.Prefabs" LastDependency="CMiX.Extensions.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="Prefabs" NeedsToBeDirectParent="true" />
               <Choice Kind="ProcessAppFlag" Name="Repository" />
             </p:NodeReference>
-            <Pin Id="N8vJ04w9C0JPSaaFBhA30I" Name="Output" Kind="StateOutputPin" />
-            <Pin Id="GMfl0d6lBQHNtXEa09OGv4" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="UJOZZiTOzJNNWASWEibLNH" Name="Output" Kind="StateOutputPin" />
+            <Pin Id="IVItN0TnYXbK9gzuXWY1yL" Name="Node Context" Kind="InputPin" IsHidden="true" />
           </Node>
-          <Node Bounds="202,614,141,70" Id="FWu7U7syGUNLgDliCnCQ0W">
+          <Node Bounds="762,358,36,19" Id="KbjE2tNRWX2LVY7DC4oYhu">
+            <p:NodeReference LastCategoryFullName="CMiX.Engine.IO" LastDependency="CMiX.Extensions.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Role" />
+            </p:NodeReference>
+            <Pin Id="TKhauF6644jOYQNj6HynQt" Name="Output" Kind="StateOutputPin" />
+            <Pin Id="Qpdy3fD5OLbONM0nWiryk1" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="TiQOtTdaOVhOeJoklqudPe" Name="IsPrimary" Kind="InputPin" />
+          </Node>
+          <Node Bounds="544,500,113,19" Id="R6oBdnf3AdlNTQhwPBLHie">
+            <p:NodeReference LastCategoryFullName="dl_pm" LastDependency="dl_pm.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="DefaultSyncOptions" />
+            </p:NodeReference>
+            <Pin Id="TQBHY9vePE1NLUPSQxx0JH" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="CQCmXrtaTS5Oakz07G9kWV" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="782,498,54,19" Id="MKKBMP67EkeNUD0dwVHfxB">
+            <p:NodeReference LastCategoryFullName="CMiX.Engine.IO" LastDependency="CMiX.Extensions.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="CMiX" />
+              <Choice Kind="ProcessAppFlag" Name="Network" />
+            </p:NodeReference>
+            <Pin Id="NgKGl67rGw0NYg3FVKjj9q" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="QZ9hzHRh9MKQJHf0WhOYSi" Name="ActivationSpace" Kind="InputPin" />
+            <Pin Id="DBHCdgl1REhNHRjreLZ6TF" Name="Client" Kind="InputPin" />
+            <Pin Id="N5KT8f6YBkLNrdCwzQxFdT" Name="Output" Kind="StateOutputPin" />
+          </Node>
+          <Node Bounds="802,658,80,19" Id="B29vyw41LJVOX3OQd3vArq">
+            <p:NodeReference LastCategoryFullName="CMiX.Engine.IO" LastDependency="CMiX.Extensions.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="SignalRegistry" />
+            </p:NodeReference>
+            <Pin Id="VFFdjeNNwwFMUvTxM8iq3x" Name="Output" Kind="StateOutputPin" />
+            <Pin Id="GdNml4UADgAQOYvtWcbDmm" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="NiyuNXJuxhNPSNnUfbm8Xx" Name="Signals" Kind="InputPin" />
+            <Pin Id="D1DRN39tr7NLn1M98K8TQq" Name="Update" Kind="InputPin" />
+          </Node>
+          <Node Bounds="802,628,362,19" Id="Jvl4XLMqAWcLMl5sAJJ7Vh">
+            <p:NodeReference LastCategoryFullName="Collections.Spread" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="RecordType" Name="Spread" NeedsToBeDirectParent="true" />
+              <Choice Kind="OperationCallFlag" Name="Concat" />
+            </p:NodeReference>
+            <Pin Id="GZSCYnYV6rBN4HHerhbTI5" Name="Input" Kind="InputPin" />
+            <Pin Id="HIxdL4o3cPsL8h96yqoXUC" Name="Input 2" Kind="InputPin" />
+            <Pin Id="HhoZ2rYjFuKPDbnxmN481p" Name="Output" Kind="StateOutputPin" />
+            <Pin Id="LNKBHIPgSTwQcLKEO82QRL" Name="Input 3" Kind="InputPin" />
+            <Pin Id="UAWWPFuue2yOi51lJYZDeZ" Name="Input 4" Kind="InputPin" />
+          </Node>
+          <Node Bounds="802,558,45,19" Id="Fv3RJrP3eNNMtGrJEIIega">
+            <p:NodeReference LastCategoryFullName="CMiX.Engine.IO" LastDependency="CMiX.Extensions.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="IO" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Engine" NeedsToBeDirectParent="true" />
+              </CategoryReference>
+              <Choice Kind="ProcessAppFlag" Name="FFT" />
+            </p:NodeReference>
+            <Pin Id="Ta3x4VqXLR9PvjDg70nZXf" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="QEr98nVFCSfQEKh4rayn6u" Name="Result" Kind="OutputPin" />
+            <Pin Id="GzUQd4qRvA3QNjhGaA1ytD" Name="Client" Kind="InputPin" />
+            <Pin Id="MMxbNz3PgamML7V9qHQUWJ" Name="Prefix" Kind="InputPin" />
+            <Pin Id="Tpg8orwLrJtPxMB6A0ZoG5" Name="Update" Kind="InputPin" />
+          </Node>
+          <Node Bounds="921,560,102,19" Id="UNY8ykiLJFgOsTRurLrDeh">
+            <p:NodeReference LastCategoryFullName="CMiX.Engine.IO" LastDependency="CMiX.Extensions.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="AugmentaTracking" />
+            </p:NodeReference>
+            <Pin Id="Uer0RobPjRnQC8tc3SGIvE" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="FM3ymYkUzqwQGIlTFwQd8q" Name="Result" Kind="OutputPin" />
+            <Pin Id="FiT1F6vCXGeMiJcRVOdD67" Name="Update" Kind="InputPin" />
+          </Node>
+          <Node Bounds="509,1006,141,62" Id="QHt0Ie8Hu49PBbelIOEpYc">
             <p:NodeReference LastCategoryFullName="Control" LastDependency="VL.CoreLib.vl">
               <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
               <CategoryReference Kind="Category" Name="Control" />
               <Choice Kind="ProcessAppFlag" Name="Do" />
             </p:NodeReference>
-            <Patch Id="JvoIjEcSF0zPMCEBRoyTUw" ManuallySortedPins="true">
-              <Patch Id="QM1AaMkaYvRMcUFk9IMDKa" Name="Create" ManuallySortedPins="true" />
-              <Patch Id="D6R1h5FPdqqQKydgn7s3s2" Name="Update" ParticipatingElements="Bh0JFAnSXyvMwXngNkn1yq" ManuallySortedPins="true" />
-              <Patch Id="NAcQPL6WpaJLML074IQb3Y" Name="Dispose" ManuallySortedPins="true" />
-              <Node Bounds="282,637,49,19" Id="Bh0JFAnSXyvMwXngNkn1yq">
+            <Patch Id="Jmd7TayHeghNrtZXX72lyv" ManuallySortedPins="true">
+              <Patch Id="Tem1lpOeEjxNnpIHyINO0H" Name="Create" ManuallySortedPins="true" />
+              <Patch Id="HdxcinxbUVDOPfjytl1qda" Name="Update" ParticipatingElements="DsIs75w0AugLrIFTfpZcnO,SvBfsqdUCgWLfGesNRJ5Nv" ManuallySortedPins="true" />
+              <Patch Id="GwFLPRRUMOgQBncF3NaeiP" Name="Dispose" ManuallySortedPins="true" />
+              <Node Bounds="539,1029,55,19" Id="FUjokEoE8jDLMYPnylguQe">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <Choice Kind="ProcessAppFlag" Name="Manager" />
+                </p:NodeReference>
+                <Pin Id="MIvs1iUjFMhPudoNm1QUnL" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="CDffWKZz2f3OZ9Ol8M5ZTu" Name="EngineService" Kind="InputPin" />
+                <Pin Id="FIJhBeJBCsSP22ctggJtnT" Name="Factory" Kind="InputPin" />
+              </Node>
+            </Patch>
+            <Pin Id="FNjHYNuZ6FyLXIptSwh4Pp" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <ControlPoint Id="KCnNeAAxHCyOQr9t63mvoe" Bounds="522,1012" Alignment="Top" />
+            <ControlPoint Id="DoAD8ITpLn8QGcfXkzSmvH" Bounds="522,1062" Alignment="Bottom" />
+            <ControlPoint Id="V1xNY8jn87TOEUnP6SQQDW" Bounds="591,1012" Alignment="Top" />
+          </Node>
+          <Node Bounds="509,1252,140,62" Id="VMzjnYgJVUnO4wvDwFOOat">
+            <p:NodeReference LastCategoryFullName="Control" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Control" />
+              <Choice Kind="ProcessAppFlag" Name="Do" />
+            </p:NodeReference>
+            <Patch Id="EO3ew3OW3hcPBAtXKDgCgh" ManuallySortedPins="true">
+              <Patch Id="OQINDSPBzjVL170XEg429V" Name="Create" ManuallySortedPins="true" />
+              <Patch Id="SAJxSYAbmKhNBSYMVp0Uw0" Name="Update" ManuallySortedPins="true" />
+              <Patch Id="PhfATrs52xzOeIZZ7VmgvI" Name="Dispose" ManuallySortedPins="true" />
+              <Node Bounds="539,1275,49,19" Id="LOEo8Ek0DMvOCA0tvVPZhB">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <Choice Kind="ProcessAppFlag" Name="Update" />
+                </p:NodeReference>
+                <Pin Id="MRMW1EGTfukPJuopNl1sHE" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="GqDZK6GkwCJLgd8powNcIP" Name="EngineService" Kind="InputPin" />
+                <Pin Id="Hq8issm7IdSLYHDTMO96NZ" Name="Update" Kind="InputPin" />
+              </Node>
+            </Patch>
+            <Pin Id="EYPM6WYGlCnPJM29QblBlz" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <ControlPoint Id="USV9RxLIVURPxLxmofTyn9" Bounds="522,1258" Name="" Alignment="Top" />
+            <ControlPoint Id="JFTFwXNRh9UOeOk9U1O88r" Bounds="522,1308" Alignment="Bottom" />
+          </Node>
+          <Node Bounds="509,1172,140,62" Id="DhY8CZ2J1EJLck0ovrI04l">
+            <p:NodeReference LastCategoryFullName="Control" LastDependency="VL.CoreLib.vl" OverloadStrategy="AllPinsThatAreNotCommon">
+              <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Control" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" NeedsToBeDirectParent="true" />
+              </CategoryReference>
+              <Choice Kind="ProcessAppFlag" Name="Do" />
+              <PinReference Kind="InputPin" Name="Node Context" />
+              <PinReference Kind="InputPin" Name="Region" />
+              <PinReference Kind="InputPin" Name="Update" />
+            </p:NodeReference>
+            <Patch Id="L3W6qz9FASnQYcEqx2R8hU" ManuallySortedPins="true">
+              <Patch Id="HsvqCeHmCuWMuivo81NPO5" Name="Create" ManuallySortedPins="true" />
+              <Patch Id="LjHPIAqFrTOPlbOeqmf1Jy" Name="Update" ManuallySortedPins="true" />
+              <Patch Id="Q6zselqGTbhM7AdVoAt9Cu" Name="Dispose" ManuallySortedPins="true" />
+              <Node Bounds="539,1195,37,19" Id="VzDKY6fCppcOHB6jlCfnvk">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <Choice Kind="ProcessAppFlag" Name="Sync" />
+                </p:NodeReference>
+                <Pin Id="H64qZ1waPNaNzkgkgabHb7" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="SlZK3qFM9MDLKhQxv42rBC" Name="Output" Kind="OutputPin" IsHidden="true" />
+                <Pin Id="MnK3L17kWHQMK67znyxsRT" Name="EngineService" Kind="InputPin" />
+                <Pin Id="E3d5vYoS4uRMkt9PHJz4hg" Name="Update" Kind="InputPin" />
+              </Node>
+            </Patch>
+            <Pin Id="L2vXjVVlkpIP2b6WXZBFda" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <ControlPoint Id="DUCcgPBmOEQO0MnMFfWrh8" Bounds="522,1178" Alignment="Top" />
+            <ControlPoint Id="DoR7riICN8eNWoJiJCs7NI" Bounds="522,1228" Alignment="Bottom" />
+          </Node>
+          <Node Bounds="509,916,141,70" Id="JvL3Ars9bs5L00v0uZjiHU">
+            <p:NodeReference LastCategoryFullName="Control" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Control" />
+              <Choice Kind="ProcessAppFlag" Name="Do" />
+            </p:NodeReference>
+            <Patch Id="EcC0c1t5UKgLwnLaWlKfOI" ManuallySortedPins="true">
+              <Patch Id="QS4fjaNX3V7PXHDrWTWk8z" Name="Create" ManuallySortedPins="true" />
+              <Patch Id="OKhcMDxfMeaOUPHSnpAB4R" Name="Update" ParticipatingElements="TlaEWL44nPpMIyK39CU7ar" ManuallySortedPins="true" />
+              <Patch Id="Ej6bXCpipM6LlD5ZEZaRLe" Name="Dispose" ManuallySortedPins="true" />
+              <Node Bounds="589,939,49,19" Id="TlaEWL44nPpMIyK39CU7ar">
                 <p:NodeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.Definitions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <CategoryReference Kind="Category" Name="Engine" NeedsToBeDirectParent="true">
@@ -332,94 +653,284 @@
                   </CategoryReference>
                   <Choice Kind="ProcessAppFlag" Name="Factory" />
                 </p:NodeReference>
-                <Pin Id="BD4nUONBTKAMvItsGwqUVI" Name="Node Context" Kind="InputPin" IsHidden="true" />
-                <Pin Id="EpkbOkJcFhBMEzaWnWpFTp" Name="Output" Kind="StateOutputPin" />
-                <Pin Id="CZqw4MygfhsNhlxxUW3X9T" Name="EngineService" Kind="InputPin" />
-                <Pin Id="PMDx23Z3QdJMZctbMflN2S" Name="Update" Kind="InputPin" />
+                <Pin Id="HtdrxxDWOtQNoNvJlnUHtF" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="LpL7cSgKJ2ZLoh0WQ3d5ok" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="Fpkbet9gGdANcH2TRyxE04" Name="EngineService" Kind="InputPin" />
+                <Pin Id="KrrGQh56uk1OafDj1fJ3G6" Name="Update" Kind="InputPin" />
               </Node>
             </Patch>
-            <Pin Id="Sm71NyjEEwEMYLyOZmhM7w" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <ControlPoint Id="K8PujH6nuyoM4TEOHqFr3J" Bounds="215,620" Alignment="Top" />
-            <ControlPoint Id="B3MDlXJHXTVP7JC35fmPP5" Bounds="284,678" Alignment="Bottom" />
-            <ControlPoint Id="E4mVKYDPntGPOwYNSYjUtb" Bounds="215,678" Alignment="Bottom" />
+            <Pin Id="EtNFQg7ctuiNqtXmDcnoX7" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <ControlPoint Id="THDe4Oz5GrgPpaG9dbIDwP" Bounds="522,922" Alignment="Top" />
+            <ControlPoint Id="ExiFDDYSIaSLh3MhduB13W" Bounds="591,980" Alignment="Bottom" />
+            <ControlPoint Id="SRC32RK1TyAMX2pDdi7301" Bounds="522,980" Alignment="Bottom" />
           </Node>
-          <Node Bounds="565,130,100,19" Id="RfYZqse3LByNboVfZaS021">
-            <p:NodeReference LastCategoryFullName="CMiX.Engine.IO" LastDependency="CMiX.Extensions.vl">
-              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <Choice Kind="ProcessAppFlag" Name="DummyTilingInfo" />
+          <Node Bounds="509,1089,139,62" Id="Qc0ePBldCA8OIARGEwYj2p">
+            <p:NodeReference LastCategoryFullName="Control" LastDependency="VL.CoreLib.vl" OverloadStrategy="UserSelectedPins">
+              <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Control" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" NeedsToBeDirectParent="true" />
+              </CategoryReference>
+              <Choice Kind="ProcessAppFlag" Name="Do" />
+              <PinReference Kind="InputPin" Name="Node Context" />
+              <PinReference Kind="InputPin" Name="Region" />
+              <PinReference Kind="InputPin" Name="Update" />
             </p:NodeReference>
-            <Pin Id="RK5Jo4rhYbwNd6SmxNvTLU" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <Pin Id="LkJ0Wupmj0AN6rqh1U35M5" Name="Input" Kind="InputPin" />
-            <Pin Id="NRrvpIWtnk7LqldEPjnhb4" Name="Output" Kind="StateOutputPin" />
-            <Pin Id="VSZoUfl9D0XPluthAuCH2D" Name="UseUIAsSource" Kind="InputPin" />
+            <Patch Id="F9eIwbUnog5P2Nd97BSOBr" ManuallySortedPins="true">
+              <Patch Id="UWnNfDa9IS2LzMfJsd61J4" Name="Create" ManuallySortedPins="true" />
+              <Patch Id="FfwxkxqIxkPPTKnk4pua1r" Name="Update" ManuallySortedPins="true" />
+              <Patch Id="UZ5TeXA6AtPOIxahTkrnU8" Name="Dispose" ManuallySortedPins="true" />
+              <Node Bounds="539,1112,80,19" Id="QzEsrW9BeIUN0lkLWhre4X">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Assets" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <Choice Kind="ProcessAppFlag" Name="ResolveAssets" />
+                </p:NodeReference>
+                <Pin Id="UMw2CpcYgvNNWUIGxWFjiC" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="IbelTsvheyLNLDKMSMhVBp" Name="EngineService" Kind="InputPin" />
+              </Node>
+            </Patch>
+            <Pin Id="SlPgfiQbP3NQJ4Aizc7sIC" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <ControlPoint Id="BbCuW3arxKuM0WJbEF2qhg" Bounds="522,1095" Alignment="Top" />
+            <ControlPoint Id="K2wqIj938n0M6s9baq65hM" Bounds="522,1145" Alignment="Bottom" />
           </Node>
-          <Pad Id="F8HPo3rqsrxOBEU6gzTjvX" Comment="UseUIAsSource" Bounds="662,80,35,35" ShowValueBox="true" isIOBox="true" Value="True">
+          <Node Bounds="465,1466,72,86" Id="VtEDmPhsCvHPP85VyeANy0">
+            <p:NodeReference LastCategoryFullName="Control" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Control" />
+              <Choice Kind="ProcessAppFlag" Name="Do" />
+            </p:NodeReference>
+            <Patch Id="PrNpQWv73vzN8PJw2UzvRp" ManuallySortedPins="true">
+              <Patch Id="BzNSe9bqmF3POAiBGPMvKi" Name="Create" ManuallySortedPins="true" />
+              <Patch Id="CT3e2DixTFOLV6Ad5RS1ei" Name="Update" ManuallySortedPins="true" />
+              <Patch Id="MfGhYbr1cwROaSKzmLrC2V" Name="Dispose" ManuallySortedPins="true" />
+              <Node Bounds="477,1511,48,19" Id="OdRQ1wacpwHOzq1QKo3omK">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Rendering" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="Category" Name="Rendering" NeedsToBeDirectParent="true">
+                    <p:OuterCategoryReference Kind="Category" Name="Engine" NeedsToBeDirectParent="true" />
+                  </CategoryReference>
+                  <Choice Kind="ProcessAppFlag" Name="Output" />
+                </p:NodeReference>
+                <Pin Id="DFKni7N3AvnMnNanv6sPlT" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="OqVDPp6ROYHPTmdV79iVVV" Name="AdditionalOutputs" Kind="InputPin" />
+                <Pin Id="S73FD59MFwCPN1egk62rDn" Name="Window Config" Kind="InputPin" />
+                <Pin Id="SQL8xrRRMHEN6iXEo7U7Ak" Name="Output" Kind="OutputPin" IsHidden="true" />
+                <Pin Id="RS8SzB6GPtVO4zMMweEbg9" Name="EngineService" Kind="InputPin" />
+              </Node>
+            </Patch>
+            <Pin Id="C3LrbWDJzhSL32Uy4GonY3" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <ControlPoint Id="HtSSyknINcVMUrOPZsGCvk" Bounds="522,1472" Alignment="Top" />
+          </Node>
+          <Pad Id="Rn1nub9tVYVNPZacTzSzZ8" Comment="Window Config" Bounds="501,1491,108,15" ShowValueBox="true" isIOBox="true" Value="CMiXCompositionOutput">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
-              <Choice Kind="ImmutableTypeFlag" Name="Boolean" />
+              <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
-            <p:ValueBoxSettings>
-              <p:buttonmode p:Assembly="VL.UI.Forms" p:Type="VL.HDE.PatchEditor.Editors.ButtonModeEnum">Toggle</p:buttonmode>
-            </p:ValueBoxSettings>
           </Pad>
-          <Node Bounds="306,470,175,19" Id="CjAxFUyHjz6NSoBa0ycZKH">
+          <Node Bounds="569,718,45,19" Id="FvctTZdG9SxP6MsFU7GxVU">
             <p:NodeReference LastCategoryFullName="Collections.Spread" LastDependency="VL.CoreLib.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="RecordType" Name="Spread" NeedsToBeDirectParent="true" />
               <Choice Kind="OperationCallFlag" Name="Cons" />
             </p:NodeReference>
-            <Pin Id="N8OyC1pkliiOnc9OIc4Fib" Name="Input" Kind="InputPin" />
-            <Pin Id="ES4NEqhJlPIMQnDdAwlt2h" Name="Input 2" Kind="InputPin" />
-            <Pin Id="DWhjlej3pqHOVn8uD57dLV" Name="Result" Kind="OutputPin" />
-            <Pin Id="LXN09fTrsmrPjLipwp5kol" Name="Input 3" Kind="InputPin" />
-            <Pin Id="LSpqBnijUrnMOXM8Yeth3Z" Name="Input 4" Kind="InputPin" />
-            <Pin Id="MY4RnjWcudvOtXYPIccl3h" Name="Input 5" Kind="InputPin" />
-            <Pin Id="Ik5sNW3ec9PMy1JdNTpwiO" Name="Input 6" Kind="InputPin" />
+            <Pin Id="Mjwj4RGVM9zMo6rqsDxwi4" Name="Input" Kind="InputPin" />
+            <Pin Id="JAtV9ZM9I8mM52j9kkTINX" Name="Input 2" Kind="InputPin" />
+            <Pin Id="TRJ94lQSajVNLybnFcTrYG" Name="Result" Kind="OutputPin" />
+            <Pin Id="JKf5TFJWMnlOhHiH0Op6t6" Name="Input 3" Kind="InputPin" />
           </Node>
-          <Node Bounds="374,320,36,19" Id="GxO5i5HB1l0LoYryOHoIWS">
-            <p:NodeReference LastCategoryFullName="CMiX.Engine.IO" LastDependency="CMiX_ENGINE.Definitions.vl">
+          <Node Bounds="722,728,85,19" Id="D1RNu402PKXL5HabZ4TAuX">
+            <p:NodeReference LastCategoryFullName="Collections.Spread" LastDependency="VL.CoreLib.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="IO" NeedsToBeDirectParent="true">
-                <p:OuterCategoryReference Kind="Category" Name="Engine" NeedsToBeDirectParent="true" />
-              </CategoryReference>
-              <Choice Kind="ProcessAppFlag" Name="Role" />
+              <CategoryReference Kind="RecordType" Name="Spread" NeedsToBeDirectParent="true" />
+              <Choice Kind="OperationCallFlag" Name="Cons" />
             </p:NodeReference>
-            <Pin Id="Cd1ZbBPyhygPpTIwF8mkB6" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <Pin Id="TNVRz04YyEIMmc3Jsjow2x" Name="IsPrimary" Kind="InputPin" />
-            <Pin Id="IFakR15ZH84QS4khfe8WBQ" Name="Output" Kind="StateOutputPin" />
+            <Pin Id="GL9xXZgPIOaLjEcLv4hJi9" Name="Input" Kind="InputPin" />
+            <Pin Id="COqT539810ELnwtmuPe44T" Name="Input 2" Kind="InputPin" />
+            <Pin Id="EUGK0zv8JvQMIHWJKsDsoM" Name="Result" Kind="OutputPin" />
+            <Pin Id="CdOhB1hx8bpQQryKH8e0xO" Name="Input 3" Kind="InputPin" />
+            <Pin Id="Oeowr7XwTwHOQjpYYgQsOf" Name="Input 4" Kind="InputPin" />
+            <Pin Id="T0KLgXO6UV1N4S805s3m49" Name="Input 5" Kind="InputPin" />
           </Node>
-          <Node Bounds="408,360,54,19" Id="Jq7hMy58cQDO4DY13lKvFH">
-            <p:NodeReference LastCategoryFullName="CMiX.Engine.IO" LastDependency="CMiX_ENGINE.Definitions.vl">
+          <Node Bounds="569,808,48,19" Id="KhRwwWcjhHqQA5WL8QCohj">
+            <p:NodeReference LastCategoryFullName="Collections.Spread" LastDependency="VL.CoreLib.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <CategoryReference Kind="Category" Name="CMiX" />
-              <Choice Kind="ProcessAppFlag" Name="Network" />
+              <CategoryReference Kind="RecordType" Name="Spread" />
+              <Choice Kind="OperationCallFlag" Name="Concat" />
             </p:NodeReference>
-            <Pin Id="PBKKq5GLyx8MwF6iRDfRjk" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <Pin Id="FhaUdG3PTnKNPFxCb6HuvY" Name="ActivationSpace" Kind="InputPin" />
-            <Pin Id="ELilrNJBs7pM51210RWV0H" Name="Client" Kind="InputPin" />
-            <Pin Id="QhGMOqlFXrXMmLR0Yuxu9q" Name="Output" Kind="StateOutputPin" />
+            <Pin Id="AUMQW9DVh7QP63TOjRLK02" Name="Input" Kind="InputPin" />
+            <Pin Id="OeQBZSZPBG5QJU5lddnaBI" Name="Input 2" Kind="InputPin" />
+            <Pin Id="KMXPRntsMTuPir45WKglDG" Name="Output" Kind="StateOutputPin" />
           </Node>
-          <Node Bounds="442,390,78,19" Id="FzSo9ubGZYYM9j8HVd96mX">
-            <p:NodeReference LastCategoryFullName="CMiX.Engine.IO" LastDependency="CMiX_ENGINE.Definitions.vl">
+          <Node Bounds="1040,560,76,19" Id="RSKsVA8DOEwQHjBrMoMJvR">
+            <p:NodeReference LastCategoryFullName="CMiX.Engine.IO" LastDependency="CMiX.Extensions.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="VisitorData" />
+            </p:NodeReference>
+            <Pin Id="QzfQQWgAknEQFi0aWpZ2cp" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="J9hmHY4lzFnM77Nk1ChBjU" Name="Result" Kind="OutputPin" />
+            <Pin Id="SFTtkfcstvrPlawCsihc0v" Name="Update" Kind="InputPin" />
+          </Node>
+          <Node Bounds="609,680,78,19" Id="D64KUX1l0diMUbq5p4ikwl">
+            <p:NodeReference LastCategoryFullName="CMiX.Engine.IO" LastDependency="CMiX.Extensions.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="CMiX" />
               <Choice Kind="ProcessAppFlag" Name="RedisAddress" />
             </p:NodeReference>
-            <Pin Id="I9DAG57Q7kaQagTKW72aLv" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <Pin Id="C6xVdvDoIBgP6c42ryf7rw" Name="CoreService" Kind="InputPin" />
-            <Pin Id="GhnRpQgK2EALNCvEPXxOO7" Name="RedisClient" Kind="InputPin" />
-            <Pin Id="FMnZBk5joo9P77qBwJ2yuC" Name="Output" Kind="StateOutputPin" />
+            <Pin Id="K0PQnzQXHSlQLbEYqr7jjW" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Pw6FqdiyeggPyNyIGK9z1Q" Name="CoreService" Kind="InputPin" />
+            <Pin Id="LzdoQ6QSwNzPgHL08uYQla" Name="Output" Kind="StateOutputPin" />
+            <Pin Id="S6Z4P5zNXCAMRCb9kr7TRT" Name="RedisClient" Kind="InputPin" />
           </Node>
-          <Node Bounds="476,430,80,19" Id="NcO33qxL68aMdyNl9Vn9ix">
+          <Node Bounds="83,339,61,19" Id="P4rg6gypoFZOh0nwXkT69l">
+            <p:NodeReference LastCategoryFullName="System.Application" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="MainLoop" />
+            </p:NodeReference>
+            <Pin Id="MmHmKpYSLLlQCBLShPtyGM" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="MnH1V5wbDB9NJwasBlIbKc" Name="Input" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Kei8UjTJDXeQKRz7h9auVj" Name="Max FPS" Kind="InputPin" />
+            <Pin Id="NirWa5g6D4cP8BltF3tG4h" Name="Is Incremental" Kind="InputPin" />
+            <Pin Id="U7TG2uADu9pLft6kydFPfZ" Name="Incremental FPS" Kind="InputPin" />
+            <Pin Id="UK7uW7OkZc8LMrWkdVMDpV" Name="Max FPS" Kind="OutputPin" />
+            <Pin Id="R3pdHWbaLDAPoVuSIdiLx8" Name="Is Incremental" Kind="OutputPin" />
+            <Pin Id="B3J57R3E4g4MPavRoXCUzc" Name="Incremental FPS" Kind="OutputPin" />
+            <Pin Id="D62rsE3yrsUQL7nr13fS93" Name="Wait Accuracy" Kind="InputPin" IsHidden="true" />
+            <Pin Id="TrTfy1bOqAAMBx2XJOH9Cf" Name="Wait Accuracy" Kind="OutputPin" IsHidden="true" />
+          </Node>
+          <Pad Id="OHEKOTK1fPLNOQXB0WsEQr" Comment="Max FPS" Bounds="85,227,58,23" ShowValueBox="true" isIOBox="true" Value="120">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">10</p:fontsize>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Node Bounds="209,218,32,19" Id="AvgrDr2FSo7QVdkVilSRZt">
+            <p:NodeReference LastCategoryFullName="Animation" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="FPS" />
+            </p:NodeReference>
+            <Pin Id="N4O1hpeg4YdPngFyowAtup" Name="Output" Kind="OutputPin" />
+            <Pin Id="RG1CYuobUlWN6ECC5AGTJs" Name="Clock" Kind="InputPin" IsHidden="true" />
+          </Node>
+          <Pad Id="E01wX7MZfevLnq0FUmpBuf" Comment="" Bounds="211,348,64,21" ShowValueBox="true" isIOBox="true">
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">10</p:fontsize>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Node Bounds="300,248,65,19" Id="HV9ZvmwwpfcPQJpYwp4Jb8">
+            <p:NodeReference LastCategoryFullName="Collections.Spread" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Queue" />
+            </p:NodeReference>
+            <Pin Id="KuHqsQuU7VEO8v4NJtW3QT" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="D0klJjVQJUdQX1jQyoEYah" Name="Input" Kind="InputPin" />
+            <Pin Id="O0GoTs3c3nwPjtrVzjpvj3" Name="Frame Count" Kind="InputPin" DefaultValue="60" />
+            <Pin Id="Usmgdb8wHUvQDSURdt0uYz" Name="Clear" Kind="InputPin" />
+            <Pin Id="TxJPX9oLCzcPG97TKFj2QC" Name="Insert" Kind="InputPin" DefaultValue="True" />
+            <Pin Id="SyI2IxONG1EOLfVVdX0AEs" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="300,278,33,19" Id="B86jKUGyT0UMvPnFEETEpf">
+            <p:NodeReference LastCategoryFullName="Collections.Sequence" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <FullNameCategoryReference ID="Collections.Sequence" />
+              <Choice Kind="OperationCallFlag" Name="Min" />
+            </p:NodeReference>
+            <Pin Id="Ttbf7F8dxQkO4YcL1PEJ5x" Name="Input" Kind="StateInputPin" />
+            <Pin Id="O1xmSzhx6j5PEaTfHK3CrH" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Pad Id="AKclEdapT44QKFitCFLQ4K" Comment="" Bounds="302,350,64,21" ShowValueBox="true" isIOBox="true">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">10</p:fontsize>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Node Bounds="509,1335,157,86" Id="QK4KHDjPZPjL3WQQJVvZtl">
+            <p:NodeReference LastCategoryFullName="Control" LastDependency="VL.CoreLib.vl" OverloadStrategy="AllPinsThatAreNotCommon">
+              <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Control" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" NeedsToBeDirectParent="true" />
+              </CategoryReference>
+              <Choice Kind="ProcessAppFlag" Name="Do" />
+              <PinReference Kind="InputPin" Name="Node Context" />
+              <PinReference Kind="InputPin" Name="Region" />
+              <PinReference Kind="InputPin" Name="Update" />
+            </p:NodeReference>
+            <Patch Id="VcSdGUWdt4OMuaNC7E54G4" ManuallySortedPins="true">
+              <Patch Id="HH7VGFAmKg3Pso3kSRpOOq" Name="Create" ManuallySortedPins="true" />
+              <Patch Id="JvkLrOFA4faNPL6VSmrV9W" Name="Update" ManuallySortedPins="true" />
+              <Patch Id="NWF8dKljSoUL31voXKB8wq" Name="Dispose" ManuallySortedPins="true" />
+              <Node Bounds="538,1365,116,19" Id="PSnuiNfb73YMQ7ipyvIPgt">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX.Extensions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <Choice Kind="ProcessAppFlag" Name="ComposableProcessor" />
+                </p:NodeReference>
+                <Pin Id="CcQMXRmiZQNOr5K8XbMFFB" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="HdBzNesy061MGfg59xHwDm" Name="EngineService" Kind="InputPin" />
+                <Pin Id="NwMZKLsbcV7NoT5MTmh21j" Name="Update" Kind="ApplyPin" />
+              </Node>
+            </Patch>
+            <Pin Id="L6PcLq2sIPGLgA4WToBM6w" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <ControlPoint Id="Iz52RHC5KvFPPkuqdAHAwx" Bounds="522,1341" Alignment="Top" />
+            <ControlPoint Id="Kauo5xZzo36Ljj8fLEQUXO" Bounds="522,1415" Alignment="Bottom" />
+          </Node>
+          <Node Bounds="822,528,90,19" Id="BNeWqbmHsqoQIqwgvWVAv8">
+            <p:NodeReference LastCategoryFullName="DLTK.IO.Redis.Keyspace" LastDependency="VL.DLTK.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="GalleryKeyspace" />
+            </p:NodeReference>
+            <Pin Id="DehQ0ovFoUENhi6LPqxjlp" Name="Output" Kind="OutputPin" />
+            <Pin Id="Of92MlRnJ1aPeF9xkh7nC5" Name="Node Context" Kind="InputPin" IsHidden="true" />
+          </Node>
+          <Node Bounds="1159,558,76,19" Id="FJHgY0pk6agNWR239rsnvA">
+            <p:NodeReference LastCategoryFullName="CMiX.Engine.IO" LastDependency="CMiX.Extensions.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="LISAPositions" />
+            </p:NodeReference>
+            <Pin Id="Aw7xqMib2LFOswm7VbH5pK" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Axb9veLLcMUOOVDESZaHLe" Name="Result" Kind="OutputPin" />
+            <Pin Id="ABynSYhoQuROABMSiwzxVj" Name="Is Primary" Kind="InputPin" />
+            <Pin Id="To7vdhQlAYDPxSf9CnpKZx" Name="Update" Kind="InputPin" />
+          </Node>
+          <Node Bounds="1159,518,58,19" Id="JUIoCUH7cNZPVe1YDG7C1q">
+            <p:NodeReference LastCategoryFullName="DLTK.Config.Assignment" LastDependency="VL.DLTK.Config.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Assignment" NeedsToBeDirectParent="true">
+                <p:OuterCategoryReference Kind="Category" Name="Config" NeedsToBeDirectParent="true" />
+              </CategoryReference>
+              <Choice Kind="ProcessAppFlag" Name="IsPrimary" />
+            </p:NodeReference>
+            <Pin Id="IMYEOASFXauMGVIAUyF9vt" Name="Result" Kind="OutputPin" />
+            <Pin Id="HFzYK4JFkX5QF9gW1ZTwlM" Name="Node Context" Kind="InputPin" IsHidden="true" />
+          </Node>
+          <Node Bounds="722,211,95,19" Id="PDqwhljT8p5MtUvEqbFKzO">
             <p:NodeReference LastCategoryFullName="CMiX.Engine.IO" LastDependency="CMiX_ENGINE.Definitions.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <Choice Kind="ProcessAppFlag" Name="SignalRegistry" />
+              <Choice Kind="ProcessAppFlag" Name="DummyTilingInfo" />
             </p:NodeReference>
-            <Pin Id="Rva3q8wXdlXQLBTeJoh3zb" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <Pin Id="ANa1pEUgWiwQdsNw9mQG9v" Name="Signals" Kind="InputPin" />
-            <Pin Id="Kw3hdwxmrg2NgvnkZNXyg3" Name="Update" Kind="ApplyPin" />
-            <Pin Id="Dt0YdkwgArhLFC62er2LiZ" Name="Output" Kind="StateOutputPin" />
+            <Pin Id="HSlo0vmvYs7L8hgPxvkLJ5" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="RFTwUWKaQgwO6xpG4sDsrC" Name="UseUIAsSource" Kind="InputPin" />
+            <Pin Id="UoUQiIOviUDNMA5WXH4aED" Name="Output" Kind="StateOutputPin" />
           </Node>
-          <Pad Id="OVN4gNNskcnLRGPchMV7uJ" Comment="IsPrimary" Bounds="376,280,35,35" ShowValueBox="true" isIOBox="true" Value="True">
+          <Node Bounds="831,451,100,19" Id="TFhpXer7iF0Oj4CJSs9YzT">
+            <p:NodeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.Definitions.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="DefaultRedisClient" />
+            </p:NodeReference>
+            <Pin Id="LdUnWAhUJXfPrHMFLImunR" Name="Output" Kind="OutputPin" />
+            <Pin Id="MHLKdWRmMTbPQwxymZNEuf" Name="Is Connected" Kind="OutputPin" />
+            <Pin Id="VP741NARckGPY7dcf5hCUv" Name="Node Context" Kind="InputPin" IsHidden="true" />
+          </Node>
+          <Node Bounds="742,261,112,19" Id="KTVZUF2aCkeM5liyrW8llD">
+            <p:NodeReference LastCategoryFullName="CMiX.Engine.Assets" LastDependency="CMiX_ENGINE.Definitions.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="DefaultAssetResolver" />
+            </p:NodeReference>
+            <Pin Id="D6m9HzwlKzVNcZGazOZUE1" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="NvNqapZd0OHQRsreQ3E1Hu" Name="Update" Kind="ApplyPin" />
+            <Pin Id="A4DzYGzoZuSN703QZxGk1V" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Pad Id="PfGYCaVtqazMTabnIHiSpA" Comment="IsPrimary" Bounds="764,311,35,35" ShowValueBox="true" isIOBox="true" Value="True">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="ImmutableTypeFlag" Name="Boolean" />
             </p:TypeAnnotation>
@@ -427,67 +938,82 @@
               <p:buttonmode p:Assembly="VL.UI.Forms" p:Type="VL.HDE.PatchEditor.Editors.ButtonModeEnum">Toggle</p:buttonmode>
             </p:ValueBoxSettings>
           </Pad>
+          <Pad Id="OhWIYUEwTHRNqiNRMpw0vk" Comment="Key Prefix" Bounds="784,421,75,15" ShowValueBox="true" isIOBox="true" Value="cmix:default">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
         </Canvas>
         <Patch Id="EsviGUM4AunOLDWofKZCgG" Name="Create" />
-        <Patch Id="OkOQv7Luwo6ONdPIx6zSfu" Name="Update" ParticipatingElements="VDtvpy03csvM7u0GsNxMhJ" />
+        <Patch Id="OkOQv7Luwo6ONdPIx6zSfu" Name="Update" ParticipatingElements="AJ1o2triHHAPPCgalrncRv" />
         <ProcessDefinition Id="SXijQMalMbbOmM0gteix6A">
           <Fragment Id="Ib2PJukkqrQP0C9ytMesmF" Patch="EsviGUM4AunOLDWofKZCgG" Enabled="true" />
           <Fragment Id="UTOBccrgwPwLadqvJEzSIO" Patch="OkOQv7Luwo6ONdPIx6zSfu" Enabled="true" />
         </ProcessDefinition>
-        <Link Id="BjTv5ncKk3UNQ5zZqaEJex" Ids="ASSeezjl4JTNcMFTztpKPv,QOTXcu0KflnPvTo8nNiRoh" />
-        <Link Id="IQiIMET0XHpMkdhZlIJsWL" Ids="AE93xCNcBPtO92R7BJYHhB,Aw9Y5tUXlKgP3l8swq1nbD" />
-        <Link Id="CXNL8N2CorUQcsy9bAAR7p" Ids="BlcdAhLGJugQCwrZgWLcrF,VDyPnxVTLqfNQpQ8Cds2b6" />
-        <Link Id="PTDwP3AuIC2NbVitiTL7jJ" Ids="UVkLl13niiqL1lJOV2botR,CYmMgA81GdPMZf22jUI2OV" />
-        <Link Id="BS8OZ9Y6OHSLMBHoSrSjih" Ids="ENxbzqZxL6KK9uCCXPxqoc,EX5vT9Th2K2LqOtXGlc2BZ" />
-        <Link Id="PHkBsMWkApVM750TZhFpQF" Ids="Q2nZfU0OrphLZVJ8gT4S09,BwDcNRMBIaFO1XTNbRhYk5" />
-        <Link Id="CCy6zZCg3blOanmU3wdn4B" Ids="Mg1fmP0b9X7MuwbBb71QAh,Tp1zjJpJr6lNd8BPlgitFO" />
-        <Link Id="CjoBtjDNQLwN0rSVkSG5dq" Ids="FkOx5kkQIVZNzu8486piY0,RSBFHsEOZNnM8WeRg3AW2k" />
-        <Link Id="NM79pLDrCdGNSHooqDg3Ds" Ids="LVFkf7N2RW2QN7oh6MJHtx,E2y5E1DVC5JMAmecLLanNY" />
-        <Link Id="JfCmsSJ4beKMhewd6bAp7T" Ids="RNy5UPGcjbVOGT59OucQSd,KayHfpgA2qpL3Ag4IPqJnk" />
-        <Link Id="DydiWk2BoytMgyF4sAkC03" Ids="PcdumIZOvgrPuoKEI43Hoz,VoRmdZZLS0KPq8KAzMq2NK" />
-        <Link Id="M4z4efBDSWTQB7OmF5ynnz" Ids="ByMBRP4R4GbM3u1h2YpONw,GMEwgooIg32LOyxjv06pkh" />
-        <Link Id="OxQnqcWkP7CLUoQhMLxkzu" Ids="UBE3CqxfBizLHe4iKu8t2V,BMgVZJChxgEOCXMkponjlo" />
-        <Link Id="FGhtySDdUg2NiIHoE8YYJh" Ids="R8wpHXbHFJmMLN1Cmcqaaf,SIgyMAAoZdjLHZb1ff1lJO" />
-        <Link Id="BZZWWBi1bUlOT9KJglU5Nj" Ids="D725r9MiKwpPE7tLSZInya,AEOE4XouzyyPpUy0JMBvXr" />
-        <Link Id="VXKwRpKErYuOfZ2wqVzeIJ" Ids="BrTn8hqH8W2PPPgN3CTwAS,D725r9MiKwpPE7tLSZInya" />
-        <Link Id="Kmw30G6Y1HaMapJsmXiZP6" Ids="AEOE4XouzyyPpUy0JMBvXr,LUreF9WbAQ8L9ZJ2QcTW1F" />
-        <Link Id="LXWxE3FNZqsObBOWxKuxLH" Ids="LUreF9WbAQ8L9ZJ2QcTW1F,R5GDhwoHkfvLmzhlEn1e7s" />
-        <Link Id="IFrIpXaBJRQLlOBCLSxHT7" Ids="R5GDhwoHkfvLmzhlEn1e7s,AJ1ydzZHQX9NexLBuTmdQG" />
-        <Link Id="FLVD15Z7xuJPb2OEbjPJqc" Ids="AJ1ydzZHQX9NexLBuTmdQG,HDPPO0aJjH2MJvzaROjli0" />
-        <Link Id="Fsoo2kXPFNVOhbtBgJ1fVN" Ids="BrTn8hqH8W2PPPgN3CTwAS,EXW8iG9cNzGN9V6SsKtTQa" />
-        <Link Id="S1QKta6phrBLLKarahhoHU" Ids="AEOE4XouzyyPpUy0JMBvXr,ABvp6hZibe9NkBw2s93qBT" />
-        <Link Id="CMoKssBMljRLoGiahu0mjT" Ids="R5GDhwoHkfvLmzhlEn1e7s,JpGFEfTorIYOT7sss7TfCe" />
-        <Link Id="V1qhV8JZksALqaquCiPggv" Ids="HDPPO0aJjH2MJvzaROjli0,FX9ycC93tf4MXWGsyus4oF" />
-        <Link Id="MLzrDct7edUQOKbjpT02YQ" Ids="HDPPO0aJjH2MJvzaROjli0,TcOSKxvelWBPVZ4jsDra9n" />
-        <Link Id="P7c6SiJIGv4M0VivwragMY" Ids="N8vJ04w9C0JPSaaFBhA30I,UOP76XCCabeOv4hMTdA3bz" />
-        <Link Id="Fi014rJDpEVPu144F9TOn6" Ids="C4LgNvsoNqNNea6ZiUW2au,K8PujH6nuyoM4TEOHqFr3J" />
-        <Link Id="MXxBsV5SSltP0aFzDFOqCk" Ids="K8PujH6nuyoM4TEOHqFr3J,CZqw4MygfhsNhlxxUW3X9T" />
-        <Link Id="R0DVmteVvg3PdshkN0yV4b" Ids="EpkbOkJcFhBMEzaWnWpFTp,B3MDlXJHXTVP7JC35fmPP5" />
-        <Link Id="VCFPzdHYY4NLUbLo8xoIyV" Ids="B3MDlXJHXTVP7JC35fmPP5,Bmno50wJRnePRCfHFG4H6c" />
-        <Link Id="MRnsj6AmWv2NWsDaHQgagJ" Ids="Bmno50wJRnePRCfHFG4H6c,RPVJK2wUTeRPjBhZuLqUE9" />
-        <Link Id="QYbjroIrx2BLZ1cqrvnCeq" Ids="K8PujH6nuyoM4TEOHqFr3J,E4mVKYDPntGPOwYNSYjUtb" />
-        <Link Id="Ed9Kj82BS7aM8XyKapsIeS" Ids="E4mVKYDPntGPOwYNSYjUtb,BrTn8hqH8W2PPPgN3CTwAS" />
-        <Link Id="E9BYctSMSYXOojhekkClHk" Ids="F8HPo3rqsrxOBEU6gzTjvX,VSZoUfl9D0XPluthAuCH2D" />
-        <Link Id="VDtvpy03csvM7u0GsNxMhJ" Ids="DGHhXW9SAvfOaO2ErptLwf,IMURzf7SvttPrKEk3whZ02" />
-        <Link Id="GkYS2GJsVAANJXr9t5VO9k" Ids="DGHhXW9SAvfOaO2ErptLwf,H1d34lPmAbYO7zGf2eQXYf" />
-        <Link Id="PnK00LiVKUqLqQyI3w3g3L" Ids="TRJm661eZyqQU5YKQou2KO,N8OyC1pkliiOnc9OIc4Fib" />
-        <Link Id="G66A4DWdinwMICosa0Inbf" Ids="S5CaGfkz0uOP2KS8trXbVD,ES4NEqhJlPIMQnDdAwlt2h" />
-        <Link Id="LASZEarlx83QXgQ6AWPYTB" Ids="DWhjlej3pqHOVn8uD57dLV,TeUuEeXmNnpNTK9d6tRlTy" />
-        <Link Id="AHlTwlpmlm6Nel4NcDywfD" Ids="IFakR15ZH84QS4khfe8WBQ,LXN09fTrsmrPjLipwp5kol" />
-        <Link Id="SxK9MpZAvv2MhbRJ52g6Jw" Ids="QhGMOqlFXrXMmLR0Yuxu9q,LSpqBnijUrnMOXM8Yeth3Z" />
-        <Link Id="Sm3TmapQB7lQcdaBKOyLRh" Ids="FMnZBk5joo9P77qBwJ2yuC,MY4RnjWcudvOtXYPIccl3h" />
-        <Link Id="QJmYKSzFhvSQFB1QJd6Aw8" Ids="Dt0YdkwgArhLFC62er2LiZ,Ik5sNW3ec9PMy1JdNTpwiO" />
-        <Link Id="CSqR43KyaROPGqMoHo976s" Ids="DGHhXW9SAvfOaO2ErptLwf,C6xVdvDoIBgP6c42ryf7rw" />
-        <Link Id="T7WdNjrpFvMNgnh6eMiuqA" Ids="OVN4gNNskcnLRGPchMV7uJ,TNVRz04YyEIMmc3Jsjow2x" />
+        <Link Id="MVmmHEyVFjIMVLRTW9LAgr" Ids="UJOZZiTOzJNNWASWEibLNH,IJ3W4v7CvTwNDxTbmOAD3Z" />
+        <Link Id="UAGqQci5ZANLUeFbyKF7VM" Ids="JetXeueg4umLFEkwtE20sn,THDe4Oz5GrgPpaG9dbIDwP" />
+        <Link Id="U49cR9vSvW1PZx0IICCxEd" Ids="NimdglRsm2JM0JASRXEqZD,U5WgwI2icStLpYnH0qTu5r" />
+        <Link Id="Lu65y2khMjqOfwxa4nee9j" Ids="NimdglRsm2JM0JASRXEqZD,ERhdDhQtMmsMQaup6GKS0a" />
+        <Link Id="P3mwd6zbxuPLtaSKxDFgTR" Ids="CQCmXrtaTS5Oakz07G9kWV,GRWc2IlEzkXMAIvMMzmp9c" />
+        <Link Id="Mm9lu4eRkmrLAk3GD1NWDE" Ids="HhoZ2rYjFuKPDbnxmN481p,NiyuNXJuxhNPSNnUfbm8Xx" />
+        <Link Id="FpuLNZnrPBbNkdKJZSl58D" Ids="QEr98nVFCSfQEKh4rayn6u,GZSCYnYV6rBN4HHerhbTI5" />
+        <Link Id="B31Vsj73lKwPeEm5ytGpnN" Ids="FM3ymYkUzqwQGIlTFwQd8q,HIxdL4o3cPsL8h96yqoXUC" />
+        <Link Id="DsIs75w0AugLrIFTfpZcnO" Ids="KCnNeAAxHCyOQr9t63mvoe,DoAD8ITpLn8QGcfXkzSmvH" />
+        <Link Id="PRzH11Sl8uVLHuMngmUrAL" Ids="DUCcgPBmOEQO0MnMFfWrh8,DoR7riICN8eNWoJiJCs7NI" />
+        <Link Id="S4TDMGBViCjLSyUTjAkaUN" Ids="DoR7riICN8eNWoJiJCs7NI,USV9RxLIVURPxLxmofTyn9" />
+        <Link Id="DhHqhGDMzyXMsc8ymyHtU5" Ids="USV9RxLIVURPxLxmofTyn9,JFTFwXNRh9UOeOk9U1O88r" />
+        <Link Id="SvBfsqdUCgWLfGesNRJ5Nv" Ids="KCnNeAAxHCyOQr9t63mvoe,CDffWKZz2f3OZ9Ol8M5ZTu" />
+        <Link Id="GHR7tXOzgwFLJFh8xjMjr8" Ids="DUCcgPBmOEQO0MnMFfWrh8,MnK3L17kWHQMK67znyxsRT" />
+        <Link Id="LaQwtmYerzrPiYaiM3apC9" Ids="THDe4Oz5GrgPpaG9dbIDwP,Fpkbet9gGdANcH2TRyxE04" />
+        <Link Id="RKj36ndsvMVM8z5hbYqCF2" Ids="LpL7cSgKJ2ZLoh0WQ3d5ok,ExiFDDYSIaSLh3MhduB13W" />
+        <Link Id="TQNqOHDgJWAMDzQwjkWmrx" Ids="ExiFDDYSIaSLh3MhduB13W,V1xNY8jn87TOEUnP6SQQDW" />
+        <Link Id="KPZ20XDzqQGOPAAxqqI28C" Ids="V1xNY8jn87TOEUnP6SQQDW,FIJhBeJBCsSP22ctggJtnT" />
+        <Link Id="RvnnBlsSQ8pP93pjCFV5T1" Ids="THDe4Oz5GrgPpaG9dbIDwP,SRC32RK1TyAMX2pDdi7301" />
+        <Link Id="Iqfq3lVTSVOQD9HbZSDbRt" Ids="SRC32RK1TyAMX2pDdi7301,KCnNeAAxHCyOQr9t63mvoe" />
+        <Link Id="E4y48sVMWjMNt6qAragXN0" Ids="DoAD8ITpLn8QGcfXkzSmvH,BbCuW3arxKuM0WJbEF2qhg" />
+        <Link Id="Ig0dCFVquZiLuFNXGORDyq" Ids="BbCuW3arxKuM0WJbEF2qhg,K2wqIj938n0M6s9baq65hM" />
+        <Link Id="FcnSqN2yIB8LDw9LQfAQdB" Ids="K2wqIj938n0M6s9baq65hM,DUCcgPBmOEQO0MnMFfWrh8" />
+        <Link Id="Ufp7JTqSEobNJb1h2CufZW" Ids="BbCuW3arxKuM0WJbEF2qhg,IbelTsvheyLNLDKMSMhVBp" />
+        <Link Id="AJ1o2triHHAPPCgalrncRv" Ids="Rn1nub9tVYVNPZacTzSzZ8,S73FD59MFwCPN1egk62rDn" />
+        <Link Id="FgzERWRvGMvNO0zUZrxAAO" Ids="S2Agqngd8nsL7WcxDCe200,Mjwj4RGVM9zMo6rqsDxwi4" />
+        <Link Id="Aq4xkJgQc1eNU3NUsdYQN8" Ids="AM76x6opdGkMkzXBPsSKCW,JAtV9ZM9I8mM52j9kkTINX" />
+        <Link Id="CT7AQZDetSRQZllVbfW8hE" Ids="TKhauF6644jOYQNj6HynQt,CdOhB1hx8bpQQryKH8e0xO" />
+        <Link Id="HOR7gzPcBQ4Ozmb4F2aMU5" Ids="N5KT8f6YBkLNrdCwzQxFdT,Oeowr7XwTwHOQjpYYgQsOf" />
+        <Link Id="Gfvg2muiwEBNdutCzvHeW7" Ids="VFFdjeNNwwFMUvTxM8iq3x,T0KLgXO6UV1N4S805s3m49" />
+        <Link Id="Akh0EgicBMaNyORMP6WSEL" Ids="TRJ94lQSajVNLybnFcTrYG,AUMQW9DVh7QP63TOjRLK02" />
+        <Link Id="QuPUkLKvfY4PasbFNRxwA8" Ids="EUGK0zv8JvQMIHWJKsDsoM,OeQBZSZPBG5QJU5lddnaBI" />
+        <Link Id="KceoYSVMDCOLPv7wMluZMr" Ids="KMXPRntsMTuPir45WKglDG,QQR0qZgvpPgPF8zaNOGgGN" />
+        <Link Id="OSM32LDqiZzOoPaNCDKBbP" Ids="J9hmHY4lzFnM77Nk1ChBjU,LNKBHIPgSTwQcLKEO82QRL" />
+        <Link Id="UGi6ZliSorILXlgsKUGPjp" Ids="NimdglRsm2JM0JASRXEqZD,Pw6FqdiyeggPyNyIGK9z1Q" />
+        <Link Id="ADPM28NIa3FQMTg1NoiuXh" Ids="LzdoQ6QSwNzPgHL08uYQla,JKf5TFJWMnlOhHiH0Op6t6" />
+        <Link Id="Txm9RdChY4fOY8HAOWZn2M" Ids="OHEKOTK1fPLNOQXB0WsEQr,Kei8UjTJDXeQKRz7h9auVj" />
+        <Link Id="OZq1AQT4vClNTow7FQe37G" Ids="N4O1hpeg4YdPngFyowAtup,E01wX7MZfevLnq0FUmpBuf" />
+        <Link Id="Gz7V9pz0dK6LzulvS5Q92X" Ids="SyI2IxONG1EOLfVVdX0AEs,Ttbf7F8dxQkO4YcL1PEJ5x" />
+        <Link Id="Qv9TfBoAvDsPiJxbjYahSw" Ids="N4O1hpeg4YdPngFyowAtup,D0klJjVQJUdQX1jQyoEYah" />
+        <Link Id="S7jsJLN9oL1MTqoKKLPjRO" Ids="O1xmSzhx6j5PEaTfHK3CrH,AKclEdapT44QKFitCFLQ4K" />
+        <Link Id="KShluEkbBJpMiyAwqpUaXe" Ids="JFTFwXNRh9UOeOk9U1O88r,Iz52RHC5KvFPPkuqdAHAwx" />
+        <Link Id="TIlhROkeUflNJc9FRlGdEk" Ids="Iz52RHC5KvFPPkuqdAHAwx,Kauo5xZzo36Ljj8fLEQUXO" />
+        <Link Id="RzmjxDBlsiVPUbLiZbyJqV" Ids="Kauo5xZzo36Ljj8fLEQUXO,HtSSyknINcVMUrOPZsGCvk" />
+        <Link Id="D7jwBxXfyYeMkLlXkP4TVu" Ids="Iz52RHC5KvFPPkuqdAHAwx,HdBzNesy061MGfg59xHwDm" />
+        <Link Id="BrxM3dZDndIMnpnH016UOT" Ids="USV9RxLIVURPxLxmofTyn9,GqDZK6GkwCJLgd8powNcIP" />
+        <Link Id="UPomM02dsnmPDlrbTUcwO5" Ids="HtSSyknINcVMUrOPZsGCvk,RS8SzB6GPtVO4zMMweEbg9" />
+        <Link Id="D32kuKAedOaOwlsw0mnUKP" Ids="DehQ0ovFoUENhi6LPqxjlp,MMxbNz3PgamML7V9qHQUWJ" />
+        <Link Id="N0IAGc8N5U5OlyzI0kBtdj" Ids="Axb9veLLcMUOOVDESZaHLe,UAWWPFuue2yOi51lJYZDeZ" />
+        <Link Id="QAjSYfghbTwMUunhQ3N85b" Ids="IMYEOASFXauMGVIAUyF9vt,ABynSYhoQuROABMSiwzxVj" />
+        <Link Id="Ijs2A7QmGbxN1D4xw4d3ec" Ids="UoUQiIOviUDNMA5WXH4aED,GL9xXZgPIOaLjEcLv4hJi9" />
+        <Link Id="NqyHO1UmYvZNzQyQjydn3b" Ids="LdUnWAhUJXfPrHMFLImunR,DBHCdgl1REhNHRjreLZ6TF" />
+        <Link Id="IuhX5YlTzERNtlpT1G9GX9" Ids="LdUnWAhUJXfPrHMFLImunR,S6Z4P5zNXCAMRCb9kr7TRT" />
+        <Link Id="O15XOXrWLABMWFZs9l3rBd" Ids="A4DzYGzoZuSN703QZxGk1V,COqT539810ELnwtmuPe44T" />
+        <Link Id="NU0qh4Koz9TQTPmPZGFvUX" Ids="PfGYCaVtqazMTabnIHiSpA,TiQOtTdaOVhOeJoklqudPe" />
+        <Link Id="VkkDtUmQkO6MBK7l3F13Am" Ids="OhWIYUEwTHRNqiNRMpw0vk,QZ9hzHRh9MKQJHf0WhOYSi" />
       </Patch>
     </Node>
   </Patch>
   <DocumentDependency Id="UjJpjkjDCikMrrJjGGiKmp" Location="./CMiX_ENGINE.Definitions.vl" />
   <PlatformDependency Id="Rl5ewD1HsP6PM7oL1S8RDf" Location="System.Runtime" />
-  <ProjectDependency Id="SE6U2p5Dm1COuwxjfYO8z1" Location="../CMiX.Core/CMiX.Core.csproj" />
+  <ProjectDependency Id="Jla1WbbDVHDOoo63QVsHfm" Location="../CMiX.Core/CMiX.Core.csproj" />
   <NugetDependency Id="JZPUb662dvDMkEoJsKERfm" Location="VL.IO.Redis" />
-  <ProjectDependency Id="Hr69Y84ZRqjLKcH1LeOybv" Location="./csharp/CMiX_ENGINEUtils/CMiX_ENGINEUtils.csproj" />
+  <ProjectDependency Id="ErcIengJsyfOAHjAaHcRRL" Location="./csharp/CMiX_ENGINEUtils/CMiX_ENGINEUtils.csproj" />
   <NugetDependency Id="P5YuUavcYEaOj7e5wlyid6" Location="VL.Video" />
   <NugetDependency Id="UgGNpktzpAvPeZ2qDXhV7C" Location="VL.Stride.Runtime" />
-  <NugetDependency Id="UQaugCzQ5UdOwSgpca0t4t" Location="VL.Stride" />
 </Document>
