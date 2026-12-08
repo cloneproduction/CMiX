@@ -6,18 +6,17 @@ using Xunit;
 namespace CMiX.Core.Tests
 {
     // A pin of an uber shader reads an enum as its integer, so a member must keep its position.
+    // EnumFileValuesTests pins the shader enums that a project file stores.
     public class ShaderEnumTests
     {
         public static TheoryData<Type, string[]> ShaderEnums => new()
         {
-            { typeof(CMiX.Shaders.Read), ["Luma", "Red", "Green", "Blue", "Alpha", "Hue", "Saturation", "Value", "Lightness", "Cyan", "Magenta", "Yellow", "Black", "OklabL", "Max", "Average", "Length"] },
             { typeof(CMiX.Shaders.AlphaBlend), ["Normal", "Multiply", "Subtract", "Screen", "Add", "Darken", "Lighten", "Difference"] },
             { typeof(CMiX.Shaders.SampleMode), ["NearestNeighbor", "Linear", "CubicBSpline", "CubicCatmullRom"] },
             { typeof(CMiX.Shaders.Orientation), ["Horizontal", "Vertical"] },
             { typeof(CMiX.Shaders.TextureSpace), ["Tile", "Composition"] },
             { typeof(CMiX.Shaders.ColorSpace), ["RGB", "HSV", "HSL", "CMYK", "Oklab"] },
             { typeof(CMiX.Shaders.NoiseKind), ["Value", "Gradient", "White"] },
-            { typeof(CMiX.Shaders.BlendMode), ["Normal", "Average", "GeometricMean", "Darken", "Multiply", "ColorBurn", "LinearBurn", "DarkerColor", "Lighten", "Screen", "Add", "LighterColor", "Glow", "Overlay", "Softlight", "ColorDodge", "Reflect", "HardMix", "Freeze", "Pinlight", "Hardlight", "VividLight", "LinearLight", "Difference", "Exclusion", "Subtract", "Divide", "Negation", "AdditiveSubstractive", "Heat", "Phoenix", "GrainExtract", "GrainMerge", "Hue", "Saturation", "Color", "Lightness", "Value", "Red", "Green", "Blue", "Cyan", "Magenta", "Yellow", "Black"] },
         };
 
         [Theory]

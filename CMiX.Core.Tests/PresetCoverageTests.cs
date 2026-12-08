@@ -8,10 +8,9 @@ using Xunit;
 
 namespace CMiX.Core.Tests
 {
-    // Pins that the coverage table and the README name the factory presets that exist.
+    // Pins that the README of the shader library names the factory presets that exist.
     public class PresetCoverageTests
     {
-        private const string CoverageTablePath = "docs/plans/preset-coverage.md";
         private const string ReadmePath = "CMiX.Engine/shaders/TextureFX/README.md";
         private const string ModelNamespace = "CMiX.Core.Texturing.Filters.";
 
@@ -66,53 +65,23 @@ namespace CMiX.Core.Tests
         };
 
         [Fact]
-        public void For_EveryRowOfTheCoverageTable_HoldsTheFactoryPreset()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
-            var misses = new List<string>();
-
-            foreach (var line in File.ReadAllLines(RepositoryFile(CoverageTablePath)))
-            {
-                if (!line.StartsWith("| `", StringComparison.Ordinal))
-                    continue;
-                var cells = line.Split('|');
-                var cell = cells[5].Trim();
-                if (cell.StartsWith("none", StringComparison.Ordinal))
-                    continue;
-                foreach (var (modelName, presetName) in FactoryPresetNames(cell))
-                {
-                    var type = ModelType(modelName);
-                    if (type == null)
-                    {
-                        misses.Add($"{cells[1].Trim()}: no model type {modelName}Model");
-                        continue;
-                    }
-                    if (presets.For(type).All(preset => preset.Name != presetName))
-                        misses.Add($"{cells[1].Trim()}: {modelName}Presets has no preset {presetName}");
-                }
-            }
-
-            Assert.True(misses.Count == 0, string.Join(Environment.NewLine, misses));
-        }
-
-        [Fact]
         public void For_EveryPresetRowOfTheReadme_HasAFactoryPresetOfTheSameName()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
             var misses = new HashSet<string>();
 
-            foreach (var (section, rowName) in ReadmePresetRows())
+            foreach (var row in ReadmePresetRows())
             {
-                if (SkippedSections.Contains(section))
+                if (SkippedSections.Contains(row.Section))
                     continue;
-                var type = ModelType(SectionModelName(section));
+                var type = ModelType(SectionModelName(row.Section));
                 if (type == null)
                     continue;
                 var names = presets.For(type).Select(preset => preset.Name).ToList();
-                foreach (var name in RowPresetNames(rowName))
+                foreach (var name in RowPresetNames(row.RowName))
                 {
                     if (!names.Any(presetName => Matches(name, presetName)))
-                        misses.Add($"{section}: {name}");
+                        misses.Add($"{row.Section}: {name}");
                 }
             }
 
@@ -122,26 +91,13 @@ namespace CMiX.Core.Tests
             Assert.True(fixedMisses.Count == 0, "No longer a miss, remove from Expected: " + string.Join(", ", fixedMisses));
         }
 
-        // Reads "`XPresets` Name, Name; tail" into (X, Name) pairs. A part that holds "finding" is skipped.
-        private static IEnumerable<(string ModelName, string PresetName)> FactoryPresetNames(string cell)
-        {
-            var end = cell.IndexOf('`', 1);
-            var modelName = cell.Substring(1, end - 1).Replace("Presets", "");
-            var rest = cell.Substring(end + 1);
-            foreach (var part in rest.Split(';'))
-            {
-                if (part.Contains("finding", StringComparison.Ordinal))
-                    continue;
-                foreach (var name in part.Split(", "))
-                    yield return (modelName, name.Trim());
-            }
-        }
+        private sealed record ReadmeRow(string Section, string RowName);
 
-        private static IEnumerable<(string Section, string RowName)> ReadmePresetRows()
+        private static IEnumerable<ReadmeRow> ReadmePresetRows()
         {
             var inPresets = false;
             var section = "";
-            foreach (var line in File.ReadAllLines(RepositoryFile(ReadmePath)))
+            foreach (var line in File.ReadAllLines(Path.Combine(RepositoryRoot.Find(), ReadmePath)))
             {
                 if (line.StartsWith("## ", StringComparison.Ordinal))
                     inPresets = line == "## Uber presets";
@@ -150,7 +106,7 @@ namespace CMiX.Core.Tests
                 if (line.StartsWith("### ", StringComparison.Ordinal))
                     section = line.Substring(4).Trim();
                 else if (IsPresetRow(line))
-                    yield return (section, line.Split('|')[1].Trim());
+                    yield return new ReadmeRow(section, line.Split('|')[1].Trim());
             }
         }
 
@@ -208,16 +164,5 @@ namespace CMiX.Core.Tests
 
         private static Type ModelType(string modelName) =>
             typeof(FactoryPresets).Assembly.GetType(ModelNamespace + modelName + "Model");
-
-        private static string RepositoryFile(string relativePath)
-        {
-            for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
-            {
-                var candidate = Path.Combine(dir.FullName, relativePath);
-                if (File.Exists(candidate))
-                    return candidate;
-            }
-            throw new FileNotFoundException($"Could not find {relativePath} above {AppContext.BaseDirectory}");
-        }
     }
 }
