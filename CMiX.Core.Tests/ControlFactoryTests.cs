@@ -32,14 +32,8 @@ namespace CMiX.Core.Tests
             Assert.Equal("Echo", echo.PresetName);
         }
 
-        public static TheoryData<Type> ModelTypesWithPresets()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
-            return new TheoryData<Type>(presets.ModelTypes);
-        }
-
         [Theory]
-        [MemberData(nameof(ModelTypesWithPresets))]
+        [MemberData(nameof(FactoryPresetsTests.ModelTypesWithPresets), MemberType = typeof(FactoryPresetsTests))]
         public void Create_EveryTypeWithPresets_EqualsTheFirstPreset(Type modelType)
         {
             var provider = TestServiceProviderFactory.Create();

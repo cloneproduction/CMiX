@@ -15,14 +15,6 @@ namespace CMiX.Core.Tests
     public class FactoryPresetsTests
     {
         [Fact]
-        public void For_MosaicModel_Gives18Presets()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
-
-            Assert.Equal(18, presets.For(typeof(MosaicModel)).Count);
-        }
-
-        [Fact]
         public void For_AFilterTypeWithNoList_GivesOneDefaultPresetNamedAfterTheFilter()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
@@ -46,6 +38,36 @@ namespace CMiX.Core.Tests
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
             return new TheoryData<Type>(presets.ModelTypes);
+        }
+
+        public static TheoryData<Type> ModelTypesOfEveryFilter()
+        {
+            return new TheoryData<Type>(FilterModelTypes());
+        }
+
+        public static TheoryData<Type, string> PresetsOfEveryType()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
+            var data = new TheoryData<Type, string>();
+            foreach (var modelType in FilterModelTypes())
+                foreach (var preset in presets.For(modelType))
+                    data.Add(modelType, preset.Name);
+            return data;
+        }
+
+        // Gives the types with a list and every filter type that gets its one default preset.
+        private static IEnumerable<Type> FilterModelTypes()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
+            var filterTypes = typeof(ITextureFilterModel).Assembly.GetTypes()
+                .Where(t => typeof(ITextureFilterModel).IsAssignableFrom(t) && t.IsClass && !t.IsAbstract);
+            return presets.ModelTypes.Union(filterTypes).ToList();
+        }
+
+        private static Preset PresetOf(Type modelType, string name)
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
+            return presets.For(modelType).Single(p => p.Name == name);
         }
 
         [Fact]
@@ -77,37 +99,110 @@ namespace CMiX.Core.Tests
             Assert.Equal("Default", Assert.Single(presets.For(typeof(TransformTextureModel))).Name);
         }
 
-        [Fact]
-        public void All_EveryPreset_HasItsNameAsPresetName()
+        [Theory]
+        [MemberData(nameof(ModelTypesOfEveryFilter))]
+        public void For_EveryType_GivesDistinctNames(Type modelType)
         {
-            foreach (var preset in MosaicPresets.All())
-                Assert.Equal(preset.Name, ((MosaicModel)preset.Model).PresetName);
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(modelType);
+
+            Assert.Equal(presets.Count, presets.Select(p => p.Name).Distinct().Count());
         }
 
-        [Fact]
-        public void All_EveryPreset_RoundTripsThroughJson()
+        [Theory]
+        [InlineData(typeof(MosaicModel), 18)]
+        [InlineData(typeof(WaveModel), 6)]
+        [InlineData(typeof(LensModel), 3)]
+        [InlineData(typeof(GradientMapModel), 13)]
+        [InlineData(typeof(DisplaceModel), 13)]
+        [InlineData(typeof(KaleidoscopeModel), 5)]
+        [InlineData(typeof(EdgeModel), 5)]
+        [InlineData(typeof(ThresholdModel), 8)]
+        [InlineData(typeof(BlurModel), 7)]
+        [InlineData(typeof(KuwaharaModel), 3)]
+        [InlineData(typeof(SetAlphaModel), 3)]
+        [InlineData(typeof(DitherModel), 5)]
+        [InlineData(typeof(AsciiModel), 3)]
+        [InlineData(typeof(KeyingModel), 3)]
+        [InlineData(typeof(ConvertColorModel), 4)]
+        [InlineData(typeof(ToneMappingModel), 4)]
+        [InlineData(typeof(ToneMappingChannelModel), 2)]
+        [InlineData(typeof(ColorMatrixModel), 18)]
+        [InlineData(typeof(SpreadModel), 3)]
+        [InlineData(typeof(MotionModel), 5)]
+        [InlineData(typeof(ConvolutionModel), 4)]
+        [InlineData(typeof(SharpenModel), 2)]
+        [InlineData(typeof(NormalMapModel), 2)]
+        public void For_ATypeWithAList_GivesItsCountOfPresets(Type modelType, int count)
         {
-            foreach (var preset in MosaicPresets.All())
-            {
-                var json = JsonSerializer.Serialize(preset.Model, typeof(IControlModel), ProjectSerializer.Options);
-                var read = JsonSerializer.Deserialize<IControlModel>(json, ProjectSerializer.Options);
-                var again = JsonSerializer.Serialize(read, typeof(IControlModel), ProjectSerializer.Options);
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
 
-                Assert.Equal(json, again);
-            }
+            Assert.Equal(count, presets.For(modelType).Count);
         }
 
-        [Fact]
-        public void All_EveryPreset_LoadsIntoAControl()
+        [Theory]
+        [InlineData(typeof(DitherModel), "Dither")]
+        [InlineData(typeof(AsciiModel), "ASCII")]
+        [InlineData(typeof(KeyingModel), "Keying_Chroma")]
+        [InlineData(typeof(ConvertColorModel), "HSVtoRGB")]
+        [InlineData(typeof(ToneMappingModel), "Reinhard")]
+        [InlineData(typeof(ToneMappingChannelModel), "Linear")]
+        [InlineData(typeof(ColorMatrixModel), "ColorMatrix")]
+        [InlineData(typeof(SpreadModel), "CircleSpread")]
+        [InlineData(typeof(MotionModel), "BlurDirectional")]
+        [InlineData(typeof(ConvolutionModel), "Convolution")]
+        [InlineData(typeof(SharpenModel), "UnsharpMask")]
+        [InlineData(typeof(NormalMapModel), "NormalMap")]
+        public void For_ATypeWithAList_GivesTheFirstPresetName(Type modelType, string name)
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
+
+            Assert.Equal(name, presets.For(modelType)[0].Name);
+        }
+
+        [Theory]
+        [MemberData(nameof(PresetsOfEveryType))]
+        public void For_EveryPreset_HoldsAModelOfTheKeyType(Type modelType, string name)
+        {
+            var preset = PresetOf(modelType, name);
+
+            Assert.IsType(modelType, preset.Model);
+        }
+
+        [Theory]
+        [MemberData(nameof(PresetsOfEveryType))]
+        public void For_EveryPreset_HasItsNameAsPresetName(Type modelType, string name)
+        {
+            var preset = PresetOf(modelType, name);
+
+            Assert.Equal(name, ((ITextureFilterModel)preset.Model).PresetName);
+        }
+
+        [Theory]
+        [MemberData(nameof(PresetsOfEveryType))]
+        public void For_EveryPreset_RoundTripsThroughJson(Type modelType, string name)
+        {
+            var preset = PresetOf(modelType, name);
+
+            var json = JsonSerializer.Serialize(preset.Model, typeof(IControlModel), ProjectSerializer.Options);
+            var read = JsonSerializer.Deserialize<IControlModel>(json, ProjectSerializer.Options);
+            var again = JsonSerializer.Serialize(read, typeof(IControlModel), ProjectSerializer.Options);
+
+            Assert.Equal(json, again);
+            Assert.Equal(PresetFingerprint.Of(preset.Model), PresetFingerprint.Of(read));
+        }
+
+        [Theory]
+        [MemberData(nameof(PresetsOfEveryType))]
+        public void For_EveryPreset_LoadsIntoAControl(Type modelType, string name)
         {
             var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+            var preset = PresetOf(modelType, name);
+            var controlType = modelType.Assembly.GetType(modelType.FullName![..^"Model".Length])!;
 
-            foreach (var preset in MosaicPresets.All())
-            {
-                var control = Assert.IsType<Mosaic>(factory.Create(preset.Model));
+            var control = factory.Create(preset.Model);
 
-                Assert.Equal(preset.Name, ((MosaicModel)control.ToModel()).PresetName);
-            }
+            Assert.IsType(controlType, control);
+            Assert.Equal(name, ((ITextureFilterModel)control.ToModel()).PresetName);
         }
 
         [Fact]
@@ -128,17 +223,6 @@ namespace CMiX.Core.Tests
             Assert.Equal(12f, Of("Hatch Dot").CellWidth.Value.Value);
             Assert.Equal(0.08f, Of("Hatch Square").ShapeAngle.Value.Value);
             Assert.Equal(12f, Of("Hatch Cross").CellWidth.Value.Value);
-        }
-
-        [Fact]
-        public void For_WaveModel_GivesSixPresetsWithDistinctNames()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(WaveModel));
-
-            Assert.Equal(6, presets.Count);
-            Assert.Equal(6, presets.Select(p => p.Name).Distinct().Count());
-            foreach (var preset in presets)
-                Assert.Equal(preset.Name, Assert.IsType<WaveModel>(preset.Model).PresetName);
         }
 
         [Fact]
@@ -168,17 +252,6 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void For_LensModel_GivesThreePresetsWithDistinctNames()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(LensModel));
-
-            Assert.Equal(3, presets.Count);
-            Assert.Equal(3, presets.Select(p => p.Name).Distinct().Count());
-            foreach (var preset in presets)
-                Assert.Equal(preset.Name, Assert.IsType<LensModel>(preset.Model).PresetName);
-        }
-
-        [Fact]
         public void For_PolarToCartesianModel_GivesOnePreset()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(PolarToCartesianModel));
@@ -186,7 +259,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("Polar To Cartesian", preset.Name);
             var model = Assert.IsType<PolarToCartesianModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(1f, model.Amount.Value.Value);
         }
 
@@ -198,7 +270,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("Cartesian To Polar", preset.Name);
             var model = Assert.IsType<CartesianToPolarModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(1f, model.Amount.Value.Value);
         }
 
@@ -218,17 +289,6 @@ namespace CMiX.Core.Tests
 
             Assert.Equal(0.159f, model.Twirl.Value.Value);
             Assert.Equal(1f, model.Radius.Value.Value);
-        }
-
-        [Fact]
-        public void For_GradientMapModel_Gives13PresetsWithDistinctNames()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(GradientMapModel));
-
-            Assert.Equal(13, presets.Count);
-            Assert.Equal(13, presets.Select(p => p.Name).Distinct().Count());
-            foreach (var preset in presets)
-                Assert.Equal(preset.Name, Assert.IsType<GradientMapModel>(preset.Model).PresetName);
         }
 
         [Fact]
@@ -256,17 +316,6 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void For_DisplaceModel_GivesThirteenPresetsWithDistinctNames()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(DisplaceModel));
-
-            Assert.Equal(13, presets.Count);
-            Assert.Equal(13, presets.Select(p => p.Name).Distinct().Count());
-            foreach (var preset in presets)
-                Assert.Equal(preset.Name, Assert.IsType<DisplaceModel>(preset.Model).PresetName);
-        }
-
-        [Fact]
         public void All_DistortFlowAndDisplaceHue_HaveHeightStepEightAndAnEnabledHueBlend()
         {
             var presets = DisplacePresets.All();
@@ -281,17 +330,6 @@ namespace CMiX.Core.Tests
             Assert.Equal(0.089f, warp.Amount.Value.Value);
             Assert.True(hue.Blend.IsEnabled.Value);
             Assert.Equal(CMiX.Shaders.BlendMode.Hue, hue.Blend.BlendMode.Value);
-        }
-
-        [Fact]
-        public void For_KaleidoscopeModel_GivesFivePresetsWithDistinctNames()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(KaleidoscopeModel));
-
-            Assert.Equal(5, presets.Count);
-            Assert.Equal(5, presets.Select(p => p.Name).Distinct().Count());
-            foreach (var preset in presets)
-                Assert.Equal(preset.Name, Assert.IsType<KaleidoscopeModel>(preset.Model).PresetName);
         }
 
         [Fact]
@@ -318,17 +356,6 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void For_EdgeModel_GivesFivePresetsWithDistinctNames()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(EdgeModel));
-
-            Assert.Equal(5, presets.Count);
-            Assert.Equal(5, presets.Select(p => p.Name).Distinct().Count());
-            foreach (var preset in presets)
-                Assert.Equal(preset.Name, Assert.IsType<EdgeModel>(preset.Model).PresetName);
-        }
-
-        [Fact]
         public void All_Charcoal_HasMethodCharcoalAndThresholdPointTwo()
         {
             var charcoal = (EdgeModel)EdgePresets.All().Single(p => p.Name == "Charcoal").Model;
@@ -338,34 +365,12 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void For_ThresholdModel_GivesEightPresetsWithDistinctNames()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ThresholdModel));
-
-            Assert.Equal(8, presets.Count);
-            Assert.Equal(8, presets.Select(p => p.Name).Distinct().Count());
-            foreach (var preset in presets)
-                Assert.Equal(preset.Name, Assert.IsType<ThresholdModel>(preset.Model).PresetName);
-        }
-
-        [Fact]
         public void All_Shadows_MultipliesAnEnabledBlend()
         {
             var shadows = (ThresholdModel)ThresholdPresets.All().Single(p => p.Name == "Shadows").Model;
 
             Assert.True(shadows.Blend.IsEnabled.Value);
             Assert.Equal(CMiX.Shaders.BlendMode.Multiply, shadows.Blend.BlendMode.Value);
-        }
-
-        [Fact]
-        public void For_BlurModel_GivesSevenPresetsWithDistinctNames()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(BlurModel));
-
-            Assert.Equal(7, presets.Count);
-            Assert.Equal(7, presets.Select(p => p.Name).Distinct().Count());
-            foreach (var preset in presets)
-                Assert.Equal(preset.Name, Assert.IsType<BlurModel>(preset.Model).PresetName);
         }
 
         [Fact]
@@ -406,34 +411,12 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void For_KuwaharaModel_GivesThreePresetsWithDistinctNames()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(KuwaharaModel));
-
-            Assert.Equal(3, presets.Count);
-            Assert.Equal(3, presets.Select(p => p.Name).Distinct().Count());
-            foreach (var preset in presets)
-                Assert.Equal(preset.Name, Assert.IsType<KuwaharaModel>(preset.Model).PresetName);
-        }
-
-        [Fact]
         public void All_PolynomialWeighting_UsesThePolynomialWeight()
         {
             var polynomial = (KuwaharaModel)KuwaharaPresets.All().Single(p => p.Name == "Polynomial Weighting").Model;
 
             Assert.Equal(CMiX.Shaders.KuwaharaWeight.Polynomial, polynomial.Weight.Value);
             Assert.Equal(32, polynomial.Samples.Value);
-        }
-
-        [Fact]
-        public void For_SetAlphaModel_GivesThreePresetsWithDistinctNames()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(SetAlphaModel));
-
-            Assert.Equal(3, presets.Count);
-            Assert.Equal(3, presets.Select(p => p.Name).Distinct().Count());
-            foreach (var preset in presets)
-                Assert.Equal(preset.Name, Assert.IsType<SetAlphaModel>(preset.Model).PresetName);
         }
 
         [Fact]
@@ -444,7 +427,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("ShiftRGB", preset.Name);
             var model = Assert.IsType<ShiftRGBModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(0.018f, model.Shift.Value.Value);
         }
 
@@ -456,7 +438,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("LEDPanel", preset.Name);
             var model = Assert.IsType<LEDPanelModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(8.0f, model.Size.Value.Value);
             Assert.Equal(0.5f, model.Stagger.Value.Value);
         }
@@ -469,22 +450,9 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("DropShadow", preset.Name);
             var model = Assert.IsType<ShadowModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(1.0f, model.Opacity.Value.Value);
             Assert.Equal(0.85f, model.Angle.Value.Value);
             Assert.Equal(32, model.Samples.Value);
-        }
-
-        [Fact]
-        public void For_DitherModel_GivesFivePresetsWithDistinctNames()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(DitherModel));
-
-            Assert.Equal(5, presets.Count);
-            Assert.Equal(5, presets.Select(p => p.Name).Distinct().Count());
-            Assert.Equal("Dither", presets[0].Name);
-            foreach (var preset in presets)
-                Assert.Equal(preset.Name, Assert.IsType<DitherModel>(preset.Model).PresetName);
         }
 
         [Fact]
@@ -510,18 +478,6 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void For_AsciiModel_GivesThreePresetsWithDistinctNames()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(AsciiModel));
-
-            Assert.Equal(3, presets.Count);
-            Assert.Equal(3, presets.Select(p => p.Name).Distinct().Count());
-            Assert.Equal("ASCII", presets[0].Name);
-            foreach (var preset in presets)
-                Assert.Equal(preset.Name, Assert.IsType<AsciiModel>(preset.Model).PresetName);
-        }
-
-        [Fact]
         public void All_HalftoneTextured_HasOneGlyphAndSize54()
         {
             var halftone = (AsciiModel)AsciiPresets.All().Single(p => p.Name == "Halftone_Textured").Model;
@@ -529,18 +485,6 @@ namespace CMiX.Core.Tests
             Assert.Equal(1, halftone.GlyphCount.Value);
             Assert.Equal(54f, halftone.Size.Value.Value);
             Assert.Equal(1f, halftone.Response.Value.Value);
-        }
-
-        [Fact]
-        public void For_KeyingModel_GivesThreePresetsWithDistinctNames()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(KeyingModel));
-
-            Assert.Equal(3, presets.Count);
-            Assert.Equal(3, presets.Select(p => p.Name).Distinct().Count());
-            Assert.Equal("Keying_Chroma", presets[0].Name);
-            foreach (var preset in presets)
-                Assert.Equal(preset.Name, Assert.IsType<KeyingModel>(preset.Model).PresetName);
         }
 
         [Fact]
@@ -552,18 +496,6 @@ namespace CMiX.Core.Tests
             Assert.Equal(0.2f, keepColor.High.Value.Value);
             Assert.Equal(0.05f, keepColor.Softness.Value.Value);
             Assert.Equal(1f, keepColor.Invert.Value.Value);
-        }
-
-        [Fact]
-        public void For_ConvertColorModel_GivesFourPresetsWithDistinctNames()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ConvertColorModel));
-
-            Assert.Equal(4, presets.Count);
-            Assert.Equal(4, presets.Select(p => p.Name).Distinct().Count());
-            Assert.Equal("HSVtoRGB", presets[0].Name);
-            foreach (var preset in presets)
-                Assert.Equal(preset.Name, Assert.IsType<ConvertColorModel>(preset.Model).PresetName);
         }
 
         [Fact]
@@ -583,22 +515,9 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("ConvertColorSpace", preset.Name);
             var model = Assert.IsType<ConvertColorSpaceModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(CMiX.Shaders.ConvertColorSpaceMode.Decode, model.Mode.Value);
             Assert.Equal(CMiX.Shaders.TransferCurve.Gamma, model.Curve.Value);
             Assert.Equal(2.2f, model.Gamma.Value.Value);
-        }
-
-        [Fact]
-        public void For_ToneMappingModel_GivesFourPresetsWithDistinctNames()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ToneMappingModel));
-
-            Assert.Equal(4, presets.Count);
-            Assert.Equal(4, presets.Select(p => p.Name).Distinct().Count());
-            Assert.Equal("Reinhard", presets[0].Name);
-            foreach (var preset in presets)
-                Assert.Equal(preset.Name, Assert.IsType<ToneMappingModel>(preset.Model).PresetName);
         }
 
         [Fact]
@@ -609,18 +528,6 @@ namespace CMiX.Core.Tests
             Assert.Equal(CMiX.Shaders.ToneMappingCurve.ReinhardModified, reinhardModified.Curve.Value);
             Assert.Equal(4f, reinhardModified.WhiteLevel.Value.Value);
             Assert.Equal(1f, reinhardModified.Amount.Value.Value);
-        }
-
-        [Fact]
-        public void For_ToneMappingChannelModel_GivesTwoPresetsWithDistinctNames()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ToneMappingChannelModel));
-
-            Assert.Equal(2, presets.Count);
-            Assert.Equal(2, presets.Select(p => p.Name).Distinct().Count());
-            Assert.Equal("Linear", presets[0].Name);
-            foreach (var preset in presets)
-                Assert.Equal(preset.Name, Assert.IsType<ToneMappingChannelModel>(preset.Model).PresetName);
         }
 
         [Fact]
@@ -640,7 +547,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("ToneMapping_Logarithmic_Drago", preset.Name);
             var model = Assert.IsType<ToneMappingDragoModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(1f, model.WhiteLevel.Value.Value);
             Assert.Equal(0.85f, model.Bias.Value.Value);
             Assert.Equal(1f, model.Amount.Value.Value);
@@ -654,7 +560,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("ToneMapping_Filmic_U2", preset.Name);
             var model = Assert.IsType<ToneMappingFilmicU2Model>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(1f, model.Exposure.Value.Value);
             Assert.Equal(0.15f, model.ShoulderStrength.Value.Value);
             Assert.Equal(11.2f, model.LinearWhite.Value.Value);
@@ -669,7 +574,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("PhotoFilm", preset.Name);
             var model = Assert.IsType<PhotoFilmModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal("#FFFFFFFF", model.ColorA.Value);
             Assert.Equal("#FFFFFFFF", model.ColorB.Value);
             Assert.Equal(0.1f, model.Brightness.Value.Value);
@@ -686,7 +590,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("Lomograph", preset.Name);
             var model = Assert.IsType<LomographModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(CMiX.Shaders.LomographKind.Shape1, model.Kind.Value);
             Assert.Equal(1f, model.Effect.Value.Value);
             Assert.Equal(0.6f, model.Color.Value.Value);
@@ -706,7 +609,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("ColorWaveShaper", preset.Name);
             var model = Assert.IsType<ColorWaveShaperModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(CMiX.Shaders.WaveShaperCurve.Linear, model.Curve.Value);
             Assert.Equal(1f, model.Frequency.X.Value.Value);
             Assert.Equal(1f, model.Frequency.W.Value.Value);
@@ -723,7 +625,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("SiftHSV", preset.Name);
             var model = Assert.IsType<SiftHSVModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal("#FFFFFFFF", model.KeyColor.Value);
             Assert.Equal(1f, model.HueRange.Value.Value);
             Assert.Equal(1f, model.SaturationRange.Value.Value);
@@ -737,18 +638,6 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void For_ColorMatrixModel_GivesEighteenPresetsWithDistinctNames()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ColorMatrixModel));
-
-            Assert.Equal(18, presets.Count);
-            Assert.Equal(18, presets.Select(p => p.Name).Distinct().Count());
-            Assert.Equal("ColorMatrix", presets[0].Name);
-            foreach (var preset in presets)
-                Assert.Equal(preset.Name, Assert.IsType<ColorMatrixModel>(preset.Model).PresetName);
-        }
-
-        [Fact]
         public void For_MapColor2DModel_GivesOnePresetWithTheValuesOfTheOldNode()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(MapColor2DModel));
@@ -756,7 +645,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("MapColor 2D", preset.Name);
             var model = Assert.IsType<MapColor2DModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(CMiX.Shaders.MapColor2DMode.HueSaturation, model.Mode.Value);
             Assert.Equal(0f, model.Start.X.Value.Value);
             Assert.Equal(0f, model.Start.Y.Value.Value);
@@ -773,7 +661,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("Scanline", preset.Name);
             var model = Assert.IsType<ScanlineModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(1f, model.Amount.Value.Value);
             Assert.Equal(1f, model.Brightness.Value.Value);
             Assert.Equal(8.95f, model.Frequency.X.Value.Value);
@@ -794,7 +681,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("TransformColorChannel", preset.Name);
             var model = Assert.IsType<TransformColorChannelModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(CMiX.Shaders.ColorSpace.RGB, model.Space.Value);
             foreach (var transform in new[] { model.Transform0, model.Transform1, model.Transform2, model.Transform3 })
             {
@@ -815,7 +701,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("Grain", preset.Name);
             var model = Assert.IsType<GrainModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(0.1f, model.Amount.Value.Value);
             Assert.Equal(1f, model.Size.Value.Value);
             Assert.Equal(0f, model.Time.Value.Value);
@@ -831,7 +716,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("ColorEncoder_LUTZ", preset.Name);
             var model = Assert.IsType<ColorEncoderLUTZModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(32f, model.Size.Value.Value);
         }
 
@@ -843,7 +727,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("BackgroundSubtraction", preset.Name);
             var model = Assert.IsType<BackgroundSubtractionModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(CMiX.Shaders.TextureSpace.Tile, model.BackgroundSpace.Value);
             Assert.Equal(0.05f, model.Threshold.Value.Value);
             Assert.Equal(0.05f, model.Softness.Value.Value);
@@ -858,7 +741,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("Hatch_FromTexture", preset.Name);
             var model = Assert.IsType<HatchFromTextureModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal("#FFBCBCBC", model.Color.Value);
             Assert.Equal(2.5f, model.Brightness.Value.Value);
             Assert.Equal(8f, model.Size.Value.Value);
@@ -873,7 +755,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("Mirror", preset.Name);
             var model = Assert.IsType<MirrorModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(0f, model.Center.X.Value.Value);
             Assert.Equal(0f, model.Center.Y.Value.Value);
             Assert.Equal(0f, model.Angle.Value.Value);
@@ -888,7 +769,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("Tunnels", preset.Name);
             var model = Assert.IsType<TunnelsModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(CMiX.Shaders.TunnelKind.Square, model.Kind.Value);
             Assert.Equal(1f, model.Amount.Value.Value);
             Assert.Equal(0.5f, model.Distance.Value.Value);
@@ -905,7 +785,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("Muffy", preset.Name);
             var model = Assert.IsType<MuffyModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(5f, model.Amount.Value.Value);
             Assert.Equal(1.79f, model.Frequency.X.Value.Value);
             Assert.Equal(3.18f, model.Frequency.Y.Value.Value);
@@ -920,7 +799,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("Undistort_OpenCV", preset.Name);
             var model = Assert.IsType<UndistortOpenCVModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(1920f, model.FocalLength.X.Value.Value);
             Assert.Equal(960f, model.OpticalCenter.X.Value.Value);
             Assert.Equal(540f, model.OpticalCenter.Y.Value.Value);
@@ -937,7 +815,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("Droste", preset.Name);
             var model = Assert.IsType<DrosteModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(1f, model.Amount.Value.Value);
             Assert.Equal(4f, model.Scale.Value.Value);
             Assert.Equal(1f, model.Strands.Value.Value);
@@ -955,7 +832,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("Lego", preset.Name);
             var model = Assert.IsType<LegoModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(24f, model.Size.Value.Value);
             Assert.Equal(16f, model.Levels.Value.Value);
             Assert.Equal(0f, model.Light.X.Value.Value);
@@ -972,7 +848,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("CRT", preset.Name);
             var model = Assert.IsType<CRTModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(21.6f, model.Size.Value.Value);
             Assert.Equal(3f, model.PixelSharpness.Value.Value);
             Assert.Equal(8f, model.LineSharpness.Value.Value);
@@ -980,18 +855,6 @@ namespace CMiX.Core.Tests
             Assert.Equal(1.5f, model.MaskLight.Value.Value);
             Assert.Equal(0.1f, model.Warp.X.Value.Value);
             Assert.Equal(0.1f, model.Warp.Y.Value.Value);
-        }
-
-        [Fact]
-        public void For_SpreadModel_GivesThreePresetsWithDistinctNames()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(SpreadModel));
-
-            Assert.Equal(3, presets.Count);
-            Assert.Equal(3, presets.Select(p => p.Name).Distinct().Count());
-            Assert.Equal("CircleSpread", presets[0].Name);
-            foreach (var preset in presets)
-                Assert.Equal(preset.Name, Assert.IsType<SpreadModel>(preset.Model).PresetName);
         }
 
         [Fact]
@@ -1013,7 +876,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("BlurGlow", preset.Name);
             var model = Assert.IsType<BlurGlowModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(1f, model.Amount.Value.Value);
             Assert.Equal(6.45f, model.Mip.Value.Value);
             Assert.Equal(0.5f, model.Shape.Value.Value);
@@ -1029,7 +891,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("Blur_Noise", preset.Name);
             var model = Assert.IsType<BlurNoiseModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(1f, model.Amount.Value.Value);
             Assert.Equal(32, model.Samples.Value);
             Assert.Equal(0.256f, model.Length.Value.Value);
@@ -1047,24 +908,16 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("BarrelBlurChroma", preset.Name);
             var model = Assert.IsType<BarrelBlurChromaModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(0.15f, model.Distort.Value.Value);
             Assert.Equal(12, model.Samples.Value);
         }
 
         [Fact]
-        public void For_MotionModel_GivesFivePresetsWithTheTapsOfTheOldNodesOnA1080Composition()
+        public void For_MotionModel_GivesTheTapsOfTheOldNodesOnA1080Composition()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(MotionModel));
 
-            Assert.Equal(5, presets.Count);
-            Assert.Equal(5, presets.Select(p => p.Name).Distinct().Count());
-            foreach (var preset in presets)
-                Assert.Equal(preset.Name, Assert.IsType<MotionModel>(preset.Model).PresetName);
-
             var directional = Assert.IsType<MotionModel>(presets[0].Model);
-            Assert.Equal("BlurDirectional", presets[0].Name);
-            Assert.Equal(new MotionModel().Length.Value.Value, directional.Length.Value.Value);
             Assert.Equal(0.21875f, directional.Spread.Value.Value);
 
             var radial = Assert.IsType<MotionModel>(presets[1].Model);
@@ -1087,7 +940,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("Kuwahara", preset.Name);
             var model = Assert.IsType<KuwaharaSquareModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(8f, model.Radius.Value.Value);
             Assert.Equal(9, model.Samples.Value);
             Assert.Equal(0f, model.Mip.Value.Value);
@@ -1101,7 +953,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("RemoveGrain", preset.Name);
             var model = Assert.IsType<RemoveGrainModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(2.636f, model.Mip.Value.Value);
             Assert.Equal(1f, model.EdgeMip.Value.Value);
             Assert.Equal(1f, model.Falloff.Value.Value);
@@ -1110,17 +961,11 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void For_ConvolutionModel_GivesFourPresetsWithTheKernelsOfTheOldNodes()
+        public void For_ConvolutionModel_GivesTheKernelsOfTheOldNodes()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ConvolutionModel));
 
-            Assert.Equal(4, presets.Count);
-            Assert.Equal(4, presets.Select(p => p.Name).Distinct().Count());
-            foreach (var preset in presets)
-                Assert.Equal(preset.Name, Assert.IsType<ConvolutionModel>(preset.Model).PresetName);
-
             var convolution = Assert.IsType<ConvolutionModel>(presets[0].Model);
-            Assert.Equal("Convolution", presets[0].Name);
             Assert.Equal(-3f, convolution.Row1.Y.Value.Value);
             Assert.Equal(1f, convolution.Normalize.Value.Value);
 
@@ -1139,16 +984,11 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void For_SharpenModel_GivesTwoPresetsWithTheAmountsOfTheOldNodes()
+        public void For_SharpenModel_GivesTheAmountsOfTheOldNodes()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(SharpenModel));
 
-            Assert.Equal(2, presets.Count);
-            foreach (var preset in presets)
-                Assert.Equal(preset.Name, Assert.IsType<SharpenModel>(preset.Model).PresetName);
-
             var unsharpMask = Assert.IsType<SharpenModel>(presets[0].Model);
-            Assert.Equal("UnsharpMask", presets[0].Name);
             Assert.Equal(CMiX.Shaders.SharpenCombine.Add, unsharpMask.Combine.Value);
             Assert.Equal(7, unsharpMask.Levels.Value);
             Assert.Equal(0.5f, unsharpMask.Shape.Value.Value);
@@ -1163,16 +1003,11 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void For_NormalMapModel_GivesTwoPresetsWithTheDepthOfTheOldNodes()
+        public void For_NormalMapModel_GivesTheDepthOfTheOldNodes()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(NormalMapModel));
 
-            Assert.Equal(2, presets.Count);
-            foreach (var preset in presets)
-                Assert.Equal(preset.Name, Assert.IsType<NormalMapModel>(preset.Model).PresetName);
-
             var normalMap = Assert.IsType<NormalMapModel>(presets[0].Model);
-            Assert.Equal("NormalMap", presets[0].Name);
             Assert.Equal(CMiX.Shaders.Read.Luma, normalMap.Read.Value);
             Assert.Equal(2f, normalMap.Strength.Value.Value);
             Assert.Equal(1f, normalMap.Radius.Value.Value);
@@ -1197,7 +1032,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("Emboss", preset.Name);
             var model = Assert.IsType<EmbossModel>(preset.Model);
-            Assert.Equal("Emboss", model.PresetName);
             Assert.Equal(CMiX.Shaders.Read.Length, model.HeightRead.Value);
             Assert.Equal(CMiX.Shaders.TextureSpace.Tile, model.HeightSpace.Value);
             Assert.Equal(1f, model.Amount.Value.Value);
@@ -1216,7 +1050,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("Metallica", preset.Name);
             var model = Assert.IsType<MetallicaModel>(preset.Model);
-            Assert.Equal("Metallica", model.PresetName);
             Assert.Equal(1f, model.Amount.Value.Value);
             Assert.Equal("#FFCBFEFA", model.ColorA.Value);
             Assert.Equal("#FFC7AC4B", model.ColorB.Value);
@@ -1237,7 +1070,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("Frost", preset.Name);
             var model = Assert.IsType<FrostModel>(preset.Model);
-            Assert.Equal("Frost", model.PresetName);
             Assert.Equal(10f, model.Radius.X.Value.Value);
             Assert.Equal(10f, model.Radius.Y.Value.Value);
             Assert.Equal(0, model.Seed.Value);
@@ -1252,7 +1084,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("Cartoon", preset.Name);
             var model = Assert.IsType<CartoonModel>(preset.Model);
-            Assert.Equal("Cartoon", model.PresetName);
             Assert.Equal(1f, model.Amount.Value.Value);
             Assert.Equal(1f, model.Radius.Value.Value);
             Assert.Equal(16, model.Samples.Value);
@@ -1269,7 +1100,6 @@ namespace CMiX.Core.Tests
             var preset = Assert.Single(presets);
             Assert.Equal("Anaglyph", preset.Name);
             var model = Assert.IsType<AnaglyphModel>(preset.Model);
-            Assert.Equal(preset.Name, model.PresetName);
             Assert.Equal(0.00694f, model.Shift.Value.Value);
             Assert.Equal(0.1f, model.Neutral.Value.Value);
             Assert.Equal(CMiX.Shaders.Read.Red, model.DepthRead.Value);
