@@ -10,13 +10,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("ColorEncoder_LUTZ", new ColorEncoderLUTZModel()),
+            Preset.Named("ColorEncoder_LUTZ", new ColorEncoderLUTZModel()),
         };
-
-        private static Preset Factory(string name, ColorEncoderLUTZModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
     }
 }

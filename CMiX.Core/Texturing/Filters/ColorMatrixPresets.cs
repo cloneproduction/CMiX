@@ -15,73 +15,73 @@ namespace CMiX.Core.Texturing.Filters
 
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("ColorMatrix", new ColorMatrixModel()),
-            Factory("TransformColor", new ColorMatrixModel { Clip = NoClip() }),
-            Factory("Invert RGB", new ColorMatrixModel
+            Preset.Named("ColorMatrix", new ColorMatrixModel()),
+            Preset.Named("TransformColor", new ColorMatrixModel { Clip = NoClip() }),
+            Preset.Named("Invert RGB", new ColorMatrixModel
             {
                 Row0 = Row(-1f, 0f, 0f, 0f), Row1 = Row(0f, -1f, 0f, 0f), Row2 = Row(0f, 0f, -1f, 0f),
                 Offset = Row(1f, 1f, 1f, 0f), Clip = NoClip(),
             }),
-            Factory("Invert Red", new ColorMatrixModel
+            Preset.Named("Invert Red", new ColorMatrixModel
             {
                 Row0 = Row(-1f, 0f, 0f, 0f), Offset = Row(1f, 0f, 0f, 0f), Clip = NoClip(),
             }),
-            Factory("Invert Green", new ColorMatrixModel
+            Preset.Named("Invert Green", new ColorMatrixModel
             {
                 Row1 = Row(0f, -1f, 0f, 0f), Offset = Row(0f, 1f, 0f, 0f), Clip = NoClip(),
             }),
-            Factory("Invert Blue", new ColorMatrixModel
+            Preset.Named("Invert Blue", new ColorMatrixModel
             {
                 Row2 = Row(0f, 0f, -1f, 0f), Offset = Row(0f, 0f, 1f, 0f), Clip = NoClip(),
             }),
-            Factory("Invert Red Green", new ColorMatrixModel
+            Preset.Named("Invert Red Green", new ColorMatrixModel
             {
                 Row0 = Row(-1f, 0f, 0f, 0f), Row1 = Row(0f, -1f, 0f, 0f), Offset = Row(1f, 1f, 0f, 0f), Clip = NoClip(),
             }),
-            Factory("Invert Red Blue", new ColorMatrixModel
+            Preset.Named("Invert Red Blue", new ColorMatrixModel
             {
                 Row0 = Row(-1f, 0f, 0f, 0f), Row2 = Row(0f, 0f, -1f, 0f), Offset = Row(1f, 0f, 1f, 0f), Clip = NoClip(),
             }),
-            Factory("Invert Green Blue", new ColorMatrixModel
+            Preset.Named("Invert Green Blue", new ColorMatrixModel
             {
                 Row1 = Row(0f, -1f, 0f, 0f), Row2 = Row(0f, 0f, -1f, 0f), Offset = Row(0f, 1f, 1f, 0f), Clip = NoClip(),
             }),
-            Factory("Invert Value", new ColorMatrixModel
+            Preset.Named("Invert Value", new ColorMatrixModel
             {
                 Space = SpaceOf(ColorSpace.HSV), Row2 = Row(0f, 0f, -1f, 0f), Offset = Row(0f, 0f, 1f, 0f), Clip = NoClip(),
             }),
-            Factory("Invert Lightness", new ColorMatrixModel
+            Preset.Named("Invert Lightness", new ColorMatrixModel
             {
                 Space = SpaceOf(ColorSpace.HSL), Row2 = Row(0f, 0f, -1f, 0f), Offset = Row(0f, 0f, 1f, 0f), Clip = NoClip(),
             }),
-            Factory("Invert Saturation", new ColorMatrixModel
+            Preset.Named("Invert Saturation", new ColorMatrixModel
             {
                 Space = SpaceOf(ColorSpace.HSL), Row1 = Row(0f, -1f, 0f, 0f), Offset = Row(0f, 1f, 0f, 0f), Clip = NoClip(),
             }),
-            Factory("Invert Hue", new ColorMatrixModel
+            Preset.Named("Invert Hue", new ColorMatrixModel
             {
                 Space = SpaceOf(ColorSpace.HSV), Offset = Row(0.5f, 0f, 0f, 0f), Clip = NoClip(),
             }),
-            Factory("RGB Shift", new ColorMatrixModel
+            Preset.Named("RGB Shift", new ColorMatrixModel
             {
                 Row0 = Row(Third, -2f * Third, -2f * Third, 0f),
                 Row1 = Row(-2f * Third, Third, -2f * Third, 0f),
                 Row2 = Row(-2f * Third, -2f * Third, Third, 0f),
                 Offset = Row(1f, 1f, 1f, 0f), Clip = NoClip(),
             }),
-            Factory("Invert Cyan", new ColorMatrixModel
+            Preset.Named("Invert Cyan", new ColorMatrixModel
             {
                 Space = SpaceOf(ColorSpace.CMYK), Row0 = Row(-1f, 0f, 0f, 0f), Offset = Row(1f, 0f, 0f, 0f), Clip = NoClip(),
             }),
-            Factory("Invert Magenta", new ColorMatrixModel
+            Preset.Named("Invert Magenta", new ColorMatrixModel
             {
                 Space = SpaceOf(ColorSpace.CMYK), Row1 = Row(0f, -1f, 0f, 0f), Offset = Row(0f, 1f, 0f, 0f), Clip = NoClip(),
             }),
-            Factory("Invert Yellow", new ColorMatrixModel
+            Preset.Named("Invert Yellow", new ColorMatrixModel
             {
                 Space = SpaceOf(ColorSpace.CMYK), Row2 = Row(0f, 0f, -1f, 0f), Offset = Row(0f, 0f, 1f, 0f), Clip = NoClip(),
             }),
-            Factory("Invert Black", new ColorMatrixModel
+            Preset.Named("Invert Black", new ColorMatrixModel
             {
                 Space = SpaceOf(ColorSpace.CMYK), Row3 = Row(0f, 0f, 0f, -1f), Offset = Row(0f, 0f, 0f, 1f), Clip = NoClip(),
             }),
@@ -93,11 +93,5 @@ namespace CMiX.Core.Texturing.Filters
         private static GenericValueModel<ColorSpace> SpaceOf(ColorSpace value) => new(value);
 
         private static ModulatableValueModel<float> NoClip() => ModulatableValueModel<float>.Of("Clip", 0f);
-
-        private static Preset Factory(string name, ColorMatrixModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
     }
 }

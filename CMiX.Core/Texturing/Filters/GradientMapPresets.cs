@@ -13,12 +13,12 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("Gradient Map", new GradientMapModel()),
-            Factory("Wave Display", new GradientMapModel
+            Preset.Named("Gradient Map", new GradientMapModel()),
+            Preset.Named("Wave Display", new GradientMapModel
             {
                 Ramp = RampOf(new RampStop(0f, "#FF000000"), new RampStop(1f, "#FFFFFFFF")),
             }),
-            Factory("Colorama", new GradientMapModel
+            Preset.Named("Colorama", new GradientMapModel
             {
                 Ramp = RampOf(
                     new RampStop(0f, "#FFFF0000"),
@@ -29,30 +29,24 @@ namespace CMiX.Core.Texturing.Filters
                     new RampStop(0.8333f, "#FFFF00FF"),
                     new RampStop(1f, "#FFFF0000")),
             }),
-            Factory("Colorize", new GradientMapModel
+            Preset.Named("Colorize", new GradientMapModel
             {
                 Read = ReadOf(Shaders.Read.Length),
                 Ramp = RampOf(new RampStop(0f, "#FF000000"), new RampStop(0.5f, "#FFFFFFFF"), new RampStop(1f, "#FFFFFFFF")),
             }),
-            Factory("Tri Color", new GradientMapModel
+            Preset.Named("Tri Color", new GradientMapModel
             {
                 Ramp = RampOf(new RampStop(0f, "#FF000000"), new RampStop(0.5f, "#FFFFFFFF"), new RampStop(1f, "#FFFFFFFF")),
             }),
-            Factory("Map Luma", new GradientMapModel()),
-            Factory("Map Red", new GradientMapModel { Read = ReadOf(Shaders.Read.Red) }),
-            Factory("Map Green", new GradientMapModel { Read = ReadOf(Shaders.Read.Green) }),
-            Factory("Map Blue", new GradientMapModel { Read = ReadOf(Shaders.Read.Blue) }),
-            Factory("Map Alpha", new GradientMapModel { Read = ReadOf(Shaders.Read.Alpha) }),
-            Factory("Map Hue", new GradientMapModel { Read = ReadOf(Shaders.Read.Hue) }),
-            Factory("Map Saturation", new GradientMapModel { Read = ReadOf(Shaders.Read.Saturation) }),
-            Factory("Map Value", new GradientMapModel { Read = ReadOf(Shaders.Read.Value) }),
+            Preset.Named("Map Luma", new GradientMapModel()),
+            Preset.Named("Map Red", new GradientMapModel { Read = ReadOf(Shaders.Read.Red) }),
+            Preset.Named("Map Green", new GradientMapModel { Read = ReadOf(Shaders.Read.Green) }),
+            Preset.Named("Map Blue", new GradientMapModel { Read = ReadOf(Shaders.Read.Blue) }),
+            Preset.Named("Map Alpha", new GradientMapModel { Read = ReadOf(Shaders.Read.Alpha) }),
+            Preset.Named("Map Hue", new GradientMapModel { Read = ReadOf(Shaders.Read.Hue) }),
+            Preset.Named("Map Saturation", new GradientMapModel { Read = ReadOf(Shaders.Read.Saturation) }),
+            Preset.Named("Map Value", new GradientMapModel { Read = ReadOf(Shaders.Read.Value) }),
         };
-
-        private static Preset Factory(string name, GradientMapModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
 
         private static GenericValueModel<Read> ReadOf(Read value) => new(value);
 

@@ -12,29 +12,29 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("Wave Sine", new WaveModel()),
-            Factory("Wave Triangle", new WaveModel
+            Preset.Named("Wave Sine", new WaveModel()),
+            Preset.Named("Wave Triangle", new WaveModel
             {
                 Angle = Of("Angle", -0.25f), Sharpness = Of("Sharpness", -1f),
                 Frequency = XOf(5.4f), Amplitude = XOf(0.0889f), Phase = XOf(-0.41f),
             }),
-            Factory("Wave Square", new WaveModel
+            Preset.Named("Wave Square", new WaveModel
             {
                 Angle = Of("Angle", -0.25f), Sharpness = Of("Sharpness", 1f),
                 Frequency = XOf(5.4f), Amplitude = XOf(0.0889f), Phase = XOf(-0.66f),
             }),
-            Factory("Wave Saw", new WaveModel
+            Preset.Named("Wave Saw", new WaveModel
             {
                 Angle = Of("Angle", -0.25f), Sharpness = Of("Sharpness", -1f), Skew = Of("Skew", 1f),
                 Frequency = XOf(5.4f), Amplitude = XOf(0.0889f), Phase = XOf(-0.66f),
             }),
-            Factory("Wave Noise", new WaveModel
+            Preset.Named("Wave Noise", new WaveModel
             {
                 Angle = Of("Angle", -0.25f), Sharpness = Of("Sharpness", -1f), Frequency = XOf(0f),
                 Noise = Of("Noise", 0.25f), NoiseScale = Of("Noise Scale", 20f), Amplitude = XOf(0.0889f),
                 Phase = ModulatableVector2Model.Of(0f, 0f),
             }),
-            Factory("Distort Sin", new WaveModel
+            Preset.Named("Distort Sin", new WaveModel
             {
                 Angle = Of("Angle", -0.25f),
                 Frequency = ModulatableVector2Model.Of(1.96f, 1.96f), Amplitude = ModulatableVector2Model.Of(0.04f, 0.04f),
@@ -42,12 +42,6 @@ namespace CMiX.Core.Texturing.Filters
                 Octaves = new GenericValueModel<int>(1), OctaveScale = Of("Octave Scale", 0.5f),
             }),
         };
-
-        private static Preset Factory(string name, WaveModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
 
         private static ModulatableValueModel<float> Of(string label, float value) =>
             ModulatableValueModel<float>.Of(label, value);

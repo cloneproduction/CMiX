@@ -10,13 +10,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("ToneMapping_Filmic_U2", new ToneMappingFilmicU2Model()),
+            Preset.Named("ToneMapping_Filmic_U2", new ToneMappingFilmicU2Model()),
         };
-
-        private static Preset Factory(string name, ToneMappingFilmicU2Model model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
     }
 }

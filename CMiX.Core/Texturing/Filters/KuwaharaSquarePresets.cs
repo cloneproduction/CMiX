@@ -10,13 +10,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("Kuwahara", new KuwaharaSquareModel()),
+            Preset.Named("Kuwahara", new KuwaharaSquareModel()),
         };
-
-        private static Preset Factory(string name, KuwaharaSquareModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
     }
 }

@@ -10,13 +10,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("Blur_Noise", new BlurNoiseModel()),
+            Preset.Named("Blur_Noise", new BlurNoiseModel()),
         };
-
-        private static Preset Factory(string name, BlurNoiseModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
     }
 }

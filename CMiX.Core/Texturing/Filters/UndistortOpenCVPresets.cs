@@ -10,13 +10,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("Undistort_OpenCV", new UndistortOpenCVModel()),
+            Preset.Named("Undistort_OpenCV", new UndistortOpenCVModel()),
         };
-
-        private static Preset Factory(string name, UndistortOpenCVModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
     }
 }

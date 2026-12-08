@@ -10,13 +10,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("ToneMapping_Logarithmic_Drago", new ToneMappingDragoModel()),
+            Preset.Named("ToneMapping_Logarithmic_Drago", new ToneMappingDragoModel()),
         };
-
-        private static Preset Factory(string name, ToneMappingDragoModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
     }
 }

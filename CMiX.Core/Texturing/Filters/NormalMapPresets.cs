@@ -13,8 +13,8 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("NormalMap", new NormalMapModel()),
-            Factory("NormalGlow", new NormalMapModel
+            Preset.Named("NormalMap", new NormalMapModel()),
+            Preset.Named("NormalGlow", new NormalMapModel
             {
                 Read = new GenericValueModel<Read>(Shaders.Read.Max), Strength = Of("Strength", 1f), Mip = Of("Mip", 1f),
                 Shape = Of("Shape", 1f), Levels = new GenericValueModel<int>(7), FlipY = Of("Flip Y", 0f),
@@ -23,11 +23,5 @@ namespace CMiX.Core.Texturing.Filters
 
         private static ModulatableValueModel<float> Of(string label, float value) =>
             ModulatableValueModel<float>.Of(label, value);
-
-        private static Preset Factory(string name, NormalMapModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
     }
 }

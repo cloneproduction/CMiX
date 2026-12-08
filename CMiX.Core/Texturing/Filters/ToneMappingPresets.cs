@@ -13,24 +13,18 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("Reinhard", new ToneMappingModel()),
-            Factory("Reinhard_Modified", new ToneMappingModel
+            Preset.Named("Reinhard", new ToneMappingModel()),
+            Preset.Named("Reinhard_Modified", new ToneMappingModel
             {
                 Curve = CurveOf(ToneMappingCurve.ReinhardModified), WhiteLevel = Of("White Level", 4f),
             }),
-            Factory("Exponential", new ToneMappingModel { Curve = CurveOf(ToneMappingCurve.Exponential) }),
-            Factory("Logarithmic", new ToneMappingModel { Curve = CurveOf(ToneMappingCurve.Logarithmic) }),
+            Preset.Named("Exponential", new ToneMappingModel { Curve = CurveOf(ToneMappingCurve.Exponential) }),
+            Preset.Named("Logarithmic", new ToneMappingModel { Curve = CurveOf(ToneMappingCurve.Logarithmic) }),
         };
 
         private static ModulatableValueModel<float> Of(string label, float value) =>
             ModulatableValueModel<float>.Of(label, value);
 
         private static GenericValueModel<ToneMappingCurve> CurveOf(ToneMappingCurve value) => new(value);
-
-        private static Preset Factory(string name, ToneMappingModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
     }
 }

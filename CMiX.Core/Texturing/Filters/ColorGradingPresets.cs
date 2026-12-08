@@ -10,13 +10,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("Default", new ColorGradingModel()),
+            Preset.Named("Default", new ColorGradingModel()),
         };
-
-        private static Preset Factory(string name, ColorGradingModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
     }
 }

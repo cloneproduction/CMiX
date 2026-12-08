@@ -10,13 +10,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("Hatch_FromTexture", new HatchFromTextureModel()),
+            Preset.Named("Hatch_FromTexture", new HatchFromTextureModel()),
         };
-
-        private static Preset Factory(string name, HatchFromTextureModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
     }
 }

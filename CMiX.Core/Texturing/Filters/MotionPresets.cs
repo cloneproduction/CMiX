@@ -13,20 +13,20 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("BlurDirectional", new MotionModel()),
-            Factory("BlurRadialPass", new MotionModel
+            Preset.Named("BlurDirectional", new MotionModel()),
+            Preset.Named("BlurRadialPass", new MotionModel
             {
                 Length = Of("Length", 0f), Zoom = Of("Zoom", -0.69f), Spread = Of("Spread", 0.71875f),
             }),
-            Factory("BlurFlow", new MotionModel
+            Preset.Named("BlurFlow", new MotionModel
             {
                 Length = Of("Length", 0f), Flow = Of("Flow", 0.5f), Spread = Of("Spread", 0.96875f),
             }),
-            Factory("Blur_Radial_3D", new MotionModel
+            Preset.Named("Blur_Radial_3D", new MotionModel
             {
                 Length = Of("Length", 0f), Spread = Of("Spread", 0.015625f), Samples = new GenericValueModel<int>(32),
             }),
-            Factory("Glow_Radial", new MotionModel
+            Preset.Named("Glow_Radial", new MotionModel
             {
                 Length = Of("Length", 0f), Center = ModulatableVector2Model.Of(0.8889f, -0.5f), Zoom = Of("Zoom", 0.35f),
                 Spread = Of("Spread", 0f), Samples = new GenericValueModel<int>(32), Blend = BlendOf(BlendMode.Add),
@@ -41,11 +41,5 @@ namespace CMiX.Core.Texturing.Filters
             IsEnabled = new GenericValueModel<bool>(true),
             BlendMode = new GenericValueModel<BlendMode>(mode),
         };
-
-        private static Preset Factory(string name, MotionModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
     }
 }

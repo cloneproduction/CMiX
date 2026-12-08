@@ -10,13 +10,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("DropShadow", new ShadowModel()),
+            Preset.Named("DropShadow", new ShadowModel()),
         };
-
-        private static Preset Factory(string name, ShadowModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
     }
 }

@@ -12,22 +12,16 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("HSVtoRGB", new ConvertColorModel()),
-            Factory("HSLtoRGB", new ConvertColorModel { From = new GenericValueModel<ColorSpace>(ColorSpace.HSL) }),
-            Factory("RGBtoHSV", new ConvertColorModel
+            Preset.Named("HSVtoRGB", new ConvertColorModel()),
+            Preset.Named("HSLtoRGB", new ConvertColorModel { From = new GenericValueModel<ColorSpace>(ColorSpace.HSL) }),
+            Preset.Named("RGBtoHSV", new ConvertColorModel
             {
                 From = new GenericValueModel<ColorSpace>(ColorSpace.RGB), To = new GenericValueModel<ColorSpace>(ColorSpace.HSV),
             }),
-            Factory("RGBtoHSL", new ConvertColorModel
+            Preset.Named("RGBtoHSL", new ConvertColorModel
             {
                 From = new GenericValueModel<ColorSpace>(ColorSpace.RGB), To = new GenericValueModel<ColorSpace>(ColorSpace.HSL),
             }),
         };
-
-        private static Preset Factory(string name, ConvertColorModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
     }
 }

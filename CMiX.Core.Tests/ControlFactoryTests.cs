@@ -23,13 +23,13 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void Create_TransformTexture_HasNoPresetName()
+        public void Create_Echo_HasThePresetNameEcho()
         {
             var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
 
-            var transform = Assert.IsType<TransformTexture>(factory.Create(typeof(TransformTexture)));
+            var echo = Assert.IsType<Echo>(factory.Create(typeof(Echo)));
 
-            Assert.Null(transform.PresetName);
+            Assert.Equal("Echo", echo.PresetName);
         }
 
         public static TheoryData<Type> ModelTypesWithPresets()

@@ -14,44 +14,38 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("Threshold", new ThresholdModel()),
-            Factory("Pulse", new ThresholdModel
+            Preset.Named("Threshold", new ThresholdModel()),
+            Preset.Named("Pulse", new ThresholdModel
             {
                 Read = ReadOf(Shaders.Read.Red), Low = Of("Low", 0.5f), High = Of("High", 1.5f), Softness = Of("Softness", 1f),
             }),
-            Factory("Pulse Amber", new ThresholdModel
+            Preset.Named("Pulse Amber", new ThresholdModel
             {
                 Low = Of("Low", 0.4f), High = Of("High", 0.6f),
                 Ramp = RampOf(new RampStop(0f, "#FF101830"), new RampStop(1f, "#FFFFB000")),
             }),
-            Factory("Shadows", new ThresholdModel
+            Preset.Named("Shadows", new ThresholdModel
             {
                 Low = Of("Low", -1f), High = Of("High", 0.33f), Softness = Of("Softness", 0.15f), Blend = BlendOf(BlendMode.Multiply),
             }),
-            Factory("Midtones", new ThresholdModel
+            Preset.Named("Midtones", new ThresholdModel
             {
                 Low = Of("Low", 0.33f), High = Of("High", 0.66f), Softness = Of("Softness", 0.15f), Blend = BlendOf(BlendMode.Multiply),
             }),
-            Factory("Highlights", new ThresholdModel
+            Preset.Named("Highlights", new ThresholdModel
             {
                 Low = Of("Low", 0.66f), High = Of("High", 2f), Softness = Of("Softness", 0.15f), Blend = BlendOf(BlendMode.Multiply),
             }),
-            Factory("Keying Luma", new ThresholdModel
+            Preset.Named("Keying Luma", new ThresholdModel
             {
                 Low = Of("Low", 0.42f), High = Of("High", 2f), Softness = Of("Softness", 0.16f),
             }),
-            Factory("Keying Channel", new ThresholdModel
+            Preset.Named("Keying Channel", new ThresholdModel
             {
                 Read = ReadOf(Shaders.Read.Alpha), Low = Of("Low", 0.4f), High = Of("High", 2f), Softness = Of("Softness", 0.2f),
                 Ramp = RampOf(new RampStop(0f, "#00FFFFFF"), new RampStop(1f, "#FFFFFFFF")),
             }),
         };
-
-        private static Preset Factory(string name, ThresholdModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
 
         private static ModulatableValueModel<float> Of(string label, float value) =>
             ModulatableValueModel<float>.Of(label, value);

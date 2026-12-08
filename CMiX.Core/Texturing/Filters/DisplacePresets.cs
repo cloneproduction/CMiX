@@ -13,41 +13,35 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("Displace", new DisplaceModel()),
-            Factory("Displace Normal", new DisplaceModel
+            Preset.Named("Displace", new DisplaceModel()),
+            Preset.Named("Displace Normal", new DisplaceModel
             {
                 Mode = new(DisplaceMode.Normal), Amount = Of("Amount", 0.025f),
             }),
-            Factory("Displace Height", new DisplaceModel
+            Preset.Named("Displace Height", new DisplaceModel
             {
                 Mode = new(DisplaceMode.Radial), MapRead = new(Read.Luma),
                 Neutral = Of("Neutral", 0f), Amount = Of("Amount", 0.5f),
             }),
-            Factory("Distort Flow", new DisplaceModel
+            Preset.Named("Distort Flow", new DisplaceModel
             {
                 Mode = new(DisplaceMode.Height), MapRead = new(Read.Max),
                 Angle = Of("Angle", -0.25f), Step = Of("Step", 8f), Amount = Of("Amount", 0.1f),
             }),
-            Factory("Displace Warp", new DisplaceModel
+            Preset.Named("Displace Warp", new DisplaceModel
             {
                 Mode = new(DisplaceMode.Direction), MapRead = new(Read.Red),
                 Neutral = Of("Neutral", 0.5f), Angle = Of("Angle", -0.125f), Amount = Of("Amount", 0.089f),
             }),
-            Factory("Displace Hue", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Hue) }),
-            Factory("Displace Saturation", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Saturation) }),
-            Factory("Displace Value", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Value) }),
-            Factory("Displace Lightness", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Lightness) }),
-            Factory("Displace Cyan", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Cyan) }),
-            Factory("Displace Magenta", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Magenta) }),
-            Factory("Displace Yellow", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Yellow) }),
-            Factory("Displace Black", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Black) }),
+            Preset.Named("Displace Hue", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Hue) }),
+            Preset.Named("Displace Saturation", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Saturation) }),
+            Preset.Named("Displace Value", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Value) }),
+            Preset.Named("Displace Lightness", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Lightness) }),
+            Preset.Named("Displace Cyan", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Cyan) }),
+            Preset.Named("Displace Magenta", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Magenta) }),
+            Preset.Named("Displace Yellow", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Yellow) }),
+            Preset.Named("Displace Black", new DisplaceModel { Amount = Of("Amount", 0.1f), Blend = BlendOf(BlendMode.Black) }),
         };
-
-        private static Preset Factory(string name, DisplaceModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
 
         private static ModulatableValueModel<float> Of(string label, float value) =>
             ModulatableValueModel<float>.Of(label, value);

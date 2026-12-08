@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Collections.Concurrent;
 using CMiX.Core.Texturing.Filters;
 
 namespace CMiX.Core.Presets
@@ -9,6 +10,7 @@ namespace CMiX.Core.Presets
     public class FactoryPresets
     {
         private readonly Dictionary<Type, IReadOnlyList<Preset>> _presets;
+        private readonly ConcurrentDictionary<Type, IReadOnlyList<Preset>> _defaults;
 
         public FactoryPresets()
         {
@@ -29,53 +31,29 @@ namespace CMiX.Core.Presets
                 [typeof(BlurModel)] = BlurPresets.All(),
                 [typeof(KuwaharaModel)] = KuwaharaPresets.All(),
                 [typeof(SetAlphaModel)] = SetAlphaPresets.All(),
-                [typeof(ShiftRGBModel)] = ShiftRGBPresets.All(),
-                [typeof(LEDPanelModel)] = LEDPanelPresets.All(),
                 [typeof(ShadowModel)] = ShadowPresets.All(),
                 [typeof(DitherModel)] = DitherPresets.All(),
                 [typeof(AsciiModel)] = AsciiPresets.All(),
                 [typeof(KeyingModel)] = KeyingPresets.All(),
                 [typeof(ConvertColorModel)] = ConvertColorPresets.All(),
-                [typeof(ConvertColorSpaceModel)] = ConvertColorSpacePresets.All(),
                 [typeof(ToneMappingModel)] = ToneMappingPresets.All(),
                 [typeof(ToneMappingChannelModel)] = ToneMappingChannelPresets.All(),
                 [typeof(ToneMappingDragoModel)] = ToneMappingDragoPresets.All(),
                 [typeof(ToneMappingFilmicU2Model)] = ToneMappingFilmicU2Presets.All(),
-                [typeof(PhotoFilmModel)] = PhotoFilmPresets.All(),
-                [typeof(LomographModel)] = LomographPresets.All(),
-                [typeof(ColorWaveShaperModel)] = ColorWaveShaperPresets.All(),
-                [typeof(SiftHSVModel)] = SiftHSVPresets.All(),
                 [typeof(ColorMatrixModel)] = ColorMatrixPresets.All(),
                 [typeof(MapColor2DModel)] = MapColor2DPresets.All(),
-                [typeof(ScanlineModel)] = ScanlinePresets.All(),
-                [typeof(TransformColorChannelModel)] = TransformColorChannelPresets.All(),
-                [typeof(GrainModel)] = GrainPresets.All(),
                 [typeof(ColorEncoderLUTZModel)] = ColorEncoderLUTZPresets.All(),
-                [typeof(BackgroundSubtractionModel)] = BackgroundSubtractionPresets.All(),
                 [typeof(HatchFromTextureModel)] = HatchFromTexturePresets.All(),
-                [typeof(MirrorModel)] = MirrorPresets.All(),
-                [typeof(TunnelsModel)] = TunnelsPresets.All(),
-                [typeof(MuffyModel)] = MuffyPresets.All(),
                 [typeof(UndistortOpenCVModel)] = UndistortOpenCVPresets.All(),
-                [typeof(DrosteModel)] = DrostePresets.All(),
-                [typeof(LegoModel)] = LegoPresets.All(),
-                [typeof(CRTModel)] = CRTPresets.All(),
-                [typeof(AnaglyphModel)] = AnaglyphPresets.All(),
                 [typeof(SpreadModel)] = SpreadPresets.All(),
-                [typeof(BlurGlowModel)] = BlurGlowPresets.All(),
                 [typeof(BlurNoiseModel)] = BlurNoisePresets.All(),
-                [typeof(BarrelBlurChromaModel)] = BarrelBlurChromaPresets.All(),
                 [typeof(MotionModel)] = MotionPresets.All(),
                 [typeof(KuwaharaSquareModel)] = KuwaharaSquarePresets.All(),
-                [typeof(RemoveGrainModel)] = RemoveGrainPresets.All(),
                 [typeof(ConvolutionModel)] = ConvolutionPresets.All(),
                 [typeof(SharpenModel)] = SharpenPresets.All(),
                 [typeof(NormalMapModel)] = NormalMapPresets.All(),
-                [typeof(EmbossModel)] = EmbossPresets.All(),
-                [typeof(MetallicaModel)] = MetallicaPresets.All(),
-                [typeof(FrostModel)] = FrostPresets.All(),
-                [typeof(CartoonModel)] = CartoonPresets.All(),
             };
+            _defaults = new ConcurrentDictionary<Type, IReadOnlyList<Preset>>();
         }
 
         public IReadOnlyCollection<Type> ModelTypes => _presets.Keys;
@@ -84,7 +62,19 @@ namespace CMiX.Core.Presets
         {
             if (_presets.TryGetValue(modelType, out var presets))
                 return presets;
+            // A filter type with no list has one preset, its defaults, named after the filter.
+            if (typeof(ITextureFilterModel).IsAssignableFrom(modelType))
+                return _defaults.GetOrAdd(modelType, DefaultPresets);
             return Array.Empty<Preset>();
+        }
+
+        private static IReadOnlyList<Preset> DefaultPresets(Type modelType)
+        {
+            var name = modelType.Name;
+            if (name.EndsWith("Model", StringComparison.Ordinal))
+                name = name.Substring(0, name.Length - "Model".Length);
+            var model = (ITextureFilterModel)Activator.CreateInstance(modelType);
+            return new[] { Preset.Named(name, model) };
         }
     }
 }

@@ -13,22 +13,16 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("Kuwahara", new KuwaharaModel()),
-            Factory("Papari", new KuwaharaModel
+            Preset.Named("Kuwahara", new KuwaharaModel()),
+            Preset.Named("Papari", new KuwaharaModel
             {
                 Radius = Of("Radius", 16f), Samples = SamplesOf(32), Mip = Of("Mip", 1f),
             }),
-            Factory("Polynomial Weighting", new KuwaharaModel
+            Preset.Named("Polynomial Weighting", new KuwaharaModel
             {
                 Weight = WeightOf(Shaders.KuwaharaWeight.Polynomial), Radius = Of("Radius", 16f), Samples = SamplesOf(32), Mip = Of("Mip", 1f),
             }),
         };
-
-        private static Preset Factory(string name, KuwaharaModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
 
         private static ModulatableValueModel<float> Of(string label, float value) =>
             ModulatableValueModel<float>.Of(label, value);

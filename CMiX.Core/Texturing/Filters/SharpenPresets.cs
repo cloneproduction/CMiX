@@ -13,8 +13,8 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("UnsharpMask", new SharpenModel()),
-            Factory("Sharpen", new SharpenModel
+            Preset.Named("UnsharpMask", new SharpenModel()),
+            Preset.Named("Sharpen", new SharpenModel
             {
                 Amount = Of("Amount", 6f), Combine = new GenericValueModel<SharpenCombine>(SharpenCombine.Multiply),
                 Levels = new GenericValueModel<int>(1), Shape = Of("Shape", 0f),
@@ -23,11 +23,5 @@ namespace CMiX.Core.Texturing.Filters
 
         private static ModulatableValueModel<float> Of(string label, float value) =>
             ModulatableValueModel<float>.Of(label, value);
-
-        private static Preset Factory(string name, SharpenModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
     }
 }

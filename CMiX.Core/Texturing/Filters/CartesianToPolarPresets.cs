@@ -10,13 +10,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("Cartesian To Polar", new CartesianToPolarModel()),
+            Preset.Named("Cartesian To Polar", new CartesianToPolarModel()),
         };
-
-        private static Preset Factory(string name, CartesianToPolarModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
     }
 }

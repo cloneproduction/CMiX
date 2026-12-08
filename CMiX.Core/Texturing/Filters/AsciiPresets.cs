@@ -12,12 +12,12 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("ASCII", new AsciiModel()),
-            Factory("ASCII_Gray", new AsciiModel
+            Preset.Named("ASCII", new AsciiModel()),
+            Preset.Named("ASCII_Gray", new AsciiModel
             {
                 Colorize = Of("Colorize", 0f),
             }),
-            Factory("Halftone_Textured", new AsciiModel
+            Preset.Named("Halftone_Textured", new AsciiModel
             {
                 GlyphCount = new GenericValueModel<int>(1), Size = Of("Size", 54f), Response = Of("Response", 1f),
             }),
@@ -25,11 +25,5 @@ namespace CMiX.Core.Texturing.Filters
 
         private static ModulatableValueModel<float> Of(string label, float value) =>
             ModulatableValueModel<float>.Of(label, value);
-
-        private static Preset Factory(string name, AsciiModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
     }
 }

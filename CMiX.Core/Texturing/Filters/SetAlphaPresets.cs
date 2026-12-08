@@ -13,22 +13,16 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("SetAlpha", new SetAlphaModel()),
-            Factory("UnPremultiply", new SetAlphaModel
+            Preset.Named("SetAlpha", new SetAlphaModel()),
+            Preset.Named("UnPremultiply", new SetAlphaModel
             {
                 Read = ReadOf(Shaders.Read.Alpha), Premultiply = Of("Premultiply", -0.5f),
             }),
-            Factory("Premultiply", new SetAlphaModel
+            Preset.Named("Premultiply", new SetAlphaModel
             {
                 Read = ReadOf(Shaders.Read.Alpha), Premultiply = Of("Premultiply", 1f),
             }),
         };
-
-        private static Preset Factory(string name, SetAlphaModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
 
         private static ModulatableValueModel<float> Of(string label, float value) =>
             ModulatableValueModel<float>.Of(label, value);

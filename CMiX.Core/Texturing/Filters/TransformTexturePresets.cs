@@ -10,13 +10,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("Default", new TransformTextureModel()),
+            Preset.Named("Default", new TransformTextureModel()),
         };
-
-        private static Preset Factory(string name, TransformTextureModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
     }
 }

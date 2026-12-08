@@ -11,20 +11,20 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("Dither", new DitherModel()),
-            Factory("Dither PS1", new DitherModel
+            Preset.Named("Dither", new DitherModel()),
+            Preset.Named("Dither PS1", new DitherModel
             {
                 Levels = Of("Levels", 32f), Bias = Of("Bias", 0f),
             }),
-            Factory("Quantize", new DitherModel
+            Preset.Named("Quantize", new DitherModel
             {
                 Levels = Of("Levels", 11f), Dither = Of("Dither", 0f),
             }),
-            Factory("Posterize", new DitherModel
+            Preset.Named("Posterize", new DitherModel
             {
                 Levels = Of("Levels", 5f), Dither = Of("Dither", 0f), Softness = Of("Softness", 0.1f),
             }),
-            Factory("NoiseDithering", new DitherModel
+            Preset.Named("NoiseDithering", new DitherModel
             {
                 Levels = Of("Levels", 256f), DitherNoise = Of("Dither Noise", 1f),
             }),
@@ -32,11 +32,5 @@ namespace CMiX.Core.Texturing.Filters
 
         private static ModulatableValueModel<float> Of(string label, float value) =>
             ModulatableValueModel<float>.Of(label, value);
-
-        private static Preset Factory(string name, DitherModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
     }
 }

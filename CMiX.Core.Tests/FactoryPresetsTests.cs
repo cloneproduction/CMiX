@@ -23,11 +23,23 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void For_ATypeWithNoPreset_GivesAnEmptyList()
+        public void For_AFilterTypeWithNoList_GivesOneDefaultPresetNamedAfterTheFilter()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
 
-            Assert.Empty(presets.For(typeof(EchoModel)));
+            var preset = Assert.Single(presets.For(typeof(EchoModel)));
+
+            Assert.Equal("Echo", preset.Name);
+            Assert.Equal("Echo", ((EchoModel)preset.Model).PresetName);
+            Assert.Equal(PresetFingerprint.Of(new EchoModel()), PresetFingerprint.Of(preset.Model));
+        }
+
+        [Fact]
+        public void For_ATypeThatIsNotAFilter_GivesAnEmptyList()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
+
+            Assert.Empty(presets.For(typeof(BlendModel)));
         }
 
         public static TheoryData<Type> ModelTypesWithPresets()

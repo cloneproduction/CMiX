@@ -12,17 +12,11 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("Linear", new ToneMappingChannelModel()),
-            Factory("Filmic_ALU", new ToneMappingChannelModel
+            Preset.Named("Linear", new ToneMappingChannelModel()),
+            Preset.Named("Filmic_ALU", new ToneMappingChannelModel
             {
                 Curve = new GenericValueModel<ToneMappingChannelCurve>(ToneMappingChannelCurve.FilmicAlu),
             }),
         };
-
-        private static Preset Factory(string name, ToneMappingChannelModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
     }
 }

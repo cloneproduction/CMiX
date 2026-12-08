@@ -10,13 +10,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("MapColor 2D", new MapColor2DModel()),
+            Preset.Named("MapColor 2D", new MapColor2DModel()),
         };
-
-        private static Preset Factory(string name, MapColor2DModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
     }
 }

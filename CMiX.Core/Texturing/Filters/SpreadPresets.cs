@@ -12,18 +12,12 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("CircleSpread", new SpreadModel()),
-            Factory("LinearSpread", new SpreadModel { Curve = Of("Curve", 0f) }),
-            Factory("RandomSpread", new SpreadModel { Curve = Of("Curve", 0f), Jitter = Of("Jitter", 1f) }),
+            Preset.Named("CircleSpread", new SpreadModel()),
+            Preset.Named("LinearSpread", new SpreadModel { Curve = Of("Curve", 0f) }),
+            Preset.Named("RandomSpread", new SpreadModel { Curve = Of("Curve", 0f), Jitter = Of("Jitter", 1f) }),
         };
 
         private static ModulatableValueModel<float> Of(string label, float value) =>
             ModulatableValueModel<float>.Of(label, value);
-
-        private static Preset Factory(string name, SpreadModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
     }
 }

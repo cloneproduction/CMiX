@@ -12,30 +12,24 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Factory("Edge Sobel", new EdgeModel()),
-            Factory("Motor Saw", new EdgeModel
+            Preset.Named("Edge Sobel", new EdgeModel()),
+            Preset.Named("Motor Saw", new EdgeModel
             {
                 Method = new(EdgeMethod.MotorSaw), Gain = Of("Gain", 4f), Threshold = Of("Threshold", 0.5f),
             }),
-            Factory("Aie Kick", new EdgeModel
+            Preset.Named("Aie Kick", new EdgeModel
             {
                 Method = new(EdgeMethod.AieKick), Gain = Of("Gain", 4f), Threshold = Of("Threshold", 0.5f),
             }),
-            Factory("Edge Charcoal", new EdgeModel
+            Preset.Named("Edge Charcoal", new EdgeModel
             {
                 Method = new(EdgeMethod.CharcoalTinted), Gain = Of("Gain", 4f), Threshold = Of("Threshold", 0.5f),
             }),
-            Factory("Charcoal", new EdgeModel
+            Preset.Named("Charcoal", new EdgeModel
             {
                 Method = new(EdgeMethod.Charcoal), Gain = Of("Gain", 1f), Threshold = Of("Threshold", 0.2f),
             }),
         };
-
-        private static Preset Factory(string name, EdgeModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
 
         private static ModulatableValueModel<float> Of(string label, float value) =>
             ModulatableValueModel<float>.Of(label, value);
