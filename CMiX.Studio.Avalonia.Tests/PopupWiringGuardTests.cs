@@ -307,8 +307,8 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var scan = AddMenuTogglesWithoutTheCursorPlace();
 
-            // Five toggles hold a PanelAddTypes: PanelMainTabs, TextureSlot, Mesh (two) and Displace.
-            Assert.True(scan.Count >= 5, $"The scan found only {scan.Count} add menu toggles. The scan is broken.");
+            // Three toggles hold a PanelAddTypes: PanelMainTabs, TextureSlot and SelectorTexture.
+            Assert.True(scan.Count >= 3, $"The scan found only {scan.Count} add menu toggles. The scan is broken.");
             Assert.True(scan.Findings.Count == 0,
                 "Set ui:PopupAnchoring.Place=\"UnderCursor\" and ui:PopupTitle.Text on the toggle of an add menu:"
                 + Environment.NewLine + string.Join(Environment.NewLine, scan.Findings.Select(f => $"{f.Text} in {f.File}")));
