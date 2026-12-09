@@ -332,6 +332,19 @@ namespace CMiX.Core.Prefabs.Managers
             ManagerData.SelectAt(model.ManagerData.SelectedIndex);
         }
 
+        // Removes every item and adds the items of the model, as undo steps that go on the wire.
+        public void ApplyFrom(PrefabManagerModel model)
+        {
+            foreach (var item in ManagerData.Items.ToList())
+                RemoveItem(item);
+            foreach (var itemModel in model.ManagerData.Items)
+            {
+                var item = _controlFactory.Create(itemModel);
+                if (item == null) continue;
+                Run(new AddItemUndoCommand(_list, item, ManagerData.Items.Count));
+            }
+        }
+
         public override void Receive(IMessage message)
         {
             if (message is not IListMessage)
