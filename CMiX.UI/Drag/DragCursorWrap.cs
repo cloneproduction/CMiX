@@ -33,21 +33,17 @@ namespace CMiX.UI.Drag
         private int waited;
         private PixelRect? region;
         private Point last;
-        private readonly Point start;
-        private bool cursorHidden;
 
         // The positions are in the units of the visual. The captured element holds the pointer and shows the cursor.
         public DragCursorWrap(Visual visual, Point start, InputElement captured)
         {
             this.visual = visual;
             this.captured = captured;
-            this.start = start;
             last = start;
         }
 
         public void HideCursor()
         {
-            cursorHidden = true;
             captured.Cursor = new Cursor(StandardCursorType.None);
         }
 
@@ -59,9 +55,6 @@ namespace CMiX.UI.Drag
         {
             var raw = e.GetPosition(visual);
             var screen = ScreenOf.Pointer(e, visual);
-
-            if (!cursorHidden && DragStartRules.IsDrag(start, raw))
-                HideCursor();
 
             if (arrival is { } placedAt)
             {

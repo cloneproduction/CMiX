@@ -294,6 +294,23 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void Press_ARampStop_HidesTheCursorBeforeTheFirstMove()
+        {
+            using var cursor = new CursorSpy();
+            var (_, window, handles) = ShowRamp();
+            var press = OnHandles(window, handles, 1);
+
+            window.MouseMove(press);
+            window.MouseDown(press, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(StandardCursorType.None.ToString(), handles.Cursor?.ToString());
+
+            window.MouseUp(press, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            Assert.NotEqual(StandardCursorType.None.ToString(), handles.Cursor?.ToString());
+        }
+
+        [AvaloniaFact]
         public void Drag_FarPastTheStartOfTheRampAndBack_MovesTheStopAtOnce()
         {
             using var cursor = new CursorSpy();

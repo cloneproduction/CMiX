@@ -35,25 +35,15 @@ namespace CMiX.UI.Values
         }
 
         // The owner gives the value to the undo host and holds the mode. The area gives the positions, holds the pointer and shows the cursor.
-        // The cursor hides at the drag start.
-        public static DragGesture Start(Control owner, Control area, IDragTarget target, PointerPressedEventArgs e) =>
-            Begin(owner, area, target, e);
-
-        // The cursor hides on the press.
-        public static DragGesture StartWithHiddenCursor(Control owner, Control area, IDragTarget target, PointerPressedEventArgs e)
-        {
-            var gesture = Begin(owner, area, target, e);
-            gesture._wrap.HideCursor();
-            return gesture;
-        }
-
-        private static DragGesture Begin(Control owner, Control area, IDragTarget target, PointerPressedEventArgs e)
+        // The cursor hides on the press, for every value control.
+        public static DragGesture Start(Control owner, Control area, IDragTarget target, PointerPressedEventArgs e)
         {
             var press = e.GetPosition(area);
             var gesture = new DragGesture(area, target, new DragCursorWrap(area, press, area), ValueDragSource.BeginDrag(owner.DataContext), press);
             gesture._pressEnds = PressEndsMode.StartTakingClick(owner, gesture);
             gesture.Hook();
             e.Pointer.Capture(area);
+            gesture._wrap.HideCursor();
             return gesture;
         }
 

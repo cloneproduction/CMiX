@@ -6,7 +6,6 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Number;
-using CMiX.UI.Drag;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -150,7 +149,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Press_ADragValueWithoutAMove_KeepsTheCursorShown()
+        public void Press_ADragValue_HidesTheCursorBeforeTheFirstMove()
         {
             using var spy = new CursorSpy();
             var (_, window, border, center) = ShowDragValue();
@@ -158,34 +157,12 @@ namespace CMiX.UI.Tests
             window.MouseMove(center);
             window.MouseDown(center, MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
-            Assert.NotEqual(StandardCursorType.None.ToString(), border.Cursor?.ToString());
+            Assert.Equal(StandardCursorType.None.ToString(), border.Cursor?.ToString());
 
             window.MouseUp(center, MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
             Assert.NotEqual(StandardCursorType.None.ToString(), border.Cursor?.ToString());
             Assert.Empty(spy.Placed);
-        }
-
-        [AvaloniaFact]
-        public void Move_PastTheDragStart_HidesTheCursor()
-        {
-            using var spy = new CursorSpy();
-            var (_, window, border, center) = ShowDragValue();
-
-            window.MouseMove(center);
-            window.MouseDown(center, MouseButton.Left);
-            window.MouseMove(new Point(center.X + DragStartRules.Distance / 2, center.Y));
-            Dispatcher.UIThread.RunJobs();
-            Assert.NotEqual(StandardCursorType.None.ToString(), border.Cursor?.ToString());
-
-            window.MouseMove(new Point(center.X + 20, center.Y));
-            Dispatcher.UIThread.RunJobs();
-            Assert.Equal(StandardCursorType.None.ToString(), border.Cursor?.ToString());
-
-            window.MouseUp(new Point(center.X + 20, center.Y), MouseButton.Left);
-            Dispatcher.UIThread.RunJobs();
-            Assert.NotEqual(StandardCursorType.None.ToString(), border.Cursor?.ToString());
-            Assert.Single(spy.Placed);
         }
 
         [AvaloniaFact]

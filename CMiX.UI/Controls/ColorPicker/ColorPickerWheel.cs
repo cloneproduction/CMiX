@@ -58,7 +58,7 @@ namespace CMiX.UI.Controls.ColorPicker
 
             _pressHue = Color.HsvHue;
             _pressSaturation = Color.HsvSaturation;
-            _gesture = DragGesture.StartWithHiddenCursor(this, this, this, e);
+            _gesture = DragGesture.Start(this, this, this, e);
             _point = ClampToDisc(e.GetPosition(this));
             SetColor(_point);
             PseudoClasses.Set(":dragging", true);
