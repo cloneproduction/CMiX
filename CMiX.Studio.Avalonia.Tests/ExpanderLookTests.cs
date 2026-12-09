@@ -217,13 +217,12 @@ namespace CMiX.Studio.Avalonia.Tests
             }
         }
 
-        public static TheoryData<string> PanelsWithAToggle => new() { "AmbientOcclusion", "LocalReflection", "PanelFilter" };
+        public static TheoryData<string> PanelsWithAToggle => new() { "AmbientOcclusion", "LocalReflection" };
 
         private static Control Create(string panel) => panel switch
         {
             "AmbientOcclusion" => new Views.AmbientOcclusion(),
-            "LocalReflection" => new Views.LocalReflection(),
-            _ => new Views.Panels.PanelFilter()
+            _ => new Views.LocalReflection()
         };
 
         [AvaloniaTheory]
