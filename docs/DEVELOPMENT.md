@@ -96,7 +96,7 @@ To add a value to a filter or a modifier:
 
 1. Add a named property with its label and default to the model.
 2. Add the value to `Bindables` in the constructor. Add a line for it in
-   `ToModel` and in `FromModel`.
+   `ToModel`, and in `LoadValues` (a filter) or `FromModel` (a modifier).
 3. In a test, build the control with `ControlFactory.Create(typeof(X))`. Do not
    use `GetRequiredService<X>()`: a control that DI builds has no default.
 
@@ -118,6 +118,34 @@ steps of 1. It takes the same bindings as `DragValue`:
 An editor that is one part of a group (a vector) also takes a `ResetAllCommand`, and
 its Reset menu then has a Reset All entry. `ValueBindingTests` fails when a
 `DragValue` or a `DragValueInteger` in an AXAML file has no `Value` binding.
+
+## Presets
+
+A preset is a set of settings of one filter. The user picks it in the preset list
+of the card. A pick and a reset change the live filter in place: the engine keeps
+the filter, so the output does not blink.
+
+A filter loads a model in two ways. `TextureFilterBase` holds both. A filter
+loads only its own values, in `LoadValues`.
+
+- `FromModel` loads every part of a new instance: the ID, the name, the
+  modulators, the values and the textures.
+- `ApplyFrom` changes a live filter: the modulators, then the values. Each change
+  is an undo step that goes on the wire.
+
+The rules of an apply:
+
+- The filter keeps its IDs, its name, its visibility, its solo and its textures.
+  `ControlCloner.CloneWithIdsOf` gives the preset the IDs of the live filter.
+- The modulators of the filter go, and the modulators of the preset come in new
+  (`PrefabManager.ApplyFrom`). An LFO of the preset starts again from its phase 0.
+- `PrefabManager.ApplyPreset` puts the apply into one `UndoManager.Capture()`, so
+  one undo gives the filter back.
+- A reset applies the first factory preset of the filter.
+- `PresetFingerprint` leaves out the textures, so a texture does not mark a preset
+  as changed.
+
+`ApplyPresetTests` and `TextureFilterApplyTests` keep these rules.
 
 ## Project files
 

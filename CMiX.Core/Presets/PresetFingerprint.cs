@@ -32,7 +32,7 @@ namespace CMiX.Core.Presets
             return Guids.Replace(node.ToJsonString(), string.Empty);
         }
 
-        // A preset never changes the textures of a filter (D1), so the items of its texture selectors are not part of it.
+        // A preset never changes the textures of a filter, so the items of its texture selectors are not part of it.
         private static void RemoveSelectorItems(JsonNode node, HashSet<Guid> selectorIds)
         {
             if (node is JsonObject obj)

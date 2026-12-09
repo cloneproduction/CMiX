@@ -215,7 +215,7 @@ namespace CMiX.Core.Prefabs.Managers
             Run(new RemoveItemUndoCommand(_listFor(collectionManager), control));
         }
 
-        // A filter applies its first factory preset in place (D3). Another control swaps in a fresh instance at the same position as one undoable remove and add.
+        // A filter applies its first factory preset in place. Another control swaps in a fresh instance at the same position as one undoable remove and add.
         public void ResetItem(IControl control)
         {
             var index = IndexToReplace(control);
