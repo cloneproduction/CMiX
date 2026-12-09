@@ -13,9 +13,13 @@
 
     <ui:StackPanelSections>
 
-      <Texture:SelectorTexture DataContext="{Binding TextureSelector}" />
-
       <ui:StackPanelPositioned>
+
+        <ui:ComboBoxCaptioned
+            Caption="{Binding Read.Label}"
+            ItemsSource="{x:Static Views:EnumValues.Read}"
+            ResetCommand="{Binding Read.ResetCommand}"
+            SelectedItem="{Binding Read.Value}" />
 
         <Modulation:DragValueModulatable
             Caption="{Binding Label}"
@@ -49,22 +53,19 @@
 
         <ui:StackPanelPositioned>
 
+          <ui:ContentCaptioned Caption="Texture">
+            <Texture:SelectorTexture DataContext="{Binding TextureSelector}" />
+          </ui:ContentCaptioned>
+
           <ui:ComboBoxCaptioned
               Caption="{Binding AlphaFromSpace.Label}"
               ItemsSource="{x:Static Views:EnumValues.TextureSpace}"
               ResetCommand="{Binding AlphaFromSpace.ResetCommand}"
               SelectedItem="{Binding AlphaFromSpace.Value}" />
 
-          <ui:ComboBoxCaptioned
-              Caption="{Binding Read.Label}"
-              ItemsSource="{x:Static Views:EnumValues.Read}"
-              ResetCommand="{Binding Read.ResetCommand}"
-              SelectedItem="{Binding Read.Value}" />
-
         </ui:StackPanelPositioned>
 
       </ui:ExpanderIndented>
 
     </ui:StackPanelSections>
-
 </Panels:PanelFilter>
