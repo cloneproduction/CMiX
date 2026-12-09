@@ -1365,10 +1365,10 @@ A workspace (a saved tree with a name) is not part of the code yet.
 
 At first the Tree is on the left and the Inspector is on the right. Right click an edge or an area to split, join, swap, close or maximize. Ctrl+Space maximizes the area under the pointer. Edit > Preferences opens the Preferences window (`Preferences.OpenCommand`). The shortcuts are on its Keymap page. The Connection button of the Sync settings opens it on the Sync page (`Preferences.OpenPageCommand`).
 
-Each area shows one `PanelChoice`: `Tree`, `Tabs`, `Assets`, `Inspector` or `Settings` (`PanelChoice.All`). Each
+Each area shows one `PanelChoice`: `Tree`, `Tabs`, `Assets`, `Inspector`, `Settings`, `Tempo` or `Network` (`PanelChoice.All`). Each
 choice is its own type, and `PanelSide` picks the view with a data template. To add a choice, add a type, add it to
 `All` and add a data template. The choice Settings has the key `Settings` and the caption Project. It shows the data
-of the project: Output Mappings and Redis Addresses. No menu entry opens it: the user picks it in the area list.
+of the project: Output Mappings and Redis Addresses. No menu entry opens it: the user picks it in the area list. The choice Network shows the sync with the peers (`PanelSyncManagement`).
 
 #### The model
 

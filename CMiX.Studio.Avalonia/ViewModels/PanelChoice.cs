@@ -32,8 +32,9 @@ namespace CMiX.Studio.Avalonia.ViewModels
         public static PanelChoice Inspector { get; } = new InspectorPanelChoice();
         public static PanelChoice Settings { get; } = new SettingsPanelChoice();
         public static PanelChoice Tempo { get; } = new TempoPanelChoice();
+        public static PanelChoice Network { get; } = new NetworkPanelChoice();
 
-        public static IReadOnlyList<PanelChoice> All { get; } = new[] { Tree, Tabs, Assets, Inspector, Settings, Tempo };
+        public static IReadOnlyList<PanelChoice> All { get; } = new[] { Tree, Tabs, Assets, Inspector, Settings, Tempo, Network };
 
         // The choice with this Key. A key that no choice has gives the fallback.
         public static PanelChoice KeyedOr(string? key, PanelChoice fallback)

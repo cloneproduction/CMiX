@@ -413,14 +413,13 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(layerTabs.Bounds.Height, strip.Bounds.Height);
         }
 
-        // Every tab sits on the surface of the main window. The network tab had a lighter surface of its own.
-        [AvaloniaTheory]
-        [InlineData("Network", "PanelSync")]
-        public void Show_TheNetworkTab_SitsOnTheSurfaceOfTheWindow(string icon, string viewName)
+        // The network panel sits on the surface of the main window. It had a lighter surface of its own.
+        [AvaloniaFact]
+        public void Show_TheNetworkPanel_SitsOnTheSurfaceOfTheWindow()
         {
-            var (_, window, _) = windows.ShowMainWindow();
-            var tabs = TestServiceProviderFactory.MainTabControl(window);
-            tabs.SelectedItem = tabs.Items.OfType<TabItem>().First(tab => tab.Header is CMiX.UI.Controls.Parts.AppIcon appIcon && appIcon.IconKey == icon);
+            const string viewName = "PanelSync";
+            var (_, window, viewModel) = windows.ShowMainWindow();
+            TestServiceProviderFactory.ShowChoice(viewModel, CMiX.Studio.Avalonia.ViewModels.PanelChoice.Network, PanelSidePosition.Right);
             TestServiceProviderFactory.Pump();
 
             var view = window.GetVisualDescendants().OfType<UserControl>().First(control => control.GetType().Name == viewName);

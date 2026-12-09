@@ -16,14 +16,14 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             Assert.IsType<TreePanelChoice>(PanelChoice.Tree);
             Assert.Equal(0, all.IndexOf(PanelChoice.Tree));
             Assert.Equal("Tree", PanelChoice.Tree.Name);
-            Assert.Equal(new[] { PanelChoice.Tree, PanelChoice.Tabs, PanelChoice.Assets, PanelChoice.Inspector, PanelChoice.Settings, PanelChoice.Tempo }, all);
+            Assert.Equal(new[] { PanelChoice.Tree, PanelChoice.Tabs, PanelChoice.Assets, PanelChoice.Inspector, PanelChoice.Settings, PanelChoice.Tempo, PanelChoice.Network }, all);
         }
 
         // The keys are saved in the area tree of studio-settings.json. They stay the same, so saved layouts keep opening.
         [Fact]
         public void Key_EveryChoice_IsTheKeyOfSavedLayouts()
         {
-            Assert.Equal(new[] { "Tree", "Tabs", "Assets", "Inspector", "Settings", "Tempo" }, PanelChoice.All.Select(choice => choice.Key));
+            Assert.Equal(new[] { "Tree", "Tabs", "Assets", "Inspector", "Settings", "Tempo", "Network" }, PanelChoice.All.Select(choice => choice.Key));
         }
 
         [Fact]

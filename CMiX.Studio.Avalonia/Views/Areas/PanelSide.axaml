@@ -110,6 +110,12 @@
                     </ui:BorderPositioned>
                 </DataTemplate>
 
+                <DataTemplate DataType="{x:Type StudioViewModels:NetworkPanelChoice}">
+                    <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
+                        <Panels:PanelSyncManagement DataContext="{Binding Context.SettingsSync, ElementName=panelSide}" />
+                    </ScrollViewer>
+                </DataTemplate>
+
             </ContentControl.DataTemplates>
         </ContentControl>
 

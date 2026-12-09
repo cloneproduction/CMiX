@@ -107,20 +107,6 @@
                 </Lists:TabRepository.EditingPanel>
             </Lists:TabRepository>
 
-            <TabItem Theme="{StaticResource TabItemHorizontal}">
-
-                <TabItem.Header>
-                    <ui:AppIcon
-                        IconKey="Network"
-                        ToolTip.Tip="Network" />
-                </TabItem.Header>
-
-                <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
-                    <Panels:PanelSyncManagement DataContext="{Binding SettingsSync}" />
-                </ScrollViewer>
-
-            </TabItem>
-
         </TabControl>
 
     </Grid>
