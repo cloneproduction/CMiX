@@ -14,15 +14,9 @@
 
     <ui:StackPanelPositioned>
 
-      <Modulation:DragValueModulatable
-          Caption="Cell Width"
-          DataContext="{Binding CellWidth}"
-          Minimum="0" />
-
-      <Modulation:DragValueModulatable
-          Caption="Cell Height"
-          DataContext="{Binding CellHeight}"
-          Minimum="0" />
+      <Modulation:Vector2Modulatable
+          Caption="Cell Size"
+          DataContext="{Binding CellSize}" />
 
       <Modulation:DragValueModulatable
           Caption="Stagger"

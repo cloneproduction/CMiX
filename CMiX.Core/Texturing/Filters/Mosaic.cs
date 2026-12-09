@@ -14,8 +14,7 @@ namespace CMiX.Core.Texturing.Filters
     public partial class Mosaic : TextureFilterBase
     {
         public Mosaic(PrefabService prefabService,
-                        ModulatableValue<float> cellWidth,
-                        ModulatableValue<float> cellHeight,
+                        ModulatableVector2 cellSize,
                         ModulatableValue<float> stagger,
                         ModulatableValue<float> gridAngle,
                         ModulatableValue<float> sides,
@@ -40,17 +39,17 @@ namespace CMiX.Core.Texturing.Filters
                         ModulatorHost modulators)
             : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
         {
+            CellSize = cellSize;
             SizeBy = sizeBy;
             Background = background;
             Bindables = new List<ModulatableValue<float>>
             {
-                cellWidth, cellHeight, stagger, gridAngle, sides, roundness, star, shapeStretch, shapeAngle,
+                cellSize.X, cellSize.Y, stagger, gridAngle, sides, roundness, star, shapeStretch, shapeAngle,
                 shapeSize, edge, edgeGlow, sizeResponse, flatten, jitter, repeat, mirror
             };
         }
 
-        public ModulatableValue<float> CellWidth => Bindables[0];
-        public ModulatableValue<float> CellHeight => Bindables[1];
+        public ModulatableVector2 CellSize { get; }
         public ModulatableValue<float> Stagger => Bindables[2];
         public ModulatableValue<float> GridAngle => Bindables[3];
         public ModulatableValue<float> Sides => Bindables[4];
@@ -79,8 +78,7 @@ namespace CMiX.Core.Texturing.Filters
         {
             var model = new MosaicModel
             {
-                CellWidth = (ModulatableValueModel<float>)CellWidth.ToModel(),
-                CellHeight = (ModulatableValueModel<float>)CellHeight.ToModel(),
+                CellSize = (ModulatableVector2Model)CellSize.ToModel(),
                 Stagger = (ModulatableValueModel<float>)Stagger.ToModel(),
                 GridAngle = (ModulatableValueModel<float>)GridAngle.ToModel(),
                 Sides = (ModulatableValueModel<float>)Sides.ToModel(),
@@ -107,8 +105,7 @@ namespace CMiX.Core.Texturing.Filters
         {
             var m = (MosaicModel)model;
             LoadBaseModel(m);
-            CellWidth.FromModel(m.CellWidth);
-            CellHeight.FromModel(m.CellHeight);
+            CellSize.FromModel(m.CellSize);
             Stagger.FromModel(m.Stagger);
             GridAngle.FromModel(m.GridAngle);
             Sides.FromModel(m.Sides);
