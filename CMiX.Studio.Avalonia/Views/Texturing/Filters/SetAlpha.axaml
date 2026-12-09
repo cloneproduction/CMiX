@@ -13,13 +13,13 @@
 
     <ui:StackPanelSections>
 
-      <ui:StackPanelPositioned>
+      <ui:ComboBoxCaptioned
+          Caption="{Binding Read.Label}"
+          ItemsSource="{x:Static Views:EnumValues.Read}"
+          ResetCommand="{Binding Read.ResetCommand}"
+          SelectedItem="{Binding Read.Value}" />
 
-        <ui:ComboBoxCaptioned
-            Caption="{Binding Read.Label}"
-            ItemsSource="{x:Static Views:EnumValues.Read}"
-            ResetCommand="{Binding Read.ResetCommand}"
-            SelectedItem="{Binding Read.Value}" />
+      <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
             Caption="{Binding Label}"
@@ -32,19 +32,19 @@
             DataContext="{Binding Opacity}"
             Minimum="0" />
 
-        <ui:ComboBoxCaptioned
-            Caption="{Binding AlphaBlend.Label}"
-            ItemsSource="{x:Static Views:EnumValues.AlphaBlend}"
-            ResetCommand="{Binding AlphaBlend.ResetCommand}"
-            SelectedItem="{Binding AlphaBlend.Value}" />
-
-        <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding Premultiply}"
-            Maximum="1"
-            Minimum="-1" />
-
       </ui:StackPanelPositioned>
+
+      <ui:ComboBoxCaptioned
+          Caption="{Binding AlphaBlend.Label}"
+          ItemsSource="{x:Static Views:EnumValues.AlphaBlend}"
+          ResetCommand="{Binding AlphaBlend.ResetCommand}"
+          SelectedItem="{Binding AlphaBlend.Value}" />
+
+      <Modulation:DragValueModulatable
+          Caption="{Binding Label}"
+          DataContext="{Binding Premultiply}"
+          Maximum="1"
+          Minimum="-1" />
 
       <ui:ExpanderIndented
           Background="{DynamicResource SurfaceCardBrush}"
