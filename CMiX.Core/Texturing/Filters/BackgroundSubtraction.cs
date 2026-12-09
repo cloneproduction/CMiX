@@ -59,16 +59,13 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (BackgroundSubtractionModel)model;
-            LoadBaseModel(m);
             BackgroundSpace.FromModel(m.BackgroundSpace);
             Threshold.FromModel(m.Threshold);
             Softness.FromModel(m.Softness);
             Invert.FromModel(m.Invert);
-
-            BackgroundSelector.LoadFrom(m.BackgroundSelector);
         }
     }
 }

@@ -14,5 +14,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public PrefabManagerModel LutSelector { get; set; } = new();
         public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(32.0f);
+
+        public override IEnumerable<PrefabManagerModel> TextureSelectors() => new[] { LutSelector };
     }
 }

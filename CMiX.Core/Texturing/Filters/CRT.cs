@@ -62,10 +62,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (CRTModel)model;
-            LoadBaseModel(m);
             Size.FromModel(m.Size);
             PixelSharpness.FromModel(m.PixelSharpness);
             LineSharpness.FromModel(m.LineSharpness);

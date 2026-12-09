@@ -96,10 +96,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (WaveModel)model;
-            LoadBaseModel(m);
             Amplitude.FromModel(m.Amplitude);
             Frequency.FromModel(m.Frequency);
             Phase.FromModel(m.Phase);

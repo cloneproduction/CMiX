@@ -102,10 +102,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (MotionModel)model;
-            LoadBaseModel(m);
             Length.FromModel(m.Length);
             Angle.FromModel(m.Angle);
             Zoom.FromModel(m.Zoom);
@@ -118,8 +117,6 @@ namespace CMiX.Core.Texturing.Filters
             Mip.FromModel(m.Mip);
             Spread.FromModel(m.Spread);
             Softness.FromModel(m.Softness);
-
-            FlowMapSelector.LoadFrom(m.FlowMapSelector);
         }
     }
 }

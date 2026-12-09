@@ -34,10 +34,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (FeedbackModel)model;
-            LoadBaseModel(m);
             Factor.FromModel(m.Factor);
         }
     }

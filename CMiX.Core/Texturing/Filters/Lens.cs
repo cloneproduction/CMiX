@@ -78,10 +78,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (LensModel)model;
-            LoadBaseModel(m);
             Center.FromModel(m.Center);
             Radius.FromModel(m.Radius);
             Softness.FromModel(m.Softness);

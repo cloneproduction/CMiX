@@ -53,10 +53,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (BlurGlowModel)model;
-            LoadBaseModel(m);
             Amount.FromModel(m.Amount);
             Mip.FromModel(m.Mip);
             Shape.FromModel(m.Shape);

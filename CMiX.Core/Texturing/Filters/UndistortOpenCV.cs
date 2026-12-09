@@ -64,10 +64,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (UndistortOpenCVModel)model;
-            LoadBaseModel(m);
             FocalLength.FromModel(m.FocalLength);
             OpticalCenter.FromModel(m.OpticalCenter);
             RadialCoefficients.FromModel(m.RadialCoefficients);

@@ -53,10 +53,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (RemoveGrainModel)model;
-            LoadBaseModel(m);
             Mip.FromModel(m.Mip);
             EdgeMip.FromModel(m.EdgeMip);
             Falloff.FromModel(m.Falloff);

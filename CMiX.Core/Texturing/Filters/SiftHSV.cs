@@ -95,10 +95,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (SiftHSVModel)model;
-            LoadBaseModel(m);
             KeyColor.FromModel(m.KeyColor);
             HueRange.FromModel(m.HueRange);
             SaturationRange.FromModel(m.SaturationRange);
@@ -109,9 +108,6 @@ namespace CMiX.Core.Texturing.Filters
             OtherSpace.FromModel(m.OtherSpace);
             MatchAmount.FromModel(m.MatchAmount);
             OtherAmount.FromModel(m.OtherAmount);
-
-            MatchTextureSelector.LoadFrom(m.MatchTextureSelector);
-            OtherTextureSelector.LoadFrom(m.OtherTextureSelector);
         }
     }
 }

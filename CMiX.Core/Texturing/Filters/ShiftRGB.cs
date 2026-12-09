@@ -58,10 +58,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (ShiftRGBModel)model;
-            LoadBaseModel(m);
             Shift.FromModel(m.Shift);
             Angle.FromModel(m.Angle);
             ChannelFactors.FromModel(m.ChannelFactors);

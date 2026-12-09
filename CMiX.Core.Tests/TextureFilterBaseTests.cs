@@ -75,6 +75,16 @@ namespace CMiX.Core.Tests
             }
         }
 
+        [Theory]
+        [MemberData(nameof(FilterTypes))]
+        public void TextureSelectors_OfEveryFilterAndItsModel_HaveTheSameCount(Type type)
+        {
+            var filter = Create(type);
+            var model = (ITextureFilterModel)filter.ToModel();
+
+            Assert.Equal(filter.TextureSelectors.Count(), model.TextureSelectors().Count());
+        }
+
         [Fact]
         public void FilterModelTypes_OfTheCoreAssembly_DeriveFromTextureFilterModel()
         {

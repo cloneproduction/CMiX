@@ -46,13 +46,10 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (ColorEncoderLUTZModel)model;
-            LoadBaseModel(m);
             Size.FromModel(m.Size);
-
-            LutSelector.LoadFrom(m.LutSelector);
         }
     }
 }

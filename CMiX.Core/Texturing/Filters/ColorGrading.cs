@@ -108,10 +108,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (ColorGradingModel)model;
-            LoadBaseModel(m);
             Exposure.FromModel(m.Exposure);
             InLow.FromModel(m.InLow);
             InHigh.FromModel(m.InHigh);

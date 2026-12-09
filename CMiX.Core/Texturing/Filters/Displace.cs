@@ -80,10 +80,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (DisplaceModel)model;
-            LoadBaseModel(m);
             MapSpace.FromModel(m.MapSpace);
             MapRead.FromModel(m.MapRead);
             Mode.FromModel(m.Mode);
@@ -92,8 +91,6 @@ namespace CMiX.Core.Texturing.Filters
             Angle.FromModel(m.Angle);
             Step.FromModel(m.Step);
             Chromatic.FromModel(m.Chromatic);
-
-            TextureSelector.LoadFrom(m.TextureSelector);
         }
     }
 }

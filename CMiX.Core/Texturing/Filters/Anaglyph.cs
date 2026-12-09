@@ -50,10 +50,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (AnaglyphModel)model;
-            LoadBaseModel(m);
             Shift.FromModel(m.Shift);
             Neutral.FromModel(m.Neutral);
             DepthRead.FromModel(m.DepthRead);

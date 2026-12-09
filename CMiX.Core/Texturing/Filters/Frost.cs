@@ -57,15 +57,12 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (FrostModel)model;
-            LoadBaseModel(m);
             Radius.FromModel(m.Radius);
             Seed.FromModel(m.Seed);
             Frequency.FromModel(m.Frequency);
-
-            NoiseMapSelector.LoadFrom(m.NoiseMapSelector);
         }
     }
 }

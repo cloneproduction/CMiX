@@ -80,10 +80,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (BlurNoiseModel)model;
-            LoadBaseModel(m);
             Amount.FromModel(m.Amount);
             Length.FromModel(m.Length);
             Samples.FromModel(m.Samples);

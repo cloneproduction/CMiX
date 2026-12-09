@@ -47,10 +47,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (ConvertColorSpaceModel)model;
-            LoadBaseModel(m);
             Mode.FromModel(m.Mode);
             Curve.FromModel(m.Curve);
             Gamma.FromModel(m.Gamma);

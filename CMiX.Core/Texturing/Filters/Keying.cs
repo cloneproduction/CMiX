@@ -66,10 +66,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (KeyingModel)model;
-            LoadBaseModel(m);
             KeyColor.FromModel(m.KeyColor);
             LumaWeight.FromModel(m.LumaWeight);
             Low.FromModel(m.Low);

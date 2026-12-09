@@ -62,10 +62,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (PhotoFilmModel)model;
-            LoadBaseModel(m);
             ColorA.FromModel(m.ColorA);
             ColorB.FromModel(m.ColorB);
             Brightness.FromModel(m.Brightness);

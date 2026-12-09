@@ -72,10 +72,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (ShadowModel)model;
-            LoadBaseModel(m);
             Opacity.FromModel(m.Opacity);
             Color.FromModel(m.Color);
             Offset.FromModel(m.Offset);

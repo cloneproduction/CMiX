@@ -22,5 +22,8 @@ namespace CMiX.Core.Texturing.Filters
         // The name of the preset that the filter was applied from. Null when there is none.
         string PresetName { get; set; }
         PrefabManagerModel ModulatorManager { get; set; }
+
+        // The models of the texture selectors, in the order of TextureFilterBase.TextureSelectors. A method, so JSON and MessagePack do not write it.
+        IEnumerable<PrefabManagerModel> TextureSelectors();
     }
 }

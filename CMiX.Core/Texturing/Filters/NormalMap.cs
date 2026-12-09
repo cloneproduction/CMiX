@@ -68,10 +68,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (NormalMapModel)model;
-            LoadBaseModel(m);
             Read.FromModel(m.Read);
             Strength.FromModel(m.Strength);
             Radius.FromModel(m.Radius);

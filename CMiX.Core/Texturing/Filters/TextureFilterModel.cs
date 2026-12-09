@@ -21,5 +21,7 @@ namespace CMiX.Core.Texturing.Filters
         public SamplerStateModel SamplerState { get; set; } = new();
         public string PresetName { get; set; }
         public PrefabManagerModel ModulatorManager { get; set; } = new();
+
+        public virtual IEnumerable<PrefabManagerModel> TextureSelectors() => Enumerable.Empty<PrefabManagerModel>();
     }
 }

@@ -81,10 +81,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (EmbossModel)model;
-            LoadBaseModel(m);
             HeightSpace.FromModel(m.HeightSpace);
             HeightRead.FromModel(m.HeightRead);
             Amount.FromModel(m.Amount);
@@ -93,8 +92,6 @@ namespace CMiX.Core.Texturing.Filters
             Radius.FromModel(m.Radius);
             Mip.FromModel(m.Mip);
             Sharpness.FromModel(m.Sharpness);
-
-            HeightMapSelector.LoadFrom(m.HeightMapSelector);
         }
     }
 }

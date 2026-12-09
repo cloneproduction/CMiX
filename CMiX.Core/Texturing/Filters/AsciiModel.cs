@@ -20,5 +20,7 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValueModel<float> Colorize { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public GenericValueModel<string> Outside { get; set; } = new("#FF000000");
         public ModulatableValueModel<float> Invert { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+
+        public override IEnumerable<PrefabManagerModel> TextureSelectors() => new[] { TextureSelector };
     }
 }

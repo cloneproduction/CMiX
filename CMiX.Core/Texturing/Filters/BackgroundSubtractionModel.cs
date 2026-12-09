@@ -17,5 +17,7 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValueModel<float> Threshold { get; set; } = ModulatableValueModel<float>.Of(0.05f);
         public ModulatableValueModel<float> Softness { get; set; } = ModulatableValueModel<float>.Of(0.05f);
         public ModulatableValueModel<float> Invert { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+
+        public override IEnumerable<PrefabManagerModel> TextureSelectors() => new[] { BackgroundSelector };
     }
 }

@@ -61,16 +61,13 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (MapColor2DModel)model;
-            LoadBaseModel(m);
             Mode.FromModel(m.Mode);
             Start.FromModel(m.Start);
             End.FromModel(m.End);
             Soften.FromModel(m.Soften);
-
-            MapTextureSelector.LoadFrom(m.MapTextureSelector);
         }
     }
 }

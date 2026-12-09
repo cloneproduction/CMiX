@@ -78,10 +78,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (AsciiModel)model;
-            LoadBaseModel(m);
             GlyphCount.FromModel(m.GlyphCount);
             Size.FromModel(m.Size);
             Read.FromModel(m.Read);
@@ -89,8 +88,6 @@ namespace CMiX.Core.Texturing.Filters
             Colorize.FromModel(m.Colorize);
             Outside.FromModel(m.Outside);
             Invert.FromModel(m.Invert);
-
-            TextureSelector.LoadFrom(m.TextureSelector);
         }
     }
 }

@@ -59,10 +59,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (DitherModel)model;
-            LoadBaseModel(m);
             Levels.FromModel(m.Levels);
             Bias.FromModel(m.Bias);
             DitherAmount.FromModel(m.Dither);

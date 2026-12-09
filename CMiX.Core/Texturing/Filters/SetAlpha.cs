@@ -73,18 +73,15 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (SetAlphaModel)model;
-            LoadBaseModel(m);
             AlphaFromSpace.FromModel(m.AlphaFromSpace);
             Read.FromModel(m.Read);
             Invert.FromModel(m.Invert);
             Opacity.FromModel(m.Opacity);
             AlphaBlend.FromModel(m.AlphaBlend);
             Premultiply.FromModel(m.Premultiply);
-
-            TextureSelector.LoadFrom(m.TextureSelector);
         }
     }
 }

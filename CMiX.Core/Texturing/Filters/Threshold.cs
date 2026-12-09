@@ -75,10 +75,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (ThresholdModel)model;
-            LoadBaseModel(m);
             Read.FromModel(m.Read);
             Low.FromModel(m.Low);
             High.FromModel(m.High);

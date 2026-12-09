@@ -65,10 +65,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (KuwaharaModel)model;
-            LoadBaseModel(m);
             Radius.FromModel(m.Radius);
             Sectors.FromModel(m.Sectors);
             Weight.FromModel(m.Weight);

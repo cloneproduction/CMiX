@@ -53,10 +53,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (LEDPanelModel)model;
-            LoadBaseModel(m);
             Size.FromModel(m.Size);
             Stagger.FromModel(m.Stagger);
             MaskBorder.FromModel(m.MaskBorder);

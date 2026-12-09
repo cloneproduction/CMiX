@@ -97,23 +97,45 @@ namespace CMiX.Core.Texturing.Filters
             model.ModulatorManager = (PrefabManagerModel)ModulatorManager.ToModel();
         }
 
-        protected void LoadBaseModel(ITextureFilterModel model)
+        // Loads every part of a new instance. The modulators load before the values, so each value finds its modulator.
+        public void FromModel(IControlModel model)
         {
-            ID = model.ID;
-            PrefabService.FromModel(model.PrefabService);
-            Blend.FromModel(model.Blend);
-            Transform2D.FromModel(model.Transform2D);
-            SampleMode.FromModel(model.SampleMode);
-            SamplerState.FromModel(model.SamplerState);
-            PresetName = model.PresetName;
+            var m = (ITextureFilterModel)model;
+            ID = m.ID;
+            PrefabService.FromModel(m.PrefabService);
 
             // The subclass makes its own bindables after the base constructor runs.
             Modulators.Add(Bindables);
             Modulators.Add(BindableIntegers);
-            Modulators.Load(model.ModulatorManager);
+            Modulators.Load(m.ModulatorManager);
+            LoadSettings(m);
+            foreach (var (selector, selectorModel) in TextureSelectors.Zip(m.TextureSelectors()))
+                selector.LoadFrom(selectorModel);
         }
 
+        // Changes the settings and the modulators of a live filter. The ID, the name, the visibility, the solo and the textures stay.
+        public void ApplyFrom(IControlModel model)
+        {
+            var m = (ITextureFilterModel)model;
+
+            // The modulators change first, so the values then point to modulators that exist.
+            ModulatorManager.ApplyFrom(m.ModulatorManager);
+            LoadSettings(m);
+        }
+
+        private void LoadSettings(ITextureFilterModel m)
+        {
+            Blend.FromModel(m.Blend);
+            Transform2D.FromModel(m.Transform2D);
+            SampleMode.FromModel(m.SampleMode);
+            SamplerState.FromModel(m.SamplerState);
+            PresetName = m.PresetName;
+            LoadValues(m);
+        }
+
+        // Loads the values that only this filter holds.
+        protected abstract void LoadValues(ITextureFilterModel model);
+
         public abstract IControlModel ToModel();
-        public abstract void FromModel(IControlModel model);
     }
 }

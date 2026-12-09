@@ -76,10 +76,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (LomographModel)model;
-            LoadBaseModel(m);
             Kind.FromModel(m.Kind);
             Effect.FromModel(m.Effect);
             Color.FromModel(m.Color);

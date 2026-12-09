@@ -117,10 +117,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (KaleidoscopeModel)model;
-            LoadBaseModel(m);
             MapSpace.FromModel(m.MapSpace);
             MapFactors.FromModel(m.MapFactors);
             Center.FromModel(m.Center);
@@ -134,8 +133,6 @@ namespace CMiX.Core.Texturing.Filters
             CellRotation.FromModel(m.CellRotation);
             CellOffset.FromModel(m.CellOffset);
             CellScale.FromModel(m.CellScale);
-
-            MapSelector.LoadFrom(m.MapSelector);
         }
     }
 }

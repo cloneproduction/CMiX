@@ -70,10 +70,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (ToneMappingModel)model;
-            LoadBaseModel(m);
             Curve.FromModel(m.Curve);
             Exposure.FromModel(m.Exposure);
             KeyValue.FromModel(m.KeyValue);

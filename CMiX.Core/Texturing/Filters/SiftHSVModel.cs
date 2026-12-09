@@ -24,5 +24,7 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValueModel<TextureSpace> OtherSpace { get; set; } = new(TextureSpace.Tile);
         public ModulatableValueModel<float> MatchAmount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public ModulatableValueModel<float> OtherAmount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+
+        public override IEnumerable<PrefabManagerModel> TextureSelectors() => new[] { MatchTextureSelector, OtherTextureSelector };
     }
 }

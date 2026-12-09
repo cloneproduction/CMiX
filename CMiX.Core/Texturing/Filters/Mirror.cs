@@ -46,10 +46,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (MirrorModel)model;
-            LoadBaseModel(m);
             Center.FromModel(m.Center);
             Angle.FromModel(m.Angle);
             Amount.FromModel(m.Amount);

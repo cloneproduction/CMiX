@@ -57,10 +57,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (TransformTextureModel)model;
-            LoadBaseModel(m);
             Rotation.FromModel(m.Rotation);
             Uniform.FromModel(m.Uniform);
             Location.FromModel(m.Location);

@@ -59,16 +59,13 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (HatchFromTextureModel)model;
-            LoadBaseModel(m);
             Color.FromModel(m.Color);
             Brightness.FromModel(m.Brightness);
             Size.FromModel(m.Size);
             Amount.FromModel(m.Amount);
-
-            HatchSelector.LoadFrom(m.HatchSelector);
         }
     }
 }

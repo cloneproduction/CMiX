@@ -43,10 +43,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (BarrelBlurChromaModel)model;
-            LoadBaseModel(m);
             Distort.FromModel(m.Distort);
             Samples.FromModel(m.Samples);
         }

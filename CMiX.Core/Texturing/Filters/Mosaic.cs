@@ -119,10 +119,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (MosaicModel)model;
-            LoadBaseModel(m);
             CellSize.FromModel(m.CellSize);
             Stagger.FromModel(m.Stagger);
             GridAngle.FromModel(m.GridAngle);

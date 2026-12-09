@@ -72,10 +72,9 @@ namespace CMiX.Core.Texturing.Filters
             return model;
         }
 
-        public override void FromModel(IControlModel model)
+        protected override void LoadValues(ITextureFilterModel model)
         {
             var m = (ScanlineModel)model;
-            LoadBaseModel(m);
             Amount.FromModel(m.Amount);
             Brightness.FromModel(m.Brightness);
             Frequency.FromModel(m.Frequency);
