@@ -8,7 +8,8 @@ namespace CMiX.Core.BaseControls
     // Makes the display name of a value from its property name.
     public static class LabelText
     {
-        // Puts a space before each capital that follows a lower case letter or a digit. A text with a space is kept as it is.
+        // Puts a space before each capital that follows a lower case letter or a digit, and before each digit that
+        // follows a letter. A text with a space is kept as it is.
         public static string Of(string name)
         {
             if (name.Contains(' '))
@@ -18,13 +19,18 @@ namespace CMiX.Core.BaseControls
             for (var i = 0; i < name.Length; i++)
             {
                 var c = name[i];
-                if (i > 0 && char.IsUpper(c) && IsLowerCaseOrDigit(name[i - 1]))
+                if (i > 0 && StartsAWord(c, name[i - 1]))
                     text.Append(' ');
                 text.Append(c);
             }
             return text.ToString();
         }
 
-        private static bool IsLowerCaseOrDigit(char previous) => char.IsLower(previous) || char.IsDigit(previous);
+        private static bool StartsAWord(char c, char previous)
+        {
+            if (char.IsUpper(c))
+                return char.IsLower(previous) || char.IsDigit(previous);
+            return char.IsDigit(c) && char.IsLetter(previous);
+        }
     }
 }

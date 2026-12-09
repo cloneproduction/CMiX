@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Reflection;
-using System.Text.RegularExpressions;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
@@ -195,7 +194,7 @@ namespace CMiX.Core.Tests
                     && valueType(p.PropertyType.GetGenericArguments()[0]))
                 .ToList();
 
-        private static string LabelOf(string propertyName) => Regex.Replace(propertyName, "(?<!^)([A-Z])", " $1");
+        private static string LabelOf(string propertyName) => LabelText.Of(propertyName);
 
         private static void AssertHoldsEvery(TextureFilterBase filter, List<PropertyInfo> properties, List<object> listed)
         {
