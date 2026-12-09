@@ -5,7 +5,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="200">
 
-    <!-- The status of a SyncPeer, as in the Network tab, without the caption. The status text says Connected, or Not in sync
+    <!-- The status of a SyncPeer, as in the Network panel, without the caption. The status text says Connected, or Not in sync
          while the peer is connected and has not joined. -->
     <StackPanel
         VerticalAlignment="Center"

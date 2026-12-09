@@ -21,7 +21,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The menu row of the main window shows the state of the connection and the state of the sync, as the Network tab does.
+    // The menu row of the main window shows the state of the connection and the state of the sync, as the Network panel does.
     // The sync dots have the same colors in the main window and in the sync settings.
     public class BadgeSyncStatusTests : IDisposable
     {
@@ -33,7 +33,7 @@ namespace CMiX.Studio.Avalonia.Tests
             view.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible);
 
         [AvaloniaFact]
-        public void TheIndicator_ShowsTheStatusOfThePeerOnce_LikeTheNetworkTab()
+        public void TheIndicator_ShowsTheStatusOfThePeerOnce_LikeTheNetworkPanel()
         {
             var provider = TestServiceProviderFactory.Create();
             var peer = provider.GetRequiredService<SyncPeer>();
