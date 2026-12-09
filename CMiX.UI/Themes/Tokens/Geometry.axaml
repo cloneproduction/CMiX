@@ -21,8 +21,9 @@
     <x:Double x:Key="SplitterIndicatorSize">2</x:Double>
     <!-- A horizontal splitter lies over the edge between two rows: half of its height in each row. -->
     <Thickness x:Key="SplitterRowOverlap">0,-4</Thickness>
-    <!-- A vertical splitter fills a gap column of SpacingSM: it goes past each side by half of SplitterSize less SpacingSM. -->
-    <Thickness x:Key="SplitterColumnOverlap">-2,0</Thickness>
+    <!-- The edge of a split of PanelAreas fills the gap between two areas: SplitterSize, with no overlap. -->
+    <Thickness x:Key="AreaEdgeColumnOverlap">0</Thickness>
+    <Thickness x:Key="AreaEdgeRowOverlap">0</Thickness>
     <!-- The room of a scroll bar: ScrollBarThickness plus the two sides of ScrollBarMargin. A test pins the sum. -->
     <x:Double x:Key="ScrollBarSize">8</x:Double>
     <!-- The width of the vertical bar itself. -->
@@ -115,8 +116,8 @@
     <Thickness x:Key="GapEndControl">0,0,24,0</Thickness>
     <!-- The space around the main menu bar: SpacingXS, and SpacingSM below it. -->
     <Thickness x:Key="MenuBarPadding">2,2,2,4</Thickness>
-    <!-- The space of the window around the side panels: SpacingXS. Two panels are SpacingSM apart. -->
-    <Thickness x:Key="PaddingPanels">2</Thickness>
+    <!-- The space of the window around the areas: SpacingMD, the same as the gap between two areas. -->
+    <Thickness x:Key="PaddingPanels">8</Thickness>
     <!-- The inner radius of a side panel at the bottom, so the content never covers its round bottom line. A test pins it. -->
     <Thickness x:Key="PaddingPanelSideContent">0,0,0,2</Thickness>
     <!-- The one pixel line around a widget: a button, a toggle, a combo box, a text box, a value or a slider. -->

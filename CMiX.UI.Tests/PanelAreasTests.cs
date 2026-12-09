@@ -28,8 +28,8 @@ namespace CMiX.UI.Tests
         private const double LineOffset = 40;
         private const double LeastHeight = 40;
 
-        // The edge of a split of columns keeps the gap of the column splitter of the main window.
-        private static double ColumnTolerance => Tokens.SpacingSM;
+        // The edge of a split takes SplitterSize between its two areas, so a size is off by at most that gap.
+        private static double EdgeTolerance => Tokens.Get<double>("SplitterSize");
 
         private static AreaScreen Show(double treeRatio)
         {
@@ -69,12 +69,12 @@ namespace CMiX.UI.Tests
             var inspector = areas.HostOf(areas.Inspector).Bounds;
             var tabs = areas.HostOf(areas.Tabs).Bounds;
 
-            Assert.Equal(width * 0.3, tree.Width, ColumnTolerance);
+            Assert.Equal(width * 0.3, tree.Width, EdgeTolerance);
             Assert.Equal(height, tree.Height, Tolerance);
-            Assert.Equal(width * 0.7, inspector.Width, ColumnTolerance);
-            Assert.Equal(height * 0.6, inspector.Height, Tolerance);
-            Assert.Equal(width * 0.7, tabs.Width, ColumnTolerance);
-            Assert.Equal(height * 0.4, tabs.Height, Tolerance);
+            Assert.Equal(width * 0.7, inspector.Width, EdgeTolerance);
+            Assert.Equal(height * 0.6, inspector.Height, EdgeTolerance);
+            Assert.Equal(width * 0.7, tabs.Width, EdgeTolerance);
+            Assert.Equal(height * 0.4, tabs.Height, EdgeTolerance);
         }
 
         [AvaloniaFact]
@@ -86,7 +86,7 @@ namespace CMiX.UI.Tests
             split.Ratio = 0.5;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(areas.Panel.Bounds.Width * 0.5, areas.HostOf(areas.Tree).Bounds.Width, ColumnTolerance);
+            Assert.Equal(areas.Panel.Bounds.Width * 0.5, areas.HostOf(areas.Tree).Bounds.Width, EdgeTolerance);
         }
 
         [AvaloniaFact]
@@ -125,7 +125,7 @@ namespace CMiX.UI.Tests
 
             Assert.Same(host, panel.HostOf(leaf));
             Assert.NotNull(host!.GetVisualRoot());
-            Assert.Equal(panel.Bounds.Width / 2, host.Bounds.Width, ColumnTolerance);
+            Assert.Equal(panel.Bounds.Width / 2, host.Bounds.Width, EdgeTolerance);
         }
 
         [AvaloniaFact]
@@ -174,8 +174,8 @@ namespace CMiX.UI.Tests
 
             Assert.Same(tree, areas.Panel.HostOf(areas.Tree));
             Assert.Same(inspector, areas.Panel.HostOf(areas.Inspector));
-            Assert.Equal(areas.Panel.Bounds.Width * 0.3, tree.Bounds.Width, ColumnTolerance);
-            Assert.Equal(areas.Panel.Bounds.Width * 0.7, tree.Bounds.X, ColumnTolerance);
+            Assert.Equal(areas.Panel.Bounds.Width * 0.3, tree.Bounds.Width, EdgeTolerance);
+            Assert.Equal(areas.Panel.Bounds.Width * 0.7, tree.Bounds.X, EdgeTolerance);
             Assert.Equal(0, inspector.Bounds.X, Tolerance);
             Assert.Same(edge, Assert.IsType<Grid>(edge.Parent).Children.Last());
         }
@@ -260,27 +260,25 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(GridResizeDirection.Columns, columns.ResizeDirection);
             Assert.Equal(1, Grid.GetColumn(columns));
-            Assert.Equal(Tokens.Get<Thickness>("SplitterColumnOverlap"), columns.Margin);
+            Assert.Equal(Tokens.Get<Thickness>("AreaEdgeColumnOverlap"), columns.Margin);
             Assert.Equal(GridResizeDirection.Rows, rows.ResizeDirection);
             Assert.Equal(1, Grid.GetRow(rows));
-            Assert.Equal(Tokens.Get<Thickness>("SplitterRowOverlap"), rows.Margin);
+            Assert.Equal(Tokens.Get<Thickness>("AreaEdgeRowOverlap"), rows.Margin);
         }
 
         [AvaloniaFact]
-        public void Show_ThreeAreas_TheEdgeTakesNoRoom()
+        public void Show_ThreeAreas_TheAreasAreSpacingMDApart()
         {
             using var areas = Show(0.3);
             var tree = areas.HostOf(areas.Tree).Bounds;
             var inspector = areas.HostOf(areas.Inspector).Bounds;
             var tabs = areas.HostOf(areas.Tabs).Bounds;
-            var overlap = Tokens.Get<Thickness>("SplitterColumnOverlap");
-            var gap = Tokens.Get<double>("SplitterSize") + overlap.Left + overlap.Right;
+            var gap = Tokens.Get<double>("SpacingMD");
 
-            Assert.Equal(inspector.Bottom, tabs.Y, Tolerance);
-            Assert.Equal(areas.Panel.Bounds.Height, inspector.Height + tabs.Height, Tolerance);
+            Assert.Equal(gap, tabs.Y - inspector.Bottom, Tolerance);
+            Assert.Equal(areas.Panel.Bounds.Height, inspector.Height + gap + tabs.Height, Tolerance);
             var right = Assert.IsType<Grid>(areas.EdgeOf(areas.Inner).Parent).Bounds;
             Assert.Equal(gap, right.X - tree.Right, Tolerance);
-            Assert.True(gap <= ColumnTolerance, $"The column edge takes {gap}.");
         }
 
         [AvaloniaFact]
@@ -336,7 +334,7 @@ namespace CMiX.UI.Tests
         public void LeastHeight_ANestedStackedSplit_SumsTheTwoAreasAndTheEdge()
         {
             using var areas = ShowWithLeastHeight();
-            var overlap = Tokens.Get<Thickness>("SplitterRowOverlap");
+            var overlap = Tokens.Get<Thickness>("AreaEdgeRowOverlap");
             var edge = Tokens.Get<double>("SplitterSize") + overlap.Top + overlap.Bottom;
 
             areas.Root.Direction = SplitDirection.Vertical;
@@ -382,7 +380,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(0, Grid.GetRow(edge));
             Assert.Equal(Tokens.Get<double>("SplitterSize"), edge.Width);
             Assert.True(double.IsNaN(edge.Height), $"The edge is {edge.Height} high.");
-            Assert.Equal(Tokens.Get<Thickness>("SplitterColumnOverlap"), edge.Margin);
+            Assert.Equal(Tokens.Get<Thickness>("AreaEdgeColumnOverlap"), edge.Margin);
             Assert.Equal(3, grid.ColumnDefinitions.Count);
             Assert.Empty(grid.RowDefinitions);
             Assert.Equal(grid.Bounds.Height, edge.Bounds.Height, Tolerance);
@@ -664,7 +662,7 @@ namespace CMiX.UI.Tests
             Assert.Same(edge, areas.EdgeOf(areas.Root));
             areas.Root.Ratio = 0.5;
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(areas.Panel.Bounds.Width * 0.5, hosts[0].Bounds.Width, ColumnTolerance);
+            Assert.Equal(areas.Panel.Bounds.Width * 0.5, hosts[0].Bounds.Width, EdgeTolerance);
         }
 
         [AvaloniaFact]

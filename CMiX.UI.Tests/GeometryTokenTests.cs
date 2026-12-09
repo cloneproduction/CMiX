@@ -33,9 +33,18 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void SplitterColumnOverlap_Token_LeavesAGapColumnOfSpacingSM()
+        public void AreaEdgeOverlaps_EachToken_LeavesAGapOfSpacingMD()
         {
-            Assert.Equal(new Thickness(-(Size("SplitterSize") - Size("SpacingSM")) / 2, 0), Space("SplitterColumnOverlap"));
+            var half = (Size("SplitterSize") - Size("SpacingMD")) / 2;
+
+            Assert.Equal(new Thickness(-half, 0), Space("AreaEdgeColumnOverlap"));
+            Assert.Equal(new Thickness(0, -half), Space("AreaEdgeRowOverlap"));
+        }
+
+        [AvaloniaFact]
+        public void PaddingPanels_Token_IsSpacingMD()
+        {
+            Assert.Equal(new Thickness(Size("SpacingMD")), Space("PaddingPanels"));
         }
 
         [AvaloniaFact]

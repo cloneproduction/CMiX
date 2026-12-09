@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests
 {
     // The tree of the project stands in its own column, left of the tabs, and is always visible.
     // The tree has the whole height of that column. The master beat is under the tabs only.
-    // The two side panels are SpacingSM apart. The splitter lies in the middle of the gap
+    // The two side panels are SpacingMD apart. The splitter lies in the middle of the gap
     // and shows the same bar as the splitters of the rows (the theme of the type GridSplitter).
     // The cards stand out from the surface behind them. That surface is the color of the main window.
     // The open window takes the panel keys.
@@ -193,12 +193,12 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheTwoPanels_AreSpacingSMApart()
+        public void Show_TheTwoPanels_AreSpacingMDApart()
         {
             var (window, _, grid, _, _) = Show();
             var panels = PanelsOf(grid);
 
-            Assert.Equal(Left(panels[1], window), Left(panels[0], window) + panels[0].Bounds.Width + Size("SpacingSM"), 0.5);
+            Assert.Equal(Left(panels[1], window), Left(panels[0], window) + panels[0].Bounds.Width + Size("SpacingMD"), 0.5);
         }
 
         [AvaloniaFact]
@@ -214,7 +214,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (window, splitter, grid, _, _) = Show();
             var panels = PanelsOf(grid);
-            var gapMiddle = Left(panels[0], window) + panels[0].Bounds.Width + Size("SpacingSM") / 2;
+            var gapMiddle = Left(panels[0], window) + panels[0].Bounds.Width + Size("SpacingMD") / 2;
 
             Assert.Equal(Size("SplitterSize"), splitter.Bounds.Width);
             Assert.Equal(gapMiddle, Left(splitter, window) + splitter.Bounds.Width / 2, 0.5);

@@ -36,8 +36,8 @@ namespace CMiX.UI.Areas
         public static readonly StyledProperty<KeyGesture?> MaximizeGestureProperty =
             AvaloniaProperty.Register<PanelAreas, KeyGesture?>(nameof(MaximizeGesture));
 
-        private const string SplitterColumnOverlapKey = "SplitterColumnOverlap";
-        private const string SplitterRowOverlapKey = "SplitterRowOverlap";
+        private const string AreaEdgeColumnOverlapKey = "AreaEdgeColumnOverlap";
+        private const string AreaEdgeRowOverlapKey = "AreaEdgeRowOverlap";
         private const string SplitterIndicatorSizeKey = "SplitterIndicatorSize";
         private const string SplitterSizeKey = "SplitterSize";
         private const string SplitLineBrushKey = "OutlineWidgetHoverBrush";
@@ -50,11 +50,11 @@ namespace CMiX.UI.Areas
         private static readonly StyledProperty<double> SplitterSizeTokenProperty =
             AvaloniaProperty.Register<PanelAreas, double>("SplitterSizeToken");
 
-        private static readonly StyledProperty<Thickness> SplitterColumnOverlapTokenProperty =
-            AvaloniaProperty.Register<PanelAreas, Thickness>("SplitterColumnOverlapToken");
+        private static readonly StyledProperty<Thickness> AreaEdgeColumnOverlapTokenProperty =
+            AvaloniaProperty.Register<PanelAreas, Thickness>("AreaEdgeColumnOverlapToken");
 
-        private static readonly StyledProperty<Thickness> SplitterRowOverlapTokenProperty =
-            AvaloniaProperty.Register<PanelAreas, Thickness>("SplitterRowOverlapToken");
+        private static readonly StyledProperty<Thickness> AreaEdgeRowOverlapTokenProperty =
+            AvaloniaProperty.Register<PanelAreas, Thickness>("AreaEdgeRowOverlapToken");
 
         private readonly Dictionary<AreaLeaf, Border> hosts = new();
         private readonly Dictionary<AreaLeaf, Control> placeholders = new();
@@ -234,7 +234,7 @@ namespace CMiX.UI.Areas
             {
                 RebuildLeafContents();
             }
-            else if (change.Property == SplitterColumnOverlapTokenProperty || change.Property == SplitterRowOverlapTokenProperty)
+            else if (change.Property == AreaEdgeColumnOverlapTokenProperty || change.Property == AreaEdgeRowOverlapTokenProperty)
             {
                 ApplyOverlaps();
                 ApplyLeastHeights();
@@ -358,8 +358,8 @@ namespace CMiX.UI.Areas
             splitLine.IsVisible = false;
             splitLine.IsHitTestVisible = false;
             Children.Add(splitLine);
-            this.Bind(SplitterColumnOverlapTokenProperty, this.GetResourceObservable(SplitterColumnOverlapKey));
-            this.Bind(SplitterRowOverlapTokenProperty, this.GetResourceObservable(SplitterRowOverlapKey));
+            this.Bind(AreaEdgeColumnOverlapTokenProperty, this.GetResourceObservable(AreaEdgeColumnOverlapKey));
+            this.Bind(AreaEdgeRowOverlapTokenProperty, this.GetResourceObservable(AreaEdgeRowOverlapKey));
             this.Bind(SplitterIndicatorSizeTokenProperty, this.GetResourceObservable(SplitterIndicatorSizeKey));
             this.Bind(SplitterSizeTokenProperty, this.GetResourceObservable(SplitterSizeKey));
             splitLine.Bind(Border.BackgroundProperty, this.GetResourceObservable(SplitLineBrushKey));
@@ -656,10 +656,10 @@ namespace CMiX.UI.Areas
         {
             if (direction == SplitDirection.Horizontal)
             {
-                return GetValue(SplitterColumnOverlapTokenProperty);
+                return GetValue(AreaEdgeColumnOverlapTokenProperty);
             }
 
-            return GetValue(SplitterRowOverlapTokenProperty);
+            return GetValue(AreaEdgeRowOverlapTokenProperty);
         }
 
         // Each cell of a stacked split is never lower than the least height of the area that it shows.
@@ -703,7 +703,7 @@ namespace CMiX.UI.Areas
         // The height of the row of the edge: the edge goes past its row by the overlap on each side.
         private double EdgeRowHeight()
         {
-            var overlap = GetValue(SplitterRowOverlapTokenProperty);
+            var overlap = GetValue(AreaEdgeRowOverlapTokenProperty);
             return Math.Max(0, GetValue(SplitterSizeTokenProperty) + overlap.Top + overlap.Bottom);
         }
 
