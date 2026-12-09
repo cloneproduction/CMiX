@@ -6,6 +6,8 @@ using System.Collections.Specialized;
 using System.Windows.Input;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Networking.Messages;
+using CMiX.Core.Presets;
+using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Undo;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -21,7 +23,8 @@ namespace CMiX.Core.Prefabs.Managers
                              ControlRegistry registry,
                              GenericValue<bool> hidden,
                              UndoManager undoManager,
-                             ManagerReorderFactory reorderFactory)
+                             ManagerReorderFactory reorderFactory,
+                             FactoryPresets factoryPresets)
         {
             ControlRepository = collection.ControlRepository;
             UndoManager = undoManager;
@@ -34,6 +37,7 @@ namespace CMiX.Core.Prefabs.Managers
 
             Collection = collection;
             _controlFactory = controlFactory;
+            _factoryPresets = factoryPresets;
             Hidden = hidden;
             collection.Hidden = hidden;
             UpdateHiddenId();
@@ -59,6 +63,7 @@ namespace CMiX.Core.Prefabs.Managers
         }
 
         private readonly ControlFactory _controlFactory;
+        private readonly FactoryPresets _factoryPresets;
         private readonly ListMessageApplier _messageHandler;
         private readonly ItemListFactory _listFor;
         private readonly IItemList _list;
@@ -210,24 +215,37 @@ namespace CMiX.Core.Prefabs.Managers
             Run(new RemoveItemUndoCommand(_listFor(collectionManager), control));
         }
 
-        // Swaps in a fresh instance at the same position as one undoable remove and add.
+        // A filter applies its first factory preset in place (D3). Another control swaps in a fresh instance at the same position as one undoable remove and add.
         public void ResetItem(IControl control)
         {
             var index = IndexToReplace(control);
             if (index < 0) return;
 
+            if (control is TextureFilterBase filter)
+            {
+                var firstPreset = _factoryPresets.For(filter.ToModel().GetType()).FirstOrDefault();
+                if (firstPreset != null)
+                {
+                    ApplyPreset(filter, firstPreset);
+                    return;
+                }
+            }
+
             SwapAt(index, control, _controlFactory.Create(control.GetType()));
         }
 
-        // Swaps in an instance built from the model at the same position, as one undoable remove and add.
-        public void ReplaceItem(IControl control, IControlModel model)
+        // Changes the live filter to the preset as one undo step. The filter keeps its instance, its IDs, its name and its textures.
+        public void ApplyPreset(TextureFilterBase filter, Preset preset)
         {
-            if (model == null) return;
+            if (preset == null) return;
+            if (IndexToReplace(filter) < 0) return;
 
-            var index = IndexToReplace(control);
-            if (index < 0) return;
-
-            SwapAt(index, control, _controlFactory.Create(model));
+            var model = ApplyPresetRules.ModelFor(filter, preset);
+            using (UndoManager.Capture())
+            {
+                Run(new SetPresetNameUndoCommand(filter, ((ITextureFilterModel)model).PresetName));
+                filter.ApplyFrom(model);
+            }
         }
 
         // Gives -1 when the control is not in this list or when an undo or a redo runs.

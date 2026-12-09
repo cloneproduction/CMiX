@@ -230,21 +230,38 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Pick_OfDots_SwapsTheFilterAndShowsItsName()
+        public void Pick_OfDots_ChangesTheFilterInPlaceAndShowsItsName()
         {
             var screen = Show(typeof(Mosaic));
             var before = screen.Manager.ManagerData.Items[0];
+            var selection = screen.Selector.Selection;
             var steps = screen.Manager.UndoManager.StepCount;
 
             Pick(screen, "Dots");
 
             var applied = Assert.IsType<Mosaic>(screen.Manager.ManagerData.Items[0]);
-            Assert.NotSame(before, applied);
+            Assert.Same(before, applied);
             Assert.Equal("Dots", applied.PresetName);
             Assert.Equal(steps + 1, screen.Manager.UndoManager.StepCount);
             Assert.Same(applied, screen.Selector.DataContext);
+            Assert.Same(selection, screen.Selector.Selection);
             Assert.Equal("Dots", screen.ShownName);
             Assert.False(screen.Selector.Selection!.IsModified);
+        }
+
+        [AvaloniaFact]
+        public void Undo_AfterAPick_ShowsThePresetNameBefore()
+        {
+            var screen = Show(typeof(Mosaic));
+            Pick(screen, "Dots");
+
+            screen.Manager.UndoManager.Undo();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal("Tiles", ((Mosaic)screen.Manager.ManagerData.Items[0]).PresetName);
+            Assert.Equal("Tiles", screen.Selector.Selection!.PresetName);
+            Assert.Equal("Tiles", screen.ShownName);
+            Assert.False(screen.Selector.Selection.IsModified);
         }
 
         [AvaloniaFact]

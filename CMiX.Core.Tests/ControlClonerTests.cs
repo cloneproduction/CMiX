@@ -9,6 +9,7 @@ using CMiX.Core.Networking;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Texturing.Filters;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Core.Tests.Support;
@@ -142,6 +143,61 @@ namespace CMiX.Core.Tests
             Assert.NotEqual(modulator.ID, copyModulator.ID);
             Assert.NotEqual(modulator.LowerMidRange.ID, copyModulator.LowerMidRange.ID);
             Assert.NotEqual(modulator.LowerMidRange.Maximum.ID, copyModulator.LowerMidRange.Maximum.ID);
+        }
+
+        // A Threshold with an LFO bound to Low.
+        private static Threshold ThresholdWithABoundLFO(ControlFactory factory)
+        {
+            var threshold = (Threshold)factory.Create(typeof(Threshold));
+            threshold.ModulatorManager.AddItem(typeof(LFOModulator));
+            var lfo = (LFOModulator)threshold.ModulatorManager.ManagerData.Items[0];
+            threshold.Low.SetModulatorCommand.Execute(new ModulatorOutputSelection(lfo, lfo.Outputs[0]));
+            return threshold;
+        }
+
+        [Fact]
+        public void CloneWithIdsOf_AThresholdPresetAndALiveThreshold_GivesEveryIdOfTheLiveThreshold()
+        {
+            var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+            var preset = factory.Create(typeof(Threshold)).ToModel();
+            var live = (ThresholdModel)factory.Create(typeof(Threshold)).ToModel();
+
+            var clone = (ThresholdModel)ControlCloner.CloneWithIdsOf(preset, live);
+
+            Assert.Equal(IdsOfControls(live), IdsOfControls(clone));
+            Assert.Equal(live.ID, clone.ID);
+            Assert.Equal(live.ModulatorManager.ID, clone.ModulatorManager.ID);
+            Assert.Equal(live.ModulatorManager.Hidden.ID, clone.ModulatorManager.Hidden.ID);
+            Assert.Equal(live.Low.ID, clone.Low.ID);
+        }
+
+        [Fact]
+        public void CloneWithIdsOf_APresetWithABoundModulator_GivesTheModulatorANewIdThatTheValuePointsTo()
+        {
+            var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+            var preset = (ThresholdModel)ThresholdWithABoundLFO(factory).ToModel();
+            var live = (ThresholdModel)ThresholdWithABoundLFO(factory).ToModel();
+
+            var clone = (ThresholdModel)ControlCloner.CloneWithIdsOf(preset, live);
+
+            var modulatorId = Assert.Single(clone.ModulatorManager.ManagerData.Items).ID;
+            Assert.NotEqual(Assert.Single(preset.ModulatorManager.ManagerData.Items).ID, modulatorId);
+            Assert.NotEqual(Assert.Single(live.ModulatorManager.ManagerData.Items).ID, modulatorId);
+            Assert.Equal(modulatorId, clone.Low.ModulatorID.Value);
+            Assert.Equal(live.Low.ID, clone.Low.ID);
+        }
+
+        [Fact]
+        public void CloneWithIdsOf_AModel_LeavesTheModelUnchanged()
+        {
+            var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+            var preset = ThresholdWithABoundLFO(factory).ToModel();
+            var live = factory.Create(typeof(Threshold)).ToModel();
+            var before = JsonSerializer.Serialize(preset, preset.GetType(), ProjectSerializer.Options);
+
+            ControlCloner.CloneWithIdsOf(preset, live);
+
+            Assert.Equal(before, JsonSerializer.Serialize(preset, preset.GetType(), ProjectSerializer.Options));
         }
     }
 }

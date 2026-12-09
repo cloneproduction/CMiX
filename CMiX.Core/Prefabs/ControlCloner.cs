@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using CMiX.Core.Persistence;
+using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Prefabs
 {
@@ -24,6 +25,43 @@ namespace CMiX.Core.Prefabs
 
             return (IControlModel)JsonSerializer.Deserialize(json, type, ProjectSerializer.Options)
                 ?? throw new InvalidOperationException($"Failed to clone {type.Name}: deserialization returned null.");
+        }
+
+        // Makes a copy with new ids, then gives each id the id at the same place in the live model.
+        // The items of a list keep their new ids, so a value that points to an item points to the new item.
+        public static IControlModel CloneWithIdsOf(IControlModel model, IControlModel live)
+        {
+            var type = model.GetType();
+            var clone = JsonNode.Parse(ReplaceOwnGuids(JsonSerializer.Serialize(model, type, ProjectSerializer.Options)))!;
+            TakeIds(clone, JsonSerializer.SerializeToNode(live, live.GetType(), ProjectSerializer.Options));
+
+            return (IControlModel)JsonSerializer.Deserialize(clone.ToJsonString(), type, ProjectSerializer.Options)
+                ?? throw new InvalidOperationException($"Failed to clone {type.Name}: deserialization returned null.");
+        }
+
+        private static void TakeIds(JsonNode clone, JsonNode live)
+        {
+            if (clone is JsonObject cloneObject && live is JsonObject liveObject)
+            {
+                foreach (var pair in cloneObject.ToList())
+                {
+                    if (pair.Value == null || !liveObject.TryGetPropertyValue(pair.Key, out var liveValue) || liveValue == null)
+                        continue;
+
+                    if (pair.Key == nameof(IControlModel.ID))
+                        cloneObject[pair.Key] = liveValue.DeepClone();
+                    else if (pair.Key == nameof(PrefabManagerModel.ManagerData))
+                        pair.Value[nameof(IControlModel.ID)] = liveValue[nameof(IControlModel.ID)]?.DeepClone();
+                    else
+                        TakeIds(pair.Value, liveValue);
+                }
+            }
+            else if (clone is JsonArray cloneArray && live is JsonArray liveArray)
+            {
+                for (var i = 0; i < Math.Min(cloneArray.Count, liveArray.Count); i++)
+                    if (cloneArray[i] != null && liveArray[i] != null)
+                        TakeIds(cloneArray[i]!, liveArray[i]!);
+            }
         }
 
         // The ids of the controls inside the model are the values of the properties named ID.

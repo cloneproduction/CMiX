@@ -17,7 +17,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace CMiX.Studio.Avalonia.ViewModels
 {
     // The presets of one filter in its list: the current preset, the modified state, the apply, the save and the remove.
-    // An apply swaps the filter for a new instance. The card of the new instance builds its own selection.
+    // An apply changes the filter in place, so the card stays. The selection reads the preset name again after each undo step.
     public sealed partial class PresetSelection : ObservableObject, IDisposable
     {
         private readonly IControl control;
@@ -153,7 +153,8 @@ namespace CMiX.Studio.Avalonia.ViewModels
         [RelayCommand]
         private void ApplyPreset(Preset preset)
         {
-            manager.ReplaceItem(control, ApplyPresetRules.ModelFor(control, preset));
+            if (control is TextureFilterBase filter)
+                manager.ApplyPreset(filter, preset);
         }
 
         partial void OnNewPresetNameChanged(string value) => NameWarning = null;
@@ -190,7 +191,11 @@ namespace CMiX.Studio.Avalonia.ViewModels
 
         public void Dispose() => manager.UndoManager.Changed -= OnUndoChanged;
 
-        private void OnUndoChanged() => IsModified = ComputeIsModified();
+        private void OnUndoChanged()
+        {
+            PresetName = (control as TextureFilterBase)?.PresetName;
+            IsModified = ComputeIsModified();
+        }
 
         // Gives the name to the filter and reads the groups and the modified state again.
         private void ShowPreset(string? name)
