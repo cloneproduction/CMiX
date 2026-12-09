@@ -142,7 +142,7 @@ namespace CMiX.Core.Tests
         public void Of_AfterAPinChange_Differs()
         {
             var model = (MosaicModel)Dots.Model;
-            var changed = model with { Roundness = ModulatableValueModel<float>.Of("Roundness", 0.5f) };
+            var changed = model with { Roundness = ModulatableValueModel<float>.Of(0.5f) };
 
             Assert.NotEqual(PresetFingerprint.Of(model), PresetFingerprint.Of(changed));
         }

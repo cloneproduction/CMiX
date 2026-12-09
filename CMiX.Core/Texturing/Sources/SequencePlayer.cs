@@ -33,6 +33,10 @@ namespace CMiX.Core.Texturing.Sources
             AssetSelector = assetSelector;
 
             Modulators.Add(Playing, Looping, SeekTarget, DoSeek);
+            DoSeek.Labeled(nameof(DoSeek));
+            SeekTarget.Labeled(nameof(SeekTarget));
+            Playing.Labeled(nameof(Playing));
+            Looping.Labeled(nameof(Looping));
         }
 
         public ModulatableValue<bool> DoSeek { get; set; }

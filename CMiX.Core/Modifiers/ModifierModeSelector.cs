@@ -13,6 +13,7 @@ namespace CMiX.Core.Modifiers
         {
             Mode = mode;
             Count = count;
+            Count.Labeled(nameof(Count));
         }
 
         public Guid ID { get; set; } = Guid.NewGuid();

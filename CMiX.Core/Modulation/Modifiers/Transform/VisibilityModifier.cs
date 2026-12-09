@@ -18,6 +18,7 @@ namespace CMiX.Core.Modulation.Modifiers
             : base(prefabService, modulators, controlRepository, new IModulatorBindable[] { visible })
         {
             Visible = visible;
+            Visible.Labeled(nameof(Visible));
         }
 
         public ModulatableValue<bool> Visible { get; }

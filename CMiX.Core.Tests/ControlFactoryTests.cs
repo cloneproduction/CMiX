@@ -45,5 +45,16 @@ namespace CMiX.Core.Tests
 
             Assert.Equal(PresetFingerprint.Of(presets.For(modelType)[0].Model), PresetFingerprint.Of(control.ToModel()));
         }
+
+        [Theory]
+        [MemberData(nameof(ControlRoundTripTests.Types), MemberType = typeof(ControlRoundTripTests))]
+        public void Create_EveryType_LabelsEveryModulatableValue(Type type)
+        {
+            var control = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(type);
+
+            var unlabeled = ValueWalker.CollectLabels(control).Where(entry => string.IsNullOrEmpty(entry.Value)).Select(entry => entry.Key);
+
+            Assert.Empty(unlabeled);
+        }
     }
 }

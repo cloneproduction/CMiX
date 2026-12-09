@@ -29,7 +29,6 @@ namespace CMiX.Core.Tests
             Assert.Equal(2.5f, model.Value.Value);
             Assert.Equal(A, model.ID);
             Assert.Equal(A, model.Value.ID);
-            Assert.Equal("", model.Label);
             Assert.Null(model.ModulatorID.Value);
             Assert.Null(model.BoundOutputName.Value);
         }
@@ -94,9 +93,33 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void Read_AnOldFileWithALabel_IgnoresIt()
+        {
+            var json = "{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Label\":\"Gamma\","
+                + "\"Value\":{\"ID\":\"22222222-2222-2222-2222-222222222222\",\"Value\":2.2}}";
+
+            var model = JsonSerializer.Deserialize<ModulatableValueModel<float>>(json, ProjectSerializer.Options);
+
+            Assert.Equal(2.2f, model.Value.Value);
+            Assert.Equal(A, model.ID);
+            Assert.Equal(B, model.Value.ID);
+        }
+
+        [Fact]
+        public void Read_AnOldFlatFileWithALabel_IgnoresIt()
+        {
+            var json = "{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Label\":\"Gamma\",\"Value\":2.2}";
+
+            var model = JsonSerializer.Deserialize<ModulatableValueModel<float>>(json, ProjectSerializer.Options);
+
+            Assert.Equal(2.2f, model.Value.Value);
+            Assert.Equal(A, model.ID);
+        }
+
+        [Fact]
         public void Read_NestedValue_GivesTheSameModelAsSerialized()
         {
-            var model = ModulatableValueModel<float>.Of("Gamma", 2.2f) with
+            var model = ModulatableValueModel<float>.Of(2.2f) with
             {
                 ModulatorID = new(Guid.NewGuid()),
                 BoundOutputName = new("Out")

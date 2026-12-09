@@ -12,11 +12,22 @@ namespace CMiX.Core.Tests.Support
         public static SortedDictionary<string, WalkedValue> Collect(object root)
         {
             var found = new SortedDictionary<string, WalkedValue>(StringComparer.Ordinal);
-            Walk(root, root.GetType().Name, new HashSet<object>(ReferenceEqualityComparer.Instance), 0, found);
+            var labels = new SortedDictionary<string, string>(StringComparer.Ordinal);
+            Walk(root, root.GetType().Name, new HashSet<object>(ReferenceEqualityComparer.Instance), 0, found, labels);
             return found;
         }
 
-        private static void Walk(object o, string path, HashSet<object> seen, int depth, SortedDictionary<string, WalkedValue> found)
+        // The label of every ModulatableValue in a control, by path.
+        public static SortedDictionary<string, string> CollectLabels(object root)
+        {
+            var found = new SortedDictionary<string, WalkedValue>(StringComparer.Ordinal);
+            var labels = new SortedDictionary<string, string>(StringComparer.Ordinal);
+            Walk(root, root.GetType().Name, new HashSet<object>(ReferenceEqualityComparer.Instance), 0, found, labels);
+            return labels;
+        }
+
+        private static void Walk(object o, string path, HashSet<object> seen, int depth,
+                                 SortedDictionary<string, WalkedValue> found, SortedDictionary<string, string> labels)
         {
             if (o == null || depth > 7 || !seen.Add(o)) return;
             var t = o.GetType();
@@ -29,9 +40,10 @@ namespace CMiX.Core.Tests.Support
 
             if (t.IsGenericType && t.GetGenericTypeDefinition().Name.StartsWith("ModulatableValue"))
             {
-                Walk(t.GetProperty("ValueSource")!.GetValue(o), path + ".Value", seen, depth + 1, found);
-                Walk(t.GetProperty("ModulatorIDSource")!.GetValue(o), path + ".ModulatorID", seen, depth + 1, found);
-                Walk(t.GetProperty("BoundOutputNameSource")!.GetValue(o), path + ".BoundOutputName", seen, depth + 1, found);
+                labels[path] = (string)t.GetProperty("Label")!.GetValue(o);
+                Walk(t.GetProperty("ValueSource")!.GetValue(o), path + ".Value", seen, depth + 1, found, labels);
+                Walk(t.GetProperty("ModulatorIDSource")!.GetValue(o), path + ".ModulatorID", seen, depth + 1, found, labels);
+                Walk(t.GetProperty("BoundOutputNameSource")!.GetValue(o), path + ".BoundOutputName", seen, depth + 1, found, labels);
                 return;
             }
 
@@ -39,7 +51,7 @@ namespace CMiX.Core.Tests.Support
             {
                 var i = 0;
                 foreach (var item in enumerable)
-                    Walk(item, $"{path}[{i++}]", seen, depth + 1, found);
+                    Walk(item, $"{path}[{i++}]", seen, depth + 1, found, labels);
                 return;
             }
 
@@ -55,7 +67,7 @@ namespace CMiX.Core.Tests.Support
                 object value;
                 try { value = p.GetValue(o); } catch { continue; }
                 if (value == null || value is string || value.GetType().IsPrimitive || value.GetType().IsEnum || value is Guid) continue;
-                Walk(value, $"{path}.{p.Name}", seen, depth + 1, found);
+                Walk(value, $"{path}.{p.Name}", seen, depth + 1, found, labels);
             }
         }
     }

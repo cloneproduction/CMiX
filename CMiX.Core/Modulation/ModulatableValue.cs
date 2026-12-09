@@ -121,9 +121,6 @@ namespace CMiX.Core.Modulation
         {
             var m = (ModulatableValueModel<T>)model;
             ID = m.ID;
-            // The constructor label wins. The model label fills in until every owner sets one.
-            if (string.IsNullOrEmpty(Label))
-                Label = m.Label;
             ValueSource.FromModel(m.Value);
             ModulatorIDSource.FromModel(m.ModulatorID);
             BoundOutputNameSource.FromModel(m.BoundOutputName);

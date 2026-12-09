@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Text.Json;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
+using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -222,9 +224,9 @@ namespace CMiX.Core.Tests
             var value = TestServiceProviderFactory.Create().GetRequiredService<ModulatableValue<float>>();
             value.Labeled("Stagger");
 
-            var model = (ModulatableValueModel<float>)value.ToModel();
+            var json = JsonSerializer.Serialize((ModulatableValueModel<float>)value.ToModel(), ProjectSerializer.Options);
 
-            Assert.True(string.IsNullOrEmpty(model.Label));
+            Assert.DoesNotContain("Label", json);
         }
 
         [Fact]
@@ -233,20 +235,10 @@ namespace CMiX.Core.Tests
             var value = TestServiceProviderFactory.Create().GetRequiredService<ModulatableValue<float>>();
             value.Labeled("Stagger");
 
-            value.FromModel(ModulatableValueModel<float>.Of("Old", 2f));
+            value.FromModel(ModulatableValueModel<float>.Of(2f));
 
             Assert.Equal("Stagger", value.Label);
             Assert.Equal(2f, value.Value);
-        }
-
-        [Fact]
-        public void FromModel_OnAnUnlabeledValue_TakesTheLabelOfTheModel()
-        {
-            var value = TestServiceProviderFactory.Create().GetRequiredService<ModulatableValue<float>>();
-
-            value.FromModel(ModulatableValueModel<float>.Of("Old", 2f));
-
-            Assert.Equal("Old", value.Label);
         }
     }
 }
