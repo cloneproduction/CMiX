@@ -133,13 +133,13 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(AssignButton(view, kaleidoscope.Rotation).IsEffectivelyEnabled);
         }
 
-        // Halftone sets Minimum="1" on Tile Count and Minimum="0" on the other three values.
+        // Dither sets Minimum="1" on Levels.
         [AvaloniaFact]
         public void FloatValue_AMinimum_GoesToTheDragValue()
         {
-            var (halftone, view) = Show<Halftone, Views.Halftone>();
+            var (dither, view) = Show<Dither, Views.Dither>();
 
-            foreach (var bindable in halftone.Bindables)
+            foreach (var bindable in new[] { dither.Levels, dither.Bias, dither.DitherAmount, dither.DitherNoise, dither.Softness })
             {
                 var floatValue = Find<DragValueModulatable>(view, bindable);
                 var dragValue = Find<DragValue>(floatValue, bindable);
@@ -147,7 +147,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 Assert.Equal(floatValue.Maximum, dragValue.Maximum);
             }
 
-            Assert.Equal(1.0, Find<DragValue>(view, halftone.NumberOfTiles).Minimum);
+            Assert.Equal(1.0, Find<DragValue>(view, dither.Levels).Minimum);
         }
     }
 }

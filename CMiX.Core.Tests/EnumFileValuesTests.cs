@@ -45,7 +45,6 @@ namespace CMiX.Core.Tests
             { typeof(LightType), ["SpotLight", "PointLight", "AmbientLight", "DirectionalLight"] },
             { typeof(TexcoordSemantic), ["Texcoord0", "Texcoord1", "Texcoord2", "Texcoord3", "Texcoord4", "Texcoord5", "Texcoord6", "Texcoord7", "Texcoord8", "Texcoord9"] },
             { typeof(SplitType), ["Character", "Words", "Separator"] },
-            { typeof(HalftoneMode), ["Pixels", "Halftone", "SoftHalftone", "BWHalftone", "LineHalftone"] },
             { typeof(InvertChannel), ["RGB", "LinearRGB", "Red", "Green", "Blue", "Value", "Luma", "Hue"] },
             { typeof(PulseChannel), ["Red", "Green", "Blue", "Hue", "Saturation", "Value", "Lightness", "Alpha"] },
             { typeof(TextureAddressMode), ["Clamp", "Mirror", "Wrap", "Border", "MirrorOnce"] },

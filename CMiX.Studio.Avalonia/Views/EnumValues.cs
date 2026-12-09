@@ -147,9 +147,6 @@ namespace CMiX.Studio.Avalonia.Views
         public static CMiX.Shaders.PixelCenter[] PixelCenter { get; } =
             Enum.GetValues<CMiX.Shaders.PixelCenter>();
 
-        public static CMiX.Core.Texturing.Filters.HalftoneMode[] HalftoneMode { get; } =
-            Enum.GetValues<CMiX.Core.Texturing.Filters.HalftoneMode>();
-
         public static CMiX.Core.Texturing.Sources.GradientMeshType[] GradientMeshType { get; } =
             Enum.GetValues<CMiX.Core.Texturing.Sources.GradientMeshType>();
 
