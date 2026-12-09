@@ -39,13 +39,11 @@ namespace CMiX.Core.Tests
         // A file (the end of its path) and why it breaks the rule. The test fails for an entry that no longer breaks it.
         private static readonly (string File, string Reason)[] AllowedViewSize =
         {
-            ("Filters/Edge_CMiX_TextureFX.sdsl", "Charcoal keeps a step of one texel, as the README says."),
             ("Filters/Texturize_CMiX_TextureFX.sdsl", "The README keeps the file with no code change. The aspect comes from the tile, not from CompositionResolution."),
         };
 
         private static readonly (string File, string Reason)[] AllowedWrappedTileRead =
         {
-            ("Filters/Halftone_CMiX_TextureFX.sdsl", "Texture1 is a shared static pattern, not a tile. The README says that it keeps LinearRepeatSampler."),
         };
 
         private static readonly (string File, string Reason)[] AllowedGetDimensions =

@@ -88,7 +88,7 @@ A file follows these rules:
 
 ## Naming
 
-* A tile aware shader carries `CMiX` as the vvvv version segment. The file name is `<Name>_CMiX_TextureFX.sdsl`, for example `Edge_CMiX_TextureFX.sdsl`. vvvv reads this as the node "<Name> (CMiX)", for example "Edge (CMiX)". The old prefix form gave the node "CMiX (Edge)". A hyphen is not allowed in an SDSL identifier, so `CMiX-Edge` is not possible.
+* A tile aware shader carries `CMiX` as the vvvv version segment. The file name is `<Name>_CMiX_TextureFX.sdsl`, for example `Texturize_CMiX_TextureFX.sdsl`. vvvv reads this as the node "<Name> (CMiX)", for example "Texturize (CMiX)". The old prefix form gave the node "CMiX (Edge)". A hyphen is not allowed in an SDSL identifier, so `CMiX-Edge` is not possible.
 * The blur base is `BlurPassBase_CMiX.sdsl`. The blur passes are `BlurPass1_CMiX_TextureFX.sdsl`, `BlurPass2_CMiX_TextureFX.sdsl` and `BlurPass3_CMiX_TextureFX.sdsl`.
 * The shader name equals the file name. `TileParams` and `ScreenTile` keep their names.
 * The `_Internal` suffix is gone, so every node is visible in vvvv.
@@ -181,20 +181,14 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/BlurPass1_CMiX_TextureFX.sdsl` | G3, Mip | Inherits `BlurPassBase_CMiX`. The body is unchanged. | As `BlurPassBase_CMiX` | As `BlurPassBase_CMiX` |
 | `Filters/BlurPass2_CMiX_TextureFX.sdsl` | G3, Mip | Inherits `BlurPassBase_CMiX`. | As `BlurPassBase_CMiX` | As `BlurPassBase_CMiX` |
 | `Filters/BlurPass3_CMiX_TextureFX.sdsl` | G3, Mip | Inherits `BlurPassBase_CMiX`. The body is unchanged. | As `BlurPassBase_CMiX`, with `lod = 0.75 * Strength * log2(max R)` | As `BlurPassBase_CMiX` |
-| `Filters/Edge_CMiX_TextureFX.sdsl` | G3, Mip | Adds `TileParams`. The LOD and the texel size come from `CompositionResolution`. The kernel offsets are divided by `TileSize`. `Charcoal` keeps a step of one texel. | Per axis `rad * R.xy / min(R)`, plus `0.001 * R` (MotorSaw), plus the mip footprint `2^v` | Yes, exact up to Lmax. The AieKick mode (`fwidth`) needs 2^L aligned tiles. |
-| `Filters/Dither_CMiX_TextureFX.sdsl` | G4 | Adds `TileParams`. The Bayer and PS1 patterns come from `CompositionTexelIndex`. | 0 | Yes |
-| `Filters/Displace_CMiX_TextureFX.sdsl` | G5 bounded, G8 | Adds `TileParams`. The offset is divided by `TileSize`. `LinearSampler` replaces `LinearRepeatSampler`. | `OffsetScale * max(abs(map - Offset)) * R` (819 at the defaults, R = 16384) | Yes. `Texture1` must be the same tile as `Texture0`. |
 | `Filters/ShiftRGB_CMiX_TextureFX.sdsl` | G5 bounded | Adds `TileParams`. The offset is divided by `TileSize`. | `0.1 * Shift * R` (164 at the defaults, R = 16384) | Yes |
 | `Filters/Tiles_CMiX_TextureFX.sdsl` | G4, G5 | Adds `TileParams`. The grid is in composition space from `CompositionTexelIndex`, centred on the composition centre. The sample goes through `CompositionToTileUV`. | `0.5 * FactorXY` | Yes |
 | `Filters/LEDPanel_CMiX_TextureFX.sdsl` | G4, G5 | Adds `TileParams`. The cell grid is in composition space from `CompositionTexelIndex`. The sample goes through `CompositionToTileUV`. | `PixelSize * (1 + 3 * MaskStagger)` | Yes |
-| `Filters/ASCII_CMiX_TextureFX.sdsl` | G4, G5, `Texture1` static | Adds `TileParams`. The half resolution grid is in composition space from `CompositionTexelIndex`. The cell sample goes through `CompositionToTileUV`. The glyph lookup in `Texture1` is unchanged. | `2 * gridSize` | Yes. `Texture1` is a shared static glyph atlas. |
-| `Filters/Halftone_CMiX_TextureFX.sdsl` | G4, G5, `Texture1` static | Adds `TileParams`. The dot grid is in composition UV from `CompositionTexelIndex`. The `Texture0` samples go through `CompositionToTileUV` with `LinearSampler` instead of `LinearRepeatSampler`. The `Texture1` pattern keeps `LinearRepeatSampler`. | `1.5 * R / NumberOfTiles` | Yes. `Texture1` is a shared static pattern. |
 | `Filters/HeightShadows_Pass0_CMiX_TextureFX.sdsl` | G5, G9, no mip (level 0 only) | Adds `TileParams`. The ray marches in composition UV. The height samples go through `CompositionToTileUV`. The jitter seed is the composition texel index. | About `(RayLength + 4.8 * RayJitter) * R` | Yes. Only small `RayLength` and `RayJitter` values fit a pad. `Texture1` must be the same tile. |
 | `Filters/HeightShadows_Pass1_CMiX_TextureFX.sdsl` | G5, G9, Mip | Adds `TileParams`. The tap offsets are divided by `TileSize`. The seeds are the composition texel index. The LOD comes from `CompositionResolution`. | `1.25 * ShadowBlurAmount * R`, plus the mip footprint `2^lod`, with `lod` up to `0.25 * log2(max R)` | Yes, exact up to Lmax |
 | `Filters/Invert_CMiX_TextureFX.sdsl` | G2 | CMiX copy with more modes than the package shader. No code change. | 0 | Yes |
 | `Filters/TexArrayBlend_CMiX_TextureFX.sdsl` | G8, per pixel | Rename only. No code change. | 0 | Yes. All array slices must be the same tile. |
 | `Filters/Texturize_CMiX_TextureFX.sdsl` | G4, grid at the tile origin | Rename only. No code change. | n/a | No, unless its input `Texture0` is a shared static texture. |
-| `Utils/SetAlpha_CMiX_TextureFX.sdsl` | G2 | CMiX copy. A graph on the `AlphaMask` pin must be tile safe. | 0 | Yes |
 | `Filters/CMiXThreshold_TextureFX.sdsl` | G2 | New. The uber file of Threshold, Pulse, Shadows, Midtones, Highlights, Keying_Luma and Keying_Channel | `2 ^ Blur` texels, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXGradientMap_TextureFX.sdsl` | G2 | New. The file of GradientMap, Wave_Display, Colorama, Colorize, TriColor and the 1D modes of MapColor | `2 ^ Blur` texels, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXSetAlpha_TextureFX.sdsl` | G2 | New. The file of SetAlpha, UnPremultiply and Premultiply. Alpha From reads the same tile or a whole picture | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
@@ -1619,7 +1613,7 @@ These files were in the repository before this work. The project uses the packag
 | `VL.Addons.Stride/shaders/TextureFX/Filters/Kaleidoscope_Internal_TextureFX.sdsl` | Unbounded gather. Its own file is `CMiXKaleidoscope`: single machine beyond the pad. | n/a |
 | `VL.Addons.Stride/shaders/TextureFX/Filters/Transform_Internal_TextureFX.sdsl` | Unbounded gather. Its own file is `CMiXTransform`: single machine beyond the pad. | n/a |
 
-The folder `HappyLibs/` is gone. `Utils/` holds `SetAlpha_CMiX`. `Common/` holds the two old tile mixins and the CMiX bases and mixins of the Layers section.
+The folder `HappyLibs/` is gone. `Common/` holds the two old tile mixins and the CMiX bases and mixins of the Layers section.
 
 ## Verification
 
@@ -1628,10 +1622,9 @@ Verification runs in vvvv. Follow section 4 of `docs/tiled-rendering.md`.
 1. **Compilation.** vvvv gamma compiles every shader. Check the node browser and the shader error window. The project must reference VL.Addons.Stride 0.5.5 or newer.
 2. **Identity test.** Set `TileOffset = (0, 0)`, `TileSize = (1, 1)` and `CompositionResolution` to the output size. The output must be identical to the original shader. There are two exceptions:
    * HeightShadows: the jitter seed is now the texel index, so the noise pattern is different.
-   * Displace and Halftone: the sampler changed from Wrap to Clamp, so a band along the composition border is different.
 3. **Compliance test.** Render two instances with overlapping tiles. Align the tiles to multiples of 2^L. Crop the overlap from each and subtract. The difference must be zero for every changed shader when the pad is larger than the reach.
 4. **Pad test.** For each G3 and G5 shader, set the pad to 0. A seam must appear at the tile edge. Set the production pad. The seam must disappear.
-5. **Mip alignment test.** For `BlurPass1_CMiX`, `BlurPass2_CMiX`, `BlurPass3_CMiX`, `Edge_CMiX`, `HeightShadows_Pass1_CMiX`, and `CMiXBlur`, `CMiXEdge` and `CMiXConvolution` with a Mip above 0, `CMiXSharpen` with an Amount above 0, `CMiXNormalMap` with a Mip or a Shape above 0, `CMiXKuwahara` with a Mip above 0, `CMiXBlurGlow` with an Amount above 0, `CMiXDropShadow` with a Mip above 0, `CMiXEmboss` with a Mip above 0, `CMiXMetallica` with an Amount above 0, `CMiXRemoveGrain` with a Mip or an EdgeMip above 0, and `CMiXKuwaharaSquare` with a Mip above 0, repeat test 3 with tile origins that are not multiples of 2^L. A mismatch must appear. Align the tiles. The mismatch must disappear.
+5. **Mip alignment test.** For `BlurPass1_CMiX`, `BlurPass2_CMiX`, `BlurPass3_CMiX`, `HeightShadows_Pass1_CMiX`, and `CMiXBlur`, `CMiXEdge` and `CMiXConvolution` with a Mip above 0, `CMiXSharpen` with an Amount above 0, `CMiXNormalMap` with a Mip or a Shape above 0, `CMiXKuwahara` with a Mip above 0, `CMiXBlurGlow` with an Amount above 0, `CMiXDropShadow` with a Mip above 0, `CMiXEmboss` with a Mip above 0, `CMiXMetallica` with an Amount above 0, `CMiXRemoveGrain` with a Mip or an EdgeMip above 0, and `CMiXKuwaharaSquare` with a Mip above 0, repeat test 3 with tile origins that are not multiples of 2^L. A mismatch must appear. Align the tiles. The mismatch must disappear.
 
 `LinearSampler` and `Sampler0` declare no address mode. The shaders use the Stride default, which is expected to be Clamp. Verify this default once.
 
