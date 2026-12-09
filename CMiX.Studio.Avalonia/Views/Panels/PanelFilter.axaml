@@ -46,13 +46,12 @@
           <ui:ExpanderIndented
             Background="{DynamicResource SurfaceCardBrush}"
             Header="Transform"
-            IsExpanded="{Binding TransformIsExpanded}">
+            IsExpanded="{Binding TransformIsExpanded}"
+            IsVisible="{Binding $parent[Panels:PanelFilter].ShowsTransform}">
 
             <StackPanel Spacing="{DynamicResource SpacingMD}">
 
-              <Views:Transform2D
-                  DataContext="{Binding Transform2D}"
-                  IsVisible="{Binding $parent[Panels:PanelFilter].ShowsTransform}" />
+              <Views:Transform2D DataContext="{Binding Transform2D}" />
 
               <ui:ComboBoxCaptioned
                   Caption="Sample Mode"

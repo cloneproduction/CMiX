@@ -3,14 +3,24 @@
     ShowsTransform="False"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:Texture="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Texture"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-    <StackPanel>
+    <ui:StackPanelSections>
 
         <Texture:UVTransform />
 
-    </StackPanel>
-</Panels:PanelFilter>
+        <ui:ComboBoxCaptioned
+            Caption="Sample Mode"
+            ItemsSource="{x:Static Views:EnumValues.SampleMode}"
+            ResetCommand="{Binding SampleMode.ResetCommand}"
+            SelectedItem="{Binding SampleMode.Value}" />
+
+        <Views:SamplerState DataContext="{Binding SamplerState}" />
+
+    </ui:StackPanelSections>
+</Panels:PanelFilter>

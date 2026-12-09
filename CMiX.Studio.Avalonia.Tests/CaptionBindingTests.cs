@@ -69,6 +69,7 @@ namespace CMiX.Studio.Avalonia.Tests
             ("Texturing/Sources/Liquish.axaml", "Color C", NoLabelYet),
             ("Texturing/Sources/SequencePlayer.axaml", "Image Folder", NoLabelYet),
             ("Texturing/Sources/SequencePlayer.axaml", "FPS", NoLabelYet),
+            ("Texturing/Filters/TransformTexture.axaml", "Sample Mode", NoLabelYet),
             ("Modulation/Modulators/", null, NoLabelYet),
             ("Dialogs/", null, NotACoreValue),
             ("Modulation/PanelModulatable.axaml", null, NotACoreValue),

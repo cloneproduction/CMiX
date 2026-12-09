@@ -151,13 +151,16 @@ namespace CMiX.Studio.Avalonia.Tests
                 .ToList();
 
         [AvaloniaTheory]
-        [InlineData("TransformTexture", false)]
-        [InlineData("Blur", true)]
-        public void Show_AFilter_ShowsTheTransformOfPanelFilterOnlyWhenItHasNoOwnTransform(string filter, bool shows)
+        [InlineData("TransformTexture", false, 1)]
+        [InlineData("Blur", true, 0)]
+        public void Show_AFilter_ShowsTheTransformOfPanelFilterOnlyWhenItHasNoOwnTransform(string filter, bool shows, int samplersOnTheCard)
         {
             var view = ShowFilterView(filter, 2000);
 
-            Assert.Equal(shows, view.GetLogicalDescendants().OfType<Views.Transform2D>().Single().IsVisible);
+            var transform = view.GetLogicalDescendants().OfType<ExpanderIndented>().Single(expander => Equals(expander.Header, "Transform"));
+            Assert.Equal(shows, transform.IsVisible);
+            // A card with no Transform shows the sampler on the card itself.
+            Assert.Equal(samplersOnTheCard, view.GetLogicalDescendants().OfType<Views.SamplerState>().Count(sampler => sampler.FindLogicalAncestorOfType<ExpanderIndented>() != transform));
         }
 
         [AvaloniaTheory]
