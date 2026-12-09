@@ -21,6 +21,8 @@ namespace CMiX.Core.Modulation.Modifiers
         {
             ModifierModeSelector = modifierModeSelector;
             Bindables = new List<ModulatableValue<float>> { width, phase };
+            Width.Labeled(nameof(Width));
+            Phase.Labeled(nameof(Phase));
         }
 
         public ModulatableValue<float> Width => Bindables[0];

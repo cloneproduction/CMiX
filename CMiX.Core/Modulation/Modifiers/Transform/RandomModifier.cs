@@ -22,6 +22,9 @@ namespace CMiX.Core.Modulation.Modifiers
         {
             ModifierModeSelector = modifierModeSelector;
             Bindables = new List<ModulatableValue<float>> { seed, center, width };
+            Seed.Labeled(nameof(Seed));
+            Center.Labeled(nameof(Center));
+            Width.Labeled(nameof(Width));
         }
 
         public ModulatableValue<float> Seed => Bindables[0];

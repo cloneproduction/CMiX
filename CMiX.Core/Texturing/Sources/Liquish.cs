@@ -30,6 +30,7 @@ namespace CMiX.Core.Texturing.Sources
             ColorC = colorC;
 
             Modulators.Add(Time, Scale.X, Scale.Y);
+            Time.Labeled(nameof(Time));
         }
 
         public Integer2 Resolution { get; set; }

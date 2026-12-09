@@ -30,6 +30,10 @@ namespace CMiX.Core.Modulation.Modifiers
             ColorMode = colorMode;
 
             Bindables = new List<ModulatableValue<float>> { hue, saturation, value, alpha };
+            Hue.Labeled(nameof(Hue));
+            Saturation.Labeled(nameof(Saturation));
+            Value.Labeled(nameof(Value));
+            Alpha.Labeled(nameof(Alpha));
 
             // A mode switch updates the captions of the three channels.
             ColorMode.PropertyChanged += (s, e) =>

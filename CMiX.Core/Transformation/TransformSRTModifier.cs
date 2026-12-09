@@ -42,6 +42,16 @@ namespace CMiX.Core.Transformation
                 scaleX, scaleY, scaleZ, scaleUniform,
                 rotationX, rotationY, rotationZ
             };
+            TranslateX.Labeled("X");
+            TranslateY.Labeled("Y");
+            TranslateZ.Labeled("Z");
+            ScaleX.Labeled("X");
+            ScaleY.Labeled("Y");
+            ScaleZ.Labeled("Z");
+            ScaleUniform.Labeled("Uniform");
+            RotationX.Labeled("X");
+            RotationY.Labeled("Y");
+            RotationZ.Labeled("Z");
         }
 
         public ModifierModeSelector ModifierModeSelector { get; set; }

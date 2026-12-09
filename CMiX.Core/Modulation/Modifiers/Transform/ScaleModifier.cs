@@ -23,6 +23,10 @@ namespace CMiX.Core.Modulation.Modifiers
         {
             ModifierModeSelector = modifierModeSelector;
             Bindables = new List<ModulatableValue<float>> { bindableX, bindableY, bindableZ, bindableUniform };
+            X.Labeled(nameof(X));
+            Y.Labeled(nameof(Y));
+            Z.Labeled(nameof(Z));
+            Uniform.Labeled(nameof(Uniform));
         }
 
         public ModulatableValue<float> X => Bindables[0];

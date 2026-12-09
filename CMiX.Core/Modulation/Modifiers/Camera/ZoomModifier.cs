@@ -17,6 +17,8 @@ namespace CMiX.Core.Modulation.Modifiers
             : base(prefabService, modulators, controlRepository, Array.Empty<IModulatorBindable>())
         {
             Bindables = new List<ModulatableValue<float>> { bindableDistance, bindableFOV };
+            Distance.Labeled(nameof(Distance));
+            FOV.Labeled(nameof(FOV));
         }
 
         public ModulatableValue<float> Distance => Bindables[0];

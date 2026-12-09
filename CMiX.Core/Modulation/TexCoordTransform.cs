@@ -12,8 +12,8 @@ namespace CMiX.Core.Modulation
         {
             Location = new ModulatableVector2(locationX, locationY);
             Scale = new ModulatableVector2(scaleX, scaleY);
-            rotation.Label = "Rotation";
-            uniform.Label = "Uniform";
+            rotation.Labeled(nameof(Rotation));
+            uniform.Labeled(nameof(Uniform));
             Rotation = rotation;
             Uniform = uniform;
         }

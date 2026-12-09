@@ -17,6 +17,8 @@ namespace CMiX.Core.Modulation.Modifiers
             : base(prefabService, modulators, controlRepository, Array.Empty<IModulatorBindable>())
         {
             Bindables = new List<ModulatableValue<float>> { bindableYaw, bindablePitch };
+            Yaw.Labeled(nameof(Yaw));
+            Pitch.Labeled(nameof(Pitch));
         }
 
         public ModulatableValue<float> Yaw => Bindables[0];

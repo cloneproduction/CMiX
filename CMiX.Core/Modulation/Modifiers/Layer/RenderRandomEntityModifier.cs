@@ -20,6 +20,7 @@ namespace CMiX.Core.Modulation.Modifiers
         {
             EntityType = entityType;
             Bindables = new List<ModulatableValue<float>> { control };
+            Control.Labeled(nameof(Control));
         }
 
         public ModulatableValue<float> Control => Bindables[0];

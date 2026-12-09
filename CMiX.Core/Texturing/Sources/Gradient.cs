@@ -28,6 +28,7 @@ namespace CMiX.Core.Texturing.Sources
             Horizontal = horizontal;
 
             Modulators.Add(Gamma);
+            Gamma.Labeled(nameof(Gamma));
         }
 
         public Integer2 Resolution { get; set; }

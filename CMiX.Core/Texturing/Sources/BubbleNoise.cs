@@ -30,6 +30,9 @@ namespace CMiX.Core.Texturing.Sources
             BubbleColor = bubbleColor;
 
             Modulators.Add(Time, Frequency, Contrast);
+            Time.Labeled(nameof(Time));
+            Frequency.Labeled(nameof(Frequency));
+            Contrast.Labeled(nameof(Contrast));
         }
 
         public Integer2 Resolution { get; set; }

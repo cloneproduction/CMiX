@@ -34,6 +34,8 @@ namespace CMiX.Core.Texturing.Sources
             GradientType = gradientType;
 
             Modulators.Add(Time, RotationSpeed);
+            Time.Labeled(nameof(Time));
+            RotationSpeed.Labeled(nameof(RotationSpeed));
         }
 
         public Integer2 Resolution { get; set; }

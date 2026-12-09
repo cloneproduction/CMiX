@@ -16,8 +16,8 @@ namespace CMiX.Core.Texturing.Sources
         public PrefabManagerModel ModulatorManager { get; set; } = new();
         public Integer2Model Resolution { get; set; } = new(512, 512);
         public GenericValueModel<bool> UseCompositionResolution { get; set; } = new(false);
-        public ModulatableValueModel<float> Time { get; set; } = ModulatableValueModel<float>.Of("Time", 0.0f);
-        public ModulatableValueModel<float> RotationSpeed { get; set; } = ModulatableValueModel<float>.Of("Rotation Speed", 0.1f);
+        public ModulatableValueModel<float> Time { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> RotationSpeed { get; set; } = ModulatableValueModel<float>.Of(0.1f);
         public GenericValueModel<string> Color1 { get; set; } = new("#FFF4CD9F");
         public GenericValueModel<string> Color2 { get; set; } = new("#FF3162EE");
         public GenericValueModel<string> Color3 { get; set; } = new("#FFE882CC");
