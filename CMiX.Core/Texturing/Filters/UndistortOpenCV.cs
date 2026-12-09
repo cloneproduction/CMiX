@@ -37,7 +37,7 @@ namespace CMiX.Core.Texturing.Filters
                 radialCoefficients.X, radialCoefficients.Y, radialCoefficients.Z,
                 tangentialCoefficients.X, tangentialCoefficients.Y
             };
-            Integers = new() { new EnumPin<PixelCenter>(PixelCenter.Labeled(nameof(PixelCenter))) };
+            PixelCenter.Labeled(nameof(PixelCenter));
             FocalLength.Labeled(nameof(FocalLength));
             OpticalCenter.Labeled(nameof(OpticalCenter));
             RadialCoefficients.Labeled(nameof(RadialCoefficients));

@@ -32,7 +32,7 @@ namespace CMiX.Core.Texturing.Filters
             Levels = levels;
             Bindables = new List<ModulatableValue<float>> { strength, radius, shape, flipY, mip };
             BindableIntegers = new() { Levels };
-            Integers = new() { new EnumPin<Read>(Read.Labeled(nameof(Read))) };
+            Read.Labeled(nameof(Read));
             Strength.Labeled(nameof(Strength));
             Radius.Labeled(nameof(Radius));
             Shape.Labeled(nameof(Shape));

@@ -208,18 +208,11 @@ namespace CMiX.Core.Tests
 
         [Theory]
         [MemberData(nameof(FilterTypes))]
-        public void Integers_OfEveryFilter_HoldEveryEnumMember(Type type)
+        public void Labels_OfEveryEnumMember_AreTheNamesOfTheProperties(Type type)
         {
             var filter = Create(type);
-            var properties = DeclaredValues(type, t => t.IsEnum);
-
-            AssertHoldsEvery(filter, properties, filter.Integers.Select(o => (object)o.Source).ToList());
-            foreach (var property in properties)
-            {
-                var value = property.GetValue(filter);
-                var integer = filter.Integers.Single(o => ReferenceEquals(o.Source, value));
-                Assert.Equal(LabelOf(property.Name), integer.Label);
-            }
+            foreach (var property in DeclaredValues(type, t => t.IsEnum))
+                Assert.Equal(LabelOf(property.Name), ((dynamic)property.GetValue(filter)).Label);
         }
 
         [Theory]

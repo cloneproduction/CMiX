@@ -41,7 +41,7 @@ namespace CMiX.Core.Texturing.Filters
             Samples = samples;
             Bindables = new List<ModulatableValue<float>> { length, angle, zoom, spin, flow, flowNeutral, mip, spread, softness, center.X, center.Y };
             BindableIntegers = new() { Samples };
-            Integers = new() { new EnumPin<TextureSpace>(FlowSpace.Labeled(nameof(FlowSpace))) };
+            FlowSpace.Labeled(nameof(FlowSpace));
             RefuseLoops();
             Length.Labeled(nameof(Length));
             Angle.Labeled(nameof(Angle));

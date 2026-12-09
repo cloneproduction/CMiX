@@ -36,7 +36,7 @@ namespace CMiX.Core.Texturing.Filters
             Method = method;
             Ramp = ramp.Labeled(nameof(Ramp));
             Bindables = new List<ModulatableValue<float>> { radius, mip, gain, threshold, softness, invert, cycles, phase, desaturate };
-            Integers = new() { new EnumPin<EdgeMethod>(Method.Labeled(nameof(Method))) };
+            Method.Labeled(nameof(Method));
             Radius.Labeled(nameof(Radius));
             Mip.Labeled(nameof(Mip));
             Gain.Labeled(nameof(Gain));

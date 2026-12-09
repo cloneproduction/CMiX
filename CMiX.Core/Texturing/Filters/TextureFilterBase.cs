@@ -81,8 +81,7 @@ namespace CMiX.Core.Texturing.Filters
         // The whole numbers a modulator can move, in the order of the shader pins.
         public List<ModulatableValue<int>> BindableIntegers { get; set; } = new();
 
-        // The members that are not bindable, in the order of the shader pins: the enums, the colors and the switches. The engine patch reads them as lists.
-        public List<IIntegerPin> Integers { get; set; } = new();
+        // The colors and the switches, in the order of the shader pins. The engine patch reads each enum from its property: its type is the type of the shader pin.
         public List<GenericValue<string>> Colors { get; set; } = new();
         public List<GenericValue<bool>> Switches { get; set; } = new();
 

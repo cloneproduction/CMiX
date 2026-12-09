@@ -34,11 +34,8 @@ namespace CMiX.Core.Texturing.Filters
             Read = read;
             Bindables = new List<ModulatableValue<float>> { amount, radius, mip, reduce, softness };
             BindableIntegers = new() { Samples };
-            Integers = new()
-            {
-                new EnumPin<ReduceBy>(ReduceBy.Labeled(nameof(ReduceBy))),
-                new EnumPin<Read>(Read.Labeled(nameof(Read)))
-            };
+            ReduceBy.Labeled(nameof(ReduceBy));
+            Read.Labeled(nameof(Read));
             Amount.Labeled(nameof(Amount));
             Radius.Labeled(nameof(Radius));
             Samples.Labeled(nameof(Samples));

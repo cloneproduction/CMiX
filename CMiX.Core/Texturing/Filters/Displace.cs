@@ -36,12 +36,9 @@ namespace CMiX.Core.Texturing.Filters
             MapRead = mapRead;
             Mode = mode;
             Bindables = new List<ModulatableValue<float>> { neutral, amount, angle, step, chromatic };
-            Integers = new()
-            {
-                new EnumPin<TextureSpace>(MapSpace.Labeled(nameof(MapSpace))),
-                new EnumPin<Read>(MapRead.Labeled(nameof(MapRead))),
-                new EnumPin<DisplaceMode>(Mode.Labeled(nameof(Mode)))
-            };
+            MapSpace.Labeled(nameof(MapSpace));
+            MapRead.Labeled(nameof(MapRead));
+            Mode.Labeled(nameof(Mode));
             RefuseLoops();
             Neutral.Labeled(nameof(Neutral));
             Amount.Labeled(nameof(Amount));

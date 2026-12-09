@@ -33,7 +33,7 @@ namespace CMiX.Core.Texturing.Filters
             Read = read;
             Ramp = ramp.Labeled(nameof(Ramp));
             Bindables = new List<ModulatableValue<float>> { low, high, blur, cycles, phase, soften };
-            Integers = new() { new EnumPin<Read>(Read.Labeled(nameof(Read))) };
+            Read.Labeled(nameof(Read));
             Low.Labeled(nameof(Low));
             High.Labeled(nameof(High));
             Blur.Labeled(nameof(Blur));

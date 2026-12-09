@@ -34,7 +34,7 @@ namespace CMiX.Core.Texturing.Filters
             Iterations = iterations;
             Bindables = new List<ModulatableValue<float>> { effect, color, contrast, level, vignetteStart, vignetteAmount, vignetteDodge };
             BindableIntegers = new() { Iterations };
-            Integers = new() { new EnumPin<LomographKind>(Kind.Labeled(nameof(Kind))) };
+            Kind.Labeled(nameof(Kind));
             Effect.Labeled(nameof(Effect));
             Color.Labeled(nameof(Color));
             Contrast.Labeled(nameof(Contrast));

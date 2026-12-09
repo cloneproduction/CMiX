@@ -27,7 +27,7 @@ namespace CMiX.Core.Texturing.Filters
         {
             Mode = mode;
             Bindables = new List<ModulatableValue<float>> { numberOfTiles, dotSize, softness, brightness };
-            Integers = new() { new EnumPin<HalftoneMode>(Mode.Labeled(nameof(Mode))) };
+            Mode.Labeled(nameof(Mode));
             NumberOfTiles.Labeled(nameof(NumberOfTiles));
             DotSize.Labeled(nameof(DotSize));
             Softness.Labeled(nameof(Softness));

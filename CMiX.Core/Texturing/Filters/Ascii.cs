@@ -36,7 +36,7 @@ namespace CMiX.Core.Texturing.Filters
             Outside = outside;
             Bindables = new List<ModulatableValue<float>> { size, response, colorize, invert };
             BindableIntegers = new() { GlyphCount };
-            Integers = new() { new EnumPin<Read>(Read.Labeled(nameof(Read))) };
+            Read.Labeled(nameof(Read));
             Colors = new() { Outside.Labeled(nameof(Outside)) };
             RefuseLoops();
             GlyphCount.Labeled(nameof(GlyphCount));

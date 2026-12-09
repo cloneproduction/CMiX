@@ -34,7 +34,7 @@ namespace CMiX.Core.Texturing.Filters
                 frequency.X, frequency.Y, frequency.Z, frequency.W,
                 phase.X, phase.Y, phase.Z, phase.W
             };
-            Integers = new() { new EnumPin<WaveShaperCurve>(Curve.Labeled(nameof(Curve))) };
+            Curve.Labeled(nameof(Curve));
             Frequency.Labeled(nameof(Frequency));
             Phase.Labeled(nameof(Phase));
             Grayscale.Labeled(nameof(Grayscale));
