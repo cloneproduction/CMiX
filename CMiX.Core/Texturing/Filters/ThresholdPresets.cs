@@ -56,7 +56,6 @@ namespace CMiX.Core.Texturing.Filters
 
         private static BlendModel BlendOf(BlendMode mode) => new()
         {
-            IsEnabled = new GenericValueModel<bool>(true),
             BlendMode = new GenericValueModel<BlendMode>(mode),
         };
     }

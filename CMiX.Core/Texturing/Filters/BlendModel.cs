@@ -9,7 +9,6 @@ namespace CMiX.Core.Texturing.Filters
     public record BlendModel : IControlModel
     {
         public Guid ID { get; set; } = Guid.NewGuid();
-        public GenericValueModel<bool> IsEnabled { get; set; } = new(false);
         public GenericValueModel<BlendMode> BlendMode { get; set; } = new(Shaders.BlendMode.Normal);
         public GenericValueModel<float> Opacity { get; set; } = new(1.0f);
     }

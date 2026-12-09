@@ -9,17 +9,14 @@ namespace CMiX.Core.Texturing.Filters
 {
     public partial class Blend : ObservableObject, IControl, IBlendable
     {
-        public Blend(GenericValue<bool> isEnabled,
-                     GenericValue<BlendMode> blendMode,
+        public Blend(GenericValue<BlendMode> blendMode,
                      GenericValue<float> opacity)
         {
-            IsEnabled = isEnabled;
             BlendMode = blendMode;
             Opacity = opacity;
         }
 
         public Guid ID { get; set; } = Guid.NewGuid();
-        public GenericValue<bool> IsEnabled { get; set; }
         public GenericValue<BlendMode> BlendMode { get; set; }
         public GenericValue<float> Opacity { get; set; }
 
@@ -29,7 +26,6 @@ namespace CMiX.Core.Texturing.Filters
         public IControlModel ToModel() => new BlendModel
         {
             ID = ID,
-            IsEnabled = (GenericValueModel<bool>)IsEnabled.ToModel(),
             BlendMode = (GenericValueModel<BlendMode>)BlendMode.ToModel(),
             Opacity = (GenericValueModel<float>)Opacity.ToModel()
         };
@@ -38,7 +34,6 @@ namespace CMiX.Core.Texturing.Filters
         {
             var m = (BlendModel)model;
             ID = m.ID;
-            IsEnabled.FromModel(m.IsEnabled);
             BlendMode.FromModel(m.BlendMode);
             Opacity.FromModel(m.Opacity);
         }

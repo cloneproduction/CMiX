@@ -330,7 +330,6 @@ namespace CMiX.Core.Tests
             Assert.Equal(8f, flow.Step.Value.Value);
             Assert.Equal(0.5f, height.Amount.Value.Value);
             Assert.Equal(0.089f, warp.Amount.Value.Value);
-            Assert.True(hue.Blend.IsEnabled.Value);
             Assert.Equal(CMiX.Shaders.BlendMode.Hue, hue.Blend.BlendMode.Value);
         }
 
@@ -371,7 +370,6 @@ namespace CMiX.Core.Tests
         {
             var shadows = (ThresholdModel)ThresholdPresets.All().Single(p => p.Name == "Shadows").Model;
 
-            Assert.True(shadows.Blend.IsEnabled.Value);
             Assert.Equal(CMiX.Shaders.BlendMode.Multiply, shadows.Blend.BlendMode.Value);
         }
 
@@ -930,7 +928,6 @@ namespace CMiX.Core.Tests
             var glow = Assert.IsType<MotionModel>(presets[4].Model);
             Assert.Equal(32, glow.Samples.Value.Value);
             Assert.Equal(0.35f, glow.Zoom.Value.Value);
-            Assert.True(glow.Blend.IsEnabled.Value);
             Assert.Equal(CMiX.Shaders.BlendMode.Add, glow.Blend.BlendMode.Value);
         }
 
@@ -976,7 +973,6 @@ namespace CMiX.Core.Tests
             Assert.Equal(4f, highPass.Row1.Y.Value.Value);
             Assert.Equal(-0.5f, highPass.Row0.X.Value.Value);
             Assert.Equal(0.5f, highPass.Bias.Value.Value);
-            Assert.True(highPass.Blend.IsEnabled.Value);
             Assert.Equal(CMiX.Shaders.BlendMode.Overlay, highPass.Blend.BlendMode.Value);
 
             var emboss = Assert.IsType<ConvolutionModel>(presets[3].Model);

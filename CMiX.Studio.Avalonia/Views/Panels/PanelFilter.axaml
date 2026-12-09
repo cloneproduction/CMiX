@@ -20,16 +20,8 @@
             Header="Blend"
             IsExpanded="{Binding BlendIsExpanded}">
 
-            <ui:ExpanderIndented.Toggles>
-              <ui:ToggleButtonCMiX
-                  IsChecked="{Binding !Blend.IsEnabled.Value}"
-                  ResetCommand="{Binding Blend.IsEnabled.ResetCommand}"
-                  Theme="{DynamicResource ToggleButtonVisibility}" />
-            </ui:ExpanderIndented.Toggles>
 
-              <StackPanel
-                  IsEnabled="{Binding Blend.IsEnabled.Value}"
-                  Spacing="{DynamicResource SpacingMD}">
+              <StackPanel Spacing="{DynamicResource SpacingMD}">
 
                 <ui:SliderCMiX
                     ui:PositionedControl.Position="All"
