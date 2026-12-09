@@ -1,5 +1,5 @@
 ﻿[Category("Filter.ColorManipulation")]
-[Summary("Reads one value of the texture on Input 2, joins it with the alpha of the input, and can premultiply or un-premultiply the color")]
+[Summary("Reads one value of the texture on Input 2, or of the input when Input 2 is empty, joins it with the alpha of the input, and can premultiply or un-premultiply the color")]
 shader CMiXSetAlpha_TextureFX : CMiXFilterBase, CMiXValueRead
 {
     // The texture the alpha is read from. The node shows it as Input 2.
@@ -44,8 +44,8 @@ shader CMiXSetAlpha_TextureFX : CMiXFilterBase, CMiXValueRead
 
     float4 Core(float2 cuv, float4 src)
     {
-        // With no texture, the new alpha is the alpha of the input.
-        float s = src.a;
+        // With no texture, the new alpha is read from the input.
+        float s = ReadValue(src, Read);
         if (IsConnected(Texture1))
             s = ReadValue(SampleInSpace(Texture1, AlphaFromSpace, cuv, 0), Read);
 
