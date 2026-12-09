@@ -14,8 +14,8 @@ namespace CMiX.Core.Texturing.Filters
     {
         public PrefabManagerModel HatchSelector { get; set; } = new();
         public GenericValueModel<string> Color { get; set; } = new("#FFBCBCBC");
-        public ModulatableValueModel<float> Brightness { get; set; } = ModulatableValueModel<float>.Of("Brightness", 2.5f);
-        public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of("Size", 8.0f);
-        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of("Amount", 1.0f);
+        public ModulatableValueModel<float> Brightness { get; set; } = ModulatableValueModel<float>.Of(2.5f);
+        public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(8.0f);
+        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
     }
 }

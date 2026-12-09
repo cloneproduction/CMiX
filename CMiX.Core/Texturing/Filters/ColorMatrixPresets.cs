@@ -92,6 +92,6 @@ namespace CMiX.Core.Texturing.Filters
 
         private static GenericValueModel<ColorSpace> SpaceOf(ColorSpace value) => new(value);
 
-        private static ModulatableValueModel<float> NoClip() => ModulatableValueModel<float>.Of("Clip", 0f);
+        private static ModulatableValueModel<float> NoClip() => ModulatableValueModel<float>.Of(0f);
     }
 }

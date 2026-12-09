@@ -16,12 +16,12 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("UnsharpMask", new SharpenModel()),
             Preset.Named("Sharpen", new SharpenModel
             {
-                Amount = Of("Amount", 6f), Combine = new GenericValueModel<SharpenCombine>(SharpenCombine.Multiply),
-                Levels = ModulatableValueModel<int>.Of("Levels", 1), Shape = Of("Shape", 0f),
+                Amount = Of(6f), Combine = new GenericValueModel<SharpenCombine>(SharpenCombine.Multiply),
+                Levels = ModulatableValueModel<int>.Of(1), Shape = Of(0f),
             }),
         };
 
-        private static ModulatableValueModel<float> Of(string label, float value) =>
-            ModulatableValueModel<float>.Of(label, value);
+        private static ModulatableValueModel<float> Of(float value) =>
+            ModulatableValueModel<float>.Of(value);
     }
 }

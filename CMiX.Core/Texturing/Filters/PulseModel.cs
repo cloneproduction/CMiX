@@ -12,9 +12,9 @@ namespace CMiX.Core.Texturing.Filters
 {
     public record PulseModel : TextureFilterModel
     {
-        public ModulatableValueModel<float> Center { get; set; } = ModulatableValueModel<float>.Of("Center", 1.0f);
-        public ModulatableValueModel<float> SlopeWidth { get; set; } = ModulatableValueModel<float>.Of("Slope Width", 1.0f);
-        public ModulatableValueModel<float> CenterWidth { get; set; } = ModulatableValueModel<float>.Of("Center Width", 1.0f);
+        public ModulatableValueModel<float> Center { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> SlopeWidth { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> CenterWidth { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public GenericValueModel<bool> Invert { get; set; } = new(false);
         public GenericValueModel<PulseChannel> Channel { get; set; } = new(PulseChannel.Red);
     }

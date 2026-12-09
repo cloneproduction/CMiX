@@ -14,8 +14,8 @@ namespace CMiX.Core.Texturing.Filters
     {
         public PrefabManagerModel BackgroundSelector { get; set; } = new();
         public GenericValueModel<TextureSpace> BackgroundSpace { get; set; } = new(TextureSpace.Tile);
-        public ModulatableValueModel<float> Threshold { get; set; } = ModulatableValueModel<float>.Of("Threshold", 0.05f);
-        public ModulatableValueModel<float> Softness { get; set; } = ModulatableValueModel<float>.Of("Softness", 0.05f);
-        public ModulatableValueModel<float> Invert { get; set; } = ModulatableValueModel<float>.Of("Invert", 0.0f);
+        public ModulatableValueModel<float> Threshold { get; set; } = ModulatableValueModel<float>.Of(0.05f);
+        public ModulatableValueModel<float> Softness { get; set; } = ModulatableValueModel<float>.Of(0.05f);
+        public ModulatableValueModel<float> Invert { get; set; } = ModulatableValueModel<float>.Of(0.0f);
     }
 }

@@ -30,6 +30,12 @@ namespace CMiX.Core.Texturing.Filters
             Samples = samples;
             Bindables = new List<ModulatableValue<float>> { amount, radius, edgeBoost, colorBoost, shadeGamma };
             BindableIntegers = new() { Samples };
+            Amount.Labeled(nameof(Amount));
+            Radius.Labeled(nameof(Radius));
+            Samples.Labeled(nameof(Samples));
+            EdgeBoost.Labeled(nameof(EdgeBoost));
+            ColorBoost.Labeled(nameof(ColorBoost));
+            ShadeGamma.Labeled(nameof(ShadeGamma));
         }
 
         public ModulatableValue<float> Amount => Bindables[0];

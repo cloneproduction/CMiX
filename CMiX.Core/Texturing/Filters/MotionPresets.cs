@@ -16,25 +16,25 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("BlurDirectional", new MotionModel()),
             Preset.Named("BlurRadialPass", new MotionModel
             {
-                Length = Of("Length", 0f), Zoom = Of("Zoom", -0.69f), Spread = Of("Spread", 0.71875f),
+                Length = Of(0f), Zoom = Of(-0.69f), Spread = Of(0.71875f),
             }),
             Preset.Named("BlurFlow", new MotionModel
             {
-                Length = Of("Length", 0f), Flow = Of("Flow", 0.5f), Spread = Of("Spread", 0.96875f),
+                Length = Of(0f), Flow = Of(0.5f), Spread = Of(0.96875f),
             }),
             Preset.Named("Blur_Radial_3D", new MotionModel
             {
-                Length = Of("Length", 0f), Spread = Of("Spread", 0.015625f), Samples = ModulatableValueModel<int>.Of("Samples", 32),
+                Length = Of(0f), Spread = Of(0.015625f), Samples = ModulatableValueModel<int>.Of(32),
             }),
             Preset.Named("Glow_Radial", new MotionModel
             {
-                Length = Of("Length", 0f), Center = ModulatableVector2Model.Of(0.8889f, -0.5f), Zoom = Of("Zoom", 0.35f),
-                Spread = Of("Spread", 0f), Samples = ModulatableValueModel<int>.Of("Samples", 32), Blend = BlendOf(BlendMode.Add),
+                Length = Of(0f), Center = ModulatableVector2Model.Of(0.8889f, -0.5f), Zoom = Of(0.35f),
+                Spread = Of(0f), Samples = ModulatableValueModel<int>.Of(32), Blend = BlendOf(BlendMode.Add),
             }),
         };
 
-        private static ModulatableValueModel<float> Of(string label, float value) =>
-            ModulatableValueModel<float>.Of(label, value);
+        private static ModulatableValueModel<float> Of(float value) =>
+            ModulatableValueModel<float>.Of(value);
 
         private static BlendModel BlendOf(BlendMode mode) => new()
         {

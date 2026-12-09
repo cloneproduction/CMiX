@@ -39,6 +39,14 @@ namespace CMiX.Core.Texturing.Filters
             Brightness = brightness;
             Bindables = new List<ModulatableValue<float>> { amount, emboss, shape, mip };
             Colors = new() { ColorA.Labeled(nameof(ColorA)), ColorB.Labeled(nameof(ColorB)) };
+            Amount.Labeled(nameof(Amount));
+            Angle.Labeled(nameof(Angle));
+            BumpAmount.Labeled(nameof(BumpAmount));
+            BumpGamma.Labeled(nameof(BumpGamma));
+            Brightness.Labeled(nameof(Brightness));
+            Emboss.Labeled(nameof(Emboss));
+            Shape.Labeled(nameof(Shape));
+            Mip.Labeled(nameof(Mip));
         }
 
         public ModulatableValue<float> Amount => Bindables[0];

@@ -12,11 +12,11 @@ namespace CMiX.Core.Texturing.Filters
 {
     public record CRTModel : TextureFilterModel
     {
-        public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of("Size", 21.6f);
-        public ModulatableValueModel<float> PixelSharpness { get; set; } = ModulatableValueModel<float>.Of("Pixel Sharpness", 3.0f);
-        public ModulatableValueModel<float> LineSharpness { get; set; } = ModulatableValueModel<float>.Of("Line Sharpness", 8.0f);
-        public ModulatableValueModel<float> MaskDark { get; set; } = ModulatableValueModel<float>.Of("Mask Dark", 0.5f);
-        public ModulatableValueModel<float> MaskLight { get; set; } = ModulatableValueModel<float>.Of("Mask Light", 1.5f);
+        public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(21.6f);
+        public ModulatableValueModel<float> PixelSharpness { get; set; } = ModulatableValueModel<float>.Of(3.0f);
+        public ModulatableValueModel<float> LineSharpness { get; set; } = ModulatableValueModel<float>.Of(8.0f);
+        public ModulatableValueModel<float> MaskDark { get; set; } = ModulatableValueModel<float>.Of(0.5f);
+        public ModulatableValueModel<float> MaskLight { get; set; } = ModulatableValueModel<float>.Of(1.5f);
         public ModulatableVector2Model Warp { get; set; } = ModulatableVector2Model.Of(0.1f, 0.1f);
     }
 }

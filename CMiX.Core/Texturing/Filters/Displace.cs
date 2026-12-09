@@ -43,6 +43,11 @@ namespace CMiX.Core.Texturing.Filters
                 new EnumPin<DisplaceMode>(Mode.Labeled(nameof(Mode)))
             };
             RefuseLoops();
+            Neutral.Labeled(nameof(Neutral));
+            Amount.Labeled(nameof(Amount));
+            Angle.Labeled(nameof(Angle));
+            Step.Labeled(nameof(Step));
+            Chromatic.Labeled(nameof(Chromatic));
         }
 
         public PrefabManager TextureSelector { get; set; }

@@ -12,9 +12,9 @@ namespace CMiX.Core.Texturing.Filters
 {
     public record AnaglyphModel : TextureFilterModel
     {
-        public ModulatableValueModel<float> Shift { get; set; } = ModulatableValueModel<float>.Of("Shift", 0.00694f);
-        public ModulatableValueModel<float> Neutral { get; set; } = ModulatableValueModel<float>.Of("Neutral", 0.1f);
+        public ModulatableValueModel<float> Shift { get; set; } = ModulatableValueModel<float>.Of(0.00694f);
+        public ModulatableValueModel<float> Neutral { get; set; } = ModulatableValueModel<float>.Of(0.1f);
         public GenericValueModel<Read> DepthRead { get; set; } = new(Read.Red);
-        public ModulatableValueModel<float> Mip { get; set; } = ModulatableValueModel<float>.Of("Mip", 2.09f);
+        public ModulatableValueModel<float> Mip { get; set; } = ModulatableValueModel<float>.Of(2.09f);
     }
 }

@@ -30,6 +30,12 @@ namespace CMiX.Core.Texturing.Filters
             Center = center;
             Phase = phase;
             Bindables = new List<ModulatableValue<float>> { amount, scale, strands, periodicity, center.X, center.Y, phase.X, phase.Y };
+            Center.Labeled(nameof(Center));
+            Amount.Labeled(nameof(Amount));
+            Scale.Labeled(nameof(Scale));
+            Strands.Labeled(nameof(Strands));
+            Periodicity.Labeled(nameof(Periodicity));
+            Phase.Labeled(nameof(Phase));
         }
 
         public ModulatableVector2 Center { get; }

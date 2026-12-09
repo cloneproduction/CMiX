@@ -16,12 +16,12 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("NormalMap", new NormalMapModel()),
             Preset.Named("NormalGlow", new NormalMapModel
             {
-                Read = new GenericValueModel<Read>(Shaders.Read.Max), Strength = Of("Strength", 1f), Mip = Of("Mip", 1f),
-                Shape = Of("Shape", 1f), Levels = ModulatableValueModel<int>.Of("Levels", 7), FlipY = Of("Flip Y", 0f),
+                Read = new GenericValueModel<Read>(Shaders.Read.Max), Strength = Of(1f), Mip = Of(1f),
+                Shape = Of(1f), Levels = ModulatableValueModel<int>.Of(7), FlipY = Of(0f),
             }),
         };
 
-        private static ModulatableValueModel<float> Of(string label, float value) =>
-            ModulatableValueModel<float>.Of(label, value);
+        private static ModulatableValueModel<float> Of(float value) =>
+            ModulatableValueModel<float>.Of(value);
     }
 }

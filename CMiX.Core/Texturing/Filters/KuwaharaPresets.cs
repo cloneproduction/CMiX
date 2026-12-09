@@ -16,16 +16,16 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("Kuwahara", new KuwaharaModel()),
             Preset.Named("Papari", new KuwaharaModel
             {
-                Radius = Of("Radius", 16f), Samples = ModulatableValueModel<int>.Of("Samples", 32), Mip = Of("Mip", 1f),
+                Radius = Of(16f), Samples = ModulatableValueModel<int>.Of(32), Mip = Of(1f),
             }),
             Preset.Named("Polynomial Weighting", new KuwaharaModel
             {
-                Weight = WeightOf(Shaders.KuwaharaWeight.Polynomial), Radius = Of("Radius", 16f), Samples = ModulatableValueModel<int>.Of("Samples", 32), Mip = Of("Mip", 1f),
+                Weight = WeightOf(Shaders.KuwaharaWeight.Polynomial), Radius = Of(16f), Samples = ModulatableValueModel<int>.Of(32), Mip = Of(1f),
             }),
         };
 
-        private static ModulatableValueModel<float> Of(string label, float value) =>
-            ModulatableValueModel<float>.Of(label, value);
+        private static ModulatableValueModel<float> Of(float value) =>
+            ModulatableValueModel<float>.Of(value);
 
         private static GenericValueModel<KuwaharaWeight> WeightOf(KuwaharaWeight value) => new(value);
     }

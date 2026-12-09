@@ -17,7 +17,7 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("HighPass", new ConvolutionModel
             {
                 Row0 = Row(-0.5f, -0.5f, -0.5f), Row1 = Row(-0.5f, 4f, -0.5f), Row2 = Row(-0.5f, -0.5f, -0.5f),
-                Bias = Of("Bias", 0.5f), Blend = BlendOf(BlendMode.Overlay),
+                Bias = Of(0.5f), Blend = BlendOf(BlendMode.Overlay),
             }),
             Preset.Named("Sharpen3x3", new ConvolutionModel
             {
@@ -25,14 +25,14 @@ namespace CMiX.Core.Texturing.Filters
             }),
             Preset.Named("Emboss", new ConvolutionModel
             {
-                Row0 = Row(-2f, -1f, 0f), Row1 = Row(-1f, 0f, 1f), Row2 = Row(0f, 1f, 2f), Bias = Of("Bias", 0.5f),
+                Row0 = Row(-2f, -1f, 0f), Row1 = Row(-1f, 0f, 1f), Row2 = Row(0f, 1f, 2f), Bias = Of(0.5f),
             }),
         };
 
         private static ModulatableVector3Model Row(float x, float y, float z) => ModulatableVector3Model.Of(x, y, z);
 
-        private static ModulatableValueModel<float> Of(string label, float value) =>
-            ModulatableValueModel<float>.Of(label, value);
+        private static ModulatableValueModel<float> Of(float value) =>
+            ModulatableValueModel<float>.Of(value);
 
         private static BlendModel BlendOf(BlendMode mode) => new()
         {

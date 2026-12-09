@@ -17,38 +17,38 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("Threshold", new ThresholdModel()),
             Preset.Named("Pulse", new ThresholdModel
             {
-                Read = ReadOf(Shaders.Read.Red), Low = Of("Low", 0.5f), High = Of("High", 1.5f), Softness = Of("Softness", 1f),
+                Read = ReadOf(Shaders.Read.Red), Low = Of(0.5f), High = Of(1.5f), Softness = Of(1f),
             }),
             Preset.Named("Pulse Amber", new ThresholdModel
             {
-                Low = Of("Low", 0.4f), High = Of("High", 0.6f),
+                Low = Of(0.4f), High = Of(0.6f),
                 Ramp = RampOf(new RampStop(0f, "#FF101830"), new RampStop(1f, "#FFFFB000")),
             }),
             Preset.Named("Shadows", new ThresholdModel
             {
-                Low = Of("Low", -1f), High = Of("High", 0.33f), Softness = Of("Softness", 0.15f), Blend = BlendOf(BlendMode.Multiply),
+                Low = Of(-1f), High = Of(0.33f), Softness = Of(0.15f), Blend = BlendOf(BlendMode.Multiply),
             }),
             Preset.Named("Midtones", new ThresholdModel
             {
-                Low = Of("Low", 0.33f), High = Of("High", 0.66f), Softness = Of("Softness", 0.15f), Blend = BlendOf(BlendMode.Multiply),
+                Low = Of(0.33f), High = Of(0.66f), Softness = Of(0.15f), Blend = BlendOf(BlendMode.Multiply),
             }),
             Preset.Named("Highlights", new ThresholdModel
             {
-                Low = Of("Low", 0.66f), High = Of("High", 2f), Softness = Of("Softness", 0.15f), Blend = BlendOf(BlendMode.Multiply),
+                Low = Of(0.66f), High = Of(2f), Softness = Of(0.15f), Blend = BlendOf(BlendMode.Multiply),
             }),
             Preset.Named("Keying Luma", new ThresholdModel
             {
-                Low = Of("Low", 0.42f), High = Of("High", 2f), Softness = Of("Softness", 0.16f),
+                Low = Of(0.42f), High = Of(2f), Softness = Of(0.16f),
             }),
             Preset.Named("Keying Channel", new ThresholdModel
             {
-                Read = ReadOf(Shaders.Read.Alpha), Low = Of("Low", 0.4f), High = Of("High", 2f), Softness = Of("Softness", 0.2f),
+                Read = ReadOf(Shaders.Read.Alpha), Low = Of(0.4f), High = Of(2f), Softness = Of(0.2f),
                 Ramp = RampOf(new RampStop(0f, "#00FFFFFF"), new RampStop(1f, "#FFFFFFFF")),
             }),
         };
 
-        private static ModulatableValueModel<float> Of(string label, float value) =>
-            ModulatableValueModel<float>.Of(label, value);
+        private static ModulatableValueModel<float> Of(float value) =>
+            ModulatableValueModel<float>.Of(value);
 
         private static GenericValueModel<Read> ReadOf(Read value) => new(value);
 

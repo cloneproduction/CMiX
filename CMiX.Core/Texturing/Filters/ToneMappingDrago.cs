@@ -30,6 +30,14 @@ namespace CMiX.Core.Texturing.Filters
             : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
         {
             Bindables = new List<ModulatableValue<float>> { exposure, keyValue, averageLuminance, whiteLevel, bias, saturation, maxValue, amount };
+            Exposure.Labeled(nameof(Exposure));
+            KeyValue.Labeled(nameof(KeyValue));
+            AverageLuminance.Labeled(nameof(AverageLuminance));
+            WhiteLevel.Labeled(nameof(WhiteLevel));
+            Bias.Labeled(nameof(Bias));
+            Saturation.Labeled(nameof(Saturation));
+            MaxValue.Labeled(nameof(MaxValue));
+            Amount.Labeled(nameof(Amount));
         }
 
         public ModulatableValue<float> Exposure => Bindables[0];

@@ -12,8 +12,8 @@ namespace CMiX.Core.Texturing.Filters
 {
     public record ScanlineModel : TextureFilterModel
     {
-        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of("Amount", 1.0f);
-        public ModulatableValueModel<float> Brightness { get; set; } = ModulatableValueModel<float>.Of("Brightness", 1.0f);
+        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> Brightness { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public ModulatableVector2Model Frequency { get; set; } = ModulatableVector2Model.Of(8.95f, 15.9f);
         public ModulatableVector2Model RedShift { get; set; } = ModulatableVector2Model.Of(-0.25f, -0.25f);
         public ModulatableVector2Model GreenShift { get; set; } = ModulatableVector2Model.Of(-0.25f, -0.25f);

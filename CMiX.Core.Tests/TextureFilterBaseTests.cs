@@ -240,6 +240,47 @@ namespace CMiX.Core.Tests
             }
         }
 
+        private static readonly Type[] VectorTypes =
+            { typeof(ModulatableVector2), typeof(ModulatableVector3), typeof(ModulatableVector4), typeof(ModulatableInteger3) };
+
+        private static bool IsPart(PropertyInfo property) =>
+            property.PropertyType == typeof(ModulatableValue<float>) || property.PropertyType == typeof(ModulatableValue<int>);
+
+        // Every value a filter declares, with the label of its shader pin. A vector gives one label per part.
+        private static List<KeyValuePair<object, string>> ExpectedLabels(TextureFilterBase filter)
+        {
+            var expected = new List<KeyValuePair<object, string>>();
+            foreach (var property in filter.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+            {
+                if (IsPart(property))
+                    expected.Add(new(property.GetValue(filter), LabelOf(property.Name)));
+                if (VectorTypes.Contains(property.PropertyType))
+                {
+                    var vector = property.GetValue(filter);
+                    foreach (var part in property.PropertyType.GetProperties().Where(IsPart))
+                        expected.Add(new(part.GetValue(vector), LabelOf(property.Name) + " " + part.Name));
+                }
+            }
+            return expected;
+        }
+
+        [Theory]
+        [MemberData(nameof(FilterTypes))]
+        public void Bindables_OfEveryFilter_CarryTheShaderPinNames(Type type)
+        {
+            var filter = Create(type);
+            var expected = ExpectedLabels(filter);
+            var listed = filter.Bindables.Select(v => (object)v).Concat(filter.BindableIntegers).ToList();
+
+            foreach (var item in listed)
+            {
+                var label = item is ModulatableValue<float> value ? value.Label : ((ModulatableValue<int>)item).Label;
+                var match = expected.Where(e => ReferenceEquals(e.Key, item)).ToList();
+                Assert.True(match.Count == 1, $"{type.Name}: the value labeled '{label}' is not held by one property.");
+                Assert.Equal(match[0].Value, label);
+            }
+        }
+
         [Theory]
         [MemberData(nameof(FilterTypes))]
         public void BindableIntegers_OfEveryFilter_AreInTheModulatorHost(Type type)

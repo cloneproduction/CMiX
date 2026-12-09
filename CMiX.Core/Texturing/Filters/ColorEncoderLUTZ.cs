@@ -26,6 +26,7 @@ namespace CMiX.Core.Texturing.Filters
             LutSelector = lutSelector;
             Bindables = new List<ModulatableValue<float>> { size };
             RefuseLoops();
+            Size.Labeled(nameof(Size));
         }
 
         // The lookup table, Input 2 of the node.

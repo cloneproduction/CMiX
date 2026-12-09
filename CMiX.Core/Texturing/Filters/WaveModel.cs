@@ -15,13 +15,13 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableVector2Model Amplitude { get; set; } = ModulatableVector2Model.Of(0.178f, 0.0f);
         public ModulatableVector2Model Frequency { get; set; } = ModulatableVector2Model.Of(0.788f, 0.0f);
         public ModulatableVector2Model Phase { get; set; } = ModulatableVector2Model.Of(-0.315f, 0.0f);
-        public ModulatableValueModel<float> Angle { get; set; } = ModulatableValueModel<float>.Of("Angle", -0.25f);
-        public ModulatableValueModel<float> Direction { get; set; } = ModulatableValueModel<float>.Of("Direction", 0.0f);
-        public ModulatableValueModel<float> Sharpness { get; set; } = ModulatableValueModel<float>.Of("Sharpness", 0.0f);
-        public ModulatableValueModel<float> Skew { get; set; } = ModulatableValueModel<float>.Of("Skew", 0.0f);
-        public ModulatableValueModel<int> Octaves { get; set; } = ModulatableValueModel<int>.Of("Octaves", 1);
-        public ModulatableValueModel<float> OctaveScale { get; set; } = ModulatableValueModel<float>.Of("Octave Scale", 0.5f);
-        public ModulatableValueModel<float> Noise { get; set; } = ModulatableValueModel<float>.Of("Noise", 0.0f);
-        public ModulatableValueModel<float> NoiseScale { get; set; } = ModulatableValueModel<float>.Of("Noise Scale", 4.0f);
+        public ModulatableValueModel<float> Angle { get; set; } = ModulatableValueModel<float>.Of(-0.25f);
+        public ModulatableValueModel<float> Direction { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> Sharpness { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> Skew { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<int> Octaves { get; set; } = ModulatableValueModel<int>.Of(1);
+        public ModulatableValueModel<float> OctaveScale { get; set; } = ModulatableValueModel<float>.Of(0.5f);
+        public ModulatableValueModel<float> Noise { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> NoiseScale { get; set; } = ModulatableValueModel<float>.Of(4.0f);
     }
 }

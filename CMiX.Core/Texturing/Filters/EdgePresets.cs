@@ -15,23 +15,23 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("Edge Sobel", new EdgeModel()),
             Preset.Named("Motor Saw", new EdgeModel
             {
-                Method = new(EdgeMethod.MotorSaw), Gain = Of("Gain", 4f), Threshold = Of("Threshold", 0.5f),
+                Method = new(EdgeMethod.MotorSaw), Gain = Of(4f), Threshold = Of(0.5f),
             }),
             Preset.Named("Aie Kick", new EdgeModel
             {
-                Method = new(EdgeMethod.AieKick), Gain = Of("Gain", 4f), Threshold = Of("Threshold", 0.5f),
+                Method = new(EdgeMethod.AieKick), Gain = Of(4f), Threshold = Of(0.5f),
             }),
             Preset.Named("Edge Charcoal", new EdgeModel
             {
-                Method = new(EdgeMethod.CharcoalTinted), Gain = Of("Gain", 4f), Threshold = Of("Threshold", 0.5f),
+                Method = new(EdgeMethod.CharcoalTinted), Gain = Of(4f), Threshold = Of(0.5f),
             }),
             Preset.Named("Charcoal", new EdgeModel
             {
-                Method = new(EdgeMethod.Charcoal), Gain = Of("Gain", 1f), Threshold = Of("Threshold", 0.2f),
+                Method = new(EdgeMethod.Charcoal), Gain = Of(1f), Threshold = Of(0.2f),
             }),
         };
 
-        private static ModulatableValueModel<float> Of(string label, float value) =>
-            ModulatableValueModel<float>.Of(label, value);
+        private static ModulatableValueModel<float> Of(float value) =>
+            ModulatableValueModel<float>.Of(value);
     }
 }

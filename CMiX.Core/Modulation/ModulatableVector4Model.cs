@@ -6,17 +6,17 @@ namespace CMiX.Core.Modulation
     public record ModulatableVector4Model : IControlModel
     {
         public Guid ID { get; init; } = Guid.NewGuid();
-        public ModulatableValueModel<float> X { get; init; } = ModulatableValueModel<float>.Of("X", 0f);
-        public ModulatableValueModel<float> Y { get; init; } = ModulatableValueModel<float>.Of("Y", 0f);
-        public ModulatableValueModel<float> Z { get; init; } = ModulatableValueModel<float>.Of("Z", 0f);
-        public ModulatableValueModel<float> W { get; init; } = ModulatableValueModel<float>.Of("W", 0f);
+        public ModulatableValueModel<float> X { get; init; } = ModulatableValueModel<float>.Of(0f);
+        public ModulatableValueModel<float> Y { get; init; } = ModulatableValueModel<float>.Of(0f);
+        public ModulatableValueModel<float> Z { get; init; } = ModulatableValueModel<float>.Of(0f);
+        public ModulatableValueModel<float> W { get; init; } = ModulatableValueModel<float>.Of(0f);
 
         public static ModulatableVector4Model Of(float x, float y, float z, float w) => new()
         {
-            X = ModulatableValueModel<float>.Of("X", x),
-            Y = ModulatableValueModel<float>.Of("Y", y),
-            Z = ModulatableValueModel<float>.Of("Z", z),
-            W = ModulatableValueModel<float>.Of("W", w)
+            X = ModulatableValueModel<float>.Of(x),
+            Y = ModulatableValueModel<float>.Of(y),
+            Z = ModulatableValueModel<float>.Of(z),
+            W = ModulatableValueModel<float>.Of(w)
         };
     }
 }

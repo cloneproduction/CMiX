@@ -41,6 +41,9 @@ namespace CMiX.Core.Texturing.Filters
                 new EnumPin<AlphaBlend>(AlphaBlend.Labeled(nameof(AlphaBlend)))
             };
             RefuseLoops();
+            Invert.Labeled(nameof(Invert));
+            Opacity.Labeled(nameof(Opacity));
+            Premultiply.Labeled(nameof(Premultiply));
         }
 
         // The texture the alpha is read from, Input 2 of the node.

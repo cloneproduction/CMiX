@@ -13,11 +13,11 @@ namespace CMiX.Core.Texturing.Filters
     public record KeyingModel : TextureFilterModel
     {
         public GenericValueModel<string> KeyColor { get; set; } = new("#FF40D169");
-        public ModulatableValueModel<float> LumaWeight { get; set; } = ModulatableValueModel<float>.Of("Luma Weight", 0.0f);
-        public ModulatableValueModel<float> Low { get; set; } = ModulatableValueModel<float>.Of("Low", 0.0f);
-        public ModulatableValueModel<float> High { get; set; } = ModulatableValueModel<float>.Of("High", 0.003f);
-        public ModulatableValueModel<float> Softness { get; set; } = ModulatableValueModel<float>.Of("Softness", 0.057f);
-        public ModulatableValueModel<float> Invert { get; set; } = ModulatableValueModel<float>.Of("Invert", 0.0f);
-        public ModulatableValueModel<float> Despill { get; set; } = ModulatableValueModel<float>.Of("Despill", 0.0f);
+        public ModulatableValueModel<float> LumaWeight { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> Low { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> High { get; set; } = ModulatableValueModel<float>.Of(0.003f);
+        public ModulatableValueModel<float> Softness { get; set; } = ModulatableValueModel<float>.Of(0.057f);
+        public ModulatableValueModel<float> Invert { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> Despill { get; set; } = ModulatableValueModel<float>.Of(0.0f);
     }
 }

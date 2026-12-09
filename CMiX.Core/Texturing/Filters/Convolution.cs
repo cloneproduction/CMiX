@@ -38,6 +38,13 @@ namespace CMiX.Core.Texturing.Filters
                 row1.X, row1.Y, row1.Z,
                 row2.X, row2.Y, row2.Z
             };
+            Row0.Labeled(nameof(Row0));
+            Row1.Labeled(nameof(Row1));
+            Row2.Labeled(nameof(Row2));
+            Radius.Labeled(nameof(Radius));
+            Bias.Labeled(nameof(Bias));
+            Mip.Labeled(nameof(Mip));
+            Normalize.Labeled(nameof(Normalize));
         }
 
         public ModulatableVector3 Row0 { get; }

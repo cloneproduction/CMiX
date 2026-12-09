@@ -42,6 +42,17 @@ namespace CMiX.Core.Texturing.Filters
                 amplitude.X, amplitude.Y, frequency.X, frequency.Y, phase.X, phase.Y
             };
             BindableIntegers = new() { Octaves };
+            Amplitude.Labeled(nameof(Amplitude));
+            Frequency.Labeled(nameof(Frequency));
+            Phase.Labeled(nameof(Phase));
+            Angle.Labeled(nameof(Angle));
+            Direction.Labeled(nameof(Direction));
+            Sharpness.Labeled(nameof(Sharpness));
+            Skew.Labeled(nameof(Skew));
+            Octaves.Labeled(nameof(Octaves));
+            OctaveScale.Labeled(nameof(OctaveScale));
+            Noise.Labeled(nameof(Noise));
+            NoiseScale.Labeled(nameof(NoiseScale));
         }
 
         public ModulatableVector2 Amplitude { get; }

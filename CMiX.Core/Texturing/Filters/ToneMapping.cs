@@ -32,6 +32,13 @@ namespace CMiX.Core.Texturing.Filters
             Curve = curve;
             Bindables = new List<ModulatableValue<float>> { exposure, keyValue, averageLuminance, whiteLevel, saturation, maxValue, amount };
             Integers = new() { new EnumPin<ToneMappingCurve>(Curve.Labeled(nameof(Curve))) };
+            Exposure.Labeled(nameof(Exposure));
+            KeyValue.Labeled(nameof(KeyValue));
+            AverageLuminance.Labeled(nameof(AverageLuminance));
+            WhiteLevel.Labeled(nameof(WhiteLevel));
+            Saturation.Labeled(nameof(Saturation));
+            MaxValue.Labeled(nameof(MaxValue));
+            Amount.Labeled(nameof(Amount));
         }
 
         public GenericValue<ToneMappingCurve> Curve { get; set; }

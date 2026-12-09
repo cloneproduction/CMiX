@@ -13,6 +13,6 @@ namespace CMiX.Core.Texturing.Filters
     public record ColorEncoderLUTZModel : TextureFilterModel
     {
         public PrefabManagerModel LutSelector { get; set; } = new();
-        public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of("Size", 32.0f);
+        public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(32.0f);
     }
 }

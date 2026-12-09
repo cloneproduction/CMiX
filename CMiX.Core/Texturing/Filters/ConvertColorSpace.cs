@@ -27,6 +27,7 @@ namespace CMiX.Core.Texturing.Filters
             Curve = curve;
             Bindables = new List<ModulatableValue<float>> { gamma };
             Integers = new() { new EnumPin<ConvertColorSpaceMode>(Mode.Labeled(nameof(Mode))), new EnumPin<TransferCurve>(Curve.Labeled(nameof(Curve))) };
+            Gamma.Labeled(nameof(Gamma));
         }
 
         public GenericValue<ConvertColorSpaceMode> Mode { get; set; }

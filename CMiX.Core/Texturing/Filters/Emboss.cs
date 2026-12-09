@@ -38,6 +38,12 @@ namespace CMiX.Core.Texturing.Filters
             Bindables = new List<ModulatableValue<float>> { amount, colored, radius, mip, sharpness };
             Integers = new() { new EnumPin<TextureSpace>(HeightSpace.Labeled(nameof(HeightSpace))), new EnumPin<Read>(HeightRead.Labeled(nameof(HeightRead))) };
             RefuseLoops();
+            Amount.Labeled(nameof(Amount));
+            Colored.Labeled(nameof(Colored));
+            Direction.Labeled(nameof(Direction));
+            Radius.Labeled(nameof(Radius));
+            Mip.Labeled(nameof(Mip));
+            Sharpness.Labeled(nameof(Sharpness));
         }
 
         // The height map, Input 2 of the node. The input gives the height when it is empty.

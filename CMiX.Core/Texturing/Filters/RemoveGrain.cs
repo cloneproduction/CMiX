@@ -26,6 +26,11 @@ namespace CMiX.Core.Texturing.Filters
             : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
         {
             Bindables = new List<ModulatableValue<float>> { mip, edgeMip, falloff, sharpEdges, balance };
+            Mip.Labeled(nameof(Mip));
+            EdgeMip.Labeled(nameof(EdgeMip));
+            Falloff.Labeled(nameof(Falloff));
+            SharpEdges.Labeled(nameof(SharpEdges));
+            Balance.Labeled(nameof(Balance));
         }
 
         public ModulatableValue<float> Mip => Bindables[0];

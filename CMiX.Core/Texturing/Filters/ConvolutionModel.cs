@@ -15,9 +15,9 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableVector3Model Row0 { get; set; } = ModulatableVector3Model.Of(0.0f, 1.0f, 0.0f);
         public ModulatableVector3Model Row1 { get; set; } = ModulatableVector3Model.Of(1.0f, -3.0f, 1.0f);
         public ModulatableVector3Model Row2 { get; set; } = ModulatableVector3Model.Of(0.0f, 1.0f, 0.0f);
-        public ModulatableValueModel<float> Radius { get; set; } = ModulatableValueModel<float>.Of("Radius", 1.0f);
-        public ModulatableValueModel<float> Bias { get; set; } = ModulatableValueModel<float>.Of("Bias", 0.0f);
-        public ModulatableValueModel<float> Mip { get; set; } = ModulatableValueModel<float>.Of("Mip", 0.0f);
-        public ModulatableValueModel<float> Normalize { get; set; } = ModulatableValueModel<float>.Of("Normalize", 1.0f);
+        public ModulatableValueModel<float> Radius { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> Bias { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> Mip { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> Normalize { get; set; } = ModulatableValueModel<float>.Of(1.0f);
     }
 }

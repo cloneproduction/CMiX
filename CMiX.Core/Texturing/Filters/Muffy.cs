@@ -26,6 +26,9 @@ namespace CMiX.Core.Texturing.Filters
             Frequency = frequency;
             Phase = phase;
             Bindables = new List<ModulatableValue<float>> { amount, frequency.X, frequency.Y, phase.X, phase.Y };
+            Amount.Labeled(nameof(Amount));
+            Frequency.Labeled(nameof(Frequency));
+            Phase.Labeled(nameof(Phase));
         }
 
         public ModulatableValue<float> Amount => Bindables[0];

@@ -15,7 +15,7 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValueModel<WaveShaperCurve> Curve { get; set; } = new(WaveShaperCurve.Linear);
         public ModulatableVector4Model Frequency { get; set; } = ModulatableVector4Model.Of(1.0f, 1.0f, 1.0f, 1.0f);
         public ModulatableVector4Model Phase { get; set; } = ModulatableVector4Model.Of(0.0f, 0.0f, 0.0f, 0.0f);
-        public ModulatableValueModel<float> Grayscale { get; set; } = ModulatableValueModel<float>.Of("Grayscale", 0.0f);
-        public ModulatableValueModel<float> ShapeAlpha { get; set; } = ModulatableValueModel<float>.Of("Shape Alpha", 0.0f);
+        public ModulatableValueModel<float> Grayscale { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> ShapeAlpha { get; set; } = ModulatableValueModel<float>.Of(0.0f);
     }
 }

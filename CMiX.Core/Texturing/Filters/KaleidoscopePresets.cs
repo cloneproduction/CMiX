@@ -14,25 +14,25 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("Kaleidoscope", new KaleidoscopeModel()),
             Preset.Named("Mandala", new KaleidoscopeModel
             {
-                Amount = Of("Amount", 1f), Count = Of("Count", 8f), Zoom = Of("Zoom", -1f), Iterations = Of("Iterations", 1f),
+                Amount = Of(1f), Count = Of(8f), Zoom = Of(-1f), Iterations = Of(1f),
             }),
             Preset.Named("Mirror", new KaleidoscopeModel
             {
-                Amount = Of("Amount", 1f), Count = Of("Count", 1f), Zoom = Of("Zoom", 0f), Iterations = Of("Iterations", 1f),
+                Amount = Of(1f), Count = Of(1f), Zoom = Of(0f), Iterations = Of(1f),
             }),
             Preset.Named("Folds", new KaleidoscopeModel
             {
-                Amount = Of("Amount", 1f), Count = Of("Count", 4f), Zoom = Of("Zoom", 0f), Iterations = Of("Iterations", 4f),
-                IterationZoom = Of("Iteration Zoom", 0.5f), FoldRadius = Of("Fold Radius", 0.3f),
+                Amount = Of(1f), Count = Of(4f), Zoom = Of(0f), Iterations = Of(4f),
+                IterationZoom = Of(0.5f), FoldRadius = Of(0.3f),
             }),
             Preset.Named("Spin", new KaleidoscopeModel
             {
-                Amount = Of("Amount", 1f), Count = Of("Count", 6f), Zoom = Of("Zoom", -1f), Iterations = Of("Iterations", 1f),
-                CellRotation = Of("Cell Rotation", 0.125f), CellScale = ModulatableVector2Model.Of(2f, 2f),
+                Amount = Of(1f), Count = Of(6f), Zoom = Of(-1f), Iterations = Of(1f),
+                CellRotation = Of(0.125f), CellScale = ModulatableVector2Model.Of(2f, 2f),
             }),
         };
 
-        private static ModulatableValueModel<float> Of(string label, float value) =>
-            ModulatableValueModel<float>.Of(label, value);
+        private static ModulatableValueModel<float> Of(float value) =>
+            ModulatableValueModel<float>.Of(value);
     }
 }

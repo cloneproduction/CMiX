@@ -14,12 +14,12 @@ namespace CMiX.Core.Texturing.Filters
     public record GradientMapModel : TextureFilterModel
     {
         public GenericValueModel<Read> Read { get; set; } = new(Shaders.Read.Luma);
-        public ModulatableValueModel<float> Low { get; set; } = ModulatableValueModel<float>.Of("Low", 0.0f);
-        public ModulatableValueModel<float> High { get; set; } = ModulatableValueModel<float>.Of("High", 1.0f);
-        public ModulatableValueModel<float> Blur { get; set; } = ModulatableValueModel<float>.Of("Blur", 0.0f);
+        public ModulatableValueModel<float> Low { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> High { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> Blur { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public GenericValueModel<Ramp> Ramp { get; set; } = new(Colors.Ramp.Default());
-        public ModulatableValueModel<float> Cycles { get; set; } = ModulatableValueModel<float>.Of("Cycles", 1.0f);
-        public ModulatableValueModel<float> Phase { get; set; } = ModulatableValueModel<float>.Of("Phase", 0.0f);
-        public ModulatableValueModel<float> Soften { get; set; } = ModulatableValueModel<float>.Of("Soften", 0.0f);
+        public ModulatableValueModel<float> Cycles { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> Phase { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> Soften { get; set; } = ModulatableValueModel<float>.Of(0.0f);
     }
 }

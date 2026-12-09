@@ -28,6 +28,12 @@ namespace CMiX.Core.Texturing.Filters
         {
             Offset = offset;
             Bindables = new List<ModulatableValue<float>> { levels, bias, dither, ditherNoise, softness, offset.X, offset.Y };
+            Levels.Labeled(nameof(Levels));
+            Bias.Labeled(nameof(Bias));
+            DitherAmount.Labeled(nameof(DitherAmount));
+            DitherNoise.Labeled(nameof(DitherNoise));
+            Softness.Labeled(nameof(Softness));
+            Offset.Labeled(nameof(Offset));
         }
 
         public ModulatableValue<float> Levels => Bindables[0];

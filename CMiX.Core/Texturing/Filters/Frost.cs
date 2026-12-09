@@ -31,6 +31,9 @@ namespace CMiX.Core.Texturing.Filters
             Bindables = new List<ModulatableValue<float>> { frequency };
             BindableIntegers = new() { Seed };
             RefuseLoops();
+            Radius.Labeled(nameof(Radius));
+            Seed.Labeled(nameof(Seed));
+            Frequency.Labeled(nameof(Frequency));
         }
 
         // The noise map, Input 2 of the node. A hash of the composition texel gives the random number when it is empty.

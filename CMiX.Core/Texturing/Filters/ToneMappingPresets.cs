@@ -16,14 +16,14 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("Reinhard", new ToneMappingModel()),
             Preset.Named("Reinhard_Modified", new ToneMappingModel
             {
-                Curve = CurveOf(ToneMappingCurve.ReinhardModified), WhiteLevel = Of("White Level", 4f),
+                Curve = CurveOf(ToneMappingCurve.ReinhardModified), WhiteLevel = Of(4f),
             }),
             Preset.Named("Exponential", new ToneMappingModel { Curve = CurveOf(ToneMappingCurve.Exponential) }),
             Preset.Named("Logarithmic", new ToneMappingModel { Curve = CurveOf(ToneMappingCurve.Logarithmic) }),
         };
 
-        private static ModulatableValueModel<float> Of(string label, float value) =>
-            ModulatableValueModel<float>.Of(label, value);
+        private static ModulatableValueModel<float> Of(float value) =>
+            ModulatableValueModel<float>.Of(value);
 
         private static GenericValueModel<ToneMappingCurve> CurveOf(ToneMappingCurve value) => new(value);
     }

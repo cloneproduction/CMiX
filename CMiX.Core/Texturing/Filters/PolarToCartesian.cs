@@ -29,6 +29,10 @@ namespace CMiX.Core.Texturing.Filters
             {
                 amount, radius, angle, center.X, center.Y
             };
+            Center.Labeled(nameof(Center));
+            Amount.Labeled(nameof(Amount));
+            Radius.Labeled(nameof(Radius));
+            Angle.Labeled(nameof(Angle));
         }
 
         public ModulatableVector2 Center { get; }

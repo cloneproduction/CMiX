@@ -44,6 +44,12 @@ namespace CMiX.Core.Texturing.Filters
                 offset.X, offset.Y, offset.Z, offset.W
             };
             Integers = new() { new EnumPin<ColorSpace>(Space.Labeled(nameof(Space))) };
+            Row0.Labeled(nameof(Row0));
+            Row1.Labeled(nameof(Row1));
+            Row2.Labeled(nameof(Row2));
+            Row3.Labeled(nameof(Row3));
+            Offset.Labeled(nameof(Offset));
+            Clip.Labeled(nameof(Clip));
         }
 
         public GenericValue<ColorSpace> Space { get; set; }

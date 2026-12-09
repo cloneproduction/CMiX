@@ -39,6 +39,12 @@ namespace CMiX.Core.Texturing.Filters
                 greenShift.X, greenShift.Y,
                 blueShift.X, blueShift.Y
             };
+            Amount.Labeled(nameof(Amount));
+            Brightness.Labeled(nameof(Brightness));
+            Frequency.Labeled(nameof(Frequency));
+            RedShift.Labeled(nameof(RedShift));
+            GreenShift.Labeled(nameof(GreenShift));
+            BlueShift.Labeled(nameof(BlueShift));
         }
 
         public ModulatableValue<float> Amount => Bindables[0];

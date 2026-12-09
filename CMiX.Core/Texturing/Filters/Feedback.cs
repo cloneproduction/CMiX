@@ -22,6 +22,7 @@ namespace CMiX.Core.Texturing.Filters
             : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
         {
             Bindables = new List<ModulatableValue<float>> { factor };
+            Factor.Labeled(nameof(Factor));
         }
 
         public ModulatableValue<float> Factor => Bindables[0];

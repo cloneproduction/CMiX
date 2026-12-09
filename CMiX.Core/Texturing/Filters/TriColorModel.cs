@@ -17,7 +17,7 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValueModel<string> ColorC { get; set; } = new("#FFFF00FF");
         public GenericValueModel<bool> SingleChannel { get; set; } = new(true);
         public GenericValueModel<bool> ClampColor { get; set; } = new(true);
-        public ModulatableValueModel<float> Smooth { get; set; } = ModulatableValueModel<float>.Of("Smooth", 0.5f);
-        public ModulatableValueModel<float> Center { get; set; } = ModulatableValueModel<float>.Of("Center", 0.5f);
+        public ModulatableValueModel<float> Smooth { get; set; } = ModulatableValueModel<float>.Of(0.5f);
+        public ModulatableValueModel<float> Center { get; set; } = ModulatableValueModel<float>.Of(0.5f);
     }
 }

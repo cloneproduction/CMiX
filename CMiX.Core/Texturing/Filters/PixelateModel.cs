@@ -12,7 +12,7 @@ namespace CMiX.Core.Texturing.Filters
 {
     public record PixelateModel : TextureFilterModel
     {
-        public ModulatableValueModel<float> X { get; set; } = ModulatableValueModel<float>.Of("X", 0.5f);
-        public ModulatableValueModel<float> Y { get; set; } = ModulatableValueModel<float>.Of("Y", 0.5f);
+        public ModulatableValueModel<float> X { get; set; } = ModulatableValueModel<float>.Of(0.5f);
+        public ModulatableValueModel<float> Y { get; set; } = ModulatableValueModel<float>.Of(0.5f);
     }
 }

@@ -13,22 +13,22 @@ namespace CMiX.Core.Texturing.Filters
     public record MosaicModel : TextureFilterModel
     {
         public ModulatableVector2Model CellSize { get; set; } = ModulatableVector2Model.Of(32f, 32f);
-        public ModulatableValueModel<float> Stagger { get; set; } = ModulatableValueModel<float>.Of("Stagger", 0.0f);
-        public ModulatableValueModel<float> GridAngle { get; set; } = ModulatableValueModel<float>.Of("Grid Angle", 0.0f);
-        public ModulatableValueModel<float> Sides { get; set; } = ModulatableValueModel<float>.Of("Sides", 4.0f);
-        public ModulatableValueModel<float> Roundness { get; set; } = ModulatableValueModel<float>.Of("Roundness", 0.0f);
-        public ModulatableValueModel<float> Star { get; set; } = ModulatableValueModel<float>.Of("Star", 0.0f);
-        public ModulatableValueModel<float> ShapeStretch { get; set; } = ModulatableValueModel<float>.Of("Shape Stretch", 0.0f);
-        public ModulatableValueModel<float> ShapeAngle { get; set; } = ModulatableValueModel<float>.Of("Shape Angle", 0.0f);
-        public ModulatableValueModel<float> ShapeSize { get; set; } = ModulatableValueModel<float>.Of("Shape Size", 1.0f);
-        public ModulatableValueModel<float> Edge { get; set; } = ModulatableValueModel<float>.Of("Edge", 1.0f);
-        public ModulatableValueModel<float> EdgeGlow { get; set; } = ModulatableValueModel<float>.Of("Edge Glow", 0.0f);
+        public ModulatableValueModel<float> Stagger { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> GridAngle { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> Sides { get; set; } = ModulatableValueModel<float>.Of(4.0f);
+        public ModulatableValueModel<float> Roundness { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> Star { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> ShapeStretch { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> ShapeAngle { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> ShapeSize { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> Edge { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> EdgeGlow { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public GenericValueModel<Read> SizeBy { get; set; } = new(Shaders.Read.Luma);
-        public ModulatableValueModel<float> SizeResponse { get; set; } = ModulatableValueModel<float>.Of("Size Response", 0.0f);
+        public ModulatableValueModel<float> SizeResponse { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public GenericValueModel<string> Background { get; set; } = new("#00000000");
-        public ModulatableValueModel<float> Flatten { get; set; } = ModulatableValueModel<float>.Of("Flatten", 1.0f);
-        public ModulatableValueModel<float> Jitter { get; set; } = ModulatableValueModel<float>.Of("Jitter", 0.0f);
-        public ModulatableValueModel<float> Repeat { get; set; } = ModulatableValueModel<float>.Of("Repeat", 0.0f);
-        public ModulatableValueModel<float> Mirror { get; set; } = ModulatableValueModel<float>.Of("Mirror", 0.0f);
+        public ModulatableValueModel<float> Flatten { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> Jitter { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> Repeat { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> Mirror { get; set; } = ModulatableValueModel<float>.Of(0.0f);
     }
 }

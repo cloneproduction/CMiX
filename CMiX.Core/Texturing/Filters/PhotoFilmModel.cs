@@ -14,9 +14,9 @@ namespace CMiX.Core.Texturing.Filters
     {
         public GenericValueModel<string> ColorA { get; set; } = new("#FFFFFFFF");
         public GenericValueModel<string> ColorB { get; set; } = new("#FFFFFFFF");
-        public ModulatableValueModel<float> Brightness { get; set; } = ModulatableValueModel<float>.Of("Brightness", 0.1f);
-        public ModulatableValueModel<float> Chroma { get; set; } = ModulatableValueModel<float>.Of("Chroma", 1.414f);
-        public ModulatableValueModel<float> ChromaGamma { get; set; } = ModulatableValueModel<float>.Of("Chroma Gamma", 1.0f);
-        public ModulatableValueModel<float> Gamma { get; set; } = ModulatableValueModel<float>.Of("Gamma", 0.1f);
+        public ModulatableValueModel<float> Brightness { get; set; } = ModulatableValueModel<float>.Of(0.1f);
+        public ModulatableValueModel<float> Chroma { get; set; } = ModulatableValueModel<float>.Of(1.414f);
+        public ModulatableValueModel<float> ChromaGamma { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> Gamma { get; set; } = ModulatableValueModel<float>.Of(0.1f);
     }
 }

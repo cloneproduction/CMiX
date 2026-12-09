@@ -31,6 +31,9 @@ namespace CMiX.Core.Texturing.Filters
             Bindables = new List<ModulatableValue<float>> { brightness, size, amount };
             Colors = new() { Color.Labeled(nameof(Color)) };
             RefuseLoops();
+            Brightness.Labeled(nameof(Brightness));
+            Size.Labeled(nameof(Size));
+            Amount.Labeled(nameof(Amount));
         }
 
         // The strokes of the dark, the middle and the light tones, Input 2 of the node.

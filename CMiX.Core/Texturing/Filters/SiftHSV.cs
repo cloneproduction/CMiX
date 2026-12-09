@@ -45,6 +45,11 @@ namespace CMiX.Core.Texturing.Filters
             Integers = new() { new EnumPin<TextureSpace>(MatchSpace.Labeled(nameof(MatchSpace))), new EnumPin<TextureSpace>(OtherSpace.Labeled(nameof(OtherSpace))) };
             Colors = new() { KeyColor.Labeled(nameof(KeyColor)), MatchColor.Labeled(nameof(MatchColor)), OtherColor.Labeled(nameof(OtherColor)) };
             RefuseLoops();
+            HueRange.Labeled(nameof(HueRange));
+            SaturationRange.Labeled(nameof(SaturationRange));
+            ValueRange.Labeled(nameof(ValueRange));
+            MatchAmount.Labeled(nameof(MatchAmount));
+            OtherAmount.Labeled(nameof(OtherAmount));
         }
 
         // The texture of the matching pixels, Input 2 of the node.

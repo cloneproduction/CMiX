@@ -12,11 +12,11 @@ namespace CMiX.Core.Texturing.Filters
 {
     public record CartoonModel : TextureFilterModel
     {
-        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of("Amount", 1.0f);
-        public ModulatableValueModel<float> Radius { get; set; } = ModulatableValueModel<float>.Of("Radius", 1.0f);
-        public ModulatableValueModel<int> Samples { get; set; } = ModulatableValueModel<int>.Of("Samples", 16);
-        public ModulatableValueModel<float> EdgeBoost { get; set; } = ModulatableValueModel<float>.Of("Edge Boost", 0.25f);
-        public ModulatableValueModel<float> ColorBoost { get; set; } = ModulatableValueModel<float>.Of("Color Boost", 0.25f);
-        public ModulatableValueModel<float> ShadeGamma { get; set; } = ModulatableValueModel<float>.Of("Shade Gamma", 0.5f);
+        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> Radius { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<int> Samples { get; set; } = ModulatableValueModel<int>.Of(16);
+        public ModulatableValueModel<float> EdgeBoost { get; set; } = ModulatableValueModel<float>.Of(0.25f);
+        public ModulatableValueModel<float> ColorBoost { get; set; } = ModulatableValueModel<float>.Of(0.25f);
+        public ModulatableValueModel<float> ShadeGamma { get; set; } = ModulatableValueModel<float>.Of(0.5f);
     }
 }

@@ -38,6 +38,10 @@ namespace CMiX.Core.Texturing.Filters
                 tangentialCoefficients.X, tangentialCoefficients.Y
             };
             Integers = new() { new EnumPin<PixelCenter>(PixelCenter.Labeled(nameof(PixelCenter))) };
+            FocalLength.Labeled(nameof(FocalLength));
+            OpticalCenter.Labeled(nameof(OpticalCenter));
+            RadialCoefficients.Labeled(nameof(RadialCoefficients));
+            TangentialCoefficients.Labeled(nameof(TangentialCoefficients));
         }
 
         public ModulatableVector2 FocalLength { get; }

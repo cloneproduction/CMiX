@@ -12,10 +12,10 @@ namespace CMiX.Core.Texturing.Filters
 {
     public record RemoveGrainModel : TextureFilterModel
     {
-        public ModulatableValueModel<float> Mip { get; set; } = ModulatableValueModel<float>.Of("Mip", 2.636f);
-        public ModulatableValueModel<float> EdgeMip { get; set; } = ModulatableValueModel<float>.Of("Edge Mip", 1.0f);
-        public ModulatableValueModel<float> Falloff { get; set; } = ModulatableValueModel<float>.Of("Falloff", 1.0f);
-        public ModulatableValueModel<float> SharpEdges { get; set; } = ModulatableValueModel<float>.Of("Sharp Edges", 0.25f);
-        public ModulatableValueModel<float> Balance { get; set; } = ModulatableValueModel<float>.Of("Balance", 0.0f);
+        public ModulatableValueModel<float> Mip { get; set; } = ModulatableValueModel<float>.Of(2.636f);
+        public ModulatableValueModel<float> EdgeMip { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> Falloff { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> SharpEdges { get; set; } = ModulatableValueModel<float>.Of(0.25f);
+        public ModulatableValueModel<float> Balance { get; set; } = ModulatableValueModel<float>.Of(0.0f);
     }
 }

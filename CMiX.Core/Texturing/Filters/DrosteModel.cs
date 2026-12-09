@@ -18,10 +18,10 @@ namespace CMiX.Core.Texturing.Filters
         }
 
         public ModulatableVector2Model Center { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
-        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of("Amount", 1.0f);
-        public ModulatableValueModel<float> Scale { get; set; } = ModulatableValueModel<float>.Of("Scale", 4.0f);
-        public ModulatableValueModel<float> Strands { get; set; } = ModulatableValueModel<float>.Of("Strands", 1.0f);
-        public ModulatableValueModel<float> Periodicity { get; set; } = ModulatableValueModel<float>.Of("Periodicity", 1.0f);
+        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> Scale { get; set; } = ModulatableValueModel<float>.Of(4.0f);
+        public ModulatableValueModel<float> Strands { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> Periodicity { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public ModulatableVector2Model Phase { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
     }
 }

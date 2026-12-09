@@ -12,6 +12,6 @@ namespace CMiX.Core.Texturing.Filters
 {
     public record FeedbackModel : TextureFilterModel
     {
-        public ModulatableValueModel<float> Factor { get; set; } = ModulatableValueModel<float>.Of("Factor", 0.9f);
+        public ModulatableValueModel<float> Factor { get; set; } = ModulatableValueModel<float>.Of(0.9f);
     }
 }

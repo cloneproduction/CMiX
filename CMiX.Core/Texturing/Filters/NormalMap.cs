@@ -33,6 +33,12 @@ namespace CMiX.Core.Texturing.Filters
             Bindables = new List<ModulatableValue<float>> { strength, radius, shape, flipY, mip };
             BindableIntegers = new() { Levels };
             Integers = new() { new EnumPin<Read>(Read.Labeled(nameof(Read))) };
+            Strength.Labeled(nameof(Strength));
+            Radius.Labeled(nameof(Radius));
+            Shape.Labeled(nameof(Shape));
+            FlipY.Labeled(nameof(FlipY));
+            Mip.Labeled(nameof(Mip));
+            Levels.Labeled(nameof(Levels));
         }
 
         public GenericValue<Read> Read { get; set; }

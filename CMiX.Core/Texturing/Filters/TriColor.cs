@@ -36,6 +36,8 @@ namespace CMiX.Core.Texturing.Filters
             Bindables = new List<ModulatableValue<float>> { smooth, center };
             Colors = new() { ColorA.Labeled(nameof(ColorA)), ColorB.Labeled(nameof(ColorB)), ColorC.Labeled(nameof(ColorC)) };
             Switches = new() { SingleChannel.Labeled(nameof(SingleChannel)), ClampColor.Labeled(nameof(ClampColor)) };
+            Smooth.Labeled(nameof(Smooth));
+            Center.Labeled(nameof(Center));
         }
 
         public ModulatableValue<float> Smooth => Bindables[0];

@@ -36,6 +36,14 @@ namespace CMiX.Core.Texturing.Filters
                 radius, softness, twirl, rings, ringCount, ringPhase,
                 center.X, center.Y, magnify.X, magnify.Y
             };
+            Center.Labeled(nameof(Center));
+            Radius.Labeled(nameof(Radius));
+            Softness.Labeled(nameof(Softness));
+            Twirl.Labeled(nameof(Twirl));
+            Magnify.Labeled(nameof(Magnify));
+            Rings.Labeled(nameof(Rings));
+            RingCount.Labeled(nameof(RingCount));
+            RingPhase.Labeled(nameof(RingPhase));
         }
 
         public ModulatableVector2 Center { get; }

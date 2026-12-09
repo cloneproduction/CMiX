@@ -16,32 +16,32 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("Blur", new BlurModel()),
             Preset.Named("Addon Blur", new BlurModel
             {
-                Amount = Of("Amount", 0.25f), Samples = ModulatableValueModel<int>.Of("Samples", 48),
+                Amount = Of(0.25f), Samples = ModulatableValueModel<int>.Of(48),
             }),
             Preset.Named("Blur No Mips", new BlurModel
             {
-                Radius = Of("Radius", 136f), Samples = ModulatableValueModel<int>.Of("Samples", 64),
+                Radius = Of(136f), Samples = ModulatableValueModel<int>.Of(64),
             }),
             Preset.Named("Blur Mips", new BlurModel
             {
-                Mip = Of("Mip", 2.73f),
+                Mip = Of(2.73f),
             }),
             Preset.Named("Blur Max", new BlurModel
             {
-                Reduce = Of("Reduce", 1f), Radius = Of("Radius", 97f), Mip = Of("Mip", 3.45f), Samples = ModulatableValueModel<int>.Of("Samples", 32),
+                Reduce = Of(1f), Radius = Of(97f), Mip = Of(3.45f), Samples = ModulatableValueModel<int>.Of(32),
             }),
             Preset.Named("Dilate", new BlurModel
             {
-                Reduce = Of("Reduce", 1f), ReduceBy = ReduceByOf(Shaders.ReduceBy.Pixel), Radius = Of("Radius", 1f), Samples = ModulatableValueModel<int>.Of("Samples", 9),
+                Reduce = Of(1f), ReduceBy = ReduceByOf(Shaders.ReduceBy.Pixel), Radius = Of(1f), Samples = ModulatableValueModel<int>.Of(9),
             }),
             Preset.Named("Erode", new BlurModel
             {
-                Reduce = Of("Reduce", -1f), ReduceBy = ReduceByOf(Shaders.ReduceBy.Pixel), Radius = Of("Radius", 1f), Samples = ModulatableValueModel<int>.Of("Samples", 9),
+                Reduce = Of(-1f), ReduceBy = ReduceByOf(Shaders.ReduceBy.Pixel), Radius = Of(1f), Samples = ModulatableValueModel<int>.Of(9),
             }),
         };
 
-        private static ModulatableValueModel<float> Of(string label, float value) =>
-            ModulatableValueModel<float>.Of(label, value);
+        private static ModulatableValueModel<float> Of(float value) =>
+            ModulatableValueModel<float>.Of(value);
 
         private static GenericValueModel<ReduceBy> ReduceByOf(ReduceBy value) => new(value);
     }

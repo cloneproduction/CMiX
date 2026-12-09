@@ -12,17 +12,17 @@ namespace CMiX.Core.Texturing.Filters
 {
     public record ToneMappingFilmicU2Model : TextureFilterModel
     {
-        public ModulatableValueModel<float> Exposure { get; set; } = ModulatableValueModel<float>.Of("Exposure", 1.0f);
-        public ModulatableValueModel<float> KeyValue { get; set; } = ModulatableValueModel<float>.Of("Key Value", 1.0f);
-        public ModulatableValueModel<float> AverageLuminance { get; set; } = ModulatableValueModel<float>.Of("Average Luminance", 1.0f);
-        public ModulatableValueModel<float> ShoulderStrength { get; set; } = ModulatableValueModel<float>.Of("Shoulder Strength", 0.15f);
-        public ModulatableValueModel<float> LinearStrength { get; set; } = ModulatableValueModel<float>.Of("Linear Strength", 0.5f);
-        public ModulatableValueModel<float> LinearAngle { get; set; } = ModulatableValueModel<float>.Of("Linear Angle", 0.1f);
-        public ModulatableValueModel<float> ToeStrength { get; set; } = ModulatableValueModel<float>.Of("Toe Strength", 0.2f);
-        public ModulatableValueModel<float> ToeNumerator { get; set; } = ModulatableValueModel<float>.Of("Toe Numerator", 0.02f);
-        public ModulatableValueModel<float> ToeDenominator { get; set; } = ModulatableValueModel<float>.Of("Toe Denominator", 0.3f);
-        public ModulatableValueModel<float> LinearWhite { get; set; } = ModulatableValueModel<float>.Of("Linear White", 11.2f);
-        public ModulatableValueModel<float> MaxValue { get; set; } = ModulatableValueModel<float>.Of("Max Value", 1.25f);
-        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of("Amount", 1.0f);
+        public ModulatableValueModel<float> Exposure { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> KeyValue { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> AverageLuminance { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> ShoulderStrength { get; set; } = ModulatableValueModel<float>.Of(0.15f);
+        public ModulatableValueModel<float> LinearStrength { get; set; } = ModulatableValueModel<float>.Of(0.5f);
+        public ModulatableValueModel<float> LinearAngle { get; set; } = ModulatableValueModel<float>.Of(0.1f);
+        public ModulatableValueModel<float> ToeStrength { get; set; } = ModulatableValueModel<float>.Of(0.2f);
+        public ModulatableValueModel<float> ToeNumerator { get; set; } = ModulatableValueModel<float>.Of(0.02f);
+        public ModulatableValueModel<float> ToeDenominator { get; set; } = ModulatableValueModel<float>.Of(0.3f);
+        public ModulatableValueModel<float> LinearWhite { get; set; } = ModulatableValueModel<float>.Of(11.2f);
+        public ModulatableValueModel<float> MaxValue { get; set; } = ModulatableValueModel<float>.Of(1.25f);
+        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
     }
 }

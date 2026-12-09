@@ -16,16 +16,16 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("SetAlpha", new SetAlphaModel()),
             Preset.Named("UnPremultiply", new SetAlphaModel
             {
-                Read = ReadOf(Shaders.Read.Alpha), Premultiply = Of("Premultiply", -0.5f),
+                Read = ReadOf(Shaders.Read.Alpha), Premultiply = Of(-0.5f),
             }),
             Preset.Named("Premultiply", new SetAlphaModel
             {
-                Read = ReadOf(Shaders.Read.Alpha), Premultiply = Of("Premultiply", 1f),
+                Read = ReadOf(Shaders.Read.Alpha), Premultiply = Of(1f),
             }),
         };
 
-        private static ModulatableValueModel<float> Of(string label, float value) =>
-            ModulatableValueModel<float>.Of(label, value);
+        private static ModulatableValueModel<float> Of(float value) =>
+            ModulatableValueModel<float>.Of(value);
 
         private static GenericValueModel<Read> ReadOf(Read value) => new(value);
     }

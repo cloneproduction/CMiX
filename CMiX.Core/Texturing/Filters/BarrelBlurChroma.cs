@@ -25,6 +25,8 @@ namespace CMiX.Core.Texturing.Filters
             Samples = samples;
             Bindables = new List<ModulatableValue<float>> { distort };
             BindableIntegers = new() { Samples };
+            Distort.Labeled(nameof(Distort));
+            Samples.Labeled(nameof(Samples));
         }
 
         public ModulatableValue<float> Distort => Bindables[0];

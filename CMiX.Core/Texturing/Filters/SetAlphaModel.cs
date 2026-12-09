@@ -15,9 +15,9 @@ namespace CMiX.Core.Texturing.Filters
         public PrefabManagerModel TextureSelector { get; set; } = new();
         public GenericValueModel<TextureSpace> AlphaFromSpace { get; set; } = new(TextureSpace.Tile);
         public GenericValueModel<Read> Read { get; set; } = new(Shaders.Read.Red);
-        public ModulatableValueModel<float> Invert { get; set; } = ModulatableValueModel<float>.Of("Invert", 0.0f);
-        public ModulatableValueModel<float> Opacity { get; set; } = ModulatableValueModel<float>.Of("Opacity", 1.0f);
+        public ModulatableValueModel<float> Invert { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> Opacity { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public GenericValueModel<AlphaBlend> AlphaBlend { get; set; } = new(Shaders.AlphaBlend.Normal);
-        public ModulatableValueModel<float> Premultiply { get; set; } = ModulatableValueModel<float>.Of("Premultiply", 0.0f);
+        public ModulatableValueModel<float> Premultiply { get; set; } = ModulatableValueModel<float>.Of(0.0f);
     }
 }

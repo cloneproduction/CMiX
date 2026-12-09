@@ -53,6 +53,18 @@ namespace CMiX.Core.Texturing.Filters
             };
             Integers = new() { new EnumPin<TextureSpace>(MapSpace.Labeled(nameof(MapSpace))) };
             RefuseLoops();
+            MapFactors.Labeled(nameof(MapFactors));
+            Center.Labeled(nameof(Center));
+            Amount.Labeled(nameof(Amount));
+            Count.Labeled(nameof(Count));
+            Rotation.Labeled(nameof(Rotation));
+            Zoom.Labeled(nameof(Zoom));
+            Iterations.Labeled(nameof(Iterations));
+            IterationZoom.Labeled(nameof(IterationZoom));
+            FoldRadius.Labeled(nameof(FoldRadius));
+            CellRotation.Labeled(nameof(CellRotation));
+            CellOffset.Labeled(nameof(CellOffset));
+            CellScale.Labeled(nameof(CellScale));
         }
 
         // The map, Input 2 of the node. An empty selector changes nothing.

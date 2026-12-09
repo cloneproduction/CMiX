@@ -14,23 +14,23 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("Dither", new DitherModel()),
             Preset.Named("Dither PS1", new DitherModel
             {
-                Levels = Of("Levels", 32f), Bias = Of("Bias", 0f),
+                Levels = Of(32f), Bias = Of(0f),
             }),
             Preset.Named("Quantize", new DitherModel
             {
-                Levels = Of("Levels", 11f), Dither = Of("Dither", 0f),
+                Levels = Of(11f), Dither = Of(0f),
             }),
             Preset.Named("Posterize", new DitherModel
             {
-                Levels = Of("Levels", 5f), Dither = Of("Dither", 0f), Softness = Of("Softness", 0.1f),
+                Levels = Of(5f), Dither = Of(0f), Softness = Of(0.1f),
             }),
             Preset.Named("NoiseDithering", new DitherModel
             {
-                Levels = Of("Levels", 256f), DitherNoise = Of("Dither Noise", 1f),
+                Levels = Of(256f), DitherNoise = Of(1f),
             }),
         };
 
-        private static ModulatableValueModel<float> Of(string label, float value) =>
-            ModulatableValueModel<float>.Of(label, value);
+        private static ModulatableValueModel<float> Of(float value) =>
+            ModulatableValueModel<float>.Of(value);
     }
 }

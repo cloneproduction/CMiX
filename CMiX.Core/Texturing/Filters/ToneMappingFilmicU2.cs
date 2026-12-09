@@ -38,6 +38,18 @@ namespace CMiX.Core.Texturing.Filters
                 exposure, keyValue, averageLuminance, shoulderStrength, linearStrength, linearAngle,
                 toeStrength, toeNumerator, toeDenominator, linearWhite, maxValue, amount
             };
+            Exposure.Labeled(nameof(Exposure));
+            KeyValue.Labeled(nameof(KeyValue));
+            AverageLuminance.Labeled(nameof(AverageLuminance));
+            ShoulderStrength.Labeled(nameof(ShoulderStrength));
+            LinearStrength.Labeled(nameof(LinearStrength));
+            LinearAngle.Labeled(nameof(LinearAngle));
+            ToeStrength.Labeled(nameof(ToeStrength));
+            ToeNumerator.Labeled(nameof(ToeNumerator));
+            ToeDenominator.Labeled(nameof(ToeDenominator));
+            LinearWhite.Labeled(nameof(LinearWhite));
+            MaxValue.Labeled(nameof(MaxValue));
+            Amount.Labeled(nameof(Amount));
         }
 
         public ModulatableValue<float> Exposure => Bindables[0];

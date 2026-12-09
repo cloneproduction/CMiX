@@ -39,6 +39,11 @@ namespace CMiX.Core.Texturing.Filters
             Integers = new() { new EnumPin<Read>(Read.Labeled(nameof(Read))) };
             Colors = new() { Outside.Labeled(nameof(Outside)) };
             RefuseLoops();
+            GlyphCount.Labeled(nameof(GlyphCount));
+            Size.Labeled(nameof(Size));
+            Response.Labeled(nameof(Response));
+            Colorize.Labeled(nameof(Colorize));
+            Invert.Labeled(nameof(Invert));
         }
 
         // The glyph atlas, Input 2 of the node. The engine binds Filters/charset_8x12.png when the selector is empty.

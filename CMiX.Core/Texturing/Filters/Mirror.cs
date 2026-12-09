@@ -25,6 +25,9 @@ namespace CMiX.Core.Texturing.Filters
         {
             Center = center;
             Bindables = new List<ModulatableValue<float>> { angle, amount, center.X, center.Y };
+            Center.Labeled(nameof(Center));
+            Angle.Labeled(nameof(Angle));
+            Amount.Labeled(nameof(Amount));
         }
 
         public ModulatableVector2 Center { get; }

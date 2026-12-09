@@ -19,12 +19,12 @@ namespace CMiX.Core.Texturing.Filters
             }),
             Preset.Named("Keep_Color", new KeyingModel
             {
-                KeyColor = ColorOf("#FF00FF00"), High = Of("High", 0.2f), Softness = Of("Softness", 0.05f), Invert = Of("Invert", 1f),
+                KeyColor = ColorOf("#FF00FF00"), High = Of(0.2f), Softness = Of(0.05f), Invert = Of(1f),
             }),
         };
 
-        private static ModulatableValueModel<float> Of(string label, float value) =>
-            ModulatableValueModel<float>.Of(label, value);
+        private static ModulatableValueModel<float> Of(float value) =>
+            ModulatableValueModel<float>.Of(value);
 
         private static GenericValueModel<string> ColorOf(string value) => new(value);
     }

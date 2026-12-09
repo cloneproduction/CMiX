@@ -117,12 +117,11 @@ namespace CMiX.Core.Tests
 
         [Theory]
         [MemberData(nameof(SavedValues))]
-        public void FromModel_OfToModel_KeepsTheLabelTheValueAndTheBinding(Type valueType, object saved)
+        public void FromModel_OfToModel_KeepsTheValueAndTheBinding(Type valueType, object saved)
         {
             var provider = TestServiceProviderFactory.Create();
             var value = Create(provider, valueType);
             var id = Guid.NewGuid();
-            value.Label = "X";
             value.Value = (dynamic)saved;
             value.ModulatorID = id;
             value.BoundOutputName = "Gate";
@@ -130,7 +129,6 @@ namespace CMiX.Core.Tests
             var copy = Create(TestServiceProviderFactory.Create(), valueType);
             copy.FromModel(value.ToModel());
 
-            Assert.Equal("X", (string)copy.Label);
             Assert.Equal(saved, (object)copy.Value);
             Assert.Equal(id, (Guid?)copy.ModulatorID);
             Assert.Equal("Gate", (string)copy.BoundOutputName);
@@ -216,6 +214,17 @@ namespace CMiX.Core.Tests
 
             Assert.Equal("Cell Size", value.Label);
             Assert.Equal("Cell Size", value.ValueSource.Label);
+        }
+
+        [Fact]
+        public void ToModel_OfALabeledValue_WritesNoLabel()
+        {
+            var value = TestServiceProviderFactory.Create().GetRequiredService<ModulatableValue<float>>();
+            value.Labeled("Stagger");
+
+            var model = (ModulatableValueModel<float>)value.ToModel();
+
+            Assert.True(string.IsNullOrEmpty(model.Label));
         }
 
         [Fact]

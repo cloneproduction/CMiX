@@ -27,6 +27,11 @@ namespace CMiX.Core.Texturing.Filters
         {
             Light = light;
             Bindables = new List<ModulatableValue<float>> { size, levels, maskBorder, hueJitter, light.X, light.Y };
+            Size.Labeled(nameof(Size));
+            Levels.Labeled(nameof(Levels));
+            Light.Labeled(nameof(Light));
+            MaskBorder.Labeled(nameof(MaskBorder));
+            HueJitter.Labeled(nameof(HueJitter));
         }
 
         public ModulatableValue<float> Size => Bindables[0];

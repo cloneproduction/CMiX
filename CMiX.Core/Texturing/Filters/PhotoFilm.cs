@@ -31,6 +31,10 @@ namespace CMiX.Core.Texturing.Filters
             ColorB = colorB;
             Bindables = new List<ModulatableValue<float>> { brightness, chroma, chromaGamma, gamma };
             Colors = new() { ColorA.Labeled(nameof(ColorA)), ColorB.Labeled(nameof(ColorB)) };
+            Brightness.Labeled(nameof(Brightness));
+            Chroma.Labeled(nameof(Chroma));
+            ChromaGamma.Labeled(nameof(ChromaGamma));
+            Gamma.Labeled(nameof(Gamma));
         }
 
         public GenericValue<string> ColorA { get; set; }

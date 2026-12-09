@@ -31,6 +31,10 @@ namespace CMiX.Core.Texturing.Filters
                 shift, angle, hue,
                 channelFactors.X, channelFactors.Y, channelFactors.Z
             };
+            Shift.Labeled(nameof(Shift));
+            Angle.Labeled(nameof(Angle));
+            ChannelFactors.Labeled(nameof(ChannelFactors));
+            Hue.Labeled(nameof(Hue));
         }
 
         public ModulatableValue<float> Shift => Bindables[0];

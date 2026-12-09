@@ -33,6 +33,10 @@ namespace CMiX.Core.Texturing.Filters
                 location.X, location.Y,
                 scale.X, scale.Y
             };
+            Location.Labeled(nameof(Location));
+            Scale.Labeled(nameof(Scale));
+            Rotation.Labeled(nameof(Rotation));
+            Uniform.Labeled(nameof(Uniform));
         }
 
         public ModulatableVector2 Location { get; }

@@ -12,8 +12,8 @@ namespace CMiX.Core.Texturing.Filters
 {
     public record TransformTextureModel : TextureFilterModel
     {
-        public ModulatableValueModel<float> Rotation { get; set; } = ModulatableValueModel<float>.Of("Rotation", 0.0f);
-        public ModulatableValueModel<float> Uniform { get; set; } = ModulatableValueModel<float>.Of("Uniform", 1.0f);
+        public ModulatableValueModel<float> Rotation { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> Uniform { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public ModulatableVector2Model Location { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
         public ModulatableVector2Model Scale { get; set; } = ModulatableVector2Model.Of(1.0f, 1.0f);
     }

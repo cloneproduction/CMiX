@@ -18,6 +18,6 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableVector4Model Row2 { get; set; } = ModulatableVector4Model.Of(0.0f, 0.0f, 1.0f, 0.0f);
         public ModulatableVector4Model Row3 { get; set; } = ModulatableVector4Model.Of(0.0f, 0.0f, 0.0f, 1.0f);
         public ModulatableVector4Model Offset { get; set; } = ModulatableVector4Model.Of(0.0f, 0.0f, 0.0f, 0.0f);
-        public ModulatableValueModel<float> Clip { get; set; } = ModulatableValueModel<float>.Of("Clip", 1.0f);
+        public ModulatableValueModel<float> Clip { get; set; } = ModulatableValueModel<float>.Of(1.0f);
     }
 }

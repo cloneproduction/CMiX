@@ -12,7 +12,7 @@ namespace CMiX.Core.Texturing.Filters
 {
     public record MuffyModel : TextureFilterModel
     {
-        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of("Amount", 5.0f);
+        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(5.0f);
         public ModulatableVector2Model Frequency { get; set; } = ModulatableVector2Model.Of(1.79f, 3.18f);
         public ModulatableVector2Model Phase { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
     }

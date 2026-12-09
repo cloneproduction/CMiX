@@ -13,10 +13,10 @@ namespace CMiX.Core.Texturing.Filters
     public record HalftoneModel : TextureFilterModel
     {
         public GenericValueModel<HalftoneMode> Mode { get; set; } = new(HalftoneMode.Pixels);
-        public ModulatableValueModel<float> NumberOfTiles { get; set; } = ModulatableValueModel<float>.Of("Tile Count", 48.0f);
-        public ModulatableValueModel<float> DotSize { get; set; } = ModulatableValueModel<float>.Of("Dot Size", 0.01f);
-        public ModulatableValueModel<float> Softness { get; set; } = ModulatableValueModel<float>.Of("Softness", 1.35f);
-        public ModulatableValueModel<float> Brightness { get; set; } = ModulatableValueModel<float>.Of("Brightness", 1.0f);
+        public ModulatableValueModel<float> NumberOfTiles { get; set; } = ModulatableValueModel<float>.Of(48.0f);
+        public ModulatableValueModel<float> DotSize { get; set; } = ModulatableValueModel<float>.Of(0.01f);
+        public ModulatableValueModel<float> Softness { get; set; } = ModulatableValueModel<float>.Of(1.35f);
+        public ModulatableValueModel<float> Brightness { get; set; } = ModulatableValueModel<float>.Of(1.0f);
 
     }
 }

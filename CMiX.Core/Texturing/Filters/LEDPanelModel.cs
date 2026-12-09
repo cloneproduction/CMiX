@@ -14,10 +14,10 @@ namespace CMiX.Core.Texturing.Filters
     public record class LEDPanelModel : TextureFilterModel
     {
         [JsonPropertyName("PixelSize")]
-        public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of("Size", 8.0f);
+        public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(8.0f);
         [JsonPropertyName("MaskStagger")]
-        public ModulatableValueModel<float> Stagger { get; set; } = ModulatableValueModel<float>.Of("Stagger", 0.5f);
-        public ModulatableValueModel<float> MaskBorder { get; set; } = ModulatableValueModel<float>.Of("Mask Border", 0.9f);
-        public ModulatableValueModel<float> MaskIntensity { get; set; } = ModulatableValueModel<float>.Of("Mask Intensity", 1.25f);
+        public ModulatableValueModel<float> Stagger { get; set; } = ModulatableValueModel<float>.Of(0.5f);
+        public ModulatableValueModel<float> MaskBorder { get; set; } = ModulatableValueModel<float>.Of(0.9f);
+        public ModulatableValueModel<float> MaskIntensity { get; set; } = ModulatableValueModel<float>.Of(1.25f);
     }
 }

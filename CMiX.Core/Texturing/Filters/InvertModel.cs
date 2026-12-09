@@ -14,6 +14,6 @@ namespace CMiX.Core.Texturing.Filters
     {
         public GenericValueModel<InvertChannel> InvertChannelSelector { get; set; } = new(InvertChannel.Value);
         public GenericValueModel<bool> InvertAlpha { get; set; } = new(false);
-        public ModulatableValueModel<float> Factor { get; set; } = ModulatableValueModel<float>.Of("Factor", 1.0f);
+        public ModulatableValueModel<float> Factor { get; set; } = ModulatableValueModel<float>.Of(1.0f);
     }
 }

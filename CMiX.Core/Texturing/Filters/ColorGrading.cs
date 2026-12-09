@@ -46,6 +46,17 @@ namespace CMiX.Core.Texturing.Filters
                 contrast, pivot, saturation, hue, invert, clip
             };
             Colors = new() { Lift.Labeled(nameof(Lift)), Gamma.Labeled(nameof(Gamma)), Gain.Labeled(nameof(Gain)), Vibrance.Labeled(nameof(Vibrance)) };
+            Exposure.Labeled(nameof(Exposure));
+            InLow.Labeled(nameof(InLow));
+            InHigh.Labeled(nameof(InHigh));
+            OutLow.Labeled(nameof(OutLow));
+            OutHigh.Labeled(nameof(OutHigh));
+            Contrast.Labeled(nameof(Contrast));
+            Pivot.Labeled(nameof(Pivot));
+            Saturation.Labeled(nameof(Saturation));
+            Hue.Labeled(nameof(Hue));
+            Invert.Labeled(nameof(Invert));
+            Clip.Labeled(nameof(Clip));
         }
 
         public ModulatableValue<float> Exposure => Bindables[0];

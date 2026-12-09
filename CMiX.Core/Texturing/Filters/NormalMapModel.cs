@@ -13,11 +13,11 @@ namespace CMiX.Core.Texturing.Filters
     public record NormalMapModel : TextureFilterModel
     {
         public GenericValueModel<Read> Read { get; set; } = new(Shaders.Read.Luma);
-        public ModulatableValueModel<float> Strength { get; set; } = ModulatableValueModel<float>.Of("Strength", 2.0f);
-        public ModulatableValueModel<float> Radius { get; set; } = ModulatableValueModel<float>.Of("Radius", 1.0f);
-        public ModulatableValueModel<float> Shape { get; set; } = ModulatableValueModel<float>.Of("Shape", 0.0f);
-        public ModulatableValueModel<float> FlipY { get; set; } = ModulatableValueModel<float>.Of("Flip Y", 1.0f);
-        public ModulatableValueModel<float> Mip { get; set; } = ModulatableValueModel<float>.Of("Mip", 0.0f);
-        public ModulatableValueModel<int> Levels { get; set; } = ModulatableValueModel<int>.Of("Levels", 3);
+        public ModulatableValueModel<float> Strength { get; set; } = ModulatableValueModel<float>.Of(2.0f);
+        public ModulatableValueModel<float> Radius { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> Shape { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> FlipY { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> Mip { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<int> Levels { get; set; } = ModulatableValueModel<int>.Of(3);
     }
 }

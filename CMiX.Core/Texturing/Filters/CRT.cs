@@ -29,6 +29,12 @@ namespace CMiX.Core.Texturing.Filters
         {
             Warp = warp;
             Bindables = new List<ModulatableValue<float>> { size, pixelSharpness, lineSharpness, maskDark, maskLight, warp.X, warp.Y };
+            Size.Labeled(nameof(Size));
+            PixelSharpness.Labeled(nameof(PixelSharpness));
+            LineSharpness.Labeled(nameof(LineSharpness));
+            MaskDark.Labeled(nameof(MaskDark));
+            MaskLight.Labeled(nameof(MaskLight));
+            Warp.Labeled(nameof(Warp));
         }
 
         public ModulatableValue<float> Size => Bindables[0];

@@ -15,14 +15,14 @@ namespace CMiX.Core.Texturing.Filters
         public PrefabManagerModel MatchTextureSelector { get; set; } = new();
         public PrefabManagerModel OtherTextureSelector { get; set; } = new();
         public GenericValueModel<string> KeyColor { get; set; } = new("#FFFFFFFF");
-        public ModulatableValueModel<float> HueRange { get; set; } = ModulatableValueModel<float>.Of("Hue Range", 1.0f);
-        public ModulatableValueModel<float> SaturationRange { get; set; } = ModulatableValueModel<float>.Of("Saturation Range", 1.0f);
-        public ModulatableValueModel<float> ValueRange { get; set; } = ModulatableValueModel<float>.Of("Value Range", 1.0f);
+        public ModulatableValueModel<float> HueRange { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> SaturationRange { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> ValueRange { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public GenericValueModel<string> MatchColor { get; set; } = new("#FF000000");
         public GenericValueModel<string> OtherColor { get; set; } = new("#FF000000");
         public GenericValueModel<TextureSpace> MatchSpace { get; set; } = new(TextureSpace.Tile);
         public GenericValueModel<TextureSpace> OtherSpace { get; set; } = new(TextureSpace.Tile);
-        public ModulatableValueModel<float> MatchAmount { get; set; } = ModulatableValueModel<float>.Of("Match Amount", 1.0f);
-        public ModulatableValueModel<float> OtherAmount { get; set; } = ModulatableValueModel<float>.Of("Other Amount", 1.0f);
+        public ModulatableValueModel<float> MatchAmount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> OtherAmount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
     }
 }

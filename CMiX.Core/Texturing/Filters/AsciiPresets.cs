@@ -15,15 +15,15 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("ASCII", new AsciiModel()),
             Preset.Named("ASCII_Gray", new AsciiModel
             {
-                Colorize = Of("Colorize", 0f),
+                Colorize = Of(0f),
             }),
             Preset.Named("Halftone_Textured", new AsciiModel
             {
-                GlyphCount = ModulatableValueModel<int>.Of("Glyph Count", 1), Size = Of("Size", 54f), Response = Of("Response", 1f),
+                GlyphCount = ModulatableValueModel<int>.Of(1), Size = Of(54f), Response = Of(1f),
             }),
         };
 
-        private static ModulatableValueModel<float> Of(string label, float value) =>
-            ModulatableValueModel<float>.Of(label, value);
+        private static ModulatableValueModel<float> Of(float value) =>
+            ModulatableValueModel<float>.Of(value);
     }
 }

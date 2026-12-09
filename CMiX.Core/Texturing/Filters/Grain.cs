@@ -26,6 +26,11 @@ namespace CMiX.Core.Texturing.Filters
             : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
         {
             Bindables = new List<ModulatableValue<float>> { amount, size, time, seed, greyScale };
+            Amount.Labeled(nameof(Amount));
+            Size.Labeled(nameof(Size));
+            Time.Labeled(nameof(Time));
+            Seed.Labeled(nameof(Seed));
+            GreyScale.Labeled(nameof(GreyScale));
         }
 
         public ModulatableValue<float> Amount => Bindables[0];

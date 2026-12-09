@@ -14,15 +14,15 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("Twirl", new LensModel()),
             Preset.Named("Magnify", new LensModel
             {
-                Twirl = Of("Twirl", 0f), Magnify = ModulatableVector2Model.Of(1f, 1f), Radius = Of("Radius", 0.5f), Softness = Of("Softness", 0.5f),
+                Twirl = Of(0f), Magnify = ModulatableVector2Model.Of(1f, 1f), Radius = Of(0.5f), Softness = Of(0.5f),
             }),
             Preset.Named("Rings", new LensModel
             {
-                Twirl = Of("Twirl", 0f), Rings = Of("Rings", 0.01f), RingCount = Of("Ring Count", 8f), Softness = Of("Softness", 1f),
+                Twirl = Of(0f), Rings = Of(0.01f), RingCount = Of(8f), Softness = Of(1f),
             }),
         };
 
-        private static ModulatableValueModel<float> Of(string label, float value) =>
-            ModulatableValueModel<float>.Of(label, value);
+        private static ModulatableValueModel<float> Of(float value) =>
+            ModulatableValueModel<float>.Of(value);
     }
 }

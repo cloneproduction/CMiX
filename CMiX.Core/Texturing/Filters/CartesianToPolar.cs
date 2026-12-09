@@ -37,6 +37,15 @@ namespace CMiX.Core.Texturing.Filters
                 amount, radius, repeats, squeeze, zoom, lens, twirl,
                 center.X, center.Y, phase.X, phase.Y
             };
+            Center.Labeled(nameof(Center));
+            Amount.Labeled(nameof(Amount));
+            Radius.Labeled(nameof(Radius));
+            Repeats.Labeled(nameof(Repeats));
+            Squeeze.Labeled(nameof(Squeeze));
+            Zoom.Labeled(nameof(Zoom));
+            Lens.Labeled(nameof(Lens));
+            Twirl.Labeled(nameof(Twirl));
+            Phase.Labeled(nameof(Phase));
         }
 
         public ModulatableVector2 Center { get; }

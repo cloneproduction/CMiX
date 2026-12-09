@@ -13,13 +13,13 @@ namespace CMiX.Core.Texturing.Filters
     public record LomographModel : TextureFilterModel
     {
         public GenericValueModel<LomographKind> Kind { get; set; } = new(LomographKind.Shape1);
-        public ModulatableValueModel<float> Effect { get; set; } = ModulatableValueModel<float>.Of("Effect", 1.0f);
-        public ModulatableValueModel<float> Color { get; set; } = ModulatableValueModel<float>.Of("Color", 0.6f);
-        public ModulatableValueModel<float> Contrast { get; set; } = ModulatableValueModel<float>.Of("Contrast", 0.5f);
-        public ModulatableValueModel<float> Level { get; set; } = ModulatableValueModel<float>.Of("Level", 0.5f);
-        public ModulatableValueModel<float> VignetteStart { get; set; } = ModulatableValueModel<float>.Of("Vignette Start", 0.1f);
-        public ModulatableValueModel<float> VignetteAmount { get; set; } = ModulatableValueModel<float>.Of("Vignette Amount", 0.25f);
-        public ModulatableValueModel<float> VignetteDodge { get; set; } = ModulatableValueModel<float>.Of("Vignette Dodge", 0.1f);
-        public ModulatableValueModel<int> Iterations { get; set; } = ModulatableValueModel<int>.Of("Iterations", 4);
+        public ModulatableValueModel<float> Effect { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> Color { get; set; } = ModulatableValueModel<float>.Of(0.6f);
+        public ModulatableValueModel<float> Contrast { get; set; } = ModulatableValueModel<float>.Of(0.5f);
+        public ModulatableValueModel<float> Level { get; set; } = ModulatableValueModel<float>.Of(0.5f);
+        public ModulatableValueModel<float> VignetteStart { get; set; } = ModulatableValueModel<float>.Of(0.1f);
+        public ModulatableValueModel<float> VignetteAmount { get; set; } = ModulatableValueModel<float>.Of(0.25f);
+        public ModulatableValueModel<float> VignetteDodge { get; set; } = ModulatableValueModel<float>.Of(0.1f);
+        public ModulatableValueModel<int> Iterations { get; set; } = ModulatableValueModel<int>.Of(4);
     }
 }

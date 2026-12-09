@@ -49,6 +49,22 @@ namespace CMiX.Core.Texturing.Filters
             };
             Integers = new() { new EnumPin<Read>(SizeBy.Labeled(nameof(SizeBy))) };
             Colors = new() { Background.Labeled(nameof(Background)) };
+            CellSize.Labeled(nameof(CellSize));
+            Stagger.Labeled(nameof(Stagger));
+            GridAngle.Labeled(nameof(GridAngle));
+            Sides.Labeled(nameof(Sides));
+            Roundness.Labeled(nameof(Roundness));
+            Star.Labeled(nameof(Star));
+            ShapeStretch.Labeled(nameof(ShapeStretch));
+            ShapeAngle.Labeled(nameof(ShapeAngle));
+            ShapeSize.Labeled(nameof(ShapeSize));
+            Edge.Labeled(nameof(Edge));
+            EdgeGlow.Labeled(nameof(EdgeGlow));
+            SizeResponse.Labeled(nameof(SizeResponse));
+            Flatten.Labeled(nameof(Flatten));
+            Jitter.Labeled(nameof(Jitter));
+            Repeat.Labeled(nameof(Repeat));
+            Mirror.Labeled(nameof(Mirror));
         }
 
         public ModulatableVector2 CellSize { get; }

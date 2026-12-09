@@ -31,6 +31,9 @@ namespace CMiX.Core.Texturing.Filters
             Bindables = new List<ModulatableValue<float>> { threshold, softness, invert };
             Integers = new() { new EnumPin<TextureSpace>(BackgroundSpace.Labeled(nameof(BackgroundSpace))) };
             RefuseLoops();
+            Threshold.Labeled(nameof(Threshold));
+            Softness.Labeled(nameof(Softness));
+            Invert.Labeled(nameof(Invert));
         }
 
         // The empty scene, Input 2 of the node.
