@@ -257,6 +257,8 @@ namespace CMiX.Core.Tests
             var properties = DeclaredValues(type, t => t == typeof(string));
 
             AssertHoldsEvery(filter, properties, filter.Colors.Cast<object>().ToList());
+            foreach (var property in properties)
+                Assert.Equal(LabelOf(property.Name), ((GenericValue<string>)property.GetValue(filter)).Label);
         }
 
         [Theory]
@@ -267,6 +269,8 @@ namespace CMiX.Core.Tests
             var properties = DeclaredValues(type, t => t == typeof(bool));
 
             AssertHoldsEvery(filter, properties, filter.Switches.Cast<object>().ToList());
+            foreach (var property in properties)
+                Assert.Equal(LabelOf(property.Name), ((GenericValue<bool>)property.GetValue(filter)).Label);
         }
     }
 }

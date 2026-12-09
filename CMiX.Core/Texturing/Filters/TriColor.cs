@@ -34,8 +34,8 @@ namespace CMiX.Core.Texturing.Filters
             ClampColor = clampColor;
 
             Bindables = new List<ModulatableValue<float>> { smooth, center };
-            Colors = new() { ColorA, ColorB, ColorC };
-            Switches = new() { SingleChannel, ClampColor };
+            Colors = new() { ColorA.Labeled(nameof(ColorA)), ColorB.Labeled(nameof(ColorB)), ColorC.Labeled(nameof(ColorC)) };
+            Switches = new() { SingleChannel.Labeled(nameof(SingleChannel)), ClampColor.Labeled(nameof(ClampColor)) };
         }
 
         public ModulatableValue<float> Smooth => Bindables[0];

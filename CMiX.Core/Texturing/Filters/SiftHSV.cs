@@ -43,7 +43,7 @@ namespace CMiX.Core.Texturing.Filters
             OtherSpace = otherSpace;
             Bindables = new List<ModulatableValue<float>> { hueRange, saturationRange, valueRange, matchAmount, otherAmount };
             Integers = new() { new EnumPin<TextureSpace>(MatchSpace.Labeled(nameof(MatchSpace))), new EnumPin<TextureSpace>(OtherSpace.Labeled(nameof(OtherSpace))) };
-            Colors = new() { KeyColor, MatchColor, OtherColor };
+            Colors = new() { KeyColor.Labeled(nameof(KeyColor)), MatchColor.Labeled(nameof(MatchColor)), OtherColor.Labeled(nameof(OtherColor)) };
             RefuseLoops();
         }
 

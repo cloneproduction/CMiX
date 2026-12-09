@@ -35,7 +35,7 @@ namespace CMiX.Core.Texturing.Filters
             FogColor = fogColor;
             Bindables = new List<ModulatableValue<float>> { amount, angle, distance, phase, offset, fogDistance, center.X, center.Y };
             Integers = new() { new EnumPin<TunnelKind>(Kind.Labeled(nameof(Kind))) };
-            Colors = new() { FogColor };
+            Colors = new() { FogColor.Labeled(nameof(FogColor)) };
         }
 
         public GenericValue<TunnelKind> Kind { get; set; }

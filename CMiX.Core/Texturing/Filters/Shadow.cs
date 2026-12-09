@@ -33,7 +33,7 @@ namespace CMiX.Core.Texturing.Filters
             Samples = samples;
             Bindables = new List<ModulatableValue<float>> { opacity, offset, angle, radius, mip, extension };
             BindableIntegers = new() { Samples };
-            Colors = new() { Color };
+            Colors = new() { Color.Labeled(nameof(Color)) };
         }
 
         public ModulatableValue<float> Opacity => Bindables[0];

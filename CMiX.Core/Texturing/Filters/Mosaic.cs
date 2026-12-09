@@ -48,7 +48,7 @@ namespace CMiX.Core.Texturing.Filters
                 shapeSize, edge, edgeGlow, sizeResponse, flatten, jitter, repeat, mirror
             };
             Integers = new() { new EnumPin<Read>(SizeBy.Labeled(nameof(SizeBy))) };
-            Colors = new() { Background };
+            Colors = new() { Background.Labeled(nameof(Background)) };
         }
 
         public ModulatableVector2 CellSize { get; }

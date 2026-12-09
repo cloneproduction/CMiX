@@ -30,7 +30,7 @@ namespace CMiX.Core.Texturing.Filters
 
             Bindables = new List<ModulatableValue<float>> { center, slopeWidth, centerWidth };
             Integers = new() { new EnumPin<PulseChannel>(Channel.Labeled(nameof(Channel))) };
-            Switches = new() { Invert };
+            Switches = new() { Invert.Labeled(nameof(Invert)) };
         }
 
         public ModulatableValue<float> Center => Bindables[0];

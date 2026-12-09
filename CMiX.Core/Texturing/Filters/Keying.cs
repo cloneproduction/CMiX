@@ -30,7 +30,7 @@ namespace CMiX.Core.Texturing.Filters
         {
             KeyColor = keyColor;
             Bindables = new List<ModulatableValue<float>> { lumaWeight, low, high, softness, invert, despill };
-            Colors = new() { KeyColor };
+            Colors = new() { KeyColor.Labeled(nameof(KeyColor)) };
         }
 
         public GenericValue<string> KeyColor { get; set; }

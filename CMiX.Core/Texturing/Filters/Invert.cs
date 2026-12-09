@@ -28,7 +28,7 @@ namespace CMiX.Core.Texturing.Filters
 
             Bindables = new List<ModulatableValue<float>> { factor };
             Integers = new() { new EnumPin<InvertChannel>(InvertChannelSelector.Labeled(nameof(InvertChannelSelector))) };
-            Switches = new() { InvertAlpha };
+            Switches = new() { InvertAlpha.Labeled(nameof(InvertAlpha)) };
         }
 
         public ModulatableValue<float> Factor => Bindables[0];

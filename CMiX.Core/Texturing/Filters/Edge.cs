@@ -34,7 +34,7 @@ namespace CMiX.Core.Texturing.Filters
             : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
         {
             Method = method;
-            Ramp = ramp;
+            Ramp = ramp.Labeled(nameof(Ramp));
             Bindables = new List<ModulatableValue<float>> { radius, mip, gain, threshold, softness, invert, cycles, phase, desaturate };
             Integers = new() { new EnumPin<EdgeMethod>(Method.Labeled(nameof(Method))) };
         }

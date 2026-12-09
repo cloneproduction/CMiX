@@ -45,7 +45,7 @@ namespace CMiX.Core.Texturing.Filters
                 exposure, inLow, inHigh, outLow, outHigh,
                 contrast, pivot, saturation, hue, invert, clip
             };
-            Colors = new() { Lift, Gamma, Gain, Vibrance };
+            Colors = new() { Lift.Labeled(nameof(Lift)), Gamma.Labeled(nameof(Gamma)), Gain.Labeled(nameof(Gain)), Vibrance.Labeled(nameof(Vibrance)) };
         }
 
         public ModulatableValue<float> Exposure => Bindables[0];

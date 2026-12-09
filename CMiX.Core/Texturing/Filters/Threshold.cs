@@ -32,7 +32,7 @@ namespace CMiX.Core.Texturing.Filters
             : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
         {
             Read = read;
-            Ramp = ramp;
+            Ramp = ramp.Labeled(nameof(Ramp));
             Bindables = new List<ModulatableValue<float>> { low, high, softness, blur, invert, cycles, phase };
             Integers = new() { new EnumPin<Read>(Read.Labeled(nameof(Read))) };
         }
