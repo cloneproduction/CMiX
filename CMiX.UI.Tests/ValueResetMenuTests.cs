@@ -118,7 +118,7 @@ namespace CMiX.UI.Tests
             var box = Show(new DragValue { Caption = " Position X" });
 
             Assert.Equal("Position X", PopupTitle.GetText(box.ContextMenu!));
-            Assert.Equal("Copy", Entries(box)[0].Header);
+            Assert.Equal("Reset", Entries(box)[0].Header);
         }
 
         [AvaloniaFact]
@@ -132,21 +132,21 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Title_WithoutAName_IsEmptyAndTheMenuStartsWithCopy()
+        public void Title_WithoutAName_IsEmptyAndTheMenuStartsWithReset()
         {
             var box = Show(new DragValue());
 
             Assert.Equal(string.Empty, PopupTitle.GetText(box.ContextMenu!));
-            Assert.Equal("Copy", Entries(box)[0].Header);
+            Assert.Equal("Reset", Entries(box)[0].Header);
         }
 
         [AvaloniaFact]
-        public void Open_WithResetAll_EndsWithResetAndResetAll()
+        public void Open_WithResetAll_StartsWithResetAndResetAll()
         {
             var box = new DragValue { Caption = "Position X", ResetAllCommand = new RelayCommand(() => { }) };
             Show(box);
 
-            Assert.Equal(new object?[] { "Copy", "Paste", "-", "Reset", "Reset All" }, Entries(box).Select(r => r.Header).ToArray());
+            Assert.Equal(new object?[] { "Reset", "Reset All", "-", "Copy", "Paste" }, Entries(box).Select(r => r.Header).ToArray());
         }
 
         [AvaloniaFact]
@@ -157,7 +157,7 @@ namespace CMiX.UI.Tests
             TestWindow.Show(editor, 300, 300);
 
             var entries = Entries(editor);
-            Assert.Equal(new object?[] { "Copy", "Paste", "-", "Reset" }, entries.Select(r => r.Header).ToArray());
+            Assert.Equal(new object?[] { "Reset", "-", "Copy", "Paste" }, entries.Select(r => r.Header).ToArray());
             Assert.DoesNotContain(entries, r => Equals(r.Header, "Reset All"));
             entries.Single(r => Equals(r.Header, "Reset")).Command!.Execute(null);
 

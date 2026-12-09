@@ -178,12 +178,12 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_TheMenuOfASelectorColor_HasTheTitleCopyPasteAndReset()
+        public void Open_TheMenuOfASelectorColor_HasTheTitleResetCopyAndPaste()
         {
             var (selector, _) = ShowSelector();
 
             Assert.Equal("Color", PopupTitle.GetText(selector.ContextMenu!));
-            Assert.Equal(new object?[] { "Copy", "Paste", "-", "Reset" },
+            Assert.Equal(new object?[] { "Reset", "-", "Copy", "Paste" },
                 selector.ContextMenu!.Items.OfType<MenuItem>().Select(item => item.Header).ToArray());
         }
 

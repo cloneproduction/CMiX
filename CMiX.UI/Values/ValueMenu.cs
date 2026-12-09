@@ -13,7 +13,7 @@ using CMiX.UI.Menus;
 
 namespace CMiX.UI.Values
 {
-    // Builds the menu of a value editor: the title, Copy and Paste for an IValueText, Reset, and Reset All when the owner has it.
+    // Builds the menu of a value editor: the title, Reset, Reset All when the owner has it, and Copy and Paste for an IValueText.
     internal static class ValueMenu
     {
         // The ids of the entries (see MenuAnchor.Id). The labels can change without touching them.
@@ -25,36 +25,41 @@ namespace CMiX.UI.Values
 
         public static ContextMenu Create(Control owner)
         {
-            var builder = StartWithValueEntries(owner);
+            var builder = StartWithReset(owner);
+            AddCopyAndPaste(owner, builder);
             return Finish(owner, builder);
         }
 
         public static ContextMenu CreateWithResetAll(Control owner)
         {
-            var builder = StartWithValueEntries(owner);
+            var builder = StartWithReset(owner);
             var resetAllItem = builder.Action(ResetAllId, new MenuItem { Header = "Reset All" });
             MenuAnchor.SetReplacesData(resetAllItem, true);
             resetAllItem.Bind(MenuItem.CommandProperty, new Binding("ResetAllCommand") { Source = owner });
+            AddCopyAndPaste(owner, builder);
             return Finish(owner, builder);
         }
 
-        // The title, Copy and Paste for an IValueText, and Reset.
-        private static ContextMenuTitled StartWithValueEntries(Control owner)
+        // The title and Reset. Copy stays the entry under the pointer on the first open, so a quick click resets nothing.
+        private static ContextMenuTitled StartWithReset(Control owner)
         {
             var builder = new ContextMenuTitled(owner, MenuKey, () => ControlTitle.Of(owner), CopyId);
-
-            if (owner is IValueText valueText)
-            {
-                var copyItem = builder.Action(CopyId, new MenuItem { Header = "Copy" });
-                copyItem.Click += async (_, _) => await CopyAsync(owner, valueText);
-                var pasteItem = builder.Action(PasteId, new MenuItem { Header = "Paste", IsEnabled = false });
-                pasteItem.Click += async (_, _) => await PasteAsync(owner, valueText);
-                builder.Line();
-            }
-
             var resetItem = builder.Action(ResetId, new MenuItem { Header = "Reset" });
             resetItem.Bind(MenuItem.CommandProperty, new Binding("ResetCommand") { Source = owner });
             return builder;
+        }
+
+        // A line, then Copy and Paste, for an IValueText.
+        private static void AddCopyAndPaste(Control owner, ContextMenuTitled builder)
+        {
+            if (owner is not IValueText valueText)
+                return;
+
+            builder.Line();
+            var copyItem = builder.Action(CopyId, new MenuItem { Header = "Copy" });
+            copyItem.Click += async (_, _) => await CopyAsync(owner, valueText);
+            var pasteItem = builder.Action(PasteId, new MenuItem { Header = "Paste", IsEnabled = false });
+            pasteItem.Click += async (_, _) => await PasteAsync(owner, valueText);
         }
 
         private static ContextMenu Finish(Control owner, ContextMenuTitled builder)
