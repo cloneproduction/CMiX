@@ -12,20 +12,20 @@
   <ui:StackPanelPositioned>
 
     <Modulation:DragValueModulatable
-        Caption="Hue"
+        Caption="{Binding Label}"
         DataContext="{Binding Hue}" />
 
     <Modulation:DragValueModulatable
-        Caption="Saturation"
+        Caption="{Binding Label}"
         Minimum="0"
         DataContext="{Binding Saturation}" />
 
     <Modulation:DragValueModulatable
-        Caption="Contrast"
+        Caption="{Binding Label}"
         DataContext="{Binding Contrast}" />
 
     <Modulation:DragValueModulatable
-        Caption="Brightness"
+        Caption="{Binding Label}"
         DataContext="{Binding Brightness}" />
 
   </ui:StackPanelPositioned>

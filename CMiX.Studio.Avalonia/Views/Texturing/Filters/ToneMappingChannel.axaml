@@ -15,17 +15,17 @@
         <ui:StackPanelPositioned>
 
             <ui:ComboBoxCaptioned
-                Caption="Curve"
+                Caption="{Binding Curve.Label}"
                 ItemsSource="{x:Static Views:EnumValues.ToneMappingChannelCurve}"
                 ResetCommand="{Binding Curve.ResetCommand}"
                 SelectedItem="{Binding Curve.Value}" />
 
             <Modulation:DragValueModulatable
-                Caption="Exposure"
+                Caption="{Binding Label}"
                 DataContext="{Binding Exposure}" />
 
             <Modulation:DragValueModulatable
-                Caption="Amount"
+                Caption="{Binding Label}"
                 DataContext="{Binding Amount}"
                 Maximum="1"
                 Minimum="0" />
@@ -40,17 +40,17 @@
             <ui:StackPanelPositioned>
 
                 <Modulation:DragValueModulatable
-                    Caption="Key Value"
+                    Caption="{Binding Label}"
                     DataContext="{Binding KeyValue}"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Average Luminance"
+                    Caption="{Binding Label}"
                     DataContext="{Binding AverageLuminance}"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Max Value"
+                    Caption="{Binding Label}"
                     DataContext="{Binding MaxValue}"
                     Minimum="0" />
 

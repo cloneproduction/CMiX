@@ -15,7 +15,7 @@
         <ui:StackPanelPositioned>
 
             <Modulation:Vector2Modulatable
-                Caption="Radius"
+                Caption="{Binding Label}"
                 DataContext="{Binding Radius}" />
 
             <ui:ContentCaptioned Caption="Noise Map">
@@ -23,12 +23,12 @@
             </ui:ContentCaptioned>
 
             <Modulation:DragValueModulatable
-                Caption="Frequency"
+                Caption="{Binding Label}"
                 DataContext="{Binding Frequency}"
                 Minimum="0" />
 
             <Modulation:DragValueIntegerModulatable
-                Caption="Seed"
+                Caption="{Binding Label}"
                 Maximum="65535"
                 Minimum="0"
                 DataContext="{Binding Seed}" />

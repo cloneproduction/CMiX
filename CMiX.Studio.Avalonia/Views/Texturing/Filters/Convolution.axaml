@@ -14,24 +14,24 @@
         <ui:StackPanelPositioned>
 
             <Modulation:Vector3Modulatable
-                Caption="Row 0"
+                Caption="{Binding Label}"
                 DataContext="{Binding Row0}" />
 
             <Modulation:Vector3Modulatable
-                Caption="Row 1"
+                Caption="{Binding Label}"
                 DataContext="{Binding Row1}" />
 
             <Modulation:Vector3Modulatable
-                Caption="Row 2"
+                Caption="{Binding Label}"
                 DataContext="{Binding Row2}" />
 
             <Modulation:DragValueModulatable
-                Caption="Radius"
+                Caption="{Binding Label}"
                 DataContext="{Binding Radius}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Bias"
+                Caption="{Binding Label}"
                 DataContext="{Binding Bias}" />
 
         </ui:StackPanelPositioned>
@@ -44,12 +44,12 @@
             <ui:StackPanelPositioned>
 
                 <Modulation:DragValueModulatable
-                    Caption="Mip"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Mip}"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Normalize"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Normalize}"
                     Maximum="1"
                     Minimum="0" />

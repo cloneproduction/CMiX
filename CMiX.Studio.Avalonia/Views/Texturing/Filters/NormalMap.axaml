@@ -15,27 +15,27 @@
         <ui:StackPanelPositioned>
 
             <ui:ComboBoxCaptioned
-                Caption="Read"
+                Caption="{Binding Read.Label}"
                 ItemsSource="{x:Static Views:EnumValues.Read}"
                 ResetCommand="{Binding Read.ResetCommand}"
                 SelectedItem="{Binding Read.Value}" />
 
             <Modulation:DragValueModulatable
-                Caption="Strength"
+                Caption="{Binding Label}"
                 DataContext="{Binding Strength}" />
 
             <Modulation:DragValueModulatable
-                Caption="Radius"
+                Caption="{Binding Label}"
                 DataContext="{Binding Radius}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Shape"
+                Caption="{Binding Label}"
                 DataContext="{Binding Shape}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Flip Y"
+                Caption="{Binding Label}"
                 DataContext="{Binding FlipY}"
                 Maximum="1"
                 Minimum="0" />
@@ -50,12 +50,12 @@
             <ui:StackPanelPositioned>
 
                 <Modulation:DragValueModulatable
-                    Caption="Mip"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Mip}"
                     Minimum="0" />
 
                 <Modulation:DragValueIntegerModulatable
-                    Caption="Levels"
+                    Caption="{Binding Label}"
                     Maximum="7"
                     Minimum="1"
                     DataContext="{Binding Levels}" />

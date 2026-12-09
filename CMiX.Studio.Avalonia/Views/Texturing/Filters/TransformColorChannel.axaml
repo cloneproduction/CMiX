@@ -14,7 +14,7 @@
         <ui:StackPanelPositioned>
 
             <ui:ComboBoxCaptioned
-                Caption="Space"
+                Caption="{Binding Space.Label}"
                 ItemsSource="{x:Static Views:EnumValues.ColorSpace}"
                 ResetCommand="{Binding Space.ResetCommand}"
                 SelectedItem="{Binding Space.Value}" />

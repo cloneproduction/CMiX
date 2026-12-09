@@ -14,7 +14,7 @@
   <ui:StackPanelSections>
 
     <ui:ComboBoxCaptioned
-        Caption="Read"
+        Caption="{Binding Read.Label}"
         ItemsSource="{x:Static Views:EnumValues.Read}"
         ResetCommand="{Binding Read.ResetCommand}"
         SelectedItem="{Binding Read.Value}" />
@@ -22,15 +22,15 @@
     <ui:StackPanelPositioned>
 
       <Modulation:DragValueModulatable
-          Caption="Low"
+          Caption="{Binding Label}"
           DataContext="{Binding Low}" />
 
       <Modulation:DragValueModulatable
-          Caption="High"
+          Caption="{Binding Label}"
           DataContext="{Binding High}" />
 
       <Modulation:DragValueModulatable
-          Caption="Blur"
+          Caption="{Binding Label}"
           DataContext="{Binding Blur}"
           Minimum="0" />
 
@@ -44,22 +44,22 @@
       <StackPanel Spacing="{DynamicResource SpacingMD}">
 
         <Texture:EditorRampValue
-            Caption="Ramp"
+            Caption="{Binding Label}"
             DataContext="{Binding Ramp}" />
 
         <ui:StackPanelPositioned>
 
           <Modulation:DragValueModulatable
-              Caption="Cycles"
+              Caption="{Binding Label}"
               DataContext="{Binding Cycles}"
               Minimum="0" />
 
           <Modulation:DragValueModulatable
-              Caption="Phase"
+              Caption="{Binding Label}"
               DataContext="{Binding Phase}" />
 
           <Modulation:DragValueModulatable
-              Caption="Soften"
+              Caption="{Binding Label}"
               DataContext="{Binding Soften}"
               Maximum="1"
               Minimum="0" />

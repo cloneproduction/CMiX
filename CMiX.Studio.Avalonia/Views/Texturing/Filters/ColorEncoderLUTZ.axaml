@@ -19,7 +19,7 @@
             </ui:ContentCaptioned>
 
             <Modulation:DragValueModulatable
-                Caption="Size"
+                Caption="{Binding Label}"
                 DataContext="{Binding Size}"
                 Minimum="2" />
 

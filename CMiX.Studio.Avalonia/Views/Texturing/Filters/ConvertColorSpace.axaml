@@ -15,19 +15,19 @@
         <ui:StackPanelPositioned>
 
             <ui:ComboBoxCaptioned
-                Caption="Mode"
+                Caption="{Binding Mode.Label}"
                 ItemsSource="{x:Static Views:EnumValues.ConvertColorSpaceMode}"
                 ResetCommand="{Binding Mode.ResetCommand}"
                 SelectedItem="{Binding Mode.Value}" />
 
             <ui:ComboBoxCaptioned
-                Caption="Curve"
+                Caption="{Binding Curve.Label}"
                 ItemsSource="{x:Static Views:EnumValues.TransferCurve}"
                 ResetCommand="{Binding Curve.ResetCommand}"
                 SelectedItem="{Binding Curve.Value}" />
 
             <Modulation:DragValueModulatable
-                Caption="Gamma"
+                Caption="{Binding Label}"
                 DataContext="{Binding Gamma}"
                 Minimum="0" />
 

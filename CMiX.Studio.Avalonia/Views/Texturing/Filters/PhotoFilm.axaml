@@ -14,19 +14,19 @@
         <ui:StackPanelPositioned>
 
             <ui:SelectorColor
-                Caption="Color A"
+                Caption="{Binding Label}"
                 DataContext="{Binding ColorA}" />
 
             <ui:SelectorColor
-                Caption="Color B"
+                Caption="{Binding Label}"
                 DataContext="{Binding ColorB}" />
 
             <Modulation:DragValueModulatable
-                Caption="Brightness"
+                Caption="{Binding Label}"
                 DataContext="{Binding Brightness}" />
 
             <Modulation:DragValueModulatable
-                Caption="Gamma"
+                Caption="{Binding Label}"
                 DataContext="{Binding Gamma}" />
 
         </ui:StackPanelPositioned>
@@ -39,12 +39,12 @@
             <ui:StackPanelPositioned>
 
                 <Modulation:DragValueModulatable
-                    Caption="Chroma"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Chroma}"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Chroma Gamma"
+                    Caption="{Binding Label}"
                     DataContext="{Binding ChromaGamma}" />
 
             </ui:StackPanelPositioned>

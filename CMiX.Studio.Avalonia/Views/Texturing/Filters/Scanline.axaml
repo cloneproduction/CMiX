@@ -14,18 +14,18 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Amount"
+                Caption="{Binding Label}"
                 DataContext="{Binding Amount}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Brightness"
+                Caption="{Binding Label}"
                 DataContext="{Binding Brightness}"
                 Minimum="0" />
 
             <Modulation:Vector2Modulatable
-                Caption="Frequency"
+                Caption="{Binding Label}"
                 DataContext="{Binding Frequency}" />
 
         </ui:StackPanelPositioned>
@@ -38,15 +38,15 @@
             <ui:StackPanelPositioned>
 
                 <Modulation:Vector2Modulatable
-                    Caption="Red Shift"
+                    Caption="{Binding Label}"
                     DataContext="{Binding RedShift}" />
 
                 <Modulation:Vector2Modulatable
-                    Caption="Green Shift"
+                    Caption="{Binding Label}"
                     DataContext="{Binding GreenShift}" />
 
                 <Modulation:Vector2Modulatable
-                    Caption="Blue Shift"
+                    Caption="{Binding Label}"
                     DataContext="{Binding BlueShift}" />
 
             </ui:StackPanelPositioned>

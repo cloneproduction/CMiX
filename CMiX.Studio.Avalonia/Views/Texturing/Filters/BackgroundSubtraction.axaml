@@ -20,25 +20,25 @@
             </ui:ContentCaptioned>
 
             <ui:ComboBoxCaptioned
-                Caption="Background Space"
+                Caption="{Binding BackgroundSpace.Label}"
                 ItemsSource="{x:Static Views:EnumValues.TextureSpace}"
                 ResetCommand="{Binding BackgroundSpace.ResetCommand}"
                 SelectedItem="{Binding BackgroundSpace.Value}" />
 
             <Modulation:DragValueModulatable
-                Caption="Threshold"
+                Caption="{Binding Label}"
                 DataContext="{Binding Threshold}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Softness"
+                Caption="{Binding Label}"
                 DataContext="{Binding Softness}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Invert"
+                Caption="{Binding Label}"
                 DataContext="{Binding Invert}"
                 Maximum="1"
                 Minimum="0" />

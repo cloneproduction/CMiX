@@ -14,27 +14,27 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Size"
+                Caption="{Binding Label}"
                 DataContext="{Binding Size}"
                 Minimum="1" />
 
             <Modulation:DragValueModulatable
-                Caption="Levels"
+                Caption="{Binding Label}"
                 DataContext="{Binding Levels}"
                 Maximum="256"
                 Minimum="2" />
 
             <Modulation:Vector2Modulatable
-                Caption="Light"
+                Caption="{Binding Label}"
                 DataContext="{Binding Light}" />
 
             <Modulation:DragValueModulatable
-                Caption="Mask Border"
+                Caption="{Binding Label}"
                 DataContext="{Binding MaskBorder}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Hue Jitter"
+                Caption="{Binding Label}"
                 DataContext="{Binding HueJitter}"
                 Maximum="1"
                 Minimum="0" />

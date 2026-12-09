@@ -20,21 +20,21 @@
             </ui:ContentCaptioned>
 
             <ui:ComboBoxCaptioned
-                Caption="Mode"
+                Caption="{Binding Mode.Label}"
                 ItemsSource="{x:Static Views:EnumValues.MapColor2DMode}"
                 ResetCommand="{Binding Mode.ResetCommand}"
                 SelectedItem="{Binding Mode.Value}" />
 
             <Modulation:Vector2Modulatable
-                Caption="Start"
+                Caption="{Binding Label}"
                 DataContext="{Binding Start}" />
 
             <Modulation:Vector2Modulatable
-                Caption="End"
+                Caption="{Binding Label}"
                 DataContext="{Binding End}" />
 
             <Modulation:DragValueModulatable
-                Caption="Soften"
+                Caption="{Binding Label}"
                 DataContext="{Binding Soften}"
                 Maximum="1"
                 Minimum="0" />

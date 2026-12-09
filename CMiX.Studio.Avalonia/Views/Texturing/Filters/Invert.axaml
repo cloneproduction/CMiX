@@ -11,19 +11,19 @@
     <ui:StackPanelSections>
 
         <Modulation:SliderModulatable
-            Caption="Factor"
+            Caption="{Binding Label}"
             DataContext="{Binding Factor}"
             Maximum="1.0"
             Minimum="0.0" />
 
         <ui:ComboBoxCaptioned
-            Caption="Channel"
+            Caption="{Binding InvertChannelSelector.Label}"
             ItemsSource="{x:Static Views:EnumValues.InvertChannel}"
             ResetCommand="{Binding InvertChannelSelector.ResetCommand}"
             SelectedItem="{Binding InvertChannelSelector.Value}" />
 
         <ui:ToggleButtonCaptioned
-            Caption="Invert Alpha"
+            Caption="{Binding InvertAlpha.Label}"
             IsChecked="{Binding InvertAlpha.Value}"
             ResetCommand="{Binding InvertAlpha.ResetCommand}" />
 

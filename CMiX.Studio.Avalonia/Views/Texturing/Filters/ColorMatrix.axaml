@@ -15,13 +15,13 @@
         <ui:StackPanelPositioned>
 
             <ui:ComboBoxCaptioned
-                Caption="Space"
+                Caption="{Binding Space.Label}"
                 ItemsSource="{x:Static Views:EnumValues.ColorSpace}"
                 ResetCommand="{Binding Space.ResetCommand}"
                 SelectedItem="{Binding Space.Value}" />
 
             <Modulation:DragValueModulatable
-                Caption="Clip"
+                Caption="{Binding Label}"
                 DataContext="{Binding Clip}"
                 Maximum="1"
                 Minimum="0" />
@@ -36,23 +36,23 @@
             <ui:StackPanelPositioned>
 
                 <Modulation:Vector4Modulatable
-                    Caption="Row 0"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Row0}" />
 
                 <Modulation:Vector4Modulatable
-                    Caption="Row 1"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Row1}" />
 
                 <Modulation:Vector4Modulatable
-                    Caption="Row 2"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Row2}" />
 
                 <Modulation:Vector4Modulatable
-                    Caption="Row 3"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Row3}" />
 
                 <Modulation:Vector4Modulatable
-                    Caption="Offset"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Offset}" />
 
             </ui:StackPanelPositioned>

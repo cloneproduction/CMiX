@@ -14,15 +14,15 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Amount"
+                Caption="{Binding Label}"
                 DataContext="{Binding Amount}" />
 
             <Modulation:Vector2Modulatable
-                Caption="Frequency"
+                Caption="{Binding Label}"
                 DataContext="{Binding Frequency}" />
 
             <Modulation:Vector2Modulatable
-                Caption="Phase"
+                Caption="{Binding Label}"
                 DataContext="{Binding Phase}" />
 
         </ui:StackPanelPositioned>

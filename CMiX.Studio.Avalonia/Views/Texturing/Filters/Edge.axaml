@@ -12,7 +12,7 @@
   <ui:StackPanelSections>
 
     <ui:ComboBoxCaptioned
-        Caption="Method"
+        Caption="{Binding Method.Label}"
         ItemsSource="{x:Static Views:EnumValues.EdgeMethod}"
         ResetCommand="{Binding Method.ResetCommand}"
         SelectedItem="{Binding Method.Value}" />
@@ -20,38 +20,38 @@
     <ui:StackPanelPositioned>
 
       <Modulation:DragValueModulatable
-          Caption="Radius"
+          Caption="{Binding Label}"
           DataContext="{Binding Radius}"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="Mip"
+          Caption="{Binding Label}"
           DataContext="{Binding Mip}"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="Gain"
+          Caption="{Binding Label}"
           DataContext="{Binding Gain}"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="Threshold"
+          Caption="{Binding Label}"
           DataContext="{Binding Threshold}"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="Softness"
+          Caption="{Binding Label}"
           DataContext="{Binding Softness}"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="Invert"
+          Caption="{Binding Label}"
           DataContext="{Binding Invert}"
           Maximum="1"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="Desaturate"
+          Caption="{Binding Label}"
           DataContext="{Binding Desaturate}"
           Maximum="1"
           Minimum="0" />
@@ -66,18 +66,18 @@
       <StackPanel Spacing="{DynamicResource SpacingMD}">
 
         <Texture:EditorRampValue
-            Caption="Ramp"
+            Caption="{Binding Label}"
             DataContext="{Binding Ramp}" />
 
         <ui:StackPanelPositioned>
 
           <Modulation:DragValueModulatable
-              Caption="Cycles"
+              Caption="{Binding Label}"
               DataContext="{Binding Cycles}"
               Minimum="0" />
 
           <Modulation:DragValueModulatable
-              Caption="Phase"
+              Caption="{Binding Label}"
               DataContext="{Binding Phase}" />
 
         </ui:StackPanelPositioned>

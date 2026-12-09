@@ -14,22 +14,22 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Amount"
+                Caption="{Binding Label}"
                 DataContext="{Binding Amount}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Scale"
+                Caption="{Binding Label}"
                 DataContext="{Binding Scale}"
                 Minimum="1" />
 
             <Modulation:Vector2Modulatable
-                Caption="Center"
+                Caption="{Binding Label}"
                 DataContext="{Binding Center}" />
 
             <Modulation:Vector2Modulatable
-                Caption="Phase"
+                Caption="{Binding Label}"
                 DataContext="{Binding Phase}" />
 
         </ui:StackPanelPositioned>
@@ -42,11 +42,11 @@
             <ui:StackPanelPositioned>
 
                 <Modulation:DragValueModulatable
-                    Caption="Strands"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Strands}" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Periodicity"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Periodicity}" />
 
             </ui:StackPanelPositioned>

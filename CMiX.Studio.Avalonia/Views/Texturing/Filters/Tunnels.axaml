@@ -15,36 +15,36 @@
         <ui:StackPanelPositioned>
 
             <ui:ComboBoxCaptioned
-                Caption="Kind"
+                Caption="{Binding Kind.Label}"
                 ItemsSource="{x:Static Views:EnumValues.TunnelKind}"
                 ResetCommand="{Binding Kind.ResetCommand}"
                 SelectedItem="{Binding Kind.Value}" />
 
             <Modulation:DragValueModulatable
-                Caption="Amount"
+                Caption="{Binding Label}"
                 DataContext="{Binding Amount}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Distance"
+                Caption="{Binding Label}"
                 DataContext="{Binding Distance}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Phase"
+                Caption="{Binding Label}"
                 DataContext="{Binding Phase}" />
 
             <Modulation:DragValueModulatable
-                Caption="Offset"
+                Caption="{Binding Label}"
                 DataContext="{Binding Offset}" />
 
             <Modulation:DragValueModulatable
-                Caption="Angle"
+                Caption="{Binding Label}"
                 DataContext="{Binding Angle}" />
 
             <Modulation:Vector2Modulatable
-                Caption="Center"
+                Caption="{Binding Label}"
                 DataContext="{Binding Center}" />
 
         </ui:StackPanelPositioned>
@@ -57,12 +57,12 @@
             <ui:StackPanelPositioned>
 
                 <Modulation:DragValueModulatable
-                    Caption="Fog Distance"
+                    Caption="{Binding Label}"
                     DataContext="{Binding FogDistance}"
                     Minimum="0" />
 
                 <ui:SelectorColor
-                    Caption="Fog Color"
+                    Caption="{Binding Label}"
                     DataContext="{Binding FogColor}" />
 
             </ui:StackPanelPositioned>

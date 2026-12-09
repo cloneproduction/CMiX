@@ -14,24 +14,24 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Size"
+                Caption="{Binding Label}"
                 DataContext="{Binding Size}"
                 Minimum="1" />
 
             <Modulation:DragValueModulatable
-                Caption="Pixel Sharpness"
+                Caption="{Binding Label}"
                 DataContext="{Binding PixelSharpness}"
                 Maximum="100"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Line Sharpness"
+                Caption="{Binding Label}"
                 DataContext="{Binding LineSharpness}"
                 Maximum="100"
                 Minimum="0" />
 
             <Modulation:Vector2Modulatable
-                Caption="Warp"
+                Caption="{Binding Label}"
                 DataContext="{Binding Warp}" />
 
         </ui:StackPanelPositioned>
@@ -44,12 +44,12 @@
             <ui:StackPanelPositioned>
 
                 <Modulation:DragValueModulatable
-                    Caption="Mask Dark"
+                    Caption="{Binding Label}"
                     DataContext="{Binding MaskDark}"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Mask Light"
+                    Caption="{Binding Label}"
                     DataContext="{Binding MaskLight}"
                     Minimum="0" />
 

@@ -13,7 +13,7 @@
     <ui:StackPanelPositioned>
 
       <Modulation:DragValueModulatable
-          Caption="Amount"
+          Caption="{Binding Label}"
           DataContext="{Binding Amount}"
           Maximum="1"
           Minimum="0" />
@@ -28,17 +28,17 @@
       <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="Radius"
+            Caption="{Binding Label}"
             DataContext="{Binding Radius}"
             Minimum="0" />
 
         <Modulation:DragValueModulatable
-            Caption="Mip"
+            Caption="{Binding Label}"
             DataContext="{Binding Mip}"
             Minimum="0" />
 
         <Modulation:DragValueIntegerModulatable
-            Caption="Samples"
+            Caption="{Binding Label}"
             Maximum="64"
             Minimum="1"
             DataContext="{Binding Samples}" />
@@ -55,25 +55,25 @@
       <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="Reduce"
+            Caption="{Binding Label}"
             DataContext="{Binding Reduce}"
             Maximum="1"
             Minimum="-1" />
 
         <ui:ComboBoxCaptioned
-            Caption="Reduce By"
+            Caption="{Binding ReduceBy.Label}"
             ItemsSource="{x:Static Views:EnumValues.ReduceBy}"
             ResetCommand="{Binding ReduceBy.ResetCommand}"
             SelectedItem="{Binding ReduceBy.Value}" />
 
         <ui:ComboBoxCaptioned
-            Caption="Read"
+            Caption="{Binding Read.Label}"
             ItemsSource="{x:Static Views:EnumValues.Read}"
             ResetCommand="{Binding Read.ResetCommand}"
             SelectedItem="{Binding Read.Value}" />
 
         <Modulation:DragValueModulatable
-            Caption="Softness"
+            Caption="{Binding Label}"
             DataContext="{Binding Softness}"
             Maximum="1"
             Minimum="0" />

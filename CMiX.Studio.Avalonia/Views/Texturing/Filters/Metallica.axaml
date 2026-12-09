@@ -14,25 +14,25 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Amount"
+                Caption="{Binding Label}"
                 DataContext="{Binding Amount}"
                 Maximum="1"
                 Minimum="0" />
 
             <ui:SelectorColor
-                Caption="Color A"
+                Caption="{Binding Label}"
                 DataContext="{Binding ColorA}" />
 
             <ui:SelectorColor
-                Caption="Color B"
+                Caption="{Binding Label}"
                 DataContext="{Binding ColorB}" />
 
             <Modulation:DragValueModulatable
-                Caption="Emboss"
+                Caption="{Binding Label}"
                 DataContext="{Binding Emboss}" />
 
             <Modulation:DragValueModulatable
-                Caption="Mip"
+                Caption="{Binding Label}"
                 DataContext="{Binding Mip}"
                 Maximum="14"
                 Minimum="0" />
@@ -47,23 +47,23 @@
             <ui:StackPanelPositioned>
 
                 <Modulation:Vector2Modulatable
-                    Caption="Angle"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Angle}" />
 
                 <Modulation:Vector2Modulatable
-                    Caption="Bump Amount"
+                    Caption="{Binding Label}"
                     DataContext="{Binding BumpAmount}" />
 
                 <Modulation:Vector2Modulatable
-                    Caption="Bump Gamma"
+                    Caption="{Binding Label}"
                     DataContext="{Binding BumpGamma}" />
 
                 <Modulation:Vector2Modulatable
-                    Caption="Brightness"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Brightness}" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Shape"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Shape}" />
 
             </ui:StackPanelPositioned>

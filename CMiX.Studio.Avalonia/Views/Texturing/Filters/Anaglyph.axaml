@@ -15,23 +15,23 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Shift"
+                Caption="{Binding Label}"
                 DataContext="{Binding Shift}" />
 
             <Modulation:DragValueModulatable
-                Caption="Neutral"
+                Caption="{Binding Label}"
                 DataContext="{Binding Neutral}"
                 Maximum="1"
                 Minimum="0" />
 
             <ui:ComboBoxCaptioned
-                Caption="Depth Read"
+                Caption="{Binding DepthRead.Label}"
                 ItemsSource="{x:Static Views:EnumValues.Read}"
                 ResetCommand="{Binding DepthRead.ResetCommand}"
                 SelectedItem="{Binding DepthRead.Value}" />
 
             <Modulation:DragValueModulatable
-                Caption="Mip"
+                Caption="{Binding Label}"
                 DataContext="{Binding Mip}"
                 Minimum="0" />
 

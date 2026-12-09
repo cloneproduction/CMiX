@@ -14,23 +14,23 @@
     <ui:StackPanelPositioned>
 
       <Modulation:Vector2Modulatable
-          Caption="Amplitude"
+          Caption="{Binding Label}"
           DataContext="{Binding Amplitude}" />
 
       <Modulation:Vector2Modulatable
-          Caption="Frequency"
+          Caption="{Binding Label}"
           DataContext="{Binding Frequency}" />
 
       <Modulation:Vector2Modulatable
-          Caption="Phase"
+          Caption="{Binding Label}"
           DataContext="{Binding Phase}" />
 
       <Modulation:DragValueModulatable
-          Caption="Angle"
+          Caption="{Binding Label}"
           DataContext="{Binding Angle}" />
 
       <Modulation:DragValueModulatable
-          Caption="Direction"
+          Caption="{Binding Label}"
           DataContext="{Binding Direction}"
           Maximum="1"
           Minimum="0" />
@@ -45,13 +45,13 @@
       <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="Sharpness"
+            Caption="{Binding Label}"
             DataContext="{Binding Sharpness}"
             Maximum="1"
             Minimum="-1" />
 
         <Modulation:DragValueModulatable
-            Caption="Skew"
+            Caption="{Binding Label}"
             DataContext="{Binding Skew}"
             Maximum="1"
             Minimum="0" />
@@ -68,13 +68,13 @@
       <ui:StackPanelPositioned>
 
         <Modulation:DragValueIntegerModulatable
-            Caption="Octaves"
+            Caption="{Binding Label}"
             Maximum="8"
             Minimum="0"
             DataContext="{Binding Octaves}" />
 
         <Modulation:DragValueModulatable
-            Caption="Octave Scale"
+            Caption="{Binding Label}"
             DataContext="{Binding OctaveScale}"
             Maximum="1"
             Minimum="0" />
@@ -91,12 +91,12 @@
       <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="Noise"
+            Caption="{Binding Label}"
             DataContext="{Binding Noise}"
             Minimum="0" />
 
         <Modulation:DragValueModulatable
-            Caption="Noise Scale"
+            Caption="{Binding Label}"
             DataContext="{Binding NoiseScale}"
             Minimum="0" />
 

@@ -14,18 +14,18 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Radius"
+                Caption="{Binding Label}"
                 DataContext="{Binding Radius}"
                 Minimum="0" />
 
             <Modulation:DragValueIntegerModulatable
-                Caption="Samples"
+                Caption="{Binding Label}"
                 Maximum="16"
                 Minimum="2"
                 DataContext="{Binding Samples}" />
 
             <Modulation:DragValueModulatable
-                Caption="Mip"
+                Caption="{Binding Label}"
                 DataContext="{Binding Mip}"
                 Minimum="0" />
 

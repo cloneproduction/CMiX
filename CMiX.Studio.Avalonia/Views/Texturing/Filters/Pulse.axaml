@@ -13,29 +13,29 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Center"
+                Caption="{Binding Label}"
                 DataContext="{Binding Center}" />
 
             <Modulation:DragValueModulatable
-                Caption="Slope Width"
+                Caption="{Binding Label}"
                 Minimum="0"
                 DataContext="{Binding SlopeWidth}" />
 
             <Modulation:DragValueModulatable
-                Caption="Center Width"
+                Caption="{Binding Label}"
                 Minimum="0"
                 DataContext="{Binding CenterWidth}" />
 
         </ui:StackPanelPositioned>
 
         <ui:ComboBoxCaptioned
-            Caption="Channel"
+            Caption="{Binding Channel.Label}"
             ItemsSource="{x:Static Views:EnumValues.PulseChannel}"
             ResetCommand="{Binding Channel.ResetCommand}"
             SelectedItem="{Binding Channel.Value}" />
 
         <ui:ToggleButtonCaptioned
-            Caption="Invert"
+            Caption="{Binding Invert.Label}"
             IsChecked="{Binding Invert.Value}"
             ResetCommand="{Binding Invert.ResetCommand}" />
 

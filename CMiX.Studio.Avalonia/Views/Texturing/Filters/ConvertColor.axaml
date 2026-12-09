@@ -13,13 +13,13 @@
         <ui:StackPanelPositioned>
 
             <ui:ComboBoxCaptioned
-                Caption="From"
+                Caption="{Binding From.Label}"
                 ItemsSource="{x:Static Views:EnumValues.ColorSpace}"
                 ResetCommand="{Binding From.ResetCommand}"
                 SelectedItem="{Binding From.Value}" />
 
             <ui:ComboBoxCaptioned
-                Caption="To"
+                Caption="{Binding To.Label}"
                 ItemsSource="{x:Static Views:EnumValues.ColorSpace}"
                 ResetCommand="{Binding To.ResetCommand}"
                 SelectedItem="{Binding To.Value}" />

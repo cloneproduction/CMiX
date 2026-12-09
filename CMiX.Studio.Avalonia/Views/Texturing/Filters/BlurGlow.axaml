@@ -14,28 +14,28 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Amount"
+                Caption="{Binding Label}"
                 DataContext="{Binding Amount}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Mip"
+                Caption="{Binding Label}"
                 DataContext="{Binding Mip}"
                 Maximum="14"
                 Minimum="1" />
 
             <Modulation:DragValueModulatable
-                Caption="Shape"
+                Caption="{Binding Label}"
                 DataContext="{Binding Shape}" />
 
             <Modulation:DragValueModulatable
-                Caption="Brightness"
+                Caption="{Binding Label}"
                 DataContext="{Binding Brightness}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Glow Alpha"
+                Caption="{Binding Label}"
                 DataContext="{Binding GlowAlpha}"
                 Maximum="1"
                 Minimum="0" />

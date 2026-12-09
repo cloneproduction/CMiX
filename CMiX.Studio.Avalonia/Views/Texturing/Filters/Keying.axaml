@@ -14,21 +14,21 @@
         <ui:StackPanelPositioned>
 
             <ui:SelectorColor
-                Caption="Key Color"
+                Caption="{Binding Label}"
                 DataContext="{Binding KeyColor}" />
 
             <Modulation:DragValueModulatable
-                Caption="Low"
+                Caption="{Binding Label}"
                 DataContext="{Binding Low}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="High"
+                Caption="{Binding Label}"
                 DataContext="{Binding High}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Softness"
+                Caption="{Binding Label}"
                 DataContext="{Binding Softness}"
                 Minimum="0" />
 
@@ -42,19 +42,19 @@
             <ui:StackPanelPositioned>
 
                 <Modulation:DragValueModulatable
-                    Caption="Luma Weight"
+                    Caption="{Binding Label}"
                     DataContext="{Binding LumaWeight}"
                     Maximum="1"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Invert"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Invert}"
                     Maximum="1"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Despill"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Despill}"
                     Maximum="1"
                     Minimum="0" />

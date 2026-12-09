@@ -16,28 +16,28 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Amount"
+                Caption="{Binding Label}"
                 Minimum="0"
                 Maximum="1"
                 DataContext="{Binding Amount}" />
 
             <Modulation:DragValueModulatable
-                Caption="Count"
+                Caption="{Binding Label}"
                 Minimum="1"
                 DataContext="{Binding Count}" />
 
             <Modulation:DragValueModulatable
-                Caption="Rotation"
+                Caption="{Binding Label}"
                 DataContext="{Binding Rotation}" />
 
             <Modulation:DragValueModulatable
-                Caption="Zoom"
+                Caption="{Binding Label}"
                 DataContext="{Binding Zoom}" />
 
         </ui:StackPanelPositioned>
 
         <Modulation:Vector2Modulatable
-            Caption="Center"
+            Caption="{Binding Label}"
             DataContext="{Binding Center}" />
 
         <ui:ExpanderIndented
@@ -48,17 +48,17 @@
             <ui:StackPanelPositioned>
 
                 <Modulation:DragValueModulatable
-                    Caption="Iterations"
+                    Caption="{Binding Label}"
                     Minimum="1"
                     Maximum="90"
                     DataContext="{Binding Iterations}" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Iteration Zoom"
+                    Caption="{Binding Label}"
                     DataContext="{Binding IterationZoom}" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Fold Radius"
+                    Caption="{Binding Label}"
                     Minimum="0"
                     DataContext="{Binding FoldRadius}" />
 
@@ -74,15 +74,15 @@
             <ui:StackPanelPositioned>
 
                 <Modulation:DragValueModulatable
-                    Caption="Cell Rotation"
+                    Caption="{Binding Label}"
                     DataContext="{Binding CellRotation}" />
 
                 <Modulation:Vector2Modulatable
-                    Caption="Cell Offset"
+                    Caption="{Binding Label}"
                     DataContext="{Binding CellOffset}" />
 
                 <Modulation:Vector2Modulatable
-                    Caption="Cell Scale"
+                    Caption="{Binding Label}"
                     DataContext="{Binding CellScale}" />
 
             </ui:StackPanelPositioned>
@@ -101,13 +101,13 @@
                 </ui:ContentCaptioned>
 
                 <ui:ComboBoxCaptioned
-                    Caption="Map Space"
+                    Caption="{Binding MapSpace.Label}"
                     ItemsSource="{x:Static Views:EnumValues.TextureSpace}"
                     ResetCommand="{Binding MapSpace.ResetCommand}"
                     SelectedItem="{Binding MapSpace.Value}" />
 
                 <Modulation:Vector4Modulatable
-                    Caption="Map Factors"
+                    Caption="{Binding Label}"
                     DataContext="{Binding MapFactors}" />
 
             </ui:StackPanelPositioned>

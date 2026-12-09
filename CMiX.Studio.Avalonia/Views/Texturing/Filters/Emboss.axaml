@@ -20,21 +20,21 @@
             </ui:ContentCaptioned>
 
             <Modulation:DragValueModulatable
-                Caption="Amount"
+                Caption="{Binding Label}"
                 DataContext="{Binding Amount}" />
 
             <Modulation:Vector3Modulatable
-                Caption="Direction"
+                Caption="{Binding Label}"
                 DataContext="{Binding Direction}" />
 
             <Modulation:DragValueModulatable
-                Caption="Colored"
+                Caption="{Binding Label}"
                 DataContext="{Binding Colored}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Sharpness"
+                Caption="{Binding Label}"
                 DataContext="{Binding Sharpness}" />
 
         </ui:StackPanelPositioned>
@@ -47,24 +47,24 @@
             <ui:StackPanelPositioned>
 
                 <ui:ComboBoxCaptioned
-                    Caption="Height Read"
+                    Caption="{Binding HeightRead.Label}"
                     ItemsSource="{x:Static Views:EnumValues.Read}"
                     ResetCommand="{Binding HeightRead.ResetCommand}"
                     SelectedItem="{Binding HeightRead.Value}" />
 
                 <ui:ComboBoxCaptioned
-                    Caption="Height Space"
+                    Caption="{Binding HeightSpace.Label}"
                     ItemsSource="{x:Static Views:EnumValues.TextureSpace}"
                     ResetCommand="{Binding HeightSpace.ResetCommand}"
                     SelectedItem="{Binding HeightSpace.Value}" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Radius"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Radius}"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Mip"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Mip}"
                     Minimum="0" />
 

@@ -14,16 +14,16 @@
     <ui:StackPanelPositioned>
 
       <Modulation:Vector2Modulatable
-          Caption="Center"
+          Caption="{Binding Label}"
           DataContext="{Binding Center}" />
 
       <Modulation:DragValueModulatable
-          Caption="Radius"
+          Caption="{Binding Label}"
           DataContext="{Binding Radius}"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="Softness"
+          Caption="{Binding Label}"
           DataContext="{Binding Softness}"
           Maximum="1"
           Minimum="0" />
@@ -38,11 +38,11 @@
       <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="Twirl"
+            Caption="{Binding Label}"
             DataContext="{Binding Twirl}" />
 
         <Modulation:Vector2Modulatable
-            Caption="Magnify"
+            Caption="{Binding Label}"
             DataContext="{Binding Magnify}" />
 
       </ui:StackPanelPositioned>
@@ -57,17 +57,17 @@
       <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="Rings"
+            Caption="{Binding Label}"
             DataContext="{Binding Rings}"
             Minimum="0" />
 
         <Modulation:DragValueModulatable
-            Caption="Ring Count"
+            Caption="{Binding Label}"
             DataContext="{Binding RingCount}"
             Minimum="0" />
 
         <Modulation:DragValueModulatable
-            Caption="Ring Phase"
+            Caption="{Binding Label}"
             DataContext="{Binding RingPhase}" />
 
       </ui:StackPanelPositioned>

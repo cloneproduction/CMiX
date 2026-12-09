@@ -16,23 +16,23 @@
         <ui:StackPanelPositioned>
 
             <ui:SelectorColor
-                Caption="Key Color"
+                Caption="{Binding Label}"
                 DataContext="{Binding KeyColor}" />
 
             <Modulation:DragValueModulatable
-                Caption="Hue Range"
+                Caption="{Binding Label}"
                 DataContext="{Binding HueRange}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Saturation Range"
+                Caption="{Binding Label}"
                 DataContext="{Binding SaturationRange}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Value Range"
+                Caption="{Binding Label}"
                 DataContext="{Binding ValueRange}"
                 Maximum="1"
                 Minimum="0" />
@@ -51,17 +51,17 @@
                 </ui:ContentCaptioned>
 
                 <ui:ComboBoxCaptioned
-                    Caption="Match Space"
+                    Caption="{Binding MatchSpace.Label}"
                     ItemsSource="{x:Static Views:EnumValues.TextureSpace}"
                     ResetCommand="{Binding MatchSpace.ResetCommand}"
                     SelectedItem="{Binding MatchSpace.Value}" />
 
                 <ui:SelectorColor
-                    Caption="Match Color"
+                    Caption="{Binding Label}"
                     DataContext="{Binding MatchColor}" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Match Amount"
+                    Caption="{Binding Label}"
                     DataContext="{Binding MatchAmount}"
                     Maximum="1"
                     Minimum="0" />
@@ -71,17 +71,17 @@
                 </ui:ContentCaptioned>
 
                 <ui:ComboBoxCaptioned
-                    Caption="Other Space"
+                    Caption="{Binding OtherSpace.Label}"
                     ItemsSource="{x:Static Views:EnumValues.TextureSpace}"
                     ResetCommand="{Binding OtherSpace.ResetCommand}"
                     SelectedItem="{Binding OtherSpace.Value}" />
 
                 <ui:SelectorColor
-                    Caption="Other Color"
+                    Caption="{Binding Label}"
                     DataContext="{Binding OtherColor}" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Other Amount"
+                    Caption="{Binding Label}"
                     DataContext="{Binding OtherAmount}"
                     Maximum="1"
                     Minimum="0" />

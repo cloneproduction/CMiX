@@ -14,28 +14,28 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Amount"
+                Caption="{Binding Label}"
                 DataContext="{Binding Amount}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Radius"
+                Caption="{Binding Label}"
                 DataContext="{Binding Radius}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Edge Boost"
+                Caption="{Binding Label}"
                 DataContext="{Binding EdgeBoost}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Color Boost"
+                Caption="{Binding Label}"
                 DataContext="{Binding ColorBoost}" />
 
             <Modulation:DragValueModulatable
-                Caption="Shade Gamma"
+                Caption="{Binding Label}"
                 DataContext="{Binding ShadeGamma}"
                 Minimum="0" />
 
@@ -49,7 +49,7 @@
             <ui:StackPanelPositioned>
 
                 <Modulation:DragValueIntegerModulatable
-                    Caption="Samples"
+                    Caption="{Binding Label}"
                     Maximum="64"
                     Minimum="1"
                     DataContext="{Binding Samples}" />

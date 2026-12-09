@@ -16,23 +16,23 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Length"
+                Caption="{Binding Label}"
                 DataContext="{Binding Length}" />
 
             <Modulation:DragValueModulatable
-                Caption="Angle"
+                Caption="{Binding Label}"
                 DataContext="{Binding Angle}" />
 
             <Modulation:DragValueModulatable
-                Caption="Zoom"
+                Caption="{Binding Label}"
                 DataContext="{Binding Zoom}" />
 
             <Modulation:DragValueModulatable
-                Caption="Spin"
+                Caption="{Binding Label}"
                 DataContext="{Binding Spin}" />
 
             <Modulation:Vector2Modulatable
-                Caption="Center"
+                Caption="{Binding Label}"
                 DataContext="{Binding Center}" />
 
         </ui:StackPanelPositioned>
@@ -49,17 +49,17 @@
                 </ui:ContentCaptioned>
 
                 <ui:ComboBoxCaptioned
-                    Caption="Flow Space"
+                    Caption="{Binding FlowSpace.Label}"
                     ItemsSource="{x:Static Views:EnumValues.TextureSpace}"
                     ResetCommand="{Binding FlowSpace.ResetCommand}"
                     SelectedItem="{Binding FlowSpace.Value}" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Flow"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Flow}" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Flow Neutral"
+                    Caption="{Binding Label}"
                     DataContext="{Binding FlowNeutral}"
                     Maximum="1"
                     Minimum="0" />
@@ -76,24 +76,24 @@
             <ui:StackPanelPositioned>
 
                 <Modulation:DragValueIntegerModulatable
-                    Caption="Samples"
+                    Caption="{Binding Label}"
                     Maximum="64"
                     Minimum="1"
                     DataContext="{Binding Samples}" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Mip"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Mip}"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Spread"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Spread}"
                     Maximum="1"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Softness"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Softness}"
                     Maximum="1"
                     Minimum="0" />

@@ -14,11 +14,11 @@
       <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="Shift"
+            Caption="{Binding Label}"
             DataContext="{Binding Shift}" />
 
         <Modulation:DragValueModulatable
-            Caption="Angle"
+            Caption="{Binding Label}"
             DataContext="{Binding Angle}" />
 
       </ui:StackPanelPositioned>
@@ -31,11 +31,11 @@
         <ui:StackPanelPositioned>
 
           <Modulation:Vector3Modulatable
-              Caption="Channel Factors"
+              Caption="{Binding Label}"
               DataContext="{Binding ChannelFactors}" />
 
           <Modulation:DragValueModulatable
-              Caption="Hue"
+              Caption="{Binding Label}"
               DataContext="{Binding Hue}"
               Maximum="1"
               Minimum="0" />

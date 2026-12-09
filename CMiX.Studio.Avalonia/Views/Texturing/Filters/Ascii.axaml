@@ -16,33 +16,33 @@
       <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="Size"
+            Caption="{Binding Label}"
             DataContext="{Binding Size}"
             Minimum="1" />
 
         <ui:ComboBoxCaptioned
-            Caption="Read"
+            Caption="{Binding Read.Label}"
             ItemsSource="{x:Static Views:EnumValues.Read}"
             ResetCommand="{Binding Read.ResetCommand}"
             SelectedItem="{Binding Read.Value}" />
 
         <Modulation:DragValueModulatable
-            Caption="Response"
+            Caption="{Binding Label}"
             DataContext="{Binding Response}"
             Minimum="0" />
 
         <Modulation:DragValueModulatable
-            Caption="Colorize"
+            Caption="{Binding Label}"
             DataContext="{Binding Colorize}"
             Maximum="1"
             Minimum="0" />
 
         <ui:SelectorColor
-            Caption="Outside"
+            Caption="{Binding Label}"
             DataContext="{Binding Outside}" />
 
         <Modulation:DragValueModulatable
-            Caption="Invert"
+            Caption="{Binding Label}"
             DataContext="{Binding Invert}"
             Maximum="1"
             Minimum="0" />
@@ -59,7 +59,7 @@
           <Texture:SelectorTexture DataContext="{Binding TextureSelector}" />
 
           <Modulation:DragValueIntegerModulatable
-            Caption="Glyph Count"
+            Caption="{Binding Label}"
             Maximum="256"
             Minimum="1"
             DataContext="{Binding GlyphCount}" />

@@ -14,26 +14,26 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Amount"
+                Caption="{Binding Label}"
                 DataContext="{Binding Amount}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Length"
+                Caption="{Binding Label}"
                 DataContext="{Binding Length}" />
 
             <Modulation:DragValueModulatable
-                Caption="Size"
+                Caption="{Binding Label}"
                 DataContext="{Binding Size}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Time"
+                Caption="{Binding Label}"
                 DataContext="{Binding Time}" />
 
             <Modulation:DragValueModulatable
-                Caption="Emboss"
+                Caption="{Binding Label}"
                 DataContext="{Binding Emboss}" />
 
         </ui:StackPanelPositioned>
@@ -46,27 +46,27 @@
             <ui:StackPanelPositioned>
 
                 <Modulation:DragValueIntegerModulatable
-                    Caption="Samples"
+                    Caption="{Binding Label}"
                     Maximum="64"
                     Minimum="1"
                     DataContext="{Binding Samples}" />
 
                 <ui:SelectorColor
-                    Caption="Tint A"
+                    Caption="{Binding Label}"
                     DataContext="{Binding TintA}" />
 
                 <ui:SelectorColor
-                    Caption="Tint B"
+                    Caption="{Binding Label}"
                     DataContext="{Binding TintB}" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Vignette"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Vignette}"
                     Maximum="1"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Gain"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Gain}"
                     Minimum="0" />
 

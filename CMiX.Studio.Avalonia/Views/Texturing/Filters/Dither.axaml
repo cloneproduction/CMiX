@@ -12,35 +12,35 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Levels"
+                Caption="{Binding Label}"
                 DataContext="{Binding Levels}"
                 Maximum="256"
                 Minimum="1" />
 
             <Modulation:DragValueModulatable
-                Caption="Bias"
+                Caption="{Binding Label}"
                 DataContext="{Binding Bias}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Dither"
+                Caption="{Binding Label}"
                 DataContext="{Binding DitherAmount}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Dither Noise"
+                Caption="{Binding Label}"
                 DataContext="{Binding DitherNoise}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:Vector2Modulatable
-                Caption="Offset"
+                Caption="{Binding Label}"
                 DataContext="{Binding Offset}" />
 
             <Modulation:DragValueModulatable
-                Caption="Softness"
+                Caption="{Binding Label}"
                 DataContext="{Binding Softness}"
                 Maximum="1"
                 Minimum="0" />

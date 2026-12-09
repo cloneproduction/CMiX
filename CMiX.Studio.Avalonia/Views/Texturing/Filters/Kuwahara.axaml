@@ -13,18 +13,18 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Radius"
+                Caption="{Binding Label}"
                 DataContext="{Binding Radius}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Sharpness"
+                Caption="{Binding Label}"
                 DataContext="{Binding Sharpness}"
                 Maximum="12"
                 Minimum="0" />
 
             <ui:ComboBoxCaptioned
-                Caption="Weight"
+                Caption="{Binding Weight.Label}"
                 ItemsSource="{x:Static Views:EnumValues.KuwaharaWeight}"
                 ResetCommand="{Binding Weight.ResetCommand}"
                 SelectedItem="{Binding Weight.Value}" />
@@ -39,19 +39,19 @@
             <ui:StackPanelPositioned>
 
                 <Modulation:DragValueIntegerModulatable
-                    Caption="Sectors"
+                    Caption="{Binding Label}"
                     Maximum="8"
                     Minimum="2"
                     DataContext="{Binding Sectors}" />
 
                 <Modulation:DragValueIntegerModulatable
-                    Caption="Samples"
+                    Caption="{Binding Label}"
                     Maximum="32"
                     Minimum="1"
                     DataContext="{Binding Samples}" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Mip"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Mip}"
                     Minimum="0" />
 

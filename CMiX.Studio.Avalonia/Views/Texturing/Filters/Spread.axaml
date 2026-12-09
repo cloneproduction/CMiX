@@ -15,28 +15,28 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Width"
+                Caption="{Binding Label}"
                 DataContext="{Binding Width}"
                 Minimum="0" />
 
             <Modulation:DragValueIntegerModulatable
-                Caption="Count"
+                Caption="{Binding Label}"
                 Maximum="64"
                 Minimum="1"
                 DataContext="{Binding Count}" />
 
             <Modulation:DragValueModulatable
-                Caption="Curve"
+                Caption="{Binding Label}"
                 DataContext="{Binding Curve}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Angle"
+                Caption="{Binding Label}"
                 DataContext="{Binding Angle}" />
 
             <Modulation:DragValueModulatable
-                Caption="Jitter"
+                Caption="{Binding Label}"
                 DataContext="{Binding Jitter}"
                 Maximum="1"
                 Minimum="0" />
@@ -51,25 +51,25 @@
             <ui:StackPanelPositioned>
 
                 <Modulation:DragValueIntegerModulatable
-                    Caption="Seed"
+                    Caption="{Binding Label}"
                     Maximum="65535"
                     Minimum="0"
                     DataContext="{Binding Seed}" />
 
                 <ui:ComboBoxCaptioned
-                    Caption="Tap Blend"
+                    Caption="{Binding TapBlend.Label}"
                     ItemsSource="{x:Static Views:EnumValues.BlendMode}"
                     ResetCommand="{Binding TapBlend.ResetCommand}"
                     SelectedItem="{Binding TapBlend.Value}" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Fade"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Fade}"
                     Maximum="1"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Mip"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Mip}"
                     Minimum="0" />
 

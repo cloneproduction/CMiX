@@ -14,21 +14,21 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Opacity"
+                Caption="{Binding Label}"
                 DataContext="{Binding Opacity}"
                 Maximum="1"
                 Minimum="0" />
 
             <ui:SelectorColor
-                Caption="Color"
+                Caption="{Binding Label}"
                 DataContext="{Binding Color}" />
 
             <Modulation:DragValueModulatable
-                Caption="Offset"
+                Caption="{Binding Label}"
                 DataContext="{Binding Offset}" />
 
             <Modulation:DragValueModulatable
-                Caption="Angle"
+                Caption="{Binding Label}"
                 DataContext="{Binding Angle}" />
 
         </ui:StackPanelPositioned>
@@ -41,23 +41,23 @@
             <ui:StackPanelPositioned>
 
                 <Modulation:DragValueModulatable
-                    Caption="Radius"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Radius}"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Mip"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Mip}"
                     Minimum="0" />
 
                 <Modulation:DragValueIntegerModulatable
-                    Caption="Samples"
+                    Caption="{Binding Label}"
                     Maximum="64"
                     Minimum="1"
                     DataContext="{Binding Samples}" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Extension"
+                    Caption="{Binding Label}"
                     DataContext="{Binding Extension}" />
 
             </ui:StackPanelPositioned>

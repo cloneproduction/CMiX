@@ -15,23 +15,23 @@
         <ui:StackPanelPositioned>
 
             <Modulation:Vector2Modulatable
-                Caption="Focal Length"
+                Caption="{Binding Label}"
                 DataContext="{Binding FocalLength}" />
 
             <Modulation:Vector2Modulatable
-                Caption="Optical Center"
+                Caption="{Binding Label}"
                 DataContext="{Binding OpticalCenter}" />
 
             <Modulation:Vector3Modulatable
-                Caption="Radial Coefficients"
+                Caption="{Binding Label}"
                 DataContext="{Binding RadialCoefficients}" />
 
             <Modulation:Vector2Modulatable
-                Caption="Tangential Coefficients"
+                Caption="{Binding Label}"
                 DataContext="{Binding TangentialCoefficients}" />
 
             <ui:ComboBoxCaptioned
-                Caption="Pixel Center"
+                Caption="{Binding PixelCenter.Label}"
                 ItemsSource="{x:Static Views:EnumValues.PixelCenter}"
                 ResetCommand="{Binding PixelCenter.ResetCommand}"
                 SelectedItem="{Binding PixelCenter.Value}" />

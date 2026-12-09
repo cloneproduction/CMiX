@@ -14,12 +14,12 @@
       <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="Size"
+            Caption="{Binding Label}"
             DataContext="{Binding Size}"
             Minimum="0" />
 
         <Modulation:DragValueModulatable
-            Caption="Stagger"
+            Caption="{Binding Label}"
             DataContext="{Binding Stagger}"
             Minimum="0" />
 
@@ -33,12 +33,12 @@
         <ui:StackPanelPositioned>
 
           <Modulation:DragValueModulatable
-              Caption="Border"
+              Caption="{Binding Label}"
               DataContext="{Binding MaskBorder}"
               Minimum="0" />
 
           <Modulation:DragValueModulatable
-              Caption="Intensity"
+              Caption="{Binding Label}"
               DataContext="{Binding MaskIntensity}"
               Minimum="0" />
 

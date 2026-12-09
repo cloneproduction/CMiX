@@ -18,24 +18,24 @@
       <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="Invert"
+            Caption="{Binding Label}"
             DataContext="{Binding Invert}"
             Maximum="1"
             Minimum="0" />
 
         <Modulation:DragValueModulatable
-            Caption="Opacity"
+            Caption="{Binding Label}"
             DataContext="{Binding Opacity}"
             Minimum="0" />
 
         <ui:ComboBoxCaptioned
-            Caption="Alpha Blend"
+            Caption="{Binding AlphaBlend.Label}"
             ItemsSource="{x:Static Views:EnumValues.AlphaBlend}"
             ResetCommand="{Binding AlphaBlend.ResetCommand}"
             SelectedItem="{Binding AlphaBlend.Value}" />
 
         <Modulation:DragValueModulatable
-            Caption="Premultiply"
+            Caption="{Binding Label}"
             DataContext="{Binding Premultiply}"
             Maximum="1"
             Minimum="-1" />
@@ -50,13 +50,13 @@
         <ui:StackPanelPositioned>
 
           <ui:ComboBoxCaptioned
-              Caption="Alpha From Space"
+              Caption="{Binding AlphaFromSpace.Label}"
               ItemsSource="{x:Static Views:EnumValues.TextureSpace}"
               ResetCommand="{Binding AlphaFromSpace.ResetCommand}"
               SelectedItem="{Binding AlphaFromSpace.Value}" />
 
           <ui:ComboBoxCaptioned
-              Caption="Read"
+              Caption="{Binding Read.Label}"
               ItemsSource="{x:Static Views:EnumValues.Read}"
               ResetCommand="{Binding Read.ResetCommand}"
               SelectedItem="{Binding Read.Value}" />

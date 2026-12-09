@@ -14,27 +14,27 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Mip"
+                Caption="{Binding Label}"
                 DataContext="{Binding Mip}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Edge Mip"
+                Caption="{Binding Label}"
                 DataContext="{Binding EdgeMip}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Falloff"
+                Caption="{Binding Label}"
                 DataContext="{Binding Falloff}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Sharp Edges"
+                Caption="{Binding Label}"
                 DataContext="{Binding SharpEdges}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Balance"
+                Caption="{Binding Label}"
                 DataContext="{Binding Balance}" />
 
         </ui:StackPanelPositioned>

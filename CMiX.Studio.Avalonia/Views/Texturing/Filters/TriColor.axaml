@@ -14,39 +14,39 @@
         <ui:StackPanelPositioned>
 
             <ui:SelectorColor
-                Caption="Color A"
+                Caption="{Binding Label}"
                 DataContext="{Binding ColorA}" />
 
             <ui:SelectorColor
-                Caption="Color B"
+                Caption="{Binding Label}"
                 DataContext="{Binding ColorB}" />
 
             <ui:SelectorColor
-                Caption="Color C"
+                Caption="{Binding Label}"
                 DataContext="{Binding ColorC}" />
 
         </ui:StackPanelPositioned>
 
         <ui:ToggleButtonCaptioned
-            Caption="Single Channel"
+            Caption="{Binding SingleChannel.Label}"
             IsChecked="{Binding SingleChannel.Value}"
             ResetCommand="{Binding SingleChannel.ResetCommand}" />
 
         <ui:ToggleButtonCaptioned
-            Caption="Clamp Color"
+            Caption="{Binding ClampColor.Label}"
             IsChecked="{Binding ClampColor.Value}"
             ResetCommand="{Binding ClampColor.ResetCommand}" />
 
         <ui:StackPanelPositioned>
 
             <Modulation:SliderModulatable
-                Caption="Smooth"
+                Caption="{Binding Label}"
                 DataContext="{Binding Smooth}"
                 Maximum="1.0"
                 Minimum="0.0" />
 
             <Modulation:SliderModulatable
-                Caption="Center"
+                Caption="{Binding Label}"
                 DataContext="{Binding Center}"
                 Maximum="1.0"
                 Minimum="0.0" />

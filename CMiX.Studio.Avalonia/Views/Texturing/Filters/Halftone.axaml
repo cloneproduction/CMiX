@@ -13,7 +13,7 @@
     <ui:StackPanelSections>
 
         <ui:ComboBoxCaptioned
-            Caption="Mode"
+            Caption="{Binding Mode.Label}"
             ItemsSource="{x:Static Views:EnumValues.HalftoneMode}"
             ResetCommand="{Binding Mode.ResetCommand}"
             SelectedItem="{Binding Mode.Value}" />
@@ -21,22 +21,22 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Tile Count"
+                Caption="{Binding Label}"
                 DataContext="{Binding NumberOfTiles}"
                 Minimum="1" />
 
             <Modulation:DragValueModulatable
-                Caption="Dot Size"
+                Caption="{Binding Label}"
                 DataContext="{Binding DotSize}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Softness"
+                Caption="{Binding Label}"
                 DataContext="{Binding Softness}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Brightness"
+                Caption="{Binding Label}"
                 DataContext="{Binding Brightness}"
                 Minimum="0" />
 

@@ -15,31 +15,31 @@
         <ui:StackPanelPositioned>
 
             <ui:ComboBoxCaptioned
-                Caption="Kind"
+                Caption="{Binding Kind.Label}"
                 ItemsSource="{x:Static Views:EnumValues.LomographKind}"
                 ResetCommand="{Binding Kind.ResetCommand}"
                 SelectedItem="{Binding Kind.Value}" />
 
             <Modulation:DragValueModulatable
-                Caption="Effect"
+                Caption="{Binding Label}"
                 DataContext="{Binding Effect}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Color"
+                Caption="{Binding Label}"
                 DataContext="{Binding Color}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Contrast"
+                Caption="{Binding Label}"
                 DataContext="{Binding Contrast}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="Level"
+                Caption="{Binding Label}"
                 DataContext="{Binding Level}"
                 Maximum="1"
                 Minimum="0" />
@@ -54,22 +54,22 @@
             <ui:StackPanelPositioned>
 
                 <Modulation:DragValueModulatable
-                    Caption="Vignette Start"
+                    Caption="{Binding Label}"
                     DataContext="{Binding VignetteStart}"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Vignette Amount"
+                    Caption="{Binding Label}"
                     DataContext="{Binding VignetteAmount}"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="Vignette Dodge"
+                    Caption="{Binding Label}"
                     DataContext="{Binding VignetteDodge}"
                     Minimum="0" />
 
                 <Modulation:DragValueIntegerModulatable
-                    Caption="Iterations"
+                    Caption="{Binding Label}"
                     Maximum="20"
                     Minimum="0"
                     DataContext="{Binding Iterations}" />

@@ -14,11 +14,11 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Distort"
+                Caption="{Binding Label}"
                 DataContext="{Binding Distort}" />
 
             <Modulation:DragValueIntegerModulatable
-                Caption="Samples"
+                Caption="{Binding Label}"
                 Maximum="64"
                 Minimum="3"
                 DataContext="{Binding Samples}" />

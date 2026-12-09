@@ -15,17 +15,17 @@
     <ui:StackPanelPositioned>
 
       <Modulation:Vector2Modulatable
-          Caption="Cell Size"
+          Caption="{Binding Label}"
           DataContext="{Binding CellSize}" />
 
       <Modulation:DragValueModulatable
-          Caption="Stagger"
+          Caption="{Binding Label}"
           DataContext="{Binding Stagger}"
           Maximum="1"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="Grid Angle"
+          Caption="{Binding Label}"
           DataContext="{Binding GridAngle}" />
 
     </ui:StackPanelPositioned>
@@ -38,44 +38,44 @@
       <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="Sides"
+            Caption="{Binding Label}"
             DataContext="{Binding Sides}"
             Minimum="0" />
 
         <Modulation:DragValueModulatable
-            Caption="Roundness"
+            Caption="{Binding Label}"
             DataContext="{Binding Roundness}"
             Maximum="1"
             Minimum="0" />
 
         <Modulation:DragValueModulatable
-            Caption="Star"
+            Caption="{Binding Label}"
             DataContext="{Binding Star}"
             Maximum="1"
             Minimum="0" />
 
         <Modulation:DragValueModulatable
-            Caption="Shape Stretch"
+            Caption="{Binding Label}"
             DataContext="{Binding ShapeStretch}"
             Maximum="1"
             Minimum="-1" />
 
         <Modulation:DragValueModulatable
-            Caption="Shape Angle"
+            Caption="{Binding Label}"
             DataContext="{Binding ShapeAngle}" />
 
         <Modulation:DragValueModulatable
-            Caption="Shape Size"
+            Caption="{Binding Label}"
             DataContext="{Binding ShapeSize}"
             Minimum="0" />
 
         <Modulation:DragValueModulatable
-            Caption="Edge"
+            Caption="{Binding Label}"
             DataContext="{Binding Edge}"
             Minimum="0" />
 
         <Modulation:DragValueModulatable
-            Caption="Edge Glow"
+            Caption="{Binding Label}"
             DataContext="{Binding EdgeGlow}"
             Minimum="0" />
 
@@ -84,7 +84,7 @@
     </ui:ExpanderIndented>
 
     <ui:ComboBoxCaptioned
-        Caption="Size By"
+        Caption="{Binding SizeBy.Label}"
         ItemsSource="{x:Static Views:EnumValues.Read}"
         ResetCommand="{Binding SizeBy.ResetCommand}"
         SelectedItem="{Binding SizeBy.Value}" />
@@ -92,7 +92,7 @@
     <ui:StackPanelPositioned>
 
       <Modulation:DragValueModulatable
-          Caption="Size Response"
+          Caption="{Binding Label}"
           DataContext="{Binding SizeResponse}"
           Maximum="1"
           Minimum="-1" />
@@ -100,7 +100,7 @@
     </ui:StackPanelPositioned>
 
     <ui:SelectorColor
-        Caption="Background"
+        Caption="{Binding Label}"
         DataContext="{Binding Background}" />
 
     <ui:ExpanderIndented
@@ -111,23 +111,23 @@
       <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="Flatten"
+            Caption="{Binding Label}"
             DataContext="{Binding Flatten}"
             Maximum="1"
             Minimum="0" />
 
         <Modulation:DragValueModulatable
-            Caption="Jitter"
+            Caption="{Binding Label}"
             DataContext="{Binding Jitter}"
             Minimum="0" />
 
         <Modulation:DragValueModulatable
-            Caption="Repeat"
+            Caption="{Binding Label}"
             DataContext="{Binding Repeat}"
             Minimum="0" />
 
         <Modulation:DragValueModulatable
-            Caption="Mirror"
+            Caption="{Binding Label}"
             DataContext="{Binding Mirror}"
             Maximum="1"
             Minimum="0" />

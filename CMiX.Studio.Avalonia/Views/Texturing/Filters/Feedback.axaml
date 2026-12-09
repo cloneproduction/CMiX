@@ -7,7 +7,7 @@
     Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <Modulation:SliderModulatable
-        Caption="Factor"
+        Caption="{Binding Label}"
         DataContext="{Binding Factor}"
         Maximum="1"
         Minimum="0" />

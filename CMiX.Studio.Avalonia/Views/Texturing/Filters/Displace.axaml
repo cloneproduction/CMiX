@@ -16,7 +16,7 @@
       <Texture:SelectorTexture DataContext="{Binding TextureSelector}" />
 
       <ui:ComboBoxCaptioned
-          Caption="Mode"
+          Caption="{Binding Mode.Label}"
           ItemsSource="{x:Static Views:EnumValues.DisplaceMode}"
           ResetCommand="{Binding Mode.ResetCommand}"
           SelectedItem="{Binding Mode.Value}" />
@@ -24,15 +24,15 @@
       <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="Amount"
+            Caption="{Binding Label}"
             DataContext="{Binding Amount}" />
 
         <Modulation:DragValueModulatable
-            Caption="Angle"
+            Caption="{Binding Label}"
             DataContext="{Binding Angle}" />
 
         <Modulation:DragValueModulatable
-            Caption="Chromatic"
+            Caption="{Binding Label}"
             DataContext="{Binding Chromatic}"
             Maximum="1"
             Minimum="0" />
@@ -47,25 +47,25 @@
         <ui:StackPanelPositioned>
 
           <ui:ComboBoxCaptioned
-              Caption="Map Space"
+              Caption="{Binding MapSpace.Label}"
               ItemsSource="{x:Static Views:EnumValues.TextureSpace}"
               ResetCommand="{Binding MapSpace.ResetCommand}"
               SelectedItem="{Binding MapSpace.Value}" />
 
           <ui:ComboBoxCaptioned
-              Caption="Map Read"
+              Caption="{Binding MapRead.Label}"
               ItemsSource="{x:Static Views:EnumValues.Read}"
               ResetCommand="{Binding MapRead.ResetCommand}"
               SelectedItem="{Binding MapRead.Value}" />
 
           <Modulation:DragValueModulatable
-              Caption="Neutral"
+              Caption="{Binding Label}"
               DataContext="{Binding Neutral}"
               Maximum="1"
               Minimum="0" />
 
           <Modulation:DragValueModulatable
-              Caption="Step"
+              Caption="{Binding Label}"
               DataContext="{Binding Step}"
               Minimum="0" />
 
