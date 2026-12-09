@@ -34,7 +34,7 @@ namespace CMiX.Core.Texturing.Filters
                 frequency.X, frequency.Y, frequency.Z, frequency.W,
                 phase.X, phase.Y, phase.Z, phase.W
             };
-            Options = new() { new EnumPin<WaveShaperCurve>("Curve", Curve) };
+            Integers = new() { new EnumPin<WaveShaperCurve>("Curve", Curve) };
         }
 
         public GenericValue<WaveShaperCurve> Curve { get; set; }

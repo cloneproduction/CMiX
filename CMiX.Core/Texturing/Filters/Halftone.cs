@@ -27,7 +27,7 @@ namespace CMiX.Core.Texturing.Filters
         {
             Mode = mode;
             Bindables = new List<ModulatableValue<float>> { numberOfTiles, dotSize, softness, brightness };
-            Options = new() { new EnumPin<HalftoneMode>("Mode", Mode) };
+            Integers = new() { new EnumPin<HalftoneMode>("Mode", Mode) };
         }
 
         public GenericValue<HalftoneMode> Mode { get; set; }

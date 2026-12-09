@@ -31,7 +31,7 @@ namespace CMiX.Core.Texturing.Filters
             Weight = weight;
             Samples = samples;
             Bindables = new List<ModulatableValue<float>> { radius, sharpness, mip };
-            Options = new()
+            Integers = new()
             {
                 new IntPin("Sectors", Sectors),
                 new EnumPin<KuwaharaWeight>("Weight", Weight),

@@ -32,7 +32,7 @@ namespace CMiX.Core.Texturing.Filters
             Color = color;
             Samples = samples;
             Bindables = new List<ModulatableValue<float>> { opacity, offset, angle, radius, mip, extension };
-            Options = new() { new IntPin("Samples", Samples) };
+            Integers = new() { new IntPin("Samples", Samples) };
             Colors = new() { Color };
         }
 

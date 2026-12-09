@@ -25,7 +25,7 @@ namespace CMiX.Core.Texturing.Filters
         {
             Samples = samples;
             Bindables = new List<ModulatableValue<float>> { radius, mip };
-            Options = new() { new IntPin("Samples", Samples) };
+            Integers = new() { new IntPin("Samples", Samples) };
         }
 
         public ModulatableValue<float> Radius => Bindables[0];

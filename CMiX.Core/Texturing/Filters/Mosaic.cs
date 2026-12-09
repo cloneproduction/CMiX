@@ -47,7 +47,7 @@ namespace CMiX.Core.Texturing.Filters
                 cellSize.X, cellSize.Y, stagger, gridAngle, sides, roundness, star, shapeStretch, shapeAngle,
                 shapeSize, edge, edgeGlow, sizeResponse, flatten, jitter, repeat, mirror
             };
-            Options = new() { new EnumPin<Read>("Size By", SizeBy) };
+            Integers = new() { new EnumPin<Read>("Size By", SizeBy) };
             Colors = new() { Background };
         }
 

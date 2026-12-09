@@ -4,7 +4,7 @@
 namespace CMiX.Core.BaseControls
 {
     // A member of a filter that the shader takes as an int: an enum or a whole number.
-    public interface IOptionPin
+    public interface IIntegerPin
     {
         string Label { get; }
         int Value { get; }

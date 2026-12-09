@@ -209,17 +209,17 @@ namespace CMiX.Core.Tests
 
         [Theory]
         [MemberData(nameof(FilterTypes))]
-        public void Options_OfEveryFilter_HoldEveryEnumAndIntMember(Type type)
+        public void Integers_OfEveryFilter_HoldEveryEnumAndIntMember(Type type)
         {
             var filter = Create(type);
             var properties = DeclaredValues(type, t => t.IsEnum || t == typeof(int));
 
-            AssertHoldsEvery(filter, properties, filter.Options.Select(o => (object)o.Source).ToList());
+            AssertHoldsEvery(filter, properties, filter.Integers.Select(o => (object)o.Source).ToList());
             foreach (var property in properties)
             {
                 var value = property.GetValue(filter);
-                var option = filter.Options.Single(o => ReferenceEquals(o.Source, value));
-                Assert.Equal(LabelOf(property.Name), option.Label);
+                var integer = filter.Integers.Single(o => ReferenceEquals(o.Source, value));
+                Assert.Equal(LabelOf(property.Name), integer.Label);
             }
         }
 

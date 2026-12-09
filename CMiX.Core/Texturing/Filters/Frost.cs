@@ -29,7 +29,7 @@ namespace CMiX.Core.Texturing.Filters
             Radius = radius;
             Seed = seed;
             Bindables = new List<ModulatableValue<float>> { frequency };
-            Options = new() { new IntPin("Seed", Seed) };
+            Integers = new() { new IntPin("Seed", Seed) };
             RefuseLoops();
         }
 

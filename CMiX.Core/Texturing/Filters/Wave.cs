@@ -41,7 +41,7 @@ namespace CMiX.Core.Texturing.Filters
                 angle, direction, sharpness, skew, octaveScale, noise, noiseScale,
                 amplitude.X, amplitude.Y, frequency.X, frequency.Y, phase.X, phase.Y
             };
-            Options = new() { new IntPin("Octaves", Octaves) };
+            Integers = new() { new IntPin("Octaves", Octaves) };
         }
 
         public ModulatableVector2 Amplitude { get; }

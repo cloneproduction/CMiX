@@ -4,7 +4,7 @@
 namespace CMiX.Core.BaseControls
 {
     // A whole number of a filter as the int of its shader pin.
-    public sealed class IntPin : IOptionPin
+    public sealed class IntPin : IIntegerPin
     {
         private readonly GenericValue<int> value;
 

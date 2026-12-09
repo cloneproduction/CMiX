@@ -33,7 +33,7 @@ namespace CMiX.Core.Texturing.Filters
             ReduceBy = reduceBy;
             Read = read;
             Bindables = new List<ModulatableValue<float>> { amount, radius, mip, reduce, softness };
-            Options = new()
+            Integers = new()
             {
                 new IntPin("Samples", Samples),
                 new EnumPin<ReduceBy>("Reduce By", ReduceBy),

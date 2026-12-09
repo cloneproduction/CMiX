@@ -40,7 +40,7 @@ namespace CMiX.Core.Texturing.Filters
             Center = center;
             Samples = samples;
             Bindables = new List<ModulatableValue<float>> { length, angle, zoom, spin, flow, flowNeutral, mip, spread, softness, center.X, center.Y };
-            Options = new() { new EnumPin<TextureSpace>("Flow Space", FlowSpace), new IntPin("Samples", Samples) };
+            Integers = new() { new EnumPin<TextureSpace>("Flow Space", FlowSpace), new IntPin("Samples", Samples) };
             RefuseLoops();
         }
 

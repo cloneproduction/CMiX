@@ -35,7 +35,7 @@ namespace CMiX.Core.Texturing.Filters
             TintA = tintA;
             TintB = tintB;
             Bindables = new List<ModulatableValue<float>> { amount, length, size, time, emboss, vignette, gain };
-            Options = new() { new IntPin("Samples", Samples) };
+            Integers = new() { new IntPin("Samples", Samples) };
             Colors = new() { TintA, TintB };
         }
 

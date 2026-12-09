@@ -27,7 +27,7 @@ namespace CMiX.Core.Texturing.Filters
             InvertChannelSelector = invertChannel;
 
             Bindables = new List<ModulatableValue<float>> { factor };
-            Options = new() { new EnumPin<InvertChannel>("Invert Channel Selector", InvertChannelSelector) };
+            Integers = new() { new EnumPin<InvertChannel>("Invert Channel Selector", InvertChannelSelector) };
             Switches = new() { InvertAlpha };
         }
 

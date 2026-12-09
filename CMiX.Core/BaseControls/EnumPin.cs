@@ -4,7 +4,7 @@
 namespace CMiX.Core.BaseControls
 {
     // An enum of a filter as the int of its shader pin.
-    public sealed class EnumPin<T> : IOptionPin where T : struct, Enum
+    public sealed class EnumPin<T> : IIntegerPin where T : struct, Enum
     {
         private readonly GenericValue<T> value;
 
