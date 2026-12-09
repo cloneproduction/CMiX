@@ -10,27 +10,111 @@ using CMiX.Studio.Avalonia.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The caption of a filter control shows the label of its value. A written caption fails this test,
-    // unless the control is a ContentCaptioned or the caption is in the list below with its reason.
+    // The caption of a control shows the label of its value. A written caption fails this test, unless the control
+    // is a ContentCaptioned, the view is in Skipped, or the caption is in Allowed with its reason.
     public class CaptionBindingTests
     {
-        private const string FilterFolder = "CMiX.Studio.Avalonia/Views/Texturing/Filters";
+        private const string ViewsFolder = "CMiX.Studio.Avalonia/Views";
 
         private static readonly Regex Comment = new("<!--.*?-->", RegexOptions.Singleline | RegexOptions.Compiled);
         private static readonly Regex Tag = new(@"<([\w:.]+)((?:\s+[\w:.]+\s*=\s*""[^""]*"")*)\s*/?>", RegexOptions.Compiled);
         private static readonly Regex Caption = new(@"(?<![\w:.])Caption\s*=\s*""([^""]*)""", RegexOptions.Compiled);
 
-        // A file, the caption, and why it stays written text.
+        private const string NoLabelYet = "The owner sets no label yet.";
+        private const string NotACoreValue = "Not a Core value.";
+        private const string TextDiffers = "The caption text differs from the label of the value.";
+        private const string NoVectorLabel = "The vector has no label, or the view shows values that no vector holds.";
+        private const string VectorPart = "In a filter the label of the part holds the name of the vector.";
+
+        // A folder (ends with /) or a file under Views, a caption or null for every caption, and why the scan skips it.
+        private static readonly (string Path, string? Caption, string Reason)[] Skipped =
+        {
+            ("Compositing/", null, NoLabelYet),
+            ("Controls/Composable/", null, NoLabelYet),
+            ("Controls/Layer/", null, NoLabelYet),
+            ("Controls/Light/", null, NoLabelYet),
+            ("Controls/Mesh/", null, NoLabelYet),
+            ("Controls/Texture/TextureResolution.axaml", null, NoLabelYet),
+            ("Entities/", null, NoLabelYet),
+            ("Modifiers/Color/ColorPaletteModifier.axaml", null, NoLabelYet),
+            ("Modifiers/Text/SplitModifier.axaml", null, NoLabelYet),
+            ("Modifiers/Transform/FlipModifier.axaml", null, NoLabelYet),
+            ("Modifiers/Transform/TransformSRT.axaml", null, NoLabelYet),
+            ("Texturing/MaskTexture.axaml", null, NoLabelYet),
+            ("Texturing/SamplerState.axaml", null, NoLabelYet),
+            ("Texturing/Sources/TouchBlob.axaml", null, NoLabelYet),
+            ("Texturing/Sources/TypeWriter.axaml", null, NoLabelYet),
+            ("Texturing/Texture.axaml", null, NoLabelYet),
+            ("Texturing/Transform2D.axaml", null, NoLabelYet),
+            ("Modifiers/Color/ColorModifier.axaml", "Color Mode", NoLabelYet),
+            ("Modifiers/Layer/RenderRandomEntityModifier.axaml", "Entity Type", NoLabelYet),
+            ("Modifiers/Layer/RenderSequenceEntityModifier.axaml", "Entity Type", NoLabelYet),
+            ("Modifiers/ModifierModeSelector.axaml", "Type", NoLabelYet),
+            ("Modifiers/Transform/TransformSRTModifier.axaml", "Flip", NoLabelYet),
+            ("Texturing/Sources/BubbleNoise.axaml", "Background", NoLabelYet),
+            ("Texturing/Sources/BubbleNoise.axaml", "Bubble", NoLabelYet),
+            ("Texturing/Sources/CheckerBoard.axaml", "Color A", NoLabelYet),
+            ("Texturing/Sources/CheckerBoard.axaml", "Color B", NoLabelYet),
+            ("Texturing/Sources/Gradient.axaml", "From", NoLabelYet),
+            ("Texturing/Sources/Gradient.axaml", "To", NoLabelYet),
+            ("Texturing/Sources/Gradient.axaml", "Horizontal", NoLabelYet),
+            ("Texturing/Sources/GradientMesh.axaml", "Color 1", NoLabelYet),
+            ("Texturing/Sources/GradientMesh.axaml", "Color 2", NoLabelYet),
+            ("Texturing/Sources/GradientMesh.axaml", "Color 3", NoLabelYet),
+            ("Texturing/Sources/GradientMesh.axaml", "Color 4", NoLabelYet),
+            ("Texturing/Sources/GradientMesh.axaml", "Type", NoLabelYet),
+            ("Texturing/Sources/Liquish.axaml", "Color A", NoLabelYet),
+            ("Texturing/Sources/Liquish.axaml", "Color B", NoLabelYet),
+            ("Texturing/Sources/Liquish.axaml", "Color C", NoLabelYet),
+            ("Texturing/Sources/SequencePlayer.axaml", "Image Folder", NoLabelYet),
+            ("Texturing/Sources/SequencePlayer.axaml", "FPS", NoLabelYet),
+            ("Modulation/Modulators/", null, NoLabelYet),
+            ("Dialogs/", null, NotACoreValue),
+            ("Modulation/PanelModulatable.axaml", null, NotACoreValue),
+            ("Panels/", null, NotACoreValue),
+            ("Settings/", null, NotACoreValue),
+            ("Tempo/", null, NotACoreValue),
+        };
+
+        // A file under Views, the caption, and why it stays written text.
         private static readonly (string File, string Caption, string Reason)[] Allowed =
         {
-            ("Pixelate.axaml", "Factor", "The control shows the X and the Y of the filter, and no vector holds them."),
+            ("Texturing/Filters/Pixelate.axaml", "Factor", "The control shows the X and the Y of the filter, and no vector holds them."),
+            ("Controls/Texture/PlayerTransport.axaml", "Play", TextDiffers),
+            ("Controls/Texture/PlayerTransport.axaml", "Loop", TextDiffers),
+            ("Controls/Texture/UVTransform.axaml", "Translate", TextDiffers),
+            ("Modifiers/Compositing/AlphaModifier.axaml", "Alpha", TextDiffers),
+            ("Modifiers/Transform/GridModifier.axaml", "Count X", TextDiffers),
+            ("Modifiers/Transform/TransformSRTModifier.axaml", "Scale X", TextDiffers),
+            ("Modifiers/Transform/TransformSRTModifier.axaml", "Translate X", TextDiffers),
+            ("Modifiers/Transform/TransformSRTModifier.axaml", "Rotation X", TextDiffers),
+            ("Texturing/Sources/SequencePlayer.axaml", "Seek Frame", TextDiffers),
+            ("Texturing/Sources/VideoPlayer.axaml", "Seek Frame", TextDiffers),
+            ("Modifiers/Camera/TargetModifier.axaml", "Target", NoVectorLabel),
+            ("Modifiers/Transform/CircularSpreadModifier.axaml", "Width", NoVectorLabel),
+            ("Modifiers/Transform/GridModifier.axaml", "Width", NoVectorLabel),
+            ("Modifiers/Transform/GridModifier.axaml", "Phase", NoVectorLabel),
+            ("Modifiers/Transform/RotationModifier.axaml", "Rotation", NoVectorLabel),
+            ("Modifiers/Transform/ScaleModifier.axaml", "Scale", NoVectorLabel),
+            ("Modifiers/Transform/TexCoordModifier.axaml", "Scale", NoVectorLabel),
+            ("Modifiers/Transform/TexCoordModifier.axaml", "Translate", NoVectorLabel),
+            ("Modifiers/Transform/TranslateModifier.axaml", "Position", NoVectorLabel),
+            ("Texturing/Sources/CheckerBoard.axaml", "Cell Count", NoVectorLabel),
+            ("Texturing/Sources/Liquish.axaml", "Scale", NoVectorLabel),
+            ("Modulation/Vector2Modulatable.axaml", "Y", VectorPart),
+            ("Modulation/Vector3Modulatable.axaml", "Y", VectorPart),
+            ("Modulation/Vector3Modulatable.axaml", "Z", VectorPart),
+            ("Modulation/Vector4Modulatable.axaml", "Y", VectorPart),
+            ("Modulation/Vector4Modulatable.axaml", "Z", VectorPart),
+            ("Modulation/Vector4Modulatable.axaml", "W", VectorPart),
         };
 
         private static IEnumerable<(string File, string Element, string Caption)> WrittenCaptions()
         {
-            var folder = Path.Combine(SourceTree.Root(), FilterFolder);
-            foreach (var file in Directory.GetFiles(folder, "*.axaml"))
+            var folder = Path.Combine(SourceTree.Root(), ViewsFolder);
+            foreach (var file in Directory.GetFiles(folder, "*.axaml", SearchOption.AllDirectories))
             {
+                var relative = Path.GetRelativePath(folder, file).Replace('\\', '/');
                 var text = Comment.Replace(File.ReadAllText(file), match => new string(' ', match.Length));
                 foreach (Match tag in Tag.Matches(text))
                 {
@@ -44,19 +128,33 @@ namespace CMiX.Studio.Avalonia.Tests
                     if (tag.Groups[1].Value.EndsWith("ContentCaptioned", StringComparison.Ordinal))
                         continue;
 
-                    yield return (Path.GetFileName(file), tag.Groups[1].Value, caption.Groups[1].Value);
+                    yield return (relative, tag.Groups[1].Value, caption.Groups[1].Value);
                 }
             }
         }
+
+        private static bool Covers((string Path, string? Caption, string Reason) skip, (string File, string Element, string Caption) written)
+        {
+            if (skip.Caption != null && skip.Caption != written.Caption)
+                return false;
+
+            if (skip.Path.EndsWith('/'))
+                return written.File.StartsWith(skip.Path, StringComparison.Ordinal);
+
+            return written.File == skip.Path;
+        }
+
+        private static bool IsSkipped((string File, string Element, string Caption) written) =>
+            Skipped.Any(s => Covers(s, written));
 
         private static bool IsAllowed((string File, string Element, string Caption) written) =>
             Allowed.Any(a => a.File == written.File && a.Caption == written.Caption);
 
         [Fact]
-        public void Scan_EveryFilterView_BindsEveryCaption()
+        public void Scan_EveryView_BindsEveryCaptionOfAValue()
         {
             var wrong = WrittenCaptions()
-                .Where(w => !IsAllowed(w))
+                .Where(w => !IsSkipped(w) && !IsAllowed(w))
                 .Select(w => $"{w.Element} Caption=\"{w.Caption}\" in {w.File}")
                 .ToList();
 
@@ -68,10 +166,13 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Allowed_EveryEntry_IsStillInTheFiles()
         {
             var all = WrittenCaptions().ToList();
-            var stale = Allowed
+            var staleAllowed = Allowed
                 .Where(a => !all.Any(w => w.File == a.File && w.Caption == a.Caption))
-                .Select(a => $"{a.Caption} in {a.File}")
-                .ToList();
+                .Select(a => $"{a.Caption} in {a.File}");
+            var staleSkipped = Skipped
+                .Where(s => !all.Any(w => Covers(s, w)))
+                .Select(s => $"{s.Caption ?? "every caption"} in {s.Path}");
+            var stale = staleAllowed.Concat(staleSkipped).ToList();
 
             Assert.True(stale.Count == 0, "Take these out of the list, they are gone from the files:" + Environment.NewLine + string.Join(Environment.NewLine, stale));
         }

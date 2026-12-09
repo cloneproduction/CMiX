@@ -15,7 +15,7 @@
             DataContext="{Binding ModifierModeSelector}" />
 
         <Modulation:DragValueModulatable
-            Caption="Uniform"
+            Caption="{Binding Label}"
             DataContext="{Binding Uniform}" />
 
         <Modulation:Vector2Modulatable
@@ -23,7 +23,7 @@
             DataContext="{Binding Scale}" />
 
         <Modulation:DragValueModulatable
-            Caption="Rotation"
+            Caption="{Binding Label}"
             DataContext="{Binding Rotation}" />
 
         <Modulation:Vector2Modulatable

@@ -11,11 +11,11 @@
     <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="Yaw"
+            Caption="{Binding Label}"
             DataContext="{Binding Yaw}" />
 
         <Modulation:DragValueModulatable
-            Caption="Pitch"
+            Caption="{Binding Label}"
             DataContext="{Binding Pitch}" />
 
     </ui:StackPanelPositioned>

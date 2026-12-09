@@ -13,11 +13,11 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Time"
+                Caption="{Binding Label}"
                 DataContext="{Binding Time}" />
 
             <Modulation:DragValueModulatable
-                Caption="Rotation Speed"
+                Caption="{Binding Label}"
                 DataContext="{Binding RotationSpeed}" />
 
         </ui:StackPanelPositioned>

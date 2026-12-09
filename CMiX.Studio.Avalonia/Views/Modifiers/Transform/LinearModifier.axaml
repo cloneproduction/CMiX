@@ -17,11 +17,11 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Width"
+                Caption="{Binding Label}"
                 DataContext="{Binding Width}" />
 
             <Modulation:DragValueModulatable
-                Caption="Phase"
+                Caption="{Binding Label}"
                 DataContext="{Binding Phase}" />
 
         </ui:StackPanelPositioned>

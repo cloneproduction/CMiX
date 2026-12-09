@@ -23,7 +23,7 @@
         </ui:ListBoxCaptioned>
             
         <Modulation:DragValueIntegerModulatable
-            Caption="Count"
+            Caption="{Binding Label}"
             DataContext="{Binding Count}"
             IsEnabled="{Binding DataContext.Mode.Value, ElementName=modifierModeSelector, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static CoreModifiers:ModifierMode.ToSpread}}" />
 

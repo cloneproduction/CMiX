@@ -11,7 +11,7 @@
     <StackPanel>
 
         <Modulation:ToggleButtonModulatable
-            Caption="Visible"
+            Caption="{Binding Label}"
             DataContext="{Binding Visible}" />
 
     </StackPanel>

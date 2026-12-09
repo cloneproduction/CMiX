@@ -11,15 +11,15 @@
     <ui:StackPanelSections>
 
         <Modulation:DragValueModulatable
-            Caption="Uniform"
+            Caption="{Binding Label}"
             DataContext="{Binding Uniform}" />
 
         <Modulation:Vector2Modulatable
-            Caption="Scale"
+            Caption="{Binding Label}"
             DataContext="{Binding Scale}" />
 
         <Modulation:DragValueModulatable
-            Caption="Rotation"
+            Caption="{Binding Label}"
             DataContext="{Binding Rotation}" />
 
         <Modulation:Vector2Modulatable

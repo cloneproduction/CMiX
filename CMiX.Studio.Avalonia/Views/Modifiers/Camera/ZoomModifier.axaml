@@ -11,11 +11,11 @@
     <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="Distance"
+            Caption="{Binding Label}"
             DataContext="{Binding Distance}" />
 
         <Modulation:DragValueModulatable
-            Caption="FOV"
+            Caption="{Binding Label}"
             DataContext="{Binding FOV}" />
 
     </ui:StackPanelPositioned>

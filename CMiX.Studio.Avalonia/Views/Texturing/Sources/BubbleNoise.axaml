@@ -12,15 +12,15 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="Time"
+                Caption="{Binding Label}"
                 DataContext="{Binding Time}" />
 
             <Modulation:DragValueModulatable
-                Caption="Frequency"
+                Caption="{Binding Label}"
                 DataContext="{Binding Frequency}" />
 
             <Modulation:DragValueModulatable
-                Caption="Contrast"
+                Caption="{Binding Label}"
                 DataContext="{Binding Contrast}" />
 
         </ui:StackPanelPositioned>

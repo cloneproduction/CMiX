@@ -12,7 +12,7 @@
     <ui:StackPanelSections>
 
         <Modulation:SliderModulatable
-            Caption="Control"
+            Caption="{Binding Label}"
             Minimum="0"
             Maximum="1"
             DataContext="{Binding Control}" />

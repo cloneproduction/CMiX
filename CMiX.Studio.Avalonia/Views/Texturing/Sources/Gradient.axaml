@@ -10,7 +10,7 @@
     <ui:StackPanelSections>
 
         <Modulation:DragValueModulatable
-            Caption="Gamma"
+            Caption="{Binding Label}"
             DataContext="{Binding Gamma}" />
 
         <ui:StackPanelPositioned>

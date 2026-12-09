@@ -15,7 +15,7 @@
             DataContext="{Binding ModifierModeSelector}" />
 
         <Modulation:DragValueModulatable
-            Caption="Uniform"
+            Caption="{Binding Label}"
             DataContext="{Binding Uniform}" />
 
         <Modulation:Vector3Modulatable

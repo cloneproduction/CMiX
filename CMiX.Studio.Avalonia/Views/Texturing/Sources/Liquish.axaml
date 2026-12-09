@@ -10,7 +10,7 @@
     <ui:StackPanelSections>
 
         <Modulation:DragValueModulatable
-            Caption="Time"
+            Caption="{Binding Label}"
             DataContext="{Binding Time}" />
 
         <Modulation:Vector2Modulatable

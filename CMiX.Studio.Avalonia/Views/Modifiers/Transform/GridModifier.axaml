@@ -18,12 +18,12 @@
 
             <Modulation:DragValueIntegerModulatable
                 ui:ControlTitle.Text="Count Y"
-                Caption="Y"
+                Caption="{Binding Label}"
                 DataContext="{Binding Count.Y}" />
 
             <Modulation:DragValueIntegerModulatable
                 ui:ControlTitle.Text="Count Z"
-                Caption="Z"
+                Caption="{Binding Label}"
                 DataContext="{Binding Count.Z}" />
 
         </ui:StackPanelPositioned>

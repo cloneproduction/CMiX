@@ -18,7 +18,7 @@
             DataContext="{Binding Looping}" />
 
         <Modulation:ButtonMomentaryModulatable
-            Caption="Do Seek"
+            Caption="{Binding Label}"
             DataContext="{Binding DoSeek}" />
 
     </ui:StackPanelPositioned>

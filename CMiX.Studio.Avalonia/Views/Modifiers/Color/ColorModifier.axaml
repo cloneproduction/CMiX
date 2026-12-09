@@ -40,7 +40,7 @@
                 DataContext="{Binding Value}" />
 
             <Modulation:DragValueModulatable
-                Caption="Alpha"
+                Caption="{Binding Label}"
                 DataContext="{Binding Alpha}" />
 
         </ui:StackPanelPositioned>
