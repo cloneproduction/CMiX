@@ -50,7 +50,9 @@
 
             <StackPanel Spacing="{DynamicResource SpacingMD}">
 
-              <Views:Transform2D DataContext="{Binding Transform2D}" />
+              <Views:Transform2D
+                  DataContext="{Binding Transform2D}"
+                  IsVisible="{Binding $parent[Panels:PanelFilter].ShowsTransform}" />
 
               <ui:ComboBoxCaptioned
                   Caption="Sample Mode"

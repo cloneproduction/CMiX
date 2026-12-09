@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -148,6 +149,16 @@ namespace CMiX.Studio.Avalonia.Tests
             view.GetVisualDescendants().OfType<ExpanderIndented>()
                 .Where(expander => !Equals(expander.Header, "Blend") && !Equals(expander.Header, "Transform"))
                 .ToList();
+
+        [AvaloniaTheory]
+        [InlineData("TransformTexture", false)]
+        [InlineData("Blur", true)]
+        public void Show_AFilter_ShowsTheTransformOfPanelFilterOnlyWhenItHasNoOwnTransform(string filter, bool shows)
+        {
+            var view = ShowFilterView(filter, 2000);
+
+            Assert.Equal(shows, view.GetLogicalDescendants().OfType<Views.Transform2D>().Single().IsVisible);
+        }
 
         [AvaloniaTheory]
         [MemberData(nameof(EveryFilterView))]
