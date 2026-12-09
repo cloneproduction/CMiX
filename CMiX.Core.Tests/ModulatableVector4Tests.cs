@@ -47,5 +47,15 @@ namespace CMiX.Core.Tests
             Assert.Equal("Cell Size Z", vector.Z.Label);
             Assert.Equal("Cell Size W", vector.W.Label);
         }
+
+        [Fact]
+        public void Labeled_OnAVector4_SetsTheLabelOfTheVector()
+        {
+            var vector = TestServiceProviderFactory.Create().GetRequiredService<ModulatableVector4>();
+
+            vector.Labeled("CellSize");
+
+            Assert.Equal("Cell Size", vector.Label);
+        }
     }
 }
