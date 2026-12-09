@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Reflection;
+using System.Text.RegularExpressions;
+using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
@@ -183,6 +186,61 @@ namespace CMiX.Core.Tests
                 Assert.Equal(expected.ID, filter.Bindables[i].ModulatorID);
                 Assert.Same(expected, filter.Bindables[i].BoundModulator);
             }
+        }
+
+        private static List<PropertyInfo> DeclaredValues(Type type, Func<Type, bool> valueType) =>
+            type.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+                .Where(p => p.PropertyType.IsGenericType
+                    && p.PropertyType.GetGenericTypeDefinition() == typeof(GenericValue<>)
+                    && valueType(p.PropertyType.GetGenericArguments()[0]))
+                .ToList();
+
+        private static string LabelOf(string propertyName) => Regex.Replace(propertyName, "(?<!^)([A-Z])", " $1");
+
+        private static void AssertHoldsEvery(TextureFilterBase filter, List<PropertyInfo> properties, List<object> listed)
+        {
+            Assert.Equal(properties.Count, listed.Count);
+            foreach (var property in properties)
+            {
+                var value = property.GetValue(filter);
+                Assert.True(listed.Any(item => ReferenceEquals(item, value)), $"{filter.GetType().Name}.{property.Name} is not in the list.");
+            }
+        }
+
+        [Theory]
+        [MemberData(nameof(FilterTypes))]
+        public void Options_OfEveryFilter_HoldEveryEnumAndIntMember(Type type)
+        {
+            var filter = Create(type);
+            var properties = DeclaredValues(type, t => t.IsEnum || t == typeof(int));
+
+            AssertHoldsEvery(filter, properties, filter.Options.Select(o => (object)o.Source).ToList());
+            foreach (var property in properties)
+            {
+                var value = property.GetValue(filter);
+                var option = filter.Options.Single(o => ReferenceEquals(o.Source, value));
+                Assert.Equal(LabelOf(property.Name), option.Label);
+            }
+        }
+
+        [Theory]
+        [MemberData(nameof(FilterTypes))]
+        public void Colors_OfEveryFilter_HoldEveryStringMember(Type type)
+        {
+            var filter = Create(type);
+            var properties = DeclaredValues(type, t => t == typeof(string));
+
+            AssertHoldsEvery(filter, properties, filter.Colors.Cast<object>().ToList());
+        }
+
+        [Theory]
+        [MemberData(nameof(FilterTypes))]
+        public void Switches_OfEveryFilter_HoldEveryBoolMember(Type type)
+        {
+            var filter = Create(type);
+            var properties = DeclaredValues(type, t => t == typeof(bool));
+
+            AssertHoldsEvery(filter, properties, filter.Switches.Cast<object>().ToList());
         }
     }
 }

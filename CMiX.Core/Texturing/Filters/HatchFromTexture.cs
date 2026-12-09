@@ -29,6 +29,7 @@ namespace CMiX.Core.Texturing.Filters
             HatchSelector = hatchSelector;
             Color = color;
             Bindables = new List<ModulatableValue<float>> { brightness, size, amount };
+            Colors = new() { Color };
             RefuseLoops();
         }
 

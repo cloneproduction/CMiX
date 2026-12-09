@@ -34,6 +34,7 @@ namespace CMiX.Core.Texturing.Filters
             Seed = seed;
             TapBlend = tapBlend;
             Bindables = new List<ModulatableValue<float>> { width, curve, angle, jitter, fade, mip };
+            Options = new() { new IntPin("Count", Count), new IntPin("Seed", Seed), new EnumPin<BlendMode>("Tap Blend", TapBlend) };
         }
 
         public ModulatableValue<float> Width => Bindables[0];

@@ -33,6 +33,7 @@ namespace CMiX.Core.Texturing.Filters
             Kind = kind;
             Iterations = iterations;
             Bindables = new List<ModulatableValue<float>> { effect, color, contrast, level, vignetteStart, vignetteAmount, vignetteDodge };
+            Options = new() { new EnumPin<LomographKind>("Kind", Kind), new IntPin("Iterations", Iterations) };
         }
 
         public GenericValue<LomographKind> Kind { get; set; }

@@ -43,6 +43,7 @@ namespace CMiX.Core.Texturing.Filters
                 row3.X, row3.Y, row3.Z, row3.W,
                 offset.X, offset.Y, offset.Z, offset.W
             };
+            Options = new() { new EnumPin<ColorSpace>("Space", Space) };
         }
 
         public GenericValue<ColorSpace> Space { get; set; }

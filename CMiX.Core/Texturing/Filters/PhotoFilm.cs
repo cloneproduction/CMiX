@@ -30,6 +30,7 @@ namespace CMiX.Core.Texturing.Filters
             ColorA = colorA;
             ColorB = colorB;
             Bindables = new List<ModulatableValue<float>> { brightness, chroma, chromaGamma, gamma };
+            Colors = new() { ColorA, ColorB };
         }
 
         public GenericValue<string> ColorA { get; set; }

@@ -36,6 +36,7 @@ namespace CMiX.Core.Texturing.Filters
             HeightRead = heightRead;
             Direction = direction;
             Bindables = new List<ModulatableValue<float>> { amount, colored, radius, mip, sharpness };
+            Options = new() { new EnumPin<TextureSpace>("Height Space", HeightSpace), new EnumPin<Read>("Height Read", HeightRead) };
             RefuseLoops();
         }
 

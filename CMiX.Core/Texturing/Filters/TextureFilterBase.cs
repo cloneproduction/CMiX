@@ -78,6 +78,11 @@ namespace CMiX.Core.Texturing.Filters
 
         public List<ModulatableValue<float>> Bindables { get; set; } = new();
 
+        // The members that are not bindable, in the order of the shader pins. The engine patch reads them as lists.
+        public List<IOptionPin> Options { get; set; } = new();
+        public List<GenericValue<string>> Colors { get; set; } = new();
+        public List<GenericValue<bool>> Switches { get; set; } = new();
+
         protected void PopulateBaseModel(ITextureFilterModel model)
         {
             model.ID = ID;

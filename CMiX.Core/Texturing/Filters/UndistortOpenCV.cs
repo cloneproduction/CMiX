@@ -37,6 +37,7 @@ namespace CMiX.Core.Texturing.Filters
                 radialCoefficients.X, radialCoefficients.Y, radialCoefficients.Z,
                 tangentialCoefficients.X, tangentialCoefficients.Y
             };
+            Options = new() { new EnumPin<PixelCenter>("Pixel Center", PixelCenter) };
         }
 
         public ModulatableVector2 FocalLength { get; }

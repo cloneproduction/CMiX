@@ -31,6 +31,7 @@ namespace CMiX.Core.Texturing.Filters
             Transform1 = transform1;
             Transform2 = transform2;
             Transform3 = transform3;
+            Options = new() { new EnumPin<ColorSpace>("Space", Space) };
         }
 
         public GenericValue<ColorSpace> Space { get; set; }
