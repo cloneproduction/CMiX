@@ -23,6 +23,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private const string NoLabelYet = "The owner sets no label yet.";
         private const string NotACoreValue = "Not a Core value.";
         private const string TextDiffers = "The caption text differs from the label of the value.";
+        private const string ShortCaption = "The card shows the short name under the full name, as Blender shows X, Y and Z under Location.";
         private const string NoVectorLabel = "The vector has no label, or the view shows values that no vector holds.";
         private const string VectorPart = "In a filter the label of the part holds the name of the vector.";
 
@@ -85,9 +86,9 @@ namespace CMiX.Studio.Avalonia.Tests
             ("Controls/Texture/UVTransform.axaml", "Translate", TextDiffers),
             ("Modifiers/Compositing/AlphaModifier.axaml", "Alpha", TextDiffers),
             ("Modifiers/Transform/GridModifier.axaml", "Count X", TextDiffers),
-            ("Modifiers/Transform/TransformSRTModifier.axaml", "Scale X", TextDiffers),
-            ("Modifiers/Transform/TransformSRTModifier.axaml", "Translate X", TextDiffers),
-            ("Modifiers/Transform/TransformSRTModifier.axaml", "Rotation X", TextDiffers),
+            ("Modifiers/Transform/TransformSRTModifier.axaml", "Uniform", ShortCaption),
+            ("Modifiers/Transform/TransformSRTModifier.axaml", "Y", ShortCaption),
+            ("Modifiers/Transform/TransformSRTModifier.axaml", "Z", ShortCaption),
             ("Texturing/Sources/SequencePlayer.axaml", "Seek Frame", TextDiffers),
             ("Texturing/Sources/VideoPlayer.axaml", "Seek Frame", TextDiffers),
             ("Modifiers/Camera/TargetModifier.axaml", "Target", NoVectorLabel),
