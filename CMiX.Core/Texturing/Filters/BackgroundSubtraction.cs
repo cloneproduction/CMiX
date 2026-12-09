@@ -29,7 +29,7 @@ namespace CMiX.Core.Texturing.Filters
             BackgroundSelector = backgroundSelector;
             BackgroundSpace = backgroundSpace;
             Bindables = new List<ModulatableValue<float>> { threshold, softness, invert };
-            Integers = new() { new EnumPin<TextureSpace>("Background Space", BackgroundSpace) };
+            Integers = new() { new EnumPin<TextureSpace>(BackgroundSpace.Labeled(nameof(BackgroundSpace))) };
             RefuseLoops();
         }
 

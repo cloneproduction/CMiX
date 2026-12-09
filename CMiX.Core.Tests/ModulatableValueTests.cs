@@ -206,5 +206,38 @@ namespace CMiX.Core.Tests
             Assert.Null(value.ModulatorID);
             Assert.Null(value.BoundOutputName);
         }
+
+        [Fact]
+        public void Label_OfAModulatableValue_IsTheLabelOfItsValue()
+        {
+            var value = TestServiceProviderFactory.Create().GetRequiredService<ModulatableValue<float>>();
+
+            value.Labeled("CellSize");
+
+            Assert.Equal("Cell Size", value.Label);
+            Assert.Equal("Cell Size", value.ValueSource.Label);
+        }
+
+        [Fact]
+        public void FromModel_OnALabeledValue_KeepsTheLabelOfTheValue()
+        {
+            var value = TestServiceProviderFactory.Create().GetRequiredService<ModulatableValue<float>>();
+            value.Labeled("Stagger");
+
+            value.FromModel(ModulatableValueModel<float>.Of("Old", 2f));
+
+            Assert.Equal("Stagger", value.Label);
+            Assert.Equal(2f, value.Value);
+        }
+
+        [Fact]
+        public void FromModel_OnAnUnlabeledValue_TakesTheLabelOfTheModel()
+        {
+            var value = TestServiceProviderFactory.Create().GetRequiredService<ModulatableValue<float>>();
+
+            value.FromModel(ModulatableValueModel<float>.Of("Old", 2f));
+
+            Assert.Equal("Old", value.Label);
+        }
     }
 }

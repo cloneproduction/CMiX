@@ -22,6 +22,27 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void Labeled_OnAValue_SplitsTheCapitalsAndReturnsTheValue()
+        {
+            var value = TestServiceProviderFactory.Create().GetRequiredService<GenericValue<int>>();
+
+            var labeled = value.Labeled("SizeBy");
+
+            Assert.Same(value, labeled);
+            Assert.Equal("Size By", value.Label);
+        }
+
+        [Fact]
+        public void Labeled_WithAText_KeepsTheText()
+        {
+            var value = TestServiceProviderFactory.Create().GetRequiredService<GenericValue<int>>();
+
+            value.Labeled("Seek Frame");
+
+            Assert.Equal("Seek Frame", value.Label);
+        }
+
+        [Fact]
         public void Reset_AfterFromModel_GivesTheDefaultNotTheLoadedValue()
         {
             var provider = TestServiceProviderFactory.Create();

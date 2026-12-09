@@ -31,7 +31,7 @@ namespace CMiX.Core.Texturing.Filters
             Start = start;
             End = end;
             Bindables = new List<ModulatableValue<float>> { soften, start.X, start.Y, end.X, end.Y };
-            Integers = new() { new EnumPin<MapColor2DMode>("Mode", Mode) };
+            Integers = new() { new EnumPin<MapColor2DMode>(Mode.Labeled(nameof(Mode))) };
             RefuseLoops();
         }
 

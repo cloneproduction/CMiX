@@ -31,7 +31,7 @@ namespace CMiX.Core.Texturing.Filters
             Levels = levels;
             Bindables = new List<ModulatableValue<float>> { amount, shape, radius, clip };
             BindableIntegers = new() { Levels };
-            Integers = new() { new EnumPin<SharpenCombine>("Combine", Combine) };
+            Integers = new() { new EnumPin<SharpenCombine>(Combine.Labeled(nameof(Combine))) };
         }
 
         public ModulatableValue<float> Amount => Bindables[0];

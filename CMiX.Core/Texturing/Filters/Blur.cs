@@ -36,8 +36,8 @@ namespace CMiX.Core.Texturing.Filters
             BindableIntegers = new() { Samples };
             Integers = new()
             {
-                new EnumPin<ReduceBy>("Reduce By", ReduceBy),
-                new EnumPin<Read>("Read", Read)
+                new EnumPin<ReduceBy>(ReduceBy.Labeled(nameof(ReduceBy))),
+                new EnumPin<Read>(Read.Labeled(nameof(Read)))
             };
         }
 

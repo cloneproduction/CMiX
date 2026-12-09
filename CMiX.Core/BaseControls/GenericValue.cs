@@ -60,6 +60,12 @@ namespace CMiX.Core.BaseControls
 
         public bool IsMomentary { get; set; }
 
+        // The display name of the value. The owner sets it in its constructor; the name is the property name.
+        public string Label { get; set; } = string.Empty;
+
+        // Sets the label from a name: a space before each inner capital. A text with a space is kept as it is.
+        public GenericValue<T> Labeled(string name) { Label = LabelText.Of(name); return this; }
+
         public IValueDrag BeginDrag() => _sync.BeginDrag();
 
         private T _originalValue;

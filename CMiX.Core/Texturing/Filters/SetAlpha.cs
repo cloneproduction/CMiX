@@ -36,9 +36,9 @@ namespace CMiX.Core.Texturing.Filters
             Bindables = new List<ModulatableValue<float>> { invert, opacity, premultiply };
             Integers = new()
             {
-                new EnumPin<TextureSpace>("Alpha From Space", AlphaFromSpace),
-                new EnumPin<Read>("Read", Read),
-                new EnumPin<AlphaBlend>("Alpha Blend", AlphaBlend)
+                new EnumPin<TextureSpace>(AlphaFromSpace.Labeled(nameof(AlphaFromSpace))),
+                new EnumPin<Read>(Read.Labeled(nameof(Read))),
+                new EnumPin<AlphaBlend>(AlphaBlend.Labeled(nameof(AlphaBlend)))
             };
             RefuseLoops();
         }

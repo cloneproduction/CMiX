@@ -51,7 +51,7 @@ namespace CMiX.Core.Texturing.Filters
                 cellScale.X, cellScale.Y,
                 mapFactors.X, mapFactors.Y, mapFactors.Z, mapFactors.W
             };
-            Integers = new() { new EnumPin<TextureSpace>("Map Space", MapSpace) };
+            Integers = new() { new EnumPin<TextureSpace>(MapSpace.Labeled(nameof(MapSpace))) };
             RefuseLoops();
         }
 

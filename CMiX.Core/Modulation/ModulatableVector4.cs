@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.BaseControls;
+
 namespace CMiX.Core.Modulation
 {
     public class ModulatableVector4 : IControl
@@ -22,6 +24,17 @@ namespace CMiX.Core.Modulation
         public ModulatableValue<float> Y { get; }
         public ModulatableValue<float> Z { get; }
         public ModulatableValue<float> W { get; }
+
+        // Labels the parts with the name of the vector: Name X, Name Y.
+        public ModulatableVector4 Labeled(string name)
+        {
+            var text = LabelText.Of(name);
+            X.Label = text + " X";
+            Y.Label = text + " Y";
+            Z.Label = text + " Z";
+            W.Label = text + " W";
+            return this;
+        }
 
         public IControlModel ToModel() => new ModulatableVector4Model
         {

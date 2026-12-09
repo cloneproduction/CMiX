@@ -34,7 +34,7 @@ namespace CMiX.Core.Texturing.Filters
             Read = read;
             Ramp = ramp;
             Bindables = new List<ModulatableValue<float>> { low, high, softness, blur, invert, cycles, phase };
-            Integers = new() { new EnumPin<Read>("Read", Read) };
+            Integers = new() { new EnumPin<Read>(Read.Labeled(nameof(Read))) };
         }
 
         public GenericValue<Read> Read { get; set; }

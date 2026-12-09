@@ -44,7 +44,14 @@ namespace CMiX.Core.Modulation
         private readonly UndoManager _undoManager;
 
         public Guid ID { get; set; } = Guid.NewGuid();
-        public string Label { get; set; } = string.Empty;
+        public string Label
+        {
+            get => ValueSource.Label;
+            set => ValueSource.Label = value;
+        }
+
+        public ModulatableValue<T> Labeled(string name) { Label = LabelText.Of(name); return this; }
+
         public GenericValue<T> ValueSource { get; set; }
         public GenericValue<Guid?> ModulatorIDSource { get; set; }
 
@@ -115,7 +122,9 @@ namespace CMiX.Core.Modulation
         {
             var m = (ModulatableValueModel<T>)model;
             ID = m.ID;
-            Label = m.Label;
+            // The constructor label wins. The model label fills in until every owner sets one.
+            if (string.IsNullOrEmpty(Label))
+                Label = m.Label;
             ValueSource.FromModel(m.Value);
             ModulatorIDSource.FromModel(m.ModulatorID);
             BoundOutputNameSource.FromModel(m.BoundOutputName);

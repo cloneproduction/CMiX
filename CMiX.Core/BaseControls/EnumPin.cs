@@ -8,13 +8,12 @@ namespace CMiX.Core.BaseControls
     {
         private readonly GenericValue<T> value;
 
-        public EnumPin(string label, GenericValue<T> value)
+        public EnumPin(GenericValue<T> value)
         {
-            Label = label;
             this.value = value;
         }
 
-        public string Label { get; }
+        public string Label => value.Label;
         public int Value => Convert.ToInt32(value.Value);
         public IControl Source => value;
     }

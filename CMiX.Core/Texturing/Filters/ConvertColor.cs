@@ -24,7 +24,7 @@ namespace CMiX.Core.Texturing.Filters
         {
             From = from;
             To = to;
-            Integers = new() { new EnumPin<ColorSpace>("From", From), new EnumPin<ColorSpace>("To", To) };
+            Integers = new() { new EnumPin<ColorSpace>(From.Labeled(nameof(From))), new EnumPin<ColorSpace>(To.Labeled(nameof(To))) };
         }
 
         public GenericValue<ColorSpace> From { get; set; }

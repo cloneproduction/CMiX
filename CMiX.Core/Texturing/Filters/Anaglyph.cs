@@ -26,7 +26,7 @@ namespace CMiX.Core.Texturing.Filters
         {
             DepthRead = depthRead;
             Bindables = new List<ModulatableValue<float>> { shift, neutral, mip };
-            Integers = new() { new EnumPin<Read>("Depth Read", DepthRead) };
+            Integers = new() { new EnumPin<Read>(DepthRead.Labeled(nameof(DepthRead))) };
         }
 
         public ModulatableValue<float> Shift => Bindables[0];

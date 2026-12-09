@@ -18,9 +18,10 @@ namespace CMiX.Core.Tests
             var value = provider.GetRequiredService<GenericValue<Read>>();
             value.Value = Read.Blue;
 
-            var pin = new EnumPin<Read>("Read", value);
+            var pin = new EnumPin<Read>(value.Labeled(nameof(Read)));
 
             Assert.Equal((int)Read.Blue, pin.Value);
+            Assert.Equal("Read", pin.Label);
             Assert.Same(value, pin.Source);
         }
     }

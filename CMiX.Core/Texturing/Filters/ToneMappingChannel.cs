@@ -29,7 +29,7 @@ namespace CMiX.Core.Texturing.Filters
         {
             Curve = curve;
             Bindables = new List<ModulatableValue<float>> { exposure, keyValue, averageLuminance, maxValue, amount };
-            Integers = new() { new EnumPin<ToneMappingChannelCurve>("Curve", Curve) };
+            Integers = new() { new EnumPin<ToneMappingChannelCurve>(Curve.Labeled(nameof(Curve))) };
         }
 
         public GenericValue<ToneMappingChannelCurve> Curve { get; set; }

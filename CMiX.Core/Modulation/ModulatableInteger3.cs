@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.BaseControls;
+
 namespace CMiX.Core.Modulation
 {
     public class ModulatableInteger3
@@ -18,6 +20,16 @@ namespace CMiX.Core.Modulation
         public ModulatableValue<int> X { get; }
         public ModulatableValue<int> Y { get; }
         public ModulatableValue<int> Z { get; }
+
+        // Labels the parts with the name of the vector: Name X, Name Y.
+        public ModulatableInteger3 Labeled(string name)
+        {
+            var text = LabelText.Of(name);
+            X.Label = text + " X";
+            Y.Label = text + " Y";
+            Z.Label = text + " Z";
+            return this;
+        }
 
         public IEnumerable<IModulatorBindable> Bindables => new IModulatorBindable[] { X, Y, Z };
     }
