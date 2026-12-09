@@ -67,13 +67,11 @@
 
       <ui:StackPanelPositioned>
 
-        <ui:DragValueInteger
+        <Modulation:DragValueIntegerModulatable
             Caption="Octaves"
             Maximum="8"
             Minimum="0"
-            DataContext="{Binding Octaves}"
-            Value="{Binding Value}"
-            ResetCommand="{Binding ResetCommand}" />
+            DataContext="{Binding Octaves}" />
 
         <Modulation:DragValueModulatable
             Caption="Octave Scale"

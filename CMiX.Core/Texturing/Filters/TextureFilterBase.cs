@@ -78,7 +78,10 @@ namespace CMiX.Core.Texturing.Filters
 
         public List<ModulatableValue<float>> Bindables { get; set; } = new();
 
-        // The members that are not bindable, in the order of the shader pins. The engine patch reads them as lists.
+        // The whole numbers a modulator can move, in the order of the shader pins.
+        public List<ModulatableValue<int>> BindableIntegers { get; set; } = new();
+
+        // The members that are not bindable, in the order of the shader pins: the enums, the colors and the switches. The engine patch reads them as lists.
         public List<IIntegerPin> Integers { get; set; } = new();
         public List<GenericValue<string>> Colors { get; set; } = new();
         public List<GenericValue<bool>> Switches { get; set; } = new();
@@ -107,6 +110,7 @@ namespace CMiX.Core.Texturing.Filters
 
             // The subclass makes its own bindables after the base constructor runs.
             Modulators.Add(Bindables);
+            Modulators.Add(BindableIntegers);
             Modulators.Load(model.ModulatorManager);
         }
 

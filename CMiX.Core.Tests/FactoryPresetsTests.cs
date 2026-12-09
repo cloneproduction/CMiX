@@ -232,7 +232,7 @@ namespace CMiX.Core.Tests
         {
             var model = (WaveModel)WavePresets.All().Single(p => p.Name == "Distort Sin").Model;
 
-            Assert.Equal(1, model.Octaves.Value);
+            Assert.Equal(1, model.Octaves.Value.Value);
             Assert.Equal(0.04f, model.Amplitude.Y.Value.Value);
             Assert.Equal(-0.06f, model.Phase.X.Value.Value);
         }
@@ -381,7 +381,7 @@ namespace CMiX.Core.Tests
             var addon = (BlurModel)BlurPresets.All().Single(p => p.Name == "Addon Blur").Model;
 
             Assert.Equal(0.25f, addon.Amount.Value.Value);
-            Assert.Equal(48, addon.Samples.Value);
+            Assert.Equal(48, addon.Samples.Value.Value);
         }
 
         [Fact]
@@ -400,7 +400,7 @@ namespace CMiX.Core.Tests
             Assert.Equal(97f, max.Radius.Value.Value);
             Assert.Equal(3.45f, max.Mip.Value.Value);
             Assert.Equal(1f, dilate.Radius.Value.Value);
-            Assert.Equal(9, dilate.Samples.Value);
+            Assert.Equal(9, dilate.Samples.Value.Value);
         }
 
         [Fact]
@@ -418,7 +418,7 @@ namespace CMiX.Core.Tests
             var polynomial = (KuwaharaModel)KuwaharaPresets.All().Single(p => p.Name == "Polynomial Weighting").Model;
 
             Assert.Equal(CMiX.Shaders.KuwaharaWeight.Polynomial, polynomial.Weight.Value);
-            Assert.Equal(32, polynomial.Samples.Value);
+            Assert.Equal(32, polynomial.Samples.Value.Value);
         }
 
         [Fact]
@@ -454,7 +454,7 @@ namespace CMiX.Core.Tests
             var model = Assert.IsType<ShadowModel>(preset.Model);
             Assert.Equal(1.0f, model.Opacity.Value.Value);
             Assert.Equal(0.85f, model.Angle.Value.Value);
-            Assert.Equal(32, model.Samples.Value);
+            Assert.Equal(32, model.Samples.Value.Value);
         }
 
         [Fact]
@@ -484,7 +484,7 @@ namespace CMiX.Core.Tests
         {
             var halftone = (AsciiModel)AsciiPresets.All().Single(p => p.Name == "Halftone_Textured").Model;
 
-            Assert.Equal(1, halftone.GlyphCount.Value);
+            Assert.Equal(1, halftone.GlyphCount.Value.Value);
             Assert.Equal(54f, halftone.Size.Value.Value);
             Assert.Equal(1f, halftone.Response.Value.Value);
         }
@@ -600,7 +600,7 @@ namespace CMiX.Core.Tests
             Assert.Equal(0.1f, model.VignetteStart.Value.Value);
             Assert.Equal(0.25f, model.VignetteAmount.Value.Value);
             Assert.Equal(0.1f, model.VignetteDodge.Value.Value);
-            Assert.Equal(4, model.Iterations.Value);
+            Assert.Equal(4, model.Iterations.Value.Value);
         }
 
         [Fact]
@@ -866,7 +866,7 @@ namespace CMiX.Core.Tests
 
             Assert.Equal(1f, randomSpread.Jitter.Value.Value);
             Assert.Equal(0f, randomSpread.Curve.Value.Value);
-            Assert.Equal(1, randomSpread.Count.Value);
+            Assert.Equal(1, randomSpread.Count.Value.Value);
             Assert.Equal(CMiX.Shaders.BlendMode.Normal, randomSpread.TapBlend.Value);
         }
 
@@ -894,7 +894,7 @@ namespace CMiX.Core.Tests
             Assert.Equal("Blur_Noise", preset.Name);
             var model = Assert.IsType<BlurNoiseModel>(preset.Model);
             Assert.Equal(1f, model.Amount.Value.Value);
-            Assert.Equal(32, model.Samples.Value);
+            Assert.Equal(32, model.Samples.Value.Value);
             Assert.Equal(0.256f, model.Length.Value.Value);
             Assert.Equal(1.36f, model.Gain.Value.Value);
             Assert.Equal(0.5f, model.Emboss.Value.Value);
@@ -911,7 +911,7 @@ namespace CMiX.Core.Tests
             Assert.Equal("BarrelBlurChroma", preset.Name);
             var model = Assert.IsType<BarrelBlurChromaModel>(preset.Model);
             Assert.Equal(0.15f, model.Distort.Value.Value);
-            Assert.Equal(12, model.Samples.Value);
+            Assert.Equal(12, model.Samples.Value.Value);
         }
 
         [Fact]
@@ -928,7 +928,7 @@ namespace CMiX.Core.Tests
             Assert.Equal(0.71875f, radial.Spread.Value.Value);
 
             var glow = Assert.IsType<MotionModel>(presets[4].Model);
-            Assert.Equal(32, glow.Samples.Value);
+            Assert.Equal(32, glow.Samples.Value.Value);
             Assert.Equal(0.35f, glow.Zoom.Value.Value);
             Assert.True(glow.Blend.IsEnabled.Value);
             Assert.Equal(CMiX.Shaders.BlendMode.Add, glow.Blend.BlendMode.Value);
@@ -943,7 +943,7 @@ namespace CMiX.Core.Tests
             Assert.Equal("Kuwahara", preset.Name);
             var model = Assert.IsType<KuwaharaSquareModel>(preset.Model);
             Assert.Equal(8f, model.Radius.Value.Value);
-            Assert.Equal(9, model.Samples.Value);
+            Assert.Equal(9, model.Samples.Value.Value);
             Assert.Equal(0f, model.Mip.Value.Value);
         }
 
@@ -992,14 +992,14 @@ namespace CMiX.Core.Tests
 
             var unsharpMask = Assert.IsType<SharpenModel>(presets[0].Model);
             Assert.Equal(CMiX.Shaders.SharpenCombine.Add, unsharpMask.Combine.Value);
-            Assert.Equal(7, unsharpMask.Levels.Value);
+            Assert.Equal(7, unsharpMask.Levels.Value.Value);
             Assert.Equal(0.5f, unsharpMask.Shape.Value.Value);
             Assert.Equal(0.5f, unsharpMask.Amount.Value.Value);
 
             var sharpen = Assert.IsType<SharpenModel>(presets[1].Model);
             Assert.Equal("Sharpen", presets[1].Name);
             Assert.Equal(CMiX.Shaders.SharpenCombine.Multiply, sharpen.Combine.Value);
-            Assert.Equal(1, sharpen.Levels.Value);
+            Assert.Equal(1, sharpen.Levels.Value.Value);
             Assert.Equal(0f, sharpen.Shape.Value.Value);
             Assert.Equal(6f, sharpen.Amount.Value.Value);
         }
@@ -1022,7 +1022,7 @@ namespace CMiX.Core.Tests
             Assert.Equal(1f, normalGlow.Strength.Value.Value);
             Assert.Equal(1f, normalGlow.Mip.Value.Value);
             Assert.Equal(1f, normalGlow.Shape.Value.Value);
-            Assert.Equal(7, normalGlow.Levels.Value);
+            Assert.Equal(7, normalGlow.Levels.Value.Value);
             Assert.Equal(0f, normalGlow.FlipY.Value.Value);
         }
 
@@ -1074,7 +1074,7 @@ namespace CMiX.Core.Tests
             var model = Assert.IsType<FrostModel>(preset.Model);
             Assert.Equal(10f, model.Radius.X.Value.Value);
             Assert.Equal(10f, model.Radius.Y.Value.Value);
-            Assert.Equal(0, model.Seed.Value);
+            Assert.Equal(0, model.Seed.Value.Value);
             Assert.Equal(3f, model.Frequency.Value.Value);
         }
 
@@ -1088,7 +1088,7 @@ namespace CMiX.Core.Tests
             var model = Assert.IsType<CartoonModel>(preset.Model);
             Assert.Equal(1f, model.Amount.Value.Value);
             Assert.Equal(1f, model.Radius.Value.Value);
-            Assert.Equal(16, model.Samples.Value);
+            Assert.Equal(16, model.Samples.Value.Value);
             Assert.Equal(0.25f, model.EdgeBoost.Value.Value);
             Assert.Equal(0.25f, model.ColorBoost.Value.Value);
             Assert.Equal(0.5f, model.ShadeGamma.Value.Value);

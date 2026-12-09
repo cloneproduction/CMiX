@@ -16,7 +16,7 @@ namespace CMiX.Core.Texturing.Filters
         public BlurNoise(PrefabService prefabService,
                          ModulatableValue<float> amount,
                          ModulatableValue<float> length,
-                         GenericValue<int> samples,
+                         ModulatableValue<int>samples,
                          ModulatableValue<float> size,
                          ModulatableValue<float> time,
                          GenericValue<string> tintA,
@@ -35,13 +35,13 @@ namespace CMiX.Core.Texturing.Filters
             TintA = tintA;
             TintB = tintB;
             Bindables = new List<ModulatableValue<float>> { amount, length, size, time, emboss, vignette, gain };
-            Integers = new() { new IntPin("Samples", Samples) };
+            BindableIntegers = new() { Samples };
             Colors = new() { TintA, TintB };
         }
 
         public ModulatableValue<float> Amount => Bindables[0];
         public ModulatableValue<float> Length => Bindables[1];
-        public GenericValue<int> Samples { get; set; }
+        public ModulatableValue<int>Samples { get; set; }
         public ModulatableValue<float> Size => Bindables[2];
         public ModulatableValue<float> Time => Bindables[3];
         public GenericValue<string> TintA { get; set; }
@@ -59,7 +59,7 @@ namespace CMiX.Core.Texturing.Filters
             {
                 Amount = (ModulatableValueModel<float>)Amount.ToModel(),
                 Length = (ModulatableValueModel<float>)Length.ToModel(),
-                Samples = (GenericValueModel<int>)Samples.ToModel(),
+                Samples = (ModulatableValueModel<int>)Samples.ToModel(),
                 Size = (ModulatableValueModel<float>)Size.ToModel(),
                 Time = (ModulatableValueModel<float>)Time.ToModel(),
                 TintA = (GenericValueModel<string>)TintA.ToModel(),

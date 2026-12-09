@@ -17,7 +17,7 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("NormalGlow", new NormalMapModel
             {
                 Read = new GenericValueModel<Read>(Shaders.Read.Max), Strength = Of("Strength", 1f), Mip = Of("Mip", 1f),
-                Shape = Of("Shape", 1f), Levels = new GenericValueModel<int>(7), FlipY = Of("Flip Y", 0f),
+                Shape = Of("Shape", 1f), Levels = ModulatableValueModel<int>.Of("Levels", 7), FlipY = Of("Flip Y", 0f),
             }),
         };
 

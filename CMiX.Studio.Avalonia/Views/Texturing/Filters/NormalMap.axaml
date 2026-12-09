@@ -54,13 +54,11 @@
                     DataContext="{Binding Mip}"
                     Minimum="0" />
 
-                <ui:DragValueInteger
+                <Modulation:DragValueIntegerModulatable
                     Caption="Levels"
                     Maximum="7"
                     Minimum="1"
-                    DataContext="{Binding Levels}"
-                    Value="{Binding Value}"
-                    ResetCommand="{Binding ResetCommand}" />
+                    DataContext="{Binding Levels}" />
 
             </ui:StackPanelPositioned>
 

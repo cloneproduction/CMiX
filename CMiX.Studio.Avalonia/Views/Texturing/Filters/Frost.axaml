@@ -27,13 +27,11 @@
                 DataContext="{Binding Frequency}"
                 Minimum="0" />
 
-            <ui:DragValueInteger
+            <Modulation:DragValueIntegerModulatable
                 Caption="Seed"
                 Maximum="65535"
                 Minimum="0"
-                DataContext="{Binding Seed}"
-                Value="{Binding Value}"
-                ResetCommand="{Binding ResetCommand}" />
+                DataContext="{Binding Seed}" />
 
         </ui:StackPanelPositioned>
 

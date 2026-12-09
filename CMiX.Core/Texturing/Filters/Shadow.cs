@@ -19,7 +19,7 @@ namespace CMiX.Core.Texturing.Filters
                       ModulatableValue<float> offset,
                       ModulatableValue<float> angle,
                       ModulatableValue<float> radius,
-                      GenericValue<int> samples,
+                      ModulatableValue<int>samples,
                       ModulatableValue<float> mip,
                       ModulatableValue<float> extension,
                       Blend blend,
@@ -32,7 +32,7 @@ namespace CMiX.Core.Texturing.Filters
             Color = color;
             Samples = samples;
             Bindables = new List<ModulatableValue<float>> { opacity, offset, angle, radius, mip, extension };
-            Integers = new() { new IntPin("Samples", Samples) };
+            BindableIntegers = new() { Samples };
             Colors = new() { Color };
         }
 
@@ -41,7 +41,7 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Offset => Bindables[1];
         public ModulatableValue<float> Angle => Bindables[2];
         public ModulatableValue<float> Radius => Bindables[3];
-        public GenericValue<int> Samples { get; set; }
+        public ModulatableValue<int>Samples { get; set; }
         public ModulatableValue<float> Mip => Bindables[4];
         public ModulatableValue<float> Extension => Bindables[5];
 
@@ -57,7 +57,7 @@ namespace CMiX.Core.Texturing.Filters
                 Offset = (ModulatableValueModel<float>)Offset.ToModel(),
                 Angle = (ModulatableValueModel<float>)Angle.ToModel(),
                 Radius = (ModulatableValueModel<float>)Radius.ToModel(),
-                Samples = (GenericValueModel<int>)Samples.ToModel(),
+                Samples = (ModulatableValueModel<int>)Samples.ToModel(),
                 Mip = (ModulatableValueModel<float>)Mip.ToModel(),
                 Extension = (ModulatableValueModel<float>)Extension.ToModel()
             };

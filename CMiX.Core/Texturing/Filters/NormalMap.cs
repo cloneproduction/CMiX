@@ -20,7 +20,7 @@ namespace CMiX.Core.Texturing.Filters
                          ModulatableValue<float> shape,
                          ModulatableValue<float> flipY,
                          ModulatableValue<float> mip,
-                         GenericValue<int> levels,
+                         ModulatableValue<int>levels,
                          Blend blend,
                          Transform2D transform2D,
                          GenericValue<SampleMode> sampleMode,
@@ -31,7 +31,8 @@ namespace CMiX.Core.Texturing.Filters
             Read = read;
             Levels = levels;
             Bindables = new List<ModulatableValue<float>> { strength, radius, shape, flipY, mip };
-            Integers = new() { new EnumPin<Read>("Read", Read), new IntPin("Levels", Levels) };
+            BindableIntegers = new() { Levels };
+            Integers = new() { new EnumPin<Read>("Read", Read) };
         }
 
         public GenericValue<Read> Read { get; set; }
@@ -40,7 +41,7 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Shape => Bindables[2];
         public ModulatableValue<float> FlipY => Bindables[3];
         public ModulatableValue<float> Mip => Bindables[4];
-        public GenericValue<int> Levels { get; set; }
+        public ModulatableValue<int>Levels { get; set; }
 
         [ObservableProperty]
         private bool fineIsExpanded;
@@ -55,7 +56,7 @@ namespace CMiX.Core.Texturing.Filters
                 Shape = (ModulatableValueModel<float>)Shape.ToModel(),
                 FlipY = (ModulatableValueModel<float>)FlipY.ToModel(),
                 Mip = (ModulatableValueModel<float>)Mip.ToModel(),
-                Levels = (GenericValueModel<int>)Levels.ToModel()
+                Levels = (ModulatableValueModel<int>)Levels.ToModel()
             };
             PopulateBaseModel(model);
             return model;

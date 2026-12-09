@@ -209,10 +209,10 @@ namespace CMiX.Core.Tests
 
         [Theory]
         [MemberData(nameof(FilterTypes))]
-        public void Integers_OfEveryFilter_HoldEveryEnumAndIntMember(Type type)
+        public void Integers_OfEveryFilter_HoldEveryEnumMember(Type type)
         {
             var filter = Create(type);
-            var properties = DeclaredValues(type, t => t.IsEnum || t == typeof(int));
+            var properties = DeclaredValues(type, t => t.IsEnum);
 
             AssertHoldsEvery(filter, properties, filter.Integers.Select(o => (object)o.Source).ToList());
             foreach (var property in properties)
@@ -221,6 +221,32 @@ namespace CMiX.Core.Tests
                 var integer = filter.Integers.Single(o => ReferenceEquals(o.Source, value));
                 Assert.Equal(LabelOf(property.Name), integer.Label);
             }
+        }
+
+        [Theory]
+        [MemberData(nameof(FilterTypes))]
+        public void BindableIntegers_OfEveryFilter_HoldEveryIntMember(Type type)
+        {
+            var filter = Create(type);
+            var properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+                .Where(p => p.PropertyType == typeof(ModulatableValue<int>))
+                .ToList();
+
+            AssertHoldsEvery(filter, properties, filter.BindableIntegers.Cast<object>().ToList());
+            foreach (var property in properties)
+            {
+                var value = (ModulatableValue<int>)property.GetValue(filter);
+                Assert.Equal(LabelOf(property.Name), value.Label);
+            }
+        }
+
+        [Theory]
+        [MemberData(nameof(FilterTypes))]
+        public void BindableIntegers_OfEveryFilter_AreInTheModulatorHost(Type type)
+        {
+            var filter = Create(type);
+
+            Assert.All(filter.BindableIntegers, value => Assert.Contains((IModulatorBindable)value, filter.Modulators.Bindables));
         }
 
         [Theory]

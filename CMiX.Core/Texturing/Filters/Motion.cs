@@ -24,7 +24,7 @@ namespace CMiX.Core.Texturing.Filters
                       GenericValue<TextureSpace> flowSpace,
                       ModulatableValue<float> flowNeutral,
                       ModulatableVector2 center,
-                      GenericValue<int> samples,
+                      ModulatableValue<int>samples,
                       ModulatableValue<float> mip,
                       ModulatableValue<float> spread,
                       ModulatableValue<float> softness,
@@ -40,7 +40,8 @@ namespace CMiX.Core.Texturing.Filters
             Center = center;
             Samples = samples;
             Bindables = new List<ModulatableValue<float>> { length, angle, zoom, spin, flow, flowNeutral, mip, spread, softness, center.X, center.Y };
-            Integers = new() { new EnumPin<TextureSpace>("Flow Space", FlowSpace), new IntPin("Samples", Samples) };
+            BindableIntegers = new() { Samples };
+            Integers = new() { new EnumPin<TextureSpace>("Flow Space", FlowSpace) };
             RefuseLoops();
         }
 
@@ -57,7 +58,7 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValue<TextureSpace> FlowSpace { get; set; }
         public ModulatableValue<float> FlowNeutral => Bindables[5];
         public ModulatableVector2 Center { get; }
-        public GenericValue<int> Samples { get; set; }
+        public ModulatableValue<int>Samples { get; set; }
         public ModulatableValue<float> Mip => Bindables[6];
         public ModulatableValue<float> Spread => Bindables[7];
         public ModulatableValue<float> Softness => Bindables[8];
@@ -81,7 +82,7 @@ namespace CMiX.Core.Texturing.Filters
                 FlowSpace = (GenericValueModel<TextureSpace>)FlowSpace.ToModel(),
                 FlowNeutral = (ModulatableValueModel<float>)FlowNeutral.ToModel(),
                 Center = (ModulatableVector2Model)Center.ToModel(),
-                Samples = (GenericValueModel<int>)Samples.ToModel(),
+                Samples = (ModulatableValueModel<int>)Samples.ToModel(),
                 Mip = (ModulatableValueModel<float>)Mip.ToModel(),
                 Spread = (ModulatableValueModel<float>)Spread.ToModel(),
                 Softness = (ModulatableValueModel<float>)Softness.ToModel()

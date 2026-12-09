@@ -21,7 +21,7 @@ namespace CMiX.Core.Texturing.Filters
                     ModulatableValue<float> direction,
                     ModulatableValue<float> sharpness,
                     ModulatableValue<float> skew,
-                    GenericValue<int> octaves,
+                    ModulatableValue<int>octaves,
                     ModulatableValue<float> octaveScale,
                     ModulatableValue<float> noise,
                     ModulatableValue<float> noiseScale,
@@ -41,7 +41,7 @@ namespace CMiX.Core.Texturing.Filters
                 angle, direction, sharpness, skew, octaveScale, noise, noiseScale,
                 amplitude.X, amplitude.Y, frequency.X, frequency.Y, phase.X, phase.Y
             };
-            Integers = new() { new IntPin("Octaves", Octaves) };
+            BindableIntegers = new() { Octaves };
         }
 
         public ModulatableVector2 Amplitude { get; }
@@ -51,7 +51,7 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Direction => Bindables[1];
         public ModulatableValue<float> Sharpness => Bindables[2];
         public ModulatableValue<float> Skew => Bindables[3];
-        public GenericValue<int> Octaves { get; set; }
+        public ModulatableValue<int>Octaves { get; set; }
         public ModulatableValue<float> OctaveScale => Bindables[4];
         public ModulatableValue<float> Noise => Bindables[5];
         public ModulatableValue<float> NoiseScale => Bindables[6];
@@ -76,7 +76,7 @@ namespace CMiX.Core.Texturing.Filters
                 Direction = (ModulatableValueModel<float>)Direction.ToModel(),
                 Sharpness = (ModulatableValueModel<float>)Sharpness.ToModel(),
                 Skew = (ModulatableValueModel<float>)Skew.ToModel(),
-                Octaves = (GenericValueModel<int>)Octaves.ToModel(),
+                Octaves = (ModulatableValueModel<int>)Octaves.ToModel(),
                 OctaveScale = (ModulatableValueModel<float>)OctaveScale.ToModel(),
                 Noise = (ModulatableValueModel<float>)Noise.ToModel(),
                 NoiseScale = (ModulatableValueModel<float>)NoiseScale.ToModel()

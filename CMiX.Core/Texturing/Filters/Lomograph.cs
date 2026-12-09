@@ -22,7 +22,7 @@ namespace CMiX.Core.Texturing.Filters
                          ModulatableValue<float> vignetteStart,
                          ModulatableValue<float> vignetteAmount,
                          ModulatableValue<float> vignetteDodge,
-                         GenericValue<int> iterations,
+                         ModulatableValue<int>iterations,
                          Blend blend,
                          Transform2D transform2D,
                          GenericValue<SampleMode> sampleMode,
@@ -33,7 +33,8 @@ namespace CMiX.Core.Texturing.Filters
             Kind = kind;
             Iterations = iterations;
             Bindables = new List<ModulatableValue<float>> { effect, color, contrast, level, vignetteStart, vignetteAmount, vignetteDodge };
-            Integers = new() { new EnumPin<LomographKind>("Kind", Kind), new IntPin("Iterations", Iterations) };
+            BindableIntegers = new() { Iterations };
+            Integers = new() { new EnumPin<LomographKind>("Kind", Kind) };
         }
 
         public GenericValue<LomographKind> Kind { get; set; }
@@ -44,7 +45,7 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> VignetteStart => Bindables[4];
         public ModulatableValue<float> VignetteAmount => Bindables[5];
         public ModulatableValue<float> VignetteDodge => Bindables[6];
-        public GenericValue<int> Iterations { get; set; }
+        public ModulatableValue<int>Iterations { get; set; }
 
         [ObservableProperty]
         private bool vignetteIsExpanded;
@@ -61,7 +62,7 @@ namespace CMiX.Core.Texturing.Filters
                 VignetteStart = (ModulatableValueModel<float>)VignetteStart.ToModel(),
                 VignetteAmount = (ModulatableValueModel<float>)VignetteAmount.ToModel(),
                 VignetteDodge = (ModulatableValueModel<float>)VignetteDodge.ToModel(),
-                Iterations = (GenericValueModel<int>)Iterations.ToModel()
+                Iterations = (ModulatableValueModel<int>)Iterations.ToModel()
             };
             PopulateBaseModel(model);
             return model;

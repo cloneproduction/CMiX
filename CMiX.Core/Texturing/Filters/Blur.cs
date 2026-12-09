@@ -16,7 +16,7 @@ namespace CMiX.Core.Texturing.Filters
         public Blur(PrefabService prefabService,
                     ModulatableValue<float> amount,
                     ModulatableValue<float> radius,
-                    GenericValue<int> samples,
+                    ModulatableValue<int>samples,
                     ModulatableValue<float> mip,
                     ModulatableValue<float> reduce,
                     GenericValue<ReduceBy> reduceBy,
@@ -33,9 +33,9 @@ namespace CMiX.Core.Texturing.Filters
             ReduceBy = reduceBy;
             Read = read;
             Bindables = new List<ModulatableValue<float>> { amount, radius, mip, reduce, softness };
+            BindableIntegers = new() { Samples };
             Integers = new()
             {
-                new IntPin("Samples", Samples),
                 new EnumPin<ReduceBy>("Reduce By", ReduceBy),
                 new EnumPin<Read>("Read", Read)
             };
@@ -43,7 +43,7 @@ namespace CMiX.Core.Texturing.Filters
 
         public ModulatableValue<float> Amount => Bindables[0];
         public ModulatableValue<float> Radius => Bindables[1];
-        public GenericValue<int> Samples { get; set; }
+        public ModulatableValue<int>Samples { get; set; }
         public ModulatableValue<float> Mip => Bindables[2];
         public ModulatableValue<float> Reduce => Bindables[3];
         public GenericValue<ReduceBy> ReduceBy { get; set; }
@@ -62,7 +62,7 @@ namespace CMiX.Core.Texturing.Filters
             {
                 Amount = (ModulatableValueModel<float>)Amount.ToModel(),
                 Radius = (ModulatableValueModel<float>)Radius.ToModel(),
-                Samples = (GenericValueModel<int>)Samples.ToModel(),
+                Samples = (ModulatableValueModel<int>)Samples.ToModel(),
                 Mip = (ModulatableValueModel<float>)Mip.ToModel(),
                 Reduce = (ModulatableValueModel<float>)Reduce.ToModel(),
                 ReduceBy = (GenericValueModel<ReduceBy>)ReduceBy.ToModel(),

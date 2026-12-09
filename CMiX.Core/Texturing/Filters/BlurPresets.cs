@@ -16,11 +16,11 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("Blur", new BlurModel()),
             Preset.Named("Addon Blur", new BlurModel
             {
-                Amount = Of("Amount", 0.25f), Samples = SamplesOf(48),
+                Amount = Of("Amount", 0.25f), Samples = ModulatableValueModel<int>.Of("Samples", 48),
             }),
             Preset.Named("Blur No Mips", new BlurModel
             {
-                Radius = Of("Radius", 136f), Samples = SamplesOf(64),
+                Radius = Of("Radius", 136f), Samples = ModulatableValueModel<int>.Of("Samples", 64),
             }),
             Preset.Named("Blur Mips", new BlurModel
             {
@@ -28,22 +28,20 @@ namespace CMiX.Core.Texturing.Filters
             }),
             Preset.Named("Blur Max", new BlurModel
             {
-                Reduce = Of("Reduce", 1f), Radius = Of("Radius", 97f), Mip = Of("Mip", 3.45f), Samples = SamplesOf(32),
+                Reduce = Of("Reduce", 1f), Radius = Of("Radius", 97f), Mip = Of("Mip", 3.45f), Samples = ModulatableValueModel<int>.Of("Samples", 32),
             }),
             Preset.Named("Dilate", new BlurModel
             {
-                Reduce = Of("Reduce", 1f), ReduceBy = ReduceByOf(Shaders.ReduceBy.Pixel), Radius = Of("Radius", 1f), Samples = SamplesOf(9),
+                Reduce = Of("Reduce", 1f), ReduceBy = ReduceByOf(Shaders.ReduceBy.Pixel), Radius = Of("Radius", 1f), Samples = ModulatableValueModel<int>.Of("Samples", 9),
             }),
             Preset.Named("Erode", new BlurModel
             {
-                Reduce = Of("Reduce", -1f), ReduceBy = ReduceByOf(Shaders.ReduceBy.Pixel), Radius = Of("Radius", 1f), Samples = SamplesOf(9),
+                Reduce = Of("Reduce", -1f), ReduceBy = ReduceByOf(Shaders.ReduceBy.Pixel), Radius = Of("Radius", 1f), Samples = ModulatableValueModel<int>.Of("Samples", 9),
             }),
         };
 
         private static ModulatableValueModel<float> Of(string label, float value) =>
             ModulatableValueModel<float>.Of(label, value);
-
-        private static GenericValueModel<int> SamplesOf(int value) => new(value);
 
         private static GenericValueModel<ReduceBy> ReduceByOf(ReduceBy value) => new(value);
     }

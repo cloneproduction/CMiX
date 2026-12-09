@@ -14,7 +14,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of("Amount", 1.0f);
         public ModulatableValueModel<float> Length { get; set; } = ModulatableValueModel<float>.Of("Length", 0.256f);
-        public GenericValueModel<int> Samples { get; set; } = new(32);
+        public ModulatableValueModel<int> Samples { get; set; } = ModulatableValueModel<int>.Of("Samples", 32);
         public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of("Size", 1.0f);
         public ModulatableValueModel<float> Time { get; set; } = ModulatableValueModel<float>.Of("Time", 0.0f);
         public GenericValueModel<string> TintA { get; set; } = new("#FFCBDADA");

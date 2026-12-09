@@ -14,7 +14,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public KuwaharaSquare(PrefabService prefabService,
                               ModulatableValue<float> radius,
-                              GenericValue<int> samples,
+                              ModulatableValue<int>samples,
                               ModulatableValue<float> mip,
                               Blend blend,
                               Transform2D transform2D,
@@ -25,11 +25,11 @@ namespace CMiX.Core.Texturing.Filters
         {
             Samples = samples;
             Bindables = new List<ModulatableValue<float>> { radius, mip };
-            Integers = new() { new IntPin("Samples", Samples) };
+            BindableIntegers = new() { Samples };
         }
 
         public ModulatableValue<float> Radius => Bindables[0];
-        public GenericValue<int> Samples { get; set; }
+        public ModulatableValue<int>Samples { get; set; }
         public ModulatableValue<float> Mip => Bindables[1];
 
         public override IControlModel ToModel()
@@ -37,7 +37,7 @@ namespace CMiX.Core.Texturing.Filters
             var model = new KuwaharaSquareModel
             {
                 Radius = (ModulatableValueModel<float>)Radius.ToModel(),
-                Samples = (GenericValueModel<int>)Samples.ToModel(),
+                Samples = (ModulatableValueModel<int>)Samples.ToModel(),
                 Mip = (ModulatableValueModel<float>)Mip.ToModel()
             };
             PopulateBaseModel(model);

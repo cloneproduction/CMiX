@@ -19,13 +19,11 @@
                 DataContext="{Binding Width}"
                 Minimum="0" />
 
-            <ui:DragValueInteger
+            <Modulation:DragValueIntegerModulatable
                 Caption="Count"
                 Maximum="64"
                 Minimum="1"
-                DataContext="{Binding Count}"
-                Value="{Binding Value}"
-                ResetCommand="{Binding ResetCommand}" />
+                DataContext="{Binding Count}" />
 
             <Modulation:DragValueModulatable
                 Caption="Curve"
@@ -52,13 +50,11 @@
 
             <ui:StackPanelPositioned>
 
-                <ui:DragValueInteger
+                <Modulation:DragValueIntegerModulatable
                     Caption="Seed"
                     Maximum="65535"
                     Minimum="0"
-                    DataContext="{Binding Seed}"
-                    Value="{Binding Value}"
-                    ResetCommand="{Binding ResetCommand}" />
+                    DataContext="{Binding Seed}" />
 
                 <ui:ComboBoxCaptioned
                     Caption="Tap Blend"

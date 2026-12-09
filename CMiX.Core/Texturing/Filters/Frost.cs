@@ -16,7 +16,7 @@ namespace CMiX.Core.Texturing.Filters
         public Frost(PrefabService prefabService,
                      PrefabManager noiseMapSelector,
                      ModulatableVector2 radius,
-                     GenericValue<int> seed,
+                     ModulatableValue<int>seed,
                      ModulatableValue<float> frequency,
                      Blend blend,
                      Transform2D transform2D,
@@ -29,7 +29,7 @@ namespace CMiX.Core.Texturing.Filters
             Radius = radius;
             Seed = seed;
             Bindables = new List<ModulatableValue<float>> { frequency };
-            Integers = new() { new IntPin("Seed", Seed) };
+            BindableIntegers = new() { Seed };
             RefuseLoops();
         }
 
@@ -38,7 +38,7 @@ namespace CMiX.Core.Texturing.Filters
         public override IEnumerable<PrefabManager> TextureSelectors => new[] { NoiseMapSelector };
 
         public ModulatableVector2 Radius { get; }
-        public GenericValue<int> Seed { get; set; }
+        public ModulatableValue<int>Seed { get; set; }
         public ModulatableValue<float> Frequency => Bindables[0];
 
         public override IControlModel ToModel()
@@ -47,7 +47,7 @@ namespace CMiX.Core.Texturing.Filters
             {
                 NoiseMapSelector = (PrefabManagerModel)NoiseMapSelector.ToModel(),
                 Radius = (ModulatableVector2Model)Radius.ToModel(),
-                Seed = (GenericValueModel<int>)Seed.ToModel(),
+                Seed = (ModulatableValueModel<int>)Seed.ToModel(),
                 Frequency = (ModulatableValueModel<float>)Frequency.ToModel()
             };
             PopulateBaseModel(model);

@@ -37,13 +37,11 @@
             DataContext="{Binding Mip}"
             Minimum="0" />
 
-        <ui:DragValueInteger
+        <Modulation:DragValueIntegerModulatable
             Caption="Samples"
             Maximum="64"
             Minimum="1"
-            DataContext="{Binding Samples}"
-            Value="{Binding Value}"
-            ResetCommand="{Binding ResetCommand}" />
+            DataContext="{Binding Samples}" />
 
       </ui:StackPanelPositioned>
 

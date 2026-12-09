@@ -17,7 +17,7 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("Sharpen", new SharpenModel
             {
                 Amount = Of("Amount", 6f), Combine = new GenericValueModel<SharpenCombine>(SharpenCombine.Multiply),
-                Levels = new GenericValueModel<int>(1), Shape = Of("Shape", 0f),
+                Levels = ModulatableValueModel<int>.Of("Levels", 1), Shape = Of("Shape", 0f),
             }),
         };
 

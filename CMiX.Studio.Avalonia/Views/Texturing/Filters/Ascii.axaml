@@ -58,13 +58,11 @@
 
           <Texture:SelectorTexture DataContext="{Binding TextureSelector}" />
 
-          <ui:DragValueInteger
+          <Modulation:DragValueIntegerModulatable
             Caption="Glyph Count"
             Maximum="256"
             Minimum="1"
-            DataContext="{Binding GlyphCount}"
-            Value="{Binding Value}"
-            ResetCommand="{Binding ResetCommand}" />
+            DataContext="{Binding GlyphCount}" />
 
         </ui:StackPanelPositioned>
 

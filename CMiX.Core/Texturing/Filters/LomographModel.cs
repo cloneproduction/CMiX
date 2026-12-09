@@ -20,6 +20,6 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValueModel<float> VignetteStart { get; set; } = ModulatableValueModel<float>.Of("Vignette Start", 0.1f);
         public ModulatableValueModel<float> VignetteAmount { get; set; } = ModulatableValueModel<float>.Of("Vignette Amount", 0.25f);
         public ModulatableValueModel<float> VignetteDodge { get; set; } = ModulatableValueModel<float>.Of("Vignette Dodge", 0.1f);
-        public GenericValueModel<int> Iterations { get; set; } = new(4);
+        public ModulatableValueModel<int> Iterations { get; set; } = ModulatableValueModel<int>.Of("Iterations", 4);
     }
 }

@@ -39,7 +39,7 @@ namespace CMiX.Core.Texturing.Filters
                 Angle = Of("Angle", -0.25f),
                 Frequency = ModulatableVector2Model.Of(1.96f, 1.96f), Amplitude = ModulatableVector2Model.Of(0.04f, 0.04f),
                 Phase = ModulatableVector2Model.Of(-0.06f, -0.06f),
-                Octaves = new GenericValueModel<int>(1), OctaveScale = Of("Octave Scale", 0.5f),
+                Octaves = ModulatableValueModel<int>.Of("Octaves", 1), OctaveScale = Of("Octave Scale", 0.5f),
             }),
         };
 

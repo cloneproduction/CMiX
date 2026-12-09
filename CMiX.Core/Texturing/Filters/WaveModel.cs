@@ -19,7 +19,7 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValueModel<float> Direction { get; set; } = ModulatableValueModel<float>.Of("Direction", 0.0f);
         public ModulatableValueModel<float> Sharpness { get; set; } = ModulatableValueModel<float>.Of("Sharpness", 0.0f);
         public ModulatableValueModel<float> Skew { get; set; } = ModulatableValueModel<float>.Of("Skew", 0.0f);
-        public GenericValueModel<int> Octaves { get; set; } = new(1);
+        public ModulatableValueModel<int> Octaves { get; set; } = ModulatableValueModel<int>.Of("Octaves", 1);
         public ModulatableValueModel<float> OctaveScale { get; set; } = ModulatableValueModel<float>.Of("Octave Scale", 0.5f);
         public ModulatableValueModel<float> Noise { get; set; } = ModulatableValueModel<float>.Of("Noise", 0.0f);
         public ModulatableValueModel<float> NoiseScale { get; set; } = ModulatableValueModel<float>.Of("Noise Scale", 4.0f);

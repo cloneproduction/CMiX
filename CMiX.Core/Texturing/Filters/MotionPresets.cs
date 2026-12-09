@@ -24,12 +24,12 @@ namespace CMiX.Core.Texturing.Filters
             }),
             Preset.Named("Blur_Radial_3D", new MotionModel
             {
-                Length = Of("Length", 0f), Spread = Of("Spread", 0.015625f), Samples = new GenericValueModel<int>(32),
+                Length = Of("Length", 0f), Spread = Of("Spread", 0.015625f), Samples = ModulatableValueModel<int>.Of("Samples", 32),
             }),
             Preset.Named("Glow_Radial", new MotionModel
             {
                 Length = Of("Length", 0f), Center = ModulatableVector2Model.Of(0.8889f, -0.5f), Zoom = Of("Zoom", 0.35f),
-                Spread = Of("Spread", 0f), Samples = new GenericValueModel<int>(32), Blend = BlendOf(BlendMode.Add),
+                Spread = Of("Spread", 0f), Samples = ModulatableValueModel<int>.Of("Samples", 32), Blend = BlendOf(BlendMode.Add),
             }),
         };
 

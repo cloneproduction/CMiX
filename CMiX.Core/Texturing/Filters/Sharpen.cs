@@ -16,7 +16,7 @@ namespace CMiX.Core.Texturing.Filters
         public Sharpen(PrefabService prefabService,
                        ModulatableValue<float> amount,
                        GenericValue<SharpenCombine> combine,
-                       GenericValue<int> levels,
+                       ModulatableValue<int>levels,
                        ModulatableValue<float> shape,
                        ModulatableValue<float> radius,
                        ModulatableValue<float> clip,
@@ -30,12 +30,13 @@ namespace CMiX.Core.Texturing.Filters
             Combine = combine;
             Levels = levels;
             Bindables = new List<ModulatableValue<float>> { amount, shape, radius, clip };
-            Integers = new() { new EnumPin<SharpenCombine>("Combine", Combine), new IntPin("Levels", Levels) };
+            BindableIntegers = new() { Levels };
+            Integers = new() { new EnumPin<SharpenCombine>("Combine", Combine) };
         }
 
         public ModulatableValue<float> Amount => Bindables[0];
         public GenericValue<SharpenCombine> Combine { get; set; }
-        public GenericValue<int> Levels { get; set; }
+        public ModulatableValue<int>Levels { get; set; }
         public ModulatableValue<float> Shape => Bindables[1];
         public ModulatableValue<float> Radius => Bindables[2];
         public ModulatableValue<float> Clip => Bindables[3];
@@ -49,7 +50,7 @@ namespace CMiX.Core.Texturing.Filters
             {
                 Amount = (ModulatableValueModel<float>)Amount.ToModel(),
                 Combine = (GenericValueModel<SharpenCombine>)Combine.ToModel(),
-                Levels = (GenericValueModel<int>)Levels.ToModel(),
+                Levels = (ModulatableValueModel<int>)Levels.ToModel(),
                 Shape = (ModulatableValueModel<float>)Shape.ToModel(),
                 Radius = (ModulatableValueModel<float>)Radius.ToModel(),
                 Clip = (ModulatableValueModel<float>)Clip.ToModel()

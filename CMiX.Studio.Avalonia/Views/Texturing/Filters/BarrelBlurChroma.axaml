@@ -17,13 +17,11 @@
                 Caption="Distort"
                 DataContext="{Binding Distort}" />
 
-            <ui:DragValueInteger
+            <Modulation:DragValueIntegerModulatable
                 Caption="Samples"
                 Maximum="64"
                 Minimum="3"
-                DataContext="{Binding Samples}"
-                Value="{Binding Value}"
-                ResetCommand="{Binding ResetCommand}" />
+                DataContext="{Binding Samples}" />
 
         </ui:StackPanelPositioned>
 

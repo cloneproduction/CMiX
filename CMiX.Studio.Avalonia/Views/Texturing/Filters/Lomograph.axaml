@@ -68,13 +68,11 @@
                     DataContext="{Binding VignetteDodge}"
                     Minimum="0" />
 
-                <ui:DragValueInteger
+                <Modulation:DragValueIntegerModulatable
                     Caption="Iterations"
                     Maximum="20"
                     Minimum="0"
-                    DataContext="{Binding Iterations}"
-                    Value="{Binding Value}"
-                    ResetCommand="{Binding ResetCommand}" />
+                    DataContext="{Binding Iterations}" />
 
             </ui:StackPanelPositioned>
 

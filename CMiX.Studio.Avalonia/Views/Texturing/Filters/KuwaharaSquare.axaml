@@ -18,13 +18,11 @@
                 DataContext="{Binding Radius}"
                 Minimum="0" />
 
-            <ui:DragValueInteger
+            <Modulation:DragValueIntegerModulatable
                 Caption="Samples"
                 Maximum="16"
                 Minimum="2"
-                DataContext="{Binding Samples}"
-                Value="{Binding Value}"
-                ResetCommand="{Binding ResetCommand}" />
+                DataContext="{Binding Samples}" />
 
             <Modulation:DragValueModulatable
                 Caption="Mip"

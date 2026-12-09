@@ -16,7 +16,7 @@ namespace CMiX.Core.Texturing.Filters
         public Cartoon(PrefabService prefabService,
                        ModulatableValue<float> amount,
                        ModulatableValue<float> radius,
-                       GenericValue<int> samples,
+                       ModulatableValue<int>samples,
                        ModulatableValue<float> edgeBoost,
                        ModulatableValue<float> colorBoost,
                        ModulatableValue<float> shadeGamma,
@@ -29,12 +29,12 @@ namespace CMiX.Core.Texturing.Filters
         {
             Samples = samples;
             Bindables = new List<ModulatableValue<float>> { amount, radius, edgeBoost, colorBoost, shadeGamma };
-            Integers = new() { new IntPin("Samples", Samples) };
+            BindableIntegers = new() { Samples };
         }
 
         public ModulatableValue<float> Amount => Bindables[0];
         public ModulatableValue<float> Radius => Bindables[1];
-        public GenericValue<int> Samples { get; set; }
+        public ModulatableValue<int>Samples { get; set; }
         public ModulatableValue<float> EdgeBoost => Bindables[2];
         public ModulatableValue<float> ColorBoost => Bindables[3];
         public ModulatableValue<float> ShadeGamma => Bindables[4];
@@ -48,7 +48,7 @@ namespace CMiX.Core.Texturing.Filters
             {
                 Amount = (ModulatableValueModel<float>)Amount.ToModel(),
                 Radius = (ModulatableValueModel<float>)Radius.ToModel(),
-                Samples = (GenericValueModel<int>)Samples.ToModel(),
+                Samples = (ModulatableValueModel<int>)Samples.ToModel(),
                 EdgeBoost = (ModulatableValueModel<float>)EdgeBoost.ToModel(),
                 ColorBoost = (ModulatableValueModel<float>)ColorBoost.ToModel(),
                 ShadeGamma = (ModulatableValueModel<float>)ShadeGamma.ToModel()

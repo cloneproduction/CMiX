@@ -15,11 +15,11 @@ namespace CMiX.Core.Texturing.Filters
     {
         public Spread(PrefabService prefabService,
                       ModulatableValue<float> width,
-                      GenericValue<int> count,
+                      ModulatableValue<int>count,
                       ModulatableValue<float> curve,
                       ModulatableValue<float> angle,
                       ModulatableValue<float> jitter,
-                      GenericValue<int> seed,
+                      ModulatableValue<int>seed,
                       GenericValue<BlendMode> tapBlend,
                       ModulatableValue<float> fade,
                       ModulatableValue<float> mip,
@@ -34,15 +34,16 @@ namespace CMiX.Core.Texturing.Filters
             Seed = seed;
             TapBlend = tapBlend;
             Bindables = new List<ModulatableValue<float>> { width, curve, angle, jitter, fade, mip };
-            Integers = new() { new IntPin("Count", Count), new IntPin("Seed", Seed), new EnumPin<BlendMode>("Tap Blend", TapBlend) };
+            BindableIntegers = new() { Count, Seed };
+            Integers = new() { new EnumPin<BlendMode>("Tap Blend", TapBlend) };
         }
 
         public ModulatableValue<float> Width => Bindables[0];
-        public GenericValue<int> Count { get; set; }
+        public ModulatableValue<int>Count { get; set; }
         public ModulatableValue<float> Curve => Bindables[1];
         public ModulatableValue<float> Angle => Bindables[2];
         public ModulatableValue<float> Jitter => Bindables[3];
-        public GenericValue<int> Seed { get; set; }
+        public ModulatableValue<int>Seed { get; set; }
         public GenericValue<BlendMode> TapBlend { get; set; }
         public ModulatableValue<float> Fade => Bindables[4];
         public ModulatableValue<float> Mip => Bindables[5];
@@ -55,11 +56,11 @@ namespace CMiX.Core.Texturing.Filters
             var model = new SpreadModel
             {
                 Width = (ModulatableValueModel<float>)Width.ToModel(),
-                Count = (GenericValueModel<int>)Count.ToModel(),
+                Count = (ModulatableValueModel<int>)Count.ToModel(),
                 Curve = (ModulatableValueModel<float>)Curve.ToModel(),
                 Angle = (ModulatableValueModel<float>)Angle.ToModel(),
                 Jitter = (ModulatableValueModel<float>)Jitter.ToModel(),
-                Seed = (GenericValueModel<int>)Seed.ToModel(),
+                Seed = (ModulatableValueModel<int>)Seed.ToModel(),
                 TapBlend = (GenericValueModel<BlendMode>)TapBlend.ToModel(),
                 Fade = (ModulatableValueModel<float>)Fade.ToModel(),
                 Mip = (ModulatableValueModel<float>)Mip.ToModel()

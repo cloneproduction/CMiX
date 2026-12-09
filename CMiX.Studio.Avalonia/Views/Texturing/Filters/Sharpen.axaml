@@ -24,13 +24,11 @@
                 ResetCommand="{Binding Combine.ResetCommand}"
                 SelectedItem="{Binding Combine.Value}" />
 
-            <ui:DragValueInteger
+            <Modulation:DragValueIntegerModulatable
                 Caption="Levels"
                 Maximum="7"
                 Minimum="1"
-                DataContext="{Binding Levels}"
-                Value="{Binding Value}"
-                ResetCommand="{Binding ResetCommand}" />
+                DataContext="{Binding Levels}" />
 
             <Modulation:DragValueModulatable
                 Caption="Shape"

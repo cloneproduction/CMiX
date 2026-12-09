@@ -13,7 +13,7 @@ namespace CMiX.Core.Texturing.Filters
     public record AsciiModel : TextureFilterModel
     {
         public PrefabManagerModel TextureSelector { get; set; } = new();
-        public GenericValueModel<int> GlyphCount { get; set; } = new(176);
+        public ModulatableValueModel<int> GlyphCount { get; set; } = ModulatableValueModel<int>.Of("Glyph Count", 176);
         public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of("Size", 12.0f);
         public GenericValueModel<Read> Read { get; set; } = new(Shaders.Read.Max);
         public ModulatableValueModel<float> Response { get; set; } = ModulatableValueModel<float>.Of("Response", 5.0f);

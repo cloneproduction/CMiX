@@ -38,21 +38,17 @@
 
             <ui:StackPanelPositioned>
 
-                <ui:DragValueInteger
+                <Modulation:DragValueIntegerModulatable
                     Caption="Sectors"
                     Maximum="8"
                     Minimum="2"
-                    DataContext="{Binding Sectors}"
-                    Value="{Binding Value}"
-                    ResetCommand="{Binding ResetCommand}" />
+                    DataContext="{Binding Sectors}" />
 
-                <ui:DragValueInteger
+                <Modulation:DragValueIntegerModulatable
                     Caption="Samples"
                     Maximum="32"
                     Minimum="1"
-                    DataContext="{Binding Samples}"
-                    Value="{Binding Value}"
-                    ResetCommand="{Binding ResetCommand}" />
+                    DataContext="{Binding Samples}" />
 
                 <Modulation:DragValueModulatable
                     Caption="Mip"

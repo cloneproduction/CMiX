@@ -13,10 +13,10 @@ namespace CMiX.Core.Texturing.Filters
     public record KuwaharaModel : TextureFilterModel
     {
         public ModulatableValueModel<float> Radius { get; set; } = ModulatableValueModel<float>.Of("Radius", 4.0f);
-        public GenericValueModel<int> Sectors { get; set; } = new(8);
+        public ModulatableValueModel<int> Sectors { get; set; } = ModulatableValueModel<int>.Of("Sectors", 8);
         public GenericValueModel<KuwaharaWeight> Weight { get; set; } = new(KuwaharaWeight.Gaussian);
         public ModulatableValueModel<float> Sharpness { get; set; } = ModulatableValueModel<float>.Of("Sharpness", 8.0f);
-        public GenericValueModel<int> Samples { get; set; } = new(16);
+        public ModulatableValueModel<int> Samples { get; set; } = ModulatableValueModel<int>.Of("Samples", 16);
         public ModulatableValueModel<float> Mip { get; set; } = ModulatableValueModel<float>.Of("Mip", 0.0f);
     }
 }

@@ -16,7 +16,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public Ascii(PrefabService prefabService,
                      PrefabManager textureSelector,
-                     GenericValue<int> glyphCount,
+                     ModulatableValue<int>glyphCount,
                      ModulatableValue<float> size,
                      GenericValue<Read> read,
                      ModulatableValue<float> response,
@@ -35,7 +35,8 @@ namespace CMiX.Core.Texturing.Filters
             Read = read;
             Outside = outside;
             Bindables = new List<ModulatableValue<float>> { size, response, colorize, invert };
-            Integers = new() { new IntPin("Glyph Count", GlyphCount), new EnumPin<Read>("Read", Read) };
+            BindableIntegers = new() { GlyphCount };
+            Integers = new() { new EnumPin<Read>("Read", Read) };
             Colors = new() { Outside };
             RefuseLoops();
         }
@@ -44,7 +45,7 @@ namespace CMiX.Core.Texturing.Filters
         public PrefabManager TextureSelector { get; set; }
         public override IEnumerable<PrefabManager> TextureSelectors => new[] { TextureSelector };
 
-        public GenericValue<int> GlyphCount { get; set; }
+        public ModulatableValue<int>GlyphCount { get; set; }
         public ModulatableValue<float> Size => Bindables[0];
         public GenericValue<Read> Read { get; set; }
         public ModulatableValue<float> Response => Bindables[1];
@@ -60,7 +61,7 @@ namespace CMiX.Core.Texturing.Filters
             var model = new AsciiModel
             {
                 TextureSelector = (PrefabManagerModel)TextureSelector.ToModel(),
-                GlyphCount = (GenericValueModel<int>)GlyphCount.ToModel(),
+                GlyphCount = (ModulatableValueModel<int>)GlyphCount.ToModel(),
                 Size = (ModulatableValueModel<float>)Size.ToModel(),
                 Read = (GenericValueModel<Read>)Read.ToModel(),
                 Response = (ModulatableValueModel<float>)Response.ToModel(),
