@@ -19,7 +19,7 @@ namespace CMiX.Core.Texturing.Filters
                       ModulatableValue<float> offset,
                       ModulatableValue<float> angle,
                       ModulatableValue<float> radius,
-                      ModulatableValue<int>samples,
+                      ModulatableValue<int> samples,
                       ModulatableValue<float> mip,
                       ModulatableValue<float> extension,
                       Blend blend,
@@ -41,7 +41,7 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Offset => Bindables[1];
         public ModulatableValue<float> Angle => Bindables[2];
         public ModulatableValue<float> Radius => Bindables[3];
-        public ModulatableValue<int>Samples { get; set; }
+        public ModulatableValue<int> Samples { get; set; }
         public ModulatableValue<float> Mip => Bindables[4];
         public ModulatableValue<float> Extension => Bindables[5];
 

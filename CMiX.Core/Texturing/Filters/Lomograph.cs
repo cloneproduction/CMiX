@@ -22,7 +22,7 @@ namespace CMiX.Core.Texturing.Filters
                          ModulatableValue<float> vignetteStart,
                          ModulatableValue<float> vignetteAmount,
                          ModulatableValue<float> vignetteDodge,
-                         ModulatableValue<int>iterations,
+                         ModulatableValue<int> iterations,
                          Blend blend,
                          Transform2D transform2D,
                          GenericValue<SampleMode> sampleMode,
@@ -45,7 +45,7 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> VignetteStart => Bindables[4];
         public ModulatableValue<float> VignetteAmount => Bindables[5];
         public ModulatableValue<float> VignetteDodge => Bindables[6];
-        public ModulatableValue<int>Iterations { get; set; }
+        public ModulatableValue<int> Iterations { get; set; }
 
         [ObservableProperty]
         private bool vignetteIsExpanded;

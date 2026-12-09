@@ -16,7 +16,7 @@ namespace CMiX.Core.Texturing.Filters
         public BlurNoise(PrefabService prefabService,
                          ModulatableValue<float> amount,
                          ModulatableValue<float> length,
-                         ModulatableValue<int>samples,
+                         ModulatableValue<int> samples,
                          ModulatableValue<float> size,
                          ModulatableValue<float> time,
                          GenericValue<string> tintA,
@@ -41,7 +41,7 @@ namespace CMiX.Core.Texturing.Filters
 
         public ModulatableValue<float> Amount => Bindables[0];
         public ModulatableValue<float> Length => Bindables[1];
-        public ModulatableValue<int>Samples { get; set; }
+        public ModulatableValue<int> Samples { get; set; }
         public ModulatableValue<float> Size => Bindables[2];
         public ModulatableValue<float> Time => Bindables[3];
         public GenericValue<string> TintA { get; set; }

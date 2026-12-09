@@ -15,10 +15,10 @@ namespace CMiX.Core.Texturing.Filters
     {
         public Kuwahara(PrefabService prefabService,
                         ModulatableValue<float> radius,
-                        ModulatableValue<int>sectors,
+                        ModulatableValue<int> sectors,
                         GenericValue<KuwaharaWeight> weight,
                         ModulatableValue<float> sharpness,
-                        ModulatableValue<int>samples,
+                        ModulatableValue<int> samples,
                         ModulatableValue<float> mip,
                         Blend blend,
                         Transform2D transform2D,
@@ -36,10 +36,10 @@ namespace CMiX.Core.Texturing.Filters
         }
 
         public ModulatableValue<float> Radius => Bindables[0];
-        public ModulatableValue<int>Sectors { get; set; }
+        public ModulatableValue<int> Sectors { get; set; }
         public GenericValue<KuwaharaWeight> Weight { get; set; }
         public ModulatableValue<float> Sharpness => Bindables[1];
-        public ModulatableValue<int>Samples { get; set; }
+        public ModulatableValue<int> Samples { get; set; }
         public ModulatableValue<float> Mip => Bindables[2];
 
         [ObservableProperty]

@@ -14,7 +14,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public BarrelBlurChroma(PrefabService prefabService,
                                 ModulatableValue<float> distort,
-                                ModulatableValue<int>samples,
+                                ModulatableValue<int> samples,
                                 Blend blend,
                                 Transform2D transform2D,
                                 GenericValue<SampleMode> sampleMode,
@@ -28,7 +28,7 @@ namespace CMiX.Core.Texturing.Filters
         }
 
         public ModulatableValue<float> Distort => Bindables[0];
-        public ModulatableValue<int>Samples { get; set; }
+        public ModulatableValue<int> Samples { get; set; }
 
         public override IControlModel ToModel()
         {

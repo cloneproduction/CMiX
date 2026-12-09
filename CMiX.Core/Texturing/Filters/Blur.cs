@@ -16,7 +16,7 @@ namespace CMiX.Core.Texturing.Filters
         public Blur(PrefabService prefabService,
                     ModulatableValue<float> amount,
                     ModulatableValue<float> radius,
-                    ModulatableValue<int>samples,
+                    ModulatableValue<int> samples,
                     ModulatableValue<float> mip,
                     ModulatableValue<float> reduce,
                     GenericValue<ReduceBy> reduceBy,
@@ -43,7 +43,7 @@ namespace CMiX.Core.Texturing.Filters
 
         public ModulatableValue<float> Amount => Bindables[0];
         public ModulatableValue<float> Radius => Bindables[1];
-        public ModulatableValue<int>Samples { get; set; }
+        public ModulatableValue<int> Samples { get; set; }
         public ModulatableValue<float> Mip => Bindables[2];
         public ModulatableValue<float> Reduce => Bindables[3];
         public GenericValue<ReduceBy> ReduceBy { get; set; }

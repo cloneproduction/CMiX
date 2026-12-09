@@ -16,7 +16,7 @@ namespace CMiX.Core.Texturing.Filters
         public Cartoon(PrefabService prefabService,
                        ModulatableValue<float> amount,
                        ModulatableValue<float> radius,
-                       ModulatableValue<int>samples,
+                       ModulatableValue<int> samples,
                        ModulatableValue<float> edgeBoost,
                        ModulatableValue<float> colorBoost,
                        ModulatableValue<float> shadeGamma,
@@ -34,7 +34,7 @@ namespace CMiX.Core.Texturing.Filters
 
         public ModulatableValue<float> Amount => Bindables[0];
         public ModulatableValue<float> Radius => Bindables[1];
-        public ModulatableValue<int>Samples { get; set; }
+        public ModulatableValue<int> Samples { get; set; }
         public ModulatableValue<float> EdgeBoost => Bindables[2];
         public ModulatableValue<float> ColorBoost => Bindables[3];
         public ModulatableValue<float> ShadeGamma => Bindables[4];

@@ -24,7 +24,7 @@ namespace CMiX.Core.Texturing.Filters
                       GenericValue<TextureSpace> flowSpace,
                       ModulatableValue<float> flowNeutral,
                       ModulatableVector2 center,
-                      ModulatableValue<int>samples,
+                      ModulatableValue<int> samples,
                       ModulatableValue<float> mip,
                       ModulatableValue<float> spread,
                       ModulatableValue<float> softness,
@@ -58,7 +58,7 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValue<TextureSpace> FlowSpace { get; set; }
         public ModulatableValue<float> FlowNeutral => Bindables[5];
         public ModulatableVector2 Center { get; }
-        public ModulatableValue<int>Samples { get; set; }
+        public ModulatableValue<int> Samples { get; set; }
         public ModulatableValue<float> Mip => Bindables[6];
         public ModulatableValue<float> Spread => Bindables[7];
         public ModulatableValue<float> Softness => Bindables[8];

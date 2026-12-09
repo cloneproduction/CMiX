@@ -16,7 +16,7 @@ namespace CMiX.Core.Texturing.Filters
         public Sharpen(PrefabService prefabService,
                        ModulatableValue<float> amount,
                        GenericValue<SharpenCombine> combine,
-                       ModulatableValue<int>levels,
+                       ModulatableValue<int> levels,
                        ModulatableValue<float> shape,
                        ModulatableValue<float> radius,
                        ModulatableValue<float> clip,
@@ -36,7 +36,7 @@ namespace CMiX.Core.Texturing.Filters
 
         public ModulatableValue<float> Amount => Bindables[0];
         public GenericValue<SharpenCombine> Combine { get; set; }
-        public ModulatableValue<int>Levels { get; set; }
+        public ModulatableValue<int> Levels { get; set; }
         public ModulatableValue<float> Shape => Bindables[1];
         public ModulatableValue<float> Radius => Bindables[2];
         public ModulatableValue<float> Clip => Bindables[3];

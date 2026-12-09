@@ -20,7 +20,7 @@ namespace CMiX.Core.Texturing.Filters
                          ModulatableValue<float> shape,
                          ModulatableValue<float> flipY,
                          ModulatableValue<float> mip,
-                         ModulatableValue<int>levels,
+                         ModulatableValue<int> levels,
                          Blend blend,
                          Transform2D transform2D,
                          GenericValue<SampleMode> sampleMode,
@@ -41,7 +41,7 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Shape => Bindables[2];
         public ModulatableValue<float> FlipY => Bindables[3];
         public ModulatableValue<float> Mip => Bindables[4];
-        public ModulatableValue<int>Levels { get; set; }
+        public ModulatableValue<int> Levels { get; set; }
 
         [ObservableProperty]
         private bool fineIsExpanded;

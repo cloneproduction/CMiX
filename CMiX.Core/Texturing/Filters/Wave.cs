@@ -21,7 +21,7 @@ namespace CMiX.Core.Texturing.Filters
                     ModulatableValue<float> direction,
                     ModulatableValue<float> sharpness,
                     ModulatableValue<float> skew,
-                    ModulatableValue<int>octaves,
+                    ModulatableValue<int> octaves,
                     ModulatableValue<float> octaveScale,
                     ModulatableValue<float> noise,
                     ModulatableValue<float> noiseScale,
@@ -51,7 +51,7 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Direction => Bindables[1];
         public ModulatableValue<float> Sharpness => Bindables[2];
         public ModulatableValue<float> Skew => Bindables[3];
-        public ModulatableValue<int>Octaves { get; set; }
+        public ModulatableValue<int> Octaves { get; set; }
         public ModulatableValue<float> OctaveScale => Bindables[4];
         public ModulatableValue<float> Noise => Bindables[5];
         public ModulatableValue<float> NoiseScale => Bindables[6];

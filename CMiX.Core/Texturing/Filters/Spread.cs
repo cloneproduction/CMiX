@@ -15,11 +15,11 @@ namespace CMiX.Core.Texturing.Filters
     {
         public Spread(PrefabService prefabService,
                       ModulatableValue<float> width,
-                      ModulatableValue<int>count,
+                      ModulatableValue<int> count,
                       ModulatableValue<float> curve,
                       ModulatableValue<float> angle,
                       ModulatableValue<float> jitter,
-                      ModulatableValue<int>seed,
+                      ModulatableValue<int> seed,
                       GenericValue<BlendMode> tapBlend,
                       ModulatableValue<float> fade,
                       ModulatableValue<float> mip,
@@ -39,11 +39,11 @@ namespace CMiX.Core.Texturing.Filters
         }
 
         public ModulatableValue<float> Width => Bindables[0];
-        public ModulatableValue<int>Count { get; set; }
+        public ModulatableValue<int> Count { get; set; }
         public ModulatableValue<float> Curve => Bindables[1];
         public ModulatableValue<float> Angle => Bindables[2];
         public ModulatableValue<float> Jitter => Bindables[3];
-        public ModulatableValue<int>Seed { get; set; }
+        public ModulatableValue<int> Seed { get; set; }
         public GenericValue<BlendMode> TapBlend { get; set; }
         public ModulatableValue<float> Fade => Bindables[4];
         public ModulatableValue<float> Mip => Bindables[5];
