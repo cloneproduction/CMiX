@@ -7,11 +7,6 @@ shader CMiXHatchFromTexture_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     // A pattern that repeats every Size composition texels, not a tile.
     stage Texture2D Hatch;
 
-    // The color of the paper. The strokes are black.
-    [Color]
-    [Default(0.5f, 0.5f, 0.5f, 1.0f)]
-    compose ComputeColor Color;
-
     // Multiplies the luma before the strokes are picked. A higher value gives fewer strokes.
     [Default(2.5f)]
     compose ComputeFloat Brightness;
@@ -23,6 +18,11 @@ shader CMiXHatchFromTexture_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     // 0 gives the exact input, 1 the full hatch.
     [Default(0.0f)]
     compose ComputeFloat Amount;
+
+    // The color of the paper. The strokes are black.
+    [Color]
+    [Default(0.5f, 0.5f, 0.5f, 1.0f)]
+    compose ComputeColor Color;
 
     float4 Core(float2 cuv, float4 src)
     {

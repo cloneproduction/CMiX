@@ -32,16 +32,6 @@ shader CMiXFbm_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath, CM
     [Default(0.0f)]
     compose ComputeFloat Bias;
 
-    // The color at the noise 0.
-    [Color]
-    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
-    compose ComputeColor ColorA;
-
-    // The color at the noise 1.
-    [Color]
-    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
-    compose ComputeColor ColorB;
-
     // The number of octaves, 1 to 8.
     int Octaves = 4;
 
@@ -56,6 +46,16 @@ shader CMiXFbm_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath, CM
     // 0 is the plain sum. 1 folds each octave to 1 - abs(2n - 1), sharp ridges. A value between is a lerp.
     [Default(0.0f)]
     compose ComputeFloat Ridged;
+
+    // The color at the noise 0.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor ColorA;
+
+    // The color at the noise 1.
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor ColorB;
 
     // The noise is a level: 0.5 shows as mid grey. The lerp of the two colors runs on encoded values, then decodes.
     float4 Core(float2 cuv)

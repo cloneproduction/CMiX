@@ -5,20 +5,20 @@
 // Tile aware source. ScreenTile remaps TexCoord to composition UV.
 shader Liquish_CMiX_TextureFX : TextureFX, ScreenTile
 {
-    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
-    compose ComputeColor ColorA; 
-    
-    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
-    compose ComputeColor ColorB;
-    
-    [Default(0.5f, 0.0f, 0.15f, 1.0f)]
-    compose ComputeColor ColorC;
-    
     [Default(0.0f)]
     compose ComputeFloat Time;
 
     [Default(5.0f, 5.0f)]
     compose ComputeFloat2 Scale;
+
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor ColorA; 
+
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor ColorB;
+
+    [Default(0.5f, 0.0f, 0.15f, 1.0f)]
+    compose ComputeColor ColorC;
 
     
     float rand(float2 co)

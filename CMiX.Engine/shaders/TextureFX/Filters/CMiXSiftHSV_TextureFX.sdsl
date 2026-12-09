@@ -3,10 +3,6 @@
 [Tags("key, hsv, sift, replace, color")]
 shader CMiXSiftHSV_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 {
-    [Color]
-    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
-    compose ComputeColor KeyColor;
-
     // The hue distance where the match ends, in cycles. The hue wraps, so the largest distance is 0.5.
     [Default(1.0f)]
     compose ComputeFloat HueRange;
@@ -18,16 +14,6 @@ shader CMiXSiftHSV_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     // The value distance where the match ends.
     [Default(1.0f)]
     compose ComputeFloat ValueRange;
-
-    // The color of the matching pixels when nothing is connected to Match Texture.
-    [Color]
-    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
-    compose ComputeColor MatchColor;
-
-    // The color of the other pixels when nothing is connected to Other Texture.
-    [Color]
-    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
-    compose ComputeColor OtherColor;
 
     // Replaces the matching pixels. The node shows it as Input 2.
     stage Texture2D MatchTexture;
@@ -49,6 +35,20 @@ shader CMiXSiftHSV_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     // 0 keeps the other pixels, 1 replaces them.
     [Default(0.0f)]
     compose ComputeFloat OtherAmount;
+
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor KeyColor;
+
+    // The color of the matching pixels when nothing is connected to Match Texture.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor MatchColor;
+
+    // The color of the other pixels when nothing is connected to Other Texture.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor OtherColor;
 
     // 1 at the key, 0 at a distance of the range or more, on each of hue, saturation and value.
     float Match(float3 hsv, float3 key, float3 range)

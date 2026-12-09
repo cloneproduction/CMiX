@@ -10,6 +10,12 @@ shader Gradient_Mesh_CMiX_TextureFX : TextureFX, Spectral, ScreenTile
     [Color]
     float4 Color = float4(1, 1, 1, 1);
 
+    [Default(0.0f)]
+	compose ComputeFloat Time;
+
+    [Default(0.1f)]
+	compose ComputeFloat RotationSpeed;
+
     [Default(0.957f, 0.804f, 0.623f, 1.0f)]
     compose ComputeColor Color1;
 
@@ -21,12 +27,6 @@ shader Gradient_Mesh_CMiX_TextureFX : TextureFX, Spectral, ScreenTile
 
     [Default(0.35f, 0.71f, 0.953f, 1.0f)]
     compose ComputeColor Color4;
-
-    [Default(0.0f)]
-	compose ComputeFloat Time;
-
-    [Default(0.1f)]
-	compose ComputeFloat RotationSpeed;
 
 
     [EnumType("VL.Stride.Effects.TextureFX.GradientType, TextureFX")]

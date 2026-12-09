@@ -8,11 +8,6 @@ shader CMiXDropShadow_TextureFX : CMiXFilterBase, CMiXKernelReduce, CMiXTurn
     [Default(0.0f)]
     compose ComputeFloat Opacity;
 
-    // The color of the shadow. Its alpha multiplies Opacity.
-    [Color]
-    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
-    compose ComputeColor Color;
-
     // The distance of the shadow from the input in composition heights.
     [Default(0.05f)]
     compose ComputeFloat Offset;
@@ -35,6 +30,11 @@ shader CMiXDropShadow_TextureFX : CMiXFilterBase, CMiXKernelReduce, CMiXTurn
     // Multiplies the alpha of the blur by 2 ^ Extension before the clamp, so a positive value spreads the shadow.
     [Default(0.0f)]
     compose ComputeFloat Extension;
+
+    // The color of the shadow. Its alpha multiplies Opacity.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor Color;
 
     float2 KernelOffset(int i, int count)
     {

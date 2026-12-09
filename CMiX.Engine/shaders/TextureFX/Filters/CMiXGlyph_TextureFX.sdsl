@@ -24,14 +24,14 @@ shader CMiXGlyph_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXValueRead
     [Default(1.0f)]
     compose ComputeFloat Colorize;
 
+    // 1 selects the glyphs from light to dark.
+    [Default(0.0f)]
+    compose ComputeFloat Invert;
+
     // The color out of the glyph strokes. Its alpha multiplies the alpha of the cell, as the old nodes kept the cell alpha.
     [Color]
     [Default(0.0f, 0.0f, 0.0f, 1.0f)]
     compose ComputeColor Outside;
-
-    // 1 selects the glyphs from light to dark.
-    [Default(0.0f)]
-    compose ComputeFloat Invert;
 
     float4 Core(float2 cuv, float4 src)
     {

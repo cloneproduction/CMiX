@@ -7,12 +7,6 @@
 // Tile aware source. ScreenTile remaps TexCoord to composition UV.
 shader Gradient_CMiX_TextureFX : TextureFX, AddonShaderUtils, Spectral, ScreenTile
 {
-    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
-    compose ComputeColor From; 
-    
-    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
-    compose ComputeColor To;    
-    
     bool isHorizontal;
 
     float4x4 Transform;
@@ -22,6 +16,12 @@ shader Gradient_CMiX_TextureFX : TextureFX, AddonShaderUtils, Spectral, ScreenTi
 
     [Default(2.2f)]
     compose ComputeFloat Gamma;
+
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor From; 
+
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor To;    
 
     stage override float4 Shading()
     {   

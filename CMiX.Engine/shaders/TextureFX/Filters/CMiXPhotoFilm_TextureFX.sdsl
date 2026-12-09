@@ -3,16 +3,6 @@
 [Tags("film, tint, photo, toning, sepia")]
 shader CMiXPhotoFilm_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 {
-    // The tint of the dark tones. White is no tint.
-    [Color]
-    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
-    compose ComputeColor ColorA;
-
-    // The tint of the light tones. White is no tint.
-    [Color]
-    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
-    compose ComputeColor ColorB;
-
     // Multiplies the tinted grey by 2 ^ Brightness.
     [Default(0.0f)]
     compose ComputeFloat Brightness;
@@ -28,6 +18,16 @@ shader CMiXPhotoFilm_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     // The exponent of the result is 2 ^ Gamma. A Gamma above 0 makes the result darker.
     [Default(0.0f)]
     compose ComputeFloat Gamma;
+
+    // The tint of the dark tones. White is no tint.
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor ColorA;
+
+    // The tint of the light tones. White is no tint.
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor ColorB;
 
     float4 Core(float2 cuv, float4 src)
     {

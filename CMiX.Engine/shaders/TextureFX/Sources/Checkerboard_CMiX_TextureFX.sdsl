@@ -6,14 +6,14 @@
 // Tile aware source. ScreenTile remaps TexCoord to composition UV.
 shader Checkerboard_CMiX_TextureFX : TextureFX, AddonShaderUtils, ScreenTile
 {
-    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
-    compose ComputeColor Black; 
-    
-    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
-    compose ComputeColor White;    
-    
     [Default(8.0f, 8.0f)]
     compose ComputeFloat2 CellCount;
+
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor Black; 
+
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor White;    
 
     float4x4 Transform;
 

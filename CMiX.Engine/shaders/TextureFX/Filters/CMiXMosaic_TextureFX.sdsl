@@ -54,11 +54,6 @@ shader CMiXMosaic_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXShapeDistanc
     [Default(0.0f)]
     compose ComputeFloat SizeResponse;
 
-    // The color out of the shape. Its alpha multiplies the alpha of the cell, as the old nodes kept the cell alpha.
-    [Color]
-    [Default(0.0f, 0.0f, 0.0f, 0.0f)]
-    compose ComputeColor Background;
-
     // 1 flattens each cell to one color, read at its center. 0 reads the picture at the pixel.
     [Default(1.0f)]
     compose ComputeFloat Flatten;
@@ -74,6 +69,11 @@ shader CMiXMosaic_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXShapeDistanc
     // 1 flips every second cell: its shape and its repeat.
     [Default(0.0f)]
     compose ComputeFloat Mirror;
+
+    // The color out of the shape. Its alpha multiplies the alpha of the cell, as the old nodes kept the cell alpha.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 0.0f)]
+    compose ComputeColor Background;
 
     // A pixel within this distance of the edge, in composition texels, is inside. So a full cell stays exact.
     static const float EdgeTolerance = 0.001;

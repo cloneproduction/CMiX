@@ -8,16 +8,6 @@ shader CMiXMetallica_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXTurn
     [Default(0.0f)]
     compose ComputeFloat Amount;
 
-    // The first metal color. Its light falls along the axis Angle.x.
-    [Color]
-    [Default(0.60f, 0.99f, 0.96f, 1.0f)]
-    compose ComputeColor ColorA;
-
-    // The second metal color. Its light falls along the axis a quarter turn clockwise from Angle.y.
-    [Color]
-    [Default(0.57f, 0.41f, 0.07f, 1.0f)]
-    compose ComputeColor ColorB;
-
     // The axis of the light of ColorA (x) and of ColorB (y), in cycles counterclockwise from +x. y points up, as the Transform.
     [Default(0.0f, 0.0f)]
     compose ComputeFloat2 Angle;
@@ -45,6 +35,16 @@ shader CMiXMetallica_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXTurn
     // The number of mip levels of the slope, from level 0, 0 to 14. A fraction gives a part of the weight to the last level.
     [Default(6.0f)]
     compose ComputeFloat Mip;
+
+    // The first metal color. Its light falls along the axis Angle.x.
+    [Color]
+    [Default(0.60f, 0.99f, 0.96f, 1.0f)]
+    compose ComputeColor ColorA;
+
+    // The second metal color. Its light falls along the axis a quarter turn clockwise from Angle.y.
+    [Color]
+    [Default(0.57f, 0.41f, 0.07f, 1.0f)]
+    compose ComputeColor ColorB;
 
     static const int MaxLevels = 14;
 

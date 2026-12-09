@@ -2,10 +2,6 @@
 [Summary("Measures the distance of each pixel to Key Color, writes the matte into the alpha, and can take the spill of the key color out of the color")]
 shader CMiXKeying_TextureFX : CMiXFilterBase, CMiXBandSelect, CMiXColorSpaceMath
 {
-    [Color]
-    [Default(0.0f, 1.0f, 0.0f, 1.0f)]
-    compose ComputeColor KeyColor;
-
     // 0 measures the color only, 1 measures the brightness only.
     [Default(0.0f)]
     compose ComputeFloat LumaWeight;
@@ -27,6 +23,10 @@ shader CMiXKeying_TextureFX : CMiXFilterBase, CMiXBandSelect, CMiXColorSpaceMath
     // 0 to 1. Pulls the key channel of the color down to the larger of the two other channels.
     [Default(0.0f)]
     compose ComputeFloat Despill;
+
+    [Color]
+    [Default(0.0f, 1.0f, 0.0f, 1.0f)]
+    compose ComputeColor KeyColor;
 
     // Oklab takes the linear color and is perceptual: L is the brightness, ab is the color.
     float KeyDistance(float3 color, float3 key, float lumaWeight)

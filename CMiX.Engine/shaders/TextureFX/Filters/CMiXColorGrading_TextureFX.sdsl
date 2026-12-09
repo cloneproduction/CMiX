@@ -18,6 +18,27 @@ shader CMiXColorGrading_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     [Default(1.0f)]
     compose ComputeFloat OutHigh;
 
+    [Default(0.0f)]
+    compose ComputeFloat Contrast;
+
+    // The value that Contrast keeps. 0.5 is the encoded mid grey.
+    [Default(0.5f)]
+    compose ComputeFloat Pivot;
+
+    [Default(1.0f)]
+    compose ComputeFloat Saturation;
+
+    // A turn of the hue, from 0 to 1.
+    [Default(0.0f)]
+    compose ComputeFloat Hue;
+
+    [Default(0.0f)]
+    compose ComputeFloat Invert;
+
+    // 1 clips the result to 0 to 1, as the old Clamp.
+    [Default(0.0f)]
+    compose ComputeFloat Clip;
+
     // The three wheels of DaVinci Resolve, grey is neutral. Lift and Gain: p = p * 2 * Gain + (Lift - 0.5) * (1 - p).
     // The pins arrive linear: the default 0.2140 is the encoded grey 0.5.
     [Color]
@@ -34,31 +55,10 @@ shader CMiXColorGrading_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     [Default(0.2140f, 0.2140f, 0.2140f, 1.0f)]
     compose ComputeColor Gain;
 
-    [Default(0.0f)]
-    compose ComputeFloat Contrast;
-
-    // The value that Contrast keeps. 0.5 is the encoded mid grey.
-    [Default(0.5f)]
-    compose ComputeFloat Pivot;
-
-    [Default(1.0f)]
-    compose ComputeFloat Saturation;
-
     // A factor per channel: 2 * Vibrance - 1. Grey is neutral. A light wheel boosts the dull colors more than the strong colors.
     [Color]
     [Default(0.2140f, 0.2140f, 0.2140f, 1.0f)]
     compose ComputeColor Vibrance;
-
-    // A turn of the hue, from 0 to 1.
-    [Default(0.0f)]
-    compose ComputeFloat Hue;
-
-    [Default(0.0f)]
-    compose ComputeFloat Invert;
-
-    // 1 clips the result to 0 to 1, as the old Clamp.
-    [Default(0.0f)]
-    compose ComputeFloat Clip;
 
     float4 Core(float2 cuv, float4 src)
     {

@@ -22,16 +22,6 @@ shader CMiXBlurNoise_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXColorSpaceMa
     [Default(0.0f)]
     compose ComputeFloat Time;
 
-    // The tint of a tap that flows toward the bottom left.
-    [Color]
-    [Default(0.6f, 0.7f, 0.7f, 1.0f)]
-    compose ComputeColor TintA;
-
-    // The tint of a tap that flows toward the top right.
-    [Color]
-    [Default(1.0f, 0.95f, 0.9f, 1.0f)]
-    compose ComputeColor TintB;
-
     // The level of the relief of the smear, added to the encoded color.
     [Default(0.4f)]
     compose ComputeFloat Emboss;
@@ -43,6 +33,16 @@ shader CMiXBlurNoise_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXColorSpaceMa
     // Multiplies the light of the result.
     [Default(1.0f)]
     compose ComputeFloat Gain;
+
+    // The tint of a tap that flows toward the bottom left.
+    [Color]
+    [Default(0.6f, 0.7f, 0.7f, 1.0f)]
+    compose ComputeColor TintA;
+
+    // The tint of a tap that flows toward the top right.
+    [Color]
+    [Default(1.0f, 0.95f, 0.9f, 1.0f)]
+    compose ComputeColor TintB;
 
     struct PathResult
     {

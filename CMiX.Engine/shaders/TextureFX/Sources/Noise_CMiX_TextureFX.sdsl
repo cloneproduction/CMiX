@@ -4,12 +4,6 @@
 // Tile aware source. ScreenTile remaps TexCoord to composition UV.
 shader Noise_CMiX_TextureFX : TextureFX, HappyNoise, ScreenTile
 {
-    [Default(0.0f, 0.0f, 0.0f, 0.0f)]
-    compose ComputeColor ColorA;
-
-    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
-    compose ComputeColor ColorB;
-    
     [Default(4.0f, 4.0f)]
     compose ComputeFloat2 Scale;
 
@@ -18,6 +12,12 @@ shader Noise_CMiX_TextureFX : TextureFX, HappyNoise, ScreenTile
     
     [Default(0.0f)]
     compose ComputeFloat Z;
+
+    [Default(0.0f, 0.0f, 0.0f, 0.0f)]
+    compose ComputeColor ColorA;
+
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor ColorB;
 
     [EnumType("VL.Stride.Effects.TextureFX.NoiseType")]
     int Type;

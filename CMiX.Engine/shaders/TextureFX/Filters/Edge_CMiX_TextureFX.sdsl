@@ -9,12 +9,6 @@ shader Edge_CMiX_TextureFX : FilterBase, AddonShaderUtils, TileParams
 {
     
     
-    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
-    compose ComputeColor EdgeColor;
-
-    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
-    compose ComputeColor BackgroundColor; 
-
     [Default(1.0f)]
     compose ComputeFloat Brightness;
 
@@ -23,6 +17,12 @@ shader Edge_CMiX_TextureFX : FilterBase, AddonShaderUtils, TileParams
 
     [Default(1.0f)]
     compose ComputeFloat Radius; 
+
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor EdgeColor;
+
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor BackgroundColor; 
 
     [EnumType("VL.Stride.Effects.Common.Edge")]
     int Type;
