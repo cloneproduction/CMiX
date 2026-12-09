@@ -48,7 +48,7 @@ shader CMiXKaleidoscope_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXTurn
     compose ComputeFloat2 CellScale;
 
     // The map. The node shows it as Input 2. Its encoded red and green change the fold per pixel by MapFactors.
-    stage Texture2D Map;
+    // Texture1 is the Map input: VL.Stride shows a built-in texture first.
 
     // Tile reads the same tile as the input. Composition reads a whole picture once over the composition.
     [EnumType("CMiX.Shaders.TextureSpace, CMiX.Core")]
@@ -83,9 +83,9 @@ shader CMiXKaleidoscope_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXTurn
         float2 cellOffset = CellOffset.Compute();
 
         // With no map, the map changes nothing.
-        if (IsConnected(Map))
+        if (IsConnected(Texture1))
         {
-            float2 value = ToPerceptual(SampleInSpace(Map, MapSpace, cuv, 0).rgb).rg;
+            float2 value = ToPerceptual(SampleInSpace(Texture1, MapSpace, cuv, 0).rgb).rg;
             float4 factors = MapFactors.Compute();
             cellRotation += factors.x * value.r;
             zoom += factors.y * value.r;

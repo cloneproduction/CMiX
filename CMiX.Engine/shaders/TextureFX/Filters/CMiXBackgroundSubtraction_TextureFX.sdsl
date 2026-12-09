@@ -4,7 +4,7 @@
 shader CMiXBackgroundSubtraction_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 {
     // The empty scene. The node shows it as Input 2.
-    stage Texture2D Background;
+    // Texture1 is the Background input: VL.Stride shows a built-in texture first.
 
     // Tile reads at the position of the input. Composition reads a whole picture once over the composition.
     [EnumType("CMiX.Shaders.TextureSpace, CMiX.Core")]
@@ -23,10 +23,10 @@ shader CMiXBackgroundSubtraction_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 
     float4 Core(float2 cuv, float4 src)
     {
-        if (!IsConnected(Background))
+        if (!IsConnected(Texture1))
             return src;
 
-        float3 background = SampleInSpace(Background, BackgroundSpace, cuv, 0).rgb;
+        float3 background = SampleInSpace(Texture1, BackgroundSpace, cuv, 0).rgb;
 
         // The distance is compared with a level, so it runs on the encoded colors.
         float d = length(ToPerceptual(src.rgb) - ToPerceptual(background));

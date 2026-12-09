@@ -5,7 +5,7 @@ shader CMiXMapColor2D_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 {
     // The color map. The node shows it as Input 2. A picture: an sRGB or a float texture gives the colors it stores.
     // The map is not a tile: the whole map is the lookup.
-    stage Texture2D Map;
+    // Texture1 is the Map input: VL.Stride shows a built-in texture first.
 
     // The two values that give the place on the map, in x and y.
     // 0 HueSaturation, 1 HueValue, 2 SaturationValue, 3 Tone, 4 RedBlue. The cases of Place say what each mode reads.
@@ -40,16 +40,16 @@ shader CMiXMapColor2D_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 
     float4 Core(float2 cuv, float4 src)
     {
-        if (!IsConnected(Map))
+        if (!IsConnected(Texture1))
             return src;
 
         // Soften needs the mip count of the map.
         uint width, height, levels;
-        Map.GetDimensions(0, width, height, levels);
+        Texture1.GetDimensions(0, width, height, levels);
 
         float2 uv = lerp(Start.Compute(), End.Compute(), Place(ToPerceptual(src.rgb)));
         float lod = saturate(Soften.Compute()) * (float(max(levels, 1)) - 1);
-        float4 color = Map.SampleLevel(TileSampler, uv, lod);
+        float4 color = Texture1.SampleLevel(TileSampler, uv, lod);
         return float4(color.rgb, color.a * src.a);
     }
 };

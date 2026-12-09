@@ -32,7 +32,7 @@ shader CMiXEdge_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXGradientLook
     compose ComputeFloat Invert;
 
     // The color ramp: a strip of colors, one texel high. The node shows it as Input 2. With no strip, the edge value is a grey.
-    stage Texture2D Ramp;
+    // Texture1 is the Ramp input: VL.Stride shows a built-in texture first.
 
     [Default(1.0f)]
     compose ComputeFloat Cycles;
@@ -153,16 +153,16 @@ shader CMiXEdge_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXGradientLook
         pa = lerp(pa, 1 - pa, invert);
 
         // With no ramp, the ramp is black to white.
-        if (!IsConnected(Ramp))
+        if (!IsConnected(Texture1))
             return float4(ToLinear(p), src.a);
 
         // Each channel looks up its own position. The alpha looks up the position of the luma.
         float cycles = Cycles.Compute();
         float phase = Phase.Compute();
-        float red = LookupGradient(Ramp, TileSampler, p.r, cycles, phase, 0).r;
-        float green = LookupGradient(Ramp, TileSampler, p.g, cycles, phase, 0).g;
-        float blue = LookupGradient(Ramp, TileSampler, p.b, cycles, phase, 0).b;
-        float alpha = LookupGradient(Ramp, TileSampler, pa, cycles, phase, 0).a;
+        float red = LookupGradient(Texture1, TileSampler, p.r, cycles, phase, 0).r;
+        float green = LookupGradient(Texture1, TileSampler, p.g, cycles, phase, 0).g;
+        float blue = LookupGradient(Texture1, TileSampler, p.b, cycles, phase, 0).b;
+        float alpha = LookupGradient(Texture1, TileSampler, pa, cycles, phase, 0).a;
         return float4(red, green, blue, alpha * src.a);
     }
 };

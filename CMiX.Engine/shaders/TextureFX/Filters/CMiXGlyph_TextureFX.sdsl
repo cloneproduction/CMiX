@@ -3,7 +3,7 @@
 shader CMiXGlyph_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXValueRead
 {
     // The glyph atlas: one row of glyphs from dark to light. The node shows it as Input 2.
-    stage Texture2D Glyphs;
+    // Texture1 is the Glyphs input: VL.Stride shows a built-in texture first.
 
     // The number of glyphs in the row of the atlas.
     int GlyphCount = 176;
@@ -36,9 +36,9 @@ shader CMiXGlyph_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXValueRead
     float4 Core(float2 cuv, float4 src)
     {
         // With no atlas, the cells are square and show the cell color.
-        bool hasAtlas = IsConnected(Glyphs);
+        bool hasAtlas = IsConnected(Texture1);
         uint atlasWidth, atlasHeight;
-        Glyphs.GetDimensions(atlasWidth, atlasHeight);
+        Texture1.GetDimensions(atlasWidth, atlasHeight);
 
         int count = max(GlyphCount, 1);
         float2 atlasSize = max(float2(atlasWidth, atlasHeight), 1);
@@ -68,7 +68,7 @@ shader CMiXGlyph_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXValueRead
         float2 local = saturate(hit.Local / cellSize + 0.5);
         float2 texel = min(floor(local * glyphSize), glyphSize - 1);
         float2 atlasTexel = clamp(floor(float2(index * glyphSize.x, 0) + texel), 0, atlasSize - 1);
-        float4 glyph = Glyphs.SampleLevel(PointSampler, (atlasTexel + 0.5) / atlasSize, 0);
+        float4 glyph = Texture1.SampleLevel(PointSampler, (atlasTexel + 0.5) / atlasSize, 0);
 
         // The atlas is a data texture: the coverage is its value as the texture gives it.
         float coverage = saturate(Luma(glyph.rgb) * glyph.a);

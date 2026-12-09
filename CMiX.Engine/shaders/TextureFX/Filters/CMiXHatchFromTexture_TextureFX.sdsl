@@ -5,7 +5,7 @@ shader CMiXHatchFromTexture_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 {
     // The strokes: blue for the dark tones, green for the middle tones, red for the light tones, 1 where a stroke is. The node shows it as Input 2.
     // A pattern that repeats every Size composition texels, not a tile.
-    stage Texture2D Hatch;
+    // Texture1 is the Hatch input: VL.Stride shows a built-in texture first.
 
     // Multiplies the luma before the strokes are picked. A higher value gives fewer strokes.
     [Default(2.5f)]
@@ -27,12 +27,12 @@ shader CMiXHatchFromTexture_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     float4 Core(float2 cuv, float4 src)
     {
         float amount = Amount.Compute();
-        if (!IsConnected(Hatch) || amount == 0)
+        if (!IsConnected(Texture1) || amount == 0)
             return src;
 
         // The pattern starts at the composition origin and repeats with frac, so it continues across the seam of two tiles.
         float2 texel = cuv * CompositionResolution - 0.5;
-        float3 strokes = Hatch.SampleLevel(TileSampler, frac(texel / max(Size.Compute(), 1e-3)), 0).rgb;
+        float3 strokes = Texture1.SampleLevel(TileSampler, frac(texel / max(Size.Compute(), 1e-3)), 0).rgb;
 
         // The tone is a level, so it is the luma of the encoded color, in three bands.
         float tone = Luma(ToPerceptual(src.rgb)) * Brightness.Compute() * 3;

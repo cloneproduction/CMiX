@@ -30,7 +30,7 @@ shader CMiXEmboss_TextureFX : CMiXFilterBase, CMiXValueRead
     compose ComputeFloat Sharpness;
 
     // The height map. The node shows it as Input 2. When it is not connected, the input gives the height.
-    stage Texture2D HeightMap;
+    // Texture1 is the HeightMap input: VL.Stride shows a built-in texture first.
 
     // Tile reads the same tile as the input. Composition reads a whole picture once over the composition.
     [EnumType("CMiX.Shaders.TextureSpace, CMiX.Core")]
@@ -66,10 +66,10 @@ shader CMiXEmboss_TextureFX : CMiXFilterBase, CMiXValueRead
 
         // With no height map, the input gives the height, read on the tile.
         float3 n = 0;
-        if (!IsConnected(HeightMap))
+        if (!IsConnected(Texture1))
             n.xy = HeightSlope(Texture0, 0, cuv, r, mip);
         else
-            n.xy = HeightSlope(HeightMap, HeightSpace, cuv, r, mip);
+            n.xy = HeightSlope(Texture1, HeightSpace, cuv, r, mip);
 
         // The z of the slope points into the screen by the steeper of the two axes.
         n.z = -max(abs(n.x), abs(n.y));

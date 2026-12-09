@@ -11,7 +11,7 @@ shader CMiXFrost_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXColorSpaceMath
     int Seed;
 
     // The noise map. The node shows it as Input 2. When it is not connected, a hash of the composition texel gives the random number.
-    stage Texture2D NoiseMap;
+    // Texture1 is the NoiseMap input: VL.Stride shows a built-in texture first.
 
     // The noise map repeats Frequency times over the composition, mirrored at each edge.
     [Default(3.0f)]
@@ -22,10 +22,10 @@ shader CMiXFrost_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXColorSpaceMath
     // A number from 0 to 1 for this pixel. The luma of the map is a level, so it is encoded. Nine bands of it each give the full range.
     float Random(float2 cuv)
     {
-        if (!IsConnected(NoiseMap))
+        if (!IsConnected(Texture1))
             return Hash(CompositionTexel(), Seed);
 
-        float3 c = NoiseMap.SampleLevel(TileSampler, MirrorInside(cuv * Frequency.Compute()), 0).rgb;
+        float3 c = Texture1.SampleLevel(TileSampler, MirrorInside(cuv * Frequency.Compute()), 0).rgb;
         return frac(9 * Luma(ToPerceptual(c)));
     }
 

@@ -5,7 +5,7 @@ shader CMiXDisplace_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXTurn
 {
     // The map. The node shows it as Input 2. It is read in linear and then encoded, as Alpha From of SetAlpha.
     // So an 8 bit sRGB map gives the values it stores, and a float picture gives the values the user sees.
-    stage Texture2D Map;
+    // Texture1 is the Map input: VL.Stride shows a built-in texture first.
 
     // Tile reads the same tile as the input. Composition reads a whole picture once over the composition.
     [EnumType("CMiX.Shaders.TextureSpace, CMiX.Core")]
@@ -41,7 +41,7 @@ shader CMiXDisplace_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXTurn
 
     float4 ReadMap(float2 uv)
     {
-        return Map.SampleLevel(TileSampler, uv, 0);
+        return Texture1.SampleLevel(TileSampler, uv, 0);
     }
 
     float MapValue(float2 uv)
@@ -81,12 +81,12 @@ shader CMiXDisplace_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXTurn
     float4 Core(float2 cuv, float4 src)
     {
         float amount = Amount.Compute();
-        if (!IsConnected(Map) || amount == 0)
+        if (!IsConnected(Texture1) || amount == 0)
             return src;
 
         // The step of Height is one map texel, so it needs the size of the map.
         uint width, height;
-        Map.GetDimensions(width, height);
+        Texture1.GetDimensions(width, height);
 
         // The map is read at the position of this pixel: the texel center of a map of the tile size or the composition size.
         float2 uv = cuv;

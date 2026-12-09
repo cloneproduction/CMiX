@@ -5,7 +5,7 @@ shader CMiXColorEncoderLUTZ_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 {
     // The lookup table: Size slices of blue side by side, red along x and green along y in each slice. The node shows it as Input 2.
     // The table starts at the top left corner of the texture. A picture texture: an sRGB or a float texture gives the colors it stores.
-    stage Texture2D Lut;
+    // Texture1 is the Lut input: VL.Stride shows a built-in texture first.
 
     // The number of steps of each channel in the table, a whole number.
     [Default(32.0f)]
@@ -13,12 +13,12 @@ shader CMiXColorEncoderLUTZ_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 
     float4 Core(float2 cuv, float4 src)
     {
-        if (!IsConnected(Lut))
+        if (!IsConnected(Texture1))
             return src;
 
         // The texel step needs the size of the table.
         uint width, height;
-        Lut.GetDimensions(width, height);
+        Texture1.GetDimensions(width, height);
 
         float size = max(round(Size.Compute()), 2);
 
@@ -30,8 +30,8 @@ shader CMiXColorEncoderLUTZ_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         float2 texel = index.rg + 0.5 + float2(slice * size, 0);
 
         float2 toUV = 1 / float2(width, height);
-        float3 lower = Lut.SampleLevel(TileSampler, texel * toUV, 0).rgb;
-        float3 upper = Lut.SampleLevel(TileSampler, (texel + float2(size, 0)) * toUV, 0).rgb;
+        float3 lower = Texture1.SampleLevel(TileSampler, texel * toUV, 0).rgb;
+        float3 upper = Texture1.SampleLevel(TileSampler, (texel + float2(size, 0)) * toUV, 0).rgb;
         return float4(lerp(lower, upper, index.b - slice), src.a);
     }
 };

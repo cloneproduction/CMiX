@@ -25,7 +25,7 @@ shader CMiXMotion_TextureFX : CMiXFilterBase, CMiXPolarCoords, CMiXColorSpaceMat
     compose ComputeFloat Flow;
 
     // The flow map. The node shows it as Input 2. It is read in linear and then encoded, as the map of Displace.
-    stage Texture2D FlowMap;
+    // Texture1 is the FlowMap input: VL.Stride shows a built-in texture first.
 
     // Tile reads the same tile as the input. Composition reads a whole picture once over the composition.
     [EnumType("CMiX.Shaders.TextureSpace, CMiX.Core")]
@@ -57,12 +57,12 @@ shader CMiXMotion_TextureFX : CMiXFilterBase, CMiXPolarCoords, CMiXColorSpaceMat
     // The flow vector of this pixel in composition heights, y up. 0 when no map is connected.
     float2 FlowVector(float2 cuv)
     {
-        if (!IsConnected(FlowMap))
+        if (!IsConnected(Texture1))
             return 0;
 
         // The map is read at the position of this pixel: the texel center of a map of the tile size or the composition size.
         // Red points right and green points down, as the Vector mode of Displace.
-        float2 v = ToPerceptual(SampleInSpace(FlowMap, FlowSpace, cuv, 0).rgb).rg - FlowNeutral.Compute();
+        float2 v = ToPerceptual(SampleInSpace(Texture1, FlowSpace, cuv, 0).rgb).rg - FlowNeutral.Compute();
         return v * float2(1, -1);
     }
 

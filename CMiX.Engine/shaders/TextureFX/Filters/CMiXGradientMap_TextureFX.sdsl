@@ -18,7 +18,7 @@ shader CMiXGradientMap_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXGradientLo
     compose ComputeFloat Blur;
 
     // The color ramp: a strip of colors, one texel high. The node shows it as Input 2.
-    stage Texture2D Ramp;
+    // Texture1 is the Ramp input: VL.Stride shows a built-in texture first.
 
     [Default(1.0f)]
     compose ComputeFloat Cycles;
@@ -48,7 +48,7 @@ shader CMiXGradientMap_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXGradientLo
             c = Texture0.SampleLevel(TileSampler, CompositionToTileUV(cuv), blur);
 
         float t = MapRange(ReadValue(c, Read), Low.Compute(), High.Compute());
-        float4 color = LookupGradient(Ramp, TileSampler, t, Cycles.Compute(), Phase.Compute(), Soften.Compute());
+        float4 color = LookupGradient(Texture1, TileSampler, t, Cycles.Compute(), Phase.Compute(), Soften.Compute());
         return float4(color.rgb, color.a * src.a);
     }
 };

@@ -21,6 +21,7 @@ namespace CMiX.Core.Tests
         private static readonly Regex Comment = new(@"//[^\n]*|/\*.*?\*/", RegexOptions.Singleline | RegexOptions.Compiled);
         private static readonly Regex ViewSize = new(@"\bViewSize\b", RegexOptions.Compiled);
         private static readonly Regex WrappedTileRead = new(@"\bTexture[01]\s*\.\s*\w+\s*\(\s*(LinearRepeatSampler|RepeatSampler|AnisotropicRepeatSampler|LinearMirrorSampler)\b", RegexOptions.Compiled);
+        private static readonly Regex OwnTexture = new(@"\bstage\s+Texture2D\s+\w+\s*;", RegexOptions.Compiled);
         private static readonly Regex OverrideCore = new(@"\boverride\b[^;{}()]*\bCore\s*\(", RegexOptions.Compiled);
         private static readonly Regex ShaderBases = new(@"\bshader\s+\w+[^:{]*:([^{]*)\{", RegexOptions.Compiled);
         // A read without a level. SampleLevel is a read with a level.
@@ -71,6 +72,18 @@ namespace CMiX.Core.Tests
             var hits = AllShaders().Where(file => WrappedTileRead.IsMatch(Code(file)));
 
             AssertOnlyAllowed(hits, AllowedWrappedTileRead, "A tile is never wrapped. Read Texture0 and Texture1 with a clamp sampler, or add the file to the list with its reason:");
+        }
+
+        [Fact]
+        public void FilterShader_WithItsOwnTexture_IsNotFound()
+        {
+            var hits = AllShaders()
+                .Where(file => Relative(file).StartsWith("Filters/"))
+                .Where(file => OwnTexture.IsMatch(Code(file)))
+                .Select(Relative)
+                .ToList();
+
+            Assert.True(hits.Count == 0, "A filter reads Texture1 and Texture2: VL.Stride shows a built-in texture right after Input. Files: " + string.Join(", ", hits));
         }
 
         [Fact]

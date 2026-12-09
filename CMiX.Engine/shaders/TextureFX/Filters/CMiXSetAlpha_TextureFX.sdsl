@@ -3,7 +3,7 @@
 shader CMiXSetAlpha_TextureFX : CMiXFilterBase, CMiXValueRead
 {
     // The texture the alpha is read from. The node shows it as Input 2.
-    stage Texture2D AlphaFrom;
+    // Texture1 is the AlphaFrom input: VL.Stride shows a built-in texture first.
 
     // Tile reads at the position of the input. Composition reads a whole picture once over the composition.
     [EnumType("CMiX.Shaders.TextureSpace, CMiX.Core")]
@@ -46,8 +46,8 @@ shader CMiXSetAlpha_TextureFX : CMiXFilterBase, CMiXValueRead
     {
         // With no texture, the new alpha is the alpha of the input.
         float s = src.a;
-        if (IsConnected(AlphaFrom))
-            s = ReadValue(SampleInSpace(AlphaFrom, AlphaFromSpace, cuv, 0), Read);
+        if (IsConnected(Texture1))
+            s = ReadValue(SampleInSpace(Texture1, AlphaFromSpace, cuv, 0), Read);
 
         s = lerp(s, 1 - s, Invert.Compute());
         s *= Opacity.Compute();

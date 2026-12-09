@@ -16,14 +16,14 @@ shader CMiXSiftHSV_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     compose ComputeFloat ValueRange;
 
     // Replaces the matching pixels. The node shows it as Input 2.
-    stage Texture2D MatchTexture;
+    // Texture1 is the MatchTexture input: VL.Stride shows a built-in texture first.
 
     // Tile reads at the position of the input. Composition reads a whole picture once over the composition.
     [EnumType("CMiX.Shaders.TextureSpace, CMiX.Core")]
     int MatchSpace;
 
     // Replaces the other pixels. The node shows it as Input 3.
-    stage Texture2D OtherTexture;
+    // Texture2 is the OtherTexture input: VL.Stride shows a built-in texture first.
 
     [EnumType("CMiX.Shaders.TextureSpace, CMiX.Core")]
     int OtherSpace;
@@ -81,8 +81,8 @@ shader CMiXSiftHSV_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         float m = Match(hsv, key, float3(HueRange.Compute(), SaturationRange.Compute(), ValueRange.Compute()));
 
         // The replacement covers the pixel as a part of its area, so it mixes in linear light.
-        float3 match = lerp(src.rgb, Replacement(MatchTexture, MatchSpace, MatchColor.Compute().rgb, cuv), matchAmount);
-        float3 other = lerp(src.rgb, Replacement(OtherTexture, OtherSpace, OtherColor.Compute().rgb, cuv), otherAmount);
+        float3 match = lerp(src.rgb, Replacement(Texture1, MatchSpace, MatchColor.Compute().rgb, cuv), matchAmount);
+        float3 other = lerp(src.rgb, Replacement(Texture2, OtherSpace, OtherColor.Compute().rgb, cuv), otherAmount);
         return float4(lerp(other, match, m), src.a);
     }
 };
