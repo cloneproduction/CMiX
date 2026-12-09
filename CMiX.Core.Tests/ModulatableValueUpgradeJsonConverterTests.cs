@@ -152,7 +152,7 @@ namespace CMiX.Core.Tests
         {
             var without = new JsonSerializerOptions(ProjectSerializer.Options);
             without.Converters.Remove(without.Converters.OfType<ModulatableValueUpgradeJsonConverter>().Single());
-            var model = (IControlModel)new HSCBModel();
+            var model = (IControlModel)new ColorGradingModel();
 
             var withText = JsonSerializer.Serialize(model, ProjectSerializer.Options);
             var withoutText = JsonSerializer.Serialize(model, without);

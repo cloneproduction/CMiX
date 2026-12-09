@@ -29,6 +29,7 @@ namespace CMiX.Core.Serialization
             ["CMiX.Core.Transformation.BillboardModel"] = "CMiX.Core.Transformation.BillboardModifierModel",
             ["CMiX.Core.Text.Modifiers.SplitModel"] = "CMiX.Core.Text.Modifiers.SplitModifierModel",
             ["CMiX.Core.Modulation.Modulators.RedisAddressModulatorModel"] = "CMiX.Core.Modulation.Modulators.RedisFloatModulatorModel",
+            ["CMiX.Core.Texturing.Filters.HSCBModel"] = "CMiX.Core.Texturing.Filters.ColorGradingModel",
         };
 
         public override IControlModel Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

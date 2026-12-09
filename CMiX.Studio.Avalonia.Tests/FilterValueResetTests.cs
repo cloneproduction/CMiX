@@ -22,20 +22,20 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Reset_TheMenuOfADragValue_RestoresTheDefault()
         {
             var provider = TestServiceProviderFactory.Create();
-            var hscb = (HSCB)provider.GetRequiredService<ControlFactory>().Create(typeof(HSCB));
-            var view = new Views.HSCB { DataContext = hscb };
+            var grading = (ColorGrading)provider.GetRequiredService<ControlFactory>().Create(typeof(ColorGrading));
+            var view = new Views.ColorGrading { DataContext = grading };
             var window = windows.Add(new Window { Content = view, Width = 500, Height = 800 });
             window.Show();
             Dispatcher.UIThread.RunJobs();
 
-            hscb.Saturation.Value = 0.3f;
-            var value = view.GetVisualDescendants().OfType<DragValue>().Single(c => c.DataContext == hscb.Saturation);
+            grading.Exposure.Value = 0.3f;
+            var value = view.GetVisualDescendants().OfType<DragValue>().Single(c => c.DataContext == grading.Exposure);
             var reset = value.ContextMenu!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset"));
 
             Assert.NotNull(reset.Command);
             reset.Command.Execute(null);
 
-            Assert.Equal(1.0f, hscb.Saturation.Value);
+            Assert.Equal(0.0f, grading.Exposure.Value);
         }
     }
 }
