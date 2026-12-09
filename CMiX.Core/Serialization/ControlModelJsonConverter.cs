@@ -31,6 +31,7 @@ namespace CMiX.Core.Serialization
             ["CMiX.Core.Modulation.Modulators.RedisAddressModulatorModel"] = "CMiX.Core.Modulation.Modulators.RedisFloatModulatorModel",
             ["CMiX.Core.Texturing.Filters.HSCBModel"] = "CMiX.Core.Texturing.Filters.ColorGradingModel",
             ["CMiX.Core.Texturing.Filters.HalftoneModel"] = "CMiX.Core.Texturing.Filters.MosaicModel",
+            ["CMiX.Core.Texturing.Filters.TriColorModel"] = "CMiX.Core.Texturing.Filters.GradientMapModel",
         };
 
         public override IControlModel Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

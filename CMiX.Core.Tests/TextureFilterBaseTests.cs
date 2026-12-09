@@ -82,7 +82,7 @@ namespace CMiX.Core.Tests
                 .Where(t => t.IsClass && !t.IsAbstract && typeof(ITextureFilterModel).IsAssignableFrom(t))
                 .ToList();
 
-            Assert.True(modelTypes.Count >= 67, $"Only {modelTypes.Count} filter model types were found.");
+            Assert.True(modelTypes.Count >= 66, $"Only {modelTypes.Count} filter model types were found.");
             Assert.All(modelTypes, t => Assert.True(t.IsSubclassOf(typeof(TextureFilterModel)), $"{t.Name} does not derive from TextureFilterModel."));
         }
 
