@@ -30,15 +30,9 @@ namespace CMiX.Core.Tests
             Assert.Equal(expected, value.Value);
         }
 
-        // Values whose Reset does not give the value of a new control today. The owner decides.
-        private static readonly HashSet<string> ResetGaps = new(StringComparer.Ordinal)
-        {
-            "Composition.SelectedOutputMappingID",
-        };
-
         // The factory gives a new control a name. Reset gives the empty name of the model.
         private static bool IsResetGap(string path) =>
-            ResetGaps.Contains(path) || path.EndsWith(".PrefabService.Name", StringComparison.Ordinal);
+            path.EndsWith(".PrefabService.Name", StringComparison.Ordinal);
 
         // A value whose default the factory did not take goes back to zero on Reset and fails here.
         [Theory]

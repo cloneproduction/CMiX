@@ -371,10 +371,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             Assert.Equal(AssetKind.Image, Assert.IsType<FileAsset>(image.AssetSelector.Asset).Kind);
         }
 
-        // SelectedOutputMappingID is a pointer into the project's fixed output slots, not an
-        // identity, but every composition goes through a clone that gives every id a fresh value.
-        // A composition's saved, valid selection must survive that clone, not fall back to the
-        // default slot the way a genuinely stale or corrupt reference correctly still does.
+        // The selected output is a number. A clone gives every item a new ID and keeps the number.
         [AvaloniaFact]
         public async Task OpenProject_WithDifferentOutputMappingsPerComposition_KeepsEachOnesSelection()
         {

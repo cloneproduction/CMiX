@@ -49,7 +49,7 @@ namespace CMiX.Core.Serialization
             if (!TypeMap.TryGetValue(typeName, out var concreteType))
                 throw new JsonException($"Unknown type: {typeName}");
 
-            return (IControlModel)JsonSerializer.Deserialize(root.GetRawText(), concreteType, options)!;
+            return (IControlModel)JsonSerializer.Deserialize(LegacyProperties.Upgrade(root), concreteType, options)!;
         }
 
         public override void Write(Utf8JsonWriter writer, IControlModel value, JsonSerializerOptions options)

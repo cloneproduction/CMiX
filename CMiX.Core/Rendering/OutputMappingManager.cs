@@ -43,8 +43,6 @@ namespace CMiX.Core.Rendering
 
         IEnumerable<ControlPart> IHasParts.Parts => Items.Select((slot, i) => new ControlPart($"{nameof(Items)}.{i + 1}", slot));
 
-        public OutputMapping GetByID(Guid id) => Items.FirstOrDefault(m => m.ID == id);
-
         // The slot that the editor panel shows. It is local: no message, no undo step.
         [ObservableProperty]
         private OutputMapping selectedItem;

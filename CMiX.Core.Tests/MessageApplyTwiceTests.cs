@@ -69,8 +69,8 @@ namespace CMiX.Core.Tests
             [nameof(MessageClearSelection)] = scene => new MessageClearSelection(scene.ListID),
             [nameof(MessageValueChanged)] = scene =>
             {
-                var output = scene.CompositionAt(0).SelectedOutputMappingID;
-                return new MessageValueChanged(output.ID, new GenericValueModel<Guid>(Guid.NewGuid()) { ID = output.ID });
+                var output = scene.CompositionAt(0).SelectedOutput;
+                return new MessageValueChanged(output.ID, new GenericValueModel<int>(5) { ID = output.ID });
             },
             [nameof(MessageSetPresetName)] = scene =>
             {

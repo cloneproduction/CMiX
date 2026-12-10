@@ -354,39 +354,24 @@ namespace CMiX.Core.Tests
             targetProject.CompositionManager.AddItemFromModel(compositionModel);
 
             var loadedComposition = (Composition)targetProject.CompositionManager.SelectedItem;
-            Assert.Equal(slot.ID, loadedComposition.SelectedOutputMappingID.Value);
+            Assert.Equal(4, loadedComposition.SelectedOutput.Value);
             Assert.Same(targetProject.OutputMappingManager.Items[3], loadedComposition.SelectedOutputMapping);
         }
 
-        [Fact]
-        public void SaveThenLoad_WithAnUnknownOutputSlot_KeepsTheDefaultSlot()
+        // An old file holds the ID of the output. The IDs of the nine outputs follow each other.
+        [Theory]
+        [InlineData("11223344-5566-7788-99aa-bbccddeeff15", 1)]
+        [InlineData("11223344-5566-7788-99aa-bbccddeeff18", 4)]
+        [InlineData("11223344-5566-7788-99aa-bbccddeeff1d", 9)]
+        [InlineData("11223344-5566-7788-99aa-bbccddeeff1e", 1)]
+        [InlineData("00000000-0000-0000-0000-000000000000", 1)]
+        public void Load_OfAnOldOutputId_GivesTheNumberOfTheOutput(string id, int number)
         {
-            var source = TestServiceProviderFactory.Create();
-            var sourceProject = source.GetRequiredService<Project>();
+            var json = $$$"""{ "$type": "CMiX.Core.Compositing.CompositionModel", "SelectedOutputMappingID": { "Value": "{{{id}}}" } }""";
 
-            sourceProject.CompositionManager.AddItem(typeof(Composition));
-            var composition = (Composition)sourceProject.CompositionManager.SelectedItem;
-            composition.SelectedOutputMapping = sourceProject.OutputMappingManager.Items[3];
+            var model = (CompositionModel)JsonSerializer.Deserialize<IControlModel>(json, ProjectSerializer.Options);
 
-            var path = Path.Combine(_directory, "unknown-output-slot.cmix");
-            ProjectSerializer.Save((ProjectModel)sourceProject.ToModel(), path);
-            var loadedModel = ProjectSerializer.Load(path);
-            var compositionModel = (CompositionModel)loadedModel.CompositionManager.ManagerData.Items[0];
-
-            // Duplicate and open replace every GUID, so the saved slot ID names no slot.
-            var replacedModel = compositionModel with
-            {
-                SelectedOutputMappingID = compositionModel.SelectedOutputMappingID with { Value = Guid.NewGuid() }
-            };
-
-            var target = TestServiceProviderFactory.Create();
-            var targetProject = target.GetRequiredService<Project>();
-            targetProject.CompositionManager.AddItemFromModel(replacedModel);
-
-            var loadedComposition = (Composition)targetProject.CompositionManager.SelectedItem;
-            var defaultSlot = targetProject.OutputMappingManager.Items[0];
-            Assert.Equal(defaultSlot.ID, loadedComposition.SelectedOutputMappingID.Value);
-            Assert.Same(defaultSlot, loadedComposition.SelectedOutputMapping);
+            Assert.Equal(number, model.SelectedOutput.Value);
         }
 
         [Fact]

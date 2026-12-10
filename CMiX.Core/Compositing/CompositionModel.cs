@@ -11,7 +11,7 @@ namespace CMiX.Core.Compositing
     {
         public Guid ID { get; set; } = Guid.NewGuid();
         public PrefabServiceModel PrefabService { get; init; } = new();
-        public GenericValueModel<Guid> SelectedOutputMappingID { get; init; } = new(Guid.Empty);
+        public GenericValueModel<int> SelectedOutput { get; init; } = new(1);
         public CompositingSettingsModel Compositing { get; init; } = new();
         public MaskSettingsModel Mask { get; init; } = new();
         public PrefabManagerModel TextureModifierManager { get; init; } = new();

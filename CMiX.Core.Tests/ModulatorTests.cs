@@ -119,7 +119,7 @@ namespace CMiX.Core.Tests
             var after = ValueWalker.Collect(loaded);
 
             Assert.Equal(modulator.ID, loaded.ID);
-            foreach (var (path, value) in before.Where(entry => !ControlRoundTripTests.UnsavedPaths.Contains(entry.Key)))
+            foreach (var (path, value) in before)
                 Assert.True(Equals(value.Value, after[path].Value), $"{path} was {value.Value} before the save and {after[path].Value} after the load.");
         }
 

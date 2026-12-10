@@ -72,8 +72,8 @@ namespace CMiX.Core.Tests
 
             var copy = (Composition)compositions.DuplicateItem(composition);
 
-            Assert.Equal(composition.SelectedOutputMappingID.Value, copy.SelectedOutputMappingID.Value);
-            Assert.NotEqual(composition.SelectedOutputMappingID.ID, copy.SelectedOutputMappingID.ID);
+            Assert.Equal(composition.SelectedOutput.Value, copy.SelectedOutput.Value);
+            Assert.NotEqual(composition.SelectedOutput.ID, copy.SelectedOutput.ID);
         }
 
         [Fact]
@@ -81,12 +81,12 @@ namespace CMiX.Core.Tests
         {
             var (provider, compositions, composition) = NewComposition();
             var copy = (Composition)compositions.DuplicateItem(composition);
-            var message = new Networking.Messages.MessageValueChanged { ID = copy.SelectedOutputMappingID.ID, Value = new BaseControls.GenericValueModel<Guid>(Guid.NewGuid()) };
-            var before = composition.SelectedOutputMappingID.Value;
+            var message = new Networking.Messages.MessageValueChanged { ID = copy.SelectedOutput.ID, Value = new BaseControls.GenericValueModel<int>(5) };
+            var before = composition.SelectedOutput.Value;
 
             provider.GetRequiredService<ISyncTarget>().Apply(message);
 
-            Assert.Equal(before, composition.SelectedOutputMappingID.Value);
+            Assert.Equal(before, composition.SelectedOutput.Value);
         }
 
         [Fact]

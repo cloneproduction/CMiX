@@ -17,14 +17,14 @@ namespace CMiX.Core.Compositing
                            PrefabManager prefabManager,
                            PrefabManager textureModifierManager,
                            PrefabManager modifierManager,
-                           GenericValue<Guid> selectedOutputMappingID,
+                           GenericValue<int> selectedOutput,
                            CompositingSettings compositingSettings,
                            MaskSettings maskSettings,
                            Project project)
         {
             ID = prefabService.ID;
             PrefabService = prefabService;
-            SelectedOutputMappingID = selectedOutputMappingID;
+            SelectedOutput = selectedOutput;
             LayerManager = prefabManager;
             Compositing = compositingSettings;
             Mask = maskSettings;
@@ -32,11 +32,9 @@ namespace CMiX.Core.Compositing
             TextureModifierManager = textureModifierManager;
             Project = project;
 
-            SelectedOutputMappingID.Value = project.OutputMappingManager.Items.FirstOrDefault()?.ID ?? Guid.Empty;
-
-            SelectedOutputMappingID.PropertyChanged += (s, e) =>
+            SelectedOutput.PropertyChanged += (s, e) =>
             {
-                if (e.PropertyName == nameof(GenericValue<Guid>.Value))
+                if (e.PropertyName == nameof(GenericValue<int>.Value))
                     OnPropertyChanged(nameof(SelectedOutputMapping));
             };
         }
@@ -44,7 +42,8 @@ namespace CMiX.Core.Compositing
         public PrefabService PrefabService { get; set; }
         public PrefabManager LayerManager { get; set; }
         public PrefabManager TextureModifierManager { get; set; }
-        public GenericValue<Guid> SelectedOutputMappingID { get; set; }
+        // The number of the output, from 1. The outputs never move.
+        public GenericValue<int> SelectedOutput { get; set; }
         public PrefabManager ModifierManager { get; set; }
         public CompositingSettings Compositing { get; set; }
         public Project Project { get; }
@@ -53,8 +52,8 @@ namespace CMiX.Core.Compositing
 
         public OutputMapping SelectedOutputMapping
         {
-            get => Project.OutputMappingManager.GetByID(SelectedOutputMappingID.Value);
-            set => SelectedOutputMappingID.Value = value?.ID ?? Guid.Empty;
+            get => Project.OutputMappingManager.Items.ElementAtOrDefault(SelectedOutput.Value - 1);
+            set => SelectedOutput.Value = Project.OutputMappingManager.Items.ToList().IndexOf(value) + 1;
         }
 
         [ObservableProperty]
@@ -68,13 +67,7 @@ namespace CMiX.Core.Compositing
 
         public override void FromModel(IControlModel model)
         {
-            var m = (CompositionModel)model;
-
-            // An output that the project does not have keeps the output of the composition.
-            if (Project.OutputMappingManager.GetByID(m.SelectedOutputMappingID.Value) == null)
-                m = m with { SelectedOutputMappingID = (GenericValueModel<Guid>)SelectedOutputMappingID.ToModel() };
-
-            base.FromModel(m);
+            base.FromModel(model);
 
             ModifierManager.CompositionID = ID;
             TextureModifierManager.CompositionID = ID;

@@ -526,7 +526,7 @@ namespace CMiX.Core.Tests
 
             Assert.Equal(2, copy.LayerManager.ManagerData.Items.Count);
             Assert.Empty(copy.LayerManager.ManagerData.Items.Select(item => item.ID).Intersect(layers.Select(layer => layer.ID)));
-            Assert.Equal(composition.SelectedOutputMappingID.Value, copy.SelectedOutputMappingID.Value);
+            Assert.Equal(composition.SelectedOutput.Value, copy.SelectedOutput.Value);
             Assert.Equal(new IControl[] { composition, copy }, compositions.ManagerData.Items);
         }
 

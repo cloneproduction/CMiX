@@ -20,13 +20,6 @@ namespace CMiX.Core.Tests
                 .OrderBy(t => t.Name, StringComparer.Ordinal)
                 .Select(t => new object[] { t });
 
-        // Values that ToModel does not write today, or that a load resolves to another value. The owner decides if they must.
-        internal static readonly HashSet<string> UnsavedPaths = new(StringComparer.Ordinal)
-        {
-            // A load gives the default mapping when the saved ID is not a mapping of the project.
-            "Composition.SelectedOutputMappingID",
-        };
-
         // OutputMappingManager gives a mapping its fixed slot ID. PrefabManager keeps the ID of its ManagerData.
         private static readonly HashSet<Type> IdNotLoaded = new() { typeof(OutputMapping), typeof(PrefabManager) };
 
@@ -54,7 +47,7 @@ namespace CMiX.Core.Tests
 
             if (!IdNotLoaded.Contains(type))
                 Assert.Equal(control.ID, loaded.ID);
-            foreach (var (path, value) in before.Where(entry => !UnsavedPaths.Contains(entry.Key)))
+            foreach (var (path, value) in before)
             {
                 Assert.True(after.ContainsKey(path), $"{path} is missing after the load.");
                 Assert.True(Equals(value.Value, after[path].Value),
