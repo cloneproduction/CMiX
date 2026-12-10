@@ -138,7 +138,7 @@ The rules of an apply:
 - The filter keeps its IDs, its name, its visibility, its solo and its textures.
 - The filter keeps its modulators and their assignments. The modulators of the preset
   are not applied.
-- `ControlCloner.CloneForLive` gives the preset the IDs and the assignments of the
+- `ControlCloner.CloneForLive` gives the preset the modulator assignments of the
   live filter.
 - `PrefabManager.ApplyPreset` puts the apply into one `UndoManager.Capture()`, so
   one undo gives the filter back.

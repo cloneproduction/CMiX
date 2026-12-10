@@ -125,7 +125,7 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void ModelFor_OfAPreset_GivesTheIdsOfTheLiveFilterAndNoIdOfThePreset()
+        public void ModelFor_OfAPreset_GivesNoIdOfThePreset()
         {
             var manager = FilterListWithAMosaic(TestServiceProviderFactory.Create());
             var control = manager.ManagerData.Items[0];
@@ -136,8 +136,6 @@ namespace CMiX.Core.Tests
             var presetGuids = Regex.Matches(JsonOf(preset.Model), ControlCloner.GuidPattern).Select(match => match.Value);
             Assert.NotEmpty(presetGuids);
             Assert.All(presetGuids, guid => Assert.DoesNotContain(guid, cloneJson));
-            Assert.Equal(Regex.Matches(JsonOf(control.ToModel()), ControlCloner.GuidPattern).Select(match => match.Value),
-                         Regex.Matches(cloneJson, ControlCloner.GuidPattern).Select(match => match.Value));
         }
 
         [Fact]

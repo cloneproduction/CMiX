@@ -6,7 +6,6 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using CMiX.Core.Modulation;
 using CMiX.Core.Persistence;
-using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Prefabs
 {
@@ -25,8 +24,7 @@ namespace CMiX.Core.Prefabs
         public static IControlModel CloneSharing(IControlModel model, IEnumerable<Guid> kept) =>
             ModelOf(JsonWithNewGuids(model, kept), model.GetType());
 
-        // Makes a copy with new ids, then gives each control the id and the assignment at the same place in the live model.
-        // The items of a list keep their new ids.
+        // Makes a copy with new ids, then gives each value the modulator assignment at the same place in the live model.
         public static IControlModel CloneForLive(IControlModel model, IControlModel live)
         {
             var clone = JsonNode.Parse(JsonWithNewGuids(model, Array.Empty<Guid>()))!;
@@ -42,36 +40,27 @@ namespace CMiX.Core.Prefabs
             (IControlModel)JsonSerializer.Deserialize(json, type, ProjectSerializer.Options)
                 ?? throw new InvalidOperationException($"Failed to clone {type.Name}: deserialization returned null.");
 
-        // The id of a control, and the two values of a modulator assignment.
+        // The two values of a modulator assignment.
         private static readonly string[] KeptFromLive =
         {
-            nameof(IItemModel.ID),
             nameof(ModulatableValueModel<float>.ModulatorID),
             nameof(ModulatableValueModel<float>.BoundOutputName),
         };
 
+        // A list is an array, so its items take nothing.
         private static void TakeFromLive(JsonNode clone, JsonNode live)
         {
-            if (clone is JsonObject cloneObject && live is JsonObject liveObject)
-            {
-                foreach (var pair in cloneObject.ToList())
-                {
-                    if (pair.Value == null || !liveObject.TryGetPropertyValue(pair.Key, out var liveValue) || liveValue == null)
-                        continue;
+            if (clone is not JsonObject cloneObject || live is not JsonObject liveObject) return;
 
-                    if (KeptFromLive.Contains(pair.Key))
-                        cloneObject[pair.Key] = liveValue.DeepClone();
-                    else if (pair.Key == nameof(PrefabManagerModel.ManagerData))
-                        continue;
-                    else
-                        TakeFromLive(pair.Value, liveValue);
-                }
-            }
-            else if (clone is JsonArray cloneArray && live is JsonArray liveArray)
+            foreach (var pair in cloneObject.ToList())
             {
-                for (var i = 0; i < Math.Min(cloneArray.Count, liveArray.Count); i++)
-                    if (cloneArray[i] != null && liveArray[i] != null)
-                        TakeFromLive(cloneArray[i]!, liveArray[i]!);
+                if (pair.Value == null || !liveObject.TryGetPropertyValue(pair.Key, out var liveValue) || liveValue == null)
+                    continue;
+
+                if (KeptFromLive.Contains(pair.Key))
+                    cloneObject[pair.Key] = liveValue.DeepClone();
+                else
+                    TakeFromLive(pair.Value, liveValue);
             }
         }
 

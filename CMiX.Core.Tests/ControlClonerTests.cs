@@ -156,19 +156,6 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void CloneForLive_AThresholdPresetAndALiveThreshold_GivesEveryIdOfTheLiveThreshold()
-        {
-            var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
-            var preset = factory.Create(typeof(Threshold)).ToModel();
-            var live = (ThresholdModel)factory.Create(typeof(Threshold)).ToModel();
-
-            var clone = (ThresholdModel)ControlCloner.CloneForLive(preset, live);
-
-            Assert.Equal(IdsOfControls(live), IdsOfControls(clone));
-            Assert.Equal(live.ID, clone.ID);
-        }
-
-        [Fact]
         public void CloneForLive_APresetAndALiveFilterWithABoundModulator_GivesTheAssignmentOfTheLiveFilter()
         {
             var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();

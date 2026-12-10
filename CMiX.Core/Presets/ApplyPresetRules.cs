@@ -8,7 +8,7 @@ namespace CMiX.Core.Presets
     // Builds the model that a filter applies when the user picks a preset.
     public static class ApplyPresetRules
     {
-        // The model of the preset with the ids and the modulator assignments of the live filter, so each value of the filter takes its preset value.
+        // The model of the preset with the modulator assignments of the live filter, so each value of the filter takes its preset value.
         public static IControlModel ModelFor(IControl control, Preset preset) =>
             ControlCloner.CloneForLive(preset.Model, control.ToModel());
     }
