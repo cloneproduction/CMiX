@@ -74,6 +74,13 @@ namespace CMiX.Core.Tests.Support
                 return Task.FromResult(_snapshot);
         }
 
+        public Task<int?> ReadSnapshotProtocolAsync()
+        {
+            RequireConnection();
+            lock (_gate)
+                return Task.FromResult(_snapshot?.Protocol);
+        }
+
         public Task<StreamPosition> ReadSnapshotIdAsync()
         {
             RequireConnection();

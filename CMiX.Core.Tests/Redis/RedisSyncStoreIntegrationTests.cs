@@ -72,6 +72,8 @@ namespace CMiX.Core.Tests.Redis
             Skip.IfNot(_fixture.Available, SkipReason);
 
             await using var store = await ConnectedStore();
+            Assert.Null(await store.ReadSnapshotProtocolAsync());
+
             await _fixture.Multiplexer.GetDatabase().HashSetAsync(_prefix + ":snapshot", new[]
             {
                 new HashEntry("model", Payload("model")),
@@ -81,6 +83,7 @@ namespace CMiX.Core.Tests.Redis
             var snapshot = await store.ReadSnapshotAsync();
 
             Assert.Equal(1, snapshot.Protocol);
+            Assert.Equal(1, await store.ReadSnapshotProtocolAsync());
             Assert.Equal(new StreamPosition(5, 0), snapshot.StreamId);
         }
 

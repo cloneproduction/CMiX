@@ -37,6 +37,9 @@ namespace CMiX.Core.Networking
             // A writer can have pushed since the last tick.
             if (IsStoreOlder)
             {
+                var protocol = await run.Step(run.Store.ReadSnapshotProtocolAsync()).ConfigureAwait(false);
+                if (protocol.HasValue && SyncProtocol.IsOlder(protocol.Value)) return;
+
                 await JoinOrCheckAsync(run).ConfigureAwait(false);
                 return;
             }

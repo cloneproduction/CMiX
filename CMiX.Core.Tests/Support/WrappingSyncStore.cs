@@ -104,6 +104,7 @@ namespace CMiX.Core.Tests.Support
 
             return await _inner.ReadSnapshotAsync();
         }
+        public Task<int?> ReadSnapshotProtocolAsync() { Enter(); return _inner.ReadSnapshotProtocolAsync(); }
         public Task<StreamPosition> ReadSnapshotIdAsync() { Enter(); return _inner.ReadSnapshotIdAsync(); }
         public async Task WriteSnapshotAsync(Snapshot snapshot)
         {

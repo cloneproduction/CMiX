@@ -39,6 +39,7 @@ namespace CMiX.Core.Tests.Support
 
         public Task ConnectAsync(CancellationToken ct) => _inner.ConnectAsync(ct);
         public Task<Snapshot> ReadSnapshotAsync() { Enter(); return _inner.ReadSnapshotAsync(); }
+        public Task<int?> ReadSnapshotProtocolAsync() { Enter(); return _inner.ReadSnapshotProtocolAsync(); }
         public Task<StreamPosition> ReadSnapshotIdAsync() { Enter(); return _inner.ReadSnapshotIdAsync(); }
         public Task WriteSnapshotAsync(Snapshot snapshot) { Enter(); return _inner.WriteSnapshotAsync(snapshot); }
         public Task<StreamPosition> AppendAsync(byte[] envelope) { Enter(); return _inner.AppendAsync(envelope); }

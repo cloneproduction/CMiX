@@ -102,6 +102,15 @@ namespace CMiX.Core.Networking
             return StreamPosition.TryParse(value, out var id) ? id : StreamPosition.Zero;
         }
 
+        public async Task<int?> ReadSnapshotProtocolAsync()
+        {
+            var fields = new RedisValue[] { SnapshotStreamIdField, SyncProtocol.Field };
+            var values = await Database().HashGetAsync(_snapshotKey, fields).ConfigureAwait(false);
+            if (values[0].IsNull) return null;
+
+            return ProtocolOf(values[1]);
+        }
+
         public Task WriteSnapshotAsync(Snapshot snapshot)
         {
             var entries = new[]

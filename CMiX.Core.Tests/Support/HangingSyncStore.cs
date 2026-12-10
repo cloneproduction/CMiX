@@ -14,6 +14,7 @@ namespace CMiX.Core.Tests.Support
 
         public Task ConnectAsync(CancellationToken ct) => Task.Delay(Timeout.Infinite, ct);
         public Task<Snapshot> ReadSnapshotAsync() => throw new InvalidOperationException();
+        public Task<int?> ReadSnapshotProtocolAsync() => throw new InvalidOperationException();
         public Task<StreamPosition> ReadSnapshotIdAsync() => throw new InvalidOperationException();
         public Task WriteSnapshotAsync(Snapshot snapshot) => throw new InvalidOperationException();
         public Task<StreamPosition> AppendAsync(byte[] envelope) => throw new InvalidOperationException();

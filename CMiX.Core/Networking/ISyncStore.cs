@@ -26,6 +26,9 @@ namespace CMiX.Core.Networking
         // The stream position of the snapshot without its model bytes. Zero when there is none.
         Task<StreamPosition> ReadSnapshotIdAsync();
 
+        // The protocol of the snapshot. Null when there is no snapshot.
+        Task<int?> ReadSnapshotProtocolAsync();
+
         Task WriteSnapshotAsync(Snapshot snapshot);
 
         // Returns the ID the store assigned to the new entry.
