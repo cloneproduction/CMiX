@@ -9,7 +9,7 @@ namespace CMiX.Core.Modulation.Modulators
 {
     // A modulator that selects one Redis address of the project and gives it as one output.
     [ModulatorCategory(ModulatorCategory.External)]
-    public abstract class RedisModulatorBase : ModulatorBase, INotifyOutputRemoved
+    public abstract class RedisModulatorBase : ModulatorBase
     {
         protected const string OutputName = "Value";
 
@@ -35,6 +35,7 @@ namespace CMiX.Core.Modulation.Modulators
             set => SelectedAddressID.Value = value?.ID;
         }
 
+        // Gives the name of the output that went away.
         public event Action<string> OutputRemoved;
 
         // The output name stays the same for every selection, so a change of the selection keeps the assignments.
