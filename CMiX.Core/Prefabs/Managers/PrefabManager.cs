@@ -262,7 +262,7 @@ namespace CMiX.Core.Prefabs.Managers
             Run(new ReplaceItemUndoCommand(_list, control, replacement, index));
         }
 
-        // Ends the manager's lifetime; called from the Dispose of the owning control.
+        // Ends the list together with the item that owns it.
         public void Dispose()
         {
             Collection.ManagerData.IdChanged -= OnManagerIdChanged;

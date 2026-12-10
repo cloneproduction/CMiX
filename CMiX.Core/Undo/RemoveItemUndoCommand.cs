@@ -5,7 +5,7 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Undo
 {
-    // Owns the removed item while the command is on a stack, and disposes it when the stack drops the command.
+    // Owns the removed item while the command is on a stack, and releases it when the stack drops the command.
     public class RemoveItemUndoCommand : ItemListUndoCommand, IDisposable
     {
         private readonly IControl _item;

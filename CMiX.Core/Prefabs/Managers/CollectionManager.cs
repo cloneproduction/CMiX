@@ -30,7 +30,7 @@ namespace CMiX.Core.Prefabs.Managers
         public void ClearItems()
         {
             foreach (var item in ManagerData.Items.ToList())
-                RemoveAndDispose(item);
+                RemoveAndRelease(item);
         }
 
         private void AddControlToCollection(IControl control)
@@ -85,20 +85,27 @@ namespace CMiX.Core.Prefabs.Managers
             return index;
         }
 
-        private void RemoveAndDispose(IControl control)
+        private void RemoveAndRelease(IControl control)
         {
             if (RemoveFromList(control) >= 0)
-                OwnedControl.DisposeIfOrphaned(ControlRepository, control);
+                ReleaseIfOrphaned(control);
         }
 
-        // Not disposed on the undoable delete path: the RemoveItemUndoCommand owns the removed control until it is dropped.
+        // Releases a removed item only when no list holds it.
+        internal void ReleaseIfOrphaned(IControl control)
+        {
+            if (control is Item item && ControlRepository.GetControl(item.ID) == null)
+                item.Release();
+        }
+
+        // Not released on the undoable delete path: the RemoveItemUndoCommand owns the removed control until it is dropped.
         public int RemoveItem(IControl control) => control == null ? -1 : RemoveFromList(control);
 
         public void RemoveItem(Guid id)
         {
             var control = ManagerData.Items.FirstOrDefault(x => x.ID == id);
             if (control != null)
-                RemoveAndDispose(control);
+                RemoveAndRelease(control);
         }
     }
 }
