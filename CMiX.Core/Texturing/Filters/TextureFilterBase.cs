@@ -106,6 +106,7 @@ namespace CMiX.Core.Texturing.Filters
             var m = (ITextureFilterModel)model;
             ID = m.ID;
             PrefabService.FromModel(m.PrefabService);
+            PresetName = m.PresetName;
 
             // The subclass makes its own bindables after the base constructor runs.
             Modulators.Add(Bindables);
@@ -126,7 +127,6 @@ namespace CMiX.Core.Texturing.Filters
             Transform2D.FromModel(m.Transform2D);
             SampleMode.FromModel(m.SampleMode);
             SamplerState.FromModel(m.SamplerState);
-            PresetName = m.PresetName;
             LoadValues(m);
         }
 

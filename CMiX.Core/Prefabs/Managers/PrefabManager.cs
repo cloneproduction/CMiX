@@ -254,10 +254,9 @@ namespace CMiX.Core.Prefabs.Managers
             var model = ApplyPresetRules.ModelFor(filter, preset);
             using (UndoManager.Capture())
             {
-                // The command reads the name before the apply. The name goes after the values, so a peer compares the preset with the new values.
-                var setName = new SetPresetNameUndoCommand(_list, filter, ((ITextureFilterModel)model).PresetName);
+                // The name goes after the values, so a peer compares the preset with the new values.
                 filter.ApplyFrom(model);
-                Run(setName);
+                Run(new SetPresetNameUndoCommand(_list, filter, ((ITextureFilterModel)model).PresetName));
             }
         }
 
