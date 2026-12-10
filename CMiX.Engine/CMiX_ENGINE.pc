@@ -30,6 +30,7 @@
   <Channel Name="ModulatorOutput.252d75a6-9ffe-4c0f-842a-4f17b6bf621f.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.27ae9abc-74a0-407e-abdf-937718234328.Cycles" Type="Integer32 [Primitive]" />
   <Channel Name="ModulatorOutput.27ae9abc-74a0-407e-abdf-937718234328.Phase" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
+  <Channel Name="ModulatorOutput.29ad52e7-3cf3-42d7-8907-866db49a5313.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.2dfe10d4-0789-4bfc-a995-96eb7b5f57ee.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.37cc2415-0286-4c92-9b97-7c10c359218e.Cycles" Type="Integer32 [Primitive]" />
   <Channel Name="ModulatorOutput.37cc2415-0286-4c92-9b97-7c10c359218e.Phase" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
@@ -39,6 +40,9 @@
   <Channel Name="ModulatorOutput.3cdf2cc8-6662-4948-aa3a-6e62bc210b97.Count" Type="Integer32 [Primitive]" />
   <Channel Name="ModulatorOutput.3cdf2cc8-6662-4948-aa3a-6e62bc210b97.X" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.3cdf2cc8-6662-4948-aa3a-6e62bc210b97.Y" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
+  <Channel Name="ModulatorOutput.3d01edd2-375c-4b70-bc15-4d912f9c4944.Cycles" Type="Integer32 [Primitive]" />
+  <Channel Name="ModulatorOutput.3d01edd2-375c-4b70-bc15-4d912f9c4944.Gate" Type="Spread [Collections]&lt;Boolean [Primitive]&gt;" />
+  <Channel Name="ModulatorOutput.3d01edd2-375c-4b70-bc15-4d912f9c4944.Phase" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.3da21067-6af6-4aec-bf86-029b52121aa1.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.3e15cbb5-3e20-4bec-9333-0a306308b9f7.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.3e1d071b-5435-4652-8c08-20fe29f3535b.Cycles" Type="Integer32 [Primitive]" />
@@ -62,6 +66,7 @@
   <Channel Name="ModulatorOutput.5dada43e-900d-47fb-9de6-324831c2d68d.Cycles" Type="Integer32 [Primitive]" />
   <Channel Name="ModulatorOutput.5dada43e-900d-47fb-9de6-324831c2d68d.Phase" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.61424289-69fe-44e7-874b-593fec2bd588.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
+  <Channel Name="ModulatorOutput.62bfeadd-e4c8-4233-a304-38fc11cfe962.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.62f96fd0-a15e-49e6-a69f-26752d1d3cef.Cycles" Type="Integer32 [Primitive]" />
   <Channel Name="ModulatorOutput.62f96fd0-a15e-49e6-a69f-26752d1d3cef.Gate" Type="Spread [Collections]&lt;Boolean [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.62f96fd0-a15e-49e6-a69f-26752d1d3cef.Phase" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
@@ -137,6 +142,7 @@
   <Channel Name="ModulatorOutput.c82b1e6a-8176-4a4c-b19f-e5b63cc91890.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.c94bdeb0-c3d3-427f-9d65-b9633c2ae700.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.c956d302-4106-496d-90b1-9cd39addc4c6.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
+  <Channel Name="ModulatorOutput.cb36227e-5637-4ab5-9938-9babbf98657e.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.cc93c6be-9611-465a-9c79-c984ec9b93e7.Bass" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.cc93c6be-9611-465a-9c79-c984ec9b93e7.FFT" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.cc93c6be-9611-465a-9c79-c984ec9b93e7.High" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
