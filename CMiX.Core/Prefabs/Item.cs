@@ -21,5 +21,12 @@ namespace CMiX.Core.Prefabs
             Solo = solo;
             Solo.IsMomentary = true;
         }
+
+        private IDisposable _scope;
+
+        internal void TakeScope(IDisposable scope) => _scope = scope;
+
+        // Ends the item and its parts.
+        internal void Release() => _scope?.Dispose();
     }
 }

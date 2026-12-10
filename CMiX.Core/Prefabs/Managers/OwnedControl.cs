@@ -3,15 +3,15 @@
 
 namespace CMiX.Core.Prefabs.Managers
 {
-    // Disposes a removed control only when the repository no longer holds it.
+    // Releases a removed item only when the repository no longer holds it.
     internal static class OwnedControl
     {
         public static void DisposeIfOrphaned(ControlRepository repository, IControl control)
         {
-            if (control is not IDisposable disposable) return;
+            if (control is not Item item) return;
             if (repository == null) return;
             if (repository.GetControl(control.ID) != null) return;
-            disposable.Dispose();
+            item.Release();
         }
     }
 }

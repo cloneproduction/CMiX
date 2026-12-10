@@ -27,12 +27,14 @@ namespace CMiX.Core.Tests
             return (new CollectionSync(collection, messenger), sender, item);
         }
 
-        private sealed class DisposableControl : IControl, IDisposable
+        private sealed class FakeItem : Item
         {
-            public Guid ID { get; set; } = Guid.NewGuid();
+            public FakeItem(IDisposable scope) => TakeScope(scope);
+        }
+
+        private sealed class FakeScope : IDisposable
+        {
             public bool IsDisposed { get; private set; }
-            public IControlModel ToModel() => throw new NotSupportedException();
-            public void FromModel(IControlModel model) => throw new NotSupportedException();
             public void Dispose() => IsDisposed = true;
         }
 
@@ -71,7 +73,8 @@ namespace CMiX.Core.Tests
         public void Move_OfTwoIndices_MovesTheItemAndSendsMove()
         {
             var (sync, sender, item) = Create();
-            sync.Collection.InsertItem(new DisposableControl(), 1);
+            var second = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(CheckerBoard));
+            sync.Collection.InsertItem(second, 1);
             IItemList list = sync;
 
             list.Move(0, 1);
@@ -144,15 +147,15 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void ReleaseItem_OfAnItemInNoList_DisposesIt()
+        public void ReleaseItem_OfAnItemInNoList_EndsItsScope()
         {
             var (sync, sender, _) = Create();
-            var item = new DisposableControl();
+            var scope = new FakeScope();
             IItemList list = sync;
 
-            list.ReleaseItem(item);
+            list.ReleaseItem(new FakeItem(scope));
 
-            Assert.True(item.IsDisposed);
+            Assert.True(scope.IsDisposed);
             Assert.Empty(sender.Sent);
         }
 

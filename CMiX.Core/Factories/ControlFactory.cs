@@ -162,13 +162,26 @@ namespace CMiX.Core.Factories
             var viewModelTypeName = modelType.FullName!.Replace("Model", "");
             var viewModelType = modelType.Assembly.GetType(viewModelTypeName)
                 ?? throw new NotSupportedException($"No control type found for {modelType.Name}");
-            var control = (IControl)_serviceProvider.GetRequiredService(viewModelType);
-            if (control is Item item)
-                item.TakeValues(
-                    _serviceProvider.GetRequiredService<GenericValue<string>>(),
-                    _serviceProvider.GetRequiredService<GenericValue<bool>>(),
-                    _serviceProvider.GetRequiredService<GenericValue<bool>>());
-            return control;
+            var scope = _serviceProvider.CreateScope();
+            try
+            {
+                var services = scope.ServiceProvider;
+                var control = (IControl)services.GetRequiredService(viewModelType);
+                if (control is Item item)
+                {
+                    item.TakeScope(scope);
+                    item.TakeValues(
+                        services.GetRequiredService<GenericValue<string>>(),
+                        services.GetRequiredService<GenericValue<bool>>(),
+                        services.GetRequiredService<GenericValue<bool>>());
+                }
+                return control;
+            }
+            catch
+            {
+                scope.Dispose();
+                throw;
+            }
         }
 
         private void NameControl(IControl control)
