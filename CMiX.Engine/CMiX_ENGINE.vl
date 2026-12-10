@@ -520,7 +520,6 @@
                   <Choice Kind="OperationCallFlag" Name="Create" />
                 </p:NodeReference>
                 <Pin Id="Mw2RCaNXdlELXvPdWxHL7G" Name="Node Context" Kind="InputPin" IsHidden="true" />
-                <Pin Id="PAJnP1VHywnLVaxV9WCtSi" Name="EngineControlLookup" Kind="InputPin" />
                 <Pin Id="LsS0882VBU0NgqNyZrsVNE" Name="ViewModel" Kind="InputPin" />
                 <Pin Id="RVxVqG3EfVkQQD65B6TN09" Name="Output" Kind="StateOutputPin" />
               </Node>
