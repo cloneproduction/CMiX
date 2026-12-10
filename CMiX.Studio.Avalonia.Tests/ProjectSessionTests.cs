@@ -43,5 +43,19 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Empty(viewModel.TextureManager.ManagerData.Items);
             Assert.Empty(viewModel.ControlRepository.Textures);
         }
+
+        [AvaloniaFact]
+        public void ClearAll_OfASession_LeavesNoUndoStep()
+        {
+            var (provider, _, viewModel) = windows.ShowMainWindow();
+            viewModel.Project.Name.Value = "Show";
+            viewModel.Project.Hidden.Value = true;
+
+            provider.GetRequiredService<ProjectSession>().ClearAll();
+
+            Assert.Null(viewModel.Project.Name.Value);
+            Assert.False(viewModel.Project.Hidden.Value);
+            Assert.Equal(0, provider.GetRequiredService<UndoManager>().StepCount);
+        }
     }
 }

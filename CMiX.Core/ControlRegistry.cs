@@ -30,8 +30,6 @@ namespace CMiX.Core
             _controls.RemoveRange(first, _controls.Count - first);
         }
 
-        public void Clear() => _controls.Clear();
-
         // The controls that are built and not active yet.
         public IReadOnlyList<ReceivableControl> Pending => _controls;
         public int PendingCount => _controls.Count;

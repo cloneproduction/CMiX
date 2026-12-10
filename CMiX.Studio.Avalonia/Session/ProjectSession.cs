@@ -72,7 +72,7 @@ namespace CMiX.Studio.Avalonia.Session
             _sync.SnapshotApplied += OnSnapshotApplied;
         }
 
-        // The IDs are on the wire. The lists are activated by hand, so ActivateAll never runs for them.
+        // The IDs are on the wire.
         private void SetupList(PrefabManager list, string name)
         {
             list.ManagerData.ID = DerivedId.Of(ManagerIDs.Project, name);

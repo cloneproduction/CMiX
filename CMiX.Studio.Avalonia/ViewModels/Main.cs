@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
-using CMiX.Core;
 using CMiX.Core.Assets;
 using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
@@ -31,7 +30,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
                              ProjectFile projectFile,
                              SyncSetup settingsSync,
                              Preferences preferences,
-                             ControlRegistry registry,
                              UndoManager undoManager,
                              ShortcutMap shortcuts,
                              InterfaceState interfaceState,
@@ -61,8 +59,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
             SettingsSync = settingsSync;
             Preferences = preferences;
             ControlRepository = controlRepository;
-            // This clear runs last. The session activates the six lists by hand, so a nested control must not activate them again.
-            registry.Clear();
         }
 
         private readonly ProjectSession _session;

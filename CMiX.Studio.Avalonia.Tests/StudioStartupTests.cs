@@ -50,6 +50,17 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void Start_TheStudio_ActivatesTheProject()
+        {
+            Start();
+
+            var project = provider.GetRequiredService<Project>();
+            Assert.True(project.Name.IsActive);
+            Assert.True(project.Hidden.IsActive);
+            Assert.True(project.Solo.IsActive);
+        }
+
+        [AvaloniaFact]
         public void Start_TheStudio_MakesTheNewSessionTheSavedState()
         {
             provider.GetRequiredService<Project>().CompositionManager.AddItem(typeof(Composition));
