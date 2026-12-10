@@ -12,6 +12,7 @@ using Avalonia.VisualTree;
 using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Presets;
+using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views.Controls.Layer;
 using CMiX.Studio.Avalonia.Views.Windows;
@@ -73,7 +74,7 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Presets
         private void Rebuild()
         {
             Release();
-            if (VisualRoot == null || DataContext is not IControl filter)
+            if (VisualRoot == null || DataContext is not TextureFilterBase filter)
                 return;
 
             var context = WindowContext.Of(this);

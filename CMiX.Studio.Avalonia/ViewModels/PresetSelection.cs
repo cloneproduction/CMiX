@@ -22,7 +22,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
     // An apply changes the filter in place, so the card stays. The selection reads the preset name again after each undo step and each change of the name by a peer.
     public sealed partial class PresetSelection : ObservableObject, IDisposable
     {
-        private readonly IControl control;
+        private readonly TextureFilterBase filter;
         private readonly PrefabManager manager;
         private readonly FactoryPresets factoryPresets;
         private readonly PresetFiles presetFiles;
@@ -59,19 +59,18 @@ namespace CMiX.Studio.Avalonia.ViewModels
 
         private const string NewPresetDefaultName = "New Preset";
 
-        public PresetSelection(IControl control, PrefabManager manager, FactoryPresets factoryPresets, PresetFiles presetFiles)
+        public PresetSelection(TextureFilterBase filter, PrefabManager manager, FactoryPresets factoryPresets, PresetFiles presetFiles)
         {
-            this.control = control;
+            this.filter = filter;
             this.manager = manager;
             this.factoryPresets = factoryPresets;
             this.presetFiles = presetFiles;
-            modelType = control.ToModel().GetType();
-            presetName = (control as TextureFilterBase)?.PresetName;
+            modelType = filter.ToModel().GetType();
+            presetName = filter.PresetName;
             groups = GroupsOf(factoryPresets.For(modelType), presetFiles.For(modelType));
             isModified = ComputeIsModified();
             manager.UndoManager.Changed += ReadFilter;
-            if (control is TextureFilterBase filter)
-                filter.PropertyChanged += OnFilterPropertyChanged;
+            filter.PropertyChanged += OnFilterPropertyChanged;
         }
 
         // True when the type of the filter has a preset. The selector shows only then.
@@ -119,9 +118,11 @@ namespace CMiX.Studio.Avalonia.ViewModels
         // Reads the presets again, so a save or a remove on another card shows here too.
         public void Refresh()
         {
-            Groups = GroupsOf(factoryPresets.For(modelType), presetFiles.For(modelType));
+            ReadGroups();
             IsModified = ComputeIsModified();
         }
+
+        private void ReadGroups() => Groups = GroupsOf(factoryPresets.For(modelType), presetFiles.For(modelType));
 
         // Puts the default name back into the name field and removes the warning.
         public void ResetNewPresetName()
@@ -148,7 +149,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
                 return false;
             }
 
-            presetFiles.Save(control, trimmed);
+            presetFiles.Save(filter, trimmed);
             ShowPreset(trimmed);
             NameWarning = null;
             return true;
@@ -157,14 +158,13 @@ namespace CMiX.Studio.Avalonia.ViewModels
         [RelayCommand]
         private void ApplyPreset(Preset preset)
         {
-            if (control is TextureFilterBase filter)
-                manager.ApplyPreset(filter, preset);
+            manager.ApplyPreset(filter, preset);
         }
 
         // Applies the preset before or after the current preset in the list. At the first and the last preset a step changes nothing.
         public void StepPreset(double deltaY)
         {
-            Refresh();
+            ReadGroups();
             var presets = Groups.SelectMany(group => group.Items).Select(item => (Preset)item.Value!).ToList();
             var index = presets.FindIndex(preset => preset.Name == PresetName);
             var next = WheelStepRules.Next(index, presets.Count, deltaY);
@@ -207,8 +207,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
         public void Dispose()
         {
             manager.UndoManager.Changed -= ReadFilter;
-            if (control is TextureFilterBase filter)
-                filter.PropertyChanged -= OnFilterPropertyChanged;
+            filter.PropertyChanged -= OnFilterPropertyChanged;
         }
 
         private void OnFilterPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -219,17 +218,14 @@ namespace CMiX.Studio.Avalonia.ViewModels
 
         private void ReadFilter()
         {
-            PresetName = (control as TextureFilterBase)?.PresetName;
+            PresetName = filter.PresetName;
             IsModified = ComputeIsModified();
         }
 
         // Gives the name to the filter and reads the groups and the modified state again.
         private void ShowPreset(string? name)
         {
-            if (control is TextureFilterBase filter)
-                manager.SetPresetName(filter, name);
-
-            PresetName = name;
+            manager.SetPresetName(filter, name);
             Refresh();
         }
 
@@ -247,7 +243,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
                 presetFingerprint = PresetFingerprint.Of(preset.Model);
             }
 
-            return PresetFingerprint.Of(control.ToModel()) != presetFingerprint;
+            return PresetFingerprint.Of(filter.ToModel()) != presetFingerprint;
         }
 
         // The factory preset with the name, else the user preset with the name, else null.
