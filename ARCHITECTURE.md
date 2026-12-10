@@ -236,7 +236,7 @@ Core has no Avalonia reference.
 - `GenericValue<T>` has an empty public constructor that leaves the sync null.
 - `ControlFactory` takes `IServiceProvider` and resolves types by name. A control from the container and a control from the factory are not the same.
 - `ProjectSession` owns the six repository lists since 2026-11-19; `Main` and `ProjectFile` take it. The settable `MainMenu.RepositoryManagers` is gone.
-- `Main` sets the fixed ids of six lists and activates them by hand, then clears `ControlRegistry`.
+- `ProjectSession` sets the fixed ids of six lists and activates them by hand.
 
 ### Models and Core that hold editor concerns
 
