@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs;
@@ -22,6 +23,15 @@ namespace CMiX.Core.Texturing.Filters
             SampleMode = sampleMode;
             SamplerState = samplerState;
             Modulators = modulators;
+        }
+
+        protected TextureFilterBase(PartFactory parts)
+        {
+            Blend = parts.Make<Blend>();
+            Transform2D = parts.Make<Transform2D>();
+            SampleMode = parts.Value<SampleMode>();
+            SamplerState = parts.Make<SamplerState>();
+            Modulators = parts.MakeModulators();
         }
 
         public virtual void Dispose()

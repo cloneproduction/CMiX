@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
@@ -12,44 +13,30 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Blur)]
     public partial class Blur : TextureFilterBase
     {
-        public Blur(ModulatableValue<float> amount,
-                    ModulatableValue<float> radius,
-                    ModulatableValue<int> samples,
-                    ModulatableValue<float> mip,
-                    ModulatableValue<float> reduce,
-                    GenericValue<ReduceBy> reduceBy,
-                    GenericValue<Read> read,
-                    ModulatableValue<float> softness,
-                    Blend blend,
-                    Transform2D transform2D,
-                    GenericValue<SampleMode> sampleMode,
-                    SamplerState samplerState,
-                    ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Blur(PartFactory parts) : base(parts)
         {
-            Samples = samples;
-            ReduceBy = reduceBy;
-            Read = read;
-            Bindables = new List<ModulatableValue<float>> { amount, radius, mip, reduce, softness };
+            Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
+            Radius = parts.Modulatable<float>().Labeled(nameof(Radius));
+            Samples = parts.Modulatable<int>().Labeled(nameof(Samples));
+            Mip = parts.Modulatable<float>().Labeled(nameof(Mip));
+            Reduce = parts.Modulatable<float>().Labeled(nameof(Reduce));
+            ReduceBy = parts.Value<ReduceBy>().Labeled(nameof(ReduceBy));
+            Read = parts.Value<Read>().Labeled(nameof(Read));
+            Softness = parts.Modulatable<float>().Labeled(nameof(Softness));
+
+            // The order of the shader pins.
+            Bindables = new() { Amount, Radius, Mip, Reduce, Softness };
             BindableIntegers = new() { Samples };
-            ReduceBy.Labeled(nameof(ReduceBy));
-            Read.Labeled(nameof(Read));
-            Amount.Labeled(nameof(Amount));
-            Radius.Labeled(nameof(Radius));
-            Samples.Labeled(nameof(Samples));
-            Mip.Labeled(nameof(Mip));
-            Reduce.Labeled(nameof(Reduce));
-            Softness.Labeled(nameof(Softness));
         }
 
-        public ModulatableValue<float> Amount => Bindables[0];
-        public ModulatableValue<float> Radius => Bindables[1];
-        public ModulatableValue<int> Samples { get; set; }
-        public ModulatableValue<float> Mip => Bindables[2];
-        public ModulatableValue<float> Reduce => Bindables[3];
-        public GenericValue<ReduceBy> ReduceBy { get; set; }
-        public GenericValue<Read> Read { get; set; }
-        public ModulatableValue<float> Softness => Bindables[4];
+        public ModulatableValue<float> Amount { get; }
+        public ModulatableValue<float> Radius { get; }
+        public ModulatableValue<int> Samples { get; }
+        public ModulatableValue<float> Mip { get; }
+        public ModulatableValue<float> Reduce { get; }
+        public GenericValue<ReduceBy> ReduceBy { get; }
+        public GenericValue<Read> Read { get; }
+        public ModulatableValue<float> Softness { get; }
 
         [ObservableProperty]
         private bool fineIsExpanded;

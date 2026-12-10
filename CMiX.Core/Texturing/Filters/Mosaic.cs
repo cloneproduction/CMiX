@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
@@ -12,77 +13,54 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Stylize)]
     public partial class Mosaic : TextureFilterBase
     {
-        public Mosaic(ModulatableVector2 cellSize,
-                        ModulatableValue<float> stagger,
-                        ModulatableValue<float> gridAngle,
-                        ModulatableValue<float> sides,
-                        ModulatableValue<float> roundness,
-                        ModulatableValue<float> star,
-                        ModulatableValue<float> shapeStretch,
-                        ModulatableValue<float> shapeAngle,
-                        ModulatableValue<float> shapeSize,
-                        ModulatableValue<float> edge,
-                        ModulatableValue<float> edgeGlow,
-                        GenericValue<Read> sizeBy,
-                        ModulatableValue<float> sizeResponse,
-                        GenericValue<string> background,
-                        ModulatableValue<float> flatten,
-                        ModulatableValue<float> jitter,
-                        ModulatableValue<float> repeat,
-                        ModulatableValue<float> mirror,
-                        Blend blend,
-                        Transform2D transform2D,
-                        GenericValue<SampleMode> sampleMode,
-                        SamplerState samplerState,
-                        ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Mosaic(PartFactory parts) : base(parts)
         {
-            CellSize = cellSize;
-            SizeBy = sizeBy;
-            Background = background;
-            Bindables = new List<ModulatableValue<float>>
+            CellSize = parts.Make<ModulatableVector2>().Labeled(nameof(CellSize));
+            Stagger = parts.Modulatable<float>().Labeled(nameof(Stagger));
+            GridAngle = parts.Modulatable<float>().Labeled(nameof(GridAngle));
+            Sides = parts.Modulatable<float>().Labeled(nameof(Sides));
+            Roundness = parts.Modulatable<float>().Labeled(nameof(Roundness));
+            Star = parts.Modulatable<float>().Labeled(nameof(Star));
+            ShapeStretch = parts.Modulatable<float>().Labeled(nameof(ShapeStretch));
+            ShapeAngle = parts.Modulatable<float>().Labeled(nameof(ShapeAngle));
+            ShapeSize = parts.Modulatable<float>().Labeled(nameof(ShapeSize));
+            Edge = parts.Modulatable<float>().Labeled(nameof(Edge));
+            EdgeGlow = parts.Modulatable<float>().Labeled(nameof(EdgeGlow));
+            SizeBy = parts.Value<Read>().Labeled(nameof(SizeBy));
+            SizeResponse = parts.Modulatable<float>().Labeled(nameof(SizeResponse));
+            Background = parts.Value<string>().Labeled(nameof(Background));
+            Flatten = parts.Modulatable<float>().Labeled(nameof(Flatten));
+            Jitter = parts.Modulatable<float>().Labeled(nameof(Jitter));
+            Repeat = parts.Modulatable<float>().Labeled(nameof(Repeat));
+            Mirror = parts.Modulatable<float>().Labeled(nameof(Mirror));
+
+            // The order of the shader pins.
+            Bindables = new()
             {
-                cellSize.X, cellSize.Y, stagger, gridAngle, sides, roundness, star, shapeStretch, shapeAngle,
-                shapeSize, edge, edgeGlow, sizeResponse, flatten, jitter, repeat, mirror
+                CellSize.X, CellSize.Y, Stagger, GridAngle, Sides, Roundness, Star, ShapeStretch, ShapeAngle,
+                ShapeSize, Edge, EdgeGlow, SizeResponse, Flatten, Jitter, Repeat, Mirror
             };
-            SizeBy.Labeled(nameof(SizeBy));
-            Colors = new() { Background.Labeled(nameof(Background)) };
-            CellSize.Labeled(nameof(CellSize));
-            Stagger.Labeled(nameof(Stagger));
-            GridAngle.Labeled(nameof(GridAngle));
-            Sides.Labeled(nameof(Sides));
-            Roundness.Labeled(nameof(Roundness));
-            Star.Labeled(nameof(Star));
-            ShapeStretch.Labeled(nameof(ShapeStretch));
-            ShapeAngle.Labeled(nameof(ShapeAngle));
-            ShapeSize.Labeled(nameof(ShapeSize));
-            Edge.Labeled(nameof(Edge));
-            EdgeGlow.Labeled(nameof(EdgeGlow));
-            SizeResponse.Labeled(nameof(SizeResponse));
-            Flatten.Labeled(nameof(Flatten));
-            Jitter.Labeled(nameof(Jitter));
-            Repeat.Labeled(nameof(Repeat));
-            Mirror.Labeled(nameof(Mirror));
+            Colors = new() { Background };
         }
 
         public ModulatableVector2 CellSize { get; }
-        public ModulatableValue<float> Stagger => Bindables[2];
-        public ModulatableValue<float> GridAngle => Bindables[3];
-        public ModulatableValue<float> Sides => Bindables[4];
-        public ModulatableValue<float> Roundness => Bindables[5];
-        public ModulatableValue<float> Star => Bindables[6];
-        public ModulatableValue<float> ShapeStretch => Bindables[7];
-        public ModulatableValue<float> ShapeAngle => Bindables[8];
-        public ModulatableValue<float> ShapeSize => Bindables[9];
-        public ModulatableValue<float> Edge => Bindables[10];
-        public ModulatableValue<float> EdgeGlow => Bindables[11];
-        public GenericValue<Read> SizeBy { get; set; }
-        public ModulatableValue<float> SizeResponse => Bindables[12];
-        public GenericValue<string> Background { get; set; }
-        public ModulatableValue<float> Flatten => Bindables[13];
-        public ModulatableValue<float> Jitter => Bindables[14];
-        public ModulatableValue<float> Repeat => Bindables[15];
-        public ModulatableValue<float> Mirror => Bindables[16];
+        public ModulatableValue<float> Stagger { get; }
+        public ModulatableValue<float> GridAngle { get; }
+        public ModulatableValue<float> Sides { get; }
+        public ModulatableValue<float> Roundness { get; }
+        public ModulatableValue<float> Star { get; }
+        public ModulatableValue<float> ShapeStretch { get; }
+        public ModulatableValue<float> ShapeAngle { get; }
+        public ModulatableValue<float> ShapeSize { get; }
+        public ModulatableValue<float> Edge { get; }
+        public ModulatableValue<float> EdgeGlow { get; }
+        public GenericValue<Read> SizeBy { get; }
+        public ModulatableValue<float> SizeResponse { get; }
+        public GenericValue<string> Background { get; }
+        public ModulatableValue<float> Flatten { get; }
+        public ModulatableValue<float> Jitter { get; }
+        public ModulatableValue<float> Repeat { get; }
+        public ModulatableValue<float> Mirror { get; }
 
         [ObservableProperty]
         private bool shapeIsExpanded;
