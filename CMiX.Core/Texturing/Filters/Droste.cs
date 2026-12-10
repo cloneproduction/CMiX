@@ -47,31 +47,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool spiralIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new DrosteModel
-            {
-                Center = (ModulatableVector2Model)Center.ToModel(),
-                Amount = (ModulatableValueModel<float>)Amount.ToModel(),
-                Scale = (ModulatableValueModel<float>)Scale.ToModel(),
-                Strands = (ModulatableValueModel<float>)Strands.ToModel(),
-                Periodicity = (ModulatableValueModel<float>)Periodicity.ToModel(),
-                Phase = (ModulatableVector2Model)Phase.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (DrosteModel)model;
-            Center.FromModel(m.Center);
-            Amount.FromModel(m.Amount);
-            Scale.FromModel(m.Scale);
-            Strands.FromModel(m.Strands);
-            Periodicity.FromModel(m.Periodicity);
-            Phase.FromModel(m.Phase);
-        }
     }
 }

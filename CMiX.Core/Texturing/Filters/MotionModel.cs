@@ -25,7 +25,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValueModel<float> Mip { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public ModulatableValueModel<float> Spread { get; set; } = ModulatableValueModel<float>.Of(0.21875f);
         public ModulatableValueModel<float> Softness { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-
-        public override IEnumerable<PrefabManagerModel> TextureSelectors() => new[] { FlowMapSelector };
     }
 }

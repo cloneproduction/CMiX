@@ -58,37 +58,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool fineIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new SpreadModel
-            {
-                Width = (ModulatableValueModel<float>)Width.ToModel(),
-                Count = (ModulatableValueModel<int>)Count.ToModel(),
-                Curve = (ModulatableValueModel<float>)Curve.ToModel(),
-                Angle = (ModulatableValueModel<float>)Angle.ToModel(),
-                Jitter = (ModulatableValueModel<float>)Jitter.ToModel(),
-                Seed = (ModulatableValueModel<int>)Seed.ToModel(),
-                TapBlend = (GenericValueModel<BlendMode>)TapBlend.ToModel(),
-                Fade = (ModulatableValueModel<float>)Fade.ToModel(),
-                Mip = (ModulatableValueModel<float>)Mip.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (SpreadModel)model;
-            Width.FromModel(m.Width);
-            Count.FromModel(m.Count);
-            Curve.FromModel(m.Curve);
-            Angle.FromModel(m.Angle);
-            Jitter.FromModel(m.Jitter);
-            Seed.FromModel(m.Seed);
-            TapBlend.FromModel(m.TapBlend);
-            Fade.FromModel(m.Fade);
-            Mip.FromModel(m.Mip);
-        }
     }
 }

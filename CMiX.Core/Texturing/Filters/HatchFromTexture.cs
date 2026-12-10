@@ -44,28 +44,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Brightness => Bindables[0];
         public ModulatableValue<float> Size => Bindables[1];
         public ModulatableValue<float> Amount => Bindables[2];
-
-        public override IControlModel ToModel()
-        {
-            var model = new HatchFromTextureModel
-            {
-                HatchSelector = (PrefabManagerModel)HatchSelector.ToModel(),
-                Color = (GenericValueModel<string>)Color.ToModel(),
-                Brightness = (ModulatableValueModel<float>)Brightness.ToModel(),
-                Size = (ModulatableValueModel<float>)Size.ToModel(),
-                Amount = (ModulatableValueModel<float>)Amount.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (HatchFromTextureModel)model;
-            Color.FromModel(m.Color);
-            Brightness.FromModel(m.Brightness);
-            Size.FromModel(m.Size);
-            Amount.FromModel(m.Amount);
-        }
     }
 }

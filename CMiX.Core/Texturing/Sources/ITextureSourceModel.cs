@@ -7,7 +7,7 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
-    // Implemented by every texture source model, so TextureSourceBase can read and write the shared fields.
+    // The fields that every texture source model shares.
     public interface ITextureSourceModel
     {
         Guid ID { get; set; }

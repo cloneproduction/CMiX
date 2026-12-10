@@ -38,29 +38,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Shape => Bindables[2];
         public ModulatableValue<float> Brightness => Bindables[3];
         public ModulatableValue<float> GlowAlpha => Bindables[4];
-
-        public override IControlModel ToModel()
-        {
-            var model = new BlurGlowModel
-            {
-                Amount = (ModulatableValueModel<float>)Amount.ToModel(),
-                Mip = (ModulatableValueModel<float>)Mip.ToModel(),
-                Shape = (ModulatableValueModel<float>)Shape.ToModel(),
-                Brightness = (ModulatableValueModel<float>)Brightness.ToModel(),
-                GlowAlpha = (ModulatableValueModel<float>)GlowAlpha.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (BlurGlowModel)model;
-            Amount.FromModel(m.Amount);
-            Mip.FromModel(m.Mip);
-            Shape.FromModel(m.Shape);
-            Brightness.FromModel(m.Brightness);
-            GlowAlpha.FromModel(m.GlowAlpha);
-        }
     }
 }

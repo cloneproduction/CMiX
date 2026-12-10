@@ -39,27 +39,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool maskIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new LEDPanelModel
-            {
-                Size = (ModulatableValueModel<float>)Size.ToModel(),
-                Stagger = (ModulatableValueModel<float>)Stagger.ToModel(),
-                MaskBorder = (ModulatableValueModel<float>)MaskBorder.ToModel(),
-                MaskIntensity = (ModulatableValueModel<float>)MaskIntensity.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (LEDPanelModel)model;
-            Size.FromModel(m.Size);
-            Stagger.FromModel(m.Stagger);
-            MaskBorder.FromModel(m.MaskBorder);
-            MaskIntensity.FromModel(m.MaskIntensity);
-        }
     }
 }

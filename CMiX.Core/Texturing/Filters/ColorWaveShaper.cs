@@ -46,29 +46,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableVector4 Phase { get; }
         public ModulatableValue<float> Grayscale => Bindables[0];
         public ModulatableValue<float> ShapeAlpha => Bindables[1];
-
-        public override IControlModel ToModel()
-        {
-            var model = new ColorWaveShaperModel
-            {
-                Curve = (GenericValueModel<WaveShaperCurve>)Curve.ToModel(),
-                Frequency = (ModulatableVector4Model)Frequency.ToModel(),
-                Phase = (ModulatableVector4Model)Phase.ToModel(),
-                Grayscale = (ModulatableValueModel<float>)Grayscale.ToModel(),
-                ShapeAlpha = (ModulatableValueModel<float>)ShapeAlpha.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (ColorWaveShaperModel)model;
-            Curve.FromModel(m.Curve);
-            Frequency.FromModel(m.Frequency);
-            Phase.FromModel(m.Phase);
-            Grayscale.FromModel(m.Grayscale);
-            ShapeAlpha.FromModel(m.ShapeAlpha);
-        }
     }
 }

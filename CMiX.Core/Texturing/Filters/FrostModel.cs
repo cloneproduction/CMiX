@@ -16,7 +16,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableVector2Model Radius { get; set; } = ModulatableVector2Model.Of(10.0f, 10.0f);
         public ModulatableValueModel<int> Seed { get; set; } = ModulatableValueModel<int>.Of(0);
         public ModulatableValueModel<float> Frequency { get; set; } = ModulatableValueModel<float>.Of(3.0f);
-
-        public override IEnumerable<PrefabManagerModel> TextureSelectors() => new[] { NoiseMapSelector };
     }
 }

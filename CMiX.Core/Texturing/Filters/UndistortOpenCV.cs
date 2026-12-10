@@ -49,29 +49,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableVector3 RadialCoefficients { get; }
         public ModulatableVector2 TangentialCoefficients { get; }
         public GenericValue<PixelCenter> PixelCenter { get; set; }
-
-        public override IControlModel ToModel()
-        {
-            var model = new UndistortOpenCVModel
-            {
-                FocalLength = (ModulatableVector2Model)FocalLength.ToModel(),
-                OpticalCenter = (ModulatableVector2Model)OpticalCenter.ToModel(),
-                RadialCoefficients = (ModulatableVector3Model)RadialCoefficients.ToModel(),
-                TangentialCoefficients = (ModulatableVector2Model)TangentialCoefficients.ToModel(),
-                PixelCenter = (GenericValueModel<PixelCenter>)PixelCenter.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (UndistortOpenCVModel)model;
-            FocalLength.FromModel(m.FocalLength);
-            OpticalCenter.FromModel(m.OpticalCenter);
-            RadialCoefficients.FromModel(m.RadialCoefficients);
-            TangentialCoefficients.FromModel(m.TangentialCoefficients);
-            PixelCenter.FromModel(m.PixelCenter);
-        }
     }
 }

@@ -61,36 +61,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool mapIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new DisplaceModel
-            {
-                TextureSelector = (PrefabManagerModel)TextureSelector.ToModel(),
-                MapSpace = (GenericValueModel<TextureSpace>)MapSpace.ToModel(),
-                MapRead = (GenericValueModel<Read>)MapRead.ToModel(),
-                Mode = (GenericValueModel<DisplaceMode>)Mode.ToModel(),
-                Neutral = (ModulatableValueModel<float>)Neutral.ToModel(),
-                Amount = (ModulatableValueModel<float>)Amount.ToModel(),
-                Angle = (ModulatableValueModel<float>)Angle.ToModel(),
-                Step = (ModulatableValueModel<float>)Step.ToModel(),
-                Chromatic = (ModulatableValueModel<float>)Chromatic.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (DisplaceModel)model;
-            MapSpace.FromModel(m.MapSpace);
-            MapRead.FromModel(m.MapRead);
-            Mode.FromModel(m.Mode);
-            Neutral.FromModel(m.Neutral);
-            Amount.FromModel(m.Amount);
-            Angle.FromModel(m.Angle);
-            Step.FromModel(m.Step);
-            Chromatic.FromModel(m.Chromatic);
-        }
     }
 }

@@ -49,33 +49,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool matteIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new KeyingModel
-            {
-                KeyColor = (GenericValueModel<string>)KeyColor.ToModel(),
-                LumaWeight = (ModulatableValueModel<float>)LumaWeight.ToModel(),
-                Low = (ModulatableValueModel<float>)Low.ToModel(),
-                High = (ModulatableValueModel<float>)High.ToModel(),
-                Softness = (ModulatableValueModel<float>)Softness.ToModel(),
-                Invert = (ModulatableValueModel<float>)Invert.ToModel(),
-                Despill = (ModulatableValueModel<float>)Despill.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (KeyingModel)model;
-            KeyColor.FromModel(m.KeyColor);
-            LumaWeight.FromModel(m.LumaWeight);
-            Low.FromModel(m.Low);
-            High.FromModel(m.High);
-            Softness.FromModel(m.Softness);
-            Invert.FromModel(m.Invert);
-            Despill.FromModel(m.Despill);
-        }
     }
 }

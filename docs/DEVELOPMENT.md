@@ -126,8 +126,8 @@ A preset is a set of settings of one filter. The user picks it in the preset lis
 of the card. A pick and a reset change the live filter in place: the engine keeps
 the filter, so the output does not blink.
 
-A filter loads a model in two ways. `TextureFilterBase` holds both. A filter
-loads only its own values, in `LoadValues`.
+A filter loads a model in two ways. `TextureFilterBase` holds both, and `ModelMapper`
+finds the values.
 
 - `FromModel` loads every part of a new instance: the ID, the name, the
   modulators, the values and the textures.

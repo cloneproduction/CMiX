@@ -38,29 +38,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Time => Bindables[2];
         public ModulatableValue<float> Seed => Bindables[3];
         public ModulatableValue<float> GreyScale => Bindables[4];
-
-        public override IControlModel ToModel()
-        {
-            var model = new GrainModel
-            {
-                Amount = (ModulatableValueModel<float>)Amount.ToModel(),
-                Size = (ModulatableValueModel<float>)Size.ToModel(),
-                Time = (ModulatableValueModel<float>)Time.ToModel(),
-                Seed = (ModulatableValueModel<float>)Seed.ToModel(),
-                GreyScale = (ModulatableValueModel<float>)GreyScale.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (GrainModel)model;
-            Amount.FromModel(m.Amount);
-            Size.FromModel(m.Size);
-            Time.FromModel(m.Time);
-            Seed.FromModel(m.Seed);
-            GreyScale.FromModel(m.GreyScale);
-        }
     }
 }

@@ -51,35 +51,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool luminanceIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new ToneMappingDragoModel
-            {
-                Exposure = (ModulatableValueModel<float>)Exposure.ToModel(),
-                KeyValue = (ModulatableValueModel<float>)KeyValue.ToModel(),
-                AverageLuminance = (ModulatableValueModel<float>)AverageLuminance.ToModel(),
-                WhiteLevel = (ModulatableValueModel<float>)WhiteLevel.ToModel(),
-                Bias = (ModulatableValueModel<float>)Bias.ToModel(),
-                Saturation = (ModulatableValueModel<float>)Saturation.ToModel(),
-                MaxValue = (ModulatableValueModel<float>)MaxValue.ToModel(),
-                Amount = (ModulatableValueModel<float>)Amount.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (ToneMappingDragoModel)model;
-            Exposure.FromModel(m.Exposure);
-            KeyValue.FromModel(m.KeyValue);
-            AverageLuminance.FromModel(m.AverageLuminance);
-            WhiteLevel.FromModel(m.WhiteLevel);
-            Bias.FromModel(m.Bias);
-            Saturation.FromModel(m.Saturation);
-            MaxValue.FromModel(m.MaxValue);
-            Amount.FromModel(m.Amount);
-        }
     }
 }

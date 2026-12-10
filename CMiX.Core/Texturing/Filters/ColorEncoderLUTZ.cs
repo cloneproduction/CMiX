@@ -34,22 +34,5 @@ namespace CMiX.Core.Texturing.Filters
         public override IEnumerable<PrefabManager> TextureSelectors => new[] { LutSelector };
 
         public ModulatableValue<float> Size => Bindables[0];
-
-        public override IControlModel ToModel()
-        {
-            var model = new ColorEncoderLUTZModel
-            {
-                LutSelector = (PrefabManagerModel)LutSelector.ToModel(),
-                Size = (ModulatableValueModel<float>)Size.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (ColorEncoderLUTZModel)model;
-            Size.FromModel(m.Size);
-        }
     }
 }

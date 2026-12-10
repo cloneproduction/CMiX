@@ -49,31 +49,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool fineIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new KuwaharaModel
-            {
-                Radius = (ModulatableValueModel<float>)Radius.ToModel(),
-                Sectors = (ModulatableValueModel<int>)Sectors.ToModel(),
-                Weight = (GenericValueModel<KuwaharaWeight>)Weight.ToModel(),
-                Sharpness = (ModulatableValueModel<float>)Sharpness.ToModel(),
-                Samples = (ModulatableValueModel<int>)Samples.ToModel(),
-                Mip = (ModulatableValueModel<float>)Mip.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (KuwaharaModel)model;
-            Radius.FromModel(m.Radius);
-            Sectors.FromModel(m.Sectors);
-            Weight.FromModel(m.Weight);
-            Sharpness.FromModel(m.Sharpness);
-            Samples.FromModel(m.Samples);
-            Mip.FromModel(m.Mip);
-        }
     }
 }

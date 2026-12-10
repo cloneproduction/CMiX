@@ -24,24 +24,5 @@ namespace CMiX.Core.Texturing.Sources
 
         public Integer2 Resolution { get; set; }
         public AssetSelector AssetSelector { get; set; }
-
-        public override IControlModel ToModel()
-        {
-            var model = new ImageModel
-            {
-                Resolution = (Integer2Model)Resolution.ToModel(),
-                AssetSelector = (AssetSelectorModel)AssetSelector.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            var m = (ImageModel)model;
-            LoadBaseModel(m);
-            Resolution.FromModel(m.Resolution);
-            AssetSelector.FromModel(m.AssetSelector);
-        }
     }
 }

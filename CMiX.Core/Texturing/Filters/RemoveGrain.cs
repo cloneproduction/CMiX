@@ -38,29 +38,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Falloff => Bindables[2];
         public ModulatableValue<float> SharpEdges => Bindables[3];
         public ModulatableValue<float> Balance => Bindables[4];
-
-        public override IControlModel ToModel()
-        {
-            var model = new RemoveGrainModel
-            {
-                Mip = (ModulatableValueModel<float>)Mip.ToModel(),
-                EdgeMip = (ModulatableValueModel<float>)EdgeMip.ToModel(),
-                Falloff = (ModulatableValueModel<float>)Falloff.ToModel(),
-                SharpEdges = (ModulatableValueModel<float>)SharpEdges.ToModel(),
-                Balance = (ModulatableValueModel<float>)Balance.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (RemoveGrainModel)model;
-            Mip.FromModel(m.Mip);
-            EdgeMip.FromModel(m.EdgeMip);
-            Falloff.FromModel(m.Falloff);
-            SharpEdges.FromModel(m.SharpEdges);
-            Balance.FromModel(m.Balance);
-        }
     }
 }

@@ -44,30 +44,23 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Softness => Bindables[4];
         public ModulatableVector2 Offset { get; }
 
-        public override IControlModel ToModel()
+        public override IControlModel ToModel() => (DitherModel)base.ToModel() with
         {
-            var model = new DitherModel
-            {
-                Levels = (ModulatableValueModel<float>)Levels.ToModel(),
-                Bias = (ModulatableValueModel<float>)Bias.ToModel(),
-                Dither = (ModulatableValueModel<float>)DitherAmount.ToModel(),
-                DitherNoise = (ModulatableValueModel<float>)DitherNoise.ToModel(),
-                Offset = (ModulatableVector2Model)Offset.ToModel(),
-                Softness = (ModulatableValueModel<float>)Softness.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
+            Dither = (ModulatableValueModel<float>)DitherAmount.ToModel()
+        };
+
+        public override void FromModel(IControlModel model)
+        {
+            base.FromModel(model);
+            LoadDither(model);
         }
 
-        protected override void LoadValues(ITextureFilterModel model)
+        public override void ApplyFrom(IControlModel model)
         {
-            var m = (DitherModel)model;
-            Levels.FromModel(m.Levels);
-            Bias.FromModel(m.Bias);
-            DitherAmount.FromModel(m.Dither);
-            DitherNoise.FromModel(m.DitherNoise);
-            Offset.FromModel(m.Offset);
-            Softness.FromModel(m.Softness);
+            base.ApplyFrom(model);
+            LoadDither(model);
         }
+
+        private void LoadDither(IControlModel model) => DitherAmount.FromModel(((DitherModel)model).Dither);
     }
 }

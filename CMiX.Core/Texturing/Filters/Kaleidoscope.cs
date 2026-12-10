@@ -93,46 +93,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool mapIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new KaleidoscopeModel
-            {
-                MapSelector = (PrefabManagerModel)MapSelector.ToModel(),
-                MapSpace = (GenericValueModel<TextureSpace>)MapSpace.ToModel(),
-                MapFactors = (ModulatableVector4Model)MapFactors.ToModel(),
-                Center = (ModulatableVector2Model)Center.ToModel(),
-                Amount = (ModulatableValueModel<float>)Amount.ToModel(),
-                Count = (ModulatableValueModel<float>)Count.ToModel(),
-                Rotation = (ModulatableValueModel<float>)Rotation.ToModel(),
-                Zoom = (ModulatableValueModel<float>)Zoom.ToModel(),
-                Iterations = (ModulatableValueModel<float>)Iterations.ToModel(),
-                IterationZoom = (ModulatableValueModel<float>)IterationZoom.ToModel(),
-                FoldRadius = (ModulatableValueModel<float>)FoldRadius.ToModel(),
-                CellRotation = (ModulatableValueModel<float>)CellRotation.ToModel(),
-                CellOffset = (ModulatableVector2Model)CellOffset.ToModel(),
-                CellScale = (ModulatableVector2Model)CellScale.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (KaleidoscopeModel)model;
-            MapSpace.FromModel(m.MapSpace);
-            MapFactors.FromModel(m.MapFactors);
-            Center.FromModel(m.Center);
-            Amount.FromModel(m.Amount);
-            Count.FromModel(m.Count);
-            Rotation.FromModel(m.Rotation);
-            Zoom.FromModel(m.Zoom);
-            Iterations.FromModel(m.Iterations);
-            IterationZoom.FromModel(m.IterationZoom);
-            FoldRadius.FromModel(m.FoldRadius);
-            CellRotation.FromModel(m.CellRotation);
-            CellOffset.FromModel(m.CellOffset);
-            CellScale.FromModel(m.CellScale);
-        }
     }
 }

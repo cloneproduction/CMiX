@@ -62,39 +62,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool bumpIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new MetallicaModel
-            {
-                Amount = (ModulatableValueModel<float>)Amount.ToModel(),
-                ColorA = (GenericValueModel<string>)ColorA.ToModel(),
-                ColorB = (GenericValueModel<string>)ColorB.ToModel(),
-                Angle = (ModulatableVector2Model)Angle.ToModel(),
-                BumpAmount = (ModulatableVector2Model)BumpAmount.ToModel(),
-                BumpGamma = (ModulatableVector2Model)BumpGamma.ToModel(),
-                Brightness = (ModulatableVector2Model)Brightness.ToModel(),
-                Emboss = (ModulatableValueModel<float>)Emboss.ToModel(),
-                Shape = (ModulatableValueModel<float>)Shape.ToModel(),
-                Mip = (ModulatableValueModel<float>)Mip.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (MetallicaModel)model;
-            Amount.FromModel(m.Amount);
-            ColorA.FromModel(m.ColorA);
-            ColorB.FromModel(m.ColorB);
-            Angle.FromModel(m.Angle);
-            BumpAmount.FromModel(m.BumpAmount);
-            BumpGamma.FromModel(m.BumpGamma);
-            Brightness.FromModel(m.Brightness);
-            Emboss.FromModel(m.Emboss);
-            Shape.FromModel(m.Shape);
-            Mip.FromModel(m.Mip);
-        }
     }
 }

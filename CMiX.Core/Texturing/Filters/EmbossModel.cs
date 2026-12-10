@@ -21,7 +21,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValueModel<float> Radius { get; set; } = ModulatableValueModel<float>.Of(2.065f);
         public ModulatableValueModel<float> Mip { get; set; } = ModulatableValueModel<float>.Of(2.09f);
         public ModulatableValueModel<float> Sharpness { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-
-        public override IEnumerable<PrefabManagerModel> TextureSelectors() => new[] { HeightMapSelector };
     }
 }

@@ -41,29 +41,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> CenterWidth => Bindables[2];
         public GenericValue<bool> Invert { get; set; }
         public GenericValue<PulseChannel> Channel { get; set; }
-
-        public override IControlModel ToModel()
-        {
-            var model = new PulseModel
-            {
-                Center = (ModulatableValueModel<float>)Center.ToModel(),
-                SlopeWidth = (ModulatableValueModel<float>)SlopeWidth.ToModel(),
-                CenterWidth = (ModulatableValueModel<float>)CenterWidth.ToModel(),
-                Invert = (GenericValueModel<bool>)Invert.ToModel(),
-                Channel = (GenericValueModel<PulseChannel>)Channel.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (PulseModel)model;
-            Center.FromModel(m.Center);
-            SlopeWidth.FromModel(m.SlopeWidth);
-            CenterWidth.FromModel(m.CenterWidth);
-            Invert.FromModel(m.Invert);
-            Channel.FromModel(m.Channel);
-        }
     }
 }

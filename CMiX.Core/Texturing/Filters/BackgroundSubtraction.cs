@@ -44,28 +44,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Threshold => Bindables[0];
         public ModulatableValue<float> Softness => Bindables[1];
         public ModulatableValue<float> Invert => Bindables[2];
-
-        public override IControlModel ToModel()
-        {
-            var model = new BackgroundSubtractionModel
-            {
-                BackgroundSelector = (PrefabManagerModel)BackgroundSelector.ToModel(),
-                BackgroundSpace = (GenericValueModel<TextureSpace>)BackgroundSpace.ToModel(),
-                Threshold = (ModulatableValueModel<float>)Threshold.ToModel(),
-                Softness = (ModulatableValueModel<float>)Softness.ToModel(),
-                Invert = (ModulatableValueModel<float>)Invert.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (BackgroundSubtractionModel)model;
-            BackgroundSpace.FromModel(m.BackgroundSpace);
-            Threshold.FromModel(m.Threshold);
-            Softness.FromModel(m.Softness);
-            Invert.FromModel(m.Invert);
-        }
     }
 }

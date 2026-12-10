@@ -73,41 +73,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool replaceIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new SiftHSVModel
-            {
-                MatchTextureSelector = (PrefabManagerModel)MatchTextureSelector.ToModel(),
-                OtherTextureSelector = (PrefabManagerModel)OtherTextureSelector.ToModel(),
-                KeyColor = (GenericValueModel<string>)KeyColor.ToModel(),
-                HueRange = (ModulatableValueModel<float>)HueRange.ToModel(),
-                SaturationRange = (ModulatableValueModel<float>)SaturationRange.ToModel(),
-                ValueRange = (ModulatableValueModel<float>)ValueRange.ToModel(),
-                MatchColor = (GenericValueModel<string>)MatchColor.ToModel(),
-                OtherColor = (GenericValueModel<string>)OtherColor.ToModel(),
-                MatchSpace = (GenericValueModel<TextureSpace>)MatchSpace.ToModel(),
-                OtherSpace = (GenericValueModel<TextureSpace>)OtherSpace.ToModel(),
-                MatchAmount = (ModulatableValueModel<float>)MatchAmount.ToModel(),
-                OtherAmount = (ModulatableValueModel<float>)OtherAmount.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (SiftHSVModel)model;
-            KeyColor.FromModel(m.KeyColor);
-            HueRange.FromModel(m.HueRange);
-            SaturationRange.FromModel(m.SaturationRange);
-            ValueRange.FromModel(m.ValueRange);
-            MatchColor.FromModel(m.MatchColor);
-            OtherColor.FromModel(m.OtherColor);
-            MatchSpace.FromModel(m.MatchSpace);
-            OtherSpace.FromModel(m.OtherSpace);
-            MatchAmount.FromModel(m.MatchAmount);
-            OtherAmount.FromModel(m.OtherAmount);
-        }
     }
 }

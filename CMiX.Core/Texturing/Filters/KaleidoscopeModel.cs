@@ -26,7 +26,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValueModel<float> CellRotation { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public ModulatableVector2Model CellOffset { get; set; } = ModulatableVector2Model.Of(-1.778f, 1.0f);
         public ModulatableVector2Model CellScale { get; set; } = ModulatableVector2Model.Of(1.0f, 1.0f);
-
-        public override IEnumerable<PrefabManagerModel> TextureSelectors() => new[] { MapSelector };
     }
 }

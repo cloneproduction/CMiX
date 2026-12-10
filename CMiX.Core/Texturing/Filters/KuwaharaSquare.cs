@@ -34,25 +34,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Radius => Bindables[0];
         public ModulatableValue<int> Samples { get; set; }
         public ModulatableValue<float> Mip => Bindables[1];
-
-        public override IControlModel ToModel()
-        {
-            var model = new KuwaharaSquareModel
-            {
-                Radius = (ModulatableValueModel<float>)Radius.ToModel(),
-                Samples = (ModulatableValueModel<int>)Samples.ToModel(),
-                Mip = (ModulatableValueModel<float>)Mip.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (KuwaharaSquareModel)model;
-            Radius.FromModel(m.Radius);
-            Samples.FromModel(m.Samples);
-            Mip.FromModel(m.Mip);
-        }
     }
 }

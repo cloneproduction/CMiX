@@ -36,27 +36,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Neutral => Bindables[1];
         public GenericValue<Read> DepthRead { get; set; }
         public ModulatableValue<float> Mip => Bindables[2];
-
-        public override IControlModel ToModel()
-        {
-            var model = new AnaglyphModel
-            {
-                Shift = (ModulatableValueModel<float>)Shift.ToModel(),
-                Neutral = (ModulatableValueModel<float>)Neutral.ToModel(),
-                DepthRead = (GenericValueModel<Read>)DepthRead.ToModel(),
-                Mip = (ModulatableValueModel<float>)Mip.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (AnaglyphModel)model;
-            Shift.FromModel(m.Shift);
-            Neutral.FromModel(m.Neutral);
-            DepthRead.FromModel(m.DepthRead);
-            Mip.FromModel(m.Mip);
-        }
     }
 }

@@ -52,35 +52,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool luminanceIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new ToneMappingModel
-            {
-                Curve = (GenericValueModel<ToneMappingCurve>)Curve.ToModel(),
-                Exposure = (ModulatableValueModel<float>)Exposure.ToModel(),
-                KeyValue = (ModulatableValueModel<float>)KeyValue.ToModel(),
-                AverageLuminance = (ModulatableValueModel<float>)AverageLuminance.ToModel(),
-                WhiteLevel = (ModulatableValueModel<float>)WhiteLevel.ToModel(),
-                Saturation = (ModulatableValueModel<float>)Saturation.ToModel(),
-                MaxValue = (ModulatableValueModel<float>)MaxValue.ToModel(),
-                Amount = (ModulatableValueModel<float>)Amount.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (ToneMappingModel)model;
-            Curve.FromModel(m.Curve);
-            Exposure.FromModel(m.Exposure);
-            KeyValue.FromModel(m.KeyValue);
-            AverageLuminance.FromModel(m.AverageLuminance);
-            WhiteLevel.FromModel(m.WhiteLevel);
-            Saturation.FromModel(m.Saturation);
-            MaxValue.FromModel(m.MaxValue);
-            Amount.FromModel(m.Amount);
-        }
     }
 }

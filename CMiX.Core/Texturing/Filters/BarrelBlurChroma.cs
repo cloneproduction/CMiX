@@ -31,23 +31,5 @@ namespace CMiX.Core.Texturing.Filters
 
         public ModulatableValue<float> Distort => Bindables[0];
         public ModulatableValue<int> Samples { get; set; }
-
-        public override IControlModel ToModel()
-        {
-            var model = new BarrelBlurChromaModel
-            {
-                Distort = (ModulatableValueModel<float>)Distort.ToModel(),
-                Samples = (ModulatableValueModel<int>)Samples.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (BarrelBlurChromaModel)model;
-            Distort.FromModel(m.Distort);
-            Samples.FromModel(m.Samples);
-        }
     }
 }

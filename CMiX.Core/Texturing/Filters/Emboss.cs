@@ -62,36 +62,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool heightIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new EmbossModel
-            {
-                HeightMapSelector = (PrefabManagerModel)HeightMapSelector.ToModel(),
-                HeightSpace = (GenericValueModel<TextureSpace>)HeightSpace.ToModel(),
-                HeightRead = (GenericValueModel<Read>)HeightRead.ToModel(),
-                Amount = (ModulatableValueModel<float>)Amount.ToModel(),
-                Colored = (ModulatableValueModel<float>)Colored.ToModel(),
-                Direction = (ModulatableVector3Model)Direction.ToModel(),
-                Radius = (ModulatableValueModel<float>)Radius.ToModel(),
-                Mip = (ModulatableValueModel<float>)Mip.ToModel(),
-                Sharpness = (ModulatableValueModel<float>)Sharpness.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (EmbossModel)model;
-            HeightSpace.FromModel(m.HeightSpace);
-            HeightRead.FromModel(m.HeightRead);
-            Amount.FromModel(m.Amount);
-            Colored.FromModel(m.Colored);
-            Direction.FromModel(m.Direction);
-            Radius.FromModel(m.Radius);
-            Mip.FromModel(m.Mip);
-            Sharpness.FromModel(m.Sharpness);
-        }
     }
 }

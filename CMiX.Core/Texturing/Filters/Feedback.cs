@@ -26,18 +26,5 @@ namespace CMiX.Core.Texturing.Filters
         }
 
         public ModulatableValue<float> Factor => Bindables[0];
-
-        public override IControlModel ToModel()
-        {
-            var model = new FeedbackModel { Factor = (ModulatableValueModel<float>)Factor.ToModel() };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (FeedbackModel)model;
-            Factor.FromModel(m.Factor);
-        }
     }
 }

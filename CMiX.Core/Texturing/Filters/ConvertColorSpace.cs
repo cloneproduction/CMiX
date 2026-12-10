@@ -34,25 +34,5 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValue<ConvertColorSpaceMode> Mode { get; set; }
         public GenericValue<TransferCurve> Curve { get; set; }
         public ModulatableValue<float> Gamma => Bindables[0];
-
-        public override IControlModel ToModel()
-        {
-            var model = new ConvertColorSpaceModel
-            {
-                Mode = (GenericValueModel<ConvertColorSpaceMode>)Mode.ToModel(),
-                Curve = (GenericValueModel<TransferCurve>)Curve.ToModel(),
-                Gamma = (ModulatableValueModel<float>)Gamma.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (ConvertColorSpaceModel)model;
-            Mode.FromModel(m.Mode);
-            Curve.FromModel(m.Curve);
-            Gamma.FromModel(m.Gamma);
-        }
     }
 }

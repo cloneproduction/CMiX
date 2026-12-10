@@ -57,37 +57,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool fogIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new TunnelsModel
-            {
-                Kind = (GenericValueModel<TunnelKind>)Kind.ToModel(),
-                Center = (ModulatableVector2Model)Center.ToModel(),
-                Amount = (ModulatableValueModel<float>)Amount.ToModel(),
-                Angle = (ModulatableValueModel<float>)Angle.ToModel(),
-                Distance = (ModulatableValueModel<float>)Distance.ToModel(),
-                Phase = (ModulatableValueModel<float>)Phase.ToModel(),
-                Offset = (ModulatableValueModel<float>)Offset.ToModel(),
-                FogDistance = (ModulatableValueModel<float>)FogDistance.ToModel(),
-                FogColor = (GenericValueModel<string>)FogColor.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (TunnelsModel)model;
-            Kind.FromModel(m.Kind);
-            Center.FromModel(m.Center);
-            Amount.FromModel(m.Amount);
-            Angle.FromModel(m.Angle);
-            Distance.FromModel(m.Distance);
-            Phase.FromModel(m.Phase);
-            Offset.FromModel(m.Offset);
-            FogDistance.FromModel(m.FogDistance);
-            FogColor.FromModel(m.FogColor);
-        }
     }
 }

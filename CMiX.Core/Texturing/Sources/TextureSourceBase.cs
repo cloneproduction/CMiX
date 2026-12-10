@@ -9,7 +9,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Sources
 {
-    public abstract partial class TextureSourceBase : ObservableObject, ITextureModifiable, IModulatable, IHasCompositionID, IDisposable
+    public abstract partial class TextureSourceBase : ControlBase, ITextureModifiable, IModulatable, IHasCompositionID, IDisposable
     {
         protected TextureSourceBase(PrefabService prefabService,
                                     PrefabManager textureModifierManager,
@@ -22,7 +22,6 @@ namespace CMiX.Core.Texturing.Sources
             UseCompositionResolution = useCompositionResolution;
         }
 
-        public Guid ID { get; set; } = Guid.NewGuid();
         public PrefabService PrefabService { get; set; }
         public PrefabManager TextureModifierManager { get; set; }
         public ModulatorHost Modulators { get; }
@@ -49,26 +48,5 @@ namespace CMiX.Core.Texturing.Sources
             TextureModifierManager.Dispose();
             Modulators.Dispose();
         }
-
-        protected void PopulateBaseModel(ITextureSourceModel model)
-        {
-            model.ID = ID;
-            model.PrefabService = (PrefabServiceModel)PrefabService.ToModel();
-            model.TextureModifierManager = (PrefabManagerModel)TextureModifierManager.ToModel();
-            model.ModulatorManager = (PrefabManagerModel)ModulatorManager.ToModel();
-            model.UseCompositionResolution = (GenericValueModel<bool>)UseCompositionResolution.ToModel();
-        }
-
-        protected void LoadBaseModel(ITextureSourceModel model)
-        {
-            ID = model.ID;
-            PrefabService.FromModel(model.PrefabService);
-            TextureModifierManager.LoadFrom(model.TextureModifierManager);
-            Modulators.Load(model.ModulatorManager);
-            UseCompositionResolution.FromModel(model.UseCompositionResolution);
-        }
-
-        public abstract IControlModel ToModel();
-        public abstract void FromModel(IControlModel model);
     }
 }

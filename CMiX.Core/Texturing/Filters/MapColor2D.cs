@@ -46,28 +46,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableVector2 Start { get; }
         public ModulatableVector2 End { get; }
         public ModulatableValue<float> Soften => Bindables[0];
-
-        public override IControlModel ToModel()
-        {
-            var model = new MapColor2DModel
-            {
-                MapTextureSelector = (PrefabManagerModel)MapTextureSelector.ToModel(),
-                Mode = (GenericValueModel<MapColor2DMode>)Mode.ToModel(),
-                Start = (ModulatableVector2Model)Start.ToModel(),
-                End = (ModulatableVector2Model)End.ToModel(),
-                Soften = (ModulatableValueModel<float>)Soften.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (MapColor2DModel)model;
-            Mode.FromModel(m.Mode);
-            Start.FromModel(m.Start);
-            End.FromModel(m.End);
-            Soften.FromModel(m.Soften);
-        }
     }
 }

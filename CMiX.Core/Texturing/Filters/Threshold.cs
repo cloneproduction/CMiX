@@ -56,37 +56,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool rampIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new ThresholdModel
-            {
-                Read = (GenericValueModel<Read>)Read.ToModel(),
-                Low = (ModulatableValueModel<float>)Low.ToModel(),
-                High = (ModulatableValueModel<float>)High.ToModel(),
-                Softness = (ModulatableValueModel<float>)Softness.ToModel(),
-                Blur = (ModulatableValueModel<float>)Blur.ToModel(),
-                Invert = (ModulatableValueModel<float>)Invert.ToModel(),
-                Ramp = (GenericValueModel<Ramp>)Ramp.ToModel(),
-                Cycles = (ModulatableValueModel<float>)Cycles.ToModel(),
-                Phase = (ModulatableValueModel<float>)Phase.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (ThresholdModel)model;
-            Read.FromModel(m.Read);
-            Low.FromModel(m.Low);
-            High.FromModel(m.High);
-            Softness.FromModel(m.Softness);
-            Blur.FromModel(m.Blur);
-            Invert.FromModel(m.Invert);
-            Ramp.FromModel(m.Ramp);
-            Cycles.FromModel(m.Cycles);
-            Phase.FromModel(m.Phase);
-        }
     }
 }

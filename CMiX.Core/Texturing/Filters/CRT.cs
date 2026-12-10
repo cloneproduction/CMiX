@@ -46,31 +46,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool maskIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new CRTModel
-            {
-                Size = (ModulatableValueModel<float>)Size.ToModel(),
-                PixelSharpness = (ModulatableValueModel<float>)PixelSharpness.ToModel(),
-                LineSharpness = (ModulatableValueModel<float>)LineSharpness.ToModel(),
-                MaskDark = (ModulatableValueModel<float>)MaskDark.ToModel(),
-                MaskLight = (ModulatableValueModel<float>)MaskLight.ToModel(),
-                Warp = (ModulatableVector2Model)Warp.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (CRTModel)model;
-            Size.FromModel(m.Size);
-            PixelSharpness.FromModel(m.PixelSharpness);
-            LineSharpness.FromModel(m.LineSharpness);
-            MaskDark.FromModel(m.MaskDark);
-            MaskLight.FromModel(m.MaskLight);
-            Warp.FromModel(m.Warp);
-        }
     }
 }

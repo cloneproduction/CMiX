@@ -41,32 +41,5 @@ namespace CMiX.Core.Texturing.Sources
         public ModulatableValue<float> Contrast { get; set; }
         public GenericValue<string> BackgroundColor { get; set; }
         public GenericValue<string> BubbleColor { get; set; }
-
-        public override IControlModel ToModel()
-        {
-            var model = new BubbleNoiseModel
-            {
-                Resolution = (Integer2Model)Resolution.ToModel(),
-                Time = (ModulatableValueModel<float>)Time.ToModel(),
-                Frequency = (ModulatableValueModel<float>)Frequency.ToModel(),
-                Contrast = (ModulatableValueModel<float>)Contrast.ToModel(),
-                BackgroundColor = (GenericValueModel<string>)BackgroundColor.ToModel(),
-                BubbleColor = (GenericValueModel<string>)BubbleColor.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            var m = (BubbleNoiseModel)model;
-            LoadBaseModel(m);
-            Resolution.FromModel(m.Resolution);
-            Time.FromModel(m.Time);
-            Frequency.FromModel(m.Frequency);
-            Contrast.FromModel(m.Contrast);
-            BackgroundColor.FromModel(m.BackgroundColor);
-            BubbleColor.FromModel(m.BubbleColor);
-        }
     }
 }

@@ -53,29 +53,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool transform3IsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new TransformColorChannelModel
-            {
-                Space = (GenericValueModel<ColorSpace>)Space.ToModel(),
-                Transform0 = (Transform2DModel)Transform0.ToModel(),
-                Transform1 = (Transform2DModel)Transform1.ToModel(),
-                Transform2 = (Transform2DModel)Transform2.ToModel(),
-                Transform3 = (Transform2DModel)Transform3.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (TransformColorChannelModel)model;
-            Space.FromModel(m.Space);
-            Transform0.FromModel(m.Transform0);
-            Transform1.FromModel(m.Transform1);
-            Transform2.FromModel(m.Transform2);
-            Transform3.FromModel(m.Transform3);
-        }
     }
 }

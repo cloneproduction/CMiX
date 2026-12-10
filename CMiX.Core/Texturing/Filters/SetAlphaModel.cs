@@ -19,7 +19,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValueModel<float> Opacity { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public GenericValueModel<AlphaBlend> AlphaBlend { get; set; } = new(Shaders.AlphaBlend.Normal);
         public ModulatableValueModel<float> Premultiply { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-
-        public override IEnumerable<PrefabManagerModel> TextureSelectors() => new[] { TextureSelector };
     }
 }

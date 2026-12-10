@@ -39,32 +39,5 @@ namespace CMiX.Core.Texturing.Sources
         public GenericValue<string> ColorA { get; set; }
         public GenericValue<string> ColorB { get; set; }
         public GenericValue<string> ColorC { get; set; }
-
-        public override IControlModel ToModel()
-        {
-            var model = new LiquishModel
-            {
-                Resolution = (Integer2Model)Resolution.ToModel(),
-                Time = (ModulatableValueModel<float>)Time.ToModel(),
-                Scale = (ModulatableVector2Model)Scale.ToModel(),
-                ColorA = (GenericValueModel<string>)ColorA.ToModel(),
-                ColorB = (GenericValueModel<string>)ColorB.ToModel(),
-                ColorC = (GenericValueModel<string>)ColorC.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            var m = (LiquishModel)model;
-            LoadBaseModel(m);
-            Resolution.FromModel(m.Resolution);
-            Time.FromModel(m.Time);
-            Scale.FromModel(m.Scale);
-            ColorA.FromModel(m.ColorA);
-            ColorB.FromModel(m.ColorB);
-            ColorC.FromModel(m.ColorC);
-        }
     }
 }

@@ -75,41 +75,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool noiseIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new WaveModel
-            {
-                Amplitude = (ModulatableVector2Model)Amplitude.ToModel(),
-                Frequency = (ModulatableVector2Model)Frequency.ToModel(),
-                Phase = (ModulatableVector2Model)Phase.ToModel(),
-                Angle = (ModulatableValueModel<float>)Angle.ToModel(),
-                Direction = (ModulatableValueModel<float>)Direction.ToModel(),
-                Sharpness = (ModulatableValueModel<float>)Sharpness.ToModel(),
-                Skew = (ModulatableValueModel<float>)Skew.ToModel(),
-                Octaves = (ModulatableValueModel<int>)Octaves.ToModel(),
-                OctaveScale = (ModulatableValueModel<float>)OctaveScale.ToModel(),
-                Noise = (ModulatableValueModel<float>)Noise.ToModel(),
-                NoiseScale = (ModulatableValueModel<float>)NoiseScale.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (WaveModel)model;
-            Amplitude.FromModel(m.Amplitude);
-            Frequency.FromModel(m.Frequency);
-            Phase.FromModel(m.Phase);
-            Angle.FromModel(m.Angle);
-            Direction.FromModel(m.Direction);
-            Sharpness.FromModel(m.Sharpness);
-            Skew.FromModel(m.Skew);
-            Octaves.FromModel(m.Octaves);
-            OctaveScale.FromModel(m.OctaveScale);
-            Noise.FromModel(m.Noise);
-            NoiseScale.FromModel(m.NoiseScale);
-        }
     }
 }

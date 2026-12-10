@@ -39,29 +39,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableVector2 Light { get; }
         public ModulatableValue<float> MaskBorder => Bindables[2];
         public ModulatableValue<float> HueJitter => Bindables[3];
-
-        public override IControlModel ToModel()
-        {
-            var model = new LegoModel
-            {
-                Size = (ModulatableValueModel<float>)Size.ToModel(),
-                Levels = (ModulatableValueModel<float>)Levels.ToModel(),
-                Light = (ModulatableVector2Model)Light.ToModel(),
-                MaskBorder = (ModulatableValueModel<float>)MaskBorder.ToModel(),
-                HueJitter = (ModulatableValueModel<float>)HueJitter.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (LegoModel)model;
-            Size.FromModel(m.Size);
-            Levels.FromModel(m.Levels);
-            Light.FromModel(m.Light);
-            MaskBorder.FromModel(m.MaskBorder);
-            HueJitter.FromModel(m.HueJitter);
-        }
     }
 }

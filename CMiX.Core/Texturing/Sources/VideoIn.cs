@@ -26,24 +26,5 @@ namespace CMiX.Core.Texturing.Sources
         public GenericValue<int> SizeX { get; set; }
         public GenericValue<int> SizeY { get; set; }
         public Integer2 Resolution { get; set; }
-
-        public override IControlModel ToModel()
-        {
-            var model = new VideoInModel
-            {
-                SizeX = (GenericValueModel<int>)SizeX.ToModel(),
-                SizeY = (GenericValueModel<int>)SizeY.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            var m = (VideoInModel)model;
-            LoadBaseModel(m);
-            SizeX.FromModel(m.SizeX);
-            SizeY.FromModel(m.SizeY);
-        }
     }
 }

@@ -60,39 +60,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool fineIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new BlurNoiseModel
-            {
-                Amount = (ModulatableValueModel<float>)Amount.ToModel(),
-                Length = (ModulatableValueModel<float>)Length.ToModel(),
-                Samples = (ModulatableValueModel<int>)Samples.ToModel(),
-                Size = (ModulatableValueModel<float>)Size.ToModel(),
-                Time = (ModulatableValueModel<float>)Time.ToModel(),
-                TintA = (GenericValueModel<string>)TintA.ToModel(),
-                TintB = (GenericValueModel<string>)TintB.ToModel(),
-                Emboss = (ModulatableValueModel<float>)Emboss.ToModel(),
-                Vignette = (ModulatableValueModel<float>)Vignette.ToModel(),
-                Gain = (ModulatableValueModel<float>)Gain.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (BlurNoiseModel)model;
-            Amount.FromModel(m.Amount);
-            Length.FromModel(m.Length);
-            Samples.FromModel(m.Samples);
-            Size.FromModel(m.Size);
-            Time.FromModel(m.Time);
-            TintA.FromModel(m.TintA);
-            TintB.FromModel(m.TintB);
-            Emboss.FromModel(m.Emboss);
-            Vignette.FromModel(m.Vignette);
-            Gain.FromModel(m.Gain);
-        }
     }
 }

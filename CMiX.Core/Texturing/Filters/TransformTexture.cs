@@ -43,27 +43,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableVector2 Scale { get; }
         public ModulatableValue<float> Rotation => Bindables[0];
         public ModulatableValue<float> Uniform => Bindables[1];
-
-        public override IControlModel ToModel()
-        {
-            var model = new TransformTextureModel
-            {
-                Rotation = (ModulatableValueModel<float>)Rotation.ToModel(),
-                Uniform = (ModulatableValueModel<float>)Uniform.ToModel(),
-                Location = (ModulatableVector2Model)Location.ToModel(),
-                Scale = (ModulatableVector2Model)Scale.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (TransformTextureModel)model;
-            Rotation.FromModel(m.Rotation);
-            Uniform.FromModel(m.Uniform);
-            Location.FromModel(m.Location);
-            Scale.FromModel(m.Scale);
-        }
     }
 }

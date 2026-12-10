@@ -54,35 +54,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool blurIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new ShadowModel
-            {
-                Opacity = (ModulatableValueModel<float>)Opacity.ToModel(),
-                Color = (GenericValueModel<string>)Color.ToModel(),
-                Offset = (ModulatableValueModel<float>)Offset.ToModel(),
-                Angle = (ModulatableValueModel<float>)Angle.ToModel(),
-                Radius = (ModulatableValueModel<float>)Radius.ToModel(),
-                Samples = (ModulatableValueModel<int>)Samples.ToModel(),
-                Mip = (ModulatableValueModel<float>)Mip.ToModel(),
-                Extension = (ModulatableValueModel<float>)Extension.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (ShadowModel)model;
-            Opacity.FromModel(m.Opacity);
-            Color.FromModel(m.Color);
-            Offset.FromModel(m.Offset);
-            Angle.FromModel(m.Angle);
-            Radius.FromModel(m.Radius);
-            Samples.FromModel(m.Samples);
-            Mip.FromModel(m.Mip);
-            Extension.FromModel(m.Extension);
-        }
     }
 }

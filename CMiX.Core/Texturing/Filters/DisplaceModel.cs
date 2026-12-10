@@ -21,7 +21,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValueModel<float> Angle { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public ModulatableValueModel<float> Step { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public ModulatableValueModel<float> Chromatic { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-
-        public override IEnumerable<PrefabManagerModel> TextureSelectors() => new[] { TextureSelector };
     }
 }

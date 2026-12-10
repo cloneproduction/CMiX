@@ -63,37 +63,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool motionIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new CartesianToPolarModel
-            {
-                Center = (ModulatableVector2Model)Center.ToModel(),
-                Amount = (ModulatableValueModel<float>)Amount.ToModel(),
-                Radius = (ModulatableValueModel<float>)Radius.ToModel(),
-                Repeats = (ModulatableValueModel<float>)Repeats.ToModel(),
-                Squeeze = (ModulatableValueModel<float>)Squeeze.ToModel(),
-                Zoom = (ModulatableValueModel<float>)Zoom.ToModel(),
-                Lens = (ModulatableValueModel<float>)Lens.ToModel(),
-                Twirl = (ModulatableValueModel<float>)Twirl.ToModel(),
-                Phase = (ModulatableVector2Model)Phase.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (CartesianToPolarModel)model;
-            Center.FromModel(m.Center);
-            Amount.FromModel(m.Amount);
-            Radius.FromModel(m.Radius);
-            Repeats.FromModel(m.Repeats);
-            Squeeze.FromModel(m.Squeeze);
-            Zoom.FromModel(m.Zoom);
-            Lens.FromModel(m.Lens);
-            Twirl.FromModel(m.Twirl);
-            Phase.FromModel(m.Phase);
-        }
     }
 }

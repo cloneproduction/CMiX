@@ -57,37 +57,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool vignetteIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new LomographModel
-            {
-                Kind = (GenericValueModel<LomographKind>)Kind.ToModel(),
-                Effect = (ModulatableValueModel<float>)Effect.ToModel(),
-                Color = (ModulatableValueModel<float>)Color.ToModel(),
-                Contrast = (ModulatableValueModel<float>)Contrast.ToModel(),
-                Level = (ModulatableValueModel<float>)Level.ToModel(),
-                VignetteStart = (ModulatableValueModel<float>)VignetteStart.ToModel(),
-                VignetteAmount = (ModulatableValueModel<float>)VignetteAmount.ToModel(),
-                VignetteDodge = (ModulatableValueModel<float>)VignetteDodge.ToModel(),
-                Iterations = (ModulatableValueModel<int>)Iterations.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (LomographModel)model;
-            Kind.FromModel(m.Kind);
-            Effect.FromModel(m.Effect);
-            Color.FromModel(m.Color);
-            Contrast.FromModel(m.Contrast);
-            Level.FromModel(m.Level);
-            VignetteStart.FromModel(m.VignetteStart);
-            VignetteAmount.FromModel(m.VignetteAmount);
-            VignetteDodge.FromModel(m.VignetteDodge);
-            Iterations.FromModel(m.Iterations);
-        }
     }
 }

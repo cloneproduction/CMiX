@@ -33,25 +33,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableVector2 Center { get; }
         public ModulatableValue<float> Angle => Bindables[0];
         public ModulatableValue<float> Amount => Bindables[1];
-
-        public override IControlModel ToModel()
-        {
-            var model = new MirrorModel
-            {
-                Center = (ModulatableVector2Model)Center.ToModel(),
-                Angle = (ModulatableValueModel<float>)Angle.ToModel(),
-                Amount = (ModulatableValueModel<float>)Amount.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (MirrorModel)model;
-            Center.FromModel(m.Center);
-            Angle.FromModel(m.Angle);
-            Amount.FromModel(m.Amount);
-        }
     }
 }

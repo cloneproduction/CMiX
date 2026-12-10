@@ -60,34 +60,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool glyphsIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new AsciiModel
-            {
-                TextureSelector = (PrefabManagerModel)TextureSelector.ToModel(),
-                GlyphCount = (ModulatableValueModel<int>)GlyphCount.ToModel(),
-                Size = (ModulatableValueModel<float>)Size.ToModel(),
-                Read = (GenericValueModel<Read>)Read.ToModel(),
-                Response = (ModulatableValueModel<float>)Response.ToModel(),
-                Colorize = (ModulatableValueModel<float>)Colorize.ToModel(),
-                Outside = (GenericValueModel<string>)Outside.ToModel(),
-                Invert = (ModulatableValueModel<float>)Invert.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (AsciiModel)model;
-            GlyphCount.FromModel(m.GlyphCount);
-            Size.FromModel(m.Size);
-            Read.FromModel(m.Read);
-            Response.FromModel(m.Response);
-            Colorize.FromModel(m.Colorize);
-            Outside.FromModel(m.Outside);
-            Invert.FromModel(m.Invert);
-        }
     }
 }

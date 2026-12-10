@@ -48,31 +48,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool fineIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new SharpenModel
-            {
-                Amount = (ModulatableValueModel<float>)Amount.ToModel(),
-                Combine = (GenericValueModel<SharpenCombine>)Combine.ToModel(),
-                Levels = (ModulatableValueModel<int>)Levels.ToModel(),
-                Shape = (ModulatableValueModel<float>)Shape.ToModel(),
-                Radius = (ModulatableValueModel<float>)Radius.ToModel(),
-                Clip = (ModulatableValueModel<float>)Clip.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (SharpenModel)model;
-            Amount.FromModel(m.Amount);
-            Combine.FromModel(m.Combine);
-            Levels.FromModel(m.Levels);
-            Shape.FromModel(m.Shape);
-            Radius.FromModel(m.Radius);
-            Clip.FromModel(m.Clip);
-        }
     }
 }

@@ -67,43 +67,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool curveIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new ToneMappingFilmicU2Model
-            {
-                Exposure = (ModulatableValueModel<float>)Exposure.ToModel(),
-                KeyValue = (ModulatableValueModel<float>)KeyValue.ToModel(),
-                AverageLuminance = (ModulatableValueModel<float>)AverageLuminance.ToModel(),
-                ShoulderStrength = (ModulatableValueModel<float>)ShoulderStrength.ToModel(),
-                LinearStrength = (ModulatableValueModel<float>)LinearStrength.ToModel(),
-                LinearAngle = (ModulatableValueModel<float>)LinearAngle.ToModel(),
-                ToeStrength = (ModulatableValueModel<float>)ToeStrength.ToModel(),
-                ToeNumerator = (ModulatableValueModel<float>)ToeNumerator.ToModel(),
-                ToeDenominator = (ModulatableValueModel<float>)ToeDenominator.ToModel(),
-                LinearWhite = (ModulatableValueModel<float>)LinearWhite.ToModel(),
-                MaxValue = (ModulatableValueModel<float>)MaxValue.ToModel(),
-                Amount = (ModulatableValueModel<float>)Amount.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (ToneMappingFilmicU2Model)model;
-            Exposure.FromModel(m.Exposure);
-            KeyValue.FromModel(m.KeyValue);
-            AverageLuminance.FromModel(m.AverageLuminance);
-            ShoulderStrength.FromModel(m.ShoulderStrength);
-            LinearStrength.FromModel(m.LinearStrength);
-            LinearAngle.FromModel(m.LinearAngle);
-            ToeStrength.FromModel(m.ToeStrength);
-            ToeNumerator.FromModel(m.ToeNumerator);
-            ToeDenominator.FromModel(m.ToeDenominator);
-            LinearWhite.FromModel(m.LinearWhite);
-            MaxValue.FromModel(m.MaxValue);
-            Amount.FromModel(m.Amount);
-        }
     }
 }

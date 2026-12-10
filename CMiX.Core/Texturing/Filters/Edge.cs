@@ -62,41 +62,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool rampIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new EdgeModel
-            {
-                Method = (GenericValueModel<EdgeMethod>)Method.ToModel(),
-                Radius = (ModulatableValueModel<float>)Radius.ToModel(),
-                Mip = (ModulatableValueModel<float>)Mip.ToModel(),
-                Gain = (ModulatableValueModel<float>)Gain.ToModel(),
-                Threshold = (ModulatableValueModel<float>)Threshold.ToModel(),
-                Softness = (ModulatableValueModel<float>)Softness.ToModel(),
-                Invert = (ModulatableValueModel<float>)Invert.ToModel(),
-                Ramp = (GenericValueModel<Ramp>)Ramp.ToModel(),
-                Cycles = (ModulatableValueModel<float>)Cycles.ToModel(),
-                Phase = (ModulatableValueModel<float>)Phase.ToModel(),
-                Desaturate = (ModulatableValueModel<float>)Desaturate.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (EdgeModel)model;
-            Method.FromModel(m.Method);
-            Radius.FromModel(m.Radius);
-            Mip.FromModel(m.Mip);
-            Gain.FromModel(m.Gain);
-            Threshold.FromModel(m.Threshold);
-            Softness.FromModel(m.Softness);
-            Invert.FromModel(m.Invert);
-            Ramp.FromModel(m.Ramp);
-            Cycles.FromModel(m.Cycles);
-            Phase.FromModel(m.Phase);
-            Desaturate.FromModel(m.Desaturate);
-        }
     }
 }

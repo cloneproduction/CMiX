@@ -43,26 +43,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableVector2 Radius { get; }
         public ModulatableValue<int> Seed { get; set; }
         public ModulatableValue<float> Frequency => Bindables[0];
-
-        public override IControlModel ToModel()
-        {
-            var model = new FrostModel
-            {
-                NoiseMapSelector = (PrefabManagerModel)NoiseMapSelector.ToModel(),
-                Radius = (ModulatableVector2Model)Radius.ToModel(),
-                Seed = (ModulatableValueModel<int>)Seed.ToModel(),
-                Frequency = (ModulatableValueModel<float>)Frequency.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (FrostModel)model;
-            Radius.FromModel(m.Radius);
-            Seed.FromModel(m.Seed);
-            Frequency.FromModel(m.Frequency);
-        }
     }
 }

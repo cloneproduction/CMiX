@@ -36,30 +36,5 @@ namespace CMiX.Core.Texturing.Sources
         public GenericValue<string> To { get; set; }
         public ModulatableValue<float> Gamma { get; set; }
         public GenericValue<bool> Horizontal { get; set; }
-
-        public override IControlModel ToModel()
-        {
-            var model = new GradientModel
-            {
-                Resolution = (Integer2Model)Resolution.ToModel(),
-                Gamma = (ModulatableValueModel<float>)Gamma.ToModel(),
-                From = (GenericValueModel<string>)From.ToModel(),
-                To = (GenericValueModel<string>)To.ToModel(),
-                Horizontal = (GenericValueModel<bool>)Horizontal.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            var m = (GradientModel)model;
-            LoadBaseModel(m);
-            Resolution.FromModel(m.Resolution);
-            Gamma.FromModel(m.Gamma);
-            From.FromModel(m.From);
-            To.FromModel(m.To);
-            Horizontal.FromModel(m.Horizontal);
-        }
     }
 }

@@ -1,10 +1,8 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System.Collections.Specialized;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Sources;
@@ -14,7 +12,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public abstract partial class TextureFilterBase : ObservableObject, IPrefab, ITextureFilter, IModulatable, IHasCompositionID, IDisposable
+    public abstract partial class TextureFilterBase : ControlBase, IPrefab, ITextureFilter, IModulatable, IHasCompositionID, IDisposable
     {
         protected TextureFilterBase(PrefabService prefabService, Blend blend, Transform2D transform2D, GenericValue<SampleMode> sampleMode, SamplerState samplerState, ModulatorHost modulators)
         {
@@ -32,8 +30,6 @@ namespace CMiX.Core.Texturing.Filters
             foreach (var selector in TextureSelectors)
                 selector.Dispose();
         }
-
-        public Guid ID { get; set; } = Guid.NewGuid();
 
         private Guid _compositionID;
         public Guid CompositionID
@@ -88,51 +84,16 @@ namespace CMiX.Core.Texturing.Filters
         public List<GenericValue<string>> Colors { get; set; } = new();
         public List<GenericValue<bool>> Switches { get; set; } = new();
 
-        protected void PopulateBaseModel(ITextureFilterModel model)
+        public override void FromModel(IControlModel model)
         {
-            model.ID = ID;
-            model.PrefabService = (PrefabServiceModel)PrefabService.ToModel();
-            model.Blend = (BlendModel)Blend.ToModel();
-            model.Transform2D = (Transform2DModel)Transform2D.ToModel();
-            model.SampleMode = (GenericValueModel<SampleMode>)SampleMode.ToModel();
-            model.SamplerState = (SamplerStateModel)SamplerState.ToModel();
-            model.PresetName = PresetName;
-            model.ModulatorManager = (PrefabManagerModel)ModulatorManager.ToModel();
-        }
-
-        // Loads every part of a new instance. The modulators load before the values, so each value finds its modulator.
-        public void FromModel(IControlModel model)
-        {
-            var m = (ITextureFilterModel)model;
-            ID = m.ID;
-            PrefabService.FromModel(m.PrefabService);
-            PresetName = m.PresetName;
-
             // The subclass makes its own bindables after the base constructor runs.
             Modulators.Add(Bindables);
             Modulators.Add(BindableIntegers);
-            Modulators.Load(m.ModulatorManager);
-            LoadSettings(m);
-            foreach (var (selector, selectorModel) in TextureSelectors.Zip(m.TextureSelectors()))
-                selector.LoadFrom(selectorModel);
+            base.FromModel(model);
         }
 
         // Changes the settings of a live filter. The ID, the name, the visibility, the solo, the modulators and the textures stay.
         // The model comes from ControlCloner.CloneForLive, so each value keeps its modulator assignment.
-        public void ApplyFrom(IControlModel model) => LoadSettings((ITextureFilterModel)model);
-
-        private void LoadSettings(ITextureFilterModel m)
-        {
-            Blend.FromModel(m.Blend);
-            Transform2D.FromModel(m.Transform2D);
-            SampleMode.FromModel(m.SampleMode);
-            SamplerState.FromModel(m.SamplerState);
-            LoadValues(m);
-        }
-
-        // Loads the values that only this filter holds.
-        protected abstract void LoadValues(ITextureFilterModel model);
-
-        public abstract IControlModel ToModel();
+        public virtual void ApplyFrom(IControlModel model) => ModelMapper.LoadSettings(this, model);
     }
 }

@@ -5,7 +5,6 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Sources
 {
@@ -43,36 +42,5 @@ namespace CMiX.Core.Texturing.Sources
         public GenericValue<string> BackgroundColor { get; set; }
         public Integer2 Resolution { get; set; }
         public Vector2 Position { get; set; }
-
-        public override IControlModel ToModel()
-        {
-            var model = new TypeWriterModel
-            {
-                StringControl = (GenericValueModel<string>)StringControl.ToModel(),
-                FontColor = (GenericValueModel<string>)FontColor.ToModel(),
-                BackgroundColor = (GenericValueModel<string>)BackgroundColor.ToModel(),
-                Resolution = (Integer2Model)Resolution.ToModel(),
-                Position = (Vector2Model)Position.ToModel(),
-                FontSize = (GenericValueModel<float>)FontSize.ToModel(),
-                FontFamily = (GenericValueModel<string>)FontFamily.ToModel(),
-                Style = (GenericValueModel<TextStyle>)Style.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            var m = (TypeWriterModel)model;
-            LoadBaseModel(m);
-            StringControl.FromModel(m.StringControl);
-            FontColor.FromModel(m.FontColor);
-            BackgroundColor.FromModel(m.BackgroundColor);
-            Resolution.FromModel(m.Resolution);
-            Position.FromModel(m.Position);
-            FontSize.FromModel(m.FontSize);
-            FontFamily.FromModel(m.FontFamily);
-            Style.FromModel(m.Style);
-        }
     }
 }

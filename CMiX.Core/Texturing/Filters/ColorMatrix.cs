@@ -62,33 +62,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool matrixIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new ColorMatrixModel
-            {
-                Space = (GenericValueModel<ColorSpace>)Space.ToModel(),
-                Row0 = (ModulatableVector4Model)Row0.ToModel(),
-                Row1 = (ModulatableVector4Model)Row1.ToModel(),
-                Row2 = (ModulatableVector4Model)Row2.ToModel(),
-                Row3 = (ModulatableVector4Model)Row3.ToModel(),
-                Offset = (ModulatableVector4Model)Offset.ToModel(),
-                Clip = (ModulatableValueModel<float>)Clip.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (ColorMatrixModel)model;
-            Space.FromModel(m.Space);
-            Row0.FromModel(m.Row0);
-            Row1.FromModel(m.Row1);
-            Row2.FromModel(m.Row2);
-            Row3.FromModel(m.Row3);
-            Offset.FromModel(m.Offset);
-            Clip.FromModel(m.Clip);
-        }
     }
 }

@@ -30,23 +30,5 @@ namespace CMiX.Core.Texturing.Filters
 
         public GenericValue<ColorSpace> From { get; set; }
         public GenericValue<ColorSpace> To { get; set; }
-
-        public override IControlModel ToModel()
-        {
-            var model = new ConvertColorModel
-            {
-                From = (GenericValueModel<ColorSpace>)From.ToModel(),
-                To = (GenericValueModel<ColorSpace>)To.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (ConvertColorModel)model;
-            From.FromModel(m.From);
-            To.FromModel(m.To);
-        }
     }
 }

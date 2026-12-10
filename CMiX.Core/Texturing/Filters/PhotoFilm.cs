@@ -46,31 +46,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool chromaIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new PhotoFilmModel
-            {
-                ColorA = (GenericValueModel<string>)ColorA.ToModel(),
-                ColorB = (GenericValueModel<string>)ColorB.ToModel(),
-                Brightness = (ModulatableValueModel<float>)Brightness.ToModel(),
-                Chroma = (ModulatableValueModel<float>)Chroma.ToModel(),
-                ChromaGamma = (ModulatableValueModel<float>)ChromaGamma.ToModel(),
-                Gamma = (ModulatableValueModel<float>)Gamma.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (PhotoFilmModel)model;
-            ColorA.FromModel(m.ColorA);
-            ColorB.FromModel(m.ColorB);
-            Brightness.FromModel(m.Brightness);
-            Chroma.FromModel(m.Chroma);
-            ChromaGamma.FromModel(m.ChromaGamma);
-            Gamma.FromModel(m.Gamma);
-        }
     }
 }

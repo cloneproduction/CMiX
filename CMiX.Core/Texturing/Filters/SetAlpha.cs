@@ -56,32 +56,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool alphaFromIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new SetAlphaModel
-            {
-                TextureSelector = (PrefabManagerModel)TextureSelector.ToModel(),
-                AlphaFromSpace = (GenericValueModel<TextureSpace>)AlphaFromSpace.ToModel(),
-                Read = (GenericValueModel<Read>)Read.ToModel(),
-                Invert = (ModulatableValueModel<float>)Invert.ToModel(),
-                Opacity = (ModulatableValueModel<float>)Opacity.ToModel(),
-                AlphaBlend = (GenericValueModel<AlphaBlend>)AlphaBlend.ToModel(),
-                Premultiply = (ModulatableValueModel<float>)Premultiply.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (SetAlphaModel)model;
-            AlphaFromSpace.FromModel(m.AlphaFromSpace);
-            Read.FromModel(m.Read);
-            Invert.FromModel(m.Invert);
-            Opacity.FromModel(m.Opacity);
-            AlphaBlend.FromModel(m.AlphaBlend);
-            Premultiply.FromModel(m.Premultiply);
-        }
     }
 }

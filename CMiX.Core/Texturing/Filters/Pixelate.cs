@@ -29,23 +29,5 @@ namespace CMiX.Core.Texturing.Filters
 
         public ModulatableValue<float> X => Bindables[0];
         public ModulatableValue<float> Y => Bindables[1];
-
-        public override IControlModel ToModel()
-        {
-            var model = new PixelateModel
-            {
-                X = (ModulatableValueModel<float>)X.ToModel(),
-                Y = (ModulatableValueModel<float>)Y.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (PixelateModel)model;
-            X.FromModel(m.X);
-            Y.FromModel(m.Y);
-        }
     }
 }

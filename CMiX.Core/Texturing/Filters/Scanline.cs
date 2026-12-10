@@ -56,31 +56,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool shiftIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new ScanlineModel
-            {
-                Amount = (ModulatableValueModel<float>)Amount.ToModel(),
-                Brightness = (ModulatableValueModel<float>)Brightness.ToModel(),
-                Frequency = (ModulatableVector2Model)Frequency.ToModel(),
-                RedShift = (ModulatableVector2Model)RedShift.ToModel(),
-                GreenShift = (ModulatableVector2Model)GreenShift.ToModel(),
-                BlueShift = (ModulatableVector2Model)BlueShift.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (ScanlineModel)model;
-            Amount.FromModel(m.Amount);
-            Brightness.FromModel(m.Brightness);
-            Frequency.FromModel(m.Frequency);
-            RedShift.FromModel(m.RedShift);
-            GreenShift.FromModel(m.GreenShift);
-            BlueShift.FromModel(m.BlueShift);
-        }
     }
 }

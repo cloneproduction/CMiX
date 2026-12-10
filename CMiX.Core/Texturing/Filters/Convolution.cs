@@ -57,33 +57,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool fineIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new ConvolutionModel
-            {
-                Row0 = (ModulatableVector3Model)Row0.ToModel(),
-                Row1 = (ModulatableVector3Model)Row1.ToModel(),
-                Row2 = (ModulatableVector3Model)Row2.ToModel(),
-                Radius = (ModulatableValueModel<float>)Radius.ToModel(),
-                Bias = (ModulatableValueModel<float>)Bias.ToModel(),
-                Mip = (ModulatableValueModel<float>)Mip.ToModel(),
-                Normalize = (ModulatableValueModel<float>)Normalize.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (ConvolutionModel)model;
-            Row0.FromModel(m.Row0);
-            Row1.FromModel(m.Row1);
-            Row2.FromModel(m.Row2);
-            Radius.FromModel(m.Radius);
-            Bias.FromModel(m.Bias);
-            Mip.FromModel(m.Mip);
-            Normalize.FromModel(m.Normalize);
-        }
     }
 }

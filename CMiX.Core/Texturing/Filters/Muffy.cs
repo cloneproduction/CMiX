@@ -34,25 +34,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Amount => Bindables[0];
         public ModulatableVector2 Frequency { get; }
         public ModulatableVector2 Phase { get; }
-
-        public override IControlModel ToModel()
-        {
-            var model = new MuffyModel
-            {
-                Amount = (ModulatableValueModel<float>)Amount.ToModel(),
-                Frequency = (ModulatableVector2Model)Frequency.ToModel(),
-                Phase = (ModulatableVector2Model)Phase.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (MuffyModel)model;
-            Amount.FromModel(m.Amount);
-            Frequency.FromModel(m.Frequency);
-            Phase.FromModel(m.Phase);
-        }
     }
 }

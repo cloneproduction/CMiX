@@ -58,35 +58,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool reduceIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new BlurModel
-            {
-                Amount = (ModulatableValueModel<float>)Amount.ToModel(),
-                Radius = (ModulatableValueModel<float>)Radius.ToModel(),
-                Samples = (ModulatableValueModel<int>)Samples.ToModel(),
-                Mip = (ModulatableValueModel<float>)Mip.ToModel(),
-                Reduce = (ModulatableValueModel<float>)Reduce.ToModel(),
-                ReduceBy = (GenericValueModel<ReduceBy>)ReduceBy.ToModel(),
-                Read = (GenericValueModel<Read>)Read.ToModel(),
-                Softness = (ModulatableValueModel<float>)Softness.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (BlurModel)model;
-            Amount.FromModel(m.Amount);
-            Radius.FromModel(m.Radius);
-            Samples.FromModel(m.Samples);
-            Mip.FromModel(m.Mip);
-            Reduce.FromModel(m.Reduce);
-            ReduceBy.FromModel(m.ReduceBy);
-            Read.FromModel(m.Read);
-            Softness.FromModel(m.Softness);
-        }
     }
 }

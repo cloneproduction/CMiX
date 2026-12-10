@@ -35,25 +35,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Factor => Bindables[0];
         public GenericValue<bool> InvertAlpha { get; set; }
         public GenericValue<InvertChannel> InvertChannelSelector { get; set; }
-
-        public override IControlModel ToModel()
-        {
-            var model = new InvertModel
-            {
-                InvertChannelSelector = (GenericValueModel<InvertChannel>)InvertChannelSelector.ToModel(),
-                InvertAlpha = (GenericValueModel<bool>)InvertAlpha.ToModel(),
-                Factor = (ModulatableValueModel<float>)Factor.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (InvertModel)model;
-            Factor.FromModel(m.Factor);
-            InvertChannelSelector.FromModel(m.InvertChannelSelector);
-            InvertAlpha.FromModel(m.InvertAlpha);
-        }
     }
 }

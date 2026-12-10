@@ -60,35 +60,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool ringsIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new LensModel
-            {
-                Center = (ModulatableVector2Model)Center.ToModel(),
-                Radius = (ModulatableValueModel<float>)Radius.ToModel(),
-                Softness = (ModulatableValueModel<float>)Softness.ToModel(),
-                Twirl = (ModulatableValueModel<float>)Twirl.ToModel(),
-                Magnify = (ModulatableVector2Model)Magnify.ToModel(),
-                Rings = (ModulatableValueModel<float>)Rings.ToModel(),
-                RingCount = (ModulatableValueModel<float>)RingCount.ToModel(),
-                RingPhase = (ModulatableValueModel<float>)RingPhase.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (LensModel)model;
-            Center.FromModel(m.Center);
-            Radius.FromModel(m.Radius);
-            Softness.FromModel(m.Softness);
-            Twirl.FromModel(m.Twirl);
-            Magnify.FromModel(m.Magnify);
-            Rings.FromModel(m.Rings);
-            RingCount.FromModel(m.RingCount);
-            RingPhase.FromModel(m.RingPhase);
-        }
     }
 }

@@ -44,27 +44,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool channelsIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new ShiftRGBModel
-            {
-                Shift = (ModulatableValueModel<float>)Shift.ToModel(),
-                Angle = (ModulatableValueModel<float>)Angle.ToModel(),
-                ChannelFactors = (ModulatableVector3Model)ChannelFactors.ToModel(),
-                Hue = (ModulatableValueModel<float>)Hue.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (ShiftRGBModel)model;
-            Shift.FromModel(m.Shift);
-            Angle.FromModel(m.Angle);
-            ChannelFactors.FromModel(m.ChannelFactors);
-            Hue.FromModel(m.Hue);
-        }
     }
 }

@@ -17,7 +17,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableVector2Model Start { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
         public ModulatableVector2Model End { get; set; } = ModulatableVector2Model.Of(1.0f, 1.0f);
         public ModulatableValueModel<float> Soften { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-
-        public override IEnumerable<PrefabManagerModel> TextureSelectors() => new[] { MapTextureSelector };
     }
 }

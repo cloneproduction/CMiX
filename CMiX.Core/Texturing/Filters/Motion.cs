@@ -79,44 +79,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool fineIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new MotionModel
-            {
-                FlowMapSelector = (PrefabManagerModel)FlowMapSelector.ToModel(),
-                Length = (ModulatableValueModel<float>)Length.ToModel(),
-                Angle = (ModulatableValueModel<float>)Angle.ToModel(),
-                Zoom = (ModulatableValueModel<float>)Zoom.ToModel(),
-                Spin = (ModulatableValueModel<float>)Spin.ToModel(),
-                Flow = (ModulatableValueModel<float>)Flow.ToModel(),
-                FlowSpace = (GenericValueModel<TextureSpace>)FlowSpace.ToModel(),
-                FlowNeutral = (ModulatableValueModel<float>)FlowNeutral.ToModel(),
-                Center = (ModulatableVector2Model)Center.ToModel(),
-                Samples = (ModulatableValueModel<int>)Samples.ToModel(),
-                Mip = (ModulatableValueModel<float>)Mip.ToModel(),
-                Spread = (ModulatableValueModel<float>)Spread.ToModel(),
-                Softness = (ModulatableValueModel<float>)Softness.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (MotionModel)model;
-            Length.FromModel(m.Length);
-            Angle.FromModel(m.Angle);
-            Zoom.FromModel(m.Zoom);
-            Spin.FromModel(m.Spin);
-            Flow.FromModel(m.Flow);
-            FlowSpace.FromModel(m.FlowSpace);
-            FlowNeutral.FromModel(m.FlowNeutral);
-            Center.FromModel(m.Center);
-            Samples.FromModel(m.Samples);
-            Mip.FromModel(m.Mip);
-            Spread.FromModel(m.Spread);
-            Softness.FromModel(m.Softness);
-        }
     }
 }

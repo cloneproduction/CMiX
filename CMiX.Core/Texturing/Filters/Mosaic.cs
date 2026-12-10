@@ -91,55 +91,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool pictureIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new MosaicModel
-            {
-                CellSize = (ModulatableVector2Model)CellSize.ToModel(),
-                Stagger = (ModulatableValueModel<float>)Stagger.ToModel(),
-                GridAngle = (ModulatableValueModel<float>)GridAngle.ToModel(),
-                Sides = (ModulatableValueModel<float>)Sides.ToModel(),
-                Roundness = (ModulatableValueModel<float>)Roundness.ToModel(),
-                Star = (ModulatableValueModel<float>)Star.ToModel(),
-                ShapeStretch = (ModulatableValueModel<float>)ShapeStretch.ToModel(),
-                ShapeAngle = (ModulatableValueModel<float>)ShapeAngle.ToModel(),
-                ShapeSize = (ModulatableValueModel<float>)ShapeSize.ToModel(),
-                Edge = (ModulatableValueModel<float>)Edge.ToModel(),
-                EdgeGlow = (ModulatableValueModel<float>)EdgeGlow.ToModel(),
-                SizeBy = (GenericValueModel<Read>)SizeBy.ToModel(),
-                SizeResponse = (ModulatableValueModel<float>)SizeResponse.ToModel(),
-                Background = (GenericValueModel<string>)Background.ToModel(),
-                Flatten = (ModulatableValueModel<float>)Flatten.ToModel(),
-                Jitter = (ModulatableValueModel<float>)Jitter.ToModel(),
-                Repeat = (ModulatableValueModel<float>)Repeat.ToModel(),
-                Mirror = (ModulatableValueModel<float>)Mirror.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (MosaicModel)model;
-            CellSize.FromModel(m.CellSize);
-            Stagger.FromModel(m.Stagger);
-            GridAngle.FromModel(m.GridAngle);
-            Sides.FromModel(m.Sides);
-            Roundness.FromModel(m.Roundness);
-            Star.FromModel(m.Star);
-            ShapeStretch.FromModel(m.ShapeStretch);
-            ShapeAngle.FromModel(m.ShapeAngle);
-            ShapeSize.FromModel(m.ShapeSize);
-            Edge.FromModel(m.Edge);
-            EdgeGlow.FromModel(m.EdgeGlow);
-            SizeBy.FromModel(m.SizeBy);
-            SizeResponse.FromModel(m.SizeResponse);
-            Background.FromModel(m.Background);
-            Flatten.FromModel(m.Flatten);
-            Jitter.FromModel(m.Jitter);
-            Repeat.FromModel(m.Repeat);
-            Mirror.FromModel(m.Mirror);
-        }
     }
 }

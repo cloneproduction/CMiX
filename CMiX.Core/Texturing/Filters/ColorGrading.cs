@@ -83,49 +83,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool toneIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new ColorGradingModel
-            {
-                Exposure = (ModulatableValueModel<float>)Exposure.ToModel(),
-                InLow = (ModulatableValueModel<float>)InLow.ToModel(),
-                InHigh = (ModulatableValueModel<float>)InHigh.ToModel(),
-                OutLow = (ModulatableValueModel<float>)OutLow.ToModel(),
-                OutHigh = (ModulatableValueModel<float>)OutHigh.ToModel(),
-                Lift = (GenericValueModel<string>)Lift.ToModel(),
-                Gamma = (GenericValueModel<string>)Gamma.ToModel(),
-                Gain = (GenericValueModel<string>)Gain.ToModel(),
-                Contrast = (ModulatableValueModel<float>)Contrast.ToModel(),
-                Pivot = (ModulatableValueModel<float>)Pivot.ToModel(),
-                Saturation = (ModulatableValueModel<float>)Saturation.ToModel(),
-                Vibrance = (GenericValueModel<string>)Vibrance.ToModel(),
-                Hue = (ModulatableValueModel<float>)Hue.ToModel(),
-                Invert = (ModulatableValueModel<float>)Invert.ToModel(),
-                Clip = (ModulatableValueModel<float>)Clip.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (ColorGradingModel)model;
-            Exposure.FromModel(m.Exposure);
-            InLow.FromModel(m.InLow);
-            InHigh.FromModel(m.InHigh);
-            OutLow.FromModel(m.OutLow);
-            OutHigh.FromModel(m.OutHigh);
-            Lift.FromModel(m.Lift);
-            Gamma.FromModel(m.Gamma);
-            Gain.FromModel(m.Gain);
-            Contrast.FromModel(m.Contrast);
-            Pivot.FromModel(m.Pivot);
-            Saturation.FromModel(m.Saturation);
-            Vibrance.FromModel(m.Vibrance);
-            Hue.FromModel(m.Hue);
-            Invert.FromModel(m.Invert);
-            Clip.FromModel(m.Clip);
-        }
     }
 }

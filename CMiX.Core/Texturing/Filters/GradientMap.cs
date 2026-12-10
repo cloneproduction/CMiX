@@ -53,35 +53,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool rampIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new GradientMapModel
-            {
-                Read = (GenericValueModel<Read>)Read.ToModel(),
-                Low = (ModulatableValueModel<float>)Low.ToModel(),
-                High = (ModulatableValueModel<float>)High.ToModel(),
-                Blur = (ModulatableValueModel<float>)Blur.ToModel(),
-                Ramp = (GenericValueModel<Ramp>)Ramp.ToModel(),
-                Cycles = (ModulatableValueModel<float>)Cycles.ToModel(),
-                Phase = (ModulatableValueModel<float>)Phase.ToModel(),
-                Soften = (ModulatableValueModel<float>)Soften.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (GradientMapModel)model;
-            Read.FromModel(m.Read);
-            Low.FromModel(m.Low);
-            High.FromModel(m.High);
-            Blur.FromModel(m.Blur);
-            Ramp.FromModel(m.Ramp);
-            Cycles.FromModel(m.Cycles);
-            Phase.FromModel(m.Phase);
-            Soften.FromModel(m.Soften);
-        }
     }
 }

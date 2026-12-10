@@ -47,31 +47,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool fineIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new CartoonModel
-            {
-                Amount = (ModulatableValueModel<float>)Amount.ToModel(),
-                Radius = (ModulatableValueModel<float>)Radius.ToModel(),
-                Samples = (ModulatableValueModel<int>)Samples.ToModel(),
-                EdgeBoost = (ModulatableValueModel<float>)EdgeBoost.ToModel(),
-                ColorBoost = (ModulatableValueModel<float>)ColorBoost.ToModel(),
-                ShadeGamma = (ModulatableValueModel<float>)ShadeGamma.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (CartoonModel)model;
-            Amount.FromModel(m.Amount);
-            Radius.FromModel(m.Radius);
-            Samples.FromModel(m.Samples);
-            EdgeBoost.FromModel(m.EdgeBoost);
-            ColorBoost.FromModel(m.ColorBoost);
-            ShadeGamma.FromModel(m.ShadeGamma);
-        }
     }
 }

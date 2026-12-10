@@ -39,27 +39,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Amount => Bindables[0];
         public ModulatableValue<float> Radius => Bindables[1];
         public ModulatableValue<float> Angle => Bindables[2];
-
-        public override IControlModel ToModel()
-        {
-            var model = new PolarToCartesianModel
-            {
-                Center = (ModulatableVector2Model)Center.ToModel(),
-                Amount = (ModulatableValueModel<float>)Amount.ToModel(),
-                Radius = (ModulatableValueModel<float>)Radius.ToModel(),
-                Angle = (ModulatableValueModel<float>)Angle.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (PolarToCartesianModel)model;
-            Center.FromModel(m.Center);
-            Amount.FromModel(m.Amount);
-            Radius.FromModel(m.Radius);
-            Angle.FromModel(m.Angle);
-        }
     }
 }

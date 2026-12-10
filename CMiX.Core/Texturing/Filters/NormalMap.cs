@@ -51,33 +51,5 @@ namespace CMiX.Core.Texturing.Filters
 
         [ObservableProperty]
         private bool fineIsExpanded;
-
-        public override IControlModel ToModel()
-        {
-            var model = new NormalMapModel
-            {
-                Read = (GenericValueModel<Read>)Read.ToModel(),
-                Strength = (ModulatableValueModel<float>)Strength.ToModel(),
-                Radius = (ModulatableValueModel<float>)Radius.ToModel(),
-                Shape = (ModulatableValueModel<float>)Shape.ToModel(),
-                FlipY = (ModulatableValueModel<float>)FlipY.ToModel(),
-                Mip = (ModulatableValueModel<float>)Mip.ToModel(),
-                Levels = (ModulatableValueModel<int>)Levels.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        protected override void LoadValues(ITextureFilterModel model)
-        {
-            var m = (NormalMapModel)model;
-            Read.FromModel(m.Read);
-            Strength.FromModel(m.Strength);
-            Radius.FromModel(m.Radius);
-            Shape.FromModel(m.Shape);
-            FlipY.FromModel(m.FlipY);
-            Mip.FromModel(m.Mip);
-            Levels.FromModel(m.Levels);
-        }
     }
 }
