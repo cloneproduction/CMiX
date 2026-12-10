@@ -9,10 +9,8 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Transformation
 {
-    public record TransformSRTModifierModel : IControlModel, IPrefabModel, IModifierModel
+    public record TransformSRTModifierModel : ItemModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
         public bool IsExpanded { get; set; } = true;
         public ModulatableValueModel<float> TranslateX { get; set; } = ModulatableValueModel<float>.Of(0f);
         public ModulatableValueModel<float> TranslateY { get; set; } = ModulatableValueModel<float>.Of(0f);

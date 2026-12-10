@@ -4,7 +4,6 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Colors;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -14,8 +13,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public partial class Threshold : TextureFilterBase
     {
-        public Threshold(PrefabService prefabService,
-                        GenericValue<Read> read,
+        public Threshold(GenericValue<Read> read,
                         ModulatableValue<float> low,
                         ModulatableValue<float> high,
                         ModulatableValue<float> softness,
@@ -29,7 +27,7 @@ namespace CMiX.Core.Texturing.Filters
                         GenericValue<SampleMode> sampleMode,
                         SamplerState samplerState,
                         ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Read = read;
             Ramp = ramp.Labeled(nameof(Ramp));

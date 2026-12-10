@@ -495,7 +495,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             var button = screen.View.GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.Name == "clearSoloButton");
             Assert.False(button.IsVisible);
 
-            screen.Scene.LayerOfA(0).PrefabService.Solo.Value = true;
+            screen.Scene.LayerOfA(0).Solo.Value = true;
             Dispatcher.UIThread.RunJobs();
 
             Assert.True(button.IsVisible);
@@ -507,17 +507,17 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         public void Click_TheClearSoloButton_ClearsTheSoloAndLightsAgainOnTheNextSolo()
         {
             var screen = Show();
-            screen.Scene.LayerOfA(0).PrefabService.Solo.Value = true;
+            screen.Scene.LayerOfA(0).Solo.Value = true;
             Dispatcher.UIThread.RunJobs();
             var button = screen.View.GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.Name == "clearSoloButton");
 
             screen.Click(button);
             Dispatcher.UIThread.RunJobs();
 
-            Assert.False(screen.Scene.LayerOfA(0).PrefabService.Solo.Value);
+            Assert.False(screen.Scene.LayerOfA(0).Solo.Value);
             Assert.False(button.IsVisible);
 
-            screen.Scene.LayerOfA(1).PrefabService.Solo.Value = true;
+            screen.Scene.LayerOfA(1).Solo.Value = true;
             Dispatcher.UIThread.RunJobs();
 
             Assert.True(button.IsVisible);

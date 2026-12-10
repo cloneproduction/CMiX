@@ -193,10 +193,10 @@ namespace CMiX.Core.Tests.Redis
         }
 
         [Theory]
-        [InlineData(typeof(RedisFloatModulator), "$type,ID,PrefabService,SelectedAddressID,Range")]
-        [InlineData(typeof(RedisBoolModulator), "$type,ID,PrefabService,SelectedAddressID")]
-        [InlineData(typeof(RedisIntModulator), "$type,ID,PrefabService,SelectedAddressID")]
-        public void ToModel_OfEachRedisModulator_SerializesTheSameKeysAsBefore(Type modulatorType, string keys)
+        [InlineData(typeof(RedisFloatModulator), "$type,SelectedAddressID,ID,Name,Hidden,Solo,Range")]
+        [InlineData(typeof(RedisBoolModulator), "$type,SelectedAddressID,ID,Name,Hidden,Solo")]
+        [InlineData(typeof(RedisIntModulator), "$type,SelectedAddressID,ID,Name,Hidden,Solo")]
+        public void ToModel_OfEachRedisModulator_SerializesTheKeysInAFixedOrder(Type modulatorType, string keys)
         {
             var model = NewModulator(modulatorType).ToModel();
 

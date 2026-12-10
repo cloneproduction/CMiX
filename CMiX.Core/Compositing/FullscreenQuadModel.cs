@@ -7,10 +7,8 @@ using CMiX.Core.Transformation;
 
 namespace CMiX.Core.Compositing
 {
-    public record FullscreenQuadModel : IPrefabModel
+    public record FullscreenQuadModel : ItemModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
         public ColorModel Color { get; set; } = new();
         public TextureModel Texture { get; set; } = new();
         public Transform2DModel TransformTexture { get; set; } = new();

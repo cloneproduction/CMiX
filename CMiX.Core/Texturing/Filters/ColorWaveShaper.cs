@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
@@ -12,8 +11,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public class ColorWaveShaper : TextureFilterBase
     {
-        public ColorWaveShaper(PrefabService prefabService,
-                               GenericValue<WaveShaperCurve> curve,
+        public ColorWaveShaper(GenericValue<WaveShaperCurve> curve,
                                ModulatableVector4 frequency,
                                ModulatableVector4 phase,
                                ModulatableValue<float> grayscale,
@@ -23,7 +21,7 @@ namespace CMiX.Core.Texturing.Filters
                                GenericValue<SampleMode> sampleMode,
                                SamplerState samplerState,
                                ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Curve = curve;
             Frequency = frequency;

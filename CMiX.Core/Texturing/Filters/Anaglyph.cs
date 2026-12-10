@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
@@ -12,8 +11,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public class Anaglyph : TextureFilterBase
     {
-        public Anaglyph(PrefabService prefabService,
-                        ModulatableValue<float> shift,
+        public Anaglyph(ModulatableValue<float> shift,
                         ModulatableValue<float> neutral,
                         GenericValue<Read> depthRead,
                         ModulatableValue<float> mip,
@@ -22,7 +20,7 @@ namespace CMiX.Core.Texturing.Filters
                         GenericValue<SampleMode> sampleMode,
                         SamplerState samplerState,
                         ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             DepthRead = depthRead;
             Bindables = new List<ModulatableValue<float>> { shift, neutral, mip };

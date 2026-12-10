@@ -11,16 +11,12 @@ namespace CMiX.Core.Transformation
 {
     [HiddenInMenu]
     [ModifierPanel(typeof(Entity))]
-    public partial class BillboardModifier : ControlBase, IModifier
+    public partial class BillboardModifier : Item, IModifier
     {
-        public BillboardModifier(PrefabService prefabService)
+        public BillboardModifier()
         {
-            PrefabService = prefabService;
             isExpanded = true;
         }
-
-        public PrefabService PrefabService { get; set; }
-
 
         [ObservableProperty]
         private bool isExpanded = true;

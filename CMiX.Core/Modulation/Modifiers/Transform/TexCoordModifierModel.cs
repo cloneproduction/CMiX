@@ -7,10 +7,8 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Modulation.Modifiers
 {
-    public record TexCoordModifierModel : IControlModel, IPrefabModel, IModifierModel
+    public record TexCoordModifierModel : ItemModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
         public bool IsExpanded { get; set; } = true;
         public ModulatableVector2Model Location { get; set; } = ModulatableVector2Model.Of(0f, 0f);
         public ModulatableVector2Model Scale { get; set; } = ModulatableVector2Model.Of(1.0f, 1.0f);

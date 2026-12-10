@@ -154,7 +154,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var random = blur.ModulatorManager.ManagerData.Items.OfType<RandomModulator>().Single();
             Bind(blur, random, "Value");
 
-            random.PrefabService.Name.Value = "Wobble Modulator";
+            random.Name.Value = "Wobble Modulator";
             TestServiceProviderFactory.Pump();
             Assert.Equal("Wobble Value", ToolTip.GetTip(inner));
 

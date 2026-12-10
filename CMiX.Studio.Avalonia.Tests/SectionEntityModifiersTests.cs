@@ -230,7 +230,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(EntryState.GetIsHidden(header));
             Assert.True(header.Classes.Contains(EntryState.HiddenClass));
             Assert.False(card.IsChecked);
-            Assert.False(((IPrefab)entity.ModifierManager.ManagerData.Items.Single()).PrefabService.Visibility.Value);
+            Assert.False(((IPrefab)entity.ModifierManager.ManagerData.Items.Single()).Hidden.Value);
         }
     }
 }

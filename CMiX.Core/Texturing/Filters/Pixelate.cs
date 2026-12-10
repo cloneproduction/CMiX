@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
@@ -12,15 +11,14 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Stylize)]
     public class Pixelate : TextureFilterBase
     {
-        public Pixelate(PrefabService prefabService,
-                        ModulatableValue<float> factorX,
+        public Pixelate(ModulatableValue<float> factorX,
                         ModulatableValue<float> factorY,
                         Blend blend,
                         Transform2D transform2D,
                         GenericValue<SampleMode> sampleMode,
                         SamplerState samplerState,
                         ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Bindables = new List<ModulatableValue<float>> { factorX, factorY };
             X.Labeled(nameof(X));

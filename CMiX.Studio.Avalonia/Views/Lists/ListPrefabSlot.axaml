@@ -71,7 +71,7 @@
                     <ui:ListPickerSearch
                         ItemCommand="{Binding DataContext.AddExistingItemCommand, ElementName=listPrefabSlot}"
                         ItemsSource="{Binding ItemsSource, ElementName=listPrefabSlot}"
-                        TextPath="PrefabService.Name.Value" />
+                        TextPath="Name.Value" />
                 </ui:ToggleButtonPopup.PopupContent>
             </ui:ToggleButtonPopup>
 

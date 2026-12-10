@@ -3,16 +3,15 @@
 
 using CMiX.Core.Animations;
 using CMiX.Core.BaseControls;
-using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Modulation.Modulators
 {
     // A Redis modulator with one output of type T.
     public abstract class RedisModulatorBase<T> : RedisModulatorBase
     {
-        protected RedisModulatorBase(PrefabService prefabService, RedisAddressRegistry registry,
+        protected RedisModulatorBase(RedisAddressRegistry registry,
                                      GenericValue<Guid?> selectedAddressID)
-            : base(prefabService, registry, selectedAddressID)
+            : base(registry, selectedAddressID)
         {
         }
 

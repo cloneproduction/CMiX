@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
@@ -12,7 +11,6 @@ namespace CMiX.Core.Texturing.Sources
     {
         public TypeWriter(PrefabManager textureModifierManager,
                           ModulatorHost modulators,
-                          PrefabService prefabService,
                           GenericValue<string> stringControl,
                           GenericValue<string> fontFamily,
                           GenericValue<float> fontSize,
@@ -22,7 +20,7 @@ namespace CMiX.Core.Texturing.Sources
                           Integer2 resolution,
                           GenericValue<bool> useCompositionResolution,
                           Vector2 position)
-            : base(prefabService, textureModifierManager, modulators, useCompositionResolution)
+            : base(textureModifierManager, modulators, useCompositionResolution)
         {
             StringControl = stringControl;
             FontFamily = fontFamily;

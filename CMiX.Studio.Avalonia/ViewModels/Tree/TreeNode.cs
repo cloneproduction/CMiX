@@ -47,8 +47,8 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
             if (item is IPrefab prefab)
             {
-                this.header = prefab.PrefabService.Name.Value;
-                prefab.PrefabService.Name.PropertyChanged += OnNameChanged;
+                this.header = prefab.Name.Value;
+                prefab.Name.PropertyChanged += OnNameChanged;
                 isMutedBySolo = host.Visibility.IsMutedBySolo(prefab.ID);
                 host.Visibility.Changed += OnVisibilityChanged;
             }
@@ -175,8 +175,8 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         // The name box of an entry writes Header. An item takes the new name, a group keeps its header.
         partial void OnHeaderChanged(string value)
         {
-            if (Item is IPrefab prefab && !SameName(prefab.PrefabService.Name.Value, value))
-                prefab.PrefabService.Name.Value = value;
+            if (Item is IPrefab prefab && !SameName(prefab.Name.Value, value))
+                prefab.Name.Value = value;
 
             host.RefreshSearch();
         }
@@ -204,14 +204,14 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         private void OnNameChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName == "Value" && Item is IPrefab prefab)
-                Header = prefab.PrefabService.Name.Value;
+                Header = prefab.Name.Value;
         }
 
         public void Dispose()
         {
             if (Item is IPrefab prefab)
             {
-                prefab.PrefabService.Name.PropertyChanged -= OnNameChanged;
+                prefab.Name.PropertyChanged -= OnNameChanged;
                 host.Visibility.Changed -= OnVisibilityChanged;
             }
 

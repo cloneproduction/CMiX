@@ -36,9 +36,9 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public void Dispose() => windows.Dispose();
 
-        private static GenericValue<string> NameOf(IControl item) => ((IPrefab)item).PrefabService.Name;
+        private static GenericValue<string> NameOf(IControl item) => ((IPrefab)item).Name;
 
-        private static GenericValue<bool> HiddenOf(IControl item) => ((IPrefab)item).PrefabService.Visibility;
+        private static GenericValue<bool> HiddenOf(IControl item) => ((IPrefab)item).Hidden;
 
         private static IControl Create(Type type) =>
             TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(type);

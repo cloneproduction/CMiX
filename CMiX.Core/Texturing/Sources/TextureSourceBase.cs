@@ -9,20 +9,17 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Sources
 {
-    public abstract partial class TextureSourceBase : ControlBase, ITextureModifiable, IModulatable, IHasCompositionID, IDisposable
+    public abstract partial class TextureSourceBase : Item, ITextureModifiable, IModulatable, IHasCompositionID, IDisposable
     {
-        protected TextureSourceBase(PrefabService prefabService,
-                                    PrefabManager textureModifierManager,
+        protected TextureSourceBase(PrefabManager textureModifierManager,
                                     ModulatorHost modulators,
                                     GenericValue<bool> useCompositionResolution)
         {
-            PrefabService = prefabService;
             TextureModifierManager = textureModifierManager;
             Modulators = modulators;
             UseCompositionResolution = useCompositionResolution;
         }
 
-        public PrefabService PrefabService { get; set; }
         public PrefabManager TextureModifierManager { get; set; }
         public ModulatorHost Modulators { get; }
         public PrefabManager ModulatorManager => Modulators.Manager;

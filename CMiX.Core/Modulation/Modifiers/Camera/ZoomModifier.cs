@@ -9,12 +9,11 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Camera))]
     public class ZoomModifier : Modifier
     {
-        public ZoomModifier(PrefabService prefabService,
-                            ModulatorHost modulators,
+        public ZoomModifier(ModulatorHost modulators,
                             ControlRepository controlRepository,
                             ModulatableValue<float> bindableDistance,
                             ModulatableValue<float> bindableFOV)
-            : base(prefabService, modulators, controlRepository, Array.Empty<IModulatorBindable>())
+            : base(modulators, controlRepository, Array.Empty<IModulatorBindable>())
         {
             Bindables = new List<ModulatableValue<float>> { bindableDistance, bindableFOV };
             Distance.Labeled(nameof(Distance));

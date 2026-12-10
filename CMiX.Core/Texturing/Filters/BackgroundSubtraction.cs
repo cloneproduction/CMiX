@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
@@ -13,8 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public class BackgroundSubtraction : TextureFilterBase
     {
-        public BackgroundSubtraction(PrefabService prefabService,
-                                     PrefabManager backgroundSelector,
+        public BackgroundSubtraction(PrefabManager backgroundSelector,
                                      GenericValue<TextureSpace> backgroundSpace,
                                      ModulatableValue<float> threshold,
                                      ModulatableValue<float> softness,
@@ -24,7 +22,7 @@ namespace CMiX.Core.Texturing.Filters
                                      GenericValue<SampleMode> sampleMode,
                                      SamplerState samplerState,
                                      ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             BackgroundSelector = backgroundSelector;
             BackgroundSpace = backgroundSpace;

@@ -296,7 +296,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             Assert.Null(screen.Find<TabLayerPostFX>());
             Assert.NotNull(screen.Find<PanelEntity>());
 
-            ((IPrefab)entity.Item!).PrefabService.Name.Value = "Floor";
+            ((IPrefab)entity.Item!).Name.Value = "Floor";
             TestServiceProviderFactory.Pump();
             Assert.Equal("Floor", screen.Title.Text);
         }

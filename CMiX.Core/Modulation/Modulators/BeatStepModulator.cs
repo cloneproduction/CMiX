@@ -3,7 +3,6 @@
 
 using CMiX.Core.Animations;
 using CMiX.Core.BaseControls;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Undo;
 
@@ -13,8 +12,7 @@ namespace CMiX.Core.Modulation.Modulators
     // of the StepManager.
     public class BeatStepModulator : BeatTimedModulatorBase
     {
-        public BeatStepModulator(PrefabService prefabService,
-                                 MasterBeat masterBeat,
+        public BeatStepModulator(MasterBeat masterBeat,
                                  GenericValue<int> beatIndex,
                                  GenericValue<float> center,
                                  GenericValue<float> width,
@@ -22,7 +20,7 @@ namespace CMiX.Core.Modulation.Modulators
                                  BeatSteps beatSteps,
                                  PrefabManager stepManager,
                                  UndoManager undoManager)
-            : base(prefabService, masterBeat, beatIndex, center, width, easing, beatSteps, undoManager)
+            : base(masterBeat, beatIndex, center, width, easing, beatSteps, undoManager)
         {
             StepManager = stepManager;
         }

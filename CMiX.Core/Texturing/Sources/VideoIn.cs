@@ -3,20 +3,18 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
     public class VideoIn : TextureSourceBase, ITextureSource
     {
-        public VideoIn(PrefabService prefabService,
-                       PrefabManager textureModifierManager,
+        public VideoIn(PrefabManager textureModifierManager,
                        ModulatorHost modulators,
                        GenericValue<int> sizeX,
                        GenericValue<int> sizeZ,
                        GenericValue<bool> useCompositionResolution)
-            : base(prefabService, textureModifierManager, modulators, useCompositionResolution)
+            : base(textureModifierManager, modulators, useCompositionResolution)
         {
             SizeX = sizeX;
             SizeY = sizeZ;

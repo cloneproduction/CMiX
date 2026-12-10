@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 
@@ -11,8 +10,7 @@ namespace CMiX.Core.Texturing.Sources
 {
     public class CheckerBoard : TextureSourceBase, ITextureSource
     {
-        public CheckerBoard(PrefabService prefabService,
-                            PrefabManager textureModifierManager,
+        public CheckerBoard(PrefabManager textureModifierManager,
                             ModulatorHost modulators,
                             Integer2 resolution,
                             GenericValue<bool> useCompositionResolution,
@@ -20,7 +18,7 @@ namespace CMiX.Core.Texturing.Sources
                             GenericValue<string> colorA,
                             GenericValue<string> colorB,
                             Transform2D transform2D)
-            : base(prefabService, textureModifierManager, modulators, useCompositionResolution)
+            : base(textureModifierManager, modulators, useCompositionResolution)
         {
             Resolution = resolution;
             ColorA = colorA;

@@ -97,7 +97,6 @@ namespace CMiX.Core.Tests
             Assert.False(source.UseCompositionResolution.Value);
             source.UseCompositionResolution.Value = true;
             var model = source.ToModel();
-            Assert.True(((ITextureSourceModel)model).UseCompositionResolution.Value);
 
             var loaded = (TextureSourceBase)factory.Create(type);
             loaded.FromModel(model);

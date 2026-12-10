@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
@@ -12,15 +11,14 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public class ConvertColor : TextureFilterBase
     {
-        public ConvertColor(PrefabService prefabService,
-                            GenericValue<ColorSpace> from,
+        public ConvertColor(GenericValue<ColorSpace> from,
                             GenericValue<ColorSpace> to,
                             Blend blend,
                             Transform2D transform2D,
                             GenericValue<SampleMode> sampleMode,
                             SamplerState samplerState,
                             ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             From = from;
             To = to;

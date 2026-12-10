@@ -7,14 +7,12 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Modulation.Modulators
 {
-    public abstract partial class ModulatorBase : ControlBase, IModulator
+    public abstract partial class ModulatorBase : Item, IModulator
     {
-        protected ModulatorBase(PrefabService prefabService)
+        protected ModulatorBase()
         {
-            PrefabService = prefabService;
         }
 
-        public PrefabService PrefabService { get; set; }
         public Guid CompositionID { get; set; }
 
         [ObservableProperty]

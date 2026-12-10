@@ -44,7 +44,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
             await tree.DropAsync(tree.CompositionNodes()[0].Children[0].Children[0], tree.CompositionNodes()[1], DropPosition.Inside);
 
             var message = Assert.Single(notice.Messages);
-            Assert.Contains(a.PrefabService.Name.Value, message);
+            Assert.Contains(a.Name.Value, message);
             Assert.Equal(2, a.LayerManager.ManagerData.Items.Count);
         }
 

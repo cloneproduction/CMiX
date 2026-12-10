@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
             CreateScene([2, 1], s =>
             {
                 s.Layer.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Echo));
-                ((IPrefab)s.Layer.TextureModifierManager.ManagerData.Items[0]).PrefabService.Name.Value = "Trail";
+                ((IPrefab)s.Layer.TextureModifierManager.ManagerData.Items[0]).Name.Value = "Trail";
             });
 
         private static IReadOnlyList<TreeNode> ShownNodes(PanelProjectTree view) => view.Entries.ShownNodes();

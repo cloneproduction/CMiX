@@ -6,10 +6,8 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Modulation.Modulators
 {
-    public record VisitorDataModulatorModel : IPrefabModel, IModulatorModel
+    public record VisitorDataModulatorModel : ItemModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
         public GenericValueModel<int> Count { get; set; } = new(0);
         public GenericValueModel<float> HeartRate { get; set; } = new(0);
         public GenericValueModel<float> Temperature { get; set; } = new(0f);

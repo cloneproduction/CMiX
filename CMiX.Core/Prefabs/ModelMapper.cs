@@ -71,7 +71,7 @@ namespace CMiX.Core.Prefabs
         }
 
         private static bool IsSetting(MappedProperty property) =>
-            property.IsPart && !property.IsList && property.Name != nameof(IPrefab.PrefabService);
+            property.IsPart && !property.IsList && typeof(IPrefab).GetProperty(property.Name) == null;
 
         private static void LoadProperty(MappedProperty property, IControl control, object saved)
         {

@@ -32,7 +32,6 @@ namespace CMiX.Core.Prefabs.Managers
             Registry = registry;
             registry.Register(this);
 
-            ID = collection.ManagerData.ID;
             _lastManagerId = collection.ManagerData.ID;
             Registry.Rekey(this, Guid.Empty, _lastManagerId);
 
@@ -72,7 +71,12 @@ namespace CMiX.Core.Prefabs.Managers
         public ControlRepository ControlRepository { get; }
         public UndoManager UndoManager { get; }
         protected ControlRegistry Registry { get; }
-        public Guid ID { get; set; }
+        // The manager has the ID of its list.
+        public Guid ID
+        {
+            get => ManagerData.ID;
+            set => ManagerData.ID = value;
+        }
 
         public CollectionManager Collection { get; set; }
         public IManagerReorder ManagerReorder { get; }
@@ -178,7 +182,7 @@ namespace CMiX.Core.Prefabs.Managers
             if (copy is IPrefab prefab)
             {
                 // The rename is part of the copy: it sends no message and leaves no undo step of its own.
-                var name = prefab.PrefabService.Name;
+                var name = prefab.Name;
                 var newName = factory.UniqueName(name.Value);
                 using (name.SuppressSending())
                     name.Value = newName;

@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,8 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Stylize)]
     public partial class Droste : TextureFilterBase
     {
-        public Droste(PrefabService prefabService,
-                      ModulatableVector2 center,
+        public Droste(ModulatableVector2 center,
                       ModulatableValue<float> amount,
                       ModulatableValue<float> scale,
                       ModulatableValue<float> strands,
@@ -25,7 +23,7 @@ namespace CMiX.Core.Texturing.Filters
                       GenericValue<SampleMode> sampleMode,
                       SamplerState samplerState,
                       ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Center = center;
             Phase = phase;

@@ -7,10 +7,8 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Modulation.Modifiers
 {
-    public record FlipModifierModel : IControlModel, IPrefabModel, IModifierModel
+    public record FlipModifierModel : ItemModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
         public bool IsExpanded { get; set; } = true;
         public PrefabManagerModel ModulatorManager { get; set; } = new();
         public DirectionXYZModel DirectionXYZ { get; set; } = new();

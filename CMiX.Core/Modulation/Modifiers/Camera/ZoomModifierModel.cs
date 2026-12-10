@@ -6,10 +6,8 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Modulation.Modifiers
 {
-    public record ZoomModifierModel : IControlModel, IPrefabModel, IModifierModel
+    public record ZoomModifierModel : ItemModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
         public bool IsExpanded { get; set; } = true;
         public ModulatableValueModel<float> Distance { get; set; } = ModulatableValueModel<float>.Of(0f);
         public ModulatableValueModel<float> FOV { get; set; } = ModulatableValueModel<float>.Of(0f);

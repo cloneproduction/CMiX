@@ -65,7 +65,7 @@
             <ToggleButton
                 x:Name="soloToggle"
                 Focusable="False"
-                IsChecked="{Binding PrefabService.Solo.Value}"
+                IsChecked="{Binding Solo.Value}"
                 IsVisible="{Binding $parent[Composable:TogglesComposable].DataContext, Converter={x:Static ObjectConverters.IsNotNull}}"
                 Theme="{DynamicResource ToggleButtonSolo}"
                 ToolTip.Tip="Solo" />
@@ -75,7 +75,7 @@
             <ToggleButton
                 x:Name="visibilityToggle"
                 Focusable="False"
-                IsChecked="{Binding PrefabService.Visibility.Value}"
+                IsChecked="{Binding Hidden.Value}"
                 IsVisible="{Binding $parent[Composable:TogglesComposable].DataContext, Converter={x:Static ObjectConverters.IsNotNull}}"
                 Theme="{DynamicResource ToggleButtonVisibility}" />
         </Border>

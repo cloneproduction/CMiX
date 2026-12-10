@@ -7,10 +7,8 @@ using CMiX.Core.Rendering;
 
 namespace CMiX.Core.Compositing
 {
-    public record LayerModel : IPrefabModel
+    public record LayerModel : ItemModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; init; } = new();
         public CompositingSettingsModel Compositing { get; init; } = new();
         public MaskSettingsModel Mask { get; init; } = new();
         public PrefabManagerModel TextureModifierManager { get; init; } = new();

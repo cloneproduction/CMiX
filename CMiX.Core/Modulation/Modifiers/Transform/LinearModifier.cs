@@ -11,13 +11,12 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Entity))]
     public class LinearModifier : Modifier, ISpreadableModifier
     {
-        public LinearModifier(PrefabService prefabService,
-                                 ModulatorHost modulators,
+        public LinearModifier(ModulatorHost modulators,
                                  ControlRepository controlRepository,
                                  ModifierModeSelector modifierModeSelector,
                                  ModulatableValue<float> width,
                                  ModulatableValue<float> phase)
-            : base(prefabService, modulators, controlRepository, modifierModeSelector.Bindables)
+            : base(modulators, controlRepository, modifierModeSelector.Bindables)
         {
             ModifierModeSelector = modifierModeSelector;
             Bindables = new List<ModulatableValue<float>> { width, phase };

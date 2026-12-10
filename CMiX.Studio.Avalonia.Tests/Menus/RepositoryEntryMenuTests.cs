@@ -132,7 +132,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             OpenMenu(entry);
             var headers = MenuOf(entry)!.Items.OfType<MenuItem>().Select(menuItem => menuItem.Header).ToList();
 
-            Assert.Equal(((IPrefab)item).PrefabService.Name.Value, PopupTitle.GetText(MenuOf(entry)!));
+            Assert.Equal(((IPrefab)item).Name.Value, PopupTitle.GetText(MenuOf(entry)!));
             Assert.Equal(
                 new object[] { "Duplicate", "Rename", "-", "Delete Everywhere", "-", "Area" },
                 headers);

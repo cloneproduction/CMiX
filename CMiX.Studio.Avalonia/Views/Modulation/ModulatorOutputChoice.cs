@@ -66,7 +66,7 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
         // "Random Modulator" with the output "Value" gives "Random Value". The tooltip of the assign button uses it too.
         public static string LabelOf(IModulator? modulator, IModulatorOutput? output)
         {
-            var modulatorName = modulator?.PrefabService?.Name?.Value;
+            var modulatorName = modulator?.Name?.Value;
             if (modulatorName != null && modulatorName.EndsWith(ModulatorSuffix, StringComparison.Ordinal))
                 modulatorName = modulatorName[..^ModulatorSuffix.Length];
 

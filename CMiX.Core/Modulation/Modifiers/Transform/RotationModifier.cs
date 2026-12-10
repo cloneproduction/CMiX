@@ -13,14 +13,13 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Entity))]
     public class RotationModifier : Modifier, ISpreadableModifier
     {
-        public RotationModifier(PrefabService prefabService,
-                                ModulatorHost modulators,
+        public RotationModifier(ModulatorHost modulators,
                                 ControlRepository controlRepository,
                                 ModifierModeSelector modifierModeSelector,
                                 ModulatableValue<float> bindableX,
                                 ModulatableValue<float> bindableY,
                                 ModulatableValue<float> bindableZ)
-            : base(prefabService, modulators, controlRepository, modifierModeSelector.Bindables)
+            : base(modulators, controlRepository, modifierModeSelector.Bindables)
         {
             ModifierModeSelector = modifierModeSelector;
             Bindables = new List<ModulatableValue<float>> { bindableX, bindableY, bindableZ };

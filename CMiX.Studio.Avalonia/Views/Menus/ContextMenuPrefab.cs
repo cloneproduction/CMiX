@@ -76,7 +76,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             // The menu opens on the entry that was used last, if it has it. Before that it opens on the first entry that adds, so a click
             // right after the creation of an item can add what goes in it (a layer in a composition). Entries without such an add open on Duplicate.
             // The Add entry of the panel counts as such an add.
-            _builder = new ContextMenuTitled(entry, menuKey, title ?? (() => (entry.DataContext as IPrefab)?.PrefabService.Name.Value?.Trim() ?? string.Empty),
+            _builder = new ContextMenuTitled(entry, menuKey, title ?? (() => (entry.DataContext as IPrefab)?.Name.Value?.Trim() ?? string.Empty),
                                              addPanel is { Primary: true } ? AddId : adds.FirstOrDefault()?.Id ?? DuplicateId);
         }
 

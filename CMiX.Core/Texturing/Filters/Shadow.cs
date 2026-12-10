@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,8 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Rendering)]
     public partial class Shadow : TextureFilterBase
     {
-        public Shadow(PrefabService prefabService,
-                      ModulatableValue<float> opacity,
+        public Shadow(ModulatableValue<float> opacity,
                       GenericValue<string> color,
                       ModulatableValue<float> offset,
                       ModulatableValue<float> angle,
@@ -27,7 +25,7 @@ namespace CMiX.Core.Texturing.Filters
                       GenericValue<SampleMode> sampleMode,
                       SamplerState samplerState,
                       ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Color = color;
             Samples = samples;

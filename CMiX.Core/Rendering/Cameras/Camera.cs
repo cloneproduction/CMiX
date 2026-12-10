@@ -9,19 +9,15 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Rendering.Cameras
 {
-    public partial class Camera : ControlBase, IPrefab, IModifiable, IHasCompositionID, IDisposable
+    public partial class Camera : Item, IModifiable, IHasCompositionID, IDisposable
     {
-        public Camera(PrefabService prefabService, 
-                      CameraSettings settings,
+        public Camera(CameraSettings settings,
                       PrefabManager modifierManager)
         {
-            ID = prefabService.ID;
-            PrefabService = prefabService;
             Settings = settings;
             ModifierManager = modifierManager;
         }
 
-        public PrefabService PrefabService { get; set; }
         public CameraSettings Settings { get; set; }
         public PrefabManager ModifierManager { get; set; }
 

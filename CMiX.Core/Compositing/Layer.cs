@@ -11,10 +11,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Compositing
 {
-    public partial class Layer : ControlBase, IPrefab, ITextureModifiable, IModifiable, IHasCompositionID, IMoveRestricted, IDisposable, IComposable
+    public partial class Layer : Item, ITextureModifiable, IModifiable, IHasCompositionID, IMoveRestricted, IDisposable, IComposable
     {
-        public Layer(PrefabService prefabService,
-                     CompositingSettings compositingSettings,
+        public Layer(CompositingSettings compositingSettings,
                      MaskSettings maskSettings,
                      AmbientOcclusion ambientOcclusion,
                      LocalReflection localReflectionModel,
@@ -24,10 +23,6 @@ namespace CMiX.Core.Compositing
                      PrefabManager textureModifierManager,
                      PrefabManager layerModifier)
         {
-            ID = prefabService.ID;
-
-            PrefabService = prefabService;
-
             Compositing = compositingSettings;
             Mask = maskSettings;
             AmbientOcclusion = ambientOcclusion;
@@ -40,14 +35,11 @@ namespace CMiX.Core.Compositing
             ModifierManager = layerModifier;
         }
 
-        public PrefabService PrefabService { get; set; }
-
         public CompositingSettings Compositing { get; set; }
         public MaskSettings Mask { get; set; }
 
         public AmbientOcclusion AmbientOcclusion { get; set; }
         public LocalReflection LocalReflection { get; set; }
-
 
         public PrefabManager ModelEntityManager { get; set; }
         public PrefabManager CameraManager { get; set; }

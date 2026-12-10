@@ -4,7 +4,6 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Colors;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -14,8 +13,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Stylize)]
     public partial class Edge : TextureFilterBase
     {
-        public Edge(PrefabService prefabService,
-                    GenericValue<EdgeMethod> method,
+        public Edge(GenericValue<EdgeMethod> method,
                     ModulatableValue<float> radius,
                     ModulatableValue<float> mip,
                     ModulatableValue<float> gain,
@@ -31,7 +29,7 @@ namespace CMiX.Core.Texturing.Filters
                     GenericValue<SampleMode> sampleMode,
                     SamplerState samplerState,
                     ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Method = method;
             Ramp = ramp.Labeled(nameof(Ramp));

@@ -6,10 +6,8 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Modulation.Modulators
 {
-    public record FFTModulatorModel : IPrefabModel, IModulatorModel
+    public record FFTModulatorModel : ItemModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
         public GenericValueModel<int> TrackIndex { get; set; } = new(0);
         public FloatRangeModel BassRange { get; set; } = new(0.0f, 1.0f);
         public FloatRangeModel LowerMidRange { get; set; } = new(0.0f, 1.0f);

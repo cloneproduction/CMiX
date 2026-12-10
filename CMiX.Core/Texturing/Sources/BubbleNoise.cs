@@ -3,15 +3,13 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
     public class BubbleNoise : TextureSourceBase, ITextureSource
     {
-        public BubbleNoise(PrefabService prefabService,
-                           PrefabManager textureModifierManager,
+        public BubbleNoise(PrefabManager textureModifierManager,
                            ModulatorHost modulators,
                            Integer2 resolution,
                            GenericValue<bool> useCompositionResolution,
@@ -20,7 +18,7 @@ namespace CMiX.Core.Texturing.Sources
                            ModulatableValue<float> contrast,
                            GenericValue<string> backgroundColor,
                            GenericValue<string> bubbleColor)
-            : base(prefabService, textureModifierManager, modulators, useCompositionResolution)
+            : base(textureModifierManager, modulators, useCompositionResolution)
         {
             Resolution = resolution;
             Time = time;

@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
@@ -12,8 +11,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Stylize)]
     public class Grain : TextureFilterBase
     {
-        public Grain(PrefabService prefabService,
-                     ModulatableValue<float> amount,
+        public Grain(ModulatableValue<float> amount,
                      ModulatableValue<float> size,
                      ModulatableValue<float> time,
                      ModulatableValue<float> seed,
@@ -23,7 +21,7 @@ namespace CMiX.Core.Texturing.Filters
                      GenericValue<SampleMode> sampleMode,
                      SamplerState samplerState,
                      ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Bindables = new List<ModulatableValue<float>> { amount, size, time, seed, greyScale };
             Amount.Labeled(nameof(Amount));

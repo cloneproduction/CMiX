@@ -104,7 +104,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         public void Menu_OfAnItem_HasItsNameAsTitleAndListsTheSlotEntries(Type kind)
         {
             var screen = Show(kind, 1);
-            var name = ((IPrefab)screen.Manager.ManagerData.Items[0]).PrefabService.Name.Value;
+            var name = ((IPrefab)screen.Manager.ManagerData.Items[0]).Name.Value;
             var entry = screen.Entries.Single();
 
             OpenMenu(entry);

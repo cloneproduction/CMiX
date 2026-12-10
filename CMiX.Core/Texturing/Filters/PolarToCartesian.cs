@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
@@ -12,8 +11,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Distortion)]
     public class PolarToCartesian : TextureFilterBase
     {
-        public PolarToCartesian(PrefabService prefabService,
-                                ModulatableVector2 center,
+        public PolarToCartesian(ModulatableVector2 center,
                                 ModulatableValue<float> amount,
                                 ModulatableValue<float> radius,
                                 ModulatableValue<float> angle,
@@ -22,7 +20,7 @@ namespace CMiX.Core.Texturing.Filters
                                 GenericValue<SampleMode> sampleMode,
                                 SamplerState samplerState,
                                 ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Center = center;
             Bindables = new List<ModulatableValue<float>>

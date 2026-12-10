@@ -13,18 +13,15 @@ namespace CMiX.Core.Colors.Modifiers
 {
     [ModifierPanel(typeof(LightEntity))]
     [ModifierPanel(typeof(Entity))]
-    public partial class ColorPaletteModifier : ControlBase, IModifier, IDisposable
+    public partial class ColorPaletteModifier : Item, IModifier, IDisposable
     {
-        public ColorPaletteModifier(PrefabService prefabService,
-                                    PrefabManager colorManager,
+        public ColorPaletteModifier(PrefabManager colorManager,
                                     GenericValue<ResamplingMethod> resample)
         {
-            PrefabService = prefabService;
             ColorManager = colorManager;
             Resample = resample;
         }
 
-        public PrefabService PrefabService { get; set; }
         public PrefabManager ColorManager { get; set; }
         public GenericValue<ResamplingMethod> Resample { get; set; }
 

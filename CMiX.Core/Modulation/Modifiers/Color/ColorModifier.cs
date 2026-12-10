@@ -15,8 +15,7 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Entity))]
     public class ColorModifier : Modifier, ISpreadableModifier
     {
-        public ColorModifier(PrefabService prefabService,
-                           ModulatorHost modulators,
+        public ColorModifier(ModulatorHost modulators,
                            ControlRepository controlRepository,
                            ModifierModeSelector modifierModeSelector,
                            GenericValue<ColorMode> colorMode,
@@ -24,7 +23,7 @@ namespace CMiX.Core.Modulation.Modifiers
                            ModulatableValue<float> saturation,
                            ModulatableValue<float> value,
                            ModulatableValue<float> alpha)
-            : base(prefabService, modulators, controlRepository, modifierModeSelector.Bindables)
+            : base(modulators, controlRepository, modifierModeSelector.Bindables)
         {
             ModifierModeSelector = modifierModeSelector;
             ColorMode = colorMode;

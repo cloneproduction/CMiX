@@ -3,15 +3,13 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
     public class Liquish : TextureSourceBase, ITextureSource
     {
-        public Liquish(PrefabService prefabService,
-                       PrefabManager textureModifierManager,
+        public Liquish(PrefabManager textureModifierManager,
                        ModulatorHost modulators,
                        Integer2 resolution,
                        GenericValue<bool> useCompositionResolution,
@@ -20,7 +18,7 @@ namespace CMiX.Core.Texturing.Sources
                        GenericValue<string> colorA,
                        GenericValue<string> colorB,
                        GenericValue<string> colorC)
-            : base(prefabService, textureModifierManager, modulators, useCompositionResolution)
+            : base(textureModifierManager, modulators, useCompositionResolution)
         {
             Resolution = resolution;
             Time = time;

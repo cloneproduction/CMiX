@@ -4,7 +4,6 @@
 using System.Windows.Input;
 using CMiX.Core.Animations;
 using CMiX.Core.BaseControls;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Undo;
 using CommunityToolkit.Mvvm.Input;
 
@@ -13,15 +12,13 @@ namespace CMiX.Core.Modulation.Modulators
     // A modulator that follows the master beat: a beat index, a center and a width, and the steps.
     public abstract class BeatTimedModulatorBase : ModulatorBase, IDisposable, IBeatTimedModulator
     {
-        protected BeatTimedModulatorBase(PrefabService prefabService,
-                                         MasterBeat masterBeat,
+        protected BeatTimedModulatorBase(MasterBeat masterBeat,
                                          GenericValue<int> beatIndex,
                                          GenericValue<float> center,
                                          GenericValue<float> width,
                                          Easing easing,
                                          BeatSteps beatSteps,
                                          UndoManager undoManager)
-            : base(prefabService)
         {
             BeatIndex = beatIndex;
             Easing = easing;

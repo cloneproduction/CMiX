@@ -46,7 +46,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
 
         private void HideTheLayer()
         {
-            scene.Layer.PrefabService.Visibility.Value = true;
+            scene.Layer.Hidden.Value = true;
             window.Settle();
         }
 
@@ -92,7 +92,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
         [AvaloniaFact]
         public void Show_AnEntryThatASoloMutesAndTheEntriesUnderIt_HaveTheHiddenTextAndIconAndNoOpacity()
         {
-            scene.LayerOfA(1).PrefabService.Solo.Value = true;
+            scene.LayerOfA(1).Solo.Value = true;
             window.Settle();
 
             Assert.True(Layer.IsMutedBySolo);
@@ -105,7 +105,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
         {
             HideTheLayer();
 
-            scene.Layer.PrefabService.Visibility.Value = false;
+            scene.Layer.Hidden.Value = false;
             window.Settle();
 
             var kind = (ISolidColorBrush)new CategoryToneConverter().Convert(Entity, typeof(IBrush), "KindSelected", System.Globalization.CultureInfo.InvariantCulture)!;

@@ -11,12 +11,11 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Layer))]
     public class RenderRandomEntityModifier : Modifier
     {
-        public RenderRandomEntityModifier(PrefabService prefabService,
-                                          ModulatorHost modulators,
+        public RenderRandomEntityModifier(ModulatorHost modulators,
                                           ControlRepository controlRepository,
                                           GenericValue<EntityType> entityType,
                                           ModulatableValue<float> control)
-            : base(prefabService, modulators, controlRepository, Array.Empty<IModulatorBindable>())
+            : base(modulators, controlRepository, Array.Empty<IModulatorBindable>())
         {
             EntityType = entityType;
             Bindables = new List<ModulatableValue<float>> { control };

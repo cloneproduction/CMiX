@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,8 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Distortion)]
     public partial class Lens : TextureFilterBase
     {
-        public Lens(PrefabService prefabService,
-                    ModulatableVector2 center,
+        public Lens(ModulatableVector2 center,
                     ModulatableValue<float> radius,
                     ModulatableValue<float> softness,
                     ModulatableValue<float> twirl,
@@ -27,7 +25,7 @@ namespace CMiX.Core.Texturing.Filters
                     GenericValue<SampleMode> sampleMode,
                     SamplerState samplerState,
                     ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Center = center;
             Magnify = magnify;

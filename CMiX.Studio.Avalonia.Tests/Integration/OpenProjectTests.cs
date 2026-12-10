@@ -246,12 +246,12 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
 
             await viewModel.ProjectFile.OpenProjectFromPath(path);
             TestServiceProviderFactory.Pump();
-            project.PrefabService.Name.Value = "Saved Project";
+            project.Name.Value = "Saved Project";
             project.MasterBeat.Period.Value = 437.5f;
             TestServiceProviderFactory.Pump();
 
             Assert.Equal("LeftWall", slots[3].Name.Value);
-            Assert.Equal("Saved Project", project.PrefabService.Name.Value);
+            Assert.Equal("Saved Project", project.Name.Value);
             var period = project.MasterBeat.Period.Value;
             provider.GetRequiredService<FakeUnsavedChangesPrompt>().Answer = UnsavedChangesChoice.DontSave;
 
@@ -261,7 +261,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             Assert.Equal("Output 4", slots[3].Name.Value);
             Assert.Equal(1920, slots[3].Resolution.X.Value);
             Assert.Equal(1080, slots[3].Resolution.Y.Value);
-            Assert.Null(project.PrefabService.Name.Value);
+            Assert.Null(project.Name.Value);
             Assert.Equal(period, project.MasterBeat.Period.Value);
             Assert.False(undoManager.CanUndo);
             Assert.False(undoManager.CanRedo);
@@ -294,9 +294,9 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             var suffixes = new[] { "A", "B", "C" };
             for (var i = 0; i < suffixes.Length; i++)
             {
-                Assert.Equal("Composition" + suffixes[i], compositions[i].PrefabService.Name.Value);
+                Assert.Equal("Composition" + suffixes[i], compositions[i].Name.Value);
                 var layer = (Layer)Assert.Single(compositions[i].LayerManager.ManagerData.Items);
-                Assert.Equal("Layer" + suffixes[i], layer.PrefabService.Name.Value);
+                Assert.Equal("Layer" + suffixes[i], layer.Name.Value);
             }
 
             // The file is loaded as it is, so every composition keeps the id it has in the file.
@@ -320,12 +320,12 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
 
             var (_, _, viewModel) = windows.ShowMainWindow();
             var project = viewModel.Project;
-            Assert.NotEqual(projectName, project.PrefabService.Name.Value);
+            Assert.NotEqual(projectName, project.Name.Value);
 
             await viewModel.ProjectFile.OpenProjectFromPath(path);
             TestServiceProviderFactory.Pump();
 
-            Assert.Equal(projectName, project.PrefabService.Name.Value);
+            Assert.Equal(projectName, project.Name.Value);
         }
 
         // A project folder copied to another place still finds its assets. The file stores the

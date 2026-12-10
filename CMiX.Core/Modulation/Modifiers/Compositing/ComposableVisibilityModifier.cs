@@ -12,11 +12,10 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Composition))]
     public class ComposableVisibilityModifier : Modifier
     {
-        public ComposableVisibilityModifier(PrefabService prefabService,
-                            ModulatorHost modulators,
+        public ComposableVisibilityModifier(ModulatorHost modulators,
                             ControlRepository controlRepository,
                             ModulatableValue<bool> visible)
-            : base(prefabService, modulators, controlRepository, new IModulatorBindable[] { visible })
+            : base(modulators, controlRepository, new IModulatorBindable[] { visible })
         {
             Visible = visible;
             Visible.Labeled(nameof(Visible));

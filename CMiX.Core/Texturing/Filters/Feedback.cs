@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
@@ -12,14 +11,13 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Blend)]
     public class Feedback : TextureFilterBase
     {
-        public Feedback(PrefabService prefabService,
-                        ModulatableValue<float> factor,
+        public Feedback(ModulatableValue<float> factor,
                         Blend blend,
                         Transform2D transform2D,
                         GenericValue<SampleMode> sampleMode,
                         SamplerState samplerState,
                         ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Bindables = new List<ModulatableValue<float>> { factor };
             Factor.Labeled(nameof(Factor));

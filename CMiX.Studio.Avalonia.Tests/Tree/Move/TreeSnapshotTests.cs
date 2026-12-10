@@ -205,7 +205,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             var scene = CreateScene([2], s => AddKinds(s.Layer));
             var marks = new TreeMarks(null, null);
 
-            scene.Layer.PrefabService.Visibility.Value = true;
+            scene.Layer.Hidden.Value = true;
 
             Assert.True(marks.IsHidden(scene.LayerNodeOfA(0)));
             Assert.True(marks.IsHidden(scene.Group<EntitiesGroup>(0).Children[0]));
@@ -250,7 +250,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             var hiddenChanges = 0;
             watch.HiddenChanged += (_, _) => hiddenChanges++;
 
-            scene.Layer.PrefabService.Visibility.Value = true;
+            scene.Layer.Hidden.Value = true;
 
             Assert.Equal(1, hiddenChanges);
             Assert.Equal(0, changes());

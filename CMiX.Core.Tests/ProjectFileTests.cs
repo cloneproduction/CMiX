@@ -295,15 +295,15 @@ namespace CMiX.Core.Tests
 
             sourceProject.CompositionManager.AddItem(typeof(Composition));
             var composition = (Composition)sourceProject.CompositionManager.SelectedItem;
-            composition.PrefabService.Name.Value = "Opening Scene";
+            composition.Name.Value = "Opening Scene";
 
             composition.LayerManager.AddItem(typeof(Layer));
             var layer = (Layer)composition.LayerManager.SelectedItem;
-            layer.PrefabService.Name.Value = "Background";
+            layer.Name.Value = "Background";
 
             layer.ModelEntityManager.AddItem(typeof(Entity));
             var entity = (Entity)layer.ModelEntityManager.SelectedItem;
-            entity.PrefabService.Name.Value = "Hero";
+            entity.Name.Value = "Hero";
 
             var path = Path.Combine(_directory, "names.cmix");
             ProjectSerializer.Save((ProjectModel)sourceProject.ToModel(), path);
@@ -320,9 +320,9 @@ namespace CMiX.Core.Tests
             var loadedLayer = (Layer)loadedComposition.LayerManager.ManagerData.Items[0];
             var loadedEntity = (Entity)loadedLayer.ModelEntityManager.ManagerData.Items[0];
 
-            Assert.Equal("Opening Scene", loadedComposition.PrefabService.Name.Value);
-            Assert.Equal("Background", loadedLayer.PrefabService.Name.Value);
-            Assert.Equal("Hero", loadedEntity.PrefabService.Name.Value);
+            Assert.Equal("Opening Scene", loadedComposition.Name.Value);
+            Assert.Equal("Background", loadedLayer.Name.Value);
+            Assert.Equal("Hero", loadedEntity.Name.Value);
 
             Assert.Equal(composition.ID, loadedComposition.ID);
             Assert.Equal(layer.ID, loadedLayer.ID);
@@ -382,17 +382,17 @@ namespace CMiX.Core.Tests
 
             sourceProject.CompositionManager.AddItem(typeof(Composition));
             var compositionA = (Composition)sourceProject.CompositionManager.SelectedItem;
-            compositionA.PrefabService.Name.Value = "CompositionA";
+            compositionA.Name.Value = "CompositionA";
             compositionA.LayerManager.AddItem(typeof(Layer));
             var layerA = (Layer)compositionA.LayerManager.SelectedItem;
-            layerA.PrefabService.Name.Value = "LayerA";
+            layerA.Name.Value = "LayerA";
 
             sourceProject.CompositionManager.AddItem(typeof(Composition));
             var compositionB = (Composition)sourceProject.CompositionManager.SelectedItem;
-            compositionB.PrefabService.Name.Value = "CompositionB";
+            compositionB.Name.Value = "CompositionB";
             compositionB.LayerManager.AddItem(typeof(Layer));
             var layerB = (Layer)compositionB.LayerManager.SelectedItem;
-            layerB.PrefabService.Name.Value = "LayerB";
+            layerB.Name.Value = "LayerB";
 
             var path = Path.Combine(_directory, "multi-composition.cmix");
             ProjectSerializer.Save((ProjectModel)sourceProject.ToModel(), path);
@@ -409,8 +409,8 @@ namespace CMiX.Core.Tests
             var loadedCompositions = targetProject.CompositionManager.ManagerData.Items;
             Assert.Equal(2, loadedCompositions.Count);
 
-            var loadedCompositionA = (Composition)loadedCompositions.Single(c => ((Composition)c).PrefabService.Name.Value == "CompositionA");
-            var loadedCompositionB = (Composition)loadedCompositions.Single(c => ((Composition)c).PrefabService.Name.Value == "CompositionB");
+            var loadedCompositionA = (Composition)loadedCompositions.Single(c => ((Composition)c).Name.Value == "CompositionA");
+            var loadedCompositionB = (Composition)loadedCompositions.Single(c => ((Composition)c).Name.Value == "CompositionB");
 
             Assert.NotEqual(Guid.Empty, loadedCompositionA.ID);
             Assert.NotEqual(Guid.Empty, loadedCompositionB.ID);
@@ -421,8 +421,8 @@ namespace CMiX.Core.Tests
             var loadedLayerA = (Layer)Assert.Single(loadedCompositionA.LayerManager.ManagerData.Items);
             var loadedLayerB = (Layer)Assert.Single(loadedCompositionB.LayerManager.ManagerData.Items);
 
-            Assert.Equal("LayerA", loadedLayerA.PrefabService.Name.Value);
-            Assert.Equal("LayerB", loadedLayerB.PrefabService.Name.Value);
+            Assert.Equal("LayerA", loadedLayerA.Name.Value);
+            Assert.Equal("LayerB", loadedLayerB.Name.Value);
         }
 
         private static Project NewProject() =>

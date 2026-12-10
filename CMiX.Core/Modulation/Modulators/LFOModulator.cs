@@ -3,18 +3,15 @@
 
 using CMiX.Core.Animations;
 using CMiX.Core.BaseControls;
-using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Modulation.Modulators
 {
     public class LFOModulator : ModulatorBase
     {
-        public LFOModulator(PrefabService prefabService,
-                            GenericValue<float> period,
+        public LFOModulator(GenericValue<float> period,
                             FloatRange range,
                             GenericValue<WaveType> waveType,
                             Quantize quantize)
-            : base(prefabService)
         {
             Period = period;
             Range = range;

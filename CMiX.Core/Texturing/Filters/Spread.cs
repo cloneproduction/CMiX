@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,8 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Blur)]
     public partial class Spread : TextureFilterBase
     {
-        public Spread(PrefabService prefabService,
-                      ModulatableValue<float> width,
+        public Spread(ModulatableValue<float> width,
                       ModulatableValue<int> count,
                       ModulatableValue<float> curve,
                       ModulatableValue<float> angle,
@@ -28,7 +26,7 @@ namespace CMiX.Core.Texturing.Filters
                       GenericValue<SampleMode> sampleMode,
                       SamplerState samplerState,
                       ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Count = count;
             Seed = seed;

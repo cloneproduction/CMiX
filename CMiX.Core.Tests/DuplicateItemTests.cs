@@ -147,11 +147,11 @@ namespace CMiX.Core.Tests
         public void DuplicateItem_OfEveryKind_GivesTheCopyTheNextFreeName(Type kind)
         {
             var (_, manager, items) = ThreeOf(kind);
-            ((IPrefab)items[0]).PrefabService.Name.Value = "Hero";
+            ((IPrefab)items[0]).Name.Value = "Hero";
 
             var copy = (IPrefab)manager.DuplicateItem(items[0]);
 
-            Assert.Equal("Hero.001", copy.PrefabService.Name.Value);
+            Assert.Equal("Hero.001", copy.Name.Value);
         }
 
         [Theory]
@@ -457,7 +457,7 @@ namespace CMiX.Core.Tests
             Assert.NotEqual(layers[0].Compositing.ID, copy.Compositing.ID);
             Assert.NotEqual(layers[0].Compositing.Opacity.ID, copy.Compositing.Opacity.ID);
             Assert.Equal(0.25f, copy.Compositing.Opacity.Value);
-            Assert.Equal(layers[0].PrefabService.Name.Value + ".001", copy.PrefabService.Name.Value);
+            Assert.Equal(layers[0].Name.Value + ".001", copy.Name.Value);
         }
 
         [Fact]
@@ -469,7 +469,7 @@ namespace CMiX.Core.Tests
             var first = manager.DuplicateItem(layers[0]);
             var second = (Layer)manager.DuplicateItem(first);
 
-            Assert.EndsWith(".002", second.PrefabService.Name.Value);
+            Assert.EndsWith(".002", second.Name.Value);
         }
 
         [Fact]
@@ -514,7 +514,7 @@ namespace CMiX.Core.Tests
             undo.Undo();
 
             Assert.Single(composition.LayerManager.ManagerData.Items);
-            Assert.Equal(layers[0].PrefabService.Name.Value, ((Layer)composition.LayerManager.ManagerData.Items[0]).PrefabService.Name.Value);
+            Assert.Equal(layers[0].Name.Value, ((Layer)composition.LayerManager.ManagerData.Items[0]).Name.Value);
         }
 
         [Fact]

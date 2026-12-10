@@ -7,10 +7,8 @@ using CMiX.Core.Transformation;
 
 namespace CMiX.Core.Rendering.Lights
 {
-    public record LightEntityModel : IControlModel, IPrefabModel
+    public record LightEntityModel : ItemModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
         public TransformSRTModel TransformSRT { get; set; } = new();
         public LightSettingsModel Settings { get; set; } = new();
         public PrefabManagerModel ModifierManager { get; set; } = new();

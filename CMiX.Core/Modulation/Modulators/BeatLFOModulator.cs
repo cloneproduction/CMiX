@@ -3,7 +3,6 @@
 
 using CMiX.Core.Animations;
 using CMiX.Core.BaseControls;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Undo;
 
 namespace CMiX.Core.Modulation.Modulators
@@ -11,8 +10,7 @@ namespace CMiX.Core.Modulation.Modulators
     // An LFO whose period is a beat of the master beat, not a time in seconds.
     public class BeatLFOModulator : BeatTimedModulatorBase
     {
-        public BeatLFOModulator(PrefabService prefabService,
-                                MasterBeat masterBeat,
+        public BeatLFOModulator(MasterBeat masterBeat,
                                 GenericValue<int> beatIndex,
                                 GenericValue<float> center,
                                 GenericValue<float> width,
@@ -20,7 +18,7 @@ namespace CMiX.Core.Modulation.Modulators
                                 Quantize quantize,
                                 BeatSteps beatSteps,
                                 UndoManager undoManager)
-            : base(prefabService, masterBeat, beatIndex, center, width, easing, beatSteps, undoManager)
+            : base(masterBeat, beatIndex, center, width, easing, beatSteps, undoManager)
         {
             Quantize = quantize;
         }

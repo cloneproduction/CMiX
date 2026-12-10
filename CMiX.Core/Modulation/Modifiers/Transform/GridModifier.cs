@@ -12,13 +12,12 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Entity))]
     public class GridModifier : Modifier, ISpreadableModifier3, IHasParts
     {
-        public GridModifier(PrefabService prefabService,
-                            ModulatorHost modulators,
+        public GridModifier(ModulatorHost modulators,
                             ControlRepository controlRepository,
                             ModulatableValue<int> countX, ModulatableValue<int> countY, ModulatableValue<int> countZ,
                             ModulatableValue<float> widthX, ModulatableValue<float> widthY, ModulatableValue<float> widthZ,
                             ModulatableValue<float> phaseX, ModulatableValue<float> phaseY, ModulatableValue<float> phaseZ)
-            : base(prefabService, modulators, controlRepository, new IModulatorBindable[] { countX, countY, countZ })
+            : base(modulators, controlRepository, new IModulatorBindable[] { countX, countY, countZ })
         {
             Count = new ModulatableInteger3(countX, countY, countZ).Labeled(nameof(Count));
             Width = new ModulatableVector3(widthX, widthY, widthZ).Labeled(nameof(Width));

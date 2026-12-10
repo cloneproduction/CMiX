@@ -11,15 +11,14 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Entity))]
     public class ScaleModifier : Modifier, ISpreadableModifier
     {
-        public ScaleModifier(PrefabService prefabService,
-                             ModulatorHost modulators,
+        public ScaleModifier(ModulatorHost modulators,
                              ControlRepository controlRepository,
                              ModifierModeSelector modifierModeSelector,
                              ModulatableValue<float> bindableX,
                              ModulatableValue<float> bindableY,
                              ModulatableValue<float> bindableZ,
                              ModulatableValue<float> bindableUniform)
-            : base(prefabService, modulators, controlRepository, modifierModeSelector.Bindables)
+            : base(modulators, controlRepository, modifierModeSelector.Bindables)
         {
             ModifierModeSelector = modifierModeSelector;
             Bindables = new List<ModulatableValue<float>> { bindableX, bindableY, bindableZ, bindableUniform };

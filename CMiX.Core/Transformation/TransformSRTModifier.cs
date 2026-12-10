@@ -13,8 +13,7 @@ namespace CMiX.Core.Transformation
     [ModifierPanel(typeof(Entity))]
     public class TransformSRTModifier : Modifier, ISpreadableModifier
     {
-        public TransformSRTModifier(PrefabService prefabService,
-                            ModulatorHost modulators,
+        public TransformSRTModifier(ModulatorHost modulators,
                             ControlRepository controlRepository,
                             ModifierModeSelector modifierModeSelector,
                             ModulatableValue<float> translateX,
@@ -29,7 +28,7 @@ namespace CMiX.Core.Transformation
                             ModulatableValue<float> rotationZ,
                             DirectionXYZ directionXYZ,
                             GenericValue<ModifierMode> mode)
-            : base(prefabService, modulators, controlRepository, modifierModeSelector.Bindables)
+            : base(modulators, controlRepository, modifierModeSelector.Bindables)
         {
             ModifierModeSelector = modifierModeSelector;
             DirectionXYZ = directionXYZ;

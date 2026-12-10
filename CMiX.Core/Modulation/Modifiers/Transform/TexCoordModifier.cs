@@ -11,8 +11,7 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Entity))]
     public class TexCoordModifier : Modifier, ISpreadableModifier
     {
-        public TexCoordModifier(PrefabService prefabService,
-                                ModulatorHost modulators,
+        public TexCoordModifier(ModulatorHost modulators,
                                 ControlRepository controlRepository,
                                 ModifierModeSelector modifierModeSelector,
                                 ModulatableValue<float> locationX, 
@@ -21,7 +20,7 @@ namespace CMiX.Core.Modulation.Modifiers
                                 ModulatableValue<float> scaleY,
                                 ModulatableValue<float> rotation,
                                 ModulatableValue<float> uniform)
-            : base(prefabService, modulators, controlRepository, modifierModeSelector.Bindables)
+            : base(modulators, controlRepository, modifierModeSelector.Bindables)
         {
             ModifierModeSelector = modifierModeSelector;
             Transform = new TexCoordTransform(locationX, locationY, scaleX, scaleY, rotation, uniform);

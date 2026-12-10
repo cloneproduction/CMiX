@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,8 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Rendering)]
     public partial class Convolution : TextureFilterBase
     {
-        public Convolution(PrefabService prefabService,
-                           ModulatableVector3 row0,
+        public Convolution(ModulatableVector3 row0,
                            ModulatableVector3 row1,
                            ModulatableVector3 row2,
                            ModulatableValue<float> radius,
@@ -26,7 +24,7 @@ namespace CMiX.Core.Texturing.Filters
                            GenericValue<SampleMode> sampleMode,
                            SamplerState samplerState,
                            ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Row0 = row0;
             Row1 = row1;

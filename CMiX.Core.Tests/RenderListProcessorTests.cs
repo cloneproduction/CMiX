@@ -55,10 +55,10 @@ namespace CMiX.Core.Tests
             var composition = AddComposition(project, 3);
             var soloed = (IPrefab)Layers(composition)[1];
 
-            soloed.PrefabService.Solo.Value = true;
+            soloed.Solo.Value = true;
             Assert.Equal(new[] { soloed.ID }, processor.GetVisibleIds(composition.LayerManager));
 
-            soloed.PrefabService.Solo.Value = false;
+            soloed.Solo.Value = false;
             Assert.Equal(Layers(composition).Select(layer => layer.ID), processor.GetVisibleIds(composition.LayerManager));
         }
 
@@ -86,10 +86,10 @@ namespace CMiX.Core.Tests
             var cameras = layer.CameraManager.ManagerData.Items.ToList();
             var hidden = (IPrefab)cameras[0];
 
-            hidden.PrefabService.Visibility.Value = true;
+            hidden.Hidden.Value = true;
             Assert.Equal(new[] { cameras[1].ID }, processor.GetCameraIds(layer));
 
-            hidden.PrefabService.Visibility.Value = false;
+            hidden.Hidden.Value = false;
             Assert.Equal(cameras.Select(camera => camera.ID), processor.GetCameraIds(layer));
         }
 
@@ -112,10 +112,10 @@ namespace CMiX.Core.Tests
             var entities = layer.ModelEntityManager.ManagerData.Items.ToList();
             var hidden = (IPrefab)entities[0];
 
-            hidden.PrefabService.Visibility.Value = true;
+            hidden.Hidden.Value = true;
             Assert.Equal(new[] { entities[1].ID }, processor.GetItemIds(layer));
 
-            hidden.PrefabService.Visibility.Value = false;
+            hidden.Hidden.Value = false;
             Assert.Equal(entities.Select(entity => entity.ID), processor.GetItemIds(layer));
         }
 
@@ -178,10 +178,10 @@ namespace CMiX.Core.Tests
             var composition = AddComposition(provider.GetRequiredService<Project>(), 1);
             var source = AddSource(provider, composition.ID);
 
-            source.PrefabService.Visibility.Value = true;
+            source.Hidden.Value = true;
             Assert.Empty(processor.GetTextureSourceIds(composition.ID));
 
-            source.PrefabService.Visibility.Value = false;
+            source.Hidden.Value = false;
             Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(composition.ID));
         }
 
@@ -264,10 +264,10 @@ namespace CMiX.Core.Tests
             var (processor, project) = Create();
             var composition = AddComposition(project, 1);
 
-            composition.PrefabService.Visibility.Value = true;
+            composition.Hidden.Value = true;
             Assert.Empty(processor.CompositionIds);
 
-            composition.PrefabService.Visibility.Value = false;
+            composition.Hidden.Value = false;
             Assert.Equal(new[] { composition.ID }, processor.CompositionIds);
         }
 
@@ -335,10 +335,10 @@ namespace CMiX.Core.Tests
             var first = AddSourceTo(diffuse.TextureManager);
             var second = AddSourceTo(diffuse.TextureManager);
 
-            first.PrefabService.Visibility.Value = true;
+            first.Hidden.Value = true;
             Assert.Equal(new[] { second.ID }, processor.GetVisibleIds(diffuse.TextureManager));
 
-            first.PrefabService.Visibility.Value = false;
+            first.Hidden.Value = false;
             Assert.Equal(new[] { first.ID, second.ID }, processor.GetVisibleIds(diffuse.TextureManager));
         }
 

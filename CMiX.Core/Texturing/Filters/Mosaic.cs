@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,8 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Stylize)]
     public partial class Mosaic : TextureFilterBase
     {
-        public Mosaic(PrefabService prefabService,
-                        ModulatableVector2 cellSize,
+        public Mosaic(ModulatableVector2 cellSize,
                         ModulatableValue<float> stagger,
                         ModulatableValue<float> gridAngle,
                         ModulatableValue<float> sides,
@@ -37,7 +35,7 @@ namespace CMiX.Core.Texturing.Filters
                         GenericValue<SampleMode> sampleMode,
                         SamplerState samplerState,
                         ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             CellSize = cellSize;
             SizeBy = sizeBy;

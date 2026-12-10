@@ -46,7 +46,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
         private TreeNode Entity => scene.Group<EntitiesGroup>(0).Children[0];
 
-        private static string NameOf(TreeNode node) => ((IPrefab)node.Item!).PrefabService.Name.Value;
+        private static string NameOf(TreeNode node) => ((IPrefab)node.Item!).Name.Value;
 
         private EntryTree EntryOf(TreeNode node) => Assert.IsType<EntryTree>(view.Entries.EntryOf(node));
 

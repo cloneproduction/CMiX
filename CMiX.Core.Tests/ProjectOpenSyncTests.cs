@@ -46,7 +46,7 @@ namespace CMiX.Core.Tests
             source.CompositionManager.AddItem(typeof(Composition));
             source.CompositionManager.AddItem(typeof(Composition));
             source.MasterBeat.Period.Value = 437.5f;
-            source.PrefabService.Name.Value = "Saved project";
+            source.Name.Value = "Saved project";
             source.OutputMappingManager.Items[0].Name.Value = "Left wall";
 
             return (ProjectModel)source.ToModel();

@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
-using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Modulation.Modulators
 {
@@ -10,12 +9,10 @@ namespace CMiX.Core.Modulation.Modulators
     // The engine holds the accumulator. Core holds the parameters.
     public class IntegratorModulator : ModulatorBase
     {
-        public IntegratorModulator(PrefabService prefabService,
-                                   GenericValue<float> offset,
+        public IntegratorModulator(GenericValue<float> offset,
                                    GenericValue<bool> step,
                                    GenericValue<float> resetValue,
                                    CMiXButton reset)
-            : base(prefabService)
         {
             Offset = offset;
             Step = step;

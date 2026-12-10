@@ -2,16 +2,15 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
-using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Modulation.Modulators
 {
     // One Redis address of the project as a float output, mapped into a range.
     public class RedisFloatModulator : RedisModulatorBase<float>
     {
-        public RedisFloatModulator(PrefabService prefabService, RedisAddressRegistry registry,
+        public RedisFloatModulator(RedisAddressRegistry registry,
                                    GenericValue<Guid?> selectedAddressID, FloatRange range)
-            : base(prefabService, registry, selectedAddressID)
+            : base(registry, selectedAddressID)
         {
             Range = range;
         }

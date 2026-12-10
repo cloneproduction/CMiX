@@ -8,11 +8,9 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
-    public record VideoPlayerModel : IPrefabModel, ITextureSourceModel
+    public record VideoPlayerModel : ItemModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
         public ModulatableValueModel<bool> DoSeek { get; set; } = ModulatableValueModel<bool>.Of(false);
-        public PrefabServiceModel PrefabService { get; set; } = new();
         public ModulatableValueModel<int> SeekTarget { get; set; } = ModulatableValueModel<int>.Of(0);
         public ModulatableValueModel<bool> Playing { get; set; } = ModulatableValueModel<bool>.Of(true);
         public AssetSelectorModel AssetSelector { get; set; } = new();

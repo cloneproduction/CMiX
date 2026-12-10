@@ -37,7 +37,7 @@ namespace CMiX.Core.Tests
             var (factory, layers) = Create();
             layers.AddItem(typeof(Layer));
 
-            Assert.Equal("Layer", ((Layer)layers.ManagerData.Items[0]).PrefabService.Name.Value);
+            Assert.Equal("Layer", ((Layer)layers.ManagerData.Items[0]).Name.Value);
             Assert.Equal("Layer.002", factory.UniqueName("Layer.001"));
         }
 
@@ -53,7 +53,7 @@ namespace CMiX.Core.Tests
         public void UniqueName_AfterARename_SeesTheNewName()
         {
             var (factory, layers) = Create();
-            ((Layer)layers.SelectedItem).PrefabService.Name.Value = "Hero.001";
+            ((Layer)layers.SelectedItem).Name.Value = "Hero.001";
 
             Assert.Equal("Hero.002", factory.UniqueName("Hero"));
         }
@@ -71,8 +71,8 @@ namespace CMiX.Core.Tests
             var entityModelB = (EntityModel)factory.Create(typeof(Entity)).ToModel();
 
             // The app never writes two equal names, but nothing stops a hand made file, so the load must keep them.
-            entityModelA.PrefabService = entityModelA.PrefabService with { Name = new GenericValueModel<string>("Entity") };
-            entityModelB.PrefabService = entityModelB.PrefabService with { Name = new GenericValueModel<string>("Entity") };
+            entityModelA.Name = new GenericValueModel<string>("Entity");
+            entityModelB.Name = new GenericValueModel<string>("Entity");
 
             layerModel.ModelEntityManager.ManagerData.Items.Add(entityModelA);
             layerModel.ModelEntityManager.ManagerData.Items.Add(entityModelB);
@@ -81,12 +81,12 @@ namespace CMiX.Core.Tests
 
             var loadedItems = layer.ModelEntityManager.ManagerData.Items.ToList();
             Assert.Equal(2, loadedItems.Count);
-            Assert.All(loadedItems, item => Assert.Equal("Entity", ((IPrefab)item).PrefabService.Name.Value));
+            Assert.All(loadedItems, item => Assert.Equal("Entity", ((IPrefab)item).Name.Value));
 
             layer.ModelEntityManager.AddItem(typeof(Entity));
             var newEntity = (IPrefab)layer.ModelEntityManager.SelectedItem;
 
-            Assert.Equal("Entity.001", newEntity.PrefabService.Name.Value);
+            Assert.Equal("Entity.001", newEntity.Name.Value);
             Assert.DoesNotContain(loadedItems, item => ReferenceEquals(item, newEntity));
         }
 
@@ -104,15 +104,15 @@ namespace CMiX.Core.Tests
             var second = (IPrefab)factory.Create(typeof(CheckerBoard));
             repository.AddControl((IControl)second, collectionManager);
 
-            Assert.Equal("Checker Board", first.PrefabService.Name.Value);
-            Assert.Equal("Checker Board.001", second.PrefabService.Name.Value);
+            Assert.Equal("Checker Board", first.Name.Value);
+            Assert.Equal("Checker Board.001", second.Name.Value);
 
-            second.PrefabService.Name.Value = "Checker Board.002";
+            second.Name.Value = "Checker Board.002";
 
             var third = (IPrefab)factory.Create(typeof(CheckerBoard));
             repository.AddControl((IControl)third, collectionManager);
 
-            Assert.Equal("Checker Board.001", third.PrefabService.Name.Value);
+            Assert.Equal("Checker Board.001", third.Name.Value);
         }
 
         [Fact]
@@ -136,12 +136,12 @@ namespace CMiX.Core.Tests
             targetProject.CompositionManager.AddItemFromModel(compositionModel);
 
             var loadedComposition = (Composition)targetProject.CompositionManager.SelectedItem;
-            Assert.Equal("Layer", ((Layer)loadedComposition.LayerManager.ManagerData.Items[0]).PrefabService.Name.Value);
+            Assert.Equal("Layer", ((Layer)loadedComposition.LayerManager.ManagerData.Items[0]).Name.Value);
 
             loadedComposition.LayerManager.AddItem(typeof(Layer));
             var addedLayer = (Layer)loadedComposition.LayerManager.SelectedItem;
 
-            Assert.Equal("Layer.001", addedLayer.PrefabService.Name.Value);
+            Assert.Equal("Layer.001", addedLayer.Name.Value);
         }
     }
 }

@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
@@ -12,8 +11,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Blur)]
     public class BlurGlow : TextureFilterBase
     {
-        public BlurGlow(PrefabService prefabService,
-                        ModulatableValue<float> amount,
+        public BlurGlow(ModulatableValue<float> amount,
                         ModulatableValue<float> mip,
                         ModulatableValue<float> shape,
                         ModulatableValue<float> brightness,
@@ -23,7 +21,7 @@ namespace CMiX.Core.Texturing.Filters
                         GenericValue<SampleMode> sampleMode,
                         SamplerState samplerState,
                         ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Bindables = new List<ModulatableValue<float>> { amount, mip, shape, brightness, glowAlpha };
             Amount.Labeled(nameof(Amount));

@@ -4,6 +4,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using CMiX.Core.Compositing;
+using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Serialization
 {
@@ -16,15 +17,43 @@ namespace CMiX.Core.Serialization
         private const string OutputIdStart = "11223344-5566-7788-99aa-bbccddeeff";
         private const int FirstOutputId = 0x15;
 
-        public static string Upgrade(JsonElement model) =>
-            model.TryGetProperty(SelectedOutputMappingID, out _) ? Upgrade(JsonObject.Create(model)!) : model.GetRawText();
+        // An item of an old file holds its name, its hidden state and its solo in this property.
+        private const string PrefabService = "PrefabService";
 
-        private static string Upgrade(JsonObject model)
+        public static string Upgrade(JsonElement model) =>
+            IsOld(model) ? Upgrade(JsonObject.Create(model)!).ToJsonString() : model.GetRawText();
+
+        private static bool IsOld(JsonElement model) =>
+            model.TryGetProperty(PrefabService, out _) || model.TryGetProperty(SelectedOutputMappingID, out _);
+
+        private static JsonObject Upgrade(JsonObject model)
+        {
+            if (model.ContainsKey(PrefabService))
+                UpgradePrefabService(model);
+            if (model.ContainsKey(SelectedOutputMappingID))
+                UpgradeOutput(model);
+            return model;
+        }
+
+        private static void UpgradePrefabService(JsonObject model)
+        {
+            Move("Name", nameof(IPrefabModel.Name));
+            Move("Visibility", nameof(IPrefabModel.Hidden));
+            Move("Solo", nameof(IPrefabModel.Solo));
+            model.Remove(PrefabService);
+
+            void Move(string oldName, string name)
+            {
+                if (model[PrefabService]?[oldName] is { } value)
+                    model[name] = value.DeepClone();
+            }
+        }
+
+        private static void UpgradeOutput(JsonObject model)
         {
             var id = model[SelectedOutputMappingID]!["Value"]?.GetValue<string>();
             model.Remove(SelectedOutputMappingID);
             model[nameof(CompositionModel.SelectedOutput)] = new JsonObject { ["Value"] = OutputNumberOf(id) };
-            return model.ToJsonString();
         }
 
         // An ID that is not an output gives the first output.

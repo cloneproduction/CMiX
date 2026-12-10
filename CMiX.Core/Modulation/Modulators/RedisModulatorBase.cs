@@ -13,9 +13,8 @@ namespace CMiX.Core.Modulation.Modulators
     {
         protected const string OutputName = "Value";
 
-        protected RedisModulatorBase(PrefabService prefabService, RedisAddressRegistry registry,
+        protected RedisModulatorBase(RedisAddressRegistry registry,
                                      GenericValue<Guid?> selectedAddressID)
-            : base(prefabService)
         {
             Registry = registry;
             SelectedAddressID = selectedAddressID;

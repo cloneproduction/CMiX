@@ -10,10 +10,8 @@ using CMiX.Core.Transformation;
 
 namespace CMiX.Core.Compositing
 {
-    public record TextEntityModel : IControlModel, IPrefabModel
+    public record TextEntityModel : ItemModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
         public PrefabManagerModel ModifierManager { get; set; } = new();
         public TransformSRTModel TransformSRT { get; set; } = new();
         public GenericValueModel<string> Text { get; set; } = new("CMiX");

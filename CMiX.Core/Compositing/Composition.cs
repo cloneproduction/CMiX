@@ -11,10 +11,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Compositing
 {
-    public partial class Composition : ControlBase, IPrefab, ITextureModifiable, IModifiable, IDisposable, IComposable
+    public partial class Composition : Item, ITextureModifiable, IModifiable, IDisposable, IComposable
     {
-        public Composition(PrefabService prefabService,
-                           PrefabManager prefabManager,
+        public Composition(PrefabManager prefabManager,
                            PrefabManager textureModifierManager,
                            PrefabManager modifierManager,
                            GenericValue<int> selectedOutput,
@@ -22,8 +21,6 @@ namespace CMiX.Core.Compositing
                            MaskSettings maskSettings,
                            Project project)
         {
-            ID = prefabService.ID;
-            PrefabService = prefabService;
             SelectedOutput = selectedOutput;
             LayerManager = prefabManager;
             Compositing = compositingSettings;
@@ -39,7 +36,6 @@ namespace CMiX.Core.Compositing
             };
         }
 
-        public PrefabService PrefabService { get; set; }
         public PrefabManager LayerManager { get; set; }
         public PrefabManager TextureModifierManager { get; set; }
         // The number of the output, from 1. The outputs never move.

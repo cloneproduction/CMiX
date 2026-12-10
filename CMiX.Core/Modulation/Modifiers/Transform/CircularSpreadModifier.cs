@@ -13,15 +13,14 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Entity))]
     public class CircularSpreadModifier : Modifier, ISpreadableModifier
     {
-        public CircularSpreadModifier(PrefabService prefabService,
-                                      ModulatorHost modulators,
+        public CircularSpreadModifier(ModulatorHost modulators,
                                       ControlRepository controlRepository,
                                       ModifierModeSelector modifierModeSelector,
                                       ModulatableValue<float> widthX,
                                       ModulatableValue<float> widthY,
                                       ModulatableValue<float> phase,
                                       ModulatableValue<float> factor)
-            : base(prefabService, modulators, controlRepository, modifierModeSelector.Bindables)
+            : base(modulators, controlRepository, modifierModeSelector.Bindables)
         {
             ModifierModeSelector = modifierModeSelector;
             Bindables = new List<ModulatableValue<float>> { widthX, widthY, phase, factor };

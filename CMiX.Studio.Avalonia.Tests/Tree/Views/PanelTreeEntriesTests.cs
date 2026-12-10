@@ -579,9 +579,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         {
             var nameBox = Named<TextBoxEditable>(EntryOf(scene.LayerNodeOfA(0)), "PART_Name");
 
-            Assert.Equal(scene.Layer.PrefabService.Name.Value, nameBox.Text);
+            Assert.Equal(scene.Layer.Name.Value, nameBox.Text);
             nameBox.Text = "Renamed";
-            Assert.Equal("Renamed", scene.Layer.PrefabService.Name.Value);
+            Assert.Equal("Renamed", scene.Layer.Name.Value);
         }
     }
 }

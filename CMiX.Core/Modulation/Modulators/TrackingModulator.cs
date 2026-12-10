@@ -2,19 +2,17 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
-using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Modulation.Modulators
 {
     public class TrackingModulator : TrackingModulatorBase
     {
-        public TrackingModulator(PrefabService prefabService,
-                                 GenericValue<int> count,
+        public TrackingModulator(GenericValue<int> count,
                                  GenericValue<float> x,
                                  GenericValue<float> y,
                                  FloatRange xRange,
                                  FloatRange yRange)
-            : base(prefabService, count, x, y, xRange, yRange)
+            : base(count, x, y, xRange, yRange)
         {
         }
     }

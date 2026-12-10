@@ -6,10 +6,8 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Modulation.Modifiers
 {
-    public record CharWriterModifierModel : IControlModel, IPrefabModel, IModifierModel
+    public record CharWriterModifierModel : ItemModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
         public bool IsExpanded { get; set; } = true;
         public PrefabManagerModel ModulatorManager { get; set; } = new();
     }

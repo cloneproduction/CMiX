@@ -7,10 +7,8 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Modulation.Modifiers
 {
-    public record RenderSequenceEntityModifierModel : IControlModel, IPrefabModel, IModifierModel
+    public record RenderSequenceEntityModifierModel : ItemModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
         public bool IsExpanded { get; set; } = true;
         public ModulatableValueModel<float> Control { get; set; } = ModulatableValueModel<float>.Of(1f);
         public PrefabManagerModel ModulatorManager { get; set; } = new();

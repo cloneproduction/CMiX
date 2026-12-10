@@ -102,7 +102,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var cards = Cards(view);
 
             Assert.Equal(layers.ManagerData.Items.Cast<object>(), cards.Select(card => card.DataContext));
-            Assert.Equal(layers.ManagerData.Items.Cast<Layer>().Select(layer => layer.PrefabService.Name.Value), cards.Select(card => card.Title));
+            Assert.Equal(layers.ManagerData.Items.Cast<Layer>().Select(layer => layer.Name.Value), cards.Select(card => card.Title));
         }
 
         [AvaloniaFact]

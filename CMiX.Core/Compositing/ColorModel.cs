@@ -9,6 +9,8 @@ namespace CMiX.Core.Compositing
     public record ColorModel() : GenericValueModel<string>("#FFFFFFFF"), IPrefabModel
     {
         public Guid ID { get; init; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; init; } = new();
+        public GenericValueModel<string> Name { get; init; } = new(string.Empty);
+        public GenericValueModel<bool> Hidden { get; init; } = new(false);
+        public GenericValueModel<bool> Solo { get; init; } = new(false);
     }
 }

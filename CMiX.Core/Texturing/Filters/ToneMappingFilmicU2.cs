@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,8 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public partial class ToneMappingFilmicU2 : TextureFilterBase
     {
-        public ToneMappingFilmicU2(PrefabService prefabService,
-                                   ModulatableValue<float> exposure,
+        public ToneMappingFilmicU2(ModulatableValue<float> exposure,
                                    ModulatableValue<float> keyValue,
                                    ModulatableValue<float> averageLuminance,
                                    ModulatableValue<float> shoulderStrength,
@@ -31,7 +29,7 @@ namespace CMiX.Core.Texturing.Filters
                                    GenericValue<SampleMode> sampleMode,
                                    SamplerState samplerState,
                                    ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Bindables = new List<ModulatableValue<float>>
             {

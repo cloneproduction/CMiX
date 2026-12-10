@@ -40,14 +40,14 @@ namespace CMiX.Core.Prefabs
 
         private void Track(IPrefab prefab)
         {
-            prefab.PrefabService.Name.PropertyChanged += OnTrackedNameChanged;
-            var name = prefab.PrefabService.Name.Value;
+            prefab.Name.PropertyChanged += OnTrackedNameChanged;
+            var name = prefab.Name.Value;
             if (name != null) _names.Add(name);
         }
 
         private void Untrack(IPrefab prefab)
         {
-            prefab.PrefabService.Name.PropertyChanged -= OnTrackedNameChanged;
+            prefab.Name.PropertyChanged -= OnTrackedNameChanged;
             _namesAreStale = true;
         }
 
@@ -64,7 +64,7 @@ namespace CMiX.Core.Prefabs
             foreach (var control in _controlRepository.Controls)
             {
                 if (control is not IPrefab prefab) continue;
-                var name = prefab.PrefabService.Name.Value;
+                var name = prefab.Name.Value;
                 if (name != null) _names.Add(name);
             }
             _namesAreStale = false;
@@ -151,7 +151,7 @@ namespace CMiX.Core.Prefabs
 
         private static bool TryGetStoredName(IControl control, out string storedName)
         {
-            storedName = control is IPrefab prefab ? prefab.PrefabService.Name.Value : null;
+            storedName = control is IPrefab prefab ? prefab.Name.Value : null;
             return !string.IsNullOrEmpty(storedName);
         }
 
@@ -161,7 +161,13 @@ namespace CMiX.Core.Prefabs
             var viewModelTypeName = modelType.FullName!.Replace("Model", "");
             var viewModelType = modelType.Assembly.GetType(viewModelTypeName)
                 ?? throw new NotSupportedException($"No control type found for {modelType.Name}");
-            return (IControl)_serviceProvider.GetRequiredService(viewModelType);
+            var control = (IControl)_serviceProvider.GetRequiredService(viewModelType);
+            if (control is Item item)
+                item.TakeValues(
+                    _serviceProvider.GetRequiredService<GenericValue<string>>(),
+                    _serviceProvider.GetRequiredService<GenericValue<bool>>(),
+                    _serviceProvider.GetRequiredService<GenericValue<bool>>());
+            return control;
         }
 
         private void NameControl(IControl control)
@@ -171,7 +177,7 @@ namespace CMiX.Core.Prefabs
             var label = TypeDisplayName.LabelOf(control.GetType());
             var typeName = label != null ? label + " Modifier" : TypeDisplayName.PascalCaseToDisplay(control.GetType().Name);
 
-            using var suppression = prefab.PrefabService.Name.SuppressSending();
+            using var suppression = prefab.Name.SuppressSending();
             _applyingName = true;
 
             // A throwing name setter must not leave the factory permanently blind to renames,
@@ -180,7 +186,7 @@ namespace CMiX.Core.Prefabs
             {
                 if (control is IModifier)
                 {
-                    prefab.PrefabService.Name.Value = typeName;
+                    prefab.Name.Value = typeName;
                 }
                 else
                 {
@@ -192,7 +198,7 @@ namespace CMiX.Core.Prefabs
                     if (_names.Contains(typeName))
                         newName = UniqueNameRules.FirstFree(typeName, _names.Contains);
 
-                    prefab.PrefabService.Name.Value = newName;
+                    prefab.Name.Value = newName;
                 }
             }
             finally

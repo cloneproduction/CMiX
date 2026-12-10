@@ -26,7 +26,7 @@ namespace CMiX.Core.Tests
             foreach (var name in new[] { "A", "B", "C" })
             {
                 project.CompositionManager.AddItem(typeof(Composition));
-                ((Composition)project.CompositionManager.SelectedItem).PrefabService.Name.Value = name;
+                ((Composition)project.CompositionManager.SelectedItem).Name.Value = name;
             }
             return project;
         }
@@ -34,7 +34,7 @@ namespace CMiX.Core.Tests
         private static ProjectModel Save(Project project) => (ProjectModel)project.ToModel();
 
         private static List<string> Names(Project project) =>
-            project.CompositionManager.ManagerData.Items.Cast<Composition>().Select(c => c.PrefabService.Name.Value).ToList();
+            project.CompositionManager.ManagerData.Items.Cast<Composition>().Select(c => c.Name.Value).ToList();
 
         private sealed class Scene
         {
@@ -166,14 +166,14 @@ namespace CMiX.Core.Tests
         {
             var source = NewProject();
             source.MasterBeat.Period.Value = 437.5f;
-            source.PrefabService.Name.Value = "Saved project";
+            source.Name.Value = "Saved project";
             var model = Save(source);
             var target = NewProject();
 
             target.ApplySnapshot(model);
 
             Assert.Equal(437.5f, target.MasterBeat.Period.Value);
-            Assert.Equal("Saved project", target.PrefabService.Name.Value);
+            Assert.Equal("Saved project", target.Name.Value);
         }
 
         [Fact]

@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
@@ -12,8 +11,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public class Invert : TextureFilterBase
     {
-        public Invert(PrefabService prefabService,
-                      ModulatableValue<float> factor,
+        public Invert(ModulatableValue<float> factor,
                       GenericValue<bool> invertAlpha,
                       GenericValue<InvertChannel> invertChannel,
                       Blend blend,
@@ -21,7 +19,7 @@ namespace CMiX.Core.Texturing.Filters
                       GenericValue<SampleMode> sampleMode,
                       SamplerState samplerState,
                       ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             InvertAlpha = invertAlpha;
             InvertChannelSelector = invertChannel;

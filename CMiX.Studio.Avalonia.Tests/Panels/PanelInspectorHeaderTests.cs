@@ -174,15 +174,15 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             screen.Select(screen.LayerNode);
             var layer = (Layer)screen.LayerNode.Item!;
 
-            var visible = layer.PrefabService.Visibility.Value;
+            var visible = layer.Hidden.Value;
             screen.VisibilityToggle!.IsChecked = !visible;
-            Assert.Equal(!visible, layer.PrefabService.Visibility.Value);
+            Assert.Equal(!visible, layer.Hidden.Value);
 
             screen.MaskToggle!.IsChecked = true;
             Assert.True(layer.Mask.IsMask.Value);
 
             screen.NameEditor.Text = "Renamed";
-            Assert.Equal("Renamed", layer.PrefabService.Name.Value);
+            Assert.Equal("Renamed", layer.Name.Value);
         }
 
         [AvaloniaFact]

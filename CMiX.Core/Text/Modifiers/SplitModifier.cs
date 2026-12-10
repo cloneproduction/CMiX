@@ -10,18 +10,14 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace CMiX.Core.Text.Modifiers
 {
     [ModifierPanel(typeof(TextEntity))]
-    public partial class SplitModifier : ControlBase, IModifier
+    public partial class SplitModifier : Item, IModifier
     {
-        public SplitModifier(PrefabService prefabService,
-                     GenericValue<string> separator,
+        public SplitModifier(GenericValue<string> separator,
                      GenericValue<SplitType> type)
         {
-            PrefabService = prefabService;
             Separator = separator;
             Type = type;
         }
-
-        public PrefabService PrefabService { get; set; }
 
         public GenericValue<string> Separator { get; set; }
         public GenericValue<SplitType> Type { get; set; }

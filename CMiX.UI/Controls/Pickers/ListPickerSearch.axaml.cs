@@ -110,7 +110,7 @@ namespace CMiX.UI.Controls.Pickers
         private bool IsMatch(object item) =>
             SearchRules.Matches(SearchText, TextOf(item));
 
-        // The text at the path of the item, such as PrefabService.Name.Value.
+        // The text at the path of the item, such as Name.Value.
         private string TextOf(object item)
         {
             if (string.IsNullOrEmpty(TextPath))

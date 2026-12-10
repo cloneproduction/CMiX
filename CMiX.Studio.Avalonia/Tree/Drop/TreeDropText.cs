@@ -22,12 +22,12 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
 
         public static string AlsoHeldBy(IReadOnlyList<Layer> sharing)
         {
-            var names = string.Join(" and ", sharing.Select(layer => $"\"{layer.PrefabService.Name.Value}\""));
+            var names = string.Join(" and ", sharing.Select(layer => $"\"{layer.Name.Value}\""));
             return sharing.Count == 1 ? $"Layer {names} also holds it" : $"Layers {names} also hold it";
         }
 
         public static string SharesWithOtherLayers(IReadOnlyList<IPrefab> blocking) =>
-            $"It shares {string.Join(", ", blocking.Select(item => $"\"{item.PrefabService.Name.Value}\""))} with other layers";
+            $"It shares {string.Join(", ", blocking.Select(item => $"\"{item.Name.Value}\""))} with other layers";
 
         public static string DescribeBlock(TreeNode source, TreeNode target, IReadOnlyList<IPrefab> blocking)
         {
@@ -35,7 +35,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
             {
                 var toLayer = (target.Item is Layer ? target : target.Item == null ? target.Parent : target.Parent?.Parent)?.Header ?? string.Empty;
                 var fromComposition = TreeEntryOrder.CompositionOf(source)?.Header ?? string.Empty;
-                var layers = string.Join(", ", blocking.Select(layer => $"\"{layer.PrefabService.Name.Value}\""));
+                var layers = string.Join(", ", blocking.Select(layer => $"\"{layer.Name.Value}\""));
 
                 return $"Cannot move \"{source.Header}\" to \"{toLayer}\".\n"
                     + $"This item is also used by other layers of \"{fromComposition}\": {layers}.\n"
@@ -46,7 +46,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
             var layer = source.Header;
             var from = TreeEntryOrder.CompositionOf(source)?.Header ?? string.Empty;
             var to = TreeEntryOrder.CompositionOf(target)?.Header ?? string.Empty;
-            var names = string.Join(", ", blocking.Select(item => item.PrefabService.Name.Value));
+            var names = string.Join(", ", blocking.Select(item => item.Name.Value));
 
             return $"Cannot move \"{layer}\" to \"{to}\".\n"
                 + $"This layer shares items with other layers of \"{from}\": {names}.\n"

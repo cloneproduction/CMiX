@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,8 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Rendering)]
     public partial class NormalMap : TextureFilterBase
     {
-        public NormalMap(PrefabService prefabService,
-                         GenericValue<Read> read,
+        public NormalMap(GenericValue<Read> read,
                          ModulatableValue<float> strength,
                          ModulatableValue<float> radius,
                          ModulatableValue<float> shape,
@@ -26,7 +24,7 @@ namespace CMiX.Core.Texturing.Filters
                          GenericValue<SampleMode> sampleMode,
                          SamplerState samplerState,
                          ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Read = read;
             Levels = levels;

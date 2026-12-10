@@ -2,16 +2,15 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
-using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Modulation.Modulators
 {
     // One Redis address of the project as an int output.
     public class RedisIntModulator : RedisModulatorBase<int>
     {
-        public RedisIntModulator(PrefabService prefabService, RedisAddressRegistry registry,
+        public RedisIntModulator(RedisAddressRegistry registry,
                                  GenericValue<Guid?> selectedAddressID)
-            : base(prefabService, registry, selectedAddressID)
+            : base(registry, selectedAddressID)
         {
         }
     }

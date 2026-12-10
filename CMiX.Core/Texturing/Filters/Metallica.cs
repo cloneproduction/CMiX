@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,8 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Rendering)]
     public partial class Metallica : TextureFilterBase
     {
-        public Metallica(PrefabService prefabService,
-                         ModulatableValue<float> amount,
+        public Metallica(ModulatableValue<float> amount,
                          GenericValue<string> colorA,
                          GenericValue<string> colorB,
                          ModulatableVector2 angle,
@@ -29,7 +27,7 @@ namespace CMiX.Core.Texturing.Filters
                          GenericValue<SampleMode> sampleMode,
                          SamplerState samplerState,
                          ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             ColorA = colorA;
             ColorB = colorB;

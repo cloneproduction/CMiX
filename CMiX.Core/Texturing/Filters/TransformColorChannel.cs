@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,8 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public partial class TransformColorChannel : TextureFilterBase
     {
-        public TransformColorChannel(PrefabService prefabService,
-                                     GenericValue<ColorSpace> space,
+        public TransformColorChannel(GenericValue<ColorSpace> space,
                                      Transform2D transform0,
                                      Transform2D transform1,
                                      Transform2D transform2,
@@ -24,7 +22,7 @@ namespace CMiX.Core.Texturing.Filters
                                      GenericValue<SampleMode> sampleMode,
                                      SamplerState samplerState,
                                      ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Space = space;
             Transform0 = transform0;

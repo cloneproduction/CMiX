@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,8 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Distortion)]
     public partial class Wave : TextureFilterBase
     {
-        public Wave(PrefabService prefabService,
-                    ModulatableVector2 amplitude,
+        public Wave(ModulatableVector2 amplitude,
                     ModulatableVector2 frequency,
                     ModulatableVector2 phase,
                     ModulatableValue<float> angle,
@@ -30,7 +28,7 @@ namespace CMiX.Core.Texturing.Filters
                     GenericValue<SampleMode> sampleMode,
                     SamplerState samplerState,
                     ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Amplitude = amplitude;
             Frequency = frequency;

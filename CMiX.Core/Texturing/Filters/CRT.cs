@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,8 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Stylize)]
     public partial class CRT : TextureFilterBase
     {
-        public CRT(PrefabService prefabService,
-                   ModulatableValue<float> size,
+        public CRT(ModulatableValue<float> size,
                    ModulatableValue<float> pixelSharpness,
                    ModulatableValue<float> lineSharpness,
                    ModulatableValue<float> maskDark,
@@ -25,7 +23,7 @@ namespace CMiX.Core.Texturing.Filters
                    GenericValue<SampleMode> sampleMode,
                    SamplerState samplerState,
                    ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Warp = warp;
             Bindables = new List<ModulatableValue<float>> { size, pixelSharpness, lineSharpness, maskDark, maskLight, warp.X, warp.Y };

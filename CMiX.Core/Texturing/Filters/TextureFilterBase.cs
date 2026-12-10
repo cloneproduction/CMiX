@@ -12,11 +12,10 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public abstract partial class TextureFilterBase : ControlBase, IPrefab, ITextureFilter, IModulatable, IHasCompositionID, IDisposable
+    public abstract partial class TextureFilterBase : Item, ITextureFilter, IModulatable, IHasCompositionID, IDisposable
     {
-        protected TextureFilterBase(PrefabService prefabService, Blend blend, Transform2D transform2D, GenericValue<SampleMode> sampleMode, SamplerState samplerState, ModulatorHost modulators)
+        protected TextureFilterBase(Blend blend, Transform2D transform2D, GenericValue<SampleMode> sampleMode, SamplerState samplerState, ModulatorHost modulators)
         {
-            PrefabService = prefabService;
             Blend = blend;
             Transform2D = transform2D;
             SampleMode = sampleMode;
@@ -44,7 +43,6 @@ namespace CMiX.Core.Texturing.Filters
             }
         }
 
-        public PrefabService PrefabService { get; set; }
         public Blend Blend { get; set; }
         public Transform2D Transform2D { get; set; }
         public GenericValue<SampleMode> SampleMode { get; set; }

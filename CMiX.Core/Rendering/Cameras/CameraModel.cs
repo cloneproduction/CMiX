@@ -6,10 +6,8 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Rendering.Cameras
 {
-    public record CameraModel : IPrefabModel
+    public record CameraModel : ItemModel
     {
-        public Guid ID { get; init; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; init; } = new();
         public CameraSettingsModel Settings { get; init; } = new();
         public PrefabManagerModel ModifierManager { get; init; } = new();
     }

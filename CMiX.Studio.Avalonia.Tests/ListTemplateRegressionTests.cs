@@ -69,13 +69,13 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.Pump();
 
             var entry = listBox.ContainerFromItem(checkerBoard)!.GetVisualDescendants().OfType<EntryIcon>().Single();
-            Assert.Equal(checkerBoard.PrefabService.Name.Value, entry.Title);
+            Assert.Equal(checkerBoard.Name.Value, entry.Title);
 
-            var before = checkerBoard.PrefabService.Visibility.Value;
+            var before = checkerBoard.Hidden.Value;
             entry.IsChecked = !before;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(!before, checkerBoard.PrefabService.Visibility.Value);
+            Assert.Equal(!before, checkerBoard.Hidden.Value);
         }
     }
 }

@@ -32,7 +32,7 @@ namespace CMiX.Core.Tests
             var provider = TestServiceProviderFactory.Create();
             var factory = provider.GetRequiredService<ControlFactory>();
             var live = (SetAlpha)factory.Create(typeof(SetAlpha));
-            live.PrefabService.Name.Value = "Live alpha";
+            live.Name.Value = "Live alpha";
 
             var source = (SetAlpha)factory.Create(typeof(SetAlpha));
             source.Read.Value = Read.Green;
@@ -56,7 +56,7 @@ namespace CMiX.Core.Tests
             Assert.Equal(Read.Green, scene.Live.Read.Value);
             Assert.Same(texture, Assert.Single(scene.Live.TextureSelector.ManagerData.Items));
             Assert.Equal(id, scene.Live.ID);
-            Assert.Equal("Live alpha", scene.Live.PrefabService.Name.Value);
+            Assert.Equal("Live alpha", scene.Live.Name.Value);
         }
 
         [Fact]

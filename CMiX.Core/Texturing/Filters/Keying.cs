@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,8 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public partial class Keying : TextureFilterBase
     {
-        public Keying(PrefabService prefabService,
-                      GenericValue<string> keyColor,
+        public Keying(GenericValue<string> keyColor,
                       ModulatableValue<float> lumaWeight,
                       ModulatableValue<float> low,
                       ModulatableValue<float> high,
@@ -26,7 +24,7 @@ namespace CMiX.Core.Texturing.Filters
                       GenericValue<SampleMode> sampleMode,
                       SamplerState samplerState,
                       ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             KeyColor = keyColor;
             Bindables = new List<ModulatableValue<float>> { lumaWeight, low, high, softness, invert, despill };

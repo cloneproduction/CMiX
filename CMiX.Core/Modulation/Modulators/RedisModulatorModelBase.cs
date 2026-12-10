@@ -7,10 +7,8 @@ using CMiX.Core.Prefabs;
 namespace CMiX.Core.Modulation.Modulators
 {
     // The model part that the Redis modulators share. The JSON keys are fixed.
-    public abstract record RedisModulatorModelBase : IPrefabModel, IModulatorModel
+    public abstract record RedisModulatorModelBase : ItemModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
         public GenericValueModel<Guid?> SelectedAddressID { get; set; } = new(null);
     }
 }

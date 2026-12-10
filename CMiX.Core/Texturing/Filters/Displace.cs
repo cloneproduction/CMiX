@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
@@ -14,8 +13,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Distortion)]
     public partial class Displace : TextureFilterBase
     {
-        public Displace(PrefabService prefabService,
-                        PrefabManager textureSelector,
+        public Displace(PrefabManager textureSelector,
                         GenericValue<TextureSpace> mapSpace,
                         GenericValue<Read> mapRead,
                         GenericValue<DisplaceMode> mode,
@@ -29,7 +27,7 @@ namespace CMiX.Core.Texturing.Filters
                         GenericValue<SampleMode> sampleMode,
                         SamplerState samplerState,
                         ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             TextureSelector = textureSelector;
             MapSpace = mapSpace;

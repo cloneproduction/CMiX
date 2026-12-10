@@ -11,11 +11,10 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Composition))]
     public class AlphaModifier : Modifier
     {
-        public AlphaModifier(PrefabService prefabService,
-                             ModulatorHost modulators,
+        public AlphaModifier(ModulatorHost modulators,
                              ControlRepository controlRepository,
                              ModulatableValue<float> bindableValue)
-            : base(prefabService, modulators, controlRepository, Array.Empty<IModulatorBindable>())
+            : base(modulators, controlRepository, Array.Empty<IModulatorBindable>())
         {
             Bindables = new List<ModulatableValue<float>> { bindableValue };
             Value.Labeled(nameof(Value));

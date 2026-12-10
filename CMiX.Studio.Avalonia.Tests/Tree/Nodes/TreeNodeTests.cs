@@ -38,12 +38,12 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
         public void Header_AnEmptyCommitOnANullName_KeepsTheNameAndMakesNoUndoStep()
         {
             var scene = CreateScene();
-            scene.A.PrefabService.Name.Value = null;
+            scene.A.Name.Value = null;
             scene.ClearUndo();
 
             scene.NodeA.Header = string.Empty;
 
-            Assert.Null(scene.A.PrefabService.Name.Value);
+            Assert.Null(scene.A.Name.Value);
             Assert.False(scene.Undo.CanUndo);
         }
 
@@ -52,7 +52,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
         {
             var scene = CreateScene();
 
-            scene.LayerOfA(0).PrefabService.Solo.Value = true;
+            scene.LayerOfA(0).Solo.Value = true;
 
             Assert.False(scene.LayerNodeOfA(0).IsMutedBySolo);
             Assert.True(scene.LayerNodeOfA(1).IsMutedBySolo);
@@ -63,9 +63,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
         public void IsMutedBySolo_TheSoloCleared_IsFalse()
         {
             var scene = CreateScene();
-            scene.LayerOfA(0).PrefabService.Solo.Value = true;
+            scene.LayerOfA(0).Solo.Value = true;
 
-            scene.LayerOfA(0).PrefabService.Solo.Value = false;
+            scene.LayerOfA(0).Solo.Value = false;
 
             Assert.False(scene.LayerNodeOfA(1).IsMutedBySolo);
         }
@@ -78,7 +78,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
             var changed = new List<string?>();
             node.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
-            scene.LayerOfA(0).PrefabService.Solo.Value = true;
+            scene.LayerOfA(0).Solo.Value = true;
 
             Assert.Equal(1, changed.Count(name => name == nameof(TreeNode.IsMutedBySolo)));
         }
@@ -89,7 +89,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
             var scene = CreateScene(fill: s => AddKinds(s.LayerOfA(1)));
             var entity = scene.Group<EntitiesGroup>(1).Children[0];
 
-            scene.LayerOfA(0).PrefabService.Solo.Value = true;
+            scene.LayerOfA(0).Solo.Value = true;
 
             Assert.True(entity.IsUnderHiddenParent);
             Assert.False(scene.Group<EntitiesGroup>(0).IsUnderHiddenParent);
@@ -101,7 +101,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
             var scene = CreateScene();
             var node = scene.LayerNodeOfA(1);
 
-            scene.LayerOfA(0).PrefabService.Solo.Value = true;
+            scene.LayerOfA(0).Solo.Value = true;
 
             Assert.True(node.IsMutedBySolo);
             Assert.False(node.IsHidden);

@@ -11,10 +11,8 @@ using CMiX.Shaders;
 namespace CMiX.Core.Texturing.Filters
 {
     // The members that every filter model holds, with their defaults. The JSON keys are fixed.
-    public abstract record TextureFilterModel : IPrefabModel, ITextureFilterModel
+    public abstract record TextureFilterModel : ItemModel, ITextureFilterModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
         public BlendModel Blend { get; set; } = new();
         public Transform2DModel Transform2D { get; set; } = new();
         public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);

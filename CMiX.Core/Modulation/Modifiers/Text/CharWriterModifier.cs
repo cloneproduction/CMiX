@@ -9,8 +9,8 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(TextEntity))]
     public class CharWriterModifier : Modifier
     {
-        public CharWriterModifier(PrefabService prefabService, ModulatorHost modulators, ControlRepository controlRepository)
-            : base(prefabService, modulators, controlRepository, Array.Empty<IModulatorBindable>())
+        public CharWriterModifier(ModulatorHost modulators, ControlRepository controlRepository)
+            : base(modulators, controlRepository, Array.Empty<IModulatorBindable>())
         {
         }
     }

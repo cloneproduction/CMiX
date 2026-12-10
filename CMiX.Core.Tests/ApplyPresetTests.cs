@@ -113,15 +113,15 @@ namespace CMiX.Core.Tests
         {
             var manager = FilterListWithAMosaic(TestServiceProviderFactory.Create());
             var control = (Mosaic)manager.ManagerData.Items[0];
-            control.PrefabService.Name.Value = "My Mosaic";
-            control.PrefabService.Visibility.Value = true;
-            var solo = control.PrefabService.Solo.Value;
+            control.Name.Value = "My Mosaic";
+            control.Hidden.Value = true;
+            var solo = control.Solo.Value;
 
             manager.ApplyPreset(control, Dots);
 
-            Assert.Equal("My Mosaic", control.PrefabService.Name.Value);
-            Assert.True(control.PrefabService.Visibility.Value);
-            Assert.Equal(solo, control.PrefabService.Solo.Value);
+            Assert.Equal("My Mosaic", control.Name.Value);
+            Assert.True(control.Hidden.Value);
+            Assert.Equal(solo, control.Solo.Value);
         }
 
         [Fact]
@@ -410,7 +410,7 @@ namespace CMiX.Core.Tests
         public void Of_ARenamedFilter_GivesTheSameFingerprint()
         {
             var model = (MosaicModel)Dots.Model;
-            var renamed = model with { PrefabService = new PrefabServiceModel { Name = new GenericValueModel<string>("My Mosaic") } };
+            var renamed = model with { Name = new GenericValueModel<string>("My Mosaic") };
 
             Assert.Equal(PresetFingerprint.Of(model), PresetFingerprint.Of(renamed));
         }

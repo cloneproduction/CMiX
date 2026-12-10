@@ -38,10 +38,10 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             {
                 compositionManager.AddItem(typeof(Composition));
                 var composition = (Composition)compositionManager.SelectedItem;
-                composition.PrefabService.Name.Value = "Composition" + suffix;
+                composition.Name.Value = "Composition" + suffix;
                 composition.LayerManager.AddItem(typeof(Layer));
                 var layer = (Layer)composition.LayerManager.SelectedItem;
-                layer.PrefabService.Name.Value = "Layer" + suffix;
+                layer.Name.Value = "Layer" + suffix;
             }
 
             compositionManager.SelectedItem = compositionManager.ManagerData.Items[1];
@@ -56,7 +56,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             using var windows = new TestWindows();
             var (_, _, viewModel) = windows.ShowMainWindow();
 
-            viewModel.Project.PrefabService.Name.Value = projectName;
+            viewModel.Project.Name.Value = projectName;
             TestServiceProviderFactory.Pump();
 
             ProjectSerializer.Save((ProjectModel)viewModel.Project.ToModel(), path);

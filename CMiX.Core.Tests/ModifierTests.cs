@@ -201,7 +201,7 @@ namespace CMiX.Core.Tests
         {
             var split = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(SplitModifier));
 
-            Assert.Equal("Split Modifier", ((SplitModifier)split).PrefabService.Name.Value);
+            Assert.Equal("Split Modifier", ((SplitModifier)split).Name.Value);
         }
 
         [Theory]
@@ -552,7 +552,7 @@ namespace CMiX.Core.Tests
         [Fact]
         public void Create_OfAComposableVisibilityModifier_NamesItVisibilityModifier()
         {
-            Assert.Equal("Visibility Modifier", Create<ComposableVisibilityModifier>().PrefabService.Name.Value);
+            Assert.Equal("Visibility Modifier", Create<ComposableVisibilityModifier>().Name.Value);
         }
 
         [Fact]

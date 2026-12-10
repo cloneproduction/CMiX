@@ -81,14 +81,14 @@ namespace CMiX.Core.Tests
             var filter = (Displace)factory.Create(typeof(Displace));
             filter.ModulatorManager.AddItem(typeof(LFOModulator));
             var id = filter.ID;
-            var name = filter.PrefabService.Name.Value;
+            var name = filter.Name.Value;
             var model = new DisplaceModel { Amount = ModulatableOf(5f), PresetName = "Other" };
 
             ModelMapper.LoadSettings(filter, model);
 
             Assert.Equal(5f, filter.Amount.Value);
             Assert.Equal(id, filter.ID);
-            Assert.Equal(name, filter.PrefabService.Name.Value);
+            Assert.Equal(name, filter.Name.Value);
             Assert.NotEqual("Other", filter.PresetName);
             Assert.Single(filter.ModulatorManager.ManagerData.Items);
         }

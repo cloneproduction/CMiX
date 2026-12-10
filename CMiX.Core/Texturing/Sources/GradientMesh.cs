@@ -3,15 +3,13 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
     public class GradientMesh : TextureSourceBase, ITextureSource
     {
-        public GradientMesh(PrefabService prefabService,
-                            PrefabManager textureModifierManager,
+        public GradientMesh(PrefabManager textureModifierManager,
                             ModulatorHost modulators,
                             Integer2 resolution,
                             GenericValue<bool> useCompositionResolution,
@@ -22,7 +20,7 @@ namespace CMiX.Core.Texturing.Sources
                             GenericValue<string> color3,
                             GenericValue<string> color4,
                             GenericValue<GradientMeshType> gradientType)
-            : base(prefabService, textureModifierManager, modulators, useCompositionResolution)
+            : base(textureModifierManager, modulators, useCompositionResolution)
         {
             Resolution = resolution;
             Time = time;

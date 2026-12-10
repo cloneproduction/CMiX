@@ -14,8 +14,8 @@
         IconBrush="{Binding $parent[Composable:EntryComposable].IconBrush}"
         PointerPressed="Content_PointerPressed"
         PointerReleased="Content_PointerReleased"
-        ui:EntryState.IsHidden="{Binding PrefabService.Visibility.Value}"
-        Text="{Binding PrefabService.Name.Value, Mode=TwoWay}">
+        ui:EntryState.IsHidden="{Binding Hidden.Value}"
+        Text="{Binding Name.Value, Mode=TwoWay}">
         <ui:EntryContent.Toggles>
             <Composable:TogglesComposable />
         </ui:EntryContent.Toggles>

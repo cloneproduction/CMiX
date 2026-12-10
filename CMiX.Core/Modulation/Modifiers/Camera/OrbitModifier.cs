@@ -9,12 +9,11 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Camera))]
     public class OrbitModifier : Modifier
     {
-        public OrbitModifier(PrefabService prefabService,
-                             ModulatorHost modulators,
+        public OrbitModifier(ModulatorHost modulators,
                              ControlRepository controlRepository,
                              ModulatableValue<float> bindableYaw,
                              ModulatableValue<float> bindablePitch)
-            : base(prefabService, modulators, controlRepository, Array.Empty<IModulatorBindable>())
+            : base(modulators, controlRepository, Array.Empty<IModulatorBindable>())
         {
             Bindables = new List<ModulatableValue<float>> { bindableYaw, bindablePitch };
             Yaw.Labeled(nameof(Yaw));

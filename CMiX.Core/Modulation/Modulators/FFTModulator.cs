@@ -2,20 +2,17 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
-using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Modulation.Modulators
 {
     // The four bands of one FFT track, each mapped into its own range.
     public class FFTModulator : ModulatorBase
     {
-        public FFTModulator(PrefabService prefabService,
-                            GenericValue<int> trackindex,
+        public FFTModulator(GenericValue<int> trackindex,
                             FloatRange bassRange,
                             FloatRange lowerMidRange,
                             FloatRange higherMidRange,
                             FloatRange highRange)
-            : base(prefabService)
         {
             TrackIndex = trackindex;
             BassRange = bassRange;

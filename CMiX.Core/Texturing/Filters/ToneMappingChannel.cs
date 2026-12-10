@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,8 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public partial class ToneMappingChannel : TextureFilterBase
     {
-        public ToneMappingChannel(PrefabService prefabService,
-                                  GenericValue<ToneMappingChannelCurve> curve,
+        public ToneMappingChannel(GenericValue<ToneMappingChannelCurve> curve,
                                   ModulatableValue<float> exposure,
                                   ModulatableValue<float> keyValue,
                                   ModulatableValue<float> averageLuminance,
@@ -25,7 +23,7 @@ namespace CMiX.Core.Texturing.Filters
                                   GenericValue<SampleMode> sampleMode,
                                   SamplerState samplerState,
                                   ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Curve = curve;
             Bindables = new List<ModulatableValue<float>> { exposure, keyValue, averageLuminance, maxValue, amount };

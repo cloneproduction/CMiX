@@ -23,7 +23,9 @@ namespace CMiX.Core.Presets
             var node = JsonSerializer.SerializeToNode(model, typeof(IControlModel), ProjectSerializer.Options)!;
             if (node is JsonObject root)
             {
-                root.Remove("PrefabService");
+                root.Remove(nameof(IPrefabModel.Name));
+                root.Remove(nameof(IPrefabModel.Hidden));
+                root.Remove(nameof(IPrefabModel.Solo));
                 root.Remove("PresetName");
                 root.Remove(nameof(ITextureFilterModel.ModulatorManager));
             }

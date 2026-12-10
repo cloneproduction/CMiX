@@ -16,7 +16,7 @@
             Theme="{StaticResource ComboBoxWithButton}">
             <ui:ComboBoxCMiX.ItemTemplate>
                 <DataTemplate>
-                    <ui:TextBlockTrimmed Text="{Binding PrefabService.Name.Value}" />
+                    <ui:TextBlockTrimmed Text="{Binding Name.Value}" />
                 </DataTemplate>
             </ui:ComboBoxCMiX.ItemTemplate>
         </ui:ComboBoxCMiX>
@@ -39,7 +39,7 @@
                 x:Name="nameBox"
                 Focusable="False"
                 IsVisible="{Binding SelectedItem, Converter={StaticResource NullToBool}}"
-                Text="{Binding SelectedItem.PrefabService.Name.Value, Mode=TwoWay}"
+                Text="{Binding SelectedItem.Name.Value, Mode=TwoWay}"
                 Theme="{StaticResource TextBoxEditableOutlined}" />
 
         </Panel>

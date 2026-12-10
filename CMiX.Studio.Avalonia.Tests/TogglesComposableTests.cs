@@ -155,11 +155,11 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var layer = (Layer)Create(typeof(Layer));
             var toggle = ToggleWithTheme(Show(layer), "ToggleButtonVisibility");
-            var before = layer.PrefabService.Visibility.Value;
+            var before = layer.Hidden.Value;
 
             toggle.IsChecked = !before;
 
-            Assert.Equal(!before, layer.PrefabService.Visibility.Value);
+            Assert.Equal(!before, layer.Hidden.Value);
         }
 
         [AvaloniaFact]
@@ -167,11 +167,11 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var layer = (Layer)Create(typeof(Layer));
             var toggle = ToggleWithTheme(Show(layer), "ToggleButtonSolo");
-            var before = layer.PrefabService.Solo.Value;
+            var before = layer.Solo.Value;
 
             toggle.IsChecked = !before;
 
-            Assert.Equal(!before, layer.PrefabService.Solo.Value);
+            Assert.Equal(!before, layer.Solo.Value);
         }
 
         [AvaloniaFact]

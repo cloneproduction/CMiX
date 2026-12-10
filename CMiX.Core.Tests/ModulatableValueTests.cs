@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Text.Json;
+using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Persistence;
@@ -35,7 +36,9 @@ namespace CMiX.Core.Tests
         private sealed class TestMultiOutputModulator : IModulator
         {
             public Guid ID { get; set; } = Guid.NewGuid();
-            public PrefabService PrefabService { get; set; }
+            public GenericValue<string> Name { get; init; }
+            public GenericValue<bool> Hidden { get; init; }
+            public GenericValue<bool> Solo { get; init; }
             public Guid CompositionID { get; set; }
             public bool IsHovered { get; set; }
             public bool IsExpanded { get; set; }

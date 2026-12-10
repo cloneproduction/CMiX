@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,8 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Distortion)]
     public partial class Tunnels : TextureFilterBase
     {
-        public Tunnels(PrefabService prefabService,
-                       GenericValue<TunnelKind> kind,
+        public Tunnels(GenericValue<TunnelKind> kind,
                        ModulatableVector2 center,
                        ModulatableValue<float> amount,
                        ModulatableValue<float> angle,
@@ -28,7 +26,7 @@ namespace CMiX.Core.Texturing.Filters
                        GenericValue<SampleMode> sampleMode,
                        SamplerState samplerState,
                        ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Kind = kind;
             Center = center;

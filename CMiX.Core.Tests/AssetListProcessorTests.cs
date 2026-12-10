@@ -99,7 +99,7 @@ namespace CMiX.Core.Tests
             var (processor, textures) = Create();
             var image = Add<Image>(textures, "a.png");
 
-            image.PrefabService.Visibility.Value = true;
+            image.Hidden.Value = true;
 
             Assert.Equal(new[] { new AssetEntry(image.ID, "a.png") }, processor.GetAssets());
         }

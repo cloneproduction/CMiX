@@ -197,7 +197,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
             Assert.Contains($"\"{scene.LayerNodeOfA(0).Header}\"", text);
             Assert.Contains($"\"{scene.NodeA.Header}\"", text);
             Assert.Contains($"\"{scene.NodeB.Header}\"", text);
-            Assert.Contains(entity.PrefabService.Name.Value, text);
+            Assert.Contains(entity.Name.Value, text);
             Assert.DoesNotContain((char)0x2013, text);
             Assert.DoesNotContain((char)0x2014, text);
         }
@@ -343,7 +343,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
             Assert.Empty(SceneOfB.LayerOfB(scene).ModelEntityManager.ManagerData.Items);
             var text = service.DescribeBlock(source, target, outcome.Blocking);
             Assert.Contains("also used by other layers", text);
-            Assert.Contains($"\"{scene.LayerOfA(1).PrefabService.Name.Value}\"", text);
+            Assert.Contains($"\"{scene.LayerOfA(1).Name.Value}\"", text);
         }
 
         [Fact]
@@ -363,7 +363,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
             Assert.False(outcome.Moved);
             Assert.Equal(new IPrefab[] { scene.LayerOfA(1), scene.LayerOfA(2) }, outcome.Blocking);
             var text = service.DescribeBlock(source, target, outcome.Blocking);
-            Assert.Contains($"\"{scene.LayerOfA(1).PrefabService.Name.Value}\", \"{scene.LayerOfA(2).PrefabService.Name.Value}\"", text);
+            Assert.Contains($"\"{scene.LayerOfA(1).Name.Value}\", \"{scene.LayerOfA(2).Name.Value}\"", text);
         }
 
         [Fact]
@@ -460,7 +460,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
             var entity = (IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
             scene.LayerOfA(1).ModelEntityManager.AddExistingItem(entity);
             var source = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0];
-            var expected = $"Layer \"{scene.LayerOfA(1).PrefabService.Name.Value}\" also holds it";
+            var expected = $"Layer \"{scene.LayerOfA(1).Name.Value}\" also holds it";
 
             Assert.Equal(expected, service.BlockReason(source, Scene.Group<EntitiesGroup>(scene.LayerNodeOfB(0))));
             Assert.Equal(expected, service.BlockReason(source, scene.LayerNodeOfB(0)));

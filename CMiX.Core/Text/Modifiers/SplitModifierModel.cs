@@ -6,10 +6,8 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Text.Modifiers
 {
-    public record SplitModifierModel : IPrefabModel
+    public record SplitModifierModel : ItemModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
         public GenericValueModel<string> Separator { get; set; } = new(" ");
         public GenericValueModel<SplitType> Type { get; set; } = new(SplitType.Character);
     }

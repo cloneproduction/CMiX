@@ -88,7 +88,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
             var node = Assert.Single(Scene.Group<ModifiersGroup>(Scene.Group<EntitiesGroup>(scene.LayerNode).Children[0]).Children);
             Assert.Same(entity.ModifierManager.ManagerData.Items[0], node.Item);
             Assert.Same(entity.ModifierManager, node.Owner);
-            Assert.Equal(((IPrefab)node.Item!).PrefabService.Name.Value, node.Header);
+            Assert.Equal(((IPrefab)node.Item!).Name.Value, node.Header);
             Assert.Equal("Modifier", node.IconKey);
         }
 

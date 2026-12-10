@@ -9,11 +9,10 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Modulation
 {
-    public abstract partial class Modifier : ControlBase, IPrefab, IModifier, IModulatable, IHasCompositionID, IDisposable
+    public abstract partial class Modifier : Item, IModifier, IModulatable, IHasCompositionID, IDisposable
     {
-        protected Modifier(PrefabService prefabService, ModulatorHost modulators, ControlRepository controlRepository, IEnumerable<IModulatorBindable> nestedBindables)
+        protected Modifier(ModulatorHost modulators, ControlRepository controlRepository, IEnumerable<IModulatorBindable> nestedBindables)
         {
-            PrefabService = prefabService;
             Modulators = modulators;
             ControlRepository = controlRepository;
             Modulators.Add(nestedBindables);
@@ -32,7 +31,6 @@ namespace CMiX.Core.Modulation
             }
         }
 
-        public PrefabService PrefabService { get; set; }
         public ModulatorHost Modulators { get; }
         public PrefabManager ModulatorManager => Modulators.Manager;
         public ControlRepository ControlRepository { get; set; }

@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,8 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Blur)]
     public partial class BlurNoise : TextureFilterBase
     {
-        public BlurNoise(PrefabService prefabService,
-                         ModulatableValue<float> amount,
+        public BlurNoise(ModulatableValue<float> amount,
                          ModulatableValue<float> length,
                          ModulatableValue<int> samples,
                          ModulatableValue<float> size,
@@ -29,7 +27,7 @@ namespace CMiX.Core.Texturing.Filters
                          GenericValue<SampleMode> sampleMode,
                          SamplerState samplerState,
                          ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Samples = samples;
             TintA = tintA;

@@ -41,10 +41,10 @@ namespace CMiX.Core.Tests
             var items = Items(layer.ModelEntityManager);
             var hidden = (IPrefab)items[1];
 
-            hidden.PrefabService.Visibility.Value = true;
+            hidden.Hidden.Value = true;
             Assert.Equal(new[] { items[0].ID, items[2].ID }, processor.GetVisibleIds(layer.ModelEntityManager));
 
-            hidden.PrefabService.Visibility.Value = false;
+            hidden.Hidden.Value = false;
             Assert.Equal(items.Select(item => item.ID), processor.GetVisibleIds(layer.ModelEntityManager));
         }
 
@@ -84,12 +84,12 @@ namespace CMiX.Core.Tests
         {
             var (processor, layer) = Create(3);
             var items = Items(layer.ModelEntityManager);
-            ((IPrefab)items[1]).PrefabService.Visibility.Value = true;
+            ((IPrefab)items[1]).Hidden.Value = true;
 
             layer.ModelEntityManager.Hidden.Value = true;
             Assert.Empty(processor.GetVisibleIds(layer.ModelEntityManager));
-            Assert.True(((IPrefab)items[1]).PrefabService.Visibility.Value);
-            Assert.False(((IPrefab)items[0]).PrefabService.Visibility.Value);
+            Assert.True(((IPrefab)items[1]).Hidden.Value);
+            Assert.False(((IPrefab)items[0]).Hidden.Value);
 
             // The item that was hidden before stays hidden when the list shows again.
             layer.ModelEntityManager.Hidden.Value = false;

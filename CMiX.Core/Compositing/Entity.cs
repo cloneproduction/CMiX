@@ -12,18 +12,15 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Compositing
 {
-    public partial class Entity : ControlBase, IModelEntity, ITexturable, IModifiable, IDisposable, IHasCompositionID
+    public partial class Entity : Item, IModelEntity, ITexturable, IModifiable, IDisposable, IHasCompositionID
     {
-        public Entity(PrefabService prefabService,
-                      Mesh mesh,
+        public Entity(Mesh mesh,
                       TransformSRT transformSRT,
                       PrefabManager modifierManager,
                       Material material,
                       Texture texture,
                       Color color)
         {
-            ID = prefabService.ID;
-            PrefabService = prefabService;
             Mesh = mesh;
             TransformSRT = transformSRT;
             
@@ -33,14 +30,12 @@ namespace CMiX.Core.Compositing
             Material = material;
         }
 
-        public PrefabService PrefabService { get; set; }
         public PrefabManager ModifierManager { get; set; }
         public TransformSRT TransformSRT { get; set; }
         public Mesh Mesh { get; set; }
         public Color Color { get; set; }
         public Texture Texture { get; set; }
         public Material Material { get; set; }
-
 
         private Guid _compositionID;
         public Guid CompositionID

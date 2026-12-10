@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
@@ -12,15 +11,14 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Blur)]
     public class BarrelBlurChroma : TextureFilterBase
     {
-        public BarrelBlurChroma(PrefabService prefabService,
-                                ModulatableValue<float> distort,
+        public BarrelBlurChroma(ModulatableValue<float> distort,
                                 ModulatableValue<int> samples,
                                 Blend blend,
                                 Transform2D transform2D,
                                 GenericValue<SampleMode> sampleMode,
                                 SamplerState samplerState,
                                 ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Samples = samples;
             Bindables = new List<ModulatableValue<float>> { distort };

@@ -149,7 +149,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         [AvaloniaFact]
         public void Toggles_OfASoloedEntry_ShowTheSoloCheckedOnTheSoloFill()
         {
-            scene.Layer.PrefabService.Solo.Value = true;
+            scene.Layer.Solo.Value = true;
             window.Settle();
 
             var solo = ToggleNamed(EntryOf(Layer).Toggles, "soloToggle");
@@ -167,7 +167,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         [AvaloniaFact]
         public void Toggles_OfAHiddenEntry_ShowTheEyeChecked()
         {
-            scene.Layer.PrefabService.Visibility.Value = true;
+            scene.Layer.Hidden.Value = true;
             window.Settle();
 
             Assert.True(ToggleNamed(EntryOf(Layer).Toggles, "visibilityToggle").IsChecked);
@@ -178,7 +178,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         {
             var before = LookOf(EntryOf(Layer).Toggles).Single(look => look.Name == "visibilityToggle").Opacity;
 
-            scene.A.PrefabService.Visibility.Value = true;
+            scene.A.Hidden.Value = true;
             window.Settle();
 
             var after = LookOf(EntryOf(Layer).Toggles).Single(look => look.Name == "visibilityToggle").Opacity;
@@ -190,7 +190,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         [AvaloniaFact]
         public void Hover_TheEyeUnderAHiddenParent_KeepsTheDisabledOpacity()
         {
-            scene.A.PrefabService.Visibility.Value = true;
+            scene.A.Hidden.Value = true;
             window.Settle();
             var eye = ToggleNamed(EntryOf(Layer).Toggles, "visibilityToggle");
 
@@ -246,10 +246,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             if (name == "maskToggle")
                 return scene.Layer.Mask.IsMask.Value;
             if (name == "soloToggle")
-                return scene.Layer.PrefabService.Solo.Value;
+                return scene.Layer.Solo.Value;
             if (name == "filtersToggle")
                 return scene.Layer.TextureModifierManager.Hidden.Value;
-            return scene.Layer.PrefabService.Visibility.Value;
+            return scene.Layer.Hidden.Value;
         }
     }
 }

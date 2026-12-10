@@ -30,7 +30,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
         private readonly Scene scene = CreateScene([2, 1], s =>
         {
             s.Layer.TextureModifierManager.AddItem(typeof(EchoFilter));
-            ((IPrefab)s.Layer.TextureModifierManager.ManagerData.Items[0]).PrefabService.Name.Value = "Trail";
+            ((IPrefab)s.Layer.TextureModifierManager.ManagerData.Items[0]).Name.Value = "Trail";
         });
 
         private readonly Window window;
@@ -125,7 +125,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
             window.Press(PhysicalKey.Enter);
             window.Settle();
 
-            Assert.Equal("Trace", ((IPrefab)Match.Item!).PrefabService.Name.Value);
+            Assert.Equal("Trace", ((IPrefab)Match.Item!).Name.Value);
             Assert.Equal(new[] { "", "Tra", "ce" }, RunTextsOf(ShownNameOf(EntryOf(Match))));
         }
 

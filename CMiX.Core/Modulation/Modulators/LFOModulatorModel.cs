@@ -7,10 +7,8 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Modulation.Modulators
 {
-    public record LFOModulatorModel : IPrefabModel, IModulatorModel
+    public record LFOModulatorModel : ItemModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
         public GenericValueModel<float> Period { get; set; } = new(10.0f);
         public FloatRangeModel Range { get; set; } = new(-1.0f, 1.0f);
         public GenericValueModel<WaveType> WaveType { get; set; } = new(Modulators.WaveType.Triangle);

@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
@@ -12,8 +11,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Stylize)]
     public class Lego : TextureFilterBase
     {
-        public Lego(PrefabService prefabService,
-                    ModulatableValue<float> size,
+        public Lego(ModulatableValue<float> size,
                     ModulatableValue<float> levels,
                     ModulatableVector2 light,
                     ModulatableValue<float> maskBorder,
@@ -23,7 +21,7 @@ namespace CMiX.Core.Texturing.Filters
                     GenericValue<SampleMode> sampleMode,
                     SamplerState samplerState,
                     ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Light = light;
             Bindables = new List<ModulatableValue<float>> { size, levels, maskBorder, hueJitter, light.X, light.Y };

@@ -2,15 +2,13 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
-using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Modulation.Modulators
 {
     [ModulatorCategory(ModulatorCategory.External)]
     public class VisitorDataModulator : ModulatorBase
     {
-        public VisitorDataModulator(PrefabService prefabService, 
-                                 GenericValue<int> count, 
+        public VisitorDataModulator(GenericValue<int> count, 
                                  GenericValue<float> heartrate,
                                  GenericValue<float> temperature,
                                  GenericValue<float> conductivity,
@@ -23,7 +21,6 @@ namespace CMiX.Core.Modulation.Modulators
                                  FloatRange etempRange,
                                  FloatRange blueiotposXRange,
                                  FloatRange blueiotposYRange)
-            : base(prefabService)
         {
             Count = count;
             HeartRate = heartrate;

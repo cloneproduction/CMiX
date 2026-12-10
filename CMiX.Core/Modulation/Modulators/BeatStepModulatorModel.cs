@@ -8,10 +8,8 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Modulation.Modulators
 {
-    public record BeatStepModulatorModel : IPrefabModel, IBeatTimedModulatorModel
+    public record BeatStepModulatorModel : ItemModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
         public EasingModel Easing { get; set; } = new();
         public GenericValueModel<int> BeatIndex { get; set; } = new(0);
         public BeatStepsModel BeatSteps { get; set; } = new();

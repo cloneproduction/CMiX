@@ -7,10 +7,8 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Modulation.Modulators
 {
-    public record BeatLFOModulatorModel : IPrefabModel, IBeatTimedModulatorModel
+    public record BeatLFOModulatorModel : ItemModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
         public EasingModel Easing { get; set; } = new();
         public QuantizeModel Quantize { get; set; } = new();
         public GenericValueModel<int> BeatIndex { get; set; } = new(0);

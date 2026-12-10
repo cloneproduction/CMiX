@@ -11,14 +11,13 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Entity))]
     public class RandomModifier : Modifier, ISpreadableModifier
     {
-        public RandomModifier(PrefabService prefabService,
-                              ModulatorHost modulators,
+        public RandomModifier(ModulatorHost modulators,
                               ControlRepository controlRepository,
                               ModifierModeSelector modifierModeSelector,
                               ModulatableValue<float> seed,
                               ModulatableValue<float> center,
                               ModulatableValue<float> width)
-            : base(prefabService, modulators, controlRepository, modifierModeSelector.Bindables)
+            : base(modulators, controlRepository, modifierModeSelector.Bindables)
         {
             ModifierModeSelector = modifierModeSelector;
             Bindables = new List<ModulatableValue<float>> { seed, center, width };

@@ -41,7 +41,7 @@ namespace CMiX.Core.Tests
             var provider = TestServiceProviderFactory.Create();
             var layers = Layers(AddComposition(provider.GetRequiredService<Project>(), 2));
 
-            layers[1].PrefabService.Solo.Value = true;
+            layers[1].Solo.Value = true;
 
             Assert.True(provider.GetRequiredService<SoloRules>().IsAnyOn);
         }
@@ -57,16 +57,16 @@ namespace CMiX.Core.Tests
             first.TextureModifierManager.AddItem(typeof(Blur));
             first.TextureModifierManager.AddItem(typeof(Blur));
             var filter = (IPrefab)first.TextureModifierManager.ManagerData.Items[0];
-            Layers(first)[0].PrefabService.Solo.Value = true;
-            Layers(second)[1].PrefabService.Solo.Value = true;
-            filter.PrefabService.Solo.Value = true;
+            Layers(first)[0].Solo.Value = true;
+            Layers(second)[1].Solo.Value = true;
+            filter.Solo.Value = true;
 
             rules.ClearAll();
 
             Assert.False(rules.IsAnyOn);
-            Assert.False(Layers(first)[0].PrefabService.Solo.Value);
-            Assert.False(Layers(second)[1].PrefabService.Solo.Value);
-            Assert.False(filter.PrefabService.Solo.Value);
+            Assert.False(Layers(first)[0].Solo.Value);
+            Assert.False(Layers(second)[1].Solo.Value);
+            Assert.False(filter.Solo.Value);
         }
 
         [Fact]
@@ -77,10 +77,10 @@ namespace CMiX.Core.Tests
             var processor = provider.GetRequiredService<VisibilityProcessor>();
             var first = AddComposition(project, 3);
             var second = AddComposition(project, 2);
-            Layers(first)[2].PrefabService.Visibility.Value = true;
+            Layers(first)[2].Hidden.Value = true;
             var before = processor.VisibleIds.OrderBy(id => id).ToList();
-            Layers(first)[0].PrefabService.Solo.Value = true;
-            Layers(second)[0].PrefabService.Solo.Value = true;
+            Layers(first)[0].Solo.Value = true;
+            Layers(second)[0].Solo.Value = true;
 
             provider.GetRequiredService<SoloRules>().ClearAll();
 
@@ -92,13 +92,13 @@ namespace CMiX.Core.Tests
         {
             var provider = TestServiceProviderFactory.Create();
             var layers = Layers(AddComposition(provider.GetRequiredService<Project>(), 2));
-            layers[0].PrefabService.Visibility.Value = true;
-            layers[0].PrefabService.Solo.Value = true;
+            layers[0].Hidden.Value = true;
+            layers[0].Solo.Value = true;
 
             provider.GetRequiredService<SoloRules>().ClearAll();
 
-            Assert.True(layers[0].PrefabService.Visibility.Value);
-            Assert.False(layers[1].PrefabService.Visibility.Value);
+            Assert.True(layers[0].Hidden.Value);
+            Assert.False(layers[1].Hidden.Value);
             Assert.True(provider.GetRequiredService<VisibilityProcessor>().IsHidden(layers[0].ID));
         }
 
@@ -108,7 +108,7 @@ namespace CMiX.Core.Tests
             var provider = TestServiceProviderFactory.Create();
             var undoManager = provider.GetRequiredService<UndoManager>();
             var layers = Layers(AddComposition(provider.GetRequiredService<Project>(), 2));
-            layers[0].PrefabService.Solo.Value = true;
+            layers[0].Solo.Value = true;
             var stepCount = undoManager.StepCount;
 
             provider.GetRequiredService<SoloRules>().ClearAll();

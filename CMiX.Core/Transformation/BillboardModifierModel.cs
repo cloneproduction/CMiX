@@ -5,9 +5,7 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Transformation
 {
-    public record BillboardModifierModel : IControlModel, IPrefabModel
+    public record BillboardModifierModel : ItemModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new PrefabServiceModel();
     }
 }

@@ -11,7 +11,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
     // The search of the project tree: an entry matches on its name or on the kind of its item. While a search runs, the parents of a match hold a match below.
     public class ProjectTreeSearchTests
     {
-        private static void Rename(object item, string name) => ((IPrefab)item).PrefabService.Name.Value = name;
+        private static void Rename(object item, string name) => ((IPrefab)item).Name.Value = name;
 
         private static TreeNode NodeOf(Scene scene, object item) => scene.All().Single(node => ReferenceEquals(node.Item, item));
 

@@ -57,7 +57,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         private static object?[] HeadersOf(IEnumerable<MenuItem> entries) => entries.Select(entry => entry.Header).ToArray();
 
         private static string NameAt(PrefabManager manager, int index) =>
-            ((IPrefab)manager.ManagerData.Items[index]).PrefabService.Name.Value;
+            ((IPrefab)manager.ManagerData.Items[index]).Name.Value;
 
         [AvaloniaFact]
         public void SlotMenu_EachEntry_HasAnIconOfItsAction()

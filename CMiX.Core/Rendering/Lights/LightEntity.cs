@@ -10,21 +10,17 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Rendering.Lights
 {
-    public partial class LightEntity : ControlBase, IPrefab, IModifiable, IHasCompositionID, IDisposable
+    public partial class LightEntity : Item, IModifiable, IHasCompositionID, IDisposable
     {
-        public LightEntity(PrefabService prefabService,
-                           LightSettings settings,
+        public LightEntity(LightSettings settings,
                            TransformSRT transformSRT,
                            PrefabManager modifierManager)
         {
-            ID = prefabService.ID;
-            PrefabService = prefabService;
             TransformSRT = transformSRT;
             Settings = settings;
             ModifierManager = modifierManager;
         }
 
-        public PrefabService PrefabService { get; set; }
         public LightSettings Settings { get; set; }
         public PrefabManager ModifierManager { get; set; }
         public TransformSRT TransformSRT { get; set; }

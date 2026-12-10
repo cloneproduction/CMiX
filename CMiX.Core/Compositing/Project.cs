@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Animations;
+using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
@@ -11,51 +12,55 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Compositing
 {
-    public class Project : ObservableObject, IPrefab, IHasParts
+    public class Project : Item, IHasParts
     {
         public Project(PrefabManager compositionManager,
-                       PrefabService prefabService,
                        MasterBeat masterBeat,
                        OutputMappingManager outputMappingManager,
                        RedisAddressRegistry redisAddressRegistry,
-                       ControlRepository controlRepository)
+                       ControlRepository controlRepository,
+                       GenericValue<string> name,
+                       GenericValue<bool> hidden,
+                       GenericValue<bool> solo)
         {
+            TakeValues(name, hidden, solo);
             CompositionManager = compositionManager;
-            PrefabService = prefabService;
             MasterBeat = masterBeat;
             OutputMappingManager = outputMappingManager;
             RedisAddressRegistry = redisAddressRegistry;
 
+            ID = ManagerIDs.Project;
+
             // The Studio and the engine each make a project at startup, so both must compute the same IDs.
             ItemIds.Assign(this);
-            compositionManager.ManagerData.ID = ManagerIDs.CompositionManager;
 
             compositionManager.Activate();
             controlRepository.AddRoot(this);
         }
 
-        public Guid ID { get; set; } = ManagerIDs.Project;
         public PrefabManager CompositionManager { get; set; }
-        public PrefabService PrefabService { get; set; }
         public MasterBeat MasterBeat { get; set; }
         public OutputMappingManager OutputMappingManager { get; set; }
         public RedisAddressRegistry RedisAddressRegistry { get; set; }
 
-
-        public IControlModel ToModel() => new ProjectModel
+        public override IControlModel ToModel() => new ProjectModel
         {
             ID = ID,
-            PrefabService = (PrefabServiceModel)PrefabService.ToModel(),
+            Name = (GenericValueModel<string>)Name.ToModel(),
+            Hidden = (GenericValueModel<bool>)Hidden.ToModel(),
+            Solo = (GenericValueModel<bool>)Solo.ToModel(),
             CompositionManager = (PrefabManagerModel)CompositionManager.ToModel(),
             MasterBeat = (MasterBeatModel)MasterBeat.ToModel(),
             OutputMappingManager = (OutputMappingManagerModel)OutputMappingManager.ToModel(),
             RedisAddressManager = (PrefabManagerModel)RedisAddressRegistry.AddressManager.ToModel()
         };
 
-        public void FromModel(IControlModel model)
+        public override void FromModel(IControlModel model)
         {
             var m = (ProjectModel)model;
-            PrefabService.FromModel(m.PrefabService);
+            Name.FromModel(m.Name);
+            Hidden.FromModel(m.Hidden);
+            Solo.FromModel(m.Solo);
             MasterBeat.FromModel(m.MasterBeat);
             OutputMappingManager.FromModel(m.OutputMappingManager);
 
@@ -64,15 +69,15 @@ namespace CMiX.Core.Compositing
             CompositionManager.LoadFrom(m.CompositionManager);
         }
 
-        // Gives the output mappings, the Redis addresses, the name, the visibility and the solo the values of a new project. The master
+        // Gives the output mappings, the Redis addresses, the name, the hidden state and the solo the values of a new project. The master
         // beat keeps its tempo.
         public void Reset()
         {
             OutputMappingManager.Reset();
             RedisAddressRegistry.AddressManager.ClearItems();
-            PrefabService.Name.Value = null;
-            PrefabService.Visibility.Value = false;
-            PrefabService.Solo.Value = false;
+            Name.Value = null;
+            Hidden.Value = false;
+            Solo.Value = false;
         }
 
         private void LoadAddresses(PrefabManagerModel model)

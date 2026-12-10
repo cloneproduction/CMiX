@@ -1,3 +1,4 @@
+using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modifiers;
@@ -16,11 +17,13 @@ namespace CMiX.Core.Tests
 {
     public class UpdateOrderProcessorTests
     {
-        // A prefab of no known kind. ControlFactory reads the PrefabService of every prefab in the repository, so a test sets one.
+        // A prefab of no known kind. ControlFactory reads the Name of every prefab in the repository, so a test sets one.
         private sealed class ControlOfNoKnownKind : IPrefab
         {
             public Guid ID { get; set; } = Guid.NewGuid();
-            public PrefabService PrefabService { get; set; }
+            public GenericValue<string> Name { get; init; }
+            public GenericValue<bool> Hidden { get; init; }
+            public GenericValue<bool> Solo { get; init; }
             public IControlModel ToModel() => throw new NotSupportedException();
             public void FromModel(IControlModel model) => throw new NotSupportedException();
         }
@@ -40,7 +43,7 @@ namespace CMiX.Core.Tests
             var camera = factory.Create(typeof(Camera));
             var texture = factory.Create(typeof(CheckerBoard));
             var modifier = factory.Create(typeof(AlphaModifier));
-            var unknown = new ControlOfNoKnownKind { PrefabService = provider.GetRequiredService<PrefabService>() };
+            var unknown = new ControlOfNoKnownKind { Name = provider.GetRequiredService<GenericValue<string>>() };
             repository.AddRoot(unknown);
             foreach (var control in new IControl[] { composition, layer, entity, camera, texture, modifier })
                 repository.AddControl(control, collectionManager);
@@ -122,14 +125,14 @@ namespace CMiX.Core.Tests
             var repository = provider.GetRequiredService<ControlRepository>();
             var collectionManager = provider.GetRequiredService<CollectionManager>();
             var layer = (Layer)provider.GetRequiredService<ControlFactory>().Create(typeof(Layer));
-            layer.PrefabService.Visibility.Value = false;
+            layer.Hidden.Value = false;
             repository.AddControl(layer, collectionManager);
             Assert.Contains(layer.ID, processor.OrderedIds);
 
-            layer.PrefabService.Visibility.Value = true;
+            layer.Hidden.Value = true;
             Assert.DoesNotContain(layer.ID, processor.OrderedIds);
 
-            layer.PrefabService.Visibility.Value = false;
+            layer.Hidden.Value = false;
             Assert.Contains(layer.ID, processor.OrderedIds);
         }
 

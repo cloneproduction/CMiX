@@ -2,20 +2,18 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
-using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Modulation.Modulators
 {
     // The tracking values of the LISA system: a position and a count.
     public class LISAModulator : TrackingModulatorBase
     {
-        public LISAModulator(PrefabService prefabService,
-                             GenericValue<int> count,
+        public LISAModulator(GenericValue<int> count,
                              GenericValue<float> x,
                              GenericValue<float> y,
                              FloatRange xRange,
                              FloatRange yRange)
-            : base(prefabService, count, x, y, xRange, yRange)
+            : base(count, x, y, xRange, yRange)
         {
         }
     }

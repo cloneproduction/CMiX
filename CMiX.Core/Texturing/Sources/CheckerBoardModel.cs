@@ -9,12 +9,10 @@ using CMiX.Core.Transformation;
 
 namespace CMiX.Core.Texturing.Sources
 {
-    public record CheckerBoardModel : IControlModel, IPrefabModel, ITextureSourceModel
+    public record CheckerBoardModel : ItemModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
         public Integer2Model Resolution { get; set; } = new(1024, 1024);
         public GenericValueModel<bool> UseCompositionResolution { get; set; } = new(false);
-        public PrefabServiceModel PrefabService { get; set; } = new();
         public Transform2DModel Transform2D { get; set; } = new();
         public ModulatableVector2Model CellCount { get; set; } = ModulatableVector2Model.Of(8.0f, 8.0f);
         public GenericValueModel<string> ColorA { get; set; } = new("#FFFFFF");

@@ -9,13 +9,12 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Camera))]
     public class TargetModifier : Modifier
     {
-        public TargetModifier(PrefabService prefabService,
-                              ModulatorHost modulators,
+        public TargetModifier(ModulatorHost modulators,
                               ControlRepository controlRepository,
                               ModulatableValue<float> bindableX,
                               ModulatableValue<float> bindableY,
                               ModulatableValue<float> bindableZ)
-            : base(prefabService, modulators, controlRepository, Array.Empty<IModulatorBindable>())
+            : base(modulators, controlRepository, Array.Empty<IModulatorBindable>())
         {
             Bindables = new List<ModulatableValue<float>> { bindableX, bindableY, bindableZ };
             X.Labeled(nameof(X));

@@ -114,7 +114,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var items = Items(view);
 
             Assert.Equal(2, items.Count);
-            Assert.Equal(manager.ManagerData.Items.Cast<IModulator>().Select(m => m.PrefabService.Name.Value), items.Select(i => i.Title));
+            Assert.Equal(manager.ManagerData.Items.Cast<IModulator>().Select(m => m.Name.Value), items.Select(i => i.Title));
         }
 
         [AvaloniaFact]
@@ -142,11 +142,11 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (manager, window, view) = Show(1);
             var modulator = manager.ManagerData.Items.Cast<IModulator>().Single();
-            var before = modulator.PrefabService.Visibility.Value;
+            var before = modulator.Hidden.Value;
 
             PointerInput.Click(window, EyeOf(Items(view).Single()), MouseButton.Left);
 
-            Assert.Equal(!before, modulator.PrefabService.Visibility.Value);
+            Assert.Equal(!before, modulator.Hidden.Value);
         }
 
         // The header of the card comes before the body in the tree.
@@ -186,7 +186,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             solo.IsChecked = true;
 
-            Assert.True(modulator.PrefabService.Solo.Value);
+            Assert.True(modulator.Solo.Value);
         }
 
         private static Point TitleOf(Window window, Card item)
@@ -645,7 +645,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void RightClick_TheHeaderOfACard_OpensTheEntryMenuOfTheTreeEntryWithRenameDisabled(string kind)
         {
             var (manager, view, _) = ShowTwoOf(kind);
-            var name = ((IPrefab)manager.ManagerData.Items[0]).PrefabService.Name.Value;
+            var name = ((IPrefab)manager.ManagerData.Items[0]).Name.Value;
 
             var entries = OpenEntryMenu(Items(view)[0]);
 

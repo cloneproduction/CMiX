@@ -25,7 +25,7 @@ namespace CMiX.Core.Tests
         {
             var (processor, repository, collectionManager, factory) = Create();
             var layer = (Layer)factory.Create(typeof(Layer));
-            layer.PrefabService.Visibility.Value = false;
+            layer.Hidden.Value = false;
 
             repository.AddControl(layer, collectionManager);
 
@@ -37,10 +37,10 @@ namespace CMiX.Core.Tests
         {
             var (processor, repository, collectionManager, factory) = Create();
             var layer = (Layer)factory.Create(typeof(Layer));
-            layer.PrefabService.Visibility.Value = false;
+            layer.Hidden.Value = false;
             repository.AddControl(layer, collectionManager);
 
-            layer.PrefabService.Visibility.Value = true;
+            layer.Hidden.Value = true;
 
             Assert.DoesNotContain(layer.ID, processor.VisibleIds);
             Assert.False(processor.IsVisible(layer.ID));
@@ -51,12 +51,12 @@ namespace CMiX.Core.Tests
         {
             var (processor, repository, collectionManager, factory) = Create();
             var layer = (Layer)factory.Create(typeof(Layer));
-            layer.PrefabService.Visibility.Value = false;
+            layer.Hidden.Value = false;
             repository.AddControl(layer, collectionManager);
 
             repository.RemoveControl(layer, collectionManager);
-            layer.PrefabService.Visibility.Value = true;
-            layer.PrefabService.Visibility.Value = false;
+            layer.Hidden.Value = true;
+            layer.Hidden.Value = false;
 
             Assert.DoesNotContain(layer.ID, processor.VisibleIds);
         }
@@ -68,7 +68,7 @@ namespace CMiX.Core.Tests
             var repository = provider.GetRequiredService<ControlRepository>();
             var collectionManager = provider.GetRequiredService<CollectionManager>();
             var layer = (Layer)provider.GetRequiredService<ControlFactory>().Create(typeof(Layer));
-            layer.PrefabService.Visibility.Value = false;
+            layer.Hidden.Value = false;
             repository.AddControl(layer, collectionManager);
 
             var processor = new VisibilityProcessor(repository);
@@ -82,8 +82,8 @@ namespace CMiX.Core.Tests
             var (processor, repository, collectionManager, factory) = Create();
             var shown = (Layer)factory.Create(typeof(Layer));
             var hidden = (Layer)factory.Create(typeof(Layer));
-            shown.PrefabService.Visibility.Value = false;
-            hidden.PrefabService.Visibility.Value = true;
+            shown.Hidden.Value = false;
+            hidden.Hidden.Value = true;
             repository.AddControl(shown, collectionManager);
             repository.AddControl(hidden, collectionManager);
 
@@ -98,7 +98,7 @@ namespace CMiX.Core.Tests
             var repository = provider.GetRequiredService<ControlRepository>();
             var collectionManager = provider.GetRequiredService<CollectionManager>();
             var layer = (Layer)provider.GetRequiredService<ControlFactory>().Create(typeof(Layer));
-            layer.PrefabService.Visibility.Value = false;
+            layer.Hidden.Value = false;
 
             repository.AddControl(layer, collectionManager);
 
@@ -112,8 +112,8 @@ namespace CMiX.Core.Tests
             var (processor, repository, collectionManager, factory) = Create();
             var shown = (Layer)factory.Create(typeof(Layer));
             var hidden = (Layer)factory.Create(typeof(Layer));
-            shown.PrefabService.Visibility.Value = false;
-            hidden.PrefabService.Visibility.Value = true;
+            shown.Hidden.Value = false;
+            hidden.Hidden.Value = true;
             repository.AddControl(shown, collectionManager);
             repository.AddControl(hidden, collectionManager);
 
@@ -153,7 +153,7 @@ namespace CMiX.Core.Tests
             var (processor, project) = CreateProject();
             var layers = Layers(AddComposition(project, 3));
 
-            layers[1].PrefabService.Solo.Value = true;
+            layers[1].Solo.Value = true;
 
             Assert.True(processor.IsHidden(layers[0].ID));
             Assert.False(processor.IsHidden(layers[1].ID));
@@ -162,7 +162,7 @@ namespace CMiX.Core.Tests
             Assert.True(processor.IsVisible(layers[1].ID));
             Assert.DoesNotContain(layers[0].ID, processor.VisibleIds);
             Assert.Contains(layers[1].ID, processor.VisibleIds);
-            Assert.False(layers[0].PrefabService.Visibility.Value);
+            Assert.False(layers[0].Hidden.Value);
         }
 
         [Fact]
@@ -172,7 +172,7 @@ namespace CMiX.Core.Tests
             var soloed = Layers(AddComposition(project, 2));
             var other = Layers(AddComposition(project, 2));
 
-            soloed[0].PrefabService.Solo.Value = true;
+            soloed[0].Solo.Value = true;
 
             Assert.All(other, layer => Assert.False(processor.IsHidden(layer.ID)));
             Assert.All(other, layer => Assert.Contains(layer.ID, processor.VisibleIds));
@@ -184,8 +184,8 @@ namespace CMiX.Core.Tests
             var (processor, project) = CreateProject();
             var layers = Layers(AddComposition(project, 3));
 
-            layers[0].PrefabService.Solo.Value = true;
-            layers[2].PrefabService.Solo.Value = true;
+            layers[0].Solo.Value = true;
+            layers[2].Solo.Value = true;
 
             Assert.False(processor.IsHidden(layers[0].ID));
             Assert.True(processor.IsHidden(layers[1].ID));
@@ -197,9 +197,9 @@ namespace CMiX.Core.Tests
         {
             var (processor, project) = CreateProject();
             var layers = Layers(AddComposition(project, 2));
-            layers[0].PrefabService.Visibility.Value = true;
+            layers[0].Hidden.Value = true;
 
-            layers[0].PrefabService.Solo.Value = true;
+            layers[0].Solo.Value = true;
 
             Assert.True(processor.IsHidden(layers[0].ID));
             Assert.DoesNotContain(layers[0].ID, processor.VisibleIds);
@@ -210,9 +210,9 @@ namespace CMiX.Core.Tests
         {
             var (processor, project) = CreateProject();
             var layers = Layers(AddComposition(project, 2));
-            layers[1].PrefabService.Visibility.Value = true;
+            layers[1].Hidden.Value = true;
 
-            layers[0].PrefabService.Solo.Value = true;
+            layers[0].Solo.Value = true;
 
             Assert.False(processor.IsMutedBySolo(layers[0].ID));
             Assert.True(processor.IsMutedBySolo(layers[1].ID));
@@ -224,11 +224,11 @@ namespace CMiX.Core.Tests
         {
             var (processor, project) = CreateProject();
             var layers = Layers(AddComposition(project, 3));
-            layers[2].PrefabService.Visibility.Value = true;
+            layers[2].Hidden.Value = true;
             var before = processor.VisibleIds.OrderBy(id => id).ToList();
 
-            layers[0].PrefabService.Solo.Value = true;
-            layers[0].PrefabService.Solo.Value = false;
+            layers[0].Solo.Value = true;
+            layers[0].Solo.Value = false;
 
             Assert.Equal(before, processor.VisibleIds.OrderBy(id => id));
         }
@@ -238,7 +238,7 @@ namespace CMiX.Core.Tests
         {
             var (processor, project) = CreateProject();
             var composition = AddComposition(project, 2);
-            Layers(composition)[0].PrefabService.Solo.Value = true;
+            Layers(composition)[0].Solo.Value = true;
 
             composition.LayerManager.AddItem(typeof(Layer));
             var added = Layers(composition)[2];
@@ -256,7 +256,7 @@ namespace CMiX.Core.Tests
             composition.TextureModifierManager.AddItem(typeof(Blur));
             var filters = composition.TextureModifierManager.ManagerData.Items.Cast<IPrefab>().ToList();
 
-            filters[0].PrefabService.Solo.Value = true;
+            filters[0].Solo.Value = true;
 
             Assert.False(processor.IsHidden(filters[0].ID));
             Assert.True(processor.IsHidden(filters[1].ID));
@@ -271,7 +271,7 @@ namespace CMiX.Core.Tests
             var raised = 0;
             processor.Changed += () => raised++;
 
-            layers[0].PrefabService.Solo.Value = true;
+            layers[0].Solo.Value = true;
 
             Assert.True(raised > 0);
         }

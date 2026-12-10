@@ -12,10 +12,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Compositing
 {
-    public partial class TextEntity : ControlBase, IModelEntity, IModifiable, IHasCompositionID, IDisposable
+    public partial class TextEntity : Item, IModelEntity, IModifiable, IHasCompositionID, IDisposable
     {
-        public TextEntity(PrefabService prefabService,
-                          PrefabManager prefabManager,
+        public TextEntity(PrefabManager prefabManager,
                           TransformSRT transformSRT,
                           GenericValue<string> text,
                           GenericValue<float> size,
@@ -27,7 +26,6 @@ namespace CMiX.Core.Compositing
                           GenericValue<TextHorizontalAlignment> horizontalAlignment,
                           GenericValue<TextAnchor> anchor)
         {
-            PrefabService = prefabService;
             ModifierManager = prefabManager;
             TransformSRT = transformSRT;
             Text = text;
@@ -41,7 +39,6 @@ namespace CMiX.Core.Compositing
             Anchor = anchor;
         }
 
-        public PrefabService PrefabService { get; set; }
         public PrefabManager ModifierManager { get; set; }
         public TransformSRT TransformSRT { get; set; }
         public GenericValue<string> Text { get; set; }

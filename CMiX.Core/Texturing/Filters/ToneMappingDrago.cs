@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,8 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public partial class ToneMappingDrago : TextureFilterBase
     {
-        public ToneMappingDrago(PrefabService prefabService,
-                                ModulatableValue<float> exposure,
+        public ToneMappingDrago(ModulatableValue<float> exposure,
                                 ModulatableValue<float> keyValue,
                                 ModulatableValue<float> averageLuminance,
                                 ModulatableValue<float> whiteLevel,
@@ -27,7 +25,7 @@ namespace CMiX.Core.Texturing.Filters
                                 GenericValue<SampleMode> sampleMode,
                                 SamplerState samplerState,
                                 ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Bindables = new List<ModulatableValue<float>> { exposure, keyValue, averageLuminance, whiteLevel, bias, saturation, maxValue, amount };
             Exposure.Labeled(nameof(Exposure));

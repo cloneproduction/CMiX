@@ -3,22 +3,20 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
     public class TouchBlob : TextureSourceBase, ITextureSource
     {
-        public TouchBlob(PrefabService prefabService,
-                         PrefabManager textureModifierManager,
+        public TouchBlob(PrefabManager textureModifierManager,
                          ModulatorHost modulators,
                          Integer2 resolution,
                          GenericValue<bool> useCompositionResolution,
                          GenericValue<float> size,
                          GenericValue<string> color,
                          GenericValue<string> background)
-            : base(prefabService, textureModifierManager, modulators, useCompositionResolution)
+            : base(textureModifierManager, modulators, useCompositionResolution)
         {
             Resolution = resolution;
             Size = size;

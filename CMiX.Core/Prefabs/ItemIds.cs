@@ -19,11 +19,7 @@ namespace CMiX.Core.Prefabs
 
         private static void Assign(IControl control, Guid id)
         {
-            if (control is PrefabManager list)
-                list.ManagerData.ID = id;
-            else
-                control.ID = id;
-
+            control.ID = id;
             Assign(control);
         }
 

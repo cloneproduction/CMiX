@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
@@ -12,8 +11,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Distortion)]
     public class UndistortOpenCV : TextureFilterBase
     {
-        public UndistortOpenCV(PrefabService prefabService,
-                               ModulatableVector2 focalLength,
+        public UndistortOpenCV(ModulatableVector2 focalLength,
                                ModulatableVector2 opticalCenter,
                                ModulatableVector3 radialCoefficients,
                                ModulatableVector2 tangentialCoefficients,
@@ -23,7 +21,7 @@ namespace CMiX.Core.Texturing.Filters
                                GenericValue<SampleMode> sampleMode,
                                SamplerState samplerState,
                                ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             FocalLength = focalLength;
             OpticalCenter = opticalCenter;

@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
                 IconKey = "LayerScene",
                 Content = new TextBlock { Text = "body" }
             };
-            card.Bind(Card.TitleProperty, new Binding("PrefabService.Name.Value") { Mode = BindingMode.TwoWay });
+            card.Bind(Card.TitleProperty, new Binding("Name.Value") { Mode = BindingMode.TwoWay });
             var window = windows.Add(new Window { Content = new StackPanel { Children = { card } }, Width = 400, Height = 300 });
             window.Show();
             window.Settle();

@@ -35,7 +35,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             var first = (Layer)composition.LayerManager.SelectedItem;
             first.ModelEntityManager.AddItem(typeof(Entity));
             var entity = (Entity)first.ModelEntityManager.SelectedItem;
-            entity.PrefabService.Name.Value = "Torus";
+            entity.Name.Value = "Torus";
 
             composition.LayerManager.AddItem(typeof(Layer));
             var second = (Layer)composition.LayerManager.SelectedItem;

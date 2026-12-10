@@ -10,10 +10,8 @@ using CMiX.Shaders;
 namespace CMiX.Core.Texturing.Filters
 {
     // The fields that every filter model shares.
-    public interface ITextureFilterModel
+    public interface ITextureFilterModel : IPrefabModel
     {
-        Guid ID { get; set; }
-        PrefabServiceModel PrefabService { get; set; }
         BlendModel Blend { get; set; }
         Transform2DModel Transform2D { get; set; }
         GenericValueModel<SampleMode> SampleMode { get; set; }

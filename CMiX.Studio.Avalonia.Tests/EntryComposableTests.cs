@@ -132,7 +132,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.SelectMainTab(window, "Composition");
             var entry = window.GetVisualDescendants().OfType<EntryComposable>().Single();
 
-            ((Composition)compositions.ManagerData.Items[0]).PrefabService.Visibility.Value = true;
+            ((Composition)compositions.ManagerData.Items[0]).Hidden.Value = true;
             TestServiceProviderFactory.Pump();
 
             Assert.Equal(Brush("TextMutedBrush"), DrawnTextOf(entry));
@@ -367,7 +367,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Menu_OfAnItem_HasItsNameAsTitleAndListsTheEntries()
         {
             var (manager, entries, _) = ShowEntries(1);
-            var name = ((Layer)manager.ManagerData.Items[0]).PrefabService.Name.Value;
+            var name = ((Layer)manager.ManagerData.Items[0]).Name.Value;
 
             OpenMenu(entries[0]);
             var headers = entries[0].ContextMenu!.Items.OfType<MenuItem>().Select(entry => entry.Header).ToList();
@@ -392,7 +392,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Rename_AnItem_ChangesTheTitleOfTheMenu()
         {
             var (manager, entries, _) = ShowEntries(1);
-            ((Layer)manager.ManagerData.Items[0]).PrefabService.Name.Value = "Hero";
+            ((Layer)manager.ManagerData.Items[0]).Name.Value = "Hero";
 
             OpenMenu(entries[0]);
 

@@ -8,21 +8,17 @@ using CMiX.Core.Transformation;
 
 namespace CMiX.Core.Compositing
 {
-    public class FullscreenQuad : ControlBase, ITexturable, IModelEntity, IHasCompositionID, IDisposable
+    public class FullscreenQuad : Item, ITexturable, IModelEntity, IHasCompositionID, IDisposable
     {
-        public FullscreenQuad(PrefabService prefabService,
-                              Color color,
+        public FullscreenQuad(Color color,
                               Texture texture,
                               Transform2D transformTexture)
         {
-            ID = prefabService.ID;
-            PrefabService = prefabService;
             Color = color;
             Texture = texture;
             TransformTexture = transformTexture;
         }
 
-        public PrefabService PrefabService { get; set; }
         public Color Color { get; set; }
         public Texture Texture { get; set; }
         public Transform2D TransformTexture { get; set; }

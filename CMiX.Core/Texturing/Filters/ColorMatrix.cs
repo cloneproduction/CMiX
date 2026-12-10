@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,8 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public partial class ColorMatrix : TextureFilterBase
     {
-        public ColorMatrix(PrefabService prefabService,
-                           GenericValue<ColorSpace> space,
+        public ColorMatrix(GenericValue<ColorSpace> space,
                            ModulatableVector4 row0,
                            ModulatableVector4 row1,
                            ModulatableVector4 row2,
@@ -26,7 +24,7 @@ namespace CMiX.Core.Texturing.Filters
                            GenericValue<SampleMode> sampleMode,
                            SamplerState samplerState,
                            ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Space = space;
             Row0 = row0;

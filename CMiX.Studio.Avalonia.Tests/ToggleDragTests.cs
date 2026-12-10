@@ -98,27 +98,27 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Drag_DownTheTree_SetsTheVisibilityOfEveryLayerPassed()
         {
             var screen = Show();
-            var start = screen.Layers[0].PrefabService.Visibility.Value;
+            var start = screen.Layers[0].Hidden.Value;
 
             screen.Down(screen.ButtonOf(screen.LayerNode(0), "visibility"));
             for (var i = 1; i < 4; i++)
                 screen.MoveTo(screen.ButtonOf(screen.LayerNode(i), "visibility"));
             screen.Up(screen.ButtonOf(screen.LayerNode(3), "visibility"));
 
-            Assert.All(screen.Layers, layer => Assert.Equal(!start, layer.PrefabService.Visibility.Value));
+            Assert.All(screen.Layers, layer => Assert.Equal(!start, layer.Hidden.Value));
         }
 
         [AvaloniaFact]
         public void Drag_FastDownTheTree_SkipsNoLayer()
         {
             var screen = Show();
-            var start = screen.Layers[0].PrefabService.Visibility.Value;
+            var start = screen.Layers[0].Hidden.Value;
 
             screen.Down(screen.ButtonOf(screen.LayerNode(0), "visibility"));
             screen.MoveTo(screen.ButtonOf(screen.LayerNode(3), "visibility"));
             screen.Up(screen.ButtonOf(screen.LayerNode(3), "visibility"));
 
-            Assert.All(screen.Layers, layer => Assert.Equal(!start, layer.PrefabService.Visibility.Value));
+            Assert.All(screen.Layers, layer => Assert.Equal(!start, layer.Hidden.Value));
         }
 
         [AvaloniaFact]
@@ -139,31 +139,31 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var screen = Show();
             var start = screen.Layers[0].Mask.IsMask.Value;
-            var visibilities = screen.Layers.Select(layer => layer.PrefabService.Visibility.Value).ToList();
+            var visibilities = screen.Layers.Select(layer => layer.Hidden.Value).ToList();
 
             screen.Down(screen.ButtonOf(screen.LayerNode(0), "mask"));
             screen.MoveTo(screen.ButtonOf(screen.LayerNode(3), "mask"));
             screen.Up(screen.ButtonOf(screen.LayerNode(3), "mask"));
 
             Assert.All(screen.Layers, layer => Assert.Equal(!start, layer.Mask.IsMask.Value));
-            Assert.Equal(visibilities, screen.Layers.Select(layer => layer.PrefabService.Visibility.Value).ToList());
+            Assert.Equal(visibilities, screen.Layers.Select(layer => layer.Hidden.Value).ToList());
         }
 
         [AvaloniaFact]
         public void Drag_OverManyLayers_IsOneUndoStep()
         {
             var screen = Show();
-            var before = screen.Layers.Select(layer => layer.PrefabService.Visibility.Value).ToList();
+            var before = screen.Layers.Select(layer => layer.Hidden.Value).ToList();
             screen.Undo.Clear();
 
             screen.Down(screen.ButtonOf(screen.LayerNode(0), "visibility"));
             screen.MoveTo(screen.ButtonOf(screen.LayerNode(3), "visibility"));
             screen.Up(screen.ButtonOf(screen.LayerNode(3), "visibility"));
-            Assert.NotEqual(before, screen.Layers.Select(layer => layer.PrefabService.Visibility.Value).ToList());
+            Assert.NotEqual(before, screen.Layers.Select(layer => layer.Hidden.Value).ToList());
 
             screen.Undo.Undo();
 
-            Assert.Equal(before, screen.Layers.Select(layer => layer.PrefabService.Visibility.Value).ToList());
+            Assert.Equal(before, screen.Layers.Select(layer => layer.Hidden.Value).ToList());
             Assert.False(screen.Undo.CanUndo);
         }
 
@@ -171,17 +171,17 @@ namespace CMiX.Studio.Avalonia.Tests
         public void BeginUndoCapture_ThenTwoChanges_AreOneUndoStep()
         {
             var screen = Show();
-            var before = screen.Layers.Select(layer => layer.PrefabService.Visibility.Value).ToList();
+            var before = screen.Layers.Select(layer => layer.Hidden.Value).ToList();
             screen.Undo.Clear();
 
             using (screen.ViewModel.BeginUndoCapture())
             {
-                screen.Layers[0].PrefabService.Visibility.Value = !before[0];
-                screen.Layers[1].PrefabService.Visibility.Value = !before[1];
+                screen.Layers[0].Hidden.Value = !before[0];
+                screen.Layers[1].Hidden.Value = !before[1];
             }
             screen.Undo.Undo();
 
-            Assert.Equal(before, screen.Layers.Select(layer => layer.PrefabService.Visibility.Value).ToList());
+            Assert.Equal(before, screen.Layers.Select(layer => layer.Hidden.Value).ToList());
             Assert.False(screen.Undo.CanUndo);
         }
 
@@ -189,18 +189,18 @@ namespace CMiX.Studio.Avalonia.Tests
         public void RightPress_DuringAStroke_LeavesNoUndoStep()
         {
             var screen = Show();
-            var before = screen.Layers.Select(layer => layer.PrefabService.Visibility.Value).ToList();
+            var before = screen.Layers.Select(layer => layer.Hidden.Value).ToList();
             screen.Undo.Clear();
 
             screen.Down(screen.ButtonOf(screen.LayerNode(0), "visibility"));
             screen.MoveTo(screen.ButtonOf(screen.LayerNode(3), "visibility"));
-            Assert.NotEqual(before, screen.Layers.Select(layer => layer.PrefabService.Visibility.Value).ToList());
+            Assert.NotEqual(before, screen.Layers.Select(layer => layer.Hidden.Value).ToList());
             var at = screen.CenterOf(screen.ButtonOf(screen.LayerNode(3), "visibility"));
             screen.Window.MouseDown(at, MouseButton.Right, RawInputModifiers.LeftMouseButton);
             screen.Window.MouseUp(at, MouseButton.Right, RawInputModifiers.LeftMouseButton);
             screen.Up(screen.ButtonOf(screen.LayerNode(3), "visibility"));
 
-            Assert.Equal(before, screen.Layers.Select(layer => layer.PrefabService.Visibility.Value).ToList());
+            Assert.Equal(before, screen.Layers.Select(layer => layer.Hidden.Value).ToList());
             Assert.False(screen.Undo.CanUndo);
         }
 
@@ -208,16 +208,16 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Click_AToggle_TogglesOnceInOneUndoStep()
         {
             var screen = Show();
-            var before = screen.Layers[1].PrefabService.Visibility.Value;
+            var before = screen.Layers[1].Hidden.Value;
             screen.Undo.Clear();
 
             screen.Down(screen.ButtonOf(screen.LayerNode(1), "visibility"));
             screen.Up(screen.ButtonOf(screen.LayerNode(1), "visibility"));
-            Assert.Equal(!before, screen.Layers[1].PrefabService.Visibility.Value);
+            Assert.Equal(!before, screen.Layers[1].Hidden.Value);
 
             screen.Undo.Undo();
 
-            Assert.Equal(before, screen.Layers[1].PrefabService.Visibility.Value);
+            Assert.Equal(before, screen.Layers[1].Hidden.Value);
         }
 
         [AvaloniaFact]
@@ -231,7 +231,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.Pump();
             var listButtons = screen.ListButtons();
             Assert.True(listButtons.Count >= 2, "The test needs at least two visibility buttons in the lists.");
-            var start = screen.Layers[0].PrefabService.Visibility.Value;
+            var start = screen.Layers[0].Hidden.Value;
 
             screen.Down(screen.ButtonOf(screen.LayerNode(0), "visibility"));
             foreach (var button in listButtons)

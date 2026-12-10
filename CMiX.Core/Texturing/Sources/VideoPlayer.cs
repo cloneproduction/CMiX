@@ -3,15 +3,13 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
     public class VideoPlayer : TextureSourceBase, IAssetTextureSource
     {
-        public VideoPlayer(PrefabService prefabService,
-                           PrefabManager textureModifierManager,
+        public VideoPlayer(PrefabManager textureModifierManager,
                            ModulatorHost modulators,
                            Integer2 resolution,
                            GenericValue<bool> useCompositionResolution,
@@ -19,7 +17,7 @@ namespace CMiX.Core.Texturing.Sources
                            ModulatableValue<bool> playing,
                            ModulatableValue<bool> doSeek,
                            AssetSelector assetSelector)
-            : base(prefabService, textureModifierManager, modulators, useCompositionResolution)
+            : base(textureModifierManager, modulators, useCompositionResolution)
         {
             Resolution = resolution;
             SeekTarget = seekTarget;

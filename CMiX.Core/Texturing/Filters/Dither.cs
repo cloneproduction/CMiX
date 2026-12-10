@@ -12,8 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public class Dither : TextureFilterBase, IHasParts
     {
-        public Dither(PrefabService prefabService,
-                      ModulatableValue<float> levels,
+        public Dither(ModulatableValue<float> levels,
                       ModulatableValue<float> bias,
                       ModulatableValue<float> dither,
                       ModulatableValue<float> ditherNoise,
@@ -24,7 +23,7 @@ namespace CMiX.Core.Texturing.Filters
                       GenericValue<SampleMode> sampleMode,
                       SamplerState samplerState,
                       ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Offset = offset;
             Bindables = new List<ModulatableValue<float>> { levels, bias, dither, ditherNoise, softness, offset.X, offset.Y };

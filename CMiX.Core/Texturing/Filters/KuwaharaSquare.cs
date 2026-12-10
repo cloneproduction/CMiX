@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
@@ -12,8 +11,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Blur)]
     public class KuwaharaSquare : TextureFilterBase
     {
-        public KuwaharaSquare(PrefabService prefabService,
-                              ModulatableValue<float> radius,
+        public KuwaharaSquare(ModulatableValue<float> radius,
                               ModulatableValue<int> samples,
                               ModulatableValue<float> mip,
                               Blend blend,
@@ -21,7 +19,7 @@ namespace CMiX.Core.Texturing.Filters
                               GenericValue<SampleMode> sampleMode,
                               SamplerState samplerState,
                               ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Samples = samples;
             Bindables = new List<ModulatableValue<float>> { radius, mip };

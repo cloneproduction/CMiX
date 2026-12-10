@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,8 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Blur)]
     public partial class Blur : TextureFilterBase
     {
-        public Blur(PrefabService prefabService,
-                    ModulatableValue<float> amount,
+        public Blur(ModulatableValue<float> amount,
                     ModulatableValue<float> radius,
                     ModulatableValue<int> samples,
                     ModulatableValue<float> mip,
@@ -27,7 +25,7 @@ namespace CMiX.Core.Texturing.Filters
                     GenericValue<SampleMode> sampleMode,
                     SamplerState samplerState,
                     ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Samples = samples;
             ReduceBy = reduceBy;

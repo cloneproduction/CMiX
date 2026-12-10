@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
@@ -13,8 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Blend)]
     public class HatchFromTexture : TextureFilterBase
     {
-        public HatchFromTexture(PrefabService prefabService,
-                                PrefabManager hatchSelector,
+        public HatchFromTexture(PrefabManager hatchSelector,
                                 GenericValue<string> color,
                                 ModulatableValue<float> brightness,
                                 ModulatableValue<float> size,
@@ -24,7 +22,7 @@ namespace CMiX.Core.Texturing.Filters
                                 GenericValue<SampleMode> sampleMode,
                                 SamplerState samplerState,
                                 ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             HatchSelector = hatchSelector;
             Color = color;

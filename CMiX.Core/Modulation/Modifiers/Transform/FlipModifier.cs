@@ -10,11 +10,10 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Entity))]
     public class FlipModifier : Modifier
     {
-        public FlipModifier(PrefabService prefabService,
-                            ModulatorHost modulators,
+        public FlipModifier(ModulatorHost modulators,
                             ControlRepository controlRepository,
                             DirectionXYZ directionXYZ)
-            : base(prefabService, modulators, controlRepository, Array.Empty<IModulatorBindable>())
+            : base(modulators, controlRepository, Array.Empty<IModulatorBindable>())
         {
             DirectionXYZ = directionXYZ;
         }

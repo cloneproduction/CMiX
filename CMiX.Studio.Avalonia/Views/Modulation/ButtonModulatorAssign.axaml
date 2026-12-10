@@ -29,7 +29,7 @@
             <MultiBinding Converter="{StaticResource ModulatorToToolTip}">
                 <Binding Path="BoundModulator" />
                 <Binding Path="BoundOutputName" />
-                <Binding Path="BoundModulator.PrefabService.Name.Value" />
+                <Binding Path="BoundModulator.Name.Value" />
             </MultiBinding>
         </ToolTip.Tip>
 

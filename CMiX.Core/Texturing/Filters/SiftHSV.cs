@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
@@ -14,8 +13,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public partial class SiftHSV : TextureFilterBase
     {
-        public SiftHSV(PrefabService prefabService,
-                       PrefabManager matchTextureSelector,
+        public SiftHSV(PrefabManager matchTextureSelector,
                        PrefabManager otherTextureSelector,
                        GenericValue<string> keyColor,
                        ModulatableValue<float> hueRange,
@@ -32,7 +30,7 @@ namespace CMiX.Core.Texturing.Filters
                        GenericValue<SampleMode> sampleMode,
                        SamplerState samplerState,
                        ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             MatchTextureSelector = matchTextureSelector;
             OtherTextureSelector = otherTextureSelector;

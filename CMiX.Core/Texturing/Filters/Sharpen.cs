@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,8 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Rendering)]
     public partial class Sharpen : TextureFilterBase
     {
-        public Sharpen(PrefabService prefabService,
-                       ModulatableValue<float> amount,
+        public Sharpen(ModulatableValue<float> amount,
                        GenericValue<SharpenCombine> combine,
                        ModulatableValue<int> levels,
                        ModulatableValue<float> shape,
@@ -25,7 +23,7 @@ namespace CMiX.Core.Texturing.Filters
                        GenericValue<SampleMode> sampleMode,
                        SamplerState samplerState,
                        ModulatorHost modulators)
-            : base(prefabService, blend, transform2D, sampleMode, samplerState, modulators)
+            : base(blend, transform2D, sampleMode, samplerState, modulators)
         {
             Combine = combine;
             Levels = levels;

@@ -15,7 +15,7 @@ using CMiX.Core.Tests.Support;
 
 namespace CMiX.Core.Tests
 {
-    public class PrefabServiceTests
+    public class ItemTests
     {
         private sealed class Scene
         {
@@ -24,7 +24,7 @@ namespace CMiX.Core.Tests
             public UndoManager UndoManager { get; init; }
             public RecordingMessageSender Sender { get; init; }
 
-            public PrefabService PrefabService => Composition.PrefabService;
+            public Item Item => Composition;
         }
 
         private static Scene Create()
@@ -49,10 +49,10 @@ namespace CMiX.Core.Tests
         public void FromModel_OfToModel_KeepsSolo()
         {
             var fixture = Create();
-            fixture.PrefabService.Solo.Value = true;
-            var model = (PrefabServiceModel)fixture.PrefabService.ToModel();
+            fixture.Item.Solo.Value = true;
+            var model = (ItemModel)fixture.Item.ToModel();
 
-            var loaded = Create().PrefabService;
+            var loaded = Create().Item;
             loaded.FromModel(model);
 
             Assert.True(loaded.Solo.Value);
@@ -62,7 +62,7 @@ namespace CMiX.Core.Tests
         public void FromModel_AProjectWithoutTheSoloKey_LoadsWithNoSolo()
         {
             var fixture = Create();
-            fixture.PrefabService.Solo.Value = true;
+            fixture.Item.Solo.Value = true;
             var json = JsonNode.Parse(JsonSerializer.Serialize((ProjectModel)fixture.Project.ToModel(), ProjectSerializer.Options));
             Assert.True(RemoveSolo(json) > 0);
 
@@ -72,7 +72,7 @@ namespace CMiX.Core.Tests
 
             var composition = (Composition)Assert.Single(loaded.CompositionManager.ManagerData.Items);
             Assert.Equal(fixture.Composition.ID, composition.ID);
-            Assert.False(composition.PrefabService.Solo.Value);
+            Assert.False(composition.Solo.Value);
         }
 
         [Fact]
@@ -80,23 +80,23 @@ namespace CMiX.Core.Tests
         {
             var fixture = Create();
 
-            fixture.PrefabService.Solo.Value = true;
+            fixture.Item.Solo.Value = true;
 
             Assert.False(fixture.UndoManager.CanUndo);
             var message = Assert.IsType<MessageValueChanged>(Assert.Single(fixture.Sender.Sent));
-            Assert.Equal(fixture.PrefabService.Solo.ID, message.ID);
+            Assert.Equal(fixture.Item.Solo.ID, message.ID);
         }
 
         [Fact]
-        public void Visibility_SetWhenActive_SendsTheValueAndRecordsOneUndoStep()
+        public void Hidden_SetWhenActive_SendsTheValueAndRecordsOneUndoStep()
         {
             var fixture = Create();
 
-            fixture.PrefabService.Visibility.Value = true;
+            fixture.Item.Hidden.Value = true;
 
             Assert.Equal(1, fixture.UndoManager.StepCount);
             var message = Assert.IsType<MessageValueChanged>(Assert.Single(fixture.Sender.Sent));
-            Assert.Equal(fixture.PrefabService.Visibility.ID, message.ID);
+            Assert.Equal(fixture.Item.Hidden.ID, message.ID);
         }
 
         // Removes every Solo key of the tree and gives the count.

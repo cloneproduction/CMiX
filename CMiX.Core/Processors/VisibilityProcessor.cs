@@ -10,7 +10,7 @@ using CMiX.Core.Prefabs.Managers;
 namespace CMiX.Core.Processors
 {
     // Keeps the ids of the visible controls. It reads the repository and does not change it.
-    // A control is hidden when its Visibility hides it, or when a list that holds it has a soloed item and the control is not soloed.
+    // A control is hidden when its Hidden is true, or when a list that holds it has a soloed item and the control is not soloed.
     // VisibleIds and the set of the controls that solo mutes are new after each change, so another thread can read them without a lock.
     public class VisibilityProcessor
     {
@@ -41,13 +41,13 @@ namespace CMiX.Core.Processors
         public bool IsHidden(Guid controlId) =>
             components.TryGetValue(controlId, out var component) && (!component.IsVisible || mutedBySolo.Contains(controlId));
 
-        // True when a sibling is soloed and the control is not. The Visibility of the control does not change.
+        // True when a sibling is soloed and the control is not. The Hidden of the control does not change.
         public bool IsMutedBySolo(Guid controlId) => mutedBySolo.Contains(controlId);
 
         private void Add(IPrefab prefab)
         {
-            var visible = prefab.PrefabService?.Visibility;
-            var solo = prefab.PrefabService?.Solo;
+            var visible = prefab.Hidden;
+            var solo = prefab.Solo;
             if (visible == null || solo == null || components.ContainsKey(prefab.ID))
                 return;
 

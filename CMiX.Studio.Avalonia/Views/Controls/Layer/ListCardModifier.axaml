@@ -27,10 +27,10 @@
 
                 <ui:Card
                     Theme="{StaticResource CardModifier}"
-                    Title="{Binding PrefabService.Name.Value}"
+                    Title="{Binding Name.Value}"
                     IconKey="{Binding Converter={StaticResource ItemIconKey}}"
                     IconBrush="{Binding Converter={StaticResource CategoryTone}, ConverterParameter=KindSelected}"
-                    IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}"
+                    IsChecked="{Binding Hidden.Value, Mode=TwoWay}"
                     IsListHidden="{Binding $parent[ItemsControl].DataContext.Hidden.Value}"
                     IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
                     DragHandleIsPressed="{Binding $parent[ItemsControl].DataContext.ManagerReorder.DragHandleIsPressed}"

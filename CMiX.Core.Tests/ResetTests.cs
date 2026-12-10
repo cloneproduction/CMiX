@@ -32,7 +32,7 @@ namespace CMiX.Core.Tests
 
         // The factory gives a new control a name. Reset gives the empty name of the model.
         private static bool IsResetGap(string path) =>
-            path.EndsWith(".PrefabService.Name", StringComparison.Ordinal);
+            path.EndsWith(".Name", StringComparison.Ordinal);
 
         // A value whose default the factory did not take goes back to zero on Reset and fails here.
         [Theory]

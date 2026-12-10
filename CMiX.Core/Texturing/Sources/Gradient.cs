@@ -3,15 +3,13 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
     public class Gradient : TextureSourceBase, ITextureSource
     {
-        public Gradient(PrefabService prefabService,
-                        PrefabManager textureModifierManager,
+        public Gradient(PrefabManager textureModifierManager,
                         ModulatorHost modulators,
                         Integer2 resolution,
                         GenericValue<bool> useCompositionResolution,
@@ -19,7 +17,7 @@ namespace CMiX.Core.Texturing.Sources
                         GenericValue<string> to,
                         ModulatableValue<float> gamma,
                         GenericValue<bool> horizontal)
-            : base(prefabService, textureModifierManager, modulators, useCompositionResolution)
+            : base(textureModifierManager, modulators, useCompositionResolution)
         {
             Resolution = resolution;
             From = from;

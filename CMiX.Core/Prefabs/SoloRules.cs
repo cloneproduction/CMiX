@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace CMiX.Core.Prefabs
 {
-    // Holds the rules of the solo action. It writes only Solo, never Visibility.
+    // Holds the rules of the solo action. It writes only Solo, never Hidden.
     public class SoloRules
     {
         private readonly ControlRepository repository;
@@ -20,10 +20,10 @@ namespace CMiX.Core.Prefabs
         public void ClearAll()
         {
             foreach (var prefab in SoloedPrefabs().ToList())
-                prefab.PrefabService.Solo.Value = false;
+                prefab.Solo.Value = false;
         }
 
         private IEnumerable<IPrefab> SoloedPrefabs() =>
-            repository.Controls.OfType<IPrefab>().Where(prefab => prefab.PrefabService?.Solo?.Value == true);
+            repository.Controls.OfType<IPrefab>().Where(prefab => prefab.Solo?.Value == true);
     }
 }

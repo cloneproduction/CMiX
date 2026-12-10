@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             return scene;
         }
 
-        private static string NameOf(IControl item) => ((IPrefab)item).PrefabService.Name.Value;
+        private static string NameOf(IControl item) => ((IPrefab)item).Name.Value;
 
         // The node of a layer of A.
         private static TreeNode LayerNode(Scene scene, int index) => scene.Tree.CompositionNodes()[0].Children[0].Children[index];
@@ -185,7 +185,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         {
             var scene = CreateScene();
 
-            scene.LayerOfA(0).PrefabService.Name.Value = "Back";
+            scene.LayerOfA(0).Name.Value = "Back";
 
             Assert.Equal("Back", LayerNode(scene, 0).Header);
         }
@@ -391,10 +391,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             var scene = CreateScene();
             Assert.False(scene.Tree.IsAnySoloOn);
 
-            scene.LayerOfA(0).PrefabService.Solo.Value = true;
+            scene.LayerOfA(0).Solo.Value = true;
             Assert.True(scene.Tree.IsAnySoloOn);
 
-            scene.LayerOfA(0).PrefabService.Solo.Value = false;
+            scene.LayerOfA(0).Solo.Value = false;
             Assert.False(scene.Tree.IsAnySoloOn);
         }
 
@@ -409,8 +409,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
                     raised++;
             };
 
-            scene.LayerOfA(0).PrefabService.Solo.Value = true;
-            scene.LayerOfA(1).PrefabService.Solo.Value = true;
+            scene.LayerOfA(0).Solo.Value = true;
+            scene.LayerOfA(1).Solo.Value = true;
 
             Assert.Equal(1, raised);
         }
@@ -419,13 +419,13 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         public void ClearSoloCommand_SolosOnTwoLayers_ClearsEverySoloWithNoUndoStep()
         {
             var scene = CreateScene();
-            scene.LayerOfA(1).PrefabService.Solo.Value = true;
-            ((IPrefab)scene.B.LayerManager.ManagerData.Items[0]).PrefabService.Solo.Value = true;
+            scene.LayerOfA(1).Solo.Value = true;
+            ((IPrefab)scene.B.LayerManager.ManagerData.Items[0]).Solo.Value = true;
 
             scene.Tree.ClearSoloCommand.Execute(null);
 
-            Assert.False(scene.LayerOfA(1).PrefabService.Solo.Value);
-            Assert.False(((IPrefab)scene.B.LayerManager.ManagerData.Items[0]).PrefabService.Solo.Value);
+            Assert.False(scene.LayerOfA(1).Solo.Value);
+            Assert.False(((IPrefab)scene.B.LayerManager.ManagerData.Items[0]).Solo.Value);
             Assert.False(scene.Tree.IsAnySoloOn);
             Assert.False(scene.Undo.CanUndo);
         }

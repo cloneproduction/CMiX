@@ -8,10 +8,8 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Colors.Modifiers
 {
-    public record ColorPaletteModifierModel : IPrefabModel
+    public record ColorPaletteModifierModel : ItemModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public PrefabServiceModel PrefabService { get; set; } = new();
         public PrefabManagerModel ColorManager { get; set; } = new();
         public GenericValueModel<ResamplingMethod> Resample { get; set; } = new(ResamplingMethod.Linear);
     }

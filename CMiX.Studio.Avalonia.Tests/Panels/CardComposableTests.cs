@@ -36,7 +36,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
                 DataContext = layer,
                 Content = new TextBlock { Text = "body" }
             };
-            card.Bind(Card.TitleProperty, new Binding("PrefabService.Name.Value") { Mode = BindingMode.TwoWay });
+            card.Bind(Card.TitleProperty, new Binding("Name.Value") { Mode = BindingMode.TwoWay });
             windows.Add(new Window { Content = card, Width = 400, Height = 300 }).Show();
             Dispatcher.UIThread.RunJobs();
             return card;

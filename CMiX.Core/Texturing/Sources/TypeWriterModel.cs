@@ -7,9 +7,8 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
-    public record TypeWriterModel : IControlModel, IPrefabModel, ITextureSourceModel
+    public record TypeWriterModel : ItemModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
         public GenericValueModel<string> StringControl { get; set; } = new("CMiX");
         public GenericValueModel<string> FontColor { get; set; } = new("#ff000000");
         public GenericValueModel<string> BackgroundColor { get; set; } = new("#00000000");
@@ -19,7 +18,6 @@ namespace CMiX.Core.Texturing.Sources
         public GenericValueModel<float> FontSize { get; set; } = new(0.45f);
         public GenericValueModel<string> FontFamily { get; set; } = new("Arial");
         public GenericValueModel<TextStyle> Style { get; set; } = new(TextStyle.Normal);
-        public PrefabServiceModel PrefabService { get; set; } = new();
         public PrefabManagerModel TextureModifierManager { get; set; } = new();
         public PrefabManagerModel ModulatorManager { get; set; } = new();
     }

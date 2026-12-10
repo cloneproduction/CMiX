@@ -23,9 +23,9 @@
                 <!-- A layer has no saved open state, so the card is open each time the list shows it. -->
                 <ui:Card
                     Theme="{StaticResource CardComposable}"
-                    Title="{Binding PrefabService.Name.Value, Mode=TwoWay}"
+                    Title="{Binding Name.Value, Mode=TwoWay}"
                     IsExpanded="True"
-                    IsChecked="{Binding PrefabService.Visibility.Value, Mode=OneWay}"
+                    IsChecked="{Binding Hidden.Value, Mode=OneWay}"
                     IconKey="{Binding $parent[Composable:ListCardComposable].IconKey}"
                     IconBrush="{Binding $parent[Composable:ListCardComposable].IconBrush}"
                     DragHandleIsPressed="{Binding $parent[ItemsControl].DataContext.ManagerReorder.DragHandleIsPressed, Mode=TwoWay}">
