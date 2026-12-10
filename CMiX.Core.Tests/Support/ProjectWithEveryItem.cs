@@ -2,16 +2,13 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Animations;
-using CMiX.Core.Assets.Mesh;
 using CMiX.Core.Colors.Modifiers;
 using CMiX.Core.Compositing;
-using CMiX.Core.Materials;
 using CMiX.Core.Modifiers;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Rendering;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Texturing;
@@ -23,15 +20,9 @@ namespace CMiX.Core.Tests.Support
     // Fills a new project with one item of every type that a list can hold, at each level.
     internal static class ProjectWithEveryItem
     {
-        // The parts of an item, and the project: no list holds them.
-        private static readonly HashSet<Type> NotItems = new()
-        {
-            typeof(Project), typeof(Material), typeof(Text3DSettings), typeof(LocalReflection),
-        };
-
-        // Every type that a list of the project can hold.
+        // Every type that a list of the project can hold. No list holds the project.
         public static IReadOnlyList<Type> ItemTypes { get; } = TypesOf<IPrefab>()
-            .Where(type => !NotItems.Contains(type))
+            .Where(type => type != typeof(Project))
             .Concat(new[] { typeof(RedisAddress), typeof(BeatStep) })
             .Distinct()
             .ToList();

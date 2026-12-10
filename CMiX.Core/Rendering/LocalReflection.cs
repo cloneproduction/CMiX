@@ -2,22 +2,18 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
-using CMiX.Core.Prefabs;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Rendering
 {
-    public partial class LocalReflection : ObservableObject, IPrefab
+    public partial class LocalReflection : ObservableObject, IControl
     {
-        public LocalReflection(PrefabService prefabService,
-                               GenericValue<bool> isEnabled)
+        public LocalReflection(GenericValue<bool> isEnabled)
         {
-            PrefabService = prefabService;
             IsEnabled = isEnabled;
         }
 
         public Guid ID { get; set; }
-        public PrefabService PrefabService { get; set; }
         public GenericValue<bool> IsEnabled { get; set; }
 
         [ObservableProperty]

@@ -18,9 +18,6 @@ namespace CMiX.Core.Tests
             "Project = Project.CompositionManager.ManagerData",
         };
 
-        // LocalReflectionModel has no name, no visibility and no solo, so a load makes new ones.
-        private const string NotSaved = ".LocalReflection.PrefabService.";
-
         private static (Project Project, ISyncTarget Target) NewProject()
         {
             var provider = TestServiceProviderFactory.Create();
@@ -72,7 +69,7 @@ namespace CMiX.Core.Tests
             var before = ProjectWalker.CollectIds(saved);
             var after = ProjectWalker.CollectIds(loaded);
             Assert.Equal(before.Keys, after.Keys);
-            var changed = before.Where(entry => after[entry.Key] != entry.Value && !entry.Key.Contains(NotSaved)).Select(entry => entry.Key).ToList();
+            var changed = before.Where(entry => after[entry.Key] != entry.Value).Select(entry => entry.Key).ToList();
             Assert.True(changed.Count == 0, $"{changed.Count} IDs change in a load:{Environment.NewLine}{string.Join(Environment.NewLine, changed)}");
         }
     }

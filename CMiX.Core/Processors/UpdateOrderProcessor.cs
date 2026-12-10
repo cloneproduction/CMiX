@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Compositing;
-using CMiX.Core.Materials;
 using CMiX.Core.Modifiers;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
@@ -23,7 +22,6 @@ namespace CMiX.Core.Processors
             new[] { typeof(IModulator) },
             new[] { typeof(IModifier) },
             new[] { typeof(ITextureSource) },
-            new[] { typeof(Material) },
             new[] { typeof(IModelEntity), typeof(LightEntity), typeof(Camera) },
             new[] { typeof(Layer) },
             new[] { typeof(Composition) },

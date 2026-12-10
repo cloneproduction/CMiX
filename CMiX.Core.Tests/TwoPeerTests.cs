@@ -15,9 +15,6 @@ namespace CMiX.Core.Tests
     // The messages and the snapshot travel as bytes, as they do between two peers.
     public class TwoPeerTests
     {
-        // LocalReflectionModel has no name, no visibility and no solo, so each peer gives them its own IDs.
-        private const string NotSent = ".LocalReflection.PrefabService.";
-
         private sealed class Peer
         {
             public Peer()
@@ -92,7 +89,6 @@ namespace CMiX.Core.Tests
             var received = ProjectWalker.CollectValues(engine.Project);
 
             var different = ProjectWalker.CollectValues(studio.Project)
-                .Where(sent => !sent.Key.Contains(NotSent))
                 .Where(sent => !Equals(sent.Value.Value, received[sent.Key].Value))
                 .Select(sent => $"{sent.Key}: {sent.Value.Value} in the Studio, {received[sent.Key].Value} in the engine")
                 .ToList();

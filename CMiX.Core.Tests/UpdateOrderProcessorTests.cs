@@ -1,5 +1,4 @@
 using CMiX.Core.Compositing;
-using CMiX.Core.Materials;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
@@ -39,21 +38,19 @@ namespace CMiX.Core.Tests
             var layer = factory.Create(typeof(Layer));
             var entity = factory.Create(typeof(Entity));
             var camera = factory.Create(typeof(Camera));
-            var material = factory.Create(typeof(Material));
             var texture = factory.Create(typeof(CheckerBoard));
             var modifier = factory.Create(typeof(AlphaModifier));
             var unknown = new ControlOfNoKnownKind { PrefabService = provider.GetRequiredService<PrefabService>() };
             repository.AddRoot(unknown);
-            foreach (var control in new IControl[] { composition, layer, entity, camera, material, texture, modifier })
+            foreach (var control in new IControl[] { composition, layer, entity, camera, texture, modifier })
                 repository.AddControl(control, collectionManager);
 
             var order = processor.OrderedIds.ToList();
 
             Assert.Equal(unknown.ID, order[0]);
             Assert.True(order.IndexOf(modifier.ID) < order.IndexOf(texture.ID));
-            Assert.True(order.IndexOf(texture.ID) < order.IndexOf(material.ID));
-            Assert.True(order.IndexOf(material.ID) < order.IndexOf(entity.ID));
-            Assert.True(order.IndexOf(material.ID) < order.IndexOf(camera.ID));
+            Assert.True(order.IndexOf(texture.ID) < order.IndexOf(entity.ID));
+            Assert.True(order.IndexOf(texture.ID) < order.IndexOf(camera.ID));
             Assert.True(order.IndexOf(entity.ID) < order.IndexOf(layer.ID));
             Assert.True(order.IndexOf(camera.ID) < order.IndexOf(layer.ID));
             Assert.True(order.IndexOf(layer.ID) < order.IndexOf(composition.ID));

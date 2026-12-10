@@ -7,7 +7,6 @@
     xmlns:ColorModifiers="clr-namespace:CMiX.Core.Colors.Modifiers;assembly=CMiX.Core"
     xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core"
     xmlns:Lights="clr-namespace:CMiX.Core.Rendering.Lights;assembly=CMiX.Core"
-    xmlns:Materials="clr-namespace:CMiX.Core.Materials;assembly=CMiX.Core"
     xmlns:TextureSources="clr-namespace:CMiX.Core.Texturing.Sources;assembly=CMiX.Core">
 
     <DataTemplate DataType="{x:Type Compositing:Color}">
@@ -36,10 +35,6 @@
 
     <DataTemplate DataType="{x:Type TextureSources:TextureSourceBase}">
         <ui:EntryIcon Icon="Texture" Title="{Binding PrefabService.Name.Value, Mode=TwoWay}" IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}" />
-    </DataTemplate>
-
-    <DataTemplate DataType="{x:Type Materials:Material}">
-        <ui:EntryIcon Icon="World" Title="{Binding PrefabService.Name.Value, Mode=TwoWay}" IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}" />
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type Modulators:TrackingModulatorBase}">
