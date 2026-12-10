@@ -4,7 +4,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using CMiX.Core.Compositing;
-using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs;

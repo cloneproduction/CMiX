@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
-using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;

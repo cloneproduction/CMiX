@@ -1,7 +1,6 @@
 using System.Threading.Tasks;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
-using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
 using Xunit;
 using CMiX.Core.Networking.Status;
