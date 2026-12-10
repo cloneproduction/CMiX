@@ -10,7 +10,7 @@ namespace CMiX.Core.Networking
 {
     public partial class SyncPeer
     {
-        private readonly record struct DecodedEntry(StreamEntry Entry, MessageEnvelope Envelope, bool IsOwn);
+        private readonly record struct DecodedEntry(StreamEntry Entry, MessageEnvelope Envelope, bool IsIgnored);
 
         private static ProjectModel DecodeModel(Snapshot snapshot)
             => MessagePackSerialization.Deserialize<ProjectModel>(new ReadOnlyMemory<byte>(snapshot.Model));
@@ -58,17 +58,25 @@ namespace CMiX.Core.Networking
                 Debug.WriteLine(ex);
             }
 
-            var own = envelope == null || envelope.SenderID == _peerId || envelope.Payload == null;
-            return new DecodedEntry(entry, envelope, own);
+            return new DecodedEntry(entry, envelope, IsIgnored(envelope));
+        }
+
+        // A peer never applies its own message or the message of another protocol.
+        private bool IsIgnored(MessageEnvelope envelope)
+        {
+            if (envelope?.Payload == null) return true;
+            if (envelope.Protocol != SyncProtocol.Version) return true;
+
+            return envelope.SenderID == _peerId;
         }
 
         // Runs on the dispatcher thread.
         private void ApplyDecoded(DecodedEntry decoded)
         {
-            var (entry, envelope, own) = decoded;
+            var (entry, envelope, ignored) = decoded;
             var payload = envelope?.Payload;
             // A timed out append that reached the store is sent again, so an entry can arrive twice.
-            var apply = !own && !_applied.IsDuplicate(envelope.MessageID);
+            var apply = !ignored && !_applied.IsDuplicate(envelope.MessageID);
 
             if (apply)
             {
@@ -88,7 +96,7 @@ namespace CMiX.Core.Networking
                 }
             }
 
-            // Own entries and duplicates also move the position.
+            // Ignored entries and duplicates also move the position.
             AdvanceTo(entry.Id);
 
             // MessageApplied comes after the position.

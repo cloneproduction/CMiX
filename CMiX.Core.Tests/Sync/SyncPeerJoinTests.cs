@@ -137,6 +137,42 @@ namespace CMiX.Core.Tests.Sync
             Assert.Equal(string.Empty, engine.ErrorMessage);
         }
 
+        [Theory]
+        [InlineData(0)]
+        [InlineData(SyncProtocol.Version + 1)]
+        public async Task Follow_AMessageOfAnotherProtocol_AppliesOnlyTheMessagesOfThisProtocol(int protocol)
+        {
+            var store = new InMemorySyncStore();
+            var target = new RecordingSyncTarget();
+            using var engine = CreatePeer(target, store, isWriter: false);
+            engine.StartAndJoin(Options("Engine"));
+            await WaitUntilAsync(() => engine.IsJoined);
+
+            await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid()), protocol));
+            var last = await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+            await WaitUntilAsync(() => engine.LastAppliedId == last);
+
+            Assert.Single(target.Applied);
+        }
+
+        [Fact]
+        public async Task Join_AStreamOfAnOlderCMiXWithNoSnapshot_AppliesNoMessage()
+        {
+            var store = new InMemorySyncStore();
+            await store.ConnectAsync(default);
+            await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid()), 0));
+            var last = await store.AppendAsync(Envelope("other", new MessageProjectSnapshot(Guid.NewGuid(), ModelWithOneComposition()), 0));
+
+            var target = new RecordingSyncTarget();
+            using var engine = CreatePeer(target, store, isWriter: false);
+            engine.StartAndJoin(Options("Engine"));
+            await WaitUntilAsync(() => engine.IsJoined);
+
+            Assert.Empty(target.Applied);
+            Assert.Equal(0, target.SnapshotsApplied);
+            Assert.Equal(last, engine.LastAppliedId);
+        }
+
         [Fact]
         public async Task Join_WithSnapshot_AppliesModelAndReplaysOnlyLaterEntries()
         {

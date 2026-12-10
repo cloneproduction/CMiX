@@ -97,11 +97,14 @@ namespace CMiX.Core.Tests.Support
             }
         }
 
-        public static byte[] Envelope(string sender, IMessage message) =>
+        public static byte[] Envelope(string sender, IMessage message) => Envelope(sender, message, SyncProtocol.Version);
+
+        public static byte[] Envelope(string sender, IMessage message, int protocol) =>
             MessagePackSerialization.Serialize(new MessageEnvelope
             {
                 SenderID = sender,
                 MessageID = Guid.NewGuid(),
+                Protocol = protocol,
                 Payload = message
             });
 

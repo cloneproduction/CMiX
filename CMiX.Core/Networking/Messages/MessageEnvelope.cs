@@ -7,6 +7,8 @@ namespace CMiX.Core.Networking.Messages
     {
         public string SenderID { get; set; }
         public Guid MessageID { get; set; }
+        // The version of the sender. The message of an older CMiX has 0.
+        public int Protocol { get; set; }
         public IMessage Payload { get; set; }
     }
 }

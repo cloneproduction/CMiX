@@ -34,6 +34,7 @@ namespace CMiX.Core.Networking
         {
             SenderID = _peerId,
             MessageID = Guid.NewGuid(),
+            Protocol = SyncProtocol.Version,
             Payload = payload
         };
     }
