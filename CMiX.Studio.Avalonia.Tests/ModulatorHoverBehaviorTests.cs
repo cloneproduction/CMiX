@@ -7,10 +7,10 @@ using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Views.Controls.Layer;
 using CMiX.UI.Controls.Collection;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using ModulatorHoverBehavior = CMiX.Studio.Avalonia.Views.Modulation.ModulatorHoverBehavior;
 
 namespace CMiX.Studio.Avalonia.Tests
 {

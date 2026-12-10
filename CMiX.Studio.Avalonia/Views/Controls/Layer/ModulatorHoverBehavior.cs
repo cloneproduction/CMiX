@@ -6,7 +6,7 @@ using Avalonia.Xaml.Interactivity;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.UI.Controls.Collection;
 
-namespace CMiX.Studio.Avalonia.Views.Modulation
+namespace CMiX.Studio.Avalonia.Views.Controls.Layer
 {
     // Tells the modulator of a Card while the pointer is over the panel.
     // A Card with another model, such as a modifier, is left alone.
