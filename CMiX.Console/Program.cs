@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.ComponentModel;
+using CMiX.Core;
 using CMiX.Core.Compositing;
 using CMiX.Core.DependencyInjection;
 using CMiX.Core.Networking;
@@ -34,6 +35,7 @@ namespace CMiX.Console
             serviceProvider.GetRequiredService<Project>();
 
             var peer = serviceProvider.GetRequiredService<SyncPeer>();
+            serviceProvider.GetRequiredService<ControlRegistry>().ActivateAll();
             peer.StartAsEngineInline(options);
             var pending = new PendingLine();
             peer.PropertyChanged += (sender, e) => ReportChange(peer, e, pending);

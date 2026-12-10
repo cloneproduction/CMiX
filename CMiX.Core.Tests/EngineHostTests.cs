@@ -67,6 +67,19 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void Start_OfTheHost_ActivatesTheProject()
+        {
+            using var host = CreateHost(new InMemorySyncStore());
+
+            host.Start(EngineOptions);
+
+            var project = host.ServiceProvider.GetRequiredService<Project>();
+            Assert.True(project.Name.IsActive);
+            Assert.True(project.Hidden.IsActive);
+            Assert.True(project.Solo.IsActive);
+        }
+
+        [Fact]
         public void Start_Twice_Throws()
         {
             using var host = CreateHost(new InMemorySyncStore());
