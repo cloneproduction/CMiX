@@ -86,5 +86,17 @@ namespace CMiX.Core.Tests
             Assert.True(stale.Count == 0,
                 $"{stale.Count} names of Unresolved resolve now. Take them out of the list:{Environment.NewLine}{string.Join(Environment.NewLine, stale)}");
         }
+
+        [Fact]
+        public void Members_OfTheEnginePatches_ResolveInCore()
+        {
+            var members = PatchNames.MembersOf(PatchFiles()).Where(member => !Unresolved.Contains(member.Category)).ToList();
+
+            var broken = members.Where(member => !CoreNames.ResolvesMember(member)).ToList();
+
+            Assert.True(members.Count > 200, $"Only {members.Count} members were found. The search is broken.");
+            Assert.True(broken.Count == 0,
+                $"{broken.Count} members of the engine patches do not resolve:{Environment.NewLine}{string.Join(Environment.NewLine, broken)}");
+        }
     }
 }

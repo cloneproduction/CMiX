@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 
 namespace CMiX.Core.Tests.Support
 {
@@ -21,6 +22,28 @@ namespace CMiX.Core.Tests.Support
             }
 
             return names.ToList();
+        }
+
+        // Gives every distinct member that the nodes of the files call, in order.
+        public static IReadOnlyList<PatchMember> MembersOf(IEnumerable<string> patchFiles)
+        {
+            return patchFiles.SelectMany(file => XDocument.Load(file).Descendants())
+                .Where(element => element.Name.LocalName == "NodeReference")
+                .SelectMany(MembersOf)
+                .Distinct()
+                .OrderBy(member => member.ToString(), StringComparer.Ordinal)
+                .ToList();
+        }
+
+        private static IEnumerable<PatchMember> MembersOf(XElement node)
+        {
+            var category = (string)node.Attribute("LastCategoryFullName");
+            if (category == null || !category.StartsWith("CMiX.Core", StringComparison.Ordinal))
+                return Enumerable.Empty<PatchMember>();
+
+            return node.Elements()
+                .Where(choice => choice.Name.LocalName == "Choice" && (string)choice.Attribute("Kind") == "OperationCallFlag")
+                .Select(choice => new PatchMember(category, (string)choice.Attribute("Name")));
         }
     }
 }
