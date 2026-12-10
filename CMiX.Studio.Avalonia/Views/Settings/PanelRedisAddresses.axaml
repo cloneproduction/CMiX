@@ -11,7 +11,7 @@
         MoveDownCommand="{Binding AddressManager.MoveItemDownCommand, FallbackValue={x:Null}}"
         MoveUpCommand="{Binding AddressManager.MoveItemUpCommand, FallbackValue={x:Null}}"
         RemoveCommand="{Binding RemoveAddressCommand}"
-        ReorderTarget="{Binding AddressManager.ManagerReorder}"
+        ReorderTarget="{Binding AddressManager, Converter={StaticResource PrefabManagerToReorderTarget}}"
         SelectedItem="{Binding AddressManager.SelectedItem, Mode=TwoWay}">
 
         <ui:ListBoxEditable.ItemTemplate>

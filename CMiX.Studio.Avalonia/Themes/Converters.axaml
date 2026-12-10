@@ -1,6 +1,7 @@
 <ResourceDictionary
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Editing="clr-namespace:CMiX.Studio.Avalonia.Editing"
     xmlns:Kinds="clr-namespace:CMiX.Studio.Avalonia.Tree.Kinds"
     xmlns:tempo="clr-namespace:CMiX.Studio.Avalonia.Tempo"
     xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Areas"
@@ -14,6 +15,7 @@
     <Views:SyncPhaseToConnectTextConverter x:Key="SyncPhaseToConnectText" />
     <Views:PeerSyncStateConverter x:Key="PeerSyncState" />
     <Areas:KeyToPanelChoiceConverter x:Key="KeyToPanelChoice" />
+    <Editing:PrefabManagerToReorderTargetConverter x:Key="PrefabManagerToReorderTarget" />
 
     <!-- The tones of an entry of the tree by its kind (see CategoryPalette). -->
     <Kinds:CategoryToneConverter x:Key="CategoryTone" />

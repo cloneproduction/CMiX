@@ -8,6 +8,7 @@ using CMiX.Core.Animations;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
+using CMiX.Studio.Avalonia.Editing;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views.Settings;
@@ -113,13 +114,15 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         [AvaloniaFact]
-        public void Show_TheList_HoldsTheManagerReorder()
+        public void Show_TheList_HoldsAManagerReorderThatMovesItsItems()
         {
             var (registry, panel, _) = Show(2);
+            var first = registry.Addresses.First();
 
             var list = panel.GetVisualDescendants().OfType<ListBoxEditable>().Single();
+            Assert.IsType<ManagerReorder>(list.ReorderTarget).Dropped(0, 2);
 
-            Assert.Same(registry.AddressManager.ManagerReorder, list.ReorderTarget);
+            Assert.Same(first, registry.Addresses.Last());
         }
 
         [AvaloniaFact]

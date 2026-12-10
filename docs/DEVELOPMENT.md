@@ -271,7 +271,7 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
 - `Session`: the running project: load, save, unsaved changes.
 - `FileDrop`: the files that the user drops from disk: the rules of the tree (`TreeFileDropRules`) and the drop behaviors. The rules of a path (`PathDropRules`) are in `CMiX.Core/Assets`.
 - `ViewModels`: the classes that a view binds.
-- `Editing`: the types that join an edit of a CMiX.UI control to Core: the undo scope of a stroke (`StrokeUndoScope`), the ramp sync (`RampEditSync`), the value drag of an editor (`ValueDragOfEditor`), the reorder of a manager (`ManagerReorder`).
+- `Editing`: the types that join an edit of a CMiX.UI control to Core: the undo scope of a stroke (`StrokeUndoScope`), the ramp sync (`RampEditSync`), the value drag of an editor (`ValueDragOfEditor`), the reorder of a manager (`ManagerReorder`, made by `PrefabManagerToReorderTargetConverter`).
 - `Views`: the controls and the code that reads the visual tree. The sync views are in `Views/Sync`.
   `EnumValues` holds the lists of enum values for the combo boxes (`x:Static`).
   A behavior is next to the views it serves: the parts of `PanelProjectTree` are in `Views/Tree/Input`,
@@ -726,7 +726,8 @@ The application connects three things to the library:
   own in `StudioIcons.Register`, also in `App.Initialize`, before the XAML loads.
   `IconKeyTests` fails when an `IconKey` in the AXAML is not registered.
 - `IReorderTarget`, the type of the attached property
-  `ListBoxReorder.Target`. `ManagerReorder` implements it.
+  `ListBoxReorder.Target`. `ManagerReorder` implements it. `PrefabManagerToReorderTargetConverter`
+  makes one for each view of a list.
 
 The Studio has its own styles in `Themes/Generic.axaml` and its own converters in
 `Themes/Converters.axaml`. They build on the library theme.

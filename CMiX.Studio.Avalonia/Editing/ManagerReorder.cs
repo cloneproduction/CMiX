@@ -8,16 +8,14 @@ using CMiX.UI.Drag;
 
 namespace CMiX.Studio.Avalonia.Editing
 {
-    public partial class ManagerReorder : ObservableObject, IManagerReorder, IReorderTarget
+    public partial class ManagerReorder : ObservableObject,IReorderTarget
     {
         public ManagerReorder(ManagerData data, Action<int, int> move)
         {
             _data = data;
-            ID = data.ID;
             _move = move;
         }
 
-        public Guid ID { get; set; }
         private readonly ManagerData _data;
         private readonly Action<int, int> _move;
 

@@ -11,6 +11,7 @@ using Avalonia.VisualTree;
 using CMiX.Core;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Studio.Avalonia.Editing;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Controls.Composable;
 using CMiX.Studio.Avalonia.Views;
@@ -48,22 +49,24 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheList_HoldsTheManagerReorder()
+        public void Show_TheList_HoldsAManagerReorderThatMovesItsItems()
         {
-            var (layers, list, _) = Show();
+            var (layers, list, items) = Show();
 
-            Assert.Same(layers.ManagerReorder, ListBoxReorder.GetTarget(list));
+            Assert.IsType<ManagerReorder>(ListBoxReorder.GetTarget(list)).Dropped(0, 2);
+
+            Assert.Same(items[0], layers.ManagerData.Items[1]);
         }
 
         [AvaloniaFact]
-        public void DragHandleIsPressed_OfAnEntry_ReachesTheManagerReorder()
+        public void DragHandleIsPressed_OfAnEntry_ReachesTheReorderTarget()
         {
-            var (layers, list, _) = Show();
+            var (_, list, _) = Show();
             var entry = list.GetVisualDescendants().OfType<EntryComposable>().First();
 
             entry.DragHandleIsPressed = true;
 
-            Assert.True(((IReorderTarget)layers.ManagerReorder).DragHandleIsPressed);
+            Assert.True(ListBoxReorder.GetTarget(list).DragHandleIsPressed);
         }
 
         [AvaloniaFact]

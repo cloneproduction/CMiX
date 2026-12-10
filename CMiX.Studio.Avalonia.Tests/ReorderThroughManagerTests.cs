@@ -50,7 +50,7 @@ namespace CMiX.Studio.Avalonia.Tests
             return new Scene
             {
                 Manager = manager,
-                Reorder = (ManagerReorder)manager.ManagerReorder,
+                Reorder = new ManagerReorder(manager.ManagerData, manager.MoveItem),
                 Undo = undo,
                 Moves = recorder.Moves,
                 Items = manager.ManagerData.Items.ToList()

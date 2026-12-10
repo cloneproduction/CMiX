@@ -136,24 +136,27 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheList_HoldsTheManagerReorderOfTheManager()
+        public void Show_TheList_HoldsAManagerReorderThatMovesItsItems()
         {
             var (layers, view) = Show(2);
+            var first = layers.ManagerData.Items[0];
 
             var items = view.GetVisualDescendants().OfType<ItemsControl>().First();
+            Assert.IsType<ManagerReorder>(ListBoxReorder.GetTarget(items)).Dropped(0, 2);
 
-            Assert.Same(layers.ManagerReorder, ListBoxReorder.GetTarget(items));
+            Assert.Same(first, layers.ManagerData.Items[1]);
         }
 
         [AvaloniaFact]
-        public void DragHandleIsPressed_OfACard_ReachesTheManagerReorder()
+        public void DragHandleIsPressed_OfACard_ReachesTheReorderTarget()
         {
-            var (layers, view) = Show(2);
+            var (_, view) = Show(2);
+            var items = view.GetVisualDescendants().OfType<ItemsControl>().First();
             var card = view.GetVisualDescendants().OfType<Card>().First();
 
             card.DragHandleIsPressed = true;
 
-            Assert.True(((IReorderTarget)layers.ManagerReorder).DragHandleIsPressed);
+            Assert.True(ListBoxReorder.GetTarget(items).DragHandleIsPressed);
         }
 
         [AvaloniaFact]

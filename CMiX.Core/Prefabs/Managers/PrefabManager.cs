@@ -23,7 +23,6 @@ namespace CMiX.Core.Prefabs.Managers
                              ControlRegistry registry,
                              GenericValue<bool> hidden,
                              UndoManager undoManager,
-                             ManagerReorderFactory reorderFactory,
                              FactoryPresets factoryPresets)
         {
             ControlRepository = collection.ControlRepository;
@@ -58,7 +57,6 @@ namespace CMiX.Core.Prefabs.Managers
             ResetItemCommand = new RelayCommand<IControl>(ResetItem);
             MoveItemUpCommand = new RelayCommand<IControl>(MoveItemUp);
             MoveItemDownCommand = new RelayCommand<IControl>(MoveItemDown);
-            ManagerReorder = reorderFactory?.Invoke(ManagerData, MoveItem);
             RemoveEverywhereCommand = new RelayCommand<IControl>(RemoveEverywhere);
         }
 
@@ -79,7 +77,6 @@ namespace CMiX.Core.Prefabs.Managers
         }
 
         public CollectionManager Collection { get; set; }
-        public IManagerReorder ManagerReorder { get; }
 
         [ObservableProperty]
         private bool isExpanded = true;

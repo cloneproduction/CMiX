@@ -3,9 +3,7 @@
 
 using System.IO;
 using CMiX.Core.Networking;
-using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Presets;
-using CMiX.Studio.Avalonia.Editing;
 using CMiX.Studio.Avalonia.FileDrop;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Presets;
@@ -75,8 +73,6 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
             services.AddSingleton<IDialogService>(provider => new DialogService(
                 new MainWindowDialogManager(new EmptyViewLocator(), new DialogFactory()),
                 viewModelFactory: type => provider.GetService(type)));
-            services.AddSingleton<ManagerReorderFactory>(
-                _ => (data, move) => new ManagerReorder(data, move));
             return services;
         }
     }

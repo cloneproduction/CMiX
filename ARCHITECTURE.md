@@ -232,7 +232,7 @@ Core has no Avalonia reference.
 ### Optional and hidden dependencies
 
 - `ProjectTree`: fixed on 2026-11-19, all seven constructor parameters are required.
-- `PrefabManager(..., reorderFactory = null)` and `Modifier(..., nestedBindables = null)`.
+- `Modifier(..., nestedBindables = null)`.
 - `GenericValue<T>` has an empty public constructor that leaves the sync null.
 - `ControlFactory` takes `IServiceProvider` and resolves types by name. A control from the container and a control from the factory are not the same.
 - `ProjectSession` owns the six repository lists since 2026-11-19; `Main` and `ProjectFile` take it. The settable `MainMenu.RepositoryManagers` is gone.

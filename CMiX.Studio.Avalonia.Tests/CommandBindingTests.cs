@@ -6,6 +6,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Core.Animations;
 using CMiX.Core.Compositing;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
@@ -13,6 +14,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Presets;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Studio.Avalonia.Editing;
 using CMiX.Studio.Avalonia.Presets;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
@@ -178,15 +180,20 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Scan_TheBeatStepList_HoldsTheManagerReorder()
+        public void Scan_TheBeatStepList_HoldsAManagerReorderThatMovesItsItems()
         {
             var modulator = (BeatStepModulator)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(BeatStepModulator));
+            var steps = modulator.StepManager;
+            steps.AddItem(typeof(BeatStep));
+            steps.AddItem(typeof(BeatStep));
+            var first = steps.ManagerData.Items[0];
             var view = new ViewBeatStepModulator { DataContext = modulator };
             Show(view);
 
             var list = view.GetVisualDescendants().OfType<ListBoxEditable>().Single();
+            Assert.IsType<ManagerReorder>(list.ReorderTarget).Dropped(0, 2);
 
-            Assert.Same(modulator.StepManager.ManagerReorder, list.ReorderTarget);
+            Assert.Same(first, steps.ManagerData.Items[1]);
         }
 
         [AvaloniaFact]

@@ -2,7 +2,6 @@ using CMiX.Core.Compositing;
 using CMiX.Core.DependencyInjection;
 using CMiX.Core.Engine;
 using CMiX.Core.Networking;
-using CMiX.Core.Prefabs.Managers;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Core.Tests.Support;
@@ -53,16 +52,6 @@ namespace CMiX.Core.Tests
 
             Assert.NotNull(host.ServiceProvider.GetRequiredService<SyncPeer>());
             Assert.NotNull(host.MainloopQueue);
-        }
-
-        [Fact]
-        public void Start_OfAHost_ResolvesPrefabManagerWithoutAManagerReorder()
-        {
-            using var host = CreateHost(new InMemorySyncStore());
-
-            host.Start(EngineOptions);
-
-            Assert.Null(host.ServiceProvider.GetRequiredService<PrefabManager>().ManagerReorder);
         }
 
         [Fact]

@@ -35,7 +35,7 @@ namespace CMiX.Studio.Avalonia.Tests.Editing
             return manager;
         }
 
-        // Gives the ManagerReorder the same move action that PrefabManager gives it: the list moves, and the move is recorded.
+        // Gives the ManagerReorder the same move action as PrefabManagerToReorderTargetConverter: the list moves, and the move is recorded.
         private static ManagerReorder ReorderFor(CollectionManager manager, List<(int oldIndex, int newIndex)>? moves = null) =>
             new(manager.ManagerData, (oldIndex, newIndex) =>
             {

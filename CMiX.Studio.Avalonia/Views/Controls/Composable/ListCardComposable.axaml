@@ -10,7 +10,7 @@
 
     <ui:ListCard
         x:Name="cards"
-        ReorderTarget="{Binding ManagerReorder}"
+        ReorderTarget="{Binding Converter={StaticResource PrefabManagerToReorderTarget}}"
         AddCaption="{Binding $parent[Composable:ListCardComposable].AddCaption}"
         AddCommand="{Binding AddItemCommand}"
         AddCommandParameter="{Binding $parent[Composable:ListCardComposable].ItemType}"
@@ -28,7 +28,7 @@
                     IsChecked="{Binding Hidden.Value, Mode=OneWay}"
                     IconKey="{Binding $parent[Composable:ListCardComposable].IconKey}"
                     IconBrush="{Binding $parent[Composable:ListCardComposable].IconBrush}"
-                    DragHandleIsPressed="{Binding $parent[ItemsControl].DataContext.ManagerReorder.DragHandleIsPressed, Mode=TwoWay}">
+                    DragHandleIsPressed="{Binding $parent[ItemsControl].(ui:ListBoxReorder.Target).DragHandleIsPressed, Mode=TwoWay}">
 
                     <Composable:SettingsComposable />
 
