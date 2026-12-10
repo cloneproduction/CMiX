@@ -17,7 +17,7 @@ namespace CMiX.Core.Prefabs
         private readonly Dictionary<Guid, HashSet<CollectionManager>> _collectionManagers = new();
 
         // It stays empty. ListsOf gives it for a control in no list.
-        private static readonly HashSet<CollectionManager> NoLists = new();
+        private readonly HashSet<CollectionManager> _noLists = new();
 
         private readonly Dictionary<Guid, IControl> _controlsById = new();
 
@@ -103,7 +103,7 @@ namespace CMiX.Core.Prefabs
 
         // The live lists that hold the control. Read them at once: use GetCollectionManagers to keep them.
         internal HashSet<CollectionManager> ListsOf(IControl control) =>
-            _collectionManagers.TryGetValue(control.ID, out var collectionManagers) ? collectionManagers : NoLists;
+            _collectionManagers.TryGetValue(control.ID, out var collectionManagers) ? collectionManagers : _noLists;
 
         public IReadOnlyList<CollectionManager> GetCollectionManagers(IControl control) =>
             control != null && _collectionManagers.TryGetValue(control.ID, out var collectionManagers)
