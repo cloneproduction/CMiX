@@ -12,7 +12,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Compositing
 {
-    public class Project : Item, IHasParts
+    public class Project : Item
     {
         public Project(PrefabManager compositionManager,
                        MasterBeat masterBeat,
@@ -42,18 +42,7 @@ namespace CMiX.Core.Compositing
         public MasterBeat MasterBeat { get; set; }
         public OutputMappingManager OutputMappingManager { get; set; }
         public RedisAddressRegistry RedisAddressRegistry { get; set; }
-
-        public override IControlModel ToModel() => new ProjectModel
-        {
-            ID = ID,
-            Name = (GenericValueModel<string>)Name.ToModel(),
-            Hidden = (GenericValueModel<bool>)Hidden.ToModel(),
-            Solo = (GenericValueModel<bool>)Solo.ToModel(),
-            CompositionManager = (PrefabManagerModel)CompositionManager.ToModel(),
-            MasterBeat = (MasterBeatModel)MasterBeat.ToModel(),
-            OutputMappingManager = (OutputMappingManagerModel)OutputMappingManager.ToModel(),
-            RedisAddressManager = (PrefabManagerModel)RedisAddressRegistry.AddressManager.ToModel()
-        };
+        public PrefabManager RedisAddressManager => RedisAddressRegistry.AddressManager;
 
         public override void FromModel(IControlModel model)
         {
@@ -85,9 +74,6 @@ namespace CMiX.Core.Compositing
             if (model != null)
                 RedisAddressRegistry.AddressManager.LoadFrom(model);
         }
-
-        IEnumerable<ControlPart> IHasParts.Parts =>
-            new[] { new ControlPart(nameof(ProjectModel.RedisAddressManager), RedisAddressRegistry.AddressManager) };
 
         // True while a snapshot is applied: a file that opens or a project that a peer sends. A view can tell loaded items from new ones.
         public bool IsLoading { get; private set; }

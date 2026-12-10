@@ -10,7 +10,7 @@ namespace CMiX.Core.Modulation.Modifiers
 {
     [ModifierPanel(typeof(LightEntity))]
     [ModifierPanel(typeof(Entity))]
-    public class GridModifier : Modifier, ISpreadableModifier3, IHasParts
+    public class GridModifier : Modifier, ISpreadableModifier3
     {
         public GridModifier(ModulatorHost modulators,
                             ControlRepository controlRepository,
@@ -29,28 +29,9 @@ namespace CMiX.Core.Modulation.Modifiers
         public ModulatableVector3 Phase { get; }
         public ModulatableInteger3 Count { get; }
 
-        IEnumerable<ControlPart> IHasParts.Parts => new ControlPart[]
-        {
-            new(nameof(GridModifierModel.CountX), Count.X),
-            new(nameof(GridModifierModel.CountY), Count.Y),
-            new(nameof(GridModifierModel.CountZ), Count.Z),
-        };
-
-        // The model holds the three counts by their own names.
-        public override IControlModel ToModel() => (GridModifierModel)base.ToModel() with
-        {
-            CountX = (ModulatableValueModel<int>)Count.X.ToModel(),
-            CountY = (ModulatableValueModel<int>)Count.Y.ToModel(),
-            CountZ = (ModulatableValueModel<int>)Count.Z.ToModel()
-        };
-
-        public override void FromModel(IControlModel model)
-        {
-            base.FromModel(model);
-            var m = (GridModifierModel)model;
-            Count.X.FromModel(m.CountX);
-            Count.Y.FromModel(m.CountY);
-            Count.Z.FromModel(m.CountZ);
-        }
+        // The model holds the three counts by these names.
+        public ModulatableValue<int> CountX => Count.X;
+        public ModulatableValue<int> CountY => Count.Y;
+        public ModulatableValue<int> CountZ => Count.Z;
     }
 }

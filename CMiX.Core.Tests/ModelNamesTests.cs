@@ -14,10 +14,6 @@ namespace CMiX.Core.Tests
             "AssetManagerModel.AssetPaths",
             "DiffuseTextureModel.TextureFilterManager",
             "DitherModel.Dither",
-            "GridModifierModel.CountX",
-            "GridModifierModel.CountY",
-            "GridModifierModel.CountZ",
-            "ProjectModel.RedisAddressManager",
         };
 
         private static IEnumerable<(Type Control, Type Model)> Pairs() =>

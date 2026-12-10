@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Animations
 {
@@ -13,17 +14,8 @@ namespace CMiX.Core.Animations
         {
         }
 
-        public override IControlModel ToModel() => new BeatStepModel
-        {
-            ID = ID,
-            Value = Value
-        };
+        public override IControlModel ToModel() => ModelMapper.Save(this);
 
-        public override void FromModel(IControlModel model)
-        {
-            var m = (BeatStepModel)model;
-            ID = m.ID;
-            Value = m.Value;
-        }
+        public override void FromModel(IControlModel model) => ModelMapper.Load(this, model);
     }
 }
