@@ -12,6 +12,7 @@ namespace CMiX.Core.Colors
         public static IReadOnlyList<byte> Bytes(Ramp ramp, int width)
         {
             var stops = ramp.Stops;
+            var colors = stops.Select(stop => Parse(stop.Color)).ToArray();
             var bytes = new byte[width * 4];
             for (var i = 0; i < width; i++)
             {
@@ -19,42 +20,43 @@ namespace CMiX.Core.Colors
                 if (width > 1)
                     position = i / (float)(width - 1);
 
-                var color = ColorAt(stops, position);
-                Array.Copy(color, 0, bytes, i * 4, 4);
+                WriteColorAt(stops, colors, position, bytes.AsSpan(i * 4, 4));
             }
 
             return bytes;
         }
 
-        private static byte[] ColorAt(IReadOnlyList<RampStop> stops, float position)
+        private static void WriteColorAt(IReadOnlyList<RampStop> stops, byte[][] colors, float position, Span<byte> texel)
         {
             if (position <= stops[0].Position)
-                return Parse(stops[0].Color);
+            {
+                colors[0].CopyTo(texel);
+                return;
+            }
 
-            var last = stops[stops.Count - 1];
-            if (position >= last.Position)
-                return Parse(last.Color);
+            if (position >= stops[stops.Count - 1].Position)
+            {
+                colors[stops.Count - 1].CopyTo(texel);
+                return;
+            }
 
             var next = 1;
             while (stops[next].Position < position)
                 next++;
 
-            var a = stops[next - 1];
-            var b = stops[next];
-            var span = b.Position - a.Position;
+            var start = stops[next - 1].Position;
+            var span = stops[next].Position - start;
             var t = 1f;
             if (span > 0)
-                t = (position - a.Position) / span;
+                t = (position - start) / span;
 
-            return Lerp(Parse(a.Color), Parse(b.Color), t);
+            WriteLerp(colors[next - 1], colors[next], t, texel);
         }
 
-        private static byte[] Lerp(byte[] a, byte[] b, float t)
+        private static void WriteLerp(byte[] a, byte[] b, float t, Span<byte> texel)
         {
-            var result = new byte[4];
             for (var c = 0; c < 4; c++)
-                result[c] = (byte)Math.Round(a[c] + (b[c] - a[c]) * t, MidpointRounding.AwayFromZero);
-            return result;
+                texel[c] = (byte)Math.Round(a[c] + (b[c] - a[c]) * t, MidpointRounding.AwayFromZero);
         }
 
         // The color is #AARRGGBB. The bytes are R G B A.
