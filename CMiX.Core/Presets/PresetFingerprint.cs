@@ -4,6 +4,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using CMiX.Core.Modulation;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
@@ -11,7 +12,7 @@ using CMiX.Core.Texturing.Filters;
 
 namespace CMiX.Core.Presets
 {
-    // Two models with the same pins, Blend and modulators give the same fingerprint, whatever their IDs, name and selection.
+    // Two models with the same pins and Blend give the same fingerprint, whatever their IDs, name, modulators and selection.
     // The selector of the Studio compares it to show the modified dot.
     public static class PresetFingerprint
     {
@@ -24,8 +25,9 @@ namespace CMiX.Core.Presets
             {
                 root.Remove("PrefabService");
                 root.Remove("PresetName");
+                root.Remove(nameof(ITextureFilterModel.ModulatorManager));
             }
-            RemoveSelection(node);
+            RemoveState(node);
             if (model is ITextureFilterModel filter)
                 RemoveSelectorItems(node, filter.TextureSelectors().Select(selector => selector.ID).ToHashSet());
 
@@ -53,18 +55,21 @@ namespace CMiX.Core.Presets
             obj[nameof(PrefabManagerModel.ID)] is JsonValue id && id.TryGetValue<Guid>(out var guid) && selectorIds.Contains(guid);
 
         // The selected index of a list is state, not data: a new model has 0, an empty live list has -1.
-        private static void RemoveSelection(JsonNode node)
+        // A preset never changes the modulator assignment of a value, so it is not part of it.
+        private static void RemoveState(JsonNode node)
         {
             if (node is JsonObject obj)
             {
                 obj.Remove("SelectedIndex");
+                obj.Remove(nameof(ModulatableValueModel<float>.ModulatorID));
+                obj.Remove(nameof(ModulatableValueModel<float>.BoundOutputName));
                 foreach (var property in obj)
-                    if (property.Value != null) RemoveSelection(property.Value);
+                    if (property.Value != null) RemoveState(property.Value);
             }
             else if (node is JsonArray array)
             {
                 foreach (var child in array)
-                    if (child != null) RemoveSelection(child);
+                    if (child != null) RemoveState(child);
             }
         }
     }

@@ -4,6 +4,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using CMiX.Core.Modulation;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs.Managers;
 
@@ -24,12 +25,12 @@ namespace CMiX.Core.Prefabs
         public static IControlModel CloneSharing(IControlModel model, IEnumerable<Guid> kept) =>
             ModelOf(JsonWithNewGuids(model, kept), model.GetType());
 
-        // Makes a copy with new ids, then gives each id the id at the same place in the live model.
-        // The items of a list keep their new ids, so a value that points to an item points to the new item.
-        public static IControlModel CloneWithIdsOf(IControlModel model, IControlModel live)
+        // Makes a copy with new ids, then gives each control the id and the assignment at the same place in the live model.
+        // The items of a list keep their new ids.
+        public static IControlModel CloneForLive(IControlModel model, IControlModel live)
         {
             var clone = JsonNode.Parse(JsonWithNewGuids(model, Array.Empty<Guid>()))!;
-            TakeIds(clone, JsonSerializer.SerializeToNode(live, live.GetType(), ProjectSerializer.Options));
+            TakeFromLive(clone, JsonSerializer.SerializeToNode(live, live.GetType(), ProjectSerializer.Options));
 
             return ModelOf(clone.ToJsonString(), model.GetType());
         }
@@ -41,7 +42,15 @@ namespace CMiX.Core.Prefabs
             (IControlModel)JsonSerializer.Deserialize(json, type, ProjectSerializer.Options)
                 ?? throw new InvalidOperationException($"Failed to clone {type.Name}: deserialization returned null.");
 
-        private static void TakeIds(JsonNode clone, JsonNode live)
+        // The id of a control, and the two values of a modulator assignment.
+        private static readonly string[] KeptFromLive =
+        {
+            nameof(IControlModel.ID),
+            nameof(ModulatableValueModel<float>.ModulatorID),
+            nameof(ModulatableValueModel<float>.BoundOutputName),
+        };
+
+        private static void TakeFromLive(JsonNode clone, JsonNode live)
         {
             if (clone is JsonObject cloneObject && live is JsonObject liveObject)
             {
@@ -50,19 +59,19 @@ namespace CMiX.Core.Prefabs
                     if (pair.Value == null || !liveObject.TryGetPropertyValue(pair.Key, out var liveValue) || liveValue == null)
                         continue;
 
-                    if (pair.Key == nameof(IControlModel.ID))
+                    if (KeptFromLive.Contains(pair.Key))
                         cloneObject[pair.Key] = liveValue.DeepClone();
                     else if (pair.Key == nameof(PrefabManagerModel.ManagerData))
                         pair.Value[nameof(IControlModel.ID)] = liveValue[nameof(IControlModel.ID)]?.DeepClone();
                     else
-                        TakeIds(pair.Value, liveValue);
+                        TakeFromLive(pair.Value, liveValue);
                 }
             }
             else if (clone is JsonArray cloneArray && live is JsonArray liveArray)
             {
                 for (var i = 0; i < Math.Min(cloneArray.Count, liveArray.Count); i++)
                     if (cloneArray[i] != null && liveArray[i] != null)
-                        TakeIds(cloneArray[i]!, liveArray[i]!);
+                        TakeFromLive(cloneArray[i]!, liveArray[i]!);
             }
         }
 

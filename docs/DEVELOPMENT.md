@@ -130,20 +130,21 @@ loads only its own values, in `LoadValues`.
 
 - `FromModel` loads every part of a new instance: the ID, the name, the
   modulators, the values and the textures.
-- `ApplyFrom` changes a live filter: the modulators, then the values. Each change
-  is an undo step that goes on the wire.
+- `ApplyFrom` changes the values of a live filter. Each change is an undo step that
+  goes on the wire.
 
 The rules of an apply:
 
 - The filter keeps its IDs, its name, its visibility, its solo and its textures.
-  `ControlCloner.CloneWithIdsOf` gives the preset the IDs of the live filter.
-- The modulators of the filter go, and the modulators of the preset come in new
-  (`PrefabManager.ApplyFrom`). An LFO of the preset starts again from its phase 0.
+- The filter keeps its modulators and their assignments. The modulators of the preset
+  are not applied.
+- `ControlCloner.CloneForLive` gives the preset the IDs and the assignments of the
+  live filter.
 - `PrefabManager.ApplyPreset` puts the apply into one `UndoManager.Capture()`, so
   one undo gives the filter back.
 - A reset applies the first factory preset of the filter.
-- `PresetFingerprint` leaves out the textures, so a texture does not mark a preset
-  as changed.
+- `PresetFingerprint` leaves out the textures and the modulators, so they do not mark
+  a preset as changed.
 
 `ApplyPresetTests` and `TextureFilterApplyTests` keep these rules.
 

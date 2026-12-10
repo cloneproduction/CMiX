@@ -23,7 +23,7 @@ using CMiX.Core.Tests.Support;
 
 namespace CMiX.Core.Tests
 {
-    // An apply changes the live filter to the preset as one undo step. The filter keeps its instance, its IDs, its name, its visibility and its solo.
+    // An apply changes the live filter to the preset as one undo step. The filter keeps its instance, its IDs, its name, its visibility, its solo and its modulators.
     public class ApplyPresetTests
     {
         private static Preset Dots => MosaicPresets.All()[3];
@@ -40,6 +40,38 @@ namespace CMiX.Core.Tests
             var layer = (Layer)composition.LayerManager.SelectedItem;
             layer.TextureModifierManager.AddItem(typeof(Mosaic));
             return layer.TextureModifierManager;
+        }
+
+        private sealed record Scene(PrefabManager Manager, Mosaic Mosaic, RecordingMessageSender Sent)
+        {
+            public LFOModulator AddLFO() => ApplyPresetTests.AddLFO(Mosaic);
+        }
+
+        private static Scene MosaicInAList()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var manager = FilterListWithAMosaic(provider);
+            var recorder = new RecordingMessageSender();
+            provider.GetRequiredService<ControlMessenger>().Register(recorder);
+            return new Scene(manager, (Mosaic)manager.ManagerData.Items[0], recorder);
+        }
+
+        private static LFOModulator AddLFO(TextureFilterBase filter)
+        {
+            filter.ModulatorManager.AddItem(typeof(LFOModulator));
+            return (LFOModulator)filter.ModulatorManager.SelectedItem;
+        }
+
+        private static void Assign(IModulatorBindable value, IModulator modulator) =>
+            value.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs.First(value.CanBind)));
+
+        // A saved preset with a Roundness of 1 that an LFO moves.
+        private static Preset SavedPresetWithAnLFO()
+        {
+            var mosaic = (Mosaic)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Mosaic));
+            mosaic.Roundness.Value = 1f;
+            Assign(mosaic.Roundness, AddLFO(mosaic));
+            return Preset.Named("Saved", (MosaicModel)mosaic.ToModel());
         }
 
         private static string JsonOf(IControlModel model) =>
@@ -149,8 +181,102 @@ namespace CMiX.Core.Tests
             Assert.DoesNotContain(recorder.Sent.OfType<MessageAddItem>(), message => message.Model.ID == control.ID);
         }
 
+        public static TheoryData<string> Applies => new() { nameof(PrefabManager.ApplyPreset), nameof(PrefabManager.ResetItem) };
+
+        private static void Apply(Scene scene, string apply)
+        {
+            if (apply == nameof(PrefabManager.ResetItem))
+                scene.Manager.ResetItem(scene.Mosaic);
+            else
+                scene.Manager.ApplyPreset(scene.Mosaic, Dots);
+        }
+
+        private static MosaicModel ModelOfApply(string apply) =>
+            (MosaicModel)(apply == nameof(PrefabManager.ResetItem) ? MosaicPresets.All()[0] : Dots).Model;
+
+        [Theory]
+        [MemberData(nameof(Applies))]
+        public void ApplyOrReset_OfAFilterWithAnAssignedLFO_KeepsTheLFOAndItsAssignmentAndChangesTheValue(string apply)
+        {
+            var scene = MosaicInAList();
+            var lfo = scene.AddLFO();
+            Assign(scene.Mosaic.Roundness, lfo);
+            scene.Mosaic.Roundness.Value = 0.3f;
+            var output = scene.Mosaic.Roundness.BoundOutputName;
+            scene.Sent.Sent.Clear();
+
+            Apply(scene, apply);
+
+            Assert.Same(lfo, Assert.Single(scene.Mosaic.ModulatorManager.ManagerData.Items));
+            Assert.Same(lfo, scene.Mosaic.Roundness.BoundModulator);
+            Assert.Equal(output, scene.Mosaic.Roundness.BoundOutputName);
+            Assert.NotEqual(0.3f, scene.Mosaic.Roundness.Value);
+            Assert.Equal(ModelOfApply(apply).Roundness.Value.Value, scene.Mosaic.Roundness.Value);
+            Assert.Empty(scene.Sent.Sent.OfType<IListMessage>());
+        }
+
         [Fact]
-        public void Undo_OfAnApplyPreset_GivesBackTheValuesTheModulatorsAndThePresetName()
+        public void ApplyPreset_OfAFilterWithAnAssignedInteger_KeepsTheAssignment()
+        {
+            var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
+            manager.AddItem(typeof(Ascii));
+            var ascii = (Ascii)manager.SelectedItem;
+            var lfo = AddLFO(ascii);
+            Assign(ascii.GlyphCount, lfo);
+            var preset = AsciiPresets.All().First(candidate => ((AsciiModel)candidate.Model).GlyphCount.Value.Value != ascii.GlyphCount.Value);
+
+            manager.ApplyPreset(ascii, preset);
+
+            Assert.Same(lfo, ascii.GlyphCount.BoundModulator);
+            Assert.Equal("Cycles", ascii.GlyphCount.BoundOutputName);
+            Assert.Equal(((AsciiModel)preset.Model).GlyphCount.Value.Value, ascii.GlyphCount.Value);
+        }
+
+        [Fact]
+        public void ApplyPreset_OfASavedPresetWithAModulatorOnAFilterWithNone_TakesNoModulatorAndNoAssignment()
+        {
+            var scene = MosaicInAList();
+
+            scene.Manager.ApplyPreset(scene.Mosaic, SavedPresetWithAnLFO());
+
+            Assert.Equal(1f, scene.Mosaic.Roundness.Value);
+            Assert.Empty(scene.Mosaic.ModulatorManager.ManagerData.Items);
+            Assert.Null(scene.Mosaic.Roundness.ModulatorID);
+            Assert.Null(scene.Mosaic.Roundness.BoundOutputName);
+        }
+
+        [Fact]
+        public void ApplyPreset_OfASavedPresetWithAModulatorOnAFilterWithAnLFO_KeepsOnlyTheLFOOfTheFilter()
+        {
+            var scene = MosaicInAList();
+            var lfo = scene.AddLFO();
+            var preset = SavedPresetWithAnLFO();
+
+            scene.Manager.ApplyPreset(scene.Mosaic, preset);
+
+            Assert.Same(lfo, Assert.Single(scene.Mosaic.ModulatorManager.ManagerData.Items));
+            Assert.Null(scene.Mosaic.Roundness.ModulatorID);
+            Assert.Equal(PresetFingerprint.Of(preset.Model), PresetFingerprint.Of(scene.Mosaic.ToModel()));
+        }
+
+        [Fact]
+        public void Of_AFilterWithANewModulatorThenAnAssignmentThenAValueChange_DiffersOnlyAfterTheValueChange()
+        {
+            var scene = MosaicInAList();
+            var before = PresetFingerprint.Of(scene.Mosaic.ToModel());
+
+            var lfo = scene.AddLFO();
+            Assert.Equal(before, PresetFingerprint.Of(scene.Mosaic.ToModel()));
+
+            Assign(scene.Mosaic.Roundness, lfo);
+            Assert.Equal(before, PresetFingerprint.Of(scene.Mosaic.ToModel()));
+
+            scene.Mosaic.Roundness.Value = 0.3f;
+            Assert.NotEqual(before, PresetFingerprint.Of(scene.Mosaic.ToModel()));
+        }
+
+        [Fact]
+        public void Undo_OfAnApplyPreset_GivesBackTheValuesAndThePresetNameAndKeepsTheAssignment()
         {
             var provider = TestServiceProviderFactory.Create();
             var undoManager = provider.GetRequiredService<UndoManager>();
@@ -162,7 +288,7 @@ namespace CMiX.Core.Tests
             var roundness = control.Roundness.Value;
 
             manager.ApplyPreset(control, Dots);
-            Assert.DoesNotContain(lfo, control.ModulatorManager.ManagerData.Items);
+            Assert.Same(lfo, control.Roundness.BoundModulator);
 
             undoManager.Undo();
 

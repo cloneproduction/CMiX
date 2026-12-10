@@ -207,7 +207,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
             Refresh();
         }
 
-        // True when a pin, the Blend or a modulator differs from the preset with the current name.
+        // True when a pin or the Blend differs from the preset with the current name.
         // A save or a remove on another card can give a new preset with the same name.
         private bool ComputeIsModified()
         {

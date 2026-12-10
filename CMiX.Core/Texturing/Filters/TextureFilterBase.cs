@@ -113,15 +113,9 @@ namespace CMiX.Core.Texturing.Filters
                 selector.LoadFrom(selectorModel);
         }
 
-        // Changes the settings and the modulators of a live filter. The ID, the name, the visibility, the solo and the textures stay.
-        public void ApplyFrom(IControlModel model)
-        {
-            var m = (ITextureFilterModel)model;
-
-            // The modulators change first, so the values then point to modulators that exist.
-            ModulatorManager.ApplyFrom(m.ModulatorManager);
-            LoadSettings(m);
-        }
+        // Changes the settings of a live filter. The ID, the name, the visibility, the solo, the modulators and the textures stay.
+        // The model comes from ControlCloner.CloneForLive, so each value keeps its modulator assignment.
+        public void ApplyFrom(IControlModel model) => LoadSettings((ITextureFilterModel)model);
 
         private void LoadSettings(ITextureFilterModel m)
         {

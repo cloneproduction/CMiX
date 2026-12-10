@@ -156,13 +156,13 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void CloneWithIdsOf_AThresholdPresetAndALiveThreshold_GivesEveryIdOfTheLiveThreshold()
+        public void CloneForLive_AThresholdPresetAndALiveThreshold_GivesEveryIdOfTheLiveThreshold()
         {
             var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
             var preset = factory.Create(typeof(Threshold)).ToModel();
             var live = (ThresholdModel)factory.Create(typeof(Threshold)).ToModel();
 
-            var clone = (ThresholdModel)ControlCloner.CloneWithIdsOf(preset, live);
+            var clone = (ThresholdModel)ControlCloner.CloneForLive(preset, live);
 
             Assert.Equal(IdsOfControls(live), IdsOfControls(clone));
             Assert.Equal(live.ID, clone.ID);
@@ -172,30 +172,29 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void CloneWithIdsOf_APresetWithABoundModulator_GivesTheModulatorANewIdThatTheValuePointsTo()
+        public void CloneForLive_APresetAndALiveFilterWithABoundModulator_GivesTheAssignmentOfTheLiveFilter()
         {
             var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
             var preset = (ThresholdModel)ThresholdWithABoundLFO(factory).ToModel();
             var live = (ThresholdModel)ThresholdWithABoundLFO(factory).ToModel();
 
-            var clone = (ThresholdModel)ControlCloner.CloneWithIdsOf(preset, live);
+            var clone = (ThresholdModel)ControlCloner.CloneForLive(preset, live);
 
-            var modulatorId = Assert.Single(clone.ModulatorManager.ManagerData.Items).ID;
-            Assert.NotEqual(Assert.Single(preset.ModulatorManager.ManagerData.Items).ID, modulatorId);
-            Assert.NotEqual(Assert.Single(live.ModulatorManager.ManagerData.Items).ID, modulatorId);
-            Assert.Equal(modulatorId, clone.Low.ModulatorID.Value);
+            Assert.NotNull(clone.Low.ModulatorID.Value);
+            Assert.Equal(live.Low.ModulatorID, clone.Low.ModulatorID);
+            Assert.Equal(live.Low.BoundOutputName, clone.Low.BoundOutputName);
             Assert.Equal(live.Low.ID, clone.Low.ID);
         }
 
         [Fact]
-        public void CloneWithIdsOf_AModel_LeavesTheModelUnchanged()
+        public void CloneForLive_AModel_LeavesTheModelUnchanged()
         {
             var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
             var preset = ThresholdWithABoundLFO(factory).ToModel();
             var live = factory.Create(typeof(Threshold)).ToModel();
             var before = JsonSerializer.Serialize(preset, preset.GetType(), ProjectSerializer.Options);
 
-            ControlCloner.CloneWithIdsOf(preset, live);
+            ControlCloner.CloneForLive(preset, live);
 
             Assert.Equal(before, JsonSerializer.Serialize(preset, preset.GetType(), ProjectSerializer.Options));
         }

@@ -245,7 +245,7 @@ namespace CMiX.Core.Prefabs.Managers
             SwapAt(index, control, _controlFactory.Create(control.GetType()));
         }
 
-        // Changes the live filter to the preset as one undo step. The filter keeps its instance, its IDs, its name and its textures.
+        // Changes the live filter to the preset as one undo step. The filter keeps its instance, its IDs, its name, its modulators and its textures.
         public void ApplyPreset(TextureFilterBase filter, Preset preset)
         {
             if (preset == null) return;
@@ -359,19 +359,6 @@ namespace CMiX.Core.Prefabs.Managers
             foreach (var item in model.ManagerData.Items)
                 LoadItem(item);
             ManagerData.SelectAt(model.ManagerData.SelectedIndex);
-        }
-
-        // Removes every item and adds the items of the model, as undo steps that go on the wire.
-        public void ApplyFrom(PrefabManagerModel model)
-        {
-            foreach (var item in ManagerData.Items.ToList())
-                RemoveItem(item);
-            foreach (var itemModel in model.ManagerData.Items)
-            {
-                var item = _controlFactory.Create(itemModel);
-                if (item == null) continue;
-                Run(new AddItemUndoCommand(_list, item, ManagerData.Items.Count));
-            }
         }
 
         public override void Receive(IMessage message)

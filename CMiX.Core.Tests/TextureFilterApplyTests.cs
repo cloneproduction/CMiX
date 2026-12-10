@@ -15,7 +15,7 @@ using CMiX.Core.Tests.Support;
 
 namespace CMiX.Core.Tests
 {
-    // ApplyFrom changes the settings and the modulators of a live filter and keeps the filter.
+    // ApplyFrom changes the settings of a live filter and keeps the filter, its modulators and its textures.
     public class TextureFilterApplyTests
     {
         private sealed class Scene
@@ -60,33 +60,31 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void ApplyFrom_AFilterWithABoundLFOAndAModelWithNoModulator_RemovesTheLFOAndUnbindsTheValue()
+        public void ApplyFrom_AFilterWithABoundLFOAndAModelWithNoModulator_KeepsTheLFOAndItsAssignment()
         {
             var scene = SetAlphaAndAModelWithGreen();
             scene.Live.ModulatorManager.AddItem(typeof(LFOModulator));
             var lfo = (LFOModulator)scene.Live.ModulatorManager.ManagerData.Items[0];
             scene.Live.Opacity.SetModulatorCommand.Execute(new ModulatorOutputSelection(lfo, lfo.Outputs[0]));
+
+            scene.Live.ApplyFrom(ControlCloner.CloneForLive(scene.Model, scene.Live.ToModel()));
+
+            Assert.Equal(Read.Green, scene.Live.Read.Value);
+            Assert.Same(lfo, Assert.Single(scene.Live.ModulatorManager.ManagerData.Items));
             Assert.Same(lfo, scene.Live.Opacity.BoundModulator);
-
-            scene.Live.ApplyFrom(scene.Model);
-
-            Assert.Empty(scene.Live.ModulatorManager.ManagerData.Items);
-            Assert.Null(scene.Live.Opacity.ModulatorID);
-            Assert.Null(scene.Live.Opacity.BoundModulator);
+            Assert.Equal(lfo.Outputs[0].Name, scene.Live.Opacity.BoundOutputName);
         }
 
         [Fact]
-        public void ApplyFrom_AFilter_SendsNoRemoveAndNoAddOfTheFilter()
+        public void ApplyFrom_AFilterWithAModulator_SendsNoListMessage()
         {
             var scene = SetAlphaAndAModelWithGreen();
             scene.Live.ModulatorManager.AddItem(typeof(LFOModulator));
-            var lfo = scene.Live.ModulatorManager.ManagerData.Items[0];
+            scene.Sent.Sent.Clear();
 
             scene.Live.ApplyFrom(scene.Model);
 
-            Assert.DoesNotContain(scene.Sent.Sent.OfType<MessageRemoveItem>(), m => m.ModelID == scene.Live.ID);
-            Assert.DoesNotContain(scene.Sent.Sent.OfType<MessageAddItem>(), m => m.Model.ID == scene.Live.ID);
-            Assert.Contains(scene.Sent.Sent.OfType<MessageRemoveItem>(), m => m.ModelID == lfo.ID);
+            Assert.Empty(scene.Sent.Sent.OfType<IListMessage>());
         }
     }
 }
