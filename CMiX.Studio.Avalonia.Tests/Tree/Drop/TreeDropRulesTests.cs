@@ -311,17 +311,18 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
         }
 
         [Fact]
-        public void Drop_AnEntityToAnotherComposition_ChangesItsCompositionID()
+        public void Drop_AnEntityToAnotherComposition_MovesIt()
         {
             var scene = CreateScene();
             scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
-            var entity = (IHasCompositionID)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
+            var entity = scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
             var source = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0];
 
             var outcome = service.Drop(source, Scene.Group<EntitiesGroup>(scene.LayerNodeOfB(0)), DropPosition.Inside);
 
             Assert.True(outcome.Moved);
-            Assert.Equal(scene.B.ID, entity.CompositionID);
+            Assert.Empty(scene.LayerOfA(0).ModelEntityManager.ManagerData.Items);
+            Assert.Contains(entity, SceneOfB.LayerOfB(scene).ModelEntityManager.ManagerData.Items);
         }
 
         [Fact]

@@ -151,21 +151,6 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void MoveItemToManager_ALayer_GivesTheLayerAndItsItemsTheCompositionIdOfTheTarget()
-        {
-            var scene = CreateScene();
-            var moved = scene.LayerOfA(0);
-            moved.ModelEntityManager.AddItem(typeof(Entity));
-            var entity = (Entity)moved.ModelEntityManager.ManagerData.Items[0];
-            Assert.Equal(scene.A.ID, entity.CompositionID);
-
-            scene.B.LayerManager.MoveItemToManager(moved, scene.A.LayerManager, 0);
-
-            Assert.Equal(scene.B.ID, moved.CompositionID);
-            Assert.Equal(scene.B.ID, entity.CompositionID);
-        }
-
-        [Fact]
         public void MoveItemToManager_ALayer_KeepsItsItems()
         {
             var scene = CreateScene();
@@ -194,7 +179,6 @@ namespace CMiX.Core.Tests
 
             Assert.Equal(new IControl[] { moved, stays }, scene.A.LayerManager.ManagerData.Items);
             Assert.Equal(new IControl[] { other }, scene.B.LayerManager.ManagerData.Items);
-            Assert.Equal(scene.A.ID, moved.CompositionID);
         }
 
         [Fact]
@@ -214,7 +198,6 @@ namespace CMiX.Core.Tests
             Assert.Same(entity, Assert.Single(result.Blocking));
             Assert.Equal(2, scene.A.LayerManager.ManagerData.Items.Count);
             Assert.Single(scene.B.LayerManager.ManagerData.Items);
-            Assert.Equal(scene.A.ID, moved.CompositionID);
             Assert.False(scene.Undo.CanUndo);
         }
 

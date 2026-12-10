@@ -68,10 +68,6 @@ namespace CMiX.Core.Compositing
             // A number that is not an output gives the first output.
             if (SelectedOutputMapping == null)
                 SelectedOutput.Value = 1;
-
-            ModifierManager.CompositionID = ID;
-            TextureModifierManager.CompositionID = ID;
-            LayerManager.CompositionID = ID;
         }
 
         public void Dispose()

@@ -12,7 +12,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Compositing
 {
-    public partial class Entity : Item, IModelEntity, ITexturable, IModifiable, IDisposable, IHasCompositionID
+    public partial class Entity : Item, IModelEntity, ITexturable, IModifiable, IDisposable
     {
         public Entity(Mesh mesh,
                       TransformSRT transformSRT,
@@ -36,19 +36,6 @@ namespace CMiX.Core.Compositing
         public Color Color { get; set; }
         public Texture Texture { get; set; }
         public Material Material { get; set; }
-
-        private Guid _compositionID;
-        public Guid CompositionID
-        {
-            get => _compositionID;
-            set
-            {
-                _compositionID = value;
-                ModifierManager.CompositionID = value;
-                Texture.CompositionID = value;
-                Mesh.CompositionID = value;
-            }
-        }
 
         [ObservableProperty]
         private bool transformSRTIsExpanded = true;

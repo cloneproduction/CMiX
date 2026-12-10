@@ -9,7 +9,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Rendering.Cameras
 {
-    public partial class Camera : Item, IModifiable, IHasCompositionID, IDisposable
+    public partial class Camera : Item, IModifiable, IDisposable
     {
         public Camera(CameraSettings settings,
                       PrefabManager modifierManager)
@@ -20,17 +20,6 @@ namespace CMiX.Core.Rendering.Cameras
 
         public CameraSettings Settings { get; set; }
         public PrefabManager ModifierManager { get; set; }
-
-        private Guid _compositionID;
-        public Guid CompositionID
-        {
-            get => _compositionID;
-            set
-            {
-                _compositionID = value;
-                ModifierManager.CompositionID = value;
-            }
-        }
 
         [ObservableProperty]
         private bool modifierManagerIsExpanded = true;

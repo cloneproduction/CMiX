@@ -12,7 +12,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Compositing
 {
-    public partial class TextEntity : Item, IModelEntity, IModifiable, IHasCompositionID, IDisposable
+    public partial class TextEntity : Item, IModelEntity, IModifiable, IDisposable
     {
         public TextEntity(PrefabManager prefabManager,
                           TransformSRT transformSRT,
@@ -50,17 +50,6 @@ namespace CMiX.Core.Compositing
         public GenericValue<float> Width { get; set; }
         public GenericValue<TextHorizontalAlignment> HorizontalAlignment { get; set; }
         public GenericValue<TextAnchor> Anchor { get; set; }
-
-        private Guid _compositionID;
-        public Guid CompositionID
-        {
-            get => _compositionID;
-            set
-            {
-                _compositionID = value;
-                ModifierManager.CompositionID = value;
-            }
-        }
 
         [ObservableProperty]
         private bool transformSRTIsExpanded = true;

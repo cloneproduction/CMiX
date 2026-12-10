@@ -2,14 +2,13 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing
 {
-    public partial class MaskTexture : ControlBase, ITexture, IHasCompositionID, IMaskable
+    public partial class MaskTexture : ControlBase, ITexture, IMaskable
     {
         public MaskTexture(PrefabManager prefabManager,
                            Transform2D transform2D,
@@ -32,17 +31,6 @@ namespace CMiX.Core.Texturing
         public GenericValue<bool> IsEnabled { get; set; }
         public GenericValue<MaskChannel> MaskChannel { get; set; }
         public GenericValue<bool> Invert { get; set; }
-
-        private Guid _compositionID;
-        public Guid CompositionID
-        {
-            get => _compositionID;
-            set
-            {
-                _compositionID = value;
-                TextureManager.CompositionID = value;
-            }
-        }
 
         [ObservableProperty]
         private bool isExpanded = true;

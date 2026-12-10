@@ -13,8 +13,6 @@ namespace CMiX.Core.Modulation.Modulators
         {
         }
 
-        public Guid CompositionID { get; set; }
-
         [ObservableProperty]
         private bool isHovered;
 

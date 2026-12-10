@@ -8,7 +8,7 @@ using CMiX.Core.Transformation;
 
 namespace CMiX.Core.Compositing
 {
-    public class FullscreenQuad : Item, ITexturable, IModelEntity, IHasCompositionID, IDisposable
+    public class FullscreenQuad : Item, ITexturable, IModelEntity, IDisposable
     {
         public FullscreenQuad(Color color,
                               Texture texture,
@@ -22,17 +22,6 @@ namespace CMiX.Core.Compositing
         public Color Color { get; set; }
         public Texture Texture { get; set; }
         public Transform2D TransformTexture { get; set; }
-
-        private Guid _compositionID;
-        public Guid CompositionID
-        {
-            get => _compositionID;
-            set
-            {
-                _compositionID = value;
-                Texture.CompositionID = value;
-            }
-        }
 
         public void Dispose()
         {

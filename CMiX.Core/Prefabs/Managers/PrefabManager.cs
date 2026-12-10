@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.ObjectModel;
-using System.Collections.Specialized;
 using System.Windows.Input;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
@@ -50,7 +49,6 @@ namespace CMiX.Core.Prefabs.Managers
                 if (e.PropertyName == nameof(ManagerData.SelectedItem))
                     OnPropertyChanged(nameof(SelectedItem));
             };
-            Collection.ManagerData.Items.CollectionChanged += OnItemsChanged;
 
             AddItemCommand = new RelayCommand<Type>(AddItem);
             AddExistingItemCommand = new RelayCommand<IControl>(AddExistingItem);
@@ -100,28 +98,6 @@ namespace CMiX.Core.Prefabs.Managers
             Registry.Rekey(this, _lastManagerId, ManagerData.ID);
             _lastManagerId = ManagerData.ID;
             UpdateHiddenId();
-        }
-
-        // The id of the composition that owns this manager. The manager gives this id to every item.
-        public Guid CompositionID
-        {
-            get => Collection.CompositionID;
-            set
-            {
-                Collection.CompositionID = value;
-                foreach (var item in Collection.ManagerData.Items)
-                    if (item is IHasCompositionID owned)
-                        owned.CompositionID = value;
-            }
-        }
-
-        // A list with no composition takes no composition from an item.
-        private void OnItemsChanged(object sender, NotifyCollectionChangedEventArgs e)
-        {
-            if (e.NewItems == null || CompositionID == Guid.Empty) return;
-            foreach (var item in e.NewItems)
-                if (item is IHasCompositionID owned)
-                    owned.CompositionID = CompositionID;
         }
 
         public ICommand AddItemCommand { get; }
@@ -287,7 +263,6 @@ namespace CMiX.Core.Prefabs.Managers
         // Ends the manager's lifetime; called from the Dispose of the owning control.
         public void Dispose()
         {
-            Collection.ManagerData.Items.CollectionChanged -= OnItemsChanged;
             Collection.ManagerData.IdChanged -= OnManagerIdChanged;
             ClearItems();
         }

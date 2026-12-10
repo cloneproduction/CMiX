@@ -9,7 +9,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Sources
 {
-    public abstract partial class TextureSourceBase : Item, ITextureModifiable, IModulatable, IHasCompositionID, IDisposable
+    public abstract partial class TextureSourceBase : Item, ITextureModifiable, IModulatable, IDisposable
     {
         protected TextureSourceBase(PrefabManager textureModifierManager,
                                     ModulatorHost modulators,
@@ -24,18 +24,6 @@ namespace CMiX.Core.Texturing.Sources
         public ModulatorHost Modulators { get; }
         public PrefabManager ModulatorManager => Modulators.Manager;
         public GenericValue<bool> UseCompositionResolution { get; set; }
-
-        private Guid _compositionID;
-        public Guid CompositionID
-        {
-            get => _compositionID;
-            set
-            {
-                _compositionID = value;
-                TextureModifierManager.CompositionID = value;
-                Modulators.Manager.CompositionID = value;
-            }
-        }
 
         [ObservableProperty]
         private bool isExpanded = true;

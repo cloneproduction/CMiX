@@ -11,7 +11,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Compositing
 {
-    public partial class Layer : Item, ITextureModifiable, IModifiable, IHasCompositionID, IMoveRestricted, IDisposable, IComposable
+    public partial class Layer : Item, ITextureModifiable, IModifiable, IMoveRestricted, IDisposable, IComposable
     {
         public Layer(CompositingSettings compositingSettings,
                      MaskSettings maskSettings,
@@ -46,21 +46,6 @@ namespace CMiX.Core.Compositing
         public PrefabManager LightManager { get; set; }
         public PrefabManager TextureModifierManager { get; set; }
         public PrefabManager ModifierManager { get; set; }
-
-        private Guid _compositionID;
-        public Guid CompositionID
-        {
-            get => _compositionID;
-            set
-            {
-                _compositionID = value;
-                ModelEntityManager.CompositionID = value;
-                CameraManager.CompositionID = value;
-                LightManager.CompositionID = value;
-                TextureModifierManager.CompositionID = value;
-                ModifierManager.CompositionID = value;
-            }
-        }
 
         [ObservableProperty]
         private int selectedTabItemIndex;

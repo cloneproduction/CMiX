@@ -3,13 +3,12 @@
 
 using CMiX.Core.Assets.Mesh;
 using CMiX.Core.BaseControls;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core
 {
-    public partial class Mesh : ControlBase, IHasCompositionID, IDisposable
+    public partial class Mesh : ControlBase, IDisposable
     {
         public Mesh(GenericValue<MeshType> meshTypeSelector,
                     Vector3 scale,
@@ -50,18 +49,6 @@ namespace CMiX.Core
 
         [ObservableProperty]
         private bool isExpanded = true;
-
-        private Guid _compositionID;
-        public Guid CompositionID
-        {
-            get => _compositionID;
-            set
-            {
-                _compositionID = value;
-                ExplodeTriangleTextureManager.CompositionID = value;
-                DisplacementTextureManager.CompositionID = value;
-            }
-        }
 
         public GenericValue<MeshType> MeshTypeSelector { get; set; }
         public Text3DSettings Text3DSettings { get; set; }

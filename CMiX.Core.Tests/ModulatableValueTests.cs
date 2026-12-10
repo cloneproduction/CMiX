@@ -39,7 +39,6 @@ namespace CMiX.Core.Tests
             public GenericValue<string> Name { get; init; }
             public GenericValue<bool> Hidden { get; init; }
             public GenericValue<bool> Solo { get; init; }
-            public Guid CompositionID { get; set; }
             public bool IsHovered { get; set; }
             public bool IsExpanded { get; set; }
             public IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[]

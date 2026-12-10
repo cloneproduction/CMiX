@@ -12,7 +12,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public abstract partial class TextureFilterBase : Item, ITextureFilter, IModulatable, IHasCompositionID, IDisposable
+    public abstract partial class TextureFilterBase : Item, ITextureFilter, IModulatable, IDisposable
     {
         protected TextureFilterBase(Blend blend, Transform2D transform2D, GenericValue<SampleMode> sampleMode, SamplerState samplerState, ModulatorHost modulators)
         {
@@ -28,19 +28,6 @@ namespace CMiX.Core.Texturing.Filters
             Modulators.Dispose();
             foreach (var selector in TextureSelectors)
                 selector.Dispose();
-        }
-
-        private Guid _compositionID;
-        public Guid CompositionID
-        {
-            get => _compositionID;
-            set
-            {
-                _compositionID = value;
-                ModulatorManager.CompositionID = value;
-                foreach (var selector in TextureSelectors)
-                    selector.CompositionID = value;
-            }
         }
 
         public Blend Blend { get; set; }

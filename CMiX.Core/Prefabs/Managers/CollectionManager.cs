@@ -19,9 +19,6 @@ namespace CMiX.Core.Prefabs.Managers
         // True when the whole list is hidden. The manager of the list gives it (see PrefabManager.Hidden). It is null until then.
         public BaseControls.GenericValue<bool> Hidden { get; set; }
 
-        // The id of the composition that owns this list. It is empty when the list is in no composition.
-        public Guid CompositionID { get; set; }
-
         // The item that this list is a part of (see ItemIds). It is null for a list of no item.
         public IControl Owner { get; set; }
 

@@ -9,7 +9,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Modulation
 {
-    public abstract partial class Modifier : Item, IModifier, IModulatable, IHasCompositionID, IDisposable
+    public abstract partial class Modifier : Item, IModifier, IModulatable, IDisposable
     {
         protected Modifier(ModulatorHost modulators, ControlRepository controlRepository, IEnumerable<IModulatorBindable> nestedBindables)
         {
@@ -19,17 +19,6 @@ namespace CMiX.Core.Modulation
         }
 
         public void Dispose() => Modulators.Dispose();
-
-        private Guid _compositionID;
-        public Guid CompositionID
-        {
-            get => _compositionID;
-            set
-            {
-                _compositionID = value;
-                ModulatorManager.CompositionID = value;
-            }
-        }
 
         public ModulatorHost Modulators { get; }
         public PrefabManager ModulatorManager => Modulators.Manager;

@@ -5,7 +5,7 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Modulation.Modulators
 {
-    public interface IModulator : IPrefab, IHasCompositionID
+    public interface IModulator : IPrefab
     {
         bool IsHovered { get; set; }
 

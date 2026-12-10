@@ -10,7 +10,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Rendering.Lights
 {
-    public partial class LightEntity : Item, IModifiable, IHasCompositionID, IDisposable
+    public partial class LightEntity : Item, IModifiable, IDisposable
     {
         public LightEntity(LightSettings settings,
                            TransformSRT transformSRT,
@@ -24,17 +24,6 @@ namespace CMiX.Core.Rendering.Lights
         public LightSettings Settings { get; set; }
         public PrefabManager ModifierManager { get; set; }
         public TransformSRT TransformSRT { get; set; }
-
-        private Guid _compositionID;
-        public Guid CompositionID
-        {
-            get => _compositionID;
-            set
-            {
-                _compositionID = value;
-                ModifierManager.CompositionID = value;
-            }
-        }
 
         [ObservableProperty]
         private bool transformSRTIsExpanded = true;

@@ -2,11 +2,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
-using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Texturing
 {
-    public class Texture : ControlBase, IHasCompositionID
+    public class Texture : ControlBase
     {
         public Texture(DiffuseTexture diffuseTexture, 
                        MaskTexture maskTexture)
@@ -17,17 +16,5 @@ namespace CMiX.Core.Texturing
 
         public DiffuseTexture DiffuseTexture { get; set; }
         public MaskTexture MaskTexture { get; set; }
-
-        private Guid _compositionID;
-        public Guid CompositionID
-        {
-            get => _compositionID;
-            set
-            {
-                _compositionID = value;
-                DiffuseTexture.CompositionID = value;
-                MaskTexture.CompositionID = value;
-            }
-        }
     }
 }

@@ -88,18 +88,6 @@ namespace CMiX.Core.Tests
 
         [Theory]
         [MemberData(nameof(FilterTypesWithSelectors))]
-        public void CompositionID_OfAFilterWithSelectors_ReachesEverySelector(Type type)
-        {
-            var filter = Create(type);
-            var compositionID = Guid.NewGuid();
-
-            filter.CompositionID = compositionID;
-
-            Assert.All(filter.TextureSelectors, selector => Assert.Equal(compositionID, selector.CompositionID));
-        }
-
-        [Theory]
-        [MemberData(nameof(FilterTypesWithSelectors))]
         public void Dispose_OfAFilterWithSelectors_EmptiesEverySelector(Type type)
         {
             var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
