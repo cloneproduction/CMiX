@@ -6,7 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Transformation
 {
-    public partial class TransformSRT : ObservableObject, IControl
+    public partial class TransformSRT : ControlBase
     {
         public TransformSRT(GenericValue<float> uniform,
                             Vector3 scale,
@@ -20,7 +20,6 @@ namespace CMiX.Core.Transformation
             isExpanded = true;
         }
 
-        public Guid ID { get; set; } = Guid.NewGuid();
         public GenericValue<float> Uniform { get; set; }
         public Vector3 Scale { get; set; }
         public Vector3 Translate { get; set; }
@@ -28,24 +27,5 @@ namespace CMiX.Core.Transformation
 
         [ObservableProperty]
         private bool isExpanded = true;
-
-        public IControlModel ToModel() => new TransformSRTModel
-        {
-            ID = ID,
-            Uniform = (GenericValueModel<float>)Uniform.ToModel(),
-            Scale = (Vector3Model)Scale.ToModel(),
-            Translate = (Vector3Model)Translate.ToModel(),
-            Rotation = (Vector3Model)Rotation.ToModel()
-        };
-
-        public void FromModel(IControlModel model)
-        {
-            var m = (TransformSRTModel)model;
-            ID = m.ID;
-            Uniform.FromModel(m.Uniform);
-            Scale.FromModel(m.Scale);
-            Translate.FromModel(m.Translate);
-            Rotation.FromModel(m.Rotation);
-        }
     }
 }
