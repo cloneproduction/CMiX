@@ -95,11 +95,11 @@ namespace CMiX.Core.Tests.Redis
             await database.HashSetAsync(snapshotKey, new[]
             {
                 new HashEntry("model", Payload("newer")),
-                new HashEntry("protocol", 2),
+                new HashEntry("protocol", SyncProtocol.Version + 1),
                 new HashEntry("newerField", "x")
             });
 
-            await store.WriteSnapshotAsync(new Snapshot(Payload("model"), new StreamPosition(7, 0), "peer-1", DateTime.UtcNow, 2));
+            await store.WriteSnapshotAsync(new Snapshot(Payload("model"), new StreamPosition(7, 0), "peer-1", DateTime.UtcNow, SyncProtocol.Version));
 
             Assert.False(await database.HashExistsAsync(snapshotKey, "newerField"));
             Assert.Equal(SyncProtocol.Version, (await store.ReadSnapshotAsync()).Protocol);

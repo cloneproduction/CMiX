@@ -70,11 +70,7 @@ namespace CMiX.Core.Networking
             // A reconnect while not joined: the engine joins again, the Studio checks the start.
             if (connected && _afterFirstConnect && !IsJoined)
             {
-                var ct = run.Cts.Token;
-                if (run.AutoJoin)
-                    _ = Task.Run(() => AutoJoinAsync(run), ct);
-                else
-                    _ = Task.Run(() => RunStartCheckAsync(run), ct);
+                _ = Task.Run(() => JoinOrCheckAsync(run), run.Cts.Token);
             }
         }
 

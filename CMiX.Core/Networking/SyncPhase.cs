@@ -13,6 +13,7 @@ namespace CMiX.Core.Networking
         Pushing,
         NotInSync,
         Connected,
-        UpdateNeeded
+        UpdateNeeded,
+        OlderStore
     }
 }

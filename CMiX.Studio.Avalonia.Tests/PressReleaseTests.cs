@@ -281,7 +281,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var button = view.FindControl<Button>("syncButton")!;
             var pull = ((MenuFlyout)button.Flyout!).Items.OfType<MenuItem>().Single(entry => (string?)entry.Header == "Pull");
             var pulls = 0;
-            pull.DataContext = new { Peer = new { PullCommand = new RelayCommand(() => pulls++), IsJoined = false } };
+            pull.DataContext = new { Peer = new { PullCommand = new RelayCommand(() => pulls++), CanPull = true } };
 
             return new Shown
             {

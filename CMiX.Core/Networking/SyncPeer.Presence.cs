@@ -34,6 +34,13 @@ namespace CMiX.Core.Networking
                     _compactor.Request();
             }).ConfigureAwait(false);
 
+            // A writer can have pushed since the last tick.
+            if (IsStoreOlder)
+            {
+                await JoinOrCheckAsync(run).ConfigureAwait(false);
+                return;
+            }
+
             // After the tick: a gap starts the re-join, the full join when the peer is behind the tail.
             if (!gap) return;
 

@@ -70,6 +70,9 @@ namespace CMiX.Core.Tests.Support
         public static Snapshot SnapshotOf(ProjectModel model, StreamPosition id) =>
             new Snapshot(MessagePackSerialization.Serialize(model), id, "other", DateTime.UtcNow, SyncProtocol.Version);
 
+        public static Snapshot OlderSnapshotOf(ProjectModel model, StreamPosition id) =>
+            SnapshotOf(model, id) with { Protocol = SyncProtocol.Version - 1 };
+
         public static ProjectModel ModelOf(Snapshot snapshot) =>
             MessagePackSerialization.Deserialize<ProjectModel>(new ReadOnlyMemory<byte>(snapshot.Model));
 

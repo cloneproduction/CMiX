@@ -31,7 +31,7 @@ namespace CMiX.Core.Networking
         private bool _isConnected;
 
         [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(IsInSync), nameof(Phase), nameof(Status))]
+        [NotifyPropertyChangedFor(nameof(IsInSync), nameof(Phase), nameof(Status), nameof(CanPull))]
         private bool _isJoined;
 
         [ObservableProperty]
@@ -66,6 +66,8 @@ namespace CMiX.Core.Networking
 
         public bool IsInSync => IsConnected && IsJoined && LastAppliedId == TailId;
 
+        public bool CanPull => !IsJoined && !IsStoreOlder;
+
         // Another thread writes _activity, so the getter reads it once.
         public SyncPhase Phase
         {
@@ -80,6 +82,8 @@ namespace CMiX.Core.Networking
                     return SyncPhase.Reconnecting;
                 if (!IsConnected)
                     return SyncPhase.Connecting;
+                if (IsStoreOlder && activity != SyncPhase.Pushing)
+                    return SyncPhase.OlderStore;
                 if (activity.HasValue)
                     return activity.Value;
                 if (!IsJoined)

@@ -19,6 +19,7 @@ namespace CMiX.Core.Networking
             SyncPhase.NotInSync => "Not in sync",
             SyncPhase.Connected => "Connected",
             SyncPhase.UpdateNeeded => "Update needed",
+            SyncPhase.OlderStore => "Older data in Redis",
             _ => throw new ArgumentOutOfRangeException(nameof(phase))
         };
     }

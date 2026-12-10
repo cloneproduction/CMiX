@@ -16,6 +16,9 @@ namespace CMiX.Core.Networking
         NotInSync,
 
         // The store holds a newer protocol. The peer must get an update.
-        UpdateNeeded
+        UpdateNeeded,
+
+        // The store holds an older protocol. The user can only push over it.
+        OlderStore
     }
 }

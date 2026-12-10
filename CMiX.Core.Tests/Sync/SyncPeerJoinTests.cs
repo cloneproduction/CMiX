@@ -102,6 +102,41 @@ namespace CMiX.Core.Tests.Sync
             Assert.Equal(SyncPhase.NotStarted, peer.Phase);
         }
 
+        // The old peer wrote one entry before its snapshot and one after it.
+        [Fact]
+        public async Task Join_AnEngineOnASnapshotOfAnOlderProtocol_WaitsForAPushAndAppliesNoOlderEntry()
+        {
+            var store = new InMemorySyncStore();
+            await store.ConnectAsync(default);
+            var tail = await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+            await store.WriteSnapshotAsync(OlderSnapshotOf(ModelWithOneComposition(), tail));
+            await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+
+            var target = new RecordingSyncTarget();
+            using var engine = CreatePeer(target, store, isWriter: false);
+            engine.StartAndJoin(Options("Engine"));
+            await WaitUntilAsync(() => engine.Phase == SyncPhase.OlderStore, detail: () => $"status={engine.Status}");
+            await SettleAsync();
+
+            Assert.False(engine.IsJoined);
+            Assert.Equal("The data in Redis comes from an older CMiX. The engine waits until the Studio pushes.", engine.ErrorMessage);
+            Assert.Equal(0, target.SnapshotsApplied);
+            Assert.Empty(target.Applied);
+
+            var studioTarget = new RecordingSyncTarget { Model = ModelWithOneComposition() };
+            using var studio = CreatePeer(studioTarget, store);
+            studio.Start(Options("Studio"));
+            await WaitUntilAsync(() => studio.Phase == SyncPhase.OlderStore, detail: () => $"status={studio.Status}");
+            await studio.PushAsync();
+            await WaitUntilAsync(() => engine.IsJoined, detail: () => $"status={engine.Status} error={engine.ErrorMessage}");
+
+            Assert.Equal(1, target.SnapshotsApplied);
+            Assert.Empty(target.Applied);
+            Assert.Equal(ProjectStateHash.Compute(studioTarget.Model), ProjectStateHash.Compute(target.Model));
+            Assert.Equal(SyncPhase.Connected, engine.Phase);
+            Assert.Equal(string.Empty, engine.ErrorMessage);
+        }
+
         [Fact]
         public async Task Join_WithSnapshot_AppliesModelAndReplaysOnlyLaterEntries()
         {

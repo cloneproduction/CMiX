@@ -75,6 +75,61 @@ namespace CMiX.Core.Tests.Sync
             Assert.Equal(SyncPhase.UpdateNeeded, peer.Phase);
         }
 
+        [Fact]
+        public async Task Recovery_ASnapshotOfAnOlderProtocol_LeavesTheJoinedStateAndJoinsAfterAPush()
+        {
+            var inner = new InMemorySyncStore();
+            var store = new WrappingSyncStore(inner);
+            var target = new RecordingSyncTarget();
+            using var engine = CreatePeer(target, store, isWriter: false);
+            engine.StartAndJoin(Options("Engine"));
+            await WaitUntilAsync(() => engine.IsJoined);
+
+            store.SetFail(true);
+            await WaitUntilAsync(() => !engine.IsConnected && store.FailedReads > 0);
+            await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+            var tail = await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+            await inner.WriteSnapshotAsync(OlderSnapshotOf(ModelWithOneComposition(), tail));
+            await inner.TrimAsync(tail);
+            store.SetFail(false);
+
+            await WaitUntilAsync(() => engine.Phase == SyncPhase.OlderStore, 15000, () => $"status={engine.Status} last={engine.LastAppliedId}");
+            await SettleAsync();
+            Assert.False(engine.IsJoined);
+            Assert.Equal(0, target.SnapshotsApplied);
+            Assert.Empty(target.Applied);
+
+            using var studio = CreatePeer(new RecordingSyncTarget { Model = ModelWithOneComposition() }, inner);
+            studio.Start(Options("Studio"));
+            await WaitUntilAsync(() => studio.Phase == SyncPhase.OlderStore);
+            await studio.PushAsync();
+            await WaitUntilAsync(() => engine.IsJoined, detail: () => $"status={engine.Status} error={engine.ErrorMessage}");
+
+            Assert.Equal(1, target.SnapshotsApplied);
+            Assert.Empty(target.Applied);
+        }
+
+        // The writer gives up no own edit: it leaves the joined state and can push again.
+        [Fact]
+        public async Task Rejoin_OfAStudioOnASnapshotOfAnOlderProtocol_LeavesTheJoinedState()
+        {
+            var store = new InMemorySyncStore();
+            var target = new RecordingSyncTarget { Model = ModelWithOneComposition() };
+            using var studio = CreatePeer(target, store);
+            studio.Start(Options("Studio"));
+            await WaitUntilAsync(() => studio.IsJoined);
+
+            await store.WriteSnapshotAsync(OlderSnapshotOf(ModelWithOneComposition(), await store.ReadTailAsync()));
+            await studio.JoinAsync();
+
+            Assert.False(studio.IsJoined);
+            Assert.Equal(SyncPhase.OlderStore, studio.Phase);
+            Assert.Equal(0, target.SnapshotsApplied);
+
+            await studio.PushAsync();
+            Assert.True(studio.IsJoined);
+        }
+
         // A snapshot apply on a real project clears the compositions through the manager, which
         // sends one remove message per composition. B is joined and writes, so an unblocked apply
         // would put those messages into the stream and delete the compositions of every peer.

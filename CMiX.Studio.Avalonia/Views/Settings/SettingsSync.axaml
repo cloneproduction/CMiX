@@ -48,7 +48,7 @@
                         <MenuItem
                             Command="{Binding Peer.PullCommand}"
                             Header="Pull"
-                            IsEnabled="{Binding !Peer.IsJoined}"
+                            IsEnabled="{Binding Peer.CanPull}"
                             ui:MenuAnchor.ReplacesData="True" />
                     </MenuFlyout>
                 </Button.Flyout>

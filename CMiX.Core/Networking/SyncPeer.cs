@@ -161,6 +161,7 @@ namespace CMiX.Core.Networking
                 TailId = StreamPosition.Zero;
                 IsConnected = false;
                 IsJoined = false;
+                ClearStoreOlder();
                 Peers.Clear();
                 OnPropertyChanged(nameof(Phase));
                 OnPropertyChanged(nameof(Status));
@@ -281,6 +282,7 @@ namespace CMiX.Core.Networking
 
         private void MarkUpdateNeeded()
         {
+            ClearStoreOlder();
             Volatile.Write(ref _updateNeeded, true);
             OnPropertyChanged(nameof(Phase));
             OnPropertyChanged(nameof(Status));

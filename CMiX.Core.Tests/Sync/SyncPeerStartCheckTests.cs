@@ -137,6 +137,83 @@ namespace CMiX.Core.Tests.Sync
             Assert.Equal(StartCheck.UpdateNeeded, await peer.CheckStartAsync());
         }
 
+        // The model is the same, so only the protocol keeps the peer from a join.
+        [Fact]
+        public async Task Start_WithASnapshotOfAnOlderProtocol_WaitsForAPush()
+        {
+            var store = new InMemorySyncStore();
+            var target = new RecordingSyncTarget { Model = ModelWithOneComposition() };
+            var older = await WriteOlderSnapshotAsync(store, target.Model);
+            var messenger = new ControlMessenger();
+            using var peer = CreatePeer(target, store, messenger);
+
+            peer.Start(Options("Studio"));
+            await WaitUntilAsync(() => peer.Phase == SyncPhase.OlderStore, detail: () => $"status={peer.Status}");
+
+            Assert.False(peer.IsJoined);
+            Assert.False(peer.CanPull);
+            Assert.True(messenger.IsSendingBlocked);
+            Assert.Equal("Older data in Redis", peer.Status);
+            Assert.Equal("The data in Redis comes from an older CMiX. Push replaces it with the open project.", peer.ErrorMessage);
+            Assert.Equal(StartCheck.OlderStore, await peer.CheckStartAsync());
+
+            await peer.JoinAsync();
+            await SettleAsync();
+
+            Assert.False(peer.IsJoined);
+            Assert.Equal(SyncPhase.OlderStore, peer.Phase);
+            Assert.Equal(0, target.SnapshotsApplied);
+            Assert.Empty(target.Applied);
+            Assert.Same(older, await store.ReadSnapshotAsync());
+        }
+
+        [Fact]
+        public async Task Push_OverASnapshotOfAnOlderProtocol_JoinsWithTheLocalState()
+        {
+            var store = new InMemorySyncStore();
+            await WriteOlderSnapshotAsync(store, ModelWithOneComposition());
+            var target = new RecordingSyncTarget { Model = ModelWithOneComposition() };
+            using var peer = CreatePeer(target, store);
+            peer.Start(Options("Studio"));
+            await WaitUntilAsync(() => peer.Phase == SyncPhase.OlderStore, detail: () => $"status={peer.Status}");
+
+            await peer.PushAsync();
+
+            Assert.True(peer.IsJoined);
+            Assert.Equal(SyncPhase.Connected, peer.Phase);
+            Assert.Equal(string.Empty, peer.ErrorMessage);
+            var snapshot = await store.ReadSnapshotAsync();
+            Assert.Equal(SyncProtocol.Version, snapshot.Protocol);
+            Assert.Equal(ProjectStateHash.Compute(target.Model), ProjectStateHash.Compute(ModelOf(snapshot)));
+        }
+
+        // Another Studio pushes. The start check of the next heartbeat makes a pull possible.
+        [Fact]
+        public async Task Heartbeat_AfterAPushOfAnotherPeer_AllowsAPull()
+        {
+            var store = new InMemorySyncStore();
+            await WriteOlderSnapshotAsync(store, ModelWithOneComposition());
+            var target = new RecordingSyncTarget { Model = ModelWithOneComposition() };
+            using var peer = CreatePeer(target, store);
+            peer.Start(Options("Studio"));
+            await WaitUntilAsync(() => peer.Phase == SyncPhase.OlderStore, detail: () => $"status={peer.Status}");
+
+            await store.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), await store.ReadTailAsync()));
+            await WaitUntilAsync(() => peer.Phase == SyncPhase.NotInSync, detail: () => $"status={peer.Status}");
+
+            Assert.True(peer.CanPull);
+            Assert.Equal(string.Empty, peer.ErrorMessage);
+        }
+
+        private static async Task<Snapshot> WriteOlderSnapshotAsync(InMemorySyncStore store, ProjectModel model)
+        {
+            await store.ConnectAsync(default);
+            var tail = await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+            var older = OlderSnapshotOf(model, tail);
+            await store.WriteSnapshotAsync(older);
+            return older;
+        }
+
         [Fact]
         public async Task Pull_AfterNotInSync_AdoptsTheStoreState()
         {

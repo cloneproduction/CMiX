@@ -39,7 +39,7 @@ namespace CMiX.Core.Networking
         }
 
         // Recovery: apply the snapshot again only when the stream was trimmed past the own position.
-        // A snapshot of a newer protocol cancels this follower: the loop ends when the recovery returns.
+        // A snapshot of another protocol cancels this follower: the loop ends when the recovery returns.
         private async Task OnFollowerErrorAsync(SyncRun run, CancellationTokenSource followerCts)
         {
             var store = run.Store;
@@ -63,9 +63,15 @@ namespace CMiX.Core.Networking
                 var snapshot = await run.Step(store.ReadSnapshotAsync()).ConfigureAwait(false);
                 if (snapshot == null || snapshot.StreamId <= LastAppliedId) return;
 
-                if (snapshot.Protocol > SyncProtocol.Version)
+                if (SyncProtocol.IsNewer(snapshot.Protocol))
                 {
                     await LeaveForUpdateAsync(run, followerCts).ConfigureAwait(false);
+                    return;
+                }
+
+                if (SyncProtocol.IsOlder(snapshot.Protocol))
+                {
+                    await LeaveOlderStoreAsync(run, followerCts).ConfigureAwait(false);
                     return;
                 }
 

@@ -106,9 +106,15 @@ namespace CMiX.Core.Networking
             // Read the snapshot, then the tail.
             var snapshot = await run.Step(store.ReadSnapshotAsync()).ConfigureAwait(false);
 
-            if (snapshot != null && snapshot.Protocol > SyncProtocol.Version)
+            if (snapshot != null && SyncProtocol.IsNewer(snapshot.Protocol))
             {
                 await MarkUpdateNeededAsync(run).ConfigureAwait(false);
+                return;
+            }
+
+            if (snapshot != null && SyncProtocol.IsOlder(snapshot.Protocol))
+            {
+                await MarkStoreOlderAsync(run).ConfigureAwait(false);
                 return;
             }
 
@@ -206,6 +212,7 @@ namespace CMiX.Core.Networking
         private void MarkJoined(SyncRun run)
         {
             ErrorMessage = string.Empty;
+            ClearStoreOlder();
             IsJoined = true;
             StartFollower(run);
         }
