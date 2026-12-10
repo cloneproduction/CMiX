@@ -6,7 +6,7 @@ using CMiX.Core.Texturing;
 
 namespace CMiX.Core.Compositing
 {
-    public class MaskSettings : ControlBase, IMaskable
+    public class MaskSettings : ControlBase
     {
         public MaskSettings(GenericValue<bool> isMask,
                             GenericValue<MaskChannel> maskChannel,

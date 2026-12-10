@@ -8,7 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing
 {
-    public partial class MaskTexture : ControlBase, ITexture, IMaskable
+    public partial class MaskTexture : ControlBase, ITexture
     {
         public MaskTexture(PrefabManager prefabManager,
                            Transform2D transform2D,

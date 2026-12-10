@@ -4,13 +4,12 @@
 using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering.Lights;
-using CMiX.Core.Transformation.Modifiers;
 
 namespace CMiX.Core.Modulation.Modifiers
 {
     [ModifierPanel(typeof(LightEntity))]
     [ModifierPanel(typeof(Entity))]
-    public class GridModifier : Modifier, ISpreadableModifier3
+    public class GridModifier : Modifier
     {
         public GridModifier(ModulatorHost modulators,
                             ControlRepository controlRepository,

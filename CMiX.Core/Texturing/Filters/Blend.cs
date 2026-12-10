@@ -7,7 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public partial class Blend : ControlBase, IBlendable
+    public partial class Blend : ControlBase
     {
         public Blend(GenericValue<BlendMode> blendMode,
                      GenericValue<float> opacity)
