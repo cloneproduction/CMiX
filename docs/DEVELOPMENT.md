@@ -21,6 +21,10 @@ server, so composing and rendering can run on separate machines.
   - `CMiX.Core/Prefabs` holds the items of the lists and the index of all items (`ControlRepository`). `Prefabs/Managers`
     holds the lists. `Factories` makes, copies and names an item. `Persistence` saves and loads it (`ModelMapper`).
     `Modifiers` holds the labels of a modifier class (`ModifierPanelAttribute`).
+  - `CMiX.Core/Networking` holds the peer (`SyncPeer`) and its options. `Messages` holds what a peer sends and its senders.
+    `Store` holds the data in Redis (`RedisSyncStore`). `Workers` holds the background loops (`OutgoingQueue`,
+    `StreamFollower`). `Status` holds the states that the sync panel shows. `Credentials` reads the Redis password.
+    `SyncPeer`, `SyncOptions` and `MainloopQueue` stay in the root: the engine patches name them.
   - The folders of CMiX.Core follow the namespaces. Two places keep a namespace that differs from the
     folder, by decision D8 of the organisation plan. The engine patches name these types by their full
     name, so the namespace does not change:
