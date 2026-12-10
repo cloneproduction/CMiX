@@ -6,7 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Materials
 {
-    public partial class MaterialSettings : ObservableObject, IControl
+    public partial class MaterialSettings : ControlBase
     {
         public MaterialSettings(GenericValue<PipelineType> pipeline,
                                 GenericValue<CullModeType> cullMode,
@@ -31,7 +31,6 @@ namespace CMiX.Core.Materials
             BaseColor = baseColor;
         }
 
-        public Guid ID { get; set; } = Guid.NewGuid();
         public GenericValue<string> BaseColor { get; set; }
         public GenericValue<PipelineType> Pipeline { get; set; }
         public GenericValue<TransparencyType> Transparency { get; set; }
@@ -45,36 +44,5 @@ namespace CMiX.Core.Materials
 
         [ObservableProperty]
         private bool isExpanded = true;
-
-        public IControlModel ToModel() => new MaterialSettingsModel
-        {
-            ID = ID,
-            Pipeline = (GenericValueModel<PipelineType>)Pipeline.ToModel(),
-            CullMode = (GenericValueModel<CullModeType>)CullMode.ToModel(),
-            Transparency = (GenericValueModel<TransparencyType>)Transparency.ToModel(),
-            BaseColor = (GenericValueModel<string>)BaseColor.ToModel(),
-            Metalness = (GenericValueModel<float>)Metalness.ToModel(),
-            Roughness = (GenericValueModel<float>)Roughness.ToModel(),
-            Specularity = (GenericValueModel<float>)Specularity.ToModel(),
-            Glossiness = (GenericValueModel<float>)Glossiness.ToModel(),
-            Alpha = (GenericValueModel<float>)Alpha.ToModel(),
-            IsShadowCaster = (GenericValueModel<bool>)IsShadowCaster.ToModel()
-        };
-
-        public void FromModel(IControlModel model)
-        {
-            var m = (MaterialSettingsModel)model;
-            ID = m.ID;
-            Pipeline.FromModel(m.Pipeline);
-            CullMode.FromModel(m.CullMode);
-            Transparency.FromModel(m.Transparency);
-            BaseColor.FromModel(m.BaseColor);
-            Metalness.FromModel(m.Metalness);
-            Roughness.FromModel(m.Roughness);
-            Specularity.FromModel(m.Specularity);
-            Glossiness.FromModel(m.Glossiness);
-            Alpha.FromModel(m.Alpha);
-            IsShadowCaster.FromModel(m.IsShadowCaster);
-        }
     }
 }

@@ -1,6 +1,7 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
@@ -8,7 +9,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing
 {
-    public partial class DiffuseTexture : ObservableObject, IControl, ITexture, IHasCompositionID
+    public partial class DiffuseTexture : ControlBase, ITexture, IHasCompositionID
     {
         public DiffuseTexture(PrefabManager prefabManager,
                               Transform2D transform2D,
@@ -19,7 +20,6 @@ namespace CMiX.Core.Texturing
             SamplerState = samplerState;
         }
 
-        public Guid ID { get ; set; } = Guid.NewGuid();
         public PrefabManager TextureManager { get; set; }
         public Transform2D Transform2D { get; set; }
         public SamplerState SamplerState { get; set; }
@@ -38,23 +38,10 @@ namespace CMiX.Core.Texturing
         [ObservableProperty]
         private bool isExpanded = true;
 
-        public IControlModel ToModel() => new DiffuseTextureModel
+        // The engine patch names the TextureFilterManager, so the model keeps an empty one.
+        public override IControlModel ToModel() => (DiffuseTextureModel)base.ToModel() with
         {
-            ID = ID,
-            TextureManager = (PrefabManagerModel)TextureManager.ToModel(),
-            TextureFilterManager = PrefabManagerModel.Placeholder(ID, nameof(DiffuseTextureModel.TextureFilterManager)),
-            Transform2D = (Transform2DModel)Transform2D.ToModel(),
-            SamplerState = (SamplerStateModel)SamplerState.ToModel()
+            TextureFilterManager = PrefabManagerModel.Placeholder(ID, nameof(DiffuseTextureModel.TextureFilterManager))
         };
-
-        public void FromModel(IControlModel model)
-        {
-            var m = (DiffuseTextureModel)model;
-            ID = m.ID;
-            Transform2D.FromModel(m.Transform2D);
-            SamplerState.FromModel(m.SamplerState);
-
-            TextureManager.LoadFrom(m.TextureManager);
-        }
     }
 }

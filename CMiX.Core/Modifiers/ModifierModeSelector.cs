@@ -6,7 +6,7 @@ using CMiX.Core.Modulation;
 
 namespace CMiX.Core.Modifiers
 {
-    public class ModifierModeSelector : IControl
+    public class ModifierModeSelector : ControlBase
     {
         public ModifierModeSelector(GenericValue<ModifierMode> mode,
                                     ModulatableValue<int> count)
@@ -16,24 +16,8 @@ namespace CMiX.Core.Modifiers
             Count.Labeled(nameof(Count));
         }
 
-        public Guid ID { get; set; } = Guid.NewGuid();
         public GenericValue<ModifierMode> Mode { get; set; }
         public ModulatableValue<int> Count { get; set; }
         public IEnumerable<IModulatorBindable> Bindables => new IModulatorBindable[] { Count };
-
-        public IControlModel ToModel() => new ModifierModeSelectorModel
-        {
-            ID = ID,
-            Mode = (GenericValueModel<ModifierMode>)Mode.ToModel(),
-            Count = (ModulatableValueModel<int>)Count.ToModel()
-        };
-
-        public void FromModel(IControlModel model)
-        {
-            var m = (ModifierModeSelectorModel)model;
-            ID = m.ID;
-            Mode.FromModel(m.Mode);
-            Count.FromModel(m.Count);
-        }
     }
 }

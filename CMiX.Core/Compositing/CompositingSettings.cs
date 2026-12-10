@@ -7,7 +7,7 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Compositing
 {
-    public class CompositingSettings : IControl, IBlendable
+    public class CompositingSettings : ControlBase, IBlendable
     {
         public CompositingSettings(GenericValue<float> opacity,
                                    GenericValue<string> backgroundColor, 
@@ -21,23 +21,5 @@ namespace CMiX.Core.Compositing
         public GenericValue<float> Opacity { get; set; }
         public GenericValue<string> BackgroundColor { get; set; }
         public GenericValue<BlendMode> BlendMode { get; set; }
-        public Guid ID { get; set; } = Guid.NewGuid();
-
-        public IControlModel ToModel() => new CompositingSettingsModel
-        {
-            ID = ID,
-            BlendMode = (GenericValueModel<BlendMode>)BlendMode.ToModel(),
-            Opacity = (GenericValueModel<float>)Opacity.ToModel(),
-            BackgroundColor = (GenericValueModel<string>)BackgroundColor.ToModel()
-        };
-
-        public void FromModel(IControlModel model)
-        {
-            var m = (CompositingSettingsModel)model;
-            ID = m.ID;
-            BlendMode.FromModel(m.BlendMode);
-            Opacity.FromModel(m.Opacity);
-            BackgroundColor.FromModel(m.BackgroundColor);
-        }
     }
 }

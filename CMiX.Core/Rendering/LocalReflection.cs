@@ -6,30 +6,16 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Rendering
 {
-    public partial class LocalReflection : ObservableObject, IControl
+    public partial class LocalReflection : ControlBase
     {
         public LocalReflection(GenericValue<bool> isEnabled)
         {
             IsEnabled = isEnabled;
         }
 
-        public Guid ID { get; set; }
         public GenericValue<bool> IsEnabled { get; set; }
 
         [ObservableProperty]
         private bool isExpanded = true;
-
-        public IControlModel ToModel() => new LocalReflectionModel
-        {
-            ID = ID,
-            IsEnabled = (GenericValueModel<bool>)IsEnabled.ToModel()
-        };
-
-        public void FromModel(IControlModel model)
-        {
-            var m = (LocalReflectionModel)model;
-            ID = m.ID;
-            IsEnabled.FromModel(m.IsEnabled);
-        }
     }
 }

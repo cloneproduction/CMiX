@@ -6,7 +6,7 @@ using CMiX.Core.Texturing;
 
 namespace CMiX.Core.Compositing
 {
-    public class MaskSettings : IControl, IMaskable
+    public class MaskSettings : ControlBase, IMaskable
     {
         public MaskSettings(GenericValue<bool> isMask,
                             GenericValue<MaskChannel> maskChannel,
@@ -23,25 +23,5 @@ namespace CMiX.Core.Compositing
         public GenericValue<bool> IsMask { get; set; }
         public GenericValue<MaskMode> MaskMode { get; set; }
         public GenericValue<MaskChannel> MaskChannel { get; set; }
-        public Guid ID { get; set; }
-
-        public void FromModel(IControlModel model)
-        {
-            var m = (MaskSettingsModel)model;
-            ID = m.ID;
-            IsMask.FromModel(m.IsMask);
-            MaskChannel.FromModel(m.MaskChannel);
-            MaskMode.FromModel(m.MaskMode);
-            Invert.FromModel(m.Invert);
-        }
-
-        public IControlModel ToModel() => new MaskSettingsModel
-        {
-            ID = ID,
-            IsMask = (GenericValueModel<bool>)IsMask.ToModel(),
-            MaskChannel = (GenericValueModel<MaskChannel>)MaskChannel.ToModel(),
-            MaskMode = (GenericValueModel<MaskMode>)MaskMode.ToModel(),
-            Invert = (GenericValueModel<bool>)Invert.ToModel()
-        };
     }
 }

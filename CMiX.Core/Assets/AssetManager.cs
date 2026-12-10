@@ -1,18 +1,17 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CommunityToolkit.Mvvm.ComponentModel;
+using CMiX.Core.BaseControls;
 
 namespace CMiX.Core.Assets
 {
-    public class AssetManager : ObservableObject, IControl
+    public class AssetManager : ControlBase
     {
         public AssetManager(AssetRepository assetRepository)
         {
             AssetRepository = assetRepository;
         }
 
-        public Guid ID { get; set; }
         public AssetRepository AssetRepository { get; set; }
 
         public List<string> CollectAssetFilePaths(IEnumerable<string> paths)
@@ -43,8 +42,5 @@ namespace CMiX.Core.Assets
 
             AssetRepository.Add(new FileAsset(path, kind));
         }
-
-        public IControlModel ToModel() => new AssetManagerModel { ID = ID };
-        public void FromModel(IControlModel model) => ID = ((AssetManagerModel)model).ID;
     }
 }

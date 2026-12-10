@@ -2,11 +2,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing
 {
-    public class SamplerState : ObservableObject, IControl
+    public class SamplerState : ControlBase
     {
         public SamplerState(GenericValue<string> borderColor, 
                             GenericValue<TextureAddressMode> addresseU, 
@@ -17,26 +16,8 @@ namespace CMiX.Core.Texturing
             AddressV = addresseV;
         }
 
-        public Guid ID { get; set; } = Guid.NewGuid();
         public GenericValue<string> BorderColor { get; set; }
         public GenericValue<TextureAddressMode> AddressU { get; set; }
         public GenericValue<TextureAddressMode> AddressV { get; set; }
-
-        public IControlModel ToModel() => new SamplerStateModel
-        {
-            ID = ID,
-            BorderColor = (GenericValueModel<string>)BorderColor.ToModel(),
-            AddressU = (GenericValueModel<TextureAddressMode>)AddressU.ToModel(),
-            AddressV = (GenericValueModel<TextureAddressMode>)AddressV.ToModel()
-        };
-
-        public void FromModel(IControlModel model)
-        {
-            var m = (SamplerStateModel)model;
-            ID = m.ID;
-            BorderColor.FromModel(m.BorderColor);
-            AddressU.FromModel(m.AddressU);
-            AddressV.FromModel(m.AddressV);
-        }
     }
 }

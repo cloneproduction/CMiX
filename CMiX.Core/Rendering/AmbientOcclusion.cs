@@ -6,7 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Rendering
 {
-    public partial class AmbientOcclusion : ObservableObject, IControl
+    public partial class AmbientOcclusion : ControlBase
     {
         public AmbientOcclusion(GenericValue<bool> isEnable, 
                                 GenericValue<int> samples, 
@@ -29,7 +29,6 @@ namespace CMiX.Core.Rendering
             EdgeSharpness = edgeSharpness;
         }
 
-        public Guid ID { get; set; } = Guid.NewGuid();
         public GenericValue<bool> IsEnabled { get; set; }
         public GenericValue<int> Samples { get; set; }
         public GenericValue<float> ProjectionScale { get; set; }
@@ -42,34 +41,5 @@ namespace CMiX.Core.Rendering
 
         [ObservableProperty]
         private bool isExpanded = true;
-
-        public IControlModel ToModel() => new AmbientOcclusionModel
-        {
-            ID = ID,
-            IsEnabled = (GenericValueModel<bool>)IsEnabled.ToModel(),
-            Samples = (GenericValueModel<int>)Samples.ToModel(),
-            ProjectionScale = (GenericValueModel<float>)ProjectionScale.ToModel(),
-            Intensity = (GenericValueModel<float>)Intensity.ToModel(),
-            SampleBias = (GenericValueModel<float>)SampleBias.ToModel(),
-            SampleRadius = (GenericValueModel<float>)SampleRadius.ToModel(),
-            BlurCount = (GenericValueModel<int>)BlurCount.ToModel(),
-            BlurRadius = (GenericValueModel<float>)BlurRadius.ToModel(),
-            EdgeSharpness = (GenericValueModel<float>)EdgeSharpness.ToModel()
-        };
-
-        public void FromModel(IControlModel model)
-        {
-            var m = (AmbientOcclusionModel)model;
-            ID = m.ID;
-            IsEnabled.FromModel(m.IsEnabled);
-            Samples.FromModel(m.Samples);
-            ProjectionScale.FromModel(m.ProjectionScale);
-            Intensity.FromModel(m.Intensity);
-            SampleBias.FromModel(m.SampleBias);
-            SampleRadius.FromModel(m.SampleRadius);
-            BlurCount.FromModel(m.BlurCount);
-            BlurRadius.FromModel(m.BlurRadius);
-            EdgeSharpness.FromModel(m.EdgeSharpness);
-        }
     }
 }

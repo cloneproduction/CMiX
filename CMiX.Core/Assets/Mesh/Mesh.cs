@@ -9,7 +9,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core
 {
-    public partial class Mesh : ObservableObject, IControl, IHasCompositionID, IDisposable
+    public partial class Mesh : ControlBase, IHasCompositionID, IDisposable
     {
         public Mesh(GenericValue<MeshType> meshTypeSelector,
                     Vector3 scale,
@@ -51,8 +51,6 @@ namespace CMiX.Core
         [ObservableProperty]
         private bool isExpanded = true;
 
-        public Guid ID { get; set; } = Guid.NewGuid();
-
         private Guid _compositionID;
         public Guid CompositionID
         {
@@ -83,53 +81,6 @@ namespace CMiX.Core
         public GenericValue<float> DisplacementStrength { get; set; }
         public GenericValue<float> FlatNormals { get; set; }
 
-        public IControlModel ToModel() => new MeshModel
-        {
-            ID = ID,
-            MeshTypeSelector = (GenericValueModel<MeshType>)MeshTypeSelector.ToModel(),
-            Geometry = (AssetSelectorModel)Geometry.ToModel(),
-            Text3DSettings = (Text3DSettingsModel)Text3DSettings.ToModel(),
-            Scale = (Vector3Model)Scale.ToModel(),
-            Offset = (Vector3Model)Offset.ToModel(),
-            Radius = (GenericValueModel<float>)Radius.ToModel(),
-            Height = (GenericValueModel<float>)Height.ToModel(),
-            Thickness = (GenericValueModel<float>)Thickness.ToModel(),
-            Tessellation = (GenericValueModel<int>)Tessellation.ToModel(),
-            TessellationXY = (Integer2Model)TessellationXY.ToModel(),
-            GenerateBackFace = (GenericValueModel<bool>)GenerateBackFace.ToModel(),
-            Visibility = (GenericValueModel<bool>)Visibility.ToModel(),
-            ExplodeStrength = (GenericValueModel<float>)ExplodeStrength.ToModel(),
-            ExplodeTriangleTextureManager = (PrefabManagerModel)ExplodeTriangleTextureManager.ToModel(),
-            DisplacementStrength = (GenericValueModel<float>)DisplacementStrength.ToModel(),
-            DisplacementTextureManager = (PrefabManagerModel)DisplacementTextureManager.ToModel(),
-            FlatNormals = (GenericValueModel<float>)FlatNormals.ToModel()
-        };
-
-        public void FromModel(IControlModel model)
-        {
-            var m = (MeshModel)model;
-            ID = m.ID;
-            MeshTypeSelector.FromModel(m.MeshTypeSelector);
-            Geometry.FromModel(m.Geometry);
-            Text3DSettings.FromModel(m.Text3DSettings);
-            Scale.FromModel(m.Scale);
-            Offset.FromModel(m.Offset);
-            Radius.FromModel(m.Radius);
-            Height.FromModel(m.Height);
-            Thickness.FromModel(m.Thickness);
-            Tessellation.FromModel(m.Tessellation);
-            TessellationXY.FromModel(m.TessellationXY);
-            GenerateBackFace.FromModel(m.GenerateBackFace);
-            Visibility.FromModel(m.Visibility);
-
-            ExplodeStrength.FromModel(m.ExplodeStrength);
-            ExplodeTriangleTextureManager.LoadFrom(m.ExplodeTriangleTextureManager);
-
-            DisplacementStrength.FromModel(m.DisplacementStrength);
-            DisplacementTextureManager.LoadFrom(m.DisplacementTextureManager);
-
-            FlatNormals.FromModel(m.FlatNormals);
-        }
         public void Dispose()
         {
             ExplodeTriangleTextureManager.Dispose();

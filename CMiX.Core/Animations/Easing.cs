@@ -6,7 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using VL.Lib.Mathematics;
 namespace CMiX.Core.Animations
 {
-    public partial class Easing : ObservableObject, IControl
+    public partial class Easing : ControlBase
     {
         public Easing(GenericValue<bool> isEnabled, 
                       GenericValue<TweenerTransition> tweenerTransition, 
@@ -17,29 +17,11 @@ namespace CMiX.Core.Animations
             Mode = tweenerMode;
         }
 
-        public Guid ID { get; set; } = Guid.NewGuid();
         public GenericValue<bool> IsEnabled { get; set; }
         public GenericValue<TweenerTransition> Transition { get; set; }
         public GenericValue<TweenerMode> Mode { get; set; }
 
         [ObservableProperty]
         private bool isExpanded = true;
-
-        public IControlModel ToModel() => new EasingModel
-        {
-            ID = ID,
-            IsEnabled = (GenericValueModel<bool>)IsEnabled.ToModel(),
-            Transition = (GenericValueModel<TweenerTransition>)Transition.ToModel(),
-            Mode = (GenericValueModel<TweenerMode>)Mode.ToModel()
-        };
-
-        public void FromModel(IControlModel model)
-        {
-            var m = (EasingModel)model;
-            ID = m.ID;
-            IsEnabled.FromModel(m.IsEnabled);
-            Transition.FromModel(m.Transition);
-            Mode.FromModel(m.Mode);
-        }
     }
 }

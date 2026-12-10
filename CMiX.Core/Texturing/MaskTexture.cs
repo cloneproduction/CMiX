@@ -9,7 +9,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing
 {
-    public partial class MaskTexture : ObservableObject, IControl, ITexture, IHasCompositionID, IMaskable
+    public partial class MaskTexture : ControlBase, ITexture, IHasCompositionID, IMaskable
     {
         public MaskTexture(PrefabManager prefabManager,
                            Transform2D transform2D,
@@ -25,8 +25,6 @@ namespace CMiX.Core.Texturing
             MaskChannel = maskChannel;
             IsEnabled = isEnabled;
         }
-
-        public Guid ID { get; set; } = Guid.NewGuid();
 
         public PrefabManager TextureManager { get; set; }
         public Transform2D Transform2D { get; set; }
@@ -51,29 +49,5 @@ namespace CMiX.Core.Texturing
 
         [ObservableProperty]
         private bool transformIsExpanded = true;
-
-        public IControlModel ToModel() => new MaskTextureModel
-        {
-            ID = ID,
-            TextureManager = (PrefabManagerModel)TextureManager.ToModel(),
-            Transform2D = (Transform2DModel)Transform2D.ToModel(),
-            SamplerState = (SamplerStateModel)SamplerState.ToModel(),
-            IsEnabled = (GenericValueModel<bool>)IsEnabled.ToModel(),
-            MaskChannel = (GenericValueModel<MaskChannel>)MaskChannel.ToModel(),
-            Invert = (GenericValueModel<bool>)Invert.ToModel()
-        };
-
-        public void FromModel(IControlModel model)
-        {
-            var m = (MaskTextureModel)model;
-            ID = m.ID;
-            Transform2D.FromModel(m.Transform2D);
-            SamplerState.FromModel(m.SamplerState);
-            IsEnabled.FromModel(m.IsEnabled);
-            MaskChannel.FromModel(m.MaskChannel);
-            Invert.FromModel(m.Invert);
-
-            TextureManager.LoadFrom(m.TextureManager);
-        }
     }
 }

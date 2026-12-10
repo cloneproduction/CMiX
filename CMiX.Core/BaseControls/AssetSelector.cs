@@ -2,11 +2,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Assets;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.BaseControls
 {
-    public class AssetSelector : ObservableObject, IControl
+    public class AssetSelector : ControlBase
     {
         public AssetSelector(GenericValue<string> filePath,
                              AssetRepository assetRepository)
@@ -21,7 +20,6 @@ namespace CMiX.Core.BaseControls
             };
         }
 
-        public Guid ID { get; set; }
         public GenericValue<string> FilePath { get; set; }
         public AssetRepository AssetRepository { get; set; }
 
@@ -59,13 +57,7 @@ namespace CMiX.Core.BaseControls
             Asset = asset;
         }
 
-        public IControlModel ToModel() => new AssetSelectorModel
-        {
-            ID = ID,
-            FilePath = (GenericValueModel<string>)FilePath.ToModel()
-        };
-
-        public void FromModel(IControlModel model)
+        public override void FromModel(IControlModel model)
         {
             var m = (AssetSelectorModel)model;
             ID = m.ID;

@@ -7,7 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public partial class Blend : ObservableObject, IControl, IBlendable
+    public partial class Blend : ControlBase, IBlendable
     {
         public Blend(GenericValue<BlendMode> blendMode,
                      GenericValue<float> opacity)
@@ -16,26 +16,10 @@ namespace CMiX.Core.Texturing.Filters
             Opacity = opacity;
         }
 
-        public Guid ID { get; set; } = Guid.NewGuid();
         public GenericValue<BlendMode> BlendMode { get; set; }
         public GenericValue<float> Opacity { get; set; }
 
         [ObservableProperty]
         private bool isExpanded = false;
-
-        public IControlModel ToModel() => new BlendModel
-        {
-            ID = ID,
-            BlendMode = (GenericValueModel<BlendMode>)BlendMode.ToModel(),
-            Opacity = (GenericValueModel<float>)Opacity.ToModel()
-        };
-
-        public void FromModel(IControlModel model)
-        {
-            var m = (BlendModel)model;
-            ID = m.ID;
-            BlendMode.FromModel(m.BlendMode);
-            Opacity.FromModel(m.Opacity);
-        }
     }
 }

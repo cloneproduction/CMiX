@@ -5,7 +5,7 @@ using CMiX.Core.BaseControls;
 
 namespace CMiX.Core.Modulation
 {
-    public class ModulatableVector4 : IControl
+    public class ModulatableVector4 : ControlBase
     {
         public ModulatableVector4(ModulatableValue<float> x, ModulatableValue<float> y, ModulatableValue<float> z, ModulatableValue<float> w)
         {
@@ -19,7 +19,6 @@ namespace CMiX.Core.Modulation
             W = w;
         }
 
-        public Guid ID { get; set; } = Guid.NewGuid();
         public ModulatableValue<float> X { get; }
         public ModulatableValue<float> Y { get; }
         public ModulatableValue<float> Z { get; }
@@ -32,25 +31,6 @@ namespace CMiX.Core.Modulation
         {
             Label = LabelText.OfParts(name, X, Y, Z, W);
             return this;
-        }
-
-        public IControlModel ToModel() => new ModulatableVector4Model
-        {
-            ID = ID,
-            X = (ModulatableValueModel<float>)X.ToModel(),
-            Y = (ModulatableValueModel<float>)Y.ToModel(),
-            Z = (ModulatableValueModel<float>)Z.ToModel(),
-            W = (ModulatableValueModel<float>)W.ToModel()
-        };
-
-        public void FromModel(IControlModel model)
-        {
-            var m = (ModulatableVector4Model)model;
-            ID = m.ID;
-            X.FromModel(m.X);
-            Y.FromModel(m.Y);
-            Z.FromModel(m.Z);
-            W.FromModel(m.W);
         }
     }
 }
