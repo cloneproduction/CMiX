@@ -200,6 +200,26 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void GetTextureSourceIds_AFilterInputOfATextureInTwoCompositions_FollowsTheTexture()
+        {
+            var (processor, project) = Create();
+            var first = AddComposition(project, 1);
+            var second = AddComposition(project, 1);
+            var source = AddSourceTo(AddEntity(first).Texture.DiffuseTexture.TextureManager);
+            source.TextureModifierManager.AddItem(typeof(Displace));
+            var map = AddSourceTo(((Displace)source.TextureModifierManager.SelectedItem).TextureSelector);
+            var secondList = AddEntity(second).Texture.DiffuseTexture.TextureManager;
+
+            secondList.AddExistingItem(source);
+            Assert.Contains(map.ID, processor.GetTextureSourceIds(first.ID));
+            Assert.Contains(map.ID, processor.GetTextureSourceIds(second.ID));
+
+            secondList.RemoveItem(source);
+            Assert.Contains(map.ID, processor.GetTextureSourceIds(first.ID));
+            Assert.Empty(processor.GetTextureSourceIds(second.ID));
+        }
+
+        [Fact]
         public void GetTextureSourceIds_ATextureInAHiddenListAndAVisibleList_IsListed()
         {
             var (processor, project) = Create();
