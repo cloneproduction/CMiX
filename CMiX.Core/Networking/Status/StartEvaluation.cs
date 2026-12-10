@@ -3,7 +3,7 @@
 
 using CMiX.Core.Networking.Store;
 
-namespace CMiX.Core.Networking
+namespace CMiX.Core.Networking.Status
 {
     // The result of the start check: what the peer must do, and the stream position it keeps when in sync.
     public readonly record struct StartEvaluation(StartCheck Check, StreamPosition Position);

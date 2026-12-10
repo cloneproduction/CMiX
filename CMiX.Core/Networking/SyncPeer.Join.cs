@@ -4,6 +4,7 @@
 using System.Diagnostics;
 using CMiX.Core.Compositing;
 using CMiX.Core.Networking.Messages;
+using CMiX.Core.Networking.Status;
 using CMiX.Core.Networking.Store;
 using CMiX.Core.Networking.Workers;
 using VL.Serialization.MessagePack;

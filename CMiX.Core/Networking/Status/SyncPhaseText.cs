@@ -3,7 +3,7 @@
 
 using System;
 
-namespace CMiX.Core.Networking
+namespace CMiX.Core.Networking.Status
 {
     // The text of a phase. The engine patch reads it through SyncPeer.Status.
     public static class SyncPhaseText

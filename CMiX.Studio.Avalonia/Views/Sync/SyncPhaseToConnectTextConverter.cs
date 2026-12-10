@@ -5,7 +5,7 @@ using System;
 using System.Globalization;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
-using CMiX.Core.Networking;
+using CMiX.Core.Networking.Status;
 
 namespace CMiX.Studio.Avalonia.Views
 {

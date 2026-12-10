@@ -4,6 +4,7 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CMiX.Core.Networking.Status;
 using CMiX.Core.Networking.Store;
 
 namespace CMiX.Core.Networking

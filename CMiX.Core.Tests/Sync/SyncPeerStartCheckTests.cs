@@ -4,6 +4,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
 using Xunit;
+using CMiX.Core.Networking.Status;
 using CMiX.Core.Networking.Store;
 using CMiX.Core.Tests.Support;
 using static CMiX.Core.Tests.Support.SyncWaits;
