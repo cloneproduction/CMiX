@@ -141,10 +141,8 @@ namespace CMiX.Core.Tests
         private static CheckerBoard AddSource(IServiceProvider provider, Guid compositionId)
         {
             var textureManager = provider.GetRequiredService<PrefabManager>();
-            textureManager.AddItem(typeof(CheckerBoard));
-            var source = (CheckerBoard)textureManager.SelectedItem;
-            source.CompositionID = compositionId;
-            return source;
+            textureManager.CompositionID = compositionId;
+            return AddSourceTo(textureManager);
         }
 
         [Fact]
@@ -185,6 +183,37 @@ namespace CMiX.Core.Tests
 
             source.PrefabService.Visibility.Value = false;
             Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(composition.ID));
+        }
+
+        [Fact]
+        public void GetTextureSourceIds_ATextureInTwoCompositions_IsListedInBoth()
+        {
+            var (processor, project) = Create();
+            var first = AddComposition(project, 1);
+            var second = AddComposition(project, 1);
+            var source = AddSourceTo(AddEntity(first).Texture.DiffuseTexture.TextureManager);
+
+            AddEntity(second).Texture.DiffuseTexture.TextureManager.AddExistingItem(source);
+
+            Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(first.ID));
+            Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(second.ID));
+        }
+
+        [Fact]
+        public void GetTextureSourceIds_ATextureInAHiddenListAndAVisibleList_IsListed()
+        {
+            var (processor, project) = Create();
+            var composition = AddComposition(project, 1);
+            var hidden = AddEntity(composition).Texture.DiffuseTexture.TextureManager;
+            var shown = AddEntity(composition).Texture.DiffuseTexture.TextureManager;
+            var source = AddSourceTo(hidden);
+            shown.AddExistingItem(source);
+
+            hidden.Hidden.Value = true;
+            Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(composition.ID));
+
+            shown.Hidden.Value = true;
+            Assert.Empty(processor.GetTextureSourceIds(composition.ID));
         }
 
         [Fact]

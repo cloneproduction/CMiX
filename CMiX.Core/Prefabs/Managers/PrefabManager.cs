@@ -97,27 +97,26 @@ namespace CMiX.Core.Prefabs.Managers
             UpdateHiddenId();
         }
 
-        private Guid _compositionID;
-
         // The id of the composition that owns this manager. The manager gives this id to every item.
         public Guid CompositionID
         {
-            get => _compositionID;
+            get => Collection.CompositionID;
             set
             {
-                _compositionID = value;
+                Collection.CompositionID = value;
                 foreach (var item in Collection.ManagerData.Items)
                     if (item is IHasCompositionID owned)
                         owned.CompositionID = value;
             }
         }
 
+        // A list with no composition takes no composition from an item.
         private void OnItemsChanged(object sender, NotifyCollectionChangedEventArgs e)
         {
-            if (e.NewItems == null) return;
+            if (e.NewItems == null || CompositionID == Guid.Empty) return;
             foreach (var item in e.NewItems)
                 if (item is IHasCompositionID owned)
-                    owned.CompositionID = _compositionID;
+                    owned.CompositionID = CompositionID;
         }
 
         public ICommand AddItemCommand { get; }

@@ -53,17 +53,13 @@ namespace CMiX.Core.Processors
         // The visible texture sources of one composition, in the order of the repository.
         public IReadOnlyList<Guid> GetTextureSourceIds(Guid compositionId) =>
             repository.Textures
-                .OfType<IHasCompositionID>()
-                .Where(source => source.CompositionID == compositionId && !visibility.IsHidden(((IControl)source).ID) && !IsInHiddenList((IControl)source))
-                .Select(source => ((IControl)source).ID)
+                .Where(source => !visibility.IsHidden(source.ID) && IsShownIn(source, compositionId))
+                .Select(source => source.ID)
                 .ToArray();
 
-        // True when every list that holds the control is hidden. A control in no list is not in a hidden list.
-        private bool IsInHiddenList(IControl control)
-        {
-            var lists = repository.GetCollectionManagers(control);
-            return lists.Count > 0 && lists.All(list => list.Hidden?.Value == true);
-        }
+        // True when a visible list of the composition holds the texture.
+        private bool IsShownIn(IControl texture, Guid compositionId) =>
+            repository.GetCollectionManagers(texture).Any(list => list.CompositionID == compositionId && list.Hidden?.Value != true);
 
         private sealed class LayerItems
         {

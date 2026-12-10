@@ -104,6 +104,18 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void OnItemsChanged_OfAListWithNoComposition_KeepsTheCompositionIDOfTheItem()
+        {
+            var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
+            var id = Guid.NewGuid();
+            var item = new RecordingCompositionIDControl { CompositionID = id };
+
+            manager.Collection.InsertItem(item, manager.ManagerData.Items.Count);
+
+            Assert.Equal(id, item.CompositionID);
+        }
+
+        [Fact]
         public void CompositionID_OfAManagerWithALayer_ReachesTheLayerAndItsModifiers()
         {
             var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
