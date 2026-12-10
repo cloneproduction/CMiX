@@ -3,7 +3,6 @@
 
 using CMiX.Core.Compositing;
 using CMiX.Core.Modifiers;
-using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Modulation.Modifiers
 {
@@ -13,9 +12,8 @@ namespace CMiX.Core.Modulation.Modifiers
     public class AlphaModifier : Modifier
     {
         public AlphaModifier(ModulatorHost modulators,
-                             ControlRepository controlRepository,
                              ModulatableValue<float> bindableValue)
-            : base(modulators, controlRepository, Array.Empty<IModulatorBindable>())
+            : base(modulators, Array.Empty<IModulatorBindable>())
         {
             Bindables = new List<ModulatableValue<float>> { bindableValue };
             Value.Labeled(nameof(Value));

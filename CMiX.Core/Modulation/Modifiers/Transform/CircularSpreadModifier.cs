@@ -3,7 +3,6 @@
 
 using CMiX.Core.Compositing;
 using CMiX.Core.Modifiers;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Transformation.Modifiers;
 
@@ -14,13 +13,12 @@ namespace CMiX.Core.Modulation.Modifiers
     public class CircularSpreadModifier : Modifier, ISpreadableModifier
     {
         public CircularSpreadModifier(ModulatorHost modulators,
-                                      ControlRepository controlRepository,
                                       ModifierModeSelector modifierModeSelector,
                                       ModulatableValue<float> widthX,
                                       ModulatableValue<float> widthY,
                                       ModulatableValue<float> phase,
                                       ModulatableValue<float> factor)
-            : base(modulators, controlRepository, modifierModeSelector.Bindables)
+            : base(modulators, modifierModeSelector.Bindables)
         {
             ModifierModeSelector = modifierModeSelector;
             Bindables = new List<ModulatableValue<float>> { widthX, widthY, phase, factor };

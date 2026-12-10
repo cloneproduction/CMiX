@@ -5,7 +5,6 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Colors;
 using CMiX.Core.Compositing;
 using CMiX.Core.Modifiers;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Transformation.Modifiers;
 
@@ -16,14 +15,13 @@ namespace CMiX.Core.Modulation.Modifiers
     public class ColorModifier : Modifier, ISpreadableModifier
     {
         public ColorModifier(ModulatorHost modulators,
-                           ControlRepository controlRepository,
                            ModifierModeSelector modifierModeSelector,
                            GenericValue<ColorMode> colorMode,
                            ModulatableValue<float> hue,
                            ModulatableValue<float> saturation,
                            ModulatableValue<float> value,
                            ModulatableValue<float> alpha)
-            : base(modulators, controlRepository, modifierModeSelector.Bindables)
+            : base(modulators, modifierModeSelector.Bindables)
         {
             ModifierModeSelector = modifierModeSelector;
             ColorMode = colorMode;

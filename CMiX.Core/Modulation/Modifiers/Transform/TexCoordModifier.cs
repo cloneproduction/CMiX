@@ -3,7 +3,6 @@
 
 using CMiX.Core.Compositing;
 using CMiX.Core.Modifiers;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation.Modifiers;
 
 namespace CMiX.Core.Modulation.Modifiers
@@ -12,7 +11,6 @@ namespace CMiX.Core.Modulation.Modifiers
     public class TexCoordModifier : Modifier, ISpreadableModifier
     {
         public TexCoordModifier(ModulatorHost modulators,
-                                ControlRepository controlRepository,
                                 ModifierModeSelector modifierModeSelector,
                                 ModulatableValue<float> locationX, 
                                 ModulatableValue<float> locationY,
@@ -20,7 +18,7 @@ namespace CMiX.Core.Modulation.Modifiers
                                 ModulatableValue<float> scaleY,
                                 ModulatableValue<float> rotation,
                                 ModulatableValue<float> uniform)
-            : base(modulators, controlRepository, modifierModeSelector.Bindables)
+            : base(modulators, modifierModeSelector.Bindables)
         {
             ModifierModeSelector = modifierModeSelector;
             Transform = new TexCoordTransform(locationX, locationY, scaleX, scaleY, rotation, uniform);

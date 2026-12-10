@@ -3,7 +3,6 @@
 
 using CMiX.Core.Compositing;
 using CMiX.Core.Modifiers;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering.Lights;
 
 namespace CMiX.Core.Modulation.Modifiers
@@ -13,9 +12,8 @@ namespace CMiX.Core.Modulation.Modifiers
     public class VisibilityModifier : Modifier
     {
         public VisibilityModifier(ModulatorHost modulators,
-                                  ControlRepository controlRepository,
                                   ModulatableValue<bool> visible)
-            : base(modulators, controlRepository, new IModulatorBindable[] { visible })
+            : base(modulators, new IModulatorBindable[] { visible })
         {
             Visible = visible;
             Visible.Labeled(nameof(Visible));

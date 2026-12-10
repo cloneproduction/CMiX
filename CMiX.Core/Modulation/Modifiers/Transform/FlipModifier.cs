@@ -4,7 +4,6 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
 using CMiX.Core.Modifiers;
-using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Modulation.Modifiers
 {
@@ -12,9 +11,8 @@ namespace CMiX.Core.Modulation.Modifiers
     public class FlipModifier : Modifier
     {
         public FlipModifier(ModulatorHost modulators,
-                            ControlRepository controlRepository,
                             DirectionXYZ directionXYZ)
-            : base(modulators, controlRepository, Array.Empty<IModulatorBindable>())
+            : base(modulators, Array.Empty<IModulatorBindable>())
         {
             DirectionXYZ = directionXYZ;
         }

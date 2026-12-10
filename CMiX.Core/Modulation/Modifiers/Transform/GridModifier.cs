@@ -3,7 +3,6 @@
 
 using CMiX.Core.Compositing;
 using CMiX.Core.Modifiers;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering.Lights;
 
 namespace CMiX.Core.Modulation.Modifiers
@@ -13,11 +12,10 @@ namespace CMiX.Core.Modulation.Modifiers
     public class GridModifier : Modifier
     {
         public GridModifier(ModulatorHost modulators,
-                            ControlRepository controlRepository,
                             ModulatableValue<int> countX, ModulatableValue<int> countY, ModulatableValue<int> countZ,
                             ModulatableValue<float> widthX, ModulatableValue<float> widthY, ModulatableValue<float> widthZ,
                             ModulatableValue<float> phaseX, ModulatableValue<float> phaseY, ModulatableValue<float> phaseZ)
-            : base(modulators, controlRepository, new IModulatorBindable[] { countX, countY, countZ })
+            : base(modulators, new IModulatorBindable[] { countX, countY, countZ })
         {
             Count = new ModulatableInteger3(countX, countY, countZ).Labeled(nameof(Count));
             Width = new ModulatableVector3(widthX, widthY, widthZ).Labeled(nameof(Width));

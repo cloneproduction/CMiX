@@ -4,7 +4,6 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
 using CMiX.Core.Modifiers;
-using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Modulation.Modifiers
 {
@@ -13,10 +12,9 @@ namespace CMiX.Core.Modulation.Modifiers
     public class RenderSequenceEntityModifier : Modifier
     {
         public RenderSequenceEntityModifier(ModulatorHost modulators,
-                                            ControlRepository controlRepository,
                                             GenericValue<EntityType> entityType,
                                             ModulatableValue<float> control)
-            : base(modulators, controlRepository, Array.Empty<IModulatorBindable>())
+            : base(modulators, Array.Empty<IModulatorBindable>())
         {
             EntityType = entityType;
             Bindables = new List<ModulatableValue<float>> { control };

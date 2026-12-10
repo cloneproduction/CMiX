@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Modifiers;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering.Cameras;
 
 namespace CMiX.Core.Modulation.Modifiers
@@ -11,10 +10,9 @@ namespace CMiX.Core.Modulation.Modifiers
     public class ZoomModifier : Modifier
     {
         public ZoomModifier(ModulatorHost modulators,
-                            ControlRepository controlRepository,
                             ModulatableValue<float> bindableDistance,
                             ModulatableValue<float> bindableFOV)
-            : base(modulators, controlRepository, Array.Empty<IModulatorBindable>())
+            : base(modulators, Array.Empty<IModulatorBindable>())
         {
             Bindables = new List<ModulatableValue<float>> { bindableDistance, bindableFOV };
             Distance.Labeled(nameof(Distance));

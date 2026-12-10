@@ -5,7 +5,6 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
 using CMiX.Core.Modifiers;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation.Modifiers;
 
 namespace CMiX.Core.Transformation
@@ -14,7 +13,6 @@ namespace CMiX.Core.Transformation
     public class TransformSRTModifier : Modifier, ISpreadableModifier
     {
         public TransformSRTModifier(ModulatorHost modulators,
-                            ControlRepository controlRepository,
                             ModifierModeSelector modifierModeSelector,
                             ModulatableValue<float> translateX,
                             ModulatableValue<float> translateY,
@@ -28,7 +26,7 @@ namespace CMiX.Core.Transformation
                             ModulatableValue<float> rotationZ,
                             DirectionXYZ directionXYZ,
                             GenericValue<ModifierMode> mode)
-            : base(modulators, controlRepository, modifierModeSelector.Bindables)
+            : base(modulators, modifierModeSelector.Bindables)
         {
             ModifierModeSelector = modifierModeSelector;
             DirectionXYZ = directionXYZ;

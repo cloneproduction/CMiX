@@ -3,7 +3,6 @@
 
 using CMiX.Core.Compositing;
 using CMiX.Core.Modifiers;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation.Modifiers;
 
 namespace CMiX.Core.Modulation.Modifiers
@@ -12,12 +11,11 @@ namespace CMiX.Core.Modulation.Modifiers
     public class RandomModifier : Modifier, ISpreadableModifier
     {
         public RandomModifier(ModulatorHost modulators,
-                              ControlRepository controlRepository,
                               ModifierModeSelector modifierModeSelector,
                               ModulatableValue<float> seed,
                               ModulatableValue<float> center,
                               ModulatableValue<float> width)
-            : base(modulators, controlRepository, modifierModeSelector.Bindables)
+            : base(modulators, modifierModeSelector.Bindables)
         {
             ModifierModeSelector = modifierModeSelector;
             Bindables = new List<ModulatableValue<float>> { seed, center, width };

@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Modifiers;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering.Cameras;
 
 namespace CMiX.Core.Modulation.Modifiers
@@ -11,11 +10,10 @@ namespace CMiX.Core.Modulation.Modifiers
     public class TargetModifier : Modifier
     {
         public TargetModifier(ModulatorHost modulators,
-                              ControlRepository controlRepository,
                               ModulatableValue<float> bindableX,
                               ModulatableValue<float> bindableY,
                               ModulatableValue<float> bindableZ)
-            : base(modulators, controlRepository, Array.Empty<IModulatorBindable>())
+            : base(modulators, Array.Empty<IModulatorBindable>())
         {
             Bindables = new List<ModulatableValue<float>> { bindableX, bindableY, bindableZ };
             X.Labeled(nameof(X));

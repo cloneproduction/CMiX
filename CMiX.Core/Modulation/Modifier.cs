@@ -11,10 +11,9 @@ namespace CMiX.Core.Modulation
 {
     public abstract partial class Modifier : Item, IModifier, IModulatable, IDisposable
     {
-        protected Modifier(ModulatorHost modulators, ControlRepository controlRepository, IEnumerable<IModulatorBindable> nestedBindables)
+        protected Modifier(ModulatorHost modulators, IEnumerable<IModulatorBindable> nestedBindables)
         {
             Modulators = modulators;
-            ControlRepository = controlRepository;
             Modulators.Add(nestedBindables);
         }
 
@@ -22,7 +21,6 @@ namespace CMiX.Core.Modulation
 
         public ModulatorHost Modulators { get; }
         public PrefabManager ModulatorManager => Modulators.Manager;
-        public ControlRepository ControlRepository { get; set; }
 
         [ObservableProperty]
         private bool isExpanded = true;

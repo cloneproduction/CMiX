@@ -3,7 +3,6 @@
 
 using CMiX.Core.Compositing;
 using CMiX.Core.Modifiers;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Transformation.Modifiers;
 
 namespace CMiX.Core.Modulation.Modifiers
@@ -12,11 +11,10 @@ namespace CMiX.Core.Modulation.Modifiers
     public class LinearModifier : Modifier, ISpreadableModifier
     {
         public LinearModifier(ModulatorHost modulators,
-                                 ControlRepository controlRepository,
                                  ModifierModeSelector modifierModeSelector,
                                  ModulatableValue<float> width,
                                  ModulatableValue<float> phase)
-            : base(modulators, controlRepository, modifierModeSelector.Bindables)
+            : base(modulators, modifierModeSelector.Bindables)
         {
             ModifierModeSelector = modifierModeSelector;
             Bindables = new List<ModulatableValue<float>> { width, phase };

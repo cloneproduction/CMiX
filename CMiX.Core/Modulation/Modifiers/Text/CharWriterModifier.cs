@@ -3,15 +3,14 @@
 
 using CMiX.Core.Compositing;
 using CMiX.Core.Modifiers;
-using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Modulation.Modifiers
 {
     [ModifierPanel(typeof(TextEntity))]
     public class CharWriterModifier : Modifier
     {
-        public CharWriterModifier(ModulatorHost modulators, ControlRepository controlRepository)
-            : base(modulators, controlRepository, Array.Empty<IModulatorBindable>())
+        public CharWriterModifier(ModulatorHost modulators)
+            : base(modulators, Array.Empty<IModulatorBindable>())
         {
         }
     }

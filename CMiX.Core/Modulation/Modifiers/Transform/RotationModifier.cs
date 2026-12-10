@@ -3,7 +3,6 @@
 
 using CMiX.Core.Compositing;
 using CMiX.Core.Modifiers;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Transformation.Modifiers;
 
@@ -14,12 +13,11 @@ namespace CMiX.Core.Modulation.Modifiers
     public class RotationModifier : Modifier, ISpreadableModifier
     {
         public RotationModifier(ModulatorHost modulators,
-                                ControlRepository controlRepository,
                                 ModifierModeSelector modifierModeSelector,
                                 ModulatableValue<float> bindableX,
                                 ModulatableValue<float> bindableY,
                                 ModulatableValue<float> bindableZ)
-            : base(modulators, controlRepository, modifierModeSelector.Bindables)
+            : base(modulators, modifierModeSelector.Bindables)
         {
             ModifierModeSelector = modifierModeSelector;
             Bindables = new List<ModulatableValue<float>> { bindableX, bindableY, bindableZ };
