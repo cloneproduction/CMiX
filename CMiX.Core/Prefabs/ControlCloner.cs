@@ -18,26 +18,28 @@ namespace CMiX.Core.Prefabs
             (T)CloneWithNewGuids((IControlModel)model);
 
         // The copy keeps the runtime type of the model, so a layer model gives a layer model.
-        public static IControlModel CloneWithNewGuids(IControlModel model)
-        {
-            var type = model.GetType();
-            var json = ReplaceOwnGuids(JsonSerializer.Serialize(model, type, ProjectSerializer.Options));
+        public static IControlModel CloneWithNewGuids(IControlModel model) => CloneSharing(model, Array.Empty<Guid>());
 
-            return (IControlModel)JsonSerializer.Deserialize(json, type, ProjectSerializer.Options)
-                ?? throw new InvalidOperationException($"Failed to clone {type.Name}: deserialization returned null.");
-        }
+        // Makes a copy with new ids. The kept ids stay, so the copy shares these controls with the original.
+        public static IControlModel CloneSharing(IControlModel model, IEnumerable<Guid> kept) =>
+            ModelOf(JsonWithNewGuids(model, kept), model.GetType());
 
         // Makes a copy with new ids, then gives each id the id at the same place in the live model.
         // The items of a list keep their new ids, so a value that points to an item points to the new item.
         public static IControlModel CloneWithIdsOf(IControlModel model, IControlModel live)
         {
-            var type = model.GetType();
-            var clone = JsonNode.Parse(ReplaceOwnGuids(JsonSerializer.Serialize(model, type, ProjectSerializer.Options)))!;
+            var clone = JsonNode.Parse(JsonWithNewGuids(model, Array.Empty<Guid>()))!;
             TakeIds(clone, JsonSerializer.SerializeToNode(live, live.GetType(), ProjectSerializer.Options));
 
-            return (IControlModel)JsonSerializer.Deserialize(clone.ToJsonString(), type, ProjectSerializer.Options)
-                ?? throw new InvalidOperationException($"Failed to clone {type.Name}: deserialization returned null.");
+            return ModelOf(clone.ToJsonString(), model.GetType());
         }
+
+        private static string JsonWithNewGuids(IControlModel model, IEnumerable<Guid> kept) =>
+            ReplaceOwnGuids(JsonSerializer.Serialize(model, model.GetType(), ProjectSerializer.Options), kept.ToHashSet());
+
+        private static IControlModel ModelOf(string json, Type type) =>
+            (IControlModel)JsonSerializer.Deserialize(json, type, ProjectSerializer.Options)
+                ?? throw new InvalidOperationException($"Failed to clone {type.Name}: deserialization returned null.");
 
         private static void TakeIds(JsonNode clone, JsonNode live)
         {
@@ -65,37 +67,50 @@ namespace CMiX.Core.Prefabs
         }
 
         // The ids of the controls inside the model are the values of the properties named ID.
-        private static HashSet<string> OwnGuids(JsonNode node)
+        private static HashSet<string> OwnGuids(JsonNode node, HashSet<Guid> kept)
         {
             var own = new HashSet<string>();
-            CollectOwnGuids(node, own);
+            CollectOwnGuids(node, kept, own);
             return own;
         }
 
-        private static void CollectOwnGuids(JsonNode node, HashSet<string> own)
+        private static void CollectOwnGuids(JsonNode node, HashSet<Guid> kept, HashSet<string> own)
         {
             switch (node)
             {
                 case JsonObject obj:
+                    // A kept control is not part of the copy: its id and the ids inside it stay.
+                    if (IsKept(obj, kept))
+                        return;
+
                     foreach (var pair in obj)
                     {
-                        if (pair.Key == "ID" && pair.Value is JsonValue value && value.TryGetValue<string>(out var id) && Guid.TryParse(id, out _))
-                            own.Add(id.ToLowerInvariant());
+                        if (pair.Key == nameof(IControlModel.ID) && TryReadGuid(pair.Value, out var id))
+                            own.Add(id.ToString());
                         else if (pair.Value != null)
-                            CollectOwnGuids(pair.Value, own);
+                            CollectOwnGuids(pair.Value, kept, own);
                     }
                     break;
                 case JsonArray array:
                     foreach (var item in array)
                         if (item != null)
-                            CollectOwnGuids(item, own);
+                            CollectOwnGuids(item, kept, own);
                     break;
             }
         }
 
-        private static string ReplaceOwnGuids(string json)
+        private static bool IsKept(JsonObject obj, HashSet<Guid> kept) =>
+            TryReadGuid(obj[nameof(IControlModel.ID)], out var id) && kept.Contains(id);
+
+        private static bool TryReadGuid(JsonNode node, out Guid id)
         {
-            var own = OwnGuids(JsonNode.Parse(json)!);
+            id = Guid.Empty;
+            return node is JsonValue value && value.TryGetValue<string>(out var text) && Guid.TryParse(text, out id);
+        }
+
+        private static string ReplaceOwnGuids(string json, HashSet<Guid> kept)
+        {
+            var own = OwnGuids(JsonNode.Parse(json)!, kept);
             var guidMap = new Dictionary<string, string>();
             return Regex.Replace(json, GuidPattern, match =>
             {

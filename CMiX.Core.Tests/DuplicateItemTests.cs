@@ -5,13 +5,16 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using CMiX.Core.Compositing;
 using CMiX.Core.Modulation.Modifiers;
+using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Processors;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;
+using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,7 +23,7 @@ using CMiX.Core.Tests.Support;
 
 namespace CMiX.Core.Tests
 {
-    // Duplicate puts a deep copy with new ids and a new name right after the source, as one undo step.
+    // Duplicate puts a deep copy with new ids and a new name right after the source, as one undo step. The copy shares the textures.
     public class DuplicateItemTests
     {
         private static readonly Type[] LayerContentKinds =
@@ -77,6 +80,45 @@ namespace CMiX.Core.Tests
             provider.GetRequiredService<UndoManager>().Clear();
             return (provider, layer, entity);
         }
+
+        private static IControl AddTo(PrefabManager manager, Type type)
+        {
+            manager.AddItem(type);
+            return manager.SelectedItem;
+        }
+
+        // Adds a filter with one texture in each of its slots.
+        private static TextureFilterBase AddFilterWithTextures(PrefabManager manager, Type kind)
+        {
+            var filter = (TextureFilterBase)AddTo(manager, kind);
+            foreach (var selector in filter.TextureSelectors)
+                selector.AddItem(typeof(CheckerBoard));
+            return filter;
+        }
+
+        private sealed record FilterScene(IServiceProvider Provider, Layer Layer, TextureFilterBase Filter);
+
+        private sealed record EntityScene(IServiceProvider Provider, PrefabManager Compositions, Composition Composition, Layer Layer, Entity Entity, IControl Texture);
+
+        private static FilterScene LayerWithADisplace()
+        {
+            var (provider, _, layers, _) = CompositionWithLayers(1);
+            return new FilterScene(provider, layers[0], AddFilterWithTextures(layers[0].TextureModifierManager, typeof(Displace)));
+        }
+
+        private static EntityScene CompositionWithATexturedEntity()
+        {
+            var (provider, composition, layers, compositions) = CompositionWithLayers(1);
+            var entity = (Entity)AddTo(layers[0].ModelEntityManager, typeof(Entity));
+            var texture = AddTo(entity.Material.DiffuseTexture.TextureManager, typeof(CheckerBoard));
+            return new EntityScene(provider, compositions, composition, layers[0], entity, texture);
+        }
+
+        private static List<IControl> TexturesOf(TextureFilterBase filter) =>
+            filter.TextureSelectors.SelectMany(selector => selector.ManagerData.Items).ToList();
+
+        private static IControl TextureOf(IControl entity) =>
+            ((Entity)entity).Material.DiffuseTexture.TextureManager.ManagerData.Items.Single();
 
         private static HashSet<string> IdsOf(IControl control)
         {
@@ -193,29 +235,25 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void DuplicateItem_OfAnEntityWithATextureAndAModifier_GivesTheCopyItsOwnOnes()
+        public void DuplicateItem_OfAnEntityWithATextureAndAModifier_SharesTheTextureAndCopiesTheModifier()
         {
             var (provider, layer, entity) = EntityWithATextureAndAModifier();
             var repository = provider.GetRequiredService<ControlRepository>();
-            var texture = entity.Material.DiffuseTexture.TextureManager.ManagerData.Items.Single();
             var modifier = entity.ModifierManager.ManagerData.Items.Single();
             var controlsBefore = repository.Controls.Count;
 
             var copy = (Entity)layer.ModelEntityManager.DuplicateItem(entity);
 
-            var copyTexture = copy.Material.DiffuseTexture.TextureManager.ManagerData.Items.Single();
             var copyModifier = copy.ModifierManager.ManagerData.Items.Single();
-            Assert.NotSame(texture, copyTexture);
+            Assert.Same(TextureOf(entity), TextureOf(copy));
             Assert.NotSame(modifier, copyModifier);
-            Assert.NotEqual(texture.ID, copyTexture.ID);
             Assert.NotEqual(modifier.ID, copyModifier.ID);
-            Assert.Same(copyTexture, repository.GetControl(copyTexture.ID));
             Assert.Same(copyModifier, repository.GetControl(copyModifier.ID));
-            Assert.Equal(controlsBefore + 3, repository.Controls.Count);
+            Assert.Equal(controlsBefore + 2, repository.Controls.Count);
         }
 
         [Fact]
-        public void DuplicateItem_OfAnEntityWithATextureAndAModifier_UndoFreesTheCopyWhenTheStepIsDropped()
+        public void DuplicateItem_OfAnEntityWithATextureAndAModifier_UndoFreesTheCopyAndKeepsTheTexture()
         {
             var (provider, layer, entity) = EntityWithATextureAndAModifier();
             var repository = provider.GetRequiredService<ControlRepository>();
@@ -223,13 +261,168 @@ namespace CMiX.Core.Tests
             var controlsBefore = repository.Controls.Count;
 
             var copy = (Entity)layer.ModelEntityManager.DuplicateItem(entity);
-            var copyTextureID = copy.Material.DiffuseTexture.TextureManager.ManagerData.Items.Single().ID;
+            var texture = TextureOf(entity);
             undo.Undo();
             undo.Clear();
 
             Assert.Equal(controlsBefore, repository.Controls.Count);
-            Assert.Null(repository.GetControl(copyTextureID));
+            Assert.Same(texture, repository.GetControl(texture.ID));
+            Assert.Same(texture, TextureOf(entity));
             Assert.Null(repository.GetControl(copy.ID));
+        }
+
+        [Theory]
+        [InlineData(typeof(Displace))]
+        [InlineData(typeof(SiftHSV))]
+        public void DuplicateItem_OfAFilterWithTextures_SharesThem(Type kind)
+        {
+            var (provider, _, layers, _) = CompositionWithLayers(1);
+            var repository = provider.GetRequiredService<ControlRepository>();
+            var filter = AddFilterWithTextures(layers[0].TextureModifierManager, kind);
+            var textures = TexturesOf(filter);
+
+            var copy = (TextureFilterBase)layers[0].TextureModifierManager.DuplicateItem(filter);
+            ((CheckerBoard)textures[0]).UseCompositionResolution.Value ^= true;
+
+            Assert.NotEqual(filter.ID, copy.ID);
+            Assert.Equal(filter.TextureSelectors.Count(), textures.Count);
+            Assert.Equal(textures, TexturesOf(copy));
+            Assert.Equal(textures, repository.Textures);
+            Assert.Equal(
+                ((CheckerBoard)textures[0]).UseCompositionResolution.Value,
+                ((CheckerBoard)TexturesOf(copy)[0]).UseCompositionResolution.Value);
+        }
+
+        [Fact]
+        public void DuplicateItem_OfAFilterWithAModulator_CopiesTheModulator()
+        {
+            var (_, layer, filter) = LayerWithADisplace();
+            var modulator = AddTo(filter.ModulatorManager, typeof(LFOModulator));
+
+            var copy = (TextureFilterBase)layer.TextureModifierManager.DuplicateItem(filter);
+
+            var copyModulator = Assert.Single(copy.ModulatorManager.ManagerData.Items);
+            Assert.NotSame(modulator, copyModulator);
+            Assert.NotEqual(modulator.ID, copyModulator.ID);
+        }
+
+        [Fact]
+        public void DuplicateItem_OfAFilterThenARemoveOfTheOriginal_KeepsTheTextureOfTheCopy()
+        {
+            var (provider, layer, filter) = LayerWithADisplace();
+            var repository = provider.GetRequiredService<ControlRepository>();
+            var texture = TexturesOf(filter).Single();
+            var copy = (TextureFilterBase)layer.TextureModifierManager.DuplicateItem(filter);
+
+            layer.TextureModifierManager.RemoveItem(filter);
+            provider.GetRequiredService<UndoManager>().Clear();
+
+            Assert.Null(repository.GetControl(filter.ID));
+            Assert.Same(texture, repository.GetControl(texture.ID));
+            Assert.Same(texture, TexturesOf(copy).Single());
+        }
+
+        [Fact]
+        public void DuplicateItem_OfAFilterWithATexture_AnotherPeerSharesItsTexture()
+        {
+            var (provider, layer, filter) = LayerWithADisplace();
+            var manager = layer.TextureModifierManager;
+            var peer = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
+            peer.ManagerData.ID = manager.ManagerData.ID;
+            peer.Receive(new MessageAddItem(manager.ManagerData.ID, filter.ToModel(), 0));
+            var sender = new RecordingMessageSender();
+            provider.GetRequiredService<ControlMessenger>().Register(sender);
+
+            manager.DuplicateItem(filter);
+            peer.Receive(sender.Sent.OfType<MessageAddItem>().Single());
+
+            var filters = peer.ManagerData.Items.Cast<TextureFilterBase>().ToList();
+            Assert.Equal(2, filters.Count);
+            Assert.Equal(TexturesOf(filter).Single().ID, TexturesOf(filters[0]).Single().ID);
+            Assert.Same(TexturesOf(filters[0]).Single(), TexturesOf(filters[1]).Single());
+        }
+
+        [Fact]
+        public void DuplicateItem_OfALayerWithATexturedEntity_SharesTheTexture()
+        {
+            var (provider, _, composition, layer, _, texture) = CompositionWithATexturedEntity();
+
+            var copy = (Layer)composition.LayerManager.DuplicateItem(layer);
+
+            Assert.Same(texture, TextureOf(copy.ModelEntityManager.ManagerData.Items.Single()));
+            Assert.Single(provider.GetRequiredService<ControlRepository>().Textures);
+        }
+
+        // The filter is in the layer and in the shared texture: only the one of the layer is copied.
+        [Fact]
+        public void DuplicateItem_OfALayerThatSharesAFilterWithItsTexture_LeavesTheFilterOfTheTexture()
+        {
+            var (_, _, composition, layer, _, texture) = CompositionWithATexturedEntity();
+            var filter = AddTo(layer.TextureModifierManager, typeof(Blur));
+            var filtersOfTexture = ((CheckerBoard)texture).TextureModifierManager;
+            filtersOfTexture.AddExistingItem(filter);
+
+            var copy = (Layer)composition.LayerManager.DuplicateItem(layer);
+
+            Assert.Same(texture, TextureOf(copy.ModelEntityManager.ManagerData.Items.Single()));
+            Assert.Same(filter, Assert.Single(filtersOfTexture.ManagerData.Items));
+            Assert.NotEqual(filter.ID, Assert.Single(copy.TextureModifierManager.ManagerData.Items).ID);
+        }
+
+        [Fact]
+        public void DuplicateItem_OfALayerThenAMoveToAnotherComposition_ListsTheTextureInBoth()
+        {
+            var (provider, compositions, composition, layer, _, texture) = CompositionWithATexturedEntity();
+            var processor = provider.GetRequiredService<RenderListProcessor>();
+            var other = (Composition)AddTo(compositions, typeof(Composition));
+            var copy = composition.LayerManager.DuplicateItem(layer);
+
+            var result = other.LayerManager.MoveItemToManager(copy, composition.LayerManager, 0);
+
+            Assert.True(result.Moved);
+            Assert.Equal(new[] { texture.ID }, processor.GetTextureSourceIds(composition.ID));
+            Assert.Equal(new[] { texture.ID }, processor.GetTextureSourceIds(other.ID));
+        }
+
+        [Fact]
+        public void DuplicateItem_OfAnEntityThroughTheRepositoryManager_KeepsTheTextureInTheComposition()
+        {
+            var (provider, _, composition, _, entity, texture) = CompositionWithATexturedEntity();
+
+            var copy = provider.GetRequiredService<PrefabManager>().DuplicateItem(entity);
+
+            Assert.Same(texture, TextureOf(copy));
+            Assert.Equal(new[] { texture.ID }, provider.GetRequiredService<RenderListProcessor>().GetTextureSourceIds(composition.ID));
+        }
+
+        [Fact]
+        public void DuplicateItem_OfACompositionWithATexture_GivesTheCopyItsOwnTexture()
+        {
+            var (provider, compositions, composition, _, _, texture) = CompositionWithATexturedEntity();
+            var processor = provider.GetRequiredService<RenderListProcessor>();
+
+            var copy = (Composition)compositions.DuplicateItem(composition);
+
+            var copyLayer = (Layer)copy.LayerManager.ManagerData.Items.Single();
+            var copyTexture = TextureOf(copyLayer.ModelEntityManager.ManagerData.Items.Single());
+            Assert.NotEqual(texture.ID, copyTexture.ID);
+            Assert.Equal(new[] { texture.ID }, processor.GetTextureSourceIds(composition.ID));
+            Assert.Equal(new[] { copyTexture.ID }, processor.GetTextureSourceIds(copy.ID));
+        }
+
+        [Fact]
+        public void DuplicateItem_OfATextureWithATexturedFilter_CopiesTheTextureAndSharesTheOneOfTheFilter()
+        {
+            var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
+            var texture = (CheckerBoard)AddTo(manager, typeof(CheckerBoard));
+            var filter = AddFilterWithTextures(texture.TextureModifierManager, typeof(Displace));
+
+            var copy = (CheckerBoard)manager.DuplicateItem(texture);
+
+            var copyFilter = (TextureFilterBase)copy.TextureModifierManager.ManagerData.Items.Single();
+            Assert.NotEqual(texture.ID, copy.ID);
+            Assert.NotEqual(filter.ID, copyFilter.ID);
+            Assert.Same(TexturesOf(filter).Single(), TexturesOf(copyFilter).Single());
         }
 
         [Fact]

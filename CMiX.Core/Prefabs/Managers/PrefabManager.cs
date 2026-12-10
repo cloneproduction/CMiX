@@ -5,6 +5,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Windows.Input;
 using CMiX.Core.BaseControls;
+using CMiX.Core.Compositing;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Presets;
 using CMiX.Core.Texturing.Filters;
@@ -163,6 +164,7 @@ namespace CMiX.Core.Prefabs.Managers
         public void AddItemFromModel(IControlModel model) => _list.AddItemFromModel(model);
 
         // Adds a deep copy right after the source, with new ids and the next free name, as one undo step.
+        // The copy shares the textures of the source (see CopyOf).
         // A source that is not in this list gives a copy at the end of the list.
         public IControl DuplicateItem(IControl source)
         {
@@ -172,7 +174,7 @@ namespace CMiX.Core.Prefabs.Managers
             var insertAt = index < 0 ? ManagerData.Items.Count : index + 1;
 
             var factory = _controlFactory;
-            var copy = factory.Create(ControlCloner.CloneWithNewGuids(source.ToModel()));
+            var copy = factory.Create(CopyOf(source));
             if (copy is IPrefab prefab)
             {
                 // The rename is part of the copy: it sends no message and leaves no undo step of its own.
@@ -184,6 +186,16 @@ namespace CMiX.Core.Prefabs.Managers
 
             Run(new AddItemUndoCommand(_list, copy, insertAt));
             return copy;
+        }
+
+        // A composition is a new scene, so it gets its own textures.
+        private IControlModel CopyOf(IControl source)
+        {
+            if (source is Composition)
+                return ControlCloner.CloneWithNewGuids(source.ToModel());
+
+            var textures = ControlRepository.Textures.Where(texture => texture != source).Select(texture => texture.ID);
+            return ControlCloner.CloneSharing(source.ToModel(), textures);
         }
 
         // The add and the action are one undo step.

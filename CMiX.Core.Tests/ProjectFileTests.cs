@@ -60,6 +60,31 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void SaveThenLoad_OfADuplicatedFilter_KeepsTheSharedTexture()
+        {
+            var project = TestServiceProviderFactory.Create().GetRequiredService<Project>();
+            project.CompositionManager.AddItem(typeof(Composition));
+            var filters = ((Composition)project.CompositionManager.SelectedItem).TextureModifierManager;
+            filters.AddItem(typeof(Displace));
+            var displace = (Displace)filters.SelectedItem;
+            displace.TextureSelector.AddItem(typeof(CheckerBoard));
+            filters.DuplicateItem(displace);
+            var path = Path.Combine(_directory, "shared-texture.cmix");
+            ProjectSerializer.Save((ProjectModel)project.ToModel(), path);
+
+            var loaded = ProjectSerializer.Load(path);
+            var provider = TestServiceProviderFactory.Create();
+            var target = provider.GetRequiredService<Project>();
+            target.CompositionManager.AddItemFromModel(loaded.CompositionManager.ManagerData.Items[0]);
+
+            var loadedFilters = ((Composition)target.CompositionManager.SelectedItem).TextureModifierManager.ManagerData.Items;
+            var texture = Assert.Single(provider.GetRequiredService<ControlRepository>().Textures);
+            Assert.Equal(displace.TextureSelector.ManagerData.Items[0].ID, texture.ID);
+            Assert.Equal(2, loadedFilters.Count);
+            Assert.All(loadedFilters, filter => Assert.Same(texture, Assert.Single(((Displace)filter).TextureSelector.ManagerData.Items)));
+        }
+
+        [Fact]
         public void SaveThenLoad_OfAMinimalProject_KeepsTheModel()
         {
             var provider = TestServiceProviderFactory.Create();
