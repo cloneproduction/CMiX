@@ -153,7 +153,7 @@ The tree also has a **cursor entry** for the keyboard (`TargetNode`). It is not 
 
 ### Construction
 
-`AddCMiXCore` registers every `IControl` class as transient and the services as singletons. `ControlFactory.Create` finds the control type from the model type by name (`BlurModel` gives `Blur`), builds it from the container, loads a default model, records the defaults for Reset, loads the real model, gives its parts their IDs (`ItemIds`), names it, and activates its values. A control that the container builds without the factory has no defaults and no name.
+`AddCMiXCore` registers every `IControl` class as transient and the services as singletons. `ControlFactory.Create` finds the control type from the model type by name (`BlurModel` gives `Blur`), builds it from the container, loads a default model, records the defaults for Reset, loads the real model, gives its parts their IDs and its lists their owner (`ItemIds`), names it, and activates its values. A control that the container builds without the factory has no defaults and no name.
 
 ## 4. Vocabulary
 

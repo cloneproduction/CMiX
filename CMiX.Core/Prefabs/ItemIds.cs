@@ -5,22 +5,28 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Prefabs
 {
-    // Gives every part of an item its ID. The ID comes from the ID of the owner and the name of the part, so each peer computes the same one.
+    // Gives every part of an item its ID, and every list in it its owner. The ID comes from the ID of the owner and the name of the part, so each peer computes the same one.
     public static class ItemIds
     {
-        public static void Assign(IControl owner)
+        public static void Assign(IControl item)
         {
-            // A list gives its hide value an ID itself, and each of its items has its own ID.
-            if (owner is PrefabManager) return;
-
-            foreach (var part in PartsOf(owner))
-                Assign(part.Control, DerivedId.Of(owner.ID, part.Name));
+            // The items of a list are no parts: each one has its own ID.
+            if (item is not PrefabManager)
+                AssignParts(item, item);
         }
 
-        private static void Assign(IControl control, Guid id)
+        private static void AssignParts(IControl control, IControl item)
         {
-            control.ID = id;
-            Assign(control);
+            foreach (var part in PartsOf(control))
+            {
+                part.Control.ID = DerivedId.Of(control.ID, part.Name);
+
+                // A list gives its hide value an ID itself.
+                if (part.Control is PrefabManager list)
+                    list.Collection.Owner = item;
+                else
+                    AssignParts(part.Control, item);
+            }
         }
 
         private static IEnumerable<ControlPart> PartsOf(IControl control)

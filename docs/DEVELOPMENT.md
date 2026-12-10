@@ -136,6 +136,7 @@ Layer 8f3c...                                saved
 
 `ItemIds` computes the IDs with `DerivedId.Of`, so the Studio and the engine have the same ones. The name is the name
 of the C# property, not the name that the user types. The project has the one fixed ID, `ManagerIDs.Project`.
+`ItemIds` also gives each list its owner, `CollectionManager.Owner`: the item that the list is a part of.
 
 `ModelMapper` saves and loads a control. It copies each property that the control and its model share by name. To add
 a value, add one property to the control and one to the model:

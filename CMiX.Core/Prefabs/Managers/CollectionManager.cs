@@ -22,6 +22,9 @@ namespace CMiX.Core.Prefabs.Managers
         // The id of the composition that owns this list. It is empty when the list is in no composition.
         public Guid CompositionID { get; set; }
 
+        // The item that this list is a part of (see ItemIds). It is null for a list of no item.
+        public IControl Owner { get; set; }
+
         public ControlRepository ControlRepository { get; }
         private readonly ControlFactory _controlFactory;
 
