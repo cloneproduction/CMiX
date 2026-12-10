@@ -98,6 +98,10 @@ namespace CMiX.Core.Prefabs
             return _collectionManagers[control.ID].Count > 0;
         }
 
+        // The live lists that hold the control. Read them at once: use GetCollectionManagers to keep them.
+        internal IReadOnlyCollection<CollectionManager> ListsOf(IControl control) =>
+            _collectionManagers.TryGetValue(control.ID, out var collectionManagers) ? collectionManagers : Array.Empty<CollectionManager>();
+
         public IReadOnlyList<CollectionManager> GetCollectionManagers(IControl control) =>
             control != null && _collectionManagers.TryGetValue(control.ID, out var collectionManagers)
                 ? collectionManagers.ToList()

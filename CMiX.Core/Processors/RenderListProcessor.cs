@@ -5,12 +5,11 @@ using System.Runtime.CompilerServices;
 using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 
 namespace CMiX.Core.Processors
 {
-    // Gives the lists that the render stage draws. A list is built again only after the list or a visibility changed.
+    // Gives the lists that the render stage draws. A list of items is built again only after the list or a visibility changed.
     public class RenderListProcessor
     {
         private readonly Project project;
@@ -18,6 +17,10 @@ namespace CMiX.Core.Processors
         private readonly ControlRepository repository;
         private readonly VisibilityProcessor visibility;
         private readonly ConditionalWeakTable<Layer, LayerItems> layerItems = new();
+
+        // The engine asks for the textures each frame, so one set serves every call.
+        private readonly HashSet<CollectionManager> filterInputs = new();
+        private readonly HashSet<ITextureSource> shownTextures = new();
 
         public RenderListProcessor(Project project, VisibleItemsProcessor items, ControlRepository repository, VisibilityProcessor visibility)
         {
@@ -55,42 +58,56 @@ namespace CMiX.Core.Processors
         // The visible texture sources of one composition, in the order of the repository.
         public IReadOnlyList<Guid> GetTextureSourceIds(Guid compositionId)
         {
-            var shown = GetShownTextures(compositionId);
-            return repository.Textures
-                .Where(source => shown.Contains(source) && !visibility.IsHidden(source.ID))
-                .Select(source => source.ID)
-                .ToArray();
+            FindFilterInputs();
+            FindShownTextures(compositionId);
+
+            var ids = new List<Guid>(shownTextures.Count);
+            foreach (var texture in repository.Textures)
+                if (shownTextures.Contains(texture) && !visibility.IsHidden(texture.ID))
+                    ids.Add(texture.ID);
+
+            return ids;
+        }
+
+        // The lists of the textures that the filters of a texture read. The texture can be in many compositions, so the composition of these lists is not known.
+        private void FindFilterInputs()
+        {
+            filterInputs.Clear();
+            foreach (var texture in repository.Textures)
+                foreach (var filter in TextureSourceFilters.Of(texture))
+                    foreach (var input in filter.TextureSelectors)
+                        filterInputs.Add(input.Collection);
         }
 
         // The textures in a visible list of the composition, and the textures that their filters read.
-        private HashSet<ITextureSource> GetShownTextures(Guid compositionId)
+        private void FindShownTextures(Guid compositionId)
         {
-            var filterInputs = repository.Textures.SelectMany(GetFilterInputs).Select(input => input.Collection).ToHashSet();
-            var shown = new HashSet<ITextureSource>();
+            shownTextures.Clear();
             foreach (var texture in repository.Textures)
-                if (repository.GetCollectionManagers(texture).Any(list => IsShownIn(list, compositionId) && !filterInputs.Contains(list)))
-                    AddWithFilterInputs(texture, shown);
-
-            return shown;
+                if (IsInAListOf(texture, compositionId))
+                    AddWithFilterInputs(texture);
         }
 
-        private static bool IsShownIn(CollectionManager list, Guid compositionId) =>
-            list.CompositionID == compositionId && list.Hidden?.Value != true;
-
-        private static void AddWithFilterInputs(ITextureSource texture, HashSet<ITextureSource> shown)
+        private bool IsInAListOf(ITextureSource texture, Guid compositionId)
         {
-            if (!shown.Add(texture))
+            foreach (var list in repository.ListsOf(texture))
+                if (list.CompositionID == compositionId && list.Hidden?.Value != true && !filterInputs.Contains(list))
+                    return true;
+
+            return false;
+        }
+
+        private void AddWithFilterInputs(ITextureSource texture)
+        {
+            if (!shownTextures.Add(texture))
                 return;
 
-            foreach (var input in GetFilterInputs(texture).Where(input => !input.Hidden.Value))
-                foreach (var read in input.ManagerData.Items.OfType<ITextureSource>())
-                    AddWithFilterInputs(read, shown);
+            foreach (var filter in TextureSourceFilters.Of(texture))
+                foreach (var input in filter.TextureSelectors)
+                    if (!input.Hidden.Value)
+                        foreach (var read in input.ManagerData.Items.OfType<ITextureSource>())
+                            AddWithFilterInputs(read);
         }
-
-        // The texture can be in many compositions, so the composition of these lists is not known.
-        private static IEnumerable<PrefabManager> GetFilterInputs(ITextureSource texture) =>
-            texture.TextureModifierManager?.ManagerData.Items.OfType<TextureFilterBase>().SelectMany(filter => filter.TextureSelectors)
-            ?? Enumerable.Empty<PrefabManager>();
 
         private sealed class LayerItems
         {

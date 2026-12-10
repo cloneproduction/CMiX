@@ -16,11 +16,7 @@ namespace CMiX.Core.Texturing.Filters
             if (!visited.Add(texture))
                 return false;
 
-            var filters = texture.TextureModifierManager?.ManagerData.Items.OfType<TextureFilterBase>();
-            if (filters == null)
-                return false;
-
-            foreach (var candidate in filters)
+            foreach (var candidate in TextureSourceFilters.Of(texture))
             {
                 if (ReferenceEquals(candidate, filter))
                     return true;
