@@ -250,7 +250,7 @@ namespace CMiX.UI.Controls.Pickers
                 return;
 
             if (ShowsSearch)
-                PART_Search.Focus();
+                PART_Search.FocusInput();
             else
                 Focus();
         }

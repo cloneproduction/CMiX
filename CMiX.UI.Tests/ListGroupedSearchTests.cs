@@ -812,6 +812,19 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void Close_TheCard_GivesTheFocusToTheSearchField()
+        {
+            var (window, list, _) = ShowBeside();
+            Press(list, Key.Right);
+            window.FocusManager!.ClearFocus();
+
+            list.Card.Close();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(Search(list).IsFocused);
+        }
+
+        [AvaloniaFact]
         public void Press_DownAndEnterInTheCard_PicksTheSecondEntryOfTheGroup()
         {
             var (_, list, picks) = ShowBeside();

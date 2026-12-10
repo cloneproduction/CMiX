@@ -489,8 +489,12 @@ namespace CMiX.UI.Popups.Placement
                 foreach (var child in children.ToList())
                     child.Close();
 
+                // The user types in the parent popup, such as a search field: the focus stays there.
+                var parentHasFocus = parent?.source.Content is { IsKeyboardFocusWithin: true };
                 Stop();
-                FocusOpener();
+                if (!parentHasFocus)
+                    FocusOpener();
+
                 openedBy = null;
             }
 

@@ -264,6 +264,24 @@ namespace CMiX.UI.Tests
             Assert.True(screen.Inner.IsFocused);
         }
 
+        // The card of an add panel closes while the user types in the search field of the panel.
+        [AvaloniaFact]
+        public void Close_AChildWhileAFieldOfTheParentHasTheFocus_KeepsTheFocusInTheField()
+        {
+            var screen = Show();
+            var field = new TextBox();
+            ((Panel)screen.Inner.Parent!).Children.Add(field);
+            Open(screen.Parent);
+            Open(screen.Child);
+            field.Focus();
+            Assert.True(field.IsFocused);
+
+            screen.Child.Close();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(field.IsFocused);
+        }
+
         [AvaloniaFact]
         public void WindowDeactivated_WhileThePopupIsOpen_ClosesThePopup()
         {
