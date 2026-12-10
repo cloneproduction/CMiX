@@ -59,21 +59,21 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void AddItem_OfSourcesInTheMaterial_GivesThemTheCompositionID()
+        public void AddItem_OfSourcesInTheTexture_GivesThemTheCompositionID()
         {
             var (composition, entity, _) = CompositionWithAnEntity();
 
-            entity.Material.DiffuseTexture.TextureManager.AddItem(typeof(CheckerBoard));
-            entity.Material.MaskTexture.TextureManager.AddItem(typeof(BubbleNoise));
+            entity.Texture.DiffuseTexture.TextureManager.AddItem(typeof(CheckerBoard));
+            entity.Texture.MaskTexture.TextureManager.AddItem(typeof(BubbleNoise));
 
-            Assert.Equal(composition.ID, entity.Material.CompositionID);
-            Assert.Equal(composition.ID, entity.Material.DiffuseTexture.CompositionID);
-            Assert.Equal(composition.ID, entity.Material.MaskTexture.CompositionID);
-            Assert.Equal(composition.ID, ((IHasCompositionID)entity.Material.DiffuseTexture.TextureManager.SelectedItem).CompositionID);
-            Assert.Equal(composition.ID, ((IHasCompositionID)entity.Material.MaskTexture.TextureManager.SelectedItem).CompositionID);
+            Assert.Equal(composition.ID, entity.Texture.CompositionID);
+            Assert.Equal(composition.ID, entity.Texture.DiffuseTexture.CompositionID);
+            Assert.Equal(composition.ID, entity.Texture.MaskTexture.CompositionID);
+            Assert.Equal(composition.ID, ((IHasCompositionID)entity.Texture.DiffuseTexture.TextureManager.SelectedItem).CompositionID);
+            Assert.Equal(composition.ID, ((IHasCompositionID)entity.Texture.MaskTexture.TextureManager.SelectedItem).CompositionID);
         }
 
-        // Sees only the controls that a manager registered, so the material needs the test above.
+        // Sees only the controls that a manager registered, so the texture needs the test above.
         [Fact]
         public void Controls_OfAnEntityWithSourcesAndAModifier_AllHaveTheCompositionID()
         {

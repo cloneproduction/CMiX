@@ -8,8 +8,8 @@ namespace CMiX.Studio.Avalonia.Tests.Support
     // Shared setup for the integration tests that need a project already saved to disk.
     internal static class ProjectFixtures
     {
-        // Saves a project with a composition, a layer, an entity, and a material with a texture in each slot.
-        public static void WriteProjectWithMaterialTextures(string path)
+        // Saves a project with a composition, a layer, and an entity with a texture in each slot.
+        public static void WriteProjectWithTextures(string path)
         {
             using var windows = new TestWindows();
             var (_, _, viewModel) = windows.ShowMainWindow();
@@ -20,9 +20,8 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             var layer = (Layer)composition.LayerManager.SelectedItem;
             layer.ModelEntityManager.AddItem(typeof(Entity));
             var entity = (Entity)layer.ModelEntityManager.SelectedItem;
-            var material = entity.Material;
-            material.DiffuseTexture.TextureManager.AddItem(typeof(CheckerBoard));
-            material.MaskTexture.TextureManager.AddItem(typeof(BubbleNoise));
+            entity.Texture.DiffuseTexture.TextureManager.AddItem(typeof(CheckerBoard));
+            entity.Texture.MaskTexture.TextureManager.AddItem(typeof(BubbleNoise));
             TestServiceProviderFactory.Pump();
 
             ProjectSerializer.Save((ProjectModel)viewModel.Project.ToModel(), path);
@@ -63,7 +62,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             ProjectSerializer.Save((ProjectModel)viewModel.Project.ToModel(), path);
         }
 
-        // Saves a project with a material with an image texture; the path must be an existing file.
+        // Saves a project with an entity with an image texture; the path must be an existing file.
         public static void WriteProjectWithImage(string path, string imagePath)
         {
             using var windows = new TestWindows();
@@ -75,7 +74,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             var layer = (Layer)composition.LayerManager.SelectedItem;
             layer.ModelEntityManager.AddItem(typeof(Entity));
             var entity = (Entity)layer.ModelEntityManager.SelectedItem;
-            var textureManager = entity.Material.DiffuseTexture.TextureManager;
+            var textureManager = entity.Texture.DiffuseTexture.TextureManager;
             textureManager.AddItem(typeof(Image));
             ((Image)textureManager.SelectedItem).AssetSelector.SetAssetFromPath(imagePath);
             TestServiceProviderFactory.Pump();

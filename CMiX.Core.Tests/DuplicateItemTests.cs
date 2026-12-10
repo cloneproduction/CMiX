@@ -75,7 +75,7 @@ namespace CMiX.Core.Tests
             var layer = (Layer)provider.GetRequiredService<ControlFactory>().Create(typeof(Layer));
             layer.ModelEntityManager.AddItem(typeof(Entity));
             var entity = (Entity)layer.ModelEntityManager.ManagerData.Items[0];
-            entity.Material.DiffuseTexture.TextureManager.AddItem(typeof(CheckerBoard));
+            entity.Texture.DiffuseTexture.TextureManager.AddItem(typeof(CheckerBoard));
             entity.ModifierManager.AddItem(typeof(AlphaModifier));
             provider.GetRequiredService<UndoManager>().Clear();
             return (provider, layer, entity);
@@ -110,7 +110,7 @@ namespace CMiX.Core.Tests
         {
             var (provider, composition, layers, compositions) = CompositionWithLayers(1);
             var entity = (Entity)AddTo(layers[0].ModelEntityManager, typeof(Entity));
-            var texture = AddTo(entity.Material.DiffuseTexture.TextureManager, typeof(CheckerBoard));
+            var texture = AddTo(entity.Texture.DiffuseTexture.TextureManager, typeof(CheckerBoard));
             return new EntityScene(provider, compositions, composition, layers[0], entity, texture);
         }
 
@@ -118,7 +118,7 @@ namespace CMiX.Core.Tests
             filter.TextureSelectors.SelectMany(selector => selector.ManagerData.Items).ToList();
 
         private static IControl TextureOf(IControl entity) =>
-            ((Entity)entity).Material.DiffuseTexture.TextureManager.ManagerData.Items.Single();
+            ((Entity)entity).Texture.DiffuseTexture.TextureManager.ManagerData.Items.Single();
 
         private static HashSet<string> IdsOf(IControl control)
         {

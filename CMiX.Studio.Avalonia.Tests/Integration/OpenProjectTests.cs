@@ -43,7 +43,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         {
             using var temp = TempFolder.Create("openproject");
             var path = temp.PathOf("project.cmix");
-            ProjectFixtures.WriteProjectWithMaterialTextures(path);
+            ProjectFixtures.WriteProjectWithTextures(path);
 
             var (_, _, viewModel) = windows.ShowMainWindow();
             var repository = viewModel.ControlRepository;
@@ -76,7 +76,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             using var temp = TempFolder.Create("openproject");
             var path = temp.PathOf("project.cmix");
             var corruptPath = temp.PathOf("corrupt.cmix");
-            ProjectFixtures.WriteProjectWithMaterialTextures(path);
+            ProjectFixtures.WriteProjectWithTextures(path);
             File.WriteAllText(corruptPath, "{ this is not a project");
 
             var (provider, _, viewModel) = windows.ShowMainWindow();
@@ -111,7 +111,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         {
             using var temp = TempFolder.Create("openproject");
             var path = temp.PathOf("project.cmix");
-            ProjectFixtures.WriteProjectWithMaterialTextures(path);
+            ProjectFixtures.WriteProjectWithTextures(path);
 
             var fromAnUntouchedSession = await CountUndoStepsLeftByAnOpen(path, withEditsBeforeTheOpen: false);
             var fromAnEditedSession = await CountUndoStepsLeftByAnOpen(path, withEditsBeforeTheOpen: true);
@@ -160,7 +160,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         {
             using var temp = TempFolder.Create("openproject");
             var path = temp.PathOf("project.cmix");
-            ProjectFixtures.WriteProjectWithMaterialTextures(path);
+            ProjectFixtures.WriteProjectWithTextures(path);
 
             var (provider, _, viewModel) = windows.ShowMainWindow();
             var undoManager = provider.GetRequiredService<UndoManager>();
@@ -179,7 +179,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         {
             using var temp = TempFolder.Create("openproject");
             var path = temp.PathOf("project.cmix");
-            ProjectFixtures.WriteProjectWithMaterialTextures(path);
+            ProjectFixtures.WriteProjectWithTextures(path);
 
             var (provider, _, viewModel) = windows.ShowMainWindow();
             var undoManager = provider.GetRequiredService<UndoManager>();
@@ -214,7 +214,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         {
             using var temp = TempFolder.Create("openproject");
             var path = temp.PathOf("project.cmix");
-            ProjectFixtures.WriteProjectWithMaterialTextures(path);
+            ProjectFixtures.WriteProjectWithTextures(path);
 
             var (_, _, viewModel) = windows.ShowMainWindow();
 
@@ -366,7 +366,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             var composition = (Composition)Assert.Single(project.CompositionManager.ManagerData.Items);
             var layer = (Layer)Assert.Single(composition.LayerManager.ManagerData.Items);
             var entity = (Entity)Assert.Single(layer.ModelEntityManager.ManagerData.Items);
-            var image = (Image)Assert.Single(entity.Material.DiffuseTexture.TextureManager.ManagerData.Items);
+            var image = (Image)Assert.Single(entity.Texture.DiffuseTexture.TextureManager.ManagerData.Items);
             Assert.Equal(Path.Combine(rootB, "VJ", "textures", "foo.png"), image.AssetSelector.FilePath.Value);
             Assert.Equal(AssetKind.Image, Assert.IsType<FileAsset>(image.AssetSelector.Asset).Kind);
         }
@@ -460,7 +460,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             var peer = provider.GetRequiredService<SyncPeer>();
             try
             {
-                ProjectFixtures.WriteProjectWithMaterialTextures(path);
+                ProjectFixtures.WriteProjectWithTextures(path);
 
                 // Port 1 has no server. The peer has a store, and the dispatcher then fails the push.
                 peer.IsWriter = true;

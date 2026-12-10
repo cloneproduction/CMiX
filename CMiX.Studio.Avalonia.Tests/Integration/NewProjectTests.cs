@@ -25,7 +25,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
     // Covers what File > New has to empty. ProjectSession.ClearAll sweeps the six top level repository
     // managers and the composition manager, which only reaches a control that one of those still
     // references; everything else has to be released by the teardown of its owner. A control that
-    // owns managers of its own, a material with its two texture slots for instance, therefore kept
+    // owns managers of its own, a texture with its two slots for instance, therefore kept
     // its contents registered in the repository after a new project, and since the textures tab
     // lists the whole repository rather than one manager's items, those textures stayed on screen.
     public class NewProjectTests : IDisposable
@@ -85,14 +85,14 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         }
 
         // The textures of a loaded project are reachable only through the composition graph, so this
-        // is the case the reported symptom came from: the slot textures sit in the entity's material
+        // is the case the reported symptom came from: the slot textures sit in the entity's texture
         // rather than in any of the swept managers, and they have to come down with the composition.
         [AvaloniaFact]
         public void NewProject_ALoadedProject_ClearsItsTextures()
         {
             using var temp = TempFolder.Create("newproject");
             var path = temp.PathOf("project.cmix");
-            ProjectFixtures.WriteProjectWithMaterialTextures(path);
+            ProjectFixtures.WriteProjectWithTextures(path);
 
             var (provider, _, viewModel) = windows.ShowMainWindow();
 

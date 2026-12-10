@@ -137,7 +137,7 @@ namespace CMiX.Core.Tests
             var layer = (Layer)composition.LayerManager.SelectedItem;
             layer.ModelEntityManager.AddItem(typeof(Entity));
             var entity = (Entity)layer.ModelEntityManager.SelectedItem;
-            var textureManager = entity.Material.DiffuseTexture.TextureManager;
+            var textureManager = entity.Texture.DiffuseTexture.TextureManager;
             textureManager.AddItem(typeof(Image));
             ((Image)textureManager.SelectedItem).AssetSelector.FilePath.Value = assetPath;
             return (ProjectModel)project.ToModel();

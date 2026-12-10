@@ -231,7 +231,7 @@ namespace CMiX.Core.Tests
             var layer = (Layer)composition.LayerManager.SelectedItem;
             layer.ModelEntityManager.AddItem(typeof(Entity));
             var entity = (Entity)layer.ModelEntityManager.SelectedItem;
-            entity.Material.DiffuseTexture.TextureManager.AddItem(typeof(Gradient));
+            entity.Texture.DiffuseTexture.TextureManager.AddItem(typeof(Gradient));
             return (ProjectModel)project.ToModel();
         }
 

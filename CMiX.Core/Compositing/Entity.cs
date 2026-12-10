@@ -51,7 +51,6 @@ namespace CMiX.Core.Compositing
                 _compositionID = value;
                 ModifierManager.CompositionID = value;
                 Texture.CompositionID = value;
-                Material.CompositionID = value;
                 Mesh.CompositionID = value;
             }
         }
@@ -101,7 +100,6 @@ namespace CMiX.Core.Compositing
         {
             ModifierManager.Dispose();
             Mesh.Dispose();
-            Material.Dispose();
             Texture.DiffuseTexture.TextureManager.Dispose();
             Texture.MaskTexture.TextureManager.Dispose();
         }

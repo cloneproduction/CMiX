@@ -151,7 +151,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         {
             using var temp = TempFolder.Create("mainmenu");
             var path = temp.PathOf("project.cmix");
-            ProjectFixtures.WriteProjectWithMaterialTextures(path);
+            ProjectFixtures.WriteProjectWithTextures(path);
             var (_, window, viewModel) = windows.ShowMainWindow();
             Assert.Equal("CMiX - (Unsaved)", TitleBarText(window).Text);
 
@@ -168,7 +168,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             using var temp = TempFolder.Create("mainmenu");
             var path = temp.PathOf("project.cmix");
             var newPath = temp.PathOf("saved.cmix");
-            ProjectFixtures.WriteProjectWithMaterialTextures(path);
+            ProjectFixtures.WriteProjectWithTextures(path);
             var (_, window, viewModel) = windows.ShowMainWindow(services =>
                 services.AddSingleton<IDialogService>(provider => new DialogService(
                     new FakeFileDialogManager(newPath),
@@ -190,7 +190,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             using var temp = TempFolder.Create("mainmenu");
             var path = temp.PathOf("project.cmix");
             var badPath = temp.PathOf(Path.Combine("missing", "project.cmix"));
-            ProjectFixtures.WriteProjectWithMaterialTextures(path);
+            ProjectFixtures.WriteProjectWithTextures(path);
             var (provider, window, viewModel) = windows.ShowMainWindow(services =>
                 services.AddSingleton<IDialogService>(provider => new DialogService(
                     new FakeFileDialogManager(badPath),
@@ -212,7 +212,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         {
             using var temp = TempFolder.Create("mainmenu");
             var path = temp.PathOf("project.cmix");
-            ProjectFixtures.WriteProjectWithMaterialTextures(path);
+            ProjectFixtures.WriteProjectWithTextures(path);
             var (provider, _, viewModel) = windows.ShowMainWindow(services =>
                 services.AddSingleton<ISyncTarget, ThrowingSyncTarget>());
             viewModel.ProjectFile.ProjectPath = "earlier.cmix";
@@ -232,7 +232,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         {
             using var temp = TempFolder.Create("mainmenu");
             var path = temp.PathOf("project.cmix");
-            ProjectFixtures.WriteProjectWithMaterialTextures(path);
+            ProjectFixtures.WriteProjectWithTextures(path);
             var (_, _, viewModel) = windows.ShowMainWindow();
             viewModel.TextureManager.AddItem(typeof(CheckerBoard));
             var texture = Assert.Single(viewModel.TextureManager.ManagerData.Items);
