@@ -27,6 +27,7 @@
     <Compile Include="..\CMiX.Core.Tests\TestNameTests.cs" Link="TestNameTests.cs" />
     <Compile Include="..\CMiX.Core.Tests\Support\FakeCredentialStore.cs" Link="Support\FakeCredentialStore.cs" />
     <Compile Include="..\CMiX.Core.Tests\Support\TempFolder.cs" Link="Support\TempFolder.cs" />
+    <Compile Include="..\CMiX.Core.Tests\Support\GarbageCollection.cs" Link="Support\GarbageCollection.cs" />
     <Compile Include="..\CMiX.Core.Tests\Support\InMemorySyncStore.cs" Link="Support\InMemorySyncStore.cs" />
   </ItemGroup>
 

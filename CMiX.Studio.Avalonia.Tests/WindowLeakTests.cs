@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Controls.Tree;
 using CMiX.Studio.Avalonia.Views;
@@ -34,9 +35,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static void AssertCollected(WeakReference window)
         {
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
-            GC.Collect();
+            GarbageCollection.Collect();
 
             Assert.False(window.IsAlive, "The main window is still alive after its close.");
         }

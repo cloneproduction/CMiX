@@ -25,27 +25,12 @@ namespace CMiX.Core.Tests
     // Each item has its own scope. It ends the scope when the last list lets it go.
     public class ItemScopeTests
     {
-        private sealed class DisposablePart : IDisposable
-        {
-            public bool IsDisposed { get; private set; }
-            public void Dispose() => IsDisposed = true;
-        }
-
         private static Layer LayerWithAnEntity(IServiceProvider provider)
         {
             var layer = (Layer)provider.GetRequiredService<ControlFactory>().Create(typeof(Layer));
             layer.ModelEntityManager.AddItem(typeof(Entity));
             layer.TextureModifierManager.AddItem(typeof(Blur));
             return layer;
-        }
-
-        private static void Collect()
-        {
-            for (var i = 0; i < 3; i++)
-            {
-                GC.Collect();
-                GC.WaitForPendingFinalizers();
-            }
         }
 
         [Fact]
@@ -131,7 +116,7 @@ namespace CMiX.Core.Tests
             var manager = provider.GetRequiredService<PrefabManager>();
 
             var layer = AddAndRemoveALayer(provider, manager);
-            Collect();
+            GarbageCollection.Collect();
 
             Assert.False(layer.IsAlive);
             GC.KeepAlive(provider);
@@ -163,7 +148,7 @@ namespace CMiX.Core.Tests
 
             var oldItems = Enumerable.Range(0, 9).SelectMany(_ => ApplyAndTakeItems(provider, model)).ToList();
             ApplyAndTakeItems(provider, model);
-            Collect();
+            GarbageCollection.Collect();
 
             Assert.NotEmpty(oldItems);
             Assert.Empty(oldItems.Where(old => old.Item.IsAlive).Select(old => old.Type));
@@ -201,13 +186,13 @@ namespace CMiX.Core.Tests
         [Fact]
         public void Create_ThatFails_EndsTheScope()
         {
-            DisposablePart part = null;
+            FakeDisposable part = null;
             var provider = TestServiceProviderFactory.Create(services =>
             {
-                services.AddTransient<DisposablePart>();
+                services.AddTransient<FakeDisposable>();
                 services.AddTransient<CheckerBoard>(scope =>
                 {
-                    part = scope.GetRequiredService<DisposablePart>();
+                    part = scope.GetRequiredService<FakeDisposable>();
                     throw new InvalidOperationException();
                 });
             });

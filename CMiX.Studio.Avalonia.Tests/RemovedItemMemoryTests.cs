@@ -6,6 +6,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using CMiX.Core.Compositing;
 using CMiX.Core.Undo;
+using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
@@ -42,20 +43,18 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             for (var i = 0; i < 4; i++)
             {
-                GC.Collect();
-                GC.WaitForPendingFinalizers();
+                GarbageCollection.Collect();
                 // A frame makes the renderer forget the entries that left the window.
                 AvaloniaHeadlessPlatform.ForceRenderTimerTick();
                 TestServiceProviderFactory.Pump();
             }
-            GC.Collect();
+            GarbageCollection.Collect();
         }
 
         [AvaloniaFact]
         public void RemoveItem_OfACompositionThenClearUndo_LetsItLeaveTheMemory()
         {
-            var (provider, window, viewModel) = TestServiceProviderFactory.ShowMainWindow();
-            windows.Add(window);
+            var (provider, _, viewModel) = windows.ShowMainWindow();
 
             var removed = Enumerable.Range(0, 4).SelectMany(_ => AddAndRemoveAComposition(viewModel)).ToList();
             provider.GetRequiredService<UndoManager>().Clear();

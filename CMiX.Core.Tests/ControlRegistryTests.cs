@@ -59,9 +59,7 @@ namespace CMiX.Core.Tests
             var registry = new ControlRegistry();
             var id = BuildActiveValue(registry);
 
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
-            GC.Collect();
+            GarbageCollection.Collect();
 
             Assert.Null(registry.Find(id));
         }

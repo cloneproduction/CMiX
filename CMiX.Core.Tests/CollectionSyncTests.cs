@@ -32,12 +32,6 @@ namespace CMiX.Core.Tests
             public FakeItem(IDisposable scope) => TakeScope(scope);
         }
 
-        private sealed class FakeScope : IDisposable
-        {
-            public bool IsDisposed { get; private set; }
-            public void Dispose() => IsDisposed = true;
-        }
-
         [Fact]
         public void InsertItem_OfAnItem_PutsItInTheListAndSendsAdd()
         {
@@ -150,7 +144,7 @@ namespace CMiX.Core.Tests
         public void ReleaseItem_OfAnItemInNoList_EndsItsScope()
         {
             var (sync, sender, _) = Create();
-            var scope = new FakeScope();
+            var scope = new FakeDisposable();
             IItemList list = sync;
 
             list.ReleaseItem(new FakeItem(scope));
