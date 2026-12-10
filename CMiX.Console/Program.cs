@@ -3,7 +3,6 @@
 
 using System.ComponentModel;
 using CMiX.Core;
-using CMiX.Core.Compositing;
 using CMiX.Core.DependencyInjection;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Credentials;
@@ -32,7 +31,6 @@ namespace CMiX.Console
                 $"ip={options.Ip} port={options.Port} db={options.Database} prefix={options.KeyPrefix} name={options.PeerName}");
 
             var serviceProvider = new ServiceCollection().AddCMiXCore().BuildServiceProvider();
-            serviceProvider.GetRequiredService<Project>();
 
             var peer = serviceProvider.GetRequiredService<SyncPeer>();
             serviceProvider.GetRequiredService<ControlRegistry>().ActivateAll();
