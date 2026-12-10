@@ -148,6 +148,22 @@ The rules of an apply:
 
 `ApplyPresetTests` and `TextureFilterApplyTests` keep these rules.
 
+## Duplicates and shared textures
+
+A texture can be in many lists: each list shows the same texture. The composition
+renders a texture when one of its visible lists holds it (`RenderListProcessor`).
+
+`PrefabManager.DuplicateItem` copies an item:
+
+- A copy of a filter, an entity or a layer shares its textures with the original.
+  `ControlCloner.CloneSharing` keeps the IDs of the textures, so
+  `CollectionManager.CreateOrReuse` finds them again.
+- A copy of a composition gets its own textures.
+- A copy of a texture is a new texture. It shares the textures that its filters read.
+- Everything else in the copy is new: the modulators, the modifiers and the filters.
+
+`DuplicateItemTests` keeps these rules.
+
 ## Project files
 
 The Studio saves a project as a `.cmix` file. The file stores the path of every asset relative to its own folder. A project and its assets move together to another machine when the folders between them stay the same. This example has a project and an asset:
