@@ -88,6 +88,11 @@ namespace CMiX.Core.Tests
 
         [Theory]
         [MemberData(nameof(SourceTypeNames))]
+        public void Type_OfATextureSource_IsAnITextureSource(string name) =>
+            Assert.True(typeof(ITextureSource).IsAssignableFrom(SourceType(name)));
+
+        [Theory]
+        [MemberData(nameof(SourceTypeNames))]
         public void FromModel_OfASourceWithCompositionResolution_KeepsIt(string name)
         {
             var type = SourceType(name);
