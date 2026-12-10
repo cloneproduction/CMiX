@@ -19,7 +19,7 @@
             DataContext="{Binding Uniform}" />
 
         <Modulation:Vector2Modulatable
-            Caption="Scale"
+            Caption="{Binding Label}"
             DataContext="{Binding Scale}" />
 
         <Modulation:DragValueModulatable

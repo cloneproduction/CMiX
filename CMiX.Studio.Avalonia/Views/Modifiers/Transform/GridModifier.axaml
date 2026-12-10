@@ -13,27 +13,27 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueIntegerModulatable
-                Caption="Count X"
+                Caption="{Binding Label}"
                 DataContext="{Binding Count.X}" />
 
             <Modulation:DragValueIntegerModulatable
                 ui:ControlTitle.Text="Count Y"
-                Caption="{Binding Label}"
+                Caption="Y"
                 DataContext="{Binding Count.Y}" />
 
             <Modulation:DragValueIntegerModulatable
                 ui:ControlTitle.Text="Count Z"
-                Caption="{Binding Label}"
+                Caption="Z"
                 DataContext="{Binding Count.Z}" />
 
         </ui:StackPanelPositioned>
 
         <Modulation:Vector3Modulatable
-            Caption="Width"
+            Caption="{Binding Label}"
             DataContext="{Binding Width}" />
 
         <Modulation:Vector3Modulatable
-            Caption="Phase"
+            Caption="{Binding Label}"
             DataContext="{Binding Phase}" />
 
     </ui:StackPanelSections>

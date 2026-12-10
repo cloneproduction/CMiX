@@ -10,8 +10,8 @@ namespace CMiX.Core.Modulation
                                  ModulatableValue<float> scaleX, ModulatableValue<float> scaleY,
                                  ModulatableValue<float> rotation, ModulatableValue<float> uniform)
         {
-            Location = new ModulatableVector2(locationX, locationY);
-            Scale = new ModulatableVector2(scaleX, scaleY);
+            Location = new ModulatableVector2(locationX, locationY).Labeled(nameof(Location));
+            Scale = new ModulatableVector2(scaleX, scaleY).Labeled(nameof(Scale));
             rotation.Labeled(nameof(Rotation));
             uniform.Labeled(nameof(Uniform));
             Rotation = rotation;

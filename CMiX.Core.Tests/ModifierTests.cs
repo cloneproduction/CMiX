@@ -235,6 +235,15 @@ namespace CMiX.Core.Tests
 
         [Theory]
         [MemberData(nameof(ModulatedModifierTypes))]
+        public void Floats_OfAModifier_HaveLabelsThatDiffer(Type type)
+        {
+            var labels = Create(type).Modulators.Floats.Select(value => value.Label).ToList();
+
+            Assert.Equal(labels.Distinct(), labels);
+        }
+
+        [Theory]
+        [MemberData(nameof(ModulatedModifierTypes))]
         public void Floats_OfAModifier_AreItsBindablesInOrder(Type type)
         {
             var modifier = Create(type);

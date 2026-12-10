@@ -20,9 +20,9 @@ namespace CMiX.Core.Modulation.Modifiers
                             ModulatableValue<float> phaseX, ModulatableValue<float> phaseY, ModulatableValue<float> phaseZ)
             : base(prefabService, modulators, controlRepository, new IModulatorBindable[] { countX, countY, countZ })
         {
-            Count = new ModulatableInteger3(countX, countY, countZ);
-            Width = new ModulatableVector3(widthX, widthY, widthZ);
-            Phase = new ModulatableVector3(phaseX, phaseY, phaseZ);
+            Count = new ModulatableInteger3(countX, countY, countZ).Labeled(nameof(Count));
+            Width = new ModulatableVector3(widthX, widthY, widthZ).Labeled(nameof(Width));
+            Phase = new ModulatableVector3(phaseX, phaseY, phaseZ).Labeled(nameof(Phase));
             Bindables = new List<ModulatableValue<float>> { widthX, widthY, widthZ, phaseX, phaseY, phaseZ };
         }
 
