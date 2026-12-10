@@ -242,7 +242,6 @@ Core has no Avalonia reference.
 
 - `IModifierModel.IsExpanded` and the 21 modifier models: the open state of a panel is in the project file and on the wire.
 - `ManagerDataModel.SelectedIndex`: selection is in the file, on the wire and in undo. The engine reads it, so this can be intended. See the open questions.
-- `MeshModel.IsSelected`: I am not sure what it selects.
 - 26 Core controls hold view state: `IsExpanded`, `Layer.SelectedTabItemIndex`, `IModulator.IsHovered`, five `...IsExpanded` flags on `Entity`. The engine loads all of it.
 - Core controls expose `ICommand` for XAML.
 

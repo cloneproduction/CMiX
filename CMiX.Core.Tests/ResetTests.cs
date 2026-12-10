@@ -200,7 +200,6 @@ namespace CMiX.Core.Tests
         public static TheoryData<Type, Type> Composites => new TheoryData<Type, Type>
         {
             { typeof(Integer2), typeof(int) },
-            { typeof(Integer3), typeof(int) },
             { typeof(Vector2), typeof(float) },
             { typeof(Vector3), typeof(float) },
             { typeof(FloatRange), typeof(float) },

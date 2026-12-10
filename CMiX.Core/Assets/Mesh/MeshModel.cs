@@ -22,9 +22,6 @@ namespace CMiX.Core
         public Integer2Model TessellationXY { get; set; } = new(16, 16);
         public GenericValueModel<bool> GenerateBackFace { get; set; } = new(true);
         public GenericValueModel<bool> Visibility { get; set; } = new(true);
-        public GenericValueModel<string> Name { get; set; } = new("Mesh");
-        public GenericValueModel<bool> IsRenaming { get; set; } = new(false);
-        public GenericValueModel<bool> IsSelected { get; set; } = new(false);
         public PrefabManagerModel ExplodeTriangleTextureManager { get; set; } = new();
         public GenericValueModel<float> ExplodeStrength { get; set; } = new(0.0f);
         public PrefabManagerModel DisplacementTextureManager { get; set; } = new();
