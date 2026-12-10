@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace CMiX.Core.Factories
 {
-    // Makes the parts of one control. The constraint keeps it from giving a service.
+    // Makes the parts of one control. Never ask it for a control that the whole project shares.
     public sealed class PartFactory
     {
         private readonly IServiceProvider _services;
