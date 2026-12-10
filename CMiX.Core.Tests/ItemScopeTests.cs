@@ -1,11 +1,12 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using CMiX.Core.Animations;
 using CMiX.Core.Compositing;
-using CMiX.Core.DependencyInjection;
 using CMiX.Core.Factories;
+using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Networking;
@@ -181,32 +182,26 @@ namespace CMiX.Core.Tests
             GC.KeepAlive(provider);
         }
 
-        // The disposable types that the container builds for this type. A singleton belongs to the root, so it does not count.
-        private static IEnumerable<Type> DisposablePartsOf(Type type, IServiceCollection services)
+        // The disposable parts that a scope holds after it made this type.
+        private static IEnumerable<Type> DisposablePartsOf(Type type, IServiceProvider provider)
         {
-            if (typeof(IDisposable).IsAssignableFrom(type))
-                yield return type;
+            using var scope = provider.CreateScope();
+            scope.ServiceProvider.GetRequiredService(type);
 
-            foreach (var parameter in type.GetConstructors().SelectMany(constructor => constructor.GetParameters()))
-            {
-                var part = parameter.ParameterType;
-                var key = part.IsGenericType ? part.GetGenericTypeDefinition() : part;
-                var descriptor = services.LastOrDefault(service => service.ServiceType == part || service.ServiceType == key);
-                if (descriptor is not { Lifetime: ServiceLifetime.Transient }) continue;
-
-                foreach (var disposable in DisposablePartsOf(part.IsInterface ? descriptor.ImplementationType : part, services))
-                    yield return disposable;
-            }
+            var disposables = scope.ServiceProvider.GetType().GetProperty("Disposables", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(disposables);
+            return ((IEnumerable<object>)disposables.GetValue(scope.ServiceProvider)).Select(part => part.GetType()).ToList();
         }
 
         [Fact]
         public void Create_OfAControlThatIsNoItem_HoldsNoDisposablePart()
         {
-            var services = new ServiceCollection().AddCMiXCore();
+            var provider = TestServiceProviderFactory.Create();
             var types = ProjectWithEveryItem.ItemTypes.Where(type => !typeof(Item).IsAssignableFrom(type)).Append(typeof(OutputMapping));
 
-            Assert.Empty(types.SelectMany(type => DisposablePartsOf(type, services)));
-            Assert.Contains(typeof(PrefabManager), DisposablePartsOf(typeof(Layer), services));
+            Assert.Empty(types.SelectMany(type => DisposablePartsOf(type, provider)));
+            Assert.Contains(typeof(PrefabManager), DisposablePartsOf(typeof(Layer), provider));
+            Assert.Contains(typeof(ModulatorHost), DisposablePartsOf(typeof(Blur), provider));
         }
 
         [Fact]
