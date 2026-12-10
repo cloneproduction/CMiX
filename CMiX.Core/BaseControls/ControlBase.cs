@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CommunityToolkit.Mvvm.ComponentModel;
-using CMiX.Core.Prefabs;
+using CMiX.Core.Persistence;
 
 namespace CMiX.Core.BaseControls
 {

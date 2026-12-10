@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Prefabs
+namespace CMiX.Core.Persistence
 {
     // Saves a control into its model and loads it back. The properties of the model say what is saved, and the names match them.
     public static class ModelMapper

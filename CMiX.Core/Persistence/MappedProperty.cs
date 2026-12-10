@@ -4,7 +4,7 @@
 using System.Reflection;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Prefabs
+namespace CMiX.Core.Persistence
 {
     // One property of a control and the property of its model with the same name.
     internal sealed record MappedProperty(PropertyInfo Control, PropertyInfo Model)

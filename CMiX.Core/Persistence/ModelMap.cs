@@ -5,7 +5,7 @@ using System.Reflection;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Prefabs
+namespace CMiX.Core.Persistence
 {
     // The properties that a control and its model share, in the order of a load.
     internal sealed class ModelMap

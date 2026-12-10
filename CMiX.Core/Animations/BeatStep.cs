@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
-using CMiX.Core.Prefabs;
+using CMiX.Core.Persistence;
 
 namespace CMiX.Core.Animations
 {
