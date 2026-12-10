@@ -9,12 +9,7 @@ namespace CMiX.Core.Factories
     // Gives every part of an item its ID, and every list in it its owner. The ID comes from the ID of the owner and the name of the part, so each peer computes the same one.
     public static class ItemIds
     {
-        public static void Assign(IControl item)
-        {
-            // The items of a list are no parts: each one has its own ID.
-            if (item is not PrefabManager)
-                AssignParts(item, item);
-        }
+        public static void Assign(IControl item) => AssignParts(item, item);
 
         private static void AssignParts(IControl control, IControl item)
         {
@@ -22,7 +17,7 @@ namespace CMiX.Core.Factories
             {
                 part.Control.ID = DerivedId.Of(control.ID, part.Name);
 
-                // A list gives its hide value an ID itself.
+                // A list gives its hide value an ID itself. Each item of a list has its own ID.
                 if (part.Control is PrefabManager list)
                     list.Collection.Owner = item;
                 else
