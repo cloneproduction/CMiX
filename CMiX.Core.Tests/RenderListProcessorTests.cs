@@ -6,6 +6,7 @@ using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
+using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Core.Tests.Support;
@@ -138,10 +139,10 @@ namespace CMiX.Core.Tests
             Assert.Empty(processor.GetItemIds(null));
         }
 
-        private static CheckerBoard AddSource(IServiceProvider provider, Guid compositionId)
+        private static CheckerBoard AddSource(IServiceProvider provider, Composition composition)
         {
             var textureManager = provider.GetRequiredService<PrefabManager>();
-            textureManager.CompositionID = compositionId;
+            textureManager.Collection.Owner = composition;
             return AddSourceTo(textureManager);
         }
 
@@ -151,7 +152,7 @@ namespace CMiX.Core.Tests
             var provider = TestServiceProviderFactory.Create();
             var processor = provider.GetRequiredService<RenderListProcessor>();
             var composition = AddComposition(provider.GetRequiredService<Project>(), 1);
-            var source = AddSource(provider, composition.ID);
+            var source = AddSource(provider, composition);
 
             Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(composition.ID));
         }
@@ -164,7 +165,7 @@ namespace CMiX.Core.Tests
             var project = provider.GetRequiredService<Project>();
             var first = AddComposition(project, 1);
             var second = AddComposition(project, 1);
-            var source = AddSource(provider, first.ID);
+            var source = AddSource(provider, first);
 
             Assert.Empty(processor.GetTextureSourceIds(second.ID));
             Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(first.ID));
@@ -176,7 +177,7 @@ namespace CMiX.Core.Tests
             var provider = TestServiceProviderFactory.Create();
             var processor = provider.GetRequiredService<RenderListProcessor>();
             var composition = AddComposition(provider.GetRequiredService<Project>(), 1);
-            var source = AddSource(provider, composition.ID);
+            var source = AddSource(provider, composition);
 
             source.Hidden.Value = true;
             Assert.Empty(processor.GetTextureSourceIds(composition.ID));
@@ -197,6 +198,87 @@ namespace CMiX.Core.Tests
 
             Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(first.ID));
             Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(second.ID));
+        }
+
+        [Fact]
+        public void GetTextureSourceIds_AnEntityInTwoCompositions_IsListedInBoth()
+        {
+            var (processor, project) = Create();
+            var first = AddComposition(project, 1);
+            var second = AddComposition(project, 1);
+            var entity = AddEntity(first);
+            var source = AddSourceTo(entity.Texture.DiffuseTexture.TextureManager);
+
+            FirstLayer(second).ModelEntityManager.AddExistingItem(entity);
+
+            Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(first.ID));
+            Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(second.ID));
+        }
+
+        [Fact]
+        public void GetTextureSourceIds_AnEntityTakenOutOfTheSecond_StaysInTheFirst()
+        {
+            var (processor, project) = Create();
+            var first = AddComposition(project, 1);
+            var second = AddComposition(project, 1);
+            var entity = AddEntity(first);
+            var source = AddSourceTo(entity.Texture.DiffuseTexture.TextureManager);
+            var secondEntities = FirstLayer(second).ModelEntityManager;
+            secondEntities.AddExistingItem(entity);
+
+            secondEntities.RemoveItem(entity);
+
+            Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(first.ID));
+            Assert.Empty(processor.GetTextureSourceIds(second.ID));
+        }
+
+        [Fact]
+        public void GetTextureSourceIds_ARemovedEntity_LeavesTheListAndComesBackWithUndo()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var processor = provider.GetRequiredService<RenderListProcessor>();
+            var composition = AddComposition(provider.GetRequiredService<Project>(), 1);
+            var entity = AddEntity(composition);
+            var source = AddSourceTo(entity.Texture.DiffuseTexture.TextureManager);
+
+            FirstLayer(composition).ModelEntityManager.RemoveItem(entity);
+            Assert.Empty(processor.GetTextureSourceIds(composition.ID));
+
+            provider.GetRequiredService<UndoManager>().Undo();
+            Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(composition.ID));
+        }
+
+        [Fact]
+        public void GetTextureSourceIds_ALayerMovedToAnotherComposition_FollowsIt()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var processor = provider.GetRequiredService<RenderListProcessor>();
+            var project = provider.GetRequiredService<Project>();
+            var first = AddComposition(project, 1);
+            var second = AddComposition(project, 1);
+            var source = AddSourceTo(AddEntity(first).Texture.DiffuseTexture.TextureManager);
+
+            second.LayerManager.MoveItemToManager(FirstLayer(first), first.LayerManager, 0);
+            Assert.Empty(processor.GetTextureSourceIds(first.ID));
+            Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(second.ID));
+
+            provider.GetRequiredService<UndoManager>().Undo();
+            Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(first.ID));
+            Assert.Empty(processor.GetTextureSourceIds(second.ID));
+        }
+
+        // It finds a texture list that ItemIds does not reach.
+        [Fact]
+        public void GetTextureSourceIds_EveryItemKind_ListsEveryTexture()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var processor = provider.GetRequiredService<RenderListProcessor>();
+            var project = provider.GetRequiredService<Project>();
+            ProjectWithEveryItem.Fill(project);
+            var textures = provider.GetRequiredService<ControlRepository>().Textures.Select(texture => texture.ID).ToList();
+
+            Assert.True(textures.Count > 30, $"Only {textures.Count} textures were found.");
+            Assert.Equal(textures, processor.GetTextureSourceIds(project.CompositionManager.SelectedItem.ID));
         }
 
         [Fact]
@@ -303,9 +385,11 @@ namespace CMiX.Core.Tests
             Assert.Equal(first.ID, processor.SelectedCompositionId);
         }
 
+        private static Layer FirstLayer(Composition composition) => (Layer)Layers(composition)[0];
+
         private static Entity AddEntity(Composition composition)
         {
-            var layer = (Layer)Layers(composition)[0];
+            var layer = FirstLayer(composition);
             layer.ModelEntityManager.AddItem(typeof(Entity));
             return (Entity)layer.ModelEntityManager.SelectedItem;
         }

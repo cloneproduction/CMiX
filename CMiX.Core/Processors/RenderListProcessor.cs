@@ -19,7 +19,6 @@ namespace CMiX.Core.Processors
         private readonly ConditionalWeakTable<Layer, LayerItems> layerItems = new();
 
         // The engine asks for the textures each frame, so one set serves every call.
-        private readonly HashSet<CollectionManager> filterInputs = new();
         private readonly HashSet<ITextureSource> shownTextures = new();
 
         public RenderListProcessor(Project project, VisibleItemsProcessor items, ControlRepository repository, VisibilityProcessor visibility)
@@ -58,7 +57,6 @@ namespace CMiX.Core.Processors
         // The visible texture sources of one composition, in the order of the repository.
         public IReadOnlyList<Guid> GetTextureSourceIds(Guid compositionId)
         {
-            FindFilterInputs();
             FindShownTextures(compositionId);
 
             var ids = new List<Guid>(shownTextures.Count);
@@ -67,16 +65,6 @@ namespace CMiX.Core.Processors
                     ids.Add(texture.ID);
 
             return ids;
-        }
-
-        // The lists of the textures that the filters of a texture read. The texture can be in many compositions, so the composition of these lists is not known.
-        private void FindFilterInputs()
-        {
-            filterInputs.Clear();
-            foreach (var texture in repository.Textures)
-                foreach (var filter in TextureSourceFilters.Of(texture))
-                    foreach (var input in filter.TextureSelectors)
-                        filterInputs.Add(input.Collection);
         }
 
         // The textures in a visible list of the composition, and the textures that their filters read.
@@ -91,7 +79,23 @@ namespace CMiX.Core.Processors
         private bool IsInAListOf(ITextureSource texture, Guid compositionId)
         {
             foreach (var list in repository.ListsOf(texture))
-                if (list.CompositionID == compositionId && list.Hidden?.Value != true && !filterInputs.Contains(list))
+                if (list.Hidden?.Value != true && IsUnder(list, compositionId))
+                    return true;
+
+            return false;
+        }
+
+        private bool IsUnder(CollectionManager list, Guid compositionId)
+        {
+            if (list.Owner is Composition composition)
+                return composition.ID == compositionId;
+
+            // A filter of a texture reads its inputs with that texture (see AddWithFilterInputs).
+            if (list.Owner is null or ITextureSource)
+                return false;
+
+            foreach (var parent in repository.ListsOf(list.Owner))
+                if (IsUnder(parent, compositionId))
                     return true;
 
             return false;
