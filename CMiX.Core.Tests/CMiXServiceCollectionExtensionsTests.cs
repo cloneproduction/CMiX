@@ -1,6 +1,10 @@
+using CMiX.Core.Animations;
+using CMiX.Core.Assets;
+using CMiX.Core.Compositing;
 using CMiX.Core.DependencyInjection;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Store;
+using CMiX.Core.Rendering;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -55,6 +59,29 @@ namespace CMiX.Core.Tests
             var services = new ServiceCollection();
 
             Assert.Same(services, services.AddCMiXCore());
+        }
+
+        [Fact]
+        public void AddCMiXCore_OfEveryType_RegistersItOnce()
+        {
+            var typesRegisteredTwice = new ServiceCollection().AddCMiXCore()
+                .GroupBy(descriptor => descriptor.ServiceType)
+                .Where(group => group.Count() > 1)
+                .Select(group => group.Key.Name);
+
+            Assert.Empty(typesRegisteredTwice);
+        }
+
+        [Theory]
+        [InlineData(typeof(Project))]
+        [InlineData(typeof(MasterBeat))]
+        [InlineData(typeof(OutputMappingManager))]
+        [InlineData(typeof(AssetManager))]
+        public void GetRequiredService_OfASingletonControl_GivesOneInstance(Type type)
+        {
+            var provider = Build();
+
+            Assert.Same(provider.GetRequiredService(type), provider.GetRequiredService(type));
         }
     }
 }

@@ -14,8 +14,10 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Presets;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Processors;
+using CMiX.Core.Rendering;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
+using Scrutor;
 
 namespace CMiX.Core.DependencyInjection
 {
@@ -24,18 +26,13 @@ namespace CMiX.Core.DependencyInjection
         // Registers the services that every host needs: Studio, engine and Console.
         public static IServiceCollection AddCMiXCore(this IServiceCollection services)
         {
-            services.Scan(selector => selector
-                    .FromAssemblyOf<IControl>()
-                    .AddClasses(classes => classes.AssignableTo<IControl>())
-                    .AsSelf()
-                    .WithTransientLifetime()
-                );
-
             services.AddSingleton<UndoManager>();
             services.AddSingleton(TimeProvider.System);
 
             services.AddSingleton<Project>();
             services.AddSingleton<MasterBeat>();
+            services.AddSingleton<OutputMappingManager>();
+            services.AddSingleton<AssetManager>();
             services.AddSingleton<RedisAddressRegistry>();
 
             services.AddSingleton<ControlRegistry>();
@@ -63,6 +60,15 @@ namespace CMiX.Core.DependencyInjection
             services.AddSingleton<ISyncTarget, ProjectSyncTarget>();
             services.AddSingleton<Func<SyncOptions, ISyncStore>>(_ => options => new RedisSyncStore(options));
             services.AddSingleton<SyncPeer>();
+
+            // The scan is last, so it skips each type that has a registration above.
+            services.Scan(selector => selector
+                    .FromAssemblyOf<IControl>()
+                    .AddClasses(classes => classes.AssignableTo<IControl>())
+                    .UsingRegistrationStrategy(RegistrationStrategy.Skip)
+                    .AsSelf()
+                    .WithTransientLifetime()
+                );
 
             return services;
         }
