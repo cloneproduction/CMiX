@@ -8,7 +8,7 @@ using CMiX.UI.Drag;
 
 namespace CMiX.Studio.Avalonia.Editing
 {
-    public partial class ManagerReorder : ObservableObject,IReorderTarget
+    public partial class ManagerReorder : ObservableObject, IReorderTarget
     {
         public ManagerReorder(ManagerData data, Action<int, int> move)
         {
