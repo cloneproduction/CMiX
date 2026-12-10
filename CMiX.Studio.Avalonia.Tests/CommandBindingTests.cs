@@ -13,7 +13,6 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Presets;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
-using CMiX.Studio.Avalonia.Editing;
 using CMiX.Studio.Avalonia.Presets;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
@@ -101,13 +100,12 @@ namespace CMiX.Studio.Avalonia.Tests
             var manager = LayerManagerWithItems(2);
             var view = new Views.Controls.Composable.ToolbarComposable { DataContext = manager };
             Show(view);
-            var reorder = (ManagerReorder)manager.ManagerReorder;
 
             var commands = CommandsOf(view);
 
             Assert.Contains(manager.AddItemCommand, commands);
-            Assert.Contains(reorder.MoveItemUpCommand, commands);
-            Assert.Contains(reorder.MoveItemDownCommand, commands);
+            Assert.Contains(manager.MoveItemUpCommand, commands);
+            Assert.Contains(manager.MoveItemDownCommand, commands);
             Assert.Contains(manager.RemoveItemCommand, commands);
         }
 
@@ -142,13 +140,12 @@ namespace CMiX.Studio.Avalonia.Tests
             var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
             var view = new Views.Lists.ListPrefabSlot { DataContext = manager };
             Show(view);
-            var reorder = (ManagerReorder)manager.ManagerReorder;
 
             var commands = CommandsOf(view);
 
             Assert.Contains(manager.RemoveItemCommand, commands);
-            Assert.Contains(reorder.MoveItemUpCommand, commands);
-            Assert.Contains(reorder.MoveItemDownCommand, commands);
+            Assert.Contains(manager.MoveItemUpCommand, commands);
+            Assert.Contains(manager.MoveItemDownCommand, commands);
         }
 
         [AvaloniaFact]
@@ -172,13 +169,12 @@ namespace CMiX.Studio.Avalonia.Tests
             var modulator = (BeatStepModulator)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(BeatStepModulator));
             var view = new ViewBeatStepModulator { DataContext = modulator };
             Show(view);
-            var reorder = (ManagerReorder)modulator.StepManager.ManagerReorder;
 
             var list = view.GetVisualDescendants().OfType<ListBoxEditable>().Single();
 
             Assert.Same(modulator.StepManager.RemoveItemCommand, list.RemoveCommand);
-            Assert.Same(reorder.MoveItemUpCommand, list.MoveUpCommand);
-            Assert.Same(reorder.MoveItemDownCommand, list.MoveDownCommand);
+            Assert.Same(modulator.StepManager.MoveItemUpCommand, list.MoveUpCommand);
+            Assert.Same(modulator.StepManager.MoveItemDownCommand, list.MoveDownCommand);
         }
 
         [AvaloniaFact]

@@ -34,7 +34,7 @@
 
             <ui:ButtonIcon
                 x:Name="moveDownButton"
-                Command="{Binding ManagerReorder.MoveItemDownCommand, FallbackValue={x:Null}}"
+                Command="{Binding MoveItemDownCommand, FallbackValue={x:Null}}"
                 CommandParameter="{Binding SelectedItem}"
                 DockPanel.Dock="Right"
                 IsEnabled="{Binding ManagerData.Items.Count, Converter={StaticResource CountToBool}, ConverterParameter=0}"
@@ -42,7 +42,7 @@
 
             <ui:ButtonIcon
                 x:Name="moveUpButton"
-                Command="{Binding ManagerReorder.MoveItemUpCommand, FallbackValue={x:Null}}"
+                Command="{Binding MoveItemUpCommand, FallbackValue={x:Null}}"
                 CommandParameter="{Binding SelectedItem}"
                 DockPanel.Dock="Right"
                 IsEnabled="{Binding ManagerData.Items.Count, Converter={StaticResource CountToBool}, ConverterParameter=0}"

@@ -8,7 +8,6 @@ using CMiX.Core.Animations;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
-using CMiX.Studio.Avalonia.Editing;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views.Settings;
@@ -104,15 +103,23 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         [AvaloniaFact]
-        public void Show_TheList_HoldsTheMoveCommandsOfTheManagerReorder()
+        public void Show_TheList_HoldsTheMoveCommandsOfTheAddressManager()
         {
             var (registry, panel, _) = Show(2);
             var list = panel.GetVisualDescendants().OfType<ListBoxEditable>().Single();
-            var reorder = (ManagerReorder)registry.AddressManager.ManagerReorder;
 
-            Assert.Same(reorder.MoveItemUpCommand, list.MoveUpCommand);
-            Assert.Same(reorder.MoveItemDownCommand, list.MoveDownCommand);
-            Assert.Same(reorder, list.ReorderTarget);
+            Assert.Same(registry.AddressManager.MoveItemUpCommand, list.MoveUpCommand);
+            Assert.Same(registry.AddressManager.MoveItemDownCommand, list.MoveDownCommand);
+        }
+
+        [AvaloniaFact]
+        public void Show_TheList_HoldsTheManagerReorder()
+        {
+            var (registry, panel, _) = Show(2);
+
+            var list = panel.GetVisualDescendants().OfType<ListBoxEditable>().Single();
+
+            Assert.Same(registry.AddressManager.ManagerReorder, list.ReorderTarget);
         }
 
         [AvaloniaFact]

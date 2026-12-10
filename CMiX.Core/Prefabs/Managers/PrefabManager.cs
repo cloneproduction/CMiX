@@ -56,6 +56,8 @@ namespace CMiX.Core.Prefabs.Managers
             DuplicateItemCommand = new RelayCommand<IControl>(item => DuplicateItem(item));
             ClearSelectionCommand = new RelayCommand(ClearSelection);
             ResetItemCommand = new RelayCommand<IControl>(ResetItem);
+            MoveItemUpCommand = new RelayCommand<IControl>(MoveItemUp);
+            MoveItemDownCommand = new RelayCommand<IControl>(MoveItemDown);
             ManagerReorder = reorderFactory?.Invoke(ManagerData, MoveItem);
             RemoveEverywhereCommand = new RelayCommand<IControl>(RemoveEverywhere);
         }
@@ -106,6 +108,8 @@ namespace CMiX.Core.Prefabs.Managers
         public ICommand DuplicateItemCommand { get; }
         public ICommand ClearSelectionCommand { get; }
         public ICommand ResetItemCommand { get; }
+        public ICommand MoveItemUpCommand { get; }
+        public ICommand MoveItemDownCommand { get; }
         public ICommand RemoveEverywhereCommand { get; }
 
         public IControl SelectedItem
@@ -280,6 +284,10 @@ namespace CMiX.Core.Prefabs.Managers
         // Moves an item to a new index as one undoable step that peers also see. Does nothing for a bad index.
         public void MoveItemTo(IControl item, int newIndex) =>
             MoveItem(ManagerData.Items.IndexOf(item), newIndex);
+
+        public void MoveItemUp(IControl item) => MoveItemTo(item, ManagerData.Items.IndexOf(item) - 1);
+
+        public void MoveItemDown(IControl item) => MoveItemTo(item, ManagerData.Items.IndexOf(item) + 1);
 
         public void MoveItem(int oldIndex, int newIndex)
         {

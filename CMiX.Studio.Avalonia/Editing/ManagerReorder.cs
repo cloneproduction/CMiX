@@ -2,10 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
-using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using CMiX.UI.Drag;
 
 namespace CMiX.Studio.Avalonia.Editing
@@ -25,22 +23,6 @@ namespace CMiX.Studio.Avalonia.Editing
 
         [ObservableProperty]
         private bool _dragHandleIsPressed = false;
-
-        [RelayCommand]
-        public void MoveItemUp(IControl control)
-        {
-            var index = _data.Items.IndexOf(control);
-            if (index > 0) _move(index, index - 1);
-        }
-
-        [RelayCommand]
-        public void MoveItemDown(IControl control)
-        {
-            var items = _data.Items;
-            var index = items.IndexOf(control);
-            if (index >= 0 && index < items.Count - 1)
-                _move(index, index + 1);
-        }
 
         public bool CanDrop(int sourceIndex, int insertIndex)
         {

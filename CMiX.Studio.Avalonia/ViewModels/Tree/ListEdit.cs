@@ -10,9 +10,9 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         public static bool CanMoveItemDown(TargetPlace place) => place.Index >= 0 && place.Index < place.List.ManagerData.Items.Count - 1;
 
-        public static void MoveItemUp(TargetPlace place) => place.List.MoveItemTo(place.Item, place.Index - 1);
+        public static void MoveItemUp(TargetPlace place) => place.List.MoveItemUp(place.Item);
 
-        public static void MoveItemDown(TargetPlace place) => place.List.MoveItemTo(place.Item, place.Index + 1);
+        public static void MoveItemDown(TargetPlace place) => place.List.MoveItemDown(place.Item);
 
         public static void MoveItemToTop(TargetPlace place) => place.List.MoveItemTo(place.Item, 0);
 

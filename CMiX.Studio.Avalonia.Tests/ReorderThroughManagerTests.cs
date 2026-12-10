@@ -62,7 +62,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var setup = FourItems();
 
-            setup.Reorder.MoveItemDown(setup.Items[0]);
+            setup.Manager.MoveItemDownCommand.Execute(setup.Items[0]);
 
             Assert.Equal(new List<int> { 1, 0, 2, 3 }, setup.Order);
             var move = Assert.Single(setup.Moves);
@@ -82,7 +82,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var setup = FourItems();
 
-            setup.Reorder.MoveItemUp(setup.Items[3]);
+            setup.Manager.MoveItemUpCommand.Execute(setup.Items[3]);
 
             Assert.Equal(new List<int> { 0, 1, 3, 2 }, setup.Order);
             var move = Assert.Single(setup.Moves);
@@ -91,6 +91,21 @@ namespace CMiX.Studio.Avalonia.Tests
             setup.Undo.Undo();
 
             Assert.Equal(new List<int> { 0, 1, 2, 3 }, setup.Order);
+        }
+
+        [Fact]
+        public void MoveItemUpAndDown_AtTheEdgesAndForNoItem_MoveNothing()
+        {
+            var setup = FourItems();
+
+            setup.Manager.MoveItemUpCommand.Execute(setup.Items[0]);
+            setup.Manager.MoveItemDownCommand.Execute(setup.Items[3]);
+            setup.Manager.MoveItemUpCommand.Execute(null);
+            setup.Manager.MoveItemDownCommand.Execute(null);
+
+            Assert.Equal(new List<int> { 0, 1, 2, 3 }, setup.Order);
+            Assert.Empty(setup.Moves);
+            Assert.Equal(0, setup.Undo.StepCount);
         }
 
         [Fact]
@@ -113,7 +128,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Redo_AMove_MovesTheItemAgain()
         {
             var setup = FourItems();
-            setup.Reorder.MoveItemDown(setup.Items[0]);
+            setup.Manager.MoveItemDownCommand.Execute(setup.Items[0]);
             setup.Undo.Undo();
 
             setup.Undo.Redo();
@@ -128,7 +143,7 @@ namespace CMiX.Studio.Avalonia.Tests
             setup.Manager.SelectAt(0);
             setup.Undo.Clear();
 
-            setup.Reorder.MoveItemDown(setup.Items[0]);
+            setup.Manager.MoveItemDownCommand.Execute(setup.Items[0]);
 
             Assert.Same(setup.Items[0], setup.Manager.SelectedItem);
             Assert.Equal(1, setup.Manager.ManagerData.SelectedIndex);
