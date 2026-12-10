@@ -90,6 +90,7 @@ namespace CMiX.Studio.Avalonia.Views
 
                 TreeEntrySlide.Snap(control);
                 control.StopFlash();
+                control.Place = null;
                 spareEntries.Keep(control);
             }
         }

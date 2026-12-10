@@ -60,7 +60,10 @@ namespace CMiX.Studio.Avalonia.Views
                 if (cardKeys.Contains(area.Place!.Key))
                     kept.Add(area.Place.Key, area);
                 else
+                {
+                    area.Place = null;
                     spareAreas.Keep(area);
+                }
             }
 
             areas.Clear();
