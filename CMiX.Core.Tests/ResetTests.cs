@@ -132,7 +132,6 @@ namespace CMiX.Core.Tests
         {
             var beat = TestServiceProviderFactory.Create().GetRequiredService<MasterBeat>();
 
-            Assert.Equal(ManagerIDs.MasterBeat, beat.ID);
             Assert.Equal(0, beat.Index.Value);
             Assert.Equal(7, beat.BeatIndex.Value);
             Assert.Equal(1000f, beat.Period.Value);

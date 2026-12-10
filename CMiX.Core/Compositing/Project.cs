@@ -11,7 +11,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Compositing
 {
-    public class Project : ObservableObject, IPrefab
+    public class Project : ObservableObject, IPrefab, IHasParts
     {
         public Project(PrefabManager compositionManager,
                        PrefabService prefabService,
@@ -20,22 +20,17 @@ namespace CMiX.Core.Compositing
                        RedisAddressRegistry redisAddressRegistry,
                        ControlRepository controlRepository)
         {
-            compositionManager.ManagerData.ID = ManagerIDs.CompositionManager;
-            ID = ManagerIDs.CompositionManager;
             CompositionManager = compositionManager;
             PrefabService = prefabService;
             MasterBeat = masterBeat;
             OutputMappingManager = outputMappingManager;
             RedisAddressRegistry = redisAddressRegistry;
-            PrefabService.ID = this.ID;
-            PrefabService.Name.ID = ManagerIDs.ProjectPrefabServiceName;
-            PrefabService.Visibility.ID = ManagerIDs.ProjectPrefabServiceVisibility;
-            PrefabService.Solo.ID = ManagerIDs.ProjectPrefabServiceSolo;
+            AssignIds();
             compositionManager.Activate();
             controlRepository.AddRoot(this);
         }
 
-        public Guid ID { get; set; }
+        public Guid ID { get; set; } = ManagerIDs.Project;
         public PrefabManager CompositionManager { get; set; }
         public PrefabService PrefabService { get; set; }
         public MasterBeat MasterBeat { get; set; }
@@ -56,38 +51,43 @@ namespace CMiX.Core.Compositing
         public void FromModel(IControlModel model)
         {
             var m = (ProjectModel)model;
-            ID = m.ID;
             PrefabService.FromModel(m.PrefabService);
-            PrefabService.Name.ID = ManagerIDs.ProjectPrefabServiceName;
-            PrefabService.Visibility.ID = ManagerIDs.ProjectPrefabServiceVisibility;
-            PrefabService.Solo.ID = ManagerIDs.ProjectPrefabServiceSolo;
             MasterBeat.FromModel(m.MasterBeat);
             OutputMappingManager.FromModel(m.OutputMappingManager);
 
             // A Redis modulator selects an address, so the addresses come before the compositions.
             LoadAddresses(m.RedisAddressManager);
             CompositionManager.LoadFrom(m.CompositionManager);
+            AssignIds();
         }
 
         // Gives the output mappings, the Redis addresses, the name, the visibility and the solo the values of a new project. The master
-        // beat keeps its tempo. The values are set directly because FromModel replaces the fixed ids.
+        // beat keeps its tempo.
         public void Reset()
         {
             OutputMappingManager.Reset();
+            AssignIds();
             RedisAddressRegistry.AddressManager.ClearItems();
             PrefabService.Name.Value = null;
             PrefabService.Visibility.Value = false;
             PrefabService.Solo.Value = false;
         }
 
-        // A project file without addresses carries a default model, which must not replace the fixed ID.
         private void LoadAddresses(PrefabManagerModel model)
         {
-            if (model == null) return;
-
-            RedisAddressRegistry.AddressManager.LoadFrom(model);
-            RedisAddressRegistry.AddressManager.ManagerData.ID = ManagerIDs.RedisAddressManager;
+            if (model != null)
+                RedisAddressRegistry.AddressManager.LoadFrom(model);
         }
+
+        // The Studio and the engine each make a project at startup, so both must compute the same IDs.
+        private void AssignIds()
+        {
+            ItemIds.Assign(this);
+            CompositionManager.ManagerData.ID = ManagerIDs.CompositionManager;
+        }
+
+        IEnumerable<ControlPart> IHasParts.Parts =>
+            new[] { new ControlPart(nameof(ProjectModel.RedisAddressManager), RedisAddressRegistry.AddressManager) };
 
         // True while a snapshot is applied: a file that opens or a project that a peer sends. A view can tell loaded items from new ones.
         public bool IsLoading { get; private set; }

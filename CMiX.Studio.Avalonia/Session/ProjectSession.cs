@@ -63,19 +63,19 @@ namespace CMiX.Studio.Avalonia.Session
 
         private void Start()
         {
-            SetupList(Textures, ManagerIDs.TextureManager);
-            SetupList(Entities, ManagerIDs.EntityManager);
-            SetupList(Cameras, ManagerIDs.CameraManager);
-            SetupList(Lights, ManagerIDs.LightManager);
-            SetupList(Beats, ManagerIDs.BeatManager);
-            SetupList(ColorPalettes, ManagerIDs.ColorPaletteManager);
+            SetupList(Textures, nameof(Textures));
+            SetupList(Entities, nameof(Entities));
+            SetupList(Cameras, nameof(Cameras));
+            SetupList(Lights, nameof(Lights));
+            SetupList(Beats, nameof(Beats));
+            SetupList(ColorPalettes, nameof(ColorPalettes));
             _sync.SnapshotApplied += OnSnapshotApplied;
         }
 
-        // The ids are on the wire and in the saved files. The lists are activated by hand, so ActivateAll never runs for them.
-        private void SetupList(PrefabManager list, Guid id)
+        // The IDs are on the wire. The lists are activated by hand, so ActivateAll never runs for them.
+        private void SetupList(PrefabManager list, string name)
         {
-            list.ManagerData.ID = id;
+            list.ManagerData.ID = DerivedId.Of(ManagerIDs.Project, name);
             list.Activate();
         }
 

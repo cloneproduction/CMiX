@@ -112,6 +112,7 @@ namespace CMiX.Core.Prefabs
                 }
 
                 control.FromModel(model);
+                ItemIds.Assign(control);
 
                 // A model with a name comes from a load or a duplicate. Its name is user data and stays.
                 if (TryGetStoredName(control, out var storedName))

@@ -8,13 +8,12 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace CMiX.Core.Rendering
 {
     // Nine fixed output mappings, one per channel Texcoord0 to Texcoord8. Texcoord9 gives a SharpDX exception.
-    public partial class OutputMappingManager : ObservableObject, IControl
+    public partial class OutputMappingManager : ObservableObject, IControl, IHasParts
     {
         public const int SlotCount = 9; 
 
         public OutputMappingManager(ControlFactory controlFactory)
         {
-            ID = ManagerIDs.OutputMappingManager;
 
             var items = new List<OutputMapping>(SlotCount);
             for (int i = 0; i < SlotCount; i++)
@@ -33,33 +32,16 @@ namespace CMiX.Core.Rendering
         }
 
         // The model of a new slot.
-        private static OutputMappingModel SlotModel(int i) => WithFixedIds(new OutputMappingModel
+        private static OutputMappingModel SlotModel(int i) => new()
         {
             Name = new($"Output {i + 1}"),
             TexcoordSemantic = new((TexcoordSemantic)i)
-        }, i);
+        };
 
-        // Returns the model with the fixed ids of slot i.
-        private static OutputMappingModel WithFixedIds(OutputMappingModel model, int i)
-        {
-            var ids = ManagerIDs.OutputMappingSlotFields[i];
-            return model with
-            {
-                ID = ManagerIDs.OutputMappingSlots[i],
-                Name = model.Name with { ID = ids.Name },
-                Resolution = new Integer2Model
-                {
-                    ID = ids.Resolution,
-                    X = model.Resolution.X with { ID = ids.ResolutionX },
-                    Y = model.Resolution.Y with { ID = ids.ResolutionY }
-                },
-                TexcoordSemantic = model.TexcoordSemantic with { ID = ids.TexcoordSemantic }
-            };
-        }
-
-        // The id stays fixed. Both sides create this manager at startup.
-        public Guid ID { get; set; } = ManagerIDs.OutputMappingManager;
+        public Guid ID { get; set; } = Guid.NewGuid();
         public IReadOnlyList<OutputMapping> Items { get; }
+
+        IEnumerable<ControlPart> IHasParts.Parts => Items.Select((slot, i) => new ControlPart($"{nameof(Items)}.{i + 1}", slot));
 
         public OutputMapping GetByID(Guid id) => Items.FirstOrDefault(m => m.ID == id);
 
@@ -75,10 +57,10 @@ namespace CMiX.Core.Rendering
 
         public void FromModel(IControlModel model)
         {
-            // The ID of the manager stays fixed. A saved file does not change it.
             var m = (OutputMappingManagerModel)model;
+            ID = m.ID;
             for (int i = 0; i < Items.Count && i < m.Items.Count; i++)
-                Items[i].FromModel(WithFixedIds(m.Items[i], i));
+                Items[i].FromModel(m.Items[i]);
         }
     }
 }

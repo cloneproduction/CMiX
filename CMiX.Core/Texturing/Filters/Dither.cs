@@ -10,7 +10,7 @@ using CMiX.Shaders;
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Color)]
-    public class Dither : TextureFilterBase
+    public class Dither : TextureFilterBase, IHasParts
     {
         public Dither(PrefabService prefabService,
                       ModulatableValue<float> levels,
@@ -43,6 +43,8 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> DitherNoise => Bindables[3];
         public ModulatableValue<float> Softness => Bindables[4];
         public ModulatableVector2 Offset { get; }
+
+        IEnumerable<ControlPart> IHasParts.Parts => new[] { new ControlPart(nameof(DitherModel.Dither), DitherAmount) };
 
         public override IControlModel ToModel() => (DitherModel)base.ToModel() with
         {

@@ -409,6 +409,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             var outputMappingManager = viewModel.Project.OutputMappingManager;
             var slots = outputMappingManager.Items;
             Assert.Equal("Output 4", slots[3].Name.Value);
+            var ids = slots.Select(slot => (slot.ID, slot.Name.ID)).ToList();
 
             await viewModel.ProjectFile.OpenProjectFromPath(path);
             TestServiceProviderFactory.Pump();
@@ -420,11 +421,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             var composition = (Composition)Assert.Single(viewModel.Project.CompositionManager.ManagerData.Items);
             Assert.Same(slots[3], composition.SelectedOutputMapping);
 
-            for (var i = 0; i < OutputMappingManager.SlotCount; i++)
-            {
-                Assert.Equal(ManagerIDs.OutputMappingSlots[i], slots[i].ID);
-                Assert.Equal(ManagerIDs.OutputMappingSlotFields[i].Name, slots[i].Name.ID);
-            }
+            Assert.Equal(ids, slots.Select(slot => (slot.ID, slot.Name.ID)));
         }
 
         // The same clone runs for Duplicate Composition, entirely inside one live session, no save

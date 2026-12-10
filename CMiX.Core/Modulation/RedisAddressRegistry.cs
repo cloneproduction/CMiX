@@ -20,7 +20,6 @@ namespace CMiX.Core.Modulation
 
         public RedisAddressRegistry(PrefabManager addressManager, UndoManager undoManager, ControlRepository controlRepository)
         {
-            addressManager.ManagerData.ID = ManagerIDs.RedisAddressManager;
             _undoManager = undoManager;
             _controlRepository = controlRepository;
             AddressManager = addressManager;

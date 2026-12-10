@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using CMiX.Core.Compositing;
+using CMiX.Core.Persistence;
 using CMiX.Core.Networking;
 using CMiX.Core.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
@@ -56,6 +59,52 @@ namespace CMiX.Core.Tests
 
             Assert.True(ids.Count > 5000, $"Only {ids.Count} IDs were found.");
             Assert.True(shared.Count == 0, $"{shared.Count} IDs are shared:{Environment.NewLine}{string.Join(Environment.NewLine, shared)}");
+        }
+
+        // Two peers build an item from one model. Each ID inside the item comes from the ID of the item.
+        [Fact]
+        public void Ids_OfItemsWithOneId_AreTheSame()
+        {
+            var first = NewProjectWithEveryItem();
+            var (second, target) = NewProject();
+            target.ApplySnapshot(WithNewIdsOfParts((ProjectModel)first.ToModel()));
+
+            var firstIds = ProjectWalker.CollectIds(first);
+            var secondIds = ProjectWalker.CollectIds(second);
+            var different = firstIds.Where(entry => secondIds[entry.Key] != entry.Value).Select(entry => entry.Key).ToList();
+            Assert.True(different.Count == 0, $"{different.Count} IDs differ:{Environment.NewLine}{string.Join(Environment.NewLine, different)}");
+        }
+
+        [Fact]
+        public void Ids_OfAProjectAfterAReset_AreTheIdsOfANewProject()
+        {
+            var (project, _) = NewProject();
+            project.Reset();
+
+            Assert.Equal(ProjectWalker.CollectIds(NewProject().Project), ProjectWalker.CollectIds(project));
+        }
+
+        // Every ID of a part becomes a new one. The ID of the item itself stays.
+        private static ProjectModel WithNewIdsOfParts(ProjectModel model)
+        {
+            var root = JsonSerializer.SerializeToNode(model, ProjectSerializer.Options)!;
+            ReplaceIds(root);
+            return root.Deserialize<ProjectModel>(ProjectSerializer.Options);
+        }
+
+        private static void ReplaceIds(JsonNode node)
+        {
+            if (node is JsonArray array)
+            {
+                foreach (var entry in array)
+                    ReplaceIds(entry);
+            }
+
+            if (node is not JsonObject obj) return;
+            if (obj.ContainsKey("ID") && !obj.ContainsKey("$type"))
+                obj["ID"] = Guid.NewGuid();
+            foreach (var property in obj)
+                ReplaceIds(property.Value);
         }
 
         [Fact]

@@ -10,7 +10,7 @@ namespace CMiX.Core.Modulation.Modifiers
 {
     [ModifierPanel(typeof(LightEntity))]
     [ModifierPanel(typeof(Entity))]
-    public class GridModifier : Modifier, ISpreadableModifier3
+    public class GridModifier : Modifier, ISpreadableModifier3, IHasParts
     {
         public GridModifier(PrefabService prefabService,
                             ModulatorHost modulators,
@@ -29,6 +29,13 @@ namespace CMiX.Core.Modulation.Modifiers
         public ModulatableVector3 Width { get; }
         public ModulatableVector3 Phase { get; }
         public ModulatableInteger3 Count { get; }
+
+        IEnumerable<ControlPart> IHasParts.Parts => new ControlPart[]
+        {
+            new(nameof(GridModifierModel.CountX), Count.X),
+            new(nameof(GridModifierModel.CountY), Count.Y),
+            new(nameof(GridModifierModel.CountZ), Count.Z),
+        };
 
         // The model holds the three counts by their own names.
         public override IControlModel ToModel() => (GridModifierModel)base.ToModel() with

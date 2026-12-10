@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.ObjectModel;
+using CMiX.Core.Prefabs;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Networking;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Animations
 {
-    public class BeatSteps : ObservableObject, IControl
+    public class BeatSteps : ObservableObject, IControl, IHasParts
     {
         public BeatSteps(ValueSyncFactory newSync, ControlRegistry registry)
         {
@@ -29,6 +30,8 @@ namespace CMiX.Core.Animations
                 OnPropertyChanged();
             }
         }
+
+        IEnumerable<ControlPart> IHasParts.Parts => Steps.Select((step, i) => new ControlPart($"{nameof(Steps)}.{i + 1}", step));
 
         public IControlModel ToModel() => new BeatStepsModel
         {

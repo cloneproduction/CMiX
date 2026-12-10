@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Windows.Input;
+using CMiX.Core.Prefabs;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Undo;
@@ -10,7 +11,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Core.Modulation
 {
-    public partial class ModulatableValue<T> : ObservableObject, IControl, IModulatorBindable, IDraggable
+    public partial class ModulatableValue<T> : ObservableObject, IControl, IHasParts, IModulatorBindable, IDraggable
     {
         public ModulatableValue(GenericValue<T> value,
                                 GenericValue<Guid?> modulatorID,
@@ -108,6 +109,13 @@ namespace CMiX.Core.Modulation
         private void Reset() => ValueSource.Reset();
 
         private bool CanReset() => ModulatorID == null;
+
+        IEnumerable<ControlPart> IHasParts.Parts => new ControlPart[]
+        {
+            new(nameof(Value), ValueSource),
+            new(nameof(ModulatorID), ModulatorIDSource),
+            new(nameof(BoundOutputName), BoundOutputNameSource),
+        };
 
         public IControlModel ToModel() => new ModulatableValueModel<T>
         {

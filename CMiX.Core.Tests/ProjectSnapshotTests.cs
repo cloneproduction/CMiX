@@ -264,13 +264,14 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void ApplySnapshot_OfAModelWithoutAddresses_KeepsTheFixedID()
+        public void ApplySnapshot_OfAModelWithoutAddresses_KeepsTheID()
         {
             var project = NewProject();
+            var id = project.RedisAddressRegistry.AddressManager.ManagerData.ID;
 
             project.ApplySnapshot(new ProjectModel());
 
-            Assert.Equal(ManagerIDs.RedisAddressManager, project.RedisAddressRegistry.AddressManager.ManagerData.ID);
+            Assert.Equal(id, project.RedisAddressRegistry.AddressManager.ManagerData.ID);
             Assert.Empty(Addresses(project));
         }
 

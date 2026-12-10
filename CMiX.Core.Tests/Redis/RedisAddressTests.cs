@@ -223,12 +223,6 @@ namespace CMiX.Core.Tests.Redis
         }
 
         [Fact]
-        public void AddressManager_OfTheRegistry_HasTheFixedID()
-        {
-            Assert.Equal(ManagerIDs.RedisAddressManager, Registry.AddressManager.ManagerData.ID);
-        }
-
-        [Fact]
         public void Add_AnAddress_NamesItAddressWithANumber()
         {
             var (project, _) = NewProject();

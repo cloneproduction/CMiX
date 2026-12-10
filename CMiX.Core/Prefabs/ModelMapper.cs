@@ -30,6 +30,13 @@ namespace CMiX.Core.Prefabs
                 ? map
                 : throw new InvalidOperationException($"No model type found for {control.GetType().Name}");
 
+        // The parts that the control and its model share. A control with no model of its own, as a value, has none.
+        public static IEnumerable<ControlPart> PartsOf(IControl control) =>
+            Maps.TryGetValue(control.GetType(), out var map)
+                ? map.Properties.Where(property => property.IsPart)
+                    .Select(property => new ControlPart(property.Name, (IControl)property.Control.GetValue(control)))
+                : Enumerable.Empty<ControlPart>();
+
         public static IControlModel Save(IControl control)
         {
             var map = MapOf(control);
