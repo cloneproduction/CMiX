@@ -8,7 +8,6 @@ using CMiX.Core.Tests;
 using CMiX.Studio.Avalonia.DependencyInjection;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Prompts;
-using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
@@ -47,16 +46,8 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             return serviceCollection.BuildServiceProvider();
         }
 
-        // Resolves and wires MainWindow the same way App does: DataContext assigned after
-        // construction, then every control activated in one pass before anything is shown.
-        public static Views.Windows.MainWindow CreateMainWindow(IServiceProvider provider)
-        {
-            var mainWindow = provider.GetRequiredService<Views.Windows.MainWindow>();
-            mainWindow.DataContext = provider.GetRequiredService<Main>();
-            provider.GetRequiredService<CMiX.Core.ControlRegistry>().ActivateAll();
-            provider.GetRequiredService<UnsavedChanges>().MarkSaved();
-            return mainWindow;
-        }
+        public static Views.Windows.MainWindow CreateMainWindow(IServiceProvider provider) =>
+            provider.GetRequiredService<StudioStartup>().CreateMainWindow();
 
         // The common starting point for a test that exercises the app through its real window:
         // build a provider, resolve and show MainWindow, and pump once so the initial layout and

@@ -29,8 +29,7 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
             _provider = provider;
         }
 
-        // Starts the sync, applies the theme roles to the resources, starts the beat animations, and gives the main window its view model.
-        // Then every control activates, and the new session is the saved state.
+        // Starts the sync, applies the theme roles to the resources, starts the beat animations, and creates the main window.
         public MainWindow Start(IResourceDictionary resources)
         {
             var settingsFile = Get<StudioSettingsFile>();
@@ -43,6 +42,12 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
 
             Get<BeatAnimations>().Attach();
 
+            return CreateMainWindow();
+        }
+
+        // Gives the main window its view model and activates every control. The tests start here, with no sync.
+        internal MainWindow CreateMainWindow()
+        {
             var mainWindow = Get<MainWindow>();
             mainWindow.DataContext = Get<Main>();
             Get<ControlRegistry>().ActivateAll();
