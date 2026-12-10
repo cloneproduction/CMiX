@@ -204,14 +204,19 @@ A control never sets the space around itself. Its parent sets it.
 
 ## Folders and names of the Studio
 
-- A folder of CMiX.Studio.Avalonia has the name of the job of its types, not of their
-  technical kind. There is no Services, Helpers or Utils folder. `Notices` tells the user
-  something. `Settings` reads and writes the files of the user. `Session` holds the running
+- A folder has the name that tells a new developer what is inside. Choose in this order:
+  1. The CMiX word, when the folder holds a CMiX thing: `Modulation`, `Presets`, `Tempo`.
+  2. Else the common software word: `Factories`, `Editors`, `Persistence`, `Networking`.
+  3. Else ask the owner.
+
+  A word that fits any class is not a name: Services, Helpers, Utils, Common, Managers.
+  Folders that exist keep their names.
+- In CMiX.Studio.Avalonia, `Notices` tells the user something. `Settings` reads and writes the files of the user. `Session` holds the running
   project. `ViewModels` holds the classes that a view binds. `Views` holds the controls and
   the code that reads the visual tree. `DependencyInjection` holds `AddCMiXStudio`.
-- A new type goes into the folder of its job. When no folder fits, make a folder with the
-  name of the job. Do not put it into a folder because it is "a service".
-- The same holds for CMiX.UI. An attached property, a behavior and a converter go into the
+- A new type goes into the folder that fits it. When no folder fits, make one with a name
+  from that order.
+- The same holds for CMiX.Core and CMiX.UI. In CMiX.UI, an attached property, a behavior and a converter go into the
   folder of their job, next to the types they serve: `PopupClose` is in `Popups/Input`.
   There is no AttachedProperties, Behaviors or Resources folder. A converter that serves
   the views of many folders (`ColorToBrushConverter`) stays in `Converters`.
