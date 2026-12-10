@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Modulation;
-using CMiX.Core.Modulation.Modulators;
+using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Texturing.Filters;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,6 +24,69 @@ namespace CMiX.Core.Tests
             host.Add(new IModulatorBindable[] { blur.Radius });
 
             Assert.Single(host.Bindables);
+            Assert.Single(host.Floats);
+        }
+
+        [Fact]
+        public void Add_OfAFloatAnIntegerAndABoolean_PutsEachInItsList()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var factory = provider.GetRequiredService<ControlFactory>();
+            var blur = (Blur)factory.Create(typeof(Blur));
+            var visibility = (VisibilityModifier)factory.Create(typeof(VisibilityModifier));
+            using var host = provider.GetRequiredService<ModulatorHost>();
+
+            host.Add(blur.Radius, blur.Samples, visibility.Visible);
+
+            Assert.Same(blur.Radius, Assert.Single(host.Floats));
+            Assert.Same(blur.Samples, Assert.Single(host.Integers));
+            Assert.Same(visibility.Visible, Assert.Single(host.Booleans));
+        }
+
+        // Every filter, modifier and texture source.
+        public static IEnumerable<object[]> ModulatableTypes() =>
+            typeof(IModulatable).Assembly.GetTypes()
+                .Where(t => t.IsClass && !t.IsAbstract && typeof(IModulatable).IsAssignableFrom(t))
+                .OrderBy(t => t.Name, StringComparer.Ordinal)
+                .Select(t => new object[] { t });
+
+        private static IControl Create(Type type) =>
+            TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(type);
+
+        private static int CountByType(ModulatorHost host) => host.Floats.Count + host.Integers.Count + host.Booleans.Count;
+
+        [Theory]
+        [MemberData(nameof(ModulatableTypes))]
+        public void Bindables_OfEveryModulatable_AreEachInAListByType(Type type)
+        {
+            var host = ((IModulatable)Create(type)).Modulators;
+
+            Assert.Equal(host.Bindables.Count, CountByType(host));
+        }
+
+        [Theory]
+        [MemberData(nameof(ModulatableTypes))]
+        public void FromModel_ASecondTime_AddsNoValue(Type type)
+        {
+            var control = Create(type);
+            var host = ((IModulatable)control).Modulators;
+            var count = host.Bindables.Count;
+
+            control.FromModel(control.ToModel());
+
+            Assert.Equal(count, host.Bindables.Count);
+            Assert.Equal(count, CountByType(host));
+        }
+
+        // The engine patch uses these names.
+        [Theory]
+        [InlineData(typeof(IModulatable), "Modulators", typeof(ModulatorHost))]
+        [InlineData(typeof(ModulatorHost), "Floats", typeof(IReadOnlyList<ModulatableValue<float>>))]
+        [InlineData(typeof(ModulatorHost), "Integers", typeof(IReadOnlyList<ModulatableValue<int>>))]
+        [InlineData(typeof(ModulatorHost), "Booleans", typeof(IReadOnlyList<ModulatableValue<bool>>))]
+        public void Property_OfThePatch_KeepsItsNameAndItsType(Type owner, string name, Type expected)
+        {
+            Assert.Equal(expected, owner.GetProperty(name)?.PropertyType);
         }
     }
 }

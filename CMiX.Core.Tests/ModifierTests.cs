@@ -234,6 +234,42 @@ namespace CMiX.Core.Tests
         }
 
         [Theory]
+        [MemberData(nameof(ModulatedModifierTypes))]
+        public void Floats_OfAModifier_AreItsBindablesInOrder(Type type)
+        {
+            var modifier = Create(type);
+
+            Assert.Equal(modifier.Bindables, modifier.Modulators.Floats);
+        }
+
+        [Theory]
+        [MemberData(nameof(ModifierTypesWithAModeSelector))]
+        public void Integers_OfAModifierWithAModeSelector_AreItsCount(Type type)
+        {
+            var modifier = Create(type);
+            var selector = (ModifierModeSelector)Resolve(modifier, nameof(ScaleModifier.ModifierModeSelector));
+
+            Assert.Same(selector.Count, Assert.Single(modifier.Modulators.Integers));
+        }
+
+        [Fact]
+        public void Integers_OfAGrid_AreTheCountXYAndZ()
+        {
+            var grid = Create<GridModifier>();
+
+            Assert.Equal(new[] { grid.Count.X, grid.Count.Y, grid.Count.Z }, grid.Modulators.Integers);
+        }
+
+        [Theory]
+        [MemberData(nameof(VisibilityModifierTypes))]
+        public void Booleans_OfAVisibilityModifier_AreVisible(Type type)
+        {
+            var modifier = Create(type);
+
+            Assert.Same(VisibleOf(modifier), Assert.Single(modifier.Modulators.Booleans));
+        }
+
+        [Theory]
         [MemberData(nameof(ValueLabels))]
         public void Bindables_OfAModifier_CarryTheLabelsInOrder(Type type, string[] labels)
         {

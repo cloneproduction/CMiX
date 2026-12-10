@@ -294,6 +294,16 @@ namespace CMiX.Core.Tests
 
         [Theory]
         [MemberData(nameof(FilterTypes))]
+        public void FloatsAndIntegers_OfEveryFilter_AreItsBindablesInOrder(Type type)
+        {
+            var filter = Create(type);
+
+            Assert.Equal(filter.Bindables, filter.Modulators.Floats);
+            Assert.Equal(filter.BindableIntegers, filter.Modulators.Integers);
+        }
+
+        [Theory]
+        [MemberData(nameof(FilterTypes))]
         public void Colors_OfEveryFilter_HoldEveryStringMember(Type type)
         {
             var filter = Create(type);

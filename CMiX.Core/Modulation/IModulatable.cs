@@ -9,5 +9,6 @@ namespace CMiX.Core.Modulation
     public interface IModulatable
     {
         PrefabManager ModulatorManager { get; }
+        ModulatorHost Modulators { get; }
     }
 }

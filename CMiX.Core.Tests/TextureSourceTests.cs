@@ -118,6 +118,15 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void BooleansAndIntegers_OfASequencePlayer_AreItsValuesInOrder()
+        {
+            var player = Create<SequencePlayer>();
+
+            Assert.Equal(new[] { player.Playing, player.Looping, player.DoSeek }, player.Modulators.Booleans);
+            Assert.Same(player.SeekTarget, Assert.Single(player.Modulators.Integers));
+        }
+
+        [Fact]
         public void Bindables_OfAGradient_AreTheGamma()
         {
             var gradient = Create<Gradient>();

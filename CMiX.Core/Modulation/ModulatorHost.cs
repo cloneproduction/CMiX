@@ -12,6 +12,9 @@ namespace CMiX.Core.Modulation
     public sealed class ModulatorHost : IDisposable
     {
         private readonly List<IModulatorBindable> _bindables = new();
+        private readonly List<ModulatableValue<float>> _floats = new();
+        private readonly List<ModulatableValue<int>> _integers = new();
+        private readonly List<ModulatableValue<bool>> _booleans = new();
 
         public ModulatorHost(PrefabManager manager)
         {
@@ -26,6 +29,11 @@ namespace CMiX.Core.Modulation
 
         public IReadOnlyList<IModulatorBindable> Bindables => _bindables;
 
+        // The values that a modulator can move, by type. The engine patch reads them in this order.
+        public IReadOnlyList<ModulatableValue<float>> Floats => _floats;
+        public IReadOnlyList<ModulatableValue<int>> Integers => _integers;
+        public IReadOnlyList<ModulatableValue<bool>> Booleans => _booleans;
+
         public void Add(params IModulatorBindable[] bindables) => Add((IEnumerable<IModulatorBindable>)bindables);
 
         // Skips a bindable that the host holds already.
@@ -36,6 +44,17 @@ namespace CMiX.Core.Modulation
                 if (_bindables.Contains(bindable)) continue;
                 bindable.ModulatorLookup = Find;
                 _bindables.Add(bindable);
+                AddByType(bindable);
+            }
+        }
+
+        private void AddByType(IModulatorBindable bindable)
+        {
+            switch (bindable)
+            {
+                case ModulatableValue<float> value: _floats.Add(value); break;
+                case ModulatableValue<int> value: _integers.Add(value); break;
+                case ModulatableValue<bool> value: _booleans.Add(value); break;
             }
         }
 
