@@ -6,6 +6,7 @@ using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CMiX.Core.Networking.Store;
+using CMiX.Core.Networking.Workers;
 
 namespace CMiX.Core.Networking
 {

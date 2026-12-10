@@ -4,7 +4,7 @@
 using System.Threading.Channels;
 using CMiX.Core.Networking.Store;
 
-namespace CMiX.Core.Networking
+namespace CMiX.Core.Networking.Workers
 {
     // Holds serialized envelopes until one writer task appends them to the store in order.
     public sealed class OutgoingQueue

@@ -4,6 +4,7 @@
 using System.Diagnostics;
 using CMiX.Core.Compositing;
 using CMiX.Core.Networking.Store;
+using CMiX.Core.Networking.Workers;
 
 namespace CMiX.Core.Networking
 {

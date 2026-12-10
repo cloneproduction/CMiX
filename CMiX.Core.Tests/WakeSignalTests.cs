@@ -4,7 +4,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using CMiX.Core.Networking;
+using CMiX.Core.Networking.Workers;
 using Xunit;
 
 namespace CMiX.Core.Tests

@@ -3,6 +3,7 @@
 
 using System.Globalization;
 using StackExchange.Redis;
+using CMiX.Core.Networking.Workers;
 using RedisStreamEntry = StackExchange.Redis.StreamEntry;
 
 namespace CMiX.Core.Networking.Store

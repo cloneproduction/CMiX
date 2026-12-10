@@ -4,7 +4,7 @@
 using System.Diagnostics;
 using CMiX.Core.Networking.Store;
 
-namespace CMiX.Core.Networking
+namespace CMiX.Core.Networking.Workers
 {
     // Reads the stream after the last applied entry and hands every read batch to the peer. After a
     // store error or a long pause it lets the peer check the gap before it reads again.

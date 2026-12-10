@@ -4,7 +4,7 @@
 using System.Diagnostics;
 using CMiX.Core.Networking.Store;
 
-namespace CMiX.Core.Networking
+namespace CMiX.Core.Networking.Workers
 {
     // Writes the own heartbeat and reads the stream tail, the snapshot position and, when asked,
     // the peer list, once per interval.

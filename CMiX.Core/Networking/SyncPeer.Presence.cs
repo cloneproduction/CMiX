@@ -3,6 +3,7 @@
 
 using System.Globalization;
 using CMiX.Core.Networking.Store;
+using CMiX.Core.Networking.Workers;
 
 namespace CMiX.Core.Networking
 {

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-namespace CMiX.Core.Networking
+namespace CMiX.Core.Networking.Workers
 {
     // The wait between two tries. It starts at MinBackoff and doubles after each wait, up to MaxBackoff.
     // It always waits, so a call that fails at once does not make a tight loop.

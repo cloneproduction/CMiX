@@ -8,7 +8,7 @@ using CMiX.Core.Networking.Messages;
 using CMiX.Core.Networking.Store;
 using VL.Serialization.MessagePack;
 
-namespace CMiX.Core.Networking
+namespace CMiX.Core.Networking.Workers
 {
     // The Studio writes a snapshot and trims the stream: at once after a structural message, after the delay after a value.
     public sealed class SnapshotCompactor : IDisposable
