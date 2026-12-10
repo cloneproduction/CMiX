@@ -170,9 +170,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             var newPath = temp.PathOf("saved.cmix");
             ProjectFixtures.WriteProjectWithTextures(path);
             var (_, window, viewModel) = windows.ShowMainWindow(services =>
-                services.AddSingleton<IDialogService>(provider => new DialogService(
-                    new FakeFileDialogManager(newPath),
-                    viewModelFactory: type => provider.GetService(type))));
+                services.AddSingleton<IDialogService>(_ => new DialogService(new FakeFileDialogManager(newPath))));
             await viewModel.ProjectFile.OpenProjectFromPath(path);
             TestServiceProviderFactory.Pump();
 
@@ -192,9 +190,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             var badPath = temp.PathOf(Path.Combine("missing", "project.cmix"));
             ProjectFixtures.WriteProjectWithTextures(path);
             var (provider, window, viewModel) = windows.ShowMainWindow(services =>
-                services.AddSingleton<IDialogService>(provider => new DialogService(
-                    new FakeFileDialogManager(badPath),
-                    viewModelFactory: type => provider.GetService(type))));
+                services.AddSingleton<IDialogService>(_ => new DialogService(new FakeFileDialogManager(badPath))));
             await viewModel.ProjectFile.OpenProjectFromPath(path);
             TestServiceProviderFactory.Pump();
 

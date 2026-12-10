@@ -182,7 +182,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var dialogs = new FakeFileDialogManager("never.cmix");
             var (provider, _, viewModel) = windows.ShowMainWindow(services =>
-                services.AddSingleton<IDialogService>(provider => new DialogService(dialogs, viewModelFactory: type => provider.GetService(type))));
+                services.AddSingleton<IDialogService>(_ => new DialogService(dialogs)));
             viewModel.Project.CompositionManager.AddItem(typeof(Composition));
 
             await ((IAsyncRelayCommand)viewModel.ProjectFile.OpenProjectCommand).ExecuteAsync(null);

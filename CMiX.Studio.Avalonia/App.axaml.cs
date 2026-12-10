@@ -36,8 +36,6 @@ namespace CMiX.Studio.Avalonia
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
                 var serviceCollection = new ServiceCollection();
-                serviceCollection.AddLogging();
-
                 serviceCollection.AddCMiXCore();
                 serviceCollection.AddCMiXStudio(StudioSettings.DefaultPath, ShortcutMap.DefaultPath);
 

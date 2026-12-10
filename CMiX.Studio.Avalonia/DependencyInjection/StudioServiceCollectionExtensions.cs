@@ -70,9 +70,8 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
             // The presets folder is in the folder of the shortcut file.
             var presetsPath = Path.Combine(Path.GetDirectoryName(shortcutsPath) ?? string.Empty, "Presets");
             services.AddSingleton(provider => new PresetFiles(presetsPath, provider.GetRequiredService<FactoryPresets>()));
-            services.AddSingleton<IDialogService>(provider => new DialogService(
-                new MainWindowDialogManager(new EmptyViewLocator(), new DialogFactory()),
-                viewModelFactory: type => provider.GetService(type)));
+            services.AddSingleton<IDialogService>(_ => new DialogService(
+                new MainWindowDialogManager(new EmptyViewLocator(), new DialogFactory())));
             return services;
         }
     }

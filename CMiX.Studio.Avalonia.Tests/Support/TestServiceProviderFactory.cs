@@ -26,8 +26,6 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         public static IServiceProvider Create(Action<IServiceCollection> replace)
         {
             var serviceCollection = new ServiceCollection();
-            serviceCollection.AddLogging();
-
             serviceCollection.AddCMiXCore();
             var settingsPath = Path.Combine(Path.GetTempPath(), $"cmix-studiosettings-{Guid.NewGuid():N}", StudioSettings.FileName);
             // The defaults, with a file path in the temp folder. A test never reads or writes the file of the user.
