@@ -4,6 +4,7 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
+using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -22,8 +23,5 @@ namespace CMiX.Core.Texturing.Filters
                 GlyphCount = ModulatableValueModel<int>.Of(1), Size = Of(54f), Response = Of(1f),
             }),
         };
-
-        private static ModulatableValueModel<float> Of(float value) =>
-            ModulatableValueModel<float>.Of(value);
     }
 }

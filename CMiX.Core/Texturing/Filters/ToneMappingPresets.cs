@@ -5,6 +5,7 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
 using CMiX.Shaders;
+using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -21,9 +22,6 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("Exponential", new ToneMappingModel { Curve = CurveOf(ToneMappingCurve.Exponential) }),
             Preset.Named("Logarithmic", new ToneMappingModel { Curve = CurveOf(ToneMappingCurve.Logarithmic) }),
         };
-
-        private static ModulatableValueModel<float> Of(float value) =>
-            ModulatableValueModel<float>.Of(value);
 
         private static GenericValueModel<ToneMappingCurve> CurveOf(ToneMappingCurve value) => new(value);
     }

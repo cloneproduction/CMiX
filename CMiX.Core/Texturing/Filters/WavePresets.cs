@@ -4,6 +4,7 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
+using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -42,9 +43,6 @@ namespace CMiX.Core.Texturing.Filters
                 Octaves = ModulatableValueModel<int>.Of(1), OctaveScale = Of(0.5f),
             }),
         };
-
-        private static ModulatableValueModel<float> Of(float value) =>
-            ModulatableValueModel<float>.Of(value);
 
         // A wave along Angle only: the cross wave keeps the amplitude 0.
         private static ModulatableVector2Model XOf(float x) => ModulatableVector2Model.Of(x, 0f);

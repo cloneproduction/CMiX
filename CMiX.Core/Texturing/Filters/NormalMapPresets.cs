@@ -5,6 +5,7 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
 using CMiX.Shaders;
+using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -20,8 +21,5 @@ namespace CMiX.Core.Texturing.Filters
                 Shape = Of(1f), Levels = ModulatableValueModel<int>.Of(7), FlipY = Of(0f),
             }),
         };
-
-        private static ModulatableValueModel<float> Of(float value) =>
-            ModulatableValueModel<float>.Of(value);
     }
 }

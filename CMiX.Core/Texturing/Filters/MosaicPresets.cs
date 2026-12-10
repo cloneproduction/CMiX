@@ -5,6 +5,7 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
 using CMiX.Shaders;
+using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -134,8 +135,5 @@ namespace CMiX.Core.Texturing.Filters
                 Background = new GenericValueModel<string>("#FF000000"),
             }),
         };
-
-        private static ModulatableValueModel<float> Of(float value) =>
-            ModulatableValueModel<float>.Of(value);
     }
 }

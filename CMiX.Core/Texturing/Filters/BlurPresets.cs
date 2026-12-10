@@ -5,6 +5,7 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
 using CMiX.Shaders;
+using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -39,9 +40,6 @@ namespace CMiX.Core.Texturing.Filters
                 Reduce = Of(-1f), ReduceBy = ReduceByOf(Shaders.ReduceBy.Pixel), Radius = Of(1f), Samples = ModulatableValueModel<int>.Of(9),
             }),
         };
-
-        private static ModulatableValueModel<float> Of(float value) =>
-            ModulatableValueModel<float>.Of(value);
 
         private static GenericValueModel<ReduceBy> ReduceByOf(ReduceBy value) => new(value);
     }

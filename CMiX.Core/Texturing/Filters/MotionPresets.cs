@@ -5,6 +5,7 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
 using CMiX.Shaders;
+using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -29,16 +30,8 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("Glow_Radial", new MotionModel
             {
                 Length = Of(0f), Center = ModulatableVector2Model.Of(0.8889f, -0.5f), Zoom = Of(0.35f),
-                Spread = Of(0f), Samples = ModulatableValueModel<int>.Of(32), Blend = BlendOf(BlendMode.Add),
+                Spread = Of(0f), Samples = ModulatableValueModel<int>.Of(32), Blend = BlendModel.Of(BlendMode.Add),
             }),
-        };
-
-        private static ModulatableValueModel<float> Of(float value) =>
-            ModulatableValueModel<float>.Of(value);
-
-        private static BlendModel BlendOf(BlendMode mode) => new()
-        {
-            BlendMode = new GenericValueModel<BlendMode>(mode),
         };
     }
 }

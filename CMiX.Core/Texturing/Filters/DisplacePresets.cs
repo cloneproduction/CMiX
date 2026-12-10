@@ -5,6 +5,7 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
 using CMiX.Shaders;
+using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -33,22 +34,14 @@ namespace CMiX.Core.Texturing.Filters
                 Mode = new(DisplaceMode.Direction), MapRead = new(Read.Red),
                 Neutral = Of(0.5f), Angle = Of(-0.125f), Amount = Of(0.089f),
             }),
-            Preset.Named("Displace Hue", new DisplaceModel { Amount = Of(0.1f), Blend = BlendOf(BlendMode.Hue) }),
-            Preset.Named("Displace Saturation", new DisplaceModel { Amount = Of(0.1f), Blend = BlendOf(BlendMode.Saturation) }),
-            Preset.Named("Displace Value", new DisplaceModel { Amount = Of(0.1f), Blend = BlendOf(BlendMode.Value) }),
-            Preset.Named("Displace Lightness", new DisplaceModel { Amount = Of(0.1f), Blend = BlendOf(BlendMode.Lightness) }),
-            Preset.Named("Displace Cyan", new DisplaceModel { Amount = Of(0.1f), Blend = BlendOf(BlendMode.Cyan) }),
-            Preset.Named("Displace Magenta", new DisplaceModel { Amount = Of(0.1f), Blend = BlendOf(BlendMode.Magenta) }),
-            Preset.Named("Displace Yellow", new DisplaceModel { Amount = Of(0.1f), Blend = BlendOf(BlendMode.Yellow) }),
-            Preset.Named("Displace Black", new DisplaceModel { Amount = Of(0.1f), Blend = BlendOf(BlendMode.Black) }),
-        };
-
-        private static ModulatableValueModel<float> Of(float value) =>
-            ModulatableValueModel<float>.Of(value);
-
-        private static BlendModel BlendOf(BlendMode mode) => new()
-        {
-            BlendMode = new GenericValueModel<BlendMode>(mode),
+            Preset.Named("Displace Hue", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Hue) }),
+            Preset.Named("Displace Saturation", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Saturation) }),
+            Preset.Named("Displace Value", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Value) }),
+            Preset.Named("Displace Lightness", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Lightness) }),
+            Preset.Named("Displace Cyan", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Cyan) }),
+            Preset.Named("Displace Magenta", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Magenta) }),
+            Preset.Named("Displace Yellow", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Yellow) }),
+            Preset.Named("Displace Black", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Black) }),
         };
     }
 }

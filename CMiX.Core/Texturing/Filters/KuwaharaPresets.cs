@@ -5,6 +5,7 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
 using CMiX.Shaders;
+using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -23,9 +24,6 @@ namespace CMiX.Core.Texturing.Filters
                 Weight = WeightOf(Shaders.KuwaharaWeight.Polynomial), Radius = Of(16f), Samples = ModulatableValueModel<int>.Of(32), Mip = Of(1f),
             }),
         };
-
-        private static ModulatableValueModel<float> Of(float value) =>
-            ModulatableValueModel<float>.Of(value);
 
         private static GenericValueModel<KuwaharaWeight> WeightOf(KuwaharaWeight value) => new(value);
     }

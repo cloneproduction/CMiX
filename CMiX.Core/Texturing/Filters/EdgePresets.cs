@@ -4,6 +4,7 @@
 using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
 using CMiX.Shaders;
+using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -30,8 +31,5 @@ namespace CMiX.Core.Texturing.Filters
                 Method = new(EdgeMethod.Charcoal), Gain = Of(1f), Threshold = Of(0.2f),
             }),
         };
-
-        private static ModulatableValueModel<float> Of(float value) =>
-            ModulatableValueModel<float>.Of(value);
     }
 }

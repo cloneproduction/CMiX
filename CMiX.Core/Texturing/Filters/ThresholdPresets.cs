@@ -6,6 +6,7 @@ using CMiX.Core.Colors;
 using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
 using CMiX.Shaders;
+using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -26,15 +27,15 @@ namespace CMiX.Core.Texturing.Filters
             }),
             Preset.Named("Shadows", new ThresholdModel
             {
-                Low = Of(-1f), High = Of(0.33f), Softness = Of(0.15f), Blend = BlendOf(BlendMode.Multiply),
+                Low = Of(-1f), High = Of(0.33f), Softness = Of(0.15f), Blend = BlendModel.Of(BlendMode.Multiply),
             }),
             Preset.Named("Midtones", new ThresholdModel
             {
-                Low = Of(0.33f), High = Of(0.66f), Softness = Of(0.15f), Blend = BlendOf(BlendMode.Multiply),
+                Low = Of(0.33f), High = Of(0.66f), Softness = Of(0.15f), Blend = BlendModel.Of(BlendMode.Multiply),
             }),
             Preset.Named("Highlights", new ThresholdModel
             {
-                Low = Of(0.66f), High = Of(2f), Softness = Of(0.15f), Blend = BlendOf(BlendMode.Multiply),
+                Low = Of(0.66f), High = Of(2f), Softness = Of(0.15f), Blend = BlendModel.Of(BlendMode.Multiply),
             }),
             Preset.Named("Keying Luma", new ThresholdModel
             {
@@ -47,16 +48,8 @@ namespace CMiX.Core.Texturing.Filters
             }),
         };
 
-        private static ModulatableValueModel<float> Of(float value) =>
-            ModulatableValueModel<float>.Of(value);
-
         private static GenericValueModel<Read> ReadOf(Read value) => new(value);
 
         private static GenericValueModel<Ramp> RampOf(params RampStop[] stops) => new(new Ramp(stops));
-
-        private static BlendModel BlendOf(BlendMode mode) => new()
-        {
-            BlendMode = new GenericValueModel<BlendMode>(mode),
-        };
     }
 }

@@ -5,6 +5,7 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
 using CMiX.Shaders;
+using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -23,9 +24,6 @@ namespace CMiX.Core.Texturing.Filters
                 Read = ReadOf(Shaders.Read.Alpha), Premultiply = Of(1f),
             }),
         };
-
-        private static ModulatableValueModel<float> Of(float value) =>
-            ModulatableValueModel<float>.Of(value);
 
         private static GenericValueModel<Read> ReadOf(Read value) => new(value);
     }

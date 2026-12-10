@@ -4,6 +4,7 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
+using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -16,8 +17,5 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("LinearSpread", new SpreadModel { Curve = Of(0f) }),
             Preset.Named("RandomSpread", new SpreadModel { Curve = Of(0f), Jitter = Of(1f) }),
         };
-
-        private static ModulatableValueModel<float> Of(float value) =>
-            ModulatableValueModel<float>.Of(value);
     }
 }

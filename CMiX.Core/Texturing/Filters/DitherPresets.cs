@@ -3,6 +3,7 @@
 
 using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
+using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -29,8 +30,5 @@ namespace CMiX.Core.Texturing.Filters
                 Levels = Of(256f), DitherNoise = Of(1f),
             }),
         };
-
-        private static ModulatableValueModel<float> Of(float value) =>
-            ModulatableValueModel<float>.Of(value);
     }
 }

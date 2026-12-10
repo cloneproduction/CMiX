@@ -3,6 +3,7 @@
 
 using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
+using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -21,8 +22,5 @@ namespace CMiX.Core.Texturing.Filters
                 Twirl = Of(0f), Rings = Of(0.01f), RingCount = Of(8f), Softness = Of(1f),
             }),
         };
-
-        private static ModulatableValueModel<float> Of(float value) =>
-            ModulatableValueModel<float>.Of(value);
     }
 }

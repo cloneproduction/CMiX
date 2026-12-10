@@ -3,6 +3,7 @@
 
 using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
+using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -31,8 +32,5 @@ namespace CMiX.Core.Texturing.Filters
                 CellRotation = Of(0.125f), CellScale = ModulatableVector2Model.Of(2f, 2f),
             }),
         };
-
-        private static ModulatableValueModel<float> Of(float value) =>
-            ModulatableValueModel<float>.Of(value);
     }
 }
