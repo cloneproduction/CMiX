@@ -8,7 +8,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="600"
-    x:DataType="tempo:ITempoStrip"
+    x:DataType="tempo:MasterBeatTempo"
     x:CompileBindings="True">
 
     <UserControl.Styles>
@@ -204,14 +204,14 @@
                     <ui:DragValue
                         Caption="BPM"
                         DataContext="{Binding BpmSource}"
-                        Classes.shared="{Binding $parent[UserControl].((tempo:ITempoStrip)DataContext).IsBpmShared}"
+                        Classes.shared="{Binding $parent[UserControl].((tempo:MasterBeatTempo)DataContext).IsBpmShared}"
                         IsInteger="False"
-                        IsVisible="{Binding $parent[UserControl].((tempo:ITempoStrip)DataContext).IsBpmEditable}"
+                        IsVisible="{Binding $parent[UserControl].((tempo:MasterBeatTempo)DataContext).IsBpmEditable}"
                         LargeChange="1.0"
                         Minimum="1"
                         SmallChange="0.01"
                         Theme="{StaticResource DragValueInlineCaption}"
-                        Value="{Binding $parent[UserControl].((tempo:ITempoStrip)DataContext).BPM, Mode=TwoWay}" />
+                        Value="{Binding $parent[UserControl].((tempo:MasterBeatTempo)DataContext).BPM, Mode=TwoWay}" />
 
                     <!-- A follower shows the tempo of the input as text: no surface, no outline. The margins are the ones of DragValueInlineCaption. -->
                     <DockPanel Height="{DynamicResource ControlHeightMD}" IsVisible="{Binding !IsBpmEditable}">

@@ -36,7 +36,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
                              ShortcutMap shortcuts,
                              InterfaceState interfaceState,
                              ProjectTree projectTree,
-                             ITempoStrip tempo)
+                             MasterBeatTempo tempo)
         {
             Tempo = tempo;
             _session = session;
@@ -71,7 +71,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
         public SyncPeer Sync { get; }
 
         // The tempo strip under the menu.
-        public ITempoStrip Tempo { get; }
+        public MasterBeatTempo Tempo { get; }
         public PrefabManager ColorPaletteManager => _session.ColorPalettes;
         public PrefabManager BeatManager => _session.Beats;
         public PrefabManager LightManager => _session.Lights;

@@ -12,7 +12,8 @@ using CommunityToolkit.Mvvm.Input;
 namespace CMiX.Studio.Avalonia.Tempo
 {
     // The tempo strip of the master beat. The master beat is the only clock source that CMiX has now.
-    public sealed class MasterBeatTempo : ObservableObject, ITempoStrip
+    // It holds the state and the commands that PanelTempo binds. TempoRoleRules gives the role states.
+    public sealed class MasterBeatTempo : ObservableObject
     {
         private const int BarLength = 4;
 
@@ -56,6 +57,7 @@ namespace CMiX.Studio.Avalonia.Tempo
 
         public TempoRole Role => SelectedSource.Role;
 
+        // As a follower, the tempo of the input. Multiply and Divide do not change it.
         public float BPM
         {
             get => masterBeat.BPM;
@@ -65,6 +67,7 @@ namespace CMiX.Studio.Avalonia.Tempo
         // The value that a drag of the BPM field changes: one drag is one undo step.
         public object BpmSource => masterBeat.Period;
 
+        // The CMiX rate that Multiply and Divide set: x2, /2, x4. Empty at the normal rate.
         public string RateText
         {
             get
@@ -93,8 +96,10 @@ namespace CMiX.Studio.Avalonia.Tempo
         public bool IsSignalLost => TempoRoleRules.IsSignalLost(Role, Signal);
         public string StatusText => TempoRoleRules.StatusText(Role, PeerCount, Signal);
 
+        // The beat in the bar of 4 beats, from 0 to 3.
         public int CurrentBeat => beat;
 
+        // 1 at the start of a bar, then it falls to 0 during the first beat. 0 in Pause.
         public double BarFlash => Pause ? 0 : barFlash;
 
         public bool Pause

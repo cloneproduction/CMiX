@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:tempo="clr-namespace:CMiX.Studio.Avalonia.Tempo"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    x:DataType="tempo:ITempoStrip"
+    x:DataType="tempo:MasterBeatTempo"
     x:CompileBindings="True">
 
     <UserControl.Resources>

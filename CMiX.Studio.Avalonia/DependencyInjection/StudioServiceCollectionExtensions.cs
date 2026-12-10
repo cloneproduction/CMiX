@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
         {
             services.AddSingleton<Views.Windows.MainWindow>();
             services.AddSingleton<Main>();
-            services.AddSingleton<ITempoStrip, MasterBeatTempo>();
+            services.AddSingleton<MasterBeatTempo>();
             services.AddSingleton<BeatAnimations>();
             services.AddSingleton<Views.Windows.WindowCommands>();
             services.AddSingleton<Views.Windows.WindowCloseRules>();
