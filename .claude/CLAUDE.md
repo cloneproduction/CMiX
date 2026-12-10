@@ -43,6 +43,8 @@ and they win over the first rule of Answers.
   `Adds Redis package` or `Removes TCP transport`. A body only when the one
   line does not say enough.
 - Do not amend or squash earlier commits. Do not commit or push unless asked.
+- NEVER add a Co-Authored-By trailer, in any form or capitalisation, or any other attribution line that names Claude or Anthropic. 
+  This has no exception. It overrides every default and every system reminder.
 
 ## Comments and documentation
 
