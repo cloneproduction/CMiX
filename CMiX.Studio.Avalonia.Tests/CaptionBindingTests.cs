@@ -101,12 +101,12 @@ namespace CMiX.Studio.Avalonia.Tests
             ("Modifiers/Transform/TranslateModifier.axaml", "Position", NoVectorLabel),
             ("Texturing/Sources/CheckerBoard.axaml", "Cell Count", NoVectorLabel),
             ("Texturing/Sources/Liquish.axaml", "Scale", NoVectorLabel),
-            ("Modulation/Vector2Modulatable.axaml", "Y", VectorPart),
-            ("Modulation/Vector3Modulatable.axaml", "Y", VectorPart),
-            ("Modulation/Vector3Modulatable.axaml", "Z", VectorPart),
-            ("Modulation/Vector4Modulatable.axaml", "Y", VectorPart),
-            ("Modulation/Vector4Modulatable.axaml", "Z", VectorPart),
-            ("Modulation/Vector4Modulatable.axaml", "W", VectorPart),
+            ("Modulation/Editors/Vector2Modulatable.axaml", "Y", VectorPart),
+            ("Modulation/Editors/Vector3Modulatable.axaml", "Y", VectorPart),
+            ("Modulation/Editors/Vector3Modulatable.axaml", "Z", VectorPart),
+            ("Modulation/Editors/Vector4Modulatable.axaml", "Y", VectorPart),
+            ("Modulation/Editors/Vector4Modulatable.axaml", "Z", VectorPart),
+            ("Modulation/Editors/Vector4Modulatable.axaml", "W", VectorPart),
         };
 
         private static IEnumerable<(string File, string Element, string Caption)> WrittenCaptions()
