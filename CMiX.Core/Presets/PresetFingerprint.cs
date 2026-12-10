@@ -28,39 +28,18 @@ namespace CMiX.Core.Presets
                 root.Remove(nameof(ITextureFilterModel.ModulatorManager));
             }
             RemoveState(node);
-            if (model is ITextureFilterModel filter)
-                RemoveSelectorItems(node, filter.TextureSelectors().Select(selector => selector.ID).ToHashSet());
 
             return Guids.Replace(node.ToJsonString(), string.Empty);
         }
 
-        // A preset never changes the textures of a filter, so the items of its texture selectors are not part of it.
-        private static void RemoveSelectorItems(JsonNode node, HashSet<Guid> selectorIds)
-        {
-            if (node is JsonObject obj)
-            {
-                if (IsSelector(obj, selectorIds) && obj[nameof(PrefabManagerModel.ManagerData)] is JsonObject managerData)
-                    managerData.Remove(nameof(ManagerDataModel.Items));
-                foreach (var property in obj)
-                    if (property.Value != null) RemoveSelectorItems(property.Value, selectorIds);
-            }
-            else if (node is JsonArray array)
-            {
-                foreach (var child in array)
-                    if (child != null) RemoveSelectorItems(child, selectorIds);
-            }
-        }
-
-        private static bool IsSelector(JsonObject obj, HashSet<Guid> selectorIds) =>
-            obj[nameof(PrefabManagerModel.ID)] is JsonValue id && id.TryGetValue<Guid>(out var guid) && selectorIds.Contains(guid);
-
         // The selected index of a list is state, not data: a new model has 0, an empty live list has -1.
-        // A preset never changes the modulator assignment of a value, so it is not part of it.
+        // A preset never changes the modulator assignment of a value or the textures of a filter, so they are not part of it.
         private static void RemoveState(JsonNode node)
         {
             if (node is JsonObject obj)
             {
                 obj.Remove("SelectedIndex");
+                obj.Remove(nameof(ManagerDataModel.Items));
                 obj.Remove(nameof(ModulatableValueModel<float>.ModulatorID));
                 obj.Remove(nameof(ModulatableValueModel<float>.BoundOutputName));
                 foreach (var property in obj)
