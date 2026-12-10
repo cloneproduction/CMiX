@@ -1,6 +1,7 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.BaseControls;
 using CMiX.Core.Modifiers;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
@@ -10,7 +11,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Compositing
 {
-    public partial class Layer : ObservableObject, IControl, IPrefab, ITextureModifiable, IModifiable, IHasCompositionID, IMoveRestricted, IDisposable, IComposable
+    public partial class Layer : ControlBase, IPrefab, ITextureModifiable, IModifiable, IHasCompositionID, IMoveRestricted, IDisposable, IComposable
     {
         public Layer(PrefabService prefabService,
                      CompositingSettings compositingSettings,
@@ -38,8 +39,6 @@ namespace CMiX.Core.Compositing
             LightManager = lightManager;
             ModifierManager = layerModifier;
         }
-
-        public Guid ID { get; set; }
 
         public PrefabService PrefabService { get; set; }
 
@@ -73,38 +72,6 @@ namespace CMiX.Core.Compositing
 
         [ObservableProperty]
         private int selectedTabItemIndex;
-
-        public IControlModel ToModel() => new LayerModel
-        {
-            ID = ID,
-            PrefabService = (PrefabServiceModel)PrefabService.ToModel(),
-            Compositing = (CompositingSettingsModel)Compositing.ToModel(),
-            Mask = (MaskSettingsModel)Mask.ToModel(),
-            AmbientOcclusion = (AmbientOcclusionModel)AmbientOcclusion.ToModel(),
-            LocalReflection = (LocalReflectionModel)LocalReflection.ToModel(),
-            TextureModifierManager = (PrefabManagerModel)TextureModifierManager.ToModel(),
-            ModifierManager = (PrefabManagerModel)ModifierManager.ToModel(),
-            ModelEntityManager = (PrefabManagerModel)ModelEntityManager.ToModel(),
-            CameraManager = (PrefabManagerModel)CameraManager.ToModel(),
-            LightManager = (PrefabManagerModel)LightManager.ToModel()
-        };
-
-        public void FromModel(IControlModel model)
-        {
-            var m = (LayerModel)model;
-            ID = m.ID;
-            PrefabService.FromModel(m.PrefabService);
-            Compositing.FromModel(m.Compositing);
-            Mask.FromModel(m.Mask);
-            AmbientOcclusion.FromModel(m.AmbientOcclusion);
-            LocalReflection.FromModel(m.LocalReflection);
-
-            TextureModifierManager.LoadFrom(m.TextureModifierManager);
-            ModifierManager.LoadFrom(m.ModifierManager);
-            ModelEntityManager.LoadFrom(m.ModelEntityManager);
-            CameraManager.LoadFrom(m.CameraManager);
-            LightManager.LoadFrom(m.LightManager);
-        }
 
         // The entities, cameras and lights of this layer that a layer of otherLayers also holds.
         public IReadOnlyList<IPrefab> GetSharedItems(IEnumerable<Layer> otherLayers)

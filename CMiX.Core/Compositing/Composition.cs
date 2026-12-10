@@ -11,7 +11,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Compositing
 {
-    public partial class Composition : ObservableObject, IPrefab, ITextureModifiable, IModifiable, IDisposable, IComposable
+    public partial class Composition : ControlBase, IPrefab, ITextureModifiable, IModifiable, IDisposable, IComposable
     {
         public Composition(PrefabService prefabService,
                            PrefabManager prefabManager,
@@ -41,7 +41,6 @@ namespace CMiX.Core.Compositing
             };
         }
 
-        public Guid ID { get; set; }
         public PrefabService PrefabService { get; set; }
         public PrefabManager LayerManager { get; set; }
         public PrefabManager TextureModifierManager { get; set; }
@@ -67,34 +66,15 @@ namespace CMiX.Core.Compositing
         [ObservableProperty]
         private bool outputSettingsIsExpanded = true;
 
-        public IControlModel ToModel() => new CompositionModel
-        {
-            ID = ID,
-            PrefabService = (PrefabServiceModel)PrefabService.ToModel(),
-            SelectedOutputMappingID = (GenericValueModel<Guid>)SelectedOutputMappingID.ToModel(),
-            TextureModifierManager = (PrefabManagerModel)TextureModifierManager.ToModel(),
-            LayerManager = (PrefabManagerModel)LayerManager.ToModel(),
-            ModifierManager = (PrefabManagerModel)ModifierManager.ToModel(),
-            Compositing = (CompositingSettingsModel)Compositing.ToModel(),
-            Mask = (MaskSettingsModel)Mask.ToModel(),
-        };
-
-        public void FromModel(IControlModel model)
+        public override void FromModel(IControlModel model)
         {
             var m = (CompositionModel)model;
-            ID = m.ID;
-            PrefabService.FromModel(m.PrefabService);
 
-            if (m.SelectedOutputMappingID.Value != Guid.Empty &&
-                Project.OutputMappingManager.GetByID(m.SelectedOutputMappingID.Value) != null)
-                SelectedOutputMappingID.FromModel(m.SelectedOutputMappingID);
+            // An output that the project does not have keeps the output of the composition.
+            if (Project.OutputMappingManager.GetByID(m.SelectedOutputMappingID.Value) == null)
+                m = m with { SelectedOutputMappingID = (GenericValueModel<Guid>)SelectedOutputMappingID.ToModel() };
 
-            Compositing.FromModel(m.Compositing);
-            Mask.FromModel(m.Mask);
-
-            TextureModifierManager.LoadFrom(m.TextureModifierManager);
-            LayerManager.LoadFrom(m.LayerManager);
-            ModifierManager.LoadFrom(m.ModifierManager);
+            base.FromModel(m);
 
             ModifierManager.CompositionID = ID;
             TextureModifierManager.CompositionID = ID;

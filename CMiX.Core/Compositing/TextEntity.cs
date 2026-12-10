@@ -12,7 +12,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Compositing
 {
-    public partial class TextEntity : ObservableObject, IControl, IModelEntity, IModifiable, IHasCompositionID, IDisposable
+    public partial class TextEntity : ControlBase, IModelEntity, IModifiable, IHasCompositionID, IDisposable
     {
         public TextEntity(PrefabService prefabService,
                           PrefabManager prefabManager,
@@ -41,7 +41,6 @@ namespace CMiX.Core.Compositing
             Anchor = anchor;
         }
 
-        public Guid ID { get; set; } = Guid.NewGuid();
         public PrefabService PrefabService { get; set; }
         public PrefabManager ModifierManager { get; set; }
         public TransformSRT TransformSRT { get; set; }
@@ -74,42 +73,6 @@ namespace CMiX.Core.Compositing
 
         [ObservableProperty]
         private bool settingsIsExpanded = true;
-
-        public IControlModel ToModel() => new TextEntityModel
-        {
-            ID = ID,
-            PrefabService = (PrefabServiceModel)PrefabService.ToModel(),
-            TransformSRT = (TransformSRTModel)TransformSRT.ToModel(),
-            Text = (GenericValueModel<string>)Text.ToModel(),
-            Size = (GenericValueModel<float>)Size.ToModel(),
-            Color = (GenericValueModel<string>)Color.ToModel(),
-            Style = (GenericValueModel<TextStyle>)Style.ToModel(),
-            FontFamily = (GenericValueModel<string>)FontFamily.ToModel(),
-            LineHeight = (GenericValueModel<float>)LineHeight.ToModel(),
-            Width = (GenericValueModel<float>)Width.ToModel(),
-            HorizontalAlignment = (GenericValueModel<TextHorizontalAlignment>)HorizontalAlignment.ToModel(),
-            Anchor = (GenericValueModel<TextAnchor>)Anchor.ToModel(),
-            ModifierManager = (PrefabManagerModel)ModifierManager.ToModel()
-        };
-
-        public void FromModel(IControlModel model)
-        {
-            var m = (TextEntityModel)model;
-            ID = m.ID;
-            PrefabService.FromModel(m.PrefabService);
-            TransformSRT.FromModel(m.TransformSRT);
-            Text.FromModel(m.Text);
-            Size.FromModel(m.Size);
-            Color.FromModel(m.Color);
-            Style.FromModel(m.Style);
-            FontFamily.FromModel(m.FontFamily);
-            LineHeight.FromModel(m.LineHeight);
-            Width.FromModel(m.Width);
-            HorizontalAlignment.FromModel(m.HorizontalAlignment);
-            Anchor.FromModel(m.Anchor);
-
-            ModifierManager.LoadFrom(m.ModifierManager);
-        }
 
         public void Dispose()
         {

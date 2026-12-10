@@ -1,6 +1,7 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.BaseControls;
 using CMiX.Core.Modifiers;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
@@ -9,7 +10,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Rendering.Lights
 {
-    public partial class LightEntity : ObservableObject, IPrefab, IModifiable, IHasCompositionID, IDisposable
+    public partial class LightEntity : ControlBase, IPrefab, IModifiable, IHasCompositionID, IDisposable
     {
         public LightEntity(PrefabService prefabService,
                            LightSettings settings,
@@ -23,7 +24,6 @@ namespace CMiX.Core.Rendering.Lights
             ModifierManager = modifierManager;
         }
 
-        public Guid ID { get; set; }
         public PrefabService PrefabService { get; set; }
         public LightSettings Settings { get; set; }
         public PrefabManager ModifierManager { get; set; }
@@ -48,25 +48,6 @@ namespace CMiX.Core.Rendering.Lights
 
         [ObservableProperty]
         private bool settingsIsExpanded = true;
-
-        public IControlModel ToModel() => new LightEntityModel
-        {
-            ID = ID,
-            PrefabService = (PrefabServiceModel)PrefabService.ToModel(),
-            Settings = (LightSettingsModel)Settings.ToModel(),
-            TransformSRT = (TransformSRTModel)TransformSRT.ToModel(),
-            ModifierManager = (PrefabManagerModel)ModifierManager.ToModel(),
-        };
-
-        public void FromModel(IControlModel model)
-        {
-            var m = (LightEntityModel)model;
-            ID = m.ID;
-            PrefabService.FromModel(m.PrefabService);
-            Settings.FromModel(m.Settings);
-            TransformSRT.FromModel(m.TransformSRT);
-            ModifierManager.LoadFrom(m.ModifierManager);
-        }
 
         public void Dispose()
         {

@@ -1,6 +1,7 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.BaseControls;
 using CMiX.Core.Modifiers;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
@@ -8,7 +9,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Rendering.Cameras
 {
-    public partial class Camera : ObservableObject, IPrefab, IModifiable, IHasCompositionID, IDisposable
+    public partial class Camera : ControlBase, IPrefab, IModifiable, IHasCompositionID, IDisposable
     {
         public Camera(PrefabService prefabService, 
                       CameraSettings settings,
@@ -20,7 +21,6 @@ namespace CMiX.Core.Rendering.Cameras
             ModifierManager = modifierManager;
         }
 
-        public Guid ID { get; set; } = Guid.NewGuid();
         public PrefabService PrefabService { get; set; }
         public CameraSettings Settings { get; set; }
         public PrefabManager ModifierManager { get; set; }
@@ -41,24 +41,6 @@ namespace CMiX.Core.Rendering.Cameras
 
         [ObservableProperty]
         private bool settingsIsExpanded = true;
-
-        public IControlModel ToModel() => new CameraModel
-        {
-            ID = ID,
-            PrefabService = (PrefabServiceModel)PrefabService.ToModel(),
-            Settings = (CameraSettingsModel)Settings.ToModel(),
-            ModifierManager = (PrefabManagerModel)ModifierManager.ToModel()
-        };
-
-        public void FromModel(IControlModel model)
-        {
-            var m = (CameraModel)model;
-            ID = m.ID;
-            PrefabService.FromModel(m.PrefabService);
-            Settings.FromModel(m.Settings);
-
-            ModifierManager.LoadFrom(m.ModifierManager);
-        }
 
         public void Dispose()
         {

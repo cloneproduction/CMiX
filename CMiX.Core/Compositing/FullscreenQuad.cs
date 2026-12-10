@@ -1,14 +1,14 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Texturing;
 using CMiX.Core.Transformation;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Compositing
 {
-    public class FullscreenQuad : ObservableObject, ITexturable, IModelEntity, IHasCompositionID, IDisposable
+    public class FullscreenQuad : ControlBase, ITexturable, IModelEntity, IHasCompositionID, IDisposable
     {
         public FullscreenQuad(PrefabService prefabService,
                               Color color,
@@ -27,8 +27,6 @@ namespace CMiX.Core.Compositing
         public Texture Texture { get; set; }
         public Transform2D TransformTexture { get; set; }
 
-        public Guid ID { get; set; }
-
         private Guid _compositionID;
         public Guid CompositionID
         {
@@ -38,25 +36,6 @@ namespace CMiX.Core.Compositing
                 _compositionID = value;
                 Texture.CompositionID = value;
             }
-        }
-
-        public IControlModel ToModel() => new FullscreenQuadModel
-        {
-            ID = ID,
-            PrefabService = (PrefabServiceModel)PrefabService.ToModel(),
-            Color = (ColorModel)Color.ToModel(),
-            Texture = (TextureModel)Texture.ToModel(),
-            TransformTexture = (Transform2DModel)TransformTexture.ToModel()
-        };
-
-        public void FromModel(IControlModel model)
-        {
-            var m = (FullscreenQuadModel)model;
-            ID = m.ID;
-            PrefabService.FromModel(m.PrefabService);
-            Color.FromModel(m.Color);
-            Texture.FromModel(m.Texture);
-            TransformTexture.FromModel(m.TransformTexture);
         }
 
         public void Dispose()

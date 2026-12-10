@@ -1,6 +1,7 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.BaseControls;
 using CMiX.Core.Materials;
 using CMiX.Core.Modifiers;
 using CMiX.Core.Prefabs;
@@ -11,7 +12,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Compositing
 {
-    public partial class Entity : ObservableObject, IModelEntity, ITexturable, IModifiable, IDisposable, IHasCompositionID
+    public partial class Entity : ControlBase, IModelEntity, ITexturable, IModifiable, IDisposable, IHasCompositionID
     {
         public Entity(PrefabService prefabService,
                       Mesh mesh,
@@ -32,7 +33,6 @@ namespace CMiX.Core.Compositing
             Material = material;
         }
 
-        public Guid ID { get; set; }
         public PrefabService PrefabService { get; set; }
         public PrefabManager ModifierManager { get; set; }
         public TransformSRT TransformSRT { get; set; }
@@ -69,32 +69,6 @@ namespace CMiX.Core.Compositing
 
         [ObservableProperty]
         private bool meshIsExpanded = true;
-
-        public IControlModel ToModel() => new EntityModel
-        {
-            ID = ID,
-            PrefabService = (PrefabServiceModel)PrefabService.ToModel(),
-            Mesh = (MeshModel)Mesh.ToModel(),
-            TransformSRT = (TransformSRTModel)TransformSRT.ToModel(),
-            Color = (ColorModel)Color.ToModel(),
-            ModifierManager = (PrefabManagerModel)ModifierManager.ToModel(),
-            Texture = (TextureModel)Texture.ToModel(),
-            Material = (MaterialModel)Material.ToModel(),
-        };  
-
-        public void FromModel(IControlModel model)
-        {
-            var m = (EntityModel)model;
-            ID = m.ID;
-            PrefabService.FromModel(m.PrefabService);
-            Mesh.FromModel(m.Mesh);
-            TransformSRT.FromModel(m.TransformSRT);
-            Color.FromModel(m.Color);
-            Texture.FromModel(m.Texture);
-            Material.FromModel(m.Material);
-
-            ModifierManager.LoadFrom(m.ModifierManager);
-        }
 
         public void Dispose()
         {
