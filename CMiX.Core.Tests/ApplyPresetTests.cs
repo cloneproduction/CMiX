@@ -309,6 +309,18 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void ApplyPreset_TwoTimesTheSame_IsOneUndoStep()
+        {
+            var scene = MosaicInAList();
+            var steps = scene.Manager.UndoManager.StepCount;
+
+            scene.Manager.ApplyPreset(scene.Mosaic, Dots);
+            scene.Manager.ApplyPreset(scene.Mosaic, Dots);
+
+            Assert.Equal(steps + 1, scene.Manager.UndoManager.StepCount);
+        }
+
+        [Fact]
         public void ApplyPreset_ThenUndo_SendsThePresetNameEachTime()
         {
             var scene = MosaicInAList();
