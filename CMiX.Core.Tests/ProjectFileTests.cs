@@ -358,6 +358,26 @@ namespace CMiX.Core.Tests
             Assert.Same(targetProject.OutputMappingManager.Items[3], loadedComposition.SelectedOutputMapping);
         }
 
+        [Theory]
+        [InlineData(0)]
+        [InlineData(10)]
+        public void SaveThenLoad_WithAnUnknownOutput_KeepsTheFirstOutput(int number)
+        {
+            var sourceProject = TestServiceProviderFactory.Create().GetRequiredService<Project>();
+            sourceProject.CompositionManager.AddItem(typeof(Composition));
+            ((Composition)sourceProject.CompositionManager.SelectedItem).SelectedOutput.Value = number;
+
+            var path = Path.Combine(_directory, "unknown-output.cmix");
+            ProjectSerializer.Save((ProjectModel)sourceProject.ToModel(), path);
+
+            var targetProject = TestServiceProviderFactory.Create().GetRequiredService<Project>();
+            targetProject.ApplySnapshot(ProjectSerializer.Load(path));
+
+            var loaded = (Composition)targetProject.CompositionManager.SelectedItem;
+            Assert.Equal(1, loaded.SelectedOutput.Value);
+            Assert.Same(targetProject.OutputMappingManager.Items[0], loaded.SelectedOutputMapping);
+        }
+
         // An old file holds the ID of the output. The IDs of the nine outputs follow each other.
         [Theory]
         [InlineData("11223344-5566-7788-99aa-bbccddeeff15", 1)]
