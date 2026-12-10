@@ -14,6 +14,7 @@ namespace CMiX.Core.Undo
         public RemoveItemUndoCommand(IItemList list, IControl item) : base(list)
         {
             _item = item;
+            list.HoldItem(item);
         }
 
         protected override void Change() => _index = List.RemoveItem(_item);

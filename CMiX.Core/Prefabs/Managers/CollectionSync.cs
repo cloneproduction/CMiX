@@ -79,7 +79,15 @@ namespace CMiX.Core.Prefabs.Managers
                 SendRemove(item, -1);
         }
 
-        public void ReleaseItem(IControl item) => Collection.ReleaseIfOrphaned(item);
+        public void HoldItem(IControl item) => (item as Item)?.Hold();
+
+        public void ReleaseItem(IControl item)
+        {
+            if (item is not Item held) return;
+            held.EndHold();
+            if (!held.IsHeld)
+                Collection.ReleaseIfOrphaned(held);
+        }
 
         private void SendAdd(IControl item, int index) =>
             _messenger.SendMessage(new MessageAddItem(Collection.ManagerData.ID, item?.ToModel(), index));

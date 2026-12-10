@@ -77,6 +77,8 @@ namespace CMiX.Core.Tests.Support
             SelectedItem = null;
         }
 
+        public void HoldItem(IControl item) { }
+
         public void ReleaseItem(IControl item)
         {
             Calls.Add("Release");

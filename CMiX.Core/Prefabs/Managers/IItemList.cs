@@ -40,7 +40,10 @@ namespace CMiX.Core.Prefabs.Managers
         // Removes every item, disposes the orphans, then sends one MessageRemoveItem per item with index -1.
         void ClearItems();
 
-        // Disposes the item when no list holds it.
+        // Keeps the item until the undo step that called it calls ReleaseItem.
+        void HoldItem(IControl item);
+
+        // Releases the item when no list and no other undo step holds it.
         void ReleaseItem(IControl item);
     }
 }

@@ -15,6 +15,7 @@ namespace CMiX.Core.Undo
         {
             _item = item;
             _index = index;
+            list.HoldItem(item);
         }
 
         protected override void Change() => List.InsertItem(_item, Math.Min(_index, List.Count));

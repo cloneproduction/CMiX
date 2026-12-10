@@ -21,6 +21,8 @@ namespace CMiX.Core.Undo
             _previousItem = previousItem;
             _newItem = newItem;
             _index = index;
+            list.HoldItem(previousItem);
+            list.HoldItem(newItem);
         }
 
         protected override void Change() => Replace(_previousItem, _newItem);

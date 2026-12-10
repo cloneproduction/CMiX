@@ -123,6 +123,32 @@ namespace CMiX.Core.Tests
             GC.KeepAlive(manager);
         }
 
+        private sealed class EmptyUndoCommand : IUndoCommand
+        {
+            public void Execute() { }
+            public void Undo() { }
+        }
+
+        [Fact]
+        public void Undo_OfARemoveWhoseAddLeftTheStack_BringsBackTheWholeLayer()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var undoManager = provider.GetRequiredService<UndoManager>();
+            var manager = provider.GetRequiredService<PrefabManager>();
+            manager.AddItem(typeof(Layer));
+            var layer = (Layer)manager.SelectedItem;
+            layer.ModelEntityManager.AddItem(typeof(Entity));
+            manager.RemoveItem(layer);
+            for (var i = 0; i < UndoManager.MaxSteps - 1; i++)
+                undoManager.Push(new EmptyUndoCommand());
+
+            while (undoManager.CanUndo)
+                undoManager.Undo();
+
+            Assert.Same(layer, Assert.Single(manager.ManagerData.Items));
+            Assert.Single(layer.ModelEntityManager.ManagerData.Items);
+        }
+
         private static ProjectModel ModelWithEveryItem()
         {
             var project = TestServiceProviderFactory.Create().GetRequiredService<Project>();

@@ -26,6 +26,15 @@ namespace CMiX.Core.Prefabs
 
         internal void TakeScope(IDisposable scope) => _scope = scope;
 
+        // The number of undo steps that can put the item back into a list.
+        private int _holdCount;
+
+        internal bool IsHeld => _holdCount > 0;
+
+        internal void Hold() => _holdCount++;
+
+        internal void EndHold() => _holdCount--;
+
         // Ends the item and its parts.
         internal void Release() => _scope?.Dispose();
     }

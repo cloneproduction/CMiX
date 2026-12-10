@@ -147,10 +147,29 @@ namespace CMiX.Core.Tests
             var scope = new FakeDisposable();
             IItemList list = sync;
 
-            list.ReleaseItem(new FakeItem(scope));
+            var item = new FakeItem(scope);
+            list.HoldItem(item);
+            list.ReleaseItem(item);
 
             Assert.True(scope.IsDisposed);
             Assert.Empty(sender.Sent);
+        }
+
+        [Fact]
+        public void ReleaseItem_OfAnItemThatTwoStepsHold_EndsItsScopeAtTheLastOne()
+        {
+            var (sync, _, _) = Create();
+            var scope = new FakeDisposable();
+            IItemList list = sync;
+            var item = new FakeItem(scope);
+            list.HoldItem(item);
+            list.HoldItem(item);
+
+            list.ReleaseItem(item);
+            Assert.False(scope.IsDisposed);
+
+            list.ReleaseItem(item);
+            Assert.True(scope.IsDisposed);
         }
 
         private static MessageEnvelope Roundtrip(IMessage message) =>
