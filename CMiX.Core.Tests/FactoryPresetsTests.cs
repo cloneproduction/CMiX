@@ -53,8 +53,8 @@ namespace CMiX.Core.Tests
         private static IEnumerable<Type> FilterModelTypes()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
-            var filterTypes = typeof(ITextureFilterModel).Assembly.GetTypes()
-                .Where(t => typeof(ITextureFilterModel).IsAssignableFrom(t) && t.IsClass && !t.IsAbstract);
+            var filterTypes = typeof(TextureFilterModel).Assembly.GetTypes()
+                .Where(t => typeof(TextureFilterModel).IsAssignableFrom(t) && t.IsClass && !t.IsAbstract);
             return presets.ModelTypesWithAList.Union(filterTypes).ToList();
         }
 
@@ -176,7 +176,7 @@ namespace CMiX.Core.Tests
         {
             var preset = PresetOf(modelType, name);
 
-            Assert.Equal(name, ((ITextureFilterModel)preset.Model).PresetName);
+            Assert.Equal(name, ((TextureFilterModel)preset.Model).PresetName);
         }
 
         [Theory]
@@ -204,7 +204,7 @@ namespace CMiX.Core.Tests
             var control = factory.Create(preset.Model);
 
             Assert.IsType(controlType, control);
-            Assert.Equal(name, ((ITextureFilterModel)control.ToModel()).PresetName);
+            Assert.Equal(name, ((TextureFilterModel)control.ToModel()).PresetName);
         }
 
         [Fact]

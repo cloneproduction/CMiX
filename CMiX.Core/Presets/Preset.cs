@@ -9,10 +9,10 @@ namespace CMiX.Core.Presets
     public sealed record Preset(string Name, IControlModel Model)
     {
         // Gives the preset its name and writes the name into the model.
-        public static Preset Named(string name, ITextureFilterModel model)
+        public static Preset Named(string name, TextureFilterModel model)
         {
             model.PresetName = name;
-            return new Preset(name, (IControlModel)model);
+            return new Preset(name, model);
         }
     }
 }

@@ -64,7 +64,7 @@ namespace CMiX.Core.Presets
             if (_presets.TryGetValue(modelType, out var presets))
                 return presets.Value;
             // A concrete filter type with no list has one preset, its defaults, named after the filter.
-            if (typeof(ITextureFilterModel).IsAssignableFrom(modelType) && !modelType.IsAbstract)
+            if (typeof(TextureFilterModel).IsAssignableFrom(modelType) && !modelType.IsAbstract)
                 return _defaults.GetOrAdd(modelType, DefaultPresets);
             return Array.Empty<Preset>();
         }
@@ -74,7 +74,7 @@ namespace CMiX.Core.Presets
             var name = modelType.Name;
             if (name.EndsWith("Model", StringComparison.Ordinal))
                 name = name.Substring(0, name.Length - "Model".Length);
-            var model = (ITextureFilterModel)Activator.CreateInstance(modelType);
+            var model = (TextureFilterModel)Activator.CreateInstance(modelType);
             return new[] { Preset.Named(name, model) };
         }
     }

@@ -7,6 +7,6 @@ namespace CMiX.Core.Animations
 {
     public record RedisAddressModel() : GenericValueModel<string>(string.Empty), IItemModel
     {
-        public Guid ID { get; init; } = Guid.NewGuid();
+        public Guid ID { get; set; } = Guid.NewGuid();
     }
 }

@@ -13,7 +13,6 @@ namespace CMiX.Core.Prefabs
         public ModelMap(Type controlType, Type modelType)
         {
             ModelType = modelType;
-            ModelId = modelType.GetProperty(nameof(IItemModel.ID));
 
             var pairs = modelType.GetProperties(BindingFlags.Public | BindingFlags.Instance)
                 .Where(model => model.Name != nameof(IItemModel.ID))
@@ -25,7 +24,6 @@ namespace CMiX.Core.Prefabs
         }
 
         public Type ModelType { get; }
-        public PropertyInfo ModelId { get; }
         public IReadOnlyList<MappedProperty> Properties { get; }
 
         private static int LoadOrder(MappedProperty property)

@@ -37,9 +37,9 @@ namespace CMiX.Core.Serialization
 
         private static void UpgradePrefabService(JsonObject model)
         {
-            Move("Name", nameof(IPrefabModel.Name));
-            Move("Visibility", nameof(IPrefabModel.Hidden));
-            Move("Solo", nameof(IPrefabModel.Solo));
+            Move("Name", nameof(ItemModel.Name));
+            Move("Visibility", nameof(ItemModel.Hidden));
+            Move("Solo", nameof(ItemModel.Solo));
             model.Remove(PrefabService);
 
             void Move(string oldName, string name)

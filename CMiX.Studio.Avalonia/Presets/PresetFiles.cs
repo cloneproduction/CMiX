@@ -52,7 +52,7 @@ namespace CMiX.Studio.Avalonia.Presets
                 throw new ArgumentException($"The preset name '{name}' is not a valid file name.", nameof(name));
 
             var model = control.ToModel();
-            if (model is ITextureFilterModel filterModel)
+            if (model is TextureFilterModel filterModel)
                 filterModel.PresetName = name;
 
             var modelType = model.GetType();

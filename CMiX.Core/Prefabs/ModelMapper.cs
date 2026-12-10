@@ -41,7 +41,9 @@ namespace CMiX.Core.Prefabs
         {
             var map = MapOf(control);
             var model = (IControlModel)Activator.CreateInstance(map.ModelType)!;
-            map.ModelId?.SetValue(model, control.ID);
+            if (model is IItemModel item)
+                item.ID = control.ID;
+
             foreach (var property in map.Properties)
                 property.Model.SetValue(model, Saved(property, control));
             return model;

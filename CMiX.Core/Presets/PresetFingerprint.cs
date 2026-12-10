@@ -23,11 +23,11 @@ namespace CMiX.Core.Presets
             var node = JsonSerializer.SerializeToNode(model, typeof(IControlModel), ProjectSerializer.Options)!;
             if (node is JsonObject root)
             {
-                root.Remove(nameof(IPrefabModel.Name));
-                root.Remove(nameof(IPrefabModel.Hidden));
-                root.Remove(nameof(IPrefabModel.Solo));
+                root.Remove(nameof(ItemModel.Name));
+                root.Remove(nameof(ItemModel.Hidden));
+                root.Remove(nameof(ItemModel.Solo));
                 root.Remove("PresetName");
-                root.Remove(nameof(ITextureFilterModel.ModulatorManager));
+                root.Remove(nameof(TextureFilterModel.ModulatorManager));
             }
             RemoveState(node);
 

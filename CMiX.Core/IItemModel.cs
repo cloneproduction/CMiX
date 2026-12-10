@@ -6,6 +6,6 @@ namespace CMiX.Core
     // The model of an item of a list. Only an item saves its ID (see ItemIds).
     public interface IItemModel : IControlModel
     {
-        Guid ID { get; }
+        Guid ID { get; set; }
     }
 }

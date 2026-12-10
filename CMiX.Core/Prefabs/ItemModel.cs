@@ -5,7 +5,7 @@ using CMiX.Core.BaseControls;
 
 namespace CMiX.Core.Prefabs
 {
-    public abstract record ItemModel : IPrefabModel
+    public abstract record ItemModel : IItemModel
     {
         public Guid ID { get; set; } = Guid.NewGuid();
         public GenericValueModel<string> Name { get; set; } = new(string.Empty);

@@ -11,12 +11,13 @@ using CMiX.Shaders;
 namespace CMiX.Core.Texturing.Filters
 {
     // The members that every filter model holds, with their defaults. The JSON keys are fixed.
-    public abstract record TextureFilterModel : ItemModel, ITextureFilterModel
+    public abstract record TextureFilterModel : ItemModel
     {
         public BlendModel Blend { get; set; } = new();
         public Transform2DModel Transform2D { get; set; } = new();
         public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
         public SamplerStateModel SamplerState { get; set; } = new();
+        // The name of the preset that the filter was applied from. Null when there is none.
         public string PresetName { get; set; }
         public PrefabManagerModel ModulatorManager { get; set; } = new();
     }

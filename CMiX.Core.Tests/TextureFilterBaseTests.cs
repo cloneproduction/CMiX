@@ -79,7 +79,7 @@ namespace CMiX.Core.Tests
         public void FilterModelTypes_OfTheCoreAssembly_DeriveFromTextureFilterModel()
         {
             var modelTypes = typeof(TextureFilterModel).Assembly.GetTypes()
-                .Where(t => t.IsClass && !t.IsAbstract && typeof(ITextureFilterModel).IsAssignableFrom(t))
+                .Where(t => t.IsClass && !t.IsAbstract && typeof(TextureFilterModel).IsAssignableFrom(t))
                 .ToList();
 
             Assert.True(modelTypes.Count >= 66, $"Only {modelTypes.Count} filter model types were found.");

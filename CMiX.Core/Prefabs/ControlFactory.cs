@@ -88,7 +88,7 @@ namespace CMiX.Core.Prefabs
             var controlModel = (IControlModel)Activator.CreateInstance(modelType)!;
 
             // A new filter shows its first factory preset, which holds the defaults of its model.
-            if (controlModel is ITextureFilterModel filterModel)
+            if (controlModel is TextureFilterModel filterModel)
                 filterModel.PresetName = _factoryPresets.For(modelType).FirstOrDefault()?.Name;
 
             return Create(controlModel);
