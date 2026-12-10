@@ -72,6 +72,15 @@ namespace CMiX.Core.Tests
             Assert.Empty(typesRegisteredTwice);
         }
 
+        [Fact]
+        public void BuildServiceProvider_WithValidation_FindsEveryConstructorParameter()
+        {
+            var services = new ServiceCollection().AddCMiXCore();
+            var options = new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true };
+
+            Assert.Null(Record.Exception(() => services.BuildServiceProvider(options)));
+        }
+
         [Theory]
         [InlineData(typeof(Project))]
         [InlineData(typeof(MasterBeat))]
