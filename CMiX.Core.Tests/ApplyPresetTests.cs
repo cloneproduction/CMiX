@@ -299,6 +299,16 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void ApplyPreset_WithAnotherNameInItsModel_ShowsTheNameOfThePreset()
+        {
+            var scene = MosaicInAList();
+
+            scene.Manager.ApplyPreset(scene.Mosaic, new Preset("Renamed", Dots.Model));
+
+            Assert.Equal("Renamed", scene.Mosaic.PresetName);
+        }
+
+        [Fact]
         public void ApplyPreset_ThenUndo_SendsThePresetNameEachTime()
         {
             var scene = MosaicInAList();

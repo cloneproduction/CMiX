@@ -256,7 +256,7 @@ namespace CMiX.Core.Prefabs.Managers
             {
                 // The name goes after the values, so a peer compares the preset with the new values.
                 filter.ApplyFrom(model);
-                Run(new SetPresetNameUndoCommand(_list, filter, ((ITextureFilterModel)model).PresetName));
+                Run(new SetPresetNameUndoCommand(_list, filter, preset.Name));
             }
         }
 
