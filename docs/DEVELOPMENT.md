@@ -18,6 +18,9 @@ server, so composing and rendering can run on separate machines.
 - CMiX.Engine: the vvvv gamma patch that renders the composition output. The
   patch references CMiX.Core with a project dependency, so vvvv builds the
   project and gets its packages from it.
+  - `CMiX.Core/Prefabs` holds the items of the lists and the index of all items (`ControlRepository`). `Prefabs/Managers`
+    holds the lists. `Factories` makes, copies and names an item. `Persistence` saves and loads it (`ModelMapper`).
+    `Modifiers` holds the labels of a modifier class (`ModifierPanelAttribute`).
   - The folders of CMiX.Core follow the namespaces. Two places keep a namespace that differs from the
     folder, by decision D8 of the organisation plan. The engine patches name these types by their full
     name, so the namespace does not change:
@@ -231,8 +234,10 @@ folder. A view can move to another folder without a change to its namespace or i
 
 - `Views/Modulation/Modulators`: the modulator views (`LFOModulator`, ...). Their namespace is `Views`, as the
   views in `Entities/Mesh` and `Texturing/Sources`: the folder follows `CMiX.Core/Modulation/Modulators`.
-- `Views/Modulation`: the modulatable value editors (`DragValueModulatable`, `SliderModulatable`, ...)
-  with the modulator assign button. They are support controls. Their namespace is
+  The three parts that only they use (`PanelBeat`, `EditorFloatRange`, `SelectorRedisAddress`) are support controls.
+- `Views/Modulation`: `PanelModulatable`, the settings of an item with its modulators. `Editors` holds the modulatable
+  value editors (`DragValueModulatable`, `SliderModulatable`, ...). `Assignment` holds the button that assigns a
+  modulator (`ButtonModulatorAssign`). All support controls keep the one namespace
   `CMiX.Studio.Avalonia.Views.Modulation`, which the locator skips.
 - `Views/Modifiers`: the modifier views. The subfolders `Camera`, `Color`, `Compositing`, `Layer`,
   `Text` and `Transform` follow `CMiX.Core/Modulation/Modifiers`.
@@ -277,7 +282,7 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
 - `Views`: the controls and the code that reads the visual tree. The sync views are in `Views/Sync`.
   `EnumValues` holds the lists of enum values for the combo boxes (`x:Static`).
   A behavior is next to the views it serves: the parts of `PanelProjectTree` are in `Views/Tree/Input`,
-  `ModulatorHoverBehavior` is in `Views/Modulation`. The file drop behaviors are in `FileDrop`.
+  `ModulatorHoverBehavior` is in `Views/Controls/Layer`. The file drop behaviors are in `FileDrop`.
   The list of the `Views` folders is above.
 - `Tempo`: the master beat of the Studio: the clock sources, the tempo strip and the beat animation
   (`BeatAnimations`, `AnimatedDouble` and the beat converter).
