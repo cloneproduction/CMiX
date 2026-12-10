@@ -210,6 +210,19 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void Create_OfAModelWithABadPart_LeavesNoItem()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var model = (LayerModel)LayerWithAnEntity(provider).ToModel();
+            model.ModelEntityManager.ManagerData.Items.Add(null);
+            var target = TestServiceProviderFactory.Create();
+
+            Assert.ThrowsAny<Exception>(() => target.GetRequiredService<ControlFactory>().Create(model));
+
+            Assert.Empty(target.GetRequiredService<ControlRepository>().Controls);
+        }
+
+        [Fact]
         public void Create_ThatFails_EndsTheScope()
         {
             FakeDisposable part = null;

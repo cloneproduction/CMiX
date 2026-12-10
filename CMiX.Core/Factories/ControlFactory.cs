@@ -98,7 +98,7 @@ namespace CMiX.Core.Factories
         public IControl Create(IControlModel model)
         {
             var first = _registry.PendingCount;
-            IControl control;
+            IControl control = null;
             _depth++;
             try
             {
@@ -120,6 +120,11 @@ namespace CMiX.Core.Factories
                     _names.Add(storedName);
                 else
                     NameControl(control);
+            }
+            catch
+            {
+                (control as Item)?.Release();
+                throw;
             }
             finally
             {
