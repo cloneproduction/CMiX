@@ -27,15 +27,10 @@ namespace CMiX.Core.Modulation
 
         public string Label { get; private set; } = string.Empty;
 
-        // Labels the vector with the name, and the parts with Name X, Name Y.
+        // Labels the vector with the name, and the parts with Name X, Name Y, Name Z, Name W.
         public ModulatableVector4 Labeled(string name)
         {
-            var text = LabelText.Of(name);
-            Label = text;
-            X.Label = text + " X";
-            Y.Label = text + " Y";
-            Z.Label = text + " Z";
-            W.Label = text + " W";
+            Label = LabelText.OfParts(name, X, Y, Z, W);
             return this;
         }
 

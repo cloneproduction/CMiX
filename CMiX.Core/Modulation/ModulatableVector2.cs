@@ -24,10 +24,7 @@ namespace CMiX.Core.Modulation
         // Labels the vector with the name, and the parts with Name X, Name Y.
         public ModulatableVector2 Labeled(string name)
         {
-            var text = LabelText.Of(name);
-            Label = text;
-            X.Label = text + " X";
-            Y.Label = text + " Y";
+            Label = LabelText.OfParts(name, X, Y);
             return this;
         }
 

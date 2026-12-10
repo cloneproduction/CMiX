@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Text;
+using CMiX.Core.Modulation;
 
 namespace CMiX.Core.BaseControls
 {
@@ -24,6 +25,15 @@ namespace CMiX.Core.BaseControls
                 text.Append(c);
             }
             return text.ToString();
+        }
+
+        // Labels each part of a vector with the name and its letter, for example Scale X. Gives the label of the vector.
+        public static string OfParts<T>(string name, params ModulatableValue<T>[] parts)
+        {
+            var text = Of(name);
+            for (var i = 0; i < parts.Length; i++)
+                parts[i].Label = text + " " + "XYZW"[i];
+            return text;
         }
 
         private static bool StartsAWord(char c, char previous)
