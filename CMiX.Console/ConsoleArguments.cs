@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Networking;
+using CMiX.Core.Networking.Credentials;
 
 namespace CMiX.Console
 {

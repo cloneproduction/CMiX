@@ -4,7 +4,7 @@
 using System.Runtime.InteropServices;
 using FILETIME = System.Runtime.InteropServices.ComTypes.FILETIME;
 
-namespace CMiX.Core.Networking
+namespace CMiX.Core.Networking.Credentials
 {
     // Reads generic credentials of the Windows Credential Manager.
     // The password blob is read as UTF-16, the form that the Control Panel and cmdkey write.

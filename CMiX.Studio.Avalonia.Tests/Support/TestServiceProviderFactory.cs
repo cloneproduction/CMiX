@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.DependencyInjection;
-using CMiX.Core.Networking;
+using CMiX.Core.Networking.Credentials;
 using CMiX.Core.Tests;
 using CMiX.Studio.Avalonia.DependencyInjection;
 using CMiX.Studio.Avalonia.Notices;

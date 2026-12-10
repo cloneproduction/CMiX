@@ -7,6 +7,7 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using CMiX.Core.Networking;
+using CMiX.Core.Networking.Credentials;
 
 namespace CMiX.Studio.Avalonia.Settings
 {

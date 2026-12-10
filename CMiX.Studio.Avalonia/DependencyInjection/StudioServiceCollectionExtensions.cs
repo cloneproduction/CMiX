@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.IO;
-using CMiX.Core.Networking;
+using CMiX.Core.Networking.Credentials;
 using CMiX.Core.Presets;
 using CMiX.Studio.Avalonia.FileDrop;
 using CMiX.Studio.Avalonia.Notices;
