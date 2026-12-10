@@ -4,7 +4,6 @@
 using CMiX.Core.Modifiers;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Texturing;
 
 namespace CMiX.Core.Modulation.Modifiers
 {
@@ -19,6 +18,5 @@ namespace CMiX.Core.Modulation.Modifiers
         public ModulatableValueModel<float> Uniform { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public PrefabManagerModel ModulatorManager { get; set; } = new();
         public ModifierModeSelectorModel ModifierModeSelector { get; set; } = new(ModifierMode.PerInstance, 1);
-        public SamplerStateModel SamplerState { get; set; } = new();
     }
 }
