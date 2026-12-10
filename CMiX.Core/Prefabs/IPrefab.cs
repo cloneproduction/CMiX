@@ -10,7 +10,5 @@ namespace CMiX.Core.Prefabs
         GenericValue<string> Name { get; }
         GenericValue<bool> Hidden { get; }
         GenericValue<bool> Solo { get; }
-
-        public virtual string DisplayName => TypeDisplayName.PascalCaseToDisplay(GetType().Name);
     }
 }
