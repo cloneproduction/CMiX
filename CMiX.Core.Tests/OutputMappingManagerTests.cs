@@ -1,6 +1,6 @@
 ﻿using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
-using CMiX.Core.Networking;
+using CMiX.Core.Networking.Messages;
 using CMiX.Core.Persistence;
 using CMiX.Core.Rendering;
 using CMiX.Core.Undo;

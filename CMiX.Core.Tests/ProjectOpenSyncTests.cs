@@ -1,6 +1,7 @@
 using CMiX.Core.Animations;
 using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
+using CMiX.Core.Networking.Messages;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
