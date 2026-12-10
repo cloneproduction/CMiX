@@ -4,7 +4,7 @@
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Prefabs
+namespace CMiX.Core.Factories
 {
     // Gives every part of an item its ID, and every list in it its owner. The ID comes from the ID of the owner and the name of the part, so each peer computes the same one.
     public static class ItemIds

@@ -8,7 +8,7 @@ using Avalonia.VisualTree;
 using Entity = CMiX.Core.Compositing.Entity;
 using Layer = CMiX.Core.Compositing.Layer;
 using Blur = CMiX.Core.Texturing.Filters.Blur;
-using CMiX.Core.Prefabs;
+using CMiX.Core.Factories;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Controls.Composable;
 using CMiX.Studio.Avalonia.Views;

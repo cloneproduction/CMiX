@@ -5,7 +5,7 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using CMiX.Core.Modifiers;
 
-namespace CMiX.Core.Prefabs
+namespace CMiX.Core.Factories
 {
     public static class TypeDisplayName
     {

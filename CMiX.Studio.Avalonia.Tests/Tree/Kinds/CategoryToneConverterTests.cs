@@ -4,8 +4,8 @@
 using System.Globalization;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modifiers;
-using CMiX.Core.Prefabs;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Kinds;

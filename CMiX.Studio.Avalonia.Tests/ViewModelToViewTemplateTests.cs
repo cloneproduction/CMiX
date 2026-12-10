@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
-using CMiX.Core.Prefabs;
+using CMiX.Core.Factories;
 using CMiX.Studio.Avalonia.Tests.LocatorFixtures.Models;
 using CMiX.Studio.Avalonia.Views;
 using StudioViews = CMiX.Studio.Avalonia.Views;

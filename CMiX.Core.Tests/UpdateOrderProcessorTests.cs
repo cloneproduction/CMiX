@@ -1,5 +1,6 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;

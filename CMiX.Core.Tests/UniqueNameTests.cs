@@ -1,5 +1,6 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
+using CMiX.Core.Factories;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;

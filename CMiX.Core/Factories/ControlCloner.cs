@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 using CMiX.Core.Modulation;
 using CMiX.Core.Persistence;
 
-namespace CMiX.Core.Prefabs
+namespace CMiX.Core.Factories
 {
     // Makes a deep copy of a model with new ids. A reference inside the copy follows the new id, one outside it stays.
     public static class ControlCloner

@@ -1,5 +1,5 @@
 ﻿using CMiX.Core;
-using CMiX.Core.Prefabs;
+using CMiX.Core.Factories;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Editing;

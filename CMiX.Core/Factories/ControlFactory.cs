@@ -4,11 +4,12 @@
 using System.ComponentModel;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modifiers;
+using CMiX.Core.Prefabs;
 using CMiX.Core.Presets;
 using CMiX.Core.Texturing.Filters;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace CMiX.Core.Prefabs
+namespace CMiX.Core.Factories
 {
     public class ControlFactory
     {

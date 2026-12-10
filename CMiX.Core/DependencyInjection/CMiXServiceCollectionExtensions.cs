@@ -5,6 +5,7 @@ using CMiX.Core.Animations;
 using CMiX.Core.Assets;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Networking;
 using CMiX.Core.Prefabs;

@@ -9,7 +9,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.Core.Prefabs;
+using CMiX.Core.Factories;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Parts;

@@ -5,6 +5,7 @@ using System.Collections.ObjectModel;
 using System.Windows.Input;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
+using CMiX.Core.Factories;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Presets;
 using CMiX.Core.Texturing.Filters;

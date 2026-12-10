@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Text.Json;
+using CMiX.Core.Factories;
 using CMiX.Core.Persistence;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Presets;
 using CMiX.Core.Texturing.Filters;
 using Microsoft.Extensions.DependencyInjection;

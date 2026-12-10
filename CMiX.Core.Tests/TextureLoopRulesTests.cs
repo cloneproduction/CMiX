@@ -1,4 +1,4 @@
-using CMiX.Core.Prefabs;
+using CMiX.Core.Factories;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using Microsoft.Extensions.DependencyInjection;

@@ -4,8 +4,8 @@
 using CMiX.Core.Animations;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modulators;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Transformation;
