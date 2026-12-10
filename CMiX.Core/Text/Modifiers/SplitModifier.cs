@@ -10,7 +10,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace CMiX.Core.Text.Modifiers
 {
     [ModifierPanel(typeof(TextEntity))]
-    public partial class SplitModifier : ObservableObject, IModifier
+    public partial class SplitModifier : ControlBase, IModifier
     {
         public SplitModifier(PrefabService prefabService,
                      GenericValue<string> separator,
@@ -22,29 +22,11 @@ namespace CMiX.Core.Text.Modifiers
         }
 
         public PrefabService PrefabService { get; set; }
-        public Guid ID { get; set; }
 
         public GenericValue<string> Separator { get; set; }
         public GenericValue<SplitType> Type { get; set; }
 
         [ObservableProperty]
         private bool isExpanded = true;
-
-        public IControlModel ToModel() => new SplitModifierModel
-        {
-            ID = ID,
-            PrefabService = (PrefabServiceModel)PrefabService.ToModel(),
-            Separator = (GenericValueModel<string>)Separator.ToModel(),
-            Type = (GenericValueModel<SplitType>)Type.ToModel()
-        };
-
-        public void FromModel(IControlModel model)
-        {
-            var m = (SplitModifierModel)model;
-            ID = m.ID;
-            PrefabService.FromModel(m.PrefabService);
-            Separator.FromModel(m.Separator);
-            Type.FromModel(m.Type);
-        }
     }
 }

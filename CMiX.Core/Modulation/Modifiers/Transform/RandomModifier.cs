@@ -32,28 +32,5 @@ namespace CMiX.Core.Modulation.Modifiers
         public ModulatableValue<float> Width => Bindables[2];
 
         public ModifierModeSelector ModifierModeSelector { get; set; }
-
-        public override IControlModel ToModel()
-        {
-            var model = new RandomModifierModel
-            {
-                ModifierModeSelector = (ModifierModeSelectorModel)ModifierModeSelector.ToModel(),
-                Seed = (ModulatableValueModel<float>)Seed.ToModel(),
-                Center = (ModulatableValueModel<float>)Center.ToModel(),
-                Width = (ModulatableValueModel<float>)Width.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            var m = (RandomModifierModel)model;
-            LoadBaseModel(m);
-            Seed.FromModel(m.Seed);
-            Center.FromModel(m.Center);
-            Width.FromModel(m.Width);
-            ModifierModeSelector.FromModel(m.ModifierModeSelector);
-        }
     }
 }

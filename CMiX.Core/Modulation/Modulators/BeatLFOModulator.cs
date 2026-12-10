@@ -28,26 +28,5 @@ namespace CMiX.Core.Modulation.Modulators
         public Quantize Quantize { get; set; }
 
         public override IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[] { new ModulatorOutput<float>("Value") };
-
-        public override IControlModel ToModel()
-        {
-            var model = new BeatLFOModulatorModel
-            {
-                Quantize = (QuantizeModel)Quantize.ToModel(),
-                Center = (GenericValueModel<float>)Center.ToModel(),
-                Width = (GenericValueModel<float>)Width.ToModel()
-            };
-            PopulateBeatModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            var m = (BeatLFOModulatorModel)model;
-            LoadBeatModel(m);
-            Quantize.FromModel(m.Quantize);
-            Center.FromModel(m.Center);
-            Width.FromModel(m.Width);
-        }
     }
 }

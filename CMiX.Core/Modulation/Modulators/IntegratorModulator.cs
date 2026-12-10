@@ -31,28 +31,5 @@ namespace CMiX.Core.Modulation.Modulators
         public GenericValue<bool> Step { get; set; }
         public GenericValue<float> ResetValue { get; set; }
         public CMiXButton Reset { get; set; }
-
-        public override IControlModel ToModel()
-        {
-            var model = new IntegratorModulatorModel
-            {
-                Offset = (GenericValueModel<float>)Offset.ToModel(),
-                Step = (GenericValueModel<bool>)Step.ToModel(),
-                ResetValue = (GenericValueModel<float>)ResetValue.ToModel(),
-                Reset = (ButtonModel)Reset.ToModel(),
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            var m = (IntegratorModulatorModel)model;
-            LoadBaseModel(m);
-            Offset.FromModel(m.Offset);
-            Step.FromModel(m.Step);
-            ResetValue.FromModel(m.ResetValue);
-            Reset.FromModel(m.Reset);
-        }
     }
 }

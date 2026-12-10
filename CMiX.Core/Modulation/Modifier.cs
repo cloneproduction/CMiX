@@ -1,15 +1,15 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.BaseControls;
 using CMiX.Core.Modifiers;
-using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Modulation
 {
-    public abstract partial class Modifier : ObservableObject, IPrefab, IModifier, IModulatable, IHasCompositionID, IDisposable
+    public abstract partial class Modifier : ControlBase, IPrefab, IModifier, IModulatable, IHasCompositionID, IDisposable
     {
         protected Modifier(PrefabService prefabService, ModulatorHost modulators, ControlRepository controlRepository, IEnumerable<IModulatorBindable> nestedBindables)
         {
@@ -21,7 +21,6 @@ namespace CMiX.Core.Modulation
 
         public void Dispose() => Modulators.Dispose();
 
-        public Guid ID { get; set; } = Guid.NewGuid();
         private Guid _compositionID;
         public Guid CompositionID
         {
@@ -43,26 +42,11 @@ namespace CMiX.Core.Modulation
 
         public List<ModulatableValue<float>> Bindables { get; set; } = new();
 
-        protected void PopulateBaseModel(IModifierModel model)
+        public override void FromModel(IControlModel model)
         {
-            model.ID = ID;
-            model.PrefabService = (PrefabServiceModel)PrefabService.ToModel();
-            model.IsExpanded = IsExpanded;
-            model.ModulatorManager = (PrefabManagerModel)ModulatorManager.ToModel();
-        }
-
-        protected void LoadBaseModel(IModifierModel model)
-        {
-            ID = model.ID;
-            PrefabService.FromModel(model.PrefabService);
-            IsExpanded = model.IsExpanded;
-
             // The subclass makes its own bindables after the base constructor runs.
             Modulators.Add(Bindables);
-            Modulators.Load(model.ModulatorManager);
+            base.FromModel(model);
         }
-
-        public abstract IControlModel ToModel();
-        public abstract void FromModel(IControlModel model);
     }
 }

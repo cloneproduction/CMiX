@@ -14,14 +14,5 @@ namespace CMiX.Core.Modulation.Modulators
             : base(prefabService, registry, selectedAddressID)
         {
         }
-
-        public override IControlModel ToModel()
-        {
-            var model = new RedisBoolModulatorModel();
-            PopulateRedisModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model) => LoadRedisModel((RedisBoolModulatorModel)model);
     }
 }

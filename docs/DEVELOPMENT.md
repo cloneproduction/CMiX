@@ -95,14 +95,13 @@ value that Reset restores. Then it loads the real model.
 To add a value to a filter or a modifier:
 
 1. Add a named property with its label and default to the model.
-2. Add the value to `Bindables` in the constructor. Add a line for it in
-   `ToModel`, and in `LoadValues` (a filter) or `FromModel` (a modifier).
+2. Add a property with the same name to the control, and the value to `Bindables` in
+   the constructor. `ModelMapper` saves and loads the property by its name.
    A filter adds an integer to `BindableIntegers`. A modifier passes its integers and booleans to the base constructor.
 3. In a test, build the control with `ControlFactory.Create(typeof(X))`. Do not
    use `GetRequiredService<X>()`: a control that DI builds has no default.
 
-`ControlRoundTripTests` fails when a value is missing in `ToModel` or
-`FromModel`. `ResetMenuTests` (Studio tests) fails when an editor in a view has no
+`ModelNamesTests` fails when a property of the model is not on its control. `ResetMenuTests` (Studio tests) fails when an editor in a view has no
 working Reset menu. `ValueResetMenuTests` (CMiX.UI.Tests) checks the editors alone.
 
 A value editor shows a Reset menu only when it has a `ResetCommand`. The menu

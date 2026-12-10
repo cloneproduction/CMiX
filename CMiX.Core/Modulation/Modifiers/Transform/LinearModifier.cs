@@ -29,26 +29,5 @@ namespace CMiX.Core.Modulation.Modifiers
         public ModulatableValue<float> Phase => Bindables[1];
 
         public ModifierModeSelector ModifierModeSelector { get; set; }
-
-        public override IControlModel ToModel()
-        {
-            var model = new LinearModifierModel
-            {
-                ModifierModeSelector = (ModifierModeSelectorModel)ModifierModeSelector.ToModel(),
-                Width = (ModulatableValueModel<float>)Width.ToModel(),
-                Phase = (ModulatableValueModel<float>)Phase.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            var m = (LinearModifierModel)model;
-            LoadBaseModel(m);
-            Width.FromModel(m.Width);
-            Phase.FromModel(m.Phase);
-            ModifierModeSelector.FromModel(m.ModifierModeSelector);
-        }
     }
 }

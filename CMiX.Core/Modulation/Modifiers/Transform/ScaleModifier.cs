@@ -36,30 +36,5 @@ namespace CMiX.Core.Modulation.Modifiers
         public ModulatableValue<float> Uniform => Bindables[3];
 
         public ModifierModeSelector ModifierModeSelector { get; set; }
-
-        public override IControlModel ToModel()
-        {
-            var model = new ScaleModifierModel
-            {
-                ModifierModeSelector = (ModifierModeSelectorModel)ModifierModeSelector.ToModel(),
-                X = (ModulatableValueModel<float>)X.ToModel(),
-                Y = (ModulatableValueModel<float>)Y.ToModel(),
-                Z = (ModulatableValueModel<float>)Z.ToModel(),
-                Uniform = (ModulatableValueModel<float>)Uniform.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            var m = (ScaleModifierModel)model;
-            LoadBaseModel(m);
-            X.FromModel(m.X);
-            Y.FromModel(m.Y);
-            Z.FromModel(m.Z);
-            Uniform.FromModel(m.Uniform);
-            ModifierModeSelector.FromModel(m.ModifierModeSelector);
-        }
     }
 }

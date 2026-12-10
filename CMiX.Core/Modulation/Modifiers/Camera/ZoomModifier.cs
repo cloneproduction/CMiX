@@ -23,24 +23,5 @@ namespace CMiX.Core.Modulation.Modifiers
 
         public ModulatableValue<float> Distance => Bindables[0];
         public ModulatableValue<float> FOV => Bindables[1];
-
-        public override IControlModel ToModel()
-        {
-            var model = new ZoomModifierModel
-            {
-                Distance = (ModulatableValueModel<float>)Distance.ToModel(),
-                FOV = (ModulatableValueModel<float>)FOV.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            var m = (ZoomModifierModel)model;
-            LoadBaseModel(m);
-            Distance.FromModel(m.Distance);
-            FOV.FromModel(m.FOV);
-        }
     }
 }

@@ -32,28 +32,5 @@ namespace CMiX.Core.Modulation.Modulators
         public FloatRange Range { get; set; }
         public GenericValue<WaveType> WaveType { get; set; }
         public Quantize Quantize { get; set; }
-
-        public override IControlModel ToModel()
-        {
-            var model = new LFOModulatorModel
-            {
-                Period = (GenericValueModel<float>)Period.ToModel(),
-                Range = (FloatRangeModel)Range.ToModel(),
-                WaveType = (GenericValueModel<WaveType>)WaveType.ToModel(),
-                Quantize = (QuantizeModel)Quantize.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            var m = (LFOModulatorModel)model;
-            LoadBaseModel(m);
-            Period.FromModel(m.Period);
-            Range.FromModel(m.Range);
-            WaveType.FromModel(m.WaveType);
-            Quantize.FromModel(m.Quantize);
-        }
     }
 }

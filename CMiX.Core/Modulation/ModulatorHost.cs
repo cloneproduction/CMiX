@@ -58,8 +58,6 @@ namespace CMiX.Core.Modulation
             }
         }
 
-        public void Load(PrefabManagerModel model) => Manager.LoadFrom(model);
-
         private IModulator Find(Guid id) =>
             Manager.ManagerData.Items.OfType<IModulator>().FirstOrDefault(m => m.ID == id);
 

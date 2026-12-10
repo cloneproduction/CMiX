@@ -30,26 +30,18 @@ namespace CMiX.Core.Modulation.Modifiers
         public ModulatableVector3 Phase { get; }
         public ModulatableInteger3 Count { get; }
 
-        public override IControlModel ToModel()
+        // The model holds the three counts by their own names.
+        public override IControlModel ToModel() => (GridModifierModel)base.ToModel() with
         {
-            var model = new GridModifierModel
-            {
-                CountX = (ModulatableValueModel<int>)Count.X.ToModel(),
-                CountY = (ModulatableValueModel<int>)Count.Y.ToModel(),
-                CountZ = (ModulatableValueModel<int>)Count.Z.ToModel(),
-                Width = (ModulatableVector3Model)Width.ToModel(),
-                Phase = (ModulatableVector3Model)Phase.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
+            CountX = (ModulatableValueModel<int>)Count.X.ToModel(),
+            CountY = (ModulatableValueModel<int>)Count.Y.ToModel(),
+            CountZ = (ModulatableValueModel<int>)Count.Z.ToModel()
+        };
 
         public override void FromModel(IControlModel model)
         {
+            base.FromModel(model);
             var m = (GridModifierModel)model;
-            LoadBaseModel(m);
-            Width.FromModel(m.Width);
-            Phase.FromModel(m.Phase);
             Count.X.FromModel(m.CountX);
             Count.Y.FromModel(m.CountY);
             Count.Z.FromModel(m.CountZ);

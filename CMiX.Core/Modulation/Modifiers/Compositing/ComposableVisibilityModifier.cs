@@ -23,22 +23,5 @@ namespace CMiX.Core.Modulation.Modifiers
         }
 
         public ModulatableValue<bool> Visible { get; }
-
-        public override IControlModel ToModel()
-        {
-            var model = new ComposableVisibilityModifierModel
-            {
-                Visible = (ModulatableValueModel<bool>)Visible.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            var m = (ComposableVisibilityModifierModel)model;
-            LoadBaseModel(m);
-            Visible.FromModel(m.Visible);
-        }
     }
 }

@@ -80,32 +80,5 @@ namespace CMiX.Core.Modulation.Modifiers
             Colors.ColorMode.HSV => "Value",
             _ => "Value",
         };
-
-        public override IControlModel ToModel()
-        {
-            var model = new ColorModifierModel
-            {
-                ModifierModeSelector = (ModifierModeSelectorModel)ModifierModeSelector.ToModel(),
-                ColorMode = (GenericValueModel<ColorMode>)ColorMode.ToModel(),
-                Hue = (ModulatableValueModel<float>)Hue.ToModel(),
-                Saturation = (ModulatableValueModel<float>)Saturation.ToModel(),
-                Value = (ModulatableValueModel<float>)Value.ToModel(),
-                Alpha = (ModulatableValueModel<float>)Alpha.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            var m = (ColorModifierModel)model;
-            LoadBaseModel(m);
-            Hue.FromModel(m.Hue);
-            Saturation.FromModel(m.Saturation);
-            Value.FromModel(m.Value);
-            Alpha.FromModel(m.Alpha);
-            ModifierModeSelector.FromModel(m.ModifierModeSelector);
-            ColorMode.FromModel(m.ColorMode);
-        }
     }
 }

@@ -37,30 +37,5 @@ namespace CMiX.Core.Modulation.Modifiers
         public ModulatableValue<float> Factor => Bindables[3];
 
         public ModifierModeSelector ModifierModeSelector { get; set; }
-
-        public override IControlModel ToModel()
-        {
-            var model = new CircularSpreadModifierModel
-            {
-                ModifierModeSelector = (ModifierModeSelectorModel)ModifierModeSelector.ToModel(),
-                X = (ModulatableValueModel<float>)X.ToModel(),
-                Y = (ModulatableValueModel<float>)Y.ToModel(),
-                Phase = (ModulatableValueModel<float>)Phase.ToModel(),
-                Factor = (ModulatableValueModel<float>)Factor.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            var m = (CircularSpreadModifierModel)model;
-            LoadBaseModel(m);
-            X.FromModel(m.X);
-            Y.FromModel(m.Y);
-            Phase.FromModel(m.Phase);
-            Factor.FromModel(m.Factor);
-            ModifierModeSelector.FromModel(m.ModifierModeSelector);
-        }
     }
 }

@@ -22,22 +22,5 @@ namespace CMiX.Core.Modulation.Modifiers
         }
 
         public ModulatableValue<float> Value => Bindables[0];
-
-        public override IControlModel ToModel()
-        {
-            var model = new AlphaModifierModel
-            {
-                Value = (ModulatableValueModel<float>)Value.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            var m = (AlphaModifierModel)model;
-            LoadBaseModel(m);
-            Value.FromModel(m.Value);
-        }
     }
 }

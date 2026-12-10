@@ -13,7 +13,7 @@ namespace CMiX.Core.Colors.Modifiers
 {
     [ModifierPanel(typeof(LightEntity))]
     [ModifierPanel(typeof(Entity))]
-    public partial class ColorPaletteModifier : ObservableObject, IModifier, IDisposable
+    public partial class ColorPaletteModifier : ControlBase, IModifier, IDisposable
     {
         public ColorPaletteModifier(PrefabService prefabService,
                                     PrefabManager colorManager,
@@ -24,7 +24,6 @@ namespace CMiX.Core.Colors.Modifiers
             Resample = resample;
         }
 
-        public Guid ID { get; set; } = Guid.NewGuid();
         public PrefabService PrefabService { get; set; }
         public PrefabManager ColorManager { get; set; }
         public GenericValue<ResamplingMethod> Resample { get; set; }
@@ -32,23 +31,6 @@ namespace CMiX.Core.Colors.Modifiers
         [ObservableProperty]
         private bool isExpanded = true;
 
-        public IControlModel ToModel() => new ColorPaletteModifierModel
-        {
-            ID = ID,
-            PrefabService = (PrefabServiceModel)PrefabService.ToModel(),
-            ColorManager = (PrefabManagerModel)ColorManager.ToModel(),
-            Resample = (GenericValueModel<ResamplingMethod>)Resample.ToModel()
-        };
-
-        public void FromModel(IControlModel model)
-        {
-            var m = (ColorPaletteModifierModel)model;
-            ID = m.ID;
-            PrefabService.FromModel(m.PrefabService);
-            Resample.FromModel(m.Resample);
-
-            ColorManager.LoadFrom(m.ColorManager);
-        }
         public void Dispose()
         {
             ColorManager.Dispose();

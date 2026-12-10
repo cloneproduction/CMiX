@@ -23,24 +23,5 @@ namespace CMiX.Core.Modulation.Modifiers
 
         public ModulatableValue<float> Yaw => Bindables[0];
         public ModulatableValue<float> Pitch => Bindables[1];
-
-        public override IControlModel ToModel()
-        {
-            var model = new OrbitModifierModel
-            {
-                Yaw = (ModulatableValueModel<float>)Yaw.ToModel(),
-                Pitch = (ModulatableValueModel<float>)Pitch.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            var m = (OrbitModifierModel)model;
-            LoadBaseModel(m);
-            Yaw.FromModel(m.Yaw);
-            Pitch.FromModel(m.Pitch);
-        }
     }
 }

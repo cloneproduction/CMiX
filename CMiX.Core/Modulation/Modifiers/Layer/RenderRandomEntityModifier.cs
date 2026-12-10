@@ -26,24 +26,5 @@ namespace CMiX.Core.Modulation.Modifiers
         public ModulatableValue<float> Control => Bindables[0];
 
         public GenericValue<EntityType> EntityType { get; set; }
-
-        public override IControlModel ToModel()
-        {
-            var model = new RenderRandomEntityModifierModel
-            {
-                EntityType = (GenericValueModel<EntityType>)EntityType.ToModel(),
-                Control = (ModulatableValueModel<float>)Control.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            var m = (RenderRandomEntityModifierModel)model;
-            LoadBaseModel(m);
-            Control.FromModel(m.Control);
-            EntityType.FromModel(m.EntityType);
-        }
     }
 }

@@ -18,17 +18,5 @@ namespace CMiX.Core.Modulation.Modulators
             : base(prefabService, count, x, y, xRange, yRange)
         {
         }
-
-        public override IControlModel ToModel()
-        {
-            var model = new LISAModulatorModel();
-            PopulateTrackingModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            LoadTrackingModel((LISAModulatorModel)model);
-        }
     }
 }

@@ -13,18 +13,5 @@ namespace CMiX.Core.Modulation.Modifiers
             : base(prefabService, modulators, controlRepository, Array.Empty<IModulatorBindable>())
         {
         }
-
-        public override IControlModel ToModel()
-        {
-            var model = new CharWriterModifierModel();
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            var m = (CharWriterModifierModel)model;
-            LoadBaseModel(m);
-        }
     }
 }

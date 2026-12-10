@@ -34,28 +34,5 @@ namespace CMiX.Core.Modulation.Modifiers
         public ModulatableValue<float> Z => Bindables[2];
 
         public ModifierModeSelector ModifierModeSelector { get; set; }
-
-        public override IControlModel ToModel()
-        {
-            var model = new RotationModifierModel
-            {
-                ModifierModeSelector = (ModifierModeSelectorModel)ModifierModeSelector.ToModel(),
-                X = (ModulatableValueModel<float>)X.ToModel(),
-                Y = (ModulatableValueModel<float>)Y.ToModel(),
-                Z = (ModulatableValueModel<float>)Z.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            var m = (RotationModifierModel)model;
-            LoadBaseModel(m);
-            X.FromModel(m.X);
-            Y.FromModel(m.Y);
-            Z.FromModel(m.Z);
-            ModifierModeSelector.FromModel(m.ModifierModeSelector);
-        }
     }
 }

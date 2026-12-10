@@ -35,30 +35,5 @@ namespace CMiX.Core.Modulation.Modifiers
         public ModulatableValue<float> Uniform => Transform.Uniform;
 
         public ModifierModeSelector ModifierModeSelector { get; set; }
-
-        public override IControlModel ToModel()
-        {
-            var model = new TexCoordModifierModel
-            {
-                ModifierModeSelector = (ModifierModeSelectorModel)ModifierModeSelector.ToModel(),
-                Location = (ModulatableVector2Model)Location.ToModel(),
-                Scale = (ModulatableVector2Model)Scale.ToModel(),
-                Rotation = (ModulatableValueModel<float>)Rotation.ToModel(),
-                Uniform = (ModulatableValueModel<float>)Uniform.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            var m = (TexCoordModifierModel)model;
-            LoadBaseModel(m);
-            Location.FromModel(m.Location);
-            Scale.FromModel(m.Scale);
-            Rotation.FromModel(m.Rotation);
-            Uniform.FromModel(m.Uniform);
-            ModifierModeSelector.FromModel(m.ModifierModeSelector);
-        }
     }
 }

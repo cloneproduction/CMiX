@@ -21,22 +21,5 @@ namespace CMiX.Core.Modulation.Modifiers
 
         // Not modulatable.
         public DirectionXYZ DirectionXYZ { get; set; }
-
-        public override IControlModel ToModel()
-        {
-            var model = new FlipModifierModel
-            {
-                DirectionXYZ = (DirectionXYZModel)DirectionXYZ.ToModel()
-            };
-            PopulateBaseModel(model);
-            return model;
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            var m = (FlipModifierModel)model;
-            LoadBaseModel(m);
-            DirectionXYZ.FromModel(m.DirectionXYZ);
-        }
     }
 }
