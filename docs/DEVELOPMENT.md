@@ -119,6 +119,38 @@ An editor that is one part of a group (a vector) also takes a `ResetAllCommand`,
 its Reset menu then has a Reset All entry. `ValueBindingTests` fails when a
 `DragValue` or a `DragValueInteger` in an AXAML file has no `Value` binding.
 
+## Items, parts and IDs
+
+A control is an item or a part.
+
+- An item sits in a list and derives from `Item`: a layer, an entity, a filter, a modulator. Its ID is in the
+  project file.
+- A part is a property of another control and derives from `ControlBase`: a transform, a value, a list. Its ID is
+  not in the file. It comes from the ID of the owner and the name of the property:
+
+```
+Layer 8f3c...                                saved
+  Compositing        Of(Layer, "Compositing")        computed
+    Opacity          Of(Compositing, "Opacity")      computed
+```
+
+`ItemIds` computes the IDs with `DerivedId.Of`, so the Studio and the engine have the same ones. The name is the name
+of the C# property, not the name that the user types. The project has the one fixed ID, `ManagerIDs.Project`.
+
+`ModelMapper` saves and loads a control. It copies each property that the control and its model share by name. To add
+a value, add one property to the control and one to the model:
+
+```csharp
+public GenericValue<float> Speed { get; set; }                          // Blur
+public GenericValueModel<float> Speed { get; set; } = new(1.0f);        // BlurModel
+```
+
+- A control with a part under another name than its model implements `IHasParts`.
+- A property with a new name gives its part a new ID. Keep the old key of the file in `LegacyProperties`, and add one
+  to `SyncProtocol.Version`.
+- `UniqueIdTests` fails when two parts have one ID. `TwoPeerTests` fails when a value does not reach the engine.
+  `ModelNamesTests` fails when a property of a model has no control property with its name.
+
 ## Presets
 
 A preset is a set of settings of one filter. The user picks it in the preset list
@@ -366,7 +398,7 @@ tokens and do not move with the scale.
 
 The panels in `Collection` get their data only through their own properties. They never
 read the DataContext, so they know no model. The application sets the properties in its
-own XAML, for example `Title="{Binding PrefabService.Name.Value}"`. The test
+own XAML, for example `Title="{Binding Name.Value}"`. The test
 `CollectionPanelContractTests` fails when a binding in these files reads the DataContext.
 
 - `Card` is an item of a list: a `Title`, a body, a toggle (`IsChecked`) and a close
@@ -1199,7 +1231,7 @@ The Redis Bool modulator selects an address in the same way. It has one bool out
 
 The Redis Int modulator selects an address in the same way. It has one int output, `Value`, for a whole number such as the Seek Target of a player or the Count of a modifier. It has no gain. The vvvv side decides how the Redis value becomes an int.
 
-The list has a fixed manager ID, `ManagerIDs.RedisAddressManager`. The vvvv side creates the list at startup with this ID.
+The ID of the list comes from the ID of the project, so the Studio and the engine have the same one.
 
 ### FFT modulator
 

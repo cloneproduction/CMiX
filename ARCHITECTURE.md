@@ -77,8 +77,8 @@ Classes that are several shapes at once, or none:
 | `ValueSync`, `IValueSync` | The per value part of a value: it records the undo step, sends the message and runs the drag. One `ValueSync` for each value, as `CollectionSync` is one for each list. Not a shape of its own. |
 | `SyncPeer` | Service (the sync state machine) and ViewModel (the sync panel binds its properties and its `PushCommand` and `PullCommand`). One partial class in eleven files, one job per file: `SyncPeer.cs` (hub: start, stop, run), `SyncPeer.Panel.cs`, `SyncPeer.Send.cs`, `SyncPeer.Connection.cs`, `SyncPeer.StartCheck.cs`, `SyncPeer.Presence.cs`, `SyncPeer.Follower.cs`, `SyncPeer.Apply.cs`, `SyncPeer.Join.cs`, `SyncPeer.OlderStore.cs`, `SyncPeer.Options.cs`. `SyncRun` holds the resources of one Start. |
 | `MasterBeat`, `AssetManager`, `OutputMappingManager`, `RedisAddressRegistry` | Singleton and control at once. |
-| `PrefabService` | Not a service. It is the name and the visibility of a prefab. |
-| `ControlCloner`, `ListRules`, `DerivedId`, `ManagerIDs`, `ProjectSerializer`, `ProjectStateHash`, `SyncPeerStartup` | Static helpers. |
+| `ControlBase`, `Item` | The base classes. `ControlBase` is the ID, the save and the load of a control. `Item` adds the name, hidden and solo. |
+| `ControlCloner`, `ItemIds`, `ListRules`, `ModelMapper`, `DerivedId`, `ManagerIDs`, `ProjectSerializer`, `ProjectStateHash`, `SyncPeerStartup` | Static helpers. |
 | The undo steps (`AddItemUndoCommand`, `ValueChangedUndoCommand`, `CompositeUndoCommand`, ...) | None of the five shapes. They are small objects with `Execute` and `Undo`. |
 
 ### CMiX.Studio.Avalonia
@@ -153,7 +153,7 @@ The tree also has a **cursor entry** for the keyboard (`TargetNode`). It is not 
 
 ### Construction
 
-`AddCMiXCore` registers every `IControl` class as transient and the services as singletons. `ControlFactory.Create` finds the control type from the model type by name (`BlurModel` gives `Blur`), builds it from the container, loads a default model, records the defaults for Reset, loads the real model, names it, and activates its values. A control that the container builds without the factory has no defaults and no name.
+`AddCMiXCore` registers every `IControl` class as transient and the services as singletons. `ControlFactory.Create` finds the control type from the model type by name (`BlurModel` gives `Blur`), builds it from the container, loads a default model, records the defaults for Reset, loads the real model, gives its parts their IDs (`ItemIds`), names it, and activates its values. A control that the container builds without the factory has no defaults and no name.
 
 ## 4. Vocabulary
 
@@ -168,7 +168,8 @@ The tree also has a **cursor entry** for the keyboard (`TargetNode`). It is not 
 | Entity | A mesh with a transform, a material, a texture and a color. |
 | Control | Any live domain object with an id and a model (`IControl`). |
 | Model | The data record of a control (`...Model`). |
-| Prefab | A control with a name and a visibility that can sit in a list (`IPrefab`). |
+| Prefab, Item | A control that can sit in a list. It has a name, hidden and solo (`IPrefab`, base class `Item`). |
+| Part | A control that another control owns under a property name. Its ID comes from the ID of its owner and that name. |
 | Manager | A list of controls with a selection (`PrefabManager`). |
 | Repository | The index of all controls by id (`ControlRepository`). |
 | Value | One editable number, flag, text or id (`GenericValue<T>`). |
@@ -193,13 +194,12 @@ Names that collide:
 | **Control** means three things | A domain object (`IControl`), an Avalonia control, and the folder `Views/Controls`. |
 | **Model** means three things | A data record (`BlurModel`). The live control: `DEVELOPMENT.md` says "the view of a model", and `ControlFactory` names the same thing `viewModelType`. A 3D model (`ModelEntityManager`, `ControlRepository.ModelEntities`). |
 | **Manager** means five things | A list (`PrefabManager`), its inner part (`CollectionManager`), a singleton (`AssetManager`, `OutputMappingManager`, `UndoManager`), a view (`ListCardModifier`), a dialog helper. |
-| **Service** | `PrefabService` is the name and the visibility of a prefab. It is the one Service. |
 | **Entity** | `Entity` is the mesh object. The view is `PanelEntity`. `ControlRepository.ModelEntities` is `Entity`, `TextEntity` and `FullscreenQuad`. `LightEntity` is a light. |
 | **Texture** | `Texture` is the pair of diffuse and mask. `ControlRepository.Textures` and `Main.TextureManager` hold texture sources. |
 | **Filter = texture modifier** | The classes are filters (`ITextureFilter`, folder `Filters`). The list is `TextureModifierManager` and the interface is `ITextureModifiable`. A texture modifier is not a `Modifier`. |
 | **Message** | A wire message (`IMessage`) and a notice to the user (`MessageNotice`, `DialogMessage`). The sync views are in `Views/Sync`, the code is in `Networking`, the classes say `Sync`. |
 | **Command** | `...Command` is for XAML and `...UndoCommand` is an undo step. |
-| **Visible, Visibility, Hidden** | `PrefabService.Visibility`, `PrefabManager.Hidden`, and `VisibilityComponent.IsVisible => !Visible.Value`, where true means hidden. |
+| **Visible, Visibility, Hidden** | `IPrefab.Hidden`, `PrefabManager.Hidden`, and `VisibilityComponent.IsVisible => !Visible.Value`, where true means hidden. |
 | **Repository** | `ControlRepository` is the index. `ListRepository` and `TabRepository` are views of the six lists that `Main` owns. |
 | **Tree, SelectorPrefab** | `ProjectTree` is the tree. `Views/Lists/SelectorPrefab` is another control, used in the `Mesh` view. |
 | **Delete** | The rule says no `Delete` in code. The tree has `RemoveItemCommand`. Only a menu header or a button says Delete. |
@@ -240,7 +240,7 @@ Core has no Avalonia reference.
 
 ### Models and Core that hold editor concerns
 
-- `IModifierModel.IsExpanded` and the 21 modifier models: the open state of a panel is in the project file and on the wire.
+- `IsExpanded` of the 21 modifier models: the open state of a panel is in the project file and on the wire.
 - `ManagerDataModel.SelectedIndex`: selection is in the file, on the wire and in undo. The engine reads it, so this can be intended. See the open questions.
 - 26 Core controls hold view state: `IsExpanded`, `Layer.SelectedTabItemIndex`, `IModulator.IsHovered`, five `...IsExpanded` flags on `Entity`. The engine loads all of it.
 - Core controls expose `ICommand` for XAML.
@@ -264,7 +264,7 @@ Core has no Avalonia reference.
 | 7 | `MainMenu` (Studio) | 68, as `MainMenu`, plus `ProjectFile` 148 and `ProjectSession` 130 | 1 | 7 | Done on 2026-11-19: the project file is a ViewModel of its own, the session and the six lists are one service, the dispatcher and `Application.Current` are gone, Quit is a request event. |
 | 8 | `TreeNode` (Studio) | 430 | 7 | 0 | Done in part on 2026-11-19: the counts are in `EntryCounts`, the drag look in `DragLook`, the search look computed by the entry itself, and the entry reports to the tree through `ITreeNodeOwner`. It still knows many Core types by name. |
 | 9 | `ControlFactory` (Core) | 222 | 3 | 0 | Creation by name convention, defaults, activation, and the naming of prefabs with its own cache. |
-| 10 | `Layer` (Core) | 137 | 10 | 0 | Stands for the pattern of all controls: five lists, view state, and `ToModel` and `FromModel` written by hand. |
+| 10 | `Layer` (Core) | 137 | 10 | 0 | Stands for the pattern of all controls: five lists and view state. `ModelMapper` does `ToModel` and `FromModel`. |
 
 ---
 
@@ -303,7 +303,7 @@ For a domain object named `X` in the area `Area`:
 | File | Place | Content |
 |---|---|---|
 | `XModel.cs` | `CMiX.Core/Area/` | The record. Each value has its name and its default. |
-| `X.cs` | `CMiX.Core/Area/` | The control: the values, the lists, `ToModel`, `FromModel`. No view state. |
+| `X.cs` | `CMiX.Core/Area/` | The control: the values and the lists, with the names of the model. An item of a list derives from `Item`, a part from `ControlBase`. `ModelMapper` saves and loads it. No view state. |
 | `X.axaml`, `X.axaml.cs` | `CMiX.Studio.Avalonia/Views/Area/` | The view. The code-behind holds only `InitializeComponent`. |
 | `XTests.cs` | `CMiX.Core.Tests/Area/` | The round trip of the model and the behaviour. |
 | `XViewTests.cs` | `CMiX.Studio.Avalonia.Tests/` | The bindings and the Reset menu. |
@@ -381,7 +381,7 @@ Only the owner can decide these. Question 1 is parked: see section 5.
 1. **One class or two for a domain object?** Today `Blur` is the domain state and the ViewModel, and the engine loads both. Split it (state in Core, ViewModel in the Studio), or keep it as the one shape "control" and only take the view state out?
 2. **Is view state part of the show?** `IsExpanded` of a modifier is saved and sent. The tab of a layer is not. Which view state belongs in the file, and does any of it belong on the wire?
 3. **Is the selection of a list show state or editor state?** It is in the file, on the wire and in undo, and the patches read it. Does the engine need it, and must a selection be an undo step?
-4. **Can pinned names change?** `PrefabService`, `PrefabManager`, `ManagerData` and `TextureModifierManager` are misleading, and the patches, the saved files and the wire use them. Is a rename worth a change of the patches and an entry in `LegacyTypeNames`?
+4. **Can pinned names change?** `PrefabManager`, `ManagerData` and `TextureModifierManager` are misleading, and the patches, the saved files and the wire use them. Is a rename worth a change of the patches and an entry in `LegacyTypeNames`?
 5. **The global messenger.** Done on 2026-11-25: `ProjectSyncTarget` delivers to the one control that `ControlRegistry` finds by id. No static messenger remains in Core.
 6. **The six lists of the main window.** They are not in `ProjectModel`, and a snapshot empties them. Is that intended?
 7. **Will an engine write again?** `DEVELOPMENT.md` describes how. The answer changes how strict "one writer" can be in the design.
