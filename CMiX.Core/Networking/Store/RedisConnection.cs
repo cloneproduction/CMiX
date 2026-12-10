@@ -3,7 +3,7 @@
 
 using StackExchange.Redis;
 
-namespace CMiX.Core.Networking
+namespace CMiX.Core.Networking.Store
 {
     // The connection of the Redis store: connect, reconnect, the wake channel and dispose.
     internal sealed class RedisConnection : IAsyncDisposable

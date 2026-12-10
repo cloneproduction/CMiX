@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
+using CMiX.Core.Networking.Store;
 using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.DependencyInjection;
 using CMiX.Studio.Avalonia.Session;

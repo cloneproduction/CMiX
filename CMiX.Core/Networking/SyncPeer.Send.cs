@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Networking.Messages;
+using CMiX.Core.Networking.Store;
 using VL.Serialization.MessagePack;
 
 namespace CMiX.Core.Networking

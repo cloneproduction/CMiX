@@ -5,6 +5,7 @@ using System.Diagnostics;
 using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
+using CMiX.Core.Networking.Store;
 using Microsoft.Extensions.DependencyInjection;
 using VL.Serialization.MessagePack;
 

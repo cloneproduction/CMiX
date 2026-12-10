@@ -4,6 +4,7 @@ using CMiX.Core.Engine;
 using CMiX.Core.Networking;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using CMiX.Core.Networking.Store;
 using CMiX.Core.Tests.Support;
 using static CMiX.Core.Tests.Support.SyncWaits;
 

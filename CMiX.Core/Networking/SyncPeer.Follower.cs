@@ -3,6 +3,7 @@
 
 using System.Diagnostics;
 using CMiX.Core.Compositing;
+using CMiX.Core.Networking.Store;
 
 namespace CMiX.Core.Networking
 {

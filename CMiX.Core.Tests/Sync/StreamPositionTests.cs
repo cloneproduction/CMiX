@@ -1,4 +1,4 @@
-using CMiX.Core.Networking;
+using CMiX.Core.Networking.Store;
 using Xunit;
 
 namespace CMiX.Core.Tests.Sync

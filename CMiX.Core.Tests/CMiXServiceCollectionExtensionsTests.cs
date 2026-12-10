@@ -1,5 +1,6 @@
 using CMiX.Core.DependencyInjection;
 using CMiX.Core.Networking;
+using CMiX.Core.Networking.Store;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

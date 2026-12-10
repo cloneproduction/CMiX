@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.Networking.Store;
+
 namespace CMiX.Core.Networking
 {
     // The resources of one Start. The follower starts after the join, so its trio is set later.

@@ -5,8 +5,9 @@ using System.Threading.Tasks;
 using CMiX.Core.Networking;
 using StackExchange.Redis;
 using Xunit;
+using CMiX.Core.Networking.Store;
 using CMiX.Core.Tests.Support;
-using StreamPosition = CMiX.Core.Networking.StreamPosition;
+using StreamPosition = CMiX.Core.Networking.Store.StreamPosition;
 
 namespace CMiX.Core.Tests.Redis
 {

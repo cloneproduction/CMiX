@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using CMiX.Core.Compositing;
 using CMiX.Core.Networking.Messages;
+using CMiX.Core.Networking.Store;
 using VL.Serialization.MessagePack;
 
 namespace CMiX.Core.Networking

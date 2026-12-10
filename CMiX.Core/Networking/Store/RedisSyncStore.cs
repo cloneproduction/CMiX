@@ -5,7 +5,7 @@ using System.Globalization;
 using StackExchange.Redis;
 using RedisStreamEntry = StackExchange.Redis.StreamEntry;
 
-namespace CMiX.Core.Networking
+namespace CMiX.Core.Networking.Store
 {
     // The Redis implementation of the store. Keys live under one configurable prefix, so several
     // projects can share one server.

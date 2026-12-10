@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Data.Converters;
-using CMiX.Core.Networking;
+using CMiX.Core.Networking.Store;
 
 namespace CMiX.Studio.Avalonia.Views
 {

@@ -3,7 +3,7 @@
 
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
-using CMiX.Core.Networking;
+using CMiX.Core.Networking.Store;
 
 namespace CMiX.Core.Tests.Support
 {
