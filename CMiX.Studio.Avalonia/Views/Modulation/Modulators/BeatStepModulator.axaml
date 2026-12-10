@@ -18,8 +18,8 @@
             AddCommand="{Binding AddItemCommand}"
             AddCommandParameter="{x:Type Animations:BeatStep}"
             ItemsSource="{Binding ManagerData.Items}"
-            MoveDownCommand="{Binding MoveItemDownCommand, FallbackValue={x:Null}}"
-            MoveUpCommand="{Binding MoveItemUpCommand, FallbackValue={x:Null}}"
+            MoveDownCommand="{Binding MoveItemDownCommand}"
+            MoveUpCommand="{Binding MoveItemUpCommand}"
             RemoveCommand="{Binding RemoveItemCommand}"
             ReorderTarget="{Binding Converter={StaticResource PrefabManagerToReorderTarget}}"
             SelectedItem="{Binding SelectedItem, Mode=TwoWay}">

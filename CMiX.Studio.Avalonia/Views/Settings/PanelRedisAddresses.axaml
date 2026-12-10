@@ -8,8 +8,8 @@
     <ui:ListBoxEditable
         AddCommand="{Binding AddAddressCommand}"
         ItemsSource="{Binding AddressManager.ManagerData.Items}"
-        MoveDownCommand="{Binding AddressManager.MoveItemDownCommand, FallbackValue={x:Null}}"
-        MoveUpCommand="{Binding AddressManager.MoveItemUpCommand, FallbackValue={x:Null}}"
+        MoveDownCommand="{Binding AddressManager.MoveItemDownCommand}"
+        MoveUpCommand="{Binding AddressManager.MoveItemUpCommand}"
         RemoveCommand="{Binding RemoveAddressCommand}"
         ReorderTarget="{Binding AddressManager, Converter={StaticResource PrefabManagerToReorderTarget}}"
         SelectedItem="{Binding AddressManager.SelectedItem, Mode=TwoWay}">
