@@ -254,10 +254,15 @@ namespace CMiX.Core.Prefabs.Managers
             var model = ApplyPresetRules.ModelFor(filter, preset);
             using (UndoManager.Capture())
             {
-                Run(new SetPresetNameUndoCommand(filter, ((ITextureFilterModel)model).PresetName));
+                // The command reads the name before the apply. The name goes after the values, so a peer compares the preset with the new values.
+                var setName = new SetPresetNameUndoCommand(_list, filter, ((ITextureFilterModel)model).PresetName);
                 filter.ApplyFrom(model);
+                Run(setName);
             }
         }
+
+        // Gives the filter a preset name with no undo step: its values are the values of the preset already.
+        public void SetPresetName(TextureFilterBase filter, string name) => _list.SetPresetName(filter, name);
 
         // Gives -1 when the control is not in this list or when an undo or a redo runs.
         private int IndexToReplace(IControl control)
@@ -363,7 +368,7 @@ namespace CMiX.Core.Prefabs.Managers
 
         public override void Receive(IMessage message)
         {
-            if (message is not IListMessage)
+            if (message is not (IListMessage or MessageSetPresetName))
                 return;
             using (SuppressSending())
                 _messageHandler.Handle(Collection, message);

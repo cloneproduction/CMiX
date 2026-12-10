@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using CMiX.Core;
@@ -18,7 +19,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace CMiX.Studio.Avalonia.ViewModels
 {
     // The presets of one filter in its list: the current preset, the modified state, the apply, the save and the remove.
-    // An apply changes the filter in place, so the card stays. The selection reads the preset name again after each undo step.
+    // An apply changes the filter in place, so the card stays. The selection reads the preset name again after each undo step and each change of the name by a peer.
     public sealed partial class PresetSelection : ObservableObject, IDisposable
     {
         private readonly IControl control;
@@ -68,7 +69,9 @@ namespace CMiX.Studio.Avalonia.ViewModels
             presetName = (control as TextureFilterBase)?.PresetName;
             groups = GroupsOf(factoryPresets.For(modelType), presetFiles.For(modelType));
             isModified = ComputeIsModified();
-            manager.UndoManager.Changed += OnUndoChanged;
+            manager.UndoManager.Changed += ReadFilter;
+            if (control is TextureFilterBase filter)
+                filter.PropertyChanged += OnFilterPropertyChanged;
         }
 
         // True when the type of the filter has a preset. The selector shows only then.
@@ -201,9 +204,20 @@ namespace CMiX.Studio.Avalonia.ViewModels
             Refresh();
         }
 
-        public void Dispose() => manager.UndoManager.Changed -= OnUndoChanged;
+        public void Dispose()
+        {
+            manager.UndoManager.Changed -= ReadFilter;
+            if (control is TextureFilterBase filter)
+                filter.PropertyChanged -= OnFilterPropertyChanged;
+        }
 
-        private void OnUndoChanged()
+        private void OnFilterPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(TextureFilterBase.PresetName))
+                ReadFilter();
+        }
+
+        private void ReadFilter()
         {
             PresetName = (control as TextureFilterBase)?.PresetName;
             IsModified = ComputeIsModified();
@@ -213,7 +227,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
         private void ShowPreset(string? name)
         {
             if (control is TextureFilterBase filter)
-                filter.PresetName = name;
+                manager.SetPresetName(filter, name);
 
             PresetName = name;
             Refresh();

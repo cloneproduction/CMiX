@@ -3,6 +3,7 @@
 
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
+using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Undo;
 
 namespace CMiX.Core.Prefabs.Managers
@@ -58,6 +59,12 @@ namespace CMiX.Core.Prefabs.Managers
             SendClearSelection();
         }
 
+        public void SetPresetName(TextureFilterBase filter, string name)
+        {
+            filter.PresetName = name;
+            SendSetPresetName(filter, name);
+        }
+
         public void AddItemFromModel(IControlModel model)
         {
             Collection.AddItemFromModel(model);
@@ -86,6 +93,9 @@ namespace CMiX.Core.Prefabs.Managers
 
         private void SendSelect(IControl item, int index) =>
             _messenger.SendMessage(new MessageSelectItem(Collection.ManagerData.ID, item?.ID ?? Guid.Empty, index));
+
+        private void SendSetPresetName(IControl filter, string name) =>
+            _messenger.SendMessage(new MessageSetPresetName(Collection.ManagerData.ID, filter.ID, name));
 
         private void SendClearSelection() =>
             _messenger.SendMessage(new MessageClearSelection(Collection.ManagerData.ID));

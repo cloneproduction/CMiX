@@ -251,6 +251,18 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void Receive_OfAPresetNameOfAPeer_ShowsTheName()
+        {
+            var screen = Show(typeof(Mosaic));
+            var filter = screen.Manager.ManagerData.Items[0];
+
+            screen.Manager.Receive(new CMiX.Core.Networking.Messages.MessageSetPresetName(screen.Manager.ManagerData.ID, filter.ID, "Dots"));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal("Dots", screen.Selector.Selection!.PresetName);
+        }
+
+        [AvaloniaFact]
         public void Undo_AfterAPick_ShowsThePresetNameBefore()
         {
             var screen = Show(typeof(Mosaic));

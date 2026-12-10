@@ -10,6 +10,7 @@ using CMiX.Core.Persistence;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Core.Tests.Support;
+using CMiX.Core.Texturing.Filters;
 
 namespace CMiX.Core.Tests
 {
@@ -70,6 +71,12 @@ namespace CMiX.Core.Tests
             {
                 var output = scene.CompositionAt(0).SelectedOutputMappingID;
                 return new MessageValueChanged(output.ID, new GenericValueModel<Guid>(Guid.NewGuid()) { ID = output.ID });
+            },
+            [nameof(MessageSetPresetName)] = scene =>
+            {
+                var filters = scene.CompositionAt(0).TextureModifierManager;
+                filters.AddItem(typeof(Mosaic));
+                return new MessageSetPresetName(filters.ManagerData.ID, filters.SelectedItem.ID, "Dots");
             },
             [nameof(MessageProjectSnapshot)] = _ => new MessageProjectSnapshot(Guid.NewGuid(), NewProjectModel()),
         };

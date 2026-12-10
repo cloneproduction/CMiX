@@ -299,6 +299,22 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void ApplyPreset_ThenUndo_SendsThePresetNameEachTime()
+        {
+            var scene = MosaicInAList();
+            scene.Sent.Sent.Clear();
+
+            Apply(scene, nameof(PrefabManager.ApplyPreset));
+
+            Assert.Equal("Dots", Assert.IsType<MessageSetPresetName>(scene.Sent.Sent.Last()).Name);
+            scene.Sent.Sent.Clear();
+
+            scene.Manager.UndoManager.Undo();
+
+            Assert.Equal("Tiles", Assert.Single(scene.Sent.Sent.OfType<MessageSetPresetName>()).Name);
+        }
+
+        [Fact]
         public void ApplyPreset_RightAfterAValueChange_IsItsOwnUndoStep()
         {
             var provider = TestServiceProviderFactory.Create();

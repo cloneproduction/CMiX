@@ -53,7 +53,10 @@ namespace CMiX.Core.Texturing.Filters
         public Transform2D Transform2D { get; set; }
         public GenericValue<SampleMode> SampleMode { get; set; }
         public SamplerState SamplerState { get; set; }
-        public string PresetName { get; set; }
+
+        [ObservableProperty]
+        private string presetName;
+
         public ModulatorHost Modulators { get; }
         public PrefabManager ModulatorManager => Modulators.Manager;
 

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Undo;
 
 namespace CMiX.Core.Tests.Support
@@ -64,6 +65,8 @@ namespace CMiX.Core.Tests.Support
             Calls.Add("ClearSelection");
             SelectedItem = null;
         }
+
+        public void SetPresetName(TextureFilterBase filter, string name) => filter.PresetName = name;
 
         public void AddItemFromModel(IControlModel model) => throw new NotSupportedException();
 
