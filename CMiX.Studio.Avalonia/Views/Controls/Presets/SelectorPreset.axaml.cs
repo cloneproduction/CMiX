@@ -18,6 +18,7 @@ using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Controls.Toggles;
+using CMiX.UI.Wheel;
 
 namespace CMiX.Studio.Avalonia.Views.Controls.Presets
 {
@@ -35,6 +36,7 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Presets
             newName.KeyDown += OnNewNameKeyDown;
             newName.GotFocus += OnNewNameGotFocus;
             toggle.IsCheckedChanged += OnToggleCheckedChanged;
+            toggle.PointerWheelChanged += OnWheel;
         }
 
         // For the tests.
@@ -142,6 +144,16 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Presets
         {
             if (selection != null && e.Item.Value is Preset preset)
                 selection.ApplyPresetCommand.Execute(preset);
+        }
+
+        // Ctrl and the wheel over the closed box apply the preset before or after. A plain wheel goes on to the panel around.
+        private void OnWheel(object? sender, PointerWheelEventArgs e)
+        {
+            if (selection == null || toggle.IsChecked == true || !WheelStepRules.IsStepFor(toggle, e))
+                return;
+
+            selection.StepPreset(e.Delta.Y);
+            e.Handled = true;
         }
 
         private void OnAddPresetClick(object? sender, RoutedEventArgs e) => Save();

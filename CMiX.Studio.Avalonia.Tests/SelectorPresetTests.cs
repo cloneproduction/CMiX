@@ -19,6 +19,7 @@ using CMiX.Studio.Avalonia.Views.Controls.Presets;
 using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -723,6 +724,88 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Single(toggle.GetVisualDescendants().OfType<Chevron>());
             Assert.Equal("Preset", toggle.FindAncestorOfType<ContentCaptioned>()!.Caption);
             Assert.Equal(combo.GetVisualDescendants().OfType<ComboBox>().Single().Bounds.Height, toggle.Bounds.Height);
+        }
+
+        // Turns the wheel over the box of the selector. Up is a positive delta.
+        private static void WheelOverBox(Screen screen, double delta, RawInputModifiers modifiers)
+        {
+            screen.Window.Settle();
+            PointerInput.Wheel(screen.Window, PointerInput.CenterOf(screen.Window, screen.Selector.Toggle), new Vector(0, delta), modifiers);
+            TestServiceProviderFactory.Pump();
+        }
+
+        private static List<string> NamesOf(Screen screen) =>
+            screen.Selector.Selection!.Groups.SelectMany(group => group.Items).Select(item => item.Text).ToList();
+
+        [AvaloniaFact]
+        public void Wheel_CtrlDownThenUp_AppliesTheNextPresetAndThenTheOneBefore()
+        {
+            var screen = Show(typeof(Mosaic));
+            Pick(screen, "Dots");
+            var names = NamesOf(screen);
+            var steps = screen.Manager.UndoManager.StepCount;
+
+            WheelOverBox(screen, -1, RawInputModifiers.Control);
+            Assert.Equal(names[names.IndexOf("Dots") + 1], screen.ShownName);
+            Assert.Equal(screen.ShownName, ((Mosaic)screen.Manager.ManagerData.Items[0]).PresetName);
+
+            WheelOverBox(screen, 1, RawInputModifiers.Control);
+            Assert.Equal("Dots", screen.ShownName);
+            Assert.Equal(steps + 2, screen.Manager.UndoManager.StepCount);
+            Assert.False(screen.Selector.Toggle.IsChecked);
+        }
+
+        [AvaloniaFact]
+        public void Wheel_Plain_KeepsThePreset()
+        {
+            var screen = Show(typeof(Mosaic));
+            Pick(screen, "Dots");
+
+            WheelOverBox(screen, -1, RawInputModifiers.None);
+
+            Assert.Equal("Dots", screen.ShownName);
+        }
+
+        [AvaloniaFact]
+        public void Wheel_CtrlUpAtTheFirstPreset_KeepsTheChangedValues()
+        {
+            var screen = Show(typeof(Mosaic));
+            var first = NamesOf(screen)[0];
+            Pick(screen, first);
+            var mosaic = (Mosaic)screen.Manager.ManagerData.Items[0];
+            screen.Manager.UndoManager.RecordAsOneStep(mosaic, () => mosaic.Roundness.Value = 0.37f);
+            Dispatcher.UIThread.RunJobs();
+
+            WheelOverBox(screen, 1, RawInputModifiers.Control);
+
+            Assert.Equal(first + "*", screen.ShownName);
+            Assert.Equal(0.37f, mosaic.Roundness.Value);
+        }
+
+        [AvaloniaFact]
+        public void Wheel_CtrlWhileTheListIsOpen_KeepsThePreset()
+        {
+            var screen = Show(typeof(Mosaic));
+            Pick(screen, "Dots");
+            screen.Selector.Toggle.Open();
+
+            WheelOverBox(screen, -1, RawInputModifiers.Control);
+
+            Assert.Equal("Dots", screen.ShownName);
+        }
+
+        [AvaloniaFact]
+        public void Wheel_CtrlWithNoPreset_AppliesTheFirstPreset()
+        {
+            var screen = Show(typeof(Mosaic));
+            TypeNewName(screen, "Mine");
+            ClickAdd(screen);
+            ClickMinus(screen, "Mine");
+            screen.Selector.Toggle.IsChecked = false;
+
+            WheelOverBox(screen, -1, RawInputModifiers.Control);
+
+            Assert.Equal(NamesOf(screen)[0], screen.ShownName);
         }
     }
 }

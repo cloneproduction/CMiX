@@ -7,7 +7,7 @@ using Avalonia.Input;
 namespace CMiX.UI.Wheel
 {
     // Ctrl and the wheel move a selection or a value by one step per wheel event. A plain wheel never changes them.
-    internal static class WheelStepRules
+    public static class WheelStepRules
     {
         // Ctrl and Shift step a value by this part of the step.
         public const double FineFactor = 0.1;

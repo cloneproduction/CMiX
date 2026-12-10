@@ -11,6 +11,7 @@ using CMiX.Core.Presets;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Presets;
 using CMiX.UI.Controls.Pickers;
+using CMiX.UI.Wheel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -155,6 +156,17 @@ namespace CMiX.Studio.Avalonia.ViewModels
         {
             if (control is TextureFilterBase filter)
                 manager.ApplyPreset(filter, preset);
+        }
+
+        // Applies the preset before or after the current preset in the list. At the first and the last preset a step changes nothing.
+        public void StepPreset(double deltaY)
+        {
+            Refresh();
+            var presets = Groups.SelectMany(group => group.Items).Select(item => (Preset)item.Value!).ToList();
+            var index = presets.FindIndex(preset => preset.Name == PresetName);
+            var next = WheelStepRules.Next(index, presets.Count, deltaY);
+            if (next >= 0 && next != index)
+                ApplyPreset(presets[next]);
         }
 
         partial void OnNewPresetNameChanged(string value) => NameWarning = null;
