@@ -7,7 +7,6 @@ namespace CMiX.Core.Rendering
 {
     public record LocalReflectionModel : IControlModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
         public GenericValueModel<bool> IsEnabled { get; set; } = new(false);
     }
 }

@@ -279,7 +279,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
 
             var saved = ProjectSerializer.Load(path).CompositionManager.ManagerData;
             Assert.Equal(1, saved.SelectedIndex);
-            var savedIDs = saved.Items.Select(item => item.ID).ToList();
+            var savedIDs = saved.Items.Select(item => ((IItemModel)item).ID).ToList();
             Assert.Equal(3, savedIDs.Count);
 
             var (_, _, viewModel) = windows.ShowMainWindow();

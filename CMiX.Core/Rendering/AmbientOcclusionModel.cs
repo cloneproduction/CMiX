@@ -7,7 +7,6 @@ namespace CMiX.Core.Rendering
 {
     public record AmbientOcclusionModel : IControlModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
         public GenericValueModel<bool> IsEnabled { get; set; } = new(false);
         public GenericValueModel<int> Samples { get; set; } = new(13);
         public GenericValueModel<float> ProjectionScale { get; set; } = new(0.5f);

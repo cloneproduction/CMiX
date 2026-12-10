@@ -5,6 +5,5 @@ namespace CMiX.Core
 {
     public interface IControlModel
     {
-        Guid ID { get; }
     }
 }

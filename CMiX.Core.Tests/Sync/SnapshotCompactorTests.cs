@@ -27,11 +27,11 @@ namespace CMiX.Core.Tests.Sync
         private static MessageValueChanged ValueChange(float value)
         {
             var id = Guid.NewGuid();
-            return new MessageValueChanged(id, new GenericValueModel<float> { ID = id, Value = value });
+            return new MessageValueChanged(id, new GenericValueModel<float>(value));
         }
 
         private static MessageAddItem AddItem() =>
-            new MessageAddItem(Guid.NewGuid(), new GenericValueModel<float> { ID = Guid.NewGuid(), Value = 1f }, 0);
+            new MessageAddItem(Guid.NewGuid(), new GenericValueModel<float>(1f), 0);
 
         private static SyncPeer Studio(ISyncTarget target, ISyncStore store, TimeSpan delay)
         {

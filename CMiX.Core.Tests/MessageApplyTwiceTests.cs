@@ -70,7 +70,7 @@ namespace CMiX.Core.Tests
             [nameof(MessageValueChanged)] = scene =>
             {
                 var output = scene.CompositionAt(0).SelectedOutput;
-                return new MessageValueChanged(output.ID, new GenericValueModel<int>(5) { ID = output.ID });
+                return new MessageValueChanged(output.ID, new GenericValueModel<int>(5));
             },
             [nameof(MessageSetPresetName)] = scene =>
             {

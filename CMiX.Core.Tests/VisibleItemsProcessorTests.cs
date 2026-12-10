@@ -126,7 +126,7 @@ namespace CMiX.Core.Tests
         {
             var (_, layer) = Create(1);
 
-            layer.ModelEntityManager.FromModel(new PrefabManagerModel { ID = layer.ModelEntityManager.ID });
+            layer.ModelEntityManager.FromModel(new PrefabManagerModel());
 
             Assert.False(layer.ModelEntityManager.Hidden.Value);
         }
@@ -141,7 +141,6 @@ namespace CMiX.Core.Tests
 
             manager.ManagerData.ID = Guid.NewGuid();
             Assert.Equal(DerivedId.Of(manager.ManagerData.ID, "Hidden"), manager.Hidden.ID);
-            Assert.Equal(manager.Hidden.ID, ((PrefabManagerModel)manager.ToModel()).Hidden.ID);
         }
     }
 }

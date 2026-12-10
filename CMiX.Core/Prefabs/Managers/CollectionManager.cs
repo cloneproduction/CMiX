@@ -46,7 +46,10 @@ namespace CMiX.Core.Prefabs.Managers
         // Managers can share one control. A model with the ID of a known control gives back that control.
         private IControl CreateOrReuse(IControlModel controlModel)
         {
-            var existing = controlModel.ID != Guid.Empty ? ControlRepository.GetControl(controlModel.ID) : null;
+            IControl existing = null;
+            if (controlModel is IItemModel item && item.ID != Guid.Empty)
+                existing = ControlRepository.GetControl(item.ID);
+
             return existing ?? _controlFactory.Create(controlModel);
         }
 

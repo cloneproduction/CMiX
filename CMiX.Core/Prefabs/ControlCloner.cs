@@ -45,7 +45,7 @@ namespace CMiX.Core.Prefabs
         // The id of a control, and the two values of a modulator assignment.
         private static readonly string[] KeptFromLive =
         {
-            nameof(IControlModel.ID),
+            nameof(IItemModel.ID),
             nameof(ModulatableValueModel<float>.ModulatorID),
             nameof(ModulatableValueModel<float>.BoundOutputName),
         };
@@ -62,7 +62,7 @@ namespace CMiX.Core.Prefabs
                     if (KeptFromLive.Contains(pair.Key))
                         cloneObject[pair.Key] = liveValue.DeepClone();
                     else if (pair.Key == nameof(PrefabManagerModel.ManagerData))
-                        pair.Value[nameof(IControlModel.ID)] = liveValue[nameof(IControlModel.ID)]?.DeepClone();
+                        continue;
                     else
                         TakeFromLive(pair.Value, liveValue);
                 }
@@ -94,7 +94,7 @@ namespace CMiX.Core.Prefabs
 
                     foreach (var pair in obj)
                     {
-                        if (pair.Key == nameof(IControlModel.ID) && TryReadGuid(pair.Value, out var id))
+                        if (pair.Key == nameof(IItemModel.ID) && TryReadGuid(pair.Value, out var id))
                             own.Add(id.ToString());
                         else if (pair.Value != null)
                             CollectOwnGuids(pair.Value, kept, own);
@@ -109,7 +109,7 @@ namespace CMiX.Core.Prefabs
         }
 
         private static bool IsKept(JsonObject obj, HashSet<Guid> kept) =>
-            TryReadGuid(obj[nameof(IControlModel.ID)], out var id) && kept.Contains(id);
+            TryReadGuid(obj[nameof(IItemModel.ID)], out var id) && kept.Contains(id);
 
         private static bool TryReadGuid(JsonNode node, out Guid id)
         {

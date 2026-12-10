@@ -7,7 +7,6 @@ namespace CMiX.Core.BaseControls
     {
         public GenericValueModel() { }
         public GenericValueModel(T value) => Value = value;
-        public Guid ID { get; init; } = Guid.NewGuid();
         public T Value { get; init; }
     }
 }

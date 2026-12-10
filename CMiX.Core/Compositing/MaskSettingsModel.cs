@@ -8,7 +8,6 @@ namespace CMiX.Core.Compositing
 {
     public record MaskSettingsModel : IControlModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
         public GenericValueModel<bool> IsMask { get; init; } = new();
         public GenericValueModel<MaskChannel> MaskChannel { get; init; } = new();
         public GenericValueModel<MaskMode> MaskMode { get; init; } = new();

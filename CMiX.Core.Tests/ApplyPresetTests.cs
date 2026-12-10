@@ -178,7 +178,7 @@ namespace CMiX.Core.Tests
             manager.ApplyPreset(control, Dots);
 
             Assert.DoesNotContain(recorder.Sent.OfType<MessageRemoveItem>(), message => message.ModelID == control.ID);
-            Assert.DoesNotContain(recorder.Sent.OfType<MessageAddItem>(), message => message.Model.ID == control.ID);
+            Assert.DoesNotContain(recorder.Sent.OfType<MessageAddItem>(), message => ((IItemModel)message.Model).ID == control.ID);
         }
 
         public static TheoryData<string> Applies => new() { nameof(PrefabManager.ApplyPreset), nameof(PrefabManager.ResetItem) };

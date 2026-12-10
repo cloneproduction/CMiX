@@ -166,9 +166,6 @@ namespace CMiX.Core.Tests
 
             Assert.Equal(IdsOfControls(live), IdsOfControls(clone));
             Assert.Equal(live.ID, clone.ID);
-            Assert.Equal(live.ModulatorManager.ID, clone.ModulatorManager.ID);
-            Assert.Equal(live.ModulatorManager.Hidden.ID, clone.ModulatorManager.Hidden.ID);
-            Assert.Equal(live.Low.ID, clone.Low.ID);
         }
 
         [Fact]
@@ -183,7 +180,6 @@ namespace CMiX.Core.Tests
             Assert.NotNull(clone.Low.ModulatorID.Value);
             Assert.Equal(live.Low.ModulatorID, clone.Low.ModulatorID);
             Assert.Equal(live.Low.BoundOutputName, clone.Low.BoundOutputName);
-            Assert.Equal(live.Low.ID, clone.Low.ID);
         }
 
         [Fact]

@@ -7,7 +7,6 @@ namespace CMiX.Core.Rendering.Cameras
 {
     public record CameraSettingsModel : IControlModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
         public GenericValueModel<float> FOV { get; set; } = new(0.09f);
         public GenericValueModel<float> Distance { get; set; } = new(10.0f);
         public GenericValueModel<float> Yaw { get; set; } = new(0.0f);

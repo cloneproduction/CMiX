@@ -60,9 +60,6 @@ namespace CMiX.Core.BaseControls
         public override void FromModel(IControlModel model)
         {
             var m = (AssetSelectorModel)model;
-            ID = m.ID;
-            FilePath.ID = m.FilePath.ID;
-
             if (!string.IsNullOrEmpty(m.FilePath.Value))
                 FilePath.FromModel(m.FilePath);
 

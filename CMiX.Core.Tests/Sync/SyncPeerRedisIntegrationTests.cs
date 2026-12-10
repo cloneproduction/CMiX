@@ -129,7 +129,7 @@ namespace CMiX.Core.Tests.Sync
             await _peers.StartEngineAsync("Engine1", firstEngineTarget);
 
             for (var i = 0; i < 200; i++)
-                a.SendMessage(new MessageValueChanged(Guid.NewGuid(), new GenericValueModel<float> { ID = Guid.NewGuid(), Value = i }));
+                a.SendMessage(new MessageValueChanged(Guid.NewGuid(), new GenericValueModel<float>(i)));
 
             await WaitUntilAsync(() => firstEngineTarget.Applied.Count == 200, 15000, () => $"applied={firstEngineTarget.Applied.Count}");
 

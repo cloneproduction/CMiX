@@ -122,7 +122,7 @@ namespace CMiX.Core.Tests
         {
             var sync = new FakeValueSync();
             var value = sync.CreateActive<float>();
-            var message = new MessageValueChanged(value.ID, new GenericValueModel<float> { ID = value.ID, Value = 3f });
+            var message = new MessageValueChanged(value.ID, new GenericValueModel<float>(3f));
 
             value.Receive(message);
 

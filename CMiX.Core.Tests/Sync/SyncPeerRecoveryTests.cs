@@ -166,7 +166,7 @@ namespace CMiX.Core.Tests.Sync
 
             await WaitUntilAsync(() => b.LastAppliedId == tail, 15000, () => $"status={b.Status} last={b.LastAppliedId}");
             var composition = Assert.Single(project.CompositionManager.ManagerData.Items);
-            Assert.Equal(model.CompositionManager.ManagerData.Items[0].ID, composition.ID);
+            Assert.Equal(((IItemModel)model.CompositionManager.ManagerData.Items[0]).ID, composition.ID);
 
             await SettleAsync();
             Assert.DoesNotContain(targetA.Applied, m => m is MessageRemoveItem || m is MessageAddItem);

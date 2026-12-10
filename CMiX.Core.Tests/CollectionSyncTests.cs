@@ -48,7 +48,7 @@ namespace CMiX.Core.Tests
             Assert.Same(item, Assert.Single(sync.Collection.ManagerData.Items));
             var message = Assert.IsType<MessageAddItem>(Assert.Single(sender.Sent));
             Assert.Equal(sync.Collection.ManagerData.ID, message.ID);
-            Assert.Equal(item.ID, message.Model.ID);
+            Assert.Equal(item.ID, ((IItemModel)message.Model).ID);
             Assert.Equal(0, message.SelectedIndex);
         }
 
@@ -113,7 +113,7 @@ namespace CMiX.Core.Tests
         public void AddItemFromModel_OfAModel_AddsSelectsAndSendsAdd()
         {
             var (sync, sender, _) = Create();
-            var model = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(CheckerBoard)).ToModel();
+            var model = (CheckerBoardModel)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(CheckerBoard)).ToModel();
             IItemList list = sync;
 
             list.AddItemFromModel(model);
@@ -122,7 +122,7 @@ namespace CMiX.Core.Tests
             Assert.Equal(model.ID, list.SelectedItem.ID);
             var message = Assert.IsType<MessageAddItem>(Assert.Single(sender.Sent));
             Assert.Equal(sync.Collection.ManagerData.ID, message.ID);
-            Assert.Equal(model.ID, message.Model.ID);
+            Assert.Equal(model.ID, ((IItemModel)message.Model).ID);
             Assert.Equal(1, message.SelectedIndex);
         }
 
@@ -189,11 +189,11 @@ namespace CMiX.Core.Tests
         }
 
         // A late engine replays entries after a snapshot. An add of an item that the snapshot holds must not add it twice.
-        private static IControlModel CompositionModel()
+        private static CompositionModel CompositionModel()
         {
             var project = TestServiceProviderFactory.Create().GetRequiredService<Project>();
             project.CompositionManager.AddItem(typeof(Composition));
-            return project.CompositionManager.ManagerData.Items[0].ToModel();
+            return (CompositionModel)project.CompositionManager.ManagerData.Items[0].ToModel();
         }
 
         [Fact]

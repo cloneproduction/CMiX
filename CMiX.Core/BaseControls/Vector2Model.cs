@@ -7,8 +7,6 @@ namespace CMiX.Core.BaseControls
     {
         public Vector2Model()
         {
-            ID = Guid.NewGuid();
-
             X = new GenericValueModel<float>(0.0f);
             Y = new GenericValueModel<float>(0.0f);
         }
@@ -20,7 +18,6 @@ namespace CMiX.Core.BaseControls
         }
 
 
-        public Guid ID { get; set; }
         public GenericValueModel<float> X { get; set; }
         public GenericValueModel<float> Y { get; set; }
     }

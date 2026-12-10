@@ -23,7 +23,7 @@ namespace CMiX.Core.Tests
         }
 
         private static MessageValueChanged ValueMessage(Guid id, float value) =>
-            new(id, new GenericValueModel<float> { ID = id, Value = value });
+            new(id, new GenericValueModel<float>(value));
 
         [Fact]
         public void Apply_OfAValueMessage_ReachesTheValueWithThatIdOnly()
@@ -73,7 +73,7 @@ namespace CMiX.Core.Tests
             manager.ManagerData.ID = id;
             var source = TestServiceProviderFactory.Create().GetRequiredService<Project>();
             source.CompositionManager.AddItem(typeof(Composition));
-            var model = source.CompositionManager.ManagerData.Items[0].ToModel();
+            var model = (CompositionModel)source.CompositionManager.ManagerData.Items[0].ToModel();
 
             target.Apply(new MessageAddItem(id, model, 0));
 

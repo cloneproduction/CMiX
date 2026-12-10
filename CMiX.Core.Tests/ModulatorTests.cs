@@ -150,16 +150,6 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void Deserialize_OfAnIntegratorModel_KeepsTheIDOfTheResetButton()
-        {
-            var source = (IntegratorModulatorModel)Create<IntegratorModulator>().ToModel();
-
-            var model = Assert.IsType<IntegratorModulatorModel>(ThroughJson(source));
-
-            Assert.Equal(source.Reset.ID, model.Reset.ID);
-        }
-
-        [Fact]
         public void Deserialize_OfABeatStepModulatorWithSteps_KeepsTheStepsInOrder()
         {
             var modulator = Create<BeatStepModulator>();
@@ -173,25 +163,6 @@ namespace CMiX.Core.Tests
 
             Assert.Equal(new[] { 0.1f, 0.5f, 0.9f },
                 model.StepManager.ManagerData.Items.Cast<BeatStepModel>().Select(step => step.Value));
-        }
-
-        [Fact]
-        public void ToModel_OfBeatStepsCalledTwice_GivesTheSameID()
-        {
-            var steps = Create<BeatRandomModulator>().BeatSteps;
-
-            Assert.Equal(((BeatStepsModel)steps.ToModel()).ID, ((BeatStepsModel)steps.ToModel()).ID);
-        }
-
-        [Fact]
-        public void FromModel_OfBeatSteps_KeepsTheIDOfTheModel()
-        {
-            var steps = Create<BeatRandomModulator>().BeatSteps;
-            var model = new BeatStepsModel();
-
-            steps.FromModel(model);
-
-            Assert.Equal(model.ID, steps.ID);
         }
     }
 }

@@ -19,7 +19,6 @@ namespace CMiX.Core.BaseControls
             DirectionZ = new(z);
         }
 
-        public Guid ID { get; set; } = Guid.NewGuid();
         public GenericValueModel<bool> DirectionX { get; set; }
         public GenericValueModel<bool> DirectionY { get; set; }
         public GenericValueModel<bool> DirectionZ { get; set; }

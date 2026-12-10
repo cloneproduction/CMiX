@@ -37,11 +37,5 @@ namespace CMiX.Core.Texturing
 
         [ObservableProperty]
         private bool isExpanded = true;
-
-        // The engine patch names the TextureFilterManager, so the model keeps an empty one.
-        public override IControlModel ToModel() => (DiffuseTextureModel)base.ToModel() with
-        {
-            TextureFilterManager = PrefabManagerModel.Placeholder(ID, nameof(DiffuseTextureModel.TextureFilterManager))
-        };
     }
 }

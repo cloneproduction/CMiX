@@ -7,7 +7,6 @@ namespace CMiX.Core.Modulation
 {
     public record ModulatableValueModel<T> : IControlModel
     {
-        public Guid ID { get; init; } = Guid.NewGuid();
         public GenericValueModel<T> Value { get; init; } = new(default);
         public GenericValueModel<Guid?> ModulatorID { get; init; } = new(null);
         public GenericValueModel<string> BoundOutputName { get; init; } = new(null);

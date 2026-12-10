@@ -49,14 +49,12 @@ namespace CMiX.Core.Rendering
 
         public IControlModel ToModel() => new OutputMappingManagerModel
         {
-            ID = ID,
             Items = Items.Select(m => (OutputMappingModel)m.ToModel()).ToList()
         };
 
         public void FromModel(IControlModel model)
         {
             var m = (OutputMappingManagerModel)model;
-            ID = m.ID;
             for (int i = 0; i < Items.Count && i < m.Items.Count; i++)
                 Items[i].FromModel(m.Items[i]);
         }

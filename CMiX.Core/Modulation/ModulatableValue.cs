@@ -119,7 +119,6 @@ namespace CMiX.Core.Modulation
 
         public IControlModel ToModel() => new ModulatableValueModel<T>
         {
-            ID = ID,
             Value = (GenericValueModel<T>)ValueSource.ToModel(),
             ModulatorID = (GenericValueModel<Guid?>)ModulatorIDSource.ToModel(),
             BoundOutputName = (GenericValueModel<string>)BoundOutputNameSource.ToModel()
@@ -128,7 +127,6 @@ namespace CMiX.Core.Modulation
         public void FromModel(IControlModel model)
         {
             var m = (ModulatableValueModel<T>)model;
-            ID = m.ID;
             ValueSource.FromModel(m.Value);
             ModulatorIDSource.FromModel(m.ModulatorID);
             BoundOutputNameSource.FromModel(m.BoundOutputName);

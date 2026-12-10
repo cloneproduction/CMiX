@@ -7,7 +7,6 @@ namespace CMiX.Core.Materials
 {
     public record MaterialSettingsModel : IControlModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
         public GenericValueModel<PipelineType> Pipeline { get; set; } = new(PipelineType.Constant);
         public GenericValueModel<CullModeType> CullMode { get; set; } = new(CullModeType.Back);
         public GenericValueModel<TransparencyType> Transparency { get; set; } = new(TransparencyType.CutOff);

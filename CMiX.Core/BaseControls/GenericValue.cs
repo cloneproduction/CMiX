@@ -94,14 +94,12 @@ namespace CMiX.Core.BaseControls
 
         public virtual IControlModel ToModel() => new GenericValueModel<T>
         {
-            ID = ID,
             Value = Value
         };
 
         public virtual void FromModel(IControlModel model)
         {
             var m = (GenericValueModel<T>)model;
-            ID = m.ID;
             Value = m.Value;
         }
     }

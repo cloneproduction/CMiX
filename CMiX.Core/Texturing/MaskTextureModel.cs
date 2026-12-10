@@ -9,7 +9,6 @@ namespace CMiX.Core.Texturing
 {
     public record class MaskTextureModel : IControlModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
         public PrefabManagerModel TextureManager { get; set; } = new();
         public Transform2DModel Transform2D { get; set; } = new();
         public SamplerStateModel SamplerState { get; set; } = new();

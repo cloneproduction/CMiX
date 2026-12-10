@@ -41,7 +41,7 @@ namespace CMiX.Core.Prefabs
         {
             var map = MapOf(control);
             var model = (IControlModel)Activator.CreateInstance(map.ModelType)!;
-            map.ModelId.SetValue(model, control.ID);
+            map.ModelId?.SetValue(model, control.ID);
             foreach (var property in map.Properties)
                 property.Model.SetValue(model, Saved(property, control));
             return model;
@@ -53,10 +53,12 @@ namespace CMiX.Core.Prefabs
             return property.IsPart ? ((IControl)value).ToModel() : value;
         }
 
-        // Loads a new control: its ID, its values and its lists.
+        // Loads a new control: the ID of an item, its values and its lists.
         public static void Load(IControl control, IControlModel model)
         {
-            control.ID = model.ID;
+            if (model is IItemModel item)
+                control.ID = item.ID;
+
             foreach (var property in MapOf(control).Properties)
                 LoadProperty(property, control, property.Model.GetValue(model));
         }

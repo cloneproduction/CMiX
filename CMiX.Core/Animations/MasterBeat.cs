@@ -203,7 +203,6 @@ namespace CMiX.Core.Animations
 
         public IControlModel ToModel() => new MasterBeatModel
         {
-            ID = ID,
             Resync = (ButtonModel)Resync.ToModel(),
             Pause = (GenericValueModel<bool>)Pause.ToModel(),
             Index = (GenericValueModel<int>)Index.ToModel(),
@@ -215,7 +214,6 @@ namespace CMiX.Core.Animations
         public void FromModel(IControlModel model)
         {
             var m = (MasterBeatModel)model;
-            ID = m.ID;
             Resync.FromModel(m.Resync);
             Pause.FromModel(m.Pause);
             Index.FromModel(m.Index);

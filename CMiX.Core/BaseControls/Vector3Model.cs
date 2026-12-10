@@ -19,7 +19,6 @@ namespace CMiX.Core.BaseControls
             Z = new GenericValueModel<float>(z);
         }
 
-        public Guid ID { get; set; } = Guid.NewGuid();
         public GenericValueModel<float> X { get; set; }
         public GenericValueModel<float> Y { get; set; }
         public GenericValueModel<float> Z { get; set; }

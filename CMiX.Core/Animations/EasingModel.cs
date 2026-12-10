@@ -8,7 +8,6 @@ namespace CMiX.Core.Animations
 {
     public record EasingModel : IControlModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
         public GenericValueModel<bool> IsEnabled { get; set; } = new(false);
         public GenericValueModel<TweenerTransition> Transition { get; set; } = new(TweenerTransition.Linear);
         public GenericValueModel<TweenerMode> Mode { get; set; } = new(TweenerMode.In);

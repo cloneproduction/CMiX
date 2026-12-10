@@ -5,6 +5,5 @@ namespace CMiX.Core.BaseControls
 {
     public record ButtonModel : IControlModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
     }
 }

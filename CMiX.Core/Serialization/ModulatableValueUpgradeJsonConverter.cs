@@ -50,8 +50,7 @@ namespace CMiX.Core.Serialization
                 if (!flat)
                     return root.Deserialize<ModulatableValueModel<T>>(plain);
 
-                var inner = ReadFlat(root, plain);
-                return new ModulatableValueModel<T> { ID = inner.ID, Value = inner };
+                return new ModulatableValueModel<T> { Value = ReadFlat(root, plain) };
             }
 
             // A bool where a float is now, as the Invert of an old Threshold, gives 0 or 1.
@@ -65,10 +64,7 @@ namespace CMiX.Core.Serialization
                 var number = 0f;
                 if (value.GetBoolean())
                     number = 1f;
-                var model = new GenericValueModel<T>((T)(object)number);
-                if (root.TryGetProperty("ID", out var id))
-                    model = model with { ID = id.GetGuid() };
-                return model;
+                return new GenericValueModel<T>((T)(object)number);
             }
 
             public override void Write(Utf8JsonWriter writer, ModulatableValueModel<T> value, JsonSerializerOptions options) =>

@@ -5,5 +5,8 @@ using CMiX.Core.BaseControls;
 
 namespace CMiX.Core.Animations
 {
-    public record RedisAddressModel() : GenericValueModel<string>(string.Empty);
+    public record RedisAddressModel() : GenericValueModel<string>(string.Empty), IItemModel
+    {
+        public Guid ID { get; init; } = Guid.NewGuid();
+    }
 }

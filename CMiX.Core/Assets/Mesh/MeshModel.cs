@@ -9,7 +9,6 @@ namespace CMiX.Core
 {
     public record MeshModel : IControlModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
         public GenericValueModel<MeshType> MeshTypeSelector { get;  set; } = new(MeshType.Plane);
         public AssetSelectorModel Geometry { get; set; } = new();
         public Text3DSettingsModel Text3DSettings { get; set; } = new();

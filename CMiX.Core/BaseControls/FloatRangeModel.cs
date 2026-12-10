@@ -17,7 +17,6 @@ namespace CMiX.Core.BaseControls
             Maximum = new GenericValueModel<float>(maximum);
         }
 
-        public Guid ID { get; set; } = Guid.NewGuid();
         public GenericValueModel<float> Minimum { get; set; }
         public GenericValueModel<float> Maximum { get; set; }
     }

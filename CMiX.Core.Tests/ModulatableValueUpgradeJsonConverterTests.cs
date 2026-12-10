@@ -15,10 +15,6 @@ namespace CMiX.Core.Tests
 {
     public class ModulatableValueUpgradeJsonConverterTests
     {
-        private static readonly Guid A = Guid.Parse("11111111-1111-1111-1111-111111111111");
-        private static readonly Guid B = Guid.Parse("22222222-2222-2222-2222-222222222222");
-        private static readonly Guid C = Guid.Parse("33333333-3333-3333-3333-333333333333");
-
         [Fact]
         public void Read_FlatFloatValue_GivesAModulatableValueWithThatValue()
         {
@@ -27,8 +23,6 @@ namespace CMiX.Core.Tests
             var model = JsonSerializer.Deserialize<ModulatableValueModel<float>>(json, ProjectSerializer.Options);
 
             Assert.Equal(2.5f, model.Value.Value);
-            Assert.Equal(A, model.ID);
-            Assert.Equal(A, model.Value.ID);
             Assert.Null(model.ModulatorID.Value);
             Assert.Null(model.BoundOutputName.Value);
         }
@@ -41,8 +35,6 @@ namespace CMiX.Core.Tests
             var model = JsonSerializer.Deserialize<ModulatableValueModel<bool>>(json, ProjectSerializer.Options);
 
             Assert.True(model.Value.Value);
-            Assert.Equal(A, model.ID);
-            Assert.Equal(A, model.Value.ID);
         }
 
         [Theory]
@@ -55,8 +47,6 @@ namespace CMiX.Core.Tests
             var model = JsonSerializer.Deserialize<ModulatableValueModel<float>>(json, ProjectSerializer.Options);
 
             Assert.Equal(expected, model.Value.Value);
-            Assert.Equal(A, model.ID);
-            Assert.Equal(A, model.Value.ID);
         }
 
         [Fact]
@@ -68,7 +58,6 @@ namespace CMiX.Core.Tests
             var model = node.Deserialize<ThresholdModel>(ProjectSerializer.Options);
 
             Assert.Equal(1f, model.Invert.Value.Value);
-            Assert.Equal(A, model.Invert.ID);
         }
 
         [Fact]
@@ -79,16 +68,13 @@ namespace CMiX.Core.Tests
             var model = JsonSerializer.Deserialize<ModulatableValueModel<int>>(json, ProjectSerializer.Options);
 
             Assert.Equal(3, model.Value.Value);
-            Assert.Equal(A, model.ID);
-            Assert.Equal(A, model.Value.ID);
         }
 
         [Fact]
-        public void Read_FlatValueWithoutID_GivesANewID()
+        public void Read_FlatValueWithoutID_GivesTheValue()
         {
             var model = JsonSerializer.Deserialize<ModulatableValueModel<float>>("{\"Value\":1.5}", ProjectSerializer.Options);
 
-            Assert.NotEqual(Guid.Empty, model.ID);
             Assert.Equal(1.5f, model.Value.Value);
         }
 
@@ -101,8 +87,6 @@ namespace CMiX.Core.Tests
             var model = JsonSerializer.Deserialize<ModulatableValueModel<float>>(json, ProjectSerializer.Options);
 
             Assert.Equal(2.2f, model.Value.Value);
-            Assert.Equal(A, model.ID);
-            Assert.Equal(B, model.Value.ID);
         }
 
         [Fact]
@@ -113,7 +97,6 @@ namespace CMiX.Core.Tests
             var model = JsonSerializer.Deserialize<ModulatableValueModel<float>>(json, ProjectSerializer.Options);
 
             Assert.Equal(2.2f, model.Value.Value);
-            Assert.Equal(A, model.ID);
         }
 
         [Fact]
@@ -142,9 +125,6 @@ namespace CMiX.Core.Tests
 
             Assert.Equal(8f, model.X.Value.Value);
             Assert.Equal(4f, model.Y.Value.Value);
-            Assert.Equal(B, model.X.ID);
-            Assert.Equal(C, model.Y.ID);
-            Assert.Equal(A, model.ID);
         }
 
         [Fact]
@@ -169,7 +149,6 @@ namespace CMiX.Core.Tests
             var model = node.Deserialize<GradientModel>(ProjectSerializer.Options);
 
             Assert.Equal(1.8f, model.Gamma.Value.Value);
-            Assert.Equal(A, model.Gamma.ID);
         }
 
         [Fact]

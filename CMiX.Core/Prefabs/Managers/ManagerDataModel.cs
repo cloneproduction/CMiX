@@ -7,7 +7,6 @@ namespace CMiX.Core.Prefabs.Managers
 {
     public record ManagerDataModel : IControlModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
         public Collection<IControlModel> Items { get; set; } = new();
         public int SelectedIndex { get; set; }
     }

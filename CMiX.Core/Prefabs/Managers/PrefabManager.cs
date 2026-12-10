@@ -376,11 +376,9 @@ namespace CMiX.Core.Prefabs.Managers
 
         public IControlModel ToModel() => new PrefabManagerModel
         {
-            ID = ManagerData.ID,
             Hidden = (GenericValueModel<bool>)Hidden.ToModel(),
             ManagerData = new ManagerDataModel
             {
-                ID = ManagerData.ID,
                 SelectedIndex = ManagerData.SelectedIndex,
                 Items = new Collection<IControlModel>(
                     ManagerData.Items
@@ -394,10 +392,8 @@ namespace CMiX.Core.Prefabs.Managers
         public void FromModel(IControlModel model)
         {
             var m = (PrefabManagerModel)model;
-            ManagerData.ID = m.ManagerData.ID;
             if (m.Hidden != null)
                 Hidden.FromModel(m.Hidden);
-            UpdateHiddenId();
         }
     }
 }

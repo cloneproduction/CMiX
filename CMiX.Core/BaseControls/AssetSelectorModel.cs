@@ -5,7 +5,6 @@ namespace CMiX.Core.BaseControls
 {
     public record AssetSelectorModel : IControlModel
     {
-        public Guid ID { get; init; } = Guid.NewGuid();
         public GenericValueModel<string> FilePath { get; init; } = new(string.Empty);
         
     }

@@ -26,7 +26,7 @@ namespace CMiX.Core.Networking.Messages
 
                 case MessageAddItem messageAddItem:
                     // A late peer can see an add for an item its snapshot already holds.
-                    if (collection.ManagerData.Items.Any(item => item.ID == messageAddItem.Model.ID))
+                    if (messageAddItem.Model is IItemModel model && collection.ManagerData.Items.Any(item => item.ID == model.ID))
                     {
                         collection.ManagerData.SelectAt(messageAddItem.SelectedIndex);
                         return true;

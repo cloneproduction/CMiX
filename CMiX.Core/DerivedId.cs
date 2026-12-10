@@ -6,8 +6,8 @@ using System.Text;
 
 namespace CMiX.Core
 {
-    // Gives a model field that no control owns an id that stays the same on every ToModel call.
-    // The id comes from the owner id and the field name, so each owner has its own ids.
+    // Gives a part the ID that comes from the ID of its owner and the name of the part.
+    // It is the same in each peer and after each load, so no file saves it.
     public static class DerivedId
     {
         public static Guid Of(Guid owner, string name)

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.Compositing;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
@@ -18,15 +19,38 @@ namespace CMiX.Core.Tests
             TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
 
         [Fact]
-        public void Save_OfATransform_HoldsItsIdAndItsValues()
+        public void Save_OfATransform_HoldsItsValues()
         {
             var transform = (TransformSRT)CreateFactory().Create(typeof(TransformSRT));
             transform.Scale.X.Value = 3f;
 
             var model = (TransformSRTModel)ModelMapper.Save(transform);
 
-            Assert.Equal(transform.ID, model.ID);
             Assert.Equal(3f, model.Scale.X.Value);
+        }
+
+        [Fact]
+        public void Save_OfAModifier_HoldsItsId()
+        {
+            var modifier = CreateFactory().Create(typeof(ScaleModifier));
+
+            var model = (ScaleModifierModel)ModelMapper.Save(modifier);
+
+            Assert.Equal(modifier.ID, model.ID);
+        }
+
+        [Fact]
+        public void Id_OfEveryModel_IsOnTheModelsOfTheItemsOnly()
+        {
+            var assembly = typeof(IItemModel).Assembly;
+            var withId = assembly.GetTypes()
+                .Where(type => type.IsClass && !type.IsAbstract && typeof(IControlModel).IsAssignableFrom(type))
+                .Where(type => type.GetProperty(nameof(IItemModel.ID)) != null);
+            var ofItems = ProjectWithEveryItem.ItemTypes.Append(typeof(Project))
+                .Select(type => assembly.GetType(type.FullName + "Model"));
+
+            Assert.All(ofItems, type => Assert.True(typeof(IItemModel).IsAssignableFrom(type), $"{type} has no ID."));
+            Assert.All(withId, type => Assert.True(typeof(IItemModel).IsAssignableFrom(type), $"{type} has an ID."));
         }
 
         [Fact]

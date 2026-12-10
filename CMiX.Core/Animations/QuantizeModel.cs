@@ -7,7 +7,6 @@ namespace CMiX.Core.Animations
 {
     public record QuantizeModel : IControlModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
         public GenericValueModel<bool> IsEnabled { get; set; } = new(false);
         public GenericValueModel<int> Steps { get; set; } = new(4);
     }

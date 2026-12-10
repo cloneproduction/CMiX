@@ -20,7 +20,6 @@ namespace CMiX.Core.Animations
                 .Select(i => (multiplier *= i == 0 ? 1 : 2) * Period.Value)
                 .ToArray();
         }
-        public Guid ID { get; init; } = Guid.NewGuid();
         public ButtonModel Resync { get; init; } = new();
         public GenericValueModel<bool> Pause { get; init; } = new(false);
         public GenericValueModel<int> Index { get; init; } = new(0);

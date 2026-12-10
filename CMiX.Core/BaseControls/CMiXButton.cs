@@ -45,15 +45,10 @@ namespace CMiX.Core.BaseControls
             Click?.Invoke(this, null);
         }
 
-        public IControlModel ToModel() => new ButtonModel
-        {
-            ID = ID
-        };
+        public IControlModel ToModel() => new ButtonModel();
 
         public void FromModel(IControlModel model)
         {
-            var m = (ButtonModel)model;
-            ID = m.ID;
         }
     }
 }

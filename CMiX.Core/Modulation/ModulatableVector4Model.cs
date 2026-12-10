@@ -5,7 +5,6 @@ namespace CMiX.Core.Modulation
 {
     public record ModulatableVector4Model : IControlModel
     {
-        public Guid ID { get; init; } = Guid.NewGuid();
         public ModulatableValueModel<float> X { get; init; } = ModulatableValueModel<float>.Of(0f);
         public ModulatableValueModel<float> Y { get; init; } = ModulatableValueModel<float>.Of(0f);
         public ModulatableValueModel<float> Z { get; init; } = ModulatableValueModel<float>.Of(0f);

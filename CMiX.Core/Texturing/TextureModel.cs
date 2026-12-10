@@ -10,7 +10,6 @@ namespace CMiX.Core.Texturing
 {
     public record TextureModel : IControlModel
     {
-        public Guid ID { get; init; } = Guid.NewGuid();
         public DiffuseTextureModel DiffuseTexture { get; set; } = new();
         public MaskTextureModel MaskTexture { get; set; } = new();
     }

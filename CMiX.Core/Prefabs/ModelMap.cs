@@ -13,10 +13,10 @@ namespace CMiX.Core.Prefabs
         public ModelMap(Type controlType, Type modelType)
         {
             ModelType = modelType;
-            ModelId = modelType.GetProperty(nameof(IControlModel.ID));
+            ModelId = modelType.GetProperty(nameof(IItemModel.ID));
 
             var pairs = modelType.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                .Where(model => model.Name != nameof(IControlModel.ID))
+                .Where(model => model.Name != nameof(IItemModel.ID))
                 .Select(model => new MappedProperty(controlType.GetProperty(model.Name), model))
                 .Where(pair => pair.Control != null);
 

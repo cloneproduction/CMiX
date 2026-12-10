@@ -5,5 +5,8 @@ using CMiX.Core.BaseControls;
 
 namespace CMiX.Core.Animations
 {
-    public record BeatStepModel() : GenericValueModel<float>(0.0f);
+    public record BeatStepModel() : GenericValueModel<float>(0.0f), IItemModel
+    {
+        public Guid ID { get; init; } = Guid.NewGuid();
+    }
 }

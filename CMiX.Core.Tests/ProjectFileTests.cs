@@ -97,8 +97,8 @@ namespace CMiX.Core.Tests
             Assert.Equal(model.ID, loaded.ID);
             Assert.Single(loaded.CompositionManager.ManagerData.Items);
             Assert.Equal(
-                model.CompositionManager.ManagerData.Items[0].ID,
-                loaded.CompositionManager.ManagerData.Items[0].ID);
+                ((IItemModel)model.CompositionManager.ManagerData.Items[0]).ID,
+                ((IItemModel)loaded.CompositionManager.ManagerData.Items[0]).ID);
         }
 
         [Fact]

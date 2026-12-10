@@ -1,6 +1,4 @@
 using CMiX.Core.Prefabs;
-using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Rendering;
 using CMiX.Core.Texturing.Filters;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -19,9 +17,6 @@ namespace CMiX.Core.Tests
                 .Where(t => t.Assembly.GetType(t.FullName + "Model") != null)
                 .OrderBy(t => t.Name, StringComparer.Ordinal)
                 .Select(t => new object[] { t });
-
-        // OutputMappingManager gives a mapping its fixed slot ID. PrefabManager keeps the ID of its ManagerData.
-        private static readonly HashSet<Type> IdNotLoaded = new() { typeof(OutputMapping), typeof(PrefabManager) };
 
         private static ControlFactory CreateFactory() =>
             TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
@@ -42,17 +37,21 @@ namespace CMiX.Core.Tests
             foreach (var value in before.Values)
                 value.Change(n++);
 
-            var loaded = CreateFactory().Create(control.ToModel());
+            var model = control.ToModel();
+            var loaded = CreateFactory().Create(model);
             var after = ValueWalker.Collect(loaded);
 
-            if (!IdNotLoaded.Contains(type))
+            // A part has no saved ID. The item that holds it gives it one.
+            var isItem = model is IItemModel;
+            if (isItem)
                 Assert.Equal(control.ID, loaded.ID);
             foreach (var (path, value) in before)
             {
                 Assert.True(after.ContainsKey(path), $"{path} is missing after the load.");
                 Assert.True(Equals(value.Value, after[path].Value),
                     $"{path} was {value.Value} before the save and {after[path].Value} after the load.");
-                Assert.True(value.ID == after[path].ID, $"{path} has another ID after the load.");
+                if (isItem)
+                    Assert.True(value.ID == after[path].ID, $"{path} has another ID after the load.");
             }
         }
 

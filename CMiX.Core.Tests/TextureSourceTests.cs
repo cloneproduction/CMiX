@@ -248,15 +248,13 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void FromModel_OfAnOldFileWithAButtonDoSeek_LoadsAFalseValueWithTheID()
+        public void FromModel_OfAnOldFileWithAButtonDoSeek_LoadsAFalseValue()
         {
-            var id = new Guid("5a1d3c2e-7b4f-4e8a-9c61-2f0d8e4b7a93");
             var node = JsonSerializer.SerializeToNode(new SequencePlayerModel(), ProjectSerializer.Options)!;
-            node["DoSeek"] = new JsonObject { ["ID"] = id.ToString() };
+            node["DoSeek"] = new JsonObject { ["ID"] = Guid.NewGuid().ToString() };
 
             var loaded = JsonSerializer.Deserialize<SequencePlayerModel>(node, ProjectSerializer.Options)!;
 
-            Assert.Equal(id, loaded.DoSeek.ID);
             Assert.False(loaded.DoSeek.Value.Value);
             Assert.Null(loaded.DoSeek.ModulatorID.Value);
         }

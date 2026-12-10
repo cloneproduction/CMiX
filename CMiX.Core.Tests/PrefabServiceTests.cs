@@ -56,7 +56,6 @@ namespace CMiX.Core.Tests
             loaded.FromModel(model);
 
             Assert.True(loaded.Solo.Value);
-            Assert.Equal(fixture.PrefabService.Solo.ID, loaded.Solo.ID);
         }
 
         [Fact]

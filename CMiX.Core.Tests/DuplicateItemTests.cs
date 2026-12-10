@@ -194,7 +194,7 @@ namespace CMiX.Core.Tests
 
             var message = Assert.Single(sender.Sent.OfType<MessageAddItem>());
             Assert.Equal(manager.ManagerData.ID, message.ID);
-            Assert.Equal(copy.ID, message.Model.ID);
+            Assert.Equal(copy.ID, ((IItemModel)message.Model).ID);
             Assert.Equal(1, message.SelectedIndex);
         }
 

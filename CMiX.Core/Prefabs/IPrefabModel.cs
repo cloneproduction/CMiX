@@ -3,7 +3,7 @@
 
 namespace CMiX.Core.Prefabs
 {
-    public interface IPrefabModel : IControlModel
+    public interface IPrefabModel : IItemModel
     {
         PrefabServiceModel PrefabService { get;  }
     }

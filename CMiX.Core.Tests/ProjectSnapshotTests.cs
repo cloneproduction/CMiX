@@ -72,7 +72,7 @@ namespace CMiX.Core.Tests
         }
 
         private static Guid FirstCompositionId(ProjectModel model)
-            => model.CompositionManager.ManagerData.Items[0].ID;
+            => ((IItemModel)model.CompositionManager.ManagerData.Items[0]).ID;
 
         private static void AddAddress(Project project, string text)
         {

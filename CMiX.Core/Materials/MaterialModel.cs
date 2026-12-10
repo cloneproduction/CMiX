@@ -7,7 +7,6 @@ namespace CMiX.Core.Materials
 {
     public record MaterialModel : IControlModel
     {
-        public Guid ID { get; set; } = Guid.NewGuid();
         public MaterialSettingsModel MaterialSettings { get; set; } = new();
     }
 }

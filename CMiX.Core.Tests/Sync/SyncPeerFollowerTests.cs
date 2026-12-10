@@ -56,7 +56,7 @@ namespace CMiX.Core.Tests.Sync
             var opacity = ((Composition)project.CompositionManager.ManagerData.Items[0]).Compositing.Opacity;
             await WaitUntilAsync(() => peer.SentMessages >= 2);
 
-            var change = new MessageValueChanged(opacity.ID, new GenericValueModel<float> { ID = opacity.ID, Value = 0.25f });
+            var change = new MessageValueChanged(opacity.ID, new GenericValueModel<float>(0.25f));
             await store.AppendAsync(Envelope("other", change));
             await WaitUntilAsync(() => Math.Abs(opacity.Value - 0.25f) < 0.0001f);
 
@@ -100,7 +100,7 @@ namespace CMiX.Core.Tests.Sync
 
             var managerId = Guid.NewGuid();
             a.SendMessage(new MessageRemoveItem(managerId, Guid.NewGuid(), -1));
-            a.SendMessage(new MessageAddItem(managerId, new GenericValueModel<float> { ID = Guid.NewGuid(), Value = 1f }, 0));
+            a.SendMessage(new MessageAddItem(managerId, new GenericValueModel<float>(1f), 0));
             await WaitUntilAsync(() => targetB.Applied.Count == 2);
 
             Assert.IsType<MessageRemoveItem>(targetB.Applied[0]);

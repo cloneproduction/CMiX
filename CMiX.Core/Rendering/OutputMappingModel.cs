@@ -7,7 +7,6 @@ namespace CMiX.Core.Rendering
 {
     public record OutputMappingModel : IControlModel
     {
-        public Guid ID { get; init; } = Guid.NewGuid();
         public GenericValueModel<string> Name { get; init; } = new(string.Empty);
         public Integer2Model Resolution { get; init; } = new(1920, 1080);
         public GenericValueModel<TexcoordSemantic> TexcoordSemantic { get; init; } = new(Rendering.TexcoordSemantic.Texcoord0);

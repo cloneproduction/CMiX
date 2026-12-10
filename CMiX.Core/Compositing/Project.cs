@@ -25,7 +25,11 @@ namespace CMiX.Core.Compositing
             MasterBeat = masterBeat;
             OutputMappingManager = outputMappingManager;
             RedisAddressRegistry = redisAddressRegistry;
-            AssignIds();
+
+            // The Studio and the engine each make a project at startup, so both must compute the same IDs.
+            ItemIds.Assign(this);
+            compositionManager.ManagerData.ID = ManagerIDs.CompositionManager;
+
             compositionManager.Activate();
             controlRepository.AddRoot(this);
         }
@@ -58,7 +62,6 @@ namespace CMiX.Core.Compositing
             // A Redis modulator selects an address, so the addresses come before the compositions.
             LoadAddresses(m.RedisAddressManager);
             CompositionManager.LoadFrom(m.CompositionManager);
-            AssignIds();
         }
 
         // Gives the output mappings, the Redis addresses, the name, the visibility and the solo the values of a new project. The master
@@ -66,7 +69,6 @@ namespace CMiX.Core.Compositing
         public void Reset()
         {
             OutputMappingManager.Reset();
-            AssignIds();
             RedisAddressRegistry.AddressManager.ClearItems();
             PrefabService.Name.Value = null;
             PrefabService.Visibility.Value = false;
@@ -77,13 +79,6 @@ namespace CMiX.Core.Compositing
         {
             if (model != null)
                 RedisAddressRegistry.AddressManager.LoadFrom(model);
-        }
-
-        // The Studio and the engine each make a project at startup, so both must compute the same IDs.
-        private void AssignIds()
-        {
-            ItemIds.Assign(this);
-            CompositionManager.ManagerData.ID = ManagerIDs.CompositionManager;
         }
 
         IEnumerable<ControlPart> IHasParts.Parts =>
