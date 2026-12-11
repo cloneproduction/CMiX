@@ -15,7 +15,7 @@
       </p:NodeReference>
       <Patch Id="BjnNngzXQuqQR82LV9HIT9">
         <Canvas Id="JfmXxCYustaPonif9cOSKH" CanvasType="Group">
-          <Node Bounds="381,1715,663,471" Id="JKutNzeJ7m2MHlBlFzCGca">
+          <Node Bounds="381,1715,733,471" Id="JKutNzeJ7m2MHlBlFzCGca">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="Builtin">
               <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
               <CategoryReference Kind="Category" Name="Primitive" />
@@ -522,6 +522,16 @@
                 <Pin Id="Mw2RCaNXdlELXvPdWxHL7G" Name="Node Context" Kind="InputPin" IsHidden="true" />
                 <Pin Id="LsS0882VBU0NgqNyZrsVNE" Name="ViewModel" Kind="InputPin" />
                 <Pin Id="RVxVqG3EfVkQQD65B6TN09" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="995,1931,107,19" Id="OW7gZwb3uaROPUKM0TlSVl">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <Choice Kind="OperationCallFlag" Name="GetBlendParameters (FromComposition)" />
+                </p:NodeReference>
+                <Pin Id="Aw8rE6SbVJ2P9eOM401R6y" Name="Input" Kind="InputPin" />
+                <Pin Id="LY8ATftvA15OAlGUN12Zqx" Name="Output" Kind="OutputPin" IsHidden="true" />
+                <Pin Id="ImiVrbfjet3LdSyaMmBTl6" Name="Blend Mode" Kind="OutputPin" />
+                <Pin Id="JDdsskOLZozPF2lMZtLWEl" Name="Opacity" Kind="OutputPin" />
               </Node>
             </Patch>
           </Node>
