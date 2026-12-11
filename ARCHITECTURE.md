@@ -165,7 +165,7 @@ The tree also has a **cursor entry** for the keyboard (`TargetNode`). It is not 
 | Project | The root. It holds the compositions, the master beat, the output mappings and the Redis addresses. |
 | Composition | One output picture. It holds layers, filters and modifiers. |
 | Layer | One 3D scene inside a composition. It holds entities, cameras, lights, filters and modifiers. |
-| Composable | A composition or a layer: something with compositing and mask settings (`IComposable`). |
+| Composable | A composition or a layer: something with compositing settings, mask settings, filters and modifiers (`IComposable`, base class `ComposableBase`). |
 | Entity | A mesh with a transform, a material, a texture and a color. |
 | Control | Any live domain object with an id and a model (`IControl`). |
 | Model | The data record of a control (`...Model`). |
