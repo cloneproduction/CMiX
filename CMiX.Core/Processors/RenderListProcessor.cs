@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System.Runtime.CompilerServices;
 using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
@@ -9,14 +8,13 @@ using CMiX.Core.Texturing.Sources;
 
 namespace CMiX.Core.Processors
 {
-    // Gives the lists that the render stage draws. A list of items is built again only after the list or a visibility changed.
+    // Gives the lists that the render stage draws.
     public class RenderListProcessor
     {
         private readonly Project project;
         private readonly VisibleItemsProcessor items;
         private readonly ControlRepository repository;
         private readonly VisibilityProcessor visibility;
-        private readonly ConditionalWeakTable<Layer, LayerItems> layerItems = new();
 
         // The engine asks for the textures each frame, so one set serves every call.
         private readonly HashSet<ITextureSource> shownTextures = new();
@@ -38,15 +36,10 @@ namespace CMiX.Core.Processors
         public Guid SelectedCompositionId => project.CompositionManager.SelectedItem?.ID ?? Guid.Empty;
 
         // What one layer draws: its visible entities, then its lights.
-        public IReadOnlyList<Guid> GetItemIds(Layer layer)
-        {
-            if (layer == null)
-                return Array.Empty<Guid>();
-
-            return layerItems
-                .GetValue(layer, _ => new LayerItems())
-                .Get(items.GetVisibleIds(layer.ModelEntityManager), items.GetVisibleIds(layer.LightManager));
-        }
+        public IReadOnlyList<Guid> GetItemIds(Layer layer) =>
+            layer == null
+                ? Array.Empty<Guid>()
+                : items.GetVisibleIds(layer.ModelEntityManager).Concat(items.GetVisibleIds(layer.LightManager)).ToArray();
 
         // The visible cameras of one layer. A camera is rendered apart from the items.
         public IReadOnlyList<Guid> GetCameraIds(Layer layer) =>
@@ -111,25 +104,6 @@ namespace CMiX.Core.Processors
                     if (!input.Hidden.Value)
                         foreach (var read in input.ManagerData.Items.OfType<ITextureSource>())
                             AddWithFilterInputs(read);
-        }
-
-        private sealed class LayerItems
-        {
-            private IReadOnlyList<Guid> entities;
-            private IReadOnlyList<Guid> lights;
-            private Guid[] ids = Array.Empty<Guid>();
-
-            public IReadOnlyList<Guid> Get(IReadOnlyList<Guid> entities, IReadOnlyList<Guid> lights)
-            {
-                if (!ReferenceEquals(this.entities, entities) || !ReferenceEquals(this.lights, lights))
-                {
-                    ids = entities.Concat(lights).ToArray();
-                    this.entities = entities;
-                    this.lights = lights;
-                }
-
-                return ids;
-            }
         }
     }
 }

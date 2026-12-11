@@ -123,17 +123,6 @@ namespace CMiX.Core.Tests.Processors
         }
 
         [Fact]
-        public void GetItemIds_NothingChanged_GivesTheSameArray()
-        {
-            var (processor, project) = Create();
-            var composition = AddComposition(project, 1);
-            var layer = (Layer)Layers(composition)[0];
-            layer.ModelEntityManager.AddItem(typeof(Entity));
-
-            Assert.Same(processor.GetItemIds(layer), processor.GetItemIds(layer));
-        }
-
-        [Fact]
         public void GetItemIds_ANullLayer_IsEmpty()
         {
             var (processor, _) = Create();
