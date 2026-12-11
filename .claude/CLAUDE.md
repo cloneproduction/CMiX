@@ -58,6 +58,7 @@ and they win over the first rule of Answers.
 ## Plans and execution
 
 - Analyze first and report the findings.
+- An audit reads each file that it names before it reports it. A search finds candidates only.
 - A plan starts with its purpose, in one to three sentences: who uses the feature
   at Dataland, at which moment of a show, and why.
 - A plan proves each claim about a failure (an outage, an error, a cancel) with a test or a line of code.
