@@ -6,7 +6,7 @@ using System.Text.Json.Nodes;
 using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
 
-namespace CMiX.Core.Serialization
+namespace CMiX.Core.Persistence
 {
     // Gives the properties of an old project file their new names and values.
     internal static class LegacyProperties

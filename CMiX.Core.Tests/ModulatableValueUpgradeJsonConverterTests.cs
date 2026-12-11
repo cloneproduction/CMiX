@@ -4,7 +4,6 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
 using CMiX.Core.Modulation;
 using CMiX.Core.Persistence;
-using CMiX.Core.Serialization;
 using CMiX.Core.Rendering;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;

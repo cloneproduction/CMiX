@@ -7,7 +7,7 @@ using System.Text.Json.Serialization;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 
-namespace CMiX.Core.Serialization
+namespace CMiX.Core.Persistence
 {
     // Reads an old GenericValueModel, or a bool, where a ModulatableValueModel is now. Remove it when no old file must open.
     public class ModulatableValueUpgradeJsonConverter : JsonConverterFactory

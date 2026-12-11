@@ -4,7 +4,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace CMiX.Core.Serialization
+namespace CMiX.Core.Persistence
 {
     public class ControlModelJsonConverter : JsonConverter<IControlModel>
     {

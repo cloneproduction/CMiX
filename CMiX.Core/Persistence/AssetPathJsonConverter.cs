@@ -5,7 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using CMiX.Core.BaseControls;
 
-namespace CMiX.Core.Serialization
+namespace CMiX.Core.Persistence
 {
     // Writes AssetSelectorModel.FilePath relative to the project folder and reads it back as
     // an absolute path. A path on another drive stays absolute.

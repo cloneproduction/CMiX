@@ -3,7 +3,6 @@
 
 using System.Text.Json;
 using CMiX.Core.Compositing;
-using CMiX.Core.Serialization;
 
 namespace CMiX.Core.Persistence
 {
