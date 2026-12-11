@@ -217,7 +217,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
             TestServiceProviderFactory.Pump();
             TestServiceProviderFactory.ShowChoice(window, CMiX.Studio.Avalonia.Areas.PanelChoice.Inspector, PanelSidePosition.Right);
-            var inspector = window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Panels.PanelInspector>().Single();
+            var inspector = window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Areas.PanelInspector>().Single();
 
             foreach (var node in viewModel.ProjectTree.VisibleNodes().ToList())
             {

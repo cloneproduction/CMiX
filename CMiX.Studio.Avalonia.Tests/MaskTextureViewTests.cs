@@ -6,7 +6,7 @@ using Avalonia.VisualTree;
 using CMiX.Core.Factories;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Lists;
+using CMiX.Studio.Avalonia.Views.Prefabs;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Panels;

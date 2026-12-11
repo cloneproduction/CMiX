@@ -3,7 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
-    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
+    xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
@@ -31,7 +31,7 @@
             IsExpanded="{Binding TextureModifierManager.IsExpanded, FallbackValue=False}">
 
             <ui:ExpanderIndented.Toggles>
-                <Lists:ToggleButtonListHide Manager="{Binding TextureModifierManager, FallbackValue={x:Null}}" />
+                <ViewsPrefabs:ToggleButtonListHide Manager="{Binding TextureModifierManager, FallbackValue={x:Null}}" />
             </ui:ExpanderIndented.Toggles>
 
             <Modulation:ListCardModifier

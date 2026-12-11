@@ -6,7 +6,7 @@ using Avalonia.Controls;
 using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.UI.VisualTree;
 
-namespace CMiX.Studio.Avalonia.Views.Lists
+namespace CMiX.Studio.Avalonia.Views.Prefabs
 {
     public partial class ListRepository : ListPrefab
     {

@@ -8,9 +8,9 @@
     xmlns:TextureSources="clr-namespace:CMiX.Core.Texturing.Sources;assembly=CMiX.Core"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Areas"
-    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Menus"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists">
+    xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs">
 
     <!-- The tabs of the app. The DataContext is the Main.
          A side panel can show this (see PanelSide). -->
@@ -55,56 +55,56 @@
 
             </TabItem>
 
-            <Lists:TabRepository
+            <ViewsPrefabs:TabRepository
                 DataContext="{Binding TextureManager}"
                 Icon="Texture"
                 ItemsSource="{Binding ControlRepository.Textures}"
                 ToolTipText="Textures">
-                <Lists:TabRepository.AddContent>
+                <ViewsPrefabs:TabRepository.AddContent>
                     <ui:ToggleButtonPopup Content="New Texture" ui:PopupAnchoring.Place="UnderCursor" ui:PopupTitle.Text="New Texture">
                         <ui:ToggleButtonPopup.PopupContent>
-                            <Panels:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
+                            <Menus:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
                         </ui:ToggleButtonPopup.PopupContent>
                     </ui:ToggleButtonPopup>
-                </Lists:TabRepository.AddContent>
-                <Lists:TabRepository.EditingPanel>
+                </ViewsPrefabs:TabRepository.AddContent>
+                <ViewsPrefabs:TabRepository.EditingPanel>
                     <Views:Texture />
-                </Lists:TabRepository.EditingPanel>
-            </Lists:TabRepository>
+                </ViewsPrefabs:TabRepository.EditingPanel>
+            </ViewsPrefabs:TabRepository>
 
-            <Lists:TabRepository
+            <ViewsPrefabs:TabRepository
                 DataContext="{Binding CameraManager}"
                 Icon="Camera"
                 ItemsSource="{Binding ControlRepository.Cameras}"
                 EntryMenu="Repository"
                 ToolTipText="Cameras">
-                <Lists:TabRepository.AddContent>
+                <ViewsPrefabs:TabRepository.AddContent>
                     <Button
                         Command="{Binding AddItemCommand}"
                         CommandParameter="{x:Type Cameras:Camera}"
                         Content="New Camera" />
-                </Lists:TabRepository.AddContent>
-                <Lists:TabRepository.EditingPanel>
+                </ViewsPrefabs:TabRepository.AddContent>
+                <ViewsPrefabs:TabRepository.EditingPanel>
                     <Views:Camera />
-                </Lists:TabRepository.EditingPanel>
-            </Lists:TabRepository>
+                </ViewsPrefabs:TabRepository.EditingPanel>
+            </ViewsPrefabs:TabRepository>
 
-            <Lists:TabRepository
+            <ViewsPrefabs:TabRepository
                 DataContext="{Binding LightManager}"
                 Icon="MeshLight"
                 ItemsSource="{Binding ControlRepository.Lights}"
                 EntryMenu="Repository"
                 ToolTipText="Lights">
-                <Lists:TabRepository.AddContent>
+                <ViewsPrefabs:TabRepository.AddContent>
                     <Button
                         Command="{Binding AddItemCommand}"
                         CommandParameter="{x:Type Lights:LightEntity}"
                         Content="New Light" />
-                </Lists:TabRepository.AddContent>
-                <Lists:TabRepository.EditingPanel>
+                </ViewsPrefabs:TabRepository.AddContent>
+                <ViewsPrefabs:TabRepository.EditingPanel>
                     <Views:LightEntity />
-                </Lists:TabRepository.EditingPanel>
-            </Lists:TabRepository>
+                </ViewsPrefabs:TabRepository.EditingPanel>
+            </ViewsPrefabs:TabRepository>
 
         </TabControl>
 

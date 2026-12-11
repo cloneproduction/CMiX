@@ -7,25 +7,25 @@
     xmlns:Lights="clr-namespace:CMiX.Core.Rendering.Lights;assembly=CMiX.Core"
     xmlns:ViewsEntities="clr-namespace:CMiX.Studio.Avalonia.Views.Entities"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists">
+    xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs">
 
     <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
         <Border Background="Transparent">
             <StackPanel>
 
-                <Lists:ListRepository
+                <ViewsPrefabs:ListRepository
                     x:Name="entitiesRepository"
                     DataContext="{Binding EntityManager}"
                     DockPanel.Dock="Top"
                     ItemsSource="{Binding ControlRepository.Entities}"
                     EntryMenu="Repository">
-                    <Lists:ListRepository.AddContent>
+                    <ViewsPrefabs:ListRepository.AddContent>
                         <Button
                             Command="{Binding AddItemCommand}"
                             CommandParameter="{x:Type Entities:Entity}"
                             Content="New Entity" />
-                    </Lists:ListRepository.AddContent>
-                </Lists:ListRepository>
+                    </ViewsPrefabs:ListRepository.AddContent>
+                </ViewsPrefabs:ListRepository>
 
                 <Border IsVisible="{Binding EntityManager.SelectedItem, Converter={StaticResource NullToBool}}">
                     <ContentControl Content="{Binding}" DataContext="{Binding EntityManager.SelectedItem}">

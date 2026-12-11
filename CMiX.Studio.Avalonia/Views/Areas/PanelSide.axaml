@@ -7,7 +7,6 @@
     xmlns:ViewsTree="clr-namespace:CMiX.Studio.Avalonia.Views.Tree"
     xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Networking"
     xmlns:ViewsTempo="clr-namespace:CMiX.Studio.Avalonia.Views.Tempo"
-    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:StudioAreas="clr-namespace:CMiX.Studio.Avalonia.Areas"
     x:Name="panelSide"
@@ -95,7 +94,7 @@
                 </DataTemplate>
 
                 <DataTemplate DataType="{x:Type StudioAreas:InspectorPanelChoice}">
-                    <Panels:PanelInspector DataContext="{Binding Context.ProjectTree, ElementName=panelSide}" />
+                    <Areas:PanelInspector DataContext="{Binding Context.ProjectTree, ElementName=panelSide}" />
                 </DataTemplate>
 
                 <DataTemplate DataType="{x:Type StudioAreas:SettingsPanelChoice}">

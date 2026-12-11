@@ -17,7 +17,7 @@ using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Panels;
+using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;

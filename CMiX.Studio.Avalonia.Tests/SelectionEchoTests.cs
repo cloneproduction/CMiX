@@ -12,7 +12,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Tempo;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Lists;
+using CMiX.Studio.Avalonia.Views.Prefabs;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using BeatStepModulator = CMiX.Core.Modulation.Modulators.BeatStepModulator;

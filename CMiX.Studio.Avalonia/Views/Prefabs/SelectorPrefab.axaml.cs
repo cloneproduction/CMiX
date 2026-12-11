@@ -7,7 +7,7 @@ using Avalonia.Threading;
 using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Studio.Avalonia.Views.Lists
+namespace CMiX.Studio.Avalonia.Views.Prefabs
 {
     public partial class SelectorPrefab : ListPrefab
     {

@@ -1,5 +1,5 @@
 <UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.Panels.PanelInspector"
+    x:Class="CMiX.Studio.Avalonia.Views.Areas.PanelInspector"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
@@ -9,7 +9,8 @@
     xmlns:Lights="clr-namespace:CMiX.Core.Rendering.Lights;assembly=CMiX.Core"
     xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
     xmlns:ViewsEntities="clr-namespace:CMiX.Studio.Avalonia.Views.Entities"
-    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Menus"
+    xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Areas"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
@@ -34,7 +35,7 @@
 
         <!-- The icon of a card of a structure group has the tone of the inspected entry. -->
         <Style Selector="ViewsCompositing|ListCardComposable">
-            <Setter Property="IconBrush" Value="{Binding $parent[Panels:PanelInspector].DataContext.InspectedNode, Converter={StaticResource CategoryTone}, ConverterParameter=KindSelected}" />
+            <Setter Property="IconBrush" Value="{Binding $parent[Areas:PanelInspector].DataContext.InspectedNode, Converter={StaticResource CategoryTone}, ConverterParameter=KindSelected}" />
         </Style>
     </UserControl.Styles>
 
@@ -122,7 +123,7 @@
                         <Border Name="groupRoot" Padding="{DynamicResource PaddingSection}">
                             <Modulation:ListCardModifier Caption="Add Modifier" Category="Modifier" DataContext="{Binding Manager}">
                                 <Modulation:ListCardModifier.AddContent>
-                                    <Panels:PanelAddTypes PanelOwner="{Binding DataContext.OwnerType, ElementName=groupRoot}" />
+                                    <Menus:PanelAddTypes PanelOwner="{Binding DataContext.OwnerType, ElementName=groupRoot}" />
                                 </Modulation:ListCardModifier.AddContent>
                             </Modulation:ListCardModifier>
                         </Border>

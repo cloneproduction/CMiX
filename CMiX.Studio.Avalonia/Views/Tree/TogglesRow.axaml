@@ -3,7 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
+    xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs"
     xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing"
     xmlns:Kinds="clr-namespace:CMiX.Studio.Avalonia.Tree.Kinds">
 
@@ -42,7 +42,7 @@
                 HorizontalAlignment="Right"
                 Background="Transparent"
                 IsVisible="{Binding Group, Converter={x:Static ObjectConverters.IsNotNull}}">
-                <Lists:ToggleButtonListHide Manager="{Binding Group.Manager}" />
+                <ViewsPrefabs:ToggleButtonListHide Manager="{Binding Group.Manager}" />
             </Border>
 
         </Panel>

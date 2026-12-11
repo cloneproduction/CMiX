@@ -4,8 +4,8 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Lists;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Prefabs;
 using CMiX.UI.Controls.Collection;
 using Xunit;
 

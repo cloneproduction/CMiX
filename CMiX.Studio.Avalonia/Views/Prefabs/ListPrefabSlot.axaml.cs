@@ -6,7 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using CMiX.Studio.Avalonia.Views.Menus;
 
-namespace CMiX.Studio.Avalonia.Views.Lists
+namespace CMiX.Studio.Avalonia.Views.Prefabs
 {
     public partial class ListPrefabSlot : ListPrefab
     {

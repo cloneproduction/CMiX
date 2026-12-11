@@ -20,7 +20,7 @@ using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Compositing;
-using CMiX.Studio.Avalonia.Views.Lists;
+using CMiX.Studio.Avalonia.Views.Prefabs;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Controls.Texts;

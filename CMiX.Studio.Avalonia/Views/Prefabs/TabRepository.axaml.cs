@@ -7,7 +7,7 @@ using Avalonia.Controls;
 using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.UI.VisualTree;
 
-namespace CMiX.Studio.Avalonia.Views.Lists
+namespace CMiX.Studio.Avalonia.Views.Prefabs
 {
     // A tab of PanelMainTabs: the ListRepository of a manager and the editor of its selected item.
     public partial class TabRepository : TabItem

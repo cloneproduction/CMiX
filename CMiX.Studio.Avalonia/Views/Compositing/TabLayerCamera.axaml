@@ -4,21 +4,21 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Cameras="clr-namespace:CMiX.Core.Rendering.Cameras;assembly=CMiX.Core"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists">
+    xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs">
 
-    <Lists:EditorPrefabSlot DataContext="{Binding CameraManager}" ItemIconBrush="{DynamicResource CategoryCameraBrush}" ItemsSource="{Binding ControlRepository.Cameras}">
+    <ViewsPrefabs:EditorPrefabSlot DataContext="{Binding CameraManager}" ItemIconBrush="{DynamicResource CategoryCameraBrush}" ItemsSource="{Binding ControlRepository.Cameras}">
 
-        <Lists:EditorPrefabSlot.AddContent>
+        <ViewsPrefabs:EditorPrefabSlot.AddContent>
             <Button
                 Command="{Binding AddItemCommand}"
                 CommandParameter="{x:Type Cameras:Camera}"
                 Content="New Camera" />
-        </Lists:EditorPrefabSlot.AddContent>
+        </ViewsPrefabs:EditorPrefabSlot.AddContent>
 
-        <Lists:EditorPrefabSlot.EditingPanel>
+        <ViewsPrefabs:EditorPrefabSlot.EditingPanel>
             <Views:Camera />
-        </Lists:EditorPrefabSlot.EditingPanel>
+        </ViewsPrefabs:EditorPrefabSlot.EditingPanel>
 
-    </Lists:EditorPrefabSlot>
+    </ViewsPrefabs:EditorPrefabSlot>
 
 </UserControl>

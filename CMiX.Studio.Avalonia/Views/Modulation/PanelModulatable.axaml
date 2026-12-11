@@ -3,7 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
-    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Menus"
     xmlns:Modulators="clr-namespace:CMiX.Core.Modulation.Modulators;assembly=CMiX.Core">
 
     <HeaderedContentControl.Styles>
@@ -18,7 +18,7 @@
                                PanelBackground="{DynamicResource SurfaceCardBrush}" 
                                DataContext="{Binding ModulatorManager}">
             <Modulation:ListCardModifier.AddContent>
-                <Panels:PanelAddTypes Interface="{x:Type Modulators:IModulator}" />
+                <Menus:PanelAddTypes Interface="{x:Type Modulators:IModulator}" />
             </Modulation:ListCardModifier.AddContent>
         </Modulation:ListCardModifier>
     </HeaderedContentControl.Header>

@@ -3,14 +3,14 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:TextureSources="clr-namespace:CMiX.Core.Texturing.Sources;assembly=CMiX.Core"
-    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
-    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs"
+    xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Menus"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:FileDrop="clr-namespace:CMiX.Studio.Avalonia.FileDrop"
     xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity"
     Padding="{DynamicResource PaddingSection}">
 
-    <Lists:ListPrefabSlot
+    <ViewsPrefabs:ListPrefabSlot
         MinItemCount="2"
         ItemIconBrush="{DynamicResource CategoryTextureBrush}"
         DataContext="{Binding TextureManager}"
@@ -20,14 +20,14 @@
             <FileDrop:TextureDropBehavior PrefabManager="{Binding}" />
         </i:Interaction.Behaviors>
 
-        <Lists:ListPrefabSlot.AddContent>
+        <ViewsPrefabs:ListPrefabSlot.AddContent>
             <ui:ToggleButtonPopup Content="Add Texture" ui:PopupAnchoring.Place="UnderCursor" ui:PopupTitle.Text="Add Texture">
                 <ui:ToggleButtonPopup.PopupContent>
-                    <Panels:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
+                    <Menus:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
                 </ui:ToggleButtonPopup.PopupContent>
             </ui:ToggleButtonPopup>
-        </Lists:ListPrefabSlot.AddContent>
+        </ViewsPrefabs:ListPrefabSlot.AddContent>
 
-    </Lists:ListPrefabSlot>
+    </ViewsPrefabs:ListPrefabSlot>
 
 </UserControl>

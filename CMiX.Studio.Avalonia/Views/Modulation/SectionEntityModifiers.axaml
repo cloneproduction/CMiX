@@ -1,9 +1,9 @@
 <ResourceDictionary
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
+    xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
-    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Menus"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <ControlTheme x:Key="{x:Type Modulation:SectionEntityModifiers}" TargetType="Modulation:SectionEntityModifiers">
@@ -19,7 +19,7 @@
                     Count="{Binding Manager.ManagerData.Items.Count, RelativeSource={RelativeSource TemplatedParent}}"
                     IsExpanded="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
                     <ui:ExpanderIndented.Toggles>
-                        <Lists:ToggleButtonListHide Manager="{Binding Manager, RelativeSource={RelativeSource TemplatedParent}}" />
+                        <ViewsPrefabs:ToggleButtonListHide Manager="{Binding Manager, RelativeSource={RelativeSource TemplatedParent}}" />
                     </ui:ExpanderIndented.Toggles>
                     <!-- With an Interface the add button opens the Add panel of the window, and AddContent is not shown. -->
                     <Modulation:ListCardModifier
@@ -29,7 +29,7 @@
                         DataContext="{TemplateBinding Manager}">
                         <Modulation:ListCardModifier.AddContent>
                             <StackPanel>
-                                <Panels:PanelAddTypes PanelOwner="{TemplateBinding PanelOwner}" />
+                                <Menus:PanelAddTypes PanelOwner="{TemplateBinding PanelOwner}" />
                                 <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
                             </StackPanel>
                         </Modulation:ListCardModifier.AddContent>

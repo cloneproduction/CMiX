@@ -70,11 +70,11 @@ namespace CMiX.Studio.Avalonia.Tests
             ("Texturing/Sources/SequencePlayer.axaml", "FPS", NoLabelYet),
             ("Texturing/Filters/TransformTexture.axaml", "Sample Mode", NoLabelYet),
             ("Modulation/Modulators/", null, NoLabelYet),
+            ("Areas/PanelInspector.axaml", null, NotACoreValue),
             ("Dialogs/", null, NotACoreValue),
             ("Modulation/PanelModulatable.axaml", null, NotACoreValue),
             ("Modulation/SectionEntityModifiers.axaml", null, NotACoreValue),
             ("Networking/", null, NotACoreValue),
-            ("Panels/", null, NotACoreValue),
             ("Tempo/", null, NotACoreValue),
             ("Texturing/PanelFilter.axaml", null, NotACoreValue),
         };

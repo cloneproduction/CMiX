@@ -6,7 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using CMiX.UI.VisualTree;
 
-namespace CMiX.Studio.Avalonia.Views.Lists
+namespace CMiX.Studio.Avalonia.Views.Prefabs
 {
     // The slot list of a manager and the editor of its selected item. The DataContext is the manager.
     public partial class EditorPrefabSlot : ListPrefab

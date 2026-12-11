@@ -4,21 +4,21 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Lights="clr-namespace:CMiX.Core.Rendering.Lights;assembly=CMiX.Core"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists">
+    xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs">
 
-    <Lists:EditorPrefabSlot DataContext="{Binding LightManager}" ItemIconBrush="{DynamicResource CategoryLightBrush}" ItemsSource="{Binding ControlRepository.Lights}">
+    <ViewsPrefabs:EditorPrefabSlot DataContext="{Binding LightManager}" ItemIconBrush="{DynamicResource CategoryLightBrush}" ItemsSource="{Binding ControlRepository.Lights}">
 
-        <Lists:EditorPrefabSlot.AddContent>
+        <ViewsPrefabs:EditorPrefabSlot.AddContent>
             <Button
                 Command="{Binding AddItemCommand}"
                 CommandParameter="{x:Type Lights:LightEntity}"
                 Content="New Light" />
-        </Lists:EditorPrefabSlot.AddContent>
+        </ViewsPrefabs:EditorPrefabSlot.AddContent>
 
-        <Lists:EditorPrefabSlot.EditingPanel>
+        <ViewsPrefabs:EditorPrefabSlot.EditingPanel>
             <Views:LightEntity />
-        </Lists:EditorPrefabSlot.EditingPanel>
+        </ViewsPrefabs:EditorPrefabSlot.EditingPanel>
 
-    </Lists:EditorPrefabSlot>
+    </ViewsPrefabs:EditorPrefabSlot>
 
 </UserControl>

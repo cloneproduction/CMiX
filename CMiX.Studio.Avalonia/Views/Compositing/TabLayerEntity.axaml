@@ -11,7 +11,7 @@
     xmlns:ViewsEntities="clr-namespace:CMiX.Studio.Avalonia.Views.Entities"
     xmlns:FileDrop="clr-namespace:CMiX.Studio.Avalonia.FileDrop"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
+    xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
     d:DesignHeight="600">
@@ -19,7 +19,7 @@
     <DockPanel>
 
         <Border Padding="{DynamicResource PaddingSection}" DockPanel.Dock="Top">
-            <Lists:ListPrefabSlot
+            <ViewsPrefabs:ListPrefabSlot
                 MinItemCount="3"
                 ItemIconBrush="{DynamicResource CategoryEntityBrush}"
                 EntryMenu="Slot"
@@ -30,15 +30,15 @@
                     <FileDrop:EntityDropBehavior PrefabManager="{Binding}" />
                 </i:Interaction.Behaviors>
 
-                <Lists:ListPrefabSlot.AddContent>
+                <ViewsPrefabs:ListPrefabSlot.AddContent>
                     <ui:ToggleButtonPopup Content="Add Entity">
                         <ui:ToggleButtonPopup.PopupContent>
                             <ViewsEntities:PanelAddEntity />
                         </ui:ToggleButtonPopup.PopupContent>
                     </ui:ToggleButtonPopup>
-                </Lists:ListPrefabSlot.AddContent>
+                </ViewsPrefabs:ListPrefabSlot.AddContent>
 
-            </Lists:ListPrefabSlot>
+            </ViewsPrefabs:ListPrefabSlot>
         </Border>
 
         <Border IsVisible="{Binding ModelEntityManager.SelectedItem, Converter={StaticResource NullToBool}}">

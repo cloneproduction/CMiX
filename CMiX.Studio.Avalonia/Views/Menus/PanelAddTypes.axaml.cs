@@ -6,11 +6,10 @@ using Avalonia;
 using Avalonia.Controls;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tree.Add;
-using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Menus;
 
-namespace CMiX.Studio.Avalonia.Views.Panels
+namespace CMiX.Studio.Avalonia.Views.Menus
 {
     // The types that the user can add, in a grouped search list. A pick adds the type to the PrefabManager of the DataContext.
     public partial class PanelAddTypes : UserControl

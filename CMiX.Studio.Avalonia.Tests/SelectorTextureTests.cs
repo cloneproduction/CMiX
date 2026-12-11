@@ -8,7 +8,7 @@ using Avalonia.VisualTree;
 using CMiX.Core.Factories;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Lists;
+using CMiX.Studio.Avalonia.Views.Prefabs;
 using CMiX.Studio.Avalonia.Views.Texturing;
 using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;

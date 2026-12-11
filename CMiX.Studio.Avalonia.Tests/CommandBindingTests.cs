@@ -90,7 +90,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void TheSelectorPrefab_MinusButton_HoldsTheCommandThatClearsTheSelection()
         {
             var manager = LayerManagerWithItems(2);
-            var view = new Views.Lists.SelectorPrefab { DataContext = manager, ItemsSource = manager.ManagerData.Items };
+            var view = new Views.Prefabs.SelectorPrefab { DataContext = manager, ItemsSource = manager.ManagerData.Items };
             Show(view);
 
             var button = view.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "deleteItemButton");
@@ -142,7 +142,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Scan_TheListPrefabSlot_HoldsTheMoveAndRemoveCommands()
         {
             var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
-            var view = new Views.Lists.ListPrefabSlot { DataContext = manager };
+            var view = new Views.Prefabs.ListPrefabSlot { DataContext = manager };
             Show(view);
 
             var commands = CommandsOf(view);
@@ -202,7 +202,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Scan_TheRepositoryList_HoldsTheRemoveEverywhereCommand()
         {
             var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
-            var view = new Views.Lists.ListRepository { DataContext = manager, ItemsSource = manager.ManagerData.Items };
+            var view = new Views.Prefabs.ListRepository { DataContext = manager, ItemsSource = manager.ManagerData.Items };
             Show(view);
 
             var list = view.GetVisualDescendants().OfType<ListBoxRepository>().Single();

@@ -5,7 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
-    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Menus"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ViewsPresets="clr-namespace:CMiX.Studio.Avalonia.Views.Presets"
     xmlns:Modulators="clr-namespace:CMiX.Core.Modulation.Modulators;assembly=CMiX.Core"
@@ -73,7 +73,7 @@
             DataContext="{Binding ModulatorManager}">
             <Modulation:ListCardModifier.AddContent>
 
-              <Panels:PanelAddTypes Interface="{x:Type Modulators:IModulator}" />
+              <Menus:PanelAddTypes Interface="{x:Type Modulators:IModulator}" />
 
             </Modulation:ListCardModifier.AddContent>
           </Modulation:ListCardModifier>

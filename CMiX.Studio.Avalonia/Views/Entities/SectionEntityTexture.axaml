@@ -1,7 +1,7 @@
 <ResourceDictionary
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
+    xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs"
     xmlns:ViewsEntities="clr-namespace:CMiX.Studio.Avalonia.Views.Entities"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
@@ -19,7 +19,7 @@
                         IsExpanded="{Binding TextureIsExpanded}">
 
                       <ui:ExpanderIndented.Toggles>
-                        <Lists:ToggleButtonListHide Manager="{Binding Texture.DiffuseTexture.TextureManager}" />
+                        <ViewsPrefabs:ToggleButtonListHide Manager="{Binding Texture.DiffuseTexture.TextureManager}" />
                       </ui:ExpanderIndented.Toggles>
 
                       <StackPanel>

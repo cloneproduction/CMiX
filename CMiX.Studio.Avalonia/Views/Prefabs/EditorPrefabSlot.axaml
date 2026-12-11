@@ -1,13 +1,13 @@
 ﻿<UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.Lists.EditorPrefabSlot"
+    x:Class="CMiX.Studio.Avalonia.Views.Prefabs.EditorPrefabSlot"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
+    xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs"
     x:Name="editorPrefabSlot">
 
     <DockPanel>
         <Border Padding="{DynamicResource PaddingSection}" DockPanel.Dock="Top">
-            <Lists:ListPrefabSlot
+            <ViewsPrefabs:ListPrefabSlot
                 MinItemCount="3"
                 ItemIconBrush="{Binding ItemIconBrush, ElementName=editorPrefabSlot}"
                 EntryMenu="Slot"
