@@ -39,7 +39,7 @@ namespace CMiX.Core.Networking
             _state = new SyncState(messenger, _outgoing);
             _state.PropertyChanged += (_, e) => OnPropertyChanged(e);
             _applier = new MessageApplier(target, _peerId, _state);
-            _applier.MessageApplied += (_, e) => MessageApplied?.Invoke(this, e);
+            _applier.MessageApplied += (_, e) => OnMessageApplied(e);
             _applier.SnapshotApplied += (_, e) => SnapshotApplied?.Invoke(this, e);
             PushCommand = new AsyncRelayCommand(() => PushAsync());
             PullCommand = new AsyncRelayCommand(() => JoinAsync());
@@ -240,12 +240,18 @@ namespace CMiX.Core.Networking
             });
         }
 
+        private void OnMessageApplied(MessageAppliedEventArgs e)
+        {
+            MessageApplied?.Invoke(this, e);
+            _compactor?.OnMessage(e.Message);
+        }
+
         private void CreateCompactor()
         {
             var run = _run;
             if (_compactor != null || !_compactionEnabled || run == null) return;
 
-            _compactor = new SnapshotCompactor(this, _target, run.Store, action => _dispatcher.DispatchAsync(action), run.Timings);
+            _compactor = new SnapshotCompactor(_target, _state, new SnapshotWriter(run.Store, _peerId), _dispatcher, run.Timings);
         }
 
         private void DisposeCompactor()

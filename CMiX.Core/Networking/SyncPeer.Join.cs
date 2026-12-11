@@ -234,11 +234,11 @@ namespace CMiX.Core.Networking
             var envelope = MessageEnvelope.Of(_peerId, new MessageProjectSnapshot(Guid.NewGuid(), model));
             var id = await run.Step(store.AppendAsync(MessagePackSerialization.Serialize(envelope))).ConfigureAwait(false);
 
-            var snapshot = new Snapshot(MessagePackSerialization.Serialize(model), id, _peerId, DateTime.UtcNow, SyncProtocol.Version);
-            await run.Step(store.WriteSnapshotAsync(snapshot)).ConfigureAwait(false);
+            var writer = new SnapshotWriter(store, _peerId);
+            await run.Step(writer.WriteAsync(model, id)).ConfigureAwait(false);
 
             // The trim comes after the snapshot, so a late engine finds it.
-            await run.Step(store.TrimAsync(id)).ConfigureAwait(false);
+            await run.Step(writer.TrimAsync(id)).ConfigureAwait(false);
 
             // The four state values change in one dispatched write.
             await run.DispatchAsync(() =>

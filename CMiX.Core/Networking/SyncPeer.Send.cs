@@ -18,6 +18,7 @@ namespace CMiX.Core.Networking
             // Through the dispatcher, so this notification and the one after the append keep their order.
             _dispatcher.Dispatch(_state.NotifyPendingMessages);
             MessageSent?.Invoke(this, new MessageSentEventArgs(message));
+            _compactor?.OnMessage(message);
         }
 
         // The position first, the count after the entry left the queue. False when the run is over.

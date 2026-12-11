@@ -5,18 +5,18 @@ using System.ComponentModel;
 using System.Diagnostics;
 using CMiX.Core.Compositing;
 using CMiX.Core.Networking.Messages;
+using CMiX.Core.Networking.Status;
 using CMiX.Core.Networking.Store;
-using VL.Serialization.MessagePack;
 
 namespace CMiX.Core.Networking.Workers
 {
     // The Studio writes a snapshot and trims the stream: at once after a structural message, after the delay after a value.
-    public sealed class SnapshotCompactor : IDisposable
+    internal sealed class SnapshotCompactor : IDisposable
     {
-        private readonly SyncPeer _peer;
         private readonly ISyncTarget _target;
-        private readonly ISyncStore _store;
-        private readonly Func<Action, Task> _dispatch;
+        private readonly SyncState _state;
+        private readonly SnapshotWriter _writer;
+        private readonly SyncDispatcher _dispatcher;
         private readonly SyncTimings _timings;
         private readonly Timer _timer;
         private readonly object _gate = new();
@@ -29,18 +29,16 @@ namespace CMiX.Core.Networking.Workers
         private bool _failed;
         private bool _disposed;
 
-        public SnapshotCompactor(SyncPeer peer, ISyncTarget target, ISyncStore store, Func<Action, Task> dispatch, SyncTimings timings)
+        public SnapshotCompactor(ISyncTarget target, SyncState state, SnapshotWriter writer, SyncDispatcher dispatcher, SyncTimings timings)
         {
-            _peer = peer;
             _target = target;
-            _store = store;
-            _dispatch = dispatch;
+            _state = state;
+            _writer = writer;
+            _dispatcher = dispatcher;
             _timings = timings;
             _timer = new Timer(_ => OnTimer(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
 
-            _peer.MessageApplied += OnMessageApplied;
-            _peer.MessageSent += OnMessageSent;
-            _peer.PropertyChanged += OnPeerPropertyChanged;
+            _state.PropertyChanged += OnStateChanged;
         }
 
         // The compaction that runs now, or a completed task. The stop work of the peer waits for it,
@@ -76,9 +74,7 @@ namespace CMiX.Core.Networking.Workers
                 _deferred = false;
             }
 
-            _peer.MessageApplied -= OnMessageApplied;
-            _peer.MessageSent -= OnMessageSent;
-            _peer.PropertyChanged -= OnPeerPropertyChanged;
+            _state.PropertyChanged -= OnStateChanged;
             _timer.Dispose();
         }
 
@@ -89,9 +85,10 @@ namespace CMiX.Core.Networking.Workers
             var lastAppliedId = StreamPosition.Zero;
             var tailId = StreamPosition.Zero;
 
-            await _dispatch(() =>
+            // A plain dispatch, because the last compaction ends after the stop of its run.
+            await _dispatcher.DispatchAsync(() =>
             {
-                if (!_peer.IsJoined) return;
+                if (!_state.IsJoined) return;
 
                 // The model already holds the own edits. The snapshot must not take a position
                 // below the entries of those edits, or a late peer replays them on top.
@@ -104,15 +101,14 @@ namespace CMiX.Core.Networking.Workers
                 }
 
                 model = _target.Capture();
-                lastAppliedId = _peer.LastAppliedId;
-                tailId = _peer.TailId;
+                lastAppliedId = _state.LastAppliedId;
+                tailId = _state.TailId;
             }).ConfigureAwait(false);
 
             if (model == null) return;
 
-            var bytes = MessagePackSerialization.Serialize(model);
-            await _store.WriteSnapshotAsync(new Snapshot(bytes, lastAppliedId, _peer.PeerID.ToString(), DateTime.UtcNow, SyncProtocol.Version)).ConfigureAwait(false);
-            await _store.TrimAsync(TrimPosition(lastAppliedId, tailId, _timings.Retention)).ConfigureAwait(false);
+            await _writer.WriteAsync(model, lastAppliedId).ConfigureAwait(false);
+            await _writer.TrimAsync(TrimPosition(lastAppliedId, tailId, _timings.Retention)).ConfigureAwait(false);
         }
 
         // Keeps the last retention of entries, so a peer that lags a little does not lose them, and
@@ -125,12 +121,12 @@ namespace CMiX.Core.Networking.Workers
         }
 
         // True when every own entry is in the store and back in the own state.
-        private bool IsCaughtUp() => _peer.PendingMessages == 0 && _peer.LastAppliedId >= _peer.LastSentId;
+        private bool IsCaughtUp() => _state.PendingMessages == 0 && _state.LastAppliedId >= _state.LastSentId;
 
         // Runs on the dispatcher thread. It only releases a deferred capture.
-        private void OnPeerPropertyChanged(object sender, PropertyChangedEventArgs e)
+        private void OnStateChanged(object sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName != nameof(SyncPeer.LastAppliedId) && e.PropertyName != nameof(SyncPeer.PendingMessages))
+            if (e.PropertyName != nameof(SyncState.LastAppliedId) && e.PropertyName != nameof(SyncState.PendingMessages))
                 return;
 
             lock (_gate)
@@ -143,11 +139,8 @@ namespace CMiX.Core.Networking.Workers
             Request();
         }
 
-        private void OnMessageApplied(object sender, MessageAppliedEventArgs e) => OnMessage(e.Message);
-
-        private void OnMessageSent(object sender, MessageSentEventArgs e) => OnMessage(e.Message);
-
-        private void OnMessage(IMessage message)
+        // The peer calls it for each message that it sent or applied.
+        public void OnMessage(IMessage message)
         {
             if (message == null) return;
 
