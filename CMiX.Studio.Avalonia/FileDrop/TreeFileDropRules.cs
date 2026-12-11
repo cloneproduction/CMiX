@@ -26,11 +26,11 @@ namespace CMiX.Studio.Avalonia.FileDrop
 
         // No node, or a node under no composition, gives null: the drop then makes a new composition.
         public TreeNode? FindTarget(TreeNode? hovered) =>
-            hovered == null ? null : TreeWalk.ParentsOf(hovered).Prepend(hovered).FirstOrDefault(entry => entry.Item is Composition or Layer);
+            hovered == null ? null : TreeWalk.ParentsOf(hovered).Prepend(hovered).FirstOrDefault(entry => entry.Item is IComposable);
 
         // The other nodes of a layer pass the drop to its entities but are not the target.
         public bool IsTarget(TreeNode node) =>
-            node.Item is Composition or Layer
+            node.Item is IComposable
             || node.Group is EntitiesGroup;
 
         public bool Accepts(string path) => pathDrop.AcceptsItem(path);

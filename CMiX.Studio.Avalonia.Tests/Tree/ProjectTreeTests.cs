@@ -378,18 +378,6 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         }
 
         [Fact]
-        public void MaskOwner_EachKind_IsSetForACompositionAndALayerOnly()
-        {
-            var scene = TreeFixtures.CreateScene([1], s => s.Layer.ModelEntityManager.AddItem(typeof(Entity)));
-            var entities = Scene.Group<EntitiesGroup>(scene.LayerNode);
-
-            Assert.Same(scene.A, scene.CompositionNode.MaskOwner);
-            Assert.Same(scene.Layer, scene.LayerNode.MaskOwner);
-            Assert.Null(entities.MaskOwner);
-            Assert.Null(entities.Children[0].MaskOwner);
-        }
-
-        [Fact]
         public void IsAnySoloOn_ASoloOnALayerThenClearedOnTheEntry_FollowsTheSolo()
         {
             var scene = CreateScene();

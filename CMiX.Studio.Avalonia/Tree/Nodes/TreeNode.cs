@@ -9,7 +9,6 @@ using System.ComponentModel;
 using System.Linq;
 using CMiX.Core;
 using CMiX.Core.BaseControls;
-using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering.Cameras;
@@ -126,8 +125,6 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
         public bool HasMoreKinds => MoreKindsCount > 0;
 
         public string MoreKindsDescription => counts.MoreKindsDescription;
-
-        public IControl? MaskOwner => Item is Composition or Layer ? Item : null;
 
         public bool ShowsKindCounts => (HasKindCounts || HasHiddenEntries) && !IsExpanded;
 
