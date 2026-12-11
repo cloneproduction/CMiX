@@ -16,113 +16,52 @@ namespace CMiX.Studio.Avalonia.Presets
     // Reads and writes the presets of the user: one JSON file per preset in <root>\<ModelName>\<PresetName>.json.
     public sealed class PresetFiles
     {
-        private const string Extension = ".json";
+        private readonly string rootPath;
 
-        private readonly string _rootPath;
-        private readonly FactoryPresets _factoryPresets;
-        private readonly Dictionary<Type, List<Preset>> _cache = new();
-
-        public PresetFiles(string rootPath, FactoryPresets factoryPresets)
+        public PresetFiles(string rootPath)
         {
-            _rootPath = rootPath;
-            _factoryPresets = factoryPresets;
+            this.rootPath = rootPath;
         }
 
-        // A name is valid when it is not empty and holds no character that a file name can not hold.
-        public static bool IsValidName(string name)
+        public IReadOnlyList<Preset> Read(Type modelType)
         {
-            if (string.IsNullOrWhiteSpace(name))
-                return false;
+            var folder = FolderOf(modelType);
+            if (!Directory.Exists(folder))
+                return Array.Empty<Preset>();
 
-            return name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
+            return Directory.GetFiles(folder, "*.json")
+                .Select(ReadFile)
+                .OfType<Preset>()
+                .Where(preset => preset.Model.GetType() == modelType)
+                .ToList();
         }
 
-        // False when a factory preset or a user preset of the type has the name. The case is ignored.
-        public bool IsFree(Type modelType, string name) =>
-            !_factoryPresets.For(modelType).Concat(CachedFor(modelType))
-                .Any(preset => string.Equals(preset.Name, name, StringComparison.OrdinalIgnoreCase));
-
-        // The user presets of the model type. The folder is read once. A file that does not parse is skipped.
-        public IReadOnlyList<Preset> For(Type modelType) => CachedFor(modelType);
-
-        // Writes the model of the control as a preset. A preset with the same name is overwritten.
-        public Preset Save(IControl control, string name)
+        public void Write(IControlModel model, string name)
         {
-            if (!IsValidName(name))
-                throw new ArgumentException($"The preset name '{name}' is not a valid file name.", nameof(name));
-
-            var model = control.ToModel();
-            if (model is TextureFilterModel filterModel)
-                filterModel.PresetName = name;
-
-            var modelType = model.GetType();
-            var folder = FolderFor(modelType);
-            Directory.CreateDirectory(folder);
-            var path = Path.Combine(folder, name + Extension);
-            var tempPath = path + ".tmp";
-            File.WriteAllText(tempPath, JsonSerializer.Serialize(model, typeof(IControlModel), ProjectSerializer.Options));
-            File.Move(tempPath, path, overwrite: true);
-
-            var preset = new Preset(name, model);
-            var presets = CachedFor(modelType);
-            presets.RemoveAll(cached => string.Equals(cached.Name, name, StringComparison.OrdinalIgnoreCase));
-            presets.Add(preset);
-            return preset;
+            Directory.CreateDirectory(FolderOf(model.GetType()));
+            File.WriteAllText(PathOf(model.GetType(), name), JsonSerializer.Serialize(model, ProjectSerializer.Options));
         }
 
-        // Deletes the file of the preset and drops it from the cache.
-        public void Remove(Preset preset, Type modelType)
+        public void Remove(Preset preset)
         {
-            var path = Path.Combine(FolderFor(modelType), preset.Name + Extension);
+            var path = PathOf(preset.Model.GetType(), preset.Name);
             if (File.Exists(path))
                 File.Delete(path);
-
-            CachedFor(modelType).RemoveAll(cached => string.Equals(cached.Name, preset.Name, StringComparison.OrdinalIgnoreCase));
         }
 
-        private string FolderFor(Type modelType) => Path.Combine(_rootPath, modelType.Name);
+        private string FolderOf(Type modelType) => Path.Combine(rootPath, modelType.Name);
 
-        private List<Preset> CachedFor(Type modelType)
-        {
-            if (!_cache.TryGetValue(modelType, out var presets))
-            {
-                presets = Read(modelType);
-                _cache[modelType] = presets;
-            }
+        private string PathOf(Type modelType, string name) => Path.Combine(FolderOf(modelType), name + ".json");
 
-            return presets;
-        }
-
-        private List<Preset> Read(Type modelType)
-        {
-            var presets = new List<Preset>();
-            var folder = FolderFor(modelType);
-            if (!Directory.Exists(folder))
-                return presets;
-
-            var factoryNames = _factoryPresets.For(modelType).Select(preset => preset.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            foreach (var path in Directory.GetFiles(folder, "*" + Extension).OrderBy(path => path, StringComparer.OrdinalIgnoreCase))
-            {
-                // A factory preset wins over a user file of the same name. The file stays on disk.
-                if (factoryNames.Contains(Path.GetFileNameWithoutExtension(path)))
-                    continue;
-
-                var model = ReadModel(path);
-                if (model != null && model.GetType() == modelType)
-                    presets.Add(new Preset(Path.GetFileNameWithoutExtension(path), model));
-            }
-
-            return presets;
-        }
-
-        // Null when the file can not be read or does not parse.
-        private static IControlModel? ReadModel(string path)
+        // Null when the file is broken: a bad file never stops the Studio.
+        private static Preset? ReadFile(string path)
         {
             try
             {
-                return JsonSerializer.Deserialize<IControlModel>(File.ReadAllText(path), ProjectSerializer.Options);
+                var model = JsonSerializer.Deserialize<IControlModel>(File.ReadAllText(path), ProjectSerializer.Options);
+                return Preset.Named(Path.GetFileNameWithoutExtension(path), (TextureFilterModel)model!);
             }
-            catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or NotSupportedException or InvalidOperationException)
+            catch (Exception)
             {
                 return null;
             }

@@ -11,7 +11,6 @@ using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Presets;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Presets;
@@ -54,7 +53,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
         private Screen Show(Type filterType)
         {
             var provider = TestServiceProviderFactory.Create(services =>
-                services.AddSingleton(provider => new PresetFiles(presetsRoot.Path, provider.GetRequiredService<FactoryPresets>())));
+                services.AddSingleton(_ => new PresetFiles(presetsRoot.Path)));
             var compositions = provider.GetRequiredService<PrefabManager>();
             compositions.AddItem(typeof(Composition));
             var composition = (Composition)compositions.SelectedItem;
@@ -354,7 +353,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             TypeNewName(screen, "Mine");
             ClickAdd(screen);
 
-            Assert.Contains(screen.Files.For(typeof(MosaicModel)), preset => preset.Name == "Mine");
+            Assert.Contains(screen.Files.Read(typeof(MosaicModel)), preset => preset.Name == "Mine");
             Assert.True(File.Exists(FileOf("Mine")));
             Assert.Equal("Mine", ((Mosaic)screen.Manager.ManagerData.Items[0]).PresetName);
             Assert.Equal("Mine", screen.ShownName);
@@ -386,7 +385,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             TypeNewName(screen, name);
             ClickAdd(screen);
 
-            Assert.Empty(screen.Files.For(typeof(MosaicModel)));
+            Assert.Empty(screen.Files.Read(typeof(MosaicModel)));
             Assert.False(Directory.Exists(Path.Combine(presetsRoot.Path, nameof(MosaicModel))));
             Assert.Equal($"The preset \"{name}\" exists.", screen.Selector.FilterPreset!.NameWarning);
             AssertRefusedAndSelected(screen, name);
@@ -406,7 +405,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             TypeNewName(screen, name);
             PressEnter(screen);
 
-            Assert.Equal(new[] { "Mine" }, screen.Files.For(typeof(MosaicModel)).Select(preset => preset.Name));
+            Assert.Equal(new[] { "Mine" }, screen.Files.Read(typeof(MosaicModel)).Select(preset => preset.Name));
             Assert.Equal(written, File.GetLastWriteTimeUtc(FileOf("Mine")));
             Assert.Equal($"The preset \"{name}\" exists.", screen.Selector.FilterPreset!.NameWarning);
             AssertRefusedAndSelected(screen, name);
@@ -421,7 +420,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             TypeNewName(screen, "a/b");
             ClickAdd(screen);
 
-            Assert.Empty(screen.Files.For(typeof(MosaicModel)));
+            Assert.Empty(screen.Files.Read(typeof(MosaicModel)));
             Assert.Equal("A preset name can not hold \"/\".", screen.Selector.FilterPreset!.NameWarning);
             AssertRefusedAndSelected(screen, "a/b");
         }
@@ -454,7 +453,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             Assert.False(screen.Selector.FilterPreset!.CanSave);
             Assert.False(screen.Selector.AddPreset.IsEnabled);
             PressEnter(screen);
-            Assert.Empty(screen.Files.For(typeof(MosaicModel)));
+            Assert.Empty(screen.Files.Read(typeof(MosaicModel)));
             Assert.Null(screen.Selector.FilterPreset.NameWarning);
         }
 
@@ -488,7 +487,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
 
             Assert.Null(box.ContextFlyout);
             Assert.Null(box.ContextMenu);
-            Assert.Empty(screen.Files.For(typeof(MosaicModel)));
+            Assert.Empty(screen.Files.Read(typeof(MosaicModel)));
             Assert.Equal("Tiles", screen.ShownName);
             var menus = box.GetVisualAncestors().Concat(screen.Selector.GetVisualAncestors())
                 .OfType<Control>().Select(control => control.ContextMenu).Where(menu => menu != null);
@@ -588,7 +587,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             ClickMinus(screen, "Mine");
 
             Assert.False(File.Exists(FileOf("Mine")));
-            Assert.Empty(screen.Files.For(typeof(MosaicModel)));
+            Assert.Empty(screen.Files.Read(typeof(MosaicModel)));
             Assert.DoesNotContain(screen.Selector.List.VisibleTexts, text => text == "Mine");
             Assert.True(screen.Selector.Toggle.IsChecked);
             Assert.Equal("Dots", screen.ShownName);
@@ -603,7 +602,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
 
             ClickMinus(screen, "Mine");
 
-            Assert.Empty(screen.Files.For(typeof(MosaicModel)));
+            Assert.Empty(screen.Files.Read(typeof(MosaicModel)));
             Assert.False(File.Exists(FileOf("Mine")));
             Assert.Null(((Mosaic)screen.Manager.ManagerData.Items[0]).PresetName);
             Assert.Equal("No preset", screen.ShownName);
@@ -730,7 +729,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             TestServiceProviderFactory.Pump();
             PressEnter(screen);
 
-            Assert.Equal(new[] { "Mine" }, screen.Files.For(typeof(TransformTextureModel)).Select(preset => preset.Name));
+            Assert.Equal(new[] { "Mine" }, screen.Files.Read(typeof(TransformTextureModel)).Select(preset => preset.Name));
             Assert.False(screen.Selector.Toggle.IsChecked);
             Assert.True(screen.Selector.IsVisible);
         }
@@ -744,7 +743,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             screen.Selector.Toggle.IsChecked = false;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Empty(screen.Files.For(typeof(TransformTextureModel)));
+            Assert.Empty(screen.Files.Read(typeof(TransformTextureModel)));
             Assert.True(screen.Selector.IsVisible);
         }
 

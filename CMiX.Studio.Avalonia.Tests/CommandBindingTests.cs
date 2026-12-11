@@ -10,7 +10,6 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Presets;
 using CMiX.Core.Tempo;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
@@ -306,7 +305,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             using var presetsRoot = TempFolder.Create("presets");
             var provider = TestServiceProviderFactory.Create(services =>
-                services.AddSingleton(provider => new PresetFiles(presetsRoot.Path, provider.GetRequiredService<FactoryPresets>())));
+                services.AddSingleton(_ => new PresetFiles(presetsRoot.Path)));
             var compositions = provider.GetRequiredService<PrefabManager>();
             compositions.AddItem(typeof(Composition));
             var layers = ((Composition)compositions.SelectedItem).LayerManager;

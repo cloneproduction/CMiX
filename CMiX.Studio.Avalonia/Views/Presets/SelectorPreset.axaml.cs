@@ -82,7 +82,7 @@ namespace CMiX.Studio.Avalonia.Views.Presets
             if (context == null || manager == null)
                 return;
 
-            filterPreset = new FilterPreset(filter, manager, context.FactoryPresets, context.PresetFiles);
+            filterPreset = new FilterPreset(filter, manager, context.Presets);
             list.TrailingContent = RemoveButtonOf;
             toggle.DataContext = filterPreset;
             IsVisible = filterPreset.HasPresets;

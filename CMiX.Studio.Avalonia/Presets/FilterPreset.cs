@@ -23,8 +23,7 @@ namespace CMiX.Studio.Avalonia.Presets
     {
         private readonly TextureFilterBase filter;
         private readonly PrefabManager manager;
-        private readonly FactoryPresets factoryPresets;
-        private readonly PresetFiles presetFiles;
+        private readonly PresetRepository presets;
         private readonly Type modelType;
 
         [ObservableProperty]
@@ -54,15 +53,14 @@ namespace CMiX.Studio.Avalonia.Presets
 
         private const string NewPresetDefaultName = "New Preset";
 
-        public FilterPreset(TextureFilterBase filter, PrefabManager manager, FactoryPresets factoryPresets, PresetFiles presetFiles)
+        public FilterPreset(TextureFilterBase filter, PrefabManager manager, PresetRepository presets)
         {
             this.filter = filter;
             this.manager = manager;
-            this.factoryPresets = factoryPresets;
-            this.presetFiles = presetFiles;
+            this.presets = presets;
             modelType = filter.ToModel().GetType();
             presetName = filter.PresetName;
-            groups = GroupsOf(factoryPresets.For(modelType), presetFiles.For(modelType));
+            groups = GroupsOf(presets.For(modelType));
             isModified = ComputeIsModified();
             manager.UndoManager.Changed += ReadFilter;
             filter.PropertyChanged += OnFilterPropertyChanged;
@@ -82,7 +80,7 @@ namespace CMiX.Studio.Avalonia.Presets
                 if (string.IsNullOrEmpty(PresetName))
                     return null;
 
-                return Find(PresetName);
+                return presets.Find(modelType, PresetName);
             }
         }
 
@@ -107,7 +105,7 @@ namespace CMiX.Studio.Avalonia.Presets
             if (preset == null)
                 return false;
 
-            return presetFiles.For(modelType).Contains(preset);
+            return !presets.IsFactory(preset);
         }
 
         // Reads the presets again, so a save or a remove on another card shows here too.
@@ -117,7 +115,7 @@ namespace CMiX.Studio.Avalonia.Presets
             IsModified = ComputeIsModified();
         }
 
-        private void ReadGroups() => Groups = GroupsOf(factoryPresets.For(modelType), presetFiles.For(modelType));
+        private void ReadGroups() => Groups = GroupsOf(presets.For(modelType));
 
         // Puts the default name back into the name field and removes the warning.
         public void ResetNewPresetName()
@@ -130,7 +128,10 @@ namespace CMiX.Studio.Avalonia.Presets
         public bool IsNameAccepted(string name)
         {
             var trimmed = name.Trim();
-            return PresetFiles.IsValidName(trimmed) && presetFiles.IsFree(modelType, trimmed);
+            if (trimmed.Length == 0 || trimmed.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+                return false;
+
+            return presets.Find(modelType, trimmed) == null;
         }
 
         // Writes the filter as a user preset with the name and makes it the current preset.
@@ -144,7 +145,7 @@ namespace CMiX.Studio.Avalonia.Presets
                 return false;
             }
 
-            presetFiles.Save(filter, trimmed);
+            presets.Save(filter.ToModel(), trimmed);
             ShowPreset(trimmed);
             NameWarning = null;
             return true;
@@ -160,11 +161,11 @@ namespace CMiX.Studio.Avalonia.Presets
         public void StepPreset(double deltaY)
         {
             ReadGroups();
-            var presets = Groups.SelectMany(group => group.Items).Select(item => (Preset)item.Value!).ToList();
-            var index = presets.FindIndex(preset => preset.Name == PresetName);
-            var next = WheelStepRules.Next(index, presets.Count, deltaY);
+            var all = presets.For(modelType).ToList();
+            var index = all.FindIndex(preset => preset.Name == PresetName);
+            var next = WheelStepRules.Next(index, all.Count, deltaY);
             if (next >= 0 && next != index)
-                ApplyPreset(presets[next]);
+                ApplyPreset(all[next]);
         }
 
         partial void OnNewPresetNameChanged(string value) => NameWarning = null;
@@ -189,7 +190,7 @@ namespace CMiX.Studio.Avalonia.Presets
             if (!CanRemove(preset))
                 return;
 
-            presetFiles.Remove(preset, modelType);
+            presets.Remove(preset);
             if (preset.Name == PresetName)
             {
                 ShowPreset(null);
@@ -235,19 +236,8 @@ namespace CMiX.Studio.Avalonia.Presets
             return !PresetComparer.AreSame(preset.Model, filter.ToModel());
         }
 
-        // The factory preset with the name, else the user preset with the name, else null.
-        private Preset? Find(string name)
+        private static IReadOnlyList<PickerGroup> GroupsOf(IReadOnlyList<Preset> all)
         {
-            var factory = factoryPresets.For(modelType).FirstOrDefault(preset => preset.Name == name);
-            if (factory != null)
-                return factory;
-
-            return presetFiles.For(modelType).FirstOrDefault(preset => preset.Name == name);
-        }
-
-        private static IReadOnlyList<PickerGroup> GroupsOf(IReadOnlyList<Preset> factory, IReadOnlyList<Preset> user)
-        {
-            var all = factory.Concat(user).OrderBy(preset => preset.Name, StringComparer.OrdinalIgnoreCase).ToList();
             if (all.Count == 0)
                 return Array.Empty<PickerGroup>();
 

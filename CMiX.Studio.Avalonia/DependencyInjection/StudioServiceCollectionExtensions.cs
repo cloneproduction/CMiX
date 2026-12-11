@@ -3,7 +3,6 @@
 
 using System.IO;
 using CMiX.Core.Networking.Credentials;
-using CMiX.Core.Presets;
 using CMiX.Studio.Avalonia.FileDrop;
 using CMiX.Studio.Avalonia.Networking;
 using CMiX.Studio.Avalonia.Notices;
@@ -71,7 +70,8 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
             services.AddSingleton<ShortcutTable>();
             // The presets folder is in the folder of the shortcut file.
             var presetsPath = Path.Combine(Path.GetDirectoryName(shortcutsPath) ?? string.Empty, "Presets");
-            services.AddSingleton(provider => new PresetFiles(presetsPath, provider.GetRequiredService<FactoryPresets>()));
+            services.AddSingleton(_ => new PresetFiles(presetsPath));
+            services.AddSingleton<PresetRepository>();
             services.AddSingleton<IDialogService>(_ => new DialogService(
                 new MainWindowDialogManager(new EmptyViewLocator(), new DialogFactory())));
             return services;
