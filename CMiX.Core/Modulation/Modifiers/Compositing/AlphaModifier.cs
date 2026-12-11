@@ -7,8 +7,7 @@ using CMiX.Core.Factories;
 namespace CMiX.Core.Modulation.Modifiers
 {
     // Drives the Alpha of a Layer or a Composition on top of its Alpha slider.
-    [ModifierPanel(typeof(Layer))]
-    [ModifierPanel(typeof(Composition))]
+    [ModifierPanel(typeof(IComposable))]
     public class AlphaModifier : Modifier
     {
         public AlphaModifier(PartFactory parts) : base(parts)

@@ -28,7 +28,7 @@ namespace CMiX.Core.Prefabs.Managers
             if (panels.Count == 0 && !isFilter && !isTexture && !isModulator)
                 return true;
 
-            return panels.Any(panel => panel.PanelOwner == ownerType)
+            return panels.Any(panel => panel.PanelOwner.IsAssignableFrom(ownerType))
                 || (isFilter && typeof(ITextureModifiable).IsAssignableFrom(ownerType))
                 || (isTexture && typeof(ITexturable).IsAssignableFrom(ownerType))
                 || (isModulator && typeof(IModulatable).IsAssignableFrom(ownerType));

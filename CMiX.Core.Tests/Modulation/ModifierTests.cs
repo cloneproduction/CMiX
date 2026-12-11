@@ -42,13 +42,13 @@ namespace CMiX.Core.Tests.Modulation
 
         public static TheoryData<Type, Type[]> Owners => new TheoryData<Type, Type[]>
         {
-            { typeof(AlphaModifier), new[] { typeof(Layer), typeof(Composition) } },
+            { typeof(AlphaModifier), new[] { typeof(IComposable) } },
             { typeof(BillboardModifier), new[] { typeof(Entity) } },
             { typeof(CharWriterModifier), new[] { typeof(TextEntity) } },
             { typeof(CircularSpreadModifier), new[] { typeof(Entity), typeof(LightEntity) } },
             { typeof(ColorModifier), new[] { typeof(Entity), typeof(LightEntity) } },
             { typeof(ColorPaletteModifier), new[] { typeof(Entity), typeof(LightEntity) } },
-            { typeof(ComposableVisibilityModifier), new[] { typeof(Layer), typeof(Composition) } },
+            { typeof(ComposableVisibilityModifier), new[] { typeof(IComposable) } },
             { typeof(FlipModifier), new[] { typeof(Entity) } },
             { typeof(GridModifier), new[] { typeof(Entity), typeof(LightEntity) } },
             { typeof(LinearModifier), new[] { typeof(Entity) } },
