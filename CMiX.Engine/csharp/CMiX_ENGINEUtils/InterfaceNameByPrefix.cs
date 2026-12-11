@@ -5,34 +5,31 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace CMiX_ENGINEUtils
+namespace CMiX.Engine.IO
 {
-    namespace CMiX_ENGINEUtils
+    // Returns the name of the first interface of the object that starts with the prefix, or an empty string.
+    [ProcessNode]
+    public class InterfaceNameByPrefix
     {
-        // Returns the name of the first interface of the object that starts with the prefix, or an empty string.
-        [ProcessNode]
-        public class InterfaceNameByPrefix
+        private const string VlInterfaceSuffix = "_I";
+
+        public void Update(out string name, out bool found, object? obj = null, string prefix = "ICMiXService")
         {
-            private const string VlInterfaceSuffix = "_I";
+            name = string.Empty;
+            found = false;
+            if (obj is null)
+                return;
 
-            public void Update(out string name, out bool found, object? obj = null, string prefix = "ICMiXService")
+            foreach (var t in obj.GetType().GetInterfaces())
             {
-                name = string.Empty;
-                found = false;
-                if (obj is null)
-                    return;
+                if (!t.Name.StartsWith(prefix, StringComparison.Ordinal))
+                    continue;
 
-                foreach (var t in obj.GetType().GetInterfaces())
-                {
-                    if (!t.Name.StartsWith(prefix, StringComparison.Ordinal))
-                        continue;
-
-                    name = t.Name.EndsWith(VlInterfaceSuffix, StringComparison.Ordinal)
-                        ? t.Name[..^VlInterfaceSuffix.Length]
-                        : t.Name;
-                    found = true;
-                    return;
-                }
+                name = t.Name.EndsWith(VlInterfaceSuffix, StringComparison.Ordinal)
+                    ? t.Name[..^VlInterfaceSuffix.Length]
+                    : t.Name;
+                found = true;
+                return;
             }
         }
     }

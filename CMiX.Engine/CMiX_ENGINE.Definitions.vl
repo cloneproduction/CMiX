@@ -1947,7 +1947,7 @@
             <Link Id="C5XeVqhiPUwLmdDUe6idTi" Ids="V3kyhHztnfBMFfUfxTvXSQ,McnYemgDSuxM7xbsvGtEu4" IsHidden="true" />
             <Patch Id="KyUtyom1ucNLyWtT8NRem8" Name="SyncMode">
               <Pin Id="McnYemgDSuxM7xbsvGtEu4" Name="SyncMode" Kind="OutputPin">
-                <p:TypeAnnotation LastCategoryFullName="Main" LastDependency="CMiX_ENGINEUtils.csproj">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine.Modulation" LastDependency="CMiX_ENGINEUtils.csproj">
                   <Choice Kind="TypeFlag" Name="SyncMode" />
                 </p:TypeAnnotation>
               </Pin>
@@ -2195,7 +2195,7 @@
               <Pad Id="MpQidunnh17NAnLA1alBNK" SlotId="JHSz2GrclCjLXhAE4auhJe" Bounds="1044,71" />
               <ControlPoint Id="AbTKnKRUHFCPSP16ZEOER1" Bounds="1044,112" />
               <Pad Id="NfK84ULr34LMrfKBj5xCHJ" Comment="SyncMode" Bounds="1044,32,72,15" ShowValueBox="true" isIOBox="true" Value="Unbound">
-                <p:TypeAnnotation LastCategoryFullName="Main" LastDependency="CMiX_ENGINEUtils.csproj">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine.Modulation" LastDependency="CMiX_ENGINEUtils.csproj">
                   <Choice Kind="TypeFlag" Name="SyncMode" />
                 </p:TypeAnnotation>
               </Pad>
@@ -2388,7 +2388,7 @@
             <Slot Id="JHSz2GrclCjLXhAE4auhJe" Name="SyncMode" />
             <Patch Id="Jsq7DL78ghfN6KHcEs2CaE" Name="SyncMode">
               <Pin Id="B7pdNKbpCieLsVAmkfn8mL" MergeId="863256" Name="SyncMode" Kind="OutputPin">
-                <p:TypeAnnotation LastCategoryFullName="Main" LastDependency="CMiX_ENGINEUtils.csproj">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine.Modulation" LastDependency="CMiX_ENGINEUtils.csproj">
                   <Choice Kind="TypeFlag" Name="SyncMode" />
                 </p:TypeAnnotation>
               </Pin>
@@ -2692,7 +2692,7 @@
               <Pad Id="TR2wO4BN4d3LPef9WL9T0p" SlotId="Jd2uJ0Tg7KDLlvwUA7j4TY" Bounds="389,80" />
               <ControlPoint Id="Q7YkgX7GyouPVGfLWzD4DL" Bounds="389,120" />
               <Pad Id="Uy1WFElNuk2OtGdnhEsAHV" Comment="SyncMode" Bounds="389,41,72,15" ShowValueBox="true" isIOBox="true" Value="Bound">
-                <p:TypeAnnotation LastCategoryFullName="Main" LastDependency="CMiX_ENGINEUtils.csproj">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine.Modulation" LastDependency="CMiX_ENGINEUtils.csproj">
                   <Choice Kind="TypeFlag" Name="SyncMode" />
                 </p:TypeAnnotation>
               </Pad>
@@ -2761,7 +2761,7 @@
             <Slot Id="Jd2uJ0Tg7KDLlvwUA7j4TY" Name="SyncMode" />
             <Patch Id="LEgSBIyU1LIMUGIOAMUbdZ" Name="SyncMode">
               <Pin Id="Gg32LLELAINLGaZ6qeyXOS" MergeId="862263" Name="SyncMode" Kind="OutputPin">
-                <p:TypeAnnotation LastCategoryFullName="Main" LastDependency="CMiX_ENGINEUtils.csproj">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine.Modulation" LastDependency="CMiX_ENGINEUtils.csproj">
                   <Choice Kind="TypeFlag" Name="SyncMode" />
                 </p:TypeAnnotation>
               </Pin>
@@ -3062,7 +3062,7 @@
               <Pad Id="N7p6I5seWBEOCT4uZL08gC" SlotId="RvOuk3wgxeaNJoQD8WF1XB" Bounds="407,98" />
               <ControlPoint Id="MJSfgvWVuVoMjqKbJ2Cg4X" Bounds="407,141" />
               <Pad Id="UDV2kW9wtUxLO9ZH2ych8H" Comment="SyncMode" Bounds="407,60,72,15" ShowValueBox="true" isIOBox="true" Value="Bound">
-                <p:TypeAnnotation LastCategoryFullName="Main" LastDependency="CMiX_ENGINEUtils.csproj">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine.Modulation" LastDependency="CMiX_ENGINEUtils.csproj">
                   <Choice Kind="TypeFlag" Name="SyncMode" />
                 </p:TypeAnnotation>
               </Pad>
@@ -3187,7 +3187,7 @@
             <Slot Id="RvOuk3wgxeaNJoQD8WF1XB" Name="SyncMode" />
             <Patch Id="CSqXtP7RLEcMhBe6ksBCMs" Name="SyncMode">
               <Pin Id="ECgbRECuMAvQOI4mIx5S8W" MergeId="863256" Name="SyncMode" Kind="OutputPin">
-                <p:TypeAnnotation LastCategoryFullName="Main" LastDependency="CMiX_ENGINEUtils.csproj">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine.Modulation" LastDependency="CMiX_ENGINEUtils.csproj">
                   <Choice Kind="TypeFlag" Name="SyncMode" />
                 </p:TypeAnnotation>
               </Pin>
@@ -3921,7 +3921,7 @@
                 <Pin Id="AeqcGDd7CNDLZr62c4nuRW" Name="Result" Kind="OutputPin" />
               </Node>
               <Pad Id="Mz9nM2UJ0wlMFk2GHEKBvN" Comment="" Bounds="116,549,72,15" ShowValueBox="true" isIOBox="true" Value="Unbound">
-                <p:TypeAnnotation LastCategoryFullName="Main" LastDependency="CMiX_ENGINEUtils.csproj">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine.Modulation" LastDependency="CMiX_ENGINEUtils.csproj">
                   <Choice Kind="TypeFlag" Name="SyncMode" />
                 </p:TypeAnnotation>
               </Pad>
@@ -3958,7 +3958,7 @@
               </Pin>
               <Pin Id="S66bXxwtPuuMmNgxU5CNgz" Name="Name" Kind="InputPin" />
               <Pin Id="Af693vC4qDlNZtGhb2HsRv" Name="SyncMode" Kind="InputPin">
-                <p:TypeAnnotation LastCategoryFullName="Main" LastDependency="CMiX_ENGINEUtils.csproj">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine.Modulation" LastDependency="CMiX_ENGINEUtils.csproj">
                   <Choice Kind="TypeFlag" Name="SyncMode" />
                 </p:TypeAnnotation>
               </Pin>
@@ -4361,7 +4361,7 @@
               <Pad Id="N89f6H4aI7PO0hFnYj4GmR" SlotId="QmFV5QtS3BpN6a0yN16XEQ" Bounds="847,71" />
               <ControlPoint Id="UC9RucsuRdxPK559hTLE5G" Bounds="847,151" />
               <Pad Id="FnIRMdamsd8Lxh3L7ZT31E" Comment="SyncMode" Bounds="847,27,72,15" ShowValueBox="true" isIOBox="true" Value="Unbound">
-                <p:TypeAnnotation LastCategoryFullName="Main" LastDependency="CMiX_ENGINEUtils.csproj">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine.Modulation" LastDependency="CMiX_ENGINEUtils.csproj">
                   <Choice Kind="TypeFlag" Name="SyncMode" />
                 </p:TypeAnnotation>
               </Pad>
@@ -4549,7 +4549,7 @@
             <Slot Id="QmFV5QtS3BpN6a0yN16XEQ" Name="SyncMode" />
             <Patch Id="J8wVD9KEtBxNGsiu26aRWK" Name="SyncMode">
               <Pin Id="NeoiCZtKsXhPxu33nIw9ZH" MergeId="863256" Name="SyncMode" Kind="OutputPin">
-                <p:TypeAnnotation LastCategoryFullName="Main" LastDependency="CMiX_ENGINEUtils.csproj">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine.Modulation" LastDependency="CMiX_ENGINEUtils.csproj">
                   <Choice Kind="TypeFlag" Name="SyncMode" />
                 </p:TypeAnnotation>
               </Pin>
@@ -5094,7 +5094,7 @@
               <Pad Id="Q6c4jAsis6ZOJu1W85GEM0" SlotId="FuSuG1JrTgeO9bZZOsiuuE" Bounds="389,80" />
               <ControlPoint Id="GDgMJCDsFvFNdprqAwGOdg" Bounds="389,120" />
               <Pad Id="RxiDsdGDxWMPW5Z9KPv73D" Comment="SyncMode" Bounds="389,41,72,15" ShowValueBox="true" isIOBox="true" Value="Bound">
-                <p:TypeAnnotation LastCategoryFullName="Main" LastDependency="CMiX_ENGINEUtils.csproj">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine.Modulation" LastDependency="CMiX_ENGINEUtils.csproj">
                   <Choice Kind="TypeFlag" Name="SyncMode" />
                 </p:TypeAnnotation>
               </Pad>
@@ -5159,7 +5159,7 @@
             <Slot Id="FuSuG1JrTgeO9bZZOsiuuE" Name="SyncMode" />
             <Patch Id="OFMx2DCdc99OCRKcVGCjZV" Name="SyncMode">
               <Pin Id="VSELGQKuCU3QETFoBlFRZh" MergeId="862263" Name="SyncMode" Kind="OutputPin">
-                <p:TypeAnnotation LastCategoryFullName="Main" LastDependency="CMiX_ENGINEUtils.csproj">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine.Modulation" LastDependency="CMiX_ENGINEUtils.csproj">
                   <Choice Kind="TypeFlag" Name="SyncMode" />
                 </p:TypeAnnotation>
               </Pin>
@@ -6193,7 +6193,7 @@
               <Pad Id="O83FZZgkOOqOYAsMhVnKOY" SlotId="VNhsrL5vmdsLicAcNEG0xR" Bounds="389,80" />
               <ControlPoint Id="JVuZsqwzu5fPXTSad87QaC" Bounds="389,120" />
               <Pad Id="JB89BFUiBpKNeOJeqGXjVj" Comment="SyncMode" Bounds="389,41,72,15" ShowValueBox="true" isIOBox="true" Value="Bound">
-                <p:TypeAnnotation LastCategoryFullName="Main" LastDependency="CMiX_ENGINEUtils.csproj">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine.Modulation" LastDependency="CMiX_ENGINEUtils.csproj">
                   <Choice Kind="TypeFlag" Name="SyncMode" />
                 </p:TypeAnnotation>
               </Pad>
@@ -6260,7 +6260,7 @@
             <Slot Id="VNhsrL5vmdsLicAcNEG0xR" Name="SyncMode" />
             <Patch Id="E62XN0qL800QDXC5RMupbn" Name="SyncMode">
               <Pin Id="HQ07bicxM1POO3S9yKXIlz" MergeId="862263" Name="SyncMode" Kind="OutputPin">
-                <p:TypeAnnotation LastCategoryFullName="Main" LastDependency="CMiX_ENGINEUtils.csproj">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine.Modulation" LastDependency="CMiX_ENGINEUtils.csproj">
                   <Choice Kind="TypeFlag" Name="SyncMode" />
                 </p:TypeAnnotation>
               </Pin>
@@ -6332,7 +6332,7 @@
               <Pad Id="Lf1WEcByn8pNQRBkmq8Nqf" SlotId="Bx0lo192XUSNGxkHOZfWOK" Bounds="392,80" />
               <ControlPoint Id="Eb7eDHQ5SMAMZkH6580TEC" Bounds="392,121" />
               <Pad Id="VrMVpMc7LxRMFA67HE1s0s" Comment="SyncMode" Bounds="392,41,72,15" ShowValueBox="true" isIOBox="true" Value="Unbound">
-                <p:TypeAnnotation LastCategoryFullName="Main" LastDependency="CMiX_ENGINEUtils.csproj">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine.Modulation" LastDependency="CMiX_ENGINEUtils.csproj">
                   <Choice Kind="TypeFlag" Name="SyncMode" />
                 </p:TypeAnnotation>
               </Pad>
@@ -6632,7 +6632,7 @@
             <Slot Id="Bx0lo192XUSNGxkHOZfWOK" Name="SyncMode" />
             <Patch Id="J2jHHnfmIhKO1wTGDMbwXY" Name="SyncMode">
               <Pin Id="OCDsqIabMkSO734By0Bqlf" MergeId="863256" Name="SyncMode" Kind="OutputPin">
-                <p:TypeAnnotation LastCategoryFullName="Main" LastDependency="CMiX_ENGINEUtils.csproj">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine.Modulation" LastDependency="CMiX_ENGINEUtils.csproj">
                   <Choice Kind="TypeFlag" Name="SyncMode" />
                 </p:TypeAnnotation>
               </Pin>
@@ -6815,7 +6815,7 @@
               <Pad Id="TSUm3wrMFlmMxAeGN0iA8c" SlotId="QaB4UYG2o9yLH0Ofu6ZYGb" Bounds="392,80" />
               <ControlPoint Id="ESx7wE46bp9MC7SyNcsHZi" Bounds="392,121" />
               <Pad Id="KV3jG1CYXZfLHdKNWW3wHh" Comment="SyncMode" Bounds="392,41,72,15" ShowValueBox="true" isIOBox="true" Value="Unbound">
-                <p:TypeAnnotation LastCategoryFullName="Main" LastDependency="CMiX_ENGINEUtils.csproj">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine.Modulation" LastDependency="CMiX_ENGINEUtils.csproj">
                   <Choice Kind="TypeFlag" Name="SyncMode" />
                 </p:TypeAnnotation>
               </Pad>
@@ -7072,7 +7072,7 @@
             <Slot Id="QaB4UYG2o9yLH0Ofu6ZYGb" Name="SyncMode" />
             <Patch Id="PByYiGJFARDNac8q2OPaWP" Name="SyncMode">
               <Pin Id="KsSSxHEzkf1MxzX8XKvSBR" MergeId="863256" Name="SyncMode" Kind="OutputPin">
-                <p:TypeAnnotation LastCategoryFullName="Main" LastDependency="CMiX_ENGINEUtils.csproj">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine.Modulation" LastDependency="CMiX_ENGINEUtils.csproj">
                   <Choice Kind="TypeFlag" Name="SyncMode" />
                 </p:TypeAnnotation>
               </Pin>
@@ -7157,7 +7157,7 @@
               <Pad Id="T3RDLVFqPKBNsT2OisXTFx" SlotId="UHu7gUvdLhTNoBKQ2V6oCc" Bounds="392,80" />
               <ControlPoint Id="HhiZ3jYHi4FMvVhLaeRxAi" Bounds="392,121" />
               <Pad Id="PA1HWTQQ4NgO5lOkqbf822" Comment="SyncMode" Bounds="392,41,72,15" ShowValueBox="true" isIOBox="true" Value="Unbound">
-                <p:TypeAnnotation LastCategoryFullName="Main" LastDependency="CMiX_ENGINEUtils.csproj">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine.Modulation" LastDependency="CMiX_ENGINEUtils.csproj">
                   <Choice Kind="TypeFlag" Name="SyncMode" />
                 </p:TypeAnnotation>
               </Pad>
@@ -7414,7 +7414,7 @@
             <Slot Id="UHu7gUvdLhTNoBKQ2V6oCc" Name="SyncMode" />
             <Patch Id="LgirthVe2WhOYtaIKUPG85" Name="SyncMode">
               <Pin Id="LQtgZw0NNpVLhIuDFppXCS" MergeId="863256" Name="SyncMode" Kind="OutputPin">
-                <p:TypeAnnotation LastCategoryFullName="Main" LastDependency="CMiX_ENGINEUtils.csproj">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine.Modulation" LastDependency="CMiX_ENGINEUtils.csproj">
                   <Choice Kind="TypeFlag" Name="SyncMode" />
                 </p:TypeAnnotation>
               </Pin>
@@ -7655,7 +7655,7 @@
               <Pad Id="DSutWFaw4krNK7NDCNijbw" SlotId="MyWSpKrAS7DNRHYGJGpiK5" Bounds="407,98" />
               <ControlPoint Id="U8Wz6CO4wn9QXBNxnolWIh" Bounds="407,141" />
               <Pad Id="Eq733iSnubcP0NZO8TKWkf" Comment="SyncMode" Bounds="407,60,72,15" ShowValueBox="true" isIOBox="true" Value="Bound">
-                <p:TypeAnnotation LastCategoryFullName="Main" LastDependency="CMiX_ENGINEUtils.csproj">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine.Modulation" LastDependency="CMiX_ENGINEUtils.csproj">
                   <Choice Kind="TypeFlag" Name="SyncMode" />
                 </p:TypeAnnotation>
               </Pad>
@@ -7691,7 +7691,7 @@
             <Slot Id="MyWSpKrAS7DNRHYGJGpiK5" Name="SyncMode" />
             <Patch Id="Tq7GRFMBNbzLe2U5LFewYd" Name="SyncMode">
               <Pin Id="MfDy4FHDSJZOuvTZ4jCZD5" MergeId="863256" Name="SyncMode" Kind="OutputPin">
-                <p:TypeAnnotation LastCategoryFullName="Main" LastDependency="CMiX_ENGINEUtils.csproj">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine.Modulation" LastDependency="CMiX_ENGINEUtils.csproj">
                   <Choice Kind="TypeFlag" Name="SyncMode" />
                 </p:TypeAnnotation>
               </Pin>
@@ -38227,7 +38227,7 @@
                     <Pin Id="QvG2nwD00hjNTw6Z0LdpEG" Name="Output" Kind="StateOutputPin" />
                   </Node>
                   <Node Bounds="331,549,210,19" Id="KZOZPwA2H8VMEpXRudqdW6">
-                    <p:NodeReference LastCategoryFullName="CMiX_ENGINEUtils" LastDependency="CMiX_ENGINEUtils.csproj">
+                    <p:NodeReference LastCategoryFullName="CMiX.Engine.Tempo" LastDependency="CMiX_ENGINEUtils.csproj">
                       <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                       <Choice Kind="ProcessAppFlag" Name="ClockLFO" />
                     </p:NodeReference>
@@ -43901,7 +43901,7 @@
                       <Pin Id="Br1bAvNSBWVMlrVPareKY8" Name="SyncMode" Kind="OutputPin" />
                     </Node>
                     <Node Bounds="185,778,25,19" Id="Ehse7WjbVv7LjB0fAqUbhU">
-                      <p:NodeReference LastCategoryFullName="Main.SyncMode" LastDependency="CMiX_ENGINEUtils.csproj">
+                      <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.SyncMode" LastDependency="CMiX_ENGINEUtils.csproj">
                         <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                         <CategoryReference Kind="EnumType" Name="SyncMode" />
                         <Choice Kind="OperationCallFlag" Name="=" />
@@ -43911,7 +43911,7 @@
                       <Pin Id="D1CUXvPbf9KLE85uF8fBtU" Name="Result" Kind="OutputPin" />
                     </Node>
                     <Pad Id="IWQNwrLVCZPNqUC1Fmtoef" Comment="" Bounds="207,738,84,15" ShowValueBox="true" isIOBox="true" Value="Unbound">
-                      <p:TypeAnnotation LastCategoryFullName="Main" LastDependency="CMiX_ENGINEUtils.csproj">
+                      <p:TypeAnnotation LastCategoryFullName="CMiX.Engine.Modulation" LastDependency="CMiX_ENGINEUtils.csproj">
                         <Choice Kind="TypeFlag" Name="SyncMode" />
                       </p:TypeAnnotation>
                     </Pad>
@@ -46315,7 +46315,7 @@
                 <Patch Id="HTN2ZlVa1FgNoqi0seLiar" Name="Update" ManuallySortedPins="true" />
                 <Patch Id="EDRijwO2p0jMlIvWrd7gzr" Name="Dispose" ManuallySortedPins="true" />
                 <Node Bounds="253,179,118,19" Id="TvFMDFSC8dhO7y7DU2QUZ6">
-                  <p:NodeReference LastCategoryFullName="CMiX_ENGINEUtils.CMiX_ENGINEUtils" LastDependency="CMiX_ENGINEUtils.csproj">
+                  <p:NodeReference LastCategoryFullName="CMiX.Engine.IO" LastDependency="CMiX_ENGINEUtils.csproj">
                     <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                     <Choice Kind="ProcessAppFlag" Name="InterfaceNameByPrefix" />
                   </p:NodeReference>
@@ -47314,7 +47314,7 @@
               </p:ValueBoxSettings>
             </Pad>
             <Node Bounds="135,440,145,19" Id="OemMsJFltvtNZ1SXld0Q41">
-              <p:NodeReference LastCategoryFullName="CMiX_ENGINEUtils" LastDependency="CMiX_ENGINEUtils.csproj">
+              <p:NodeReference LastCategoryFullName="CMiX.Engine.Networking" LastDependency="CMiX_ENGINEUtils.csproj">
                 <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                 <Choice Kind="ProcessAppFlag" Name="TimestampedChannelSync" />
               </p:NodeReference>

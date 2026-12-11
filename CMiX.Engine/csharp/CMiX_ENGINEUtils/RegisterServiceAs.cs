@@ -3,7 +3,7 @@
 
 using System.Reflection;
 
-namespace CMiX_ENGINEUtils
+namespace CMiX.Engine.IO
 {
     // Registers an object as a service on the registry, under the interface type.
     [ProcessNode]

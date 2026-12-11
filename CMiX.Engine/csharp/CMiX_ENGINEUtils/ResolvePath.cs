@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 
-namespace CMiX_ENGINEUtils
+namespace CMiX.Engine.Assets
 {
     // Maps a path of another machine onto one of several local root folders.
     [ProcessNode]

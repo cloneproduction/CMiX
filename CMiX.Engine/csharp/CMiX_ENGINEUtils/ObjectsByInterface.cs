@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace CMiX_ENGINEUtils
+namespace CMiX.Engine.IO
 {
     [ProcessNode]
     public class ObjectsByInterface
