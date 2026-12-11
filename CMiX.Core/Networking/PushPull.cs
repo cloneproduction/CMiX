@@ -156,35 +156,32 @@ namespace CMiX.Core.Networking
 
             var tail = await run.Step(store.ReadTailAsync()).ConfigureAwait(false);
 
-            // Nothing to adopt: a writer pushes its state, a non-writer follows the stream from the start.
-            if (snapshot == null && tail == StreamPosition.Zero)
+            if (snapshot != null)
             {
-                if (_state.IsWriter && _state.IsUpdateNeeded) return;
-
-                if (_state.IsWriter)
-                    await run.Step(PushCoreAsync(run)).ConfigureAwait(false);
-                else
-                    await run.Step(run.DispatchAsync(() =>
-                    {
-                        _state.LastAppliedId = StreamPosition.Zero;
-                        _state.TailId = StreamPosition.Zero;
-                    })).ConfigureAwait(false);
+                var model = MessageApplier.DecodeModel(snapshot);
+                await run.Step(run.DispatchAsync(() => _applier.ApplySnapshot(model, snapshot.StreamId))).ConfigureAwait(false);
+                await run.Step(_applier.ReplayAsync(run, snapshot.StreamId)).ConfigureAwait(false);
             }
+            else if (tail != StreamPosition.Zero)
+            {
+                await run.Step(run.DispatchAsync(() => _state.LastAppliedId = StreamPosition.Zero)).ConfigureAwait(false);
+                await run.Step(_applier.ReplayAsync(run, StreamPosition.Zero)).ConfigureAwait(false);
+            }
+            // The store is empty: a writer pushes its state.
+            else if (_state.IsWriter)
+            {
+                if (_state.IsUpdateNeeded) return;
+
+                await run.Step(PushCoreAsync(run)).ConfigureAwait(false);
+            }
+            // The store is empty: a non-writer follows the stream from the start.
             else
             {
-                var position = StreamPosition.Zero;
-                if (snapshot != null)
+                await run.Step(run.DispatchAsync(() =>
                 {
-                    var model = MessageApplier.DecodeModel(snapshot);
-                    position = snapshot.StreamId;
-                    await run.Step(run.DispatchAsync(() => _applier.ApplySnapshot(model, position))).ConfigureAwait(false);
-                }
-                else
-                {
-                    await run.Step(run.DispatchAsync(() => _state.LastAppliedId = StreamPosition.Zero)).ConfigureAwait(false);
-                }
-
-                await run.Step(_applier.ReplayAsync(run, position)).ConfigureAwait(false);
+                    _state.LastAppliedId = StreamPosition.Zero;
+                    _state.TailId = StreamPosition.Zero;
+                })).ConfigureAwait(false);
             }
 
             await FinishJoinAsync(run).ConfigureAwait(false);
