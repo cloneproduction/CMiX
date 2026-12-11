@@ -8,7 +8,6 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Transactions;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 

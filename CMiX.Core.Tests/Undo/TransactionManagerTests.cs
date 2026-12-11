@@ -12,13 +12,12 @@ using CMiX.Core.Persistence;
 using CMiX.Core.Presets;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
-using CMiX.Core.Transactions;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using VL.Serialization.MessagePack;
 using Xunit;
 
-namespace CMiX.Core.Tests.Transactions
+namespace CMiX.Core.Tests.Undo
 {
     public class TransactionManagerTests
     {

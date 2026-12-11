@@ -6,7 +6,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Networking.Store;
-using CMiX.Core.Transactions;
+using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using VL.Serialization.MessagePack;
 

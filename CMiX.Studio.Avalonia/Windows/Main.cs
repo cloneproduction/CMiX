@@ -7,7 +7,6 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Transactions;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Editing;
 using CMiX.Studio.Avalonia.Networking;

@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Networking.Messages;
-using CMiX.Core.Undo;
 
-namespace CMiX.Core.Transactions
+namespace CMiX.Core.Undo
 {
     // Makes one action of the user one undo step and one message.
     public sealed class TransactionManager

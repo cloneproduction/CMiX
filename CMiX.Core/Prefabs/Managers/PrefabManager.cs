@@ -9,7 +9,6 @@ using CMiX.Core.Factories;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Presets;
 using CMiX.Core.Texturing.Filters;
-using CMiX.Core.Transactions;
 using CMiX.Core.Undo;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;

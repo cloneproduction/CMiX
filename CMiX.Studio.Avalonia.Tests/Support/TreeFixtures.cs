@@ -5,7 +5,6 @@ using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Processors;
 using CMiX.Core.Texturing.Filters;
-using CMiX.Core.Transactions;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.FileDrop;
 using CMiX.Studio.Avalonia.Notices;

@@ -7,7 +7,7 @@ using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Transactions;
+using CMiX.Core.Undo;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Core.Modulation

@@ -1,6 +1,6 @@
 ﻿using CMiX.Core.Compositing;
 using CMiX.Core.Networking.Messages;
-using CMiX.Core.Transactions;
+using CMiX.Core.Undo;
 using Xunit;
 using CMiX.Core.Tests.Support;
 

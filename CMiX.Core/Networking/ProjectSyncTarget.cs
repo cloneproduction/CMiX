@@ -4,7 +4,6 @@
 using System.Runtime.ExceptionServices;
 using CMiX.Core.Compositing;
 using CMiX.Core.Networking.Messages;
-using CMiX.Core.Transactions;
 using CMiX.Core.Undo;
 
 namespace CMiX.Core.Networking

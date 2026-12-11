@@ -40,11 +40,11 @@ namespace CMiX.Studio.Avalonia.Tests
         // no longer matches anything.
         private static readonly (string File, string Text, string Reason)[] Allowed =
         {
-            ("CMiX.Core/Transactions/TransactionManager.cs", "return new Transaction(hold, _undoManager.Capture", "The transaction is the owner of the capture."),
-            ("CMiX.Core/Transactions/TransactionManager.cs", "using (_messenger.Hold()) _undoManager.Undo", "Undo is one message."),
-            ("CMiX.Core/Transactions/TransactionManager.cs", "using (_messenger.Hold()) _undoManager.Redo", "Redo is one message."),
-            ("CMiX.Core/Transactions/TransactionManager.cs", "using (_messenger.Hold()) _undoManager.RecordAsOneStep", "The step is one message."),
-            ("CMiX.Core/Transactions/TransactionManager.cs", ".Hold", "The transaction is the owner of the hold."),
+            ("CMiX.Core/Undo/TransactionManager.cs", "return new Transaction(hold, _undoManager.Capture", "The transaction is the owner of the capture."),
+            ("CMiX.Core/Undo/TransactionManager.cs", "using (_messenger.Hold()) _undoManager.Undo", "Undo is one message."),
+            ("CMiX.Core/Undo/TransactionManager.cs", "using (_messenger.Hold()) _undoManager.Redo", "Redo is one message."),
+            ("CMiX.Core/Undo/TransactionManager.cs", "using (_messenger.Hold()) _undoManager.RecordAsOneStep", "The step is one message."),
+            ("CMiX.Core/Undo/TransactionManager.cs", ".Hold", "The transaction is the owner of the hold."),
             ("CMiX.Studio.Avalonia/Windows/Main.cs", "public StrokeUndoScope BeginStrokeCapture() => new(_undoManager.Capture", "A stroke sends each write at once, and the undo step comes at the end."),
             ("CMiX.Studio.Avalonia/Windows/Main.cs", "public IDisposable BeginUndoCapture() => _undoManager.Capture", "A test uses it."),
             ("CMiX.Core/Undo/UndoManager.cs", "Enter(ChangeOrigin.History)", "Undo, redo and revert send messages and record no step."),

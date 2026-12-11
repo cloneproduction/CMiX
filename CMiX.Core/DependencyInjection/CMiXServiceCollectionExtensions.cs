@@ -15,7 +15,6 @@ using CMiX.Core.Networking.Messages;
 using CMiX.Core.Processors;
 using CMiX.Core.Rendering;
 using CMiX.Core.Tempo;
-using CMiX.Core.Transactions;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Scrutor;

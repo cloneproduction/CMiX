@@ -11,7 +11,6 @@ using CMiX.Core.Networking.Messages;
 using CMiX.Core.Rendering;
 using CMiX.Core.Tempo;
 using CMiX.Core.Texturing.Filters;
-using CMiX.Core.Transactions;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

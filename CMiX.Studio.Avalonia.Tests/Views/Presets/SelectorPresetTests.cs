@@ -636,7 +636,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
         {
             var screen = Show(typeof(Mosaic));
             var mosaic = screen.Mosaic;
-            using (screen.Provider.GetRequiredService<CMiX.Core.Transactions.ChangeOrigins>().Enter(CMiX.Core.Transactions.ChangeOrigin.Peer))
+            using (screen.Provider.GetRequiredService<CMiX.Core.Undo.ChangeOrigins>().Enter(CMiX.Core.Undo.ChangeOrigin.Peer))
                 mosaic.Roundness.Value = 0.5f;
 
             screen.Selector.Toggle.Open();

@@ -147,7 +147,7 @@ its Reset menu then has a Reset All entry. `ValueBindingTests` fails when a
 
 ## Transactions
 
-One action of the user is one undo step and one message. A `TransactionManager` (`CMiX.Core/Transactions`) makes it so.
+One action of the user is one undo step and one message. A `TransactionManager` (`CMiX.Core/Undo`) makes it so.
 Every change has an origin (`ChangeOrigin`). `ChangeOrigins` holds the origin as a stack: the top is the origin of the change.
 With no scope open, the origin is `User`.
 
