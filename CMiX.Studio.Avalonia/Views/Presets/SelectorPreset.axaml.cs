@@ -35,7 +35,6 @@ namespace CMiX.Studio.Avalonia.Views.Presets
             list.Picked += OnPicked;
             addPreset.Click += OnAddPresetClick;
             newName.KeyDown += OnNewNameKeyDown;
-            newName.GotFocus += OnNewNameGotFocus;
             toggle.IsCheckedChanged += OnToggleCheckedChanged;
             toggle.PointerWheelChanged += OnWheel;
         }
@@ -159,15 +158,6 @@ namespace CMiX.Studio.Avalonia.Views.Presets
 
             Save();
             e.Handled = true;
-        }
-
-        // A focus in the name field selects its text, so the first key replaces it.
-        // A press places the caret after the focus, so the text is selected again after the press.
-        private void OnNewNameGotFocus(object? sender, GotFocusEventArgs e)
-        {
-            newName.SelectAll();
-            if (e.NavigationMethod == NavigationMethod.Pointer)
-                Dispatcher.UIThread.Post(newName.SelectAll);
         }
 
         // A saved preset closes the list. A refused name keeps the list open and selects the text of the field.
