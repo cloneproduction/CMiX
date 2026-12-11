@@ -687,8 +687,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             filterPreset.TrySavePreset("Mine");
             Dispatcher.UIThread.RunJobs();
 
-            Assert.True(filterPreset.CanRemove(filterPreset.CurrentPreset));
-            Assert.True(filterPreset.RemovePresetCommand.CanExecute(filterPreset.CurrentPreset));
+            Assert.True(filterPreset.CanRemove(filterPreset.CurrentPreset!));
         }
 
         [AvaloniaFact]
@@ -862,7 +861,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
         }
 
         [AvaloniaFact]
-        public void RemovePreset_OnAFactoryPreset_IsDisabled()
+        public void CanRemove_OnAFactoryPreset_IsFalse()
         {
             var screen = Show(typeof(Mosaic));
 
@@ -871,9 +870,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             Dispatcher.UIThread.RunJobs();
 
             var filterPreset = screen.Selector.FilterPreset!;
-            Assert.False(filterPreset.CanRemove(filterPreset.CurrentPreset));
-            Assert.False(filterPreset.RemovePresetCommand.CanExecute(filterPreset.CurrentPreset));
-            Assert.False(filterPreset.RemovePresetCommand.CanExecute(null));
+            Assert.False(filterPreset.CanRemove(filterPreset.CurrentPreset!));
         }
 
         [AvaloniaFact]

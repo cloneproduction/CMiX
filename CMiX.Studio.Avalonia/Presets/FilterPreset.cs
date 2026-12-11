@@ -93,7 +93,7 @@ namespace CMiX.Studio.Avalonia.Presets
         public bool CanSave => !string.IsNullOrWhiteSpace(NewPresetName);
 
         // A factory preset can not be removed.
-        public bool CanRemove(Preset? preset) => preset != null && !presets.IsFactory(preset);
+        public bool CanRemove(Preset preset) => !presets.IsFactory(preset);
 
         // Reads the name of the filter and compares the filter with its preset again.
         public void Refresh()
@@ -128,11 +128,10 @@ namespace CMiX.Studio.Avalonia.Presets
             return true;
         }
 
-        [RelayCommand]
-        private void ApplyPreset(Preset preset) => manager.ApplyPreset(filter, preset);
+        public void ApplyPreset(Preset preset) => manager.ApplyPreset(filter, preset);
 
         // Removes the file of the user preset. When it is the current preset, the filter then has no preset.
-        [RelayCommand(CanExecute = nameof(CanRemove))]
+        [RelayCommand]
         private void RemovePreset(Preset preset)
         {
             NameWarning = null;

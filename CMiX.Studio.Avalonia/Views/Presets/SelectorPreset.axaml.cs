@@ -32,6 +32,7 @@ namespace CMiX.Studio.Avalonia.Views.Presets
         public SelectorPreset()
         {
             InitializeComponent();
+            list.TrailingContent = RemoveButtonOf;
             list.Picked += OnPicked;
             addPreset.Click += OnAddPresetClick;
             newName.KeyDown += OnNewNameKeyDown;
@@ -82,7 +83,6 @@ namespace CMiX.Studio.Avalonia.Views.Presets
                 return;
 
             filterPreset = new FilterPreset(filter, manager, context.Presets);
-            list.TrailingContent = RemoveButtonOf;
             toggle.DataContext = filterPreset;
             IsVisible = true;
         }
@@ -135,7 +135,7 @@ namespace CMiX.Studio.Avalonia.Views.Presets
         private void OnPicked(object? sender, PickerPickedEventArgs e)
         {
             if (filterPreset != null && e.Item.Value is Preset preset)
-                filterPreset.ApplyPresetCommand.Execute(preset);
+                filterPreset.ApplyPreset(preset);
         }
 
         // Ctrl and the wheel over the closed box apply the preset before or after. A plain wheel goes on to the panel around.

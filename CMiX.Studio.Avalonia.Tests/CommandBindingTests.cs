@@ -276,7 +276,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void SelectorPreset_PickOfAnEntry_RunsTheApplyPresetCommand()
+        public void SelectorPreset_PickOfAnEntry_AppliesThePreset()
         {
             var provider = TestServiceProviderFactory.Create();
             var compositions = provider.GetRequiredService<PrefabManager>();
