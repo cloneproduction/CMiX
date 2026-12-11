@@ -5,21 +5,17 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Controls.Pickers;
+using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.UI.Tests.Controls.Pickers
 {
     // The list of entries in a popup. A long list scrolls inside the popup and does not leave the screen.
-    public class ListPickerTests : IDisposable
+    public class ListPickerTests
     {
         private sealed record Item(string Name);
-
-        private readonly TestWindows windows = new();
-
-        public void Dispose() => windows.Dispose();
 
         private static double Token(string key) => System.Convert.ToDouble(Application.Current!.FindResource(key)!);
 
@@ -27,8 +23,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var items = new ObservableCollection<Item>(Enumerable.Range(1, count).Select(i => new Item($"Entity {i}")));
             var list = new ListPicker { ItemsSource = items, TextPath = nameof(Item.Name), ItemCommand = command, Width = 200 };
-            windows.Add(new Window { Content = list, Width = 400, Height = 1000 }).Show();
-            Dispatcher.UIThread.RunJobs();
+            TestWindow.Show(list, 400, 1000);
             return (list, items);
         }
 

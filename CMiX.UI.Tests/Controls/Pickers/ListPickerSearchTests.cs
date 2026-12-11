@@ -9,23 +9,19 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Controls.Pickers;
+using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.UI.Tests.Controls.Pickers
 {
     // The list with a search field. The entries are the items whose text holds the text of the field.
-    public class ListPickerSearchTests : IDisposable
+    public class ListPickerSearchTests
     {
         private sealed record Item(string Name);
 
         private static readonly string[] Names = { "Cube", "Camera Rig", "Sphere", "Cylinder", "Plane" };
-
-        private readonly TestWindows windows = new();
-
-        public void Dispose() => windows.Dispose();
 
         private (Window Window, ListPickerSearch List, ObservableCollection<Item> Items) Show(Action<object?>? onPick = null)
         {
@@ -37,9 +33,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 ItemCommand = onPick == null ? null : new RelayCommand<object>(item => onPick(item)),
                 Width = 200
             };
-            var window = windows.Add(new Window { Content = list, Width = 400, Height = 600 });
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
+            var window = TestWindow.Show(list, 400, 600);
             return (window, list, items);
         }
 
@@ -279,8 +273,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var items = new ObservableCollection<Item>(Enumerable.Range(1, 40).Select(i => new Item($"Entity {i}")));
             var list = new ListPickerSearch { ItemsSource = items, TextPath = nameof(Item.Name), Width = 200 };
-            windows.Add(new Window { Content = list, Width = 400, Height = 800 }).Show();
-            Dispatcher.UIThread.RunJobs();
+            TestWindow.Show(list, 400, 800);
 
             for (var i = 0; i < 15; i++)
                 Press(Search(list), Key.Down);
@@ -471,9 +464,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var source = new CountingSource();
             var list = new ListPickerSearch { ItemsSource = source, TextPath = nameof(Item.Name) };
-            var window = windows.Add(new Window { Content = list, Width = 400, Height = 600 });
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
+            var window = TestWindow.Show(list, 400, 600);
             Assert.Equal(1, source.HandlerCount);
 
             window.Content = null;
@@ -489,8 +480,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var source = new CountingSource();
             var list = new ListPickerSearch { ItemsSource = source, TextPath = nameof(Item.Name) };
-            var window = windows.Add(new Window { Content = list, Width = 400, Height = 600 });
-            window.Show();
+            var window = TestWindow.Show(list, 400, 600);
             window.Content = null;
             Dispatcher.UIThread.RunJobs();
             source.Add(new Item("Plane"));
