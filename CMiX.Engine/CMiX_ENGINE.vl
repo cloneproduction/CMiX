@@ -993,7 +993,7 @@
             <Pin Id="HFzYK4JFkX5QF9gW1ZTwlM" Name="Node Context" Kind="InputPin" IsHidden="true" />
           </Node>
           <Node Bounds="722,211,95,19" Id="PDqwhljT8p5MtUvEqbFKzO">
-            <p:NodeReference LastCategoryFullName="CMiX.Engine.IO" LastDependency="CMiX_ENGINE.Definitions.vl">
+            <p:NodeReference LastCategoryFullName="CMiX.Engine.Rendering.Tiling" LastDependency="CMiX_ENGINE.Definitions.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessAppFlag" Name="DummyTilingInfo" />
             </p:NodeReference>
