@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Modulation.Modifiers;
+using CMiX.Core.Texturing;
 
 namespace CMiX.Core.Compositing
 {
     // An item that is blended, masked and modified in a stack: a Layer or a Composition.
-    public interface IComposable : IModifiable
+    public interface IComposable : IModifiable, ITextureModifiable
     {
         CompositingSettings Compositing { get; }
         MaskSettings Mask { get; }

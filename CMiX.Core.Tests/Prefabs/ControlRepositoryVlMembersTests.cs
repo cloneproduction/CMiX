@@ -53,5 +53,12 @@ namespace CMiX.Core.Tests.Prefabs
             Assert.True(typeof(IComposable).IsAssignableFrom(type),
                 $"{type.Name} must implement IComposable so the VL side can use one set of nodes.");
         }
+
+        [Fact]
+        public void IComposable_AsAnITextureModifiable_IsAssignable()
+        {
+            Assert.True(typeof(ITextureModifiable).IsAssignableFrom(typeof(IComposable)),
+                "IComposable must include ITextureModifiable so the VL side reads TextureModifierManager from one type.");
+        }
     }
 }
