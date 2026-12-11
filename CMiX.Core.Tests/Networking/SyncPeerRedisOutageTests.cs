@@ -9,6 +9,7 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
+using CMiX.Core.Networking.Status;
 using Xunit;
 using Xunit.Abstractions;
 using CMiX.Core.Networking.Store;
@@ -225,6 +226,48 @@ namespace CMiX.Core.Tests.Networking
                     () => $"studio={a.LastAppliedId} late={c.LastAppliedId}");
 
                 Assert.Equal(ProjectStateHash.Compute(studioTarget.Model), ProjectStateHash.Compute(lateTarget.Model));
+            }
+            finally
+            {
+                await _peers.StopPeersAsync();
+                server.Dispose();
+            }
+        }
+
+        // The server comes back with the data of an earlier save.
+        [SkippableFact]
+        public async Task Studio_AfterARestartOnAnOlderDump_KeepsItsProjectAndIsNotInSync()
+        {
+            Skip.IfNot(File.Exists(MemuraiPath), SkipReason);
+            Skip.If(PortIsBusy(Port), $"Port {Port} is busy. Stop the process that uses it.");
+
+            using var directory = TempFolder.Create("redisolder");
+            var server = new PrivateMemurai(MemuraiPath, Port, "--save", "", "--appendonly", "no", "--dir", directory.Path);
+            try
+            {
+                server.Start();
+
+                var target = new RecordingSyncTarget { Model = ModelWithOneComposition() };
+                var studio = await _peers.StartStudioAsync(target);
+                var saved = studio.LastAppliedId;
+                server.Save();
+
+                Send(studio, 0, 5);
+                await WaitUntilAsync(() => studio.PendingMessages == 0 && studio.IsInSync && studio.LastAppliedId > saved, 15000,
+                    () => $"studio={studio.LastAppliedId} pending={studio.PendingMessages}");
+                var model = target.Model;
+
+                server.Kill();
+                await WaitUntilAsync(() => !studio.IsConnected, 30000, () => $"studio={studio.Status}");
+                server.Start();
+                await WaitUntilAsync(() => studio.Phase == SyncPhase.NotInSync, 60000,
+                    () => $"studio={studio.Status} snapshots={target.SnapshotsApplied} error={studio.ErrorMessage}");
+
+                await using var store = await _peers.ObserverStoreAsync();
+                Assert.Equal(saved, await store.ReadTailAsync());
+                Assert.False(studio.IsJoined);
+                Assert.Same(model, target.Model);
+                Assert.Equal(0, target.SnapshotsApplied);
             }
             finally
             {

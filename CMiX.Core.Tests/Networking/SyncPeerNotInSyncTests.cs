@@ -1,0 +1,193 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using CMiX.Core.Compositing;
+using CMiX.Core.Networking;
+using CMiX.Core.Networking.Messages;
+using CMiX.Core.Networking.Status;
+using CMiX.Core.Networking.Store;
+using CMiX.Core.Persistence;
+using CMiX.Core.Tests.Support;
+using CMiX.Core.Undo;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
+using static CMiX.Core.Tests.Support.SyncWaits;
+
+namespace CMiX.Core.Tests.Networking
+{
+    // A joined Studio whose store loses its state: the Studio keeps its project, and the user pushes or pulls. The store is in memory.
+    public sealed class SyncPeerNotInSyncTests : IDisposable
+    {
+        private const int CompositionCount = 4;
+
+        private readonly InMemorySyncStore _inner = new(1000000);
+        private readonly InMemorySyncStore _older = new();
+        private readonly ProjectModel _olderModel = ModelWithOneComposition();
+        private readonly WrappingSyncStore _store;
+        private readonly Project _project;
+        private readonly UndoManager _undo;
+        private readonly SyncPeer _studio;
+
+        public SyncPeerNotInSyncTests()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            _project = provider.GetRequiredService<Project>();
+            _undo = provider.GetRequiredService<UndoManager>();
+            var messenger = provider.GetRequiredService<ControlMessenger>();
+            _store = new WrappingSyncStore(_inner);
+            _studio = CreatePeer(provider.GetRequiredService<ISyncTarget>(), _store, messenger);
+            messenger.Register(_studio);
+        }
+
+        public void Dispose() => _studio.Dispose();
+
+        [Fact]
+        public async Task StoreCheck_OnAStoreWithOlderData_KeepsTheProjectAndTheUndoSteps()
+        {
+            await StartWithCompositionsAsync();
+            var hash = ProjectStateHash.Compute(_project);
+
+            await ReplaceWithOlderDataAsync();
+            await WaitForNotInSyncAsync();
+            await SettleAsync();
+
+            AssertProjectIsKept(hash);
+            Assert.Single(_older.Entries);
+        }
+
+        [Fact]
+        public async Task Reconnect_OnAStreamTrimmedPastThePosition_KeepsTheProjectAndTheUndoSteps()
+        {
+            await StartWithCompositionsAsync();
+            var hash = ProjectStateHash.Compute(_project);
+
+            _store.SetFail(true);
+            await WaitUntilAsync(() => !_studio.IsConnected && _store.FailedReads > 0);
+            await WriteTrimmedGapAsync(_inner, _olderModel);
+            _store.SetFail(false);
+            await WaitForNotInSyncAsync();
+            await SettleAsync();
+
+            AssertProjectIsKept(hash);
+            Assert.Single(_inner.Entries);
+        }
+
+        [Fact]
+        public async Task Push_AfterTheStoreGotOlderData_GivesTheEngineTheProject()
+        {
+            await StartWithCompositionsAsync();
+            var hash = ProjectStateHash.Compute(_project);
+            await ReplaceWithOlderDataAsync();
+            await WaitForNotInSyncAsync();
+            var target = new RecordingSyncTarget();
+            using var engine = CreatePeer(target, _older, isWriter: false);
+            engine.StartAndJoin(Options("Engine"));
+            await WaitUntilAsync(() => engine.IsJoined);
+
+            await _studio.PushAsync();
+
+            Assert.True(_studio.IsJoined);
+            await WaitUntilAsync(() => ProjectStateHash.Compute(target.Model) == hash, detail: () => $"engine={engine.Status}");
+            await WaitUntilAsync(() => _studio.IsInSync && _studio.Phase == SyncPhase.Connected, detail: () => $"status={_studio.Status}");
+            AssertProject(hash);
+        }
+
+        [Fact]
+        public async Task Pull_AfterTheStoreGotOlderData_LoadsTheProjectOfTheStore()
+        {
+            await StartWithCompositionsAsync();
+            await ReplaceWithOlderDataAsync();
+            await WaitForNotInSyncAsync();
+            Assert.Equal(CompositionCount, _project.CompositionManager.ManagerData.Items.Count);
+
+            await _studio.JoinAsync();
+
+            Assert.True(_studio.IsJoined);
+            Assert.Equal(ProjectStateHash.Compute(_olderModel), ProjectStateHash.Compute(_project));
+            await WaitUntilAsync(() => _studio.IsInSync && _studio.Phase == SyncPhase.Connected, detail: () => $"status={_studio.Status}");
+        }
+
+        [Fact]
+        public async Task Push_ThatFailedBeforeTheStoreGotOlderData_IsRepeated()
+        {
+            await StartWithCompositionsAsync();
+            var hash = ProjectStateHash.Compute(_project);
+
+            _store.SetFail(true);
+            await WaitUntilAsync(() => !_studio.IsConnected);
+            await _studio.PushAsync();
+            await ReplaceWithOlderDataAsync();
+
+            // The calls work again before the reconnect, so the store check sees the older data first.
+            _store.Fail = false;
+            await WaitForStoreChecksAsync(4);
+            Assert.True(_studio.IsJoined);
+
+            _store.SetFail(false);
+            await WaitUntilAsync(() => _older.Entries.Count == 1 && _studio.IsInSync && _older.Entries[0].Id == _studio.LastSentId,
+                detail: () => $"status={_studio.Status}");
+
+            AssertProject(hash);
+            var snapshot = await _older.ReadSnapshotAsync();
+            Assert.Equal(hash, ProjectStateHash.Compute(ModelOf(snapshot)));
+        }
+
+        [Fact]
+        public async Task StoreCheck_OnAStoreWithAnOlderProtocol_ShowsOlderStoreAndAppendsNothing()
+        {
+            await StartWithCompositionsAsync();
+            var hash = ProjectStateHash.Compute(_project);
+
+            await WriteEntryAndSnapshotAsync(_older, _olderModel, SyncProtocol.Version - 1);
+            _store.Replace(_older);
+            await WaitUntilAsync(() => _studio.Phase == SyncPhase.OlderStore, detail: () => $"status={_studio.Status}");
+            _studio.SendMessage(new MessageOnClick(Guid.NewGuid()));
+            await SettleAsync();
+
+            AssertProjectIsKept(hash);
+            Assert.Equal(1, _studio.PendingMessages);
+            Assert.Single(_older.Entries);
+        }
+
+        private async Task StartWithCompositionsAsync()
+        {
+            _studio.Start(Options("Studio"));
+            await WaitUntilAsync(() => _studio.IsJoined, detail: () => $"status={_studio.Status}");
+
+            for (var i = 0; i < CompositionCount; i++)
+                _project.CompositionManager.AddItem(typeof(Composition));
+            await WaitUntilAsync(() => _studio.PendingMessages == 0 && _studio.LastAppliedId >= _studio.LastSentId && _studio.IsInSync,
+                detail: () => $"status={_studio.Status} pending={_studio.PendingMessages}");
+        }
+
+        // Another store comes behind the address. Its tail is below the position.
+        private async Task ReplaceWithOlderDataAsync()
+        {
+            await WriteEntryAndSnapshotAsync(_older, _olderModel);
+            _store.Replace(_older);
+        }
+
+        private Task WaitForNotInSyncAsync()
+            => WaitUntilAsync(() => _studio.Phase == SyncPhase.NotInSync, detail: () => $"status={_studio.Status} error={_studio.ErrorMessage}");
+
+        // Each store check begins with a write of the peer.
+        private Task WaitForStoreChecksAsync(int count)
+        {
+            var start = _store.PeerWrites;
+            return WaitUntilAsync(() => _store.PeerWrites >= start + count, detail: () => $"writes={_store.PeerWrites}");
+        }
+
+        private void AssertProjectIsKept(string hash)
+        {
+            Assert.False(_studio.IsJoined);
+            AssertProject(hash);
+        }
+
+        private void AssertProject(string hash)
+        {
+            Assert.Equal(hash, ProjectStateHash.Compute(_project));
+            Assert.Equal(CompositionCount, _project.CompositionManager.ManagerData.Items.Count);
+            Assert.Equal(CompositionCount, _undo.StepCount);
+        }
+    }
+}

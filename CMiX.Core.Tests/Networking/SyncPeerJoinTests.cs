@@ -340,11 +340,11 @@ namespace CMiX.Core.Tests.Networking
             var inner = new InMemorySyncStore();
             var store = new WrappingSyncStore(inner);
             var target = new RecordingSyncTarget();
-            using var peer = CreatePeer(target, store);
+            using var peer = CreatePeer(target, store, isWriter: false);
             var events = 0;
             peer.SnapshotApplied += (_, _) => Interlocked.Increment(ref events);
 
-            peer.StartAndJoin(Options("A"));
+            peer.StartAndJoin(Options("Engine"));
             await WaitUntilAsync(() => peer.IsJoined);
 
             store.SetFail(true);
@@ -364,12 +364,14 @@ namespace CMiX.Core.Tests.Networking
         public async Task StoreCheck_WithTheTailBelowTheOwnPosition_JoinsTheNewStore()
         {
             var inner = new InMemorySyncStore(1000000);
+            await WriteEntryAndSnapshotAsync(inner, ModelWithOneComposition());
             var store = new WrappingSyncStore(inner);
-            var target = new RecordingSyncTarget { Model = ModelWithOneComposition() };
-            using var peer = CreatePeer(target, store);
-            peer.StartAndJoin(Options("A"));
+            var target = new RecordingSyncTarget();
+            using var peer = CreatePeer(target, store, isWriter: false);
+            peer.StartAndJoin(Options("Engine"));
             await WaitUntilAsync(() => peer.IsJoined);
             Assert.True(peer.LastAppliedId > StreamPosition.Zero);
+            Assert.Equal(1, target.SnapshotsApplied);
 
             var replacement = new InMemorySyncStore();
             var model = ModelWithOneComposition();
@@ -379,7 +381,7 @@ namespace CMiX.Core.Tests.Networking
             store.Replace(replacement);
 
             await WaitUntilAsync(() => peer.LastAppliedId == tail, 15000, () => $"status={peer.Status} last={peer.LastAppliedId}");
-            Assert.Equal(1, target.SnapshotsApplied);
+            Assert.Equal(2, target.SnapshotsApplied);
             Assert.Equal(ProjectStateHash.Compute(model), ProjectStateHash.Compute(target.Model));
             Assert.Equal(afterId, Assert.Single(target.Applied).ID);
             await WaitUntilAsync(() => peer.IsInSync, detail: () => $"tail={peer.TailId} last={peer.LastAppliedId}");

@@ -1373,14 +1373,18 @@ the entries of the edits that the snapshot holds.
 **Gap.** A peer has a gap when the snapshot position is ahead of its own
 position, and the oldest entry in the stream is newer than its own position.
 The entries in between are trimmed, and only the snapshot has the state. An
-empty stream has no gap. Every peer checks this on each store check, and re-joins
-from the snapshot on a gap.
+empty stream has no gap. A tail below the own position is older data, for example
+after Redis restarts on an old file. Every peer checks both on each store check.
+An engine joins again from the store. The Studio keeps its project, leaves the joined
+state and shows "Not in sync", until the user pushes or pulls. A push that waits
+for its retry goes first. Data of another version shows "Update needed" or "Older data in Redis".
 
 **Stale pause.** A follower that made no read for 30 s checks the gap before it
 applies anything. This catches a process that was suspended.
 
 **Reconnect.** The Redis client reconnects by itself. The follower waits with a
-backoff from 1 s to 10 s and checks the gap before it reads again. A reconnect
+backoff from 1 s to 10 s and checks the gap before it reads again. It never replaces
+the project of the Studio. A reconnect
 wakes the follower, so it does not sleep out the backoff. A compaction that
 failed during the outage runs again when the store is back. A push of a joined
 Studio that failed stays pending, and the Studio pushes again with the state

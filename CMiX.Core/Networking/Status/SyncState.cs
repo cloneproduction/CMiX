@@ -181,6 +181,14 @@ namespace CMiX.Core.Networking.Status
             NotifyPhase();
         }
 
+        // The peer leaves the joined state, so the user pushes or pulls. Runs on the dispatcher thread.
+        public void MarkNotInSync()
+        {
+            IsJoined = false;
+            ClearStoreOlder();
+            NotifyPhase();
+        }
+
         // Runs on the dispatcher thread.
         public void ClearUpdateNeeded()
         {

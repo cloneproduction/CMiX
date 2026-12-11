@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Networking;
+using CMiX.Core.Networking.Messages;
 using CMiX.Core.Networking.Store;
 using CMiX.Core.Tests.Support;
 using Xunit;
@@ -13,16 +14,19 @@ namespace CMiX.Core.Tests.Networking.Workers
     public class StoreCheckTests
     {
         private readonly RecordingSyncTarget _target = new();
-        private readonly WrappingSyncStore _store = new(new InMemorySyncStore(1000000));
+        private readonly InMemorySyncStore _first = new(1000000);
+        private readonly WrappingSyncStore _store;
         private readonly InMemorySyncStore _replacement = new();
         private readonly StoreGate _gate = new();
         // The snapshot reads before the held join.
         private int _snapshotReads;
 
+        public StoreCheckTests() => _store = new WrappingSyncStore(_first);
+
         [Fact]
         public async Task RunAsync_DuringALongJoin_KeepsThePeerAliveAndStartsNoSecondJoin()
         {
-            using var peer = CreatePeer(_target, _store);
+            using var peer = CreatePeer(_target, _store, isWriter: false);
             await HoldJoinAsync(peer);
 
             var writes = _store.PeerWrites;
@@ -39,7 +43,7 @@ namespace CMiX.Core.Tests.Networking.Workers
         [Fact]
         public async Task RunAsync_StoppedDuringALongJoin_EndsAfterTheJoin()
         {
-            using var peer = CreatePeer(_target, _store);
+            using var peer = CreatePeer(_target, _store, isWriter: false);
             // Only the held join can keep the stop open.
             peer.Timings = Fast with { StopTimeout = TimeSpan.FromSeconds(30) };
             await HoldJoinAsync(peer);
@@ -59,11 +63,12 @@ namespace CMiX.Core.Tests.Networking.Workers
             Assert.False(peer.IsJoined);
         }
 
-        // Another store comes behind the address. Its tail is behind the position, so the store check joins again.
+        // Another store comes behind the address. Its tail is behind the position, so the store check of an engine joins again.
         private async Task HoldJoinAsync(SyncPeer peer)
         {
-            _target.Model = ModelWithOneComposition();
-            peer.StartAndJoin(Options("Studio"));
+            await _first.ConnectAsync(default);
+            await _first.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+            peer.StartAndJoin(Options("Engine"));
             await WaitUntilAsync(() => peer.IsInSync, detail: () => $"status={peer.Status}");
 
             _snapshotReads = _store.SnapshotReadCalls;

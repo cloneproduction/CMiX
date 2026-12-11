@@ -96,8 +96,17 @@ namespace CMiX.Core.Tests.Support
             return Answers() == answers;
         }
 
+        // Writes the data to the dump file. Returns when the file is complete.
+        public void Save()
+        {
+            if (!Answers("SAVE", "+OK"))
+                throw new InvalidOperationException("Memurai did not save its data.");
+        }
+
         // A connect alone is not enough. Redis listens while it still loads its data.
-        private bool Answers()
+        private bool Answers() => Answers("PING", "+PONG");
+
+        private bool Answers(string command, string reply)
         {
             try
             {
@@ -110,12 +119,12 @@ namespace CMiX.Core.Tests.Support
 
                 var stream = client.GetStream();
                 stream.ReadTimeout = 1000;
-                var request = Encoding.ASCII.GetBytes("PING\r\n");
+                var request = Encoding.ASCII.GetBytes(command + "\r\n");
                 stream.Write(request, 0, request.Length);
 
                 var buffer = new byte[16];
                 var read = stream.Read(buffer, 0, buffer.Length);
-                return read > 0 && Encoding.ASCII.GetString(buffer, 0, read).StartsWith("+PONG", StringComparison.Ordinal);
+                return read > 0 && Encoding.ASCII.GetString(buffer, 0, read).StartsWith(reply, StringComparison.Ordinal);
             }
             catch (Exception)
             {

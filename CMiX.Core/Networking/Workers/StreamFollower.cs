@@ -139,8 +139,8 @@ namespace CMiX.Core.Networking.Workers
             }
         }
 
-        // Recovery: apply the snapshot again only when the stream was trimmed past the own position.
-        // A snapshot of another protocol cancels this reading: the loop ends when the recovery returns.
+        // Recovery: a reader applies the snapshot again only when the stream was trimmed past the own position.
+        // A writer keeps its project and leaves. A snapshot of another protocol also cancels this reading: the loop ends when the recovery returns.
         private async Task RepairGapAsync(Reading reading)
         {
             var run = _run;
@@ -174,6 +174,15 @@ namespace CMiX.Core.Networking.Workers
                         return;
                 }
 
+                if (_state.IsWriter)
+                {
+                    // The retry of the push replaces the store.
+                    if (run.IsPushPending) return;
+
+                    await LeaveAsync(reading, _state.MarkNotInSync).ConfigureAwait(false);
+                    return;
+                }
+
                 var model = MessageApplier.DecodeModel(snapshot);
                 await run.DispatchAsync(() =>
                 {
@@ -187,7 +196,7 @@ namespace CMiX.Core.Networking.Workers
             }
         }
 
-        // A joined peer stops its follower and leaves the joined state, so it reads and appends nothing in a stream of another version.
+        // A joined peer stops its follower and leaves the joined state, so it reads and appends nothing in a stream that does not match.
         private Task LeaveAsync(Reading reading, Action mark)
         {
             reading.Cts.Cancel();

@@ -104,6 +104,10 @@ namespace CMiX.Core.Networking
         public Task RejoinAfterGapAsync(SyncRun run)
             => RunUnderJoinLockAsync(run, () => RejoinLockedAsync(run));
 
+        // The store no longer holds the state of this writer. It keeps its project, and the user pushes or pulls.
+        public Task LeaveJoinedAsync(SyncRun run)
+            => RunUnderJoinLockAsync(run, () => LeaveJoinedLockedAsync(run));
+
         // Position is the stream position the peer keeps when it is already in sync.
         public async Task<StartEvaluation> EvaluateStartAsync(ISyncStore store)
         {
@@ -133,6 +137,48 @@ namespace CMiX.Core.Networking
         // The engine joins by itself. Under the lock, a peer that is joined already does nothing.
         private Task AutoJoinAsync(SyncRun run)
             => RunUnderJoinLockAsync(run, () => _state.IsJoined ? Task.CompletedTask : AdoptStoreAsync(run));
+
+        private async Task LeaveJoinedLockedAsync(SyncRun run)
+        {
+            if (!_state.IsJoined) return;
+
+            // The retry of the push replaces the store.
+            if (run.IsPushPending) return;
+
+            // A push can have ended since the store check.
+            if (!await IsGapInStoreAsync(run).ConfigureAwait(false)) return;
+
+            // The reads come before the stop, so a read that fails leaves the follower running.
+            var protocol = await run.Step(run.Store.ReadSnapshotProtocolAsync()).ConfigureAwait(false);
+            await run.Follower.StopAsync().ConfigureAwait(false);
+
+            switch (SyncRules.DataOf(protocol))
+            {
+                case StoreData.Newer:
+                    await run.DispatchAsync(_state.MarkUpdateNeeded).ConfigureAwait(false);
+                    break;
+                case StoreData.Older:
+                    await run.DispatchAsync(_state.MarkStoreOlder).ConfigureAwait(false);
+                    break;
+                default:
+                    await run.DispatchAsync(_state.MarkNotInSync).ConfigureAwait(false);
+                    break;
+            }
+        }
+
+        private async Task<bool> IsGapInStoreAsync(SyncRun run)
+        {
+            var store = run.Store;
+
+            // The position is taken before the tail, as in the store check.
+            var position = _state.LastAppliedId;
+            var tail = await run.Step(store.ReadTailAsync()).ConfigureAwait(false);
+            if (SyncRules.IsBehindTail(tail, position, _state.LastAppliedId)) return true;
+
+            var snapshotId = await run.Step(store.ReadSnapshotIdAsync()).ConfigureAwait(false);
+            var oldest = await run.Step(store.ReadOldestAsync()).ConfigureAwait(false);
+            return SyncRules.HasGap(snapshotId, oldest?.Id, _state.LastAppliedId);
+        }
 
         private async Task RejoinLockedAsync(SyncRun run)
         {
@@ -280,11 +326,7 @@ namespace CMiX.Core.Networking
                     await PushLockedAsync(run).ConfigureAwait(false);
                     break;
                 case StartCheck.NotInSync:
-                    await run.DispatchAsync(() =>
-                    {
-                        _state.IsJoined = false;
-                        _state.ClearStoreOlder();
-                    }).ConfigureAwait(false);
+                    await run.DispatchAsync(_state.MarkNotInSync).ConfigureAwait(false);
                     break;
                 case StartCheck.UpdateNeeded:
                     await run.DispatchAsync(_state.MarkUpdateNeeded).ConfigureAwait(false);

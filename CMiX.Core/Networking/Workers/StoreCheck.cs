@@ -111,10 +111,12 @@ namespace CMiX.Core.Networking.Workers
                 return;
             }
 
-            // After the store check: a gap starts the re-join, the full join when the peer is behind the tail.
+            // After the store check: a writer keeps its project and leaves. A reader joins again, with the full join when it is behind the tail.
             if (!gap) return;
 
-            if (behindTail)
+            if (_state.IsWriter)
+                await _pushPull.LeaveJoinedAsync(_run).ConfigureAwait(false);
+            else if (behindTail)
                 await _pushPull.PullAsync(_run).ConfigureAwait(false);
             else
                 await _pushPull.RejoinAfterGapAsync(_run).ConfigureAwait(false);

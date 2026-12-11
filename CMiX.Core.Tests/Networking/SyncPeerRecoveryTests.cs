@@ -30,8 +30,8 @@ namespace CMiX.Core.Tests.Networking
             var inner = new InMemorySyncStore();
             var store = new WrappingSyncStore(inner);
             var target = new RecordingSyncTarget();
-            using var peer = CreatePeer(target, store);
-            peer.StartAndJoin(Options("A"));
+            using var peer = CreatePeer(target, store, isWriter: false);
+            peer.StartAndJoin(Options("Engine"));
             await WaitUntilAsync(() => peer.IsJoined);
 
             store.SetFail(true);
@@ -126,10 +126,10 @@ namespace CMiX.Core.Tests.Networking
         }
 
         // A snapshot apply on a real project clears the compositions through the manager, which
-        // sends one remove message per composition. B is joined and writes, so an unblocked apply
+        // sends one remove message per composition. B writes, so an unblocked apply
         // would put those messages into the stream and delete the compositions of every peer.
         [Fact]
-        public async Task Recovery_OnRealProject_AppliesSnapshotWithoutWritingToTheStream()
+        public async Task Pull_OnRealProjectAfterAGap_AppliesSnapshotWithoutWritingToTheStream()
         {
             var provider = TestServiceProviderFactory.Create();
             var project = provider.GetRequiredService<Project>();
@@ -156,7 +156,10 @@ namespace CMiX.Core.Tests.Networking
             var tail = await WriteTrimmedGapAsync(inner, model);
             storeB.SetFail(false);
 
-            await WaitUntilAsync(() => b.LastAppliedId == tail, 15000, () => $"status={b.Status} last={b.LastAppliedId}");
+            await WaitUntilAsync(() => b.Phase == SyncPhase.NotInSync, 15000, () => $"status={b.Status} last={b.LastAppliedId}");
+            await b.JoinAsync();
+
+            Assert.Equal(tail, b.LastAppliedId);
             var composition = Assert.Single(project.CompositionManager.ManagerData.Items);
             Assert.Equal(((IItemModel)model.CompositionManager.ManagerData.Items[0]).ID, composition.ID);
 
@@ -197,8 +200,8 @@ namespace CMiX.Core.Tests.Networking
             var inner = new InMemorySyncStore();
             var store = new WrappingSyncStore(inner);
             var target = new RecordingSyncTarget();
-            using var peer = CreatePeer(target, store);
-            peer.StartAndJoin(Options("A"));
+            using var peer = CreatePeer(target, store, isWriter: false);
+            peer.StartAndJoin(Options("Engine"));
             await WaitUntilAsync(() => peer.IsJoined);
 
             store.SetFail(true);
