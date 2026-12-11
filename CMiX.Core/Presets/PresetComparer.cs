@@ -13,13 +13,18 @@ using CMiX.Core.Texturing.Filters;
 
 namespace CMiX.Core.Presets
 {
-    // Two models with the same pins and Blend give the same fingerprint, whatever their IDs, name, modulators and selection.
-    // The selector of the Studio compares it to show the modified dot.
-    public static class PresetFingerprint
+    // Two models with the same pins and Blend are the same, whatever their IDs, name, modulators and selection.
+    // The selector of the Studio compares a filter to its preset to show the modified dot.
+    public static class PresetComparer
     {
         private static readonly Regex Guids = new(ControlCloner.GuidPattern, RegexOptions.Compiled);
 
-        public static string Of(IControlModel model)
+        public static bool AreSame(IControlModel first, IControlModel second)
+        {
+            return TextOf(first) == TextOf(second);
+        }
+
+        private static string TextOf(IControlModel model)
         {
             var node = JsonSerializer.SerializeToNode(model, typeof(IControlModel), ProjectSerializer.Options)!;
             if (node is JsonObject root)

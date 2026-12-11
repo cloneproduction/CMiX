@@ -254,23 +254,23 @@ namespace CMiX.Core.Tests.Presets
 
             Assert.Same(lfo, Assert.Single(scene.Mosaic.ModulatorManager.ManagerData.Items));
             Assert.Null(scene.Mosaic.Roundness.ModulatorID);
-            Assert.Equal(PresetFingerprint.Of(preset.Model), PresetFingerprint.Of(scene.Mosaic.ToModel()));
+            Assert.True(PresetComparer.AreSame(preset.Model, scene.Mosaic.ToModel()));
         }
 
         [Fact]
-        public void Of_AFilterWithANewModulatorThenAnAssignmentThenAValueChange_DiffersOnlyAfterTheValueChange()
+        public void AreSame_AFilterWithANewModulatorThenAnAssignmentThenAValueChange_DiffersOnlyAfterTheValueChange()
         {
             var scene = MosaicInAList();
-            var before = PresetFingerprint.Of(scene.Mosaic.ToModel());
+            var before = scene.Mosaic.ToModel();
 
             var lfo = scene.AddLFO();
-            Assert.Equal(before, PresetFingerprint.Of(scene.Mosaic.ToModel()));
+            Assert.True(PresetComparer.AreSame(before, scene.Mosaic.ToModel()));
 
             Assign(scene.Mosaic.Roundness, lfo);
-            Assert.Equal(before, PresetFingerprint.Of(scene.Mosaic.ToModel()));
+            Assert.True(PresetComparer.AreSame(before, scene.Mosaic.ToModel()));
 
             scene.Mosaic.Roundness.Value = 0.3f;
-            Assert.NotEqual(before, PresetFingerprint.Of(scene.Mosaic.ToModel()));
+            Assert.False(PresetComparer.AreSame(before, scene.Mosaic.ToModel()));
         }
 
         [Fact]
@@ -394,24 +394,24 @@ namespace CMiX.Core.Tests.Presets
         }
 
         [Fact]
-        public void Of_OfAModelAndItsClone_IsTheSame()
+        public void AreSame_OfAModelAndItsClone_IsTheSame()
         {
             var model = Dots.Model;
 
-            Assert.Equal(PresetFingerprint.Of(model), PresetFingerprint.Of(ControlCloner.CloneWithNewGuids(model)));
+            Assert.True(PresetComparer.AreSame(model, ControlCloner.CloneWithNewGuids(model)));
         }
 
         [Fact]
-        public void Of_AfterAPinChange_Differs()
+        public void AreSame_AfterAPinChange_Differs()
         {
             var model = (MosaicModel)Dots.Model;
             var changed = model with { Roundness = ModulatableValueModel<float>.Of(0.5f) };
 
-            Assert.NotEqual(PresetFingerprint.Of(model), PresetFingerprint.Of(changed));
+            Assert.False(PresetComparer.AreSame(model, changed));
         }
 
         [Fact]
-        public void Of_OfAnAppliedFilter_EqualsTheFingerprintOfItsPreset()
+        public void AreSame_OfAnAppliedFilter_EqualsItsPreset()
         {
             var provider = TestServiceProviderFactory.Create();
             var manager = FilterListWithAMosaic(provider);
@@ -419,20 +419,20 @@ namespace CMiX.Core.Tests.Presets
 
             manager.ApplyPreset((Mosaic)control, Dots);
 
-            Assert.Equal(PresetFingerprint.Of(Dots.Model), PresetFingerprint.Of(control.ToModel()));
+            Assert.True(PresetComparer.AreSame(Dots.Model, control.ToModel()));
         }
 
         [Fact]
-        public void Of_ARenamedFilter_GivesTheSameFingerprint()
+        public void AreSame_ARenamedFilter_IsTheSame()
         {
             var model = (MosaicModel)Dots.Model;
             var renamed = model with { Name = new GenericValueModel<string>("My Mosaic") };
 
-            Assert.Equal(PresetFingerprint.Of(model), PresetFingerprint.Of(renamed));
+            Assert.True(PresetComparer.AreSame(model, renamed));
         }
 
         [Fact]
-        public void Of_ASetAlphaWithATextureAndWithAnEmptySelector_GivesTheSameFingerprint()
+        public void AreSame_ASetAlphaWithATextureAndWithAnEmptySelector_IsTheSame()
         {
             var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
             var filter = (SetAlpha)factory.Create(typeof(SetAlpha));
@@ -441,7 +441,7 @@ namespace CMiX.Core.Tests.Presets
             filter.TextureSelector.AddExistingItem(factory.Create(typeof(Gradient)));
 
             Assert.Single(((SetAlphaModel)filter.ToModel()).TextureSelector.ManagerData.Items);
-            Assert.Equal(PresetFingerprint.Of(empty), PresetFingerprint.Of(filter.ToModel()));
+            Assert.True(PresetComparer.AreSame(empty, filter.ToModel()));
         }
     }
 }

@@ -44,7 +44,7 @@ namespace CMiX.Core.Tests.Factories
 
             var control = factory.Create(controlType);
 
-            Assert.Equal(PresetFingerprint.Of(presets.For(modelType)[0].Model), PresetFingerprint.Of(control.ToModel()));
+            Assert.True(PresetComparer.AreSame(presets.For(modelType)[0].Model, control.ToModel()));
         }
 
         [Theory]

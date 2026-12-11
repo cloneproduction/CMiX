@@ -242,7 +242,7 @@ The rules of an apply:
 - `PrefabManager.ApplyPreset` puts the apply into one `TransactionManager.Begin()`, so
   one undo gives the filter back and one message goes out.
 - A reset applies the first factory preset of the filter.
-- `PresetFingerprint` leaves out the textures and the modulators, so they do not mark
+- `PresetComparer` leaves out the textures and the modulators, so they do not mark
   a preset as changed.
 
 `ApplyPresetTests` and `TextureFilterApplyTests` keep these rules.

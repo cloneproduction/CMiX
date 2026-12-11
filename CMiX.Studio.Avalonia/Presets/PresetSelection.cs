@@ -27,10 +27,6 @@ namespace CMiX.Studio.Avalonia.Presets
         private readonly PresetFiles presetFiles;
         private readonly Type modelType;
 
-        // The preset that gave presetFingerprint. A new current preset gets a new fingerprint.
-        private Preset? fingerprintPreset;
-        private string? presetFingerprint;
-
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(DisplayName))]
         private bool isModified;
@@ -236,13 +232,7 @@ namespace CMiX.Studio.Avalonia.Presets
             if (preset == null)
                 return false;
 
-            if (!ReferenceEquals(preset, fingerprintPreset))
-            {
-                fingerprintPreset = preset;
-                presetFingerprint = PresetFingerprint.Of(preset.Model);
-            }
-
-            return PresetFingerprint.Of(filter.ToModel()) != presetFingerprint;
+            return !PresetComparer.AreSame(preset.Model, filter.ToModel());
         }
 
         // The factory preset with the name, else the user preset with the name, else null.

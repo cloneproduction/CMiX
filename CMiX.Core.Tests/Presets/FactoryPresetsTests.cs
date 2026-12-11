@@ -23,7 +23,7 @@ namespace CMiX.Core.Tests.Presets
 
             Assert.Equal("Echo", preset.Name);
             Assert.Equal("Echo", ((EchoModel)preset.Model).PresetName);
-            Assert.Equal(PresetFingerprint.Of(new EchoModel()), PresetFingerprint.Of(preset.Model));
+            Assert.True(PresetComparer.AreSame(new EchoModel(), preset.Model));
         }
 
         [Fact]
@@ -89,7 +89,7 @@ namespace CMiX.Core.Tests.Presets
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
             var defaultModel = (IControlModel)Activator.CreateInstance(modelType)!;
 
-            Assert.Equal(PresetFingerprint.Of(defaultModel), PresetFingerprint.Of(presets.For(modelType)[0].Model));
+            Assert.True(PresetComparer.AreSame(defaultModel, presets.For(modelType)[0].Model));
         }
 
         [Fact]
@@ -190,7 +190,7 @@ namespace CMiX.Core.Tests.Presets
             var again = JsonSerializer.Serialize(read, typeof(IControlModel), ProjectSerializer.Options);
 
             Assert.Equal(json, again);
-            Assert.Equal(PresetFingerprint.Of(preset.Model), PresetFingerprint.Of(read));
+            Assert.True(PresetComparer.AreSame(preset.Model, read));
         }
 
         [Theory]
