@@ -154,8 +154,7 @@ namespace CMiX.Core.Networking.Workers
             }
         }
 
-        // Recovery: a reader applies the snapshot again only when the stream was trimmed past the own position.
-        // A writer keeps its project and leaves. A snapshot of another protocol also cancels this reading: the loop ends when the recovery returns.
+        // After a gap, a reader applies the snapshot again and a writer keeps its project and leaves.
         private async Task RepairGapAsync(Reading reading)
         {
             var run = _run;

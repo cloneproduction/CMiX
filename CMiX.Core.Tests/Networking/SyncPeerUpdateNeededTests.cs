@@ -135,7 +135,7 @@ namespace CMiX.Core.Tests.Networking
             Assert.Equal(ProjectStateHash.Compute(target.Model), ProjectStateHash.Compute(ModelOf(snapshot)));
         }
 
-        // The tail of the replacement is behind the position, so the store check pulls.
+        // The replacement holds a snapshot of a newer protocol, so the Studio shows Update needed.
         [Fact]
         public async Task StoreCheck_OfAJoinedStudioOnAReplacementWithANewerSnapshot_AppendsNothing()
         {

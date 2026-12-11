@@ -1328,7 +1328,7 @@ show its own prefix if several shows share one server.
 |---|---|---|
 | `{prefix}:updates` | stream | one entry per message, field `env` with the MessagePack bytes of a `MessageEnvelope` |
 | `{prefix}:snapshot` | hash | `model` (the MessagePack bytes of the `ProjectModel`), `streamId` (the stream position the model is valid for), `writtenBy` (the peer ID), `writtenAt` (the UTC time), `protocol` (`SyncProtocol.Version` of the writer, 1 when missing). A write replaces the whole hash |
-| `{prefix}:tail` | string | the ID of the newest entry, set by the writer after each append |
+| `{prefix}:tail` | string | the ID of the newest entry, written in one step with the entry |
 | `{prefix}:peers:{peerId}` | hash with a 6 s TTL | `name`, `role`, `host`, `lastAppliedId`, `protocol` |
 | `{prefix}:wake` | pub/sub channel | an empty message after each append, to wake the readers |
 
@@ -1339,7 +1339,10 @@ writer drops it. A writer wraps the message in an envelope with its peer ID and
 a new message ID, serializes the envelope, and puts the bytes in one queue. One
 task appends the entries in queue order, so a slider drag keeps its order. A
 failed append waits 500 ms and tries the same entry again. The queue appends
-only while the peer is joined.
+only while the peer is joined and connected, and not during a push. The edits of a push
+wait and go out after the project. Each edit carries the position of the Studio. Redis
+refuses an edit, a snapshot or a trim when its tail is below that position. A Lua script
+(`RedisScripts`) checks it and writes in one step. The entry of a push is never refused.
 
 **Receive.** One follower task reads the entries after the last applied
 position. It waits for the wake signal, or for 250 ms, whichever comes first.
@@ -1357,7 +1360,9 @@ succeeds.
 **Push.** Only the Studio pushes. It drops the queue, captures the loaded
 project, appends it as one snapshot entry, writes the snapshot key with the ID
 of that entry, and trims the stream to that ID. The running peers get the
-entry. A late peer gets the snapshot.
+entry. A late peer gets the snapshot. A push that fails while the Studio is connected
+shows "Not in sync". A push that fails in an outage is sent again at the reconnect.
+A project that the user opens during a push is pushed after it.
 
 **Pull.** Only the Studio pulls, and only while it is not joined. A pull is a
 join: the Redis state replaces the loaded project.
@@ -1375,8 +1380,11 @@ position, and the oldest entry in the stream is newer than its own position.
 The entries in between are trimmed, and only the snapshot has the state. An
 empty stream has no gap. A tail below the own position is older data, for example
 after Redis restarts on an old file. Every peer checks both on each store check.
-An engine joins again from the store. The Studio keeps its project, leaves the joined
-state and shows "Not in sync", until the user pushes or pulls. A push that waits
+On older data the Studio and the engines keep their project and leave the joined state.
+An engine joins again when the tail is above its position again, after a push.
+After a pull, the joined Studio sees that an engine is ahead of the tail and pushes the
+project once. After a gap an engine joins again by itself from the store. The Studio keeps
+its project, leaves the joined state and shows "Not in sync", until the user pushes or pulls. A push that waits
 for its retry goes first. Data of another version shows "Update needed" or "Older data in Redis".
 
 **Stale pause.** A follower that made no read for 30 s checks the gap before it
@@ -1386,7 +1394,8 @@ applies anything. This catches a process that was suspended.
 backoff from 1 s to 10 s and checks the gap before it reads again. It never replaces
 the project of the Studio. A joined Studio runs the store check before it shows "Connected" and sends
 the edits of the outage, so no edit hides older data. A reconnect
-wakes the follower, so it does not sleep out the backoff. A compaction that
+wakes the follower, so it does not sleep out the backoff. An engine that shows a project
+runs the store check first, then it reads on, joins or waits. A compaction that
 failed during the outage runs again when the store is back. A push of a joined
 Studio that failed stays pending, and the Studio pushes again with the state
 at the reconnect. A Stop and a Start forget it. The Studio also
@@ -1397,9 +1406,12 @@ after a Redis restart without the data.
 Studio reads the peer list and shows the lag of each peer, the difference
 between the tail and the position of that peer. Engines do not read the list.
 
+**Follower.** After a join or a push that failed, a joined peer reads again. It
+checks the gap first.
+
 **Start check.** The Studio runs a check after it connects. On an empty store it
 pushes without a click, because there is no show to lose. When the stored state
-equals the loaded project, the Studio is in sync. In every other case the state
+equals the loaded project, the Studio is in sync and empties the queue. In every other case the state
 shows "Not in sync", sending is blocked, and the user clicks Push or Pull.
 
 **Protocol.** `SyncProtocol.Version` is the version of the data in the store. A peer

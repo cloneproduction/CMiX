@@ -222,8 +222,7 @@ namespace CMiX.Core.Networking.Status
             NotifyStoreOlder();
         }
 
-        // Clears ErrorMessage only when it still shows the store error. Runs on the dispatcher thread.
-        // Runs on the dispatcher thread.
+        // Shows the peer as connected and clears the store error. Runs on the dispatcher thread.
         public void ShowConnected()
         {
             WasConnected = true;
@@ -264,7 +263,7 @@ namespace CMiX.Core.Networking.Status
             NotifyPhase();
         }
 
-        // The queue appends only while joined, so old edits never land on a store the user has not chosen.
+        // The queue appends only while joined and connected, and not during a push.
         partial void OnIsJoinedChanged(bool value) => UpdateSending();
 
         partial void OnIsConnectedChanged(bool value) => UpdateSending();

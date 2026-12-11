@@ -30,7 +30,7 @@ namespace CMiX.Core.Networking.Workers
                 _channel.Writer.TryWrite(new Item(_nextSequence++, envelope));
         }
 
-        // The loop appends only while the queue is open. The peer opens it when it is joined.
+        // The loop appends only while the queue is open. The peer opens it when it is joined and connected, and not during a push.
         public void Open()
         {
             lock (_gate)

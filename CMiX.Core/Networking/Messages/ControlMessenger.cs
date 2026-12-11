@@ -14,7 +14,7 @@ namespace CMiX.Core.Networking.Messages
 
         public ControlMessenger(ChangeOrigins origins) => _origins = origins;
 
-        // True until the peer is joined. Only SyncPeer sets it.
+        // True while the peer is not joined and no push runs. Only SyncState sets it.
         public bool IsPeerGateClosed { get; set; }
 
         // True while the peer gate is closed or the origin of the change sends no message. A blocked messenger drops every message.
