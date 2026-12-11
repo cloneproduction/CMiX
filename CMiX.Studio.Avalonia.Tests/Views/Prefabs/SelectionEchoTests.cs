@@ -11,6 +11,7 @@ using CMiX.Core.Networking.Messages;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Tempo;
 using CMiX.Core.Undo;
+using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Prefabs;
 using Microsoft.Extensions.DependencyInjection;
@@ -49,7 +50,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs
             public PrefabManager Manager { get; private init; } = null!;
             public ListBox List { get; private init; } = null!;
             public Type ItemType { get; private init; } = null!;
-            public MessageRecorder Recorder { get; } = new();
+            public RecordingMessageSender Recorder { get; } = new();
 
             public int UndoSteps => UndoCounts.StepsOf(Undo);
             public int RedoSteps => UndoCounts.RedoStepsOf(Undo);

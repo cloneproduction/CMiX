@@ -7,6 +7,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Undo;
+using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Nodes;
@@ -442,7 +443,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             ((IPrefab)scene.B.LayerManager.ManagerData.Items[0]).Solo.Value = true;
             var messenger = scene.Provider.GetRequiredService<ControlMessenger>();
             messenger.IsPeerGateClosed = false;
-            var recorder = new MessageRecorder();
+            var recorder = new RecordingMessageSender();
             messenger.Register(recorder);
 
             scene.Tree.ClearSoloCommand.Execute(null);

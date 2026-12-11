@@ -128,7 +128,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
         {
             Show([1]);
             var before = Shown.Layer.ModelEntityManager.ManagerData.Items.Count;
-            var recorder = new MessageRecorder();
+            var recorder = new RecordingMessageSender();
             Shown.Provider.GetRequiredService<ControlMessenger>().Register(recorder);
 
             Shown.Tree.DropPaths(Shown.LayerNode, [temp.File("one.png"), temp.File("two.png"), temp.File("three.png")]);

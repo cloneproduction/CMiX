@@ -6,6 +6,7 @@ using CMiX.Core.Entities;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering.Lights;
+using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Layout;
@@ -193,7 +194,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             var scene = CreateScene();
             var modifiers = ModifiersOfALightOfB(scene);
             var nodes = new[] { Modifier(scene, 0, 0), Modifier(scene, 0, 1) };
-            var recorder = new MessageRecorder();
+            var recorder = new RecordingMessageSender();
             scene.Provider.GetRequiredService<ControlMessenger>().Register(recorder);
 
             await scene.Tree.DropBlockAsync(nodes, nodes[0], modifiers, DropPosition.Inside);
@@ -206,7 +207,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         {
             var scene = CreateScene();
             var nodes = new[] { Modifier(scene, 0, 0), Modifier(scene, 0, 1) };
-            var recorder = new MessageRecorder();
+            var recorder = new RecordingMessageSender();
             scene.Provider.GetRequiredService<ControlMessenger>().Register(recorder);
 
             await scene.Tree.DropBlockAsync(nodes, nodes[0], Modifier(scene, 1, 0), DropPosition.Before);

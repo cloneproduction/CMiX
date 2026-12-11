@@ -287,7 +287,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             var messenger = screen.Provider.GetRequiredService<ControlMessenger>();
             var main = screen.Provider.GetRequiredService<Main>();
             messenger.IsPeerGateClosed = false;
-            var recorder = new MessageRecorder();
+            var recorder = new RecordingMessageSender();
             messenger.Register(recorder);
 
             main.UndoCommand.Execute(null);

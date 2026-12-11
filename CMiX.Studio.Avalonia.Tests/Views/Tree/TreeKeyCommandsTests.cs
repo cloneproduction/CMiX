@@ -11,6 +11,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Undo;
+using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Nodes;
@@ -120,7 +121,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
             var screen = ShowHide();
             var messenger = screen.Provider.GetRequiredService<ControlMessenger>();
             messenger.IsPeerGateClosed = false;
-            var recorder = new MessageRecorder();
+            var recorder = new RecordingMessageSender();
             messenger.Register(recorder);
             var clicked = screen.LayerNode(1);
             var pressed = screen.LayerNode(2);

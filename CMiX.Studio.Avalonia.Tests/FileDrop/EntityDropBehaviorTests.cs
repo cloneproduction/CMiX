@@ -236,7 +236,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             var provider = TestServiceProviderFactory.Create();
             var entities = provider.GetRequiredService<PrefabManager>();
             var dropper = new Dropper { PrefabManager = entities, PathDropRules = provider.GetRequiredService<PathDropRules>() };
-            var recorder = new MessageRecorder();
+            var recorder = new RecordingMessageSender();
             provider.GetRequiredService<ControlMessenger>().Register(recorder);
 
             dropper.Drop(new[] { temp.File("one.png"), temp.File("model.obj"), temp.File("notes.txt") });

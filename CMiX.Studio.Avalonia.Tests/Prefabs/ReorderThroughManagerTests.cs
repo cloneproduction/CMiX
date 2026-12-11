@@ -3,6 +3,7 @@ using CMiX.Core.Networking.Messages;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Core.Undo;
+using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Prefabs;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -18,7 +19,7 @@ namespace CMiX.Studio.Avalonia.Tests.Prefabs
             public PrefabManager Manager { get; init; } = null!;
             public ManagerReorder Reorder { get; init; } = null!;
             public UndoManager Undo { get; init; } = null!;
-            public MessageRecorder Recorder { get; init; } = null!;
+            public RecordingMessageSender Recorder { get; init; } = null!;
             public List<IControl> Items { get; init; } = null!;
 
             public List<MessageMoveItem> Moves => Recorder.Sent.OfType<MessageMoveItem>().ToList();
@@ -32,7 +33,7 @@ namespace CMiX.Studio.Avalonia.Tests.Prefabs
             for (var i = 0; i < 4; i++)
                 manager.AddItem(typeof(TouchBlob));
 
-            var recorder = new MessageRecorder();
+            var recorder = new RecordingMessageSender();
             provider.GetRequiredService<ControlMessenger>().Register(recorder);
             var undo = provider.GetRequiredService<UndoManager>();
             undo.Clear();
