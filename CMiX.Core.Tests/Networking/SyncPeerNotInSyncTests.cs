@@ -29,6 +29,7 @@ namespace CMiX.Core.Tests.Networking
         private readonly WrappingSyncStore _store;
         private readonly Project _project;
         private readonly UndoManager _undo;
+        private readonly ISyncTarget _target;
         private readonly SyncPeer _studio;
         private Project _wall;
         private SyncPeer _engine;
@@ -40,7 +41,8 @@ namespace CMiX.Core.Tests.Networking
             _undo = provider.GetRequiredService<UndoManager>();
             var messenger = provider.GetRequiredService<ControlMessenger>();
             _store = new WrappingSyncStore(_inner);
-            _studio = CreatePeer(provider.GetRequiredService<ISyncTarget>(), _store, messenger);
+            _target = provider.GetRequiredService<ISyncTarget>();
+            _studio = CreatePeer(_target, _store, messenger);
             messenger.Register(_studio);
         }
 
@@ -152,6 +154,51 @@ namespace CMiX.Core.Tests.Networking
             Assert.True(_studio.IsJoined);
             Assert.Equal(ProjectStateHash.Compute(_olderModel), ProjectStateHash.Compute(_project));
             await WaitUntilAsync(() => _studio.IsInSync && _studio.Phase == SyncPhase.Connected, detail: () => $"status={_studio.Status}");
+        }
+
+        [Fact]
+        public async Task Pull_AfterAPushWithALostAnswer_LoadsThePushedProject()
+        {
+            await StartWithAnEngineAsync();
+            // The load sends no message, so only the push carries this project.
+            _target.ApplySnapshot(_olderModel);
+            var hash = ProjectStateHash.Compute(_project);
+            _store.AfterAppend = () => throw new TimeoutException("The answer is lost.");
+            await _studio.PushAsync();
+            _store.AfterAppend = null;
+            Assert.Equal(SyncPhase.NotInSync, _studio.Phase);
+            await WaitUntilAsync(() => ProjectStateHash.Compute(_wall) == hash, detail: () => $"engine={_engine.Status}");
+            var entries = _inner.Entries.Count;
+
+            await _studio.JoinAsync();
+            await SettleAsync();
+
+            Assert.True(_studio.IsJoined);
+            Assert.Equal(hash, ProjectStateHash.Compute(_project));
+            Assert.Equal(hash, ProjectStateHash.Compute(_wall));
+            Assert.Equal(entries, _inner.Entries.Count);
+        }
+
+        [Fact]
+        public async Task Pull_OfAnOlderSaveWithALaterOwnEdit_HoldsTheEdit()
+        {
+            await StartWithCompositionsAsync();
+            var first = _project.CompositionManager.ManagerData.Items[0].ID;
+            // The save ends after the first edit.
+            await _older.ConnectAsync(default);
+            var pushed = await _older.AppendAsync(_inner.Entries[0].Envelope);
+            await _older.WriteSnapshotAsync((await _inner.ReadSnapshotAsync()) with { StreamId = pushed });
+            var edit = await _older.AppendAsync(_inner.Entries[1].Envelope);
+            _store.Replace(_older);
+            await WaitForNotInSyncAsync();
+
+            await _studio.JoinAsync();
+            await SettleAsync();
+
+            Assert.True(_studio.IsJoined);
+            Assert.Equal(first, Assert.Single(_project.CompositionManager.ManagerData.Items).ID);
+            Assert.Equal(edit, _studio.LastAppliedId);
+            Assert.Equal(2, _older.Entries.Count);
         }
 
         [Fact]

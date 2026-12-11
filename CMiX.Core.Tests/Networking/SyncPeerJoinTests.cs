@@ -197,6 +197,27 @@ namespace CMiX.Core.Tests.Networking
         }
 
         [Fact]
+        public async Task Join_WithAnOwnEntryWrittenTwice_AppliesItOnce()
+        {
+            var store = new InMemorySyncStore();
+            await WriteEntryAndSnapshotAsync(store, ModelWithOneComposition());
+            var target = new RecordingSyncTarget();
+            using var peer = CreatePeer(target, store);
+            var own = Envelope(peer.PeerID.ToString(), new MessageOnClick(Guid.NewGuid()));
+            await store.AppendAsync(own);
+            var last = await store.AppendAsync(own);
+            var entries = store.Entries.Count;
+
+            peer.StartAndJoin(Options("Studio"));
+            await WaitUntilAsync(() => peer.IsJoined);
+            await SettleAsync();
+
+            Assert.Single(target.Applied);
+            Assert.Equal(last, peer.LastAppliedId);
+            Assert.Equal(entries, store.Entries.Count);
+        }
+
+        [Fact]
         public async Task SnapshotApply_OnRealProject_GivesTheSameHashAsTheModel()
         {
             var store = new InMemorySyncStore();

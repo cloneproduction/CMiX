@@ -3,7 +3,7 @@
 
 namespace CMiX.Core.Networking
 {
-    // The message IDs of the last applied foreign entries, to find an entry that arrives twice.
+    // The message IDs of the last applied entries, to find an entry that arrives twice.
     internal sealed class AppliedMemory
     {
         private const int Limit = 1000;

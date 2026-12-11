@@ -1346,7 +1346,7 @@ refuses an edit, a snapshot or a trim when its tail is below that position. A Lu
 
 **Receive.** One follower task reads the entries after the last applied
 position. It waits for the wake signal, or for 250 ms, whichever comes first.
-The peer skips an entry that it sent itself, but it still moves its position
+The follower skips an entry that the peer sent itself, but it still moves its position
 forward. The peer also skips an entry with a message ID that it applied before.
 It remembers the last 1000 message IDs for this. The follower applies one read
 batch, up to 256 entries, in one action on the dispatcher. On the Studio that
@@ -1354,6 +1354,7 @@ is the UI thread. On the vvvv engine it is the mainloop.
 
 **Join.** The peer reads the snapshot and applies the model. It then replays
 the stream from the snapshot position to the tail, in batches of 256 entries.
+The replay also applies the entries that the peer sent itself, because the snapshot can be older.
 Then it starts the follower. An engine joins by itself and tries again until it
 succeeds.
 

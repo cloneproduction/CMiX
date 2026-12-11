@@ -64,7 +64,10 @@ namespace CMiX.Core.Tests.Support
         // Lets a test hold an append open, to check what happens while an own entry is pending.
         public Func<Task> BeforeAppend { get; set; }
 
-        // Lets a test hold a tail read open, to check what happens during a store check.
+        // Lets a test lose the answer of an append that reached the store.
+        public Func<Task> AfterAppend { get; set; }
+
+        // Lets a test hold a tail read open,to check what happens during a store check.
         public Func<Task> BeforeReadTail { get; set; }
 
         // Lets a test hold a blocking read open, to check what happens after a long pause.
@@ -137,7 +140,12 @@ namespace CMiX.Core.Tests.Support
             if (gate != null)
                 await gate();
 
-            return await _inner.AppendAsync(envelope);
+            var id = await _inner.AppendAsync(envelope);
+            var after = AfterAppend;
+            if (after != null)
+                await after();
+
+            return id;
         }
         public async Task<StreamPosition> AppendAfterAsync(byte[] envelope, StreamPosition position)
         {

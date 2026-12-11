@@ -45,20 +45,28 @@ namespace CMiX.Core.Networking
                 var entries = await run.Step(run.Store.ReadRangeAsync(position, run.Timings.ReadBatch)).ConfigureAwait(false);
                 if (entries.Count == 0) return;
 
-                await run.Step(ApplyEntriesAsync(run, entries)).ConfigureAwait(false);
+                await run.Step(ApplyAllEntriesAsync(run, entries)).ConfigureAwait(false);
 
                 position = entries[entries.Count - 1].Id;
             }
         }
 
+        // The project of a follower holds the edits of its own peer already.
+        public Task ApplyEntriesAsync(SyncRun run, IReadOnlyList<StreamEntry> entries)
+            => ApplyBatchAsync(run, entries, envelope => IsUnknown(envelope) || IsOwn(envelope));
+
+        // A snapshot that replaced the project can be older than the edits of the own peer.
+        public Task ApplyAllEntriesAsync(SyncRun run, IReadOnlyList<StreamEntry> entries)
+            => ApplyBatchAsync(run, entries, IsUnknown);
+
         // One action per batch. The run check inside it covers the whole batch.
-        public async Task ApplyEntriesAsync(SyncRun run, IReadOnlyList<StreamEntry> entries)
+        private async Task ApplyBatchAsync(SyncRun run, IReadOnlyList<StreamEntry> entries, Func<MessageEnvelope, bool> isIgnored)
         {
             if (entries.Count == 0) return;
 
             var batch = new List<DecodedEntry>(entries.Count);
             foreach (var entry in entries)
-                batch.Add(Decode(entry));
+                batch.Add(Decode(entry, isIgnored));
 
             await run.DispatchAsync(() =>
             {
@@ -67,7 +75,7 @@ namespace CMiX.Core.Networking
             }).ConfigureAwait(false);
         }
 
-        private DecodedEntry Decode(StreamEntry entry)
+        private static DecodedEntry Decode(StreamEntry entry, Func<MessageEnvelope, bool> isIgnored)
         {
             MessageEnvelope envelope = null;
             try
@@ -79,17 +87,14 @@ namespace CMiX.Core.Networking
                 Debug.WriteLine(ex);
             }
 
-            return new DecodedEntry(entry, envelope, IsIgnored(envelope));
+            return new DecodedEntry(entry, envelope, isIgnored(envelope));
         }
 
-        // A peer never applies its own message or the message of another protocol.
-        private bool IsIgnored(MessageEnvelope envelope)
-        {
-            if (envelope?.Payload == null) return true;
-            if (envelope.Protocol != SyncProtocol.Version) return true;
+        // No message, or the message of another protocol.
+        private static bool IsUnknown(MessageEnvelope envelope)
+            => envelope?.Payload == null || envelope.Protocol != SyncProtocol.Version;
 
-            return envelope.SenderID == _peerId;
-        }
+        private bool IsOwn(MessageEnvelope envelope) => envelope.SenderID == _peerId;
 
         // Runs on the dispatcher thread.
         private void ApplyDecoded(DecodedEntry decoded)
