@@ -103,8 +103,7 @@ and they win over the first rule of Answers.
   (`ViewFolderTests`). The enums in `CMiX.Core/Shaders` keep the namespace `CMiX.Shaders`:
   the VL patches and the `EnumType` of the shader files name it. The views of CMiX.Studio.Avalonia keep the one namespace
   CMiX.Studio.Avalonia.Views for the view locator (see docs/DEVELOPMENT.md).
-  A support control that is not the view of a model is in a child namespace that
-  `ViewModelToViewTemplate.ExcludedNamespaces` names: `Areas`, `Controls`, `Dialogs`, `Lists`, `Menus`, `Modulation`, `Panels`, `Settings`, `Windows`.
+  Every other control has the namespace of its folder (`FolderTests`).
   CMiX.Core has nullable disabled; the Avalonia
   projects have it enabled.
 - The UI never waits for Redis. Every store call runs on a background task.
@@ -212,9 +211,11 @@ A control never sets the space around itself. Its parent sets it.
 
   A word that fits any class is not a name: Services, Helpers, Utils, Common, Managers.
   Folders that exist keep their names.
-- In CMiX.Studio.Avalonia, `Notices` tells the user something. `Settings` reads and writes the files of the user. `Session` holds the running
-  project. `ViewModels` holds the classes that a view binds. `Views` holds the controls and
-  the code that reads the visual tree. `DependencyInjection` holds `AddCMiXStudio`.
+- In CMiX.Studio.Avalonia, `Notices` tells the user something. `Settings` reads and writes the files of the user. `Persistence` holds the running
+  project. `Views` holds the controls and the code that reads the visual tree. `DependencyInjection` holds `AddCMiXStudio`.
+- One subject has one word in all the projects: CMiX.Core gives it, else CMiX.UI, else the Studio. The code of a
+  subject is in `<Subject>`, its controls are in `Views/<Subject>` (`FolderWordsTests`).
+- A test is in the folder of the type that it tests. A test of a rule of the whole project is in the root.
 - A new type goes into the folder that fits it. When no folder fits, make one with a name
   from that order.
 - The same holds for CMiX.Core and CMiX.UI. In CMiX.UI, an attached property, a behavior and a converter go into the
