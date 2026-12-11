@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Collections.Concurrent;
 using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
@@ -70,6 +71,44 @@ namespace CMiX.Core.Tests.Networking
 
             AssertProjectIsKept(hash);
             Assert.Single(_inner.Entries);
+        }
+
+        [Fact]
+        public async Task Reconnect_OnAStoreWithOlderDataAfterAnEditInTheOutage_SendsNothingAndIsNotInSync()
+        {
+            await StartWithCompositionsAsync();
+            _store.SetFail(true);
+            await WaitUntilAsync(() => !_studio.IsConnected);
+            _project.CompositionManager.AddItem(typeof(Composition));
+            await ReplaceWithOlderDataAsync();
+            var phases = new ConcurrentQueue<SyncPhase>();
+            _studio.PropertyChanged += (_, _) => phases.Enqueue(_studio.Phase);
+
+            _store.SetFail(false);
+            await WaitForNotInSyncAsync();
+            await SettleAsync();
+
+            Assert.DoesNotContain(SyncPhase.Connected, phases);
+            Assert.Single(_older.Entries);
+            Assert.False(_studio.IsJoined);
+            Assert.Equal(CompositionCount + 1, _project.CompositionManager.ManagerData.Items.Count);
+        }
+
+        [Fact]
+        public async Task Reconnect_OnTheSameStoreAfterAnEditInTheOutage_SendsTheEdit()
+        {
+            await StartWithCompositionsAsync();
+            var sent = _studio.LastSentId;
+            _store.SetFail(true);
+            await WaitUntilAsync(() => !_studio.IsConnected);
+            _project.CompositionManager.AddItem(typeof(Composition));
+            Assert.Equal(1, _studio.PendingMessages);
+
+            _store.SetFail(false);
+            await WaitUntilAsync(() => _studio.PendingMessages == 0 && _studio.IsInSync, detail: () => $"status={_studio.Status}");
+
+            Assert.True(_studio.LastSentId > sent);
+            Assert.Equal(SyncPhase.Connected, _studio.Phase);
         }
 
         [Fact]

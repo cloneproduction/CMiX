@@ -151,7 +151,9 @@ namespace CMiX.Core.Networking.Workers
             {
                 await run.Step(run.DispatchAsync(() =>
                 {
-                    _state.IsConnected = store.IsConnected;
+                    // The store check shows the connection of a writer.
+                    if (!_state.IsWriter || !store.IsConnected)
+                        _state.IsConnected = store.IsConnected;
                     _state.NotifyPhase();
                 })).ConfigureAwait(false);
 

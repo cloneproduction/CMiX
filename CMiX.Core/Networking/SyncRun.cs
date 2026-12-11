@@ -41,6 +41,9 @@ namespace CMiX.Core.Networking
         // Set before the run starts.
         public ConnectionWatcher Watcher { get; set; }
 
+        // Starts the next store check at once.
+        public WakeSignal StoreCheckWake { get; } = new();
+
         // Null while the compaction is off. It can come and go during the run.
         public SnapshotCompactor Compactor { get; set; }
 

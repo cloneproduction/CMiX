@@ -259,6 +259,8 @@ namespace CMiX.Core.Tests.Networking
 
                 server.Kill();
                 await WaitUntilAsync(() => !studio.IsConnected, 30000, () => $"studio={studio.Status}");
+                // An edit during the outage must not hide the older data.
+                Send(studio, 5, 1);
                 server.Start();
                 await WaitUntilAsync(() => studio.Phase == SyncPhase.NotInSync, 60000,
                     () => $"studio={studio.Status} snapshots={target.SnapshotsApplied} error={studio.ErrorMessage}");

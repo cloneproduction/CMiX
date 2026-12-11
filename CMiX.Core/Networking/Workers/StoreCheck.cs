@@ -61,7 +61,7 @@ namespace CMiX.Core.Networking.Workers
                     Debug.WriteLine(ex);
                 }
 
-                await Task.Delay(timings.StoreCheckInterval, ct).ConfigureAwait(false);
+                await _run.StoreCheckWake.WaitAsync(timings.StoreCheckInterval, ct).ConfigureAwait(false);
             }
         }
 
@@ -96,8 +96,10 @@ namespace CMiX.Core.Networking.Workers
                 // The tail of another store is the true one. Every other result only moves it up.
                 if (result.Tail > _state.TailId || behindTail) _state.TailId = result.Tail;
                 if (result.Peers != null) _state.ReplacePeers(result.Peers);
+                var isDifferent = _state.IsJoined && (behindTail || SyncRules.HasGap(result.SnapshotID, result.Oldest, _state.LastAppliedId));
                 // The recovery sees the same gap, so the check skips while it runs.
-                gap = _state.IsJoined && !_run.IsRecovering && (behindTail || SyncRules.HasGap(result.SnapshotID, result.Oldest, _state.LastAppliedId));
+                gap = isDifferent && !_run.IsRecovering;
+                if (!isDifferent) ShowConnection();
 
                 // The store lost the snapshot, for example after a restart. The writer makes a new one.
                 if (_state.IsJoined && result.SnapshotID == StreamPosition.Zero)
@@ -115,11 +117,29 @@ namespace CMiX.Core.Networking.Workers
             if (!gap) return;
 
             if (_state.IsWriter)
-                await _pushPull.LeaveJoinedAsync(_run).ConfigureAwait(false);
+                await LeaveJoinedAsync().ConfigureAwait(false);
             else if (behindTail)
                 await _pushPull.PullAsync(_run).ConfigureAwait(false);
             else
                 await _pushPull.RejoinAfterGapAsync(_run).ConfigureAwait(false);
+        }
+
+        private async Task LeaveJoinedAsync()
+        {
+            await _pushPull.LeaveJoinedAsync(_run).ConfigureAwait(false);
+            await _run.DispatchAsync(() =>
+            {
+                if (!_state.IsJoined) ShowConnection();
+            }).ConfigureAwait(false);
+        }
+
+        // Runs on the dispatcher thread.
+        private void ShowConnection()
+        {
+            if (_state.IsConnected || !_run.Store.IsConnected) return;
+
+            _state.ShowConnected();
+            _run.Compactor?.RetryIfFailed();
         }
 
         // The store held the data of another version. The peer joins or checks when that changed.

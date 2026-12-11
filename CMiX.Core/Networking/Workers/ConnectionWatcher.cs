@@ -69,17 +69,17 @@ namespace CMiX.Core.Networking.Workers
 
         private void OnConnected()
         {
-            _ = _run.DispatchAsync(() =>
-            {
-                _state.WasConnected = true;
-                _state.IsConnected = true;
-                _state.ClearStoreError();
-                _state.NotifyPhase();
-                _run.Compactor?.RetryIfFailed();
-            });
-
             // Wake the follower out of a long backoff.
             _run.Follower.Wake();
+
+            // A joined Studio shows the connection after the store check, so no edit goes into older data.
+            if (_isAfterFirstConnect && _state.IsWriter && _state.IsJoined && !_run.IsPushPending)
+            {
+                _run.StoreCheckWake.Set();
+                return;
+            }
+
+            _ = _run.DispatchAsync(_state.ShowConnected);
 
             if (!_isAfterFirstConnect) return;
 

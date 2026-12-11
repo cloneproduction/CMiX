@@ -221,7 +221,16 @@ namespace CMiX.Core.Networking.Status
         }
 
         // Clears ErrorMessage only when it still shows the store error. Runs on the dispatcher thread.
-        public void ClearStoreError()
+        // Runs on the dispatcher thread.
+        public void ShowConnected()
+        {
+            WasConnected = true;
+            IsConnected = true;
+            ClearStoreError();
+            NotifyPhase();
+        }
+
+        private void ClearStoreError()
         {
             if (ErrorMessage == _storeError)
                 ErrorMessage = string.Empty;
@@ -257,7 +266,14 @@ namespace CMiX.Core.Networking.Status
         partial void OnIsJoinedChanged(bool value)
         {
             _messenger.IsPeerGateClosed = !value;
-            if (value)
+            UpdateQueue();
+        }
+
+        partial void OnIsConnectedChanged(bool value) => UpdateQueue();
+
+        private void UpdateQueue()
+        {
+            if (IsJoined && IsConnected)
                 _outgoing.Open();
             else
                 _outgoing.Close();
