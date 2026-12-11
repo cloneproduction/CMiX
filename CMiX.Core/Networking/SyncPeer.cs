@@ -158,7 +158,6 @@ namespace CMiX.Core.Networking
         {
             lock (_runGate)
             {
-                // Stop first, then make the new run.
                 Stop();
                 Options = options.WithFallbacks();
                 StartWith(newRun(_storeFactory(Options), Timings, _dispatcher));
@@ -192,7 +191,6 @@ namespace CMiX.Core.Networking
 
         private void StopRun()
         {
-            // Read the run once, end it and null the field. Cancel the follower, then the run, then unsubscribe the store.
             var run = _run;
             if (run == null) return;
 

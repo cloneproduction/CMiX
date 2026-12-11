@@ -65,8 +65,6 @@ namespace CMiX.Core.Networking
                 {
                     await ConnectionEvent.WaitAsync(store, wake => backoff.WaitAsync(wake, ct)).ConfigureAwait(false);
                 }
-
-                // The loop checks the run after every wait.
             }
         }
 
@@ -108,7 +106,6 @@ namespace CMiX.Core.Networking
 
             switch (SyncRules.DataOf(snapshot?.Protocol))
             {
-                // No snapshot and an empty stream gives PushSilently.
                 case StoreData.Empty:
                     return new StartEvaluation(tail == StreamPosition.Zero ? StartCheck.PushSilently : StartCheck.NotInSync, tail);
                 case StoreData.Newer:
@@ -246,7 +243,6 @@ namespace CMiX.Core.Networking
             // The trim comes after the snapshot, so a late engine finds it.
             await run.Step(writer.TrimAsync(id)).ConfigureAwait(false);
 
-            // The four state values change in one dispatched write.
             await run.DispatchAsync(() =>
             {
                 _state.LastSentId = id;
@@ -315,7 +311,6 @@ namespace CMiX.Core.Networking
 
         private async Task RunUnderJoinLockAsync(SyncRun run, Func<Task> body)
         {
-            // Take the lock, check the run, then run the body.
             if (!await WaitJoinLockAsync(run.Cts.Token).ConfigureAwait(false)) return;
             try
             {
