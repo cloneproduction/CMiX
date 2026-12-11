@@ -2242,8 +2242,6 @@
           </Patch>
         </Node>
       </Canvas>
-      <Canvas Id="ErPnhUrU6QxOP6MpWsQaBP" Name="Modifiers" Position="38,227">
-      </Canvas>
       <Canvas Id="JM8BwhKADZxLO0mE7YsQ0d" Name="Texturing" Position="38,267">
         <Canvas Id="Rt3zRxWsfdqOo8MQ56ERjI" Name="Sources" Position="18,79">
           <!--
@@ -19501,8 +19499,6 @@
             <Link Id="Vjh0KQEQd4LL90gGWmlchC" Ids="SqDOoukTX57O7oV8jnRjnG,Ivxd7vOIPtjNwqceNF2Yyg" />
           </Patch>
         </Node>
-        <Canvas Id="SReT06YpSSpNY0d96LiFzh" Name="Modifiers" Position="48,69">
-        </Canvas>
         <!--
 
     ************************ RenderTexture ************************
@@ -27003,7 +26999,6 @@
             <Link Id="M3Z2Zf5WdndPOidmkrLTRy" Ids="Kh8imRXIvIJMAKmAJ6A1f2,RafznxZAkhEOmeqJZ5FcLf" />
           </Patch>
         </Node>
-        <Canvas Id="OCdTlAzywZTO44ybZlNeDW" Name="Modifiers" Position="45,77" />
       </Canvas>
       <!--
 
@@ -27153,8 +27148,6 @@
           <Link Id="QVdFwnprnDdPwL2o9bTqPc" Ids="TfVhXySj8eIMBdA2ldRhv4,UnN4hZi1GnfOV2frQlewec" IsHidden="true" />
         </Patch>
       </Node>
-      <Canvas Id="J9clGeIrUrlMn0LaF6zTHk" Name="Layering" Position="40,110">
-      </Canvas>
       <Canvas Id="D0lrLVxL2MpPazNdvs0NO6" Name="IO" Position="41,76">
         <!--
 
