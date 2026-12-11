@@ -18,8 +18,8 @@ namespace CMiX.UI.Areas
 
         static AreaLeastHeight()
         {
-            // A new least height changes the least heights of the cells of the panel that shows the control.
-            ValueProperty.Changed.AddClassHandler<Control>((control, _) => control.FindAncestorOfType<PanelAreas>()?.ApplyLeastHeights());
+            // A new least height moves the areas of the panel that shows the control.
+            ValueProperty.Changed.AddClassHandler<Control>((control, _) => control.FindAncestorOfType<PanelAreas>()?.InvalidateArrange());
         }
     }
 }

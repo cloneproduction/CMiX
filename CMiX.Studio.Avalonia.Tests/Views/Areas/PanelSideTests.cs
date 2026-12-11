@@ -99,11 +99,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Areas
             TestServiceProviderFactory.Pump();
         }
 
-        private static Border HostOf(Scene screen)
-        {
-            var panel = screen.Left.FindAncestorOfType<PanelAreas>()!;
-            return panel.HostOf(panel.LeafOf(screen.Left)!)!;
-        }
+        private static Border HostOf(Scene screen) => Assert.IsType<Border>(screen.Left.Parent);
 
         private static ContextMenu? AreaMenuOf(Scene screen) => screen.Left.FindAncestorOfType<PanelAreas>()!.OpenMenuOf(HostOf(screen));
 

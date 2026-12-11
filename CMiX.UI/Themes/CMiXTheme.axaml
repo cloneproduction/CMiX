@@ -15,7 +15,7 @@
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/StackPanelSections.axaml" />
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/AppIcon.axaml" />
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/ToggleButton.Dropdown.axaml" />
-    <StyleInclude Source="avares://CMiX.UI/Themes/Styles/GridSplitterEdge.axaml" />
+    <StyleInclude Source="avares://CMiX.UI/Themes/Styles/Areas.axaml" />
 
     <!-- Selector based styles that read nesting depth from the control tree. -->
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/ExpanderIndentedDepth.axaml" />

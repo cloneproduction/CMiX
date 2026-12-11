@@ -1,0 +1,15 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <Style Selector="ui|PanelAreas">
+        <Setter Property="EdgeSize" Value="{DynamicResource SplitterSize}" />
+    </Style>
+
+    <!-- GridSplitterEdge is a type of its own, so it does not find the theme of the type GridSplitter. -->
+    <Style Selector="ui|GridSplitterEdge">
+        <Setter Property="Theme" Value="{DynamicResource {x:Type GridSplitter}}" />
+    </Style>
+
+</Styles>

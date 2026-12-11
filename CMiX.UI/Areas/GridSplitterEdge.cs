@@ -6,17 +6,29 @@ using Avalonia.Input;
 
 namespace CMiX.UI.Areas
 {
-    // The edge between the two cells of a split. Only a left press starts a drag, so a right press can open the Area Options.
+    // The edge of a split. Only a left press starts a drag, so a right press can open the Area menu.
+    // It has the look and the cursor of a GridSplitter. Its parent is no Grid, so PanelAreas moves it.
     public class GridSplitterEdge : GridSplitter
     {
         protected override void OnPointerPressed(PointerPressedEventArgs e)
         {
-            if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             {
-                return;
+                base.OnPointerPressed(e);
             }
+        }
 
-            base.OnPointerPressed(e);
+        // The bar follows the direction of the split.
+        internal void Turn(SplitDirection direction)
+        {
+            if (direction == SplitDirection.Horizontal)
+            {
+                ResizeDirection = GridResizeDirection.Columns;
+            }
+            else
+            {
+                ResizeDirection = GridResizeDirection.Rows;
+            }
         }
     }
 }

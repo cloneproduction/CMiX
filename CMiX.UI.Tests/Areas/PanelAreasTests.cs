@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -25,6 +26,8 @@ namespace CMiX.UI.Tests.Areas
     {
         private const double WindowWidth = 900;
         private const double WindowHeight = 600;
+        private const double OddWidth = 903;
+        private const double OddHeight = 601;
         private const double Tolerance = 1;
         private const double LineOffset = 40;
         private const double LeastHeight = 40;
@@ -178,7 +181,8 @@ namespace CMiX.UI.Tests.Areas
             Assert.Equal(areas.Panel.Bounds.Width * 0.3, tree.Bounds.Width, EdgeTolerance);
             Assert.Equal(areas.Panel.Bounds.Width * 0.7, tree.Bounds.X, EdgeTolerance);
             Assert.Equal(0, inspector.Bounds.X, Tolerance);
-            Assert.Same(edge, Assert.IsType<Grid>(edge.Parent).Children.Last());
+            Assert.Same(edge, areas.EdgeOf(split));
+            Assert.Equal(tree.Bounds.X, edge.Bounds.Right, Tolerance);
         }
 
         [AvaloniaFact]
@@ -245,26 +249,24 @@ namespace CMiX.UI.Tests.Areas
         public void Show_ThreeAreas_EachSplitHasOneEdgeThatFollowsItsDirection()
         {
             using var areas = Show(0.3);
-            var root = (AreaSplit)areas.Areas.Root;
-            var columns = areas.EdgeOf(root);
+            var columns = areas.EdgeOf(areas.Root);
             var rows = areas.EdgeOf(areas.Inner);
+            var tree = areas.HostOf(areas.Tree).Bounds;
+            var inspector = areas.HostOf(areas.Inspector).Bounds;
+            var tabs = areas.HostOf(areas.Tabs).Bounds;
+            var children = areas.Panel.Children;
 
             Assert.Equal(2, areas.Panel.GetVisualDescendants().OfType<GridSplitter>().Count());
             foreach (var edge in new[] { columns, rows })
             {
-                var grid = Assert.IsType<Grid>(edge.Parent);
-                Assert.Contains(PanelAreas.EdgeClass, edge.Classes);
                 Assert.Same(Tokens.Theme(typeof(GridSplitter)), edge.Theme);
-                Assert.Equal(GridResizeBehavior.PreviousAndNext, edge.ResizeBehavior);
-                Assert.Same(edge, grid.Children.Last());
+                Assert.All(children.Where(child => child.DataContext is AreaLeaf), host => Assert.True(children.IndexOf(host) < children.IndexOf(edge), "The edge is under a host."));
             }
 
             Assert.Equal(GridResizeDirection.Columns, columns.ResizeDirection);
-            Assert.Equal(1, Grid.GetColumn(columns));
-            Assert.Equal(Tokens.Get<Thickness>("AreaEdgeColumnOverlap"), columns.Margin);
+            Assert.Equal(new Rect(tree.Right, 0, inspector.X - tree.Right, areas.Panel.Bounds.Height), columns.Bounds);
             Assert.Equal(GridResizeDirection.Rows, rows.ResizeDirection);
-            Assert.Equal(1, Grid.GetRow(rows));
-            Assert.Equal(Tokens.Get<Thickness>("AreaEdgeRowOverlap"), rows.Margin);
+            Assert.Equal(new Rect(inspector.X, inspector.Bottom, inspector.Width, tabs.Y - inspector.Bottom), rows.Bounds);
         }
 
         [AvaloniaFact]
@@ -278,8 +280,7 @@ namespace CMiX.UI.Tests.Areas
 
             Assert.Equal(gap, tabs.Y - inspector.Bottom, Tolerance);
             Assert.Equal(areas.Panel.Bounds.Height, inspector.Height + gap + tabs.Height, Tolerance);
-            var right = Assert.IsType<Grid>(areas.EdgeOf(areas.Inner).Parent).Bounds;
-            Assert.Equal(gap, right.X - tree.Right, Tolerance);
+            Assert.Equal(gap, tabs.X - tree.Right, Tolerance);
         }
 
         [AvaloniaFact]
@@ -305,10 +306,120 @@ namespace CMiX.UI.Tests.Areas
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(expected, split.Ratio, 0.01);
-            Assert.Equal(GridUnitType.Star, ((Grid)edge.Parent!).ColumnDefinitions[0].Width.GridUnitType);
-            Assert.Equal(split.Ratio, ((Grid)edge.Parent!).ColumnDefinitions[0].Width.Value, 0.0001);
             Assert.Equal(cells * split.Ratio, tree.Bounds.Width, Tolerance);
             Assert.Equal(cells * (1 - split.Ratio), inspector.Bounds.Width, Tolerance);
+        }
+
+        [AvaloniaFact]
+        public void Ratio_ManyValues_KeepTheSameGap()
+        {
+            using var areas = new AreaScreen(0.3);
+            areas.Show(OddWidth, OddHeight);
+            var gap = Tokens.Get<double>("SplitterSize");
+
+            for (var ratio = 0.1; ratio < 0.9; ratio += 0.0137)
+            {
+                areas.Root.Ratio = ratio;
+                areas.Inner.Ratio = ratio;
+                Dispatcher.UIThread.RunJobs();
+
+                var tree = areas.HostOf(areas.Tree).Bounds;
+                var inspector = areas.HostOf(areas.Inspector).Bounds;
+                var tabs = areas.HostOf(areas.Tabs).Bounds;
+                Assert.Equal(gap, inspector.X - tree.Right, 0.001);
+                Assert.Equal(gap, tabs.Y - inspector.Bottom, 0.001);
+                Assert.Equal(OddWidth, inspector.Right, 0.001);
+                Assert.Equal(OddHeight, tabs.Bottom, 0.001);
+            }
+        }
+
+        [AvaloniaFact]
+        public void Tab_AfterASwapOfTheInnerSplit_FollowsTheReadingOrder()
+        {
+            using var areas = ShowWithContent(() => new Button());
+            areas.Areas.SwapAreas(areas.Inner);
+            Dispatcher.UIThread.RunJobs();
+            areas.HostOf(areas.Tree).Child!.Focus();
+
+            foreach (var leaf in new[] { areas.Tabs, areas.Inspector })
+            {
+                areas.Window.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.Same(areas.HostOf(leaf).Child, areas.Window.FocusManager!.GetFocusedElement());
+            }
+        }
+
+        [AvaloniaFact]
+        public void Press_OnAnEdgeUnderAContentWiderThanItsArea_HitsTheEdge()
+        {
+            using var areas = ShowWithContent(() => new Border { Width = 2 * WindowWidth, Background = Brushes.Transparent, HorizontalAlignment = HorizontalAlignment.Left });
+            var edge = areas.EdgeOf(areas.Root);
+
+            var hit = Assert.IsAssignableFrom<Visual>(areas.Window.InputHitTest(PointerInput.CenterOf(areas.Window, edge)));
+
+            Assert.Contains(edge, hit.GetSelfAndVisualAncestors());
+        }
+
+        [AvaloniaFact]
+        public void Drag_FarPastBothEndsAndBack_TheEdgeFollowsThePointer()
+        {
+            using var areas = ShowWithPointer();
+            var window = areas.Window;
+            var edge = areas.EdgeOf(areas.Root);
+            var start = PointerInput.CenterOf(window, edge);
+            var end = start + new Point(LineOffset, 0);
+
+            window.MouseDown(start, MouseButton.Left);
+            foreach (var x in new[] { -WindowWidth, 2 * WindowWidth, end.X })
+            {
+                window.MouseMove(new Point(x, start.Y), RawInputModifiers.LeftMouseButton);
+                Dispatcher.UIThread.RunJobs();
+            }
+
+            window.MouseUp(end, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(end.X, PointerInput.CenterOf(window, edge).X, Tolerance);
+        }
+
+        [AvaloniaFact]
+        public void Drag_InManySteps_TheEdgeFollowsThePointer()
+        {
+            using var areas = ShowWithPointer();
+            var window = areas.Window;
+            var edge = areas.EdgeOf(areas.Root);
+            var start = PointerInput.CenterOf(window, edge);
+
+            window.MouseDown(start, MouseButton.Left);
+            for (var step = 1; step <= 50; step++)
+            {
+                window.MouseMove(start + new Point(step * 3, 0), RawInputModifiers.LeftMouseButton);
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.Equal(start.X + step * 3, PointerInput.CenterOf(window, edge).X, Tolerance);
+            }
+
+            window.MouseUp(start + new Point(150, 0), MouseButton.Left);
+        }
+
+        // Until the next layout pass the edge stays in its place, so each distance starts at that place.
+        [AvaloniaFact]
+        public void Drag_ManyStepsBetweenTwoLayoutPasses_TheEdgeTakesTheLastStep()
+        {
+            using var areas = ShowWithPointer();
+            var edge = areas.EdgeOf(areas.Root);
+            var start = edge.Bounds.X;
+
+            for (var step = 1; step <= 10; step++)
+            {
+                edge.RaiseEvent(new VectorEventArgs { RoutedEvent = Thumb.DragDeltaEvent, Vector = new Vector(step * 4, 0) });
+            }
+
+            Assert.Equal(start, edge.Bounds.X);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(start + LineOffset, edge.Bounds.X, Tolerance);
         }
 
         [AvaloniaFact]
@@ -335,15 +446,20 @@ namespace CMiX.UI.Tests.Areas
         public void LeastHeight_ANestedStackedSplit_SumsTheTwoAreasAndTheEdge()
         {
             using var areas = ShowWithLeastHeight();
-            var overlap = Tokens.Get<Thickness>("AreaEdgeRowOverlap");
-            var edge = Tokens.Get<double>("SplitterSize") + overlap.Top + overlap.Bottom;
+            var edge = Tokens.Get<double>("SplitterSize");
 
             areas.Root.Direction = SplitDirection.Vertical;
             Dispatcher.UIThread.RunJobs();
 
-            var grid = Assert.IsType<Grid>(areas.EdgeOf(areas.Root).Parent);
-            Assert.Equal(LeastHeight, grid.RowDefinitions[0].MinHeight, Tolerance);
-            Assert.Equal(2 * LeastHeight + edge, grid.RowDefinitions[2].MinHeight, Tolerance);
+            Assert.Equal(LeastHeight, areas.Panel.LeastHeightOf(areas.Tree), Tolerance);
+            Assert.Equal(2 * LeastHeight + edge, areas.Panel.LeastHeightOf(areas.Inner), Tolerance);
+
+            areas.Root.Ratio = 0.99;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(areas.Panel.Bounds.Height - 2 * LeastHeight - 2 * edge, areas.HostOf(areas.Tree).Bounds.Height, Tolerance);
+            Assert.Equal(LeastHeight, areas.HostOf(areas.Inspector).Bounds.Height, Tolerance);
+            Assert.Equal(LeastHeight, areas.HostOf(areas.Tabs).Bounds.Height, Tolerance);
         }
 
         [AvaloniaFact]
@@ -354,13 +470,10 @@ namespace CMiX.UI.Tests.Areas
             areas.Inner.Direction = SplitDirection.Horizontal;
             Dispatcher.UIThread.RunJobs();
 
-            foreach (var split in new[] { areas.Root, areas.Inner })
-            {
-                var grid = Assert.IsType<Grid>(areas.EdgeOf(split).Parent);
-                Assert.Empty(grid.RowDefinitions);
-                Assert.Equal(0, grid.MinHeight);
-            }
+            areas.Root.Ratio = 0.001;
+            Dispatcher.UIThread.RunJobs();
 
+            Assert.True(areas.HostOf(areas.Tree).Bounds.Width < LeastHeight, "The least height holds the width.");
             Assert.Equal(areas.Panel.Bounds.Height, areas.HostOf(areas.Tabs).Bounds.Height, Tolerance);
         }
 
@@ -370,21 +483,14 @@ namespace CMiX.UI.Tests.Areas
             using var areas = Show(0.3);
             var inner = areas.Inner;
             var edge = areas.EdgeOf(inner);
-            var grid = Assert.IsType<Grid>(edge.Parent);
 
             inner.Direction = SplitDirection.Horizontal;
             Dispatcher.UIThread.RunJobs();
 
             Assert.Same(edge, areas.Panel.EdgeOf(inner));
             Assert.Equal(GridResizeDirection.Columns, edge.ResizeDirection);
-            Assert.Equal(1, Grid.GetColumn(edge));
-            Assert.Equal(0, Grid.GetRow(edge));
-            Assert.Equal(Tokens.Get<double>("SplitterSize"), edge.Width);
-            Assert.True(double.IsNaN(edge.Height), $"The edge is {edge.Height} high.");
-            Assert.Equal(Tokens.Get<Thickness>("AreaEdgeColumnOverlap"), edge.Margin);
-            Assert.Equal(3, grid.ColumnDefinitions.Count);
-            Assert.Empty(grid.RowDefinitions);
-            Assert.Equal(grid.Bounds.Height, edge.Bounds.Height, Tolerance);
+            Assert.Equal(Tokens.Get<double>("SplitterSize"), edge.Bounds.Width, Tolerance);
+            Assert.Equal(areas.Panel.Bounds.Height, edge.Bounds.Height, Tolerance);
             Assert.True(areas.HostOf(areas.Tabs).Bounds.X > areas.HostOf(areas.Inspector).Bounds.X);
         }
 
@@ -707,8 +813,8 @@ namespace CMiX.UI.Tests.Areas
             Dispatcher.UIThread.RunJobs();
 
             var children = areas.Panel.Children;
-            Assert.Equal(areas.Areas.Leaves(), children.Take(children.Count - 3).Select(child => Assert.IsType<AreaLeaf>(child.DataContext)));
-            Assert.IsNotType<Border>(children[^3]);
+            Assert.Equal(areas.Areas.Leaves(), children.Take(4).Select(child => Assert.IsType<AreaLeaf>(child.DataContext)));
+            Assert.All(children.Skip(4).SkipLast(2), child => Assert.IsType<GridSplitterEdge>(child));
             Assert.Same(areas.Panel.SplitHighlight, children[^2]);
             Assert.Same(areas.Panel.SplitLine, children.Last());
         }

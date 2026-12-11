@@ -38,6 +38,9 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
     // The open window takes the panel keys.
     public class MainWindowLayoutTests : IDisposable
     {
+        // A drag leaves one pixel of an area.
+        private const double LeastWidth = 1;
+
         [AvaloniaFact]
         public void Show_TheTree_StandsLeftOfTheTabsAtTheirTop()
         {
@@ -60,10 +63,10 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
         public void Show_TheTreeAndTheTabs_HaveTheSameWidth()
         {
             var (_, window, _) = windows.ShowMainWindow();
-            var columns = SidePanelsGridOf(window).ColumnDefinitions;
+            var sides = new SidePanels(window);
 
-            Assert.True(columns[0].ActualWidth > 0);
-            Assert.Equal(columns[0].ActualWidth, columns[2].ActualWidth);
+            Assert.True(sides.Left.Width > 0);
+            Assert.Equal(sides.Left.Width, sides.Right.Width, 1);
         }
 
         [AvaloniaFact]
@@ -107,29 +110,42 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
             Assert.Equal(before + 4, tree.Entries.RealizedEntries.Count());
         }
 
-        private (Window Window, GridSplitter Splitter, Grid Grid, PanelProjectTree Tree, TabControl Tabs) Show()
+        private (Window Window, GridSplitter Splitter, SidePanels Sides, PanelProjectTree Tree, TabControl Tabs) Show()
         {
             var (_, window, _) = windows.ShowMainWindow();
             var tree = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
-            var grid = SidePanelsGridOf(window);
-            var splitter = grid.Children.OfType<GridSplitter>().Single();
-            return (window, splitter, grid, tree, TestServiceProviderFactory.MainTabControl(window));
+            var sides = new SidePanels(window);
+            return (window, sides.Edge, sides, tree, TestServiceProviderFactory.MainTabControl(window));
         }
 
         private static double Left(Visual control, Visual root) => control.TranslatePoint(new Point(0, 0), root)!.Value.X;
 
-        // The Grid of the split of the two side panels, under the Tempo area of the default tree.
-        private static Grid SidePanelsGridOf(Window window)
+        // The split of the two side panels, under the Tempo area of the default tree.
+        private sealed class SidePanels
         {
-            var areas = window.FindControl<PanelAreas>("panelAreas")!;
-            var sidePanels = (AreaSplit)((AreaSplit)areas.Tree!.Root).Second;
-            return Assert.IsType<Grid>(areas.EdgeOf(sidePanels)!.Parent);
+            private readonly AreaSplit split;
+
+            public SidePanels(Window window)
+            {
+                Areas = window.FindControl<PanelAreas>("panelAreas")!;
+                split = (AreaSplit)((AreaSplit)Areas.Tree!.Root).Second;
+            }
+
+            public PanelAreas Areas { get; }
+
+            public GridSplitterEdge Edge => Areas.EdgeOf(split)!;
+
+            public Rect Left => Areas.HostOf((AreaLeaf)split.First)!.Bounds;
+
+            public Rect Right => Areas.HostOf((AreaLeaf)split.Second)!.Bounds;
+
+            public double LeftShare => Left.Width / (Left.Width + Right.Width);
         }
 
         // The PanelSide of each area of the split of the side panels, from left to right.
-        private static List<PanelSide> PanelsOf(Grid grid) =>
-            grid.FindAncestorOfType<PanelAreas>()!.GetVisualDescendants().OfType<PanelSide>()
-                .Where(panel => panel.Choice != CMiX.Studio.Avalonia.Areas.PanelChoice.Tempo).OrderBy(panel => Left(panel, grid)).ToList();
+        private static List<PanelSide> PanelsOf(SidePanels sides) =>
+            sides.Areas.GetVisualDescendants().OfType<PanelSide>()
+                .Where(panel => panel.Choice != CMiX.Studio.Avalonia.Areas.PanelChoice.Tempo).OrderBy(panel => Left(panel, sides.Areas)).ToList();
 
         private static double Size(string key) => Convert.ToDouble(Application.Current!.FindResource(key));
 
@@ -196,25 +212,33 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
         [AvaloniaFact]
         public void Show_TheTwoPanels_AreSpacingMDApart()
         {
-            var (window, _, grid, _, _) = Show();
-            var panels = PanelsOf(grid);
+            var (window, _, sides, _, _) = Show();
+            var panels = PanelsOf(sides);
 
             Assert.Equal(Left(panels[1], window), Left(panels[0], window) + panels[0].Bounds.Width + Size("SpacingMD"), 0.5);
+        }
+
+        private static void AssertFillTheWholeWidth(SidePanels sides)
+        {
+            Assert.Equal(0, sides.Left.X);
+            Assert.Equal(sides.Left.Right, sides.Edge.Bounds.X, 0.5);
+            Assert.Equal(sides.Edge.Bounds.Right, sides.Right.X, 0.5);
+            Assert.Equal(sides.Areas.Bounds.Width, sides.Right.Right, 0.5);
         }
 
         [AvaloniaFact]
         public void Show_TheColumns_FillTheWholeWidth()
         {
-            var (_, _, grid, _, _) = Show();
+            var (_, _, sides, _, _) = Show();
 
-            Assert.Equal(grid.Bounds.Width, grid.ColumnDefinitions.Sum(column => column.ActualWidth), 0.5);
+            AssertFillTheWholeWidth(sides);
         }
 
         [AvaloniaFact]
         public void Show_TheSplitter_LiesInTheMiddleOfTheGap()
         {
-            var (window, splitter, grid, _, _) = Show();
-            var panels = PanelsOf(grid);
+            var (window, splitter, sides, _, _) = Show();
+            var panels = PanelsOf(sides);
             var gapMiddle = Left(panels[0], window) + panels[0].Bounds.Width + Size("SpacingMD") / 2;
 
             Assert.Equal(Size("SplitterSize"), splitter.Bounds.Width);
@@ -223,16 +247,16 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
             Assert.Equal(GridResizeDirection.Columns, splitter.ResizeDirection);
             Assert.Same(Application.Current!.FindResource(typeof(GridSplitter)), splitter.Theme);
 
-            // It is on top: it comes after the cells of the two areas in the grid.
-            Assert.Equal(grid.Children.Count - 1, grid.Children.IndexOf(splitter));
-            Assert.Equal(3, grid.Children.Count);
+            // It is on top: it comes after the hosts of the two areas.
+            var children = sides.Areas.Children;
+            Assert.All(panels, panel => Assert.True(children.IndexOf((Control)panel.Parent!) < children.IndexOf(splitter)));
         }
 
         [AvaloniaFact]
         public void Drag_TheSplitter_MovesTheEdgeByTheDistanceOfTheMouse()
         {
-            var (window, splitter, grid, _, _) = Show();
-            var before = grid.ColumnDefinitions[0].ActualWidth;
+            var (window, splitter, sides, _, _) = Show();
+            var before = sides.Left.Width;
             var start = splitter.TranslatePoint(new Point(splitter.Bounds.Width / 2, 100), window)!.Value;
 
             window.MouseDown(start, MouseButton.Left);
@@ -241,14 +265,14 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
 
-            Assert.Equal(before + 40, grid.ColumnDefinitions[0].ActualWidth, 1);
-            Assert.Equal(grid.Bounds.Width, grid.ColumnDefinitions.Sum(column => column.ActualWidth), 0.5);
+            Assert.Equal(before + 40, sides.Left.Width, 1);
+            AssertFillTheWholeWidth(sides);
         }
 
         [AvaloniaFact]
         public void Drag_TheSplitter_StopsAtTheLeastWidthOfAPanel()
         {
-            var (window, splitter, grid, _, _) = Show();
+            var (window, splitter, sides, _, _) = Show();
             var start = splitter.TranslatePoint(new Point(splitter.Bounds.Width / 2, 100), window)!.Value;
 
             window.MouseDown(start, MouseButton.Left);
@@ -256,7 +280,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
             window.MouseUp(start + new Vector(-2000, 0), MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
-            Assert.Equal(grid.ColumnDefinitions[0].MinWidth, grid.ColumnDefinitions[0].ActualWidth, 0.5);
+            Assert.Equal(LeastWidth, sides.Left.Width, 0.5);
 
             var left = splitter.TranslatePoint(new Point(splitter.Bounds.Width / 2, 100), window)!.Value;
             window.MouseDown(left, MouseButton.Left);
@@ -265,11 +289,11 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
 
-            Assert.Equal(grid.ColumnDefinitions[2].MinWidth, grid.ColumnDefinitions[2].ActualWidth, 0.5);
+            Assert.Equal(LeastWidth, sides.Right.Width, 0.5);
         }
 
         // The interface settings read from and saved to a file in the temp folder.
-        private (CMiX.Studio.Avalonia.Views.Windows.MainWindow Window, Grid Grid, StudioSettingsFile File) ShowWithSettingsFile(StudioSettings settings)
+        private (CMiX.Studio.Avalonia.Views.Windows.MainWindow Window, SidePanels Sides, StudioSettingsFile File) ShowWithSettingsFile(StudioSettings settings)
         {
             var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
             file.Save(settings);
@@ -280,30 +304,28 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
                 return state;
             }));
             shown.UpdateLayout();
-            return (shown, SidePanelsGridOf(shown), file);
+            return (shown, new SidePanels(shown), file);
         }
-
-        private static double LeftShare(Grid grid) =>
-            grid.ColumnDefinitions[0].ActualWidth / (grid.ColumnDefinitions[0].ActualWidth + grid.ColumnDefinitions[2].ActualWidth);
 
         [AvaloniaFact]
         public void Drag_TheEdge_WritesTheAreasInTheFile()
         {
-            var (shown, grid, file) = ShowWithSettingsFile(new StudioSettings());
-            var splitter = grid.Children.OfType<GridSplitter>().Single();
+            var (shown, sides, file) = ShowWithSettingsFile(new StudioSettings());
+            var splitter = sides.Edge;
             var start = splitter.TranslatePoint(new Point(splitter.Bounds.Width / 2, 100), shown)!.Value;
 
             shown.MouseDown(start, MouseButton.Left);
             shown.MouseMove(start + new Vector(60, 0), RawInputModifiers.LeftMouseButton);
-            Assert.Null(file.Current.Interface.Areas);
+            Assert.True(file.Current.Interface.Areas!.Second!.Ratio > 0.5, "The settings do not follow the drag.");
+            Assert.Null(new StudioSettingsFile(temp.PathOf(StudioSettings.FileName)).Load().Interface.Areas);
             shown.MouseUp(start + new Vector(60, 0), MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
             shown.UpdateLayout();
             file.SaveCurrent();
 
             var saved = file.Load().Interface;
-            Assert.True(LeftShare(grid) > 0.5, "The drag did not move the edge.");
-            Assert.Equal(LeftShare(grid), saved.Areas!.Second!.Ratio, 3);
+            Assert.True(sides.LeftShare > 0.5, "The drag did not move the edge.");
+            Assert.Equal(sides.LeftShare, saved.Areas!.Second!.Ratio, 3);
         }
 
         [AvaloniaFact]
@@ -502,7 +524,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
         }
 
         // The area keeps its bar and the outline around it, and the picker is whole inside the area.
-        private static void AssertStopsAtTheBar(PanelAreas areas, AreaLeaf leaf, Grid grid)
+        private static void AssertStopsAtTheBar(PanelAreas areas, AreaLeaf leaf)
         {
             var host = areas.HostOf(leaf)!;
             var panel = (PanelSide)host.Child!;
@@ -511,8 +533,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
             var pickerTop = picker.TranslatePoint(new Point(0, 0), host)!.Value.Y;
 
             Assert.True(least > 0, $"The least height is {least}.");
-            Assert.Equal(least, grid.RowDefinitions[0].MinHeight);
-            Assert.True(host.Bounds.Height >= least - 0.5, $"The area is {host.Bounds.Height} high, the least height {least}.");
+            Assert.Equal(least, host.Bounds.Height, 0.5);
             Assert.True(pickerTop >= 0 && pickerTop + picker.Bounds.Height <= host.Bounds.Height + 0.5, $"The picker is at {pickerTop}, {picker.Bounds.Height} high, in an area {host.Bounds.Height} high.");
         }
 
@@ -526,7 +547,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
 
             DragUp(window, edge);
 
-            AssertStopsAtTheBar(areas, (AreaLeaf)root.First, (Grid)edge.Parent!);
+            AssertStopsAtTheBar(areas, (AreaLeaf)root.First);
         }
 
         // The split comes from the split mode, as in the Studio: a split entry, then a click in the area.
@@ -555,7 +576,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
             DragUp(window, edge);
 
             Assert.Same(leaf, split.First);
-            AssertStopsAtTheBar(areas, leaf, (Grid)edge.Parent!);
+            AssertStopsAtTheBar(areas, leaf);
         }
     }
 }

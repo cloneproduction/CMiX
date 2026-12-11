@@ -33,15 +33,6 @@ namespace CMiX.UI.Tests.Themes
         }
 
         [AvaloniaFact]
-        public void AreaEdgeOverlaps_EachToken_LeavesAGapOfSpacingMD()
-        {
-            var half = (Size("SplitterSize") - Size("SpacingMD")) / 2;
-
-            Assert.Equal(new Thickness(-half, 0), Space("AreaEdgeColumnOverlap"));
-            Assert.Equal(new Thickness(0, -half), Space("AreaEdgeRowOverlap"));
-        }
-
-        [AvaloniaFact]
         public void PaddingPanels_Token_IsSpacingMD()
         {
             Assert.Equal(new Thickness(Size("SpacingMD")), Space("PaddingPanels"));

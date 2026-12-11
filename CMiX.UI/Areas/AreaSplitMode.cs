@@ -128,10 +128,9 @@ namespace CMiX.UI.Areas
         // The highlight of the target covers its host, so the mode finds the area by its bounds and not by the pointer events of the host.
         internal void MoveToAreaAt(Point pointInPanel)
         {
-            var all = new Rect(panel.Bounds.Size);
             foreach (var leaf in panel.LeavesShown())
             {
-                var hostBounds = panel.HostBoundsOf(leaf, all);
+                var hostBounds = panel.BoundsOf(leaf);
                 if (!hostBounds.Contains(pointInPanel))
                 {
                     continue;

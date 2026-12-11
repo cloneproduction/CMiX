@@ -21,9 +21,6 @@
     <x:Double x:Key="SplitterIndicatorSize">2</x:Double>
     <!-- A horizontal splitter lies over the edge between two rows: half of its height in each row. -->
     <Thickness x:Key="SplitterRowOverlap">0,-4</Thickness>
-    <!-- The edge of a split of PanelAreas fills the gap between two areas: SplitterSize, with no overlap. -->
-    <Thickness x:Key="AreaEdgeColumnOverlap">0</Thickness>
-    <Thickness x:Key="AreaEdgeRowOverlap">0</Thickness>
     <!-- The room of a scroll bar: ScrollBarThickness plus the two sides of ScrollBarMargin. A test pins the sum. -->
     <x:Double x:Key="ScrollBarSize">8</x:Double>
     <!-- The width of the vertical bar itself. -->
