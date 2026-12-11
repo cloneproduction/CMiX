@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-namespace CMiX.Core.Texturing.Sources
+namespace CMiX.Core.Text
 {
     // Splits a TextStyle into Bold and Italic, and joins them again.
     public static class TextStyleRules

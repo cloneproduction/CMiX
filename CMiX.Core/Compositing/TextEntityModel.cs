@@ -5,7 +5,6 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Text;
-using CMiX.Core.Texturing.Sources;
 using CMiX.Core.Transformation;
 
 namespace CMiX.Core.Compositing

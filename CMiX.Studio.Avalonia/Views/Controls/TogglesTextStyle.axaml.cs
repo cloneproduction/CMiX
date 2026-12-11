@@ -4,7 +4,7 @@
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Data;
-using CMiX.Core.Texturing.Sources;
+using CMiX.Core.Text;
 using CMiX.UI.Controls.Parts;
 
 namespace CMiX.Studio.Avalonia.Views.Controls
