@@ -54426,7 +54426,7 @@
   <NugetDependency Id="HmbG5avvu2DOD4WNa4l1cm" Location="VL.ImGui" />
   <NugetDependency Id="LjJDKM5KFvXMlFj4GzvVMv" Location="VL.ImGui.Skia" />
   <PlatformDependency Id="VEJtk1OFSacNvzW3vszcU4" Location="Stride.dll" />
-  <PlatformDependency Id="NDiw2zKSCEYOcLk2eNdFev" Location="C:/DL_work/ga_art_v1/vvvv_gamma_7.1-bg-0021-gadc301d88e-win-x64/packs/VL.Stride.Runtime/lib/net8.0/VL.CoreLib.dll" />
+  <PlatformDependency Id="NDiw2zKSCEYOcLk2eNdFev" Location="VL.CoreLib.dll" />
   <NugetDependency Id="E5aAmWQupu2N0GKI5wjIXX" Location="VL.Addons" Version="0.5.5" />
   <PlatformDependency Id="Mq0nuQG6kyOMU9VYzvYrRK" Location="Stride.Graphics.dll" />
 </Document>
