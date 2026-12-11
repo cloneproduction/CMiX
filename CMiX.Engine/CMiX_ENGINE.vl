@@ -272,7 +272,7 @@
                 <Pin Id="Ui4Ian62IS0LBUZdUZiL6N" Name="Output" Kind="StateOutputPin" />
               </Node>
               <Node Bounds="393,1738,101,26" Id="PGlcIGOncH6QXQrRlYmEOy">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Animations.RedisAddressModulator" LastDependency="CMiX.Extensions.vl">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Tempo.RedisAddressModulator" LastDependency="CMiX.Extensions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <CategoryReference Kind="ClassType" Name="RedisFloatModulator" />
                   <Choice Kind="OperationCallFlag" Name="Create" />
