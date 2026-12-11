@@ -22,18 +22,6 @@ namespace CMiX.Studio.Avalonia.Tests
         // A view that is not in the folder of its class, and the step of docs/plans/core-folders-plan.md that takes it out.
         private static readonly (string View, string Step)[] Exceptions =
         {
-            ("Compositing/AmbientOcclusion.axaml", "step 1.2"),
-            ("Compositing/LocalReflection.axaml", "step 1.2"),
-            ("Entities/Camera/Camera.axaml", "step 1.2"),
-            ("Entities/Camera/CameraSettings.axaml", "step 1.2"),
-            ("Entities/Light/LightEntity.axaml", "step 1.2"),
-            ("Entities/Light/LightSettings.axaml", "step 1.2"),
-            ("Entities/Material/Material.axaml", "step 1.2"),
-            ("Entities/Material/MaterialSettings.axaml", "step 1.2"),
-            ("Entities/Mesh/Mesh.axaml", "step 1.2"),
-            ("Entities/Mesh/Text3DSettings.axaml", "step 1.2"),
-            ("Modifiers/Transform/TransformSRT.axaml", "step 1.2"),
-            ("Texturing/Transform2D.axaml", "step 1.2"),
             ("Modulation/Modifiers/Color/ColorPaletteModifier.axaml", "step 2.4"),
             ("Modulation/Modifiers/Text/SplitModifier.axaml", "step 2.4"),
             ("Modulation/Modifiers/Transform/BillboardModifier.axaml", "step 2.4"),

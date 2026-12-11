@@ -30,6 +30,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // A folder (ends with /) or a file under Views, a caption or null for every caption, and why the scan skips it.
         private static readonly (string Path, string? Caption, string Reason)[] Skipped =
         {
+            ("Assets/Mesh/", null, NoLabelYet),
             ("Compositing/", null, NoLabelYet),
             ("Controls/Composable/", null, NoLabelYet),
             ("Controls/Layer/", null, NoLabelYet),
@@ -37,16 +38,18 @@ namespace CMiX.Studio.Avalonia.Tests
             ("Controls/Mesh/", null, NoLabelYet),
             ("Controls/Texture/TextureResolution.axaml", null, NoLabelYet),
             ("Entities/", null, NoLabelYet),
+            ("Materials/", null, NoLabelYet),
             ("Modulation/Modifiers/Color/ColorPaletteModifier.axaml", null, NoLabelYet),
             ("Modulation/Modifiers/Text/SplitModifier.axaml", null, NoLabelYet),
             ("Modulation/Modifiers/Transform/FlipModifier.axaml", null, NoLabelYet),
-            ("Modifiers/Transform/TransformSRT.axaml", null, NoLabelYet),
+            ("Rendering/", null, NoLabelYet),
             ("Texturing/MaskTexture.axaml", null, NoLabelYet),
             ("Texturing/SamplerState.axaml", null, NoLabelYet),
             ("Texturing/Sources/TouchBlob.axaml", null, NoLabelYet),
             ("Texturing/Sources/TypeWriter.axaml", null, NoLabelYet),
             ("Texturing/Texture.axaml", null, NoLabelYet),
-            ("Texturing/Transform2D.axaml", null, NoLabelYet),
+            ("Transformation/Transform2D.axaml", null, NoLabelYet),
+            ("Transformation/TransformSRT.axaml", null, NoLabelYet),
             ("Modulation/Modifiers/Color/ColorModifier.axaml", "Color Mode", NoLabelYet),
             ("Modulation/Modifiers/Layer/RenderRandomEntityModifier.axaml", "Entity Type", NoLabelYet),
             ("Modulation/Modifiers/Layer/RenderSequenceEntityModifier.axaml", "Entity Type", NoLabelYet),
