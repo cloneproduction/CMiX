@@ -263,7 +263,7 @@ namespace CMiX.Core.Tests.Networking.Store
 
         [SkippableTheory]
         [MemberData(nameof(Stores))]
-        public async Task ListPeersAsync_AfterAStoreCheck_GivesThePeer(string kind)
+        public async Task ListPeersAsync_AfterAPeerWrite_GivesThePeer(string kind)
         {
             var store = await ConnectedStore(kind);
             var fields = new Dictionary<string, string>
@@ -288,7 +288,7 @@ namespace CMiX.Core.Tests.Networking.Store
 
         [SkippableTheory]
         [MemberData(nameof(Stores))]
-        public async Task ListPeersAsync_AfterAStoreCheckWithAProtocol_GivesTheProtocol(string kind)
+        public async Task ListPeersAsync_AfterAPeerWriteWithAProtocol_GivesTheProtocol(string kind)
         {
             var store = await ConnectedStore(kind);
             var fields = new Dictionary<string, string> { ["name"] = "Studio", ["protocol"] = "2" };

@@ -346,7 +346,7 @@ namespace CMiX.Core.Networking
             Volatile.Read(ref _run)?.Compactor?.OnMessage(message);
         }
 
-        // The position first, the count after the entry left the queue. False when the run is over.
+        // Runs before the entry leaves the queue. False when the run is over.
         private Task<bool> OnSentAsync(SyncRun run, StreamPosition id)
             => run.DispatchAsync(() =>
             {
