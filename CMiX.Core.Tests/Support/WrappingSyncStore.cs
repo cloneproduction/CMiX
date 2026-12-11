@@ -33,6 +33,8 @@ namespace CMiX.Core.Tests.Support
         private int _writeSnapshotCalls;
         private int _failedCalls;
         private int _oldestReadCalls;
+        private int _peerWrites;
+        private volatile bool _isDisposed;
 
         public ConcurrentBag<int> CallThreads { get; } = new();
         public bool Fail { get; set; }
@@ -42,6 +44,11 @@ namespace CMiX.Core.Tests.Support
 
         // The reads of the oldest entry, the call that a store check makes only for a gap check.
         public int OldestReadCalls => Volatile.Read(ref _oldestReadCalls);
+
+        // The calls that write the peer. Each store check makes one.
+        public int PeerWrites => Volatile.Read(ref _peerWrites);
+
+        public bool IsDisposed => _isDisposed;
 
         public ConcurrentQueue<StreamPosition> TrimCalls { get; } = new();
 
@@ -168,8 +175,8 @@ namespace CMiX.Core.Tests.Support
         // Lets a test hold a tail that was read, to check what happens when the tail is old at the store check.
         public Func<Task> AfterReadTail { get; set; }
         public Task TrimAsync(StreamPosition minId) { Enter(); TrimCalls.Enqueue(minId); return _inner.TrimAsync(minId); }
-        public Task WritePeerAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl) { Enter(); return _inner.WritePeerAsync(peerId, fields, ttl); }
+        public Task WritePeerAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl) { Enter(); Interlocked.Increment(ref _peerWrites); return _inner.WritePeerAsync(peerId, fields, ttl); }
         public Task<IReadOnlyList<PeerInfo>> ListPeersAsync() { Enter(); return _inner.ListPeersAsync(); }
-        public ValueTask DisposeAsync() => _inner.DisposeAsync();
+        public ValueTask DisposeAsync() { _isDisposed = true; return _inner.DisposeAsync(); }
     }
 }

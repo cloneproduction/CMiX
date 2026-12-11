@@ -9,10 +9,12 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
+using CMiX.Core.Networking.Status;
 using CMiX.Core.Networking.Store;
 using CMiX.Core.Persistence;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
+using VL.Serialization.MessagePack;
 using Xunit;
 using CMiX.Core.Tests.Support;
 using static CMiX.Core.Tests.Support.SyncWaits;
@@ -538,6 +540,186 @@ namespace CMiX.Core.Tests.Networking
 
             Assert.False(peer.IsConnected);
             Assert.Equal("new reason", peer.ErrorMessage);
+        }
+
+        [Fact]
+        public Task Start_DuringAnotherStart_LeavesOneRun()
+            => AssertTwoStartsLeaveOneRunAsync((peer, options) => peer.Start(options));
+
+        [Fact]
+        public Task StartAndJoin_DuringAnotherStart_LeavesOneRun()
+            => AssertTwoStartsLeaveOneRunAsync((peer, options) => peer.StartAndJoin(options));
+
+        // The store factory holds the first start. The second start then waits for it.
+        private static async Task AssertTwoStartsLeaveOneRunAsync(Action<SyncPeer, SyncOptions> start)
+        {
+            var storeA = new WrappingSyncStore(new InMemorySyncStore());
+            var storeB = new WrappingSyncStore(new InMemorySyncStore());
+            using var entered = new ManualResetEventSlim();
+            using var hold = new ManualResetEventSlim();
+            ISyncStore CreateStore(SyncOptions options)
+            {
+                if (options.PeerName == "Second") return storeB;
+
+                entered.Set();
+                hold.Wait();
+                return storeA;
+            }
+
+            using var peer = new SyncPeer(new RecordingSyncTarget(), new ControlMessenger(), CreateStore) { IsWriter = true, Timings = Fast };
+            var first = new Thread(() => start(peer, Options("First"))) { IsBackground = true };
+            var second = new Thread(() => start(peer, Options("Second"))) { IsBackground = true };
+            try
+            {
+                first.Start();
+                await WaitUntilAsync(() => entered.IsSet);
+                second.Start();
+                await WaitUntilAsync(() => !second.IsAlive || second.ThreadState.HasFlag(System.Threading.ThreadState.WaitSleepJoin));
+            }
+            finally
+            {
+                hold.Set();
+            }
+
+            await WaitUntilAsync(() => !first.IsAlive && !second.IsAlive);
+            await WaitUntilAsync(() => storeA.IsDisposed);
+            Assert.False(storeB.IsDisposed);
+            Assert.Equal("Second", peer.Name);
+
+            peer.Stop();
+            await peer.Stopped.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.True(storeB.IsDisposed);
+        }
+
+        // Both stores hold the state of the peer, so the peer joins with no push and the queue stays.
+        [Fact]
+        public async Task Restart_DuringAnAppend_CountsOnlyTheAppendOfTheNewStore()
+        {
+            var model = ModelWithOneComposition();
+            var innerA = new InMemorySyncStore(1000000);
+            await innerA.ConnectAsync(default);
+            await innerA.WriteSnapshotAsync(SnapshotOf(model, StreamPosition.Zero));
+            var storeA = new WrappingSyncStore(innerA);
+            var storeB = new InMemorySyncStore();
+            await storeB.ConnectAsync(default);
+            await storeB.WriteSnapshotAsync(SnapshotOf(model, StreamPosition.Zero));
+            var stores = new Queue<ISyncStore>(new ISyncStore[] { storeA, storeB });
+            var target = new RecordingSyncTarget { Model = model };
+            using var peer = new SyncPeer(target, new ControlMessenger(), _ => stores.Dequeue()) { IsWriter = true };
+            // The old store stays open until its append ends.
+            peer.Timings = Fast with { StopTimeout = TimeSpan.FromSeconds(30) };
+            peer.Start(Options("Studio"));
+            await WaitUntilAsync(() => peer.IsJoined, detail: () => $"status={peer.Status}");
+
+            var gate = new StoreGate();
+            storeA.BeforeAppend = gate.Hold;
+            var click = Guid.NewGuid();
+            peer.SendMessage(new MessageOnClick(click));
+            await WaitUntilAsync(() => gate.IsReached);
+
+            peer.Start(Options("Studio"));
+            await WaitUntilAsync(() => peer.IsJoined, detail: () => $"status={peer.Status}");
+            Assert.Equal(1, peer.PendingMessages);
+            Assert.Empty(storeB.Entries);
+            gate.Release();
+            await WaitUntilAsync(() => peer.PendingMessages == 0, detail: () => $"status={peer.Status}");
+
+            Assert.Single(innerA.Entries);
+            var entry = Assert.Single(storeB.Entries);
+            Assert.Equal(click, MessagePackSerialization.Deserialize<MessageEnvelope>(new ReadOnlyMemory<byte>(entry.Envelope)).Payload.ID);
+            Assert.Equal(entry.Id, peer.LastSentId);
+            Assert.Equal(1, peer.SentMessages);
+        }
+
+        [Fact]
+        public async Task Restart_DuringARepairOfTheOldRun_LetsTheStoreCheckJoinAgain()
+        {
+            var innerA = new InMemorySyncStore();
+            var storeA = new WrappingSyncStore(innerA);
+            var innerB = new InMemorySyncStore(1000000);
+            await innerB.ConnectAsync(default);
+            var idB = await innerB.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+            await innerB.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), idB));
+            var storeB = new WrappingSyncStore(innerB);
+            var stores = new Queue<ISyncStore>(new ISyncStore[] { storeA, storeB });
+            using var peer = new SyncPeer(new RecordingSyncTarget(), new ControlMessenger(), _ => stores.Dequeue()) { Timings = Fast };
+            peer.StartAndJoin(Options("Engine"));
+            await WaitUntilAsync(() => peer.IsJoined, detail: () => $"status={peer.Status}");
+            var repairA = new StoreGate();
+            var storeCheckA = new StoreGate();
+            await HoldRepairAsync(peer, storeA, innerA, repairA, storeCheckA);
+
+            peer.StartAndJoin(Options("Engine"));
+            await WaitUntilAsync(() => peer.IsJoined, detail: () => $"status={peer.Status}");
+            var replacement = new InMemorySyncStore();
+            await replacement.ConnectAsync(default);
+            var tail = await replacement.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+            await replacement.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), tail));
+            storeB.Replace(replacement);
+
+            await WaitUntilAsync(() => peer.LastAppliedId == tail && peer.IsJoined, detail: () => $"status={peer.Status} last={peer.LastAppliedId}");
+            repairA.Release();
+            storeCheckA.Release();
+        }
+
+        [Fact]
+        public async Task Restart_DuringARepairOfBothRuns_StartsNoJoinWhenTheOldRepairEnds()
+        {
+            var innerA = new InMemorySyncStore();
+            var storeA = new WrappingSyncStore(innerA);
+            var innerB = new InMemorySyncStore();
+            var storeB = new WrappingSyncStore(innerB);
+            var stores = new Queue<ISyncStore>(new ISyncStore[] { storeA, storeB });
+            var target = new RecordingSyncTarget();
+            using var peer = new SyncPeer(target, new ControlMessenger(), _ => stores.Dequeue()) { Timings = Fast };
+            peer.StartAndJoin(Options("Engine"));
+            await WaitUntilAsync(() => peer.IsJoined, detail: () => $"status={peer.Status}");
+            var repairA = new StoreGate();
+            var storeCheckA = new StoreGate();
+            await HoldRepairAsync(peer, storeA, innerA, repairA, storeCheckA);
+
+            peer.StartAndJoin(Options("Engine"));
+            await WaitUntilAsync(() => peer.IsJoined && peer.Phase == SyncPhase.Connected, detail: () => $"status={peer.Status}");
+            var joins = 0;
+            peer.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(SyncPeer.Phase) && peer.Phase == SyncPhase.Joining) Interlocked.Increment(ref joins);
+            };
+            var repairB = new StoreGate();
+            var storeCheckB = new StoreGate();
+            await HoldRepairAsync(peer, storeB, innerB, repairB, storeCheckB);
+
+            await repairA.ReleaseAndSettleAsync();
+            storeCheckA.Release();
+            storeCheckB.Release();
+            // The store check reads the oldest entry when it sees the gap.
+            var reads = storeB.OldestReadCalls;
+            await WaitUntilAsync(() => storeB.OldestReadCalls > reads, detail: () => $"status={peer.Status}");
+            await SettleAsync();
+            repairB.Release();
+
+            var tail = await innerB.ReadTailAsync();
+            await WaitUntilAsync(() => peer.LastAppliedId == tail, detail: () => $"status={peer.Status} last={peer.LastAppliedId}");
+            await SettleAsync();
+            Assert.Equal(0, Volatile.Read(ref joins));
+            Assert.Equal(1, target.SnapshotsApplied);
+            Assert.True(peer.IsInSync);
+        }
+
+        // Trims the store past the position of the peer. Then it holds the repair of the follower, and the store check before it.
+        private static async Task HoldRepairAsync(SyncPeer peer, WrappingSyncStore store, InMemorySyncStore inner, StoreGate repair, StoreGate storeCheck)
+        {
+            store.SetFail(true);
+            await WaitUntilAsync(() => !peer.IsConnected && store.FailedReads > 0, detail: () => $"status={peer.Status}");
+            await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+            var tail = await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+            await inner.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), tail));
+            await inner.TrimAsync(tail);
+
+            store.BeforeReadSnapshot = repair.Hold;
+            store.BeforeReadTail = storeCheck.Hold;
+            store.SetFail(false);
+            await WaitUntilAsync(() => repair.IsReached && storeCheck.IsReached, detail: () => $"status={peer.Status}");
         }
     }
 }
