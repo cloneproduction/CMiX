@@ -8,7 +8,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Persistence;
 using CMiX.Studio.Avalonia.Settings;
 
-namespace CMiX.Studio.Avalonia.Session
+namespace CMiX.Studio.Avalonia.Persistence
 {
     // Keeps what it can when an exception ends the process: a line in the crash log, the project and the settings.
     // The files go into the folder that the constructor gets. Nothing here throws.

@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia.Headless.XUnit;
+using CMiX.Studio.Avalonia.Networking;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

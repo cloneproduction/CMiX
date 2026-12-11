@@ -1,7 +1,7 @@
 using Avalonia.Headless.XUnit;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Core.Undo;
-using CMiX.Studio.Avalonia.Session;
+using CMiX.Studio.Avalonia.Persistence;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

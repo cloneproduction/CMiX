@@ -10,7 +10,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Status;
-using CMiX.Studio.Avalonia.ViewModels;
+using CMiX.Studio.Avalonia.Networking;
 using CMiX.Studio.Avalonia.Views.Controls;
 using CMiX.Studio.Avalonia.Views.Settings;
 using CMiX.Studio.Avalonia.Views;

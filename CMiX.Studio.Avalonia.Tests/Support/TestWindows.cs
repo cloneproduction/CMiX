@@ -6,7 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.Studio.Avalonia.Session;
+using CMiX.Studio.Avalonia.Persistence;
 using CMiX.Studio.Avalonia.Windows;
 using Microsoft.Extensions.DependencyInjection;
 

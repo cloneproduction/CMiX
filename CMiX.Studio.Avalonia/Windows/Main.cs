@@ -9,12 +9,12 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Editing;
-using CMiX.Studio.Avalonia.Session;
+using CMiX.Studio.Avalonia.Networking;
+using CMiX.Studio.Avalonia.Persistence;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tempo;
 using CMiX.Studio.Avalonia.Tree;
-using CMiX.Studio.Avalonia.ViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 

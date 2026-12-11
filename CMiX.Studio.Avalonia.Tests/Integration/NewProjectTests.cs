@@ -11,7 +11,6 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Prompts;
-using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Lists;
 using CMiX.Studio.Avalonia.Views.Panels;

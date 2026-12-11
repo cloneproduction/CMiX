@@ -10,7 +10,7 @@ using CMiX.Studio.Avalonia.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CMiX.Studio.Avalonia.ViewModels
+namespace CMiX.Studio.Avalonia.Networking
 {
     // The connection settings of the sync peer: the edit boxes, the checks, the save to the file and the restart of the peer.
     public sealed partial class SyncSetup : ObservableObject

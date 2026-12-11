@@ -8,13 +8,12 @@ using System.Threading.Tasks;
 using CMiX.Core.Compositing;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Prompts;
-using CMiX.Studio.Avalonia.Session;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HanumanInstitute.MvvmDialogs;
 using HanumanInstitute.MvvmDialogs.FrameworkDialogs;
 
-namespace CMiX.Studio.Avalonia.ViewModels
+namespace CMiX.Studio.Avalonia.Persistence
 {
     // The project file of the session: its path, the title bar text and the four file commands with their dialogs.
     public sealed partial class ProjectFile : ObservableObject

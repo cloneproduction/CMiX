@@ -8,7 +8,7 @@ using CMiX.Core;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Credentials;
 using CMiX.Core.Networking.Messages;
-using CMiX.Studio.Avalonia.Session;
+using CMiX.Studio.Avalonia.Persistence;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Settings.Theme;
 using CMiX.Studio.Avalonia.Tempo;

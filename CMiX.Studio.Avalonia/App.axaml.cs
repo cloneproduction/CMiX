@@ -9,7 +9,7 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.DependencyInjection;
 using CMiX.Studio.Avalonia.Editing;
 using CMiX.Studio.Avalonia.DependencyInjection;
-using CMiX.Studio.Avalonia.Session;
+using CMiX.Studio.Avalonia.Persistence;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Themes;

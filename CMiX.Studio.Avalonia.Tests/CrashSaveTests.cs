@@ -5,7 +5,7 @@ using Avalonia.Headless.XUnit;
 using CMiX.Core.Compositing;
 using CMiX.Core.Persistence;
 using CMiX.Core.Tests.Support;
-using CMiX.Studio.Avalonia.Session;
+using CMiX.Studio.Avalonia.Persistence;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;

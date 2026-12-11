@@ -10,13 +10,12 @@ using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Presets;
 using CMiX.Core.Texturing.Filters;
-using CMiX.Studio.Avalonia.Presets;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Wheel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CMiX.Studio.Avalonia.ViewModels
+namespace CMiX.Studio.Avalonia.Presets
 {
     // The presets of one filter in its list: the current preset, the modified state, the apply, the save and the remove.
     // An apply changes the filter in place, so the card stays. The selection reads the preset name again after each undo step and each change of the name by a peer.

@@ -3,8 +3,8 @@
 
 using Avalonia.Headless.XUnit;
 using CMiX.Core.Compositing;
+using CMiX.Studio.Avalonia.Persistence;
 using CMiX.Studio.Avalonia.Prompts;
-using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Windows;
 using Microsoft.Extensions.DependencyInjection;

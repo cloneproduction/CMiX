@@ -4,7 +4,7 @@
 using CMiX.Core.Compositing;
 using CMiX.Core.Persistence;
 
-namespace CMiX.Studio.Avalonia.Session
+namespace CMiX.Studio.Avalonia.Persistence
 {
     // Tells whether the project differs from the last time it was saved, opened or started new.
     // It compares the fingerprint of the whole project, so any change that a file would keep counts.

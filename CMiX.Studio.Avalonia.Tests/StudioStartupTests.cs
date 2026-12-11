@@ -8,7 +8,7 @@ using CMiX.Core.Networking;
 using CMiX.Core.Networking.Store;
 using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.DependencyInjection;
-using CMiX.Studio.Avalonia.Session;
+using CMiX.Studio.Avalonia.Persistence;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Windows;

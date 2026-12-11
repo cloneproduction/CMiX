@@ -5,7 +5,7 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
-using CMiX.Studio.Avalonia.ViewModels;
+using CMiX.Studio.Avalonia.Networking;
 
 namespace CMiX.Studio.Avalonia.Views.Settings
 {
