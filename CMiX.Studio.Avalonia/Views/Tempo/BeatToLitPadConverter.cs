@@ -5,7 +5,7 @@ using System;
 using System.Globalization;
 using Avalonia.Data.Converters;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tempo
 {
     // True when the current beat is the beat of the pad. The parameter is the beat of the pad, from 0.
     public sealed class BeatToLitPadConverter : IValueConverter

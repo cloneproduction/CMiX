@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:StudioSettings="clr-namespace:CMiX.Studio.Avalonia.Settings"
+    xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Networking"
     xmlns:Settings="clr-namespace:CMiX.Studio.Avalonia.Views.Settings"
     x:DataType="StudioSettings:Preferences"
     x:CompileBindings="True">
@@ -34,10 +35,10 @@
             <TabItem Header="Sync">
                 <StackPanel Spacing="{DynamicResource SpacingItem}" DataContext="{Binding Sync}">
                     <ui:ExpanderIndented x:Name="statusCard" Header="Status" Background="{DynamicResource SurfaceCardBrush}">
-                        <Settings:SettingsSyncStatus />
+                        <ViewsNetworking:SettingsSyncStatus />
                     </ui:ExpanderIndented>
                     <ui:ExpanderIndented x:Name="connectionCard" Header="Connection" Background="{DynamicResource SurfaceCardBrush}">
-                        <Settings:SettingsSyncConnection />
+                        <ViewsNetworking:SettingsSyncConnection />
                     </ui:ExpanderIndented>
                 </StackPanel>
             </TabItem>

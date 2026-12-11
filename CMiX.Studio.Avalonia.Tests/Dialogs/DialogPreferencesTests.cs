@@ -13,6 +13,7 @@ using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Dialogs;
+using CMiX.Studio.Avalonia.Views.Networking;
 using CMiX.Studio.Avalonia.Views.Settings;
 using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.Controls.Texts;

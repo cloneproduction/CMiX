@@ -73,8 +73,8 @@ namespace CMiX.Studio.Avalonia.Tests
             ("Dialogs/", null, NotACoreValue),
             ("Modulation/PanelModulatable.axaml", null, NotACoreValue),
             ("Modulation/SectionEntityModifiers.axaml", null, NotACoreValue),
+            ("Networking/", null, NotACoreValue),
             ("Panels/", null, NotACoreValue),
-            ("Settings/", null, NotACoreValue),
             ("Tempo/", null, NotACoreValue),
             ("Texturing/PanelFilter.axaml", null, NotACoreValue),
         };

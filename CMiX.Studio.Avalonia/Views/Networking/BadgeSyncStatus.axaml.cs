@@ -3,11 +3,11 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Panels
+namespace CMiX.Studio.Avalonia.Views.Networking
 {
-    public partial class PanelBeatPhase : UserControl
+    public partial class BadgeSyncStatus : UserControl
     {
-        public PanelBeatPhase()
+        public BadgeSyncStatus()
         {
             InitializeComponent();
         }

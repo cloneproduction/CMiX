@@ -7,7 +7,7 @@ using Avalonia.Data;
 using Avalonia.Data.Converters;
 using CMiX.Core.Networking.Status;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Networking
 {
     // True while SyncPeer.Phase is a connect attempt. The status indicator uses it for its
     // .connecting class, because SyncPeer has no boolean for this state.

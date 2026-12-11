@@ -3,11 +3,11 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Panels
+namespace CMiX.Studio.Avalonia.Views.Tempo
 {
-    public partial class PanelSyncManagement : UserControl
+    public partial class PanelTempo : UserControl
     {
-        public PanelSyncManagement()
+        public PanelTempo()
         {
             InitializeComponent();
         }

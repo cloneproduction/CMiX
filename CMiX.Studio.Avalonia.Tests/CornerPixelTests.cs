@@ -21,7 +21,6 @@ using CMiX.Studio.Avalonia.Views.Areas;
 using CMiX.Studio.Avalonia.Views.Lists;
 using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.Studio.Avalonia.Views.Controls;
 using CMiX.Studio.Avalonia.Views.Text;
 using CMiX.Studio.Avalonia.Windows;
 using CMiX.UI.Controls.Toggles;

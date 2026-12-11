@@ -5,15 +5,15 @@
     xmlns:Kinds="clr-namespace:CMiX.Studio.Avalonia.Tree.Kinds"
     xmlns:tempo="clr-namespace:CMiX.Studio.Avalonia.Tempo"
     xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Areas"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Networking"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation">
 
     <tempo:MultiPeriodToBeatAnimationConverter x:Key="MultiPeriodToBeatAnimation" />
     <Modulation:ModulatorStateToBrushConverter x:Key="ModulatorStateToBrush" />
     <Modulation:ModulatorToToolTipConverter x:Key="ModulatorToToolTip" />
-    <Views:SyncPhaseToIsConnectingConverter x:Key="SyncPhaseToIsConnecting" />
-    <Views:SyncPhaseToConnectTextConverter x:Key="SyncPhaseToConnectText" />
-    <Views:PeerSyncStateConverter x:Key="PeerSyncState" />
+    <ViewsNetworking:SyncPhaseToIsConnectingConverter x:Key="SyncPhaseToIsConnecting" />
+    <ViewsNetworking:SyncPhaseToConnectTextConverter x:Key="SyncPhaseToConnectText" />
+    <ViewsNetworking:PeerSyncStateConverter x:Key="PeerSyncState" />
     <Areas:KeyToPanelChoiceConverter x:Key="KeyToPanelChoice" />
     <StudioPrefabs:PrefabManagerToReorderTargetConverter x:Key="PrefabManagerToReorderTarget" />
 

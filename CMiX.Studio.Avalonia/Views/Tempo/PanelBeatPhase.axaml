@@ -1,14 +1,14 @@
 <UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.Panels.PanelBeatPhase"
+    x:Class="CMiX.Studio.Avalonia.Views.Tempo.PanelBeatPhase"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:tempo="clr-namespace:CMiX.Studio.Avalonia.Tempo"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:ViewsTempo="clr-namespace:CMiX.Studio.Avalonia.Views.Tempo"
     x:DataType="tempo:MasterBeatTempo"
     x:CompileBindings="True">
 
     <UserControl.Resources>
-        <Views:BeatToLitPadConverter x:Key="BeatToLitPad" />
+        <ViewsTempo:BeatToLitPadConverter x:Key="BeatToLitPad" />
     </UserControl.Resources>
 
     <UserControl.Styles>

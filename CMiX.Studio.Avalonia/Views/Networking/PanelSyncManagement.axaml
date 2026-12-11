@@ -1,12 +1,12 @@
 <UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.Panels.PanelSyncManagement"
+    x:Class="CMiX.Studio.Avalonia.Views.Networking.PanelSyncManagement"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Networking"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
     d:DesignHeight="600">
 
-        <Panels:PanelSync />
+        <ViewsNetworking:PanelSync />
 
 </UserControl>

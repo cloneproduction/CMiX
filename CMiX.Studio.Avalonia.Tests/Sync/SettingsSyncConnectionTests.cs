@@ -7,7 +7,7 @@ using Avalonia.Threading;
 using CMiX.Core.Networking;
 using CMiX.Studio.Avalonia.Networking;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Settings;
+using CMiX.Studio.Avalonia.Views.Networking;
 using CMiX.UI.Controls.Toggles;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

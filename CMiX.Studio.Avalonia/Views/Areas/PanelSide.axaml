@@ -5,6 +5,8 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Areas"
     xmlns:ViewsTree="clr-namespace:CMiX.Studio.Avalonia.Views.Tree"
+    xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Networking"
+    xmlns:ViewsTempo="clr-namespace:CMiX.Studio.Avalonia.Views.Tempo"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:StudioAreas="clr-namespace:CMiX.Studio.Avalonia.Areas"
@@ -106,13 +108,13 @@
                         VerticalAlignment="Top"
                         Background="{DynamicResource SurfaceCardBrush}"
                         BorderBrush="{DynamicResource OutlinePanelBrush}">
-                        <Panels:PanelTempo DataContext="{Binding Context.Tempo, ElementName=panelSide}" />
+                        <ViewsTempo:PanelTempo DataContext="{Binding Context.Tempo, ElementName=panelSide}" />
                     </ui:BorderPositioned>
                 </DataTemplate>
 
                 <DataTemplate DataType="{x:Type StudioAreas:NetworkPanelChoice}">
                     <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
-                        <Panels:PanelSyncManagement DataContext="{Binding Context.SettingsSync, ElementName=panelSide}" />
+                        <ViewsNetworking:PanelSyncManagement DataContext="{Binding Context.SettingsSync, ElementName=panelSide}" />
                     </ScrollViewer>
                 </DataTemplate>
 

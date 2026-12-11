@@ -1,9 +1,9 @@
 <UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.Settings.SettingsSync"
+    x:Class="CMiX.Studio.Avalonia.Views.Networking.SettingsSync"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Settings="clr-namespace:CMiX.Studio.Avalonia.Views.Settings"
+    xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Networking"
     xmlns:StudioSettings="clr-namespace:CMiX.Studio.Avalonia.Settings"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
@@ -12,7 +12,7 @@
 
     <ui:StackPanelSections>
 
-        <Settings:SettingsSyncStatus />
+        <ViewsNetworking:SettingsSyncStatus />
 
         <!-- The one entry point to resolve a state that is not in sync. It is disabled while in sync.
              A press opens the menu Resolve Sync under the cursor. -->

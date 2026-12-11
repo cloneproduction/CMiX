@@ -7,7 +7,7 @@ using Avalonia.VisualTree;
 using CMiX.Core.Networking;
 using CMiX.Core.Prefabs;
 using CMiX.Studio.Avalonia.Networking;
-using CMiX.Studio.Avalonia.Views.Settings;
+using CMiX.Studio.Avalonia.Views.Networking;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Modulation;
 using Microsoft.Extensions.DependencyInjection;

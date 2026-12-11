@@ -7,7 +7,7 @@ using Avalonia.Controls;
 using CMiX.Core.Networking;
 using CMiX.Studio.Avalonia.Networking;
 
-namespace CMiX.Studio.Avalonia.Views.Settings
+namespace CMiX.Studio.Avalonia.Views.Networking
 {
     public partial class SettingsSync : UserControl
     {
