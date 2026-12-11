@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Compositing;
+using CMiX.Core.Factories;
 
 namespace CMiX.Core.Modulation.Modifiers
 {
@@ -10,14 +11,12 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Composition))]
     public class AlphaModifier : Modifier
     {
-        public AlphaModifier(ModulatorHost modulators,
-                             ModulatableValue<float> bindableValue)
-            : base(modulators, Array.Empty<IModulatorBindable>())
+        public AlphaModifier(PartFactory parts) : base(parts)
         {
-            Bindables = new List<ModulatableValue<float>> { bindableValue };
-            Value.Labeled(nameof(Value));
+            Value = parts.Modulatable<float>().Labeled(nameof(Value));
+            Bindables = new List<ModulatableValue<float>> { Value };
         }
 
-        public ModulatableValue<float> Value => Bindables[0];
+        public ModulatableValue<float> Value { get; }
     }
 }

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Compositing;
+using CMiX.Core.Factories;
 
 namespace CMiX.Core.Modulation.Modifiers
 {
@@ -11,12 +12,10 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Composition))]
     public class ComposableVisibilityModifier : Modifier
     {
-        public ComposableVisibilityModifier(ModulatorHost modulators,
-                            ModulatableValue<bool> visible)
-            : base(modulators, new IModulatorBindable[] { visible })
+        public ComposableVisibilityModifier(PartFactory parts) : base(parts)
         {
-            Visible = visible;
-            Visible.Labeled(nameof(Visible));
+            Visible = parts.Modulatable<bool>().Labeled(nameof(Visible));
+            Modulators.Add(Visible);
         }
 
         public ModulatableValue<bool> Visible { get; }

@@ -11,8 +11,7 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Entity))]
     public class GridModifier : Modifier
     {
-        public GridModifier(PartFactory parts, ModulatorHost modulators)
-            : base(modulators, Array.Empty<IModulatorBindable>())
+        public GridModifier(PartFactory parts) : base(parts)
         {
             Count = new ModulatableInteger3(parts).Labeled(nameof(Count));
             Width = parts.Make<ModulatableVector3>().Labeled(nameof(Width));

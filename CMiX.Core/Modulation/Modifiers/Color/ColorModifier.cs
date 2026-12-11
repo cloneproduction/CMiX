@@ -4,6 +4,7 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Colors;
 using CMiX.Core.Entities;
+using CMiX.Core.Factories;
 using CMiX.Core.Rendering.Lights;
 
 namespace CMiX.Core.Modulation.Modifiers
@@ -12,23 +13,17 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Entity))]
     public class ColorModifier : Modifier, ISpreadableModifier
     {
-        public ColorModifier(ModulatorHost modulators,
-                           ModifierModeSelector modifierModeSelector,
-                           GenericValue<ColorMode> colorMode,
-                           ModulatableValue<float> hue,
-                           ModulatableValue<float> saturation,
-                           ModulatableValue<float> value,
-                           ModulatableValue<float> alpha)
-            : base(modulators, modifierModeSelector.Bindables)
+        public ColorModifier(PartFactory parts) : base(parts)
         {
-            ModifierModeSelector = modifierModeSelector;
-            ColorMode = colorMode;
+            ModifierModeSelector = parts.Make<ModifierModeSelector>();
+            Modulators.Add(ModifierModeSelector.Bindables);
+            ColorMode = parts.Value<ColorMode>();
 
-            Bindables = new List<ModulatableValue<float>> { hue, saturation, value, alpha };
-            Hue.Labeled(nameof(Hue));
-            Saturation.Labeled(nameof(Saturation));
-            Value.Labeled(nameof(Value));
-            Alpha.Labeled(nameof(Alpha));
+            Hue = parts.Modulatable<float>().Labeled(nameof(Hue));
+            Saturation = parts.Modulatable<float>().Labeled(nameof(Saturation));
+            Value = parts.Modulatable<float>().Labeled(nameof(Value));
+            Alpha = parts.Modulatable<float>().Labeled(nameof(Alpha));
+            Bindables = new List<ModulatableValue<float>> { Hue, Saturation, Value, Alpha };
 
             // A mode switch updates the captions of the three channels.
             ColorMode.PropertyChanged += (s, e) =>
@@ -44,10 +39,10 @@ namespace CMiX.Core.Modulation.Modifiers
             };
         }
 
-        public ModulatableValue<float> Hue => Bindables[0];
-        public ModulatableValue<float> Saturation => Bindables[1];
-        public ModulatableValue<float> Value => Bindables[2];
-        public ModulatableValue<float> Alpha => Bindables[3];
+        public ModulatableValue<float> Hue { get; }
+        public ModulatableValue<float> Saturation { get; }
+        public ModulatableValue<float> Value { get; }
+        public ModulatableValue<float> Alpha { get; }
 
         public ModifierModeSelector ModifierModeSelector { get; set; }
         public GenericValue<ColorMode> ColorMode { get; set; }

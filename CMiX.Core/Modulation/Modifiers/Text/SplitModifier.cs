@@ -3,6 +3,7 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Entities;
+using CMiX.Core.Factories;
 using CMiX.Core.Prefabs;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -11,11 +12,10 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(TextEntity))]
     public partial class SplitModifier : Item, IModifier
     {
-        public SplitModifier(GenericValue<string> separator,
-                     GenericValue<SplitType> type)
+        public SplitModifier(PartFactory parts)
         {
-            Separator = separator;
-            Type = type;
+            Separator = parts.Value<string>();
+            Type = parts.Value<SplitType>();
         }
 
         public GenericValue<string> Separator { get; set; }

@@ -3,6 +3,7 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Entities;
+using CMiX.Core.Factories;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering.Lights;
@@ -14,11 +15,10 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Entity))]
     public partial class ColorPaletteModifier : Item, IModifier, IDisposable
     {
-        public ColorPaletteModifier(PrefabManager colorManager,
-                                    GenericValue<ResamplingMethod> resample)
+        public ColorPaletteModifier(PartFactory parts)
         {
-            ColorManager = colorManager;
-            Resample = resample;
+            ColorManager = parts.Make<PrefabManager>();
+            Resample = parts.Value<ResamplingMethod>();
         }
 
         public PrefabManager ColorManager { get; set; }

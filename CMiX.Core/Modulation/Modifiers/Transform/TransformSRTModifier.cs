@@ -3,6 +3,7 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Entities;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 
 namespace CMiX.Core.Modulation.Modifiers
@@ -10,57 +11,44 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Entity))]
     public class TransformSRTModifier : Modifier, ISpreadableModifier
     {
-        public TransformSRTModifier(ModulatorHost modulators,
-                            ModifierModeSelector modifierModeSelector,
-                            ModulatableValue<float> translateX,
-                            ModulatableValue<float> translateY,
-                            ModulatableValue<float> translateZ,
-                            ModulatableValue<float> scaleX,
-                            ModulatableValue<float> scaleY,
-                            ModulatableValue<float> scaleZ,
-                            ModulatableValue<float> scaleUniform,
-                            ModulatableValue<float> rotationX,
-                            ModulatableValue<float> rotationY,
-                            ModulatableValue<float> rotationZ,
-                            DirectionXYZ directionXYZ,
-                            GenericValue<ModifierMode> mode)
-            : base(modulators, modifierModeSelector.Bindables)
+        public TransformSRTModifier(PartFactory parts) : base(parts)
         {
-            ModifierModeSelector = modifierModeSelector;
-            DirectionXYZ = directionXYZ;
-            Mode = mode;
+            ModifierModeSelector = parts.Make<ModifierModeSelector>();
+            Modulators.Add(ModifierModeSelector.Bindables);
+            DirectionXYZ = parts.Make<DirectionXYZ>();
+            Mode = parts.Value<ModifierMode>();
 
+            TranslateX = parts.Modulatable<float>().Labeled(nameof(TranslateX));
+            TranslateY = parts.Modulatable<float>().Labeled(nameof(TranslateY));
+            TranslateZ = parts.Modulatable<float>().Labeled(nameof(TranslateZ));
+            ScaleX = parts.Modulatable<float>().Labeled(nameof(ScaleX));
+            ScaleY = parts.Modulatable<float>().Labeled(nameof(ScaleY));
+            ScaleZ = parts.Modulatable<float>().Labeled(nameof(ScaleZ));
+            ScaleUniform = parts.Modulatable<float>().Labeled(nameof(ScaleUniform));
+            RotationX = parts.Modulatable<float>().Labeled(nameof(RotationX));
+            RotationY = parts.Modulatable<float>().Labeled(nameof(RotationY));
+            RotationZ = parts.Modulatable<float>().Labeled(nameof(RotationZ));
             Bindables = new List<ModulatableValue<float>>
             {
-                translateX, translateY, translateZ,
-                scaleX, scaleY, scaleZ, scaleUniform,
-                rotationX, rotationY, rotationZ
+                TranslateX, TranslateY, TranslateZ,
+                ScaleX, ScaleY, ScaleZ, ScaleUniform,
+                RotationX, RotationY, RotationZ
             };
-            TranslateX.Labeled(nameof(TranslateX));
-            TranslateY.Labeled(nameof(TranslateY));
-            TranslateZ.Labeled(nameof(TranslateZ));
-            ScaleX.Labeled(nameof(ScaleX));
-            ScaleY.Labeled(nameof(ScaleY));
-            ScaleZ.Labeled(nameof(ScaleZ));
-            ScaleUniform.Labeled(nameof(ScaleUniform));
-            RotationX.Labeled(nameof(RotationX));
-            RotationY.Labeled(nameof(RotationY));
-            RotationZ.Labeled(nameof(RotationZ));
         }
 
         public ModifierModeSelector ModifierModeSelector { get; set; }
         public GenericValue<ModifierMode> Mode { get; set; }
         public DirectionXYZ DirectionXYZ { get; set; }
 
-        public ModulatableValue<float> TranslateX => Bindables[0];
-        public ModulatableValue<float> TranslateY => Bindables[1];
-        public ModulatableValue<float> TranslateZ => Bindables[2];
-        public ModulatableValue<float> ScaleX => Bindables[3];
-        public ModulatableValue<float> ScaleY => Bindables[4];
-        public ModulatableValue<float> ScaleZ => Bindables[5];
-        public ModulatableValue<float> ScaleUniform => Bindables[6];
-        public ModulatableValue<float> RotationX => Bindables[7];
-        public ModulatableValue<float> RotationY => Bindables[8];
-        public ModulatableValue<float> RotationZ => Bindables[9];
+        public ModulatableValue<float> TranslateX { get; }
+        public ModulatableValue<float> TranslateY { get; }
+        public ModulatableValue<float> TranslateZ { get; }
+        public ModulatableValue<float> ScaleX { get; }
+        public ModulatableValue<float> ScaleY { get; }
+        public ModulatableValue<float> ScaleZ { get; }
+        public ModulatableValue<float> ScaleUniform { get; }
+        public ModulatableValue<float> RotationX { get; }
+        public ModulatableValue<float> RotationY { get; }
+        public ModulatableValue<float> RotationZ { get; }
     }
 }

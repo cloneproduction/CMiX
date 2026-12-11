@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
@@ -11,10 +12,9 @@ namespace CMiX.Core.Modulation
 {
     public abstract partial class Modifier : Item, IModifier, IModulatable, IDisposable
     {
-        protected Modifier(ModulatorHost modulators, IEnumerable<IModulatorBindable> nestedBindables)
+        protected Modifier(PartFactory parts)
         {
-            Modulators = modulators;
-            Modulators.Add(nestedBindables);
+            Modulators = parts.MakeModulators();
         }
 
         public void Dispose() => Modulators.Dispose();

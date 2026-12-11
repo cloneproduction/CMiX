@@ -9,10 +9,10 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Entity))]
     public class TexCoordModifier : Modifier, ISpreadableModifier
     {
-        public TexCoordModifier(PartFactory parts, ModulatorHost modulators, ModifierModeSelector modifierModeSelector)
-            : base(modulators, modifierModeSelector.Bindables)
+        public TexCoordModifier(PartFactory parts) : base(parts)
         {
-            ModifierModeSelector = modifierModeSelector;
+            ModifierModeSelector = parts.Make<ModifierModeSelector>();
+            Modulators.Add(ModifierModeSelector.Bindables);
             Transform = new TexCoordTransform(parts);
             Bindables = Transform.Bindables;
         }

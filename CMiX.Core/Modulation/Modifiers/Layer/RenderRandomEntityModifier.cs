@@ -3,6 +3,7 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
+using CMiX.Core.Factories;
 
 namespace CMiX.Core.Modulation.Modifiers
 {
@@ -10,17 +11,14 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Layer))]
     public class RenderRandomEntityModifier : Modifier
     {
-        public RenderRandomEntityModifier(ModulatorHost modulators,
-                                          GenericValue<EntityType> entityType,
-                                          ModulatableValue<float> control)
-            : base(modulators, Array.Empty<IModulatorBindable>())
+        public RenderRandomEntityModifier(PartFactory parts) : base(parts)
         {
-            EntityType = entityType;
-            Bindables = new List<ModulatableValue<float>> { control };
-            Control.Labeled(nameof(Control));
+            EntityType = parts.Value<EntityType>();
+            Control = parts.Modulatable<float>().Labeled(nameof(Control));
+            Bindables = new List<ModulatableValue<float>> { Control };
         }
 
-        public ModulatableValue<float> Control => Bindables[0];
+        public ModulatableValue<float> Control { get; }
 
         public GenericValue<EntityType> EntityType { get; set; }
     }

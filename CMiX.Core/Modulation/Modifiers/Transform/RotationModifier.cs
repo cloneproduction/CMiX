@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Entities;
+using CMiX.Core.Factories;
 using CMiX.Core.Rendering.Lights;
 
 namespace CMiX.Core.Modulation.Modifiers
@@ -10,23 +11,19 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Entity))]
     public class RotationModifier : Modifier, ISpreadableModifier
     {
-        public RotationModifier(ModulatorHost modulators,
-                                ModifierModeSelector modifierModeSelector,
-                                ModulatableValue<float> bindableX,
-                                ModulatableValue<float> bindableY,
-                                ModulatableValue<float> bindableZ)
-            : base(modulators, modifierModeSelector.Bindables)
+        public RotationModifier(PartFactory parts) : base(parts)
         {
-            ModifierModeSelector = modifierModeSelector;
-            Bindables = new List<ModulatableValue<float>> { bindableX, bindableY, bindableZ };
-            X.Labeled(nameof(X));
-            Y.Labeled(nameof(Y));
-            Z.Labeled(nameof(Z));
+            ModifierModeSelector = parts.Make<ModifierModeSelector>();
+            Modulators.Add(ModifierModeSelector.Bindables);
+            X = parts.Modulatable<float>().Labeled(nameof(X));
+            Y = parts.Modulatable<float>().Labeled(nameof(Y));
+            Z = parts.Modulatable<float>().Labeled(nameof(Z));
+            Bindables = new List<ModulatableValue<float>> { X, Y, Z };
         }
 
-        public ModulatableValue<float> X => Bindables[0];
-        public ModulatableValue<float> Y => Bindables[1];
-        public ModulatableValue<float> Z => Bindables[2];
+        public ModulatableValue<float> X { get; }
+        public ModulatableValue<float> Y { get; }
+        public ModulatableValue<float> Z { get; }
 
         public ModifierModeSelector ModifierModeSelector { get; set; }
     }

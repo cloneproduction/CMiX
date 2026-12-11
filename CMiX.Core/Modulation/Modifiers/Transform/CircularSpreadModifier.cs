@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Entities;
+using CMiX.Core.Factories;
 using CMiX.Core.Rendering.Lights;
 
 namespace CMiX.Core.Modulation.Modifiers
@@ -10,26 +11,21 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Entity))]
     public class CircularSpreadModifier : Modifier, ISpreadableModifier
     {
-        public CircularSpreadModifier(ModulatorHost modulators,
-                                      ModifierModeSelector modifierModeSelector,
-                                      ModulatableValue<float> widthX,
-                                      ModulatableValue<float> widthY,
-                                      ModulatableValue<float> phase,
-                                      ModulatableValue<float> factor)
-            : base(modulators, modifierModeSelector.Bindables)
+        public CircularSpreadModifier(PartFactory parts) : base(parts)
         {
-            ModifierModeSelector = modifierModeSelector;
-            Bindables = new List<ModulatableValue<float>> { widthX, widthY, phase, factor };
-            X.Labeled(nameof(X));
-            Y.Labeled(nameof(Y));
-            Phase.Labeled(nameof(Phase));
-            Factor.Labeled(nameof(Factor));
+            ModifierModeSelector = parts.Make<ModifierModeSelector>();
+            Modulators.Add(ModifierModeSelector.Bindables);
+            X = parts.Modulatable<float>().Labeled(nameof(X));
+            Y = parts.Modulatable<float>().Labeled(nameof(Y));
+            Phase = parts.Modulatable<float>().Labeled(nameof(Phase));
+            Factor = parts.Modulatable<float>().Labeled(nameof(Factor));
+            Bindables = new List<ModulatableValue<float>> { X, Y, Phase, Factor };
         }
 
-        public ModulatableValue<float> X => Bindables[0];
-        public ModulatableValue<float> Y => Bindables[1];
-        public ModulatableValue<float> Phase => Bindables[2];
-        public ModulatableValue<float> Factor => Bindables[3];
+        public ModulatableValue<float> X { get; }
+        public ModulatableValue<float> Y { get; }
+        public ModulatableValue<float> Phase { get; }
+        public ModulatableValue<float> Factor { get; }
 
         public ModifierModeSelector ModifierModeSelector { get; set; }
     }

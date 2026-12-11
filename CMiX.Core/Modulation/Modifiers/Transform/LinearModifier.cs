@@ -2,26 +2,24 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Entities;
+using CMiX.Core.Factories;
 
 namespace CMiX.Core.Modulation.Modifiers
 {
     [ModifierPanel(typeof(Entity))]
     public class LinearModifier : Modifier, ISpreadableModifier
     {
-        public LinearModifier(ModulatorHost modulators,
-                                 ModifierModeSelector modifierModeSelector,
-                                 ModulatableValue<float> width,
-                                 ModulatableValue<float> phase)
-            : base(modulators, modifierModeSelector.Bindables)
+        public LinearModifier(PartFactory parts) : base(parts)
         {
-            ModifierModeSelector = modifierModeSelector;
-            Bindables = new List<ModulatableValue<float>> { width, phase };
-            Width.Labeled(nameof(Width));
-            Phase.Labeled(nameof(Phase));
+            ModifierModeSelector = parts.Make<ModifierModeSelector>();
+            Modulators.Add(ModifierModeSelector.Bindables);
+            Width = parts.Modulatable<float>().Labeled(nameof(Width));
+            Phase = parts.Modulatable<float>().Labeled(nameof(Phase));
+            Bindables = new List<ModulatableValue<float>> { Width, Phase };
         }
 
-        public ModulatableValue<float> Width => Bindables[0];
-        public ModulatableValue<float> Phase => Bindables[1];
+        public ModulatableValue<float> Width { get; }
+        public ModulatableValue<float> Phase { get; }
 
         public ModifierModeSelector ModifierModeSelector { get; set; }
     }

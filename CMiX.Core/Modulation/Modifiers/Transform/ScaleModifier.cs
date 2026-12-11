@@ -2,33 +2,29 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Entities;
+using CMiX.Core.Factories;
 
 namespace CMiX.Core.Modulation.Modifiers
 {
     [ModifierPanel(typeof(Entity))]
     public class ScaleModifier : Modifier, ISpreadableModifier
     {
-        public ScaleModifier(ModulatorHost modulators,
-                             ModifierModeSelector modifierModeSelector,
-                             ModulatableValue<float> bindableX,
-                             ModulatableValue<float> bindableY,
-                             ModulatableValue<float> bindableZ,
-                             ModulatableValue<float> bindableUniform)
-            : base(modulators, modifierModeSelector.Bindables)
+        public ScaleModifier(PartFactory parts) : base(parts)
         {
-            ModifierModeSelector = modifierModeSelector;
-            Bindables = new List<ModulatableValue<float>> { bindableX, bindableY, bindableZ, bindableUniform };
-            X.Labeled(nameof(X));
-            Y.Labeled(nameof(Y));
-            Z.Labeled(nameof(Z));
-            Uniform.Labeled(nameof(Uniform));
+            ModifierModeSelector = parts.Make<ModifierModeSelector>();
+            Modulators.Add(ModifierModeSelector.Bindables);
+            X = parts.Modulatable<float>().Labeled(nameof(X));
+            Y = parts.Modulatable<float>().Labeled(nameof(Y));
+            Z = parts.Modulatable<float>().Labeled(nameof(Z));
+            Uniform = parts.Modulatable<float>().Labeled(nameof(Uniform));
+            Bindables = new List<ModulatableValue<float>> { X, Y, Z, Uniform };
         }
 
-        public ModulatableValue<float> X => Bindables[0];
-        public ModulatableValue<float> Y => Bindables[1];
-        public ModulatableValue<float> Z => Bindables[2];
+        public ModulatableValue<float> X { get; }
+        public ModulatableValue<float> Y { get; }
+        public ModulatableValue<float> Z { get; }
 
-        public ModulatableValue<float> Uniform => Bindables[3];
+        public ModulatableValue<float> Uniform { get; }
 
         public ModifierModeSelector ModifierModeSelector { get; set; }
     }

@@ -2,29 +2,26 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Entities;
+using CMiX.Core.Factories;
 
 namespace CMiX.Core.Modulation.Modifiers
 {
     [ModifierPanel(typeof(Entity))]
     public class RandomModifier : Modifier, ISpreadableModifier
     {
-        public RandomModifier(ModulatorHost modulators,
-                              ModifierModeSelector modifierModeSelector,
-                              ModulatableValue<float> seed,
-                              ModulatableValue<float> center,
-                              ModulatableValue<float> width)
-            : base(modulators, modifierModeSelector.Bindables)
+        public RandomModifier(PartFactory parts) : base(parts)
         {
-            ModifierModeSelector = modifierModeSelector;
-            Bindables = new List<ModulatableValue<float>> { seed, center, width };
-            Seed.Labeled(nameof(Seed));
-            Center.Labeled(nameof(Center));
-            Width.Labeled(nameof(Width));
+            ModifierModeSelector = parts.Make<ModifierModeSelector>();
+            Modulators.Add(ModifierModeSelector.Bindables);
+            Seed = parts.Modulatable<float>().Labeled(nameof(Seed));
+            Center = parts.Modulatable<float>().Labeled(nameof(Center));
+            Width = parts.Modulatable<float>().Labeled(nameof(Width));
+            Bindables = new List<ModulatableValue<float>> { Seed, Center, Width };
         }
 
-        public ModulatableValue<float> Seed => Bindables[0];
-        public ModulatableValue<float> Center => Bindables[1];
-        public ModulatableValue<float> Width => Bindables[2];
+        public ModulatableValue<float> Seed { get; }
+        public ModulatableValue<float> Center { get; }
+        public ModulatableValue<float> Width { get; }
 
         public ModifierModeSelector ModifierModeSelector { get; set; }
     }
