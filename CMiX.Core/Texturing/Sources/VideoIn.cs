@@ -2,22 +2,17 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
-using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Factories;
 
 namespace CMiX.Core.Texturing.Sources
 {
     public class VideoIn : TextureSourceBase, ITextureSource
     {
-        public VideoIn(PrefabManager textureModifierManager,
-                       ModulatorHost modulators,
-                       Integer2 resolution,
-                       GenericValue<bool> useCompositionResolution)
-            : base(textureModifierManager, modulators, useCompositionResolution)
+        public VideoIn(PartFactory parts) : base(parts)
         {
-            SizeX = resolution.X;
-            SizeY = resolution.Y;
-            Resolution = resolution;
+            Resolution = parts.Make<Integer2>();
+            SizeX = Resolution.X;
+            SizeY = Resolution.Y;
         }
 
         public GenericValue<int> SizeX { get; set; }

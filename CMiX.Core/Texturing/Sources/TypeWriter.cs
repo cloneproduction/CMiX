@@ -2,35 +2,23 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
-using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Factories;
 using CMiX.Core.Text;
 
 namespace CMiX.Core.Texturing.Sources
 {
     public class TypeWriter : TextureSourceBase, ITextureSource
     {
-        public TypeWriter(PrefabManager textureModifierManager,
-                          ModulatorHost modulators,
-                          GenericValue<string> stringControl,
-                          GenericValue<string> fontFamily,
-                          GenericValue<float> fontSize,
-                          GenericValue<TextStyle> fontStyle,
-                          GenericValue<string> fontColor,
-                          GenericValue<string> backgroundColor,
-                          Integer2 resolution,
-                          GenericValue<bool> useCompositionResolution,
-                          Vector2 position)
-            : base(textureModifierManager, modulators, useCompositionResolution)
+        public TypeWriter(PartFactory parts) : base(parts)
         {
-            StringControl = stringControl;
-            FontFamily = fontFamily;
-            FontSize = fontSize;
-            Style = fontStyle;
-            FontColor = fontColor;
-            BackgroundColor = backgroundColor;
-            Resolution = resolution;
-            Position = position;
+            StringControl = parts.Value<string>();
+            FontFamily = parts.Value<string>();
+            FontSize = parts.Value<float>();
+            Style = parts.Value<TextStyle>();
+            FontColor = parts.Value<string>();
+            BackgroundColor = parts.Value<string>();
+            Resolution = parts.Make<Integer2>();
+            Position = parts.Make<Vector2>();
         }
 
         public GenericValue<string> StringControl { get; set; }

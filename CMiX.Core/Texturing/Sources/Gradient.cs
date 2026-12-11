@@ -2,31 +2,22 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
     public class Gradient : TextureSourceBase, ITextureSource
     {
-        public Gradient(PrefabManager textureModifierManager,
-                        ModulatorHost modulators,
-                        Integer2 resolution,
-                        GenericValue<bool> useCompositionResolution,
-                        GenericValue<string> from,
-                        GenericValue<string> to,
-                        ModulatableValue<float> gamma,
-                        GenericValue<bool> horizontal)
-            : base(textureModifierManager, modulators, useCompositionResolution)
+        public Gradient(PartFactory parts) : base(parts)
         {
-            Resolution = resolution;
-            From = from;
-            To = to;
-            Gamma = gamma;
-            Horizontal = horizontal;
+            Resolution = parts.Make<Integer2>();
+            From = parts.Value<string>();
+            To = parts.Value<string>();
+            Gamma = parts.Modulatable<float>().Labeled(nameof(Gamma));
+            Horizontal = parts.Value<bool>();
 
             Modulators.Add(Gamma);
-            Gamma.Labeled(nameof(Gamma));
         }
 
         public Integer2 Resolution { get; set; }

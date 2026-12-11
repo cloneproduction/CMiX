@@ -2,35 +2,23 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
     public class BubbleNoise : TextureSourceBase, ITextureSource
     {
-        public BubbleNoise(PrefabManager textureModifierManager,
-                           ModulatorHost modulators,
-                           Integer2 resolution,
-                           GenericValue<bool> useCompositionResolution,
-                           ModulatableValue<float> time,
-                           ModulatableValue<float> frequency,
-                           ModulatableValue<float> contrast,
-                           GenericValue<string> backgroundColor,
-                           GenericValue<string> bubbleColor)
-            : base(textureModifierManager, modulators, useCompositionResolution)
+        public BubbleNoise(PartFactory parts) : base(parts)
         {
-            Resolution = resolution;
-            Time = time;
-            Frequency = frequency;
-            Contrast = contrast;
-            BackgroundColor = backgroundColor;
-            BubbleColor = bubbleColor;
+            Resolution = parts.Make<Integer2>();
+            Time = parts.Modulatable<float>().Labeled(nameof(Time));
+            Frequency = parts.Modulatable<float>().Labeled(nameof(Frequency));
+            Contrast = parts.Modulatable<float>().Labeled(nameof(Contrast));
+            BackgroundColor = parts.Value<string>();
+            BubbleColor = parts.Value<string>();
 
             Modulators.Add(Time, Frequency, Contrast);
-            Time.Labeled(nameof(Time));
-            Frequency.Labeled(nameof(Frequency));
-            Contrast.Labeled(nameof(Contrast));
         }
 
         public Integer2 Resolution { get; set; }

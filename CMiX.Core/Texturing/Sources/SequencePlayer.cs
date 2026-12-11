@@ -2,39 +2,25 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
     public class SequencePlayer : TextureSourceBase, IAssetTextureSource
     {
-        public SequencePlayer(PrefabManager textureModifierManager,
-                              ModulatorHost modulators,
-                              Integer2 resolution,
-                              GenericValue<bool> useCompositionResolution,
-                              ModulatableValue<int> seekTarget,
-                              ModulatableValue<bool> playing,
-                              GenericValue<float> fps,
-                              ModulatableValue<bool> looping,
-                              ModulatableValue<bool> doSeek,
-                              AssetSelector assetSelector)
-            : base(textureModifierManager, modulators, useCompositionResolution)
+        public SequencePlayer(PartFactory parts) : base(parts)
         {
-            Resolution = resolution;
-            SeekTarget = seekTarget;
-            Playing = playing;
-            FPS = fps;
-            Looping = looping;
-            DoSeek = doSeek;
+            Resolution = parts.Make<Integer2>();
+            SeekTarget = parts.Modulatable<int>().Labeled(nameof(SeekTarget));
+            Playing = parts.Modulatable<bool>().Labeled(nameof(Playing));
+            FPS = parts.Value<float>();
+            Looping = parts.Modulatable<bool>().Labeled(nameof(Looping));
+            DoSeek = parts.Modulatable<bool>().Labeled(nameof(DoSeek));
             DoSeek.IsMomentary = true;
-            AssetSelector = assetSelector;
+            AssetSelector = parts.Make<AssetSelector>();
 
             Modulators.Add(Playing, Looping, SeekTarget, DoSeek);
-            DoSeek.Labeled(nameof(DoSeek));
-            SeekTarget.Labeled(nameof(SeekTarget));
-            Playing.Labeled(nameof(Playing));
-            Looping.Labeled(nameof(Looping));
         }
 
         public ModulatableValue<bool> DoSeek { get; set; }

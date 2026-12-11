@@ -2,22 +2,16 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
-using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Factories;
 
 namespace CMiX.Core.Texturing.Sources
 {
     public class Image : TextureSourceBase, IAssetTextureSource
     {
-        public Image(PrefabManager textureModifierManager,
-                     ModulatorHost modulators,
-                     Integer2 resolution,
-                     GenericValue<bool> useCompositionResolution,
-                     AssetSelector assetSelector)
-            : base(textureModifierManager, modulators, useCompositionResolution)
+        public Image(PartFactory parts) : base(parts)
         {
-            Resolution = resolution;
-            AssetSelector = assetSelector;
+            Resolution = parts.Make<Integer2>();
+            AssetSelector = parts.Make<AssetSelector>();
         }
 
         public Integer2 Resolution { get; set; }

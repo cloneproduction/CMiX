@@ -2,34 +2,23 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
     public class VideoPlayer : TextureSourceBase, IAssetTextureSource
     {
-        public VideoPlayer(PrefabManager textureModifierManager,
-                           ModulatorHost modulators,
-                           Integer2 resolution,
-                           GenericValue<bool> useCompositionResolution,
-                           ModulatableValue<int> seekTarget,
-                           ModulatableValue<bool> playing,
-                           ModulatableValue<bool> doSeek,
-                           AssetSelector assetSelector)
-            : base(textureModifierManager, modulators, useCompositionResolution)
+        public VideoPlayer(PartFactory parts) : base(parts)
         {
-            Resolution = resolution;
-            SeekTarget = seekTarget;
-            Playing = playing;
-            DoSeek = doSeek;
+            Resolution = parts.Make<Integer2>();
+            SeekTarget = parts.Modulatable<int>().Labeled(nameof(SeekTarget));
+            Playing = parts.Modulatable<bool>().Labeled(nameof(Playing));
+            DoSeek = parts.Modulatable<bool>().Labeled(nameof(DoSeek));
             DoSeek.IsMomentary = true;
-            AssetSelector = assetSelector;
+            AssetSelector = parts.Make<AssetSelector>();
 
             Modulators.Add(Playing, SeekTarget, DoSeek);
-            DoSeek.Labeled(nameof(DoSeek));
-            SeekTarget.Labeled(nameof(SeekTarget));
-            Playing.Labeled(nameof(Playing));
         }
 
         public ModulatableValue<bool> DoSeek { get; set; }

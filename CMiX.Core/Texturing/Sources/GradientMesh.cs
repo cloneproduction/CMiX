@@ -2,38 +2,25 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
     public class GradientMesh : TextureSourceBase, ITextureSource
     {
-        public GradientMesh(PrefabManager textureModifierManager,
-                            ModulatorHost modulators,
-                            Integer2 resolution,
-                            GenericValue<bool> useCompositionResolution,
-                            ModulatableValue<float> time,
-                            ModulatableValue<float> rotationSpeed,
-                            GenericValue<string> color1,
-                            GenericValue<string> color2,
-                            GenericValue<string> color3,
-                            GenericValue<string> color4,
-                            GenericValue<GradientMeshType> gradientType)
-            : base(textureModifierManager, modulators, useCompositionResolution)
+        public GradientMesh(PartFactory parts) : base(parts)
         {
-            Resolution = resolution;
-            Time = time;
-            RotationSpeed = rotationSpeed;
-            Color1 = color1;
-            Color2 = color2;
-            Color3 = color3;
-            Color4 = color4;
-            GradientType = gradientType;
+            Resolution = parts.Make<Integer2>();
+            Time = parts.Modulatable<float>().Labeled(nameof(Time));
+            RotationSpeed = parts.Modulatable<float>().Labeled(nameof(RotationSpeed));
+            Color1 = parts.Value<string>();
+            Color2 = parts.Value<string>();
+            Color3 = parts.Value<string>();
+            Color4 = parts.Value<string>();
+            GradientType = parts.Value<GradientMeshType>();
 
             Modulators.Add(Time, RotationSpeed);
-            Time.Labeled(nameof(Time));
-            RotationSpeed.Labeled(nameof(RotationSpeed));
         }
 
         public Integer2 Resolution { get; set; }

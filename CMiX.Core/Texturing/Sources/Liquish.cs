@@ -2,33 +2,23 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
     public class Liquish : TextureSourceBase, ITextureSource
     {
-        public Liquish(PrefabManager textureModifierManager,
-                       ModulatorHost modulators,
-                       Integer2 resolution,
-                       GenericValue<bool> useCompositionResolution,
-                       ModulatableValue<float> time,
-                       ModulatableVector2 scale,
-                       GenericValue<string> colorA,
-                       GenericValue<string> colorB,
-                       GenericValue<string> colorC)
-            : base(textureModifierManager, modulators, useCompositionResolution)
+        public Liquish(PartFactory parts) : base(parts)
         {
-            Resolution = resolution;
-            Time = time;
-            Scale = scale;
-            ColorA = colorA;
-            ColorB = colorB;
-            ColorC = colorC;
+            Resolution = parts.Make<Integer2>();
+            Time = parts.Modulatable<float>().Labeled(nameof(Time));
+            Scale = parts.Make<ModulatableVector2>();
+            ColorA = parts.Value<string>();
+            ColorB = parts.Value<string>();
+            ColorC = parts.Value<string>();
 
             Modulators.Add(Time, Scale.X, Scale.Y);
-            Time.Labeled(nameof(Time));
         }
 
         public Integer2 Resolution { get; set; }

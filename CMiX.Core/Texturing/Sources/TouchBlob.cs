@@ -2,26 +2,18 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
-using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Factories;
 
 namespace CMiX.Core.Texturing.Sources
 {
     public class TouchBlob : TextureSourceBase, ITextureSource
     {
-        public TouchBlob(PrefabManager textureModifierManager,
-                         ModulatorHost modulators,
-                         Integer2 resolution,
-                         GenericValue<bool> useCompositionResolution,
-                         GenericValue<float> size,
-                         GenericValue<string> color,
-                         GenericValue<string> background)
-            : base(textureModifierManager, modulators, useCompositionResolution)
+        public TouchBlob(PartFactory parts) : base(parts)
         {
-            Resolution = resolution;
-            Size = size;
-            Color = color;
-            Background = background;
+            Resolution = parts.Make<Integer2>();
+            Size = parts.Value<float>();
+            Color = parts.Value<string>();
+            Background = parts.Value<string>();
         }
 
         public Integer2 Resolution { get; set; }

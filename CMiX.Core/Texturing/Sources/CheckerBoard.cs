@@ -2,29 +2,21 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 
 namespace CMiX.Core.Texturing.Sources
 {
     public class CheckerBoard : TextureSourceBase, ITextureSource
     {
-        public CheckerBoard(PrefabManager textureModifierManager,
-                            ModulatorHost modulators,
-                            Integer2 resolution,
-                            GenericValue<bool> useCompositionResolution,
-                            ModulatableVector2 cellCount,
-                            GenericValue<string> colorA,
-                            GenericValue<string> colorB,
-                            Transform2D transform2D)
-            : base(textureModifierManager, modulators, useCompositionResolution)
+        public CheckerBoard(PartFactory parts) : base(parts)
         {
-            Resolution = resolution;
-            ColorA = colorA;
-            ColorB = colorB;
-            CellCount = cellCount;
-            Transform2D = transform2D;
+            Resolution = parts.Make<Integer2>();
+            ColorA = parts.Value<string>();
+            ColorB = parts.Value<string>();
+            CellCount = parts.Make<ModulatableVector2>();
+            Transform2D = parts.Make<Transform2D>();
 
             Modulators.Add(CellCount.X, CellCount.Y);
         }
