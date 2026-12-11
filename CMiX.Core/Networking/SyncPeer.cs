@@ -65,7 +65,7 @@ namespace CMiX.Core.Networking
             // Stop first, then make the new run.
             Stop();
             Options = options.WithFallbacks();
-            StartWith(SyncRun.AsWriter(_storeFactory(Options), Timings, new CancellationTokenSource()));
+            StartWith(SyncRun.AsWriter(_storeFactory(Options), Timings, new CancellationTokenSource(), _dispatcher));
         }
 
         public void StartAndJoin(SyncOptions options)
@@ -73,7 +73,7 @@ namespace CMiX.Core.Networking
             // Stop first, then make the new run.
             Stop();
             Options = options.WithFallbacks();
-            StartWith(SyncRun.AsReader(_storeFactory(Options), Timings, new CancellationTokenSource()));
+            StartWith(SyncRun.AsReader(_storeFactory(Options), Timings, new CancellationTokenSource(), _dispatcher));
         }
 
         private void StartWith(SyncRun run)
@@ -95,7 +95,7 @@ namespace CMiX.Core.Networking
         // Returns at once. Stopped completes when the loops have ended and the store is disposed.
         public void Stop()
         {
-            // Read the run once and null the field. Cancel the follower, then the run, then unsubscribe the store.
+            // Read the run once, end it and null the field. Cancel the follower, then the run, then unsubscribe the store.
             var run = _run;
             if (run == null) return;
 
@@ -107,9 +107,9 @@ namespace CMiX.Core.Networking
             var stopped = _stopped;
             var store = run.Store;
             var stopTimeout = run.Timings.StopTimeout;
+            run.End();
             Volatile.Write(ref _run, null);
             _state.IsStarted = false;
-            run.End();
             _runTask = null;
 
             // The follower trio is read after the null write, so a follower started on the dispatcher is seen.
@@ -161,7 +161,7 @@ namespace CMiX.Core.Networking
                 await run.Step(WaitForConnectionAsync(store, timings, ct)).ConfigureAwait(false);
 
                 _state.IsAfterFirstConnect = true;
-                await DispatchCurrentAsync(run, () =>
+                await run.DispatchAsync(() =>
                 {
                     _state.WasConnected = true;
                     _state.IsConnected = true;
@@ -181,7 +181,7 @@ namespace CMiX.Core.Networking
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
-                await DispatchCurrentAsync(run, () => _state.ErrorMessage = ex.Message).ConfigureAwait(false);
+                await run.DispatchAsync(() => _state.ErrorMessage = ex.Message).ConfigureAwait(false);
             }
             finally
             {
@@ -210,18 +210,6 @@ namespace CMiX.Core.Networking
             }
         }
 
-        // False after a Stop or after a newer Start. Then the caller is of an earlier run.
-        private bool IsCurrent(SyncRun run) => ReferenceEquals(Volatile.Read(ref _run), run);
-
-        // Checks the run inside the dispatched action, on the dispatcher thread. Returns false when it did nothing.
-        private Task<bool> DispatchCurrentAsync(SyncRun run, Action action) => _dispatcher.DispatchAsync(() =>
-        {
-            if (!IsCurrent(run)) return false;
-
-            action();
-            return true;
-        });
-
         // A source that another task disposed is already cancelled.
         private static void Cancel(CancellationTokenSource cts)
         {
@@ -237,13 +225,13 @@ namespace CMiX.Core.Networking
         private Task SetActivityAsync(SyncPhase? activity)
             => _dispatcher.DispatchAsync(() => _state.SetActivity(activity));
 
-        private Task MarkUpdateNeededAsync(SyncRun run) => DispatchCurrentAsync(run, _state.MarkUpdateNeeded);
+        private Task MarkUpdateNeededAsync(SyncRun run) => run.DispatchAsync(_state.MarkUpdateNeeded);
 
         // A joined peer stops its follower and leaves the joined state, so it reads and appends nothing in the newer stream.
         private Task LeaveForUpdateAsync(SyncRun run, CancellationTokenSource followerCts)
         {
             Cancel(followerCts);
-            return DispatchCurrentAsync(run, () =>
+            return run.DispatchAsync(() =>
             {
                 _state.IsJoined = false;
                 _state.MarkUpdateNeeded();

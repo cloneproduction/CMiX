@@ -9,22 +9,24 @@ namespace CMiX.Core.Networking
     // The resources of one Start. The follower starts after the join, so its trio is set later.
     internal sealed class SyncRun
     {
+        private readonly SyncDispatcher _dispatcher;
         private volatile bool _ended;
 
-        private SyncRun(ISyncStore store, SyncTimings timings, CancellationTokenSource cts)
+        private SyncRun(ISyncStore store, SyncTimings timings, CancellationTokenSource cts, SyncDispatcher dispatcher)
         {
             Store = store;
             Timings = timings;
             Cts = cts;
+            _dispatcher = dispatcher;
         }
 
         // The studio: the user joins after the start check.
-        public static SyncRun AsWriter(ISyncStore store, SyncTimings timings, CancellationTokenSource cts)
-            => new(store, timings, cts);
+        public static SyncRun AsWriter(ISyncStore store, SyncTimings timings, CancellationTokenSource cts, SyncDispatcher dispatcher)
+            => new(store, timings, cts, dispatcher);
 
         // The engine: it joins by itself.
-        public static SyncRun AsReader(ISyncStore store, SyncTimings timings, CancellationTokenSource cts)
-            => new(store, timings, cts) { AutoJoin = true };
+        public static SyncRun AsReader(ISyncStore store, SyncTimings timings, CancellationTokenSource cts, SyncDispatcher dispatcher)
+            => new(store, timings, cts, dispatcher) { AutoJoin = true };
 
         public ISyncStore Store { get; }
         public SyncTimings Timings { get; }
@@ -42,6 +44,15 @@ namespace CMiX.Core.Networking
         {
             if (_ended) throw new OperationCanceledException(Cts.Token);
         }
+
+        // Checks the run inside the dispatched action, on the dispatcher thread. Returns false when it did nothing.
+        public Task<bool> DispatchAsync(Action action) => _dispatcher.DispatchAsync(() =>
+        {
+            if (_ended) return false;
+
+            action();
+            return true;
+        });
 
         // Awaits the task, then throws OperationCanceledException when the run has ended.
         public async Task Step(Task task)

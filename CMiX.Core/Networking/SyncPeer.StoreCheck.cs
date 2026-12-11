@@ -23,7 +23,7 @@ namespace CMiX.Core.Networking
         {
             var gap = false;
             var behindTail = false;
-            await DispatchCurrentAsync(run, () =>
+            await run.DispatchAsync(() =>
             {
                 behindTail = _state.IsJoined && SyncRules.IsBehindTail(result.Tail, result.Position, _state.LastAppliedId);
                 // The tail of another store is the true one. Every other result only moves it up.

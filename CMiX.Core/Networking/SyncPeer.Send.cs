@@ -22,14 +22,14 @@ namespace CMiX.Core.Networking
 
         // The position first, the count after the entry left the queue. False when the run is over.
         private Task<bool> OnSentAsync(SyncRun run, StreamPosition id)
-            => DispatchCurrentAsync(run, () =>
+            => run.DispatchAsync(() =>
             {
                 _state.SentMessages++;
                 _state.LastSentId = id;
             });
 
         private Task OnDrainedAsync(SyncRun run)
-            => DispatchCurrentAsync(run, _state.NotifyPendingMessages);
+            => run.DispatchAsync(_state.NotifyPendingMessages);
 
         private MessageEnvelope NewEnvelope(IMessage payload) => new()
         {

@@ -40,7 +40,7 @@ namespace CMiX.Core.Networking
             foreach (var entry in entries)
                 batch.Add(Decode(entry));
 
-            await DispatchCurrentAsync(run, () =>
+            await run.DispatchAsync(() =>
             {
                 foreach (var decoded in batch)
                     ApplyDecoded(decoded);

@@ -46,7 +46,7 @@ namespace CMiX.Core.Networking
             _state.IsRecovering = true;
             try
             {
-                await run.Step(DispatchCurrentAsync(run, () =>
+                await run.Step(run.DispatchAsync(() =>
                 {
                     _state.IsConnected = store.IsConnected;
                     _state.NotifyPhase();
@@ -72,7 +72,7 @@ namespace CMiX.Core.Networking
                 }
 
                 var model = DecodeModel(snapshot);
-                await DispatchCurrentAsync(run, () =>
+                await run.DispatchAsync(() =>
                 {
                     ApplySnapshotOnDispatcher(model, snapshot.StreamId);
                     _state.AppliedMessages++;

@@ -68,7 +68,7 @@ namespace CMiX.Core.Networking
                     await PushLockedAsync(run).ConfigureAwait(false);
                     break;
                 case StartCheck.NotInSync:
-                    await DispatchCurrentAsync(run, () =>
+                    await run.DispatchAsync(() =>
                     {
                         _state.IsJoined = false;
                         _state.ClearStoreOlder();
@@ -82,7 +82,7 @@ namespace CMiX.Core.Networking
                     break;
                 default:
                     await StopFollowerAsync(run).ConfigureAwait(false);
-                    await DispatchCurrentAsync(run, () =>
+                    await run.DispatchAsync(() =>
                     {
                         _state.LastAppliedId = result.Position;
                         _state.TailId = result.Position;

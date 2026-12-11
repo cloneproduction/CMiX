@@ -131,7 +131,7 @@ namespace CMiX.Core.Networking
                 if (_state.IsWriter)
                     await run.Step(PushCoreAsync(run)).ConfigureAwait(false);
                 else
-                    await run.Step(DispatchCurrentAsync(run, () =>
+                    await run.Step(run.DispatchAsync(() =>
                     {
                         _state.LastAppliedId = StreamPosition.Zero;
                         _state.TailId = StreamPosition.Zero;
@@ -144,11 +144,11 @@ namespace CMiX.Core.Networking
                 {
                     var model = DecodeModel(snapshot);
                     position = snapshot.StreamId;
-                    await run.Step(DispatchCurrentAsync(run, () => ApplySnapshotOnDispatcher(model, position))).ConfigureAwait(false);
+                    await run.Step(run.DispatchAsync(() => ApplySnapshotOnDispatcher(model, position))).ConfigureAwait(false);
                 }
                 else
                 {
-                    await run.Step(DispatchCurrentAsync(run, () => _state.LastAppliedId = StreamPosition.Zero)).ConfigureAwait(false);
+                    await run.Step(run.DispatchAsync(() => _state.LastAppliedId = StreamPosition.Zero)).ConfigureAwait(false);
                 }
 
                 await run.Step(ReplayAsync(run, position)).ConfigureAwait(false);
@@ -187,7 +187,7 @@ namespace CMiX.Core.Networking
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
-                await DispatchCurrentAsync(run, () => _state.ErrorMessage = ex.Message).ConfigureAwait(false);
+                await run.DispatchAsync(() => _state.ErrorMessage = ex.Message).ConfigureAwait(false);
             }
             finally
             {
@@ -209,7 +209,7 @@ namespace CMiX.Core.Networking
             await FinishJoinAsync(run).ConfigureAwait(false);
         }
 
-        private Task FinishJoinAsync(SyncRun run) => DispatchCurrentAsync(run, () => MarkJoined(run));
+        private Task FinishJoinAsync(SyncRun run) => run.DispatchAsync(() => MarkJoined(run));
 
         // Ends a join or a push: ErrorMessage clears, IsJoined is true, then the follower starts.
         private void MarkJoined(SyncRun run)
@@ -241,7 +241,7 @@ namespace CMiX.Core.Networking
             await run.Step(store.TrimAsync(id)).ConfigureAwait(false);
 
             // The four state values change in one dispatched write.
-            await DispatchCurrentAsync(run, () =>
+            await run.DispatchAsync(() =>
             {
                 _state.LastSentId = id;
                 _state.LastAppliedId = id;

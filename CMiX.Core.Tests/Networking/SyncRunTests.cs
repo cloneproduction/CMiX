@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using CMiX.Core.Networking;
@@ -11,7 +12,10 @@ namespace CMiX.Core.Tests.Networking
 {
     public class SyncRunTests
     {
-        private static SyncRun NewRun() => SyncRun.AsWriter(null, SyncTimings.Default, new CancellationTokenSource());
+        private static SyncRun NewRun() => NewRun(new SyncDispatcher());
+
+        private static SyncRun NewRun(SyncDispatcher dispatcher)
+            => SyncRun.AsWriter(null, SyncTimings.Default, new CancellationTokenSource(), dispatcher);
 
         [Fact]
         public async Task Step_RunNotEnded_ReturnsTheResult()
@@ -54,6 +58,33 @@ namespace CMiX.Core.Tests.Networking
             run.End();
 
             await Assert.ThrowsAsync<InvalidOperationException>(() => run.Step(Task.FromException(new InvalidOperationException())));
+        }
+
+        [Fact]
+        public async Task DispatchAsync_RunNotEnded_RunsTheAction()
+        {
+            var run = NewRun();
+            var count = 0;
+
+            Assert.True(await run.DispatchAsync(() => count++));
+            Assert.Equal(1, count);
+        }
+
+        [Fact]
+        public async Task DispatchAsync_RunEndsAfterThePost_RunsNothing()
+        {
+            var posted = new Queue<Action>();
+            var dispatcher = new SyncDispatcher();
+            dispatcher.Set(posted.Enqueue);
+            var run = NewRun(dispatcher);
+            var count = 0;
+
+            var dispatched = run.DispatchAsync(() => count++);
+            run.End();
+            posted.Dequeue()();
+
+            Assert.False(await dispatched);
+            Assert.Equal(0, count);
         }
 
         [Fact]

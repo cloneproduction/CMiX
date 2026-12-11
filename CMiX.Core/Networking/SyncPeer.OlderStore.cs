@@ -5,7 +5,7 @@ namespace CMiX.Core.Networking
 {
     public partial class SyncPeer
     {
-        private Task MarkStoreOlderAsync(SyncRun run) => DispatchCurrentAsync(run, _state.MarkStoreOlder);
+        private Task MarkStoreOlderAsync(SyncRun run) => run.DispatchAsync(_state.MarkStoreOlder);
 
         private Task LeaveOlderStoreAsync(SyncRun run, CancellationTokenSource followerCts)
         {
