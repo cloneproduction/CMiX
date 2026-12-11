@@ -25,15 +25,24 @@ server, so composing and rendering can run on separate machines.
     `Store` holds the data in Redis (`RedisSyncStore`). `Workers` holds the background loops (`OutgoingQueue`,
     `StreamFollower`). `Status` holds the states that the sync panel shows. `Credentials` reads the Redis password.
     `SyncPeer`, `SyncOptions` and `MainloopQueue` stay in the root: the engine patches name them.
-  - The folders of CMiX.Core follow the namespaces. Two places keep a namespace that differs from the
-    folder, by decision D8 of the organisation plan. The engine patches name these types by their full
-    name, so the namespace does not change:
+  - In CMiX.Core, `Entities` holds the entities of a layer. `Compositing` holds the project, the compositions and
+    the layers. `Tempo` holds the clock, the easing and the quantize. `Colors` holds the colors. `Text` holds the text style.
+  - The namespaces of CMiX.Core follow the folders. `FolderTests` keeps it so. Three places keep another namespace:
     - `CMiX.Core/Assets/Mesh`: `Mesh`, `MeshModel` and `MeshType` have the namespace `CMiX.Core`.
-      The patch names `CMiX.Core.Mesh` 24 times.
-    - `CMiX.Core/Modulation/Modifiers/<Kind>` (Camera, Color, Compositing, Layer, Text, Transform; 39 files)
+      The engine patch names `CMiX.Core.Mesh`, and a move makes 24 errors in it.
+    - `CMiX.Core/Modulation/Modifiers/<Kind>` (Camera, Color, Compositing, Layer, Text, Transform)
       have the namespace `CMiX.Core.Modulation.Modifiers`. That namespace is the `$type` of every modifier
       in the saved projects.
-    `EnginePatchNamesTests` fails when a Core name of the patch stops resolving.
+    - `CMiX.Core/Shaders`: see below.
+  - When a Core type gets another namespace, vvvv finds the type again in most nodes. A slot whose type is pinned
+    does not: choose its type again in the patch. Also raise `SyncProtocol.Version` and add the model to `LegacyTypeNames`.
+    `EnginePatchNamesTests` fails when a Core name of the patch stops resolving. The compiler of vvvv, `vvvvc.exe`, lists
+    the red nodes of `CMiX_ENGINE.vl` in 25 seconds. Run it in a scratch copy:
+
+        & "C:\Program Files\vvvv\vvvv_gamma_8.0-0497-g7911ce04b2-win-x64\vvvvc.exe" <copy>\CMiX.Engine\CMiX_ENGINE.vl --output-directory <folder> -v Debug
+
+    It always lists 6 errors in `CMiX_ENGINE.vl` (`FFT`, `AugmentaTracking`, `VisitorData`): these nodes are in the parent
+    repository. `CMiX_ENGINE.Definitions.vl` must have none.
   - `CMiX.Engine/shaders`: the shaders of the engine. `shaders/TextureFX` holds the
     tile aware TextureFX shaders and the uber shaders.
   - `CMiX.Engine/csharp/CMiX_ENGINEUtils`: the C# nodes of the engine patch. The
@@ -234,21 +243,23 @@ make the locator throw, and the message names both types.
 
 The domain views keep the one namespace `CMiX.Studio.Avalonia.Views`, whatever the
 folder. A view can move to another folder without a change to its namespace or its
-`x:Class`. The folders are:
+`x:Class`. The view of a Core class is in the folder that the class has in CMiX.Core. `ViewFolderTests` keeps it so.
+The folders are:
 
-- `Views/Modulation/Modulators`: the modulator views (`LFOModulator`, ...). Their namespace is `Views`, as the
-  views in `Entities/Mesh` and `Texturing/Sources`: the folder follows `CMiX.Core/Modulation/Modulators`.
+- `Views/Modulation/Modulators`: the modulator views (`LFOModulator`, ...).
   The three parts that only they use (`PanelBeat`, `EditorFloatRange`, `SelectorRedisAddress`) are support controls.
 - `Views/Modulation`: `PanelModulatable`, the settings of an item with its modulators. `Editors` holds the modulatable
   value editors (`DragValueModulatable`, `SliderModulatable`, ...). `Assignment` holds the button that assigns a
   modulator (`ButtonModulatorAssign`). All support controls keep the one namespace
   `CMiX.Studio.Avalonia.Views.Modulation`, which the locator skips.
-- `Views/Modifiers`: the modifier views. The subfolders `Camera`, `Color`, `Compositing`, `Layer`,
-  `Text` and `Transform` follow `CMiX.Core/Modulation/Modifiers`.
-- `Views/Entities`: the entity views. The subfolders are `Camera`, `Light`, `Material` and `Mesh`.
-- `Views/Compositing`: the views of a composition, a layer and their render settings.
+- `Views/Modulation/Modifiers`: the modifier views, in the subfolders `Camera`, `Color`, `Compositing`, `Layer`,
+  `Text` and `Transform`. `Views/Modifiers` holds the one view `ModifierModeSelector`.
+- `Views/Entities`: the views of a text and of a fullscreen quad. The panel of an entity is `PanelEntity`, in `Views/Panels`.
+- `Views/Compositing`: the views of a composition and of a layer.
+- `Views/Rendering`: the views of the ambient occlusion and the local reflection. `Cameras` and `Lights` hold the views of a camera and of a light.
+- `Views/Materials`: the views of a material. `Views/Transformation`: the views of a transform.
 - `Views/Texturing`: the texture views. The subfolders `Filters` and `Sources` hold the filter and the source views.
-- `Views/Assets`: the view of the asset manager.
+- `Views/Assets`: the view of the asset manager. `Mesh` holds the views of a mesh and of a 3D text.
 - `Views/Tempo`: the views of the tempo strip: the clock states, the easing and the quantize.
 - `Views/Sync`: the converters of the sync views.
 - `Views/Keyboard`: the keys and the focus between the panels.

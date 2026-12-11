@@ -247,8 +247,8 @@ Core has no Avalonia reference.
 
 ### Other findings
 
-- 62 Core files have a namespace that differs from their folder, for example `Project.cs` is in the folder `Project` and the namespace `CMiX.Core.Compositing`.
-- `CMiX_ENGINE.vl` holds the name `CMiX.Core.Presentation.ViewModels.Beat.MasterBeat` 8 times. No such namespace exists in Core now. I do not know if vvvv still resolves it.
+- Three places in Core keep a namespace that differs from their folder: `Assets/Mesh`, `Modulation/Modifiers/<Kind>` and `Shaders`. `FolderTests` holds the list.
+- `CMiX_ENGINE.vl` holds the name `CMiX.Core.Presentation.ViewModels.Beat.MasterBeat` 8 times. No such namespace exists in Core now. vvvv finds the type by its short name, so the nodes are not red.
 - The six lists of `Main` (textures, entities, cameras, lights, beats, color palettes) are not part of `ProjectModel`. A snapshot apply empties them.
 
 ## 6. The ten worst classes
@@ -385,4 +385,4 @@ Only the owner can decide these. Question 1 is parked: see section 5.
 5. **The global messenger.** Done on 2026-11-25: `ProjectSyncTarget` delivers to the one control that `ControlRegistry` finds by id. No static messenger remains in Core.
 6. **The six lists of the main window.** They are not in `ProjectModel`, and a snapshot empties them. Is that intended?
 7. **Will an engine write again?** `DEVELOPMENT.md` describes how. The answer changes how strict "one writer" can be in the design.
-8. **The old name in the patch.** Is `CMiX.Core.Presentation.ViewModels.Beat.MasterBeat` in `CMiX_ENGINE.vl` a dead text or a red node?
+8. **The old name in the patch.** Answered on 2026-12-11: `CMiX.Core.Presentation.ViewModels.Beat.MasterBeat` in `CMiX_ENGINE.vl` is a dead text.
