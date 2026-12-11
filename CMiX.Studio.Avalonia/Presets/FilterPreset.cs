@@ -10,7 +10,6 @@ using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Presets;
 using CMiX.Core.Texturing.Filters;
-using CMiX.Studio.Avalonia.Settings;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Wheel;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -115,11 +114,7 @@ namespace CMiX.Studio.Avalonia.Presets
             if (trimmed.Length == 0 || NameWarning != null)
                 return false;
 
-            try
-            {
-                presets.Save(filter.ToModel(), trimmed);
-            }
-            catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
+            if (!presets.TrySave(filter.ToModel(), trimmed))
             {
                 NameWarning = "The preset can not be saved.";
                 return false;
@@ -137,11 +132,7 @@ namespace CMiX.Studio.Avalonia.Presets
         private void RemovePreset(Preset preset)
         {
             NameWarning = null;
-            try
-            {
-                presets.Remove(preset);
-            }
-            catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
+            if (!presets.TryRemove(preset))
             {
                 NameWarning = "The preset can not be removed.";
                 return;

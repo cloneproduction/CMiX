@@ -76,39 +76,39 @@ namespace CMiX.Studio.Avalonia.Tests.Presets
         }
 
         [Fact]
-        public void Save_AfterARead_RaisesChangedAndTheNextForHoldsThePreset()
+        public void TrySave_AfterARead_RaisesChangedAndTheNextForHoldsThePreset()
         {
             Assert.Null(presets.Find(typeof(MosaicModel), "Mine"));
             var raised = 0;
             presets.Changed += () => raised++;
 
-            presets.Save(mosaic.ToModel(), "Mine");
+            presets.TrySave(mosaic.ToModel(), "Mine");
 
             Assert.Equal(1, raised);
             Assert.Contains(presets.For(typeof(MosaicModel)), preset => preset.Name == "Mine");
         }
 
         [Fact]
-        public void Save_WhileAnotherPresetFileIsInUse_KeepsBothPresets()
+        public void TrySave_WhileAnotherPresetFileIsInUse_KeepsBothPresets()
         {
-            presets.Save(mosaic.ToModel(), "Mine");
+            presets.TrySave(mosaic.ToModel(), "Mine");
             using var inUse = File.Open(Path.Combine(root.Path, nameof(MosaicModel), "Mine.json"), FileMode.Open, FileAccess.Read, FileShare.None);
 
-            presets.Save(mosaic.ToModel(), "Yours");
+            presets.TrySave(mosaic.ToModel(), "Yours");
 
             Assert.NotNull(presets.Find(typeof(MosaicModel), "Mine"));
             Assert.NotNull(presets.Find(typeof(MosaicModel), "Yours"));
         }
 
         [Fact]
-        public void Remove_OfAUserPreset_RaisesChangedAndTheNextForDropsThePreset()
+        public void TryRemove_OfAUserPreset_RaisesChangedAndTheNextForDropsThePreset()
         {
-            presets.Save(mosaic.ToModel(), "Mine");
+            presets.TrySave(mosaic.ToModel(), "Mine");
             var mine = presets.Find(typeof(MosaicModel), "Mine")!;
             var raised = 0;
             presets.Changed += () => raised++;
 
-            presets.Remove(mine);
+            presets.TryRemove(mine);
 
             Assert.Equal(1, raised);
             Assert.DoesNotContain(presets.For(typeof(MosaicModel)), preset => preset.Name == "Mine");

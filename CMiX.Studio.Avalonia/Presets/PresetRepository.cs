@@ -7,6 +7,7 @@ using System.Linq;
 using CMiX.Core;
 using CMiX.Core.Presets;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Studio.Avalonia.Settings;
 
 namespace CMiX.Studio.Avalonia.Presets
 {
@@ -41,17 +42,37 @@ namespace CMiX.Studio.Avalonia.Presets
 
         public bool IsFactory(Preset preset) => factoryPresets.For(preset.Model.GetType()).Contains(preset);
 
-        public void Save(IControlModel model, string name)
+        // False when the file can not be written.
+        public bool TrySave(IControlModel model, string name)
         {
             var preset = Preset.Named(name, (TextureFilterModel)model);
-            files.Write(model, name);
+            try
+            {
+                files.Write(model, name);
+            }
+            catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
+            {
+                return false;
+            }
+
             Keep(model.GetType(), Without(preset).Append(preset));
+            return true;
         }
 
-        public void Remove(Preset preset)
+        // False when the file can not be removed.
+        public bool TryRemove(Preset preset)
         {
-            files.Remove(preset);
+            try
+            {
+                files.Remove(preset);
+            }
+            catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
+            {
+                return false;
+            }
+
             Keep(preset.Model.GetType(), Without(preset));
+            return true;
         }
 
         private IEnumerable<Preset> Without(Preset preset) =>

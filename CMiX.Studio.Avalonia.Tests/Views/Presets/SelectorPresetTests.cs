@@ -744,6 +744,17 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
         }
 
         [AvaloniaFact]
+        public void TrySavePreset_WhenAnotherCardFails_DoesNotHideTheError()
+        {
+            var screen = Show(typeof(Mosaic));
+            screen.Provider.GetRequiredService<PresetRepository>().Changed += () => throw new IOException("a card fails");
+
+            Assert.Throws<IOException>(() => screen.Selector.FilterPreset!.TrySavePreset("Mine"));
+
+            Assert.Null(screen.Selector.FilterPreset!.NameWarning);
+        }
+
+        [AvaloniaFact]
         public void Save_AfterTheSelectorIsRemoved_ChangesNothingInItsFilterPreset()
         {
             var screen = Show(typeof(Mosaic));
@@ -754,7 +765,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             screen.Window.Content = null;
             Dispatcher.UIThread.RunJobs();
 
-            screen.Provider.GetRequiredService<PresetRepository>().Save(screen.Manager.ManagerData.Items[0].ToModel(), "Mine");
+            screen.Provider.GetRequiredService<PresetRepository>().TrySave(screen.Manager.ManagerData.Items[0].ToModel(), "Mine");
 
             Assert.Same(groups, filterPreset.Groups);
             Assert.Equal(0, changes);
