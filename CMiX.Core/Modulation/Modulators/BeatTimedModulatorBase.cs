@@ -3,6 +3,7 @@
 
 using System.Windows.Input;
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Tempo;
 using CMiX.Core.Undo;
 using CommunityToolkit.Mvvm.Input;
@@ -12,19 +13,13 @@ namespace CMiX.Core.Modulation.Modulators
     // A modulator that follows the master beat: a beat index, a center and a width, and the steps.
     public abstract class BeatTimedModulatorBase : ModulatorBase, IDisposable, IBeatTimedModulator
     {
-        protected BeatTimedModulatorBase(MasterBeat masterBeat,
-                                         GenericValue<int> beatIndex,
-                                         GenericValue<float> center,
-                                         GenericValue<float> width,
-                                         Easing easing,
-                                         BeatSteps beatSteps,
-                                         UndoManager undoManager)
+        protected BeatTimedModulatorBase(PartFactory parts, MasterBeat masterBeat, UndoManager undoManager)
         {
-            BeatIndex = beatIndex;
-            Easing = easing;
-            BeatSteps = beatSteps;
-            Center = center;
-            Width = width;
+            BeatIndex = parts.Value<int>();
+            Easing = parts.Make<Easing>();
+            BeatSteps = parts.Make<BeatSteps>();
+            Center = parts.Value<float>();
+            Width = parts.Value<float>();
 
             ResetCommand = new RelayCommand(Reset);
             MultiplyCommand = new RelayCommand(Multiply);

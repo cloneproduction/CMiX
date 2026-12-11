@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 
 namespace CMiX.Core.Modulation.Modulators
 {
@@ -9,15 +10,12 @@ namespace CMiX.Core.Modulation.Modulators
     // The engine holds the accumulator. Core holds the parameters.
     public class IntegratorModulator : ModulatorBase
     {
-        public IntegratorModulator(GenericValue<float> offset,
-                                   GenericValue<bool> step,
-                                   GenericValue<float> resetValue,
-                                   CMiXButton reset)
+        public IntegratorModulator(PartFactory parts)
         {
-            Offset = offset;
-            Step = step;
-            ResetValue = resetValue;
-            Reset = reset;
+            Offset = parts.Value<float>();
+            Step = parts.Value<bool>();
+            ResetValue = parts.Value<float>();
+            Reset = parts.Make<CMiXButton>();
         }
 
         public override IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[] {

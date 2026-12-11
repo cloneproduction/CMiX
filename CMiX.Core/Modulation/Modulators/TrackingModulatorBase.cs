@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 
 namespace CMiX.Core.Modulation.Modulators
 {
@@ -9,17 +10,13 @@ namespace CMiX.Core.Modulation.Modulators
     [ModulatorCategory(ModulatorCategory.External)]
     public abstract class TrackingModulatorBase : ModulatorBase
     {
-        protected TrackingModulatorBase(GenericValue<int> count,
-                                        GenericValue<float> x,
-                                        GenericValue<float> y,
-                                        FloatRange xRange,
-                                        FloatRange yRange)
+        protected TrackingModulatorBase(PartFactory parts)
         {
-            Count = count;
-            X = x;
-            Y = y;
-            XRange = xRange;
-            YRange = yRange;
+            Count = parts.Value<int>();
+            X = parts.Value<float>();
+            Y = parts.Value<float>();
+            XRange = parts.Make<FloatRange>();
+            YRange = parts.Make<FloatRange>();
         }
 
         public override IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[]

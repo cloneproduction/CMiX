@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Tempo;
 using CMiX.Core.Undo;
 
@@ -10,17 +10,10 @@ namespace CMiX.Core.Modulation.Modulators
     // An LFO whose period is a beat of the master beat, not a time in seconds.
     public class BeatLFOModulator : BeatTimedModulatorBase
     {
-        public BeatLFOModulator(MasterBeat masterBeat,
-                                GenericValue<int> beatIndex,
-                                GenericValue<float> center,
-                                GenericValue<float> width,
-                                Easing easing,
-                                Quantize quantize,
-                                BeatSteps beatSteps,
-                                UndoManager undoManager)
-            : base(masterBeat, beatIndex, center, width, easing, beatSteps, undoManager)
+        public BeatLFOModulator(PartFactory parts, MasterBeat masterBeat, UndoManager undoManager)
+            : base(parts, masterBeat, undoManager)
         {
-            Quantize = quantize;
+            Quantize = parts.Make<Quantize>();
         }
 
         public Quantize Quantize { get; set; }

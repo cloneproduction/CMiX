@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Tempo;
 using CMiX.Core.Undo;
@@ -12,17 +12,10 @@ namespace CMiX.Core.Modulation.Modulators
     // of the StepManager.
     public class BeatStepModulator : BeatTimedModulatorBase
     {
-        public BeatStepModulator(MasterBeat masterBeat,
-                                 GenericValue<int> beatIndex,
-                                 GenericValue<float> center,
-                                 GenericValue<float> width,
-                                 Easing easing,
-                                 BeatSteps beatSteps,
-                                 PrefabManager stepManager,
-                                 UndoManager undoManager)
-            : base(masterBeat, beatIndex, center, width, easing, beatSteps, undoManager)
+        public BeatStepModulator(PartFactory parts, MasterBeat masterBeat, UndoManager undoManager)
+            : base(parts, masterBeat, undoManager)
         {
-            StepManager = stepManager;
+            StepManager = parts.Make<PrefabManager>();
         }
 
         public PrefabManager StepManager { get; set; }

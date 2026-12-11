@@ -2,18 +2,17 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 
 namespace CMiX.Core.Modulation.Modulators
 {
     public class RandomModulator : ModulatorBase
     {
-        public RandomModulator(GenericValue<float> center,
-                               GenericValue<float> width,
-                               GenericValue<int> seed)
+        public RandomModulator(PartFactory parts)
         {
-            Center = center;
-            Width = width;
-            Seed = seed;
+            Center = parts.Value<float>();
+            Width = parts.Value<float>();
+            Seed = parts.Value<int>();
         }
 
         public override IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[] {

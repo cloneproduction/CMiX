@@ -2,39 +2,28 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 
 namespace CMiX.Core.Modulation.Modulators
 {
     [ModulatorCategory(ModulatorCategory.External)]
     public class VisitorDataModulator : ModulatorBase
     {
-        public VisitorDataModulator(GenericValue<int> count, 
-                                 GenericValue<float> heartrate,
-                                 GenericValue<float> temperature,
-                                 GenericValue<float> conductivity,
-                                 GenericValue<float> etemp,
-                                 GenericValue<float> blueiotposX,
-                                 GenericValue<float> blueiotposY,
-                                 FloatRange heartRateRange,
-                                 FloatRange temperatureRange,
-                                 FloatRange conductivityRange,
-                                 FloatRange etempRange,
-                                 FloatRange blueiotposXRange,
-                                 FloatRange blueiotposYRange)
+        public VisitorDataModulator(PartFactory parts)
         {
-            Count = count;
-            HeartRate = heartrate;
-            Temperature = temperature;
-            Conductivity = conductivity;
-            ETemp = etemp;
-            BlueIOTPosX = blueiotposX;
-            BlueIOTPosY = blueiotposY;
-            HeartRateRange = heartRateRange;
-            TemperatureRange = temperatureRange;
-            ConductivityRange = conductivityRange;
-            ETempRange = etempRange;
-            BlueIOTPosXRange = blueiotposXRange;
-            BlueIOTPosYRange = blueiotposYRange;
+            Count = parts.Value<int>();
+            HeartRate = parts.Value<float>();
+            Temperature = parts.Value<float>();
+            Conductivity = parts.Value<float>();
+            ETemp = parts.Value<float>();
+            BlueIOTPosX = parts.Value<float>();
+            BlueIOTPosY = parts.Value<float>();
+            HeartRateRange = parts.Make<FloatRange>();
+            TemperatureRange = parts.Make<FloatRange>();
+            ConductivityRange = parts.Make<FloatRange>();
+            ETempRange = parts.Make<FloatRange>();
+            BlueIOTPosXRange = parts.Make<FloatRange>();
+            BlueIOTPosYRange = parts.Make<FloatRange>();
         }
 
         public override IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[]

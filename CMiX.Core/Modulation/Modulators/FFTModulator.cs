@@ -2,23 +2,20 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 
 namespace CMiX.Core.Modulation.Modulators
 {
     // The four bands of one FFT track, each mapped into its own range.
     public class FFTModulator : ModulatorBase
     {
-        public FFTModulator(GenericValue<int> trackindex,
-                            FloatRange bassRange,
-                            FloatRange lowerMidRange,
-                            FloatRange higherMidRange,
-                            FloatRange highRange)
+        public FFTModulator(PartFactory parts)
         {
-            TrackIndex = trackindex;
-            BassRange = bassRange;
-            LowerMidRange = lowerMidRange;
-            HigherMidRange = higherMidRange;
-            HighRange = highRange;
+            TrackIndex = parts.Value<int>();
+            BassRange = parts.Make<FloatRange>();
+            LowerMidRange = parts.Make<FloatRange>();
+            HigherMidRange = parts.Make<FloatRange>();
+            HighRange = parts.Make<FloatRange>();
         }
 
         public override IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[]

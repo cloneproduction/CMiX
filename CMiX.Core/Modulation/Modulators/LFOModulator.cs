@@ -2,21 +2,19 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Tempo;
 
 namespace CMiX.Core.Modulation.Modulators
 {
     public class LFOModulator : ModulatorBase
     {
-        public LFOModulator(GenericValue<float> period,
-                            FloatRange range,
-                            GenericValue<WaveType> waveType,
-                            Quantize quantize)
+        public LFOModulator(PartFactory parts)
         {
-            Period = period;
-            Range = range;
-            WaveType = waveType;
-            Quantize = quantize;
+            Period = parts.Value<float>();
+            Range = parts.Make<FloatRange>();
+            WaveType = parts.Value<WaveType>();
+            Quantize = parts.Make<Quantize>();
         }
 
         public override IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[] {

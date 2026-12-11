@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Modulation.Modulators
@@ -12,11 +13,10 @@ namespace CMiX.Core.Modulation.Modulators
     {
         protected const string OutputName = "Value";
 
-        protected RedisModulatorBase(RedisAddressRegistry registry,
-                                     GenericValue<Guid?> selectedAddressID)
+        protected RedisModulatorBase(PartFactory parts, RedisAddressRegistry registry)
         {
             Registry = registry;
-            SelectedAddressID = selectedAddressID;
+            SelectedAddressID = parts.Value<Guid?>();
 
             SelectedAddressID.PropertyChanged += (s, e) =>
             {
