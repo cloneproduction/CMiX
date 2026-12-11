@@ -44,6 +44,14 @@ server, so composing and rendering can run on separate machines.
     tile aware TextureFX shaders and the uber shaders.
   - `CMiX.Engine/csharp/CMiX_ENGINEUtils`: the C# nodes of the engine patch. The
     patch references the project with a project dependency.
+  - The categories of the engine patch follow the namespaces of CMiX.Core: a definition in `CMiX.Engine.X` is the engine
+    side of `CMiX.Core.X`. The C# nodes of the patch follow the same rule. `EnginePatchCategoriesTests` keeps it so.
+    - A helper is next to the definition that uses it. A definition with no class in CMiX.Core stays where it is.
+    - Never rename an engine class that has a class in CMiX.Core: `Factory` finds it by that name.
+      A move to another category is safe.
+    - A new category is a canvas of the type Category. A Group is only layout.
+    - When a definition moves, a node whose category is pinned turns red. Choose its type again. The patches of the
+      parent repository name the definitions too.
   - `CMiX.Core/Shaders`: the enums of the pins of the uber shaders, in the namespace
     `CMiX.Shaders`. They are in CMiX.Core because vvvv cannot build a document project
     that has a project reference.

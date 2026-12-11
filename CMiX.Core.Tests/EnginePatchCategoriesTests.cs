@@ -12,16 +12,6 @@ namespace CMiX.Core.Tests
     {
         private const string Definitions = "CMiX.Engine/CMiX_ENGINE.Definitions.vl";
 
-        // Engine classes with no CMiX.Core class of the same name. Take a name out when the owner renames it in the patch.
-        private static readonly HashSet<string> WithoutCoreClass = new(StringComparer.Ordinal)
-        {
-        };
-
-        // Engine classes that are not in the category of their CMiX.Core class. Take a name out when the owner moves it.
-        private static readonly HashSet<string> Misplaced = new(StringComparer.Ordinal)
-        {
-        };
-
         private static readonly ILookup<string, string> CoreNamespaces = typeof(IControl).Assembly.GetTypes()
             .Where(type => type.IsClass && !type.IsNested && typeof(IControl).IsAssignableFrom(type))
             .ToLookup(type => type.Name, type => type.Namespace);
@@ -57,7 +47,7 @@ namespace CMiX.Core.Tests
         [Fact]
         public void Names_OfTheEngineClasses_AreNamesOfCoreClasses()
         {
-            var wrong = NamesOf(engineClass => !HasCoreClass(engineClass)).Except(WithoutCoreClass).ToList();
+            var wrong = NamesOf(engineClass => !HasCoreClass(engineClass));
 
             Assert.True(wrong.Count == 0, Report("engine classes have no CMiX.Core class of the same name", wrong));
         }
@@ -65,28 +55,9 @@ namespace CMiX.Core.Tests
         [Fact]
         public void Categories_OfTheEngineClasses_AreTheNamespacesOfCore()
         {
-            var wrong = ReadClasses()
-                .Where(engineClass => IsMisplaced(engineClass) && !Misplaced.Contains(engineClass.ToString()))
-                .Select(Describe)
-                .ToList();
+            var wrong = ReadClasses().Where(IsMisplaced).Select(Describe).ToList();
 
             Assert.True(wrong.Count == 0, Report("engine classes are not in the category of their CMiX.Core class", wrong));
-        }
-
-        [Fact]
-        public void WithoutCoreClass_Names_AreStillWrong()
-        {
-            var stale = WithoutCoreClass.Except(NamesOf(engineClass => !HasCoreClass(engineClass))).ToList();
-
-            Assert.True(stale.Count == 0, Report("names of WithoutCoreClass are right now. Take them out of the list", stale));
-        }
-
-        [Fact]
-        public void Misplaced_Names_AreStillWrong()
-        {
-            var stale = Misplaced.Except(NamesOf(IsMisplaced)).ToList();
-
-            Assert.True(stale.Count == 0, Report("names of Misplaced are right now. Take them out of the list", stale));
         }
     }
 }
