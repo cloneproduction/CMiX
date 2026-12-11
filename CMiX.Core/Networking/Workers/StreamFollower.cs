@@ -191,11 +191,7 @@ namespace CMiX.Core.Networking.Workers
         private Task LeaveForUpdateAsync(Reading reading)
         {
             SyncRun.Cancel(reading.Cts);
-            return _run.DispatchAsync(() =>
-            {
-                _state.IsJoined = false;
-                _state.MarkUpdateNeeded();
-            });
+            return _run.DispatchAsync(_state.MarkUpdateNeeded);
         }
 
         private Task LeaveOlderStoreAsync(Reading reading)

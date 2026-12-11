@@ -1350,7 +1350,8 @@ equals the loaded project, the Studio is in sync. In every other case the state
 shows "Not in sync", sending is blocked, and the user clicks Push or Pull.
 
 **Protocol.** `SyncProtocol.Version` is the version of the data in the store. A peer
-loads only a snapshot of its own version, and it ignores a message of another version. On a newer one it shows "Update needed". On an
+loads only a snapshot of its own version, and it ignores a message of another version. On a newer one it shows "Update needed", until the store holds
+a version that it can load. On an
 older one it shows "Older data in Redis": the Studio can push over it and cannot pull, and
 an engine joins by itself after the push.
 

@@ -72,8 +72,8 @@ namespace CMiX.Core.Networking
 
                 if (store.IsConnected)
                 {
-                    // The store check watches an older store.
-                    if (!_state.IsStoreOlder)
+                    // The store check watches a store of another version.
+                    if (!_state.IsStoreOlder && !_state.IsUpdateNeeded)
                         await run.Step(AutoJoinAsync(run)).ConfigureAwait(false);
                     if (_state.IsJoined) return;
 
@@ -236,6 +236,7 @@ namespace CMiX.Core.Networking
         {
             _state.ErrorMessage = string.Empty;
             _state.ClearStoreOlder();
+            _state.ClearUpdateNeeded();
             _state.IsJoined = true;
             run.Follower.Start();
         }

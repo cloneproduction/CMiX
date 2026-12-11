@@ -91,12 +91,9 @@ namespace CMiX.Core.Networking.Workers
             }).ConfigureAwait(false);
 
             // A writer can have pushed since the last store check.
-            if (_state.IsStoreOlder)
+            if (_state.IsStoreOlder || _state.IsUpdateNeeded)
             {
-                var protocol = await _run.Step(_run.Store.ReadSnapshotProtocolAsync()).ConfigureAwait(false);
-                if (SyncRules.DataOf(protocol) == StoreData.Older) return;
-
-                await _pushPull.JoinOrCheckAsync(_run).ConfigureAwait(false);
+                await JoinAfterVersionChangeAsync().ConfigureAwait(false);
                 return;
             }
 
@@ -107,6 +104,27 @@ namespace CMiX.Core.Networking.Workers
                 await _pushPull.PullAsync(_run).ConfigureAwait(false);
             else
                 await _pushPull.RejoinAfterGapAsync(_run).ConfigureAwait(false);
+        }
+
+        // The store held the data of another version. The peer joins or checks when that changed.
+        private async Task JoinAfterVersionChangeAsync()
+        {
+            var protocol = await _run.Step(_run.Store.ReadSnapshotProtocolAsync()).ConfigureAwait(false);
+            var data = SyncRules.DataOf(protocol);
+
+            if (_state.IsStoreOlder && data == StoreData.Older) return;
+
+            if (_state.IsUpdateNeeded)
+            {
+                if (data == StoreData.Newer) return;
+
+                // A writer that needs an update never fills an empty store.
+                if (data == StoreData.Empty && _state.IsWriter) return;
+
+                await _run.DispatchAsync(_state.ClearUpdateNeeded).ConfigureAwait(false);
+            }
+
+            await _pushPull.JoinOrCheckAsync(_run).ConfigureAwait(false);
         }
     }
 }

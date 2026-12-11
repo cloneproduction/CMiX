@@ -22,7 +22,7 @@ namespace CMiX.Core.Networking.Status
         private SyncPhase? _activity;
         // True while the follower recovery runs. Read and written with Volatile.
         private bool _isRecovering;
-        // True when the store holds a newer protocol. The dispatcher writes it. Stop clears it.
+        // True while the store holds a newer protocol. The dispatcher writes it.
         private bool _isUpdateNeeded;
         // True while the store holds an older protocol. The dispatcher writes it.
         private bool _isStoreOlder;
@@ -184,16 +184,28 @@ namespace CMiX.Core.Networking.Status
                 Peers.Add(peer);
         }
 
+        // The peer leaves the joined state, so it appends nothing to the newer data.
         public void MarkUpdateNeeded()
         {
+            IsJoined = false;
             ClearStoreOlder();
             Volatile.Write(ref _isUpdateNeeded, true);
+            NotifyPhase();
+        }
+
+        // Runs on the dispatcher thread.
+        public void ClearUpdateNeeded()
+        {
+            if (!IsUpdateNeeded) return;
+
+            Volatile.Write(ref _isUpdateNeeded, false);
             NotifyPhase();
         }
 
         // The peer leaves the joined state and shows why.
         public void MarkStoreOlder()
         {
+            ClearUpdateNeeded();
             Volatile.Write(ref _isStoreOlder, true);
             IsJoined = false;
             ErrorMessage = OlderStoreText;
