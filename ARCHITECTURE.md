@@ -60,7 +60,7 @@ The view `Blur.axaml` in the Studio binds straight to the Core `Blur`. There is 
 |---|---|
 | Model | All 125 `...Model` records: `ProjectModel`, `CompositionModel`, `LayerModel`, `EntityModel`, `GenericValueModel<T>`, `ModulatableValueModel<T>`, `PrefabManagerModel`, `ManagerDataModel`, each filter, source, modifier and modulator model. Also `SyncOptions`, `SyncTimings`, `StreamPosition`, `PeerInfo`. |
 | Message | `MessageValueChanged`, `MessageAddItem`, `MessageRemoveItem`, `MessageMoveItem`, `MessageSelectItem`, `MessageClearSelection`, `MessageSetPresetName`, `MessageOnClick` (tests only), `MessageProjectSnapshot`, and the wrapper `MessageEnvelope` (all in `Networking/Messages`). |
-| Service | `UndoManager`, `ControlFactory`, `ControlRepository`, `ControlMessenger`, `ModulatorHost` (the modulator list of one control, with the lookup and the unbinding), `ListMessageApplier`, `ControlRegistry` (the registry of every receivable control, with `Find` by id), `AssetRepository`, the five processors (`VisibilityProcessor`, `VisibleItemsProcessor`, `UpdateOrderProcessor`, `RenderListProcessor`, `AssetListProcessor`), `ProjectSyncTarget`, `RedisSyncStore`, `OutgoingQueue`, `StreamFollower`, `SnapshotCompactor`, `Presence`, `MainloopQueue`, `EngineHost`, `WindowsCredentialStore`. |
+| Service | `UndoManager`, `ControlFactory`, `ControlRepository`, `ControlMessenger`, `ModulatorHost` (the modulator list of one control, with the lookup and the unbinding), `ListMessageApplier`, `ControlRegistry` (the registry of every receivable control, with `Find` by id), `AssetRepository`, the five processors (`VisibilityProcessor`, `VisibleItemsProcessor`, `UpdateOrderProcessor`, `RenderListProcessor`, `AssetListProcessor`), `ProjectSyncTarget`, `RedisSyncStore`, `OutgoingQueue`, `StreamFollower`, `SnapshotCompactor`, `SnapshotWriter`, `StoreCheck`, `ConnectionWatcher`, `PushPull`, `MessageApplier`, `SyncDispatcher`, `MainloopQueue`, `EngineHost`, `WindowsCredentialStore`. |
 | ViewModel | None that is only a ViewModel. |
 | View | None. |
 
@@ -75,7 +75,7 @@ Classes that are several shapes at once, or none:
 | `PrefabManager` | A list of controls. ViewModel (9 commands), undo source, message sender and receiver, model converter. The VL patches use it by name. |
 | `ManagerData`, `CollectionManager`, `CollectionSync`, `IItemList` | The inner parts of a list: the items and the selection, the add and remove with the repository, and the sender. `CollectionSync` implements `IItemList`, the list that sends every change. The undo steps and `PrefabManager` see only `IItemList`. Not a shape of their own. |
 | `ValueSync`, `IValueSync` | The per value part of a value: it records the undo step, sends the message and runs the drag. One `ValueSync` for each value, as `CollectionSync` is one for each list. Not a shape of its own. |
-| `SyncPeer` | Service (the sync state machine) and ViewModel (the sync panel binds its properties and its `PushCommand` and `PullCommand`). One partial class in eleven files, one job per file: `SyncPeer.cs` (hub: start, stop, run), `SyncPeer.Panel.cs`, `SyncPeer.Send.cs`, `SyncPeer.Connection.cs`, `SyncPeer.StartCheck.cs`, `SyncPeer.Presence.cs`, `SyncPeer.Follower.cs`, `SyncPeer.Apply.cs`, `SyncPeer.Join.cs`, `SyncPeer.OlderStore.cs`, `SyncPeer.Options.cs`. `SyncRun` holds the resources of one Start. |
+| `SyncPeer` | Service (the sync state machine) and ViewModel (the sync panel binds its properties and its `PushCommand` and `PullCommand`). One file with the public members, Start, Stop and the loops. The work is in its parts: `PushPull`, `MessageApplier`, `SyncState`, and for each run `ConnectionWatcher`, `StoreCheck`, `StreamFollower` and `SnapshotCompactor`. `SyncRun` holds the resources of one Start. |
 | `MasterBeat`, `AssetManager`, `OutputMappingManager`, `RedisAddressRegistry` | Singleton and control at once. |
 | `ControlBase`, `Item` | The base classes. `ControlBase` is the ID, the save and the load of a control. `Item` adds the name, hidden and solo. |
 | `ControlCloner`, `ItemIds`, `ListRules`, `ModelMapper`, `DerivedId`, `ManagerIDs`, `ProjectSerializer`, `ProjectStateHash`, `SyncPeerStartup` | Static helpers. |
@@ -112,9 +112,9 @@ Three static entry points connect it to an application: `ValueDragSource`, `Icon
 1. **View.** `SliderModulatable` binds to `ModulatableValue<float>.Value`. The `DataContext` of the editor is the value. The editor opens a drag through `ValueDragSource.BeginDrag`. The handler that `App.Initialize` sets calls `IDraggable.BeginDrag` of that value.
 2. **Value.** `ModulatableValue.Value` passes the write to `GenericValue<T>.Value`. The setter calls `IValueSync.Changing`, stores the value and calls `IValueSync.Changed`. A momentary value calls `IValueSync.Send` instead. The value builds no model and has no drag code.
 3. **Message.** `ValueSync` implements `IValueSync`. Outside a drag it records the `ValueChangedUndoCommand` unless the undo stack is applying, then it builds a `MessageValueChanged` with the id of the value and its model. During a drag it sends at most 60 times each second and records one undo step when the drag ends. The drag belongs to the one value that is dragged, so two values can be dragged at once. `ControlMessenger.SendMessage` gives it to each registered sender. A blocked messenger drops it.
-4. **Peer.** `SyncPeer.SendMessage` (`SyncPeer.Send.cs`) drops the message if the peer is not the writer. Else it wraps it in a `MessageEnvelope`, serializes it with MessagePack and puts it in `OutgoingQueue`.
+4. **Peer.** `SyncPeer.SendMessage` drops the message if the peer is not the writer. Else it wraps it in a `MessageEnvelope`, serializes it with MessagePack and puts it in `OutgoingQueue`.
 5. **Redis.** One task appends the entry to the stream `{prefix}:updates` through `RedisSyncStore`, sets the tail key and publishes a wake signal. `SnapshotCompactor` writes a new snapshot later.
-6. **Engine.** `StreamFollower` reads the new entries. `SyncPeer` (`SyncPeer.Apply.cs`) posts each batch to its dispatcher. In vvvv that is `MainloopQueue`, which the patch drains once for each frame. In `CMiX.Console` the apply runs inline.
+6. **Engine.** `StreamFollower` reads the new entries. `MessageApplier` posts each batch to its dispatcher. In vvvv that is `MainloopQueue`, which the patch drains once for each frame. In `CMiX.Console` the apply runs inline.
 7. **Apply.** `ProjectSyncTarget.Apply` asks `ControlRegistry.Find` for the control that answers to the id of the message and calls `Receive` on that one. `GenericValue.Receive` sets the value inside `SuppressSending()`, so it sends nothing and records no undo step.
 8. **Render.** The patch reads the state through `EngineHost.ServiceProvider`: `Project`, `ControlRepository`, `PrefabManager`, `ManagerData` and the processors. I did not open the patches in vvvv. I only searched them for type names.
 A click of a `CMiXButton` follows the same path: `Send` puts a `MessageValueChanged` with the `ButtonModel` on the wire, and the button on the other peer raises `Click`.
@@ -127,8 +127,8 @@ The view calls a command of `PrefabManager`, for example `AddItemCommand`. `Pref
 
 The engine does not write to the stream. Three things come back to the Studio:
 
-- **Presence.** Each peer writes its peer key every 2 s. The Studio lists the peers and shows the lag of each.
-- **Start check, Push, Pull.** `SyncPeer.CheckStartAsync` (`SyncPeer.StartCheck.cs`) compares the stored state with the loaded project. The sync panel offers Push or Pull.
+- **Peer list.** Each peer writes its peer key every 2 s. The Studio lists the peers and shows the lag of each.
+- **Start check, Push, Pull.** `SyncPeer.CheckStartAsync` compares the stored state with the loaded project. The sync panel offers Push or Pull.
 - **Engine values.** `DEVELOPMENT.md` says that the patch can write plain Redis keys. The Redis modulators and `RedisAddressRegistry` hold addresses for this. I did not find the place where the Studio reads such a key, and I am not sure there is one.
 
 ### Undo and redo
@@ -256,7 +256,7 @@ Core has no Avalonia reference.
 | # | Class | Lines | Ctor params | Commands | Why |
 |---|---|---|---|---|---|
 | 1 | `ProjectTree` (Studio) | 169, six partial files, 873 in all | 7 | 27 | Done on 2026-11-19: the state and the commands stay on the hub, the logic is in parts (`TreeSearch`, `TreeEdit`, `TreeOpenState`, `TreeAddCatalogue`, `TreeDragState`, `TreeDrop`, `TreeFileDropRules`, `TreeViewSet`). See `docs/DEVELOPMENT.md`, section The project tree. |
-| 2 | `SyncPeer` (Core) | 316, nine partial files, 1216 in all | 3 | 2 | Done on 2026-11-20: one job per file (connect, join and push, start check, gap check, send, apply, follower, panel state). `SyncRun` holds the resources of one Start. Still a service and a ViewModel at once. |
+| 2 | `SyncPeer` (Core) | 343 | 3 | 2 | Done on 2026-12-11: one class per job. `SyncState` holds the state, and `SyncRun` the resources of one Start. |
 | 3 | `TreeViewProject` code-behind (Studio) | 233 | 0 | 0 | Done on 2026-11-19: the hub builds the parts (`TreeKeyInput`, `TreePointerInput`, `TreeFocusKeeper`, `TreeScreenRequests`, `TreeMenus`, `TreeEntryReveal`, `TreeFileDropInput`, `TreeHints`). The view and these parts were removed on 2026-11-24. `PanelProjectTree` replaces them. |
 | 4 | `PrefabManager` (Core) | 350 | 9, 1 optional | 7 | List ViewModel, undo, send, receive, model converter. Every domain object has several. VL uses its names. |
 | 5 | `GenericValue<T>` (Core) | 190 | 2 or 0 | 1 | Value, undo, send and receive. The drag and the send go through `IValueSync`. |
@@ -347,7 +347,7 @@ The order goes from low risk to high risk. First the classes that only the Studi
 | 5 | `TreeViewProject` | Done on 2026-11-19, with one deviation: `TreeViewHooks` stays, one set per view, because two views can show one tree and the tree must know which view answers. The next step is a per-view state object that `TreeViewSet` reads. Done with `TreeViewState`. The old view was removed on 2026-11-24. | After steps 3 and 4. | 4 |
 | 6 | `ControlFactory` | Move the naming of prefabs into its own service. | Core, and no name on the wire or in a patch changes. | 2 |
 | 7 | `GenericValue<T>` | Done on 2026-11-25: the drag belongs to the value through `IDraggable`, `ValueInteraction` is gone, the empty constructor is gone. | Every value depends on it, so do it before the lists. | 4 |
-| 8 | `SyncPeer` | Split the state for the panel from the peer. | Well tested and isolated. The Redis tests need a server. | 4 |
+| 8 | `SyncPeer` | Done on 2026-12-11: `SyncState` holds the state for the panel. | Well tested and isolated. The Redis tests need a server. | 4 |
 | 9 | `PrefabManager` | Separate the commands for XAML from the list logic. | VL pins its names. Needs step 7. | 5 |
 | 10 | `Layer` and all controls | Depends on the open questions 1 and 2. | The largest change. It touches every saved file and both peers. | 5 |
 

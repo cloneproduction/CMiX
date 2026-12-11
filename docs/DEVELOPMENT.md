@@ -22,8 +22,9 @@ server, so composing and rendering can run on separate machines.
     holds the lists. `Factories` makes, copies and names an item. `Persistence` saves and loads it (`ModelMapper`).
     `Modulation/Modifiers` holds the modifiers and the labels of a modifier class (`ModifierPanelAttribute`).
   - `CMiX.Core/Networking` holds the peer (`SyncPeer`) and its options. `Messages` holds what a peer sends and its senders.
-    `Store` holds the data in Redis (`RedisSyncStore`). `Workers` holds the background loops (`OutgoingQueue`,
-    `StreamFollower`). `Status` holds the states that the sync panel shows. `Credentials` reads the Redis password.
+    `Store` holds the data in Redis (`RedisSyncStore`). `Workers` holds the background work of one run (`OutgoingQueue`,
+    `StreamFollower`, `StoreCheck`, `ConnectionWatcher`, `SnapshotCompactor`). `PushPull` in the root holds the push, the pull and the start
+    check. `MessageApplier` applies the messages. `SyncRules` holds the decisions, as pure functions. A part never names `SyncPeer`. `Status` holds the states that the sync panel shows. `Credentials` reads the Redis password.
     `SyncPeer`, `SyncOptions` and `MainloopQueue` stay in the root: the engine patches name them.
   - In CMiX.Core, `Entities` holds the entities of a layer. `Compositing` holds the project, the compositions and
     the layers. `Tempo` holds the clock, the easing and the quantize. `Colors` holds the colors. `Text` holds the text style.
@@ -1326,7 +1327,7 @@ the entries of the edits that the snapshot holds.
 **Gap.** A peer has a gap when the snapshot position is ahead of its own
 position, and the oldest entry in the stream is newer than its own position.
 The entries in between are trimmed, and only the snapshot has the state. An
-empty stream has no gap. Every peer checks this on each heartbeat, and re-joins
+empty stream has no gap. Every peer checks this on each store check, and re-joins
 from the snapshot on a gap.
 
 **Stale pause.** A follower that made no read for 30 s checks the gap before it
@@ -1336,10 +1337,10 @@ applies anything. This catches a process that was suspended.
 backoff from 1 s to 10 s and checks the gap before it reads again. A reconnect
 wakes the follower, so it does not sleep out the backoff. A compaction that
 failed during the outage runs again when the store is back. The Studio also
-writes the snapshot again when the heartbeat finds no snapshot, for example
+writes the snapshot again when the store check finds no snapshot, for example
 after a Redis restart without the data.
 
-**Presence.** Every peer writes its own peer key every 2 s with a 6 s TTL. The
+**Store check.** Every peer writes its own peer key every 2 s with a 6 s TTL. The
 Studio reads the peer list and shows the lag of each peer, the difference
 between the tail and the position of that peer. Engines do not read the list.
 
