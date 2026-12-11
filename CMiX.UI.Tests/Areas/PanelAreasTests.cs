@@ -14,6 +14,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Areas;
 using CMiX.UI.Areas.Menus;
+using CMiX.UI.Areas.Splitting;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Tests.Support;
@@ -814,9 +815,8 @@ namespace CMiX.UI.Tests.Areas
 
             var children = areas.Panel.Children;
             Assert.Equal(areas.Areas.Leaves(), children.Take(4).Select(child => Assert.IsType<AreaLeaf>(child.DataContext)));
-            Assert.All(children.Skip(4).SkipLast(2), child => Assert.IsType<GridSplitterEdge>(child));
-            Assert.Same(areas.Panel.SplitHighlight, children[^2]);
-            Assert.Same(areas.Panel.SplitLine, children.Last());
+            Assert.All(children.Skip(4).SkipLast(1), child => Assert.IsType<GridSplitterEdge>(child));
+            Assert.Same(areas.Panel.Preview, children.Last());
         }
 
         // A point in the Inspector, at the offset from its center along X.
@@ -824,6 +824,12 @@ namespace CMiX.UI.Tests.Areas
         {
             var center = PointerInput.CenterOf(areas.Window, areas.HostOf(areas.Inspector));
             return new Point(center.X + offset, center.Y);
+        }
+
+        private static void AssertHitsNoHighlight(AreaScreen areas)
+        {
+            TestWindow.Render();
+            Assert.NotSame(areas.Panel.Preview.Highlight, areas.Window.InputHitTest(InInspector(areas, 0)));
         }
 
         private static void StartSplitOfInspector(AreaScreen areas)
@@ -837,13 +843,13 @@ namespace CMiX.UI.Tests.Areas
         {
             using var areas = ShowWithPointer();
             var host = areas.HostOf(areas.Inspector);
-            var line = areas.Panel.SplitLine;
+            var line = areas.Panel.Preview.Line;
             var offset = LineOffset;
             PointerInput.Move(areas.Window, InInspector(areas, offset));
 
             StartSplitOfInspector(areas);
 
-            Assert.True(line.IsVisible);
+            Assert.True(line.IsEffectivelyVisible);
             Assert.Equal(InInspector(areas, offset).X, PointerInput.CenterOf(areas.Window, line).X, Tolerance);
             Assert.Equal(Tokens.Get<double>("SplitterIndicatorSize"), line.Bounds.Width, Tolerance);
             Assert.Equal(host.Bounds.Height, line.Bounds.Height, Tolerance);
@@ -880,9 +886,8 @@ namespace CMiX.UI.Tests.Areas
             Assert.Equal(SplitDirection.Horizontal, split.Direction);
             Assert.Same(areas.Inspector, split.First);
             Assert.Equal(expected, split.Ratio, 0.01);
-            Assert.False(areas.Panel.SplitLine.IsVisible);
-            Assert.False(areas.Panel.SplitHighlight.IsHitTestVisible);
-            Assert.Null(areas.Panel.SplitHighlight.Cursor);
+            Assert.False(areas.Panel.Preview.Line.IsEffectivelyVisible);
+            AssertHitsNoHighlight(areas);
         }
 
         [AvaloniaFact]
@@ -897,10 +902,9 @@ namespace CMiX.UI.Tests.Areas
             Assert.Same(root, areas.Areas.Root);
             Assert.Same(areas.Inspector, areas.Inner.First);
             Assert.Null(areas.Panel.OpenMenuOf(areas.HostOf(areas.Inspector)));
-            Assert.False(areas.Panel.SplitLine.IsVisible);
-            Assert.False(areas.Panel.SplitHighlight.IsVisible);
-            Assert.False(areas.Panel.SplitHighlight.IsHitTestVisible);
-            Assert.Null(areas.Panel.SplitHighlight.Cursor);
+            Assert.False(areas.Panel.Preview.Line.IsEffectivelyVisible);
+            Assert.False(areas.Panel.Preview.Highlight.IsEffectivelyVisible);
+            AssertHitsNoHighlight(areas);
             Assert.Null(areas.Panel.SplitMode);
         }
 
@@ -908,13 +912,13 @@ namespace CMiX.UI.Tests.Areas
         public void StartSplit_AnArea_ShowsTheHighlightOverItsHostWithTheTokenBrush()
         {
             using var areas = ShowWithPointer();
-            var highlight = areas.Panel.SplitHighlight;
+            var highlight = areas.Panel.Preview.Highlight;
 
             StartSplitOfInspector(areas);
 
-            Assert.True(highlight.IsVisible);
+            Assert.True(highlight.IsEffectivelyVisible);
             Assert.Equal(areas.HostOf(areas.Inspector).Bounds, highlight.Bounds);
-            Assert.Same(Tokens.Get<IBrush>(PanelAreas.SplitHighlightBrushKey), highlight.Background);
+            Assert.Same(Tokens.Get<IBrush>("EntryHoverBrush"), highlight.Background);
             Assert.IsType<AreaSplitMode>(areas.Panel.SplitMode).CancelMode();
         }
 
@@ -922,12 +926,11 @@ namespace CMiX.UI.Tests.Areas
         public void StartSplit_SideBySide_TheHighlightTakesThePointerWithTheCursorOfAVerticalEdge()
         {
             using var areas = ShowWithPointer();
-            var highlight = areas.Panel.SplitHighlight;
+            var highlight = areas.Panel.Preview.Highlight;
 
             StartSplitOfInspector(areas);
             TestWindow.Render();
 
-            Assert.True(highlight.IsHitTestVisible);
             Assert.Equal(StandardCursorType.SizeWestEast.ToString(), highlight.Cursor?.ToString());
             Assert.Same(highlight, areas.Window.InputHitTest(InInspector(areas, 0)));
             Assert.IsType<AreaSplitMode>(areas.Panel.SplitMode).CancelMode();
@@ -937,12 +940,11 @@ namespace CMiX.UI.Tests.Areas
         public void StartSplit_TopToBottom_TheHighlightTakesThePointerWithTheCursorOfAHorizontalEdge()
         {
             using var areas = ShowWithPointer();
-            var highlight = areas.Panel.SplitHighlight;
+            var highlight = areas.Panel.Preview.Highlight;
 
             areas.Panel.StartSplit(areas.Inspector, SplitDirection.Vertical);
             Dispatcher.UIThread.RunJobs();
 
-            Assert.True(highlight.IsHitTestVisible);
             Assert.Equal(StandardCursorType.SizeNorthSouth.ToString(), highlight.Cursor?.ToString());
             Assert.IsType<AreaSplitMode>(areas.Panel.SplitMode).CancelMode();
         }
@@ -952,7 +954,7 @@ namespace CMiX.UI.Tests.Areas
         {
             using var areas = ShowWithPointer();
             var inspector = areas.HostOf(areas.Inspector);
-            var line = areas.Panel.SplitLine;
+            var line = areas.Panel.Preview.Line;
             areas.MoveOver(areas.Tree);
             areas.Panel.StartSplit(areas.Tree, SplitDirection.Horizontal);
             Dispatcher.UIThread.RunJobs();
@@ -960,7 +962,7 @@ namespace CMiX.UI.Tests.Areas
             PointerInput.Move(areas.Window, InInspector(areas, LineOffset));
 
             Assert.Same(areas.Inspector, Assert.IsType<AreaSplitMode>(areas.Panel.SplitMode).Area);
-            Assert.Equal(inspector.Bounds, areas.Panel.SplitHighlight.Bounds);
+            Assert.Equal(inspector.Bounds, areas.Panel.Preview.Highlight.Bounds);
             Assert.Equal(InInspector(areas, LineOffset).X, PointerInput.CenterOf(areas.Window, line).X, Tolerance);
             Assert.Equal(inspector.Bounds.Y, line.Bounds.Y, Tolerance);
             Assert.Equal(inspector.Bounds.Height, line.Bounds.Height, Tolerance);
@@ -982,8 +984,8 @@ namespace CMiX.UI.Tests.Areas
             var split = Assert.IsType<AreaSplit>(areas.Inner.First);
             Assert.Same(areas.Inspector, split.First);
             Assert.Same(areas.Tree, areas.Root.First);
-            Assert.False(areas.Panel.SplitHighlight.IsVisible);
-            Assert.False(areas.Panel.SplitLine.IsVisible);
+            Assert.False(areas.Panel.Preview.Highlight.IsEffectivelyVisible);
+            Assert.False(areas.Panel.Preview.Line.IsEffectivelyVisible);
         }
 
         [AvaloniaFact]
@@ -998,7 +1000,7 @@ namespace CMiX.UI.Tests.Areas
 
             Assert.Same(root, areas.Areas.Root);
             Assert.Same(areas.Inspector, areas.Inner.First);
-            Assert.False(areas.Panel.SplitLine.IsVisible);
+            Assert.False(areas.Panel.Preview.Line.IsEffectivelyVisible);
             Assert.Null(areas.Panel.SplitMode);
 
             PointerInput.Click(areas.Window, InInspector(areas, 0));

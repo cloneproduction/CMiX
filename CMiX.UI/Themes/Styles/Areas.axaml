@@ -12,4 +12,15 @@
         <Setter Property="Theme" Value="{DynamicResource {x:Type GridSplitter}}" />
     </Style>
 
+    <Style Selector="ui|AreaSplitPreview">
+        <Setter Property="LineSize" Value="{DynamicResource SplitterIndicatorSize}" />
+    </Style>
+    <Style Selector="ui|AreaSplitPreview > Border.highlight">
+        <Setter Property="Background" Value="{DynamicResource EntryHoverBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
+    </Style>
+    <Style Selector="ui|AreaSplitPreview > Border.line">
+        <Setter Property="Background" Value="{DynamicResource OutlineWidgetHoverBrush}" />
+    </Style>
+
 </Styles>

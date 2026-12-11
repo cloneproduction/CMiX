@@ -15,7 +15,7 @@ using Avalonia.Layout;
 using Avalonia.VisualTree;
 using CMiX.UI.Areas.Layout;
 using CMiX.UI.Areas.Menus;
-using CMiX.UI.Modes;
+using CMiX.UI.Areas.Splitting;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.UI.Areas
@@ -36,26 +36,15 @@ namespace CMiX.UI.Areas
         public static readonly StyledProperty<double> EdgeSizeProperty =
             AvaloniaProperty.Register<PanelAreas, double>(nameof(EdgeSize));
 
-        private const string SplitterIndicatorSizeKey = "SplitterIndicatorSize";
-        private const string SplitLineBrushKey = "OutlineWidgetHoverBrush";
-        internal const string SplitHighlightBrushKey = "EntryHoverBrush";
-        private const string SplitHighlightCornerRadiusKey = "CornerRadiusAll";
-
-        private static readonly StyledProperty<double> SplitterIndicatorSizeTokenProperty =
-            AvaloniaProperty.Register<PanelAreas, double>("SplitterIndicatorSizeToken");
-
         private readonly Dictionary<AreaNode, Control> views = new();
         private readonly AreaMenuOpener menus = new();
-        private readonly Border splitLine = new();
-        private readonly Border splitHighlight = new();
         private AreaLayout layout;
         private Point? lastPointer;
         private AreaSplitMode? splitMode;
-        private PressEndsMode? splitPress;
 
         static PanelAreas()
         {
-            AffectsArrange<PanelAreas>(EdgeSizeProperty, SplitterIndicatorSizeTokenProperty);
+            AffectsArrange<PanelAreas>(EdgeSizeProperty);
             PointerMovedEvent.AddClassHandler<PanelAreas>((panel, e) => panel.FollowPointer(e), RoutingStrategies.Tunnel, handledEventsToo: true);
         }
 
@@ -104,76 +93,46 @@ namespace CMiX.UI.Areas
         // The open Area menu of a host or an edge, or null when it shows none.
         internal ContextMenu? OpenMenuOf(Control owner) => menus.OpenMenuOf(owner);
 
-        // The line that shows where a split goes while the split mode runs.
-        internal Border SplitLine => splitLine;
-
-        // The surface over the area that the split mode splits, while the mode runs.
-        internal Border SplitHighlight => splitHighlight;
+        // The highlight and the line of the split mode.
+        internal AreaSplitPreview Preview { get; } = new();
 
         // The split mode that runs, or null.
-        internal AreaSplitMode? SplitMode => splitMode;
+        internal AreaSplitMode? SplitMode
+        {
+            get
+            {
+                if (splitMode is { IsInMode: true })
+                {
+                    return splitMode;
+                }
+
+                return null;
+            }
+        }
 
         // Starts the split mode of the area: a line follows the pointer, a left press splits the area at the line, a right press or Escape cancels.
         internal void StartSplit(AreaLeaf area, SplitDirection direction)
         {
             splitMode?.CancelMode();
-            if (HostOf(area) is not { } host)
+            if (HostOf(area) == null)
             {
                 return;
             }
 
-            var mode = new AreaSplitMode(this, area, direction, host.Bounds, LeastHeightOf(area));
-            var press = PressEndsMode.StartTakingClick(host, mode);
-            if (press == null)
-            {
-                return;
-            }
-
-            splitMode = mode;
-            splitPress = press;
-            mode.MoveTo(lastPointer ?? host.Bounds.Center);
-            splitLine.IsVisible = true;
-            splitHighlight.IsVisible = true;
-            splitHighlight.IsHitTestVisible = true;
-            splitHighlight.Cursor = new Cursor(mode.CursorType);
-            InvalidateArrange();
-        }
-
-        // The mode calls it when it ends. The line hides and the handlers of the mode go away.
-        internal void EndSplit(AreaSplitMode mode)
-        {
-            if (mode != splitMode)
-            {
-                return;
-            }
-
-            splitPress?.Dispose();
-            splitMode = null;
-            splitPress = null;
-            splitLine.IsVisible = false;
-            splitHighlight.IsVisible = false;
-            splitHighlight.IsHitTestVisible = false;
-            splitHighlight.Cursor = null;
-            InvalidateArrange();
+            splitMode = new AreaSplitMode(this, area, direction);
+            splitMode.Start(lastPointer ?? BoundsOf(area).Center);
         }
 
         // The content can handle a move, so the panel reads it on the way in.
         private void FollowPointer(PointerEventArgs e)
         {
             lastPointer = e.GetPosition(this);
-            splitMode?.MoveToAreaAt(lastPointer.Value);
+            splitMode?.MoveTo(lastPointer.Value);
         }
 
-        // The maximized area alone, or every area of the tree.
-        internal IEnumerable<AreaLeaf> LeavesShown()
-        {
-            if (Tree == null)
-            {
-                return Array.Empty<AreaLeaf>();
-            }
-
-            return Tree.Leaves().Where(IsShown);
-        }
+        // The shown area at the point, or null over an edge.
+        internal AreaLeaf? AreaAt(Point point) =>
+            Tree?.Leaves().FirstOrDefault(leaf => IsShown(leaf) && BoundsOf(leaf).Contains(point));
 
         // The edge of the split, or null when the split is not in the tree.
         internal GridSplitterEdge? EdgeOf(AreaSplit split) => views.GetValueOrDefault(split) as GridSplitterEdge;
@@ -212,7 +171,6 @@ namespace CMiX.UI.Areas
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
         {
             base.OnAttachedToVisualTree(e);
-            Prepare();
             Watch();
         }
 
@@ -257,37 +215,9 @@ namespace CMiX.UI.Areas
                 view.Arrange(bounds);
             }
 
-            if (splitMode != null)
-            {
-                splitHighlight.Measure(splitMode.Bounds.Size);
-                splitHighlight.Arrange(splitMode.Bounds);
-                var line = splitMode.LineBounds(GetValue(SplitterIndicatorSizeTokenProperty));
-                splitLine.Measure(line.Size);
-                splitLine.Arrange(line);
-            }
-
+            Preview.Measure(finalSize);
+            Preview.Arrange(room);
             return finalSize;
-        }
-
-        // The split highlight, the split line and their tokens come at the first attach, because a constructor only assigns fields.
-        // They are the last two children, so they lie over the areas and the edges.
-        private void Prepare()
-        {
-            if (splitLine.Parent != null)
-            {
-                return;
-            }
-
-            splitHighlight.IsVisible = false;
-            splitHighlight.IsHitTestVisible = false;
-            Children.Add(splitHighlight);
-            splitLine.IsVisible = false;
-            splitLine.IsHitTestVisible = false;
-            Children.Add(splitLine);
-            this.Bind(SplitterIndicatorSizeTokenProperty, this.GetResourceObservable(SplitterIndicatorSizeKey));
-            splitLine.Bind(Border.BackgroundProperty, this.GetResourceObservable(SplitLineBrushKey));
-            splitHighlight.Bind(Border.BackgroundProperty, this.GetResourceObservable(SplitHighlightBrushKey));
-            splitHighlight.Bind(Border.CornerRadiusProperty, this.GetResourceObservable(SplitHighlightCornerRadiusKey));
         }
 
         private void Watch()
@@ -312,7 +242,7 @@ namespace CMiX.UI.Areas
 
         private void OnTreeChanged(object? sender, EventArgs e) => ShowTree();
 
-        // Makes the children of the panel the views of the nodes of the tree. The split highlight and the split line stay the last children.
+        // Makes the children of the panel the views of the nodes of the tree. The preview of the split mode is the last child, so it lies over the areas and the edges.
         private void ShowTree()
         {
             var nodes = NodesInOrder();
@@ -326,6 +256,11 @@ namespace CMiX.UI.Areas
             for (var i = 0; i < nodes.Count; i++)
             {
                 ShowNode(nodes[i], i);
+            }
+
+            if (Preview.Parent == null)
+            {
+                Children.Add(Preview);
             }
 
             if (hadFocus)

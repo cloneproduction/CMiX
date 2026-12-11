@@ -61,14 +61,14 @@ namespace CMiX.UI.Tests.Areas.Menus
 
             Assert.Same(root, areas.Areas.Root);
             Assert.Same(areas.Inspector, areas.Inner.First);
-            Assert.True(areas.Panel.SplitLine.IsVisible);
+            Assert.True(areas.Panel.Preview.Line.IsEffectivelyVisible);
 
             Place(areas.Window, areas.HostOf(areas.Inspector));
 
             var split = Assert.IsType<AreaSplit>(areas.Inner.First);
             Assert.Equal(SplitDirection.Horizontal, split.Direction);
             Assert.Equal(0.5, split.Ratio, 0.01);
-            Assert.False(areas.Panel.SplitLine.IsVisible);
+            Assert.False(areas.Panel.Preview.Line.IsEffectivelyVisible);
         }
 
         [AvaloniaFact]
