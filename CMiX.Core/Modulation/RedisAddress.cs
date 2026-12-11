@@ -4,7 +4,7 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Persistence;
 
-namespace CMiX.Core.Animations
+namespace CMiX.Core.Modulation
 {
     // One Redis address of the list. A Redis modulator selects one of them.
     public class RedisAddress : GenericValue<string>

@@ -3,7 +3,6 @@
 
 using System.Collections.Specialized;
 using System.Windows.Input;
-using CMiX.Core.Animations;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;

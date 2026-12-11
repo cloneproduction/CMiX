@@ -1,6 +1,5 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using CMiX.Core.Animations;
 using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;

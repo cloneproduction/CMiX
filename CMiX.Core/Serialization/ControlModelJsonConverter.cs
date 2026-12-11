@@ -18,7 +18,7 @@ namespace CMiX.Core.Serialization
                 .ToDictionary(t => t.FullName!, t => t);
 
         // $type is the full name of the model type. Add a line here when a model type gets a new name.
-        private static readonly Dictionary<string, string> LegacyTypeNames = new()
+        internal static readonly Dictionary<string, string> LegacyTypeNames = new()
         {
             ["CMiX.Core.Modulation.GridModel"] = "CMiX.Core.Modulation.Modifiers.GridModifierModel",
             ["CMiX.Core.Modulation.CircularSpreadModel"] = "CMiX.Core.Modulation.Modifiers.CircularSpreadModifierModel",
@@ -32,6 +32,7 @@ namespace CMiX.Core.Serialization
             ["CMiX.Core.Texturing.Filters.HSCBModel"] = "CMiX.Core.Texturing.Filters.ColorGradingModel",
             ["CMiX.Core.Texturing.Filters.HalftoneModel"] = "CMiX.Core.Texturing.Filters.MosaicModel",
             ["CMiX.Core.Texturing.Filters.TriColorModel"] = "CMiX.Core.Texturing.Filters.GradientMapModel",
+            ["CMiX.Core.Animations.RedisAddressModel"] = "CMiX.Core.Modulation.RedisAddressModel",
         };
 
         public override IControlModel Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

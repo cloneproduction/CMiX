@@ -1,5 +1,4 @@
 using System.Text.Json;
-using CMiX.Core.Animations;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;

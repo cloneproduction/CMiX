@@ -3,7 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Animations="clr-namespace:CMiX.Core.Animations;assembly=CMiX.Core">
+    xmlns:CoreModulation="clr-namespace:CMiX.Core.Modulation;assembly=CMiX.Core">
 
     <ui:ListBoxEditable
         AddCommand="{Binding AddAddressCommand}"
@@ -15,7 +15,7 @@
         SelectedItem="{Binding AddressManager.SelectedItem, Mode=TwoWay}">
 
         <ui:ListBoxEditable.ItemTemplate>
-            <DataTemplate DataType="{x:Type Animations:RedisAddress}">
+            <DataTemplate DataType="{x:Type CoreModulation:RedisAddress}">
                 <ui:TextBoxEditable Text="{Binding Value, Mode=TwoWay}" />
             </DataTemplate>
         </ui:ListBoxEditable.ItemTemplate>
