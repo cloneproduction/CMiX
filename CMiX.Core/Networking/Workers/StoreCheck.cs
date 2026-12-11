@@ -157,7 +157,9 @@ namespace CMiX.Core.Networking.Workers
                 // A writer that needs an update never fills an empty store.
                 if (data == StoreData.Empty && _state.IsWriter) return;
 
-                await _run.DispatchAsync(_state.ClearUpdateNeeded).ConfigureAwait(false);
+                // A reader keeps the flag until it joins, so the next check tries again.
+                if (_state.IsWriter)
+                    await _run.DispatchAsync(_state.ClearUpdateNeeded).ConfigureAwait(false);
             }
 
             await _pushPull.JoinOrCheckAsync(_run).ConfigureAwait(false);

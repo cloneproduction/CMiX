@@ -40,6 +40,36 @@ namespace CMiX.Core.Tests.Networking
             Assert.Equal(ProjectStateHash.Compute(model), ProjectStateHash.Compute(target.Model));
         }
 
+        [Fact]
+        public async Task StoreCheck_OfAnEngineWhoseJoinFails_JoinsAtTheNextCheck()
+        {
+            var inner = new InMemorySyncStore(1000000);
+            await WriteEntryAndSnapshotAsync(inner, ModelWithOneComposition());
+            var store = new WrappingSyncStore(inner);
+            var target = new RecordingSyncTarget();
+            using var engine = CreatePeer(target, store, isWriter: false);
+            engine.StartAndJoin(Options("Engine"));
+            await WaitUntilAsync(() => engine.IsJoined, detail: () => $"status={engine.Status}");
+
+            // An engine that joined one time has no other retry than the store check.
+            var replacement = new InMemorySyncStore();
+            var model = ModelWithOneComposition();
+            var tail = await WriteEntryAndSnapshotAsync(replacement, model, SyncProtocol.Version + 1);
+            store.Replace(replacement);
+            await WaitUntilAsync(() => engine.Phase == SyncPhase.UpdateNeeded, detail: () => $"status={engine.Status}");
+
+            var reads = 0;
+            store.BeforeReadSnapshot = () => Interlocked.Increment(ref reads) == 1
+                ? throw new TimeoutException("The snapshot read failed.")
+                : Task.CompletedTask;
+            await replacement.WriteSnapshotAsync(SnapshotOf(model, tail));
+            await WaitUntilAsync(() => Volatile.Read(ref reads) > 0);
+
+            await WaitUntilAsync(() => engine.IsJoined && engine.Phase == SyncPhase.Connected,
+                detail: () => $"status={engine.Status} reads={reads}");
+            Assert.Equal(ProjectStateHash.Compute(model), ProjectStateHash.Compute(target.Model));
+        }
+
         // The store check is silent, so only the pull can clear the state.
         [Fact]
         public async Task Pull_AfterTheStoreGotAnOwnVersion_ClearsUpdateNeeded()
