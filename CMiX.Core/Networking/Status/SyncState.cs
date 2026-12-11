@@ -147,6 +147,7 @@ namespace CMiX.Core.Networking.Status
             TailId = StreamPosition.Zero;
             IsConnected = false;
             IsJoined = false;
+            UpdateSending();
             ClearStoreOlder();
             Peers.Clear();
             NotifyPhase();
@@ -155,6 +156,7 @@ namespace CMiX.Core.Networking.Status
         public void SetActivity(SyncPhase? activity)
         {
             _activity = activity;
+            UpdateSending();
             NotifyPhase();
         }
 
@@ -263,17 +265,17 @@ namespace CMiX.Core.Networking.Status
         }
 
         // The queue appends only while joined, so old edits never land on a store the user has not chosen.
-        partial void OnIsJoinedChanged(bool value)
-        {
-            _messenger.IsPeerGateClosed = !value;
-            UpdateQueue();
-        }
+        partial void OnIsJoinedChanged(bool value) => UpdateSending();
 
-        partial void OnIsConnectedChanged(bool value) => UpdateQueue();
+        partial void OnIsConnectedChanged(bool value) => UpdateSending();
 
-        private void UpdateQueue()
+        private void UpdateSending()
         {
-            if (IsJoined && IsConnected)
+            var isPushing = _activity == SyncPhase.Pushing;
+            // The messages of a push wait in the queue.
+            _messenger.IsPeerGateClosed = !IsJoined && !isPushing;
+
+            if (IsJoined && IsConnected && !isPushing)
                 _outgoing.Open();
             else
                 _outgoing.Close();

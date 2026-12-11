@@ -135,12 +135,13 @@ namespace CMiX.Core.Networking.Workers
                 return _open.Task;
         }
 
-        // One step, so a discard never comes between the test and the append.
+        // One step, so a discard or a close never comes between the test and the append.
         private bool TryBeginAppend(long sequence)
         {
             lock (_gate)
             {
                 if (sequence < _discardBelow) return false;
+                if (!_open.Task.IsCompleted) return false;
 
                 if (_idle.Task.IsCompleted)
                     _idle = NewSource();

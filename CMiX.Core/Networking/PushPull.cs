@@ -248,6 +248,7 @@ namespace CMiX.Core.Networking
             {
                 if (_state.IsUpdateNeeded) return;
 
+                await SetActivityAsync(SyncPhase.Pushing).ConfigureAwait(false);
                 await run.Step(PushCoreAsync(run)).ConfigureAwait(false);
             }
             // The store is empty: a non-writer follows the stream from the start.
@@ -294,7 +295,12 @@ namespace CMiX.Core.Networking
             _outgoing.Discard();
             await run.Step(_outgoing.IdleAsync(run.Cts.Token)).ConfigureAwait(false);
 
-            var model = await run.Step(_dispatcher.DispatchAsync(() => _target.Capture())).ConfigureAwait(false);
+            var model = await run.Step(_dispatcher.DispatchAsync(() =>
+            {
+                // One action, so an edit is in the model or in the queue, never in both.
+                _outgoing.Discard();
+                return _target.Capture();
+            })).ConfigureAwait(false);
 
             var envelope = MessageEnvelope.Of(_peerId, new MessageProjectSnapshot(Guid.NewGuid(), model));
             var id = await run.Step(store.AppendAsync(MessagePackSerialization.Serialize(envelope))).ConfigureAwait(false);

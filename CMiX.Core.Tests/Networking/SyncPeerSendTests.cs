@@ -7,10 +7,14 @@ using System.Threading;
 using System.Threading.Tasks;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
+using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
+using CMiX.Core.Networking.Status;
+using CMiX.Core.Networking.Store;
 using CMiX.Core.Persistence;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
+using VL.Serialization.MessagePack;
 using Xunit;
 using CMiX.Core.Tests.Support;
 using static CMiX.Core.Tests.Support.SyncWaits;
@@ -186,6 +190,123 @@ namespace CMiX.Core.Tests.Networking
             Assert.Equal(inner.Entries[^1].Id, peer.LastAppliedId);
             Assert.True(peer.IsJoined);
         }
+
+        [Fact]
+        public async Task Edit_DuringAPush_GoesOutAfterTheProject()
+        {
+            var inner = new InMemorySyncStore();
+            var store = new WrappingSyncStore(inner);
+            var messenger = CreateMessenger();
+            using var studio = CreateStudio(store, messenger);
+            studio.Start(Options("Studio"));
+            await WaitUntilAsync(() => studio.IsJoined);
+
+            await AssertAnEditDuringAPushComesAfterAsync(studio, messenger, store, inner);
+        }
+
+        [Fact]
+        public async Task Edit_DuringAPushFromNotInSync_GoesOutAfterTheProject()
+        {
+            var inner = new InMemorySyncStore();
+            var store = new WrappingSyncStore(inner);
+            var messenger = CreateMessenger();
+            using var studio = CreateStudio(store, messenger);
+            await StartNotInSyncAsync(studio, inner);
+
+            await AssertAnEditDuringAPushComesAfterAsync(studio, messenger, store, inner);
+        }
+
+        [Fact]
+        public async Task Edit_DuringAPushThatFails_IsNotSent()
+        {
+            var inner = new InMemorySyncStore();
+            var store = new WrappingSyncStore(inner);
+            var messenger = CreateMessenger();
+            using var studio = CreateStudio(store, messenger);
+            studio.Start(Options("Studio"));
+            await WaitUntilAsync(() => studio.IsJoined);
+
+            var gate = new StoreGate();
+            store.BeforeAppend = async () =>
+            {
+                await gate.Hold();
+                throw new TimeoutException("The append failed.");
+            };
+            var push = studio.PushAsync();
+            await WaitUntilAsync(() => gate.IsReached);
+            store.BeforeAppend = null;
+            messenger.SendMessage(new MessageOnClick(Guid.NewGuid()));
+            gate.Release();
+            await push;
+            await SettleAsync();
+
+            Assert.Equal(SyncPhase.NotInSync, studio.Phase);
+            Assert.True(messenger.IsPeerGateClosed);
+            Assert.Equal(1, studio.PendingMessages);
+            Assert.Single(inner.Entries);
+
+            await studio.PushAsync();
+            await WaitUntilAsync(() => studio.PendingMessages == 0);
+
+            Assert.IsType<MessageProjectSnapshot>(PayloadOf(Assert.Single(inner.Entries)));
+        }
+
+        [Fact]
+        public async Task Stop_DuringAPushFromNotInSync_ClosesTheGate()
+        {
+            var inner = new InMemorySyncStore();
+            var store = new WrappingSyncStore(inner);
+            var messenger = CreateMessenger();
+            using var studio = CreateStudio(store, messenger);
+            await StartNotInSyncAsync(studio, inner);
+            var gate = HoldTheNextAppend(store);
+            var push = studio.PushAsync();
+            await WaitUntilAsync(() => gate.IsReached);
+            Assert.False(messenger.IsPeerGateClosed);
+
+            studio.Stop();
+
+            Assert.True(messenger.IsPeerGateClosed);
+            gate.Release();
+            await push;
+            Assert.True(messenger.IsPeerGateClosed);
+        }
+
+        private static SyncPeer CreateStudio(WrappingSyncStore store, ControlMessenger messenger)
+        {
+            var studio = CreatePeer(new RecordingSyncTarget { Model = ModelWithOneComposition() }, store, messenger);
+            messenger.Register(studio);
+            return studio;
+        }
+
+        private static async Task StartNotInSyncAsync(SyncPeer studio, InMemorySyncStore store)
+        {
+            await WriteEntryAndSnapshotAsync(store, ModelWithOneComposition());
+            studio.Start(Options("Studio"));
+            await WaitUntilAsync(() => studio.Phase == SyncPhase.NotInSync, detail: () => $"status={studio.Status}");
+        }
+
+        private static async Task AssertAnEditDuringAPushComesAfterAsync(SyncPeer studio, ControlMessenger messenger, WrappingSyncStore store, InMemorySyncStore inner)
+        {
+            var edit = Guid.NewGuid();
+            var gate = HoldTheNextAppend(store);
+            var push = studio.PushAsync();
+            await WaitUntilAsync(() => gate.IsReached);
+
+            messenger.SendMessage(new MessageOnClick(edit));
+            await SettleAsync();
+            Assert.Single(inner.Entries);
+
+            gate.Release();
+            await push;
+            await WaitUntilAsync(() => inner.Entries.Count == 2 && studio.IsInSync, detail: () => $"status={studio.Status} entries={inner.Entries.Count}");
+
+            Assert.IsType<MessageProjectSnapshot>(PayloadOf(inner.Entries[0]));
+            Assert.Equal(edit, PayloadOf(inner.Entries[1]).ID);
+        }
+
+        private static IMessage PayloadOf(StreamEntry entry)
+            => MessagePackSerialization.Deserialize<MessageEnvelope>(new ReadOnlyMemory<byte>(entry.Envelope)).Payload;
 
         private static StoreGate HoldTheNextAppend(WrappingSyncStore store)
         {
