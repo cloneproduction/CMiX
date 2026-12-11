@@ -77,6 +77,7 @@ namespace CMiX.Core.Tests.Networking
             "Task<StartCheck> CheckStartAsync()",
             "Task JoinAsync()",
             "Task PushAsync()",
+            "Task PushWhenJoinedAsync()",
             "Void Dispose()",
             "Void SendMessage(IMessage)",
             "Void SetDispatcher(Action<Action>)",

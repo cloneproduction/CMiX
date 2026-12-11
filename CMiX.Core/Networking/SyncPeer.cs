@@ -251,6 +251,15 @@ namespace CMiX.Core.Networking
         // Push: publish the local state as the new store state, then follow the stream.
         public Task PushAsync() => _pushPull.PushAsync(_run);
 
+        // Pushes when the peer is joined, after the join or the push that runs.
+        public Task PushWhenJoinedAsync()
+        {
+            var run = _run;
+            if (run == null) return Task.CompletedTask;
+
+            return _pushPull.PushWhenJoinedAsync(run);
+        }
+
         // Compares the local state with the store state. It reads only, and changes nothing.
         public async Task<StartCheck> CheckStartAsync()
         {

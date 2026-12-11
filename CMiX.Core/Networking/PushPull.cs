@@ -98,7 +98,13 @@ namespace CMiX.Core.Networking
         public Task PushPendingAsync(SyncRun run)
             => RunUnderJoinLockAsync(run, () => IsRetryNeeded(run) ? PushLockedAsync(run) : Task.CompletedTask);
 
-        private bool IsRetryNeeded(SyncRun run) => run.IsPushPending && _state.IsJoined && _state.IsWriter;
+        // Under the lock, the join or the push that runs ends first.
+        public Task PushWhenJoinedAsync(SyncRun run)
+            => RunUnderJoinLockAsync(run, () => IsJoinedWriter() ? PushLockedAsync(run) : Task.CompletedTask);
+
+        private bool IsJoinedWriter() => _state.IsJoined && _state.IsWriter;
+
+        private bool IsRetryNeeded(SyncRun run) => run.IsPushPending && IsJoinedWriter();
 
         // The re-join after a trim. The follower stop and the activity come before the shortcut.
         public Task RejoinAfterGapAsync(SyncRun run)

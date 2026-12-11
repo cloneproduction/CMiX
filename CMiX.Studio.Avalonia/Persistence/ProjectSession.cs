@@ -133,8 +133,7 @@ namespace CMiX.Studio.Avalonia.Persistence
         {
             try
             {
-                if (_sync.IsJoined && _sync.IsWriter)
-                    await _sync.PushAsync();
+                await _sync.PushWhenJoinedAsync();
             }
             catch (Exception ex)
             {
