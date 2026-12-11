@@ -16,10 +16,12 @@ using static CMiX.Core.Tests.Support.SyncWaits;
 
 namespace CMiX.Core.Tests.Networking
 {
-    // A joined Studio whose store loses its state: the Studio keeps its project, and the user pushes or pulls. The store is in memory.
+    // Joined peers whose store loses its state: they keep their project, and the user pushes or pulls. The store is in memory.
     public sealed class SyncPeerNotInSyncTests : IDisposable
     {
         private const int CompositionCount = 4;
+        // Above every position of the store that was there first.
+        private const long LaterClock = 2000000;
 
         private readonly InMemorySyncStore _inner = new(1000000);
         private readonly InMemorySyncStore _older = new();
@@ -28,6 +30,8 @@ namespace CMiX.Core.Tests.Networking
         private readonly Project _project;
         private readonly UndoManager _undo;
         private readonly SyncPeer _studio;
+        private Project _wall;
+        private SyncPeer _engine;
 
         public SyncPeerNotInSyncTests()
         {
@@ -40,7 +44,11 @@ namespace CMiX.Core.Tests.Networking
             messenger.Register(_studio);
         }
 
-        public void Dispose() => _studio.Dispose();
+        public void Dispose()
+        {
+            _studio.Dispose();
+            _engine?.Dispose();
+        }
 
         [Fact]
         public async Task StoreCheck_OnAStoreWithOlderData_KeepsTheProjectAndTheUndoSteps()
@@ -283,6 +291,166 @@ namespace CMiX.Core.Tests.Networking
 
             Assert.Single(_older.Entries);
             Assert.Equal(CompositionCount, _project.CompositionManager.ManagerData.Items.Count);
+        }
+
+        [Fact]
+        public async Task StoreCheck_OfAnEngineOnOlderData_KeepsItsProject()
+        {
+            await StartWithAnEngineAsync();
+            var hash = ProjectStateHash.Compute(_project);
+
+            await RestartBothOnOlderDataAsync();
+            Assert.Equal(hash, ProjectStateHash.Compute(_wall));
+
+            _store.SetFail(true);
+            await WaitUntilAsync(() => !_engine.IsConnected);
+            _store.SetFail(false);
+            await WaitUntilAsync(() => _engine.IsConnected);
+            await WaitForStoreChecksAsync(4);
+
+            Assert.Equal(SyncPhase.NotInSync, _engine.Phase);
+            Assert.Equal(hash, ProjectStateHash.Compute(_wall));
+        }
+
+        [Fact]
+        public async Task Push_OverOlderData_ReachesTheEngine()
+        {
+            await StartWithAnEngineAsync();
+            var hash = ProjectStateHash.Compute(_project);
+            await RestartBothOnOlderDataAsync();
+            _older.SetClock(LaterClock);
+
+            await _studio.PushAsync();
+
+            await WaitForTheWallAsync();
+            Assert.Equal(hash, ProjectStateHash.Compute(_wall));
+            _project.CompositionManager.AddItem(typeof(Composition));
+            await WaitForTheWallAsync();
+        }
+
+        [Fact]
+        public async Task Pull_OfOlderData_ReachesTheEngine()
+        {
+            await StartWithAnEngineAsync();
+            await RestartBothOnOlderDataAsync();
+            _older.SetClock(LaterClock);
+
+            await _studio.JoinAsync();
+
+            await WaitForTheWallAsync();
+            Assert.Equal(ProjectStateHash.Compute(_olderModel), ProjectStateHash.Compute(_wall));
+            await AssertOnePushAndNoMoreAsync();
+        }
+
+        // The push of the Studio gives no tail above the position of the engine.
+        [Fact]
+        public async Task Pull_OfOlderDataWithAClockThatWentBack_PushesOnce()
+        {
+            await StartWithAnEngineAsync();
+            await RestartBothOnOlderDataAsync();
+            var pulled = await _older.ReadTailAsync();
+
+            await _studio.JoinAsync();
+
+            await WaitUntilAsync(() => _older.Entries[^1].Id > pulled, detail: () => $"status={_studio.Status}");
+            await AssertOnePushAndNoMoreAsync();
+        }
+
+        [Fact]
+        public async Task Edit_RightAfterAPullOfOlderData_ReachesTheEngine()
+        {
+            await StartWithAnEngineAsync();
+            await RestartBothOnOlderDataAsync();
+            _older.SetClock(LaterClock);
+
+            await _studio.JoinAsync();
+            _project.CompositionManager.AddItem(typeof(Composition));
+
+            await WaitForTheWallAsync();
+            Assert.Equal(2, _wall.CompositionManager.ManagerData.Items.Count);
+        }
+
+        [Fact]
+        public async Task Push_OverDataOfAnOlderProtocol_ReachesTheEngine()
+        {
+            await StartWithAnEngineAsync();
+            var hash = ProjectStateHash.Compute(_project);
+            await WriteEntryAndSnapshotAsync(_older, _olderModel, SyncProtocol.Version - 1);
+            _older.SetClock(LaterClock);
+            _store.Replace(_older);
+            await WaitUntilAsync(() => _studio.Phase == SyncPhase.OlderStore && _engine.Phase == SyncPhase.OlderStore, detail: () => $"studio={_studio.Status} engine={_engine.Status}");
+            Assert.Equal(hash, ProjectStateHash.Compute(_wall));
+
+            await _studio.PushAsync();
+
+            await WaitForTheWallAsync();
+            Assert.Equal(hash, ProjectStateHash.Compute(_wall));
+        }
+
+        // The engine applies the edits while the Studio holds a tail that it read before them.
+        [Fact]
+        public async Task StoreCheck_WithHealthyEngines_PushesNothing()
+        {
+            _studio.ListPeersEnabled = true;
+            await StartWithCompositionsAsync();
+            var entries = _inner.Entries.Count;
+            using var engine = CreatePeer(new RecordingSyncTarget(), _inner, isWriter: false);
+            engine.StartAndJoin(Options("Engine"));
+            await WaitUntilAsync(() => engine.IsInSync);
+
+            const int rounds = 5;
+            const int edits = 50;
+            for (var i = 0; i < rounds; i++)
+            {
+                var gate = new StoreGate();
+                _store.AfterReadTail = gate.Hold;
+                await WaitUntilAsync(() => gate.IsReached);
+                _store.AfterReadTail = null;
+
+                for (var j = 0; j < edits; j++)
+                    _studio.SendMessage(new MessageOnClick(Guid.NewGuid()));
+                await WaitUntilAsync(() => _studio.PendingMessages == 0 && engine.LastAppliedId == _studio.LastSentId, detail: () => $"engine={engine.Status}");
+                await SettleAsync();
+                await gate.ReleaseAndSettleAsync();
+            }
+
+            Assert.Equal(entries + rounds * edits, _inner.Entries.Count);
+            Assert.Equal(SyncPhase.Connected, _studio.Phase);
+        }
+
+        // The engine and the Studio use the same store, so both see the same restart.
+        private async Task StartWithAnEngineAsync()
+        {
+            _studio.ListPeersEnabled = true;
+            await StartWithCompositionsAsync();
+
+            var provider = TestServiceProviderFactory.Create();
+            _wall = provider.GetRequiredService<Project>();
+            _engine = CreatePeer(provider.GetRequiredService<ISyncTarget>(), _store, isWriter: false);
+            _engine.StartAndJoin(Options("Engine"));
+            await WaitForTheWallAsync();
+        }
+
+        private async Task RestartBothOnOlderDataAsync()
+        {
+            _store.SetFail(true);
+            await WaitUntilAsync(() => !_studio.IsConnected && !_engine.IsConnected);
+            await ReplaceWithOlderDataAsync();
+            _store.SetFail(false);
+            await WaitForNotInSyncAsync();
+            await WaitUntilAsync(() => _engine.Phase == SyncPhase.NotInSync, detail: () => $"engine={_engine.Status}");
+        }
+
+        private Task WaitForTheWallAsync()
+            => WaitUntilAsync(() => _engine.IsInSync && ProjectStateHash.Compute(_wall) == ProjectStateHash.Compute(_project),
+                detail: () => $"studio={_studio.Status} engine={_engine.Status}");
+
+        // A push trims the stream to its own entry.
+        private async Task AssertOnePushAndNoMoreAsync()
+        {
+            var pushed = Assert.Single(_older.Entries);
+            await WaitForStoreChecksAsync(10);
+            Assert.Equal(pushed.Id, Assert.Single(_older.Entries).Id);
         }
 
         // The held write goes to the store with the older data.

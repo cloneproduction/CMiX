@@ -110,7 +110,7 @@ namespace CMiX.Core.Networking
         public Task RejoinAfterGapAsync(SyncRun run)
             => RunUnderJoinLockAsync(run, () => RejoinLockedAsync(run));
 
-        // The store no longer holds the state of this writer. It keeps its project, and the user pushes or pulls.
+        // The store no longer holds the state of this peer. It keeps its project, and the user pushes or pulls.
         public Task LeaveJoinedAsync(SyncRun run)
             => RunUnderJoinLockAsync(run, () => LeaveJoinedLockedAsync(run));
 

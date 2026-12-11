@@ -278,6 +278,53 @@ namespace CMiX.Core.Tests.Networking
             }
         }
 
+        [SkippableFact]
+        public Task Push_AfterARestartOnAnOlderDump_ReachesTheEngine() => RestartWithAnEngineOnAnOlderDumpAsync(studio => studio.PushAsync());
+
+        [SkippableFact]
+        public Task Pull_AfterARestartOnAnOlderDump_ReachesTheEngine() => RestartWithAnEngineOnAnOlderDumpAsync(studio => studio.JoinAsync());
+
+        // The engine keeps its project until the user pushes or pulls.
+        private async Task RestartWithAnEngineOnAnOlderDumpAsync(Func<SyncPeer, Task> choose)
+        {
+            Skip.IfNot(File.Exists(MemuraiPath), SkipReason);
+            Skip.If(PortIsBusy(Port), $"Port {Port} is busy. Stop the process that uses it.");
+
+            using var directory = TempFolder.Create("redisolder");
+            var server = new PrivateMemurai(MemuraiPath, Port, "--save", "", "--appendonly", "no", "--dir", directory.Path);
+            try
+            {
+                server.Start();
+                var (studio, studioTarget, engine, engineTarget) = await StartPairAsync();
+                var saved = ProjectStateHash.Compute(studioTarget.Model);
+                server.Save();
+
+                studioTarget.Model = ModelWithOneComposition();
+                var show = ProjectStateHash.Compute(studioTarget.Model);
+                Assert.NotEqual(saved, show);
+                await studio.PushAsync();
+                await WaitUntilAsync(() => ProjectStateHash.Compute(engineTarget.Model) == show, 15000, () => $"engine={engine.Status}");
+
+                server.Kill();
+                await WaitUntilAsync(() => !studio.IsConnected && !engine.IsConnected, 30000, () => $"studio={studio.Status} engine={engine.Status}");
+                server.Start();
+                await WaitUntilAsync(() => studio.Phase == SyncPhase.NotInSync && engine.Phase == SyncPhase.NotInSync, 60000,
+                    () => $"studio={studio.Status} engine={engine.Status}");
+                Assert.Equal(show, ProjectStateHash.Compute(engineTarget.Model));
+
+                await choose(studio);
+
+                await WaitUntilAsync(() => engine.IsInSync && engine.LastAppliedId == studio.LastAppliedId, 15000,
+                    () => $"studio={studio.Status} {studio.LastAppliedId} engine={engine.Status} {engine.LastAppliedId}");
+                Assert.Equal(ProjectStateHash.Compute(studioTarget.Model), ProjectStateHash.Compute(engineTarget.Model));
+            }
+            finally
+            {
+                await _peers.StopPeersAsync();
+                server.Dispose();
+            }
+        }
+
         // A peer that starts before its server must join soon after the server comes up.
         [SkippableFact]
         public async Task Start_BeforeTheServerIsUp_JoinsSoonAfterItComesUp()

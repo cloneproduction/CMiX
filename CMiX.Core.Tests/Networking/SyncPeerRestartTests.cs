@@ -620,9 +620,7 @@ namespace CMiX.Core.Tests.Networking
 
             peer.StartAndJoin(Options("Engine"));
             await WaitUntilAsync(() => peer.IsJoined, detail: () => $"status={peer.Status}");
-            var replacement = new InMemorySyncStore();
-            var tail = await WriteEntryAndSnapshotAsync(replacement, ModelWithOneComposition());
-            storeB.Replace(replacement);
+            var tail = await WriteGapForTheStoreCheckAsync(storeB, innerB);
 
             await WaitUntilAsync(() => peer.LastAppliedId == tail && peer.IsJoined, detail: () => $"status={peer.Status} last={peer.LastAppliedId}");
             repairA.Release();

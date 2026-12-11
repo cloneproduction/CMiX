@@ -110,6 +110,22 @@ namespace CMiX.Core.Tests.Support
             return tail;
         }
 
+        // The gap comes while a read of the follower is held, so the store check sees it first.
+        public static async Task<StreamPosition> WriteGapForTheStoreCheckAsync(WrappingSyncStore store, InMemorySyncStore inner)
+        {
+            var follower = new StoreGate();
+            store.BeforeReadBlocking = follower.Hold;
+            await WaitUntilAsync(() => follower.IsReached);
+            store.BeforeReadBlocking = null;
+
+            var reads = store.OldestReadCalls;
+            var tail = await WriteTrimmedGapAsync(inner, ModelWithOneComposition());
+            await WaitUntilAsync(() => store.OldestReadCalls > reads);
+            await SettleAsync();
+            follower.Release();
+            return tail;
+        }
+
         // Drains the queue until the peer has joined.
         public static async Task JoinAsync(SyncPeer peer, MainloopQueue queue)
         {

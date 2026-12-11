@@ -110,6 +110,13 @@ namespace CMiX.Core.Tests.Support
                 _snapshot = null;
         }
 
+        // Like a server that comes back with an old save: the next entry takes the time of now.
+        public void SetClock(long milliseconds)
+        {
+            lock (_gate)
+                _ms = milliseconds;
+        }
+
         private void RequireTailAt(StreamPosition position)
         {
             if (_tail != StreamPosition.Zero && _tail < position) throw new StoreBehindException();

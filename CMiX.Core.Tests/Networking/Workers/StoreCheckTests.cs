@@ -16,7 +16,6 @@ namespace CMiX.Core.Tests.Networking.Workers
         private readonly RecordingSyncTarget _target = new();
         private readonly InMemorySyncStore _first = new(1000000);
         private readonly WrappingSyncStore _store;
-        private readonly InMemorySyncStore _replacement = new();
         private readonly StoreGate _gate = new();
         // The snapshot reads before the held join.
         private int _snapshotReads;
@@ -33,7 +32,7 @@ namespace CMiX.Core.Tests.Networking.Workers
             await WaitUntilAsync(() => _store.PeerWrites >= writes + 4, detail: () => $"writes={_store.PeerWrites}");
             _gate.Release();
 
-            var tail = await _replacement.ReadTailAsync();
+            var tail = await _first.ReadTailAsync();
             await WaitUntilAsync(() => peer.IsInSync && peer.LastAppliedId == tail, detail: () => $"status={peer.Status} last={peer.LastAppliedId}");
             await SettleAsync();
             Assert.Equal(_snapshotReads + 1, _store.SnapshotReadCalls);
@@ -63,7 +62,7 @@ namespace CMiX.Core.Tests.Networking.Workers
             Assert.False(peer.IsJoined);
         }
 
-        // Another store comes behind the address. Its tail is behind the position, so the store check of an engine joins again.
+        // The stream is trimmed past the position, so the store check of an engine joins again.
         private async Task HoldJoinAsync(SyncPeer peer)
         {
             await _first.ConnectAsync(default);
@@ -73,8 +72,7 @@ namespace CMiX.Core.Tests.Networking.Workers
 
             _snapshotReads = _store.SnapshotReadCalls;
             _store.BeforeReadSnapshot = _gate.Hold;
-            await WriteEntryAndSnapshotAsync(_replacement, ModelWithOneComposition());
-            _store.Replace(_replacement);
+            await WriteGapForTheStoreCheckAsync(_store, _first);
             await WaitUntilAsync(() => _gate.IsReached, detail: () => $"status={peer.Status}");
         }
     }

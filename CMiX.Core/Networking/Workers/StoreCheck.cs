@@ -20,6 +20,9 @@ namespace CMiX.Core.Networking.Workers
         // The reaction to the last check. A re-join can take longer than the peer key lives.
         private Task _reaction = Task.CompletedTask;
 
+        // The highest position of an engine that the Studio pushed for. A clock that went back gives no higher tail.
+        private StreamPosition _pushedFor;
+
         public StoreCheck(SyncRun run, SyncState state, PushPull pushPull, string peerId, Func<IReadOnlyDictionary<string, string>> fields)
         {
             _run = run;
@@ -67,8 +70,9 @@ namespace CMiX.Core.Networking.Workers
 
         private async Task ReadAndReactAsync(ISyncStore store)
         {
-            var positions = await StorePositions.ReadAsync(store, _state).ConfigureAwait(false);
+            // The peers come first, so a healthy peer is never above the tail.
             var peers = _state.ListPeersEnabled ? await store.ListPeersAsync().ConfigureAwait(false) : null;
+            var positions = await StorePositions.ReadAsync(store, _state).ConfigureAwait(false);
             _reaction = Task.Run(() => ReactAsync(positions, peers));
         }
 
@@ -76,6 +80,8 @@ namespace CMiX.Core.Networking.Workers
         {
             var gap = false;
             var behindTail = false;
+            var isWaitingOver = false;
+            var isPeerAhead = false;
             await _run.DispatchAsync(() =>
             {
                 behindTail = _state.IsJoined && positions.IsBehindTail(_state.LastAppliedId);
@@ -86,6 +92,9 @@ namespace CMiX.Core.Networking.Workers
                 // The recovery sees the same gap, so the check skips while it runs.
                 gap = isDifferent && !_run.IsRecovering;
                 if (!isDifferent) ShowConnection();
+
+                isWaitingOver = IsWaitingOver(positions);
+                isPeerAhead = !isDifferent && IsPeerAhead(positions.Tail, peers);
 
                 // The store lost the snapshot, for example after a restart. The writer makes a new one.
                 if (_state.IsJoined && !isDifferent && positions.SnapshotID == StreamPosition.Zero)
@@ -99,15 +108,59 @@ namespace CMiX.Core.Networking.Workers
                 return;
             }
 
-            // After the store check: a writer keeps its project and leaves. A reader joins again, with the full join when it is behind the tail.
+            if (isWaitingOver)
+            {
+                await _pushPull.JoinOrCheckAsync(_run).ConfigureAwait(false);
+                return;
+            }
+
+            if (isPeerAhead)
+            {
+                _pushedFor = HighestPositionOf(peers);
+                await _pushPull.PushWhenJoinedAsync(_run).ConfigureAwait(false);
+                return;
+            }
+
+            // On older data every peer keeps its project and leaves. After a gap only a writer leaves.
             if (!gap) return;
 
-            if (_state.IsWriter)
+            if (_state.IsWriter || behindTail)
                 await LeaveJoinedAsync().ConfigureAwait(false);
-            else if (behindTail)
-                await _pushPull.PullAsync(_run).ConfigureAwait(false);
             else
                 await _pushPull.RejoinAfterGapAsync(_run).ConfigureAwait(false);
+        }
+
+        // An engine that keeps its project on older data joins when the tail is above its position again: the user pushed or pulled.
+        private bool IsWaitingOver(StorePositions positions)
+        {
+            if (!_run.AutoJoin || _state.IsWriter || _state.IsJoined) return false;
+            if (_state.LastAppliedId == StreamPosition.Zero) return false;
+            if (positions.Tail == StreamPosition.Zero) return false;
+
+            return !positions.IsBehindTail(_state.LastAppliedId);
+        }
+
+        // An engine keeps a project that the store no longer holds. A pull of the Studio must reach it.
+        private bool IsPeerAhead(StreamPosition tail, IReadOnlyList<PeerInfo> peers)
+        {
+            if (!_state.IsJoined || !_state.IsWriter) return false;
+            if (peers == null || tail == StreamPosition.Zero) return false;
+
+            var highest = HighestPositionOf(peers);
+            return highest > tail && highest > _pushedFor;
+        }
+
+        // The entry of this peer can hold the position before a pull.
+        private StreamPosition HighestPositionOf(IReadOnlyList<PeerInfo> peers)
+        {
+            var highest = StreamPosition.Zero;
+            foreach (var peer in peers)
+            {
+                if (peer.PeerID == _peerId) continue;
+                if (peer.LastAppliedId > highest) highest = peer.LastAppliedId;
+            }
+
+            return highest;
         }
 
         private async Task LeaveJoinedAsync()

@@ -83,6 +83,13 @@ namespace CMiX.Core.Networking.Workers
 
             if (!_isAfterFirstConnect) return;
 
+            // An engine that shows a project joins or waits after the store check.
+            if (IsReaderWithProject())
+            {
+                _run.StoreCheckWake.Set();
+                return;
+            }
+
             // A reconnect while not joined: the engine joins again, the Studio checks the start.
             if (!_state.IsJoined)
                 _ = Task.Run(() => _pushPull.JoinOrCheckAsync(_run), _run.Cts.Token);
@@ -90,6 +97,8 @@ namespace CMiX.Core.Networking.Workers
             else if (_run.IsPushPending)
                 _ = Task.Run(() => _pushPull.PushPendingAsync(_run), _run.Cts.Token);
         }
+
+        private bool IsReaderWithProject() => !_state.IsWriter && _state.LastAppliedId > StreamPosition.Zero;
 
         private void OnLost(string reason)
         {

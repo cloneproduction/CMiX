@@ -361,7 +361,7 @@ namespace CMiX.Core.Tests.Networking
         // A replacement host with an earlier clock gives entry IDs below the position the peer
         // holds. Without a re-join the reader waits for entries that never come.
         [Fact]
-        public async Task StoreCheck_WithTheTailBelowTheOwnPosition_JoinsTheNewStore()
+        public async Task StoreCheck_WithTheTailBelowTheOwnPosition_LeavesTheJoinedState()
         {
             var inner = new InMemorySyncStore(1000000);
             await WriteEntryAndSnapshotAsync(inner, ModelWithOneComposition());
@@ -374,17 +374,15 @@ namespace CMiX.Core.Tests.Networking
             Assert.Equal(1, target.SnapshotsApplied);
 
             var replacement = new InMemorySyncStore();
-            var model = ModelWithOneComposition();
-            await WriteEntryAndSnapshotAsync(replacement, model);
-            var afterId = Guid.NewGuid();
-            var tail = await replacement.AppendAsync(Envelope("other", new MessageOnClick(afterId)));
+            await WriteEntryAndSnapshotAsync(replacement, ModelWithOneComposition());
+            await replacement.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
             store.Replace(replacement);
 
-            await WaitUntilAsync(() => peer.LastAppliedId == tail, 15000, () => $"status={peer.Status} last={peer.LastAppliedId}");
-            Assert.Equal(2, target.SnapshotsApplied);
-            Assert.Equal(ProjectStateHash.Compute(model), ProjectStateHash.Compute(target.Model));
-            Assert.Equal(afterId, Assert.Single(target.Applied).ID);
-            await WaitUntilAsync(() => peer.IsInSync, detail: () => $"tail={peer.TailId} last={peer.LastAppliedId}");
+            await WaitUntilAsync(() => peer.Phase == SyncPhase.NotInSync, detail: () => $"status={peer.Status} last={peer.LastAppliedId}");
+            await SettleAsync();
+            Assert.False(peer.IsJoined);
+            Assert.Equal(1, target.SnapshotsApplied);
+            Assert.Empty(target.Applied);
         }
 
         [Fact]
