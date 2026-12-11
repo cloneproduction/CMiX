@@ -6,7 +6,7 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Undo;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CMiX.Core.Animations
+namespace CMiX.Core.Tempo
 {
     public partial class MasterBeat : ReceivableControl, IControl
     {

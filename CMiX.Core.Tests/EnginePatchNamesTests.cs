@@ -22,6 +22,10 @@ namespace CMiX.Core.Tests
         // Names of old builds that the patches still hold. Take a name out when the owner cleans the patch.
         private static readonly HashSet<string> Unresolved = new(StringComparer.Ordinal)
         {
+            "CMiX.Core.Animations",
+            "CMiX.Core.Animations.BeatSteps",
+            "CMiX.Core.Animations.Easing",
+            "CMiX.Core.Animations.Quantize",
             "CMiX.Core.Assets.Materials.MaterialSettings",
             "CMiX.Core.Colors.Modifiers.ColorPaletteModifier",
             "CMiX.Core.Modulation.CircularSpreadModifier",

@@ -7,7 +7,7 @@ using CMiX.Core.Persistence;
 using CMiX.Core.BaseControls;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core.Animations
+namespace CMiX.Core.Tempo
 {
     public class BeatSteps : ObservableObject, IControl, IHasParts
     {

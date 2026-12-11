@@ -3,7 +3,7 @@
 
 using System;
 using System.ComponentModel;
-using CMiX.Core.Animations;
+using CMiX.Core.Tempo;
 
 namespace CMiX.Studio.Avalonia.Tempo
 {

@@ -3,7 +3,7 @@
 
 using CMiX.Core.BaseControls;
 
-namespace CMiX.Core.Animations
+namespace CMiX.Core.Tempo
 {
     public record BeatStepsModel : IControlModel
     {

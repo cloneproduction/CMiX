@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel;
 using Avalonia.Headless.XUnit;
-using CMiX.Core.Animations;
 using CMiX.Core.Modulation.Modulators;
+using CMiX.Core.Tempo;
 using CMiX.Studio.Avalonia.Tempo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

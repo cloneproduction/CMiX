@@ -3,8 +3,8 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.Core.Animations;
 using CMiX.Core.Factories;
+using CMiX.Core.Tempo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Panels;
 using CMiX.Studio.Avalonia.Views;
@@ -49,7 +49,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Quantize_WhenDisabled_MakesItsStepsReadOnly()
         {
             var provider = TestServiceProviderFactory.Create();
-            var quantize = (CMiX.Core.Animations.Quantize)provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Animations.Quantize));
+            var quantize = (CMiX.Core.Tempo.Quantize)provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Tempo.Quantize));
             var view = new Views.Quantize { DataContext = quantize };
             Show(view);
             var editor = view.GetVisualDescendants().OfType<DragValueInteger>().Single();

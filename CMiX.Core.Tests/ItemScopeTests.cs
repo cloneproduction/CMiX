@@ -3,7 +3,6 @@
 
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using CMiX.Core.Animations;
 using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
@@ -14,6 +13,7 @@ using CMiX.Core.Networking.Messages;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering;
+using CMiX.Core.Tempo;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;

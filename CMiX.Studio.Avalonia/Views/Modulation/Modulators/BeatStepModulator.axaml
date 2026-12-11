@@ -3,7 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Animations="clr-namespace:CMiX.Core.Animations;assembly=CMiX.Core"
+    xmlns:Tempo="clr-namespace:CMiX.Core.Tempo;assembly=CMiX.Core"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -16,7 +16,7 @@
         <ui:ListBoxEditable
             DataContext="{Binding StepManager}"
             AddCommand="{Binding AddItemCommand}"
-            AddCommandParameter="{x:Type Animations:BeatStep}"
+            AddCommandParameter="{x:Type Tempo:BeatStep}"
             ItemsSource="{Binding ManagerData.Items}"
             MoveDownCommand="{Binding MoveItemDownCommand}"
             MoveUpCommand="{Binding MoveItemUpCommand}"
@@ -25,7 +25,7 @@
             SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
 
             <ui:ListBoxEditable.ItemTemplate>
-                <DataTemplate DataType="{x:Type Animations:BeatStep}">
+                <DataTemplate DataType="{x:Type Tempo:BeatStep}">
                     <ui:DragValue
                         Caption="{Binding $parent[ListBoxItem].(ui:EntryNumber.Value), StringFormat='Step {0}'}"
                         ResetCommand="{Binding ResetCommand}"

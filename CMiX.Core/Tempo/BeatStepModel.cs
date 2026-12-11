@@ -4,7 +4,7 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
 
-namespace CMiX.Core.Animations
+namespace CMiX.Core.Tempo
 {
     public record BeatStepModel() : GenericValueModel<float>(0.0f), IItemModel
     {

@@ -4,7 +4,7 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Persistence;
 
-namespace CMiX.Core.Animations
+namespace CMiX.Core.Tempo
 {
     // One value of the list of a BeatStepModulator.
     public class BeatStep : GenericValue<float>

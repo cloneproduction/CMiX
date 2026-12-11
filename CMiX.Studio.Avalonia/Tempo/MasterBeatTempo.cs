@@ -4,8 +4,8 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using CMiX.Core.Animations;
 using CMiX.Core.BaseControls;
+using CMiX.Core.Tempo;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 

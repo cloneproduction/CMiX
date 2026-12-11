@@ -4,7 +4,7 @@
 using CMiX.Core.BaseControls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using VL.Lib.Mathematics;
-namespace CMiX.Core.Animations
+namespace CMiX.Core.Tempo
 {
     public partial class Easing : ControlBase
     {

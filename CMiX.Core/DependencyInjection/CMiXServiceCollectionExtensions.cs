@@ -1,7 +1,6 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.Animations;
 using CMiX.Core.Assets;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
@@ -15,6 +14,7 @@ using CMiX.Core.Presets;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Processors;
 using CMiX.Core.Rendering;
+using CMiX.Core.Tempo;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Scrutor;

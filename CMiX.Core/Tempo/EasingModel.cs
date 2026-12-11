@@ -4,7 +4,7 @@
 using CMiX.Core.BaseControls;
 using VL.Lib.Mathematics;
 
-namespace CMiX.Core.Animations
+namespace CMiX.Core.Tempo
 {
     public record EasingModel : IControlModel
     {

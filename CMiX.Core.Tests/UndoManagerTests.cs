@@ -500,7 +500,7 @@ namespace CMiX.Core.Tests
         {
             var provider = TestServiceProviderFactory.Create();
             var undoManager = provider.GetRequiredService<UndoManager>();
-            var beat = provider.GetRequiredService<Animations.MasterBeat>();
+            var beat = provider.GetRequiredService<Tempo.MasterBeat>();
             var index = beat.Index.Value;
             var beatIndex = beat.BeatIndex.Value;
 

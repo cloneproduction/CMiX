@@ -1,10 +1,10 @@
-using CMiX.Core.Animations;
 using CMiX.Core.Assets;
 using CMiX.Core.Compositing;
 using CMiX.Core.DependencyInjection;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Store;
 using CMiX.Core.Rendering;
+using CMiX.Core.Tempo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
