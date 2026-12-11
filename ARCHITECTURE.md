@@ -287,7 +287,7 @@ Shapes.
 |---|---|---|
 | Model | Other models, plain types | Anything with behaviour. View state, unless the owner decides it belongs to the show. |
 | Message | Models | Controls, services |
-| Service | Services, models, messages. All through the constructor, all required. | Views, Avalonia, statics, `IServiceProvider` (except one factory) |
+| Service | Services, models, messages. All through the constructor, all required. | Views, Avalonia, statics, `IServiceProvider` (except the two factories) |
 | Control (the live domain object in Core) | Services, other controls, its model | View state, Avalonia, statics |
 | ViewModel (Studio) | Controls, services | Views, Avalonia types, `Application.Current`, the dispatcher |
 | View | Its ViewModel or control by binding, `CMiX.UI` | Services, Redis, the undo stack |
