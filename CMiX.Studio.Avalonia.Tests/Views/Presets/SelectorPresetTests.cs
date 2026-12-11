@@ -769,6 +769,18 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
         }
 
         [AvaloniaFact]
+        public void TrySavePreset_WithTheNameOfAFileThatCanNotBeRead_KeepsTheFileAndShowsTheWarning()
+        {
+            presetsRoot.File(Path.Combine(nameof(MosaicModel), "Warm.json"), "{");
+            var screen = Show(typeof(Mosaic));
+
+            Assert.False(screen.Selector.FilterPreset!.TrySavePreset("warm"));
+
+            Assert.Equal("The preset \"warm\" exists.", screen.Selector.FilterPreset.NameWarning);
+            Assert.Equal("{", File.ReadAllText(FileOf("Warm")));
+        }
+
+        [AvaloniaFact]
         public void Save_AfterTheSelectorIsRemoved_ChangesNothingInItsFilterPreset()
         {
             var screen = Show(typeof(Mosaic));

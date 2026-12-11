@@ -169,7 +169,7 @@ namespace CMiX.Studio.Avalonia.Presets
             if (invalid >= 0)
                 return $"A preset name can not hold \"{name[invalid]}\".";
 
-            if (presets.Find(modelType, name) != null)
+            if (presets.IsTaken(modelType, name))
                 return $"The preset \"{name}\" exists.";
 
             return null;

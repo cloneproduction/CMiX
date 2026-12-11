@@ -40,6 +40,9 @@ namespace CMiX.Studio.Avalonia.Presets
         public Preset? Find(Type modelType, string? name) =>
             For(modelType).FirstOrDefault(preset => string.Equals(preset.Name, name, StringComparison.OrdinalIgnoreCase));
 
+        // True when a preset or a file has the name.
+        public bool IsTaken(Type modelType, string name) => Find(modelType, name) != null || files.Exists(modelType, name);
+
         public bool IsFactory(Preset preset) => factoryPresets.For(preset.Model.GetType()).Contains(preset);
 
         // False when the file can not be written.

@@ -36,6 +36,9 @@ namespace CMiX.Studio.Avalonia.Presets
                 .ToList();
         }
 
+        // True also for a file that can not be read.
+        public bool Exists(Type modelType, string name) => File.Exists(PathOf(modelType, name));
+
         public void Write(IControlModel model, string name)
         {
             Directory.CreateDirectory(FolderOf(model.GetType()));
