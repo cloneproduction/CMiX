@@ -27,8 +27,8 @@ namespace CMiX.Core.Tests
             { typeof(CullModeType), ["None", "Back", "Front"] },
             { typeof(TransparencyType), ["Blend", "CutOff"] },
             { typeof(MeshType), ["Plane", "Box", "Sphere", "Torus", "Cone", "Cylinder", "FromFile", "Text"] },
-            { typeof(Assets.Mesh.Text3DHorizontalAlignment), ["Leading", "Trailing", "Center", "Justified"] },
-            { typeof(Assets.Mesh.ParagraphAlignment), ["Leading", "Trailing", "Center", "Justified"] },
+            { typeof(CMiX.Core.Assets.Mesh.Text3DHorizontalAlignment), ["Leading", "Trailing", "Center", "Justified"] },
+            { typeof(CMiX.Core.Assets.Mesh.ParagraphAlignment), ["Leading", "Trailing", "Center", "Justified"] },
             { typeof(ResamplingMethod), ["Repeat", "Point", "Linear"] },
             { typeof(BlendMode), ["Normal", "Average", "GeometricMean", "Darken", "Multiply", "ColorBurn", "LinearBurn", "DarkerColor", "Lighten", "Screen", "Add", "LighterColor", "Glow", "Overlay", "Softlight", "ColorDodge", "Reflect", "HardMix", "Freeze", "Pinlight", "Hardlight", "VividLight", "LinearLight", "Difference", "Exclusion", "Subtract", "Divide", "Negation", "AdditiveSubstractive", "Heat", "Phoenix", "GrainExtract", "GrainMerge", "Hue", "Saturation", "Color", "Lightness", "Value", "Red", "Green", "Blue", "Cyan", "Magenta", "Yellow", "Black"] },
             { typeof(MaskChannel), ["Luma", "Value", "Saturation", "Alpha", "Hue", "Red", "Green", "Blue"] },
@@ -49,7 +49,7 @@ namespace CMiX.Core.Tests
             { typeof(GradientMeshType), ["Linear", "Spectral"] },
             { typeof(TweenerTransition), ["Linear", "Sine", "Quad", "Cubic", "Quart", "Quint", "Expo", "Circular", "Elastic", "Back", "Bounce"] },
             { typeof(TweenerMode), ["In", "Out", "InOut", "OutIn"] },
-            { typeof(Shaders.Read), ["Luma", "Red", "Green", "Blue", "Alpha", "Hue", "Saturation", "Value", "Lightness", "Cyan", "Magenta", "Yellow", "Black", "OklabL", "Max", "Average", "Length"] },
+            { typeof(CMiX.Shaders.Read), ["Luma", "Red", "Green", "Blue", "Alpha", "Hue", "Saturation", "Value", "Lightness", "Cyan", "Magenta", "Yellow", "Black", "OklabL", "Max", "Average", "Length"] },
         };
 
         [Theory]
