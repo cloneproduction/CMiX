@@ -52,16 +52,6 @@ namespace CMiX.Core.Networking.Workers
             }
         }
 
-        // True when the last compaction threw, so the store can miss the newest snapshot.
-        public bool HasFailed
-        {
-            get
-            {
-                lock (_gate)
-                    return _failed;
-            }
-        }
-
         public void Dispose()
         {
             lock (_gate)
@@ -200,6 +190,17 @@ namespace CMiX.Core.Networking.Workers
                 _running = true;
                 _runTask = Task.Run(RunAsync);
             }
+        }
+
+        // A compaction that threw while the store was down is not retried by itself.
+        public void RetryIfFailed()
+        {
+            lock (_gate)
+            {
+                if (!_failed) return;
+            }
+
+            Request();
         }
 
         private async Task RunAsync()
