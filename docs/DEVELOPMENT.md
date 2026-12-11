@@ -164,7 +164,8 @@ The rules:
 2. The messages go out when the outer transaction ends. One message goes out as it is. Two or more go out as one `MessageTransaction`.
 3. `ControlMessenger.Hold` holds the messages. `Undo`, `Redo` and `RecordAsOneStep` of the manager hold them too.
 4. A single value edit needs no transaction.
-5. A drag and a toggle stroke send each write at once. They use `UndoManager.Capture`, so the undo step comes at the end.
+5. A drag and a toggle stroke use no transaction: they send while they run, and record one undo step at the end.
+   `ValueSync` does it for a drag, `Main.BeginStrokeCapture` for a stroke.
 6. A transaction has no `await`. It runs on the UI thread.
 7. An error inside a transaction loses no change. The transaction records and sends what changed.
 8. `IsMomentary` is a property of the value. `IsPeerGateClosed` is a state of the connection. Neither one is an origin.
