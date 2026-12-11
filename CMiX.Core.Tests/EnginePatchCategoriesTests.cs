@@ -23,8 +23,6 @@ namespace CMiX.Core.Tests
             "CMiX.Engine.Compositing.Entity",
             "CMiX.Engine.Compositing.FullscreenQuad",
             "CMiX.Engine.Compositing.TextEntity",
-            "CMiX.Engine.Rendering.Camera",
-            "CMiX.Engine.Rendering.LightEntity",
         };
 
         private static readonly ILookup<string, string> CoreNamespaces = typeof(IControl).Assembly.GetTypes()
