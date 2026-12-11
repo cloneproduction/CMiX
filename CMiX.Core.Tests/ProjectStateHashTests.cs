@@ -2,6 +2,7 @@ using CMiX.Core.Compositing;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Core.Modulation;
+using CMiX.Core.Persistence;
 using CMiX.Core.Tests.Support;
 
 namespace CMiX.Core.Tests

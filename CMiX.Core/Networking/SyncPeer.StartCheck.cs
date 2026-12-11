@@ -4,6 +4,7 @@
 using CMiX.Core.Compositing;
 using CMiX.Core.Networking.Status;
 using CMiX.Core.Networking.Store;
+using CMiX.Core.Persistence;
 
 namespace CMiX.Core.Networking
 {

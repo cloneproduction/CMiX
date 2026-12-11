@@ -5,7 +5,7 @@ using System;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using CMiX.Core;
+using CMiX.Core.BaseControls;
 using CMiX.Core.DependencyInjection;
 using CMiX.Studio.Avalonia.Editing;
 using CMiX.Studio.Avalonia.DependencyInjection;

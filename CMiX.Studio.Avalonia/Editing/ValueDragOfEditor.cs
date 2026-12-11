@@ -6,9 +6,9 @@ namespace CMiX.Studio.Avalonia.Editing
     // Gives the drag of a Core value to a value editor of CMiX.UI.
     internal sealed class ValueDragOfEditor : CMiX.UI.Values.IValueDrag
     {
-        private readonly CMiX.Core.IValueDrag _drag;
+        private readonly CMiX.Core.BaseControls.IValueDrag _drag;
 
-        public ValueDragOfEditor(CMiX.Core.IValueDrag drag) => _drag = drag;
+        public ValueDragOfEditor(CMiX.Core.BaseControls.IValueDrag drag) => _drag = drag;
 
         public void Dispose() => _drag.Dispose();
 

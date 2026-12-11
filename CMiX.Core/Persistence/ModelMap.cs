@@ -3,6 +3,7 @@
 
 using System.Reflection;
 using CMiX.Core.Modulation;
+using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Persistence

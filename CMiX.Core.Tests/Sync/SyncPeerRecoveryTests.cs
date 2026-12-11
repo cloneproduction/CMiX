@@ -11,6 +11,8 @@ using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Networking.Status;
 using CMiX.Core.Networking.Store;
+using CMiX.Core.Persistence;
+using CMiX.Core.Prefabs;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

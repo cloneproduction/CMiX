@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using CMiX.Core.Modulation;
 using CMiX.Core.Persistence;
+using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Factories
 {

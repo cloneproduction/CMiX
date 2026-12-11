@@ -5,9 +5,8 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using CMiX.Core.Compositing;
-using CMiX.Core.Persistence;
 
-namespace CMiX.Core
+namespace CMiX.Core.Persistence
 {
     // Fingerprints a Project's current state so two processes can check they hold the same
     // project without transmitting the whole thing.
