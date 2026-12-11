@@ -29,12 +29,12 @@ namespace CMiX.Core.Networking.Workers
             _fields = fields;
         }
 
-        // Returns when the loop and its last reaction have ended.
-        public async Task RunAsync(CancellationToken ct)
+        // Ends when the loop and its last reaction have ended. A cancel of the run is the normal end.
+        public async Task RunAsync()
         {
             try
             {
-                await CheckAsync(ct).ConfigureAwait(false);
+                await CheckAsync().ConfigureAwait(false);
             }
             finally
             {
@@ -42,8 +42,9 @@ namespace CMiX.Core.Networking.Workers
             }
         }
 
-        private async Task CheckAsync(CancellationToken ct)
+        private async Task CheckAsync()
         {
+            var ct = _run.Cts.Token;
             var store = _run.Store;
             var timings = _run.Timings;
             while (!ct.IsCancellationRequested)
@@ -55,23 +56,12 @@ namespace CMiX.Core.Networking.Workers
                     if (_reaction.IsCompleted)
                         await ReadAndReactAsync(store).ConfigureAwait(false);
                 }
-                catch (OperationCanceledException)
-                {
-                    break;
-                }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     Debug.WriteLine(ex);
                 }
 
-                try
-                {
-                    await Task.Delay(timings.StoreCheckInterval, ct).ConfigureAwait(false);
-                }
-                catch (OperationCanceledException)
-                {
-                    break;
-                }
+                await Task.Delay(timings.StoreCheckInterval, ct).ConfigureAwait(false);
             }
         }
 
