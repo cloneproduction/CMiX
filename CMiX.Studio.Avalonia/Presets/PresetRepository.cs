@@ -48,6 +48,7 @@ namespace CMiX.Studio.Avalonia.Presets
         // False when the file can not be written.
         public bool TrySave(IControlModel model, string name)
         {
+            var before = For(model.GetType());
             var preset = Preset.Named(name, (TextureFilterModel)model);
             try
             {
@@ -58,7 +59,7 @@ namespace CMiX.Studio.Avalonia.Presets
                 return false;
             }
 
-            Keep(model.GetType(), Without(preset).Append(preset));
+            Keep(model.GetType(), before.Append(preset));
             return true;
         }
 
@@ -74,12 +75,10 @@ namespace CMiX.Studio.Avalonia.Presets
                 return false;
             }
 
-            Keep(preset.Model.GetType(), Without(preset));
+            var modelType = preset.Model.GetType();
+            Keep(modelType, For(modelType).Where(other => other != preset));
             return true;
         }
-
-        private IEnumerable<Preset> Without(Preset preset) =>
-            For(preset.Model.GetType()).Where(other => !string.Equals(other.Name, preset.Name, StringComparison.OrdinalIgnoreCase));
 
         private void Keep(Type modelType, IEnumerable<Preset> presets)
         {
