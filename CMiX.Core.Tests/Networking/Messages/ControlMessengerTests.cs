@@ -85,5 +85,138 @@ namespace CMiX.Core.Tests.Networking.Messages
 
             Assert.False(messenger.IsSendingBlocked);
         }
+
+        [Fact]
+        public void Hold_OneMessage_SendsItAsItIs()
+        {
+            var messenger = SyncWaits.CreateMessenger();
+            var sender = new RecordingMessageSender();
+            messenger.Register(sender);
+            var message = new MessageValueChanged();
+
+            using (messenger.Hold())
+            {
+                messenger.SendMessage(message);
+                Assert.Empty(sender.Sent);
+            }
+
+            Assert.Same(message, Assert.Single(sender.Sent));
+        }
+
+        [Fact]
+        public void Hold_TwoMessages_SendsOneTransactionInOrder()
+        {
+            var messenger = SyncWaits.CreateMessenger();
+            var sender = new RecordingMessageSender();
+            messenger.Register(sender);
+            var first = new MessageValueChanged();
+            var second = new MessageProjectSnapshot(Guid.NewGuid(), new ProjectModel());
+
+            using (messenger.Hold())
+            {
+                messenger.SendMessage(first);
+                messenger.SendMessage(second);
+            }
+
+            var transaction = Assert.IsType<MessageTransaction>(Assert.Single(sender.Sent));
+            Assert.Equal(ManagerIDs.Project, transaction.ID);
+            Assert.Equal(new IMessage[] { first, second }, transaction.Messages);
+        }
+
+        [Fact]
+        public void Hold_Nested_SendsAtTheEndOfTheOuterOne()
+        {
+            var messenger = SyncWaits.CreateMessenger();
+            var sender = new RecordingMessageSender();
+            messenger.Register(sender);
+
+            using (messenger.Hold())
+            {
+                using (messenger.Hold())
+                    messenger.SendMessage(new MessageValueChanged());
+
+                Assert.Empty(sender.Sent);
+                messenger.SendMessage(new MessageValueChanged());
+            }
+
+            var transaction = Assert.IsType<MessageTransaction>(Assert.Single(sender.Sent));
+            Assert.Equal(2, transaction.Messages.Count);
+        }
+
+        [Fact]
+        public void Hold_NoMessage_SendsNothing()
+        {
+            var messenger = SyncWaits.CreateMessenger();
+            var sender = new RecordingMessageSender();
+            messenger.Register(sender);
+
+            messenger.Hold().Dispose();
+
+            Assert.Empty(sender.Sent);
+        }
+
+        [Fact]
+        public void Hold_GateThatCloses_SendsNothing()
+        {
+            var messenger = SyncWaits.CreateMessenger();
+            var sender = new RecordingMessageSender();
+            messenger.Register(sender);
+
+            using (messenger.Hold())
+            {
+                messenger.SendMessage(new MessageValueChanged());
+                messenger.IsPeerGateClosed = true;
+            }
+
+            messenger.IsPeerGateClosed = false;
+            messenger.Hold().Dispose();
+
+            Assert.Empty(sender.Sent);
+        }
+
+        [Fact]
+        public void Dispose_Twice_SendsOnce()
+        {
+            var messenger = SyncWaits.CreateMessenger();
+            var sender = new RecordingMessageSender();
+            messenger.Register(sender);
+
+            var outer = messenger.Hold();
+            var inner = messenger.Hold();
+            messenger.SendMessage(new MessageValueChanged());
+
+            inner.Dispose();
+            inner.Dispose();
+            Assert.Empty(sender.Sent);
+
+            outer.Dispose();
+            outer.Dispose();
+            Assert.Single(sender.Sent);
+        }
+
+        [Fact]
+        public void Dispose_ThatThrowsInASender_DoesNotSendTheMessagesAgain()
+        {
+            var messenger = SyncWaits.CreateMessenger();
+            var sender = new RecordingMessageSender();
+            var throwing = new ThrowingMessageSender();
+            messenger.Register(sender);
+            messenger.Register(throwing);
+
+            var hold = messenger.Hold();
+            messenger.SendMessage(new MessageValueChanged());
+            Assert.Throws<InvalidOperationException>(hold.Dispose);
+
+            messenger.Unregister(throwing);
+            hold.Dispose();
+            messenger.Hold().Dispose();
+
+            Assert.Single(sender.Sent);
+        }
+
+        private sealed class ThrowingMessageSender : IMessageSender
+        {
+            public void SendMessage(IMessage message) => throw new InvalidOperationException();
+        }
     }
 }
