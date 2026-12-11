@@ -132,5 +132,77 @@ namespace CMiX.Core.Tests.Networking
             Assert.Equal(inner.Entries[0].Id, peer.LastSentId);
             Assert.True(peer.IsInSync);
         }
+
+        // Only the append of the edit is held. A push that does not wait for it lands before the edit.
+        [Fact]
+        public async Task Push_DuringAnAppend_WaitsForIt()
+        {
+            var inner = new InMemorySyncStore();
+            var store = new WrappingSyncStore(inner);
+            using var peer = CreatePeer(new RecordingSyncTarget { Model = ModelWithOneComposition() }, store);
+            peer.StartAndJoin(Options("Studio"));
+            await WaitUntilAsync(() => peer.IsJoined);
+            var gate = HoldTheNextAppend(store);
+            peer.SendMessage(new MessageOnClick(Guid.NewGuid()));
+            await WaitUntilAsync(() => gate.IsReached);
+
+            var push = peer.PushAsync();
+            await SettleAsync();
+            Assert.False(push.IsCompleted);
+            Assert.Single(inner.Entries);
+
+            gate.Release();
+            await push;
+
+            var entry = Assert.Single(inner.Entries);
+            var snapshot = await inner.ReadSnapshotAsync();
+            Assert.Equal(entry.Id, snapshot.StreamId);
+            Assert.Equal(entry.Id, peer.LastSentId);
+        }
+
+        [Fact]
+        public async Task Pull_DuringAnAppend_WaitsForIt()
+        {
+            var inner = new InMemorySyncStore();
+            var store = new WrappingSyncStore(inner);
+            using var peer = CreatePeer(new RecordingSyncTarget { Model = ModelWithOneComposition() }, store);
+            peer.StartAndJoin(Options("Studio"));
+            await WaitUntilAsync(() => peer.IsJoined);
+            var gate = HoldTheNextAppend(store);
+            var reads = 0;
+            store.BeforeReadSnapshot = () =>
+            {
+                Interlocked.Increment(ref reads);
+                return Task.CompletedTask;
+            };
+            peer.SendMessage(new MessageOnClick(Guid.NewGuid()));
+            await WaitUntilAsync(() => gate.IsReached);
+
+            var pull = peer.JoinAsync();
+            await SettleAsync();
+            Assert.False(pull.IsCompleted);
+            Assert.Equal(0, Volatile.Read(ref reads));
+
+            gate.Release();
+            await pull;
+
+            Assert.Equal(1, Volatile.Read(ref reads));
+            Assert.Equal(2, inner.Entries.Count);
+            Assert.Equal(inner.Entries[^1].Id, peer.LastAppliedId);
+            Assert.True(peer.IsJoined);
+        }
+
+        private static StoreGate HoldTheNextAppend(WrappingSyncStore store)
+        {
+            var gate = new StoreGate();
+            var appends = 0;
+            store.BeforeAppend = () =>
+            {
+                if (Interlocked.Increment(ref appends) == 1) return gate.Hold();
+
+                return Task.CompletedTask;
+            };
+            return gate;
+        }
     }
 }

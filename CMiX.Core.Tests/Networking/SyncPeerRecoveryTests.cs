@@ -238,6 +238,49 @@ namespace CMiX.Core.Tests.Networking
             Assert.Equal(tail, peer.LastAppliedId);
         }
 
+        // The tick waits until the recovery has begun, so it must leave the gap to the recovery.
+        [Fact]
+        public async Task Tick_DuringAFollowerRecovery_StartsNoJoin()
+        {
+            var inner = new InMemorySyncStore();
+            var store = new WrappingSyncStore(inner);
+            var target = new RecordingSyncTarget();
+            using var peer = CreatePeer(target, store, isWriter: false);
+            peer.StartAndJoin(Options("Engine"));
+            await WaitUntilAsync(() => peer.IsJoined && peer.Phase == SyncPhase.Connected);
+
+            store.SetFail(true);
+            await WaitUntilAsync(() => !peer.IsConnected && store.FailedReads > 0);
+            await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+            var tail = await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+            await inner.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), tail));
+            await inner.TrimAsync(tail);
+            var joins = 0;
+            peer.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(SyncPeer.Phase) && peer.Phase == SyncPhase.Joining) Interlocked.Increment(ref joins);
+            };
+
+            var recovery = new StoreGate();
+            var tick = new StoreGate();
+            store.BeforeReadSnapshot = recovery.Hold;
+            store.BeforeReadTail = tick.Hold;
+            store.SetFail(false);
+            await WaitUntilAsync(() => recovery.IsReached && tick.IsReached, detail: () => $"status={peer.Status}");
+            var reads = store.OldestReadCalls;
+            tick.Release();
+            await WaitUntilAsync(() => store.OldestReadCalls > reads, detail: () => $"status={peer.Status}");
+            await SettleAsync();
+
+            recovery.Release();
+            await WaitUntilAsync(() => peer.LastAppliedId == tail, detail: () => $"status={peer.Status} last={peer.LastAppliedId}");
+            await SettleAsync();
+
+            Assert.Equal(0, Volatile.Read(ref joins));
+            Assert.Equal(1, target.SnapshotsApplied);
+            Assert.True(peer.IsInSync);
+        }
+
         // The other order: the heartbeat starts the re-join before the recovery sets its flag. The
         // join then waits for the follower, which applies the snapshot. Only one rebuild may run.
         [Fact]
