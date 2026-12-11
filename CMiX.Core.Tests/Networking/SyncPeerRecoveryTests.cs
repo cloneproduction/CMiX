@@ -602,6 +602,61 @@ namespace CMiX.Core.Tests.Networking
         }
 
         [Fact]
+        public async Task Push_ThatFailsWhileConnected_IsNotInSync()
+        {
+            var store = new WrappingSyncStore(new InMemorySyncStore());
+            using var studio = CreatePeer(new RecordingSyncTarget { Model = ModelWithOneComposition() }, store);
+            studio.Start(Options("Studio"));
+            await WaitUntilAsync(() => studio.IsJoined);
+
+            await FailAPushAsync(studio, store);
+            await SettleAsync();
+
+            Assert.Equal(SyncPhase.NotInSync, studio.Phase);
+            Assert.False(studio.IsJoined);
+            Assert.True(studio.CanPull);
+            Assert.Equal("The append failed.", studio.ErrorMessage);
+        }
+
+        [Fact]
+        public async Task Push_ThatFailsOverAnOlderStore_StaysOlder()
+        {
+            var inner = new InMemorySyncStore();
+            await WriteEntryAndSnapshotAsync(inner, ModelWithOneComposition(), SyncProtocol.Version - 1);
+            var store = new WrappingSyncStore(inner);
+            using var studio = CreatePeer(new RecordingSyncTarget { Model = ModelWithOneComposition() }, store);
+            studio.Start(Options("Studio"));
+            await WaitUntilAsync(() => studio.Phase == SyncPhase.OlderStore);
+
+            await FailAPushAsync(studio, store);
+            await SettleAsync();
+
+            Assert.Equal(SyncPhase.OlderStore, studio.Phase);
+            Assert.False(studio.CanPull);
+        }
+
+        [Fact]
+        public async Task Push_AfterAPushThatFailed_Joins()
+        {
+            var store = new WrappingSyncStore(new InMemorySyncStore());
+            var studioTarget = new RecordingSyncTarget { Model = ModelWithOneComposition() };
+            var engineTarget = new RecordingSyncTarget();
+            using var studio = CreatePeer(studioTarget, store);
+            using var engine = CreatePeer(engineTarget, store, isWriter: false);
+            await JoinBothAsync(studio, engine);
+
+            studioTarget.Model = ModelWithOneComposition();
+            await FailAPushAsync(studio, store);
+            Assert.False(studio.IsJoined);
+
+            await studio.PushAsync();
+
+            Assert.True(studio.IsJoined);
+            Assert.Empty(studio.ErrorMessage);
+            await WaitForModelAsync(engineTarget, studioTarget.Model, studio);
+        }
+
+        [Fact]
         public async Task Rejoin_OfAnEngineThatFailsHalfway_StillGetsTheNextEdit()
         {
             var inner = new InMemorySyncStore();
@@ -675,6 +730,14 @@ namespace CMiX.Core.Tests.Networking
             await WaitUntilAsync(() => studio.IsJoined);
             engine.StartAndJoin(Options("Engine"));
             await WaitUntilAsync(() => engine.IsJoined);
+        }
+
+        // The store stays connected, but the append of the push fails.
+        private static async Task FailAPushAsync(SyncPeer studio, WrappingSyncStore store)
+        {
+            store.BeforeAppend = () => throw new TimeoutException("The append failed.");
+            await studio.PushAsync();
+            store.BeforeAppend = null;
         }
 
         // The Studio opens another project while the store is away.

@@ -271,7 +271,16 @@ namespace CMiX.Core.Networking
             run.IsPushPending = true;
             await run.Follower.StopAsync().ConfigureAwait(false);
             await SetActivityAsync(SyncPhase.Pushing).ConfigureAwait(false);
-            await run.Step(PushCoreAsync(run)).ConfigureAwait(false);
+            try
+            {
+                await run.Step(PushCoreAsync(run)).ConfigureAwait(false);
+            }
+            // Connected, so no reconnect repeats the push. The user decides.
+            catch (Exception ex) when (ex is not OperationCanceledException && _state.IsJoined && run.Store.IsConnected)
+            {
+                await run.DispatchAsync(_state.MarkNotInSync).ConfigureAwait(false);
+                throw;
+            }
 
             await FinishJoinAsync(run).ConfigureAwait(false);
         }
