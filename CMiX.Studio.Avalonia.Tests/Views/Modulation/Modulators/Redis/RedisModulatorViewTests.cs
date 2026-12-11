@@ -20,7 +20,7 @@ using ViewRedisBoolModulator = CMiX.Studio.Avalonia.Views.RedisBoolModulator;
 using ViewRedisFloatModulator = CMiX.Studio.Avalonia.Views.RedisFloatModulator;
 using ViewRedisIntModulator = CMiX.Studio.Avalonia.Views.RedisIntModulator;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators
+namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Redis
 {
     // The address combo box that the views of the three Redis modulators share, and the range of the float modulator.
     public class RedisModulatorViewTests : IDisposable

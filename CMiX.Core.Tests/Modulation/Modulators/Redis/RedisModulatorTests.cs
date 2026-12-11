@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Core.Tests.Support;
 
-namespace CMiX.Core.Tests.Modulation.Modulators
+namespace CMiX.Core.Tests.Modulation.Modulators.Redis
 {
     // The behaviour that the three Redis modulators share: one selected address, one output named Value, the values it binds.
     public class RedisModulatorTests

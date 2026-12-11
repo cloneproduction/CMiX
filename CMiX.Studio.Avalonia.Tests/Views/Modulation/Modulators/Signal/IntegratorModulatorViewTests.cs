@@ -13,7 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using ViewIntegratorModulator = CMiX.Studio.Avalonia.Views.IntegratorModulator;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators
+namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Signal
 {
     // The values and the Reset button of an IntegratorModulator in the window.
     public class IntegratorModulatorViewTests : IDisposable
