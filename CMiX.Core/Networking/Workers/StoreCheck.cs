@@ -2,57 +2,55 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Diagnostics;
+using CMiX.Core.Networking.Status;
 using CMiX.Core.Networking.Store;
 
 namespace CMiX.Core.Networking.Workers
 {
-    // Writes the own store check and reads the stream tail, the snapshot position and, when asked,
-    // the peer list, once per interval.
-    public sealed class StoreCheck
+    // Writes the key of this peer and reads the stream tail, the snapshot position and, when asked,
+    // the peer list, once per interval. Then it reacts to what it found.
+    internal sealed class StoreCheck
     {
-        private readonly ISyncStore _store;
+        private readonly SyncRun _run;
+        private readonly SyncState _state;
+        private readonly PushPull _pushPull;
         private readonly string _peerId;
         private readonly Func<IReadOnlyDictionary<string, string>> _fields;
-        private readonly Func<bool> _listPeers;
-        private readonly Func<StreamPosition> _position;
-        private readonly Func<StoreCheckResult, Task> _onChecked;
-        private readonly SyncTimings _timings;
 
-        public StoreCheck(ISyncStore store, string peerId, Func<IReadOnlyDictionary<string, string>> fields, Func<bool> listPeers,
-            Func<StreamPosition> position, Func<StoreCheckResult, Task> onChecked, SyncTimings timings)
+        public StoreCheck(SyncRun run, SyncState state, PushPull pushPull, string peerId, Func<IReadOnlyDictionary<string, string>> fields)
         {
-            _store = store;
+            _run = run;
+            _state = state;
+            _pushPull = pushPull;
             _peerId = peerId;
             _fields = fields;
-            _listPeers = listPeers;
-            _position = position;
-            _onChecked = onChecked;
-            _timings = timings;
         }
 
         public async Task RunAsync(CancellationToken ct)
         {
+            var store = _run.Store;
+            var timings = _run.Timings;
             while (!ct.IsCancellationRequested)
             {
                 try
                 {
-                    await _store.WritePeerAsync(_peerId, _fields(), _timings.PeerTimeToLive).ConfigureAwait(false);
+                    await store.WritePeerAsync(_peerId, _fields(), timings.PeerTimeToLive).ConfigureAwait(false);
                     // The position is taken before the tail. Own appends after that can move the position past the tail.
-                    var position = _position();
-                    var tail = await _store.ReadTailAsync().ConfigureAwait(false);
-                    var snapshotId = await _store.ReadSnapshotIdAsync().ConfigureAwait(false);
+                    var position = _state.LastAppliedId;
+                    var tail = await store.ReadTailAsync().ConfigureAwait(false);
+                    var snapshotId = await store.ReadSnapshotIdAsync().ConfigureAwait(false);
 
                     // A joined peer is at or above the snapshot, so the oldest entry is read only
                     // when a gap is possible.
                     var oldest = (StreamPosition?)null;
-                    if (snapshotId > _position())
+                    if (snapshotId > _state.LastAppliedId)
                     {
-                        var entry = await _store.ReadOldestAsync().ConfigureAwait(false);
+                        var entry = await store.ReadOldestAsync().ConfigureAwait(false);
                         oldest = entry?.Id;
                     }
 
-                    var peers = _listPeers() ? await _store.ListPeersAsync().ConfigureAwait(false) : null;
-                    await _onChecked(new StoreCheckResult(tail, snapshotId, oldest, peers, position)).ConfigureAwait(false);
+                    var peers = _state.ListPeersEnabled ? await store.ListPeersAsync().ConfigureAwait(false) : null;
+                    await ReactAsync(new StoreCheckResult(tail, snapshotId, oldest, peers, position)).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException)
                 {
@@ -65,13 +63,50 @@ namespace CMiX.Core.Networking.Workers
 
                 try
                 {
-                    await Task.Delay(_timings.StoreCheckInterval, ct).ConfigureAwait(false);
+                    await Task.Delay(timings.StoreCheckInterval, ct).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException)
                 {
                     break;
                 }
             }
+        }
+
+        private async Task ReactAsync(StoreCheckResult result)
+        {
+            var gap = false;
+            var behindTail = false;
+            await _run.DispatchAsync(() =>
+            {
+                behindTail = _state.IsJoined && SyncRules.IsBehindTail(result.Tail, result.Position, _state.LastAppliedId);
+                // The tail of another store is the true one. Every other result only moves it up.
+                if (result.Tail > _state.TailId || behindTail) _state.TailId = result.Tail;
+                if (result.Peers != null) _state.ReplacePeers(result.Peers);
+                // The recovery sees the same gap, so the check skips while it runs.
+                gap = _state.IsJoined && !_state.IsRecovering && (behindTail || SyncRules.HasGap(result.SnapshotID, result.Oldest, _state.LastAppliedId));
+
+                // The store lost the snapshot, for example after a restart. The writer makes a new one.
+                if (_state.IsJoined && result.SnapshotID == StreamPosition.Zero)
+                    _run.Compactor?.Request();
+            }).ConfigureAwait(false);
+
+            // A writer can have pushed since the last store check.
+            if (_state.IsStoreOlder)
+            {
+                var protocol = await _run.Step(_run.Store.ReadSnapshotProtocolAsync()).ConfigureAwait(false);
+                if (SyncRules.DataOf(protocol) == StoreData.Older) return;
+
+                await _pushPull.JoinOrCheckAsync(_run).ConfigureAwait(false);
+                return;
+            }
+
+            // After the store check: a gap starts the re-join, the full join when the peer is behind the tail.
+            if (!gap) return;
+
+            if (behindTail)
+                await _pushPull.PullAsync(_run).ConfigureAwait(false);
+            else
+                await _pushPull.RejoinAfterGapAsync(_run).ConfigureAwait(false);
         }
     }
 }

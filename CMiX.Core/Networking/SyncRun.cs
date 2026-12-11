@@ -37,6 +37,9 @@ namespace CMiX.Core.Networking
         // Set before the run starts.
         public StreamFollower Follower { get; set; }
 
+        // Null while the compaction is off. It can come and go during the run.
+        public SnapshotCompactor Compactor { get; set; }
+
         // Stop calls it before it cancels Cts.
         public void End() => _ended = true;
 

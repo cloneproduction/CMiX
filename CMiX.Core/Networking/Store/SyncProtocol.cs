@@ -8,7 +8,7 @@ namespace CMiX.Core.Networking.Store
     {
         public const int Version = 4;
 
-        // The name of the version field in the snapshot hash and in the store check.
+        // The name of the version field in the snapshot hash and in the peer key.
         public const string Field = "protocol";
 
         // The data of an older CMiX: its IDs differ, so no peer loads it.

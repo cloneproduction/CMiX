@@ -41,8 +41,9 @@ namespace CMiX.Core.Networking
                 _state.NotifyPhase();
 
                 // A compaction that threw while the store was down is not retried by itself.
-                if (connected && _compactor != null && _compactor.HasFailed)
-                    _compactor.Request();
+                var compactor = run.Compactor;
+                if (connected && compactor != null && compactor.HasFailed)
+                    compactor.Request();
             });
 
             // Wake the follower of the current run out of a long backoff.

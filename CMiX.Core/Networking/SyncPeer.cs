@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Diagnostics;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CMiX.Core.Networking.Messages;
@@ -25,7 +26,6 @@ namespace CMiX.Core.Networking
 
         // The run of the last Start. Null after a Stop. A caller of an earlier run must change nothing.
         private SyncRun _run;
-        private SnapshotCompactor _compactor;
         private bool _compactionEnabled;
         private Task _runTask;
         // Stop completes it and does not null it.
@@ -103,7 +103,7 @@ namespace CMiX.Core.Networking
             var run = _run;
             if (run == null) return;
 
-            var compactor = _compactor;
+            var compactor = run.Compactor;
             DisposeCompactor();
             // The dispose blocks a new compaction, so this is the last one.
             var compacting = compactor?.Running ?? Task.CompletedTask;
@@ -173,8 +173,7 @@ namespace CMiX.Core.Networking
 
                 outgoing = Task.Run(() => _outgoing.RunAsync(store, timings, id => OnSentAsync(run, id),
                     () => OnDrainedAsync(run), ct), ct);
-                var storeCheckLoop = new StoreCheck(store, _peerId, PeerFields, () => _state.ListPeersEnabled,
-                    () => _state.LastAppliedId, result => OnStoreCheckedAsync(run, result), timings);
+                var storeCheckLoop = new StoreCheck(run, _state, _pushPull, _peerId, PeerFields);
                 storeCheck = Task.Run(() => storeCheckLoop.RunAsync(ct), ct);
 
                 await _pushPull.JoinOnFirstConnectAsync(run).ConfigureAwait(false);
@@ -193,24 +192,36 @@ namespace CMiX.Core.Networking
             }
         }
 
+        private IReadOnlyDictionary<string, string> PeerFields() => new Dictionary<string, string>
+        {
+            ["name"] = Name,
+            ["role"] = Role,
+            ["host"] = Environment.MachineName,
+            ["lastAppliedId"] = _state.LastAppliedId.ToString(),
+            [SyncProtocol.Field] = SyncProtocol.Version.ToString(CultureInfo.InvariantCulture)
+        };
+
         private void OnMessageApplied(MessageAppliedEventArgs e)
         {
             MessageApplied?.Invoke(this, e);
-            _compactor?.OnMessage(e.Message);
+            Volatile.Read(ref _run)?.Compactor?.OnMessage(e.Message);
         }
 
         private void CreateCompactor()
         {
             var run = _run;
-            if (_compactor != null || !_compactionEnabled || run == null) return;
+            if (run == null || !_compactionEnabled || run.Compactor != null) return;
 
-            _compactor = new SnapshotCompactor(_target, _state, new SnapshotWriter(run.Store, _peerId), _dispatcher, run.Timings);
+            run.Compactor = new SnapshotCompactor(_target, _state, new SnapshotWriter(run.Store, _peerId), _dispatcher, run.Timings);
         }
 
         private void DisposeCompactor()
         {
-            var compactor = _compactor;
-            _compactor = null;
+            var run = _run;
+            if (run == null) return;
+
+            var compactor = run.Compactor;
+            run.Compactor = null;
             compactor?.Dispose();
         }
     }
