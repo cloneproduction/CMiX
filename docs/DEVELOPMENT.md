@@ -1605,7 +1605,7 @@ The words of the join entries follow the direction of the split. `AreaMenuOpener
 
 #### The split mode
 
-A split entry does not split at once. It calls `PanelAreas.StartSplit`, and the split mode starts, as in Blender: a line follows the pointer.
+A split entry does not split at once. It first shows every area when one is maximized. Then `PanelAreas.StartSplit` starts the split mode, as in Blender: a line follows the pointer.
 `AreaSplitMode` (an `IModeTemporary`) holds the target area and the ratio of the line. The pointer can move into any
 area: the area under the pointer becomes the target, it gets lighter, and the line goes into it. Over an edge or a gap, the mode keeps its last
 area and line. A line on an edge of the area gives no split. For a split top to bottom, the line keeps the least height of the area from the top

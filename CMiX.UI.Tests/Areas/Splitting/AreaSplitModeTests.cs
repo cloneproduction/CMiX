@@ -262,6 +262,41 @@ namespace CMiX.UI.Tests.Areas.Splitting
         }
 
         [AvaloniaFact]
+        public void Start_OnAMaximizedArea_ShowsEveryAreaAndSplitsThatArea()
+        {
+            using var areas = Show();
+            areas.Areas.MaximizeArea(areas.Inspector);
+            Dispatcher.UIThread.RunJobs();
+
+            Start(areas, areas.Inspector, SplitDirection.Horizontal);
+            MoveIn(areas, areas.Inspector, 0.25, 0.5);
+            var split = Commit(areas);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Null(areas.Areas.Maximized);
+            Assert.Same(areas.Inspector, split.First);
+            Assert.All(areas.Areas.Leaves(), leaf => Assert.True(areas.HostOf(leaf).IsEffectivelyVisible));
+        }
+
+        [AvaloniaTheory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void MaximizeArea_InTheMode_EndsIt(bool theAreaOfTheMode)
+        {
+            using var areas = Show();
+            var mode = Start(areas, areas.Inspector, SplitDirection.Horizontal);
+            var area = areas.Tabs;
+            if (theAreaOfTheMode)
+            {
+                area = areas.Inspector;
+            }
+
+            areas.Areas.MaximizeArea(area);
+
+            AssertEnded(areas, mode);
+        }
+
+        [AvaloniaFact]
         public void CloseArea_OfTheMode_EndsIt()
         {
             using var areas = Show();

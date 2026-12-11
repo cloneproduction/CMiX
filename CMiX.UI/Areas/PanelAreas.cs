@@ -111,7 +111,7 @@ namespace CMiX.UI.Areas
             }
         }
 
-        // Starts the split mode of the area: a line follows the pointer, a left press splits the area at the line, a right press or Escape cancels.
+        // Shows every area and starts the split mode of the area: a line follows the pointer, a left press splits the area at the line, a right press or Escape cancels.
         internal void StartSplit(AreaLeaf area, SplitDirection direction)
         {
             splitMode?.CancelMode();
@@ -120,6 +120,7 @@ namespace CMiX.UI.Areas
                 return;
             }
 
+            Tree?.RestoreAreas();
             splitMode = new AreaSplitMode(this, area, direction);
             splitMode.Start(lastPointer ?? BoundsOf(area).Center);
         }
@@ -131,25 +132,17 @@ namespace CMiX.UI.Areas
             splitMode?.MoveTo(lastPointer.Value);
         }
 
-        // The shown area at the point, or null over an edge.
+        // The area at the point, or null over an edge.
         internal AreaLeaf? AreaAt(Point point) =>
-            Tree?.Leaves().FirstOrDefault(leaf => IsShown(leaf) && BoundsOf(leaf).Contains(point));
+            Tree?.Leaves().FirstOrDefault(leaf => BoundsOf(leaf).Contains(point));
 
         // The edge of the split, or null when the split is not in the tree.
         internal GridSplitterEdge? EdgeOf(AreaSplit split) => views.GetValueOrDefault(split) as GridSplitterEdge;
 
         internal double LeastHeightOf(AreaNode node) => layout.LeastHeightOf(node);
 
-        // The maximized area fills the panel.
-        internal Rect BoundsOf(AreaNode node)
-        {
-            if (node == Tree?.Maximized)
-            {
-                return new Rect(Bounds.Size);
-            }
-
-            return layout.BoundsOf(node);
-        }
+        // The place of the node when no area is maximized.
+        internal Rect BoundsOf(AreaNode node) => layout.BoundsOf(node);
 
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
@@ -306,6 +299,7 @@ namespace CMiX.UI.Areas
             view.IsVisible = IsShown(node);
         }
 
+        // The split mode needs its area and every area on screen.
         private void ForgetAreasNotIn(List<AreaNode> nodes)
         {
             if (AreaUnderPointer != null && !nodes.Contains(AreaUnderPointer))
@@ -313,7 +307,7 @@ namespace CMiX.UI.Areas
                 AreaUnderPointer = null;
             }
 
-            if (splitMode != null && !nodes.Contains(splitMode.Area))
+            if (splitMode != null && (Tree?.Maximized != null || !nodes.Contains(splitMode.Area)))
             {
                 splitMode.CancelMode();
             }
