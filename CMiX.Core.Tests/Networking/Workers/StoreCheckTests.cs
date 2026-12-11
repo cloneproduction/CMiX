@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Networking;
-using CMiX.Core.Networking.Messages;
 using CMiX.Core.Networking.Store;
 using CMiX.Core.Tests.Support;
 using Xunit;
@@ -71,9 +70,7 @@ namespace CMiX.Core.Tests.Networking.Workers
                 Interlocked.Increment(ref _snapshotReads);
                 return _gate.Hold();
             };
-            await _replacement.ConnectAsync(default);
-            var tail = await _replacement.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await _replacement.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), tail));
+            await WriteEntryAndSnapshotAsync(_replacement, ModelWithOneComposition());
             _store.Replace(_replacement);
             await WaitUntilAsync(() => _gate.IsReached, detail: () => $"status={peer.Status}");
         }

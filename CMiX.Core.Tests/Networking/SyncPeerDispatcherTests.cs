@@ -177,11 +177,8 @@ namespace CMiX.Core.Tests.Networking
 
             store.SetFail(true);
             await WaitUntilAsync(() => !peer.IsConnected && store.FailedReads > 0, detail: () => DetailOf(peer));
-            await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            var tail = await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
             var model = ModelWithOneComposition();
-            await inner.WriteSnapshotAsync(SnapshotOf(model, tail));
-            await inner.TrimAsync(tail);
+            var tail = await WriteTrimmedGapAsync(inner, model);
             store.SetFail(false);
 
             await WaitUntilAsync(() => peer.IsInSync && peer.LastAppliedId == tail, 15000, () => DetailOf(peer));
@@ -341,9 +338,7 @@ namespace CMiX.Core.Tests.Networking
         // One entry, and a snapshot at that entry.
         private static async Task<InMemorySyncStore> StoreWithSnapshotAsync(InMemorySyncStore store)
         {
-            await store.ConnectAsync(default);
-            var id = await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await store.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), id));
+            await WriteEntryAndSnapshotAsync(store, ModelWithOneComposition());
             return store;
         }
 

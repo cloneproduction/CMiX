@@ -35,10 +35,8 @@ namespace CMiX.Core.Tests.Networking
         public async Task Start_WithEqualSnapshotAndNoNewerEntries_JoinsWithoutTheSnapshot()
         {
             var store = new InMemorySyncStore();
-            await store.ConnectAsync(default);
             var model = ModelWithOneComposition();
-            var tail = await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await store.WriteSnapshotAsync(SnapshotOf(model, tail));
+            var tail = await WriteEntryAndSnapshotAsync(store, model);
 
             var target = new RecordingSyncTarget { Model = model };
             using var peer = CreatePeer(target, store);
@@ -57,9 +55,7 @@ namespace CMiX.Core.Tests.Networking
         public async Task Start_WithDifferentSnapshot_StaysNotInSync()
         {
             var store = new InMemorySyncStore();
-            await store.ConnectAsync(default);
-            var tail = await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await store.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), tail));
+            await WriteEntryAndSnapshotAsync(store, ModelWithOneComposition());
 
             var messenger = new ControlMessenger();
             var target = new RecordingSyncTarget { Model = ModelWithOneComposition() };
@@ -78,10 +74,8 @@ namespace CMiX.Core.Tests.Networking
         public async Task Start_WithEqualSnapshotAndANewerEntry_IsNotInSync()
         {
             var store = new InMemorySyncStore();
-            await store.ConnectAsync(default);
             var model = ModelWithOneComposition();
-            var atSnapshot = await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await store.WriteSnapshotAsync(SnapshotOf(model, atSnapshot));
+            await WriteEntryAndSnapshotAsync(store, model);
             await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
 
             var target = new RecordingSyncTarget { Model = model };
@@ -220,10 +214,8 @@ namespace CMiX.Core.Tests.Networking
         public async Task Pull_AfterNotInSync_AdoptsTheStoreState()
         {
             var store = new InMemorySyncStore();
-            await store.ConnectAsync(default);
             var storeModel = ModelWithOneComposition();
-            var tail = await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await store.WriteSnapshotAsync(SnapshotOf(storeModel, tail));
+            await WriteEntryAndSnapshotAsync(store, storeModel);
 
             var messenger = new ControlMessenger();
             var target = new RecordingSyncTarget { Model = ModelWithOneComposition() };
@@ -244,9 +236,7 @@ namespace CMiX.Core.Tests.Networking
         public async Task Push_AfterNotInSync_PublishesTheLocalState()
         {
             var store = new InMemorySyncStore();
-            await store.ConnectAsync(default);
-            var tail = await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await store.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), tail));
+            await WriteEntryAndSnapshotAsync(store, ModelWithOneComposition());
 
             var messenger = new ControlMessenger();
             var localModel = ModelWithOneComposition();
@@ -269,10 +259,8 @@ namespace CMiX.Core.Tests.Networking
         public async Task Reconnect_WhileNotInSync_RunsTheCheckAgain()
         {
             var inner = new InMemorySyncStore();
-            await inner.ConnectAsync(default);
             var model = ModelWithOneComposition();
-            var tail = await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await inner.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), tail));
+            var tail = await WriteEntryAndSnapshotAsync(inner, ModelWithOneComposition());
 
             var store = new WrappingSyncStore(inner);
             var target = new RecordingSyncTarget { Model = model };

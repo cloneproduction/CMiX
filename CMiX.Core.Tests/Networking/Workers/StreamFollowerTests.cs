@@ -18,9 +18,7 @@ namespace CMiX.Core.Tests.Networking.Workers
         public async Task Start_StoppedAfterTheRepairPostedItsSnapshot_AppliesNothing()
         {
             var store = new InMemorySyncStore();
-            await store.ConnectAsync(default);
-            var id = await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await store.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), id));
+            await WriteEntryAndSnapshotAsync(store, ModelWithOneComposition());
             var queue = new MainloopQueue();
             var dispatcher = new SyncDispatcher();
             dispatcher.Set(queue.Post);

@@ -195,10 +195,7 @@ namespace CMiX.Core.Tests.Networking
             store.SetFail(true);
             await WaitUntilAsync(() => store.FailedReads > 0);
             await WaitForLineAsync("Phase=Reconnecting");
-            await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            var tail = await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await inner.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), tail));
-            await inner.TrimAsync(tail);
+            await WriteTrimmedGapAsync(inner, ModelWithOneComposition());
             _trace.Clear();
             store.SetFail(false);
 
@@ -372,9 +369,7 @@ namespace CMiX.Core.Tests.Networking
         private static async Task<InMemorySyncStore> StoreWithSnapshotAsync(long startMilliseconds, int protocol)
         {
             var store = new InMemorySyncStore(startMilliseconds);
-            await store.ConnectAsync(default);
-            var id = await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await store.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), id) with { Protocol = protocol });
+            await WriteEntryAndSnapshotAsync(store, ModelWithOneComposition(), protocol);
             return store;
         }
 

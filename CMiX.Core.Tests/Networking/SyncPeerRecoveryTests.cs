@@ -36,11 +36,8 @@ namespace CMiX.Core.Tests.Networking
 
             store.SetFail(true);
             await WaitUntilAsync(() => !peer.IsConnected && store.FailedReads > 0);
-            await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            var tail = await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
             var model = ModelWithOneComposition();
-            await inner.WriteSnapshotAsync(SnapshotOf(model, tail));
-            await inner.TrimAsync(tail);
+            var tail = await WriteTrimmedGapAsync(inner, model);
             store.SetFail(false);
 
             await WaitUntilAsync(() => target.SnapshotsApplied == 1, 15000, () => $"status={peer.Status} last={peer.LastAppliedId}");
@@ -62,10 +59,7 @@ namespace CMiX.Core.Tests.Networking
 
             store.SetFail(true);
             await WaitUntilAsync(() => !peer.IsConnected && store.FailedReads > 0);
-            await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            var tail = await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await inner.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), tail) with { Protocol = SyncProtocol.Version + 1 });
-            await inner.TrimAsync(tail);
+            var tail = await WriteTrimmedGapAsync(inner, ModelWithOneComposition(), SyncProtocol.Version + 1);
             store.SetFail(false);
 
             await WaitUntilAsync(() => peer.Phase == SyncPhase.UpdateNeeded, 15000, () => $"status={peer.Status} last={peer.LastAppliedId}");
@@ -91,10 +85,7 @@ namespace CMiX.Core.Tests.Networking
 
             store.SetFail(true);
             await WaitUntilAsync(() => !engine.IsConnected && store.FailedReads > 0);
-            await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            var tail = await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await inner.WriteSnapshotAsync(OlderSnapshotOf(ModelWithOneComposition(), tail));
-            await inner.TrimAsync(tail);
+            await WriteTrimmedGapAsync(inner, ModelWithOneComposition(), SyncProtocol.Version - 1);
             store.SetFail(false);
 
             await WaitUntilAsync(() => engine.Phase == SyncPhase.OlderStore, 15000, () => $"status={engine.Status} last={engine.LastAppliedId}");
@@ -161,11 +152,8 @@ namespace CMiX.Core.Tests.Networking
 
             storeB.SetFail(true);
             await WaitUntilAsync(() => !b.IsConnected && storeB.FailedReads > 0);
-            await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            var tail = await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
             var model = ModelWithOneComposition();
-            await inner.WriteSnapshotAsync(SnapshotOf(model, tail));
-            await inner.TrimAsync(tail);
+            var tail = await WriteTrimmedGapAsync(inner, model);
             storeB.SetFail(false);
 
             await WaitUntilAsync(() => b.LastAppliedId == tail, 15000, () => $"status={b.Status} last={b.LastAppliedId}");
@@ -215,11 +203,7 @@ namespace CMiX.Core.Tests.Networking
 
             store.SetFail(true);
             await WaitUntilAsync(() => !peer.IsConnected && store.FailedReads > 0);
-            await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            var tail = await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            var model = ModelWithOneComposition();
-            await inner.WriteSnapshotAsync(SnapshotOf(model, tail));
-            await inner.TrimAsync(tail);
+            var tail = await WriteTrimmedGapAsync(inner, ModelWithOneComposition());
 
             // Holds the recovery open over two store check intervals.
             var gate = new StoreGate();
@@ -251,10 +235,7 @@ namespace CMiX.Core.Tests.Networking
 
             store.SetFail(true);
             await WaitUntilAsync(() => !peer.IsConnected && store.FailedReads > 0);
-            await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            var tail = await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await inner.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), tail));
-            await inner.TrimAsync(tail);
+            var tail = await WriteTrimmedGapAsync(inner, ModelWithOneComposition());
             var joins = 0;
             peer.PropertyChanged += (_, e) =>
             {
@@ -295,11 +276,8 @@ namespace CMiX.Core.Tests.Networking
 
             store.SetFail(true);
             await WaitUntilAsync(() => !peer.IsConnected && store.FailedReads > 0);
-            await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            var tail = await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
             var model = ModelWithOneComposition();
-            await inner.WriteSnapshotAsync(SnapshotOf(model, tail));
-            await inner.TrimAsync(tail);
+            var tail = await WriteTrimmedGapAsync(inner, model);
 
             // Holds the recovery in its snapshot read, so a store check can see the same gap.
             var gate = new StoreGate();
@@ -373,11 +351,8 @@ namespace CMiX.Core.Tests.Networking
             await WaitUntilAsync(() => peer.IsJoined, detail: () => $"status={peer.Status}");
             await WaitUntilAsync(() => gate.IsReached, 15000, () => $"status={peer.Status}");
 
-            await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            var tail = await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
             var model = ModelWithOneComposition();
-            await inner.WriteSnapshotAsync(SnapshotOf(model, tail));
-            await inner.TrimAsync(tail);
+            var tail = await WriteTrimmedGapAsync(inner, model);
 
             // Longer than the stale pause of the follower.
             await Task.Delay(500);
@@ -405,11 +380,8 @@ namespace CMiX.Core.Tests.Networking
             peer.StartAndJoin(Options("Engine"));
             await WaitUntilAsync(() => gate.IsReached && PeersOf(peer).Length == 1, detail: () => $"status={peer.Status}");
 
-            await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            var tail = await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
             var model = ModelWithOneComposition();
-            await inner.WriteSnapshotAsync(SnapshotOf(model, tail));
-            await inner.TrimAsync(tail);
+            var tail = await WriteTrimmedGapAsync(inner, model);
 
             // Longer than the stale pause.
             await Task.Delay(200);
@@ -453,10 +425,7 @@ namespace CMiX.Core.Tests.Networking
                 await store.AppendAsync(Envelope("other", first));
                 await WaitUntilAsync(() => applying.IsSet);
 
-                await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-                tail = await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-                await store.WriteSnapshotAsync(SnapshotOf(model, tail));
-                await store.TrimAsync(tail);
+                tail = await WriteTrimmedGapAsync(store, model);
 
                 // Longer than the stale pause.
                 await Task.Delay(200);

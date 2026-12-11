@@ -62,10 +62,8 @@ namespace CMiX.Core.Tests.Networking
         public async Task StartAndJoin_OfAnEngineOnAStoreWithASnapshot_JoinsFromIt()
         {
             var store = new InMemorySyncStore();
-            await store.ConnectAsync(default);
             var model = ModelWithOneComposition();
-            var tail = await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await store.WriteSnapshotAsync(SnapshotOf(model, tail));
+            var tail = await WriteEntryAndSnapshotAsync(store, model);
 
             var target = new RecordingSyncTarget();
             using var peer = CreatePeer(target, store, isWriter: false);
@@ -110,9 +108,7 @@ namespace CMiX.Core.Tests.Networking
         public async Task Join_AnEngineOnASnapshotOfAnOlderProtocol_WaitsForAPushAndAppliesNoOlderEntry()
         {
             var store = new InMemorySyncStore();
-            await store.ConnectAsync(default);
-            var tail = await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await store.WriteSnapshotAsync(OlderSnapshotOf(ModelWithOneComposition(), tail));
+            await WriteEntryAndSnapshotAsync(store, ModelWithOneComposition(), SyncProtocol.Version - 1);
             await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
 
             var target = new RecordingSyncTarget();
@@ -266,10 +262,7 @@ namespace CMiX.Core.Tests.Networking
         public async Task SnapshotApplied_OnAJoinFromASnapshot_ComesOnce()
         {
             var store = new InMemorySyncStore();
-            await store.ConnectAsync(default);
-            var model = ModelWithOneComposition();
-            var tail = await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await store.WriteSnapshotAsync(SnapshotOf(model, tail));
+            await WriteEntryAndSnapshotAsync(store, ModelWithOneComposition());
 
             var target = new RecordingSyncTarget();
             using var peer = CreatePeer(target, store, isWriter: false);
@@ -324,11 +317,7 @@ namespace CMiX.Core.Tests.Networking
 
             store.SetFail(true);
             await WaitUntilAsync(() => !peer.IsConnected && store.FailedReads > 0);
-            await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            var tail = await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            var model = ModelWithOneComposition();
-            await inner.WriteSnapshotAsync(SnapshotOf(model, tail));
-            await inner.TrimAsync(tail);
+            await WriteTrimmedGapAsync(inner, ModelWithOneComposition());
             store.SetFail(false);
 
             await WaitUntilAsync(() => target.SnapshotsApplied == 1, 15000, () => $"status={peer.Status} last={peer.LastAppliedId}");
@@ -351,10 +340,8 @@ namespace CMiX.Core.Tests.Networking
             Assert.True(peer.LastAppliedId > StreamPosition.Zero);
 
             var replacement = new InMemorySyncStore();
-            await replacement.ConnectAsync(default);
             var model = ModelWithOneComposition();
-            var snapshotId = await replacement.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await replacement.WriteSnapshotAsync(SnapshotOf(model, snapshotId));
+            await WriteEntryAndSnapshotAsync(replacement, model);
             var afterId = Guid.NewGuid();
             var tail = await replacement.AppendAsync(Envelope("other", new MessageOnClick(afterId)));
             store.Replace(replacement);
@@ -389,10 +376,8 @@ namespace CMiX.Core.Tests.Networking
         public async Task Engine_AfterAFailedJoin_AppliesTheSnapshotOnce()
         {
             var inner = new InMemorySyncStore();
-            await inner.ConnectAsync(default);
             var model = ModelWithOneComposition();
-            var tail = await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await inner.WriteSnapshotAsync(SnapshotOf(model, tail));
+            var tail = await WriteEntryAndSnapshotAsync(inner, model);
 
             var store = new UnreliableSyncStore(inner) { Fail = true };
             var target = new RecordingSyncTarget();

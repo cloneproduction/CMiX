@@ -204,10 +204,8 @@ namespace CMiX.Core.Tests.Networking.Workers
         public async Task SendMessage_WhileNotJoined_WritesNoSnapshot()
         {
             var inner = new InMemorySyncStore();
-            await inner.ConnectAsync(default);
-            var tail = await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
             var stored = ModelWithOneComposition();
-            await inner.WriteSnapshotAsync(SnapshotOf(stored, tail));
+            var tail = await WriteEntryAndSnapshotAsync(inner, stored);
 
             var store = new WrappingSyncStore(inner);
             var target = new RecordingSyncTarget { Model = ModelWithOneComposition() };

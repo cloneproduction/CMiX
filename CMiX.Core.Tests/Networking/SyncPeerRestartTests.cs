@@ -60,17 +60,13 @@ namespace CMiX.Core.Tests.Networking
         public async Task RestartDuringAJoin_JoinsOnTheNewStore_AndLeavesTheOldOneAlone()
         {
             var innerA = new InMemorySyncStore();
-            await innerA.ConnectAsync(default);
             var modelA = ModelWithOneComposition();
-            var tailA = await innerA.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await innerA.WriteSnapshotAsync(SnapshotOf(modelA, tailA));
+            await WriteEntryAndSnapshotAsync(innerA, modelA);
             var storeA = new WrappingSyncStore(innerA);
 
             var storeB = new InMemorySyncStore();
-            await storeB.ConnectAsync(default);
             var modelB = ModelWithOneComposition();
-            var tailB = await storeB.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await storeB.WriteSnapshotAsync(SnapshotOf(modelB, tailB));
+            var tailB = await WriteEntryAndSnapshotAsync(storeB, modelB);
             Assert.NotEqual(ProjectStateHash.Compute(modelA), ProjectStateHash.Compute(modelB));
 
             var gate = new StoreGate();
@@ -115,15 +111,11 @@ namespace CMiX.Core.Tests.Networking
         public async Task Start_TwiceBeforeTheFirstJoinLands_KeepsTheStateOfTheSecondRun()
         {
             var innerA = new InMemorySyncStore();
-            await innerA.ConnectAsync(default);
-            var tailA = await innerA.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await innerA.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), tailA));
+            await WriteEntryAndSnapshotAsync(innerA, ModelWithOneComposition());
             var storeA = new WrappingSyncStore(innerA);
 
             var storeB = new InMemorySyncStore();
-            await storeB.ConnectAsync(default);
-            var snapshotB = await storeB.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await storeB.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), snapshotB));
+            await WriteEntryAndSnapshotAsync(storeB, ModelWithOneComposition());
             var tailB = await storeB.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
 
             var gate = new StoreGate();
@@ -253,10 +245,8 @@ namespace CMiX.Core.Tests.Networking
             var innerA = new InMemorySyncStore();
             var storeA = new WrappingSyncStore(innerA);
             var storeB = new InMemorySyncStore();
-            await storeB.ConnectAsync(default);
-            var foreign = await storeB.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
             var model = ModelWithOneComposition();
-            await storeB.WriteSnapshotAsync(SnapshotOf(model, foreign));
+            var foreign = await WriteEntryAndSnapshotAsync(storeB, model);
 
             var stores = new Queue<ISyncStore>(new ISyncStore[] { storeA, storeB });
             var target = new RecordingSyncTarget();
@@ -306,10 +296,8 @@ namespace CMiX.Core.Tests.Networking
             var storeA = new WrappingSyncStore(innerA);
 
             var storeB = new InMemorySyncStore();
-            await storeB.ConnectAsync(default);
             var modelB = ModelWithOneComposition();
-            var tailB = await storeB.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await storeB.WriteSnapshotAsync(SnapshotOf(modelB, tailB));
+            var tailB = await WriteEntryAndSnapshotAsync(storeB, modelB);
 
             var stores = new Queue<ISyncStore>(new ISyncStore[] { storeA, storeB });
             var target = new RecordingSyncTarget();
@@ -322,11 +310,7 @@ namespace CMiX.Core.Tests.Networking
             // the snapshot.
             storeA.SetFail(true);
             await WaitUntilAsync(() => !peer.IsConnected && storeA.FailedReads > 0);
-            await innerA.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            var tailA = await innerA.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            var modelA = ModelWithOneComposition();
-            await innerA.WriteSnapshotAsync(SnapshotOf(modelA, tailA));
-            await innerA.TrimAsync(tailA);
+            var tailA = await WriteTrimmedGapAsync(innerA, ModelWithOneComposition());
 
             var gate = new StoreGate();
             storeA.BeforeReadSnapshot = gate.Hold;
@@ -360,10 +344,8 @@ namespace CMiX.Core.Tests.Networking
             var storeA = new WrappingSyncStore(innerA);
 
             var storeB = new InMemorySyncStore();
-            await storeB.ConnectAsync(default);
             var modelB = ModelWithOneComposition();
-            var tailB = await storeB.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await storeB.WriteSnapshotAsync(SnapshotOf(modelB, tailB));
+            var tailB = await WriteEntryAndSnapshotAsync(storeB, modelB);
 
             var gate = new StoreGate();
             storeA.AfterReadBlocking = gate.Hold;
@@ -443,9 +425,7 @@ namespace CMiX.Core.Tests.Networking
             var storeA = new WrappingSyncStore(innerA);
 
             var storeB = new InMemorySyncStore();
-            await storeB.ConnectAsync(default);
-            var snapshotB = await storeB.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await storeB.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), snapshotB));
+            await WriteEntryAndSnapshotAsync(storeB, ModelWithOneComposition());
             await storeB.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
 
             var stores = new Queue<ISyncStore>(new ISyncStore[] { storeA, storeB });
@@ -637,9 +617,7 @@ namespace CMiX.Core.Tests.Networking
             var innerA = new InMemorySyncStore();
             var storeA = new WrappingSyncStore(innerA);
             var innerB = new InMemorySyncStore(1000000);
-            await innerB.ConnectAsync(default);
-            var idB = await innerB.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await innerB.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), idB));
+            await WriteEntryAndSnapshotAsync(innerB, ModelWithOneComposition());
             var storeB = new WrappingSyncStore(innerB);
             var stores = new Queue<ISyncStore>(new ISyncStore[] { storeA, storeB });
             using var peer = new SyncPeer(new RecordingSyncTarget(), new ControlMessenger(), _ => stores.Dequeue()) { Timings = Fast };
@@ -652,9 +630,7 @@ namespace CMiX.Core.Tests.Networking
             peer.StartAndJoin(Options("Engine"));
             await WaitUntilAsync(() => peer.IsJoined, detail: () => $"status={peer.Status}");
             var replacement = new InMemorySyncStore();
-            await replacement.ConnectAsync(default);
-            var tail = await replacement.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await replacement.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), tail));
+            var tail = await WriteEntryAndSnapshotAsync(replacement, ModelWithOneComposition());
             storeB.Replace(replacement);
 
             await WaitUntilAsync(() => peer.LastAppliedId == tail && peer.IsJoined, detail: () => $"status={peer.Status} last={peer.LastAppliedId}");
@@ -711,10 +687,7 @@ namespace CMiX.Core.Tests.Networking
         {
             store.SetFail(true);
             await WaitUntilAsync(() => !peer.IsConnected && store.FailedReads > 0, detail: () => $"status={peer.Status}");
-            await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            var tail = await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await inner.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), tail));
-            await inner.TrimAsync(tail);
+            await WriteTrimmedGapAsync(inner, ModelWithOneComposition());
 
             store.BeforeReadSnapshot = repair.Hold;
             store.BeforeReadTail = storeCheck.Hold;

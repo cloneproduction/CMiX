@@ -49,7 +49,6 @@ namespace CMiX.Core.Tests.Support
             return (ProjectModel)project.ToModel();
         }
 
-        // A snapshot of the model at the stream position, as another peer writes it.
         // The peer list changes on a background thread, because the tests set no dispatcher.
         public static PeerInfo[] PeersOf(SyncPeer peer)
         {
@@ -68,6 +67,7 @@ namespace CMiX.Core.Tests.Support
             return Array.Empty<PeerInfo>();
         }
 
+        // A snapshot of the model at the stream position, as another peer writes it.
         public static Snapshot SnapshotOf(ProjectModel model, StreamPosition id) =>
             new Snapshot(MessagePackSerialization.Serialize(model), id, "other", DateTime.UtcNow, SyncProtocol.Version);
 
@@ -82,6 +82,31 @@ namespace CMiX.Core.Tests.Support
         {
             await store.ConnectAsync(default);
             await store.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), StreamPosition.Zero));
+        }
+
+        // Connects the store, then writes one entry of another peer and the snapshot at that entry.
+        public static Task<StreamPosition> WriteEntryAndSnapshotAsync(InMemorySyncStore store, ProjectModel model)
+            => WriteEntryAndSnapshotAsync(store, model, SyncProtocol.Version);
+
+        public static async Task<StreamPosition> WriteEntryAndSnapshotAsync(InMemorySyncStore store, ProjectModel model, int protocol)
+        {
+            await store.ConnectAsync(default);
+            var id = await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+            await store.WriteSnapshotAsync(SnapshotOf(model, id) with { Protocol = protocol });
+            return id;
+        }
+
+        // Two entries of another peer, the snapshot at the second, and a trim that removes the first.
+        public static Task<StreamPosition> WriteTrimmedGapAsync(InMemorySyncStore store, ProjectModel model)
+            => WriteTrimmedGapAsync(store, model, SyncProtocol.Version);
+
+        public static async Task<StreamPosition> WriteTrimmedGapAsync(InMemorySyncStore store, ProjectModel model, int protocol)
+        {
+            await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+            var tail = await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+            await store.WriteSnapshotAsync(SnapshotOf(model, tail) with { Protocol = protocol });
+            await store.TrimAsync(tail);
+            return tail;
         }
 
         // Drains the queue until the peer has joined.
