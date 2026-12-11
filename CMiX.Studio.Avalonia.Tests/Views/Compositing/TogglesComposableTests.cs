@@ -55,14 +55,14 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Compositing
         }
 
         [AvaloniaFact]
-        public void Show_ALayerEntryWithAFilter_HasAFiltersASoloAMaskAndAVisibilityToggleWithNoFill()
+        public void Show_ALayerEntryWithAFilter_HasAFiltersAMaskASoloAndAVisibilityToggleWithNoFill()
         {
             var slots = Slots(Show(LayerWithAFilter()));
 
             Assert.Equal(4, slots.Count);
             Assert.Same(Application.Current!.FindResource("ToggleButtonFilters"), Visible(slots[0])!.Theme);
-            Assert.Same(Application.Current!.FindResource("ToggleButtonSolo"), Visible(slots[1])!.Theme);
-            Assert.Same(Application.Current!.FindResource("ToggleButtonMask"), Visible(slots[2])!.Theme);
+            Assert.Same(Application.Current!.FindResource("ToggleButtonMask"), Visible(slots[1])!.Theme);
+            Assert.Same(Application.Current!.FindResource("ToggleButtonSolo"), Visible(slots[2])!.Theme);
             Assert.Same(Application.Current!.FindResource("ToggleButtonVisibility"), Visible(slots[3])!.Theme);
             Assert.All(slots, slot => Assert.Equal(global::Avalonia.Media.Colors.Transparent, ((ISolidColorBrush)slot.Background!).Color));
         }
@@ -98,8 +98,8 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Compositing
 
             Assert.Equal(4, slots.Count);
             Assert.Null(Visible(slots[0]));
-            Assert.NotNull(Visible(slots[1]));
-            Assert.Null(Visible(slots[2]));
+            Assert.Null(Visible(slots[1]));
+            Assert.NotNull(Visible(slots[2]));
             Assert.NotNull(Visible(slots[3]));
         }
 
@@ -201,12 +201,12 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Compositing
                 Assert.Equal(Colors.Transparent, ((ISolidColorBrush)slot.Background!).Color);
             });
             var filters = ToggleWithTheme(toggles, "ToggleButtonFilters");
-            var solo = ToggleWithTheme(toggles, "ToggleButtonSolo");
             var mask = ToggleWithTheme(toggles, "ToggleButtonMask");
+            var solo = ToggleWithTheme(toggles, "ToggleButtonSolo");
             var visibility = ToggleWithTheme(toggles, "ToggleButtonVisibility");
-            Assert.True(filters.TranslatePoint(new Point(filters.Bounds.Width, 0), toggles)!.Value.X <= solo.TranslatePoint(new Point(0, 0), toggles)!.Value.X);
-            Assert.True(solo.TranslatePoint(new Point(solo.Bounds.Width, 0), toggles)!.Value.X <= mask.TranslatePoint(new Point(0, 0), toggles)!.Value.X);
-            Assert.True(mask.TranslatePoint(new Point(mask.Bounds.Width, 0), toggles)!.Value.X <= visibility.TranslatePoint(new Point(0, 0), toggles)!.Value.X);
+            Assert.True(filters.TranslatePoint(new Point(filters.Bounds.Width, 0), toggles)!.Value.X <= mask.TranslatePoint(new Point(0, 0), toggles)!.Value.X);
+            Assert.True(mask.TranslatePoint(new Point(mask.Bounds.Width, 0), toggles)!.Value.X <= solo.TranslatePoint(new Point(0, 0), toggles)!.Value.X);
+            Assert.True(solo.TranslatePoint(new Point(solo.Bounds.Width, 0), toggles)!.Value.X <= visibility.TranslatePoint(new Point(0, 0), toggles)!.Value.X);
         }
 
         [AvaloniaFact]

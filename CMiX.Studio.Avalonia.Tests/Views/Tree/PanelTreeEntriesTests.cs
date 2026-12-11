@@ -251,15 +251,15 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
             var entry = EntryOf(scene.LayerNodeOfA(0));
             var slots = entry.Toggles.GetVisualDescendants().OfType<Border>().Where(border => border.Classes.Contains("slot")).ToList();
             var visibility = slots.Single(slot => slot.Classes.Contains("visibility"));
-            var mask = slots.Single(slot => slot.Classes.Contains("mask"));
+            var solo = slots.Single(slot => slot.Classes.Contains("solo"));
 
             var visibilityLeft = visibility.TranslatePoint(new Point(0, 0), entry)!.Value.X;
-            var maskLeft = mask.TranslatePoint(new Point(0, 0), entry)!.Value.X;
+            var soloLeft = solo.TranslatePoint(new Point(0, 0), entry)!.Value.X;
 
             Assert.Equal(TokenSize("TreeToggleSize"), visibility.Bounds.Width);
-            Assert.Equal(TokenSize("TreeToggleSize"), mask.Bounds.Width);
+            Assert.Equal(TokenSize("TreeToggleSize"), solo.Bounds.Width);
             Assert.Equal(entry.Bounds.Width - TokenThickness("EntryContentMargin").Right, visibilityLeft + visibility.Bounds.Width, 0.5);
-            Assert.Equal(TokenSize("TreeToggleGap"), visibilityLeft - (maskLeft + mask.Bounds.Width), 0.5);
+            Assert.Equal(TokenSize("TreeToggleGap"), visibilityLeft - (soloLeft + solo.Bounds.Width), 0.5);
         }
 
         [AvaloniaFact]
@@ -456,16 +456,16 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
         {
             var entry = EntryOf(scene.LayerNodeOfA(0));
             var slots = entry.Toggles.GetVisualDescendants().OfType<Border>().Where(border => border.Classes.Contains("slot")).ToList();
-            var mask = ToggleOf(slots.Single(slot => slot.Classes.Contains("mask")));
+            var solo = ToggleOf(slots.Single(slot => slot.Classes.Contains("solo")));
             var eye = ToggleOf(slots.Single(slot => slot.Classes.Contains("visibility")));
 
-            var maskRight = mask.TranslatePoint(new Point(mask.Bounds.Width, 0), entry)!.Value.X;
+            var soloRight = solo.TranslatePoint(new Point(solo.Bounds.Width, 0), entry)!.Value.X;
             var eyeLeft = eye.TranslatePoint(new Point(0, 0), entry)!.Value.X;
             var eyeRight = eye.TranslatePoint(new Point(eye.Bounds.Width, 0), entry)!.Value.X;
 
-            Assert.Equal((double)mask.FindResource("ControlHeightXS")!, mask.Bounds.Width, 0.5);
+            Assert.Equal((double)solo.FindResource("ControlHeightXS")!, solo.Bounds.Width, 0.5);
             Assert.Equal((double)eye.FindResource("ControlHeightXS")!, eye.Bounds.Width, 0.5);
-            Assert.Equal((double)eye.FindResource("SpacingIcons")!, eyeLeft - maskRight, 0.5);
+            Assert.Equal((double)eye.FindResource("SpacingIcons")!, eyeLeft - soloRight, 0.5);
             Assert.Equal((double)eye.FindResource("SpacingIcons")!, entry.Bounds.Width - eyeRight, 0.5);
         }
 
