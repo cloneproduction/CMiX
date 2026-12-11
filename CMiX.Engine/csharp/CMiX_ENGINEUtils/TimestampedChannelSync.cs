@@ -8,7 +8,7 @@ using VL.Model;
 using VL.IO.Redis;
 
 
-namespace CMiX_ENGINEUtils
+namespace CMiX.Engine.Networking
 {
     // Syncs a channel between the peers through Redis pub/sub: the primary peer sends (TimeStamp, Value) each frame, and each other peer applies the sample of TimeStamp minus Delay.
     [ProcessNode]
