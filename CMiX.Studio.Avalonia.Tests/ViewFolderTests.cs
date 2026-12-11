@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 .ToLookup(file => Path.GetFileNameWithoutExtension(file), FolderOf);
 
         // The views of a Core class: the path of each view from the folder Views, with the folders of its class.
-        private static Dictionary<string, List<string>> CoreFoldersOfViews()
+        internal static Dictionary<string, List<string>> CoreFoldersOfViews()
         {
             var coreFolders = CoreFolders();
             var views = new Dictionary<string, List<string>>();

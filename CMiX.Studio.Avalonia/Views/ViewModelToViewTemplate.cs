@@ -11,28 +11,23 @@ using Avalonia.Controls.Templates;
 namespace CMiX.Studio.Avalonia.Views
 {
     // Finds the view of a model by name: the view has the type name of the model. The views are
-    // the controls in the root namespace and in its child namespaces, so a view can sit in any
-    // folder. The child namespaces in ExcludedNamespaces hold support controls, not views.
+    // the controls in the root namespace. A child namespace holds support controls.
     public class ViewModelToViewTemplate : IDataTemplate
     {
-        private static readonly string[] ExcludedNamespaces = { "Areas", "Controls", "Dialogs", "Lists", "Menus", "Modulation", "Panels", "Settings", "Windows" };
-
         private readonly Assembly _viewsAssembly;
         private readonly string _rootNamespace;
-        private readonly string[] _excludedNamespaces;
         private readonly Dictionary<Type, Type?> _cache = new();
         private Dictionary<string, Type>? _index;
 
         public ViewModelToViewTemplate()
-            : this(typeof(ViewsAssemblyMarker).Assembly, typeof(ViewsAssemblyMarker).Namespace!, ExcludedNamespaces)
+            : this(typeof(ViewsAssemblyMarker).Assembly, typeof(ViewsAssemblyMarker).Namespace!)
         {
         }
 
-        public ViewModelToViewTemplate(Assembly viewsAssembly, string rootNamespace, params string[] excludedNamespaces)
+        public ViewModelToViewTemplate(Assembly viewsAssembly, string rootNamespace)
         {
             _viewsAssembly = viewsAssembly;
             _rootNamespace = rootNamespace;
-            _excludedNamespaces = excludedNamespaces;
         }
 
         public bool Match(object? data)
@@ -62,17 +57,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private Dictionary<string, Type> BuildIndex()
         {
-            var index = new Dictionary<string, Type>();
-            foreach (var type in _viewsAssembly.GetTypes().Where(IsView))
-            {
-                if (index.TryGetValue(type.Name, out var other))
-                    throw new InvalidOperationException(
-                        $"Two views are named '{type.Name}': {other.FullName} and {type.FullName}.");
-
-                index[type.Name] = type;
-            }
-
-            return index;
+            return _viewsAssembly.GetTypes().Where(IsView).ToDictionary(type => type.Name);
         }
 
         private bool IsView(Type type)
@@ -80,16 +65,7 @@ namespace CMiX.Studio.Avalonia.Views
             if (!type.IsClass || type.IsAbstract || !typeof(Control).IsAssignableFrom(type))
                 return false;
 
-            var ns = type.Namespace;
-            if (ns == _rootNamespace)
-                return true;
-
-            if (ns == null || !ns.StartsWith(_rootNamespace + "."))
-                return false;
-
-            var childNamespace = ns.Substring(_rootNamespace.Length + 1);
-            return !_excludedNamespaces.Any(excluded =>
-                childNamespace == excluded || childNamespace.StartsWith(excluded + "."));
+            return type.Namespace == _rootNamespace;
         }
     }
 }

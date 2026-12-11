@@ -53,12 +53,10 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "Alpha", "the locator test needs types in several namespaces"),
             ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "Beta", "the locator test needs types in several namespaces"),
-            ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "Gamma", "the locator test needs types in several namespaces"),
             ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "Delta", "the locator test needs types in several namespaces"),
             ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "Epsilon", "the locator test needs types in several namespaces"),
             ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "Zeta", "the locator test needs types in several namespaces"),
             ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "DialogMessage", "the locator test needs types in several namespaces"),
-            ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "Same", "the locator test needs types in several namespaces"),
         };
 
         // A nested type of a production file that is not private, and the reason it stays.

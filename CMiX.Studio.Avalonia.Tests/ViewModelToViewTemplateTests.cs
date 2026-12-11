@@ -1,3 +1,5 @@
+using System.IO;
+using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using CMiX.Core.Factories;
@@ -10,14 +12,13 @@ using CMiX.Studio.Avalonia.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The locator finds a view by the type name of the model, in the root namespace and in
-    // its child namespaces, except the child namespaces that hold support controls.
+    // The locator finds a view by the type name of the model, only in the root namespace.
     public class ViewModelToViewTemplateTests
     {
         private const string Root = "CMiX.Studio.Avalonia.Tests.LocatorFixtures.Screens";
 
         private static ViewModelToViewTemplate Fixture() =>
-            new(typeof(ViewModelToViewTemplateTests).Assembly, Root, "Controls");
+            new(typeof(ViewModelToViewTemplateTests).Assembly, Root);
 
         [Fact]
         public void Scan_AViewInTheRootNamespace_FindsIt()
@@ -26,15 +27,9 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [Fact]
-        public void Scan_AViewInAChildNamespace_FindsIt()
+        public void Scan_AViewInAChildNamespace_IgnoresIt()
         {
-            Assert.True(Fixture().Match(new Beta()));
-        }
-
-        [Fact]
-        public void Scan_AViewInAnExcludedNamespace_IgnoresIt()
-        {
-            Assert.False(Fixture().Match(new Gamma()));
+            Assert.False(Fixture().Match(new Beta()));
         }
 
         [Fact]
@@ -67,19 +62,24 @@ namespace CMiX.Studio.Avalonia.Tests
             var template = Fixture();
 
             Assert.IsType<LocatorFixtures.Screens.Alpha>(template.Build(new Alpha()));
-            Assert.IsType<LocatorFixtures.Screens.Nested.Beta>(template.Build(new Beta()));
         }
 
         [Fact]
-        public void Scan_TwoViewsWithTheSameName_ReportsThem()
+        public void Match_EveryViewOfACoreClass_IsFound()
         {
-            var template = new ViewModelToViewTemplate(
-                typeof(ViewModelToViewTemplateTests).Assembly,
-                "CMiX.Studio.Avalonia.Tests.LocatorFixtures.Duplicates");
+            var coreClasses = typeof(ControlFactory).Assembly.GetTypes()
+                .Where(type => type.IsClass && !type.IsAbstract)
+                .ToLookup(type => type.Name);
+            var template = new ViewModelToViewTemplate();
 
-            var error = Assert.Throws<InvalidOperationException>(() => template.Match(new Same()));
+            bool IsFound(string view) =>
+                coreClasses[view].Any(type => template.Match(RuntimeHelpers.GetUninitializedObject(type)));
 
-            Assert.Contains("Same", error.Message);
+            var missing = ViewFolderTests.CoreFoldersOfViews().Keys
+                .Where(view => !IsFound(Path.GetFileNameWithoutExtension(view)))
+                .ToList();
+
+            Assert.Empty(missing);
         }
 
         [AvaloniaFact]
@@ -99,12 +99,10 @@ namespace CMiX.Studio.Avalonia.Tests.LocatorFixtures.Models
 {
     public class Alpha { }
     public class Beta { }
-    public class Gamma { }
     public class Delta { }
     public class Epsilon { }
     public class Zeta { }
     public class DialogMessage { }
-    public class Same { }
 }
 
 namespace CMiX.Studio.Avalonia.Tests.LocatorFixtures.Screens
@@ -117,19 +115,4 @@ namespace CMiX.Studio.Avalonia.Tests.LocatorFixtures.Screens
 namespace CMiX.Studio.Avalonia.Tests.LocatorFixtures.Screens.Nested
 {
     public class Beta : Control { }
-}
-
-namespace CMiX.Studio.Avalonia.Tests.LocatorFixtures.Screens.Controls
-{
-    public class Gamma : Control { }
-}
-
-namespace CMiX.Studio.Avalonia.Tests.LocatorFixtures.Duplicates.First
-{
-    public class Same : Control { }
-}
-
-namespace CMiX.Studio.Avalonia.Tests.LocatorFixtures.Duplicates.Second
-{
-    public class Same : Control { }
 }
