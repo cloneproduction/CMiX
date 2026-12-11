@@ -7,17 +7,18 @@ namespace CMiX.Core.Tests.Support
 {
     // A store that keeps its handlers after a remove, like the store of a run that subscribed
     // after its own Stop. Only the sender tells such a store from the current one.
-    public sealed class LingeringSyncStore : ISyncStore
+    public sealed class LingeringSyncStore : ForwardingSyncStore
     {
-        private readonly InMemorySyncStore _inner;
         private Action<ISyncStore, bool> _handlers;
+        private string _lastError = string.Empty;
 
-        public LingeringSyncStore(InMemorySyncStore inner) => _inner = inner;
+        public LingeringSyncStore(InMemorySyncStore inner) : base(inner)
+        {
+        }
 
-        public bool IsConnected => _inner.IsConnected;
-        public string LastError { get; private set; } = string.Empty;
+        public override string LastError => _lastError;
 
-        public event Action<ISyncStore, bool> ConnectionChanged
+        public override event Action<ISyncStore, bool> ConnectionChanged
         {
             add => _handlers += value;
             remove { }
@@ -25,23 +26,8 @@ namespace CMiX.Core.Tests.Support
 
         public void SimulateDisconnect(string reason)
         {
-            LastError = reason;
+            _lastError = reason;
             _handlers?.Invoke(this, false);
         }
-
-        public Task ConnectAsync(CancellationToken ct) => _inner.ConnectAsync(ct);
-        public Task<Snapshot> ReadSnapshotAsync() => _inner.ReadSnapshotAsync();
-        public Task<int?> ReadSnapshotProtocolAsync() => _inner.ReadSnapshotProtocolAsync();
-        public Task<StreamPosition> ReadSnapshotIdAsync() => _inner.ReadSnapshotIdAsync();
-        public Task WriteSnapshotAsync(Snapshot snapshot) => _inner.WriteSnapshotAsync(snapshot);
-        public Task<StreamPosition> AppendAsync(byte[] envelope) => _inner.AppendAsync(envelope);
-        public Task<IReadOnlyList<StreamEntry>> ReadRangeAsync(StreamPosition afterExclusive, int count) => _inner.ReadRangeAsync(afterExclusive, count);
-        public Task<StreamEntry> ReadOldestAsync() => _inner.ReadOldestAsync();
-        public Task<IReadOnlyList<StreamEntry>> ReadBlockingAsync(StreamPosition afterExclusive, int count, TimeSpan timeout, CancellationToken ct) => _inner.ReadBlockingAsync(afterExclusive, count, timeout, ct);
-        public Task<StreamPosition> ReadTailAsync() => _inner.ReadTailAsync();
-        public Task TrimAsync(StreamPosition minId) => _inner.TrimAsync(minId);
-        public Task WritePeerAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl) => _inner.WritePeerAsync(peerId, fields, ttl);
-        public Task<IReadOnlyList<PeerInfo>> ListPeersAsync() => _inner.ListPeersAsync();
-        public ValueTask DisposeAsync() => _inner.DisposeAsync();
     }
 }

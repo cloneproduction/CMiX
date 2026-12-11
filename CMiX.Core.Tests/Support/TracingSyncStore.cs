@@ -7,92 +7,80 @@ namespace CMiX.Core.Tests.Support
 {
     // Writes each call that succeeds into a SyncTrace. The blocking reads of the follower are not written: they come at any time.
     // The store check fails at its first call, so it makes no other call.
-    public sealed class TracingSyncStore : ISyncStore
+    public sealed class TracingSyncStore : ForwardingSyncStore
     {
-        private readonly ISyncStore _inner;
         private readonly SyncTrace _trace;
 
-        public TracingSyncStore(ISyncStore inner, SyncTrace trace)
+        public TracingSyncStore(ISyncStore inner, SyncTrace trace) : base(inner)
         {
-            _inner = inner;
             _trace = trace;
-            _inner.ConnectionChanged += (_, connected) => ConnectionChanged?.Invoke(this, connected);
+            inner.ConnectionChanged += (_, connected) => ConnectionChanged?.Invoke(this, connected);
         }
 
-        public bool IsConnected => _inner.IsConnected;
-        public string LastError => _inner.LastError;
-        public event Action<ISyncStore, bool> ConnectionChanged;
+        public override event Action<ISyncStore, bool> ConnectionChanged;
 
-        public Task ConnectAsync(CancellationToken ct) => _inner.ConnectAsync(ct);
-
-        public async Task<Snapshot> ReadSnapshotAsync()
+        public override async Task<Snapshot> ReadSnapshotAsync()
         {
-            var snapshot = await _inner.ReadSnapshotAsync();
+            var snapshot = await base.ReadSnapshotAsync();
             _trace.Add("store ReadSnapshot");
             return snapshot;
         }
 
-        public async Task<int?> ReadSnapshotProtocolAsync()
+        public override async Task<int?> ReadSnapshotProtocolAsync()
         {
-            var protocol = await _inner.ReadSnapshotProtocolAsync();
+            var protocol = await base.ReadSnapshotProtocolAsync();
             _trace.Add("store ReadSnapshotProtocol");
             return protocol;
         }
 
-        public async Task<StreamPosition> ReadSnapshotIdAsync()
+        public override async Task<StreamPosition> ReadSnapshotIdAsync()
         {
-            var id = await _inner.ReadSnapshotIdAsync();
+            var id = await base.ReadSnapshotIdAsync();
             _trace.Add("store ReadSnapshotId");
             return id;
         }
 
-        public async Task WriteSnapshotAsync(Snapshot snapshot)
+        public override async Task WriteSnapshotAsync(Snapshot snapshot)
         {
-            await _inner.WriteSnapshotAsync(snapshot);
+            await base.WriteSnapshotAsync(snapshot);
             _trace.Add($"store WriteSnapshot {snapshot.StreamId}");
         }
 
-        public async Task<StreamPosition> AppendAsync(byte[] envelope)
+        public override async Task<StreamPosition> AppendAsync(byte[] envelope)
         {
-            var id = await _inner.AppendAsync(envelope);
+            var id = await base.AppendAsync(envelope);
             _trace.Add($"store Append {id}");
             return id;
         }
 
-        public async Task<IReadOnlyList<StreamEntry>> ReadRangeAsync(StreamPosition afterExclusive, int count)
+        public override async Task<IReadOnlyList<StreamEntry>> ReadRangeAsync(StreamPosition afterExclusive, int count)
         {
-            var entries = await _inner.ReadRangeAsync(afterExclusive, count);
+            var entries = await base.ReadRangeAsync(afterExclusive, count);
             _trace.Add($"store ReadRange after {afterExclusive}");
             return entries;
         }
 
-        public async Task<StreamEntry> ReadOldestAsync()
+        public override async Task<StreamEntry> ReadOldestAsync()
         {
-            var entry = await _inner.ReadOldestAsync();
+            var entry = await base.ReadOldestAsync();
             _trace.Add("store ReadOldest");
             return entry;
         }
 
-        public Task<IReadOnlyList<StreamEntry>> ReadBlockingAsync(StreamPosition afterExclusive, int count, TimeSpan timeout, CancellationToken ct)
-            => _inner.ReadBlockingAsync(afterExclusive, count, timeout, ct);
-
-        public async Task<StreamPosition> ReadTailAsync()
+        public override async Task<StreamPosition> ReadTailAsync()
         {
-            var tail = await _inner.ReadTailAsync();
+            var tail = await base.ReadTailAsync();
             _trace.Add("store ReadTail");
             return tail;
         }
 
-        public async Task TrimAsync(StreamPosition minId)
+        public override async Task TrimAsync(StreamPosition minId)
         {
-            await _inner.TrimAsync(minId);
+            await base.TrimAsync(minId);
             _trace.Add($"store Trim {minId}");
         }
 
-        public Task WritePeerAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl)
+        public override Task WritePeerAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl)
             => throw new InvalidOperationException("The store check is silent.");
-
-        public Task<IReadOnlyList<PeerInfo>> ListPeersAsync() => _inner.ListPeersAsync();
-        public ValueTask DisposeAsync() => _inner.DisposeAsync();
     }
 }
