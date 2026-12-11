@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using CMiX.UI.Menus;
+using CMiX.UI.Areas.Tree;
 
 namespace CMiX.UI.Areas.Menus
 {

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Text.Json.Serialization;
-using CMiX.UI.Areas;
+using CMiX.UI.Areas.Tree;
 
 namespace CMiX.Studio.Avalonia.Settings
 {

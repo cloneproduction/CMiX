@@ -10,6 +10,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using CMiX.UI.Areas;
 using CMiX.UI.Areas.Splitting;
+using CMiX.UI.Areas.Tree;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

@@ -4,6 +4,7 @@
 using System;
 using Avalonia;
 using CMiX.UI.Areas.Layout;
+using CMiX.UI.Areas.Tree;
 using CMiX.UI.Modes;
 
 namespace CMiX.UI.Areas.Splitting

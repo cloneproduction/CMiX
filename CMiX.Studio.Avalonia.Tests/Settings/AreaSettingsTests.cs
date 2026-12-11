@@ -3,7 +3,7 @@
 
 using System.Text.Json;
 using CMiX.Studio.Avalonia.Settings;
-using CMiX.UI.Areas;
+using CMiX.UI.Areas.Tree;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Settings

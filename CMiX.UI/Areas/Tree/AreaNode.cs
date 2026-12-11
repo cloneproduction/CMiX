@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.UI.Areas
+namespace CMiX.UI.Areas.Tree
 {
     public abstract class AreaNode : ObservableObject
     {

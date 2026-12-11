@@ -1515,7 +1515,7 @@ The main window shows a tree of areas, like Blender. The words:
 | Area | One leaf of the tree. One `PanelSide` with its picker at the top. |
 | Choice | What the area shows: a `PanelChoice`. The tree holds only its `Key`. The `Name` is the caption in the list. |
 | Split | One branch of the tree: a direction, a ratio and two children. |
-| Edge | The line between the two children of a split. Drag it to resize. Right click it for the Area Options. |
+| Edge | The line between the two children of a split. Drag it to resize. Right click it for the Area menu. |
 | Area menu | The Area entries in the context menu of an area. |
 | Maximize | The area under the pointer fills the window. |
 
@@ -1528,13 +1528,27 @@ choice is its own type, and `PanelSide` picks the view with a data template. To 
 `All` and add a data template. The choice Settings has the key `Settings` and the caption Project. It shows the data
 of the project: Output Mappings and Redis Addresses. No menu entry opens it: the user picks it in the area list. The choice Network shows the sync with the peers (`PanelSyncManagement`).
 
-#### The model
+#### The folders
 
-`CMiX.UI/Areas` holds the model. `AreaTree` has the `Root` and `Maximized`. A node is an `AreaLeaf` or an
-`AreaSplit`. A leaf holds only a `Key`, the `Name` of a choice. The tree never knows what an area shows. A split has a
-`SplitDirection`, a `Ratio` (the share of the first child) and two children. `SplitDirection.Horizontal` puts the
-children side by side. `SplitDirection.Vertical` puts one above the other. The menu words follow Blender: a Vertical
-Split makes a vertical edge, so it uses `SplitDirection.Horizontal`.
+`CMiX.UI/Areas` holds the code. `PanelAreas` is the control. `GridSplitterEdge` is the line that you drag. `AreaLeastHeight` is the least height that a content asks for.
+
+| Folder | Holds |
+|---|---|
+| `Tree` | Which areas there are: `AreaTree`, `AreaNode`, `AreaLeaf`, `AreaSplit`, `AreaSide`, `SplitDirection`. |
+| `Layout` | Where each area goes: `AreaLayout`, `SplitAxis`. |
+| `Splitting` | The split mode: `AreaSplitMode`, `AreaSplitPreview`. |
+| `Menus` | The right click: `MenuArea`, `AreaMenuOpener`. |
+
+`Tree` and `Layout` never name `PanelAreas`. `AreaLayerTests` keeps it so.
+
+#### The tree
+
+`AreaTree` has the `Root` and `Maximized`. A node is an `AreaLeaf` or an `AreaSplit`. A leaf holds only a `Key`, the `Name` of a choice.
+The tree never knows what an area shows. A split has a `SplitDirection`, a `Ratio` (the share of the first child) and two children.
+`SplitDirection.Horizontal` puts the children side by side. `SplitDirection.Vertical` puts one above the other. The menu words follow
+Blender: a Vertical Split makes a vertical edge, so it uses `SplitDirection.Horizontal`.
+
+A node knows its `Parent`. A node that changes tells its parent, up to `AreaTree.Changed`. The panel and `InterfaceState` listen to this one event.
 
 | Operation | Result |
 |---|---|
@@ -1542,37 +1556,40 @@ Split makes a vertical edge, so it uses `SplitDirection.Horizontal`.
 | `SplitAreaAt(area, direction, ratio)` | As `SplitArea`, with the ratio given. A ratio that is not a share throws. |
 | `JoinArea(split, keep)` | One child of the split takes the place of the split. |
 | `SwapAreas(split)` | The two children change places and the ratio turns around. |
+| `CloseArea(area)` | The other child of the parent split takes the place. |
 | `MaximizeArea(area)` | `Maximized` is the area. The root does not change. |
 | `RestoreAreas()` | `Maximized` is empty. |
 
-`AreaSplitShare` holds the pure functions of the ratio: the ratio from two sizes and the grid lengths from a ratio.
+#### The layout
 
-#### The view
+`AreaLayout` is a pure function from the tree to rectangles. It knows no control. It gets the size of an edge, the pixel scale and the
+least height of a leaf. `Place` gives each node its bounds in whole pixels, so each gap has the same size on screen. `RatioAt` gives the ratio
+for a point, and each area keeps one pixel. `LeastHeightOf` gives the least height of a node: the sum of two stacked areas and their edge, or
+the larger of two areas side by side. The width is free: a drag of an edge can close an area to nothing.
 
-`PanelAreas` (a `Panel`) shows `Tree` in two layers, like the areas of Blender: a flat list of hosts, and a grid layer
-that only lays them out. Each leaf has a host that shows `LeafTemplate`. The host is a child of `PanelAreas` from the
-time its leaf comes into the tree to the time its leaf leaves it. Nothing of an area is ever detached: a split, a join,
-a swap and a maximize do not move a host. The grid layer lies over the hosts. In the grid layer a split is a `Grid`
-with the two children and the edge, and a leaf is an empty placeholder. The placeholder has no background, so a
-pointer goes through it to the host below. `ArrangeOverride` arranges the grid layer first, then gives each host the
-bounds of the placeholder of its leaf. The edge is a `GridSplitterEdge` with the class `edge`, and the class `horizontal` or `vertical` of the direction
-of the split. The styles in `Themes/Styles/GridSplitterEdge.axaml` give it the theme of the type `GridSplitter` and its size.
-`PanelAreas` sets its overlap as its margin, from the tokens `AreaEdgeColumnOverlap` and `AreaEdgeRowOverlap`. Both are 0:
-the edge fills the gap of `SpacingMD` between two areas. The end of a drag writes the ratio into the split. The leaf is the data context of
-its host. In `MainWindow.axaml` the template makes a `PanelSide` whose `Choice` binds to `Key` through
+#### The panel
+
+`PanelAreas` puts its children where `AreaLayout` says. Each leaf has a host that shows `LeafTemplate`. Each split has an edge, a `GridSplitterEdge`
+with the class `edge`, and the class `horizontal` or `vertical`. The style is in `Themes/Styles/Areas.axaml`.
+
+`ShowTree` makes the children equal to the nodes of the tree. The hosts come first, in reading order, so the Tab key follows the screen. The
+edges come after them, so an edge lies over a content that is wider than its area. The preview of the split mode is the last child. A host stays
+a child from the time its leaf comes into the tree to the time it leaves. A split, a join, a swap and a maximize do not move a host.
+
+An edge is a child of the panel. A `GridSplitter` is a `Thumb`, and a `Thumb` handles every press. So `GridSplitterEdge` gives only a left press
+to the `Thumb`. A right press stays not handled, so `PopupPressDrag` raises `ContextRequested` on the edge. A left press starts the drag.
+During the drag the panel writes the ratio into the split. The settings change in memory. The file is saved when the window closes.
+
+The leaf is the data context of its host. In `MainWindow.axaml` the template makes a `PanelSide` whose `Choice` binds to `Key` through
 `KeyToPanelChoiceConverter`. The `PanelSide` binds its `Context` to `$parent[Window].DataContext`, the `Main`.
-The host never leaves the window, so this binding, the focus and the attach hooks of the content stay. An area is never
-lower than the bar of its content, as in Blender, so the picker of the panel stays visible. The content sets
-`AreaLeastHeight.Value`: `PanelSide` sets it in `MeasureOverride` to the measured height of its bar plus the outline of its
-surface. The measured size does not depend on the room of the area; the bounds do, and a value read from the bounds would
-follow the area down at every layout pass. `PanelAreas` sets the `MinHeight` of each cell of a
-stacked split to the least height of the area in that cell: the sum of the stacked areas and their edges, or the larger
-of two areas side by side. The width is free: a drag of an edge can close an area to nothing. A change of the tree rebuilds only the part
-of the grid layer that changed. A leaf that stays keeps its host and its control.
 
-#### The Area Options of an edge
+An area is never lower than the bar of its content, as in Blender, so the picker of the panel stays visible. `PanelSide` sets
+`AreaLeastHeight.Value` in `MeasureOverride` to the measured height of its bar plus the outline of its surface. The measured size does not
+depend on the room of the area. A value read from the bounds would follow the area down at every layout pass.
 
-A right click on an edge opens the Area Options (`MenuArea.EdgeEntries`), a menu with the title Area:
+#### The Area menu of an edge
+
+A right click on an edge opens the Area menu. `MenuArea.EdgeEntries` builds the entries, with the title Area:
 
 ```
 Vertical Split          splits the area under the pointer, side by side
@@ -1583,26 +1600,22 @@ Join Left / Join Up     keeps the second child, which grows left or up
 Swap Areas
 ```
 
-The words of the join entries follow the direction of the split. A `GridSplitter` is a `Thumb`, and a `Thumb` handles every press. So the edge is a
-`GridSplitterEdge`: it gives only a left press to the `Thumb`, and a left press drags the edge. A right press stays
-not handled, so `PopupPressDrag` raises `ContextRequested` on the edge. `PanelAreas` handles it as on a host: it builds
-the menu and opens it.
+The words of the join entries follow the direction of the split. `AreaMenuOpener` opens the menu of an edge or of a host.
 
-A split entry does not split at once. It calls `PanelAreas.StartSplit`, and the split mode starts, as in Blender: a line
-follows the pointer. The mode starts on the area of the entry. The pointer can then move into any area: the area under the
-pointer becomes the target, it gets lighter, and the line goes into it. Over an edge or a gap, the mode keeps its last
-area and line. `AreaSplitMode` (an `IModeTemporary`) holds the target area, the bounds of its host and the position of
-the line, inside the bounds of the area. A line on an edge of the area gives no split. For a split top to bottom, the line
-keeps the least height of the area from the top edge and from the bottom edge. In an area lower than two least heights,
-the line is in the middle. The line
-starts at the last pointer position that the panel saw, or in the middle of the area. `PressEndsMode.StartTakingClick`
-ends the mode: a left press anywhere calls `AreaTree.SplitAreaAt` on the target area with the ratio of the line, and the
-content under the pointer does not get the click. A right press or Escape cancels, and no menu opens. The highlight and
-the line are two `Border` children of `PanelAreas` over the grid layer, the line last. The line takes no pointer.
-While the mode runs, the highlight takes the pointer and shows the resize cursor of the edge that the click creates
-(`AreaSplitMode.CursorType`). The highlight covers the host of the target area. Its brush is `EntryHoverBrush`, the hover band of an entry, and its corners
-are `CornerRadiusAll`. The size of the line is `SplitterIndicatorSize` and its brush is `OutlineWidgetHoverBrush`, the
-brush of an edge under the pointer.
+#### The split mode
+
+A split entry does not split at once. It calls `PanelAreas.StartSplit`, and the split mode starts, as in Blender: a line follows the pointer.
+`AreaSplitMode` (an `IModeTemporary`) holds the target area, the bounds of its host and the position of the line. The pointer can move into any
+area: the area under the pointer becomes the target, it gets lighter, and the line goes into it. Over an edge or a gap, the mode keeps its last
+area and line. A line on an edge of the area gives no split. For a split top to bottom, the line keeps the least height of the area from the top
+edge and from the bottom edge. In an area lower than two least heights, the line is in the middle.
+
+`AreaSplitPreview` draws the highlight and the line. They take no pointer, except the highlight, which shows the resize cursor of the edge that
+the click creates (`AreaSplitMode.CursorType`). The brush of the highlight is `EntryHoverBrush`. The size of the line is `SplitterIndicatorSize`
+and its brush is `OutlineWidgetHoverBrush`.
+
+`PressEndsMode.StartTakingClick` ends the mode. A left press anywhere calls `AreaTree.SplitAreaAt` on the target area with the ratio of the line.
+The content under the pointer does not get the click. A right press or Escape cancels, and no menu opens.
 
 #### The Area entry of every area
 
@@ -1630,14 +1643,14 @@ A text box keeps its right click, because that click cancels its edit. A popup k
 Ctrl+Space is `Window.MaximizeArea` in `ShortcutMap`. `MainWindow.axaml` binds it to `ToggleMaximizeCommand` of
 `PanelAreas`. The command maximizes the area under the pointer (`AreaUnderPointer`, the host that the pointer entered
 last). When an area is maximized, the command restores the tree. The host of the maximized area fills the
-`PanelAreas`, so the menu and the tempo strip stay. The other hosts and the grid layer hide, and no edge shows. They stay
-in the window, and the grids stay alive, so a restore keeps the ratios. `Maximized`
+`PanelAreas`, so the menu and the tempo strip stay. The other hosts and the edges hide. They stay
+in the window, so a restore keeps the ratios. `Maximized`
 is not saved.
 
 #### The JSON of the areas
 
 `InterfaceSettings.Areas` is an `AreaSettings`. A leaf has `Choice`. A split has `Direction` (`Horizontal` or
-`Vertical`), `Ratio`, `First` and `Second`. `InterfaceState` writes the file at each change of a node of the tree.
+`Vertical`), `Ratio`, `First` and `Second`. `InterfaceState` copies the tree into the settings at each `AreaTree.Changed`.
 
 ```json
 { "Interface": { "Areas": { "Direction": "Horizontal", "Ratio": 0.3,

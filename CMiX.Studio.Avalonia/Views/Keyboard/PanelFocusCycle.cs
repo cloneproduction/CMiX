@@ -14,6 +14,7 @@ using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Views.Areas;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Areas;
+using CMiX.UI.Areas.Tree;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Views.Keyboard

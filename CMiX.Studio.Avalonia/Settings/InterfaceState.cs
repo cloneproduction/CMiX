@@ -3,7 +3,7 @@
 
 using System;
 using CMiX.Studio.Avalonia.Areas;
-using CMiX.UI.Areas;
+using CMiX.UI.Areas.Tree;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.Settings

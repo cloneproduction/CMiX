@@ -16,6 +16,7 @@ using Avalonia.VisualTree;
 using CMiX.UI.Areas.Layout;
 using CMiX.UI.Areas.Menus;
 using CMiX.UI.Areas.Splitting;
+using CMiX.UI.Areas.Tree;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.UI.Areas

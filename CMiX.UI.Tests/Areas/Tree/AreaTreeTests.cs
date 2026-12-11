@@ -4,10 +4,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using CMiX.UI.Areas;
+using CMiX.UI.Areas.Tree;
 using Xunit;
 
-namespace CMiX.UI.Tests.Areas
+namespace CMiX.UI.Tests.Areas.Tree
 {
     public class AreaTreeTests
     {

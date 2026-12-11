@@ -15,6 +15,7 @@ using Avalonia.VisualTree;
 using CMiX.UI.Areas;
 using CMiX.UI.Areas.Menus;
 using CMiX.UI.Areas.Splitting;
+using CMiX.UI.Areas.Tree;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Tests.Support;
@@ -595,7 +596,7 @@ namespace CMiX.UI.Tests.Areas
         }
 
         [AvaloniaFact]
-        public void RightPress_WhileAnAreaIsMaximized_OpensNoAreaOptions()
+        public void RightPress_WhileAnAreaIsMaximized_OpensNoAreaMenu()
         {
             using var areas = ShowWithPointer();
             var root = areas.Root;

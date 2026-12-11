@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.UI.Areas;
+using CMiX.UI.Areas.Tree;
 using Xunit;
 
-namespace CMiX.UI.Tests.Areas
+namespace CMiX.UI.Tests.Areas.Tree
 {
     public class AreaSplitTests
     {

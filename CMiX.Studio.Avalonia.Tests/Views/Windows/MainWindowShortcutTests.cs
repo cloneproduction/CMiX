@@ -11,6 +11,7 @@ using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Areas;
+using CMiX.UI.Areas.Tree;
 using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;

@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Layout;
+using CMiX.UI.Areas.Tree;
 
 namespace CMiX.UI.Areas.Layout
 {

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia;
-using CMiX.UI.Areas;
+using CMiX.UI.Areas.Tree;
 using CMiX.UI.Areas.Layout;
 using Xunit;
 

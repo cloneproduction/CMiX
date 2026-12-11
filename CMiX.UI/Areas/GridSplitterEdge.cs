@@ -3,6 +3,7 @@
 
 using Avalonia.Controls;
 using Avalonia.Input;
+using CMiX.UI.Areas.Tree;
 
 namespace CMiX.UI.Areas
 {

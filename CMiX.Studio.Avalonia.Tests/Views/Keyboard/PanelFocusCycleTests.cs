@@ -15,6 +15,7 @@ using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.Studio.Avalonia.Windows;
 using CMiX.UI.Areas;
+using CMiX.UI.Areas.Tree;
 using CMiX.UI.Positioning;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;

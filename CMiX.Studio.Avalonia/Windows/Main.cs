@@ -96,7 +96,7 @@ namespace CMiX.Studio.Avalonia.Windows
         public StrokeUndoScope BeginStrokeCapture() => new(_undoManager.Capture());
 
         // The tree of areas of the window, from InterfaceState. A change is saved there.
-        public CMiX.UI.Areas.AreaTree Areas => Interface.Areas;
+        public CMiX.UI.Areas.Tree.AreaTree Areas => Interface.Areas;
 
         private void OnInterfacePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
         {

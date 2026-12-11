@@ -22,6 +22,7 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Media;
 using CMiX.UI.Panels;
 using CMiX.UI.Areas;
+using CMiX.UI.Areas.Tree;
 using Avalonia.Controls.Primitives;
 using CMiX.Studio.Avalonia.Settings;
 using Microsoft.Extensions.DependencyInjection;

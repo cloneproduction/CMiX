@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using CMiX.UI.Areas.Layout;
+using CMiX.UI.Areas.Tree;
 
 namespace CMiX.UI.Areas.Splitting
 {

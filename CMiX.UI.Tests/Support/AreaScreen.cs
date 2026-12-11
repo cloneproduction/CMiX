@@ -4,6 +4,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using CMiX.UI.Areas;
+using CMiX.UI.Areas.Tree;
 using Xunit;
 
 namespace CMiX.UI.Tests.Support

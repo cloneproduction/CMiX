@@ -3,7 +3,7 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.UI.Areas
+namespace CMiX.UI.Areas.Tree
 {
     public partial class AreaLeaf : AreaNode
     {

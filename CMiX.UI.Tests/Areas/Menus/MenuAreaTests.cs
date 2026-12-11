@@ -13,6 +13,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using CMiX.UI.Areas;
 using CMiX.UI.Areas.Menus;
+using CMiX.UI.Areas.Tree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;

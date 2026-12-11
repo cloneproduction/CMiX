@@ -5,7 +5,7 @@ using System.IO;
 using CMiX.Studio.Avalonia.Areas;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.UI.Areas;
+using CMiX.UI.Areas.Tree;
 using Xunit;
 using CMiX.Core.Tests.Support;
 
