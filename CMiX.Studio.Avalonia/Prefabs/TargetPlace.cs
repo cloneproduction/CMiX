@@ -4,7 +4,7 @@
 using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.Prefabs
 {
     public sealed record TargetPlace(PrefabManager List, IControl Item, int Index)
     {

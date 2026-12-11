@@ -3,7 +3,7 @@ using CMiX.Core.Networking.Messages;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Core.Undo;
-using CMiX.Studio.Avalonia.Editing;
+using CMiX.Studio.Avalonia.Prefabs;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Studio.Avalonia.Tests.Support;

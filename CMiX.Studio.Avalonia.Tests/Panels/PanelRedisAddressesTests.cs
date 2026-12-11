@@ -8,7 +8,7 @@ using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Studio.Avalonia.Areas;
-using CMiX.Studio.Avalonia.Editing;
+using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Settings;
 using CMiX.UI.Controls.Collection;

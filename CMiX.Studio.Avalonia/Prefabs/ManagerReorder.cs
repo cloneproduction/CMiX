@@ -6,7 +6,7 @@ using CMiX.Core.Prefabs.Managers;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CMiX.UI.Drag;
 
-namespace CMiX.Studio.Avalonia.Editing
+namespace CMiX.Studio.Avalonia.Prefabs
 {
     public partial class ManagerReorder : ObservableObject, IReorderTarget
     {

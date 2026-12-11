@@ -7,7 +7,7 @@ using Avalonia.Data;
 using Avalonia.Data.Converters;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Studio.Avalonia.Editing
+namespace CMiX.Studio.Avalonia.Prefabs
 {
     // Each view of a list gets its own reorder target. A value that is not a list gives none.
     public sealed class PrefabManagerToReorderTargetConverter : IValueConverter
