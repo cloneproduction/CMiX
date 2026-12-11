@@ -10,7 +10,6 @@ using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Rendering;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Text;
-using CMiX.Core.Text.Modifiers;
 using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;

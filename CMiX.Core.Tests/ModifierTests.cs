@@ -3,7 +3,6 @@
 
 using System.Reflection;
 using System.Text.Json;
-using CMiX.Core.Colors.Modifiers;
 using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 using CMiX.Core.Modifiers;
@@ -14,8 +13,6 @@ using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;
-using CMiX.Core.Text.Modifiers;
-using CMiX.Core.Transformation;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

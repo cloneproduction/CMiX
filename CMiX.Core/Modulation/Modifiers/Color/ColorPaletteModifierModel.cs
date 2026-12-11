@@ -2,11 +2,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
-using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Colors.Modifiers
+namespace CMiX.Core.Modulation.Modifiers
 {
     public record ColorPaletteModifierModel : ItemModel
     {

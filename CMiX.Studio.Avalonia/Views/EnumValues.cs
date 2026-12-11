@@ -12,8 +12,8 @@ namespace CMiX.Studio.Avalonia.Views
         public static CMiX.Core.Modulation.Modulators.WaveType[] WaveType { get; } =
             Enum.GetValues<CMiX.Core.Modulation.Modulators.WaveType>();
 
-        public static CMiX.Core.Compositing.ResamplingMethod[] ResamplingMethod { get; } =
-            Enum.GetValues<CMiX.Core.Compositing.ResamplingMethod>();
+        public static CMiX.Core.Modulation.Modifiers.ResamplingMethod[] ResamplingMethod { get; } =
+            Enum.GetValues<CMiX.Core.Modulation.Modifiers.ResamplingMethod>();
 
         public static CMiX.Core.Text.TextAnchor[] Anchor { get; } =
             Enum.GetValues<CMiX.Core.Text.TextAnchor>();
@@ -21,8 +21,8 @@ namespace CMiX.Studio.Avalonia.Views
         public static CMiX.Core.Text.TextHorizontalAlignment[] TextHorizontalAlignment { get; } =
             Enum.GetValues<CMiX.Core.Text.TextHorizontalAlignment>();
 
-        public static CMiX.Core.Text.Modifiers.SplitType[] SplitType { get; } =
-            Enum.GetValues<CMiX.Core.Text.Modifiers.SplitType>();
+        public static CMiX.Core.Modulation.Modifiers.SplitType[] SplitType { get; } =
+            Enum.GetValues<CMiX.Core.Modulation.Modifiers.SplitType>();
 
         public static CMiX.Core.Assets.Mesh.Text3DHorizontalAlignment[] HorizontalAlignment { get; } =
             new[]

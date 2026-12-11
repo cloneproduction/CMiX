@@ -6,8 +6,6 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
-using CMiX.Core.Transformation;
-using CMiX.Core.Transformation.Modifiers;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Core.Tests.Support;

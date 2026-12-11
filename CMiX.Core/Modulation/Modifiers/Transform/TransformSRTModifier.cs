@@ -5,9 +5,8 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
 using CMiX.Core.Modifiers;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation.Modifiers;
 
-namespace CMiX.Core.Transformation
+namespace CMiX.Core.Modulation.Modifiers
 {
     [ModifierPanel(typeof(Entity))]
     public class TransformSRTModifier : Modifier, ISpreadableModifier

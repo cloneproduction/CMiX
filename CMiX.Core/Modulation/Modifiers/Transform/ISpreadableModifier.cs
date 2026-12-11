@@ -3,7 +3,7 @@
 
 using CMiX.Core.Modifiers;
 
-namespace CMiX.Core.Transformation.Modifiers
+namespace CMiX.Core.Modulation.Modifiers
 {
     public interface ISpreadableModifier : IModifier
     {

@@ -9,7 +9,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering.Lights;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core.Colors.Modifiers
+namespace CMiX.Core.Modulation.Modifiers
 {
     [ModifierPanel(typeof(LightEntity))]
     [ModifierPanel(typeof(Entity))]

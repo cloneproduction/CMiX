@@ -4,7 +4,7 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
 
-namespace CMiX.Core.Text.Modifiers
+namespace CMiX.Core.Modulation.Modifiers
 {
     public record SplitModifierModel : ItemModel
     {

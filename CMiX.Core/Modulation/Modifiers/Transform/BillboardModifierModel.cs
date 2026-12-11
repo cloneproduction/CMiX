@@ -3,7 +3,7 @@
 
 using CMiX.Core.Prefabs;
 
-namespace CMiX.Core.Transformation
+namespace CMiX.Core.Modulation.Modifiers
 {
     public record BillboardModifierModel : ItemModel
     {

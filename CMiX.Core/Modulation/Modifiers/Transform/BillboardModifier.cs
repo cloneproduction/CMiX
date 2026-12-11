@@ -7,7 +7,7 @@ using CMiX.Core.Modifiers;
 using CMiX.Core.Prefabs;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core.Transformation
+namespace CMiX.Core.Modulation.Modifiers
 {
     [HiddenInMenu]
     [ModifierPanel(typeof(Entity))]

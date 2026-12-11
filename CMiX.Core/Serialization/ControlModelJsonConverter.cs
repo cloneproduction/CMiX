@@ -24,15 +24,19 @@ namespace CMiX.Core.Serialization
             ["CMiX.Core.Modulation.CircularSpreadModel"] = "CMiX.Core.Modulation.Modifiers.CircularSpreadModifierModel",
             ["CMiX.Core.Modulation.LinearXYZModel"] = "CMiX.Core.Modulation.Modifiers.LinearModifierModel",
             ["CMiX.Core.Modulation.Modifiers.LinearXYZModifierModel"] = "CMiX.Core.Modulation.Modifiers.LinearModifierModel",
-            ["CMiX.Core.Transformation.Modifiers.TransformSRTModel"] = "CMiX.Core.Transformation.TransformSRTModifierModel",
-            ["CMiX.Core.Colors.Modifiers.ColorPaletteModel"] = "CMiX.Core.Colors.Modifiers.ColorPaletteModifierModel",
-            ["CMiX.Core.Transformation.BillboardModel"] = "CMiX.Core.Transformation.BillboardModifierModel",
-            ["CMiX.Core.Text.Modifiers.SplitModel"] = "CMiX.Core.Text.Modifiers.SplitModifierModel",
+            ["CMiX.Core.Transformation.Modifiers.TransformSRTModel"] = "CMiX.Core.Modulation.Modifiers.TransformSRTModifierModel",
+            ["CMiX.Core.Colors.Modifiers.ColorPaletteModel"] = "CMiX.Core.Modulation.Modifiers.ColorPaletteModifierModel",
+            ["CMiX.Core.Transformation.BillboardModel"] = "CMiX.Core.Modulation.Modifiers.BillboardModifierModel",
+            ["CMiX.Core.Text.Modifiers.SplitModel"] = "CMiX.Core.Modulation.Modifiers.SplitModifierModel",
             ["CMiX.Core.Modulation.Modulators.RedisAddressModulatorModel"] = "CMiX.Core.Modulation.Modulators.RedisFloatModulatorModel",
             ["CMiX.Core.Texturing.Filters.HSCBModel"] = "CMiX.Core.Texturing.Filters.ColorGradingModel",
             ["CMiX.Core.Texturing.Filters.HalftoneModel"] = "CMiX.Core.Texturing.Filters.MosaicModel",
             ["CMiX.Core.Texturing.Filters.TriColorModel"] = "CMiX.Core.Texturing.Filters.GradientMapModel",
             ["CMiX.Core.Animations.RedisAddressModel"] = "CMiX.Core.Modulation.RedisAddressModel",
+            ["CMiX.Core.Colors.Modifiers.ColorPaletteModifierModel"] = "CMiX.Core.Modulation.Modifiers.ColorPaletteModifierModel",
+            ["CMiX.Core.Text.Modifiers.SplitModifierModel"] = "CMiX.Core.Modulation.Modifiers.SplitModifierModel",
+            ["CMiX.Core.Transformation.BillboardModifierModel"] = "CMiX.Core.Modulation.Modifiers.BillboardModifierModel",
+            ["CMiX.Core.Transformation.TransformSRTModifierModel"] = "CMiX.Core.Modulation.Modifiers.TransformSRTModifierModel",
         };
 
         public override IControlModel Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

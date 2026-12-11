@@ -23,6 +23,7 @@ namespace CMiX.Core.Tests
         private static readonly HashSet<string> Unresolved = new(StringComparer.Ordinal)
         {
             "CMiX.Core.Assets.Materials.MaterialSettings",
+            "CMiX.Core.Colors.Modifiers.ColorPaletteModifier",
             "CMiX.Core.Modulation.CircularSpreadModifier",
             "CMiX.Core.Modulation.GridModifier",
             "CMiX.Core.Modulation.RotationModifier",
@@ -48,7 +49,9 @@ namespace CMiX.Core.Tests
             "CMiX.Core.Presentation.ViewModels.TriColor",
             "CMiX.Core.Presentation.ViewModels.TypeWriter",
             "CMiX.Core.Presentation.ViewModels.VideoPlayer",
+            "CMiX.Core.Text.Modifiers.SplitModifier",
             "CMiX.Core.Texturing.Sampling.SamplerState",
+            "CMiX.Core.Transformation.Modifiers.ISpreadableModifier",
             "CMiX.Core.ViewModels.Mesh",
         };
 

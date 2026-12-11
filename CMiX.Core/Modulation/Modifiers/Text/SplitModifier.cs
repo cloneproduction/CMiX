@@ -7,7 +7,7 @@ using CMiX.Core.Modifiers;
 using CMiX.Core.Prefabs;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core.Text.Modifiers
+namespace CMiX.Core.Modulation.Modifiers
 {
     [ModifierPanel(typeof(TextEntity))]
     public partial class SplitModifier : Item, IModifier
