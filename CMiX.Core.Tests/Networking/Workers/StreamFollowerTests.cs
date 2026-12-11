@@ -26,8 +26,7 @@ namespace CMiX.Core.Tests.Networking.Workers
             dispatcher.Set(queue.Post);
             // Every read begins with a check of the gap.
             var timings = Fast with { StalePause = TimeSpan.FromMilliseconds(-1) };
-            using var cts = new CancellationTokenSource();
-            var run = SyncRun.AsReader(store, timings, cts, dispatcher);
+            var run = SyncRun.AsReader(store, timings, dispatcher);
             var target = new RecordingSyncTarget();
             var state = new SyncState(new ControlMessenger(), new OutgoingQueue());
             var follower = new StreamFollower(run, new MessageApplier(target, "own", state), state);
@@ -38,7 +37,7 @@ namespace CMiX.Core.Tests.Networking.Workers
             await WaitUntilAsync(() => queue.Count == 1);
 
             run.End();
-            cts.Cancel();
+            run.Cts.Cancel();
             queue.Drain();
             await follower.Running.WaitAsync(TimeSpan.FromSeconds(5));
 

@@ -150,25 +150,18 @@ namespace CMiX.Core.Networking
         public event EventHandler SnapshotApplied;
 
         // Returns at once. A background task connects, joins when asked, and starts the loops.
-        public void Start(SyncOptions options)
-        {
-            lock (_runGate)
-            {
-                // Stop first, then make the new run.
-                Stop();
-                Options = options.WithFallbacks();
-                StartWith(SyncRun.AsWriter(_storeFactory(Options), Timings, new CancellationTokenSource(), _dispatcher));
-            }
-        }
+        public void Start(SyncOptions options) => StartRun(options, SyncRun.AsWriter);
 
-        public void StartAndJoin(SyncOptions options)
+        public void StartAndJoin(SyncOptions options) => StartRun(options, SyncRun.AsReader);
+
+        private void StartRun(SyncOptions options, Func<ISyncStore, SyncTimings, SyncDispatcher, SyncRun> newRun)
         {
             lock (_runGate)
             {
                 // Stop first, then make the new run.
                 Stop();
                 Options = options.WithFallbacks();
-                StartWith(SyncRun.AsReader(_storeFactory(Options), Timings, new CancellationTokenSource(), _dispatcher));
+                StartWith(newRun(_storeFactory(Options), Timings, _dispatcher));
             }
         }
 

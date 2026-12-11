@@ -15,7 +15,7 @@ namespace CMiX.Core.Tests.Networking
         private static SyncRun NewRun() => NewRun(new SyncDispatcher());
 
         private static SyncRun NewRun(SyncDispatcher dispatcher)
-            => SyncRun.AsWriter(null, SyncTimings.Default, new CancellationTokenSource(), dispatcher);
+            => SyncRun.AsWriter(null, SyncTimings.Default, dispatcher);
 
         [Fact]
         public async Task Step_RunNotEnded_ReturnsTheResult()
