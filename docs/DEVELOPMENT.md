@@ -1565,12 +1565,13 @@ A node knows its `Parent`. A node that changes tells its parent, up to `AreaTree
 `AreaLayout` is a pure function from the tree to rectangles. It knows no control. It gets the size of an edge, the pixel scale and the
 least height of a leaf. `Place` gives each node its bounds in whole pixels, so each gap has the same size on screen. `RatioAt` gives the ratio
 for a point, and each area keeps one pixel. `LeastHeightOf` gives the least height of a node: the sum of two stacked areas and their edge, or
-the larger of two areas side by side. The width is free: a drag of an edge can close an area to nothing.
+the larger of two areas side by side. The width is free, down to one pixel.
+`SplitAxis` exchanges X and Y of a stacked split, so the code of a split knows only X.
 
 #### The panel
 
-`PanelAreas` puts its children where `AreaLayout` says. Each leaf has a host that shows `LeafTemplate`. Each split has an edge, a `GridSplitterEdge`
-with the class `edge`, and the class `horizontal` or `vertical`. The style is in `Themes/Styles/Areas.axaml`.
+`PanelAreas` puts its children where `AreaLayout` says. Each leaf has a host that shows `LeafTemplate`. Each split has an edge, a `GridSplitterEdge`.
+The styles are in `Themes/Styles/Areas.axaml`.
 
 `ShowTree` makes the children equal to the nodes of the tree. The hosts come first, in reading order, so the Tab key follows the screen. The
 edges come after them, so an edge lies over a content that is wider than its area. The preview of the split mode is the last child. A host stays
@@ -1605,13 +1606,13 @@ The words of the join entries follow the direction of the split. `AreaMenuOpener
 #### The split mode
 
 A split entry does not split at once. It calls `PanelAreas.StartSplit`, and the split mode starts, as in Blender: a line follows the pointer.
-`AreaSplitMode` (an `IModeTemporary`) holds the target area, the bounds of its host and the position of the line. The pointer can move into any
+`AreaSplitMode` (an `IModeTemporary`) holds the target area and the ratio of the line. The pointer can move into any
 area: the area under the pointer becomes the target, it gets lighter, and the line goes into it. Over an edge or a gap, the mode keeps its last
 area and line. A line on an edge of the area gives no split. For a split top to bottom, the line keeps the least height of the area from the top
 edge and from the bottom edge. In an area lower than two least heights, the line is in the middle.
 
-`AreaSplitPreview` draws the highlight and the line. They take no pointer, except the highlight, which shows the resize cursor of the edge that
-the click creates (`AreaSplitMode.CursorType`). The brush of the highlight is `EntryHoverBrush`. The size of the line is `SplitterIndicatorSize`
+`AreaSplitPreview` draws the highlight and the line. The highlight takes the pointer and shows the resize cursor of the edge that the click
+creates. The line takes no pointer. The brush of the highlight is `EntryHoverBrush`. The size of the line is `SplitterIndicatorSize`
 and its brush is `OutlineWidgetHoverBrush`.
 
 `PressEndsMode.StartTakingClick` ends the mode. A left press anywhere calls `AreaTree.SplitAreaAt` on the target area with the ratio of the line.
