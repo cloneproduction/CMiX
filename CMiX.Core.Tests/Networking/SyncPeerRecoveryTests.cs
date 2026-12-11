@@ -346,6 +346,90 @@ namespace CMiX.Core.Tests.Networking
             Assert.Empty(target.Applied);
         }
 
+        // The heartbeat ticks once before the gap, so only the follower can find it.
+        [Fact]
+        public async Task Follower_PausedInsideARead_ChecksTheGapBeforeItApplies()
+        {
+            var inner = new InMemorySyncStore();
+            var store = new WrappingSyncStore(inner);
+            var target = new RecordingSyncTarget();
+            using var peer = CreatePeer(target, store, isWriter: false);
+            peer.Timings = Fast with { HeartbeatInterval = TimeSpan.FromSeconds(30), StalePause = TimeSpan.FromMilliseconds(100) };
+            peer.ListPeersEnabled = true;
+            var gate = new StoreGate();
+            store.BeforeReadBlocking = gate.Hold;
+
+            peer.StartAndJoin(Options("Engine"));
+            await WaitUntilAsync(() => gate.IsReached && PeersOf(peer).Length == 1, detail: () => $"status={peer.Status}");
+
+            await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+            var tail = await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+            var model = ModelWithOneComposition();
+            await inner.WriteSnapshotAsync(SnapshotOf(model, tail));
+            await inner.TrimAsync(tail);
+
+            // Longer than the stale pause.
+            await Task.Delay(200);
+            gate.Release();
+
+            await WaitUntilAsync(() => peer.LastAppliedId == tail, detail: () => $"status={peer.Status} last={peer.LastAppliedId}");
+            await SettleAsync();
+            Assert.Equal(1, target.SnapshotsApplied);
+            Assert.Equal(ProjectStateHash.Compute(model), ProjectStateHash.Compute(target.Model));
+            Assert.Empty(target.Applied);
+        }
+
+        // A long apply is a pause before the next read. The entries after it can hide a gap.
+        [Fact]
+        public async Task Follower_PausedBeforeARead_ChecksTheGapBeforeItReads()
+        {
+            var store = new InMemorySyncStore();
+            var target = new RecordingSyncTarget();
+            using var dispatcher = new SingleThreadDispatcher();
+            using var peer = CreatePeer(target, store, isWriter: false);
+            peer.SetDispatcher(dispatcher.Post);
+            peer.Timings = Fast with { HeartbeatInterval = TimeSpan.FromSeconds(30), StalePause = TimeSpan.FromMilliseconds(100) };
+            peer.ListPeersEnabled = true;
+            peer.StartAndJoin(Options("Engine"));
+            await WaitUntilAsync(() => peer.IsJoined && PeersOf(peer).Length == 1, detail: () => $"status={peer.Status}");
+
+            // The apply of the first message waits on the dispatcher thread.
+            using var applying = new ManualResetEventSlim();
+            using var hold = new ManualResetEventSlim();
+            peer.MessageApplied += (_, _) =>
+            {
+                applying.Set();
+                hold.Wait();
+            };
+
+            var first = new MessageOnClick(Guid.NewGuid());
+            var model = ModelWithOneComposition();
+            StreamPosition tail;
+            try
+            {
+                await store.AppendAsync(Envelope("other", first));
+                await WaitUntilAsync(() => applying.IsSet);
+
+                await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+                tail = await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+                await store.WriteSnapshotAsync(SnapshotOf(model, tail));
+                await store.TrimAsync(tail);
+
+                // Longer than the stale pause.
+                await Task.Delay(200);
+            }
+            finally
+            {
+                hold.Set();
+            }
+
+            await WaitUntilAsync(() => peer.LastAppliedId == tail, detail: () => $"status={peer.Status} last={peer.LastAppliedId}");
+            await SettleAsync();
+            Assert.Equal(1, target.SnapshotsApplied);
+            Assert.Equal(ProjectStateHash.Compute(model), ProjectStateHash.Compute(target.Model));
+            Assert.Equal(first, Assert.Single(target.Applied));
+        }
+
         // The oldest entry tells a gap from a lag. A joined peer is at or above the snapshot, so an
         // idle tick must not read it. Every read of it costs one payload on every engine.
         [Fact]

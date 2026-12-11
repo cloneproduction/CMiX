@@ -40,6 +40,32 @@ namespace CMiX.Core.Tests.Networking
         }
 
         [Fact]
+        public async Task Apply_ThatThrows_ShowsTheErrorAndAppliesTheNextMessage()
+        {
+            var store = new InMemorySyncStore();
+            var bad = new MessageOnClick(Guid.NewGuid());
+            var good = new MessageOnClick(Guid.NewGuid());
+            var target = new ThreadRecordingSyncTarget
+            {
+                ApplyError = message => message.ID == bad.ID ? new InvalidOperationException("The control failed.") : null
+            };
+            using var peer = CreatePeer(target, store, isWriter: false);
+            peer.StartAndJoin(Options("Engine"));
+            await WaitUntilAsync(() => peer.IsJoined);
+
+            var badId = await store.AppendAsync(Envelope("other", bad));
+            await WaitUntilAsync(() => peer.LastAppliedId == badId, detail: () => $"last={peer.LastAppliedId}");
+            Assert.Equal("The control failed.", peer.ErrorMessage);
+            Assert.Equal(0, peer.AppliedMessages);
+
+            var goodId = await store.AppendAsync(Envelope("other", good));
+            await WaitUntilAsync(() => peer.LastAppliedId == goodId, detail: () => $"last={peer.LastAppliedId}");
+            Assert.Equal(good, Assert.Single(target.Inner.Applied));
+            Assert.Equal(1, peer.AppliedMessages);
+            Assert.True(peer.IsJoined);
+        }
+
+        [Fact]
         public async Task ValueChange_FromAnotherPeer_ReachesControlInRealProject()
         {
             var provider = TestServiceProviderFactory.Create();

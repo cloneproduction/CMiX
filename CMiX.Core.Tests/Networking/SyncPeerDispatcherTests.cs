@@ -76,6 +76,33 @@ namespace CMiX.Core.Tests.Networking
         }
 
         [Fact]
+        public async Task Join_WithASnapshotThatThrows_ShowsTheErrorAndCanJoinLater()
+        {
+            var store = await StoreWithSnapshotAsync(new InMemorySyncStore());
+            var snapshot = await store.ReadSnapshotAsync();
+            using var peer = CreateStudio(store);
+            peer.Start(Options("Studio"));
+            await WaitForNotInSyncAsync(peer);
+
+            _target.ApplySnapshotError = new InvalidOperationException("The snapshot failed.");
+            await peer.JoinAsync();
+
+            Assert.Equal("The snapshot failed.", peer.ErrorMessage);
+            Assert.False(peer.IsJoined);
+            Assert.Equal(StreamPosition.Zero, peer.LastAppliedId);
+            Assert.Equal(SyncPhase.NotInSync, peer.Phase);
+
+            _target.ApplySnapshotError = null;
+            await peer.JoinAsync();
+
+            Assert.True(peer.IsJoined);
+            Assert.Equal(string.Empty, peer.ErrorMessage);
+            Assert.Equal(1, _target.Inner.SnapshotsApplied);
+            Assert.Equal(snapshot.StreamId, peer.LastAppliedId);
+            AssertEveryCallOnTheDispatcher();
+        }
+
+        [Fact]
         public async Task Push_AfterNotInSync_WritesTheLocalState()
         {
             var store = await StoreWithSnapshotAsync(new InMemorySyncStore());
