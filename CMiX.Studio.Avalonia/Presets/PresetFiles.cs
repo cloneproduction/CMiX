@@ -42,7 +42,7 @@ namespace CMiX.Studio.Avalonia.Presets
         public void Write(IControlModel model, string name)
         {
             Directory.CreateDirectory(FolderOf(model.GetType()));
-            File.WriteAllText(PathOf(model.GetType(), name), JsonSerializer.Serialize(model, ProjectSerializer.Options));
+            ProjectSerializer.WriteFile(PathOf(model.GetType(), name), JsonSerializer.Serialize(model, ProjectSerializer.Options));
         }
 
         public void Remove(Preset preset)

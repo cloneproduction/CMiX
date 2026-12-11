@@ -59,6 +59,21 @@ namespace CMiX.Studio.Avalonia.Tests.Presets
             Assert.Equal(1f, ((MosaicModel)preset.Model).Roundness.Value.Value);
         }
 
+        // A lock on the temporary file stands for a write that stops in the middle.
+        [Fact]
+        public void Write_ThatStops_LeavesNoHalfFile()
+        {
+            using var root = TempFolder.Create("presets");
+            var files = new PresetFiles(root.Path);
+            var path = Path.Combine(root.Path, nameof(MosaicModel), "Round.json");
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            using var inUse = File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None);
+
+            Assert.Throws<IOException>(() => files.Write(NewMosaic().ToModel(), "Round"));
+
+            Assert.False(files.Exists(typeof(MosaicModel), "Round"));
+        }
+
         [Fact]
         public void Remove_ThenRead_GivesNoPreset()
         {
