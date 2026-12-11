@@ -20,8 +20,6 @@ namespace CMiX.Core.Networking.Status
 
         private volatile bool _isStarted;
         private SyncPhase? _activity;
-        // True while the follower recovery runs. Read and written with Volatile.
-        private bool _isRecovering;
         // True while the store holds a newer protocol. The dispatcher writes it.
         private bool _isUpdateNeeded;
         // True while the store holds an older protocol. The dispatcher writes it.
@@ -83,12 +81,6 @@ namespace CMiX.Core.Networking.Status
 
         // True after the first wait for the connection.
         public bool IsAfterFirstConnect { get; set; }
-
-        public bool IsRecovering
-        {
-            get => Volatile.Read(ref _isRecovering);
-            set => Volatile.Write(ref _isRecovering, value);
-        }
 
         public bool IsUpdateNeeded => Volatile.Read(ref _isUpdateNeeded);
 

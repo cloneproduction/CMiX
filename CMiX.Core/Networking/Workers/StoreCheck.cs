@@ -107,7 +107,7 @@ namespace CMiX.Core.Networking.Workers
                 if (result.Tail > _state.TailId || behindTail) _state.TailId = result.Tail;
                 if (result.Peers != null) _state.ReplacePeers(result.Peers);
                 // The recovery sees the same gap, so the check skips while it runs.
-                gap = _state.IsJoined && !_state.IsRecovering && (behindTail || SyncRules.HasGap(result.SnapshotID, result.Oldest, _state.LastAppliedId));
+                gap = _state.IsJoined && !_run.IsRecovering && (behindTail || SyncRules.HasGap(result.SnapshotID, result.Oldest, _state.LastAppliedId));
 
                 // The store lost the snapshot, for example after a restart. The writer makes a new one.
                 if (_state.IsJoined && result.SnapshotID == StreamPosition.Zero)

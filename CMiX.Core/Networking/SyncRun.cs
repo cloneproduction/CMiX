@@ -12,6 +12,7 @@ namespace CMiX.Core.Networking
     {
         private readonly SyncDispatcher _dispatcher;
         private volatile bool _ended;
+        private volatile bool _isRecovering;
 
         private SyncRun(ISyncStore store, SyncTimings timings, CancellationTokenSource cts, SyncDispatcher dispatcher)
         {
@@ -42,6 +43,13 @@ namespace CMiX.Core.Networking
 
         // Null while the compaction is off. It can come and go during the run.
         public SnapshotCompactor Compactor { get; set; }
+
+        // True while the follower repairs a gap.
+        public bool IsRecovering
+        {
+            get => _isRecovering;
+            set => _isRecovering = value;
+        }
 
         // Stop calls it before it cancels Cts.
         public void End() => _ended = true;

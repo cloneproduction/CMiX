@@ -146,7 +146,7 @@ namespace CMiX.Core.Networking.Workers
             var run = _run;
             var store = run.Store;
             // The flag covers the whole recovery.
-            _state.IsRecovering = true;
+            run.IsRecovering = true;
             try
             {
                 await run.Step(run.DispatchAsync(() =>
@@ -183,7 +183,7 @@ namespace CMiX.Core.Networking.Workers
             }
             finally
             {
-                _state.IsRecovering = false;
+                run.IsRecovering = false;
             }
         }
 
