@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
@@ -11,28 +11,20 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public class Anaglyph : TextureFilterBase
     {
-        public Anaglyph(ModulatableValue<float> shift,
-                        ModulatableValue<float> neutral,
-                        GenericValue<Read> depthRead,
-                        ModulatableValue<float> mip,
-                        Blend blend,
-                        Transform2D transform2D,
-                        GenericValue<SampleMode> sampleMode,
-                        SamplerState samplerState,
-                        ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Anaglyph(PartFactory parts) : base(parts)
         {
-            DepthRead = depthRead;
-            Bindables = new List<ModulatableValue<float>> { shift, neutral, mip };
-            DepthRead.Labeled(nameof(DepthRead));
-            Shift.Labeled(nameof(Shift));
-            Neutral.Labeled(nameof(Neutral));
-            Mip.Labeled(nameof(Mip));
+            Shift = parts.Modulatable<float>().Labeled(nameof(Shift));
+            Neutral = parts.Modulatable<float>().Labeled(nameof(Neutral));
+            DepthRead = parts.Value<Read>().Labeled(nameof(DepthRead));
+            Mip = parts.Modulatable<float>().Labeled(nameof(Mip));
+
+            // The order of the shader pins.
+            Bindables = new() { Shift, Neutral, Mip };
         }
 
-        public ModulatableValue<float> Shift => Bindables[0];
-        public ModulatableValue<float> Neutral => Bindables[1];
+        public ModulatableValue<float> Shift { get; }
+        public ModulatableValue<float> Neutral { get; }
         public GenericValue<Read> DepthRead { get; set; }
-        public ModulatableValue<float> Mip => Bindables[2];
+        public ModulatableValue<float> Mip { get; }
     }
 }

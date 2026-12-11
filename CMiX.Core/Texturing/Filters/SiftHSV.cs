@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -13,42 +13,26 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public partial class SiftHSV : TextureFilterBase
     {
-        public SiftHSV(PrefabManager matchTextureSelector,
-                       PrefabManager otherTextureSelector,
-                       GenericValue<string> keyColor,
-                       ModulatableValue<float> hueRange,
-                       ModulatableValue<float> saturationRange,
-                       ModulatableValue<float> valueRange,
-                       GenericValue<string> matchColor,
-                       GenericValue<string> otherColor,
-                       GenericValue<TextureSpace> matchSpace,
-                       GenericValue<TextureSpace> otherSpace,
-                       ModulatableValue<float> matchAmount,
-                       ModulatableValue<float> otherAmount,
-                       Blend blend,
-                       Transform2D transform2D,
-                       GenericValue<SampleMode> sampleMode,
-                       SamplerState samplerState,
-                       ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public SiftHSV(PartFactory parts) : base(parts)
         {
-            MatchTextureSelector = matchTextureSelector;
-            OtherTextureSelector = otherTextureSelector;
-            KeyColor = keyColor;
-            MatchColor = matchColor;
-            OtherColor = otherColor;
-            MatchSpace = matchSpace;
-            OtherSpace = otherSpace;
-            Bindables = new List<ModulatableValue<float>> { hueRange, saturationRange, valueRange, matchAmount, otherAmount };
-            MatchSpace.Labeled(nameof(MatchSpace));
-            OtherSpace.Labeled(nameof(OtherSpace));
-            Colors = new() { KeyColor.Labeled(nameof(KeyColor)), MatchColor.Labeled(nameof(MatchColor)), OtherColor.Labeled(nameof(OtherColor)) };
+            MatchTextureSelector = parts.Make<PrefabManager>();
+            OtherTextureSelector = parts.Make<PrefabManager>();
+            KeyColor = parts.Value<string>().Labeled(nameof(KeyColor));
+            HueRange = parts.Modulatable<float>().Labeled(nameof(HueRange));
+            SaturationRange = parts.Modulatable<float>().Labeled(nameof(SaturationRange));
+            ValueRange = parts.Modulatable<float>().Labeled(nameof(ValueRange));
+            MatchColor = parts.Value<string>().Labeled(nameof(MatchColor));
+            OtherColor = parts.Value<string>().Labeled(nameof(OtherColor));
+            MatchSpace = parts.Value<TextureSpace>().Labeled(nameof(MatchSpace));
+            OtherSpace = parts.Value<TextureSpace>().Labeled(nameof(OtherSpace));
+            MatchAmount = parts.Modulatable<float>().Labeled(nameof(MatchAmount));
+            OtherAmount = parts.Modulatable<float>().Labeled(nameof(OtherAmount));
+
+            // The order of the shader pins.
+            Bindables = new() { HueRange, SaturationRange, ValueRange, MatchAmount, OtherAmount };
+            Colors = new() { KeyColor, MatchColor, OtherColor };
+
             RefuseLoops();
-            HueRange.Labeled(nameof(HueRange));
-            SaturationRange.Labeled(nameof(SaturationRange));
-            ValueRange.Labeled(nameof(ValueRange));
-            MatchAmount.Labeled(nameof(MatchAmount));
-            OtherAmount.Labeled(nameof(OtherAmount));
         }
 
         // The texture of the matching pixels, Input 2 of the node.
@@ -63,11 +47,11 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValue<string> OtherColor { get; set; }
         public GenericValue<TextureSpace> MatchSpace { get; set; }
         public GenericValue<TextureSpace> OtherSpace { get; set; }
-        public ModulatableValue<float> HueRange => Bindables[0];
-        public ModulatableValue<float> SaturationRange => Bindables[1];
-        public ModulatableValue<float> ValueRange => Bindables[2];
-        public ModulatableValue<float> MatchAmount => Bindables[3];
-        public ModulatableValue<float> OtherAmount => Bindables[4];
+        public ModulatableValue<float> HueRange { get; }
+        public ModulatableValue<float> SaturationRange { get; }
+        public ModulatableValue<float> ValueRange { get; }
+        public ModulatableValue<float> MatchAmount { get; }
+        public ModulatableValue<float> OtherAmount { get; }
 
         [ObservableProperty]
         private bool replaceIsExpanded;

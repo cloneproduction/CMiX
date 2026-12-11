@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -12,38 +12,26 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Blur)]
     public partial class Kuwahara : TextureFilterBase
     {
-        public Kuwahara(ModulatableValue<float> radius,
-                        ModulatableValue<int> sectors,
-                        GenericValue<KuwaharaWeight> weight,
-                        ModulatableValue<float> sharpness,
-                        ModulatableValue<int> samples,
-                        ModulatableValue<float> mip,
-                        Blend blend,
-                        Transform2D transform2D,
-                        GenericValue<SampleMode> sampleMode,
-                        SamplerState samplerState,
-                        ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Kuwahara(PartFactory parts) : base(parts)
         {
-            Sectors = sectors;
-            Weight = weight;
-            Samples = samples;
-            Bindables = new List<ModulatableValue<float>> { radius, sharpness, mip };
+            Radius = parts.Modulatable<float>().Labeled(nameof(Radius));
+            Sectors = parts.Modulatable<int>().Labeled(nameof(Sectors));
+            Weight = parts.Value<KuwaharaWeight>().Labeled(nameof(Weight));
+            Sharpness = parts.Modulatable<float>().Labeled(nameof(Sharpness));
+            Samples = parts.Modulatable<int>().Labeled(nameof(Samples));
+            Mip = parts.Modulatable<float>().Labeled(nameof(Mip));
+
+            // The order of the shader pins.
+            Bindables = new() { Radius, Sharpness, Mip };
             BindableIntegers = new() { Sectors, Samples };
-            Weight.Labeled(nameof(Weight));
-            Radius.Labeled(nameof(Radius));
-            Sectors.Labeled(nameof(Sectors));
-            Sharpness.Labeled(nameof(Sharpness));
-            Samples.Labeled(nameof(Samples));
-            Mip.Labeled(nameof(Mip));
         }
 
-        public ModulatableValue<float> Radius => Bindables[0];
+        public ModulatableValue<float> Radius { get; }
         public ModulatableValue<int> Sectors { get; set; }
         public GenericValue<KuwaharaWeight> Weight { get; set; }
-        public ModulatableValue<float> Sharpness => Bindables[1];
+        public ModulatableValue<float> Sharpness { get; }
         public ModulatableValue<int> Samples { get; set; }
-        public ModulatableValue<float> Mip => Bindables[2];
+        public ModulatableValue<float> Mip { get; }
 
         [ObservableProperty]
         private bool fineIsExpanded;

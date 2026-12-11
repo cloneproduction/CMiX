@@ -1,10 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
@@ -12,48 +10,34 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Distortion)]
     public partial class CartesianToPolar : TextureFilterBase
     {
-        public CartesianToPolar(ModulatableVector2 center,
-                                ModulatableValue<float> amount,
-                                ModulatableValue<float> radius,
-                                ModulatableValue<float> repeats,
-                                ModulatableValue<float> squeeze,
-                                ModulatableValue<float> zoom,
-                                ModulatableValue<float> lens,
-                                ModulatableValue<float> twirl,
-                                ModulatableVector2 phase,
-                                Blend blend,
-                                Transform2D transform2D,
-                                GenericValue<SampleMode> sampleMode,
-                                SamplerState samplerState,
-                                ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public CartesianToPolar(PartFactory parts) : base(parts)
         {
-            Center = center;
-            Phase = phase;
-            Bindables = new List<ModulatableValue<float>>
+            Center = parts.Make<ModulatableVector2>().Labeled(nameof(Center));
+            Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
+            Radius = parts.Modulatable<float>().Labeled(nameof(Radius));
+            Repeats = parts.Modulatable<float>().Labeled(nameof(Repeats));
+            Squeeze = parts.Modulatable<float>().Labeled(nameof(Squeeze));
+            Zoom = parts.Modulatable<float>().Labeled(nameof(Zoom));
+            Lens = parts.Modulatable<float>().Labeled(nameof(Lens));
+            Twirl = parts.Modulatable<float>().Labeled(nameof(Twirl));
+            Phase = parts.Make<ModulatableVector2>().Labeled(nameof(Phase));
+
+            // The order of the shader pins.
+            Bindables = new()
             {
-                amount, radius, repeats, squeeze, zoom, lens, twirl,
-                center.X, center.Y, phase.X, phase.Y
+                Amount, Radius, Repeats, Squeeze, Zoom, Lens, Twirl,
+                Center.X, Center.Y, Phase.X, Phase.Y
             };
-            Center.Labeled(nameof(Center));
-            Amount.Labeled(nameof(Amount));
-            Radius.Labeled(nameof(Radius));
-            Repeats.Labeled(nameof(Repeats));
-            Squeeze.Labeled(nameof(Squeeze));
-            Zoom.Labeled(nameof(Zoom));
-            Lens.Labeled(nameof(Lens));
-            Twirl.Labeled(nameof(Twirl));
-            Phase.Labeled(nameof(Phase));
         }
 
         public ModulatableVector2 Center { get; }
-        public ModulatableValue<float> Amount => Bindables[0];
-        public ModulatableValue<float> Radius => Bindables[1];
-        public ModulatableValue<float> Repeats => Bindables[2];
-        public ModulatableValue<float> Squeeze => Bindables[3];
-        public ModulatableValue<float> Zoom => Bindables[4];
-        public ModulatableValue<float> Lens => Bindables[5];
-        public ModulatableValue<float> Twirl => Bindables[6];
+        public ModulatableValue<float> Amount { get; }
+        public ModulatableValue<float> Radius { get; }
+        public ModulatableValue<float> Repeats { get; }
+        public ModulatableValue<float> Squeeze { get; }
+        public ModulatableValue<float> Zoom { get; }
+        public ModulatableValue<float> Lens { get; }
+        public ModulatableValue<float> Twirl { get; }
         public ModulatableVector2 Phase { get; }
 
         [ObservableProperty]

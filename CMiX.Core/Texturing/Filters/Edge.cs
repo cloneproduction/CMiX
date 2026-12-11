@@ -3,8 +3,8 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Colors;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -13,50 +13,35 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Stylize)]
     public partial class Edge : TextureFilterBase
     {
-        public Edge(GenericValue<EdgeMethod> method,
-                    ModulatableValue<float> radius,
-                    ModulatableValue<float> mip,
-                    ModulatableValue<float> gain,
-                    ModulatableValue<float> threshold,
-                    ModulatableValue<float> softness,
-                    ModulatableValue<float> invert,
-                    GenericValue<Ramp> ramp,
-                    ModulatableValue<float> cycles,
-                    ModulatableValue<float> phase,
-                    ModulatableValue<float> desaturate,
-                    Blend blend,
-                    Transform2D transform2D,
-                    GenericValue<SampleMode> sampleMode,
-                    SamplerState samplerState,
-                    ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Edge(PartFactory parts) : base(parts)
         {
-            Method = method;
-            Ramp = ramp.Labeled(nameof(Ramp));
-            Bindables = new List<ModulatableValue<float>> { radius, mip, gain, threshold, softness, invert, cycles, phase, desaturate };
-            Method.Labeled(nameof(Method));
-            Radius.Labeled(nameof(Radius));
-            Mip.Labeled(nameof(Mip));
-            Gain.Labeled(nameof(Gain));
-            Threshold.Labeled(nameof(Threshold));
-            Softness.Labeled(nameof(Softness));
-            Invert.Labeled(nameof(Invert));
-            Cycles.Labeled(nameof(Cycles));
-            Phase.Labeled(nameof(Phase));
-            Desaturate.Labeled(nameof(Desaturate));
+            Method = parts.Value<EdgeMethod>().Labeled(nameof(Method));
+            Radius = parts.Modulatable<float>().Labeled(nameof(Radius));
+            Mip = parts.Modulatable<float>().Labeled(nameof(Mip));
+            Gain = parts.Modulatable<float>().Labeled(nameof(Gain));
+            Threshold = parts.Modulatable<float>().Labeled(nameof(Threshold));
+            Softness = parts.Modulatable<float>().Labeled(nameof(Softness));
+            Invert = parts.Modulatable<float>().Labeled(nameof(Invert));
+            Ramp = parts.Value<Ramp>().Labeled(nameof(Ramp));
+            Cycles = parts.Modulatable<float>().Labeled(nameof(Cycles));
+            Phase = parts.Modulatable<float>().Labeled(nameof(Phase));
+            Desaturate = parts.Modulatable<float>().Labeled(nameof(Desaturate));
+
+            // The order of the shader pins.
+            Bindables = new() { Radius, Mip, Gain, Threshold, Softness, Invert, Cycles, Phase, Desaturate };
         }
 
         public GenericValue<EdgeMethod> Method { get; set; }
-        public ModulatableValue<float> Radius => Bindables[0];
-        public ModulatableValue<float> Mip => Bindables[1];
-        public ModulatableValue<float> Gain => Bindables[2];
-        public ModulatableValue<float> Threshold => Bindables[3];
-        public ModulatableValue<float> Softness => Bindables[4];
-        public ModulatableValue<float> Invert => Bindables[5];
+        public ModulatableValue<float> Radius { get; }
+        public ModulatableValue<float> Mip { get; }
+        public ModulatableValue<float> Gain { get; }
+        public ModulatableValue<float> Threshold { get; }
+        public ModulatableValue<float> Softness { get; }
+        public ModulatableValue<float> Invert { get; }
         public GenericValue<Ramp> Ramp { get; set; }
-        public ModulatableValue<float> Cycles => Bindables[6];
-        public ModulatableValue<float> Phase => Bindables[7];
-        public ModulatableValue<float> Desaturate => Bindables[8];
+        public ModulatableValue<float> Cycles { get; }
+        public ModulatableValue<float> Phase { get; }
+        public ModulatableValue<float> Desaturate { get; }
 
         [ObservableProperty]
         private bool rampIsExpanded;

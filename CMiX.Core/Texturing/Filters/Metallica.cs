@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
@@ -12,51 +11,34 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Rendering)]
     public partial class Metallica : TextureFilterBase
     {
-        public Metallica(ModulatableValue<float> amount,
-                         GenericValue<string> colorA,
-                         GenericValue<string> colorB,
-                         ModulatableVector2 angle,
-                         ModulatableVector2 bumpAmount,
-                         ModulatableVector2 bumpGamma,
-                         ModulatableVector2 brightness,
-                         ModulatableValue<float> emboss,
-                         ModulatableValue<float> shape,
-                         ModulatableValue<float> mip,
-                         Blend blend,
-                         Transform2D transform2D,
-                         GenericValue<SampleMode> sampleMode,
-                         SamplerState samplerState,
-                         ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Metallica(PartFactory parts) : base(parts)
         {
-            ColorA = colorA;
-            ColorB = colorB;
-            Angle = angle;
-            BumpAmount = bumpAmount;
-            BumpGamma = bumpGamma;
-            Brightness = brightness;
-            Bindables = new List<ModulatableValue<float>> { amount, emboss, shape, mip };
-            Colors = new() { ColorA.Labeled(nameof(ColorA)), ColorB.Labeled(nameof(ColorB)) };
-            Amount.Labeled(nameof(Amount));
-            Angle.Labeled(nameof(Angle));
-            BumpAmount.Labeled(nameof(BumpAmount));
-            BumpGamma.Labeled(nameof(BumpGamma));
-            Brightness.Labeled(nameof(Brightness));
-            Emboss.Labeled(nameof(Emboss));
-            Shape.Labeled(nameof(Shape));
-            Mip.Labeled(nameof(Mip));
+            Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
+            ColorA = parts.Value<string>().Labeled(nameof(ColorA));
+            ColorB = parts.Value<string>().Labeled(nameof(ColorB));
+            Angle = parts.Make<ModulatableVector2>().Labeled(nameof(Angle));
+            BumpAmount = parts.Make<ModulatableVector2>().Labeled(nameof(BumpAmount));
+            BumpGamma = parts.Make<ModulatableVector2>().Labeled(nameof(BumpGamma));
+            Brightness = parts.Make<ModulatableVector2>().Labeled(nameof(Brightness));
+            Emboss = parts.Modulatable<float>().Labeled(nameof(Emboss));
+            Shape = parts.Modulatable<float>().Labeled(nameof(Shape));
+            Mip = parts.Modulatable<float>().Labeled(nameof(Mip));
+
+            // The order of the shader pins.
+            Bindables = new() { Amount, Emboss, Shape, Mip };
+            Colors = new() { ColorA, ColorB };
         }
 
-        public ModulatableValue<float> Amount => Bindables[0];
+        public ModulatableValue<float> Amount { get; }
         public GenericValue<string> ColorA { get; set; }
         public GenericValue<string> ColorB { get; set; }
         public ModulatableVector2 Angle { get; }
         public ModulatableVector2 BumpAmount { get; }
         public ModulatableVector2 BumpGamma { get; }
         public ModulatableVector2 Brightness { get; }
-        public ModulatableValue<float> Emboss => Bindables[1];
-        public ModulatableValue<float> Shape => Bindables[2];
-        public ModulatableValue<float> Mip => Bindables[3];
+        public ModulatableValue<float> Emboss { get; }
+        public ModulatableValue<float> Shape { get; }
+        public ModulatableValue<float> Mip { get; }
 
         [ObservableProperty]
         private bool bumpIsExpanded;

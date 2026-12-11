@@ -1,35 +1,25 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Distortion)]
     public class Muffy : TextureFilterBase
     {
-        public Muffy(ModulatableValue<float> amount,
-                     ModulatableVector2 frequency,
-                     ModulatableVector2 phase,
-                     Blend blend,
-                     Transform2D transform2D,
-                     GenericValue<SampleMode> sampleMode,
-                     SamplerState samplerState,
-                     ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Muffy(PartFactory parts) : base(parts)
         {
-            Frequency = frequency;
-            Phase = phase;
-            Bindables = new List<ModulatableValue<float>> { amount, frequency.X, frequency.Y, phase.X, phase.Y };
-            Amount.Labeled(nameof(Amount));
-            Frequency.Labeled(nameof(Frequency));
-            Phase.Labeled(nameof(Phase));
+            Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
+            Frequency = parts.Make<ModulatableVector2>().Labeled(nameof(Frequency));
+            Phase = parts.Make<ModulatableVector2>().Labeled(nameof(Phase));
+
+            // The order of the shader pins.
+            Bindables = new() { Amount, Frequency.X, Frequency.Y, Phase.X, Phase.Y };
         }
 
-        public ModulatableValue<float> Amount => Bindables[0];
+        public ModulatableValue<float> Amount { get; }
         public ModulatableVector2 Frequency { get; }
         public ModulatableVector2 Phase { get; }
     }

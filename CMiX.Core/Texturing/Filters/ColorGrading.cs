@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
@@ -12,66 +11,48 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public partial class ColorGrading : TextureFilterBase
     {
-        public ColorGrading(ModulatableValue<float> exposure,
-                            ModulatableValue<float> inLow,
-                            ModulatableValue<float> inHigh,
-                            ModulatableValue<float> outLow,
-                            ModulatableValue<float> outHigh,
-                            GenericValue<string> lift,
-                            GenericValue<string> gamma,
-                            GenericValue<string> gain,
-                            ModulatableValue<float> contrast,
-                            ModulatableValue<float> pivot,
-                            ModulatableValue<float> saturation,
-                            GenericValue<string> vibrance,
-                            ModulatableValue<float> hue,
-                            ModulatableValue<float> invert,
-                            ModulatableValue<float> clip,
-                            Blend blend,
-                            Transform2D transform2D,
-                            GenericValue<SampleMode> sampleMode,
-                            SamplerState samplerState,
-                            ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public ColorGrading(PartFactory parts) : base(parts)
         {
-            Lift = lift;
-            Gamma = gamma;
-            Gain = gain;
-            Vibrance = vibrance;
-            Bindables = new List<ModulatableValue<float>>
+            Exposure = parts.Modulatable<float>().Labeled(nameof(Exposure));
+            InLow = parts.Modulatable<float>().Labeled(nameof(InLow));
+            InHigh = parts.Modulatable<float>().Labeled(nameof(InHigh));
+            OutLow = parts.Modulatable<float>().Labeled(nameof(OutLow));
+            OutHigh = parts.Modulatable<float>().Labeled(nameof(OutHigh));
+            Lift = parts.Value<string>().Labeled(nameof(Lift));
+            Gamma = parts.Value<string>().Labeled(nameof(Gamma));
+            Gain = parts.Value<string>().Labeled(nameof(Gain));
+            Contrast = parts.Modulatable<float>().Labeled(nameof(Contrast));
+            Pivot = parts.Modulatable<float>().Labeled(nameof(Pivot));
+            Saturation = parts.Modulatable<float>().Labeled(nameof(Saturation));
+            Vibrance = parts.Value<string>().Labeled(nameof(Vibrance));
+            Hue = parts.Modulatable<float>().Labeled(nameof(Hue));
+            Invert = parts.Modulatable<float>().Labeled(nameof(Invert));
+            Clip = parts.Modulatable<float>().Labeled(nameof(Clip));
+
+            // The order of the shader pins.
+            Bindables = new()
             {
-                exposure, inLow, inHigh, outLow, outHigh,
-                contrast, pivot, saturation, hue, invert, clip
+                Exposure, InLow, InHigh, OutLow, OutHigh,
+                Contrast, Pivot, Saturation, Hue, Invert, Clip
             };
-            Colors = new() { Lift.Labeled(nameof(Lift)), Gamma.Labeled(nameof(Gamma)), Gain.Labeled(nameof(Gain)), Vibrance.Labeled(nameof(Vibrance)) };
-            Exposure.Labeled(nameof(Exposure));
-            InLow.Labeled(nameof(InLow));
-            InHigh.Labeled(nameof(InHigh));
-            OutLow.Labeled(nameof(OutLow));
-            OutHigh.Labeled(nameof(OutHigh));
-            Contrast.Labeled(nameof(Contrast));
-            Pivot.Labeled(nameof(Pivot));
-            Saturation.Labeled(nameof(Saturation));
-            Hue.Labeled(nameof(Hue));
-            Invert.Labeled(nameof(Invert));
-            Clip.Labeled(nameof(Clip));
+            Colors = new() { Lift, Gamma, Gain, Vibrance };
         }
 
-        public ModulatableValue<float> Exposure => Bindables[0];
-        public ModulatableValue<float> InLow => Bindables[1];
-        public ModulatableValue<float> InHigh => Bindables[2];
-        public ModulatableValue<float> OutLow => Bindables[3];
-        public ModulatableValue<float> OutHigh => Bindables[4];
+        public ModulatableValue<float> Exposure { get; }
+        public ModulatableValue<float> InLow { get; }
+        public ModulatableValue<float> InHigh { get; }
+        public ModulatableValue<float> OutLow { get; }
+        public ModulatableValue<float> OutHigh { get; }
         public GenericValue<string> Lift { get; set; }
         public GenericValue<string> Gamma { get; set; }
         public GenericValue<string> Gain { get; set; }
-        public ModulatableValue<float> Contrast => Bindables[5];
-        public ModulatableValue<float> Pivot => Bindables[6];
-        public ModulatableValue<float> Saturation => Bindables[7];
+        public ModulatableValue<float> Contrast { get; }
+        public ModulatableValue<float> Pivot { get; }
+        public ModulatableValue<float> Saturation { get; }
         public GenericValue<string> Vibrance { get; set; }
-        public ModulatableValue<float> Hue => Bindables[8];
-        public ModulatableValue<float> Invert => Bindables[9];
-        public ModulatableValue<float> Clip => Bindables[10];
+        public ModulatableValue<float> Hue { get; }
+        public ModulatableValue<float> Invert { get; }
+        public ModulatableValue<float> Clip { get; }
 
         [ObservableProperty]
         private bool levelsIsExpanded;

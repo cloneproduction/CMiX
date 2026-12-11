@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
@@ -11,26 +11,18 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public class ConvertColorSpace : TextureFilterBase
     {
-        public ConvertColorSpace(GenericValue<ConvertColorSpaceMode> mode,
-                                 GenericValue<TransferCurve> curve,
-                                 ModulatableValue<float> gamma,
-                                 Blend blend,
-                                 Transform2D transform2D,
-                                 GenericValue<SampleMode> sampleMode,
-                                 SamplerState samplerState,
-                                 ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public ConvertColorSpace(PartFactory parts) : base(parts)
         {
-            Mode = mode;
-            Curve = curve;
-            Bindables = new List<ModulatableValue<float>> { gamma };
-            Mode.Labeled(nameof(Mode));
-            Curve.Labeled(nameof(Curve));
-            Gamma.Labeled(nameof(Gamma));
+            Mode = parts.Value<ConvertColorSpaceMode>().Labeled(nameof(Mode));
+            Curve = parts.Value<TransferCurve>().Labeled(nameof(Curve));
+            Gamma = parts.Modulatable<float>().Labeled(nameof(Gamma));
+
+            // The order of the shader pins.
+            Bindables = new() { Gamma };
         }
 
         public GenericValue<ConvertColorSpaceMode> Mode { get; set; }
         public GenericValue<TransferCurve> Curve { get; set; }
-        public ModulatableValue<float> Gamma => Bindables[0];
+        public ModulatableValue<float> Gamma { get; }
     }
 }

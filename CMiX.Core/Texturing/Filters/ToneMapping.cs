@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -12,41 +12,29 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public partial class ToneMapping : TextureFilterBase
     {
-        public ToneMapping(GenericValue<ToneMappingCurve> curve,
-                           ModulatableValue<float> exposure,
-                           ModulatableValue<float> keyValue,
-                           ModulatableValue<float> averageLuminance,
-                           ModulatableValue<float> whiteLevel,
-                           ModulatableValue<float> saturation,
-                           ModulatableValue<float> maxValue,
-                           ModulatableValue<float> amount,
-                           Blend blend,
-                           Transform2D transform2D,
-                           GenericValue<SampleMode> sampleMode,
-                           SamplerState samplerState,
-                           ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public ToneMapping(PartFactory parts) : base(parts)
         {
-            Curve = curve;
-            Bindables = new List<ModulatableValue<float>> { exposure, keyValue, averageLuminance, whiteLevel, saturation, maxValue, amount };
-            Curve.Labeled(nameof(Curve));
-            Exposure.Labeled(nameof(Exposure));
-            KeyValue.Labeled(nameof(KeyValue));
-            AverageLuminance.Labeled(nameof(AverageLuminance));
-            WhiteLevel.Labeled(nameof(WhiteLevel));
-            Saturation.Labeled(nameof(Saturation));
-            MaxValue.Labeled(nameof(MaxValue));
-            Amount.Labeled(nameof(Amount));
+            Curve = parts.Value<ToneMappingCurve>().Labeled(nameof(Curve));
+            Exposure = parts.Modulatable<float>().Labeled(nameof(Exposure));
+            KeyValue = parts.Modulatable<float>().Labeled(nameof(KeyValue));
+            AverageLuminance = parts.Modulatable<float>().Labeled(nameof(AverageLuminance));
+            WhiteLevel = parts.Modulatable<float>().Labeled(nameof(WhiteLevel));
+            Saturation = parts.Modulatable<float>().Labeled(nameof(Saturation));
+            MaxValue = parts.Modulatable<float>().Labeled(nameof(MaxValue));
+            Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
+
+            // The order of the shader pins.
+            Bindables = new() { Exposure, KeyValue, AverageLuminance, WhiteLevel, Saturation, MaxValue, Amount };
         }
 
         public GenericValue<ToneMappingCurve> Curve { get; set; }
-        public ModulatableValue<float> Exposure => Bindables[0];
-        public ModulatableValue<float> KeyValue => Bindables[1];
-        public ModulatableValue<float> AverageLuminance => Bindables[2];
-        public ModulatableValue<float> WhiteLevel => Bindables[3];
-        public ModulatableValue<float> Saturation => Bindables[4];
-        public ModulatableValue<float> MaxValue => Bindables[5];
-        public ModulatableValue<float> Amount => Bindables[6];
+        public ModulatableValue<float> Exposure { get; }
+        public ModulatableValue<float> KeyValue { get; }
+        public ModulatableValue<float> AverageLuminance { get; }
+        public ModulatableValue<float> WhiteLevel { get; }
+        public ModulatableValue<float> Saturation { get; }
+        public ModulatableValue<float> MaxValue { get; }
+        public ModulatableValue<float> Amount { get; }
 
         [ObservableProperty]
         private bool luminanceIsExpanded;

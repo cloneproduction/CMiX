@@ -1,46 +1,34 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Persistence;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Color)]
     public class Dither : TextureFilterBase, IHasParts
     {
-        public Dither(ModulatableValue<float> levels,
-                      ModulatableValue<float> bias,
-                      ModulatableValue<float> dither,
-                      ModulatableValue<float> ditherNoise,
-                      ModulatableVector2 offset,
-                      ModulatableValue<float> softness,
-                      Blend blend,
-                      Transform2D transform2D,
-                      GenericValue<SampleMode> sampleMode,
-                      SamplerState samplerState,
-                      ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Dither(PartFactory parts) : base(parts)
         {
-            Offset = offset;
-            Bindables = new List<ModulatableValue<float>> { levels, bias, dither, ditherNoise, softness, offset.X, offset.Y };
-            Levels.Labeled(nameof(Levels));
-            Bias.Labeled(nameof(Bias));
-            DitherAmount.Labeled(nameof(DitherAmount));
-            DitherNoise.Labeled(nameof(DitherNoise));
-            Softness.Labeled(nameof(Softness));
-            Offset.Labeled(nameof(Offset));
+            Levels = parts.Modulatable<float>().Labeled(nameof(Levels));
+            Bias = parts.Modulatable<float>().Labeled(nameof(Bias));
+            DitherAmount = parts.Modulatable<float>().Labeled(nameof(DitherAmount));
+            DitherNoise = parts.Modulatable<float>().Labeled(nameof(DitherNoise));
+            Offset = parts.Make<ModulatableVector2>().Labeled(nameof(Offset));
+            Softness = parts.Modulatable<float>().Labeled(nameof(Softness));
+
+            // The order of the shader pins.
+            Bindables = new() { Levels, Bias, DitherAmount, DitherNoise, Softness, Offset.X, Offset.Y };
         }
 
-        public ModulatableValue<float> Levels => Bindables[0];
-        public ModulatableValue<float> Bias => Bindables[1];
+        public ModulatableValue<float> Levels { get; }
+        public ModulatableValue<float> Bias { get; }
         // The pin Dither has the name of the type, so the property carries one more word.
-        public ModulatableValue<float> DitherAmount => Bindables[2];
-        public ModulatableValue<float> DitherNoise => Bindables[3];
-        public ModulatableValue<float> Softness => Bindables[4];
+        public ModulatableValue<float> DitherAmount { get; }
+        public ModulatableValue<float> DitherNoise { get; }
+        public ModulatableValue<float> Softness { get; }
         public ModulatableVector2 Offset { get; }
 
         IEnumerable<ControlPart> IHasParts.Parts => new[] { new ControlPart(nameof(DitherModel.Dither), DitherAmount) };

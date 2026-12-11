@@ -1,36 +1,30 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Color)]
     public class ColorEncoderLUTZ : TextureFilterBase
     {
-        public ColorEncoderLUTZ(PrefabManager lutSelector,
-                                ModulatableValue<float> size,
-                                Blend blend,
-                                Transform2D transform2D,
-                                GenericValue<SampleMode> sampleMode,
-                                SamplerState samplerState,
-                                ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public ColorEncoderLUTZ(PartFactory parts) : base(parts)
         {
-            LutSelector = lutSelector;
-            Bindables = new List<ModulatableValue<float>> { size };
+            LutSelector = parts.Make<PrefabManager>();
+            Size = parts.Modulatable<float>().Labeled(nameof(Size));
+
+            // The order of the shader pins.
+            Bindables = new() { Size };
+
             RefuseLoops();
-            Size.Labeled(nameof(Size));
         }
 
         // The lookup table, Input 2 of the node.
         public PrefabManager LutSelector { get; set; }
         public override IEnumerable<PrefabManager> TextureSelectors => new[] { LutSelector };
 
-        public ModulatableValue<float> Size => Bindables[0];
+        public ModulatableValue<float> Size { get; }
     }
 }

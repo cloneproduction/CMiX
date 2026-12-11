@@ -1,37 +1,27 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Rendering)]
     public class Frost : TextureFilterBase
     {
-        public Frost(PrefabManager noiseMapSelector,
-                     ModulatableVector2 radius,
-                     ModulatableValue<int> seed,
-                     ModulatableValue<float> frequency,
-                     Blend blend,
-                     Transform2D transform2D,
-                     GenericValue<SampleMode> sampleMode,
-                     SamplerState samplerState,
-                     ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Frost(PartFactory parts) : base(parts)
         {
-            NoiseMapSelector = noiseMapSelector;
-            Radius = radius;
-            Seed = seed;
-            Bindables = new List<ModulatableValue<float>> { frequency };
+            NoiseMapSelector = parts.Make<PrefabManager>();
+            Radius = parts.Make<ModulatableVector2>().Labeled(nameof(Radius));
+            Seed = parts.Modulatable<int>().Labeled(nameof(Seed));
+            Frequency = parts.Modulatable<float>().Labeled(nameof(Frequency));
+
+            // The order of the shader pins.
+            Bindables = new() { Frequency };
             BindableIntegers = new() { Seed };
+
             RefuseLoops();
-            Radius.Labeled(nameof(Radius));
-            Seed.Labeled(nameof(Seed));
-            Frequency.Labeled(nameof(Frequency));
         }
 
         // The noise map, Input 2 of the node. A hash of the composition texel gives the random number when it is empty.
@@ -40,6 +30,6 @@ namespace CMiX.Core.Texturing.Filters
 
         public ModulatableVector2 Radius { get; }
         public ModulatableValue<int> Seed { get; set; }
-        public ModulatableValue<float> Frequency => Bindables[0];
+        public ModulatableValue<float> Frequency { get; }
     }
 }

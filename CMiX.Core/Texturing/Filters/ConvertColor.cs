@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
-using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
+using CMiX.Core.Factories;
 using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
@@ -11,19 +10,10 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public class ConvertColor : TextureFilterBase
     {
-        public ConvertColor(GenericValue<ColorSpace> from,
-                            GenericValue<ColorSpace> to,
-                            Blend blend,
-                            Transform2D transform2D,
-                            GenericValue<SampleMode> sampleMode,
-                            SamplerState samplerState,
-                            ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public ConvertColor(PartFactory parts) : base(parts)
         {
-            From = from;
-            To = to;
-            From.Labeled(nameof(From));
-            To.Labeled(nameof(To));
+            From = parts.Value<ColorSpace>().Labeled(nameof(From));
+            To = parts.Value<ColorSpace>().Labeled(nameof(To));
         }
 
         public GenericValue<ColorSpace> From { get; set; }

@@ -1,10 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
@@ -12,35 +10,24 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Stylize)]
     public partial class Droste : TextureFilterBase
     {
-        public Droste(ModulatableVector2 center,
-                      ModulatableValue<float> amount,
-                      ModulatableValue<float> scale,
-                      ModulatableValue<float> strands,
-                      ModulatableValue<float> periodicity,
-                      ModulatableVector2 phase,
-                      Blend blend,
-                      Transform2D transform2D,
-                      GenericValue<SampleMode> sampleMode,
-                      SamplerState samplerState,
-                      ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Droste(PartFactory parts) : base(parts)
         {
-            Center = center;
-            Phase = phase;
-            Bindables = new List<ModulatableValue<float>> { amount, scale, strands, periodicity, center.X, center.Y, phase.X, phase.Y };
-            Center.Labeled(nameof(Center));
-            Amount.Labeled(nameof(Amount));
-            Scale.Labeled(nameof(Scale));
-            Strands.Labeled(nameof(Strands));
-            Periodicity.Labeled(nameof(Periodicity));
-            Phase.Labeled(nameof(Phase));
+            Center = parts.Make<ModulatableVector2>().Labeled(nameof(Center));
+            Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
+            Scale = parts.Modulatable<float>().Labeled(nameof(Scale));
+            Strands = parts.Modulatable<float>().Labeled(nameof(Strands));
+            Periodicity = parts.Modulatable<float>().Labeled(nameof(Periodicity));
+            Phase = parts.Make<ModulatableVector2>().Labeled(nameof(Phase));
+
+            // The order of the shader pins.
+            Bindables = new() { Amount, Scale, Strands, Periodicity, Center.X, Center.Y, Phase.X, Phase.Y };
         }
 
         public ModulatableVector2 Center { get; }
-        public ModulatableValue<float> Amount => Bindables[0];
-        public ModulatableValue<float> Scale => Bindables[1];
-        public ModulatableValue<float> Strands => Bindables[2];
-        public ModulatableValue<float> Periodicity => Bindables[3];
+        public ModulatableValue<float> Amount { get; }
+        public ModulatableValue<float> Scale { get; }
+        public ModulatableValue<float> Strands { get; }
+        public ModulatableValue<float> Periodicity { get; }
         public ModulatableVector2 Phase { get; }
 
         [ObservableProperty]

@@ -3,8 +3,8 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Colors;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -13,41 +13,29 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public partial class GradientMap : TextureFilterBase
     {
-        public GradientMap(GenericValue<Read> read,
-                        ModulatableValue<float> low,
-                        ModulatableValue<float> high,
-                        ModulatableValue<float> blur,
-                        GenericValue<Ramp> ramp,
-                        ModulatableValue<float> cycles,
-                        ModulatableValue<float> phase,
-                        ModulatableValue<float> soften,
-                        Blend blend,
-                        Transform2D transform2D,
-                        GenericValue<SampleMode> sampleMode,
-                        SamplerState samplerState,
-                        ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public GradientMap(PartFactory parts) : base(parts)
         {
-            Read = read;
-            Ramp = ramp.Labeled(nameof(Ramp));
-            Bindables = new List<ModulatableValue<float>> { low, high, blur, cycles, phase, soften };
-            Read.Labeled(nameof(Read));
-            Low.Labeled(nameof(Low));
-            High.Labeled(nameof(High));
-            Blur.Labeled(nameof(Blur));
-            Cycles.Labeled(nameof(Cycles));
-            Phase.Labeled(nameof(Phase));
-            Soften.Labeled(nameof(Soften));
+            Read = parts.Value<Read>().Labeled(nameof(Read));
+            Low = parts.Modulatable<float>().Labeled(nameof(Low));
+            High = parts.Modulatable<float>().Labeled(nameof(High));
+            Blur = parts.Modulatable<float>().Labeled(nameof(Blur));
+            Ramp = parts.Value<Ramp>().Labeled(nameof(Ramp));
+            Cycles = parts.Modulatable<float>().Labeled(nameof(Cycles));
+            Phase = parts.Modulatable<float>().Labeled(nameof(Phase));
+            Soften = parts.Modulatable<float>().Labeled(nameof(Soften));
+
+            // The order of the shader pins.
+            Bindables = new() { Low, High, Blur, Cycles, Phase, Soften };
         }
 
         public GenericValue<Read> Read { get; set; }
-        public ModulatableValue<float> Low => Bindables[0];
-        public ModulatableValue<float> High => Bindables[1];
-        public ModulatableValue<float> Blur => Bindables[2];
+        public ModulatableValue<float> Low { get; }
+        public ModulatableValue<float> High { get; }
+        public ModulatableValue<float> Blur { get; }
         public GenericValue<Ramp> Ramp { get; set; }
-        public ModulatableValue<float> Cycles => Bindables[3];
-        public ModulatableValue<float> Phase => Bindables[4];
-        public ModulatableValue<float> Soften => Bindables[5];
+        public ModulatableValue<float> Cycles { get; }
+        public ModulatableValue<float> Phase { get; }
+        public ModulatableValue<float> Soften { get; }
 
         [ObservableProperty]
         private bool rampIsExpanded;

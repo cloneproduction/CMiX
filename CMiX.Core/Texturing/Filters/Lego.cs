@@ -1,41 +1,30 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Stylize)]
     public class Lego : TextureFilterBase
     {
-        public Lego(ModulatableValue<float> size,
-                    ModulatableValue<float> levels,
-                    ModulatableVector2 light,
-                    ModulatableValue<float> maskBorder,
-                    ModulatableValue<float> hueJitter,
-                    Blend blend,
-                    Transform2D transform2D,
-                    GenericValue<SampleMode> sampleMode,
-                    SamplerState samplerState,
-                    ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Lego(PartFactory parts) : base(parts)
         {
-            Light = light;
-            Bindables = new List<ModulatableValue<float>> { size, levels, maskBorder, hueJitter, light.X, light.Y };
-            Size.Labeled(nameof(Size));
-            Levels.Labeled(nameof(Levels));
-            Light.Labeled(nameof(Light));
-            MaskBorder.Labeled(nameof(MaskBorder));
-            HueJitter.Labeled(nameof(HueJitter));
+            Size = parts.Modulatable<float>().Labeled(nameof(Size));
+            Levels = parts.Modulatable<float>().Labeled(nameof(Levels));
+            Light = parts.Make<ModulatableVector2>().Labeled(nameof(Light));
+            MaskBorder = parts.Modulatable<float>().Labeled(nameof(MaskBorder));
+            HueJitter = parts.Modulatable<float>().Labeled(nameof(HueJitter));
+
+            // The order of the shader pins.
+            Bindables = new() { Size, Levels, MaskBorder, HueJitter, Light.X, Light.Y };
         }
 
-        public ModulatableValue<float> Size => Bindables[0];
-        public ModulatableValue<float> Levels => Bindables[1];
+        public ModulatableValue<float> Size { get; }
+        public ModulatableValue<float> Levels { get; }
         public ModulatableVector2 Light { get; }
-        public ModulatableValue<float> MaskBorder => Bindables[2];
-        public ModulatableValue<float> HueJitter => Bindables[3];
+        public ModulatableValue<float> MaskBorder { get; }
+        public ModulatableValue<float> HueJitter { get; }
     }
 }

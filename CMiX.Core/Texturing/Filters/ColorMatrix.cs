@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -12,42 +12,26 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public partial class ColorMatrix : TextureFilterBase
     {
-        public ColorMatrix(GenericValue<ColorSpace> space,
-                           ModulatableVector4 row0,
-                           ModulatableVector4 row1,
-                           ModulatableVector4 row2,
-                           ModulatableVector4 row3,
-                           ModulatableVector4 offset,
-                           ModulatableValue<float> clip,
-                           Blend blend,
-                           Transform2D transform2D,
-                           GenericValue<SampleMode> sampleMode,
-                           SamplerState samplerState,
-                           ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public ColorMatrix(PartFactory parts) : base(parts)
         {
-            Space = space;
-            Row0 = row0;
-            Row1 = row1;
-            Row2 = row2;
-            Row3 = row3;
-            Offset = offset;
-            Bindables = new List<ModulatableValue<float>>
+            Space = parts.Value<ColorSpace>().Labeled(nameof(Space));
+            Row0 = parts.Make<ModulatableVector4>().Labeled(nameof(Row0));
+            Row1 = parts.Make<ModulatableVector4>().Labeled(nameof(Row1));
+            Row2 = parts.Make<ModulatableVector4>().Labeled(nameof(Row2));
+            Row3 = parts.Make<ModulatableVector4>().Labeled(nameof(Row3));
+            Offset = parts.Make<ModulatableVector4>().Labeled(nameof(Offset));
+            Clip = parts.Modulatable<float>().Labeled(nameof(Clip));
+
+            // The order of the shader pins.
+            Bindables = new()
             {
-                clip,
-                row0.X, row0.Y, row0.Z, row0.W,
-                row1.X, row1.Y, row1.Z, row1.W,
-                row2.X, row2.Y, row2.Z, row2.W,
-                row3.X, row3.Y, row3.Z, row3.W,
-                offset.X, offset.Y, offset.Z, offset.W
+                Clip,
+                Row0.X, Row0.Y, Row0.Z, Row0.W,
+                Row1.X, Row1.Y, Row1.Z, Row1.W,
+                Row2.X, Row2.Y, Row2.Z, Row2.W,
+                Row3.X, Row3.Y, Row3.Z, Row3.W,
+                Offset.X, Offset.Y, Offset.Z, Offset.W
             };
-            Space.Labeled(nameof(Space));
-            Row0.Labeled(nameof(Row0));
-            Row1.Labeled(nameof(Row1));
-            Row2.Labeled(nameof(Row2));
-            Row3.Labeled(nameof(Row3));
-            Offset.Labeled(nameof(Offset));
-            Clip.Labeled(nameof(Clip));
         }
 
         public GenericValue<ColorSpace> Space { get; set; }
@@ -56,7 +40,7 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableVector4 Row2 { get; }
         public ModulatableVector4 Row3 { get; }
         public ModulatableVector4 Offset { get; }
-        public ModulatableValue<float> Clip => Bindables[0];
+        public ModulatableValue<float> Clip { get; }
 
         [ObservableProperty]
         private bool matrixIsExpanded;

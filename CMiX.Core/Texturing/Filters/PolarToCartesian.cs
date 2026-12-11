@@ -1,41 +1,31 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Distortion)]
     public class PolarToCartesian : TextureFilterBase
     {
-        public PolarToCartesian(ModulatableVector2 center,
-                                ModulatableValue<float> amount,
-                                ModulatableValue<float> radius,
-                                ModulatableValue<float> angle,
-                                Blend blend,
-                                Transform2D transform2D,
-                                GenericValue<SampleMode> sampleMode,
-                                SamplerState samplerState,
-                                ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public PolarToCartesian(PartFactory parts) : base(parts)
         {
-            Center = center;
-            Bindables = new List<ModulatableValue<float>>
+            Center = parts.Make<ModulatableVector2>().Labeled(nameof(Center));
+            Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
+            Radius = parts.Modulatable<float>().Labeled(nameof(Radius));
+            Angle = parts.Modulatable<float>().Labeled(nameof(Angle));
+
+            // The order of the shader pins.
+            Bindables = new()
             {
-                amount, radius, angle, center.X, center.Y
+                Amount, Radius, Angle, Center.X, Center.Y
             };
-            Center.Labeled(nameof(Center));
-            Amount.Labeled(nameof(Amount));
-            Radius.Labeled(nameof(Radius));
-            Angle.Labeled(nameof(Angle));
         }
 
         public ModulatableVector2 Center { get; }
-        public ModulatableValue<float> Amount => Bindables[0];
-        public ModulatableValue<float> Radius => Bindables[1];
-        public ModulatableValue<float> Angle => Bindables[2];
+        public ModulatableValue<float> Amount { get; }
+        public ModulatableValue<float> Radius { get; }
+        public ModulatableValue<float> Angle { get; }
     }
 }

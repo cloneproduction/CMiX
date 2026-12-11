@@ -3,8 +3,8 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Colors;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -13,44 +13,31 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public partial class Threshold : TextureFilterBase
     {
-        public Threshold(GenericValue<Read> read,
-                        ModulatableValue<float> low,
-                        ModulatableValue<float> high,
-                        ModulatableValue<float> softness,
-                        ModulatableValue<float> blur,
-                        ModulatableValue<float> invert,
-                        GenericValue<Ramp> ramp,
-                        ModulatableValue<float> cycles,
-                        ModulatableValue<float> phase,
-                        Blend blend,
-                        Transform2D transform2D,
-                        GenericValue<SampleMode> sampleMode,
-                        SamplerState samplerState,
-                        ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Threshold(PartFactory parts) : base(parts)
         {
-            Read = read;
-            Ramp = ramp.Labeled(nameof(Ramp));
-            Bindables = new List<ModulatableValue<float>> { low, high, softness, blur, invert, cycles, phase };
-            Read.Labeled(nameof(Read));
-            Low.Labeled(nameof(Low));
-            High.Labeled(nameof(High));
-            Softness.Labeled(nameof(Softness));
-            Blur.Labeled(nameof(Blur));
-            Invert.Labeled(nameof(Invert));
-            Cycles.Labeled(nameof(Cycles));
-            Phase.Labeled(nameof(Phase));
+            Read = parts.Value<Read>().Labeled(nameof(Read));
+            Low = parts.Modulatable<float>().Labeled(nameof(Low));
+            High = parts.Modulatable<float>().Labeled(nameof(High));
+            Softness = parts.Modulatable<float>().Labeled(nameof(Softness));
+            Blur = parts.Modulatable<float>().Labeled(nameof(Blur));
+            Invert = parts.Modulatable<float>().Labeled(nameof(Invert));
+            Ramp = parts.Value<Ramp>().Labeled(nameof(Ramp));
+            Cycles = parts.Modulatable<float>().Labeled(nameof(Cycles));
+            Phase = parts.Modulatable<float>().Labeled(nameof(Phase));
+
+            // The order of the shader pins.
+            Bindables = new() { Low, High, Softness, Blur, Invert, Cycles, Phase };
         }
 
         public GenericValue<Read> Read { get; set; }
-        public ModulatableValue<float> Low => Bindables[0];
-        public ModulatableValue<float> High => Bindables[1];
-        public ModulatableValue<float> Softness => Bindables[2];
-        public ModulatableValue<float> Blur => Bindables[3];
-        public ModulatableValue<float> Invert => Bindables[4];
+        public ModulatableValue<float> Low { get; }
+        public ModulatableValue<float> High { get; }
+        public ModulatableValue<float> Softness { get; }
+        public ModulatableValue<float> Blur { get; }
+        public ModulatableValue<float> Invert { get; }
         public GenericValue<Ramp> Ramp { get; set; }
-        public ModulatableValue<float> Cycles => Bindables[5];
-        public ModulatableValue<float> Phase => Bindables[6];
+        public ModulatableValue<float> Cycles { get; }
+        public ModulatableValue<float> Phase { get; }
 
         [ObservableProperty]
         private bool rampIsExpanded;

@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
@@ -12,49 +11,35 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Blur)]
     public partial class BlurNoise : TextureFilterBase
     {
-        public BlurNoise(ModulatableValue<float> amount,
-                         ModulatableValue<float> length,
-                         ModulatableValue<int> samples,
-                         ModulatableValue<float> size,
-                         ModulatableValue<float> time,
-                         GenericValue<string> tintA,
-                         GenericValue<string> tintB,
-                         ModulatableValue<float> emboss,
-                         ModulatableValue<float> vignette,
-                         ModulatableValue<float> gain,
-                         Blend blend,
-                         Transform2D transform2D,
-                         GenericValue<SampleMode> sampleMode,
-                         SamplerState samplerState,
-                         ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public BlurNoise(PartFactory parts) : base(parts)
         {
-            Samples = samples;
-            TintA = tintA;
-            TintB = tintB;
-            Bindables = new List<ModulatableValue<float>> { amount, length, size, time, emboss, vignette, gain };
+            Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
+            Length = parts.Modulatable<float>().Labeled(nameof(Length));
+            Samples = parts.Modulatable<int>().Labeled(nameof(Samples));
+            Size = parts.Modulatable<float>().Labeled(nameof(Size));
+            Time = parts.Modulatable<float>().Labeled(nameof(Time));
+            TintA = parts.Value<string>().Labeled(nameof(TintA));
+            TintB = parts.Value<string>().Labeled(nameof(TintB));
+            Emboss = parts.Modulatable<float>().Labeled(nameof(Emboss));
+            Vignette = parts.Modulatable<float>().Labeled(nameof(Vignette));
+            Gain = parts.Modulatable<float>().Labeled(nameof(Gain));
+
+            // The order of the shader pins.
+            Bindables = new() { Amount, Length, Size, Time, Emboss, Vignette, Gain };
             BindableIntegers = new() { Samples };
-            Colors = new() { TintA.Labeled(nameof(TintA)), TintB.Labeled(nameof(TintB)) };
-            Amount.Labeled(nameof(Amount));
-            Length.Labeled(nameof(Length));
-            Samples.Labeled(nameof(Samples));
-            Size.Labeled(nameof(Size));
-            Time.Labeled(nameof(Time));
-            Emboss.Labeled(nameof(Emboss));
-            Vignette.Labeled(nameof(Vignette));
-            Gain.Labeled(nameof(Gain));
+            Colors = new() { TintA, TintB };
         }
 
-        public ModulatableValue<float> Amount => Bindables[0];
-        public ModulatableValue<float> Length => Bindables[1];
+        public ModulatableValue<float> Amount { get; }
+        public ModulatableValue<float> Length { get; }
         public ModulatableValue<int> Samples { get; set; }
-        public ModulatableValue<float> Size => Bindables[2];
-        public ModulatableValue<float> Time => Bindables[3];
+        public ModulatableValue<float> Size { get; }
+        public ModulatableValue<float> Time { get; }
         public GenericValue<string> TintA { get; set; }
         public GenericValue<string> TintB { get; set; }
-        public ModulatableValue<float> Emboss => Bindables[4];
-        public ModulatableValue<float> Vignette => Bindables[5];
-        public ModulatableValue<float> Gain => Bindables[6];
+        public ModulatableValue<float> Emboss { get; }
+        public ModulatableValue<float> Vignette { get; }
+        public ModulatableValue<float> Gain { get; }
 
         [ObservableProperty]
         private bool fineIsExpanded;

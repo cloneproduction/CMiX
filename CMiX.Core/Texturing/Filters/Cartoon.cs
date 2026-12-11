@@ -1,10 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
@@ -12,36 +10,26 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Stylize)]
     public partial class Cartoon : TextureFilterBase
     {
-        public Cartoon(ModulatableValue<float> amount,
-                       ModulatableValue<float> radius,
-                       ModulatableValue<int> samples,
-                       ModulatableValue<float> edgeBoost,
-                       ModulatableValue<float> colorBoost,
-                       ModulatableValue<float> shadeGamma,
-                       Blend blend,
-                       Transform2D transform2D,
-                       GenericValue<SampleMode> sampleMode,
-                       SamplerState samplerState,
-                       ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Cartoon(PartFactory parts) : base(parts)
         {
-            Samples = samples;
-            Bindables = new List<ModulatableValue<float>> { amount, radius, edgeBoost, colorBoost, shadeGamma };
+            Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
+            Radius = parts.Modulatable<float>().Labeled(nameof(Radius));
+            Samples = parts.Modulatable<int>().Labeled(nameof(Samples));
+            EdgeBoost = parts.Modulatable<float>().Labeled(nameof(EdgeBoost));
+            ColorBoost = parts.Modulatable<float>().Labeled(nameof(ColorBoost));
+            ShadeGamma = parts.Modulatable<float>().Labeled(nameof(ShadeGamma));
+
+            // The order of the shader pins.
+            Bindables = new() { Amount, Radius, EdgeBoost, ColorBoost, ShadeGamma };
             BindableIntegers = new() { Samples };
-            Amount.Labeled(nameof(Amount));
-            Radius.Labeled(nameof(Radius));
-            Samples.Labeled(nameof(Samples));
-            EdgeBoost.Labeled(nameof(EdgeBoost));
-            ColorBoost.Labeled(nameof(ColorBoost));
-            ShadeGamma.Labeled(nameof(ShadeGamma));
         }
 
-        public ModulatableValue<float> Amount => Bindables[0];
-        public ModulatableValue<float> Radius => Bindables[1];
+        public ModulatableValue<float> Amount { get; }
+        public ModulatableValue<float> Radius { get; }
         public ModulatableValue<int> Samples { get; set; }
-        public ModulatableValue<float> EdgeBoost => Bindables[2];
-        public ModulatableValue<float> ColorBoost => Bindables[3];
-        public ModulatableValue<float> ShadeGamma => Bindables[4];
+        public ModulatableValue<float> EdgeBoost { get; }
+        public ModulatableValue<float> ColorBoost { get; }
+        public ModulatableValue<float> ShadeGamma { get; }
 
         [ObservableProperty]
         private bool fineIsExpanded;

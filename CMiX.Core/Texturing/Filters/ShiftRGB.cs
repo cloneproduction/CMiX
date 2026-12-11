@@ -1,10 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
@@ -12,33 +10,25 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Stylize)]
     public partial class ShiftRGB : TextureFilterBase
     {
-        public ShiftRGB(ModulatableValue<float> shift,
-                        ModulatableValue<float> angle,
-                        ModulatableVector3 channelFactors,
-                        ModulatableValue<float> hue,
-                        Blend blend,
-                        Transform2D transform2D,
-                        GenericValue<SampleMode> sampleMode,
-                        SamplerState samplerState,
-                        ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public ShiftRGB(PartFactory parts) : base(parts)
         {
-            ChannelFactors = channelFactors;
-            Bindables = new List<ModulatableValue<float>>
+            Shift = parts.Modulatable<float>().Labeled(nameof(Shift));
+            Angle = parts.Modulatable<float>().Labeled(nameof(Angle));
+            ChannelFactors = parts.Make<ModulatableVector3>().Labeled(nameof(ChannelFactors));
+            Hue = parts.Modulatable<float>().Labeled(nameof(Hue));
+
+            // The order of the shader pins.
+            Bindables = new()
             {
-                shift, angle, hue,
-                channelFactors.X, channelFactors.Y, channelFactors.Z
+                Shift, Angle, Hue,
+                ChannelFactors.X, ChannelFactors.Y, ChannelFactors.Z
             };
-            Shift.Labeled(nameof(Shift));
-            Angle.Labeled(nameof(Angle));
-            ChannelFactors.Labeled(nameof(ChannelFactors));
-            Hue.Labeled(nameof(Hue));
         }
 
-        public ModulatableValue<float> Shift => Bindables[0];
-        public ModulatableValue<float> Angle => Bindables[1];
+        public ModulatableValue<float> Shift { get; }
+        public ModulatableValue<float> Angle { get; }
         public ModulatableVector3 ChannelFactors { get; }
-        public ModulatableValue<float> Hue => Bindables[2];
+        public ModulatableValue<float> Hue { get; }
 
         [ObservableProperty]
         private bool channelsIsExpanded;

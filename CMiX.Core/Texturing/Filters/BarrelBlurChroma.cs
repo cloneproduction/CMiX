@@ -1,33 +1,25 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Blur)]
     public class BarrelBlurChroma : TextureFilterBase
     {
-        public BarrelBlurChroma(ModulatableValue<float> distort,
-                                ModulatableValue<int> samples,
-                                Blend blend,
-                                Transform2D transform2D,
-                                GenericValue<SampleMode> sampleMode,
-                                SamplerState samplerState,
-                                ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public BarrelBlurChroma(PartFactory parts) : base(parts)
         {
-            Samples = samples;
-            Bindables = new List<ModulatableValue<float>> { distort };
+            Distort = parts.Modulatable<float>().Labeled(nameof(Distort));
+            Samples = parts.Modulatable<int>().Labeled(nameof(Samples));
+
+            // The order of the shader pins.
+            Bindables = new() { Distort };
             BindableIntegers = new() { Samples };
-            Distort.Labeled(nameof(Distort));
-            Samples.Labeled(nameof(Samples));
         }
 
-        public ModulatableValue<float> Distort => Bindables[0];
+        public ModulatableValue<float> Distort { get; }
         public ModulatableValue<int> Samples { get; set; }
     }
 }

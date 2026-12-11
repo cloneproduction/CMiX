@@ -2,36 +2,28 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Blend)]
     public class HatchFromTexture : TextureFilterBase
     {
-        public HatchFromTexture(PrefabManager hatchSelector,
-                                GenericValue<string> color,
-                                ModulatableValue<float> brightness,
-                                ModulatableValue<float> size,
-                                ModulatableValue<float> amount,
-                                Blend blend,
-                                Transform2D transform2D,
-                                GenericValue<SampleMode> sampleMode,
-                                SamplerState samplerState,
-                                ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public HatchFromTexture(PartFactory parts) : base(parts)
         {
-            HatchSelector = hatchSelector;
-            Color = color;
-            Bindables = new List<ModulatableValue<float>> { brightness, size, amount };
-            Colors = new() { Color.Labeled(nameof(Color)) };
+            HatchSelector = parts.Make<PrefabManager>();
+            Color = parts.Value<string>().Labeled(nameof(Color));
+            Brightness = parts.Modulatable<float>().Labeled(nameof(Brightness));
+            Size = parts.Modulatable<float>().Labeled(nameof(Size));
+            Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
+
+            // The order of the shader pins.
+            Bindables = new() { Brightness, Size, Amount };
+            Colors = new() { Color };
+
             RefuseLoops();
-            Brightness.Labeled(nameof(Brightness));
-            Size.Labeled(nameof(Size));
-            Amount.Labeled(nameof(Amount));
         }
 
         // The strokes of the dark, the middle and the light tones, Input 2 of the node.
@@ -39,8 +31,8 @@ namespace CMiX.Core.Texturing.Filters
         public override IEnumerable<PrefabManager> TextureSelectors => new[] { HatchSelector };
 
         public GenericValue<string> Color { get; set; }
-        public ModulatableValue<float> Brightness => Bindables[0];
-        public ModulatableValue<float> Size => Bindables[1];
-        public ModulatableValue<float> Amount => Bindables[2];
+        public ModulatableValue<float> Brightness { get; }
+        public ModulatableValue<float> Size { get; }
+        public ModulatableValue<float> Amount { get; }
     }
 }

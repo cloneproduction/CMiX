@@ -1,10 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
@@ -12,34 +10,24 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Stylize)]
     public partial class CRT : TextureFilterBase
     {
-        public CRT(ModulatableValue<float> size,
-                   ModulatableValue<float> pixelSharpness,
-                   ModulatableValue<float> lineSharpness,
-                   ModulatableValue<float> maskDark,
-                   ModulatableValue<float> maskLight,
-                   ModulatableVector2 warp,
-                   Blend blend,
-                   Transform2D transform2D,
-                   GenericValue<SampleMode> sampleMode,
-                   SamplerState samplerState,
-                   ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public CRT(PartFactory parts) : base(parts)
         {
-            Warp = warp;
-            Bindables = new List<ModulatableValue<float>> { size, pixelSharpness, lineSharpness, maskDark, maskLight, warp.X, warp.Y };
-            Size.Labeled(nameof(Size));
-            PixelSharpness.Labeled(nameof(PixelSharpness));
-            LineSharpness.Labeled(nameof(LineSharpness));
-            MaskDark.Labeled(nameof(MaskDark));
-            MaskLight.Labeled(nameof(MaskLight));
-            Warp.Labeled(nameof(Warp));
+            Size = parts.Modulatable<float>().Labeled(nameof(Size));
+            PixelSharpness = parts.Modulatable<float>().Labeled(nameof(PixelSharpness));
+            LineSharpness = parts.Modulatable<float>().Labeled(nameof(LineSharpness));
+            MaskDark = parts.Modulatable<float>().Labeled(nameof(MaskDark));
+            MaskLight = parts.Modulatable<float>().Labeled(nameof(MaskLight));
+            Warp = parts.Make<ModulatableVector2>().Labeled(nameof(Warp));
+
+            // The order of the shader pins.
+            Bindables = new() { Size, PixelSharpness, LineSharpness, MaskDark, MaskLight, Warp.X, Warp.Y };
         }
 
-        public ModulatableValue<float> Size => Bindables[0];
-        public ModulatableValue<float> PixelSharpness => Bindables[1];
-        public ModulatableValue<float> LineSharpness => Bindables[2];
-        public ModulatableValue<float> MaskDark => Bindables[3];
-        public ModulatableValue<float> MaskLight => Bindables[4];
+        public ModulatableValue<float> Size { get; }
+        public ModulatableValue<float> PixelSharpness { get; }
+        public ModulatableValue<float> LineSharpness { get; }
+        public ModulatableValue<float> MaskDark { get; }
+        public ModulatableValue<float> MaskLight { get; }
         public ModulatableVector2 Warp { get; }
 
         [ObservableProperty]

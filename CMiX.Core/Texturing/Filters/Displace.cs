@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -13,36 +13,22 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Distortion)]
     public partial class Displace : TextureFilterBase
     {
-        public Displace(PrefabManager textureSelector,
-                        GenericValue<TextureSpace> mapSpace,
-                        GenericValue<Read> mapRead,
-                        GenericValue<DisplaceMode> mode,
-                        ModulatableValue<float> neutral,
-                        ModulatableValue<float> amount,
-                        ModulatableValue<float> angle,
-                        ModulatableValue<float> step,
-                        ModulatableValue<float> chromatic,
-                        Blend blend,
-                        Transform2D transform2D,
-                        GenericValue<SampleMode> sampleMode,
-                        SamplerState samplerState,
-                        ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Displace(PartFactory parts) : base(parts)
         {
-            TextureSelector = textureSelector;
-            MapSpace = mapSpace;
-            MapRead = mapRead;
-            Mode = mode;
-            Bindables = new List<ModulatableValue<float>> { neutral, amount, angle, step, chromatic };
-            MapSpace.Labeled(nameof(MapSpace));
-            MapRead.Labeled(nameof(MapRead));
-            Mode.Labeled(nameof(Mode));
+            TextureSelector = parts.Make<PrefabManager>();
+            MapSpace = parts.Value<TextureSpace>().Labeled(nameof(MapSpace));
+            MapRead = parts.Value<Read>().Labeled(nameof(MapRead));
+            Mode = parts.Value<DisplaceMode>().Labeled(nameof(Mode));
+            Neutral = parts.Modulatable<float>().Labeled(nameof(Neutral));
+            Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
+            Angle = parts.Modulatable<float>().Labeled(nameof(Angle));
+            Step = parts.Modulatable<float>().Labeled(nameof(Step));
+            Chromatic = parts.Modulatable<float>().Labeled(nameof(Chromatic));
+
+            // The order of the shader pins.
+            Bindables = new() { Neutral, Amount, Angle, Step, Chromatic };
+
             RefuseLoops();
-            Neutral.Labeled(nameof(Neutral));
-            Amount.Labeled(nameof(Amount));
-            Angle.Labeled(nameof(Angle));
-            Step.Labeled(nameof(Step));
-            Chromatic.Labeled(nameof(Chromatic));
         }
 
         public PrefabManager TextureSelector { get; set; }
@@ -51,11 +37,11 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValue<TextureSpace> MapSpace { get; set; }
         public GenericValue<Read> MapRead { get; set; }
         public GenericValue<DisplaceMode> Mode { get; set; }
-        public ModulatableValue<float> Neutral => Bindables[0];
-        public ModulatableValue<float> Amount => Bindables[1];
-        public ModulatableValue<float> Angle => Bindables[2];
-        public ModulatableValue<float> Step => Bindables[3];
-        public ModulatableValue<float> Chromatic => Bindables[4];
+        public ModulatableValue<float> Neutral { get; }
+        public ModulatableValue<float> Amount { get; }
+        public ModulatableValue<float> Angle { get; }
+        public ModulatableValue<float> Step { get; }
+        public ModulatableValue<float> Chromatic { get; }
 
         [ObservableProperty]
         private bool mapIsExpanded;

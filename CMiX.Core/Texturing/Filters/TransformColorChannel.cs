@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
-using CMiX.Core.Modulation;
+using CMiX.Core.Factories;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -12,24 +12,13 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public partial class TransformColorChannel : TextureFilterBase
     {
-        public TransformColorChannel(GenericValue<ColorSpace> space,
-                                     Transform2D transform0,
-                                     Transform2D transform1,
-                                     Transform2D transform2,
-                                     Transform2D transform3,
-                                     Blend blend,
-                                     Transform2D transform2D,
-                                     GenericValue<SampleMode> sampleMode,
-                                     SamplerState samplerState,
-                                     ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public TransformColorChannel(PartFactory parts) : base(parts)
         {
-            Space = space;
-            Transform0 = transform0;
-            Transform1 = transform1;
-            Transform2 = transform2;
-            Transform3 = transform3;
-            Space.Labeled(nameof(Space));
+            Space = parts.Value<ColorSpace>().Labeled(nameof(Space));
+            Transform0 = parts.Make<Transform2D>();
+            Transform1 = parts.Make<Transform2D>();
+            Transform2 = parts.Make<Transform2D>();
+            Transform3 = parts.Make<Transform2D>();
         }
 
         public GenericValue<ColorSpace> Space { get; set; }

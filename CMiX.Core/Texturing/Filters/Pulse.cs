@@ -2,41 +2,30 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Color)]
     public class Pulse : TextureFilterBase
     {
-        public Pulse(ModulatableValue<float> center,
-                     ModulatableValue<float> slopeWidth,
-                     ModulatableValue<float> centerWidth,
-                     GenericValue<bool> invert,
-                     GenericValue<PulseChannel> channel,
-                     Blend blend,
-                     Transform2D transform2D,
-                     GenericValue<SampleMode> sampleMode,
-                     SamplerState samplerState,
-                     ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Pulse(PartFactory parts) : base(parts)
         {
-            Invert = invert;
-            Channel = channel;
+            Center = parts.Modulatable<float>().Labeled(nameof(Center));
+            SlopeWidth = parts.Modulatable<float>().Labeled(nameof(SlopeWidth));
+            CenterWidth = parts.Modulatable<float>().Labeled(nameof(CenterWidth));
+            Invert = parts.Value<bool>().Labeled(nameof(Invert));
+            Channel = parts.Value<PulseChannel>().Labeled(nameof(Channel));
 
-            Bindables = new List<ModulatableValue<float>> { center, slopeWidth, centerWidth };
-            Channel.Labeled(nameof(Channel));
-            Switches = new() { Invert.Labeled(nameof(Invert)) };
-            Center.Labeled(nameof(Center));
-            SlopeWidth.Labeled(nameof(SlopeWidth));
-            CenterWidth.Labeled(nameof(CenterWidth));
+            // The order of the shader pins.
+            Bindables = new() { Center, SlopeWidth, CenterWidth };
+            Switches = new() { Invert };
         }
 
-        public ModulatableValue<float> Center => Bindables[0];
-        public ModulatableValue<float> SlopeWidth => Bindables[1];
-        public ModulatableValue<float> CenterWidth => Bindables[2];
+        public ModulatableValue<float> Center { get; }
+        public ModulatableValue<float> SlopeWidth { get; }
+        public ModulatableValue<float> CenterWidth { get; }
         public GenericValue<bool> Invert { get; set; }
         public GenericValue<PulseChannel> Channel { get; set; }
     }

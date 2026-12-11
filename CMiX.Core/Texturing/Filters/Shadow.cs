@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
@@ -12,43 +11,31 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Rendering)]
     public partial class Shadow : TextureFilterBase
     {
-        public Shadow(ModulatableValue<float> opacity,
-                      GenericValue<string> color,
-                      ModulatableValue<float> offset,
-                      ModulatableValue<float> angle,
-                      ModulatableValue<float> radius,
-                      ModulatableValue<int> samples,
-                      ModulatableValue<float> mip,
-                      ModulatableValue<float> extension,
-                      Blend blend,
-                      Transform2D transform2D,
-                      GenericValue<SampleMode> sampleMode,
-                      SamplerState samplerState,
-                      ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Shadow(PartFactory parts) : base(parts)
         {
-            Color = color;
-            Samples = samples;
-            Bindables = new List<ModulatableValue<float>> { opacity, offset, angle, radius, mip, extension };
+            Opacity = parts.Modulatable<float>().Labeled(nameof(Opacity));
+            Color = parts.Value<string>().Labeled(nameof(Color));
+            Offset = parts.Modulatable<float>().Labeled(nameof(Offset));
+            Angle = parts.Modulatable<float>().Labeled(nameof(Angle));
+            Radius = parts.Modulatable<float>().Labeled(nameof(Radius));
+            Samples = parts.Modulatable<int>().Labeled(nameof(Samples));
+            Mip = parts.Modulatable<float>().Labeled(nameof(Mip));
+            Extension = parts.Modulatable<float>().Labeled(nameof(Extension));
+
+            // The order of the shader pins.
+            Bindables = new() { Opacity, Offset, Angle, Radius, Mip, Extension };
             BindableIntegers = new() { Samples };
-            Colors = new() { Color.Labeled(nameof(Color)) };
-            Opacity.Labeled(nameof(Opacity));
-            Offset.Labeled(nameof(Offset));
-            Angle.Labeled(nameof(Angle));
-            Radius.Labeled(nameof(Radius));
-            Samples.Labeled(nameof(Samples));
-            Mip.Labeled(nameof(Mip));
-            Extension.Labeled(nameof(Extension));
+            Colors = new() { Color };
         }
 
-        public ModulatableValue<float> Opacity => Bindables[0];
+        public ModulatableValue<float> Opacity { get; }
         public GenericValue<string> Color { get; set; }
-        public ModulatableValue<float> Offset => Bindables[1];
-        public ModulatableValue<float> Angle => Bindables[2];
-        public ModulatableValue<float> Radius => Bindables[3];
+        public ModulatableValue<float> Offset { get; }
+        public ModulatableValue<float> Angle { get; }
+        public ModulatableValue<float> Radius { get; }
         public ModulatableValue<int> Samples { get; set; }
-        public ModulatableValue<float> Mip => Bindables[4];
-        public ModulatableValue<float> Extension => Bindables[5];
+        public ModulatableValue<float> Mip { get; }
+        public ModulatableValue<float> Extension { get; }
 
         [ObservableProperty]
         private bool blurIsExpanded;

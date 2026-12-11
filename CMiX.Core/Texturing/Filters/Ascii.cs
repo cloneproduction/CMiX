@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -13,35 +13,23 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Stylize)]
     public partial class Ascii : TextureFilterBase
     {
-        public Ascii(PrefabManager textureSelector,
-                     ModulatableValue<int> glyphCount,
-                     ModulatableValue<float> size,
-                     GenericValue<Read> read,
-                     ModulatableValue<float> response,
-                     ModulatableValue<float> colorize,
-                     GenericValue<string> outside,
-                     ModulatableValue<float> invert,
-                     Blend blend,
-                     Transform2D transform2D,
-                     GenericValue<SampleMode> sampleMode,
-                     SamplerState samplerState,
-                     ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Ascii(PartFactory parts) : base(parts)
         {
-            TextureSelector = textureSelector;
-            GlyphCount = glyphCount;
-            Read = read;
-            Outside = outside;
-            Bindables = new List<ModulatableValue<float>> { size, response, colorize, invert };
+            TextureSelector = parts.Make<PrefabManager>();
+            GlyphCount = parts.Modulatable<int>().Labeled(nameof(GlyphCount));
+            Size = parts.Modulatable<float>().Labeled(nameof(Size));
+            Read = parts.Value<Read>().Labeled(nameof(Read));
+            Response = parts.Modulatable<float>().Labeled(nameof(Response));
+            Colorize = parts.Modulatable<float>().Labeled(nameof(Colorize));
+            Outside = parts.Value<string>().Labeled(nameof(Outside));
+            Invert = parts.Modulatable<float>().Labeled(nameof(Invert));
+
+            // The order of the shader pins.
+            Bindables = new() { Size, Response, Colorize, Invert };
             BindableIntegers = new() { GlyphCount };
-            Read.Labeled(nameof(Read));
-            Colors = new() { Outside.Labeled(nameof(Outside)) };
+            Colors = new() { Outside };
+
             RefuseLoops();
-            GlyphCount.Labeled(nameof(GlyphCount));
-            Size.Labeled(nameof(Size));
-            Response.Labeled(nameof(Response));
-            Colorize.Labeled(nameof(Colorize));
-            Invert.Labeled(nameof(Invert));
         }
 
         // The glyph atlas, Input 2 of the node. The engine binds Filters/charset_8x12.png when the selector is empty.
@@ -49,12 +37,12 @@ namespace CMiX.Core.Texturing.Filters
         public override IEnumerable<PrefabManager> TextureSelectors => new[] { TextureSelector };
 
         public ModulatableValue<int> GlyphCount { get; set; }
-        public ModulatableValue<float> Size => Bindables[0];
+        public ModulatableValue<float> Size { get; }
         public GenericValue<Read> Read { get; set; }
-        public ModulatableValue<float> Response => Bindables[1];
-        public ModulatableValue<float> Colorize => Bindables[2];
+        public ModulatableValue<float> Response { get; }
+        public ModulatableValue<float> Colorize { get; }
         public GenericValue<string> Outside { get; set; }
-        public ModulatableValue<float> Invert => Bindables[3];
+        public ModulatableValue<float> Invert { get; }
 
         [ObservableProperty]
         private bool glyphsIsExpanded;

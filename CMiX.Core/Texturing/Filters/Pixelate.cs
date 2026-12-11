@@ -1,31 +1,24 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Stylize)]
     public class Pixelate : TextureFilterBase
     {
-        public Pixelate(ModulatableValue<float> factorX,
-                        ModulatableValue<float> factorY,
-                        Blend blend,
-                        Transform2D transform2D,
-                        GenericValue<SampleMode> sampleMode,
-                        SamplerState samplerState,
-                        ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Pixelate(PartFactory parts) : base(parts)
         {
-            Bindables = new List<ModulatableValue<float>> { factorX, factorY };
-            X.Labeled(nameof(X));
-            Y.Labeled(nameof(Y));
+            X = parts.Modulatable<float>().Labeled(nameof(X));
+            Y = parts.Modulatable<float>().Labeled(nameof(Y));
+
+            // The order of the shader pins.
+            Bindables = new() { X, Y };
         }
 
-        public ModulatableValue<float> X => Bindables[0];
-        public ModulatableValue<float> Y => Bindables[1];
+        public ModulatableValue<float> X { get; }
+        public ModulatableValue<float> Y { get; }
     }
 }

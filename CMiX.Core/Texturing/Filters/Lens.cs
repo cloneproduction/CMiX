@@ -1,10 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
@@ -12,46 +10,33 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Distortion)]
     public partial class Lens : TextureFilterBase
     {
-        public Lens(ModulatableVector2 center,
-                    ModulatableValue<float> radius,
-                    ModulatableValue<float> softness,
-                    ModulatableValue<float> twirl,
-                    ModulatableVector2 magnify,
-                    ModulatableValue<float> rings,
-                    ModulatableValue<float> ringCount,
-                    ModulatableValue<float> ringPhase,
-                    Blend blend,
-                    Transform2D transform2D,
-                    GenericValue<SampleMode> sampleMode,
-                    SamplerState samplerState,
-                    ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Lens(PartFactory parts) : base(parts)
         {
-            Center = center;
-            Magnify = magnify;
-            Bindables = new List<ModulatableValue<float>>
+            Center = parts.Make<ModulatableVector2>().Labeled(nameof(Center));
+            Radius = parts.Modulatable<float>().Labeled(nameof(Radius));
+            Softness = parts.Modulatable<float>().Labeled(nameof(Softness));
+            Twirl = parts.Modulatable<float>().Labeled(nameof(Twirl));
+            Magnify = parts.Make<ModulatableVector2>().Labeled(nameof(Magnify));
+            Rings = parts.Modulatable<float>().Labeled(nameof(Rings));
+            RingCount = parts.Modulatable<float>().Labeled(nameof(RingCount));
+            RingPhase = parts.Modulatable<float>().Labeled(nameof(RingPhase));
+
+            // The order of the shader pins.
+            Bindables = new()
             {
-                radius, softness, twirl, rings, ringCount, ringPhase,
-                center.X, center.Y, magnify.X, magnify.Y
+                Radius, Softness, Twirl, Rings, RingCount, RingPhase,
+                Center.X, Center.Y, Magnify.X, Magnify.Y
             };
-            Center.Labeled(nameof(Center));
-            Radius.Labeled(nameof(Radius));
-            Softness.Labeled(nameof(Softness));
-            Twirl.Labeled(nameof(Twirl));
-            Magnify.Labeled(nameof(Magnify));
-            Rings.Labeled(nameof(Rings));
-            RingCount.Labeled(nameof(RingCount));
-            RingPhase.Labeled(nameof(RingPhase));
         }
 
         public ModulatableVector2 Center { get; }
-        public ModulatableValue<float> Radius => Bindables[0];
-        public ModulatableValue<float> Softness => Bindables[1];
-        public ModulatableValue<float> Twirl => Bindables[2];
+        public ModulatableValue<float> Radius { get; }
+        public ModulatableValue<float> Softness { get; }
+        public ModulatableValue<float> Twirl { get; }
         public ModulatableVector2 Magnify { get; }
-        public ModulatableValue<float> Rings => Bindables[3];
-        public ModulatableValue<float> RingCount => Bindables[4];
-        public ModulatableValue<float> RingPhase => Bindables[5];
+        public ModulatableValue<float> Rings { get; }
+        public ModulatableValue<float> RingCount { get; }
+        public ModulatableValue<float> RingPhase { get; }
 
         [ObservableProperty]
         private bool twirlIsExpanded;

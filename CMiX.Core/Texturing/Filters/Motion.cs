@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -13,64 +13,46 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Blur)]
     public partial class Motion : TextureFilterBase
     {
-        public Motion(ModulatableValue<float> length,
-                      ModulatableValue<float> angle,
-                      ModulatableValue<float> zoom,
-                      ModulatableValue<float> spin,
-                      ModulatableValue<float> flow,
-                      PrefabManager flowMapSelector,
-                      GenericValue<TextureSpace> flowSpace,
-                      ModulatableValue<float> flowNeutral,
-                      ModulatableVector2 center,
-                      ModulatableValue<int> samples,
-                      ModulatableValue<float> mip,
-                      ModulatableValue<float> spread,
-                      ModulatableValue<float> softness,
-                      Blend blend,
-                      Transform2D transform2D,
-                      GenericValue<SampleMode> sampleMode,
-                      SamplerState samplerState,
-                      ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Motion(PartFactory parts) : base(parts)
         {
-            FlowMapSelector = flowMapSelector;
-            FlowSpace = flowSpace;
-            Center = center;
-            Samples = samples;
-            Bindables = new List<ModulatableValue<float>> { length, angle, zoom, spin, flow, flowNeutral, mip, spread, softness, center.X, center.Y };
+            Length = parts.Modulatable<float>().Labeled(nameof(Length));
+            Angle = parts.Modulatable<float>().Labeled(nameof(Angle));
+            Zoom = parts.Modulatable<float>().Labeled(nameof(Zoom));
+            Spin = parts.Modulatable<float>().Labeled(nameof(Spin));
+            Flow = parts.Modulatable<float>().Labeled(nameof(Flow));
+            FlowMapSelector = parts.Make<PrefabManager>();
+            FlowSpace = parts.Value<TextureSpace>().Labeled(nameof(FlowSpace));
+            FlowNeutral = parts.Modulatable<float>().Labeled(nameof(FlowNeutral));
+            Center = parts.Make<ModulatableVector2>().Labeled(nameof(Center));
+            Samples = parts.Modulatable<int>().Labeled(nameof(Samples));
+            Mip = parts.Modulatable<float>().Labeled(nameof(Mip));
+            Spread = parts.Modulatable<float>().Labeled(nameof(Spread));
+            Softness = parts.Modulatable<float>().Labeled(nameof(Softness));
+
+            // The order of the shader pins.
+            Bindables = new() { Length, Angle, Zoom, Spin, Flow, FlowNeutral, Mip, Spread, Softness, Center.X, Center.Y };
             BindableIntegers = new() { Samples };
-            FlowSpace.Labeled(nameof(FlowSpace));
+
             RefuseLoops();
-            Length.Labeled(nameof(Length));
-            Angle.Labeled(nameof(Angle));
-            Zoom.Labeled(nameof(Zoom));
-            Spin.Labeled(nameof(Spin));
-            Flow.Labeled(nameof(Flow));
-            FlowNeutral.Labeled(nameof(FlowNeutral));
-            Center.Labeled(nameof(Center));
-            Samples.Labeled(nameof(Samples));
-            Mip.Labeled(nameof(Mip));
-            Spread.Labeled(nameof(Spread));
-            Softness.Labeled(nameof(Softness));
         }
 
-        public ModulatableValue<float> Length => Bindables[0];
-        public ModulatableValue<float> Angle => Bindables[1];
-        public ModulatableValue<float> Zoom => Bindables[2];
-        public ModulatableValue<float> Spin => Bindables[3];
-        public ModulatableValue<float> Flow => Bindables[4];
+        public ModulatableValue<float> Length { get; }
+        public ModulatableValue<float> Angle { get; }
+        public ModulatableValue<float> Zoom { get; }
+        public ModulatableValue<float> Spin { get; }
+        public ModulatableValue<float> Flow { get; }
 
         // The flow map, Input 2 of the node.
         public PrefabManager FlowMapSelector { get; set; }
         public override IEnumerable<PrefabManager> TextureSelectors => new[] { FlowMapSelector };
 
         public GenericValue<TextureSpace> FlowSpace { get; set; }
-        public ModulatableValue<float> FlowNeutral => Bindables[5];
+        public ModulatableValue<float> FlowNeutral { get; }
         public ModulatableVector2 Center { get; }
         public ModulatableValue<int> Samples { get; set; }
-        public ModulatableValue<float> Mip => Bindables[6];
-        public ModulatableValue<float> Spread => Bindables[7];
-        public ModulatableValue<float> Softness => Bindables[8];
+        public ModulatableValue<float> Mip { get; }
+        public ModulatableValue<float> Spread { get; }
+        public ModulatableValue<float> Softness { get; }
 
         [ObservableProperty]
         private bool flowIsExpanded;

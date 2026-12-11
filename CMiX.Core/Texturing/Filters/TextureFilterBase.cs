@@ -16,15 +16,6 @@ namespace CMiX.Core.Texturing.Filters
 {
     public abstract partial class TextureFilterBase : Item, ITextureFilter, IModulatable, IDisposable
     {
-        protected TextureFilterBase(Blend blend, Transform2D transform2D, GenericValue<SampleMode> sampleMode, SamplerState samplerState, ModulatorHost modulators)
-        {
-            Blend = blend;
-            Transform2D = transform2D;
-            SampleMode = sampleMode;
-            SamplerState = samplerState;
-            Modulators = modulators;
-        }
-
         protected TextureFilterBase(PartFactory parts)
         {
             Blend = parts.Make<Blend>();

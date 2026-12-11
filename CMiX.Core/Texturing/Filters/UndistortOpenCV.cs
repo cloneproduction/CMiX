@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
@@ -11,35 +11,22 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Distortion)]
     public class UndistortOpenCV : TextureFilterBase
     {
-        public UndistortOpenCV(ModulatableVector2 focalLength,
-                               ModulatableVector2 opticalCenter,
-                               ModulatableVector3 radialCoefficients,
-                               ModulatableVector2 tangentialCoefficients,
-                               GenericValue<PixelCenter> pixelCenter,
-                               Blend blend,
-                               Transform2D transform2D,
-                               GenericValue<SampleMode> sampleMode,
-                               SamplerState samplerState,
-                               ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public UndistortOpenCV(PartFactory parts) : base(parts)
         {
-            FocalLength = focalLength;
-            OpticalCenter = opticalCenter;
-            RadialCoefficients = radialCoefficients;
-            TangentialCoefficients = tangentialCoefficients;
-            PixelCenter = pixelCenter;
-            Bindables = new List<ModulatableValue<float>>
+            FocalLength = parts.Make<ModulatableVector2>().Labeled(nameof(FocalLength));
+            OpticalCenter = parts.Make<ModulatableVector2>().Labeled(nameof(OpticalCenter));
+            RadialCoefficients = parts.Make<ModulatableVector3>().Labeled(nameof(RadialCoefficients));
+            TangentialCoefficients = parts.Make<ModulatableVector2>().Labeled(nameof(TangentialCoefficients));
+            PixelCenter = parts.Value<PixelCenter>().Labeled(nameof(PixelCenter));
+
+            // The order of the shader pins.
+            Bindables = new()
             {
-                focalLength.X, focalLength.Y,
-                opticalCenter.X, opticalCenter.Y,
-                radialCoefficients.X, radialCoefficients.Y, radialCoefficients.Z,
-                tangentialCoefficients.X, tangentialCoefficients.Y
+                FocalLength.X, FocalLength.Y,
+                OpticalCenter.X, OpticalCenter.Y,
+                RadialCoefficients.X, RadialCoefficients.Y, RadialCoefficients.Z,
+                TangentialCoefficients.X, TangentialCoefficients.Y
             };
-            PixelCenter.Labeled(nameof(PixelCenter));
-            FocalLength.Labeled(nameof(FocalLength));
-            OpticalCenter.Labeled(nameof(OpticalCenter));
-            RadialCoefficients.Labeled(nameof(RadialCoefficients));
-            TangentialCoefficients.Labeled(nameof(TangentialCoefficients));
         }
 
         public ModulatableVector2 FocalLength { get; }

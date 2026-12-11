@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -12,37 +12,26 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Rendering)]
     public partial class Sharpen : TextureFilterBase
     {
-        public Sharpen(ModulatableValue<float> amount,
-                       GenericValue<SharpenCombine> combine,
-                       ModulatableValue<int> levels,
-                       ModulatableValue<float> shape,
-                       ModulatableValue<float> radius,
-                       ModulatableValue<float> clip,
-                       Blend blend,
-                       Transform2D transform2D,
-                       GenericValue<SampleMode> sampleMode,
-                       SamplerState samplerState,
-                       ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Sharpen(PartFactory parts) : base(parts)
         {
-            Combine = combine;
-            Levels = levels;
-            Bindables = new List<ModulatableValue<float>> { amount, shape, radius, clip };
+            Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
+            Combine = parts.Value<SharpenCombine>().Labeled(nameof(Combine));
+            Levels = parts.Modulatable<int>().Labeled(nameof(Levels));
+            Shape = parts.Modulatable<float>().Labeled(nameof(Shape));
+            Radius = parts.Modulatable<float>().Labeled(nameof(Radius));
+            Clip = parts.Modulatable<float>().Labeled(nameof(Clip));
+
+            // The order of the shader pins.
+            Bindables = new() { Amount, Shape, Radius, Clip };
             BindableIntegers = new() { Levels };
-            Combine.Labeled(nameof(Combine));
-            Amount.Labeled(nameof(Amount));
-            Levels.Labeled(nameof(Levels));
-            Shape.Labeled(nameof(Shape));
-            Radius.Labeled(nameof(Radius));
-            Clip.Labeled(nameof(Clip));
         }
 
-        public ModulatableValue<float> Amount => Bindables[0];
+        public ModulatableValue<float> Amount { get; }
         public GenericValue<SharpenCombine> Combine { get; set; }
         public ModulatableValue<int> Levels { get; set; }
-        public ModulatableValue<float> Shape => Bindables[1];
-        public ModulatableValue<float> Radius => Bindables[2];
-        public ModulatableValue<float> Clip => Bindables[3];
+        public ModulatableValue<float> Shape { get; }
+        public ModulatableValue<float> Radius { get; }
+        public ModulatableValue<float> Clip { get; }
 
         [ObservableProperty]
         private bool fineIsExpanded;

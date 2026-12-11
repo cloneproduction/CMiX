@@ -1,36 +1,27 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Blur)]
     public class KuwaharaSquare : TextureFilterBase
     {
-        public KuwaharaSquare(ModulatableValue<float> radius,
-                              ModulatableValue<int> samples,
-                              ModulatableValue<float> mip,
-                              Blend blend,
-                              Transform2D transform2D,
-                              GenericValue<SampleMode> sampleMode,
-                              SamplerState samplerState,
-                              ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public KuwaharaSquare(PartFactory parts) : base(parts)
         {
-            Samples = samples;
-            Bindables = new List<ModulatableValue<float>> { radius, mip };
+            Radius = parts.Modulatable<float>().Labeled(nameof(Radius));
+            Samples = parts.Modulatable<int>().Labeled(nameof(Samples));
+            Mip = parts.Modulatable<float>().Labeled(nameof(Mip));
+
+            // The order of the shader pins.
+            Bindables = new() { Radius, Mip };
             BindableIntegers = new() { Samples };
-            Radius.Labeled(nameof(Radius));
-            Samples.Labeled(nameof(Samples));
-            Mip.Labeled(nameof(Mip));
         }
 
-        public ModulatableValue<float> Radius => Bindables[0];
+        public ModulatableValue<float> Radius { get; }
         public ModulatableValue<int> Samples { get; set; }
-        public ModulatableValue<float> Mip => Bindables[1];
+        public ModulatableValue<float> Mip { get; }
     }
 }

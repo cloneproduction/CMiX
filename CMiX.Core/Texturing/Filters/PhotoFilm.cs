@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
@@ -12,35 +11,26 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public partial class PhotoFilm : TextureFilterBase
     {
-        public PhotoFilm(GenericValue<string> colorA,
-                         GenericValue<string> colorB,
-                         ModulatableValue<float> brightness,
-                         ModulatableValue<float> chroma,
-                         ModulatableValue<float> chromaGamma,
-                         ModulatableValue<float> gamma,
-                         Blend blend,
-                         Transform2D transform2D,
-                         GenericValue<SampleMode> sampleMode,
-                         SamplerState samplerState,
-                         ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public PhotoFilm(PartFactory parts) : base(parts)
         {
-            ColorA = colorA;
-            ColorB = colorB;
-            Bindables = new List<ModulatableValue<float>> { brightness, chroma, chromaGamma, gamma };
-            Colors = new() { ColorA.Labeled(nameof(ColorA)), ColorB.Labeled(nameof(ColorB)) };
-            Brightness.Labeled(nameof(Brightness));
-            Chroma.Labeled(nameof(Chroma));
-            ChromaGamma.Labeled(nameof(ChromaGamma));
-            Gamma.Labeled(nameof(Gamma));
+            ColorA = parts.Value<string>().Labeled(nameof(ColorA));
+            ColorB = parts.Value<string>().Labeled(nameof(ColorB));
+            Brightness = parts.Modulatable<float>().Labeled(nameof(Brightness));
+            Chroma = parts.Modulatable<float>().Labeled(nameof(Chroma));
+            ChromaGamma = parts.Modulatable<float>().Labeled(nameof(ChromaGamma));
+            Gamma = parts.Modulatable<float>().Labeled(nameof(Gamma));
+
+            // The order of the shader pins.
+            Bindables = new() { Brightness, Chroma, ChromaGamma, Gamma };
+            Colors = new() { ColorA, ColorB };
         }
 
         public GenericValue<string> ColorA { get; set; }
         public GenericValue<string> ColorB { get; set; }
-        public ModulatableValue<float> Brightness => Bindables[0];
-        public ModulatableValue<float> Chroma => Bindables[1];
-        public ModulatableValue<float> ChromaGamma => Bindables[2];
-        public ModulatableValue<float> Gamma => Bindables[3];
+        public ModulatableValue<float> Brightness { get; }
+        public ModulatableValue<float> Chroma { get; }
+        public ModulatableValue<float> ChromaGamma { get; }
+        public ModulatableValue<float> Gamma { get; }
 
         [ObservableProperty]
         private bool chromaIsExpanded;

@@ -2,35 +2,26 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Color)]
     public class Invert : TextureFilterBase
     {
-        public Invert(ModulatableValue<float> factor,
-                      GenericValue<bool> invertAlpha,
-                      GenericValue<InvertChannel> invertChannel,
-                      Blend blend,
-                      Transform2D transform2D,
-                      GenericValue<SampleMode> sampleMode,
-                      SamplerState samplerState,
-                      ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Invert(PartFactory parts) : base(parts)
         {
-            InvertAlpha = invertAlpha;
-            InvertChannelSelector = invertChannel;
+            Factor = parts.Modulatable<float>().Labeled(nameof(Factor));
+            InvertAlpha = parts.Value<bool>().Labeled(nameof(InvertAlpha));
+            InvertChannelSelector = parts.Value<InvertChannel>().Labeled(nameof(InvertChannelSelector));
 
-            Bindables = new List<ModulatableValue<float>> { factor };
-            InvertChannelSelector.Labeled(nameof(InvertChannelSelector));
-            Switches = new() { InvertAlpha.Labeled(nameof(InvertAlpha)) };
-            Factor.Labeled(nameof(Factor));
+            // The order of the shader pins.
+            Bindables = new() { Factor };
+            Switches = new() { InvertAlpha };
         }
 
-        public ModulatableValue<float> Factor => Bindables[0];
+        public ModulatableValue<float> Factor { get; }
         public GenericValue<bool> InvertAlpha { get; set; }
         public GenericValue<InvertChannel> InvertChannelSelector { get; set; }
     }

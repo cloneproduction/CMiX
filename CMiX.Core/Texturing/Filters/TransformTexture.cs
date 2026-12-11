@@ -1,45 +1,33 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Distortion)]
     public class TransformTexture : TextureFilterBase
     {
-        public TransformTexture(ModulatableVector2 location,
-                        ModulatableVector2 scale,
-                        ModulatableValue<float> rotation,
-                        ModulatableValue<float> uniform,
-                        Blend blend,
-                        Transform2D transform2D,
-                        GenericValue<SampleMode> sampleMode,
-                        SamplerState samplerState,
-                        ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public TransformTexture(PartFactory parts) : base(parts)
         {
-            Location = location;
-            Scale = scale;
+            Location = parts.Make<ModulatableVector2>().Labeled(nameof(Location));
+            Scale = parts.Make<ModulatableVector2>().Labeled(nameof(Scale));
+            Rotation = parts.Modulatable<float>().Labeled(nameof(Rotation));
+            Uniform = parts.Modulatable<float>().Labeled(nameof(Uniform));
 
-            Bindables = new List<ModulatableValue<float>>
+            // The order of the shader pins.
+            Bindables = new()
             {
-                rotation, uniform,
-                location.X, location.Y,
-                scale.X, scale.Y
+                Rotation, Uniform,
+                Location.X, Location.Y,
+                Scale.X, Scale.Y
             };
-            Location.Labeled(nameof(Location));
-            Scale.Labeled(nameof(Scale));
-            Rotation.Labeled(nameof(Rotation));
-            Uniform.Labeled(nameof(Uniform));
         }
 
         public ModulatableVector2 Location { get; }
         public ModulatableVector2 Scale { get; }
-        public ModulatableValue<float> Rotation => Bindables[0];
-        public ModulatableValue<float> Uniform => Bindables[1];
+        public ModulatableValue<float> Rotation { get; }
+        public ModulatableValue<float> Uniform { get; }
     }
 }

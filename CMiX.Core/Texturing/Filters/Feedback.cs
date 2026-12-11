@@ -1,28 +1,22 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Blend)]
     public class Feedback : TextureFilterBase
     {
-        public Feedback(ModulatableValue<float> factor,
-                        Blend blend,
-                        Transform2D transform2D,
-                        GenericValue<SampleMode> sampleMode,
-                        SamplerState samplerState,
-                        ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Feedback(PartFactory parts) : base(parts)
         {
-            Bindables = new List<ModulatableValue<float>> { factor };
-            Factor.Labeled(nameof(Factor));
+            Factor = parts.Modulatable<float>().Labeled(nameof(Factor));
+
+            // The order of the shader pins.
+            Bindables = new() { Factor };
         }
 
-        public ModulatableValue<float> Factor => Bindables[0];
+        public ModulatableValue<float> Factor { get; }
     }
 }

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -12,39 +12,27 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Rendering)]
     public partial class NormalMap : TextureFilterBase
     {
-        public NormalMap(GenericValue<Read> read,
-                         ModulatableValue<float> strength,
-                         ModulatableValue<float> radius,
-                         ModulatableValue<float> shape,
-                         ModulatableValue<float> flipY,
-                         ModulatableValue<float> mip,
-                         ModulatableValue<int> levels,
-                         Blend blend,
-                         Transform2D transform2D,
-                         GenericValue<SampleMode> sampleMode,
-                         SamplerState samplerState,
-                         ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public NormalMap(PartFactory parts) : base(parts)
         {
-            Read = read;
-            Levels = levels;
-            Bindables = new List<ModulatableValue<float>> { strength, radius, shape, flipY, mip };
+            Read = parts.Value<Read>().Labeled(nameof(Read));
+            Strength = parts.Modulatable<float>().Labeled(nameof(Strength));
+            Radius = parts.Modulatable<float>().Labeled(nameof(Radius));
+            Shape = parts.Modulatable<float>().Labeled(nameof(Shape));
+            FlipY = parts.Modulatable<float>().Labeled(nameof(FlipY));
+            Mip = parts.Modulatable<float>().Labeled(nameof(Mip));
+            Levels = parts.Modulatable<int>().Labeled(nameof(Levels));
+
+            // The order of the shader pins.
+            Bindables = new() { Strength, Radius, Shape, FlipY, Mip };
             BindableIntegers = new() { Levels };
-            Read.Labeled(nameof(Read));
-            Strength.Labeled(nameof(Strength));
-            Radius.Labeled(nameof(Radius));
-            Shape.Labeled(nameof(Shape));
-            FlipY.Labeled(nameof(FlipY));
-            Mip.Labeled(nameof(Mip));
-            Levels.Labeled(nameof(Levels));
         }
 
         public GenericValue<Read> Read { get; set; }
-        public ModulatableValue<float> Strength => Bindables[0];
-        public ModulatableValue<float> Radius => Bindables[1];
-        public ModulatableValue<float> Shape => Bindables[2];
-        public ModulatableValue<float> FlipY => Bindables[3];
-        public ModulatableValue<float> Mip => Bindables[4];
+        public ModulatableValue<float> Strength { get; }
+        public ModulatableValue<float> Radius { get; }
+        public ModulatableValue<float> Shape { get; }
+        public ModulatableValue<float> FlipY { get; }
+        public ModulatableValue<float> Mip { get; }
         public ModulatableValue<int> Levels { get; set; }
 
         [ObservableProperty]

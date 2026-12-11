@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -12,47 +12,32 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Blur)]
     public partial class Spread : TextureFilterBase
     {
-        public Spread(ModulatableValue<float> width,
-                      ModulatableValue<int> count,
-                      ModulatableValue<float> curve,
-                      ModulatableValue<float> angle,
-                      ModulatableValue<float> jitter,
-                      ModulatableValue<int> seed,
-                      GenericValue<BlendMode> tapBlend,
-                      ModulatableValue<float> fade,
-                      ModulatableValue<float> mip,
-                      Blend blend,
-                      Transform2D transform2D,
-                      GenericValue<SampleMode> sampleMode,
-                      SamplerState samplerState,
-                      ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Spread(PartFactory parts) : base(parts)
         {
-            Count = count;
-            Seed = seed;
-            TapBlend = tapBlend;
-            Bindables = new List<ModulatableValue<float>> { width, curve, angle, jitter, fade, mip };
+            Width = parts.Modulatable<float>().Labeled(nameof(Width));
+            Count = parts.Modulatable<int>().Labeled(nameof(Count));
+            Curve = parts.Modulatable<float>().Labeled(nameof(Curve));
+            Angle = parts.Modulatable<float>().Labeled(nameof(Angle));
+            Jitter = parts.Modulatable<float>().Labeled(nameof(Jitter));
+            Seed = parts.Modulatable<int>().Labeled(nameof(Seed));
+            TapBlend = parts.Value<BlendMode>().Labeled(nameof(TapBlend));
+            Fade = parts.Modulatable<float>().Labeled(nameof(Fade));
+            Mip = parts.Modulatable<float>().Labeled(nameof(Mip));
+
+            // The order of the shader pins.
+            Bindables = new() { Width, Curve, Angle, Jitter, Fade, Mip };
             BindableIntegers = new() { Count, Seed };
-            TapBlend.Labeled(nameof(TapBlend));
-            Width.Labeled(nameof(Width));
-            Count.Labeled(nameof(Count));
-            Curve.Labeled(nameof(Curve));
-            Angle.Labeled(nameof(Angle));
-            Jitter.Labeled(nameof(Jitter));
-            Seed.Labeled(nameof(Seed));
-            Fade.Labeled(nameof(Fade));
-            Mip.Labeled(nameof(Mip));
         }
 
-        public ModulatableValue<float> Width => Bindables[0];
+        public ModulatableValue<float> Width { get; }
         public ModulatableValue<int> Count { get; set; }
-        public ModulatableValue<float> Curve => Bindables[1];
-        public ModulatableValue<float> Angle => Bindables[2];
-        public ModulatableValue<float> Jitter => Bindables[3];
+        public ModulatableValue<float> Curve { get; }
+        public ModulatableValue<float> Angle { get; }
+        public ModulatableValue<float> Jitter { get; }
         public ModulatableValue<int> Seed { get; set; }
         public GenericValue<BlendMode> TapBlend { get; set; }
-        public ModulatableValue<float> Fade => Bindables[4];
-        public ModulatableValue<float> Mip => Bindables[5];
+        public ModulatableValue<float> Fade { get; }
+        public ModulatableValue<float> Mip { get; }
 
         [ObservableProperty]
         private bool fineIsExpanded;

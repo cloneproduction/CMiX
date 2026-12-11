@@ -1,40 +1,30 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Stylize)]
     public class Grain : TextureFilterBase
     {
-        public Grain(ModulatableValue<float> amount,
-                     ModulatableValue<float> size,
-                     ModulatableValue<float> time,
-                     ModulatableValue<float> seed,
-                     ModulatableValue<float> greyScale,
-                     Blend blend,
-                     Transform2D transform2D,
-                     GenericValue<SampleMode> sampleMode,
-                     SamplerState samplerState,
-                     ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Grain(PartFactory parts) : base(parts)
         {
-            Bindables = new List<ModulatableValue<float>> { amount, size, time, seed, greyScale };
-            Amount.Labeled(nameof(Amount));
-            Size.Labeled(nameof(Size));
-            Time.Labeled(nameof(Time));
-            Seed.Labeled(nameof(Seed));
-            GreyScale.Labeled(nameof(GreyScale));
+            Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
+            Size = parts.Modulatable<float>().Labeled(nameof(Size));
+            Time = parts.Modulatable<float>().Labeled(nameof(Time));
+            Seed = parts.Modulatable<float>().Labeled(nameof(Seed));
+            GreyScale = parts.Modulatable<float>().Labeled(nameof(GreyScale));
+
+            // The order of the shader pins.
+            Bindables = new() { Amount, Size, Time, Seed, GreyScale };
         }
 
-        public ModulatableValue<float> Amount => Bindables[0];
-        public ModulatableValue<float> Size => Bindables[1];
-        public ModulatableValue<float> Time => Bindables[2];
-        public ModulatableValue<float> Seed => Bindables[3];
-        public ModulatableValue<float> GreyScale => Bindables[4];
+        public ModulatableValue<float> Amount { get; }
+        public ModulatableValue<float> Size { get; }
+        public ModulatableValue<float> Time { get; }
+        public ModulatableValue<float> Seed { get; }
+        public ModulatableValue<float> GreyScale { get; }
     }
 }

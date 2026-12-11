@@ -1,10 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
@@ -12,58 +10,40 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Distortion)]
     public partial class Wave : TextureFilterBase
     {
-        public Wave(ModulatableVector2 amplitude,
-                    ModulatableVector2 frequency,
-                    ModulatableVector2 phase,
-                    ModulatableValue<float> angle,
-                    ModulatableValue<float> direction,
-                    ModulatableValue<float> sharpness,
-                    ModulatableValue<float> skew,
-                    ModulatableValue<int> octaves,
-                    ModulatableValue<float> octaveScale,
-                    ModulatableValue<float> noise,
-                    ModulatableValue<float> noiseScale,
-                    Blend blend,
-                    Transform2D transform2D,
-                    GenericValue<SampleMode> sampleMode,
-                    SamplerState samplerState,
-                    ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Wave(PartFactory parts) : base(parts)
         {
-            Amplitude = amplitude;
-            Frequency = frequency;
-            Phase = phase;
-            Octaves = octaves;
-            Bindables = new List<ModulatableValue<float>>
+            Amplitude = parts.Make<ModulatableVector2>().Labeled(nameof(Amplitude));
+            Frequency = parts.Make<ModulatableVector2>().Labeled(nameof(Frequency));
+            Phase = parts.Make<ModulatableVector2>().Labeled(nameof(Phase));
+            Angle = parts.Modulatable<float>().Labeled(nameof(Angle));
+            Direction = parts.Modulatable<float>().Labeled(nameof(Direction));
+            Sharpness = parts.Modulatable<float>().Labeled(nameof(Sharpness));
+            Skew = parts.Modulatable<float>().Labeled(nameof(Skew));
+            Octaves = parts.Modulatable<int>().Labeled(nameof(Octaves));
+            OctaveScale = parts.Modulatable<float>().Labeled(nameof(OctaveScale));
+            Noise = parts.Modulatable<float>().Labeled(nameof(Noise));
+            NoiseScale = parts.Modulatable<float>().Labeled(nameof(NoiseScale));
+
+            // The order of the shader pins.
+            Bindables = new()
             {
-                angle, direction, sharpness, skew, octaveScale, noise, noiseScale,
-                amplitude.X, amplitude.Y, frequency.X, frequency.Y, phase.X, phase.Y
+                Angle, Direction, Sharpness, Skew, OctaveScale, Noise, NoiseScale,
+                Amplitude.X, Amplitude.Y, Frequency.X, Frequency.Y, Phase.X, Phase.Y
             };
             BindableIntegers = new() { Octaves };
-            Amplitude.Labeled(nameof(Amplitude));
-            Frequency.Labeled(nameof(Frequency));
-            Phase.Labeled(nameof(Phase));
-            Angle.Labeled(nameof(Angle));
-            Direction.Labeled(nameof(Direction));
-            Sharpness.Labeled(nameof(Sharpness));
-            Skew.Labeled(nameof(Skew));
-            Octaves.Labeled(nameof(Octaves));
-            OctaveScale.Labeled(nameof(OctaveScale));
-            Noise.Labeled(nameof(Noise));
-            NoiseScale.Labeled(nameof(NoiseScale));
         }
 
         public ModulatableVector2 Amplitude { get; }
         public ModulatableVector2 Frequency { get; }
         public ModulatableVector2 Phase { get; }
-        public ModulatableValue<float> Angle => Bindables[0];
-        public ModulatableValue<float> Direction => Bindables[1];
-        public ModulatableValue<float> Sharpness => Bindables[2];
-        public ModulatableValue<float> Skew => Bindables[3];
+        public ModulatableValue<float> Angle { get; }
+        public ModulatableValue<float> Direction { get; }
+        public ModulatableValue<float> Sharpness { get; }
+        public ModulatableValue<float> Skew { get; }
         public ModulatableValue<int> Octaves { get; set; }
-        public ModulatableValue<float> OctaveScale => Bindables[4];
-        public ModulatableValue<float> Noise => Bindables[5];
-        public ModulatableValue<float> NoiseScale => Bindables[6];
+        public ModulatableValue<float> OctaveScale { get; }
+        public ModulatableValue<float> Noise { get; }
+        public ModulatableValue<float> NoiseScale { get; }
 
         [ObservableProperty]
         private bool shapeIsExpanded;

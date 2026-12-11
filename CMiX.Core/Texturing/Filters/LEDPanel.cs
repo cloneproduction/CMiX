@@ -1,10 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
@@ -12,28 +10,21 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Stylize)]
     public partial class LEDPanel : TextureFilterBase
     {
-        public LEDPanel(ModulatableValue<float> size,
-                        ModulatableValue<float> stagger,
-                        ModulatableValue<float> maskBorder,
-                        ModulatableValue<float> maskIntensity,
-                        Blend blend,
-                        Transform2D transform2D,
-                        GenericValue<SampleMode> sampleMode,
-                        SamplerState samplerState,
-                        ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public LEDPanel(PartFactory parts) : base(parts)
         {
-            Bindables = new List<ModulatableValue<float>> { size, stagger, maskBorder, maskIntensity };
-            Size.Labeled(nameof(Size));
-            Stagger.Labeled(nameof(Stagger));
-            MaskBorder.Labeled(nameof(MaskBorder));
-            MaskIntensity.Labeled(nameof(MaskIntensity));
+            Size = parts.Modulatable<float>().Labeled(nameof(Size));
+            Stagger = parts.Modulatable<float>().Labeled(nameof(Stagger));
+            MaskBorder = parts.Modulatable<float>().Labeled(nameof(MaskBorder));
+            MaskIntensity = parts.Modulatable<float>().Labeled(nameof(MaskIntensity));
+
+            // The order of the shader pins.
+            Bindables = new() { Size, Stagger, MaskBorder, MaskIntensity };
         }
 
-        public ModulatableValue<float> Size => Bindables[0];
-        public ModulatableValue<float> Stagger => Bindables[1];
-        public ModulatableValue<float> MaskBorder => Bindables[2];
-        public ModulatableValue<float> MaskIntensity => Bindables[3];
+        public ModulatableValue<float> Size { get; }
+        public ModulatableValue<float> Stagger { get; }
+        public ModulatableValue<float> MaskBorder { get; }
+        public ModulatableValue<float> MaskIntensity { get; }
 
         [ObservableProperty]
         private bool maskIsExpanded;

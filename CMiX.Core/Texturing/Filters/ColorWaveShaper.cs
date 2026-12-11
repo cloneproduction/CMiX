@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
@@ -11,38 +11,27 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public class ColorWaveShaper : TextureFilterBase
     {
-        public ColorWaveShaper(GenericValue<WaveShaperCurve> curve,
-                               ModulatableVector4 frequency,
-                               ModulatableVector4 phase,
-                               ModulatableValue<float> grayscale,
-                               ModulatableValue<float> shapeAlpha,
-                               Blend blend,
-                               Transform2D transform2D,
-                               GenericValue<SampleMode> sampleMode,
-                               SamplerState samplerState,
-                               ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public ColorWaveShaper(PartFactory parts) : base(parts)
         {
-            Curve = curve;
-            Frequency = frequency;
-            Phase = phase;
-            Bindables = new List<ModulatableValue<float>>
+            Curve = parts.Value<WaveShaperCurve>().Labeled(nameof(Curve));
+            Frequency = parts.Make<ModulatableVector4>().Labeled(nameof(Frequency));
+            Phase = parts.Make<ModulatableVector4>().Labeled(nameof(Phase));
+            Grayscale = parts.Modulatable<float>().Labeled(nameof(Grayscale));
+            ShapeAlpha = parts.Modulatable<float>().Labeled(nameof(ShapeAlpha));
+
+            // The order of the shader pins.
+            Bindables = new()
             {
-                grayscale, shapeAlpha,
-                frequency.X, frequency.Y, frequency.Z, frequency.W,
-                phase.X, phase.Y, phase.Z, phase.W
+                Grayscale, ShapeAlpha,
+                Frequency.X, Frequency.Y, Frequency.Z, Frequency.W,
+                Phase.X, Phase.Y, Phase.Z, Phase.W
             };
-            Curve.Labeled(nameof(Curve));
-            Frequency.Labeled(nameof(Frequency));
-            Phase.Labeled(nameof(Phase));
-            Grayscale.Labeled(nameof(Grayscale));
-            ShapeAlpha.Labeled(nameof(ShapeAlpha));
         }
 
         public GenericValue<WaveShaperCurve> Curve { get; set; }
         public ModulatableVector4 Frequency { get; }
         public ModulatableVector4 Phase { get; }
-        public ModulatableValue<float> Grayscale => Bindables[0];
-        public ModulatableValue<float> ShapeAlpha => Bindables[1];
+        public ModulatableValue<float> Grayscale { get; }
+        public ModulatableValue<float> ShapeAlpha { get; }
     }
 }

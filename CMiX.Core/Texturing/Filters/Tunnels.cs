@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -12,45 +12,31 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Distortion)]
     public partial class Tunnels : TextureFilterBase
     {
-        public Tunnels(GenericValue<TunnelKind> kind,
-                       ModulatableVector2 center,
-                       ModulatableValue<float> amount,
-                       ModulatableValue<float> angle,
-                       ModulatableValue<float> distance,
-                       ModulatableValue<float> phase,
-                       ModulatableValue<float> offset,
-                       ModulatableValue<float> fogDistance,
-                       GenericValue<string> fogColor,
-                       Blend blend,
-                       Transform2D transform2D,
-                       GenericValue<SampleMode> sampleMode,
-                       SamplerState samplerState,
-                       ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Tunnels(PartFactory parts) : base(parts)
         {
-            Kind = kind;
-            Center = center;
-            FogColor = fogColor;
-            Bindables = new List<ModulatableValue<float>> { amount, angle, distance, phase, offset, fogDistance, center.X, center.Y };
-            Kind.Labeled(nameof(Kind));
-            Colors = new() { FogColor.Labeled(nameof(FogColor)) };
-            Center.Labeled(nameof(Center));
-            Amount.Labeled(nameof(Amount));
-            Angle.Labeled(nameof(Angle));
-            Distance.Labeled(nameof(Distance));
-            Phase.Labeled(nameof(Phase));
-            Offset.Labeled(nameof(Offset));
-            FogDistance.Labeled(nameof(FogDistance));
+            Kind = parts.Value<TunnelKind>().Labeled(nameof(Kind));
+            Center = parts.Make<ModulatableVector2>().Labeled(nameof(Center));
+            Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
+            Angle = parts.Modulatable<float>().Labeled(nameof(Angle));
+            Distance = parts.Modulatable<float>().Labeled(nameof(Distance));
+            Phase = parts.Modulatable<float>().Labeled(nameof(Phase));
+            Offset = parts.Modulatable<float>().Labeled(nameof(Offset));
+            FogDistance = parts.Modulatable<float>().Labeled(nameof(FogDistance));
+            FogColor = parts.Value<string>().Labeled(nameof(FogColor));
+
+            // The order of the shader pins.
+            Bindables = new() { Amount, Angle, Distance, Phase, Offset, FogDistance, Center.X, Center.Y };
+            Colors = new() { FogColor };
         }
 
         public GenericValue<TunnelKind> Kind { get; set; }
         public ModulatableVector2 Center { get; }
-        public ModulatableValue<float> Amount => Bindables[0];
-        public ModulatableValue<float> Angle => Bindables[1];
-        public ModulatableValue<float> Distance => Bindables[2];
-        public ModulatableValue<float> Phase => Bindables[3];
-        public ModulatableValue<float> Offset => Bindables[4];
-        public ModulatableValue<float> FogDistance => Bindables[5];
+        public ModulatableValue<float> Amount { get; }
+        public ModulatableValue<float> Angle { get; }
+        public ModulatableValue<float> Distance { get; }
+        public ModulatableValue<float> Phase { get; }
+        public ModulatableValue<float> Offset { get; }
+        public ModulatableValue<float> FogDistance { get; }
         public GenericValue<string> FogColor { get; set; }
 
         [ObservableProperty]

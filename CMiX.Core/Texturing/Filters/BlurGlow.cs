@@ -1,40 +1,30 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Blur)]
     public class BlurGlow : TextureFilterBase
     {
-        public BlurGlow(ModulatableValue<float> amount,
-                        ModulatableValue<float> mip,
-                        ModulatableValue<float> shape,
-                        ModulatableValue<float> brightness,
-                        ModulatableValue<float> glowAlpha,
-                        Blend blend,
-                        Transform2D transform2D,
-                        GenericValue<SampleMode> sampleMode,
-                        SamplerState samplerState,
-                        ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public BlurGlow(PartFactory parts) : base(parts)
         {
-            Bindables = new List<ModulatableValue<float>> { amount, mip, shape, brightness, glowAlpha };
-            Amount.Labeled(nameof(Amount));
-            Mip.Labeled(nameof(Mip));
-            Shape.Labeled(nameof(Shape));
-            Brightness.Labeled(nameof(Brightness));
-            GlowAlpha.Labeled(nameof(GlowAlpha));
+            Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
+            Mip = parts.Modulatable<float>().Labeled(nameof(Mip));
+            Shape = parts.Modulatable<float>().Labeled(nameof(Shape));
+            Brightness = parts.Modulatable<float>().Labeled(nameof(Brightness));
+            GlowAlpha = parts.Modulatable<float>().Labeled(nameof(GlowAlpha));
+
+            // The order of the shader pins.
+            Bindables = new() { Amount, Mip, Shape, Brightness, GlowAlpha };
         }
 
-        public ModulatableValue<float> Amount => Bindables[0];
-        public ModulatableValue<float> Mip => Bindables[1];
-        public ModulatableValue<float> Shape => Bindables[2];
-        public ModulatableValue<float> Brightness => Bindables[3];
-        public ModulatableValue<float> GlowAlpha => Bindables[4];
+        public ModulatableValue<float> Amount { get; }
+        public ModulatableValue<float> Mip { get; }
+        public ModulatableValue<float> Shape { get; }
+        public ModulatableValue<float> Brightness { get; }
+        public ModulatableValue<float> GlowAlpha { get; }
     }
 }

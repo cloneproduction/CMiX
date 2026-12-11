@@ -1,10 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Transformation;
-using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
@@ -12,46 +10,33 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Rendering)]
     public partial class Convolution : TextureFilterBase
     {
-        public Convolution(ModulatableVector3 row0,
-                           ModulatableVector3 row1,
-                           ModulatableVector3 row2,
-                           ModulatableValue<float> radius,
-                           ModulatableValue<float> bias,
-                           ModulatableValue<float> mip,
-                           ModulatableValue<float> normalize,
-                           Blend blend,
-                           Transform2D transform2D,
-                           GenericValue<SampleMode> sampleMode,
-                           SamplerState samplerState,
-                           ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Convolution(PartFactory parts) : base(parts)
         {
-            Row0 = row0;
-            Row1 = row1;
-            Row2 = row2;
-            Bindables = new List<ModulatableValue<float>>
+            Row0 = parts.Make<ModulatableVector3>().Labeled(nameof(Row0));
+            Row1 = parts.Make<ModulatableVector3>().Labeled(nameof(Row1));
+            Row2 = parts.Make<ModulatableVector3>().Labeled(nameof(Row2));
+            Radius = parts.Modulatable<float>().Labeled(nameof(Radius));
+            Bias = parts.Modulatable<float>().Labeled(nameof(Bias));
+            Mip = parts.Modulatable<float>().Labeled(nameof(Mip));
+            Normalize = parts.Modulatable<float>().Labeled(nameof(Normalize));
+
+            // The order of the shader pins.
+            Bindables = new()
             {
-                radius, bias, mip, normalize,
-                row0.X, row0.Y, row0.Z,
-                row1.X, row1.Y, row1.Z,
-                row2.X, row2.Y, row2.Z
+                Radius, Bias, Mip, Normalize,
+                Row0.X, Row0.Y, Row0.Z,
+                Row1.X, Row1.Y, Row1.Z,
+                Row2.X, Row2.Y, Row2.Z
             };
-            Row0.Labeled(nameof(Row0));
-            Row1.Labeled(nameof(Row1));
-            Row2.Labeled(nameof(Row2));
-            Radius.Labeled(nameof(Radius));
-            Bias.Labeled(nameof(Bias));
-            Mip.Labeled(nameof(Mip));
-            Normalize.Labeled(nameof(Normalize));
         }
 
         public ModulatableVector3 Row0 { get; }
         public ModulatableVector3 Row1 { get; }
         public ModulatableVector3 Row2 { get; }
-        public ModulatableValue<float> Radius => Bindables[0];
-        public ModulatableValue<float> Bias => Bindables[1];
-        public ModulatableValue<float> Mip => Bindables[2];
-        public ModulatableValue<float> Normalize => Bindables[3];
+        public ModulatableValue<float> Radius { get; }
+        public ModulatableValue<float> Bias { get; }
+        public ModulatableValue<float> Mip { get; }
+        public ModulatableValue<float> Normalize { get; }
 
         [ObservableProperty]
         private bool fineIsExpanded;

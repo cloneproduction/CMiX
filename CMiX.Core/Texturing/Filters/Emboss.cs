@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -13,36 +13,22 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Rendering)]
     public partial class Emboss : TextureFilterBase
     {
-        public Emboss(PrefabManager heightMapSelector,
-                      GenericValue<TextureSpace> heightSpace,
-                      GenericValue<Read> heightRead,
-                      ModulatableValue<float> amount,
-                      ModulatableValue<float> colored,
-                      ModulatableVector3 direction,
-                      ModulatableValue<float> radius,
-                      ModulatableValue<float> mip,
-                      ModulatableValue<float> sharpness,
-                      Blend blend,
-                      Transform2D transform2D,
-                      GenericValue<SampleMode> sampleMode,
-                      SamplerState samplerState,
-                      ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public Emboss(PartFactory parts) : base(parts)
         {
-            HeightMapSelector = heightMapSelector;
-            HeightSpace = heightSpace;
-            HeightRead = heightRead;
-            Direction = direction;
-            Bindables = new List<ModulatableValue<float>> { amount, colored, radius, mip, sharpness };
-            HeightSpace.Labeled(nameof(HeightSpace));
-            HeightRead.Labeled(nameof(HeightRead));
+            HeightMapSelector = parts.Make<PrefabManager>();
+            HeightSpace = parts.Value<TextureSpace>().Labeled(nameof(HeightSpace));
+            HeightRead = parts.Value<Read>().Labeled(nameof(HeightRead));
+            Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
+            Colored = parts.Modulatable<float>().Labeled(nameof(Colored));
+            Direction = parts.Make<ModulatableVector3>().Labeled(nameof(Direction));
+            Radius = parts.Modulatable<float>().Labeled(nameof(Radius));
+            Mip = parts.Modulatable<float>().Labeled(nameof(Mip));
+            Sharpness = parts.Modulatable<float>().Labeled(nameof(Sharpness));
+
+            // The order of the shader pins.
+            Bindables = new() { Amount, Colored, Radius, Mip, Sharpness };
+
             RefuseLoops();
-            Amount.Labeled(nameof(Amount));
-            Colored.Labeled(nameof(Colored));
-            Direction.Labeled(nameof(Direction));
-            Radius.Labeled(nameof(Radius));
-            Mip.Labeled(nameof(Mip));
-            Sharpness.Labeled(nameof(Sharpness));
         }
 
         // The height map, Input 2 of the node. The input gives the height when it is empty.
@@ -51,12 +37,12 @@ namespace CMiX.Core.Texturing.Filters
 
         public GenericValue<TextureSpace> HeightSpace { get; set; }
         public GenericValue<Read> HeightRead { get; set; }
-        public ModulatableValue<float> Amount => Bindables[0];
-        public ModulatableValue<float> Colored => Bindables[1];
+        public ModulatableValue<float> Amount { get; }
+        public ModulatableValue<float> Colored { get; }
         public ModulatableVector3 Direction { get; }
-        public ModulatableValue<float> Radius => Bindables[2];
-        public ModulatableValue<float> Mip => Bindables[3];
-        public ModulatableValue<float> Sharpness => Bindables[4];
+        public ModulatableValue<float> Radius { get; }
+        public ModulatableValue<float> Mip { get; }
+        public ModulatableValue<float> Sharpness { get; }
 
         [ObservableProperty]
         private bool heightIsExpanded;

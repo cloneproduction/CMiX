@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -13,32 +13,20 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public partial class SetAlpha : TextureFilterBase
     {
-        public SetAlpha(PrefabManager textureSelector,
-                        GenericValue<TextureSpace> alphaFromSpace,
-                        GenericValue<Read> read,
-                        ModulatableValue<float> invert,
-                        ModulatableValue<float> opacity,
-                        GenericValue<AlphaBlend> alphaBlend,
-                        ModulatableValue<float> premultiply,
-                        Blend blend,
-                        Transform2D transform2D,
-                        GenericValue<SampleMode> sampleMode,
-                        SamplerState samplerState,
-                        ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public SetAlpha(PartFactory parts) : base(parts)
         {
-            TextureSelector = textureSelector;
-            AlphaFromSpace = alphaFromSpace;
-            Read = read;
-            AlphaBlend = alphaBlend;
-            Bindables = new List<ModulatableValue<float>> { invert, opacity, premultiply };
-            AlphaFromSpace.Labeled(nameof(AlphaFromSpace));
-            Read.Labeled(nameof(Read));
-            AlphaBlend.Labeled(nameof(AlphaBlend));
+            TextureSelector = parts.Make<PrefabManager>();
+            AlphaFromSpace = parts.Value<TextureSpace>().Labeled(nameof(AlphaFromSpace));
+            Read = parts.Value<Read>().Labeled(nameof(Read));
+            Invert = parts.Modulatable<float>().Labeled(nameof(Invert));
+            Opacity = parts.Modulatable<float>().Labeled(nameof(Opacity));
+            AlphaBlend = parts.Value<AlphaBlend>().Labeled(nameof(AlphaBlend));
+            Premultiply = parts.Modulatable<float>().Labeled(nameof(Premultiply));
+
+            // The order of the shader pins.
+            Bindables = new() { Invert, Opacity, Premultiply };
+
             RefuseLoops();
-            Invert.Labeled(nameof(Invert));
-            Opacity.Labeled(nameof(Opacity));
-            Premultiply.Labeled(nameof(Premultiply));
         }
 
         // The texture the alpha is read from, Input 2 of the node.
@@ -47,10 +35,10 @@ namespace CMiX.Core.Texturing.Filters
 
         public GenericValue<TextureSpace> AlphaFromSpace { get; set; }
         public GenericValue<Read> Read { get; set; }
-        public ModulatableValue<float> Invert => Bindables[0];
-        public ModulatableValue<float> Opacity => Bindables[1];
+        public ModulatableValue<float> Invert { get; }
+        public ModulatableValue<float> Opacity { get; }
         public GenericValue<AlphaBlend> AlphaBlend { get; set; }
-        public ModulatableValue<float> Premultiply => Bindables[2];
+        public ModulatableValue<float> Premultiply { get; }
 
         [ObservableProperty]
         private bool alphaFromIsExpanded;

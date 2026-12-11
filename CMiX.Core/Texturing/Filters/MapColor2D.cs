@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
@@ -12,28 +12,18 @@ namespace CMiX.Core.Texturing.Filters
     [FilterCategory(FilterCategory.Color)]
     public class MapColor2D : TextureFilterBase
     {
-        public MapColor2D(PrefabManager mapTextureSelector,
-                          GenericValue<MapColor2DMode> mode,
-                          ModulatableVector2 start,
-                          ModulatableVector2 end,
-                          ModulatableValue<float> soften,
-                          Blend blend,
-                          Transform2D transform2D,
-                          GenericValue<SampleMode> sampleMode,
-                          SamplerState samplerState,
-                          ModulatorHost modulators)
-            : base(blend, transform2D, sampleMode, samplerState, modulators)
+        public MapColor2D(PartFactory parts) : base(parts)
         {
-            MapTextureSelector = mapTextureSelector;
-            Mode = mode;
-            Start = start;
-            End = end;
-            Bindables = new List<ModulatableValue<float>> { soften, start.X, start.Y, end.X, end.Y };
-            Mode.Labeled(nameof(Mode));
+            MapTextureSelector = parts.Make<PrefabManager>();
+            Mode = parts.Value<MapColor2DMode>().Labeled(nameof(Mode));
+            Start = parts.Make<ModulatableVector2>().Labeled(nameof(Start));
+            End = parts.Make<ModulatableVector2>().Labeled(nameof(End));
+            Soften = parts.Modulatable<float>().Labeled(nameof(Soften));
+
+            // The order of the shader pins.
+            Bindables = new() { Soften, Start.X, Start.Y, End.X, End.Y };
+
             RefuseLoops();
-            Start.Labeled(nameof(Start));
-            End.Labeled(nameof(End));
-            Soften.Labeled(nameof(Soften));
         }
 
         // The color map, Input 2 of the node.
@@ -43,6 +33,6 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValue<MapColor2DMode> Mode { get; set; }
         public ModulatableVector2 Start { get; }
         public ModulatableVector2 End { get; }
-        public ModulatableValue<float> Soften => Bindables[0];
+        public ModulatableValue<float> Soften { get; }
     }
 }
