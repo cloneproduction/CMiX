@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-namespace CMiX.Core
+namespace CMiX.Core.Undo
 {
     // Counts the open scopes of one owner. Enter opens a scope, Dispose closes it. Scopes can nest.
     public sealed class DepthScope : IDisposable
