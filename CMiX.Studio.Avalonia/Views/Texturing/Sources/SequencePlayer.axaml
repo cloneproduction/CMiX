@@ -3,7 +3,8 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Texture="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Texture"
+    xmlns:ViewsAssets="clr-namespace:CMiX.Studio.Avalonia.Views.Assets"
+    xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -11,10 +12,10 @@
 
     <ui:StackPanelSections>
 
-        <Texture:PlayerTransport
+        <ViewsTexturing:PlayerTransport
             HasLoop="True" />
 
-        <Texture:ComboBoxAssetPath
+        <ViewsAssets:ComboBoxAssetPath
             Caption="Image Folder"
             DataContext="{Binding AssetSelector}"
             ItemsSource="{Binding AssetRepository.ImageSequences}"
@@ -33,7 +34,7 @@
             DataContext="{Binding FPS}"
             Value="{Binding Value}" />
 
-        <Texture:TextureResolution />
+        <ViewsTexturing:TextureResolution />
 
     </ui:StackPanelSections>
 

@@ -1,0 +1,31 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Texturing.UVTransform"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
+
+    <ui:StackPanelSections>
+
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Uniform}" />
+
+        <Modulation:Vector2Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Scale}" />
+
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Rotation}" />
+
+        <Modulation:Vector2Modulatable
+            Caption="Translate"
+            DataContext="{Binding Location}" />
+
+    </ui:StackPanelSections>
+
+</UserControl>

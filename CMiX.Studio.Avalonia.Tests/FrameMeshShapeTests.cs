@@ -7,7 +7,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Factories;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Controls.Mesh;
+using CMiX.Studio.Avalonia.Views.Assets.Mesh;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Number;
 using Microsoft.Extensions.DependencyInjection;

@@ -3,17 +3,18 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Texture="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Texture">
+    xmlns:ViewsAssets="clr-namespace:CMiX.Studio.Avalonia.Views.Assets"
+    xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing">
 
     <ui:StackPanelSections>
 
-        <Texture:ComboBoxAssetPath
+        <ViewsAssets:ComboBoxAssetPath
             VerticalAlignment="Top"
             DataContext="{Binding AssetSelector}"
             ItemsSource="{Binding AssetRepository.Images}"
             SelectedItem="{Binding Asset}" />
 
-        <Texture:TextureResolution />
+        <ViewsTexturing:TextureResolution />
 
     </ui:StackPanelSections>
 

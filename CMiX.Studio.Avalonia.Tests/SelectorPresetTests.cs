@@ -15,7 +15,7 @@ using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Presets;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Controls.Presets;
+using CMiX.Studio.Avalonia.Views.Presets;
 using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Parts;

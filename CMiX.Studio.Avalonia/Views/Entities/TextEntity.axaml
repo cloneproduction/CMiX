@@ -2,7 +2,7 @@
     x:Class="CMiX.Studio.Avalonia.Views.TextEntity"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
+    xmlns:ViewsText="clr-namespace:CMiX.Studio.Avalonia.Views.Text"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
@@ -50,7 +50,7 @@
                         ItemsSource="{x:Static Views:EnumValues.SortedFontsCollection}"
                         ResetCommand="{Binding FontFamily.ResetCommand}"
                         SelectedItem="{Binding FontFamily.Value, Converter={StaticResource FontFamilyToString}}" />
-                    <Controls:TogglesTextStyle
+                    <ViewsText:TogglesTextStyle
                         Caption="Style"
                         Value="{Binding Style.Value}"
                         ResetCommand="{Binding Style.ResetCommand}" />

@@ -4,14 +4,14 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
-    xmlns:Settings="clr-namespace:CMiX.Studio.Avalonia.Views.Settings">
+    xmlns:ViewsRendering="clr-namespace:CMiX.Studio.Avalonia.Views.Rendering">
 
     <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
 
         <StackPanel Spacing="{DynamicResource SpacingItem}">
 
             <ui:ExpanderIndented Header="Output Mappings">
-                <Settings:PanelOutputMappings DataContext="{Binding Project.OutputMappingManager}" />
+                <ViewsRendering:PanelOutputMappings DataContext="{Binding Project.OutputMappingManager}" />
             </ui:ExpanderIndented>
 
             <ui:ExpanderIndented Header="Redis Addresses">

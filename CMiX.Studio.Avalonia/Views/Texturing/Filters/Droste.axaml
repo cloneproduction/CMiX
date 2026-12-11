@@ -1,10 +1,10 @@
-<Panels:PanelFilter
+<ViewsTexturing:PanelFilter
     x:Class="CMiX.Studio.Avalonia.Views.Droste"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
     Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
@@ -55,4 +55,4 @@
 
     </ui:StackPanelSections>
 
-</Panels:PanelFilter>
+</ViewsTexturing:PanelFilter>

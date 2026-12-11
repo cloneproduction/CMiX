@@ -9,7 +9,7 @@ using Avalonia.VisualTree;
 using CMiX.Core;
 using CMiX.Core.Factories;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Controls.Texture;
+using CMiX.Studio.Avalonia.Views.Assets;
 using CMiX.Studio.Avalonia.Views.Lists;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Buttons;

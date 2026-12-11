@@ -1,0 +1,105 @@
+﻿<HeaderedContentControl
+    x:Class="CMiX.Studio.Avalonia.Views.Texturing.PanelFilter"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ViewsPresets="clr-namespace:CMiX.Studio.Avalonia.Views.Presets"
+    xmlns:Modulators="clr-namespace:CMiX.Core.Modulation.Modulators;assembly=CMiX.Core"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignHeight="500"
+    d:DesignWidth="400">
+
+    <HeaderedContentControl.Header>
+        <StackPanel Spacing="{DynamicResource SpacingMD}">
+
+          <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Blend"
+            IsExpanded="{Binding BlendIsExpanded}">
+
+
+              <StackPanel Spacing="{DynamicResource SpacingMD}">
+
+                <ui:SliderCMiX
+                    ui:PositionedControl.Position="All"
+                    Caption="Opacity"
+                    Maximum="1"
+                    Minimum="0"
+                    DataContext="{Binding Blend.Opacity}"
+                    Value="{Binding Value}"
+                    ResetCommand="{Binding ResetCommand}" />
+
+                <ui:ComboBoxCaptioned
+                    Caption="Blend Mode"
+                    IsSearchable="True"
+                    ItemsSource="{x:Static Views:EnumValues.BlendMode}"
+                    ResetCommand="{Binding Blend.BlendMode.ResetCommand}"
+                    SelectedItem="{Binding Blend.BlendMode.Value}" />
+
+              </StackPanel>
+
+            </ui:ExpanderIndented>
+
+          <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Transform"
+            IsExpanded="{Binding TransformIsExpanded}"
+            IsVisible="{Binding $parent[ViewsTexturing:PanelFilter].ShowsTransform}">
+
+            <StackPanel Spacing="{DynamicResource SpacingMD}">
+
+              <Views:Transform2D DataContext="{Binding Transform2D}" />
+
+              <ui:ComboBoxCaptioned
+                  Caption="Sample Mode"
+                  ItemsSource="{x:Static Views:EnumValues.SampleMode}"
+                  ResetCommand="{Binding SampleMode.ResetCommand}"
+                  SelectedItem="{Binding SampleMode.Value}" />
+
+              <Views:SamplerState DataContext="{Binding SamplerState}" />
+
+            </StackPanel>
+
+          </ui:ExpanderIndented>
+
+          <Modulation:ListCardModifier
+            Caption="Add Modulator"
+            Category="Modulator"
+            PanelBackground="{DynamicResource SurfaceCardBrush}"
+            DataContext="{Binding ModulatorManager}">
+            <Modulation:ListCardModifier.AddContent>
+
+              <Panels:PanelAddTypes Interface="{x:Type Modulators:IModulator}" />
+
+            </Modulation:ListCardModifier.AddContent>
+          </Modulation:ListCardModifier>
+
+        </StackPanel>
+      
+    </HeaderedContentControl.Header>
+
+    <HeaderedContentControl.Template>
+        <ControlTemplate TargetType="ViewsTexturing:PanelFilter">
+
+            <ui:StackPanelSections>
+
+                <ViewsPresets:SelectorPreset />
+
+                <ContentPresenter
+                    Content="{TemplateBinding Content}"
+                    ContentTemplate="{TemplateBinding ContentTemplate}" />
+
+                <ContentPresenter
+                    Content="{TemplateBinding Header}"
+                    ContentTemplate="{TemplateBinding HeaderTemplate}" />
+
+            </ui:StackPanelSections>
+
+        </ControlTemplate>
+    </HeaderedContentControl.Template>
+
+</HeaderedContentControl>

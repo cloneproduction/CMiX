@@ -1,0 +1,9 @@
+﻿<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Assets.Mesh.SettingsMeshBox"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ViewsAssetsMesh="clr-namespace:CMiX.Studio.Avalonia.Views.Assets.Mesh">
+
+    <ViewsAssetsMesh:ScaleOffset />
+
+</UserControl>

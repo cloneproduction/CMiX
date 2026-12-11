@@ -129,7 +129,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public static TheoryData<string> EveryFilterView()
         {
             var names = new TheoryData<string>();
-            foreach (var type in typeof(Views.Panels.PanelFilter).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(Views.Panels.PanelFilter))))
+            foreach (var type in typeof(Views.Texturing.PanelFilter).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(Views.Texturing.PanelFilter))))
                 names.Add(type.Name);
             return names;
         }
@@ -137,7 +137,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private Control ShowFilterView(string filter, double height)
         {
             var provider = TestServiceProviderFactory.Create();
-            var view = (Control)Activator.CreateInstance(typeof(Views.Panels.PanelFilter).Assembly.GetType("CMiX.Studio.Avalonia.Views." + filter)!)!;
+            var view = (Control)Activator.CreateInstance(typeof(Views.Texturing.PanelFilter).Assembly.GetType("CMiX.Studio.Avalonia.Views." + filter)!)!;
             view.DataContext = provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Texturing.Filters.Blur).Assembly.GetType("CMiX.Core.Texturing.Filters." + filter)!);
             windows.Add(new Window { Content = view, Width = 500, Height = height }).Show();
             Dispatcher.UIThread.RunJobs();
@@ -225,7 +225,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 TestServiceProviderFactory.Pump();
 
                 var closed = inspector.GetVisualDescendants().OfType<Expander>()
-                    .Where(expander => expander.IsEffectivelyVisible && !expander.IsExpanded && expander.FindAncestorOfType<Views.Panels.PanelFilter>() == null)
+                    .Where(expander => expander.IsEffectivelyVisible && !expander.IsExpanded && expander.FindAncestorOfType<Views.Texturing.PanelFilter>() == null)
                     .ToList();
                 Assert.True(closed.Count == 0, node.Header + " has a closed expander.");
             }

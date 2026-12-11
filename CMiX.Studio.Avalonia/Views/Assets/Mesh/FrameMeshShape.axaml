@@ -1,0 +1,28 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ViewsAssetsMesh="clr-namespace:CMiX.Studio.Avalonia.Views.Assets.Mesh"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <ControlTheme x:Key="{x:Type ViewsAssetsMesh:FrameMeshShape}" TargetType="ViewsAssetsMesh:FrameMeshShape">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Spacing="{DynamicResource SpacingMD}">
+
+                    <ViewsAssetsMesh:ScaleOffset />
+
+                    <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+
+                    <ui:DragValueInteger
+                        DataContext="{Binding Tessellation}"
+                        Caption="Tessellation"
+                        Minimum="1"
+                        Value="{Binding Value}"
+                        ResetCommand="{Binding ResetCommand}" />
+
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+</ResourceDictionary>

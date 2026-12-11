@@ -1,0 +1,56 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Presets.SelectorPreset"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    IsVisible="False">
+
+    <!-- The code behind sets a PresetSelection as the DataContext of the toggle. -->
+    <ui:ContentCaptioned Caption="Preset">
+        <ui:ToggleButtonPopup
+            x:Name="toggle"
+            Theme="{DynamicResource ToggleButtonComboBox}"
+            ui:PopupAnchoring.Place="UnderButton"
+            ui:PopupClose.ClosesOnClick="False"
+            ui:PopupWidth.MatchesButton="True"
+            IsTabStop="True">
+
+            <TextBlock x:Name="presetName" Text="{Binding DisplayName}" />
+
+            <ui:ToggleButtonPopup.PopupContent>
+                <StackPanel Spacing="{DynamicResource SpacingItem}">
+                    <ui:ListGroupedSearch
+                        x:Name="list"
+                        Collapsible="False"
+                        Groups="{Binding Groups}"
+                        SelectedValue="{Binding CurrentPreset}"
+                        ShowsSearch="False"
+                        VisibleEntries="{DynamicResource PresetListVisibleEntries}" />
+                    <!-- The add button and Enter in the field save the preset. The code behind handles both. Tab goes from the list to the field. -->
+                    <ui:DockPanelPositioned>
+                        <ui:ButtonIcon
+                            x:Name="addPreset"
+                            DockPanel.Dock="Right"
+                            IconKey="Add"
+                            IsEnabled="{Binding CanSave}"
+                            IsTabStop="False" />
+                        <TextBox
+                            x:Name="newName"
+                            ContextFlyout="{x:Null}"
+                            Text="{Binding NewPresetName}" />
+                    </ui:DockPanelPositioned>
+                    <TextBlock
+                        x:Name="nameWarningLine"
+                        Foreground="{DynamicResource StatusWarningBrush}"
+                        IsVisible="{Binding NameWarning, Converter={x:Static ObjectConverters.IsNotNull}}"
+                        Text="{Binding NameWarning}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </ui:ToggleButtonPopup.PopupContent>
+
+        </ui:ToggleButtonPopup>
+    </ui:ContentCaptioned>
+
+</UserControl>

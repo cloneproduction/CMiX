@@ -3,11 +3,11 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Texture="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Texture">
+    xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing">
 
     <ui:StackPanelSections>
 
-        <Texture:TextureResolution />
+        <ViewsTexturing:TextureResolution />
 
     </ui:StackPanelSections>
 

@@ -1,0 +1,26 @@
+<Modulation:UserControlModulatable
+    x:Class="CMiX.Studio.Avalonia.Views.Texturing.PlayerTransport"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation">
+
+    <!-- One panel: the rows share the corners and the spacing. The code behind adds or removes the Loop row. -->
+    <ui:StackPanelPositioned x:Name="transportPanel">
+
+        <Modulation:ToggleButtonModulatable
+            Caption="Play"
+            DataContext="{Binding Playing}" />
+
+        <Modulation:ToggleButtonModulatable
+            x:Name="loopRow"
+            Caption="Loop"
+            DataContext="{Binding Looping}" />
+
+        <Modulation:ButtonMomentaryModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding DoSeek}" />
+
+    </ui:StackPanelPositioned>
+
+</Modulation:UserControlModulatable>

@@ -1,11 +1,10 @@
-<Panels:PanelFilter
+<ViewsTexturing:PanelFilter
     x:Class="CMiX.Studio.Avalonia.Views.SetAlpha"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:Texture="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Texture"
+    xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
@@ -54,7 +53,7 @@
         <ui:StackPanelPositioned>
 
           <ui:ContentCaptioned Caption="Texture">
-            <Texture:SelectorTexture DataContext="{Binding TextureSelector}" />
+            <ViewsTexturing:SelectorTexture DataContext="{Binding TextureSelector}" />
           </ui:ContentCaptioned>
 
           <ui:ComboBoxCaptioned
@@ -68,4 +67,4 @@
       </ui:ExpanderIndented>
 
     </ui:StackPanelSections>
-</Panels:PanelFilter>
+</ViewsTexturing:PanelFilter>

@@ -3,8 +3,8 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
-    xmlns:Texture="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Texture"
+    xmlns:ViewsText="clr-namespace:CMiX.Studio.Avalonia.Views.Text"
+    xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views">
 
     <ui:StackPanelSections>
@@ -23,7 +23,7 @@
                 ResetCommand="{Binding FontFamily.ResetCommand}"
                 SelectedItem="{Binding FontFamily.Value, Converter={StaticResource FontFamilyToString}}" />
 
-            <Controls:TogglesTextStyle
+            <ViewsText:TogglesTextStyle
                 Caption="Style"
                 Value="{Binding Style.Value}"
                 ResetCommand="{Binding Style.ResetCommand}" />
@@ -52,7 +52,7 @@
             Caption="Position"
             DataContext="{Binding Position}" />
 
-        <Texture:TextureResolution />
+        <ViewsTexturing:TextureResolution />
 
     </ui:StackPanelSections>
 

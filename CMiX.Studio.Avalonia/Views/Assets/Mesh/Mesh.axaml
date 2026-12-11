@@ -5,8 +5,8 @@
     xmlns:ViewModels="clr-namespace:CMiX.Core;assembly=CMiX.Core"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Texture="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Texture"
-    xmlns:Mesh="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Mesh"
+    xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
+    xmlns:ViewsAssetsMesh="clr-namespace:CMiX.Studio.Avalonia.Views.Assets.Mesh"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d" 
@@ -31,37 +31,37 @@
                 <Views:Text3DSettings DataContext="{Binding Text3DSettings}" />
             </Border>
 
-            <Mesh:SettingsMeshBox 
+            <ViewsAssetsMesh:SettingsMeshBox 
                 IsVisible="{Binding MeshTypeSelector.Value, 
                 Converter={x:Static ui:EnumMatchConverter.Instance}, 
                 ConverterParameter={x:Static ViewModels:MeshType.Box}}"/>
 
-            <Mesh:SettingsMeshSphere 
+            <ViewsAssetsMesh:SettingsMeshSphere 
                 IsVisible="{Binding MeshTypeSelector.Value, 
                 Converter={x:Static ui:EnumMatchConverter.Instance}, 
                 ConverterParameter={x:Static ViewModels:MeshType.Sphere}}"/>
 
-            <Mesh:SettingsMeshTorus 
+            <ViewsAssetsMesh:SettingsMeshTorus 
                 IsVisible="{Binding MeshTypeSelector.Value, 
                 Converter={x:Static ui:EnumMatchConverter.Instance}, 
                 ConverterParameter={x:Static ViewModels:MeshType.Torus}}"/>
 
-            <Mesh:SettingsMeshCone 
+            <ViewsAssetsMesh:SettingsMeshCone 
                 IsVisible="{Binding MeshTypeSelector.Value, 
                 Converter={x:Static ui:EnumMatchConverter.Instance}, 
                 ConverterParameter={x:Static ViewModels:MeshType.Cone}}"/>
 
-             <Mesh:SettingsMeshCylinder 
+             <ViewsAssetsMesh:SettingsMeshCylinder 
                  IsVisible="{Binding MeshTypeSelector.Value, 
                  Converter={x:Static ui:EnumMatchConverter.Instance}, 
                  ConverterParameter={x:Static ViewModels:MeshType.Cylinder}}"/>
 
-             <Mesh:SettingsMeshPlane 
+             <ViewsAssetsMesh:SettingsMeshPlane 
                  IsVisible="{Binding MeshTypeSelector.Value, 
                  Converter={x:Static ui:EnumMatchConverter.Instance}, 
                  ConverterParameter={x:Static ViewModels:MeshType.Plane}}"/>
 
-             <Mesh:SettingsMeshFile 
+             <ViewsAssetsMesh:SettingsMeshFile 
                  IsVisible="{Binding MeshTypeSelector.Value, 
                  Converter={x:Static ui:EnumMatchConverter.Instance}, 
                  ConverterParameter={x:Static ViewModels:MeshType.FromFile}}"/>
@@ -94,7 +94,7 @@
                     Value="{Binding Value}"
                     ResetCommand="{Binding ResetCommand}" />
 
-                <Texture:SelectorTexture DataContext="{Binding ExplodeTriangleTextureManager}" />
+                <ViewsTexturing:SelectorTexture DataContext="{Binding ExplodeTriangleTextureManager}" />
 
                 <Border IsVisible="{Binding ExplodeTriangleTextureManager.SelectedItem, Converter={StaticResource NullToBool}}">
                     <Views:Texture DataContext="{Binding ExplodeTriangleTextureManager.SelectedItem}" />
@@ -117,7 +117,7 @@
                   Value="{Binding Value}"
                   ResetCommand="{Binding ResetCommand}" />
 
-                <Texture:SelectorTexture DataContext="{Binding DisplacementTextureManager}" />
+                <ViewsTexturing:SelectorTexture DataContext="{Binding DisplacementTextureManager}" />
 
                 <Border IsVisible="{Binding DisplacementTextureManager.SelectedItem, Converter={StaticResource NullToBool}}">
                     <Views:Texture DataContext="{Binding DisplacementTextureManager.SelectedItem}" />

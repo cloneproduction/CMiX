@@ -291,7 +291,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Views.Windows.WindowContext.SetContext(window, provider.GetRequiredService<Views.Windows.WindowContext>());
             window.Show();
             Dispatcher.UIThread.RunJobs();
-            var selector = view.GetVisualDescendants().OfType<Views.Controls.Presets.SelectorPreset>().Single();
+            var selector = view.GetVisualDescendants().OfType<Views.Presets.SelectorPreset>().Single();
             Assert.Same(selector.Selection?.Groups, selector.List.Groups);
             var group = selector.List.Groups!.First();
 
@@ -318,7 +318,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Views.Windows.WindowContext.SetContext(window, provider.GetRequiredService<Views.Windows.WindowContext>());
             window.Show();
             Dispatcher.UIThread.RunJobs();
-            var selector = view.GetVisualDescendants().OfType<Views.Controls.Presets.SelectorPreset>().Single();
+            var selector = view.GetVisualDescendants().OfType<Views.Presets.SelectorPreset>().Single();
             selector.Selection!.TrySavePreset("Mine");
             selector.Toggle.Open();
             Dispatcher.UIThread.RunJobs();

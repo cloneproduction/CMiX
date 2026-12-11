@@ -1,0 +1,19 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Assets.Mesh.ScaleOffset"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <ui:StackPanelSections>
+
+        <ui:EditorVector3
+            Caption="Scale"
+            DataContext="{Binding Scale}" />
+
+        <ui:EditorVector3
+            Caption="Offset"
+            DataContext="{Binding Offset}" />
+
+    </ui:StackPanelSections>
+
+</UserControl>

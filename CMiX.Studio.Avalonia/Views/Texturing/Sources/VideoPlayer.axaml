@@ -3,15 +3,16 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Texture="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Texture"
+    xmlns:ViewsAssets="clr-namespace:CMiX.Studio.Avalonia.Views.Assets"
+    xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
-        <Texture:PlayerTransport />
+        <ViewsTexturing:PlayerTransport />
 
-        <Texture:ComboBoxAssetPath
+        <ViewsAssets:ComboBoxAssetPath
             DataContext="{Binding AssetSelector}"
             ItemsSource="{Binding AssetRepository.Videos}"
             SelectedItem="{Binding Asset}" />
@@ -21,7 +22,7 @@
             DataContext="{Binding SeekTarget}"
             Minimum="0" />
 
-        <Texture:TextureResolution />
+        <ViewsTexturing:TextureResolution />
 
     </ui:StackPanelSections>
 

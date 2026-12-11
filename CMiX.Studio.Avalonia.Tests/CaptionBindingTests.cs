@@ -32,9 +32,6 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             ("Assets/Mesh/", null, NoLabelYet),
             ("Compositing/", null, NoLabelYet),
-            ("Controls/Light/", null, NoLabelYet),
-            ("Controls/Mesh/", null, NoLabelYet),
-            ("Controls/Texture/TextureResolution.axaml", null, NoLabelYet),
             ("Entities/", null, NoLabelYet),
             ("Materials/", null, NoLabelYet),
             ("Modulation/Modifiers/Color/ColorPaletteModifier.axaml", null, NoLabelYet),
@@ -46,6 +43,7 @@ namespace CMiX.Studio.Avalonia.Tests
             ("Texturing/Sources/TouchBlob.axaml", null, NoLabelYet),
             ("Texturing/Sources/TypeWriter.axaml", null, NoLabelYet),
             ("Texturing/Texture.axaml", null, NoLabelYet),
+            ("Texturing/TextureResolution.axaml", null, NoLabelYet),
             ("Transformation/Transform2D.axaml", null, NoLabelYet),
             ("Transformation/TransformSRT.axaml", null, NoLabelYet),
             ("Modulation/Modifiers/Color/ColorModifier.axaml", "Color Mode", NoLabelYet),
@@ -78,15 +76,16 @@ namespace CMiX.Studio.Avalonia.Tests
             ("Panels/", null, NotACoreValue),
             ("Settings/", null, NotACoreValue),
             ("Tempo/", null, NotACoreValue),
+            ("Texturing/PanelFilter.axaml", null, NotACoreValue),
         };
 
         // A file under Views, the caption, and why it stays written text.
         private static readonly (string File, string Caption, string Reason)[] Allowed =
         {
             ("Texturing/Filters/Pixelate.axaml", "Factor", "The control shows the X and the Y of the filter, and no vector holds them."),
-            ("Controls/Texture/PlayerTransport.axaml", "Play", TextDiffers),
-            ("Controls/Texture/PlayerTransport.axaml", "Loop", TextDiffers),
-            ("Controls/Texture/UVTransform.axaml", "Translate", TextDiffers),
+            ("Texturing/PlayerTransport.axaml", "Play", TextDiffers),
+            ("Texturing/PlayerTransport.axaml", "Loop", TextDiffers),
+            ("Texturing/UVTransform.axaml", "Translate", TextDiffers),
             ("Modulation/Modifiers/Compositing/AlphaModifier.axaml", "Alpha", TextDiffers),
             ("Modulation/Modifiers/Transform/GridModifier.axaml", "Y", ShortCaption),
             ("Modulation/Modifiers/Transform/GridModifier.axaml", "Z", ShortCaption),
