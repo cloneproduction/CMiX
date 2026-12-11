@@ -3,25 +3,18 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
-using CMiX.Core.Modulation.Modifiers;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering;
-using CMiX.Core.Texturing;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Compositing
 {
-    public partial class Composition : Item, ITextureModifiable, IModifiable, IDisposable, IComposable
+    public partial class Composition : ComposableBase
     {
-        public Composition(PartFactory parts, Project project)
+        public Composition(PartFactory parts, Project project) : base(parts)
         {
             SelectedOutput = parts.Value<int>();
             LayerManager = parts.Make<PrefabManager>();
-            Compositing = parts.Make<CompositingSettings>();
-            Mask = parts.Make<MaskSettings>();
-            ModifierManager = parts.Make<PrefabManager>();
-            TextureModifierManager = parts.Make<PrefabManager>();
             Project = project;
 
             SelectedOutput.PropertyChanged += (s, e) =>
@@ -32,26 +25,15 @@ namespace CMiX.Core.Compositing
         }
 
         public PrefabManager LayerManager { get; set; }
-        public PrefabManager TextureModifierManager { get; set; }
         // The number of the output, from 1. The outputs never move.
         public GenericValue<int> SelectedOutput { get; set; }
-        public PrefabManager ModifierManager { get; set; }
-        public CompositingSettings Compositing { get; set; }
         public Project Project { get; }
-
-        public MaskSettings Mask { get; set; }
 
         public OutputMapping SelectedOutputMapping
         {
             get => Project.OutputMappingManager.Items.ElementAtOrDefault(SelectedOutput.Value - 1);
             set => SelectedOutput.Value = Project.OutputMappingManager.Items.ToList().IndexOf(value) + 1;
         }
-
-        [ObservableProperty]
-        private bool textureModifierIsExpanded = true;
-
-        [ObservableProperty]
-        private bool modifierIsExpanded = true;
 
         [ObservableProperty]
         private bool outputSettingsIsExpanded = true;
@@ -65,11 +47,10 @@ namespace CMiX.Core.Compositing
                 SelectedOutput.Value = 1;
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
             LayerManager.Dispose();
-            TextureModifierManager.Dispose();
-            ModifierManager.Dispose();
+            base.Dispose();
         }
     }
 }

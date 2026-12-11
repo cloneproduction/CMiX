@@ -3,33 +3,24 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
-using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering;
-using CMiX.Core.Texturing;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Compositing
 {
-    public partial class Layer : Item, ITextureModifiable, IModifiable, IMoveRestricted, IDisposable, IComposable
+    public partial class Layer : ComposableBase, IMoveRestricted
     {
-        public Layer(PartFactory parts)
+        public Layer(PartFactory parts) : base(parts)
         {
-            Compositing = parts.Make<CompositingSettings>();
-            Mask = parts.Make<MaskSettings>();
             AmbientOcclusion = parts.Make<AmbientOcclusion>();
             LocalReflection = parts.Make<LocalReflection>();
 
-            TextureModifierManager = parts.Make<PrefabManager>();
             ModelEntityManager = parts.Make<PrefabManager>();
             CameraManager = parts.Make<PrefabManager>();
             LightManager = parts.Make<PrefabManager>();
-            ModifierManager = parts.Make<PrefabManager>();
         }
-
-        public CompositingSettings Compositing { get; set; }
-        public MaskSettings Mask { get; set; }
 
         public AmbientOcclusion AmbientOcclusion { get; set; }
         public LocalReflection LocalReflection { get; set; }
@@ -37,8 +28,6 @@ namespace CMiX.Core.Compositing
         public PrefabManager ModelEntityManager { get; set; }
         public PrefabManager CameraManager { get; set; }
         public PrefabManager LightManager { get; set; }
-        public PrefabManager TextureModifierManager { get; set; }
-        public PrefabManager ModifierManager { get; set; }
 
         [ObservableProperty]
         private int selectedTabItemIndex;
@@ -68,13 +57,12 @@ namespace CMiX.Core.Compositing
             || CameraManager.ManagerData.Items.Contains(item)
             || LightManager.ManagerData.Items.Contains(item);
 
-        public void Dispose()
+        public override void Dispose()
         {
             ModelEntityManager.Dispose();
             CameraManager.Dispose();
             LightManager.Dispose();
-            TextureModifierManager.Dispose();
-            ModifierManager.Dispose();
+            base.Dispose();
         }
     }
 }

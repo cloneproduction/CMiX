@@ -26,5 +26,16 @@ namespace CMiX.Core.Tests.Compositing
             Assert.Same(type.GetProperty("Compositing")!.GetValue(control), composable.Compositing);
             Assert.Same(type.GetProperty("Mask")!.GetValue(control), composable.Mask);
         }
+
+        [Theory]
+        [InlineData(typeof(Layer))]
+        [InlineData(typeof(Composition))]
+        public void Create_ALayerOrAComposition_StartsWithItsSectionsExpanded(Type type)
+        {
+            var composable = (ComposableBase)CreateFactory().Create(type);
+
+            Assert.True(composable.TextureModifierIsExpanded);
+            Assert.True(composable.ModifierIsExpanded);
+        }
     }
 }
