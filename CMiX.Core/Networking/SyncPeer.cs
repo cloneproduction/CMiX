@@ -3,7 +3,6 @@
 
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.Globalization;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -275,7 +274,7 @@ namespace CMiX.Core.Networking
 
                 outgoing = Task.Run(() => _outgoing.RunAsync(run.Store, run.Timings, id => OnSentAsync(run, id),
                     () => OnDrainedAsync(run), ct), ct);
-                var storeCheckLoop = new StoreCheck(run, _state, _pushPull, _peerId, PeerFields);
+                var storeCheckLoop = new StoreCheck(run, _state, _pushPull, _peerId, () => PeerInfoFields.Of(Name, Role, _state.LastAppliedId));
                 storeCheck = Task.Run(() => storeCheckLoop.RunAsync(ct), ct);
 
                 await _pushPull.JoinOnFirstConnectAsync(run).ConfigureAwait(false);
@@ -293,15 +292,6 @@ namespace CMiX.Core.Networking
                 await SyncRun.WaitForAsync(outgoing, storeCheck).ConfigureAwait(false);
             }
         }
-
-        private IReadOnlyDictionary<string, string> PeerFields() => new Dictionary<string, string>
-        {
-            ["name"] = Name,
-            ["role"] = Role,
-            ["host"] = Environment.MachineName,
-            ["lastAppliedId"] = _state.LastAppliedId.ToString(),
-            [SyncProtocol.Field] = SyncProtocol.Version.ToString(CultureInfo.InvariantCulture)
-        };
 
         private void CreateCompactor()
         {

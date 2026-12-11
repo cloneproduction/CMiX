@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System.Globalization;
 using StackExchange.Redis;
 using CMiX.Core.Networking.Workers;
 using RedisStreamEntry = StackExchange.Redis.StreamEntry;
@@ -12,10 +11,6 @@ namespace CMiX.Core.Networking.Store
     // projects can share one server.
     public sealed class RedisSyncStore : ISyncStore
     {
-        private const string SnapshotModelField = "model";
-        private const string SnapshotStreamIdField = "streamId";
-        private const string SnapshotWrittenByField = "writtenBy";
-        private const string SnapshotWrittenAtField = "writtenAt";
         private const string EnvelopeField = "env";
 
         private readonly SyncOptions _options;
@@ -51,77 +46,27 @@ namespace CMiX.Core.Networking.Store
         public async Task<Snapshot> ReadSnapshotAsync()
         {
             var entries = await Database().HashGetAllAsync(_snapshotKey).ConfigureAwait(false);
-            if (entries == null || entries.Length == 0)
-                return null;
-
-            var model = default(byte[]);
-            var streamId = StreamPosition.Zero;
-            var writtenBy = string.Empty;
-            var writtenAt = default(DateTime);
-            var protocol = 1;
-
-            foreach (var entry in entries)
-            {
-                switch ((string)entry.Name)
-                {
-                    case SnapshotModelField:
-                        model = (byte[])entry.Value;
-                        break;
-                    case SnapshotStreamIdField:
-                        StreamPosition.TryParse(entry.Value, out streamId);
-                        break;
-                    case SnapshotWrittenByField:
-                        writtenBy = entry.Value;
-                        break;
-                    case SnapshotWrittenAtField:
-                        DateTime.TryParse(entry.Value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out writtenAt);
-                        break;
-                    case SyncProtocol.Field:
-                        protocol = ProtocolOf(entry.Value);
-                        break;
-                }
-            }
-
-            if (model == null)
-                return null;
-
-            return new Snapshot(model, streamId, writtenBy, writtenAt, protocol);
-        }
-
-        // A field that is not a number reads as version 1, as a missing field does.
-        private static int ProtocolOf(RedisValue value)
-        {
-            if (int.TryParse((string)value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var protocol))
-                return protocol;
-
-            return 1;
+            return SnapshotFields.Read(entries);
         }
 
         public async Task<StreamPosition> ReadSnapshotIdAsync()
         {
-            var value = await Database().HashGetAsync(_snapshotKey, SnapshotStreamIdField).ConfigureAwait(false);
+            var value = await Database().HashGetAsync(_snapshotKey, SnapshotFields.StreamId).ConfigureAwait(false);
             return StreamPosition.TryParse(value, out var id) ? id : StreamPosition.Zero;
         }
 
         public async Task<int?> ReadSnapshotProtocolAsync()
         {
-            var fields = new RedisValue[] { SnapshotStreamIdField, SyncProtocol.Field };
+            var fields = new RedisValue[] { SnapshotFields.StreamId, SyncProtocol.Field };
             var values = await Database().HashGetAsync(_snapshotKey, fields).ConfigureAwait(false);
             if (values[0].IsNull) return null;
 
-            return ProtocolOf(values[1]);
+            return SyncProtocol.Parse(values[1]);
         }
 
         public Task WriteSnapshotAsync(Snapshot snapshot)
         {
-            var entries = new[]
-            {
-                new HashEntry(SnapshotModelField, snapshot.Model),
-                new HashEntry(SnapshotStreamIdField, snapshot.StreamId.ToString()),
-                new HashEntry(SnapshotWrittenByField, snapshot.WrittenBy ?? string.Empty),
-                new HashEntry(SnapshotWrittenAtField, snapshot.WrittenAt.ToString("o", CultureInfo.InvariantCulture)),
-                new HashEntry(SyncProtocol.Field, SyncProtocol.Version)
-            };
+            var entries = SnapshotFields.Write(snapshot);
 
             // The delete and the set run as one step, so no field of an earlier writer stays in the hash.
             var transaction = Database().CreateTransaction();
@@ -206,7 +151,7 @@ namespace CMiX.Core.Networking.Store
             var database = Database();
             var key = _peerKeyPrefix + peerId;
 
-            var entries = fields.Select(pair => new HashEntry(pair.Key, pair.Value ?? string.Empty)).ToArray();
+            var entries = PeerInfoFields.Write(fields);
             if (entries.Length > 0)
                 await database.HashSetAsync(key, entries).ConfigureAwait(false);
 
@@ -227,44 +172,10 @@ namespace CMiX.Core.Networking.Store
                 if (entries == null || entries.Length == 0)
                     continue;
 
-                peers.Add(ToPeerInfo(peerId, entries));
+                peers.Add(PeerInfoFields.Read(peerId, entries));
             }
 
             return peers;
-        }
-
-        private static PeerInfo ToPeerInfo(string peerId, HashEntry[] entries)
-        {
-            var name = string.Empty;
-            var role = string.Empty;
-            var host = string.Empty;
-            var lastAppliedId = StreamPosition.Zero;
-            var protocol = 1;
-
-            foreach (var entry in entries)
-            {
-                switch ((string)entry.Name)
-                {
-                    case "name":
-                        name = entry.Value;
-                        break;
-                    case "role":
-                        role = entry.Value;
-                        break;
-                    case "host":
-                        host = entry.Value;
-                        break;
-                    case "lastAppliedId":
-                        if (!StreamPosition.TryParse(entry.Value, out lastAppliedId))
-                            lastAppliedId = StreamPosition.Zero;
-                        break;
-                    case SyncProtocol.Field:
-                        protocol = ProtocolOf(entry.Value);
-                        break;
-                }
-            }
-
-            return new PeerInfo(peerId, name, role, host, lastAppliedId, protocol);
         }
 
         private static IReadOnlyList<StreamEntry> Convert(RedisStreamEntry[] entries)
