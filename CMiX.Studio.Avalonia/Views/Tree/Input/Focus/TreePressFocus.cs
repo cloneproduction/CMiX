@@ -5,7 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Views.Controls.Tree;
 
 namespace CMiX.Studio.Avalonia.Views

@@ -7,7 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
-using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Views.Menus;
 
 namespace CMiX.Studio.Avalonia.Views

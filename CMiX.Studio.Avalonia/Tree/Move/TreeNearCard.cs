@@ -5,7 +5,7 @@ using System;
 using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Entries;
-using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.Tree.Move
 {

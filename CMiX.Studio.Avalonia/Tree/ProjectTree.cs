@@ -18,9 +18,11 @@ using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Drop;
+using CMiX.Studio.Avalonia.Tree.Nodes;
+using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.Tree
 {
     public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNodeOwner
     {

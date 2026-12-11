@@ -7,9 +7,8 @@ using System.ComponentModel;
 using System.Linq;
 using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.Tree.Nodes
 {
     // The children of the entry follow the items of the child manager. The groups come after the items.
     public sealed partial class TreeNode

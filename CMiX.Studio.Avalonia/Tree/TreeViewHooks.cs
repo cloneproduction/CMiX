@@ -3,8 +3,9 @@
 
 using System;
 using System.Collections.Generic;
+using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.Tree
 {
     // Each view has its own hooks, so two views can show the same tree.
     public sealed class TreeViewHooks

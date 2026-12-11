@@ -5,6 +5,8 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using CMiX.Studio.Avalonia.Tree;
+using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views.Controls.Tree;
 using CMiX.Studio.Avalonia.Views.Menus;

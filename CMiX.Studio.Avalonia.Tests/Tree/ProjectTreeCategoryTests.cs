@@ -1,9 +1,9 @@
 using CMiX.Core.Entities;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.Studio.Avalonia.ViewModels.Tree;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;

@@ -75,9 +75,9 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         }
 
         // New items start collapsed. A test that looks at the entries under a new item opens them first.
-        public static void ExpandAll(CMiX.Studio.Avalonia.ViewModels.Tree.ProjectTree tree)
+        public static void ExpandAll(CMiX.Studio.Avalonia.Tree.ProjectTree tree)
         {
-            static void Open(CMiX.Studio.Avalonia.ViewModels.Tree.TreeNode node)
+            static void Open(CMiX.Studio.Avalonia.Tree.Nodes.TreeNode node)
             {
                 node.IsExpanded = true;
                 foreach (var child in node.Children)

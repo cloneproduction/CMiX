@@ -3,7 +3,7 @@
 
 using System;
 using Avalonia.Controls;
-using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.Tree;
 
 namespace CMiX.Studio.Avalonia.Views
 {

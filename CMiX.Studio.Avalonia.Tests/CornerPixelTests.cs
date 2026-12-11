@@ -451,7 +451,7 @@ namespace CMiX.Studio.Avalonia.Tests
             return new PanelSide { Width = 200, Height = 140, Choices = PanelChoice.All, Choice = choice, Context = viewModel };
         }
 
-        private static IEnumerable<CMiX.Studio.Avalonia.ViewModels.Tree.TreeNode> AllNodes(IEnumerable<CMiX.Studio.Avalonia.ViewModels.Tree.TreeNode> nodes) =>
+        private static IEnumerable<CMiX.Studio.Avalonia.Tree.Nodes.TreeNode> AllNodes(IEnumerable<CMiX.Studio.Avalonia.Tree.Nodes.TreeNode> nodes) =>
             nodes.SelectMany(node => AllNodes(node.Children).Prepend(node));
 
         private static ScrollViewer? LongestScrollerOf(Control panel) =>

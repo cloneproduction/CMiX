@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia.Xaml.Interactivity;
-using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Views.Panels;
 
 namespace CMiX.Studio.Avalonia.Views

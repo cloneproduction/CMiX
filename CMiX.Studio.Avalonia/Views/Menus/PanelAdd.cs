@@ -13,7 +13,6 @@ using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
-using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;

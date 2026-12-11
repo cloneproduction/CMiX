@@ -1,6 +1,6 @@
 using CMiX.Core.Compositing;
+using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Drop;
-using CMiX.Studio.Avalonia.ViewModels.Tree;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Studio.Avalonia.Tests.Support;

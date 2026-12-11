@@ -3,7 +3,7 @@
 
 using CMiX.Core.Processors;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.Tree.Nodes
 {
     internal interface ITreeNodeOwner
     {

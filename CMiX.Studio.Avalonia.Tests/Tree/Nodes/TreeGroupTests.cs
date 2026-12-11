@@ -6,7 +6,6 @@ using CMiX.Core.Factories;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.UI.Themes;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

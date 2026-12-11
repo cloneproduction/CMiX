@@ -18,12 +18,11 @@ using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Kinds;
-using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.UI.Search;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.Tree.Nodes
 {
     // An entry of the project tree. Item is null for a group entry.
     public sealed partial class TreeNode : ObservableObject, IDisposable

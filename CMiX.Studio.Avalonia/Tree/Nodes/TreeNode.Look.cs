@@ -6,7 +6,7 @@ using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.UI.Search;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.Tree.Nodes
 {
     // The look of the entry: the fade of a new entry, the cursor, the drag and the search.
     public sealed partial class TreeNode

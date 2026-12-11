@@ -4,8 +4,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.Tree
 {
     // The search marks the entries and never changes IsExpanded: the filter of the view shows the parents of the matches open.
     public sealed class TreeSearch

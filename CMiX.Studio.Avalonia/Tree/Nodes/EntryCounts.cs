@@ -8,7 +8,6 @@ using System.Linq;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tree.Kinds;
-using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Tree.Nodes
 {

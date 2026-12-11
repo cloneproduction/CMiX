@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections.Generic;
-using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Views.Menus
 {

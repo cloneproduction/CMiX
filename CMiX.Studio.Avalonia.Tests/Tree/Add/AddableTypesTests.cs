@@ -3,7 +3,6 @@ using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
-using CMiX.Studio.Avalonia.ViewModels.Tree;
 using Xunit;
 using Image = CMiX.Core.Texturing.Sources.Image;
 

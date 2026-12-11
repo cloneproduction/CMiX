@@ -4,7 +4,6 @@
 using System;
 using System.Collections.Generic;
 using CMiX.Studio.Avalonia.Tree.Add;
-using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.UI.Menus;
 
 namespace CMiX.Studio.Avalonia.Views.Menus

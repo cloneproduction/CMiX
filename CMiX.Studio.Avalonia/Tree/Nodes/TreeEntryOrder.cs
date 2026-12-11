@@ -3,7 +3,6 @@
 
 using System.Linq;
 using CMiX.Core.Compositing;
-using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Tree.Nodes
 {

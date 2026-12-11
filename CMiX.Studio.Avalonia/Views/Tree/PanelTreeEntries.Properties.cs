@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
 using CMiX.Studio.Avalonia.Tree.Layout;
-using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.UI.Themes;
 
 namespace CMiX.Studio.Avalonia.Views

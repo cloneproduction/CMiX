@@ -3,9 +3,10 @@
 
 using System;
 using CMiX.Studio.Avalonia.Tree.Add;
+using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.Tree
 {
     // The commands of the tree. The keys of the main window have the condition of every tree key (CanRunTreeKey); the toolbar does not.
     public sealed partial class ProjectTree

@@ -6,9 +6,8 @@ using System.Linq;
 using CMiX.Core;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
-using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.Tree.Nodes
 {
     // Hidden and solo: the eye of the entry, a solo of a sibling, and the hidden entries under it.
     public sealed partial class TreeNode
