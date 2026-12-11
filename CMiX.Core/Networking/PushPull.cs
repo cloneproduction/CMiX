@@ -34,24 +34,6 @@ namespace CMiX.Core.Networking
             _state = state;
         }
 
-        // Pull: adopt the store state, then follow the stream.
-        public Task PullAsync(SyncRun run)
-            => RunUnderJoinLockAsync(run, () => AdoptStoreAsync(run));
-
-        // Push: publish the local state as the new store state, then follow the stream.
-        public async Task PushAsync(SyncRun run)
-        {
-            if (!_state.IsWriter)
-            {
-                await _dispatcher.DispatchAsync(() => _state.ErrorMessage = "This peer does not write.").ConfigureAwait(false);
-                return;
-            }
-
-            if (run == null) return;
-
-            await RunUnderJoinLockAsync(run, () => PushLockedAsync(run)).ConfigureAwait(false);
-        }
-
         // The engine joins and tries again. The Studio checks the start one time.
         public async Task JoinOnFirstConnectAsync(SyncRun run)
         {
@@ -96,13 +78,58 @@ namespace CMiX.Core.Networking
             return RunStartCheckAsync(run);
         }
 
-        // The engine joins by itself. Under the lock, a peer that is joined already does nothing.
-        private Task AutoJoinAsync(SyncRun run)
-            => RunUnderJoinLockAsync(run, () => _state.IsJoined ? Task.CompletedTask : AdoptStoreAsync(run));
+        // Pull: adopt the store state, then follow the stream.
+        public Task PullAsync(SyncRun run)
+            => RunUnderJoinLockAsync(run, () => AdoptStoreAsync(run));
+
+        // Push: publish the local state as the new store state, then follow the stream.
+        public async Task PushAsync(SyncRun run)
+        {
+            if (!_state.IsWriter)
+            {
+                await _dispatcher.DispatchAsync(() => _state.ErrorMessage = "This peer does not write.").ConfigureAwait(false);
+                return;
+            }
+
+            if (run == null) return;
+
+            await RunUnderJoinLockAsync(run, () => PushLockedAsync(run)).ConfigureAwait(false);
+        }
 
         // The re-join after a trim. The follower stop and the activity come before the shortcut.
         public Task RejoinAfterGapAsync(SyncRun run)
             => RunUnderJoinLockAsync(run, () => RejoinLockedAsync(run));
+
+        // Position is the stream position the peer keeps when it is already in sync.
+        public async Task<StartEvaluation> EvaluateStartAsync(ISyncStore store)
+        {
+            var snapshot = await store.ReadSnapshotAsync().ConfigureAwait(false);
+            var tail = await store.ReadTailAsync().ConfigureAwait(false);
+
+            switch (SyncRules.DataOf(snapshot?.Protocol))
+            {
+                // No snapshot and an empty stream gives PushSilently.
+                case StoreData.Empty:
+                    return new StartEvaluation(tail == StreamPosition.Zero ? StartCheck.PushSilently : StartCheck.NotInSync, tail);
+                case StoreData.Newer:
+                    return new StartEvaluation(StartCheck.UpdateNeeded, tail);
+                case StoreData.Older:
+                    return new StartEvaluation(StartCheck.OlderStore, tail);
+            }
+
+            // Entries after the snapshot are edits the local state does not have.
+            if (tail > snapshot.StreamId)
+                return new StartEvaluation(StartCheck.NotInSync, tail);
+
+            var local = await _dispatcher.DispatchAsync(() => _target.Capture()).ConfigureAwait(false);
+            var stored = MessageApplier.DecodeModel(snapshot);
+            var same = ProjectStateHash.Compute(local) == ProjectStateHash.Compute(stored);
+            return new StartEvaluation(same ? StartCheck.AlreadyInSync : StartCheck.NotInSync, snapshot.StreamId);
+        }
+
+        // The engine joins by itself. Under the lock, a peer that is joined already does nothing.
+        private Task AutoJoinAsync(SyncRun run)
+            => RunUnderJoinLockAsync(run, () => _state.IsJoined ? Task.CompletedTask : AdoptStoreAsync(run));
 
         private async Task RejoinLockedAsync(SyncRun run)
         {
@@ -187,33 +214,6 @@ namespace CMiX.Core.Networking
             await FinishJoinAsync(run).ConfigureAwait(false);
         }
 
-        private async Task RunUnderJoinLockAsync(SyncRun run, Func<Task> body)
-        {
-            // Take the lock, check the run, then run the body.
-            if (!await WaitJoinLockAsync(run.Cts.Token).ConfigureAwait(false)) return;
-            try
-            {
-                run.ThrowIfEnded();
-
-                await body().ConfigureAwait(false);
-            }
-            // A cancel ends in silence. Any other error goes to ErrorMessage.
-            catch (OperationCanceledException)
-            {
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine(ex);
-                await run.DispatchAsync(() => _state.ErrorMessage = ex.Message).ConfigureAwait(false);
-            }
-            finally
-            {
-                // The activity clears first, then the lock releases.
-                await SetActivityAsync(null).ConfigureAwait(false);
-                _joinLock.Release();
-            }
-        }
-
         // The caller holds the join lock.
         private async Task PushLockedAsync(SyncRun run)
         {
@@ -224,18 +224,6 @@ namespace CMiX.Core.Networking
             await run.Step(PushCoreAsync(run)).ConfigureAwait(false);
 
             await FinishJoinAsync(run).ConfigureAwait(false);
-        }
-
-        private Task FinishJoinAsync(SyncRun run) => run.DispatchAsync(() => MarkJoined(run));
-
-        // Ends a join or a push: ErrorMessage clears, IsJoined is true, then the follower starts.
-        private void MarkJoined(SyncRun run)
-        {
-            _state.ErrorMessage = string.Empty;
-            _state.ClearStoreOlder();
-            _state.ClearUpdateNeeded();
-            _state.IsJoined = true;
-            run.Follower.Start();
         }
 
         // Push order: discard and idle the queue, the full model as one entry, the snapshot, the trim.
@@ -266,47 +254,6 @@ namespace CMiX.Core.Networking
                 _state.TailId = id;
                 _state.SentMessages++;
             }).ConfigureAwait(false);
-        }
-
-        // Returns false when the peer stopped while the caller waited for the lock.
-        private async Task<bool> WaitJoinLockAsync(CancellationToken ct)
-        {
-            try
-            {
-                await _joinLock.WaitAsync(ct).ConfigureAwait(false);
-                return true;
-            }
-            catch (OperationCanceledException)
-            {
-                return false;
-            }
-        }
-
-        // Position is the stream position the peer keeps when it is already in sync.
-        public async Task<StartEvaluation> EvaluateStartAsync(ISyncStore store)
-        {
-            var snapshot = await store.ReadSnapshotAsync().ConfigureAwait(false);
-            var tail = await store.ReadTailAsync().ConfigureAwait(false);
-
-            switch (SyncRules.DataOf(snapshot?.Protocol))
-            {
-                // No snapshot and an empty stream gives PushSilently.
-                case StoreData.Empty:
-                    return new StartEvaluation(tail == StreamPosition.Zero ? StartCheck.PushSilently : StartCheck.NotInSync, tail);
-                case StoreData.Newer:
-                    return new StartEvaluation(StartCheck.UpdateNeeded, tail);
-                case StoreData.Older:
-                    return new StartEvaluation(StartCheck.OlderStore, tail);
-            }
-
-            // Entries after the snapshot are edits the local state does not have.
-            if (tail > snapshot.StreamId)
-                return new StartEvaluation(StartCheck.NotInSync, tail);
-
-            var local = await _dispatcher.DispatchAsync(() => _target.Capture()).ConfigureAwait(false);
-            var stored = MessageApplier.DecodeModel(snapshot);
-            var same = ProjectStateHash.Compute(local) == ProjectStateHash.Compute(stored);
-            return new StartEvaluation(same ? StartCheck.AlreadyInSync : StartCheck.NotInSync, snapshot.StreamId);
         }
 
         // Runs under the join lock. NotInSync leaves the peer blocked until the user pushes or pulls.
@@ -351,6 +298,59 @@ namespace CMiX.Core.Networking
                         MarkJoined(run);
                     }).ConfigureAwait(false);
                     break;
+            }
+        }
+
+        private Task FinishJoinAsync(SyncRun run) => run.DispatchAsync(() => MarkJoined(run));
+
+        // Ends a join or a push: ErrorMessage clears, IsJoined is true, then the follower starts.
+        private void MarkJoined(SyncRun run)
+        {
+            _state.ErrorMessage = string.Empty;
+            _state.ClearStoreOlder();
+            _state.ClearUpdateNeeded();
+            _state.IsJoined = true;
+            run.Follower.Start();
+        }
+
+        private async Task RunUnderJoinLockAsync(SyncRun run, Func<Task> body)
+        {
+            // Take the lock, check the run, then run the body.
+            if (!await WaitJoinLockAsync(run.Cts.Token).ConfigureAwait(false)) return;
+            try
+            {
+                run.ThrowIfEnded();
+
+                await body().ConfigureAwait(false);
+            }
+            // A cancel ends in silence. Any other error goes to ErrorMessage.
+            catch (OperationCanceledException)
+            {
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex);
+                await run.DispatchAsync(() => _state.ErrorMessage = ex.Message).ConfigureAwait(false);
+            }
+            finally
+            {
+                // The activity clears first, then the lock releases.
+                await SetActivityAsync(null).ConfigureAwait(false);
+                _joinLock.Release();
+            }
+        }
+
+        // Returns false when the peer stopped while the caller waited for the lock.
+        private async Task<bool> WaitJoinLockAsync(CancellationToken ct)
+        {
+            try
+            {
+                await _joinLock.WaitAsync(ct).ConfigureAwait(false);
+                return true;
+            }
+            catch (OperationCanceledException)
+            {
+                return false;
             }
         }
 
