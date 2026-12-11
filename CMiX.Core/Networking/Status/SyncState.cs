@@ -79,9 +79,6 @@ namespace CMiX.Core.Networking.Status
         // True when the run had a connection.
         public bool WasConnected { get; set; }
 
-        // True after the first wait for the connection.
-        public bool IsAfterFirstConnect { get; set; }
-
         public bool IsUpdateNeeded => Volatile.Read(ref _isUpdateNeeded);
 
         public bool IsStoreOlder => Volatile.Read(ref _isStoreOlder);
@@ -139,7 +136,6 @@ namespace CMiX.Core.Networking.Status
         public void ClearConnectionFlags()
         {
             WasConnected = false;
-            IsAfterFirstConnect = false;
             _storeError = string.Empty;
         }
 

@@ -280,14 +280,7 @@ namespace CMiX.Core.Networking
             try
             {
                 run.Watcher.Subscribe();
-                await run.Step(run.Watcher.ConnectAsync()).ConfigureAwait(false);
-
-                _state.IsAfterFirstConnect = true;
-                await run.DispatchAsync(() =>
-                {
-                    _state.WasConnected = true;
-                    _state.IsConnected = true;
-                }).ConfigureAwait(false);
+                await run.Watcher.ConnectAsync().ConfigureAwait(false);
 
                 outgoing = Task.Run(() => _outgoing.RunAsync(run.Store, run.Timings, id => OnSentAsync(run, id),
                     () => OnDrainedAsync(run), ct), ct);

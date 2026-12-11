@@ -12,6 +12,8 @@ namespace CMiX.Core.Networking.Workers
         private readonly SyncRun _run;
         private readonly SyncState _state;
         private readonly PushPull _pushPull;
+        // True after the first wait for the connection.
+        private volatile bool _isAfterFirstConnect;
 
         public ConnectionWatcher(SyncRun run, SyncState state, PushPull pushPull)
         {
@@ -24,8 +26,21 @@ namespace CMiX.Core.Networking.Workers
 
         public void Unsubscribe() => _run.Store.ConnectionChanged -= OnConnectionChanged;
 
-        // Returns when the store is connected.
+        // Returns when the store is connected and the state shows it.
         public async Task ConnectAsync()
+        {
+            await _run.Step(WaitForConnectionAsync()).ConfigureAwait(false);
+
+            _isAfterFirstConnect = true;
+            await _run.DispatchAsync(() =>
+            {
+                _state.WasConnected = true;
+                _state.IsConnected = true;
+            }).ConfigureAwait(false);
+        }
+
+        // Returns when the store is connected.
+        private async Task WaitForConnectionAsync()
         {
             var store = _run.Store;
             var ct = _run.Cts.Token;
@@ -46,31 +61,39 @@ namespace CMiX.Core.Networking.Workers
         {
             if (_run.HasEnded) return;
 
-            var reason = sender.LastError ?? string.Empty;
+            if (connected)
+                OnConnected();
+            else
+                OnLost(sender.LastError ?? string.Empty);
+        }
 
+        private void OnConnected()
+        {
             _ = _run.DispatchAsync(() =>
             {
-                if (connected) _state.WasConnected = true;
-                _state.IsConnected = connected;
-                if (connected)
-                    _state.ClearStoreError();
-                else
-                    _state.ShowStoreError(reason);
+                _state.WasConnected = true;
+                _state.IsConnected = true;
+                _state.ClearStoreError();
                 _state.NotifyPhase();
-
-                if (connected)
-                    _run.Compactor?.RetryIfFailed();
+                _run.Compactor?.RetryIfFailed();
             });
 
             // Wake the follower out of a long backoff.
-            if (connected)
-                _run.Follower.Wake();
+            _run.Follower.Wake();
 
             // A reconnect while not joined: the engine joins again, the Studio checks the start.
-            if (connected && _state.IsAfterFirstConnect && !_state.IsJoined)
-            {
+            if (_isAfterFirstConnect && !_state.IsJoined)
                 _ = Task.Run(() => _pushPull.JoinOrCheckAsync(_run), _run.Cts.Token);
-            }
+        }
+
+        private void OnLost(string reason)
+        {
+            _ = _run.DispatchAsync(() =>
+            {
+                _state.IsConnected = false;
+                _state.ShowStoreError(reason);
+                _state.NotifyPhase();
+            });
         }
     }
 }
