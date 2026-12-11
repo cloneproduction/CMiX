@@ -7,12 +7,6 @@ namespace CMiX.Core.Networking
     {
         private Task MarkStoreOlderAsync(SyncRun run) => run.DispatchAsync(_state.MarkStoreOlder);
 
-        private Task LeaveOlderStoreAsync(SyncRun run, CancellationTokenSource followerCts)
-        {
-            Cancel(followerCts);
-            return MarkStoreOlderAsync(run);
-        }
-
         // The engine joins when the store holds a snapshot of this version. The Studio checks the start.
         private Task JoinOrCheckAsync(SyncRun run)
         {

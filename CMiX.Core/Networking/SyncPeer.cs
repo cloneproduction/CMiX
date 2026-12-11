@@ -80,6 +80,7 @@ namespace CMiX.Core.Networking
 
         private void StartWith(SyncRun run)
         {
+            run.Follower = new StreamFollower(run, _applier, _state);
             // The run is set before the compactor. The run task starts with the run.
             Volatile.Write(ref _run, run);
             _state.IsStarted = true;
@@ -114,10 +115,10 @@ namespace CMiX.Core.Networking
             _state.IsStarted = false;
             _runTask = null;
 
-            // The follower trio is read after the null write, so a follower started on the dispatcher is seen.
-            var followerTask = run.FollowerTask;
-            Cancel(run.FollowerCts);
-            Cancel(run.Cts);
+            // The follower is read after the null write, so a start of it on the dispatcher is seen.
+            var followerTask = run.Follower.Running;
+            run.Follower.Cancel();
+            SyncRun.Cancel(run.Cts);
 
             store.ConnectionChanged -= OnConnectionChanged;
 
@@ -126,7 +127,7 @@ namespace CMiX.Core.Networking
                 try
                 {
                     // Wait for the loops and the last compaction before the store closes, bounded by StopTimeout.
-                    await Task.WhenAny(WaitForAsync(runTask, followerTask, compacting), Task.Delay(stopTimeout)).ConfigureAwait(false);
+                    await Task.WhenAny(SyncRun.WaitForAsync(runTask, followerTask, compacting), Task.Delay(stopTimeout)).ConfigureAwait(false);
 
                     await store.DisposeAsync().ConfigureAwait(false);
                 }
@@ -187,40 +188,7 @@ namespace CMiX.Core.Networking
             }
             finally
             {
-                await WaitForAsync(outgoing, storeCheck).ConfigureAwait(false);
-            }
-        }
-
-        // Waits for the tasks of a run. A cancelled task is the normal end here.
-        private static async Task WaitForAsync(params Task[] tasks)
-        {
-            foreach (var task in tasks)
-            {
-                if (task == null) continue;
-
-                try
-                {
-                    await task.ConfigureAwait(false);
-                }
-                catch (OperationCanceledException)
-                {
-                }
-                catch (Exception ex)
-                {
-                    Debug.WriteLine(ex);
-                }
-            }
-        }
-
-        // A source that another task disposed is already cancelled.
-        private static void Cancel(CancellationTokenSource cts)
-        {
-            try
-            {
-                cts?.Cancel();
-            }
-            catch (ObjectDisposedException)
-            {
+                await SyncRun.WaitForAsync(outgoing, storeCheck).ConfigureAwait(false);
             }
         }
 
@@ -228,17 +196,6 @@ namespace CMiX.Core.Networking
             => _dispatcher.DispatchAsync(() => _state.SetActivity(activity));
 
         private Task MarkUpdateNeededAsync(SyncRun run) => run.DispatchAsync(_state.MarkUpdateNeeded);
-
-        // A joined peer stops its follower and leaves the joined state, so it reads and appends nothing in the newer stream.
-        private Task LeaveForUpdateAsync(SyncRun run, CancellationTokenSource followerCts)
-        {
-            Cancel(followerCts);
-            return run.DispatchAsync(() =>
-            {
-                _state.IsJoined = false;
-                _state.MarkUpdateNeeded();
-            });
-        }
 
         private void OnMessageApplied(MessageAppliedEventArgs e)
         {

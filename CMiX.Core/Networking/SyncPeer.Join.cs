@@ -73,7 +73,7 @@ namespace CMiX.Core.Networking
 
         private async Task RejoinLockedAsync(SyncRun run)
         {
-            await StopFollowerAsync(run).ConfigureAwait(false);
+            await run.Follower.StopAsync().ConfigureAwait(false);
             await SetActivityAsync(SyncPhase.Joining).ConfigureAwait(false);
 
             var snapshotId = await run.Step(run.Store.ReadSnapshotIdAsync()).ConfigureAwait(false);
@@ -93,7 +93,7 @@ namespace CMiX.Core.Networking
         // The caller holds the join lock.
         private async Task AdoptStoreAsync(SyncRun run)
         {
-            await StopFollowerAsync(run).ConfigureAwait(false);
+            await run.Follower.StopAsync().ConfigureAwait(false);
             await SetActivityAsync(SyncPhase.Joining).ConfigureAwait(false);
             await ApplyStoreStateAsync(run).ConfigureAwait(false);
         }
@@ -202,7 +202,7 @@ namespace CMiX.Core.Networking
         {
             if (_state.IsUpdateNeeded) return;
 
-            await StopFollowerAsync(run).ConfigureAwait(false);
+            await run.Follower.StopAsync().ConfigureAwait(false);
             await SetActivityAsync(SyncPhase.Pushing).ConfigureAwait(false);
             await run.Step(PushCoreAsync(run)).ConfigureAwait(false);
 
@@ -217,7 +217,7 @@ namespace CMiX.Core.Networking
             _state.ErrorMessage = string.Empty;
             _state.ClearStoreOlder();
             _state.IsJoined = true;
-            StartFollower(run);
+            run.Follower.Start();
         }
 
         // Push order: discard and idle the queue, the full model as one entry, the snapshot, the trim.

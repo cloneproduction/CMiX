@@ -81,7 +81,7 @@ namespace CMiX.Core.Networking
                     await MarkStoreOlderAsync(run).ConfigureAwait(false);
                     break;
                 default:
-                    await StopFollowerAsync(run).ConfigureAwait(false);
+                    await run.Follower.StopAsync().ConfigureAwait(false);
                     await run.DispatchAsync(() =>
                     {
                         _state.LastAppliedId = result.Position;

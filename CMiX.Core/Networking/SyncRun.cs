@@ -1,12 +1,13 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Diagnostics;
 using CMiX.Core.Networking.Store;
 using CMiX.Core.Networking.Workers;
 
 namespace CMiX.Core.Networking
 {
-    // The resources of one Start. The follower starts after the join, so its trio is set later.
+    // The resources of one Start.
     internal sealed class SyncRun
     {
         private readonly SyncDispatcher _dispatcher;
@@ -33,9 +34,8 @@ namespace CMiX.Core.Networking
         public CancellationTokenSource Cts { get; }
         public bool AutoJoin { get; private init; }
 
+        // Set before the run starts.
         public StreamFollower Follower { get; set; }
-        public CancellationTokenSource FollowerCts { get; set; }
-        public Task FollowerTask { get; set; }
 
         // Stop calls it before it cancels Cts.
         public void End() => _ended = true;
@@ -66,6 +66,39 @@ namespace CMiX.Core.Networking
             var result = await task.ConfigureAwait(false);
             ThrowIfEnded();
             return result;
+        }
+
+        // Waits for the tasks of a run. A cancelled task is the normal end here.
+        public static async Task WaitForAsync(params Task[] tasks)
+        {
+            foreach (var task in tasks)
+            {
+                if (task == null) continue;
+
+                try
+                {
+                    await task.ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine(ex);
+                }
+            }
+        }
+
+        // A source that another task disposed is already cancelled.
+        public static void Cancel(CancellationTokenSource cts)
+        {
+            try
+            {
+                cts?.Cancel();
+            }
+            catch (ObjectDisposedException)
+            {
+            }
         }
     }
 }

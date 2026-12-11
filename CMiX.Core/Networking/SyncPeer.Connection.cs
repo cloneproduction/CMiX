@@ -67,7 +67,7 @@ namespace CMiX.Core.Networking
 
             // Wake the follower of the current run out of a long backoff.
             if (connected)
-                run.Follower?.Wake();
+                run.Follower.Wake();
 
             // A reconnect while not joined: the engine joins again, the Studio checks the start.
             if (connected && _state.IsAfterFirstConnect && !_state.IsJoined)
