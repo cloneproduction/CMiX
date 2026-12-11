@@ -19,13 +19,6 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static readonly Regex ViewClass = new(@"x:Class=""CMiX\.Studio\.Avalonia\.Views\.(\w+)""", RegexOptions.Compiled);
 
-        // A view that is not in the folder of its class, and the step of docs/plans/core-folders-plan.md that takes it out.
-        private static readonly (string View, string Step)[] Exceptions =
-        {
-            ("Entities/FullscreenQuad.axaml", "step 2.7"),
-            ("Entities/TextEntity.axaml", "step 2.7"),
-        };
-
         private static string Relative(string file) => SourceTree.Relative(file).Replace('\\', '/');
 
         private static string FolderOf(string file)
@@ -73,26 +66,12 @@ namespace CMiX.Studio.Avalonia.Tests
             var views = CoreFoldersOfViews();
 
             var wrong = ViewsInAnotherFolder(views)
-                .Where(view => !Exceptions.Any(exception => exception.View == view))
                 .Select(view => $"{view}, its class is in {string.Join(" and ", views[view])}")
                 .ToList();
 
             Assert.True(views.Count > 50, $"Only {views.Count} views of a Core class were found. The scan is broken.");
             Assert.True(wrong.Count == 0,
                 $"{wrong.Count} views are not in the folder of their Core class:{Environment.NewLine}{string.Join(Environment.NewLine, wrong)}");
-        }
-
-        [Fact]
-        public void Exceptions_EveryEntry_IsStillNeeded()
-        {
-            var views = CoreFoldersOfViews();
-
-            var needed = ViewsInAnotherFolder(views);
-            var stale = Exceptions.Where(exception => !needed.Contains(exception.View)).Select(exception => exception.View).ToList();
-
-            Assert.True(views.Count > 50, $"Only {views.Count} views of a Core class were found. The scan is broken.");
-            Assert.True(stale.Count == 0,
-                $"Take these out of the exceptions, the view is gone or in the right folder:{Environment.NewLine}{string.Join(Environment.NewLine, stale)}");
         }
     }
 }

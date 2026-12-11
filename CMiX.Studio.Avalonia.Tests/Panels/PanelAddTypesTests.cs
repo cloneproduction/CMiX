@@ -10,6 +10,7 @@ using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using CMiX.Core.Compositing;
+using CMiX.Core.Entities;
 using CMiX.Core.Factories;
 using CMiX.Core.Modifiers;
 using CMiX.Core.Modulation.Modifiers;

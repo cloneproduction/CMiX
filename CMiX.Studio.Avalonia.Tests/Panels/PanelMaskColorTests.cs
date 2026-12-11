@@ -4,7 +4,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.Core.Compositing;
+using CMiX.Core.Entities;
 using CMiX.Core.Factories;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Panels;

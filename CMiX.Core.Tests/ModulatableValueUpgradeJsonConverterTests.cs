@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using CMiX.Core.Compositing;
+using CMiX.Core.Entities;
 using CMiX.Core.Modulation;
 using CMiX.Core.Persistence;
 using CMiX.Core.Serialization;

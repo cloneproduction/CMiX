@@ -5,7 +5,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Entity = CMiX.Core.Compositing.Entity;
+using Entity = CMiX.Core.Entities.Entity;
 using Layer = CMiX.Core.Compositing.Layer;
 using Blur = CMiX.Core.Texturing.Filters.Blur;
 using CMiX.Core.Factories;

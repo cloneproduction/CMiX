@@ -17,7 +17,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using BeatStepModulator = CMiX.Core.Modulation.Modulators.BeatStepModulator;
 using Composition = CMiX.Core.Compositing.Composition;
-using Entity = CMiX.Core.Compositing.Entity;
+using Entity = CMiX.Core.Entities.Entity;
 using Layer = CMiX.Core.Compositing.Layer;
 using ViewBeatStepModulator = CMiX.Studio.Avalonia.Views.BeatStepModulator;
 

@@ -4,7 +4,7 @@
 using System;
 using System.IO;
 using CMiX.Core;
-using CMiX.Core.Compositing;
+using CMiX.Core.Entities;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Sources;

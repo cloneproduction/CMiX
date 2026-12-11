@@ -25,7 +25,7 @@ using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Camera = CMiX.Core.Rendering.Cameras.Camera;
 using Composition = CMiX.Core.Compositing.Composition;
-using Entity = CMiX.Core.Compositing.Entity;
+using Entity = CMiX.Core.Entities.Entity;
 using Layer = CMiX.Core.Compositing.Layer;
 using LightEntity = CMiX.Core.Rendering.Lights.LightEntity;
 using Project = CMiX.Core.Compositing.Project;

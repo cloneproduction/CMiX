@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             StudioIcons.Register();
             var provider = TestServiceProviderFactory.Create();
-            var source = provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Compositing.TextEntity));
+            var source = provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Entities.TextEntity));
             var view = new Views.TextEntity { DataContext = source };
             var window = windows.Add(new Window { Content = view, Width = 500, Height = 900 });
             window.Show();
@@ -49,7 +49,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             StudioIcons.Register();
             var provider = TestServiceProviderFactory.Create();
-            var source = provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Compositing.TextEntity));
+            var source = provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Entities.TextEntity));
             var view = new Views.TextEntity { DataContext = source };
             var window = windows.Add(new Window { Content = view, Width = 500, Height = 900 });
             window.Show();
@@ -65,7 +65,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             StudioIcons.Register();
             var provider = TestServiceProviderFactory.Create();
-            var source = (CMiX.Core.Compositing.TextEntity)provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Compositing.TextEntity));
+            var source = (CMiX.Core.Entities.TextEntity)provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Entities.TextEntity));
             var view = new Views.TextEntity { DataContext = source };
             var window = windows.Add(new Window { Content = view, Width = 500, Height = 900 });
             window.Show();
@@ -104,7 +104,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             StudioIcons.Register();
             var provider = TestServiceProviderFactory.Create();
-            var source = provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Compositing.TextEntity));
+            var source = provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Entities.TextEntity));
             var view = new Views.TextEntity { DataContext = source };
             windows.Add(new Window { Content = view, Width = 500, Height = 900 }).Show();
             var search = new TextBoxSearch { Width = 160 };

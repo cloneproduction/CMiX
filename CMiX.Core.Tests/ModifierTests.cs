@@ -4,6 +4,7 @@
 using System.Reflection;
 using System.Text.Json;
 using CMiX.Core.Compositing;
+using CMiX.Core.Entities;
 using CMiX.Core.Factories;
 using CMiX.Core.Modifiers;
 using CMiX.Core.Modulation;

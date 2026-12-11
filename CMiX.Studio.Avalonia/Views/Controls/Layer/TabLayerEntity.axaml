@@ -4,7 +4,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity"
-    xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core"
+    xmlns:Entities="clr-namespace:CMiX.Core.Entities;assembly=CMiX.Core"
     xmlns:Cameras="clr-namespace:CMiX.Core.Rendering.Cameras;assembly=CMiX.Core"
     xmlns:Lights="clr-namespace:CMiX.Core.Rendering.Lights;assembly=CMiX.Core"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
@@ -45,7 +45,7 @@
             <ContentControl Content="{Binding}" DataContext="{Binding ModelEntityManager.SelectedItem}">
                 <ContentControl.DataTemplates>
 
-                    <DataTemplate DataType="{x:Type Compositing:Entity}">
+                    <DataTemplate DataType="{x:Type Entities:Entity}">
                         <Panels:PanelEntity />
                     </DataTemplate>
 
@@ -57,7 +57,7 @@
                         <Views:LightEntity />
                     </DataTemplate>
 
-                    <DataTemplate DataType="{x:Type Compositing:TextEntity}">
+                    <DataTemplate DataType="{x:Type Entities:TextEntity}">
                         <Views:TextEntity />
                     </DataTemplate>
 

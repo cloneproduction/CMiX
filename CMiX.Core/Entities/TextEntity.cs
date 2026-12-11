@@ -9,7 +9,7 @@ using CMiX.Core.Text;
 using CMiX.Core.Transformation;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core.Compositing
+namespace CMiX.Core.Entities
 {
     public partial class TextEntity : Item, IModelEntity, IModifiable, IDisposable
     {

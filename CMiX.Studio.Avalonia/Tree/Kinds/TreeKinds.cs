@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CMiX.Core.Compositing;
+using CMiX.Core.Entities;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Studio.Avalonia.Tree.Add;

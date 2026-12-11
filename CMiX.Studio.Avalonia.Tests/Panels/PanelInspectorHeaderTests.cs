@@ -10,7 +10,6 @@ using Avalonia.Threading;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
 using CMiX.Core;
-using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Nodes;
@@ -28,12 +27,12 @@ using CameraModel = CMiX.Core.Rendering.Cameras.Camera;
 using CameraView = CMiX.Studio.Avalonia.Views.Camera;
 using Composition = CMiX.Core.Compositing.Composition;
 using CompositionView = CMiX.Studio.Avalonia.Views.Composition;
-using FullscreenQuad = CMiX.Core.Compositing.FullscreenQuad;
+using FullscreenQuad = CMiX.Core.Entities.FullscreenQuad;
 using FullscreenQuadView = CMiX.Studio.Avalonia.Views.FullscreenQuad;
 using Layer = CMiX.Core.Compositing.Layer;
 using LightModel = CMiX.Core.Rendering.Lights.LightEntity;
 using LightView = CMiX.Studio.Avalonia.Views.LightEntity;
-using TextEntity = CMiX.Core.Compositing.TextEntity;
+using TextEntity = CMiX.Core.Entities.TextEntity;
 using TextEntityView = CMiX.Studio.Avalonia.Views.TextEntity;
 
 namespace CMiX.Studio.Avalonia.Tests.Panels

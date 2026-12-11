@@ -1,4 +1,4 @@
-using CMiX.Core.Compositing;
+using CMiX.Core.Entities;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Texturing.Filters;
@@ -17,7 +17,7 @@ using CMiX.Core;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
-using Entity = CMiX.Core.Compositing.Entity;
+using Entity = CMiX.Core.Entities.Entity;
 using LightEntity = CMiX.Core.Rendering.Lights.LightEntity;
 using Project = CMiX.Core.Compositing.Project;
 

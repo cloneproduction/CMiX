@@ -43,8 +43,8 @@ namespace CMiX.Studio.Avalonia.Tests
             var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
             var views = new Control[]
             {
-                new Views.FullscreenQuad { DataContext = factory.Create(typeof(CMiX.Core.Compositing.FullscreenQuad)) },
-                new PanelEntity { DataContext = factory.Create(typeof(CMiX.Core.Compositing.Entity)) },
+                new Views.FullscreenQuad { DataContext = factory.Create(typeof(CMiX.Core.Entities.FullscreenQuad)) },
+                new PanelEntity { DataContext = factory.Create(typeof(CMiX.Core.Entities.Entity)) },
             };
 
             var sections = views.Select(SectionOf).ToList();

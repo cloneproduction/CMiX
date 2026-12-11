@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using CMiX.Core.Compositing;
+using CMiX.Core.Entities;
 using CMiX.Core.Undo;
 using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Tests.Support;

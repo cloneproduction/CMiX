@@ -1,5 +1,6 @@
 using CMiX.Core;
 using CMiX.Core.Compositing;
+using CMiX.Core.Entities;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Drop;

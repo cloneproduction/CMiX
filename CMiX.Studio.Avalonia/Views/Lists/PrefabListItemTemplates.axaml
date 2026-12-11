@@ -6,7 +6,7 @@
     xmlns:Cameras="clr-namespace:CMiX.Core.Rendering.Cameras;assembly=CMiX.Core"
     xmlns:Modifiers="clr-namespace:CMiX.Core.Modulation.Modifiers;assembly=CMiX.Core"
     xmlns:Colors="clr-namespace:CMiX.Core.Colors;assembly=CMiX.Core"
-    xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core"
+    xmlns:Entities="clr-namespace:CMiX.Core.Entities;assembly=CMiX.Core"
     xmlns:Lights="clr-namespace:CMiX.Core.Rendering.Lights;assembly=CMiX.Core"
     xmlns:TextureSources="clr-namespace:CMiX.Core.Texturing.Sources;assembly=CMiX.Core">
 
@@ -14,15 +14,15 @@
         <ui:SelectorColor Caption="{Binding Value}" />
     </DataTemplate>
 
-    <DataTemplate DataType="{x:Type Compositing:TextEntity}">
+    <DataTemplate DataType="{x:Type Entities:TextEntity}">
         <ui:EntryIcon Icon="TextIcon" Title="{Binding Name.Value, Mode=TwoWay}" IsChecked="{Binding Hidden.Value, Mode=TwoWay}" />
     </DataTemplate>
 
-    <DataTemplate DataType="{x:Type Compositing:Entity}">
+    <DataTemplate DataType="{x:Type Entities:Entity}">
         <ui:EntryIcon Icon="Geometry" Title="{Binding Name.Value, Mode=TwoWay}" IsChecked="{Binding Hidden.Value, Mode=TwoWay}" />
     </DataTemplate>
 
-  <DataTemplate DataType="{x:Type Compositing:FullscreenQuad}">
+  <DataTemplate DataType="{x:Type Entities:FullscreenQuad}">
     <ui:EntryIcon Icon="FullscreenQuad" Title="{Binding Name.Value, Mode=TwoWay}" IsChecked="{Binding Hidden.Value, Mode=TwoWay}" />
   </DataTemplate>
   

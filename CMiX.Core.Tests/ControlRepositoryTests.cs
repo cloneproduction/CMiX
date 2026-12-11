@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using CMiX.Core.Compositing;
+using CMiX.Core.Entities;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;

@@ -22,7 +22,7 @@ using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Themes;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
-using Entity = CMiX.Core.Compositing.Entity;
+using Entity = CMiX.Core.Entities.Entity;
 using ScaleModifier = CMiX.Core.Modulation.Modifiers.ScaleModifier;
 using TranslateModifier = CMiX.Core.Modulation.Modifiers.TranslateModifier;
 using Layer = CMiX.Core.Compositing.Layer;

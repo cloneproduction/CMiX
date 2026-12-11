@@ -11,7 +11,7 @@ using CMiX.Core.Texturing;
 using CMiX.Core.Transformation;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core.Compositing
+namespace CMiX.Core.Entities
 {
     public partial class Entity : Item, IModelEntity, ITexturable, IModifiable, IDisposable
     {

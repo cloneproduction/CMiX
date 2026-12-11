@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core;
-using CMiX.Core.Compositing;
+using CMiX.Core.Entities;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Studio.Avalonia.Tests.Support;

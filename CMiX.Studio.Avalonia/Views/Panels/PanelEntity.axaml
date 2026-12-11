@@ -2,7 +2,7 @@
     x:Class="CMiX.Studio.Avalonia.Views.Panels.PanelEntity"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core"
+    xmlns:Entities="clr-namespace:CMiX.Core.Entities;assembly=CMiX.Core"
     xmlns:Materials="clr-namespace:CMiX.Core.Materials;assembly=CMiX.Core"
     xmlns:Layer="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Layer"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
@@ -28,7 +28,7 @@
       </ui:ExpanderIndented>
 
       <Layer:SectionEntityModifiers
-          PanelOwner="{x:Type Compositing:Entity}" />
+          PanelOwner="{x:Type Entities:Entity}" />
 
       <Layer:SectionEntityTexture />
 

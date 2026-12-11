@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using CMiX.Core.Compositing;
+using CMiX.Core.Entities;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 

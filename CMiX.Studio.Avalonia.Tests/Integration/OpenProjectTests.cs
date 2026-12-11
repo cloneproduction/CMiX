@@ -8,6 +8,7 @@ using Avalonia.Headless.XUnit;
 using CMiX.Core;
 using CMiX.Core.Assets;
 using CMiX.Core.Compositing;
+using CMiX.Core.Entities;
 using CMiX.Core.Networking;
 using CMiX.Core.Persistence;
 using CMiX.Studio.Avalonia.Notices;

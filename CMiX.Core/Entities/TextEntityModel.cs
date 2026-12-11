@@ -7,7 +7,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Text;
 using CMiX.Core.Transformation;
 
-namespace CMiX.Core.Compositing
+namespace CMiX.Core.Entities
 {
     public record TextEntityModel : ItemModel
     {

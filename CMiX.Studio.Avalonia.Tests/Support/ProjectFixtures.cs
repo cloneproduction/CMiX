@@ -1,4 +1,5 @@
 ﻿using CMiX.Core.Compositing;
+using CMiX.Core.Entities;
 using CMiX.Core.Persistence;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;

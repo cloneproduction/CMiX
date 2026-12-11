@@ -3,6 +3,7 @@
 
 using System.Collections.ObjectModel;
 using CMiX.Core.Compositing;
+using CMiX.Core.Entities;
 using CMiX.Core.Modifiers;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Rendering.Cameras;

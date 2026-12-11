@@ -34,7 +34,7 @@ using Xunit;
 using CMiX.UI.Popups.Input;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Blur = CMiX.Core.Texturing.Filters.Blur;
-using Entity = CMiX.Core.Compositing.Entity;
+using Entity = CMiX.Core.Entities.Entity;
 using FFTModulator = CMiX.Core.Modulation.Modulators.FFTModulator;
 using RandomModulator = CMiX.Core.Modulation.Modulators.RandomModulator;
 

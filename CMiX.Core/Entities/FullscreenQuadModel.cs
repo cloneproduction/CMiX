@@ -6,7 +6,7 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Texturing;
 using CMiX.Core.Transformation;
 
-namespace CMiX.Core.Compositing
+namespace CMiX.Core.Entities
 {
     public record FullscreenQuadModel : ItemModel
     {

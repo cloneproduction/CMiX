@@ -1,4 +1,4 @@
-using CMiX.Core.Compositing;
+using CMiX.Core.Entities;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Undo;
