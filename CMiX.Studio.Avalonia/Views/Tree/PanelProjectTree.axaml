@@ -4,7 +4,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:ViewsTree="clr-namespace:CMiX.Studio.Avalonia.Views.Tree"
-    xmlns:FileDrop="clr-namespace:CMiX.Studio.Avalonia.FileDrop"
     xmlns:ViewsTreeInput="clr-namespace:CMiX.Studio.Avalonia.Views.Tree.Input"
     xmlns:ViewsTreeInputDrag="clr-namespace:CMiX.Studio.Avalonia.Views.Tree.Input.Drag"
     xmlns:ViewsTreeInputFocus="clr-namespace:CMiX.Studio.Avalonia.Views.Tree.Input.Focus"
@@ -30,7 +29,7 @@
         <ViewsTreeInput:TreeLastPointer />
         <ViewsTreeInput:TreeMenus />
         <ViewsTreeInput:TreeHints />
-        <FileDrop:TreeFileDropInput />
+        <ViewsTreeInput:TreeFileDropInput />
         <ViewsTreeInputScroll:TreeEntryReveal />
         <ViewsTreeInputScroll:TreeScrollAnchor />
         <ViewsTreeInputScroll:TreeEndRoom />
