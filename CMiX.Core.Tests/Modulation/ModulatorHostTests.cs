@@ -78,6 +78,34 @@ namespace CMiX.Core.Tests.Modulation
             Assert.Equal(count, CountByType(host));
         }
 
+        // The values that a modulator can move, with the parts of the vectors.
+        private static IEnumerable<IModulatorBindable> ValuesOf(object owner)
+        {
+            foreach (var property in owner.GetType().GetProperties())
+            {
+                var value = property.GetValue(owner);
+                switch (value)
+                {
+                    case IModulatorBindable bindable: yield return bindable; break;
+                    case ModulatableVector2 or ModulatableVector3 or ModulatableVector4 or ModulatableInteger3:
+                        foreach (var part in ValuesOf(value))
+                            yield return part;
+                        break;
+                }
+            }
+        }
+
+        [Theory]
+        [MemberData(nameof(ModulatableTypes))]
+        public void Bindables_OfEveryModulatable_HoldEveryValue(Type type)
+        {
+            var control = Create(type);
+
+            var missing = ValuesOf(control).Except(((IModulatable)control).Modulators.Bindables).ToList();
+
+            Assert.Empty(missing);
+        }
+
         // The engine patch uses these names.
         [Theory]
         [InlineData(typeof(IModulatable), "Modulators", typeof(ModulatorHost))]

@@ -18,7 +18,7 @@ namespace CMiX.Core.Texturing.Filters
             Frequency = parts.Modulatable<float>().Labeled(nameof(Frequency));
 
             // The order of the shader pins.
-            Bindables = new() { Frequency };
+            Bindables = new() { Frequency, Radius.X, Radius.Y };
             BindableIntegers = new() { Seed };
 
             RefuseLoops();

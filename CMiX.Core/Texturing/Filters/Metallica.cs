@@ -25,7 +25,11 @@ namespace CMiX.Core.Texturing.Filters
             Mip = parts.Modulatable<float>().Labeled(nameof(Mip));
 
             // The order of the shader pins.
-            Bindables = new() { Amount, Emboss, Shape, Mip };
+            Bindables = new()
+            {
+                Amount, Emboss, Shape, Mip,
+                Angle.X, Angle.Y, BumpAmount.X, BumpAmount.Y, BumpGamma.X, BumpGamma.Y, Brightness.X, Brightness.Y
+            };
             Colors = new() { ColorA, ColorB };
         }
 
