@@ -1,6 +1,11 @@
+using System.Text.Json;
+using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
+using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs;
+using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing.Sources;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Core.Tests.Support;
@@ -66,5 +71,45 @@ namespace CMiX.Core.Tests
 
             Assert.Equal("X", loaded.PresetName);
         }
+
+        [Fact]
+        public void Load_ACompositionWithFiltersAndALayer_GivesTheSameProject()
+        {
+            var project = NewProject();
+            var composition = Add<Composition>(project.CompositionManager);
+            var layer = Add<Layer>(composition.LayerManager);
+            var displace = Add<Displace>(composition.TextureModifierManager);
+            var texture = Add<CheckerBoard>(displace.TextureSelector);
+            Add<Blur>(texture.TextureModifierManager);
+            Add<Blur>(composition.TextureModifierManager);
+            Add<Displace>(layer.TextureModifierManager).TextureSelector.AddExistingItem(texture);
+            var saved = JsonOf(project);
+
+            var loaded = NewProject();
+            loaded.ApplySnapshot(JsonSerializer.Deserialize<ProjectModel>(saved, ProjectSerializer.Options));
+
+            Assert.Equal(saved, JsonOf(loaded));
+            var loadedComposition = (Composition)loaded.CompositionManager.ManagerData.Items.Single();
+            var loadedLayer = (Layer)loadedComposition.LayerManager.ManagerData.Items.Single();
+            var loadedTexture = TextureOfTheDisplace(loadedComposition);
+            Assert.Equal(texture.ID, loadedTexture.ID);
+            Assert.Same(loadedTexture, TextureOfTheDisplace(loadedLayer));
+        }
+
+        private static Project NewProject() =>
+            TestServiceProviderFactory.Create().GetRequiredService<Project>();
+
+        private static T Add<T>(PrefabManager manager)
+        {
+            manager.AddItem(typeof(T));
+            return (T)manager.SelectedItem;
+        }
+
+        private static string JsonOf(Project project) =>
+            JsonSerializer.Serialize((ProjectModel)project.ToModel(), ProjectSerializer.Options);
+
+        private static IControl TextureOfTheDisplace(IComposable composable) =>
+            composable.TextureModifierManager.ManagerData.Items.OfType<Displace>().Single()
+                .TextureSelector.ManagerData.Items.Single();
     }
 }
