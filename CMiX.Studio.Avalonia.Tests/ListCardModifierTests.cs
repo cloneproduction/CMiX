@@ -19,7 +19,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Editing;
-using CMiX.Studio.Avalonia.Settings;
+using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.Tree.Add;

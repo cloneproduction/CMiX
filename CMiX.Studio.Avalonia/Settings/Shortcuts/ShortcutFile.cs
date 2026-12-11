@@ -3,7 +3,7 @@
 
 using System.Collections.Generic;
 
-namespace CMiX.Studio.Avalonia.Settings
+namespace CMiX.Studio.Avalonia.Settings.Shortcuts
 {
     // The model of the shortcut file. A value is a gesture string, for example "Ctrl+Shift+Z". An empty string means no gesture.
     public class ShortcutFile

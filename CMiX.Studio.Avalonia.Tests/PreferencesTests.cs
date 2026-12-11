@@ -3,6 +3,7 @@
 
 using Avalonia.Headless.XUnit;
 using CMiX.Studio.Avalonia.Settings;
+using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
 using Microsoft.Extensions.DependencyInjection;

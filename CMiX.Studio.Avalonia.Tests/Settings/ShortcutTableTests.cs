@@ -1,8 +1,7 @@
 using System.IO;
 using Avalonia.Input;
-using CMiX.Studio.Avalonia.Settings;
+using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.ViewModels;
 using Xunit;
 using CMiX.Core.Tests.Support;
 
@@ -23,7 +22,7 @@ namespace CMiX.Studio.Avalonia.Tests.Settings
             return (map, new ShortcutTable(map));
         }
 
-        private static ViewModels.ShortcutEntry Entry(ShortcutTable settings, string name) =>
+        private static CMiX.Studio.Avalonia.Settings.Shortcuts.ShortcutEntry Entry(ShortcutTable settings, string name) =>
             settings.Scopes.SelectMany(scope => scope.Entries).Single(entry => entry.Name == name);
 
         [Fact]

@@ -7,7 +7,7 @@ using CMiX.Core.Assets;
 using CMiX.Core.Presets;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Presets;
-using CMiX.Studio.Avalonia.Settings;
+using CMiX.Studio.Avalonia.Settings.Shortcuts;
 
 namespace CMiX.Studio.Avalonia.Views.Windows
 {

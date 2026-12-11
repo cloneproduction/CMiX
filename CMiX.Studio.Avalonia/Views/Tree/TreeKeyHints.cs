@@ -4,7 +4,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Input;
-using CMiX.Studio.Avalonia.Settings;
+using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using CMiX.UI.Converters;
 using CMiX.UI.KeyHints;
 

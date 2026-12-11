@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Settings="clr-namespace:CMiX.Studio.Avalonia.Views.Settings"
-    xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels"
+    xmlns:StudioSettings="clr-namespace:CMiX.Studio.Avalonia.Settings"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
     d:DesignHeight="600"
@@ -66,7 +66,7 @@
         <Button
             x:Name="connectionButton"
             Command="{Binding $parent[Window].DataContext.Preferences.OpenPageCommand}"
-            CommandParameter="{x:Static StudioViewModels:PreferencesPage.Sync}"
+            CommandParameter="{x:Static StudioSettings:PreferencesPage.Sync}"
             Content="Connection..." />
 
     </ui:StackPanelSections>

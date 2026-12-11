@@ -10,6 +10,7 @@ using CMiX.Studio.Avalonia.Presets;
 using CMiX.Studio.Avalonia.Prompts;
 using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Settings;
+using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Settings.Theme;
 using CMiX.Studio.Avalonia.Tempo;
 using CMiX.Studio.Avalonia.Tree;

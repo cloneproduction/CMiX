@@ -6,11 +6,10 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using Avalonia.Input;
-using CMiX.Studio.Avalonia.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CMiX.Studio.Avalonia.ViewModels
+namespace CMiX.Studio.Avalonia.Settings.Shortcuts
 {
     // The settings panel edits the shortcut map with this. Each change goes into the map and into the file.
     public sealed class ShortcutTable : ObservableObject

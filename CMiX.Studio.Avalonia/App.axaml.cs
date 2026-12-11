@@ -11,6 +11,7 @@ using CMiX.Studio.Avalonia.Editing;
 using CMiX.Studio.Avalonia.DependencyInjection;
 using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Settings;
+using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.UI;
 using CMiX.UI.Values;

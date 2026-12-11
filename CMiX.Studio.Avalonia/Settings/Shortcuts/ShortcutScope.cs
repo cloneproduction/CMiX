@@ -3,7 +3,7 @@
 
 using System.Collections.Generic;
 
-namespace CMiX.Studio.Avalonia.ViewModels
+namespace CMiX.Studio.Avalonia.Settings.Shortcuts
 {
     // The entries of one scope, for example "Tree".
     public sealed class ShortcutScope

@@ -5,7 +5,7 @@ using Avalonia.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CMiX.Studio.Avalonia.ViewModels
+namespace CMiX.Studio.Avalonia.Settings.Shortcuts
 {
     // One command of the shortcut map.
     public sealed class ShortcutEntry : ObservableObject

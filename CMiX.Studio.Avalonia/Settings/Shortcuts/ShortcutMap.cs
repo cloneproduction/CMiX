@@ -9,7 +9,7 @@ using Avalonia.Input;
 using CMiX.UI.Converters;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Studio.Avalonia.Settings
+namespace CMiX.Studio.Avalonia.Settings.Shortcuts
 {
     // The keyboard shortcuts of the Studio: a command name with its gesture. The part of the name before the first dot is the scope.
     // The XAML binds a gesture with the indexer, for example {Binding Shortcuts[List.Rename]}.

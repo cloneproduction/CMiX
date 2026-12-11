@@ -5,6 +5,7 @@ using CMiX.Core.DependencyInjection;
 using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.DependencyInjection;
 using CMiX.Studio.Avalonia.Settings;
+using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
