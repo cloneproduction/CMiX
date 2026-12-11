@@ -15,7 +15,8 @@ namespace CMiX.Core.Processors
     public class VisibilityProcessor
     {
         private readonly ControlRepository repository;
-        private readonly Dictionary<Guid, VisibilityComponent> components = new();
+        private readonly CollectionTracker<IPrefab> tracker;
+        private readonly Dictionary<Guid, IPrefab> prefabs = new();
         private readonly HashSet<ManagerData> listenedLists = new();
         private IReadOnlySet<Guid> mutedBySolo = new HashSet<Guid>();
 
@@ -27,42 +28,34 @@ namespace CMiX.Core.Processors
             Refresh();
         }
 
-        private readonly CollectionTracker<IPrefab> tracker;
-
         public IReadOnlyList<Guid> VisibleIds { get; private set; } = Array.Empty<Guid>();
 
         // Raised after VisibleIds changed.
         public event Action Changed;
 
-        public bool IsVisible(Guid controlId) =>
-            components.TryGetValue(controlId, out var component) && component.IsVisible && !mutedBySolo.Contains(controlId);
-
         // True only for a prefab that is hidden or muted by solo. An unknown id is not hidden.
         public bool IsHidden(Guid controlId) =>
-            components.TryGetValue(controlId, out var component) && (!component.IsVisible || mutedBySolo.Contains(controlId));
+            prefabs.TryGetValue(controlId, out var prefab) && (prefab.Hidden.Value || mutedBySolo.Contains(controlId));
 
         // True when a sibling is soloed and the control is not. The Hidden of the control does not change.
         public bool IsMutedBySolo(Guid controlId) => mutedBySolo.Contains(controlId);
 
         private void Add(IPrefab prefab)
         {
-            var visible = prefab.Hidden;
-            var solo = prefab.Solo;
-            if (visible == null || solo == null || components.ContainsKey(prefab.ID))
+            if (prefab.Hidden == null || prefab.Solo == null || !prefabs.TryAdd(prefab.ID, prefab))
                 return;
 
-            components[prefab.ID] = new VisibilityComponent(prefab.ID, visible, solo);
-            visible.PropertyChanged += OnVisibleChanged;
-            solo.PropertyChanged += OnVisibleChanged;
+            prefab.Hidden.PropertyChanged += OnVisibleChanged;
+            prefab.Solo.PropertyChanged += OnVisibleChanged;
         }
 
-        private void Remove(IPrefab prefab)
+        private void Remove(IPrefab removed)
         {
-            if (!components.Remove(prefab.ID, out var component))
+            if (!prefabs.Remove(removed.ID, out var prefab))
                 return;
 
-            component.Visible.PropertyChanged -= OnVisibleChanged;
-            component.Solo.PropertyChanged -= OnVisibleChanged;
+            prefab.Hidden.PropertyChanged -= OnVisibleChanged;
+            prefab.Solo.PropertyChanged -= OnVisibleChanged;
         }
 
         private void OnVisibleChanged(object sender, PropertyChangedEventArgs e) => Refresh();
@@ -71,39 +64,24 @@ namespace CMiX.Core.Processors
 
         private void Refresh()
         {
-            var soloedItems = components.Values
-                .Where(component => component.IsSoloed)
-                .Select(component => repository.GetControl(component.ControlID))
-                .Where(control => control != null)
-                .ToList();
-            ListenTo(ListsOf(soloedItems));
-            mutedBySolo = SiblingsOf(soloedItems);
-            VisibleIds = components.Values.Where(component => component.IsVisible && !mutedBySolo.Contains(component.ControlID)).Select(component => component.ControlID).ToArray();
+            UpdateMutedBySolo();
+            VisibleIds = prefabs.Keys.Where(id => !IsHidden(id)).ToArray();
             Changed?.Invoke();
         }
 
-        // The lists that a soloed item is added to, before the item is in their items.
-        private HashSet<ManagerData> ListsOf(IEnumerable<IControl> soloedItems) =>
-            soloedItems.SelectMany(repository.GetCollectionManagers).Select(collection => collection.ManagerData).ToHashSet();
-
-        private HashSet<Guid> SiblingsOf(IEnumerable<IControl> soloedItems)
+        private void UpdateMutedBySolo()
         {
-            var muted = new HashSet<Guid>();
-            foreach (var soloedItem in soloedItems)
-            {
-                foreach (var collection in repository.GetCollectionManagers(soloedItem))
-                {
-                    var items = collection.ManagerData.Items;
-                    if (!items.Contains(soloedItem))
-                        continue;
+            var soloed = prefabs.Values.Where(prefab => prefab.Solo.Value).ToHashSet<IControl>();
+            var lists = soloed.SelectMany(repository.GetCollectionManagers).Select(collection => collection.ManagerData).ToHashSet();
+            ListenTo(lists);
 
-                    foreach (var item in items)
-                        muted.Add(item.ID);
-                }
-            }
-
-            muted.RemoveWhere(id => components.TryGetValue(id, out var component) && component.IsSoloed);
-            return muted;
+            // The repository can give a list that does not hold the soloed item, so the items decide.
+            mutedBySolo = lists
+                .Where(list => list.Items.Any(soloed.Contains))
+                .SelectMany(list => list.Items)
+                .Where(item => !soloed.Contains(item))
+                .Select(item => item.ID)
+                .ToHashSet();
         }
 
         // Listens to the items of the lists that hold a solo, so an item added, removed or moved there refreshes the result.

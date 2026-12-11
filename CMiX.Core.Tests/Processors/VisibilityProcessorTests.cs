@@ -44,7 +44,7 @@ namespace CMiX.Core.Tests.Processors
             layer.Hidden.Value = true;
 
             Assert.DoesNotContain(layer.ID, processor.VisibleIds);
-            Assert.False(processor.IsVisible(layer.ID));
+            Assert.True(processor.IsHidden(layer.ID));
         }
 
         [Fact]
@@ -159,8 +159,6 @@ namespace CMiX.Core.Tests.Processors
             Assert.True(processor.IsHidden(layers[0].ID));
             Assert.False(processor.IsHidden(layers[1].ID));
             Assert.True(processor.IsHidden(layers[2].ID));
-            Assert.False(processor.IsVisible(layers[0].ID));
-            Assert.True(processor.IsVisible(layers[1].ID));
             Assert.DoesNotContain(layers[0].ID, processor.VisibleIds);
             Assert.Contains(layers[1].ID, processor.VisibleIds);
             Assert.False(layers[0].Hidden.Value);

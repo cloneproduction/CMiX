@@ -202,7 +202,7 @@ Names that collide:
 | **Filter = texture modifier** | The classes are filters (`ITextureFilter`, folder `Filters`). The list is `TextureModifierManager` and the interface is `ITextureModifiable`. A texture modifier is not a `Modifier`. |
 | **Message** | A wire message (`IMessage`) and a notice to the user (`MessageNotice`, `DialogMessage`). The classes of the folder `Networking` say `Sync`. |
 | **Command** | `...Command` is for XAML and `...UndoCommand` is an undo step. |
-| **Visible, Visibility, Hidden** | `IPrefab.Hidden`, `PrefabManager.Hidden`, and `VisibilityComponent.IsVisible => !Visible.Value`, where true means hidden. |
+| **Visible, Visibility, Hidden** | `IPrefab.Hidden` and `PrefabManager.Hidden`, where true means hidden. |
 | **Repository** | `ControlRepository` is the index. `ListRepository` and `TabRepository` are views of the six lists that `Main` owns. |
 | **Tree, SelectorPrefab** | `ProjectTree` is the tree. `Views/Prefabs/SelectorPrefab` is another control, used in the `Mesh` view. |
 | **Delete** | The rule says no `Delete` in code. The tree has `RemoveItemCommand`. Only a menu header or a button says Delete. |
