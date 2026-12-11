@@ -270,7 +270,8 @@ namespace CMiX.Core.Prefabs.Managers
         public void Dispose()
         {
             Collection.ManagerData.IdChanged -= OnManagerIdChanged;
-            ClearItems();
+            using (_origins.Enter(ChangeOrigin.Load))
+                ClearItems();
         }
 
         public void RemoveEverywhere(IControl control)

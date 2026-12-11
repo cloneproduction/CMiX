@@ -167,6 +167,24 @@ namespace CMiX.Core.Tests.Prefabs.Managers
         }
 
         [Fact]
+        public void Clear_OfTheUndoOfARemovedComposition_SendsNothing()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var undo = provider.GetRequiredService<UndoManager>();
+            var compositions = provider.GetRequiredService<PrefabManager>();
+            var (composition, layer, _) = CompositionWithALayerAndAnEntity(compositions);
+            compositions.RemoveItem(composition);
+            var recorder = new RecordingMessageSender();
+            provider.GetRequiredService<ControlMessenger>().Register(recorder);
+
+            undo.Clear();
+
+            Assert.Empty(composition.LayerManager.ManagerData.Items);
+            Assert.Empty(layer.ModelEntityManager.ManagerData.Items);
+            Assert.Empty(recorder.Sent);
+        }
+
+        [Fact]
         public void Undo_OfARemovedLayer_RestoresTheLayerWithItsContents()
         {
             var provider = TestServiceProviderFactory.Create();

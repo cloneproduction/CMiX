@@ -82,6 +82,21 @@ namespace CMiX.Core.Tests.Prefabs.Managers
         }
 
         [Fact]
+        public void RemoveItem_OfASharedItem_KeepsItInTheOtherList()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var repository = provider.GetRequiredService<ControlRepository>();
+            var (_, first, second, entity) = CreateSharedEntity(provider);
+
+            first.ModelEntityManager.RemoveItem(entity);
+            provider.GetRequiredService<UndoManager>().Clear();
+
+            Assert.Empty(first.ModelEntityManager.ManagerData.Items);
+            Assert.Same(entity, Assert.Single(second.ModelEntityManager.ManagerData.Items));
+            Assert.Same(entity, repository.GetControl(entity.ID));
+        }
+
+        [Fact]
         public void Receive_ASecondAddOfTheSameEntity_ReusesTheFirstInstance()
         {
             var (first, second, repository, senderFirst, senderSecond, entity) = CreateReceivingPair();
