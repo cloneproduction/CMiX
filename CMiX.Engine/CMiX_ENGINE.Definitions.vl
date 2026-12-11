@@ -24625,16 +24625,6 @@
                                 <Pin Id="GnUiF1P6DnHNST9rjznuXp" Name="Input" Kind="StateInputPin" />
                                 <Pin Id="QBrvw3XEgHjMJZx63EMEnk" Name="Result" Kind="OutputPin" />
                               </Node>
-                              <Node Bounds="-178,345,93,26" Id="P0gUSynUjC0NUt1Di0082D">
-                                <p:NodeReference LastCategoryFullName="CMiX.Core.Modifiers.IModifiable" LastDependency="CMiX.Core.csproj">
-                                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                                  <FullNameCategoryReference ID="CMiX.Core.Modifiers.IModifiable" />
-                                  <Choice Kind="OperationCallFlag" Name="ModifierManager" />
-                                </p:NodeReference>
-                                <Pin Id="G0QxAkHIjnYPkVmRIQFIvY" Name="Input" Kind="StateInputPin" />
-                                <Pin Id="FSAmHDfUQWKLjZgvxRbXPi" Name="Output" Kind="StateOutputPin" />
-                                <Pin Id="HL55ZTgSbAIM4XdmlVSigk" Name="Modifier Manager" Kind="OutputPin" />
-                              </Node>
                               <Node Bounds="-135,444,49,19" Id="JGn3PBaIx1sOFtUVNaxocI">
                                 <p:NodeReference LastCategoryFullName="Collections.Sequence" LastDependency="VL.CoreLib.vl">
                                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
@@ -24657,7 +24647,6 @@
                               <Link Id="T2bZcRA3HaxPjMS4PXOMbz" Ids="UHBS0cjMbzuLCIPij2shqT,FOOcQ6AYkbrP76wbqlGf3R" />
                               <Link Id="D8zi09XiWNINBoTRvgsQiR" Ids="G3mgbQlndxcPF4RXFGYKML,Tws4pfgC8lOOe6CKKJ9WsH" />
                               <Link Id="JjjmjgDOnAvOx5RfMVOHVA" Ids="Sc0OPHPPO8sLBlMuqlFYNx,GnUiF1P6DnHNST9rjznuXp" />
-                              <Link Id="FbHDrleLZoIMOwOzFOkJJa" Ids="QBrvw3XEgHjMJZx63EMEnk,G0QxAkHIjnYPkVmRIQFIvY" />
                               <Link Id="UBIjrkjc5y1MEmu7JK6aDG" Ids="HDpDl760kBXPDwe7vIvhwX,C5AyL3RxgWIMEvYcpDJrmC" />
                               <Link Id="HB0KweSdi64QHJZCyr2vK6" Ids="KgcWTcK2S5HPFutAoc96Hl,HDpDl760kBXPDwe7vIvhwX" IsHidden="true" />
                               <Link Id="O3wQYvc9MVJO6j58EN2hk4" Ids="MyIPFQ3yl6BNIwqB6PZKMq,UHBS0cjMbzuLCIPij2shqT" />
@@ -24679,8 +24668,19 @@
                               <Link Id="QQPQuU4XZhlLpoGiyDDQSV" Ids="IH6TcSMenbLLDPvIK2O4mW,HGSommYKr8pLSYjgybDBPh" />
                               <Pin Id="CON5JfPwTTPODnXDuLGXeL" Name="EngineControlLookup" Kind="InputPin" />
                               <Link Id="MlpYchFuZt2NgA9TBXjK09" Ids="CON5JfPwTTPODnXDuLGXeL,IH6TcSMenbLLDPvIK2O4mW" IsHidden="true" />
-                              <Link Id="BzzyYxoIyqyNmRxCeHvzWf" Ids="HL55ZTgSbAIM4XdmlVSigk,Aqmno5fpqKrOwt0bYgFz8H" />
                               <Link Id="AOCKz9VhJfzOlcAxNEmrqZ" Ids="JeX1F2OpaRqLhI39EhLqs4,GG52OAxf4gMPr42AxGe3d4" />
+                              <Node Bounds="-178,350,93,26" Id="NugAVAJY77FOz7MOGY8dAL">
+                                <p:NodeReference LastCategoryFullName="CMiX.Core.Modulation.Modifiers.IModifiable" LastDependency="CMiX.Core.csproj">
+                                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                                  <CategoryReference Kind="AssemblyCategory" Name="IModifiable" NeedsToBeDirectParent="true" />
+                                  <Choice Kind="OperationCallFlag" Name="ModifierManager" />
+                                </p:NodeReference>
+                                <Pin Id="NA6DDYrDK7FO7Oy377Rads" Name="Input" Kind="StateInputPin" />
+                                <Pin Id="Og2yZVNwYQXNgvvh6JbvOI" Name="Output" Kind="StateOutputPin" />
+                                <Pin Id="B5VHKHN9HVHOMccFVxSKst" Name="Modifier Manager" Kind="OutputPin" />
+                              </Node>
+                              <Link Id="RiFQCyo5AaFPyYW4842bUB" Ids="QBrvw3XEgHjMJZx63EMEnk,NA6DDYrDK7FO7Oy377Rads" />
+                              <Link Id="IHhUmwUiHKOOY2zD7cnxq7" Ids="B5VHKHN9HVHOMccFVxSKst,Aqmno5fpqKrOwt0bYgFz8H" />
                             </Patch>
                           </Node>
                           <!--
@@ -24712,16 +24712,6 @@
                                   </p:NodeReference>
                                   <Pin Id="PUjjwJEehdIMZ5C5Kujcab" Name="Input" Kind="StateInputPin" />
                                   <Pin Id="PiMz5JxLrmQN0Ggx7aM3UT" Name="Result" Kind="OutputPin" />
-                                </Node>
-                                <Node Bounds="103,213,93,26" Id="HHlesKubGJ2PuPhaYP0FD0">
-                                  <p:NodeReference LastCategoryFullName="CMiX.Core.Modifiers.IModifiable" LastDependency="CMiX.Core.csproj">
-                                    <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                                    <FullNameCategoryReference ID="CMiX.Core.Modifiers.IModifiable" />
-                                    <Choice Kind="OperationCallFlag" Name="ModifierManager" />
-                                  </p:NodeReference>
-                                  <Pin Id="VQEs9EHzyH4PNMuBbFWW4F" Name="Input" Kind="StateInputPin" />
-                                  <Pin Id="GSd2yxrSw1qONQ0DCixc8n" Name="Output" Kind="StateOutputPin" />
-                                  <Pin Id="SCLlF0C0UqLMm6dtPwfym6" Name="Modifier Manager" Kind="OutputPin" />
                                 </Node>
                                 <Node Bounds="149,316,49,19" Id="JJWOoCSW7I7OliB5FgSdA7">
                                   <p:NodeReference LastCategoryFullName="Collections.Sequence" LastDependency="VL.CoreLib.vl">
@@ -24815,6 +24805,16 @@
                                   <Pin Id="ODlEno1vKvmQJ7p2QXYVGQ" Name="Result" Kind="OutputPin" />
                                 </Node>
                                 <ControlPoint Id="KgNkqXQb3jlLwwnA0qevbV" Bounds="63,64" />
+                                <Node Bounds="103,210,93,26" Id="EMefN6OLU9sLvOLGf8MxT4">
+                                  <p:NodeReference LastCategoryFullName="CMiX.Core.Modulation.Modifiers.IModifiable" LastDependency="CMiX.Core.csproj">
+                                    <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                                    <CategoryReference Kind="AssemblyCategory" Name="IModifiable" NeedsToBeDirectParent="true" />
+                                    <Choice Kind="OperationCallFlag" Name="ModifierManager" />
+                                  </p:NodeReference>
+                                  <Pin Id="LGQsieazEnFLKZBv4z72Vk" Name="Input" Kind="StateInputPin" />
+                                  <Pin Id="SnCDCD0shJSLmw6Yfh3LiN" Name="Output" Kind="StateOutputPin" />
+                                  <Pin Id="OwMlvHrymyaPVekRk2Po6V" Name="Modifier Manager" Kind="OutputPin" />
+                                </Node>
                               </Canvas>
                               <Patch Id="GS9N9iiOaLLPD4AOAPdw1w" Name="Create" />
                               <Patch Id="BzznpYdrDtiPFGGkTiRTbe" Name="Update">
@@ -24827,7 +24827,6 @@
                                 <Fragment Id="Q4WKkO9O5LhON9pNiiOjkh" Patch="BzznpYdrDtiPFGGkTiRTbe" Enabled="true" />
                               </ProcessDefinition>
                               <Link Id="FJ0h0bpmXvRMmNX1RVTjQU" Ids="LiLG6tJlMkeLxztvkbFypU,PUjjwJEehdIMZ5C5Kujcab" />
-                              <Link Id="AQN31Z4LuTuNy4ZCl8e4UJ" Ids="PiMz5JxLrmQN0Ggx7aM3UT,VQEs9EHzyH4PNMuBbFWW4F" />
                               <Link Id="C20PU0WVB32Nw7ZTDNJUeV" Ids="R9RkCm6YWJgQaffiwKpWDK,DsoCztHMgbUL30FNBipkrP" />
                               <Link Id="KGFb5qWfK6sLuv65duWfAc" Ids="DsoCztHMgbUL30FNBipkrP,H2MgmcSQAXQNWGso2GCO0C" />
                               <Link Id="O69FTdvBHTFNDwdPREKmrG" Ids="KftUOm6Hl4BMFvmnCMQvse,TvyN5a4nDnHMqeCfENhmXm" />
@@ -24842,9 +24841,10 @@
                               <Link Id="K9PEsGslmT5OkgaC9yJjA1" Ids="G2W9Jz6EU6ILIcF1Kb8lep,CloybG4A0xZOjyWaDr5vm1" />
                               <Link Id="Toyvcc73ySmPSTC6rdQccl" Ids="KgNkqXQb3jlLwwnA0qevbV,EzeYl8MdrAJPop9QI4AReY" />
                               <Link Id="Lf0Io2MgRMdNjqEchWEseQ" Ids="AoMLk5ZpKvTQcBzh27HMS5,KgNkqXQb3jlLwwnA0qevbV" IsHidden="true" />
-                              <Link Id="B5BNKMyW1a1MAxHVhkkNG1" Ids="SCLlF0C0UqLMm6dtPwfym6,U07rVP5P0WnOgdUrs28qUU" />
                               <Link Id="E22i7pYZQ8jPZUETQmlLhf" Ids="ODlEno1vKvmQJ7p2QXYVGQ,VlUUuBUb2K7PtcpjM4ytKK" />
                               <Link Id="ASq1mahfTdkNYKr6P8lKo7" Ids="FoIz13ncPwBPNSTo6xOHft,Sy06PBWMNGCP8ZXVRwJBmh" />
+                              <Link Id="Jz527RN9kuQNAmMNtqTd2X" Ids="PiMz5JxLrmQN0Ggx7aM3UT,LGQsieazEnFLKZBv4z72Vk" />
+                              <Link Id="Qm6gpmCpOj6PcKGUiHxfpL" Ids="OwMlvHrymyaPVekRk2Po6V,U07rVP5P0WnOgdUrs28qUU" />
                             </Patch>
                           </Node>
                           <Node Bounds="436,110,111,19" Id="FjhQvIGNY2iO6VnYds4zqZ">
@@ -35424,7 +35424,7 @@
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <Choice Kind="ProcessAppFlag" Name="SceneWindow" />
                 </p:NodeReference>
-                <Pin Id="VdssZB8hNmIPMuXTUVrEHy" Name="Bounds" Kind="InputPin" DefaultValue="-1085.1428, 481.14285, 750.2857, 490.85715" />
+                <Pin Id="VdssZB8hNmIPMuXTUVrEHy" Name="Bounds" Kind="InputPin" DefaultValue="-1946.8572, 489.7143, 750.2857, 490.85715" />
                 <Pin Id="IGcGpovbvqBNOhfB7FdZHK" Name="Bound to Document" Kind="InputPin" />
                 <Pin Id="Ib4bVXz9lfJPo34i1DilME" Name="Dialog If Document Changed" Kind="InputPin" />
                 <Pin Id="UWqEukYrClgNej6cmehjN9" Name="Save Bounds" Kind="InputPin" />
