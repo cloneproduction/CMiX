@@ -21,9 +21,9 @@ namespace CMiX.Core.Networking.Status
         private volatile bool _isStarted;
         private SyncPhase? _activity;
         // True while the store holds a newer protocol. The dispatcher writes it.
-        private bool _isUpdateNeeded;
+        private volatile bool _isUpdateNeeded;
         // True while the store holds an older protocol. The dispatcher writes it.
-        private bool _isStoreOlder;
+        private volatile bool _isStoreOlder;
         // The last store reason the peer showed. A clear must not wipe another message.
         private string _storeError = string.Empty;
 
@@ -79,9 +79,9 @@ namespace CMiX.Core.Networking.Status
         // True when the run had a connection.
         public bool WasConnected { get; set; }
 
-        public bool IsUpdateNeeded => Volatile.Read(ref _isUpdateNeeded);
+        public bool IsUpdateNeeded => _isUpdateNeeded;
 
-        public bool IsStoreOlder => Volatile.Read(ref _isStoreOlder);
+        public bool IsStoreOlder => _isStoreOlder;
 
         public int PendingMessages => _outgoing.PendingCount;
 
@@ -129,7 +129,7 @@ namespace CMiX.Core.Networking.Status
         public void ClearFlags()
         {
             _activity = null;
-            Volatile.Write(ref _isUpdateNeeded, false);
+            _isUpdateNeeded = false;
             ClearConnectionFlags();
         }
 
@@ -177,7 +177,7 @@ namespace CMiX.Core.Networking.Status
         {
             IsJoined = false;
             ClearStoreOlder();
-            Volatile.Write(ref _isUpdateNeeded, true);
+            _isUpdateNeeded = true;
             NotifyPhase();
         }
 
@@ -186,7 +186,7 @@ namespace CMiX.Core.Networking.Status
         {
             if (!IsUpdateNeeded) return;
 
-            Volatile.Write(ref _isUpdateNeeded, false);
+            _isUpdateNeeded = false;
             NotifyPhase();
         }
 
@@ -194,7 +194,7 @@ namespace CMiX.Core.Networking.Status
         public void MarkStoreOlder()
         {
             ClearUpdateNeeded();
-            Volatile.Write(ref _isStoreOlder, true);
+            _isStoreOlder = true;
             IsJoined = false;
             ErrorMessage = OlderStoreText;
             NotifyStoreOlder();
@@ -205,7 +205,7 @@ namespace CMiX.Core.Networking.Status
         {
             if (!IsStoreOlder) return;
 
-            Volatile.Write(ref _isStoreOlder, false);
+            _isStoreOlder = false;
             if (ErrorMessage == OlderStoreText)
                 ErrorMessage = string.Empty;
 

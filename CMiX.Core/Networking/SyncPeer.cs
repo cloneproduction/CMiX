@@ -29,7 +29,7 @@ namespace CMiX.Core.Networking
         private readonly object _runGate = new();
 
         // The run of the last Start. Null after a Stop. A caller of an earlier run must change nothing.
-        private SyncRun _run;
+        private volatile SyncRun _run;
         private bool _compactionEnabled;
         private Task _runTask;
         // Stop completes it and does not null it.
@@ -170,7 +170,7 @@ namespace CMiX.Core.Networking
             run.Follower = new StreamFollower(run, _applier, _state);
             run.Watcher = new ConnectionWatcher(run, _state, _pushPull);
             // The run is set before the compactor. The run task starts with the run.
-            Volatile.Write(ref _run, run);
+            _run = run;
             _state.IsStarted = true;
             CreateCompactor();
             _stopped = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -203,7 +203,7 @@ namespace CMiX.Core.Networking
             var runTask = _runTask;
             var stopped = _stopped;
             run.End();
-            Volatile.Write(ref _run, null);
+            _run = null;
             _state.IsStarted = false;
             _runTask = null;
 
@@ -244,19 +244,19 @@ namespace CMiX.Core.Networking
         // Pull: adopt the store state, then follow the stream.
         public Task JoinAsync()
         {
-            var run = Volatile.Read(ref _run);
+            var run = _run;
             if (run == null) return Task.CompletedTask;
 
             return _pushPull.PullAsync(run);
         }
 
         // Push: publish the local state as the new store state, then follow the stream.
-        public Task PushAsync() => _pushPull.PushAsync(Volatile.Read(ref _run));
+        public Task PushAsync() => _pushPull.PushAsync(_run);
 
         // Compares the local state with the store state. It reads only, and changes nothing.
         public async Task<StartCheck> CheckStartAsync()
         {
-            var run = Volatile.Read(ref _run);
+            var run = _run;
             if (run == null) return StartCheck.NotInSync;
 
             var result = await _pushPull.EvaluateStartAsync(run.Store).ConfigureAwait(false);
@@ -317,7 +317,7 @@ namespace CMiX.Core.Networking
         private void OnMessageApplied(MessageAppliedEventArgs e)
         {
             MessageApplied?.Invoke(this, e);
-            Volatile.Read(ref _run)?.Compactor?.OnMessage(e.Message);
+            _run?.Compactor?.OnMessage(e.Message);
         }
 
         public void SendMessage(IMessage message)
@@ -329,7 +329,7 @@ namespace CMiX.Core.Networking
             // Through the dispatcher, so this notification and the one after the append keep their order.
             _dispatcher.Dispatch(_state.NotifyPendingMessages);
             MessageSent?.Invoke(this, new MessageSentEventArgs(message));
-            Volatile.Read(ref _run)?.Compactor?.OnMessage(message);
+            _run?.Compactor?.OnMessage(message);
         }
 
         // Runs before the entry leaves the queue. False when the run is over.
