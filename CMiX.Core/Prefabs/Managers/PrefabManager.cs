@@ -218,18 +218,14 @@ namespace CMiX.Core.Prefabs.Managers
         // A filter applies its first factory preset in place. Another control swaps in a fresh instance at the same position as one undoable remove and add.
         public void ResetItem(IControl control)
         {
-            var index = IndexToReplace(control);
-            if (index < 0) return;
-
             if (control is TextureFilterBase filter)
             {
-                var firstPreset = _factoryPresets.For(filter.ToModel().GetType()).FirstOrDefault();
-                if (firstPreset != null)
-                {
-                    ApplyPreset(filter, firstPreset);
-                    return;
-                }
+                ApplyPreset(filter, _factoryPresets.For(filter.ToModel().GetType())[0]);
+                return;
             }
+
+            var index = IndexToReplace(control);
+            if (index < 0) return;
 
             SwapAt(index, control, _controlFactory.Create(control.GetType()));
         }
@@ -237,7 +233,6 @@ namespace CMiX.Core.Prefabs.Managers
         // Changes the live filter to the preset as one undo step. The filter keeps its instance, its IDs, its name, its modulators and its textures.
         public void ApplyPreset(TextureFilterBase filter, Preset preset)
         {
-            if (preset == null) return;
             if (IndexToReplace(filter) < 0) return;
 
             var model = ControlCloner.CloneForLive(preset.Model, filter.ToModel());

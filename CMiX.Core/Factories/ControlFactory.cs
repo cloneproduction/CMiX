@@ -90,7 +90,7 @@ namespace CMiX.Core.Factories
 
             // A new filter shows its first factory preset, which holds the defaults of its model.
             if (controlModel is TextureFilterModel filterModel)
-                filterModel.PresetName = _factoryPresets.For(modelType).FirstOrDefault()?.Name;
+                filterModel.PresetName = _factoryPresets.For(modelType)[0].Name;
 
             return Create(controlModel);
         }
