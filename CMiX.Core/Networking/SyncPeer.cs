@@ -25,6 +25,8 @@ namespace CMiX.Core.Networking
         private readonly string _peerId;
         private readonly MessageApplier _applier;
         private readonly PushPull _pushPull;
+        // One Start, Stop or change of the compactor at a time.
+        private readonly object _runGate = new();
 
         // The run of the last Start. Null after a Stop. A caller of an earlier run must change nothing.
         private SyncRun _run;
@@ -62,11 +64,14 @@ namespace CMiX.Core.Networking
             get => _compactionEnabled;
             set
             {
-                _compactionEnabled = value;
-                if (value)
-                    CreateCompactor();
-                else
-                    DisposeCompactor();
+                lock (_runGate)
+                {
+                    _compactionEnabled = value;
+                    if (value)
+                        CreateCompactor();
+                    else
+                        DisposeCompactor();
+                }
             }
         }
 
@@ -147,18 +152,24 @@ namespace CMiX.Core.Networking
         // Returns at once. A background task connects, joins when asked, and starts the loops.
         public void Start(SyncOptions options)
         {
-            // Stop first, then make the new run.
-            Stop();
-            Options = options.WithFallbacks();
-            StartWith(SyncRun.AsWriter(_storeFactory(Options), Timings, new CancellationTokenSource(), _dispatcher));
+            lock (_runGate)
+            {
+                // Stop first, then make the new run.
+                Stop();
+                Options = options.WithFallbacks();
+                StartWith(SyncRun.AsWriter(_storeFactory(Options), Timings, new CancellationTokenSource(), _dispatcher));
+            }
         }
 
         public void StartAndJoin(SyncOptions options)
         {
-            // Stop first, then make the new run.
-            Stop();
-            Options = options.WithFallbacks();
-            StartWith(SyncRun.AsReader(_storeFactory(Options), Timings, new CancellationTokenSource(), _dispatcher));
+            lock (_runGate)
+            {
+                // Stop first, then make the new run.
+                Stop();
+                Options = options.WithFallbacks();
+                StartWith(SyncRun.AsReader(_storeFactory(Options), Timings, new CancellationTokenSource(), _dispatcher));
+            }
         }
 
         private void StartWith(SyncRun run)
@@ -181,6 +192,12 @@ namespace CMiX.Core.Networking
 
         // Returns at once. Stopped completes when the loops have ended and the store is disposed.
         public void Stop()
+        {
+            lock (_runGate)
+                StopRun();
+        }
+
+        private void StopRun()
         {
             // Read the run once, end it and null the field. Cancel the follower, then the run, then unsubscribe the store.
             var run = _run;
