@@ -60,6 +60,7 @@ and they win over the first rule of Answers.
 - Analyze first and report the findings.
 - A plan starts with its purpose, in one to three sentences: who uses the feature
   at Dataland, at which moment of a show, and why.
+- A plan proves each claim about a failure (an outage, an error, a cancel) with a test or a line of code.
 - A plan has phases and steps. Each step carries a complexity from 1 to 5:
   1 goes to a Sonnet subagent, 2, 3 and 4 to an Opus subagent.
   5 is a step needing the whole context and it goes to the main agent. 
