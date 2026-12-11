@@ -89,6 +89,18 @@ namespace CMiX.Studio.Avalonia.Tests.Presets
         }
 
         [Fact]
+        public void Save_WhileAnotherPresetFileIsInUse_KeepsBothPresets()
+        {
+            presets.Save(mosaic.ToModel(), "Mine");
+            using var inUse = File.Open(Path.Combine(root.Path, nameof(MosaicModel), "Mine.json"), FileMode.Open, FileAccess.Read, FileShare.None);
+
+            presets.Save(mosaic.ToModel(), "Yours");
+
+            Assert.NotNull(presets.Find(typeof(MosaicModel), "Mine"));
+            Assert.NotNull(presets.Find(typeof(MosaicModel), "Yours"));
+        }
+
+        [Fact]
         public void Remove_OfAUserPreset_RaisesChangedAndTheNextForDropsThePreset()
         {
             presets.Save(mosaic.ToModel(), "Mine");

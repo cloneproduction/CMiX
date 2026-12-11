@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using CMiX.Core;
 using CMiX.Core.Presets;
+using CMiX.Core.Texturing.Filters;
 
 namespace CMiX.Studio.Avalonia.Presets
 {
@@ -25,7 +26,7 @@ namespace CMiX.Studio.Avalonia.Presets
         // A save or a remove changed the presets.
         public event Action? Changed;
 
-        // The presets by name. A type reads its folder once, until a save or a remove.
+        // The presets by name. A type reads its folder once.
         public IReadOnlyList<Preset> For(Type modelType)
         {
             if (!presetsByType.ContainsKey(modelType))
@@ -42,27 +43,32 @@ namespace CMiX.Studio.Avalonia.Presets
 
         public void Save(IControlModel model, string name)
         {
+            var preset = Preset.Named(name, (TextureFilterModel)model);
             files.Write(model, name);
-            ClearCache(model.GetType());
+            Keep(model.GetType(), Without(preset).Append(preset));
         }
 
         public void Remove(Preset preset)
         {
             files.Remove(preset);
-            ClearCache(preset.Model.GetType());
+            Keep(preset.Model.GetType(), Without(preset));
         }
 
-        private void ClearCache(Type modelType)
+        private IEnumerable<Preset> Without(Preset preset) =>
+            For(preset.Model.GetType()).Where(other => !string.Equals(other.Name, preset.Name, StringComparison.OrdinalIgnoreCase));
+
+        private void Keep(Type modelType, IEnumerable<Preset> presets)
         {
-            presetsByType.Remove(modelType);
+            presetsByType[modelType] = Sorted(presets);
             Changed?.Invoke();
         }
 
         // A factory preset wins over a user preset of the same name.
         private IReadOnlyList<Preset> Read(Type modelType) =>
-            factoryPresets.For(modelType).Concat(files.Read(modelType))
-                .DistinctBy(preset => preset.Name, StringComparer.OrdinalIgnoreCase)
-                .OrderBy(preset => preset.Name, StringComparer.OrdinalIgnoreCase)
-                .ToList();
+            Sorted(factoryPresets.For(modelType).Concat(files.Read(modelType))
+                .DistinctBy(preset => preset.Name, StringComparer.OrdinalIgnoreCase));
+
+        private static IReadOnlyList<Preset> Sorted(IEnumerable<Preset> presets) =>
+            presets.OrderBy(preset => preset.Name, StringComparer.OrdinalIgnoreCase).ToList();
     }
 }
