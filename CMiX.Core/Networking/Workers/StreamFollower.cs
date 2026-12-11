@@ -58,12 +58,12 @@ namespace CMiX.Core.Networking.Workers
             if (reading == null) return;
 
             // The source is not disposed: Stop can still hold it, and a cancelled source costs nearly nothing.
-            SyncRun.Cancel(reading.Cts);
+            reading.Cts.Cancel();
             await SyncRun.WaitForAsync(task).ConfigureAwait(false);
         }
 
         // Ends the loop and does not wait for it.
-        public void Cancel() => SyncRun.Cancel(_reading?.Cts);
+        public void Cancel() => _reading?.Cts.Cancel();
 
         // Ends the recovery wait. The peer calls this on a reconnect, so the follower does not sleep
         // out a long backoff while the store is back.
@@ -190,13 +190,13 @@ namespace CMiX.Core.Networking.Workers
         // A joined peer stops its follower and leaves the joined state, so it reads and appends nothing in the newer stream.
         private Task LeaveForUpdateAsync(Reading reading)
         {
-            SyncRun.Cancel(reading.Cts);
+            reading.Cts.Cancel();
             return _run.DispatchAsync(_state.MarkUpdateNeeded);
         }
 
         private Task LeaveOlderStoreAsync(Reading reading)
         {
-            SyncRun.Cancel(reading.Cts);
+            reading.Cts.Cancel();
             return _run.DispatchAsync(_state.MarkStoreOlder);
         }
     }

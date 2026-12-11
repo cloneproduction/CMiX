@@ -104,17 +104,5 @@ namespace CMiX.Core.Networking
                 }
             }
         }
-
-        // A source that another task disposed is already cancelled.
-        public static void Cancel(CancellationTokenSource cts)
-        {
-            try
-            {
-                cts?.Cancel();
-            }
-            catch (ObjectDisposedException)
-            {
-            }
-        }
     }
 }

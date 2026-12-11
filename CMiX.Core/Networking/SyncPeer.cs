@@ -217,7 +217,7 @@ namespace CMiX.Core.Networking
             // The follower is read after the null write, so a start of it on the dispatcher is seen.
             var followerTask = run.Follower.Running;
             run.Follower.Cancel();
-            SyncRun.Cancel(run.Cts);
+            run.Cts.Cancel();
 
             run.Watcher.Unsubscribe();
 
