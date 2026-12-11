@@ -18,6 +18,7 @@ using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Compositing;
 using CMiX.Studio.Avalonia.Views.Panels;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Panels;
 using CMiX.Core.Undo;

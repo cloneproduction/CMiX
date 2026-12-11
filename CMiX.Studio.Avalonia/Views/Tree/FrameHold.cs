@@ -4,7 +4,7 @@
 using System;
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree
 {
     // A new claim ends the hold before, so two holds of one owner never run together.
     internal sealed class FrameHold

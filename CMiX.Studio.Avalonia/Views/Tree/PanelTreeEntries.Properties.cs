@@ -9,7 +9,7 @@ using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.UI.Themes;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree
 {
     public sealed partial class PanelTreeEntries
     {

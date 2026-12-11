@@ -3,9 +3,8 @@
 
 using Avalonia.Xaml.Interactivity;
 using CMiX.Studio.Avalonia.Tree;
-using CMiX.Studio.Avalonia.Views.Panels;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree.Input
 {
     // A behavior of the tree. It watches the tree in the DataContext while the view is in the visual tree.
     internal abstract class TreeBehavior : Behavior<PanelProjectTree>

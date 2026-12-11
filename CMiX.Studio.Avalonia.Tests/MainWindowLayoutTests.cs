@@ -10,6 +10,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Areas;
 using CMiX.Studio.Avalonia.Views.Panels;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Tree;
 using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;

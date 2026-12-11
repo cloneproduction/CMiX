@@ -9,8 +9,9 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Views.Menus;
+using CMiX.Studio.Avalonia.Views.Tree.Input.Drag;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree.Input
 {
     // The key hint strip under the entries of the tree, one set of hints per mode (TreeHintMode).
     internal sealed class TreeHints : TreeBehavior

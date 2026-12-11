@@ -8,7 +8,7 @@ using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using CMiX.UI.Converters;
 using CMiX.UI.KeyHints;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree
 {
     // A gesture comes from the shortcut map, so a changed key shows correctly.
     // Idle shows only what fits one line of a panel of the usual width.

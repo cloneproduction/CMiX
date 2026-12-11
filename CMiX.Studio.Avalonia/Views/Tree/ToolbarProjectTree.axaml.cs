@@ -6,11 +6,10 @@ using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Views.Menus;
-using CMiX.Studio.Avalonia.Views.Panels;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
 
-namespace CMiX.Studio.Avalonia.Views.Controls.Tree
+namespace CMiX.Studio.Avalonia.Views.Tree
 {
     // A press on the + button opens the Add panel of the tree under it (see PopupPressDrag.Opens).
     public partial class ToolbarProjectTree : UserControl

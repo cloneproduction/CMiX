@@ -12,9 +12,8 @@ using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.Studio.Avalonia.Views.Controls.Tree;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree
 {
     // The entries of the tree, each one a direct child, placed by TreeLayout. Only the entries near the view of the scroller have a control.
     public sealed partial class PanelTreeEntries : Panel

@@ -12,7 +12,7 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Areas;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Views.Areas;
-using CMiX.Studio.Avalonia.Views.Panels;
+using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Areas;
 using CommunityToolkit.Mvvm.Input;
 

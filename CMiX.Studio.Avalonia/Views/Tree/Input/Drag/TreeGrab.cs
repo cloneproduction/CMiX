@@ -10,9 +10,10 @@ using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Nodes;
+using CMiX.Studio.Avalonia.Views.Tree.Input.Scroll;
 using CMiX.UI.Modes;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
 {
     // The grab of an entry (Tree.Grab): the keys step through the candidates, a pointer move past MouseTakeOver takes the mark.
     internal sealed class TreeGrab : TreeBehavior, IModeTemporary

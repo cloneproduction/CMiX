@@ -9,7 +9,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree
 {
     // The tooltip service of Avalonia does not open the tooltips of the entries in the running app,
     // so the tree switches it off for its entries and does the same work here.

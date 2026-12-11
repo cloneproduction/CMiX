@@ -4,7 +4,7 @@
 using System;
 using Avalonia.Threading;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree
 {
     // A posted action runs only while the view is attached.
     internal sealed class TreeViewLifetime

@@ -5,7 +5,7 @@ using System;
 using Avalonia.Controls;
 using CMiX.Studio.Avalonia.Tree;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree.Input.Scroll
 {
     // Room under the entries lets the view stay where it was when a close takes entries away.
     internal sealed class TreeEndRoom : TreeBehavior

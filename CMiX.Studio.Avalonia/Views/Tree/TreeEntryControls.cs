@@ -10,9 +10,8 @@ using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.Studio.Avalonia.Views.Controls.Tree;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree
 {
     // The entry controls of the tree by the key of their entry. Only the entries in the entry window of the panel have a control.
     internal sealed class TreeEntryControls

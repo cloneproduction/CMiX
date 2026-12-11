@@ -6,7 +6,7 @@ using CMiX.Studio.Avalonia.Views.Menus;
 using CompositionModel = CMiX.Core.Compositing.Composition;
 using LayerModel = CMiX.Core.Compositing.Layer;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree.Input
 {
     internal static class TreeMenuKind
     {

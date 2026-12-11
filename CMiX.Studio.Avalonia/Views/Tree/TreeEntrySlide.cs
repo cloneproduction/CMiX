@@ -8,7 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Media.Transformation;
 using CMiX.UI.Themes;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree
 {
     // Slides an entry of the tree with a render offset: the entry has its new top for the layout, and only the render moves, so a frame costs no layout.
     internal static class TreeEntrySlide

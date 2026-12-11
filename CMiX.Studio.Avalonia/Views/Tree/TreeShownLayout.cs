@@ -8,7 +8,7 @@ using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree
 {
     // What the entries of the tree show: the arrangement of the live tree, or the look of a drag until the drag ends.
     internal sealed class TreeShownLayout

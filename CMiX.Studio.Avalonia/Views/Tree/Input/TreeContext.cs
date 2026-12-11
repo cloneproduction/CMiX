@@ -9,10 +9,10 @@ using Avalonia.Xaml.Interactivity;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Views.Menus;
-using CMiX.Studio.Avalonia.Views.Panels;
+using CMiX.Studio.Avalonia.Views.Tree.Input.Focus;
 using CMiX.UI.KeyHints;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree.Input
 {
     // What the behaviors of the tree share: the named controls of the view, its lifetime, its state and its Add panel.
     internal sealed class TreeContext

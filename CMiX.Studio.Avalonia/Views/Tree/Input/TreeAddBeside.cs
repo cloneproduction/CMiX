@@ -6,9 +6,10 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Views.Menus;
+using CMiX.Studio.Avalonia.Views.Tree.Input.Focus;
 using CMiX.UI.Popups.Placement;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree.Input
 {
     // The Add panel of the window beside the cursor entry of the tree.
     internal sealed class TreeAddBeside : TreeBehavior

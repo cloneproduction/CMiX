@@ -9,10 +9,9 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.Studio.Avalonia.Views.Controls.Tree;
 using CMiX.UI.VisualTree;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree.Input.Focus
 {
     // The focus goes back to an entry of the tree after a rename or a move. TreePressFocus keeps it after a press.
     internal sealed class TreeFocusKeeper : TreeBehavior

@@ -1,11 +1,9 @@
 <UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.Controls.Tree.EntryTree"
+    x:Class="CMiX.Studio.Avalonia.Views.Tree.EntryTree"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
-    xmlns:Tree="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Tree"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:ViewsTree="clr-namespace:CMiX.Studio.Avalonia.Views.Tree"
     xmlns:Kinds="clr-namespace:CMiX.Studio.Avalonia.Tree.Kinds"
     ClipToBounds="False"
     FocusAdorner="{x:Null}"
@@ -40,53 +38,53 @@
             <Setter Property="TextElement.FontWeight" Value="Normal" />
             <Setter Property="Foreground" Value="{DynamicResource TextQuietBrush}" />
         </Style>
-        <Style Selector="Tree|EntryTree:pointerover ui|EntryContent#content">
+        <Style Selector="ViewsTree|EntryTree:pointerover ui|EntryContent#content">
             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         </Style>
-        <Style Selector="Tree|EntryTree:selected ui|EntryContent#content">
+        <Style Selector="ViewsTree|EntryTree:selected ui|EntryContent#content">
             <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
-        <Style Selector="Tree|EntryTree.inspected ui|EntryContent#content,
-                         Tree|EntryTree.inspected Tree|TogglesRow ToggleButton">
+        <Style Selector="ViewsTree|EntryTree.inspected ui|EntryContent#content,
+                         ViewsTree|EntryTree.inspected ViewsTree|TogglesRow ToggleButton">
             <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
         <!-- The filters toggle colours its icon in its theme. A selected or inspected entry makes it white as the other toggles. -->
-        <Style Selector="Tree|EntryTree:selected Tree|TogglesRow Border.filters ToggleButton /template/ ui|AppIcon#icon,
-                         Tree|EntryTree.inspected Tree|TogglesRow Border.filters ToggleButton /template/ ui|AppIcon#icon">
+        <Style Selector="ViewsTree|EntryTree:selected ViewsTree|TogglesRow Border.filters ToggleButton /template/ ui|AppIcon#icon,
+                         ViewsTree|EntryTree.inspected ViewsTree|TogglesRow Border.filters ToggleButton /template/ ui|AppIcon#icon">
             <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
 
-        <Style Selector="Tree|EntryTree:pointerover:not(:selected):not(:dimmed):not(.searchparent)">
+        <Style Selector="ViewsTree|EntryTree:pointerover:not(:selected):not(:dimmed):not(.searchparent)">
             <Setter Property="Background" Value="{DynamicResource EntryHoverBrush}" />
         </Style>
-        <Style Selector="Tree|EntryTree:selected">
+        <Style Selector="ViewsTree|EntryTree:selected">
             <Setter Property="Background" Value="{DynamicResource EntrySelectedBrush}" />
         </Style>
-        <Style Selector="Tree|EntryTree:selected:pointerover:not(:dimmed)">
+        <Style Selector="ViewsTree|EntryTree:selected:pointerover:not(:dimmed)">
             <Setter Property="Background" Value="{DynamicResource EntrySelectedHoverBrush}" />
         </Style>
         <!-- The cursor entry with no other state has the rest band at full width. -->
-        <Style Selector="Tree|EntryTree.cursor:not(:pointerover):not(:selected):not(.inspected):not(:dimmed):not(.searchparent)">
+        <Style Selector="ViewsTree|EntryTree.cursor:not(:pointerover):not(:selected):not(.inspected):not(:dimmed):not(.searchparent)">
             <Setter Property="Background" Value="{DynamicResource EntryRestBandBrush}" />
         </Style>
         <!-- The inspected entry has the tint of its kind, also when it is selected. -->
-        <Style Selector="Tree|EntryTree.inspected">
+        <Style Selector="ViewsTree|EntryTree.inspected">
             <Setter Property="Background" Value="{Binding Converter={StaticResource KindMark}, ConverterParameter=Inspected}" />
         </Style>
-        <Style Selector="Tree|EntryTree.inspected:pointerover:not(:dimmed)">
+        <Style Selector="ViewsTree|EntryTree.inspected:pointerover:not(:dimmed)">
             <Setter Property="Background" Value="{Binding Converter={StaticResource KindMark}, ConverterParameter=InspectedHover}" />
         </Style>
 
         <!-- An entry that is the drop target and not a card: the surface of a hover and no left border. -->
-        <Style Selector="Tree|EntryTree:droptarget:not(:card)">
+        <Style Selector="ViewsTree|EntryTree:droptarget:not(:card)">
             <Setter Property="Background" Value="{DynamicResource TreeCardDropTargetBrush}" />
         </Style>
 
         <Style Selector="Border#band">
             <Setter Property="Background" Value="{DynamicResource EntryRestBandBrush}" />
         </Style>
-        <Style Selector="Tree|EntryTree:pointerover Border#band, Tree|EntryTree:selected Border#band,
-                         Tree|EntryTree.cursor Border#band, Tree|EntryTree.inspected Border#band">
+        <Style Selector="ViewsTree|EntryTree:pointerover Border#band, ViewsTree|EntryTree:selected Border#band,
+                         ViewsTree|EntryTree.cursor Border#band, ViewsTree|EntryTree.inspected Border#band">
             <Setter Property="Background" Value="Transparent" />
         </Style>
 
@@ -94,25 +92,25 @@
         <Style Selector="Border#cursorFrame">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="Tree|EntryTree.cursor Border#cursorFrame">
+        <Style Selector="ViewsTree|EntryTree.cursor Border#cursorFrame">
             <Setter Property="IsVisible" Value="True" />
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineActiveBrush}" />
         </Style>
-        <Style Selector="Panels|PanelProjectTree.dragging Tree|EntryTree Border#cursorFrame">
+        <Style Selector="ViewsTree|PanelProjectTree.dragging ViewsTree|EntryTree Border#cursorFrame">
             <Setter Property="IsVisible" Value="False" />
         </Style>
 
-        <Style Selector="Tree|EntryTree">
-            <Setter Property="ZIndex" Value="{x:Static Views:TreeLayers.Entry}" />
+        <Style Selector="ViewsTree|EntryTree">
+            <Setter Property="ZIndex" Value="{x:Static ViewsTree:TreeLayers.Entry}" />
         </Style>
-        <Style Selector="Tree|EntryTree.cursor">
-            <Setter Property="ZIndex" Value="{x:Static Views:TreeLayers.CursorEntry}" />
+        <Style Selector="ViewsTree|EntryTree.cursor">
+            <Setter Property="ZIndex" Value="{x:Static ViewsTree:TreeLayers.CursorEntry}" />
         </Style>
-        <Style Selector="Tree|EntryTree:dragged">
-            <Setter Property="ZIndex" Value="{x:Static Views:TreeLayers.DraggedEntry}" />
+        <Style Selector="ViewsTree|EntryTree:dragged">
+            <Setter Property="ZIndex" Value="{x:Static ViewsTree:TreeLayers.DraggedEntry}" />
         </Style>
 
-        <Style Selector="Tree|EntryTree">
+        <Style Selector="ViewsTree|EntryTree">
             <Setter Property="IconForeground" Value="{Binding Converter={StaticResource CategoryTone}, ConverterParameter=KindSelected}" />
             <!-- The tooltips of an entry have the hover fill of the entry. -->
             <Setter Property="ui:ToolTipCard.Fill" Value="{Binding Converter={StaticResource CategoryTone}, ConverterParameter=FillHover}" />
@@ -120,43 +118,43 @@
 
         <!-- During a drag, an entry that can not take the drop is a readable grey, never an opacity.
              During a search, a parent shown only for a match has the same look, unless it is selected or inspected. -->
-        <Style Selector="Tree|EntryTree:dimmed Border#band">
+        <Style Selector="ViewsTree|EntryTree:dimmed Border#band">
             <Setter Property="Background" Value="{DynamicResource TreeEntryDimmedBandBrush}" />
         </Style>
-        <Style Selector="Tree|EntryTree:dimmed ui|EntryContent#content">
+        <Style Selector="ViewsTree|EntryTree:dimmed ui|EntryContent#content">
             <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
-        <Style Selector="Tree|EntryTree:dimmed Tree|TogglesRow ToggleButton">
+        <Style Selector="ViewsTree|EntryTree:dimmed ViewsTree|TogglesRow ToggleButton">
             <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
-        <Style Selector="Tree|EntryTree.searchparent:not(:selected):not(.inspected)">
+        <Style Selector="ViewsTree|EntryTree.searchparent:not(:selected):not(.inspected)">
             <Style Selector="^ Border#band">
                 <Setter Property="Background" Value="{DynamicResource TreeEntryDimmedBandBrush}" />
             </Style>
-            <Style Selector="^ ui|EntryContent#content, ^ Tree|TogglesRow ToggleButton">
+            <Style Selector="^ ui|EntryContent#content, ^ ViewsTree|TogglesRow ToggleButton">
                 <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
             </Style>
         </Style>
 
         <!-- A dimmed or search parent entry greys every Category icon in it, the badges too. EntryState.IsHidden greys a hidden entry. -->
-        <Style Selector="Tree|EntryTree:dimmed, Tree|EntryTree.searchparent:not(:selected):not(.inspected)">
+        <Style Selector="ViewsTree|EntryTree:dimmed, ViewsTree|EntryTree.searchparent:not(:selected):not(.inspected)">
             <Setter Property="ui:IconState.IsMuted" Value="True" />
         </Style>
 
         <!-- The dragged entry sits at its landing place: a full width surface, white text, the icon in its kind colour. -->
-        <Style Selector="Tree|EntryTree:dragged">
+        <Style Selector="ViewsTree|EntryTree:dragged">
             <Setter Property="Background" Value="{DynamicResource TreeEntryDraggedBrush}" />
         </Style>
-        <Style Selector="Tree|EntryTree:dragged Border#band">
+        <Style Selector="ViewsTree|EntryTree:dragged Border#band">
             <Setter Property="Background" Value="Transparent" />
         </Style>
-        <Style Selector="Tree|EntryTree:dragged ui|EntryContent#content,
-                         Tree|EntryTree:dragged ui|EntryContent#content /template/ ui|TextBoxEditable#PART_Name">
+        <Style Selector="ViewsTree|EntryTree:dragged ui|EntryContent#content,
+                         ViewsTree|EntryTree:dragged ui|EntryContent#content /template/ ui|TextBoxEditable#PART_Name">
             <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
 
         <!-- After a drop: the accent colour over the surface of the entry fades out once. -->
-        <Style Selector="Tree|EntryTree:flash Border#flash">
+        <Style Selector="ViewsTree|EntryTree:flash Border#flash">
             <Style.Animations>
                 <Animation Duration="{x:Static ui:ThemeMotion.FlashDuration}" Easing="CubicEaseOut">
                     <KeyFrame Cue="0%">
@@ -174,34 +172,34 @@
         <Border
             x:Name="flash"
             Background="{DynamicResource AccentBrush}"
-            CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=Tree:EntryTree}}"
+            CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=ViewsTree:EntryTree}}"
             IsHitTestVisible="False"
             Opacity="0" />
 
         <Border
             x:Name="band"
-            CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=Tree:EntryTree}}"
-            Padding="{Binding IndentPadding, RelativeSource={RelativeSource AncestorType=Tree:EntryTree}}"
+            CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=ViewsTree:EntryTree}}"
+            Padding="{Binding IndentPadding, RelativeSource={RelativeSource AncestorType=ViewsTree:EntryTree}}"
             ToolTip.Tip="{Binding DropBlockReason}">
             <ui:EntryContent
                 x:Name="content"
-                IconKey="{Binding IconKey, RelativeSource={RelativeSource AncestorType=Tree:EntryTree}}"
-                IconBrush="{Binding IconForeground, RelativeSource={RelativeSource AncestorType=Tree:EntryTree}}"
+                IconKey="{Binding IconKey, RelativeSource={RelativeSource AncestorType=ViewsTree:EntryTree}}"
+                IconBrush="{Binding IconForeground, RelativeSource={RelativeSource AncestorType=ViewsTree:EntryTree}}"
                 HasDisclosureCell="True"
-                CanOpen="{Binding Place.CanToggle, RelativeSource={RelativeSource AncestorType=Tree:EntryTree}, FallbackValue=False}"
+                CanOpen="{Binding Place.CanToggle, RelativeSource={RelativeSource AncestorType=ViewsTree:EntryTree}, FallbackValue=False}"
                 IsOpen="{Binding IsExpanded}"
                 IsReadOnly="{Binding Item, Converter={x:Static ObjectConverters.IsNull}}"
                 HighlightText="{Binding SearchHighlight}"
                 Text="{Binding Header, Mode=TwoWay}">
                 <!-- The badges of a closed card follow the name. During a search, the matched letters of the name have the highlight colour. -->
                 <ui:EntryContent.Suffix>
-                    <Tree:BadgesKindCount
+                    <ViewsTree:BadgesKindCount
                         IsVisible="{Binding ShowsBadges}"
-                        IsHovered="{Binding $parent[Tree:EntryTree].IsPointerOver}"
-                        IsSelected="{Binding $parent[Tree:EntryTree].IsSelected}" />
+                        IsHovered="{Binding $parent[ViewsTree:EntryTree].IsPointerOver}"
+                        IsSelected="{Binding $parent[ViewsTree:EntryTree].IsSelected}" />
                 </ui:EntryContent.Suffix>
                 <ui:EntryContent.Toggles>
-                    <Tree:TogglesRow x:Name="toggles" />
+                    <ViewsTree:TogglesRow x:Name="toggles" />
                 </ui:EntryContent.Toggles>
             </ui:EntryContent>
         </Border>
@@ -211,13 +209,13 @@
             x:Name="outline"
             BorderBrush="{DynamicResource OutlineWidgetBrush}"
             BorderThickness="{DynamicResource OutlineThickness}"
-            CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=Tree:EntryTree}}"
+            CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=ViewsTree:EntryTree}}"
             IsHitTestVisible="False" />
 
         <Border
             x:Name="cursorFrame"
             BorderThickness="{DynamicResource TreeSelectionThickness}"
-            CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=Tree:EntryTree}}"
+            CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=ViewsTree:EntryTree}}"
             IsHitTestVisible="False" />
     </Panel>
 

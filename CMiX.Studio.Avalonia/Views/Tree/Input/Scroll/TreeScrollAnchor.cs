@@ -6,9 +6,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.Studio.Avalonia.Views.Controls.Tree;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree.Input.Scroll
 {
     // Keeps one entry still on the screen while cards close above it, and puts the anchor back in each frame of the slide.
     internal sealed class TreeScrollAnchor : TreeBehavior

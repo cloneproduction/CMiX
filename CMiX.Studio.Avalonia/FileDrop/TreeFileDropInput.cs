@@ -6,8 +6,9 @@ using Avalonia.Input;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.Studio.Avalonia.Views;
-using CMiX.Studio.Avalonia.Views.Controls.Tree;
+using CMiX.Studio.Avalonia.Views.Tree;
+using CMiX.Studio.Avalonia.Views.Tree.Input;
+using CMiX.Studio.Avalonia.Views.Tree.Input.Scroll;
 using CMiX.UI.FileDrop;
 
 namespace CMiX.Studio.Avalonia.FileDrop

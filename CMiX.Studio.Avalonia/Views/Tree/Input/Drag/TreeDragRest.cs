@@ -6,7 +6,7 @@ using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
 {
     // A rest of the pointer next to a closed card during a drag of the tree. After the delay the session opens the card.
     internal sealed class TreeDragRest : TreeBehavior

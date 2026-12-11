@@ -24,6 +24,7 @@ using CMiX.Studio.Avalonia.Views.Panels;
 using CMiX.Studio.Avalonia.Views.Settings;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Modulation;
+using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.ColorRamp;

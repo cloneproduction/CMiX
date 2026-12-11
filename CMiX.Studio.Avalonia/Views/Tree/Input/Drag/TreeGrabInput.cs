@@ -9,7 +9,7 @@ using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using CMiX.UI.Modes;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
 {
     // The input of the window during a grab. It takes every click and every key.
     internal sealed class TreeGrabInput : TreeBehavior

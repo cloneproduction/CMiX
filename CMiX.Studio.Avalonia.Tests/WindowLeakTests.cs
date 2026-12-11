@@ -8,8 +8,8 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Controls.Tree;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Tree;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests

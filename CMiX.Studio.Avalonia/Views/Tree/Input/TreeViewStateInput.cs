@@ -7,7 +7,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using CMiX.Studio.Avalonia.Tree;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree.Input
 {
     // The tree pushes its pointer and its focus into TreeViewState on its own events and on the focus events of its window.
     internal sealed class TreeViewStateInput : TreeBehavior

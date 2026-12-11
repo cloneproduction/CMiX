@@ -10,9 +10,12 @@ using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Keyboard;
 using CMiX.Studio.Avalonia.Views.Menus;
+using CMiX.Studio.Avalonia.Views.Tree.Input;
+using CMiX.Studio.Avalonia.Views.Tree.Input.Drag;
+using CMiX.Studio.Avalonia.Views.Tree.Input.Scroll;
 using CMiX.UI.KeyHints;
 
-namespace CMiX.Studio.Avalonia.Views.Panels
+namespace CMiX.Studio.Avalonia.Views.Tree
 {
     // The screen hub of the tree. Its behaviors do the work. It gives them the context and attaches its hooks to the tree while the view is in the visual tree.
     public partial class PanelProjectTree : UserControl

@@ -3,7 +3,7 @@
 
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
-using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Tree;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Views

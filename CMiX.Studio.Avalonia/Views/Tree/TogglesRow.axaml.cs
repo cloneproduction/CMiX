@@ -3,7 +3,7 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Controls.Tree
+namespace CMiX.Studio.Avalonia.Views.Tree
 {
     public partial class TogglesRow : UserControl
     {

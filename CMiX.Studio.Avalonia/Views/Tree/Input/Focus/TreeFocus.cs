@@ -6,10 +6,9 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Views.Areas;
-using CMiX.Studio.Avalonia.Views.Controls.Tree;
 using CMiX.UI.VisualTree;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree.Input.Focus
 {
     // Where the keyboard focus is, seen from the tree: in a text box, in its side panel, or in another panel.
     internal sealed class TreeFocus

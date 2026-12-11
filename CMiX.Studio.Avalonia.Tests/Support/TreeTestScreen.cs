@@ -5,9 +5,8 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.Studio.Avalonia.Views.Controls.Tree;
-using CMiX.Studio.Avalonia.Views.Panels;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Tree;
 
 namespace CMiX.Studio.Avalonia.Tests.Support
 {

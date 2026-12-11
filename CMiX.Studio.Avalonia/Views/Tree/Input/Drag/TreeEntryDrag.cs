@@ -12,11 +12,11 @@ using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.Studio.Avalonia.Views.Controls.Tree;
+using CMiX.Studio.Avalonia.Views.Tree.Input.Focus;
 using CMiX.UI.Modes;
 using CMiX.UI.Entries;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
 {
     // The pointer drag of an entry of the tree. The scroller captures the pointer, so the moves and the release come on every platform.
     internal sealed class TreeEntryDrag : TreeBehavior, IModeTemporary

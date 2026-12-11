@@ -10,7 +10,7 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Move;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree.Input.Focus
 {
     // The keys of the tree that need the focus in its entries. They move the cursor and select nothing.
     internal sealed class TreeKeyInput : TreeBehavior

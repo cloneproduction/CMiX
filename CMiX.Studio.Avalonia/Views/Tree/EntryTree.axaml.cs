@@ -13,11 +13,12 @@ using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Nodes;
+using CMiX.Studio.Avalonia.Views.Tree.Input.Drag;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Entries;
 using CMiX.UI.Themes;
 
-namespace CMiX.Studio.Avalonia.Views.Controls.Tree
+namespace CMiX.Studio.Avalonia.Views.Tree
 {
     public partial class EntryTree : UserControl
     {

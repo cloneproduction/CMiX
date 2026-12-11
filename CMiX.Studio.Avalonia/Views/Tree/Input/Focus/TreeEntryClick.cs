@@ -12,9 +12,9 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.Studio.Avalonia.Views.Controls.Tree;
+using CMiX.Studio.Avalonia.Views.Tree.Input.Drag;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree.Input.Focus
 {
     // A press selects the node of an entry: Ctrl toggles, Shift selects from the anchor, middle click also inspects, and a plain press in a selection waits for the release so a drag can take all.
     internal sealed class TreeEntryClick : TreeBehavior

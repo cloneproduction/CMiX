@@ -117,7 +117,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void ToolbarProjectTree_ClearSoloButton_HoldsTheClearSoloCommand()
         {
             var tree = TreeFixtures.CreateScene().Tree;
-            var view = new Views.Controls.Tree.ToolbarProjectTree { DataContext = tree };
+            var view = new Views.Tree.ToolbarProjectTree { DataContext = tree };
             Show(view);
 
             var button = view.GetVisualDescendants().OfType<ToggleButton>().Single(b => b.Name == "clearSoloButton");

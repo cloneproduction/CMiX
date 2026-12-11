@@ -8,7 +8,7 @@ using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.UI.Wheel;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree.Input.Scroll
 {
     // Scrolls the tree while a drag holds the pointer near its top or bottom edge.
     internal sealed class TreeAutoScroll : TreeBehavior

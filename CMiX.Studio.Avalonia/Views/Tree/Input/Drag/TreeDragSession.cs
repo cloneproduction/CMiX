@@ -12,9 +12,9 @@ using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.Studio.Avalonia.Views.Panels;
+using CMiX.Studio.Avalonia.Views.Tree.Input.Scroll;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
 {
     // The running drag of an entry of the tree: its candidates, the look of the entries, the near card and the note.
     internal sealed class TreeDragSession : TreeBehavior

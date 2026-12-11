@@ -7,8 +7,10 @@ using System.Linq;
 using Avalonia.Input;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Nodes;
+using CMiX.Studio.Avalonia.Views.Tree.Input.Drag;
+using CMiX.Studio.Avalonia.Views.Tree.Input.Scroll;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree.Input
 {
     // The requests of the tree that the view answers. The tree asks only its active view, through the hooks of PanelProjectTree.
     internal sealed class TreeScreenRequests : TreeBehavior

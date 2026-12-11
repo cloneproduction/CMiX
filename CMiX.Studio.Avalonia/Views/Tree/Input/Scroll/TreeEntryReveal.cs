@@ -8,9 +8,8 @@ using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.Studio.Avalonia.Views.Controls.Tree;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree.Input.Scroll
 {
     // Brings an entry into view. The entries have known places, so a reveal needs no frame hold.
     internal sealed class TreeEntryReveal : TreeBehavior

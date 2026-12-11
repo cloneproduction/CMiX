@@ -12,7 +12,7 @@ using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
 {
     // The drop of a drag of the tree: one undo step that selects the moved items, the open states of before the drag, and a flash on each entry.
     internal sealed class TreeDroppedEntries : TreeBehavior

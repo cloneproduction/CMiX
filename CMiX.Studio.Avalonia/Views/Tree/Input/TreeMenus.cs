@@ -8,12 +8,13 @@ using Avalonia.Interactivity;
 using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.Studio.Avalonia.Views.Controls.Tree;
 using CMiX.Studio.Avalonia.Views.Menus;
+using CMiX.Studio.Avalonia.Views.Tree.Input.Drag;
+using CMiX.Studio.Avalonia.Views.Tree.Input.Scroll;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups.Placement;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree.Input
 {
     // The menus of the tree: a right click, the Menu key, W and Shift+A.
     internal sealed class TreeMenus : TreeBehavior

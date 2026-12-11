@@ -6,9 +6,8 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tree;
-using CMiX.Studio.Avalonia.Views.Controls.Tree;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree.Input.Focus
 {
     // The focus after a press in the tree: a press beside the entries focuses the cursor entry, an entry button gives the focus back.
     internal sealed class TreePressFocus : TreeBehavior

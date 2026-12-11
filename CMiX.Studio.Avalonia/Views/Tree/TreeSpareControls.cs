@@ -4,7 +4,7 @@
 using System.Collections.Generic;
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree
 {
     // The controls that show nothing now. They stay hidden in the panel until an entry or a card needs one.
     internal sealed class TreeSpareControls<T> where T : Control

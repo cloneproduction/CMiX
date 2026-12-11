@@ -5,7 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using CMiX.UI.Drag;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
 {
     // The cursor of the entries and the note under them during a drag of the tree.
     internal sealed class TreeDragScreen
