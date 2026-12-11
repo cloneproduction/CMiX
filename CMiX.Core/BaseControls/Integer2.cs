@@ -2,14 +2,19 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Factories;
+using CMiX.Core.Transactions;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Core.BaseControls
 {
     public partial class Integer2 : ControlBase
     {
-        public Integer2(PartFactory parts)
+        private readonly TransactionManager _transactions;
+
+        public Integer2(PartFactory parts, TransactionManager transactions)
         {
+            _transactions = transactions;
+
             X = parts.Value<int>();
             Y = parts.Value<int>();
         }
@@ -20,8 +25,11 @@ namespace CMiX.Core.BaseControls
         [RelayCommand]
         private void ResetAll()
         {
-            X.Reset();
-            Y.Reset();
+            using (_transactions.Begin())
+            {
+                X.Reset();
+                Y.Reset();
+            }
         }
     }
 }

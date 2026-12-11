@@ -7,9 +7,12 @@ using CMiX.Core.Entities;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
+using CMiX.Core.Networking.Messages;
 using CMiX.Core.Rendering;
 using CMiX.Core.Tempo;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Transactions;
+using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Core.Tests.Support;
@@ -205,10 +208,45 @@ namespace CMiX.Core.Tests
         {
             var provider = TestServiceProviderFactory.Create();
             dynamic composite = provider.GetRequiredService(compositeType);
+            var parts = ChangeEveryPart((object)composite, valueType);
+
+            ((System.Windows.Input.ICommand)composite.ResetAllCommand).Execute(null);
+
+            for (var i = 0; i < parts.Count; i++)
+                Assert.Equal(Convert.ChangeType(i + 1, valueType), (object)parts[i].Value);
+        }
+
+        [Theory]
+        [MemberData(nameof(Composites))]
+        public void ResetAllCommand_OfACompositeValue_IsOneStepAndOneMessage(Type compositeType, Type valueType)
+        {
+            var provider = TestServiceProviderFactory.Create();
+            dynamic composite = provider.GetRequiredService(compositeType);
+            var parts = ChangeEveryPart((object)composite, valueType);
+            provider.GetRequiredService<ControlRegistry>().ActivateAll();
+            var undo = provider.GetRequiredService<UndoManager>();
+            undo.Clear();
+            var sender = new RecordingMessageSender();
+            provider.GetRequiredService<ControlMessenger>().Register(sender);
+
+            ((System.Windows.Input.ICommand)composite.ResetAllCommand).Execute(null);
+
+            Assert.Equal(1, undo.StepCount);
+            var message = Assert.IsType<MessageTransaction>(Assert.Single(sender.Outgoing));
+            Assert.Equal(parts.Count, message.Messages.Count());
+
+            provider.GetRequiredService<TransactionManager>().Undo();
+            foreach (var part in parts)
+                Assert.Equal(Convert.ChangeType(9, valueType), (object)part.Value);
+        }
+
+        // Gives each part the default 1, 2, 3 and the value 9.
+        private static List<dynamic> ChangeEveryPart(object composite, Type valueType)
+        {
             var parts = new List<dynamic>();
-            foreach (var property in compositeType.GetProperties())
+            foreach (var property in composite.GetType().GetProperties())
                 if (property.PropertyType == typeof(GenericValue<>).MakeGenericType(valueType))
-                    parts.Add(property.GetValue((object)composite)!);
+                    parts.Add(property.GetValue(composite)!);
 
             Assert.True(parts.Count > 1);
             for (var i = 0; i < parts.Count; i++)
@@ -219,10 +257,7 @@ namespace CMiX.Core.Tests
 
             foreach (var part in parts)
                 part.Value = (dynamic)Convert.ChangeType(9, valueType);
-            ((System.Windows.Input.ICommand)composite.ResetAllCommand).Execute(null);
-
-            for (var i = 0; i < parts.Count; i++)
-                Assert.Equal(Convert.ChangeType(i + 1, valueType), (object)parts[i].Value);
+            return parts;
         }
     }
 }

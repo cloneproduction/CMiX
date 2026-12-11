@@ -2,14 +2,19 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Factories;
+using CMiX.Core.Transactions;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Core.BaseControls
 {
     public partial class FloatRange : ControlBase
     {
-        public FloatRange(PartFactory parts)
+        private readonly TransactionManager _transactions;
+
+        public FloatRange(PartFactory parts, TransactionManager transactions)
         {
+            _transactions = transactions;
+
             Minimum = parts.Value<float>();
             Maximum = parts.Value<float>();
         }
@@ -20,8 +25,11 @@ namespace CMiX.Core.BaseControls
         [RelayCommand]
         private void ResetAll()
         {
-            Minimum.Reset();
-            Maximum.Reset();
+            using (_transactions.Begin())
+            {
+                Minimum.Reset();
+                Maximum.Reset();
+            }
         }
     }
 }

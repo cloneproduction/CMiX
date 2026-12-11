@@ -51,7 +51,11 @@ namespace CMiX.Studio.Avalonia.Tree
         private bool HasTargetPlace() => PlaceOfTarget() != null;
 
         [RelayCommand]
-        private void ClearSolo() => soloRules.ClearAll();
+        private void ClearSolo()
+        {
+            using (transactions.Begin())
+                soloRules.ClearAll();
+        }
 
         [RelayCommand(CanExecute = nameof(CanRenameSelected))]
         private void RenameSelected()

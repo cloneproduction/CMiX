@@ -2,14 +2,19 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Factories;
+using CMiX.Core.Transactions;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Core.BaseControls
 {
     public partial class Vector3 : ControlBase
     {
-        public Vector3(PartFactory parts)
+        private readonly TransactionManager _transactions;
+
+        public Vector3(PartFactory parts, TransactionManager transactions)
         {
+            _transactions = transactions;
+
             X = parts.Value<float>();
             Y = parts.Value<float>();
             Z = parts.Value<float>();
@@ -22,9 +27,12 @@ namespace CMiX.Core.BaseControls
         [RelayCommand]
         private void ResetAll()
         {
-            X.Reset();
-            Y.Reset();
-            Z.Reset();
+            using (_transactions.Begin())
+            {
+                X.Reset();
+                Y.Reset();
+                Z.Reset();
+            }
         }
     }
 }

@@ -1,6 +1,7 @@
 using CMiX.Core;
 using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
+using CMiX.Core.Networking.Messages;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering.Cameras;
@@ -9,6 +10,7 @@ using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Nodes;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
@@ -429,6 +431,24 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             Assert.False(((IPrefab)scene.B.LayerManager.ManagerData.Items[0]).Solo.Value);
             Assert.False(scene.Tree.IsAnySoloOn);
             Assert.False(scene.Undo.CanUndo);
+        }
+
+        [Fact]
+        public void ClearSolo_OfThreeItems_SendsOneMessage()
+        {
+            var scene = CreateScene();
+            scene.LayerOfA(0).Solo.Value = true;
+            scene.LayerOfA(1).Solo.Value = true;
+            ((IPrefab)scene.B.LayerManager.ManagerData.Items[0]).Solo.Value = true;
+            var messenger = scene.Provider.GetRequiredService<ControlMessenger>();
+            messenger.IsPeerGateClosed = false;
+            var recorder = new MessageRecorder();
+            messenger.Register(recorder);
+
+            scene.Tree.ClearSoloCommand.Execute(null);
+
+            var message = Assert.IsType<MessageTransaction>(Assert.Single(recorder.Outgoing));
+            Assert.Equal(3, message.Messages.Count());
         }
     }
 }
