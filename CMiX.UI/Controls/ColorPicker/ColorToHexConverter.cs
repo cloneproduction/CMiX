@@ -9,7 +9,7 @@ using Avalonia.Media;
 using CMiX.UI.Values;
 
 
-namespace CMiX.UI.Converters
+namespace CMiX.UI.Controls.ColorPicker
 {
     // A Color to its hex text, for a text box. A text that is not a color leaves the source as it is.
     internal class ColorToHexConverter : IValueConverter

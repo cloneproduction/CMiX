@@ -5,10 +5,10 @@ using System.Globalization;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
-using CMiX.UI.Converters;
+using CMiX.UI.Controls.ColorPicker;
 using Xunit;
 
-namespace CMiX.UI.Tests.Converters
+namespace CMiX.UI.Tests.Controls.ColorPicker
 {
     // The brush of a hex text, and the hex text of a brush.
     public class HexToBrushConverterTests

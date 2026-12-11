@@ -8,7 +8,7 @@ using Avalonia.Media;
 using CMiX.UI.Values;
 
 
-namespace CMiX.UI.Converters
+namespace CMiX.UI.Controls.ColorPicker
 {
     internal class HexToColorConverter : IValueConverter
     {

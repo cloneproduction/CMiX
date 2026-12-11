@@ -8,7 +8,7 @@ using Avalonia.Data.Converters;
 using Avalonia.Markup.Xaml;
 using CMiX.UI.Values;
 
-namespace CMiX.UI.Converters
+namespace CMiX.UI.Controls.ColorPicker
 {
     internal class DoubleRemapConverter : MarkupExtension, IValueConverter
     {
