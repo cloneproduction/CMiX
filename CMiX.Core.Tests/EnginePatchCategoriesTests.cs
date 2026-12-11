@@ -20,32 +20,12 @@ namespace CMiX.Core.Tests
         // Engine classes that are not in the category of their CMiX.Core class. Take a name out when the owner moves it.
         private static readonly HashSet<string> Misplaced = new(StringComparer.Ordinal)
         {
-            "CMiX.Engine.Colors.ColorModifier",
             "CMiX.Engine.Compositing.Color",
-            "CMiX.Engine.Compositing.ColorPaletteModifier",
             "CMiX.Engine.Compositing.Entity",
             "CMiX.Engine.Compositing.FullscreenQuad",
             "CMiX.Engine.Compositing.TextEntity",
-            "CMiX.Engine.Layering.RenderRandomEntityModifier",
             "CMiX.Engine.Rendering.Camera",
             "CMiX.Engine.Rendering.LightEntity",
-            "CMiX.Engine.Rendering.Modifiers.OrbitModifier",
-            "CMiX.Engine.Rendering.Modifiers.TargetModifier",
-            "CMiX.Engine.Rendering.Modifiers.ZoomModifier",
-            "CMiX.Engine.Transformation.AlphaModifier",
-            "CMiX.Engine.Transformation.BillboardModifier",
-            "CMiX.Engine.Transformation.CircularSpreadModifier",
-            "CMiX.Engine.Transformation.ComposableVisibilityModifier",
-            "CMiX.Engine.Transformation.FlipModifier",
-            "CMiX.Engine.Transformation.GridModifier",
-            "CMiX.Engine.Transformation.LinearModifier",
-            "CMiX.Engine.Transformation.RotationModifier",
-            "CMiX.Engine.Transformation.ScaleModifier",
-            "CMiX.Engine.Transformation.SplitModifier",
-            "CMiX.Engine.Transformation.TexCoordModifier",
-            "CMiX.Engine.Transformation.TransformSRTModifier",
-            "CMiX.Engine.Transformation.TranslateModifier",
-            "CMiX.Engine.Transformation.VisibilityModifier",
         };
 
         private static readonly ILookup<string, string> CoreNamespaces = typeof(IControl).Assembly.GetTypes()
