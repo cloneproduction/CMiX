@@ -107,10 +107,14 @@ value that Reset restores. Then it loads the real model.
 
 To add a value to a filter or a modifier:
 
-1. Add a named property with its label and default to the model.
-2. Add a property with the same name to the control, and the value to `Bindables` in
-   the constructor. `ModelMapper` saves and loads the property by its name.
-   A filter adds an integer to `BindableIntegers`. A modifier passes its integers and booleans to the base constructor.
+1. Add a named property with its default to the model.
+2. Add a property with the same name to the control. `ModelMapper` saves and loads the property by its name.
+   - A filter makes the value in its constructor, with `PartFactory` and a label:
+     `Amount = parts.Modulatable<float>().Labeled(nameof(Amount));`.
+     Then it adds the value to the list of its type, in the order of the shader pins: `Bindables` (float),
+     `BindableIntegers` (integer), `Colors` or `Switches`. An enum is in no list.
+   - A modifier takes the value as a constructor parameter and adds it to `Bindables`. It passes its integers and
+     booleans to the base constructor.
 3. In a test, build the control with `ControlFactory.Create(typeof(X))`. Do not
    use `GetRequiredService<X>()`: a control that DI builds has no default.
 
