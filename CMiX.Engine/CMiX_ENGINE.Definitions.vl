@@ -20528,7 +20528,7 @@
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <Choice Kind="ProcessAppFlag" Name="SceneWindow" />
                 </p:NodeReference>
-                <Pin Id="VdssZB8hNmIPMuXTUVrEHy" Name="Bounds" Kind="InputPin" DefaultValue="-1946.8572, 489.7143, 750.2857, 490.85715" />
+                <Pin Id="VdssZB8hNmIPMuXTUVrEHy" Name="Bounds" Kind="InputPin" DefaultValue="-1048.5714, 481.14285, 750.2857, 490.85715" />
                 <Pin Id="IGcGpovbvqBNOhfB7FdZHK" Name="Bound to Document" Kind="InputPin" />
                 <Pin Id="Ib4bVXz9lfJPo34i1DilME" Name="Dialog If Document Changed" Kind="InputPin" />
                 <Pin Id="UWqEukYrClgNej6cmehjN9" Name="Save Bounds" Kind="InputPin" />
@@ -27005,7 +27005,7 @@
     ************************ Update ************************
 
 -->
-      <Node Name="Update" Bounds="350,1426" Id="NjffRmfd4FoN2ZIpw981Zv">
+      <Node Name="Update" Bounds="322,487" Id="NjffRmfd4FoN2ZIpw981Zv">
         <p:NodeReference LastCategoryFullName="Primitive" LastDependency="Builtin">
           <Choice Kind="ContainerDefinition" Name="Process" />
         </p:NodeReference>
@@ -27127,7 +27127,7 @@
     ************************ IEngineControl ************************
 
 -->
-      <Node Name="IEngineControl" Bounds="350,1390" Id="J54tK1KaeTJNVcP0NEQDxK">
+      <Node Name="IEngineControl" Bounds="322,451" Id="J54tK1KaeTJNVcP0NEQDxK">
         <p:NodeReference LastCategoryFullName="Primitive" LastDependency="Builtin">
           <Choice Kind="InterfaceDefinition" Name="Interface" />
         </p:NodeReference>
@@ -27337,7 +27337,7 @@
         </Node>
         <!--
 
-    ************************ MasterBeat ************************
+    ************************ BeatSource ************************
 
 -->
         <Node Name="BeatSource" Bounds="89,900" Id="Ht16oonFVXePLGMRFcEqwP">
@@ -27680,7 +27680,7 @@
         </Node>
         <!--
 
-    ************************ VideoIn ************************
+    ************************ VideoInSource ************************
 
 -->
         <Node Name="VideoInSource" Bounds="95,1030" Id="TYGdvzP7osOMgupD1FR3tI">
@@ -28119,7 +28119,7 @@
     ************************ Manager ************************
 
 -->
-      <Node Name="Manager" Bounds="350,1460" Id="PdFcK9BPQ4FOHOobf9XNJo">
+      <Node Name="Manager" Bounds="322,521" Id="PdFcK9BPQ4FOHOobf9XNJo">
         <p:NodeReference>
           <Choice Kind="ContainerDefinition" />
         </p:NodeReference>
@@ -29651,7 +29651,7 @@
     ************************ Delegate (Stateful) ************************
 
 -->
-      <Node Name="Delegate (Stateful)" Bounds="348,1680" Id="Fa6WHp3jP6JNgCCsmCZgQ0">
+      <Node Name="Delegate (Stateful)" Bounds="322,595" Id="Fa6WHp3jP6JNgCCsmCZgQ0">
         <p:NodeReference>
           <Choice Kind="ClassDefinition" Name="Class" />
           <CategoryReference Kind="Category" Name="Primitive" />
@@ -29831,7 +29831,7 @@
     ************************ Delegate3 (Stateful) ************************
 
 -->
-      <Node Name="Delegate3 (Stateful)" Bounds="350,1763" Id="PXBMFpTcSjYO2ytI9sgeJ0">
+      <Node Name="Delegate3 (Stateful)" Bounds="322,678" Id="PXBMFpTcSjYO2ytI9sgeJ0">
         <p:NodeReference>
           <Choice Kind="ClassDefinition" Name="Class" />
           <CategoryReference Kind="Category" Name="Primitive" />
@@ -30039,7 +30039,7 @@
     ************************ Delegate4 (Stateful) ************************
 
 -->
-      <Node Name="Delegate4 (Stateful)" Bounds="350,1806" Id="O4CcO4IkyXQO39T15CrQ1g">
+      <Node Name="Delegate4 (Stateful)" Bounds="322,721" Id="O4CcO4IkyXQO39T15CrQ1g">
         <p:NodeReference>
           <Choice Kind="ClassDefinition" Name="Class" />
           <CategoryReference Kind="Category" Name="Primitive" />
@@ -30261,7 +30261,7 @@
     ************************ Delegate5 (Stateful) ************************
 
 -->
-      <Node Name="Delegate5 (Stateful)" Bounds="350,1849" Id="JBEubKXuQfLMLWVvjXxy9V">
+      <Node Name="Delegate5 (Stateful)" Bounds="322,764" Id="JBEubKXuQfLMLWVvjXxy9V">
         <p:NodeReference>
           <Choice Kind="ClassDefinition" Name="Class" />
           <CategoryReference Kind="Category" Name="Primitive" />
@@ -30497,7 +30497,7 @@
     ************************ Delegate6 (Stateful) ************************
 
 -->
-      <Node Name="Delegate6 (Stateful)" Bounds="350,1890" Id="AwbOYDD9WEIPruhzZiNmSg">
+      <Node Name="Delegate6 (Stateful)" Bounds="322,805" Id="AwbOYDD9WEIPruhzZiNmSg">
         <p:NodeReference>
           <Choice Kind="ClassDefinition" Name="Class" />
           <CategoryReference Kind="Category" Name="Primitive" />
@@ -30747,7 +30747,7 @@
     ************************ Delegate7 (Stateful) ************************
 
 -->
-      <Node Name="Delegate7 (Stateful)" Bounds="350,1930" Id="K5pH13JztwaNqvv7CNHAZ6">
+      <Node Name="Delegate7 (Stateful)" Bounds="322,845" Id="K5pH13JztwaNqvv7CNHAZ6">
         <p:NodeReference>
           <Choice Kind="ClassDefinition" Name="Class" />
           <CategoryReference Kind="Category" Name="Primitive" />
@@ -31011,7 +31011,7 @@
     ************************ CreateRenderContext ************************
 
 -->
-      <Node Name="CreateRenderContext" Bounds="344,860" Id="FsPmr6bgPLrP9O1DCzY82n">
+      <Node Name="CreateRenderContext" Bounds="322,331" Id="FsPmr6bgPLrP9O1DCzY82n">
         <p:NodeReference>
           <Choice Kind="ContainerDefinition" />
         </p:NodeReference>
@@ -31421,7 +31421,7 @@
     ************************ RenderOutput ************************
 
 -->
-      <Node Name="RenderOutput" Bounds="350,930" Id="TkjlhxliPExP7hToKBSSYV">
+      <Node Name="RenderOutput" Bounds="322,401" Id="TkjlhxliPExP7hToKBSSYV">
         <p:NodeReference>
           <Choice Kind="ClassDefinition" />
         </p:NodeReference>
@@ -31493,7 +31493,7 @@
     ************************ EngineService ************************
 
 -->
-      <Node Name="EngineService" Bounds="355,680" Id="JxhhUEKVjLeMPwGGDoWtXV">
+      <Node Name="EngineService" Bounds="322,211" Id="JxhhUEKVjLeMPwGGDoWtXV">
         <p:NodeReference LastCategoryFullName="Primitive" LastDependency="Builtin">
           <Choice Kind="ClassDefinition" Name="Class" />
         </p:NodeReference>
@@ -31774,7 +31774,7 @@
     ************************ CoreService ************************
 
 -->
-      <Node Name="CoreService" Bounds="355,640" Id="H2S847bGX46O01u8Tbnt72">
+      <Node Name="CoreService" Bounds="322,171" Id="H2S847bGX46O01u8Tbnt72">
         <p:NodeReference>
           <Choice Kind="ClassDefinition" Name="Class" />
           <CategoryReference Kind="Category" Name="Primitive" />
@@ -31944,7 +31944,7 @@
     ************************ CMiXOutputs ************************
 
 -->
-      <Node Name="CMiXOutputs" Bounds="364,301" Id="OYuCiuVcGc1LJjz3SObcui">
+      <Node Name="CMiXOutputs" Bounds="322,91" Id="OYuCiuVcGc1LJjz3SObcui">
         <p:NodeReference>
           <Choice Kind="ContainerDefinition" />
         </p:NodeReference>
@@ -32040,7 +32040,7 @@
     ************************ RenderContext ************************
 
 -->
-      <Node Name="RenderContext" Bounds="344,810" Id="VVFIiTKbY5uQSMUOWljZEx">
+      <Node Name="RenderContext" Bounds="322,281" Id="VVFIiTKbY5uQSMUOWljZEx">
         <p:NodeReference>
           <Choice Kind="RecordDefinition" Name="Record" />
           <CategoryReference Kind="Category" Name="Primitive" />
@@ -32414,7 +32414,7 @@
     ************************ Delegate2 (Stateful) ************************
 
 -->
-      <Node Name="Delegate2 (Stateful)" Bounds="348,1720" Id="MqtieZiHTj2OxCWsc6lNw2">
+      <Node Name="Delegate2 (Stateful)" Bounds="322,635" Id="MqtieZiHTj2OxCWsc6lNw2">
         <p:NodeReference>
           <Choice Kind="ClassDefinition" Name="Class" />
           <CategoryReference Kind="Category" Name="Primitive" />
@@ -40696,7 +40696,7 @@
           </Node>
           <!--
 
-    ************************ Billboard ************************
+    ************************ BillboardModifier ************************
 
 -->
           <Node Name="BillboardModifier" Bounds="100,490" Id="FFdZC08ms33QMNoXAfSTI7">
@@ -40765,7 +40765,7 @@
           </Node>
           <!--
 
-    ************************ Split ************************
+    ************************ SplitModifier ************************
 
 -->
           <Node Name="SplitModifier" Bounds="100,530" Id="SLlJSsjZMJCPmZyvQgTp2C">
