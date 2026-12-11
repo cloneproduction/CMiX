@@ -20,9 +20,6 @@ namespace CMiX.Core.Tests
         // Engine classes that are not in the category of their CMiX.Core class. Take a name out when the owner moves it.
         private static readonly HashSet<string> Misplaced = new(StringComparer.Ordinal)
         {
-            "CMiX.Engine.Compositing.Entity",
-            "CMiX.Engine.Compositing.FullscreenQuad",
-            "CMiX.Engine.Compositing.TextEntity",
         };
 
         private static readonly ILookup<string, string> CoreNamespaces = typeof(IControl).Assembly.GetTypes()
