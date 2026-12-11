@@ -15,8 +15,6 @@ namespace CMiX.Core.Tests
         // Engine classes with no CMiX.Core class of the same name. Take a name out when the owner renames it in the patch.
         private static readonly HashSet<string> WithoutCoreClass = new(StringComparer.Ordinal)
         {
-            "CMiX.Engine.Transformation.Billboard",
-            "CMiX.Engine.Transformation.Split",
         };
 
         // Engine classes that are not in the category of their CMiX.Core class. Take a name out when the owner moves it.
@@ -51,6 +49,7 @@ namespace CMiX.Core.Tests
             "CMiX.Engine.Rendering.Modifiers.TargetModifier",
             "CMiX.Engine.Rendering.Modifiers.ZoomModifier",
             "CMiX.Engine.Transformation.AlphaModifier",
+            "CMiX.Engine.Transformation.BillboardModifier",
             "CMiX.Engine.Transformation.CircularSpreadModifier",
             "CMiX.Engine.Transformation.ComposableVisibilityModifier",
             "CMiX.Engine.Transformation.FlipModifier",
@@ -58,6 +57,7 @@ namespace CMiX.Core.Tests
             "CMiX.Engine.Transformation.LinearModifier",
             "CMiX.Engine.Transformation.RotationModifier",
             "CMiX.Engine.Transformation.ScaleModifier",
+            "CMiX.Engine.Transformation.SplitModifier",
             "CMiX.Engine.Transformation.TexCoordModifier",
             "CMiX.Engine.Transformation.TransformSRTModifier",
             "CMiX.Engine.Transformation.TranslateModifier",

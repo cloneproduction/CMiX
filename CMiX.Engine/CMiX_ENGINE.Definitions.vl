@@ -18361,7 +18361,7 @@
     ************************ Split ************************
 
 -->
-        <Node Name="Split" Bounds="882,120" Id="SLlJSsjZMJCPmZyvQgTp2C">
+        <Node Name="SplitModifier" Bounds="882,120" Id="SLlJSsjZMJCPmZyvQgTp2C">
           <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
             <Choice Kind="ClassDefinition" Name="Class" />
           </p:NodeReference>
@@ -18794,7 +18794,7 @@
     ************************ Billboard ************************
 
 -->
-        <Node Name="Billboard" Bounds="98,110" Id="FFdZC08ms33QMNoXAfSTI7">
+        <Node Name="BillboardModifier" Bounds="98,110" Id="FFdZC08ms33QMNoXAfSTI7">
           <p:NodeReference>
             <Choice Kind="ClassDefinition" Name="Class" />
             <FullNameCategoryReference ID="Primitive" />
