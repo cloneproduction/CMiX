@@ -13,6 +13,7 @@ namespace CMiX.Core.Networking
         private readonly SyncDispatcher _dispatcher;
         private volatile bool _ended;
         private volatile bool _isRecovering;
+        private volatile bool _isPushPending;
 
         private SyncRun(ISyncStore store, SyncTimings timings, SyncDispatcher dispatcher)
         {
@@ -48,6 +49,13 @@ namespace CMiX.Core.Networking
         {
             get => _isRecovering;
             set => _isRecovering = value;
+        }
+
+        // True from the start of a push until a join or a push ends well.
+        public bool IsPushPending
+        {
+            get => _isPushPending;
+            set => _isPushPending = value;
         }
 
         // Stop calls it before it cancels Cts.

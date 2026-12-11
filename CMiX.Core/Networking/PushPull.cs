@@ -94,6 +94,12 @@ namespace CMiX.Core.Networking
             await RunUnderJoinLockAsync(run, () => PushLockedAsync(run)).ConfigureAwait(false);
         }
 
+        // Pushes again after a push that failed. Under the lock, a push that ended well in the meantime is not repeated.
+        public Task PushPendingAsync(SyncRun run)
+            => RunUnderJoinLockAsync(run, () => IsRetryNeeded(run) ? PushLockedAsync(run) : Task.CompletedTask);
+
+        private bool IsRetryNeeded(SyncRun run) => run.IsPushPending && _state.IsJoined && _state.IsWriter;
+
         // The re-join after a trim. The follower stop and the activity come before the shortcut.
         public Task RejoinAfterGapAsync(SyncRun run)
             => RunUnderJoinLockAsync(run, () => RejoinLockedAsync(run));
@@ -216,6 +222,7 @@ namespace CMiX.Core.Networking
         {
             if (_state.IsUpdateNeeded) return;
 
+            run.IsPushPending = true;
             await run.Follower.StopAsync().ConfigureAwait(false);
             await SetActivityAsync(SyncPhase.Pushing).ConfigureAwait(false);
             await run.Step(PushCoreAsync(run)).ConfigureAwait(false);
@@ -299,9 +306,10 @@ namespace CMiX.Core.Networking
 
         private Task FinishJoinAsync(SyncRun run) => run.DispatchAsync(() => MarkJoined(run));
 
-        // Ends a join or a push: ErrorMessage clears, IsJoined is true, then the follower starts.
+        // Ends a join or a push: no push is pending, ErrorMessage clears, IsJoined is true, then the follower starts.
         private void MarkJoined(SyncRun run)
         {
+            run.IsPushPending = false;
             _state.ErrorMessage = string.Empty;
             _state.ClearStoreOlder();
             _state.ClearUpdateNeeded();

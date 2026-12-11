@@ -81,9 +81,14 @@ namespace CMiX.Core.Networking.Workers
             // Wake the follower out of a long backoff.
             _run.Follower.Wake();
 
+            if (!_isAfterFirstConnect) return;
+
             // A reconnect while not joined: the engine joins again, the Studio checks the start.
-            if (_isAfterFirstConnect && !_state.IsJoined)
+            if (!_state.IsJoined)
                 _ = Task.Run(() => _pushPull.JoinOrCheckAsync(_run), _run.Cts.Token);
+            // A reconnect after a push that failed: the Studio pushes again.
+            else if (_run.IsPushPending)
+                _ = Task.Run(() => _pushPull.PushPendingAsync(_run), _run.Cts.Token);
         }
 
         private void OnLost(string reason)

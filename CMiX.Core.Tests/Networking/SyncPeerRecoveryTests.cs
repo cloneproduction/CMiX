@@ -3,6 +3,7 @@
 
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using CMiX.Core.BaseControls;
@@ -502,6 +503,124 @@ namespace CMiX.Core.Tests.Networking
 
             await WaitUntilAsync(() => target.Applied.Count > 0, 500,
                 () => $"applied={target.Applied.Count} status={peer.Status} lastApplied={peer.LastAppliedId}");
+        }
+
+        [Fact]
+        public async Task Push_ThatFailsInAnOutage_ReachesTheEngineAfterTheReconnect()
+        {
+            var store = new InMemorySyncStore();
+            var studioTarget = new RecordingSyncTarget { Model = ModelWithOneComposition() };
+            var engineTarget = new RecordingSyncTarget();
+            using var studio = CreatePeer(studioTarget, store);
+            using var engine = CreatePeer(engineTarget, store, isWriter: false);
+            await JoinBothAsync(studio, engine);
+
+            await PushInAnOutageAsync(studio, studioTarget, store);
+            store.SimulateReconnect();
+
+            await WaitForModelAsync(engineTarget, studioTarget.Model, studio);
+            await WaitUntilAsync(() => studio.ErrorMessage.Length == 0);
+
+            // The follower of the Studio runs again.
+            var click = new MessageOnClick(Guid.NewGuid());
+            await store.AppendAsync(Envelope("other", click));
+            await WaitUntilAsync(() => studioTarget.Applied.OfType<MessageOnClick>().Any(message => message.ID == click.ID));
+        }
+
+        [Fact]
+        public async Task Push_ThatFailsInAnOutage_CarriesTheEditsAfterIt()
+        {
+            var store = new InMemorySyncStore();
+            var studioTarget = new RecordingSyncTarget { Model = ModelWithOneComposition() };
+            var engineTarget = new RecordingSyncTarget();
+            using var studio = CreatePeer(studioTarget, store);
+            using var engine = CreatePeer(engineTarget, store, isWriter: false);
+            await JoinBothAsync(studio, engine);
+
+            await PushInAnOutageAsync(studio, studioTarget, store);
+            studioTarget.Model = ModelWithOneComposition();
+            studio.SendMessage(new MessageOnClick(Guid.NewGuid()));
+            store.SimulateReconnect();
+
+            await WaitForModelAsync(engineTarget, studioTarget.Model, studio);
+            await WaitUntilAsync(() => studio.PendingMessages == 0 && studio.IsInSync);
+        }
+
+        [Fact]
+        public async Task Push_ThatFailsBeforeAStopAndAStart_IsNotRepeated()
+        {
+            var store = new InMemorySyncStore();
+            var studioTarget = new RecordingSyncTarget { Model = ModelWithOneComposition() };
+            using var studio = CreatePeer(studioTarget, store);
+            studio.Start(Options("Studio"));
+            await WaitUntilAsync(() => studio.IsJoined);
+            var tail = studio.TailId;
+
+            await PushInAnOutageAsync(studio, studioTarget, store);
+            studio.Stop();
+            await studio.Stopped.WaitAsync(TimeSpan.FromSeconds(5));
+            studio.Start(Options("Studio"));
+            await WaitUntilAsync(() => studio.Phase == SyncPhase.NotInSync);
+
+            store.SimulateDisconnect();
+            store.SimulateReconnect();
+            await SettleAsync();
+
+            Assert.Equal(tail, await store.ReadTailAsync());
+            Assert.Equal(SyncPhase.NotInSync, studio.Phase);
+        }
+
+        [Fact]
+        public async Task Push_ThatEndsWellAfterAReconnect_IsSentOnce()
+        {
+            var store = new WrappingSyncStore(new InMemorySyncStore());
+            using var studio = CreatePeer(new RecordingSyncTarget { Model = ModelWithOneComposition() }, store);
+            studio.Start(Options("Studio"));
+            await WaitUntilAsync(() => studio.IsJoined);
+            var sent = studio.SentMessages;
+
+            // The reconnect comes while the push runs.
+            var gate = new StoreGate();
+            store.BeforeAppend = gate.Hold;
+            var push = studio.PushAsync();
+            await WaitUntilAsync(() => gate.IsReached);
+            store.SetFail(true);
+            store.SetFail(false);
+            await gate.ReleaseAndSettleAsync();
+            await push;
+
+            // The reconnect comes after the push.
+            store.SetFail(true);
+            store.SetFail(false);
+            await SettleAsync();
+
+            Assert.True(studio.IsJoined);
+            Assert.Equal(sent + 1, studio.SentMessages);
+        }
+
+        // The Studio pushes its model to the empty store, then the engine joins.
+        private static async Task JoinBothAsync(SyncPeer studio, SyncPeer engine)
+        {
+            studio.Start(Options("Studio"));
+            await WaitUntilAsync(() => studio.IsJoined);
+            engine.StartAndJoin(Options("Engine"));
+            await WaitUntilAsync(() => engine.IsJoined);
+        }
+
+        // The Studio opens another project while the store is away.
+        private static async Task PushInAnOutageAsync(SyncPeer studio, RecordingSyncTarget target, InMemorySyncStore store)
+        {
+            store.SimulateDisconnect("The server is gone.");
+            target.Model = ModelWithOneComposition();
+            await studio.PushAsync();
+            Assert.True(studio.IsJoined);
+        }
+
+        private static Task WaitForModelAsync(RecordingSyncTarget target, ProjectModel model, SyncPeer studio)
+        {
+            var expected = ProjectStateHash.Compute(model);
+            return WaitUntilAsync(() => ProjectStateHash.Compute(target.Model) == expected,
+                detail: () => $"status={studio.Status} error={studio.ErrorMessage}");
         }
     }
 }

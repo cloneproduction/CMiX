@@ -1344,7 +1344,9 @@ applies anything. This catches a process that was suspended.
 **Reconnect.** The Redis client reconnects by itself. The follower waits with a
 backoff from 1 s to 10 s and checks the gap before it reads again. A reconnect
 wakes the follower, so it does not sleep out the backoff. A compaction that
-failed during the outage runs again when the store is back. The Studio also
+failed during the outage runs again when the store is back. A push of a joined
+Studio that failed stays pending, and the Studio pushes again with the state
+at the reconnect. A Stop and a Start forget it. The Studio also
 writes the snapshot again when the store check finds no snapshot, for example
 after a Redis restart without the data.
 
