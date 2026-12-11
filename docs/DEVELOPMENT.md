@@ -36,13 +36,9 @@ server, so composing and rendering can run on separate machines.
     - `CMiX.Core/Shaders`: see below.
   - When a Core type gets another namespace, vvvv finds the type again in most nodes. A slot whose type is pinned
     does not: choose its type again in the patch. Also raise `SyncProtocol.Version` and add the model to `LegacyTypeNames`.
-    `EnginePatchNamesTests` fails when a Core name of the patch stops resolving. The compiler of vvvv, `vvvvc.exe`, lists
-    the red nodes of `CMiX_ENGINE.vl` in 25 seconds. Run it in a scratch copy:
-
-        & "C:\Program Files\vvvv\vvvv_gamma_8.0-0497-g7911ce04b2-win-x64\vvvvc.exe" <copy>\CMiX.Engine\CMiX_ENGINE.vl --output-directory <folder> -v Debug
-
-    It always lists 6 errors in `CMiX_ENGINE.vl` (`FFT`, `AugmentaTracking`, `VisitorData`): these nodes are in the parent
-    repository. `CMiX_ENGINE.Definitions.vl` must have none.
+    `EnginePatchNamesTests` fails when a Core name of the patch stops resolving. Only then, and one time at the
+    end of the work, run `build/check-patch.ps1` in a scratch copy. It compiles the patch with the compiler of vvvv and
+    prints `OK` or the errors. It does not see a node whose pins changed, and it does not prove that the engine runs.
   - `CMiX.Engine/shaders`: the shaders of the engine. `shaders/TextureFX` holds the
     tile aware TextureFX shaders and the uber shaders.
   - `CMiX.Engine/csharp/CMiX_ENGINEUtils`: the C# nodes of the engine patch. The

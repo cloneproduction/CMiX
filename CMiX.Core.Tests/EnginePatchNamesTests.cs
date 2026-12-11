@@ -61,6 +61,9 @@ namespace CMiX.Core.Tests
             "CMiX.Core.ViewModels.Mesh",
         };
 
+        private const string NextStep =
+            "Run build/check-patch.ps1 one time, at the end of the work, and give the owner its result.";
+
         private static IEnumerable<string> PatchFiles()
         {
             var root = RepositoryRoot.Find();
@@ -75,6 +78,12 @@ namespace CMiX.Core.Tests
                 yield return file;
         }
 
+        private static string Report<T>(string kind, IReadOnlyCollection<T> broken)
+        {
+            var list = string.Join(Environment.NewLine, broken);
+            return $"{broken.Count} {kind} of the engine patches do not resolve:{Environment.NewLine}{list}{Environment.NewLine}{NextStep}";
+        }
+
         [Fact]
         public void Names_OfTheEnginePatches_ResolveInCore()
         {
@@ -83,8 +92,7 @@ namespace CMiX.Core.Tests
             var broken = names.Where(name => !Unresolved.Contains(name) && !CoreNames.Resolves(name)).ToList();
 
             Assert.NotEmpty(names);
-            Assert.True(broken.Count == 0,
-                $"{broken.Count} Core names of the engine patches do not resolve:{Environment.NewLine}{string.Join(Environment.NewLine, broken)}");
+            Assert.True(broken.Count == 0, Report("Core names", broken));
         }
 
         [Fact]
@@ -95,8 +103,7 @@ namespace CMiX.Core.Tests
             var broken = pins.Where(pin => !Unresolved.Contains(pin) && !CoreNames.Resolves(pin)).ToList();
 
             Assert.True(pins.Count > 10, $"Only {pins.Count} pinned types were found. The search is broken.");
-            Assert.True(broken.Count == 0,
-                $"{broken.Count} pinned types of the engine patches do not resolve:{Environment.NewLine}{string.Join(Environment.NewLine, broken)}");
+            Assert.True(broken.Count == 0, Report("pinned types", broken));
         }
 
         [Fact]
@@ -116,8 +123,7 @@ namespace CMiX.Core.Tests
             var broken = members.Where(member => !CoreNames.ResolvesMember(member)).ToList();
 
             Assert.True(members.Count > 200, $"Only {members.Count} members were found. The search is broken.");
-            Assert.True(broken.Count == 0,
-                $"{broken.Count} members of the engine patches do not resolve:{Environment.NewLine}{string.Join(Environment.NewLine, broken)}");
+            Assert.True(broken.Count == 0, Report("members", broken));
         }
     }
 }
