@@ -4,7 +4,7 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Colors;
 using CMiX.Core.Materials;
-using CMiX.Core.Modifiers;
+using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing;

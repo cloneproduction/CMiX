@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using CMiX.Core;
 using CMiX.Core.Compositing;
-using CMiX.Core.Modifiers;
+using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;

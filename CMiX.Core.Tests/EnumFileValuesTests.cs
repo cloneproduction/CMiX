@@ -4,7 +4,6 @@
 using CMiX.Core.Colors;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Materials;
-using CMiX.Core.Modifiers;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Rendering;
 using CMiX.Core.Rendering.Lights;

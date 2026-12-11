@@ -1,12 +1,11 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Prefabs;
 
-namespace CMiX.Core.Modifiers
+namespace CMiX.Core.Modulation.Modifiers
 {
-    public interface IModifiable
+    public interface IModifier : IPrefab
     {
-        PrefabManager ModifierManager { get; set; }
     }
 }

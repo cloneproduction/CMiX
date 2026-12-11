@@ -46,6 +46,7 @@ namespace CMiX.Core.Persistence
             ["CMiX.Core.Compositing.EntityModel"] = "CMiX.Core.Entities.EntityModel",
             ["CMiX.Core.Compositing.TextEntityModel"] = "CMiX.Core.Entities.TextEntityModel",
             ["CMiX.Core.Compositing.FullscreenQuadModel"] = "CMiX.Core.Entities.FullscreenQuadModel",
+            ["CMiX.Core.Modifiers.ModifierModeSelectorModel"] = "CMiX.Core.Modulation.Modifiers.ModifierModeSelectorModel",
         };
 
         public override IControlModel Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

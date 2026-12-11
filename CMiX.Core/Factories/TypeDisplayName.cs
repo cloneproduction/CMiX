@@ -3,7 +3,7 @@
 
 using System.Reflection;
 using System.Text.RegularExpressions;
-using CMiX.Core.Modifiers;
+using CMiX.Core.Modulation.Modifiers;
 
 namespace CMiX.Core.Factories
 {

@@ -3,7 +3,7 @@
 
 using System;
 using CMiX.Core;
-using CMiX.Core.Modifiers;
+using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;

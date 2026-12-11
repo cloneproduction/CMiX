@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Entities;
-using CMiX.Core.Modifiers;
 
 namespace CMiX.Core.Modulation.Modifiers
 {

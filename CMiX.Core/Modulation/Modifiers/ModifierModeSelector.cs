@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
-using CMiX.Core.Modulation;
 
-namespace CMiX.Core.Modifiers
+namespace CMiX.Core.Modulation.Modifiers
 {
     public class ModifierModeSelector : ControlBase
     {

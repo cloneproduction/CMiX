@@ -57,8 +57,8 @@ namespace CMiX.Studio.Avalonia.Views
         public static VL.Lib.Mathematics.TweenerMode[] TweenerMode { get; } =
             Enum.GetValues<VL.Lib.Mathematics.TweenerMode>();
 
-        public static CMiX.Core.Modifiers.ModifierMode[] ModifierMode { get; } =
-            Enum.GetValues<CMiX.Core.Modifiers.ModifierMode>();
+        public static CMiX.Core.Modulation.Modifiers.ModifierMode[] ModifierMode { get; } =
+            Enum.GetValues<CMiX.Core.Modulation.Modifiers.ModifierMode>();
 
         public static CMiX.Core.Colors.ColorMode[] ColorMode { get; } =
             Enum.GetValues<CMiX.Core.Colors.ColorMode>();
