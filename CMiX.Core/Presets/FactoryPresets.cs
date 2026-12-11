@@ -57,7 +57,7 @@ namespace CMiX.Core.Presets
             _defaults = new ConcurrentDictionary<Type, IReadOnlyList<Preset>>();
         }
 
-        public IReadOnlyCollection<Type> ModelTypesWithAList => _presets.Keys;
+        public IReadOnlyCollection<Type> ModelTypesWithPresets => _presets.Keys;
 
         public IReadOnlyList<Preset> For(Type modelType)
         {

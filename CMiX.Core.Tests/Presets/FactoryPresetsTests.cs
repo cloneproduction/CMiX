@@ -55,7 +55,7 @@ namespace CMiX.Core.Tests.Presets
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
             var filterTypes = typeof(TextureFilterModel).Assembly.GetTypes()
                 .Where(t => typeof(TextureFilterModel).IsAssignableFrom(t) && t.IsClass && !t.IsAbstract);
-            return presets.ModelTypesWithAList.Union(filterTypes).ToList();
+            return presets.ModelTypesWithPresets.Union(filterTypes).ToList();
         }
 
         private static Preset PresetOf(Type modelType, string name)
@@ -65,13 +65,13 @@ namespace CMiX.Core.Tests.Presets
         }
 
         [Fact]
-        public void ModelTypesWithAList_Always_HoldsMosaicLensAndPolarToCartesian()
+        public void ModelTypesWithPresets_Always_HoldsMosaicLensAndPolarToCartesian()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
 
-            Assert.Contains(typeof(MosaicModel), presets.ModelTypesWithAList);
-            Assert.Contains(typeof(LensModel), presets.ModelTypesWithAList);
-            Assert.Contains(typeof(PolarToCartesianModel), presets.ModelTypesWithAList);
+            Assert.Contains(typeof(MosaicModel), presets.ModelTypesWithPresets);
+            Assert.Contains(typeof(LensModel), presets.ModelTypesWithPresets);
+            Assert.Contains(typeof(PolarToCartesianModel), presets.ModelTypesWithPresets);
         }
 
         [Fact]
