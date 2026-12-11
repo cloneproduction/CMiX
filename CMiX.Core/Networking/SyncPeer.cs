@@ -1,19 +1,22 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
+using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Networking.Status;
 using CMiX.Core.Networking.Store;
 using CMiX.Core.Networking.Workers;
+using VL.Serialization.MessagePack;
 
 namespace CMiX.Core.Networking
 {
     // A process in the sync. It sends its own edits, applies the edits of the others, and joins from the snapshot.
-    public partial class SyncPeer : ObservableObject, IMessageSender, IDisposable
+    public class SyncPeer : ObservableObject, IMessageSender, IDisposable
     {
         private readonly ISyncTarget _target;
         private readonly Func<SyncOptions, ISyncStore> _storeFactory;
@@ -46,6 +49,14 @@ namespace CMiX.Core.Networking
             PullCommand = new AsyncRelayCommand(() => JoinAsync());
         }
 
+        public ICommand PushCommand { get; }
+        public ICommand PullCommand { get; }
+
+        public Guid PeerID { get; } = Guid.NewGuid();
+        public SyncOptions Options { get; private set; }
+        public string Name => Options?.PeerName ?? string.Empty;
+        public string Role => Options?.Role ?? string.Empty;
+
         // The Studio sets both. Engines neither compact nor list the other peers.
         public bool CompactionEnabled
         {
@@ -60,7 +71,79 @@ namespace CMiX.Core.Networking
             }
         }
 
+        public bool ListPeersEnabled
+        {
+            get => _state.ListPeersEnabled;
+            set => _state.ListPeersEnabled = value;
+        }
+
+        // Only a writer appends entries and pushes. Engines read and apply.
+        public bool IsWriter
+        {
+            get => _state.IsWriter;
+            set => _state.IsWriter = value;
+        }
+
+        // The time values of the sync. Start takes the set that its run uses.
+        public SyncTimings Timings { get; set; } = SyncTimings.Default;
+
+        // How long a value change waits before the compactor writes a new snapshot. Tests shorten it.
+        public TimeSpan CompactionDelay
+        {
+            get => Timings.CompactionDelay;
+            set => Timings = Timings with { CompactionDelay = value };
+        }
+
+        // How many entries one read returns, and one dispatched action applies. Set before Start.
+        public int ReadBatch
+        {
+            get => Timings.ReadBatch;
+            set => Timings = Timings with { ReadBatch = value };
+        }
+
+        // A follower that made no read for this long checks the gap first. Tests shorten it.
+        public TimeSpan FollowerStalePause
+        {
+            get => Timings.StalePause;
+            set => Timings = Timings with { StalePause = value };
+        }
+
         public void SetDispatcher(Action<Action> dispatcher) => _dispatcher.Set(dispatcher);
+
+        public bool IsConnected => _state.IsConnected;
+
+        public bool IsJoined
+        {
+            get => _state.IsJoined;
+            set => _state.IsJoined = value;
+        }
+
+        public string ErrorMessage
+        {
+            get => _state.ErrorMessage;
+            set => _state.ErrorMessage = value;
+        }
+
+        public StreamPosition LastAppliedId => _state.LastAppliedId;
+        public StreamPosition TailId => _state.TailId;
+        public StreamPosition LastSentId => _state.LastSentId;
+        public long SentMessages => _state.SentMessages;
+        public long AppliedMessages => _state.AppliedMessages;
+        public int PendingMessages => _state.PendingMessages;
+        public ObservableCollection<PeerInfo> Peers => _state.Peers;
+        public bool IsInSync => _state.IsInSync;
+        public bool CanPull => _state.CanPull;
+        public SyncPhase Phase => _state.Phase;
+        public string Status => _state.Status;
+
+        // Completes when the loops have returned and the store is disposed. Completed before the first Start.
+        public Task Stopped => _stopped?.Task ?? Task.CompletedTask;
+
+        public event EventHandler<MessageAppliedEventArgs> MessageApplied;
+        public event EventHandler<MessageSentEventArgs> MessageSent;
+
+        // Raised on the dispatcher thread after the target applied a snapshot.
+        public event EventHandler SnapshotApplied;
 
         // Returns at once. A background task connects, joins when asked, and starts the loops.
         public void Start(SyncOptions options)
@@ -82,6 +165,7 @@ namespace CMiX.Core.Networking
         private void StartWith(SyncRun run)
         {
             run.Follower = new StreamFollower(run, _applier, _state);
+            run.Watcher = new ConnectionWatcher(run, _state, _dispatcher, _pushPull);
             // The run is set before the compactor. The run task starts with the run.
             Volatile.Write(ref _run, run);
             _state.IsStarted = true;
@@ -109,8 +193,6 @@ namespace CMiX.Core.Networking
             var compacting = compactor?.Running ?? Task.CompletedTask;
             var runTask = _runTask;
             var stopped = _stopped;
-            var store = run.Store;
-            var stopTimeout = run.Timings.StopTimeout;
             run.End();
             Volatile.Write(ref _run, null);
             _state.IsStarted = false;
@@ -121,16 +203,16 @@ namespace CMiX.Core.Networking
             run.Follower.Cancel();
             SyncRun.Cancel(run.Cts);
 
-            store.ConnectionChanged -= OnConnectionChanged;
+            run.Watcher.Unsubscribe();
 
             _ = Task.Run(async () =>
             {
                 try
                 {
                     // Wait for the loops and the last compaction before the store closes, bounded by StopTimeout.
-                    await Task.WhenAny(SyncRun.WaitForAsync(runTask, followerTask, compacting), Task.Delay(stopTimeout)).ConfigureAwait(false);
+                    await Task.WhenAny(SyncRun.WaitForAsync(runTask, followerTask, compacting), Task.Delay(run.Timings.StopTimeout)).ConfigureAwait(false);
 
-                    await store.DisposeAsync().ConfigureAwait(false);
+                    await run.Store.DisposeAsync().ConfigureAwait(false);
                 }
                 catch (Exception ex)
                 {
@@ -150,19 +232,39 @@ namespace CMiX.Core.Networking
 
         public void Dispose() => Stop();
 
+        // Pull: adopt the store state, then follow the stream.
+        public Task JoinAsync()
+        {
+            var run = Volatile.Read(ref _run);
+            if (run == null) return Task.CompletedTask;
+
+            return _pushPull.PullAsync(run);
+        }
+
+        // Push: publish the local state as the new store state, then follow the stream.
+        public Task PushAsync() => _pushPull.PushAsync(Volatile.Read(ref _run));
+
+        // Compares the local state with the store state. It reads only, and changes nothing.
+        public async Task<StartCheck> CheckStartAsync()
+        {
+            var run = Volatile.Read(ref _run);
+            if (run == null) return StartCheck.NotInSync;
+
+            var result = await _pushPull.EvaluateStartAsync(run.Store).ConfigureAwait(false);
+            return result.Check;
+        }
+
         // Returns when the run has ended.
         private async Task RunAsync(SyncRun run)
         {
-            var store = run.Store;
-            var timings = run.Timings;
             var ct = run.Cts.Token;
             Task outgoing = null;
             Task storeCheck = null;
 
             try
             {
-                store.ConnectionChanged += OnConnectionChanged;
-                await run.Step(WaitForConnectionAsync(store, timings, ct)).ConfigureAwait(false);
+                run.Watcher.Subscribe();
+                await run.Step(run.Watcher.ConnectAsync()).ConfigureAwait(false);
 
                 _state.IsAfterFirstConnect = true;
                 await run.DispatchAsync(() =>
@@ -171,7 +273,7 @@ namespace CMiX.Core.Networking
                     _state.IsConnected = true;
                 }).ConfigureAwait(false);
 
-                outgoing = Task.Run(() => _outgoing.RunAsync(store, timings, id => OnSentAsync(run, id),
+                outgoing = Task.Run(() => _outgoing.RunAsync(run.Store, run.Timings, id => OnSentAsync(run, id),
                     () => OnDrainedAsync(run), ct), ct);
                 var storeCheckLoop = new StoreCheck(run, _state, _pushPull, _peerId, PeerFields);
                 storeCheck = Task.Run(() => storeCheckLoop.RunAsync(ct), ct);
@@ -201,12 +303,6 @@ namespace CMiX.Core.Networking
             [SyncProtocol.Field] = SyncProtocol.Version.ToString(CultureInfo.InvariantCulture)
         };
 
-        private void OnMessageApplied(MessageAppliedEventArgs e)
-        {
-            MessageApplied?.Invoke(this, e);
-            Volatile.Read(ref _run)?.Compactor?.OnMessage(e.Message);
-        }
-
         private void CreateCompactor()
         {
             var run = _run;
@@ -224,5 +320,34 @@ namespace CMiX.Core.Networking
             run.Compactor = null;
             compactor?.Dispose();
         }
+
+        private void OnMessageApplied(MessageAppliedEventArgs e)
+        {
+            MessageApplied?.Invoke(this, e);
+            Volatile.Read(ref _run)?.Compactor?.OnMessage(e.Message);
+        }
+
+        public void SendMessage(IMessage message)
+        {
+            // A peer that is not the writer drops the message.
+            if (message == null || !_state.IsWriter) return;
+
+            _outgoing.Enqueue(MessagePackSerialization.Serialize(MessageEnvelope.Of(_peerId, message)));
+            // Through the dispatcher, so this notification and the one after the append keep their order.
+            _dispatcher.Dispatch(_state.NotifyPendingMessages);
+            MessageSent?.Invoke(this, new MessageSentEventArgs(message));
+            Volatile.Read(ref _run)?.Compactor?.OnMessage(message);
+        }
+
+        // The position first, the count after the entry left the queue. False when the run is over.
+        private Task<bool> OnSentAsync(SyncRun run, StreamPosition id)
+            => run.DispatchAsync(() =>
+            {
+                _state.SentMessages++;
+                _state.LastSentId = id;
+            });
+
+        private Task OnDrainedAsync(SyncRun run)
+            => run.DispatchAsync(_state.NotifyPendingMessages);
     }
 }

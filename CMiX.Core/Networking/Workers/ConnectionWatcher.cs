@@ -1,15 +1,36 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.Networking.Status;
 using CMiX.Core.Networking.Store;
-using CMiX.Core.Networking.Workers;
 
-namespace CMiX.Core.Networking
+namespace CMiX.Core.Networking.Workers
 {
-    public partial class SyncPeer
+    // Waits for the first connection of a run, and reacts when the connection goes and comes back. One run has one watcher.
+    internal sealed class ConnectionWatcher
     {
-        private async Task WaitForConnectionAsync(ISyncStore store, SyncTimings timings, CancellationToken ct)
+        private readonly SyncRun _run;
+        private readonly SyncState _state;
+        private readonly SyncDispatcher _dispatcher;
+        private readonly PushPull _pushPull;
+
+        public ConnectionWatcher(SyncRun run, SyncState state, SyncDispatcher dispatcher, PushPull pushPull)
         {
+            _run = run;
+            _state = state;
+            _dispatcher = dispatcher;
+            _pushPull = pushPull;
+        }
+
+        public void Subscribe() => _run.Store.ConnectionChanged += OnConnectionChanged;
+
+        public void Unsubscribe() => _run.Store.ConnectionChanged -= OnConnectionChanged;
+
+        // Returns when the store is connected.
+        public async Task ConnectAsync()
+        {
+            var store = _run.Store;
+            var ct = _run.Cts.Token;
             while (true)
             {
                 ct.ThrowIfCancellationRequested();
@@ -17,16 +38,15 @@ namespace CMiX.Core.Networking
                 if (store.IsConnected) return;
 
                 // A store can miss the connect event, so the wait is a short poll.
-                await ConnectionEvent.WaitAsync(store, wake => wake.WaitAsync(timings.StoreCheckInterval, ct)).ConfigureAwait(false);
+                await ConnectionEvent.WaitAsync(store, wake => wake.WaitAsync(_run.Timings.StoreCheckInterval, ct)).ConfigureAwait(false);
                 if (store.IsConnected) return;
             }
         }
 
-        // A stale run can leave a handler on its store. The handler ignores a store that is not the current one.
+        // The handler of an ended run can stay on its store. It does nothing.
         private void OnConnectionChanged(ISyncStore sender, bool connected)
         {
-            var run = Volatile.Read(ref _run);
-            if (run == null || !ReferenceEquals(sender, run.Store)) return;
+            if (_run.HasEnded) return;
 
             var reason = sender.LastError ?? string.Empty;
 
@@ -41,19 +61,19 @@ namespace CMiX.Core.Networking
                 _state.NotifyPhase();
 
                 // A compaction that threw while the store was down is not retried by itself.
-                var compactor = run.Compactor;
+                var compactor = _run.Compactor;
                 if (connected && compactor != null && compactor.HasFailed)
                     compactor.Request();
             });
 
-            // Wake the follower of the current run out of a long backoff.
+            // Wake the follower out of a long backoff.
             if (connected)
-                run.Follower.Wake();
+                _run.Follower.Wake();
 
             // A reconnect while not joined: the engine joins again, the Studio checks the start.
             if (connected && _state.IsAfterFirstConnect && !_state.IsJoined)
             {
-                _ = Task.Run(() => _pushPull.JoinOrCheckAsync(run), run.Cts.Token);
+                _ = Task.Run(() => _pushPull.JoinOrCheckAsync(_run), _run.Cts.Token);
             }
         }
     }
