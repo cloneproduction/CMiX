@@ -182,6 +182,20 @@ namespace CMiX.Core.Tests.Prefabs.Managers
         }
 
         [Fact]
+        public void MoveItemToManager_ALayer_SendsOneMessage()
+        {
+            var scene = CreateScene();
+            var sender = new RecordingMessageSender();
+            scene.Provider.GetRequiredService<ControlMessenger>().Register(sender);
+
+            scene.B.LayerManager.MoveItemToManager(scene.LayerOfA(0), scene.A.LayerManager, 0);
+
+            Assert.IsType<MessageTransaction>(Assert.Single(sender.Outgoing));
+            Assert.Single(sender.Sent.OfType<MessageAddItem>());
+            Assert.Single(sender.Sent.OfType<MessageRemoveItem>());
+        }
+
+        [Fact]
         public void MoveItemToManager_AnEntitySharedWithAnotherLayerOfTheSource_ChangesNothing()
         {
             var scene = CreateScene();

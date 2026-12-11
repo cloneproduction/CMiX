@@ -4,7 +4,11 @@
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modifiers;
+using CMiX.Core.Modulation.Modulators;
+using CMiX.Core.Networking.Messages;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Transactions;
+using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Core.Tests.Support;
@@ -41,6 +45,60 @@ namespace CMiX.Core.Tests.Modulation
             Assert.Same(blur.Radius, Assert.Single(host.Floats));
             Assert.Same(blur.Samples, Assert.Single(host.Integers));
             Assert.Same(visibility.Visible, Assert.Single(host.Booleans));
+        }
+
+        private sealed record BoundScene(Blur Blur, LFOModulator LFO, List<ModulatableValue<float>> Values, TransactionManager Transactions, UndoManager Undo, RecordingMessageSender Sender);
+
+        // A Blur with an LFO that drives three values. The undo stack and the sender are empty.
+        private static BoundScene ThreeBoundValues()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
+            blur.ModulatorManager.AddItem(typeof(LFOModulator));
+            var lfo = (LFOModulator)blur.ModulatorManager.SelectedItem;
+            var values = blur.Modulators.Floats.Take(3).ToList();
+            foreach (var value in values)
+                value.SetModulatorCommand.Execute(new ModulatorOutputSelection(lfo, lfo.Outputs[0]));
+
+            provider.GetRequiredService<ControlRegistry>().ActivateAll();
+            var sender = new RecordingMessageSender();
+            provider.GetRequiredService<ControlMessenger>().Register(sender);
+            var undo = provider.GetRequiredService<UndoManager>();
+            undo.Clear();
+            return new BoundScene(blur, lfo, values, provider.GetRequiredService<TransactionManager>(), undo, sender);
+        }
+
+        [Fact]
+        public void RemoveItem_OfABoundModulator_IsOneStepAndOneMessage()
+        {
+            var scene = ThreeBoundValues();
+
+            scene.Blur.ModulatorManager.RemoveItem(scene.LFO);
+
+            Assert.Equal(1, scene.Undo.StepCount);
+            Assert.IsType<MessageTransaction>(Assert.Single(scene.Sender.Outgoing));
+            Assert.Equal(3, scene.Values.Count);
+            Assert.All(scene.Values, value => Assert.Null(value.ModulatorID));
+        }
+
+        [Fact]
+        public void Undo_OfARemovedModulator_BindsTheValuesAgain()
+        {
+            var scene = ThreeBoundValues();
+            scene.Blur.ModulatorManager.RemoveItem(scene.LFO);
+            scene.Sender.Outgoing.Clear();
+
+            scene.Transactions.Undo();
+
+            Assert.Equal(3, scene.Values.Count);
+            Assert.All(scene.Values, value => Assert.Same(scene.LFO, value.BoundModulator));
+            Assert.All(scene.Values, value => Assert.Equal(scene.LFO.Outputs[0].Name, value.BoundOutputName));
+            Assert.Single(scene.Sender.Outgoing);
+
+            scene.Transactions.Redo();
+
+            Assert.All(scene.Values, value => Assert.Null(value.ModulatorID));
+            Assert.Equal(2, scene.Sender.Outgoing.Count);
         }
 
         // Every filter, modifier and texture source.

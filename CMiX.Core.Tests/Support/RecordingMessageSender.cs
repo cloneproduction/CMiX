@@ -6,8 +6,20 @@ namespace CMiX.Core.Tests.Support
     // messages went out rather than on any real network effect.
     public class RecordingMessageSender : IMessageSender
     {
+        // Every message, with the parts of a transaction one by one.
         public List<IMessage> Sent { get; } = new();
 
-        public void SendMessage(IMessage message) => Sent.Add(message);
+        // The messages as they went out: a transaction is one message.
+        public List<IMessage> Outgoing { get; } = new();
+
+        public void SendMessage(IMessage message)
+        {
+            Outgoing.Add(message);
+
+            if (message is MessageTransaction transaction)
+                Sent.AddRange(transaction.Messages);
+            else
+                Sent.Add(message);
+        }
     }
 }

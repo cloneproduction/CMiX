@@ -297,6 +297,22 @@ namespace CMiX.Core.Tests.Presets
         }
 
         [Fact]
+        public void ApplyPreset_OfColorMatrix_SendsOneMessage()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var manager = provider.GetRequiredService<PrefabManager>();
+            manager.AddItem(typeof(ColorMatrix));
+            provider.GetRequiredService<ControlRegistry>().ActivateAll();
+            var sender = new RecordingMessageSender();
+            provider.GetRequiredService<ControlMessenger>().Register(sender);
+
+            manager.ApplyPreset((ColorMatrix)manager.SelectedItem, ColorMatrixPresets.All().Single(preset => preset.Name == "RGB Shift"));
+
+            Assert.IsType<MessageTransaction>(Assert.Single(sender.Outgoing));
+            Assert.True(sender.Sent.Count > 1);
+        }
+
+        [Fact]
         public void ApplyPreset_WithAnotherNameInItsModel_ShowsTheNameOfThePreset()
         {
             var scene = MosaicInAList();

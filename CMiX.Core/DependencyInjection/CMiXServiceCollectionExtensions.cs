@@ -29,6 +29,7 @@ namespace CMiX.Core.DependencyInjection
         {
             services.AddSingleton<ChangeOrigins>();
             services.AddSingleton<UndoManager>();
+            services.AddSingleton<TransactionManager>();
             services.AddSingleton(TimeProvider.System);
 
             services.AddSingleton<Project>();

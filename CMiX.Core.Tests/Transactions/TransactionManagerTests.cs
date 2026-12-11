@@ -1,0 +1,293 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using CMiX.Core.BaseControls;
+using CMiX.Core.Compositing;
+using CMiX.Core.Entities;
+using CMiX.Core.Modulation;
+using CMiX.Core.Modulation.Modulators;
+using CMiX.Core.Networking;
+using CMiX.Core.Networking.Messages;
+using CMiX.Core.Persistence;
+using CMiX.Core.Presets;
+using CMiX.Core.Tests.Support;
+using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Transactions;
+using CMiX.Core.Undo;
+using Microsoft.Extensions.DependencyInjection;
+using VL.Serialization.MessagePack;
+using Xunit;
+
+namespace CMiX.Core.Tests.Transactions
+{
+    public class TransactionManagerTests
+    {
+        // A running project with a sender that keeps its messages.
+        private sealed class Peer
+        {
+            public Peer()
+            {
+                var provider = TestServiceProviderFactory.Create(services => services.AddSingleton<TimeProvider>(new FakeTimeProvider()));
+                Project = provider.GetRequiredService<Project>();
+                Target = provider.GetRequiredService<ISyncTarget>();
+                Transactions = provider.GetRequiredService<TransactionManager>();
+                Undo = provider.GetRequiredService<UndoManager>();
+                Presets = provider.GetRequiredService<FactoryPresets>();
+                FirstValue = provider.GetRequiredService<GenericValue<double>>();
+                SecondValue = provider.GetRequiredService<GenericValue<double>>();
+                provider.GetRequiredService<ControlRegistry>().ActivateAll();
+                provider.GetRequiredService<ControlMessenger>().Register(Sender);
+            }
+
+            public Project Project { get; }
+            public ISyncTarget Target { get; }
+            public TransactionManager Transactions { get; }
+            public UndoManager Undo { get; }
+            public FactoryPresets Presets { get; }
+            public GenericValue<double> FirstValue { get; }
+            public GenericValue<double> SecondValue { get; }
+            public RecordingMessageSender Sender { get; } = new();
+
+            public string Hash => ProjectStateHash.Compute(Project);
+
+            // Applies the messages as bytes, as they come from Redis.
+            public void Receive(IEnumerable<IMessage> messages)
+            {
+                foreach (var message in messages)
+                    Target.Apply(OverTheWire(message));
+            }
+
+            private static IMessage OverTheWire(IMessage message)
+            {
+                var bytes = MessagePackSerialization.Serialize(MessageEnvelope.Of("studio", message)).ToArray();
+                return MessagePackSerialization.Deserialize<MessageEnvelope>(new ReadOnlyMemory<byte>(bytes)).Payload;
+            }
+        }
+
+        private static Composition AddComposition(Peer peer)
+        {
+            peer.Project.CompositionManager.AddItem(typeof(Composition));
+            return (Composition)peer.Project.CompositionManager.ManagerData.Items[^1];
+        }
+
+        private static Layer AddLayer(Composition composition)
+        {
+            composition.LayerManager.AddItem(typeof(Layer));
+            return (Layer)composition.LayerManager.ManagerData.Items[^1];
+        }
+
+        private static ColorMatrix AddColorMatrix(Layer layer)
+        {
+            layer.TextureModifierManager.AddItem(typeof(ColorMatrix));
+            return (ColorMatrix)layer.TextureModifierManager.ManagerData.Items[^1];
+        }
+
+        private static LFOModulator AddBoundLFO(ColorMatrix filter)
+        {
+            filter.ModulatorManager.AddItem(typeof(LFOModulator));
+            var lfo = (LFOModulator)filter.ModulatorManager.ManagerData.Items[^1];
+            foreach (var value in filter.Modulators.Floats.Take(3))
+                value.SetModulatorCommand.Execute(new ModulatorOutputSelection(lfo, lfo.Outputs[0]));
+            return lfo;
+        }
+
+        [Fact]
+        public void Begin_WithTwoChanges_IsOneStepAndOneMessage()
+        {
+            var peer = new Peer();
+
+            using (peer.Transactions.Begin())
+            {
+                peer.FirstValue.Value = 1d;
+                peer.SecondValue.Value = 2d;
+            }
+
+            Assert.Equal(1, peer.Undo.StepCount);
+            Assert.IsType<MessageTransaction>(Assert.Single(peer.Sender.Outgoing));
+        }
+
+        [Fact]
+        public void Begin_InAnotherTransaction_JoinsTheOuterOne()
+        {
+            var peer = new Peer();
+
+            using (peer.Transactions.Begin())
+            {
+                using (peer.Transactions.Begin())
+                    peer.FirstValue.Value = 1d;
+
+                Assert.Equal(0, peer.Undo.StepCount);
+                Assert.Empty(peer.Sender.Outgoing);
+            }
+
+            Assert.Equal(1, peer.Undo.StepCount);
+            Assert.Single(peer.Sender.Outgoing);
+        }
+
+        [Fact]
+        public void Begin_WithOneValueChangeRightAfterAnother_MergesIntoTheLastStep()
+        {
+            var peer = new Peer();
+            peer.FirstValue.Value = 1d;
+
+            using (peer.Transactions.Begin())
+                peer.FirstValue.Value = 2d;
+
+            Assert.Equal(1, peer.Undo.StepCount);
+            peer.Transactions.Undo();
+            Assert.Equal(0d, peer.FirstValue.Value);
+        }
+
+        [Fact]
+        public void Begin_ThatThrows_RecordsAndSendsWhatChanged()
+        {
+            var peer = new Peer();
+
+            void ChangeAndThrow()
+            {
+                using (peer.Transactions.Begin())
+                {
+                    peer.FirstValue.Value = 1d;
+                    throw new InvalidOperationException();
+                }
+            }
+
+            Assert.Throws<InvalidOperationException>(ChangeAndThrow);
+
+            Assert.Equal(1, peer.Undo.StepCount);
+            Assert.Single(peer.Sender.Outgoing);
+
+            peer.SecondValue.Value = 2d;
+            Assert.Equal(2, peer.Undo.StepCount);
+            Assert.Equal(2, peer.Sender.Outgoing.Count);
+        }
+
+        [Fact]
+        public void Dispose_WhenChangedThrows_SendsWhatChanged()
+        {
+            var peer = new Peer();
+            var transaction = peer.Transactions.Begin();
+            peer.FirstValue.Value = 1d;
+            peer.Undo.Changed += () => throw new InvalidOperationException();
+
+            Assert.Throws<InvalidOperationException>(transaction.Dispose);
+
+            Assert.Single(peer.Sender.Outgoing);
+        }
+
+        [Fact]
+        public void Dispose_Twice_KeepsANewTransactionOpen()
+        {
+            var peer = new Peer();
+            var ended = peer.Transactions.Begin();
+            ended.Dispose();
+
+            using (peer.Transactions.Begin())
+            {
+                peer.FirstValue.Value = 1d;
+                ended.Revert();
+                ended.Dispose();
+                Assert.Equal(1d, peer.FirstValue.Value);
+                Assert.Equal(0, peer.Undo.StepCount);
+            }
+
+            Assert.Equal(1, peer.Undo.StepCount);
+        }
+
+        [Fact]
+        public void RecordAsOneStep_OfTwoChanges_IsOneMessage()
+        {
+            var peer = new Peer();
+
+            peer.Transactions.RecordAsOneStep(peer.FirstValue, () =>
+            {
+                peer.FirstValue.Value = 1d;
+                peer.FirstValue.Value = 2d;
+            });
+
+            Assert.Equal(1, peer.Undo.StepCount);
+            Assert.Single(peer.Sender.Outgoing);
+        }
+
+        [Fact]
+        public void Revert_OfAnAddAndAPreset_SendsOneMessageThatLeavesTheEngineAsItWas()
+        {
+            var studio = new Peer();
+            var engine = new Peer();
+            var layer = AddLayer(AddComposition(studio));
+            var filter = AddColorMatrix(layer);
+            engine.Receive(studio.Sender.Outgoing);
+            var before = engine.Hash;
+            var steps = studio.Undo.StepCount;
+            studio.Sender.Outgoing.Clear();
+
+            using (var transaction = studio.Transactions.Begin())
+            {
+                layer.TextureModifierManager.AddItem(typeof(Blur));
+                layer.TextureModifierManager.ApplyPreset(filter, studio.Presets.For(typeof(ColorMatrixModel))[^1]);
+                transaction.Revert();
+            }
+
+            Assert.IsType<MessageTransaction>(Assert.Single(studio.Sender.Outgoing));
+            Assert.Equal(steps, studio.Undo.StepCount);
+            engine.Receive(studio.Sender.Outgoing);
+            Assert.Equal(before, engine.Hash);
+            Assert.Equal(studio.Hash, engine.Hash);
+        }
+
+        [Fact]
+        public void AllMessages_OnASecondProject_GiveTheSameStateHash()
+        {
+            var studio = new Peer();
+            var engine = new Peer();
+            var compositions = studio.Project.CompositionManager;
+
+            var first = AddComposition(studio);
+            var layer = AddLayer(first);
+            layer.ModelEntityManager.AddItem(typeof(Entity));
+            var filter = AddColorMatrix(layer);
+            var lfo = AddBoundLFO(filter);
+            AssertEngineFollows(studio, engine);
+
+            filter.Modulators.Floats[4].Value = 0.25f;
+            layer.TextureModifierManager.ApplyPreset(filter, ColorMatrixPresets.All().Single(preset => preset.Name == "RGB Shift"));
+            AssertEngineFollows(studio, engine);
+
+            var copy = (Layer)first.LayerManager.DuplicateItem(layer);
+            var second = AddComposition(studio);
+            second.LayerManager.MoveItemToManager(copy, first.LayerManager, 0);
+            AssertEngineFollows(studio, engine);
+
+            filter.ModulatorManager.RemoveItem(lfo);
+            studio.Transactions.Undo();
+            Assert.Same(lfo, filter.Modulators.Floats[0].BoundModulator);
+            AssertEngineFollows(studio, engine);
+
+            second.LayerManager.RemoveItem(copy);
+            compositions.RemoveEverywhere(second);
+            AssertEngineFollows(studio, engine);
+
+            for (var i = 0; i < 6; i++)
+                studio.Transactions.Undo();
+            AssertEngineFollows(studio, engine);
+
+            for (var i = 0; i < 4; i++)
+                studio.Transactions.Redo();
+            AssertEngineFollows(studio, engine);
+
+            compositions.ResetItem(first);
+            compositions.ClearSelection();
+            AssertEngineFollows(studio, engine);
+        }
+
+        private static void AssertEngineFollows(Peer studio, Peer engine)
+        {
+            engine.Receive(studio.Sender.Outgoing);
+            studio.Sender.Outgoing.Clear();
+
+            Assert.Equal(studio.Hash, engine.Hash);
+            Assert.Equal(0, engine.Undo.StepCount);
+            Assert.Empty(engine.Sender.Outgoing);
+        }
+    }
+}

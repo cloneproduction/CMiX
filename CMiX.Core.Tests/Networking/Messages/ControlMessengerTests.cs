@@ -118,7 +118,7 @@ namespace CMiX.Core.Tests.Networking.Messages
                 messenger.SendMessage(second);
             }
 
-            var transaction = Assert.IsType<MessageTransaction>(Assert.Single(sender.Sent));
+            var transaction = Assert.IsType<MessageTransaction>(Assert.Single(sender.Outgoing));
             Assert.Equal(ManagerIDs.Project, transaction.ID);
             Assert.Equal(new IMessage[] { first, second }, transaction.Messages);
         }
@@ -139,7 +139,7 @@ namespace CMiX.Core.Tests.Networking.Messages
                 messenger.SendMessage(new MessageValueChanged());
             }
 
-            var transaction = Assert.IsType<MessageTransaction>(Assert.Single(sender.Sent));
+            var transaction = Assert.IsType<MessageTransaction>(Assert.Single(sender.Outgoing));
             Assert.Equal(2, transaction.Messages.Count);
         }
 

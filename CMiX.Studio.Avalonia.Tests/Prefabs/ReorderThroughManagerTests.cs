@@ -18,20 +18,11 @@ namespace CMiX.Studio.Avalonia.Tests.Prefabs
             public PrefabManager Manager { get; init; } = null!;
             public ManagerReorder Reorder { get; init; } = null!;
             public UndoManager Undo { get; init; } = null!;
-            public List<MessageMoveItem> Moves { get; init; } = null!;
+            public MessageRecorder Recorder { get; init; } = null!;
             public List<IControl> Items { get; init; } = null!;
 
+            public List<MessageMoveItem> Moves => Recorder.Sent.OfType<MessageMoveItem>().ToList();
             public List<int> Order => Manager.ManagerData.Items.Select(item => Items.IndexOf(item)).ToList();
-        }
-
-        private sealed class MoveRecorder : IMessageSender
-        {
-            public List<MessageMoveItem> Moves { get; } = new();
-
-            public void SendMessage(IMessage message)
-            {
-                if (message is MessageMoveItem move) Moves.Add(move);
-            }
         }
 
         private static Scene FourItems()
@@ -41,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Tests.Prefabs
             for (var i = 0; i < 4; i++)
                 manager.AddItem(typeof(TouchBlob));
 
-            var recorder = new MoveRecorder();
+            var recorder = new MessageRecorder();
             provider.GetRequiredService<ControlMessenger>().Register(recorder);
             var undo = provider.GetRequiredService<UndoManager>();
             undo.Clear();
@@ -50,7 +41,7 @@ namespace CMiX.Studio.Avalonia.Tests.Prefabs
                 Manager = manager,
                 Reorder = new ManagerReorder(manager.ManagerData, manager.MoveItem),
                 Undo = undo,
-                Moves = recorder.Moves,
+                Recorder = recorder,
                 Items = manager.ManagerData.Items.ToList()
             };
         }

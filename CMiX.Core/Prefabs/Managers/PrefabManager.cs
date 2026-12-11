@@ -26,10 +26,12 @@ namespace CMiX.Core.Prefabs.Managers
                              GenericValue<bool> hidden,
                              UndoManager undoManager,
                              FactoryPresets factoryPresets,
-                             ChangeOrigins origins)
+                             ChangeOrigins origins,
+                             TransactionManager transactions)
         {
             ControlRepository = collection.ControlRepository;
             UndoManager = undoManager;
+            Transactions = transactions;
             Registry = registry;
             registry.Register(this);
 
@@ -73,6 +75,7 @@ namespace CMiX.Core.Prefabs.Managers
 
         public ControlRepository ControlRepository { get; }
         public UndoManager UndoManager { get; }
+        public TransactionManager Transactions { get; }
         protected ControlRegistry Registry { get; }
         // The manager has the ID of its list.
         public Guid ID
@@ -187,7 +190,7 @@ namespace CMiX.Core.Prefabs.Managers
         // The add and the action are one undo step.
         public void AddItem(Type type, Action<IControl> afterAdd)
         {
-            using (UndoManager.Capture())
+            using (Transactions.Begin())
             {
                 var item = _controlFactory.Create(type);
                 if (item == null) return;
@@ -238,7 +241,7 @@ namespace CMiX.Core.Prefabs.Managers
             if (IndexToReplace(filter) < 0) return;
 
             var model = ApplyPresetRules.ModelFor(filter, preset);
-            using (UndoManager.Capture())
+            using (Transactions.Begin())
             {
                 // The name goes after the values, so a peer compares the preset with the new values.
                 filter.ApplyFrom(model);
@@ -277,7 +280,7 @@ namespace CMiX.Core.Prefabs.Managers
         public void RemoveEverywhere(IControl control)
         {
             control ??= SelectedItem;
-            using (UndoManager.Capture())
+            using (Transactions.Begin())
             {
                 foreach (var collectionManager in Collection.ControlRepository.GetCollectionManagers(control))
                     RemoveFrom(collectionManager, control);
@@ -315,7 +318,7 @@ namespace CMiX.Core.Prefabs.Managers
                     return MoveResult.BlockedBy(blocking);
             }
 
-            using (UndoManager.Capture())
+            using (Transactions.Begin())
             {
                 // The item enters this list before it leaves the source, so it is never orphaned.
                 Run(new AddItemUndoCommand(_list, item, Math.Clamp(index, 0, ManagerData.Items.Count)));
@@ -325,10 +328,14 @@ namespace CMiX.Core.Prefabs.Managers
             return MoveResult.Done;
         }
 
+        // What the command changes in other controls joins its step and its message.
         private void Run(IUndoCommand command)
         {
-            command.Execute();
-            UndoManager.Push(command);
+            using (Transactions.Begin())
+            {
+                command.Execute();
+                UndoManager.Push(command);
+            }
         }
 
         public void ClearSelection()
