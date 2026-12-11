@@ -17,6 +17,9 @@ namespace CMiX.Core.Networking.Workers
         private readonly string _peerId;
         private readonly Func<IReadOnlyDictionary<string, string>> _fields;
 
+        // The reaction to the last check. A re-join can take longer than the peer key lives.
+        private Task _reaction = Task.CompletedTask;
+
         public StoreCheck(SyncRun run, SyncState state, PushPull pushPull, string peerId, Func<IReadOnlyDictionary<string, string>> fields)
         {
             _run = run;
@@ -26,7 +29,20 @@ namespace CMiX.Core.Networking.Workers
             _fields = fields;
         }
 
+        // Returns when the loop and its last reaction have ended.
         public async Task RunAsync(CancellationToken ct)
+        {
+            try
+            {
+                await CheckAsync(ct).ConfigureAwait(false);
+            }
+            finally
+            {
+                await SyncRun.WaitForAsync(_reaction).ConfigureAwait(false);
+            }
+        }
+
+        private async Task CheckAsync(CancellationToken ct)
         {
             var store = _run.Store;
             var timings = _run.Timings;
@@ -35,22 +51,9 @@ namespace CMiX.Core.Networking.Workers
                 try
                 {
                     await store.WritePeerAsync(_peerId, _fields(), timings.PeerTimeToLive).ConfigureAwait(false);
-                    // The position is taken before the tail. Own appends after that can move the position past the tail.
-                    var position = _state.LastAppliedId;
-                    var tail = await store.ReadTailAsync().ConfigureAwait(false);
-                    var snapshotId = await store.ReadSnapshotIdAsync().ConfigureAwait(false);
-
-                    // A joined peer is at or above the snapshot, so the oldest entry is read only
-                    // when a gap is possible.
-                    var oldest = (StreamPosition?)null;
-                    if (snapshotId > _state.LastAppliedId)
-                    {
-                        var entry = await store.ReadOldestAsync().ConfigureAwait(false);
-                        oldest = entry?.Id;
-                    }
-
-                    var peers = _state.ListPeersEnabled ? await store.ListPeersAsync().ConfigureAwait(false) : null;
-                    await ReactAsync(new StoreCheckResult(tail, snapshotId, oldest, peers, position)).ConfigureAwait(false);
+                    // One reaction at a time. Until it ends, the loop only keeps the peer key alive.
+                    if (_reaction.IsCompleted)
+                        await ReadAndReactAsync(store).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException)
                 {
@@ -70,6 +73,27 @@ namespace CMiX.Core.Networking.Workers
                     break;
                 }
             }
+        }
+
+        private async Task ReadAndReactAsync(ISyncStore store)
+        {
+            // The position is taken before the tail. Own appends after that can move the position past the tail.
+            var position = _state.LastAppliedId;
+            var tail = await store.ReadTailAsync().ConfigureAwait(false);
+            var snapshotId = await store.ReadSnapshotIdAsync().ConfigureAwait(false);
+
+            // A joined peer is at or above the snapshot, so the oldest entry is read only
+            // when a gap is possible.
+            var oldest = (StreamPosition?)null;
+            if (snapshotId > _state.LastAppliedId)
+            {
+                var entry = await store.ReadOldestAsync().ConfigureAwait(false);
+                oldest = entry?.Id;
+            }
+
+            var peers = _state.ListPeersEnabled ? await store.ListPeersAsync().ConfigureAwait(false) : null;
+            var result = new StoreCheckResult(tail, snapshotId, oldest, peers, position);
+            _reaction = Task.Run(() => ReactAsync(result));
         }
 
         private async Task ReactAsync(StoreCheckResult result)
