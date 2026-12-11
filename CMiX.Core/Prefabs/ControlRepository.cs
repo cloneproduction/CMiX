@@ -46,6 +46,9 @@ namespace CMiX.Core.Prefabs
 
         public FilteredControls<IPrefab> ModelEntities { get; }
 
+        // Raised when a control that a list holds enters one more list.
+        public event Action ListsChanged;
+
         public void AddControl(IControl control, CollectionManager collectionManager)
         {
             if (control == null)
@@ -54,12 +57,16 @@ namespace CMiX.Core.Prefabs
             if (!_collectionManagers.ContainsKey(control.ID))
                 _collectionManagers[control.ID] = new HashSet<CollectionManager>();
 
-            _collectionManagers[control.ID].Add(collectionManager);
+            var isNewList = _collectionManagers[control.ID].Add(collectionManager);
 
             if (!_controlsById.ContainsKey(control.ID))
             {
                 _controlsById[control.ID] = control;
                 Controls.Add(control);
+            }
+            else if (isNewList)
+            {
+                ListsChanged?.Invoke();
             }
         }
 

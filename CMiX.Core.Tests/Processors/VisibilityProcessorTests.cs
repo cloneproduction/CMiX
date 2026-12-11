@@ -247,6 +247,20 @@ namespace CMiX.Core.Tests.Processors
         }
 
         [Fact]
+        public void IsHidden_ASoloedLayerAddedToASecondComposition_HidesTheLayersThere()
+        {
+            var (processor, project) = CreateProject();
+            var soloed = (Layer)Layers(AddComposition(project, 1))[0];
+            var second = AddComposition(project, 1);
+            var other = Layers(second)[0];
+            soloed.Solo.Value = true;
+
+            second.LayerManager.AddExistingItem(soloed);
+
+            Assert.True(processor.IsHidden(other.ID));
+        }
+
+        [Fact]
         public void IsHidden_ASoloOnAFilter_HidesTheOtherFiltersAndNotTheLayers()
         {
             var (processor, project) = CreateProject();

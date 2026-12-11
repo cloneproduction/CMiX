@@ -25,6 +25,7 @@ namespace CMiX.Core.Processors
             this.repository = repository;
             tracker = new CollectionTracker<IPrefab>(repository.Controls, Add, Remove, Refresh);
             tracker.Start();
+            repository.ListsChanged += Refresh;
             Refresh();
         }
 
