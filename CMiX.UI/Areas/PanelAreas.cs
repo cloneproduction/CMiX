@@ -328,7 +328,10 @@ namespace CMiX.UI.Areas
         private GridSplitterEdge CreateEdge(AreaSplit split)
         {
             var edge = new GridSplitterEdge();
-            edge.DragDelta += (_, e) => Drag(split, e.Vector);
+            var drag = new AreaEdgeDrag(edge, split);
+            edge.DragStarted += (_, _) => drag.Start();
+            edge.DragDelta += (_, e) => Drag(drag, split, e.Vector);
+            edge.DragCompleted += (_, _) => drag.CommitMode();
             menus.Attach(edge, () => MenuArea.EdgeEntries(this, split));
             return edge;
         }
@@ -354,8 +357,13 @@ namespace CMiX.UI.Areas
             return key;
         }
 
-        private void Drag(AreaSplit split, Vector distance)
+        private void Drag(AreaEdgeDrag drag, AreaSplit split, Vector distance)
         {
+            if (!drag.IsInMode)
+            {
+                return;
+            }
+
             var ratio = layout.RatioAt(split, layout.BoundsOf(split).Position + distance);
             if (AreaSplit.IsShare(ratio))
             {

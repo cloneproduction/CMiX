@@ -405,6 +405,70 @@ namespace CMiX.UI.Tests.Areas
             window.MouseUp(start + new Point(150, 0), MouseButton.Left);
         }
 
+        [AvaloniaTheory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void Drag_CancelledByEscapeOrARightPress_GivesBackTheRatio(bool byEscape)
+        {
+            using var areas = ShowWithPointer();
+            var window = areas.Window;
+            var start = PointerInput.CenterOf(window, areas.EdgeOf(areas.Root));
+            var end = start + new Point(LineOffset, 0);
+            var ratio = areas.Root.Ratio;
+
+            window.MouseDown(start, MouseButton.Left);
+            window.MouseMove(end, RawInputModifiers.LeftMouseButton);
+            Dispatcher.UIThread.RunJobs();
+            Assert.NotEqual(ratio, areas.Root.Ratio);
+
+            if (byEscape)
+            {
+                window.KeyPress(Key.Escape, RawInputModifiers.LeftMouseButton, PhysicalKey.Escape, null);
+            }
+            else
+            {
+                window.MouseDown(end, MouseButton.Right, RawInputModifiers.LeftMouseButton);
+                window.MouseUp(end, MouseButton.Right, RawInputModifiers.LeftMouseButton);
+            }
+
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(ratio, areas.Root.Ratio);
+
+            window.MouseMove(end + new Point(LineOffset, 0), RawInputModifiers.LeftMouseButton);
+            Dispatcher.UIThread.RunJobs();
+            window.MouseUp(end, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(ratio, areas.Root.Ratio);
+            Assert.Null(areas.Panel.OpenMenuOf(areas.EdgeOf(areas.Root)));
+
+            var again = PointerInput.CenterOf(window, areas.EdgeOf(areas.Root));
+            window.MouseDown(again, MouseButton.Left);
+            window.MouseMove(again + new Point(LineOffset, 0), RawInputModifiers.LeftMouseButton);
+            window.MouseUp(again + new Point(LineOffset, 0), MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            Assert.NotEqual(ratio, areas.Root.Ratio);
+        }
+
+        [AvaloniaFact]
+        public void Escape_AfterTheDrag_KeepsTheRatio()
+        {
+            using var areas = ShowWithPointer();
+            var window = areas.Window;
+            var start = PointerInput.CenterOf(window, areas.EdgeOf(areas.Root));
+            window.MouseDown(start, MouseButton.Left);
+            window.MouseMove(start + new Point(LineOffset, 0), RawInputModifiers.LeftMouseButton);
+            window.MouseUp(start + new Point(LineOffset, 0), MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            var ratio = areas.Root.Ratio;
+
+            window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.NotEqual(0.3, ratio, 0.01);
+            Assert.Equal(ratio, areas.Root.Ratio);
+        }
+
         // Until the next layout pass the edge stays in its place, so each distance starts at that place.
         [AvaloniaFact]
         public void Drag_ManyStepsBetweenTwoLayoutPasses_TheEdgeTakesTheLastStep()
@@ -413,6 +477,7 @@ namespace CMiX.UI.Tests.Areas
             var edge = areas.EdgeOf(areas.Root);
             var start = edge.Bounds.X;
 
+            edge.RaiseEvent(new VectorEventArgs { RoutedEvent = Thumb.DragStartedEvent });
             for (var step = 1; step <= 10; step++)
             {
                 edge.RaiseEvent(new VectorEventArgs { RoutedEvent = Thumb.DragDeltaEvent, Vector = new Vector(step * 4, 0) });

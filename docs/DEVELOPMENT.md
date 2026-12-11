@@ -1579,7 +1579,7 @@ a child from the time its leaf comes into the tree to the time it leaves. A spli
 
 An edge is a child of the panel. A `GridSplitter` is a `Thumb`, and a `Thumb` handles every press. So `GridSplitterEdge` gives only a left press
 to the `Thumb`. A right press stays not handled, so `PopupPressDrag` raises `ContextRequested` on the edge. A left press starts the drag.
-During the drag the panel writes the ratio into the split. The settings change in memory. The file is saved when the window closes.
+During the drag the panel writes the ratio into the split. Escape or a right press gives back the ratio of the press (`AreaEdgeDrag`). The settings change in memory. The file is saved when the window closes.
 
 The leaf is the data context of its host. In `MainWindow.axaml` the template makes a `PanelSide` whose `Choice` binds to `Key` through
 `KeyToPanelChoiceConverter`. The `PanelSide` binds its `Context` to `$parent[Window].DataContext`, the `Main`.
