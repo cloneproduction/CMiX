@@ -28,6 +28,15 @@ namespace CMiX.UI.Areas
             press = PressEndsMode.StartTakingClick(edge, this);
         }
 
+        // After a cancel, the rest of the drag does nothing. A room with no place for both areas gives no share.
+        public void MoveTo(double ratio)
+        {
+            if (IsInMode && AreaSplit.IsShare(ratio))
+            {
+                split.Ratio = ratio;
+            }
+        }
+
         public void CommitMode()
         {
             press?.Dispose();

@@ -330,7 +330,7 @@ namespace CMiX.UI.Areas
             var edge = new GridSplitterEdge();
             var drag = new AreaEdgeDrag(edge, split);
             edge.DragStarted += (_, _) => drag.Start();
-            edge.DragDelta += (_, e) => Drag(drag, split, e.Vector);
+            edge.DragDelta += (_, e) => drag.MoveTo(layout.RatioAt(split, layout.BoundsOf(split).Position + e.Vector));
             edge.DragCompleted += (_, _) => drag.CommitMode();
             menus.Attach(edge, () => MenuArea.EdgeEntries(this, split));
             return edge;
@@ -355,20 +355,6 @@ namespace CMiX.UI.Areas
             var key = new TextBlock();
             key.Bind(TextBlock.TextProperty, new Binding(nameof(AreaLeaf.Key)));
             return key;
-        }
-
-        private void Drag(AreaEdgeDrag drag, AreaSplit split, Vector distance)
-        {
-            if (!drag.IsInMode)
-            {
-                return;
-            }
-
-            var ratio = layout.RatioAt(split, layout.BoundsOf(split).Position + distance);
-            if (AreaSplit.IsShare(ratio))
-            {
-                split.Ratio = ratio;
-            }
         }
 
         private double LeastHeightOfContent(AreaLeaf leaf)
