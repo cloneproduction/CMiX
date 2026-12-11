@@ -184,7 +184,7 @@ namespace CMiX.Core.Tests.Support
             return Task.CompletedTask;
         }
 
-        public Task HeartbeatAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl)
+        public Task WritePeerAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl)
         {
             RequireConnection();
 

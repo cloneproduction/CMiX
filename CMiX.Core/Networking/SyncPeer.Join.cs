@@ -44,7 +44,7 @@ namespace CMiX.Core.Networking
 
                 if (store.IsConnected)
                 {
-                    // The heartbeat watches an older store.
+                    // The store check watches an older store.
                     if (!IsStoreOlder)
                         await run.Step(AutoJoinAsync(run)).ConfigureAwait(false);
                     if (IsJoined) return;

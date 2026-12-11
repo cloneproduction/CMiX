@@ -21,7 +21,7 @@ using static CMiX.Core.Tests.Support.SyncWaits;
 
 namespace CMiX.Core.Tests.Networking
 {
-    // Recovery of a follower after a gap in the stream, and the heartbeat that sees the same gap. The store is in memory. Peers apply inline, because no dispatcher is set.
+    // Recovery of a follower after a gap in the stream, and the store check that sees the same gap. The store is in memory. Peers apply inline, because no dispatcher is set.
     public class SyncPeerRecoveryTests
     {
         [Fact]
@@ -201,10 +201,10 @@ namespace CMiX.Core.Tests.Networking
             Assert.Equal(tail, peer.LastAppliedId);
         }
 
-        // The heartbeat sees the gap of an outage that the follower recovery already handles. Only
+        // The store check sees the gap of an outage that the follower recovery already handles. Only
         // one of the two may rebuild the state.
         [Fact]
-        public async Task Recovery_WhileTheHeartbeatSeesTheSameGap_AppliesTheSnapshotOnce()
+        public async Task Recovery_WhileTheStoreCheckSeesTheSameGap_AppliesTheSnapshotOnce()
         {
             var inner = new InMemorySyncStore();
             var store = new WrappingSyncStore(inner);
@@ -221,7 +221,7 @@ namespace CMiX.Core.Tests.Networking
             await inner.WriteSnapshotAsync(SnapshotOf(model, tail));
             await inner.TrimAsync(tail);
 
-            // Holds the recovery open over two heartbeat intervals.
+            // Holds the recovery open over two store check intervals.
             var gate = new StoreGate();
             store.BeforeReadSnapshot = gate.Hold;
             store.SetFail(false);
@@ -238,9 +238,9 @@ namespace CMiX.Core.Tests.Networking
             Assert.Equal(tail, peer.LastAppliedId);
         }
 
-        // The tick waits until the recovery has begun, so it must leave the gap to the recovery.
+        // The store check waits until the recovery has begun, so it must leave the gap to the recovery.
         [Fact]
-        public async Task Tick_DuringAFollowerRecovery_StartsNoJoin()
+        public async Task StoreCheck_DuringAFollowerRecovery_StartsNoJoin()
         {
             var inner = new InMemorySyncStore();
             var store = new WrappingSyncStore(inner);
@@ -262,13 +262,13 @@ namespace CMiX.Core.Tests.Networking
             };
 
             var recovery = new StoreGate();
-            var tick = new StoreGate();
+            var storeCheck = new StoreGate();
             store.BeforeReadSnapshot = recovery.Hold;
-            store.BeforeReadTail = tick.Hold;
+            store.BeforeReadTail = storeCheck.Hold;
             store.SetFail(false);
-            await WaitUntilAsync(() => recovery.IsReached && tick.IsReached, detail: () => $"status={peer.Status}");
+            await WaitUntilAsync(() => recovery.IsReached && storeCheck.IsReached, detail: () => $"status={peer.Status}");
             var reads = store.OldestReadCalls;
-            tick.Release();
+            storeCheck.Release();
             await WaitUntilAsync(() => store.OldestReadCalls > reads, detail: () => $"status={peer.Status}");
             await SettleAsync();
 
@@ -281,10 +281,10 @@ namespace CMiX.Core.Tests.Networking
             Assert.True(peer.IsInSync);
         }
 
-        // The other order: the heartbeat starts the re-join before the recovery sets its flag. The
+        // The other order: the store check starts the re-join before the recovery sets its flag. The
         // join then waits for the follower, which applies the snapshot. Only one rebuild may run.
         [Fact]
-        public async Task TickJoin_DuringAFollowerRecovery_AppliesTheSnapshotOnce()
+        public async Task StoreCheckJoin_DuringAFollowerRecovery_AppliesTheSnapshotOnce()
         {
             var inner = new InMemorySyncStore();
             var store = new WrappingSyncStore(inner);
@@ -301,7 +301,7 @@ namespace CMiX.Core.Tests.Networking
             await inner.WriteSnapshotAsync(SnapshotOf(model, tail));
             await inner.TrimAsync(tail);
 
-            // Holds the recovery in its snapshot read, so a heartbeat tick can see the same gap.
+            // Holds the recovery in its snapshot read, so a store check can see the same gap.
             var gate = new StoreGate();
             store.BeforeReadSnapshot = gate.Hold;
             store.SetFail(false);
@@ -320,10 +320,10 @@ namespace CMiX.Core.Tests.Networking
             Assert.Equal(tail, peer.LastAppliedId);
         }
 
-        // The re-join of the heartbeat waits for the follower in StopFollowerAsync. The follower
+        // The re-join of the store check waits for the follower in StopFollowerAsync. The follower
         // moves the peer to the snapshot position while it waits, so the join has nothing to adopt.
         [Fact]
-        public async Task TickJoin_WhenTheFollowerReachedTheSnapshot_DoesNotApplyItAgain()
+        public async Task StoreCheckJoin_WhenTheFollowerReachedTheSnapshot_DoesNotApplyItAgain()
         {
             var inner = new InMemorySyncStore();
             var store = new WrappingSyncStore(inner);
@@ -333,7 +333,7 @@ namespace CMiX.Core.Tests.Networking
             await WaitUntilAsync(() => peer.IsJoined);
 
             // Holds the entry that the follower found. The peer stays behind the snapshot, so the
-            // heartbeat sees a gap and starts the re-join.
+            // store check sees a gap and starts the re-join.
             var gate = new StoreGate();
             store.AfterReadBlocking = gate.Hold;
 
@@ -341,7 +341,7 @@ namespace CMiX.Core.Tests.Networking
             var tail = await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
             await inner.WriteSnapshotAsync(SnapshotOf(model, tail));
 
-            // The tick reads the oldest entry only for a gap check. The join starts right after it.
+            // The store check reads the oldest entry only for a gap check. The join starts right after it.
             await WaitUntilAsync(() => store.OldestReadCalls > 0, 15000, () => $"status={peer.Status}");
             await Task.Delay(300);
             gate.Release();
@@ -389,7 +389,7 @@ namespace CMiX.Core.Tests.Networking
             Assert.Empty(target.Applied);
         }
 
-        // The heartbeat ticks once before the gap, so only the follower can find it.
+        // The store checks once before the gap, so only the follower can find it.
         [Fact]
         public async Task Follower_PausedInsideARead_ChecksTheGapBeforeItApplies()
         {
@@ -397,7 +397,7 @@ namespace CMiX.Core.Tests.Networking
             var store = new WrappingSyncStore(inner);
             var target = new RecordingSyncTarget();
             using var peer = CreatePeer(target, store, isWriter: false);
-            peer.Timings = Fast with { HeartbeatInterval = TimeSpan.FromSeconds(30), StalePause = TimeSpan.FromMilliseconds(100) };
+            peer.Timings = Fast with { StoreCheckInterval = TimeSpan.FromSeconds(30), StalePause = TimeSpan.FromMilliseconds(100) };
             peer.ListPeersEnabled = true;
             var gate = new StoreGate();
             store.BeforeReadBlocking = gate.Hold;
@@ -431,7 +431,7 @@ namespace CMiX.Core.Tests.Networking
             using var dispatcher = new SingleThreadDispatcher();
             using var peer = CreatePeer(target, store, isWriter: false);
             peer.SetDispatcher(dispatcher.Post);
-            peer.Timings = Fast with { HeartbeatInterval = TimeSpan.FromSeconds(30), StalePause = TimeSpan.FromMilliseconds(100) };
+            peer.Timings = Fast with { StoreCheckInterval = TimeSpan.FromSeconds(30), StalePause = TimeSpan.FromMilliseconds(100) };
             peer.ListPeersEnabled = true;
             peer.StartAndJoin(Options("Engine"));
             await WaitUntilAsync(() => peer.IsJoined && PeersOf(peer).Length == 1, detail: () => $"status={peer.Status}");
@@ -474,9 +474,9 @@ namespace CMiX.Core.Tests.Networking
         }
 
         // The oldest entry tells a gap from a lag. A joined peer is at or above the snapshot, so an
-        // idle tick must not read it. Every read of it costs one payload on every engine.
+        // idle store check must not read it. Every read of it costs one payload on every engine.
         [Fact]
-        public async Task Tick_WhileIdle_ReadsTheOldestEntryOnlyWhenTheSnapshotIsAhead()
+        public async Task StoreCheck_WhileIdle_ReadsTheOldestEntryOnlyWhenTheSnapshotIsAhead()
         {
             var inner = new InMemorySyncStore();
             var store = new WrappingSyncStore(inner);
@@ -485,11 +485,11 @@ namespace CMiX.Core.Tests.Networking
             peer.StartAndJoin(Options("Engine"));
             await WaitUntilAsync(() => peer.IsJoined, detail: () => $"status={peer.Status}");
 
-            // A few heartbeat intervals. An idle tick has the time to read the oldest entry.
+            // A few store check intervals. An idle store check has the time to read the oldest entry.
             await Task.Delay(500);
             Assert.Equal(0, store.OldestReadCalls);
 
-            // The follower waits here, so only a tick can read the oldest entry of the gap.
+            // The follower waits here, so only a store check can read the oldest entry of the gap.
             var gate = new StoreGate();
             store.BeforeReadBlocking = gate.Hold;
             await WaitUntilAsync(() => gate.IsReached, 15000, () => $"status={peer.Status}");
@@ -525,7 +525,7 @@ namespace CMiX.Core.Tests.Networking
             store.SetFail(true);
             await WaitUntilAsync(() => store.FailedCalls >= 3, 5000, () => $"failed={store.FailedCalls}");
 
-            // The heartbeat fails too, so the count alone does not say how long the follower waits.
+            // The store check fails too, so the count alone does not say how long the follower waits.
             // After this delay the follower sleeps in its backoff.
             await Task.Delay(300);
 

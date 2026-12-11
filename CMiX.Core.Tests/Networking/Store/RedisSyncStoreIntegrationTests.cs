@@ -37,7 +37,7 @@ namespace CMiX.Core.Tests.Networking.Store
             return store;
         }
 
-        // The tail key spares every heartbeat tick an XINFO STREAM, which returns the first and the
+        // The tail key spares every store check an XINFO STREAM, which returns the first and the
         // last entry with their payloads.
         [SkippableFact]
         public async Task AppendAsync_KeepsTheTailInAKey_AndReadTailAsyncFallsBackToTheStream()
@@ -111,13 +111,13 @@ namespace CMiX.Core.Tests.Networking.Store
 
         // SyncStoreContractTests checks the peer list. Only the Redis store sets a time to live on the key.
         [SkippableFact]
-        public async Task HeartbeatAsync_WithATimeToLive_SetsItOnThePeerKey()
+        public async Task WritePeerAsync_WithATimeToLive_SetsItOnThePeerKey()
         {
             Skip.IfNot(_fixture.Available, SkipReason);
 
             await using var store = await ConnectedStore();
 
-            await store.HeartbeatAsync("peer-1", new Dictionary<string, string> { ["name"] = "Studio" }, TimeSpan.FromSeconds(30));
+            await store.WritePeerAsync("peer-1", new Dictionary<string, string> { ["name"] = "Studio" }, TimeSpan.FromSeconds(30));
 
             var timeToLive = await _fixture.Multiplexer.GetDatabase().KeyTimeToLiveAsync(_prefix + ":peers:peer-1");
             Assert.NotNull(timeToLive);

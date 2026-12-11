@@ -499,7 +499,7 @@ namespace CMiX.Core.Tests.Networking.Workers
 
             inner.ClearSnapshot();
 
-            // The next heartbeat tick finds that the snapshot is gone.
+            // The next store check finds that the snapshot is gone.
             await WaitUntilAsync(() => store.WriteSnapshotCalls > pushWrites, 5000,
                 () => $"writes={store.WriteSnapshotCalls}");
 

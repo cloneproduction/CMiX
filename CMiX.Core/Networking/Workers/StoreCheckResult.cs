@@ -5,7 +5,7 @@ using CMiX.Core.Networking.Store;
 
 namespace CMiX.Core.Networking.Workers
 {
-    // What one heartbeat tick found in the store. Position is the own position just before the tail was read.
-    public record PresenceTick(StreamPosition Tail, StreamPosition SnapshotID, StreamPosition? Oldest, IReadOnlyList<PeerInfo> Peers,
+    // What one store check found in the store. Position is the own position just before the tail was read.
+    public record StoreCheckResult(StreamPosition Tail, StreamPosition SnapshotID, StreamPosition? Oldest, IReadOnlyList<PeerInfo> Peers,
         StreamPosition Position);
 }

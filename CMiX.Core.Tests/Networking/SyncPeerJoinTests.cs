@@ -340,7 +340,7 @@ namespace CMiX.Core.Tests.Networking
         // A replacement host with an earlier clock gives entry IDs below the position the peer
         // holds. Without a re-join the reader waits for entries that never come.
         [Fact]
-        public async Task Tick_WithTheTailBelowTheOwnPosition_JoinsTheNewStore()
+        public async Task StoreCheck_WithTheTailBelowTheOwnPosition_JoinsTheNewStore()
         {
             var inner = new InMemorySyncStore(1000000);
             var store = new WrappingSyncStore(inner);

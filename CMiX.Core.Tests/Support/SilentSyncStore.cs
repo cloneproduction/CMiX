@@ -42,7 +42,7 @@ namespace CMiX.Core.Tests.Support
         public Task<IReadOnlyList<StreamEntry>> ReadBlockingAsync(StreamPosition afterExclusive, int count, TimeSpan timeout, CancellationToken ct) => _inner.ReadBlockingAsync(afterExclusive, count, timeout, ct);
         public Task<StreamPosition> ReadTailAsync() => _inner.ReadTailAsync();
         public Task TrimAsync(StreamPosition minId) => _inner.TrimAsync(minId);
-        public Task HeartbeatAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl) => _inner.HeartbeatAsync(peerId, fields, ttl);
+        public Task WritePeerAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl) => _inner.WritePeerAsync(peerId, fields, ttl);
         public Task<IReadOnlyList<PeerInfo>> ListPeersAsync() => _inner.ListPeersAsync();
         public ValueTask DisposeAsync() => _inner.DisposeAsync();
     }

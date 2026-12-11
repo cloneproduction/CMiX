@@ -181,7 +181,7 @@ namespace CMiX.Core.Networking
             var timings = run.Timings;
             var ct = run.Cts.Token;
             Task outgoing = null;
-            Task presence = null;
+            Task storeCheck = null;
 
             try
             {
@@ -197,9 +197,9 @@ namespace CMiX.Core.Networking
 
                 outgoing = Task.Run(() => _outgoing.RunAsync(store, timings, id => OnSentAsync(run, id),
                     () => OnDrainedAsync(run), ct), ct);
-                var presenceLoop = new Presence(store, _peerId, HeartbeatFields, () => ListPeersEnabled,
-                    () => LastAppliedId, tick => OnPresenceTickAsync(run, tick), timings);
-                presence = Task.Run(() => presenceLoop.RunAsync(ct), ct);
+                var storeCheckLoop = new StoreCheck(store, _peerId, PeerFields, () => ListPeersEnabled,
+                    () => LastAppliedId, result => OnStoreCheckedAsync(run, result), timings);
+                storeCheck = Task.Run(() => storeCheckLoop.RunAsync(ct), ct);
 
                 await OnConnectedAsync(run).ConfigureAwait(false);
             }
@@ -213,7 +213,7 @@ namespace CMiX.Core.Networking
             }
             finally
             {
-                await WaitForAsync(outgoing, presence).ConfigureAwait(false);
+                await WaitForAsync(outgoing, storeCheck).ConfigureAwait(false);
             }
         }
 

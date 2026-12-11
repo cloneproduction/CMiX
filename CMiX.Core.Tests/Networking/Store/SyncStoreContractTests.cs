@@ -263,7 +263,7 @@ namespace CMiX.Core.Tests.Networking.Store
 
         [SkippableTheory]
         [MemberData(nameof(Stores))]
-        public async Task ListPeersAsync_AfterAHeartbeat_GivesThePeer(string kind)
+        public async Task ListPeersAsync_AfterAStoreCheck_GivesThePeer(string kind)
         {
             var store = await ConnectedStore(kind);
             var fields = new Dictionary<string, string>
@@ -274,7 +274,7 @@ namespace CMiX.Core.Tests.Networking.Store
                 ["lastAppliedId"] = "7-0"
             };
 
-            await store.HeartbeatAsync("peer-1", fields, TimeSpan.FromSeconds(30));
+            await store.WritePeerAsync("peer-1", fields, TimeSpan.FromSeconds(30));
             var peers = await store.ListPeersAsync();
 
             var peer = Assert.Single(peers);
@@ -288,12 +288,12 @@ namespace CMiX.Core.Tests.Networking.Store
 
         [SkippableTheory]
         [MemberData(nameof(Stores))]
-        public async Task ListPeersAsync_AfterAHeartbeatWithAProtocol_GivesTheProtocol(string kind)
+        public async Task ListPeersAsync_AfterAStoreCheckWithAProtocol_GivesTheProtocol(string kind)
         {
             var store = await ConnectedStore(kind);
             var fields = new Dictionary<string, string> { ["name"] = "Studio", ["protocol"] = "2" };
 
-            await store.HeartbeatAsync("peer-1", fields, TimeSpan.FromSeconds(30));
+            await store.WritePeerAsync("peer-1", fields, TimeSpan.FromSeconds(30));
             var peers = await store.ListPeersAsync();
 
             Assert.Equal(2, Assert.Single(peers).Protocol);

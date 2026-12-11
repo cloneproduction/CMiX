@@ -11,7 +11,7 @@ using static CMiX.Core.Tests.Support.SyncWaits;
 namespace CMiX.Core.Tests.Networking
 {
     // The order of the store calls, the target calls, the property changes and the events, as the peer guarantees it.
-    // The store is in memory, the dispatcher has its own thread, and the heartbeat is silent.
+    // The store is in memory, the dispatcher has its own thread, and the store check is silent.
     public sealed class SyncPeerTraceTests : IDisposable
     {
         private const string OlderStoreOfTheEngine = "The data in Redis comes from an older CMiX. The engine waits until the Studio pushes.";
@@ -358,7 +358,7 @@ namespace CMiX.Core.Tests.Networking
             var peer = new SyncPeer(_target, _messenger, _ => new TracingSyncStore(queue.Dequeue(), _trace))
             {
                 IsWriter = isWriter,
-                Timings = Fast with { HeartbeatInterval = TimeSpan.FromSeconds(30) }
+                Timings = Fast with { StoreCheckInterval = TimeSpan.FromSeconds(30) }
             };
             peer.SetDispatcher(_dispatcher.Post);
             _trace.Follow(peer, _messenger);

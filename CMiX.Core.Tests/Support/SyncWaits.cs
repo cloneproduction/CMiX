@@ -19,16 +19,16 @@ namespace CMiX.Core.Tests.Support
         public static readonly SyncTimings Fast = SyncTimings.Default with
         {
             ReadTimeout = TimeSpan.FromMilliseconds(50),
-            HeartbeatInterval = TimeSpan.FromMilliseconds(100),
-            HeartbeatTtl = TimeSpan.FromMilliseconds(300),
+            StoreCheckInterval = TimeSpan.FromMilliseconds(100),
+            PeerTimeToLive = TimeSpan.FromMilliseconds(300),
             RetryDelay = TimeSpan.FromMilliseconds(50),
             MinBackoff = TimeSpan.FromMilliseconds(50),
             MaxBackoff = TimeSpan.FromMilliseconds(200),
             StopTimeout = TimeSpan.FromMilliseconds(500)
         };
 
-        // One heartbeat and one blocking read of Fast. A peer that reacts to an earlier event has done it after this tick.
-        public static Task SettleAsync() => Task.Delay(Fast.HeartbeatInterval + Fast.ReadTimeout);
+        // One store check and one blocking read of Fast. A peer that reacts to an earlier event has done it after this store check.
+        public static Task SettleAsync() => Task.Delay(Fast.StoreCheckInterval + Fast.ReadTimeout);
 
         public static async Task WaitUntilAsync(Func<bool> condition, int timeoutMs = 5000, Func<string> detail = null)
         {

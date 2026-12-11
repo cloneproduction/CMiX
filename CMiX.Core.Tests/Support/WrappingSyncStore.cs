@@ -40,7 +40,7 @@ namespace CMiX.Core.Tests.Support
 
         public int WriteSnapshotCalls => Volatile.Read(ref _writeSnapshotCalls);
 
-        // The reads of the oldest entry, the call that a heartbeat tick makes only for a gap check.
+        // The reads of the oldest entry, the call that a store check makes only for a gap check.
         public int OldestReadCalls => Volatile.Read(ref _oldestReadCalls);
 
         public ConcurrentQueue<StreamPosition> TrimCalls { get; } = new();
@@ -54,7 +54,7 @@ namespace CMiX.Core.Tests.Support
         // Lets a test hold an append open, to check what happens while an own entry is pending.
         public Func<Task> BeforeAppend { get; set; }
 
-        // Lets a test hold a tail read open, to check what happens during a presence tick.
+        // Lets a test hold a tail read open, to check what happens during a store check.
         public Func<Task> BeforeReadTail { get; set; }
 
         // Lets a test hold a blocking read open, to check what happens after a long pause.
@@ -76,7 +76,7 @@ namespace CMiX.Core.Tests.Support
 
         private readonly ConcurrentDictionary<string, int> _failedByCall = new();
 
-        // Which calls failed, for example "ReadBlockingAsync=2,HeartbeatAsync=5". A test prints it when a wait times out.
+        // Which calls failed, for example "ReadBlockingAsync=2,WritePeerAsync=5". A test prints it when a wait times out.
         public string FailedSummary => string.Join(",", _failedByCall.OrderBy(pair => pair.Key).Select(pair => $"{pair.Key}={pair.Value}"));
 
         // The reads of the follower that failed. The follower is in its recovery after one of its own reads failed.
@@ -165,10 +165,10 @@ namespace CMiX.Core.Tests.Support
             return tail;
         }
 
-        // Lets a test hold a tail that was read, to check what happens when the tail is old at the tick.
+        // Lets a test hold a tail that was read, to check what happens when the tail is old at the store check.
         public Func<Task> AfterReadTail { get; set; }
         public Task TrimAsync(StreamPosition minId) { Enter(); TrimCalls.Enqueue(minId); return _inner.TrimAsync(minId); }
-        public Task HeartbeatAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl) { Enter(); return _inner.HeartbeatAsync(peerId, fields, ttl); }
+        public Task WritePeerAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl) { Enter(); return _inner.WritePeerAsync(peerId, fields, ttl); }
         public Task<IReadOnlyList<PeerInfo>> ListPeersAsync() { Enter(); return _inner.ListPeersAsync(); }
         public ValueTask DisposeAsync() => _inner.DisposeAsync();
     }

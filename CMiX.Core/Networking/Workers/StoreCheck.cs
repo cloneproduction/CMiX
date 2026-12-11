@@ -6,27 +6,27 @@ using CMiX.Core.Networking.Store;
 
 namespace CMiX.Core.Networking.Workers
 {
-    // Writes the own heartbeat and reads the stream tail, the snapshot position and, when asked,
+    // Writes the own store check and reads the stream tail, the snapshot position and, when asked,
     // the peer list, once per interval.
-    public sealed class Presence
+    public sealed class StoreCheck
     {
         private readonly ISyncStore _store;
         private readonly string _peerId;
         private readonly Func<IReadOnlyDictionary<string, string>> _fields;
         private readonly Func<bool> _listPeers;
         private readonly Func<StreamPosition> _position;
-        private readonly Func<PresenceTick, Task> _onTick;
+        private readonly Func<StoreCheckResult, Task> _onChecked;
         private readonly SyncTimings _timings;
 
-        public Presence(ISyncStore store, string peerId, Func<IReadOnlyDictionary<string, string>> fields, Func<bool> listPeers,
-            Func<StreamPosition> position, Func<PresenceTick, Task> onTick, SyncTimings timings)
+        public StoreCheck(ISyncStore store, string peerId, Func<IReadOnlyDictionary<string, string>> fields, Func<bool> listPeers,
+            Func<StreamPosition> position, Func<StoreCheckResult, Task> onChecked, SyncTimings timings)
         {
             _store = store;
             _peerId = peerId;
             _fields = fields;
             _listPeers = listPeers;
             _position = position;
-            _onTick = onTick;
+            _onChecked = onChecked;
             _timings = timings;
         }
 
@@ -36,7 +36,7 @@ namespace CMiX.Core.Networking.Workers
             {
                 try
                 {
-                    await _store.HeartbeatAsync(_peerId, _fields(), _timings.HeartbeatTtl).ConfigureAwait(false);
+                    await _store.WritePeerAsync(_peerId, _fields(), _timings.PeerTimeToLive).ConfigureAwait(false);
                     // The position is taken before the tail. Own appends after that can move the position past the tail.
                     var position = _position();
                     var tail = await _store.ReadTailAsync().ConfigureAwait(false);
@@ -52,7 +52,7 @@ namespace CMiX.Core.Networking.Workers
                     }
 
                     var peers = _listPeers() ? await _store.ListPeersAsync().ConfigureAwait(false) : null;
-                    await _onTick(new PresenceTick(tail, snapshotId, oldest, peers, position)).ConfigureAwait(false);
+                    await _onChecked(new StoreCheckResult(tail, snapshotId, oldest, peers, position)).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException)
                 {
@@ -65,7 +65,7 @@ namespace CMiX.Core.Networking.Workers
 
                 try
                 {
-                    await Task.Delay(_timings.HeartbeatInterval, ct).ConfigureAwait(false);
+                    await Task.Delay(_timings.StoreCheckInterval, ct).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException)
                 {

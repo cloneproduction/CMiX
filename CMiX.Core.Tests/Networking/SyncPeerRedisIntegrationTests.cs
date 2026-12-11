@@ -39,7 +39,7 @@ namespace CMiX.Core.Tests.Networking
 
         public Task InitializeAsync() => Task.CompletedTask;
 
-        // The keys go only after every peer has stopped. A last heartbeat or append of a running
+        // The keys go only after every peer has stopped. A last store check or append of a running
         // peer would write the prefix again after the delete.
         public async Task DisposeAsync()
         {

@@ -9,7 +9,7 @@ namespace CMiX.Core.Networking
 {
     public partial class SyncPeer
     {
-        private IReadOnlyDictionary<string, string> HeartbeatFields() => new Dictionary<string, string>
+        private IReadOnlyDictionary<string, string> PeerFields() => new Dictionary<string, string>
         {
             ["name"] = Name,
             ["role"] = Role,
@@ -18,25 +18,25 @@ namespace CMiX.Core.Networking
             [SyncProtocol.Field] = SyncProtocol.Version.ToString(CultureInfo.InvariantCulture)
         };
 
-        private async Task OnPresenceTickAsync(SyncRun run, PresenceTick tick)
+        private async Task OnStoreCheckedAsync(SyncRun run, StoreCheckResult result)
         {
             var gap = false;
             var behindTail = false;
             await DispatchCurrentAsync(run, () =>
             {
-                behindTail = IsJoined && IsBehindTail(tick.Tail, tick.Position);
-                // The tail of another store is the true one. Every other tick only moves it up.
-                if (tick.Tail > TailId || behindTail) TailId = tick.Tail;
-                if (tick.Peers != null) ReplacePeers(tick.Peers);
+                behindTail = IsJoined && IsBehindTail(result.Tail, result.Position);
+                // The tail of another store is the true one. Every other result only moves it up.
+                if (result.Tail > TailId || behindTail) TailId = result.Tail;
+                if (result.Peers != null) ReplacePeers(result.Peers);
                 // The recovery sees the same gap, so the check skips while it runs.
-                gap = IsJoined && !Volatile.Read(ref _recovering) && (behindTail || HasGap(tick.SnapshotID, tick.Oldest));
+                gap = IsJoined && !Volatile.Read(ref _recovering) && (behindTail || HasGap(result.SnapshotID, result.Oldest));
 
                 // The store lost the snapshot, for example after a restart. The writer makes a new one.
-                if (IsJoined && _compactor != null && tick.SnapshotID == StreamPosition.Zero)
+                if (IsJoined && _compactor != null && result.SnapshotID == StreamPosition.Zero)
                     _compactor.Request();
             }).ConfigureAwait(false);
 
-            // A writer can have pushed since the last tick.
+            // A writer can have pushed since the last store check.
             if (IsStoreOlder)
             {
                 var protocol = await run.Step(run.Store.ReadSnapshotProtocolAsync()).ConfigureAwait(false);
@@ -46,7 +46,7 @@ namespace CMiX.Core.Networking
                 return;
             }
 
-            // After the tick: a gap starts the re-join, the full join when the peer is behind the tail.
+            // After the store check: a gap starts the re-join, the full join when the peer is behind the tail.
             if (!gap) return;
 
             if (behindTail)

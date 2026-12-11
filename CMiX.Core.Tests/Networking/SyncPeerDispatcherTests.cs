@@ -286,8 +286,8 @@ namespace CMiX.Core.Tests.Networking
                 _dispatcher.Post(action);
                 Interlocked.Increment(ref posts);
             });
-            // Only one tick of the heartbeat runs, so every later post is of the follower or of the restart.
-            peer.Timings = Fast with { HeartbeatInterval = TimeSpan.FromSeconds(30) };
+            // Only one store check runs, so every later post is of the follower or of the restart.
+            peer.Timings = Fast with { StoreCheckInterval = TimeSpan.FromSeconds(30) };
             peer.ListPeersEnabled = true;
             var applied = 0;
             peer.MessageApplied += (_, _) => Interlocked.Increment(ref applied);

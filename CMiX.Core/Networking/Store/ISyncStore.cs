@@ -51,7 +51,7 @@ namespace CMiX.Core.Networking.Store
         Task TrimAsync(StreamPosition minId);
 
         // Writes the peer fields and sets the time to live on them.
-        Task HeartbeatAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl);
+        Task WritePeerAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl);
 
         Task<IReadOnlyList<PeerInfo>> ListPeersAsync();
     }

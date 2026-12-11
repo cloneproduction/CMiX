@@ -6,7 +6,7 @@ using CMiX.Core.Networking.Store;
 namespace CMiX.Core.Tests.Support
 {
     // Writes each call that succeeds into a SyncTrace. The blocking reads of the follower are not written: they come at any time.
-    // The heartbeat fails at its first call, so its tick makes no other call.
+    // The store check fails at its first call, so it makes no other call.
     public sealed class TracingSyncStore : ISyncStore
     {
         private readonly ISyncStore _inner;
@@ -89,8 +89,8 @@ namespace CMiX.Core.Tests.Support
             _trace.Add($"store Trim {minId}");
         }
 
-        public Task HeartbeatAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl)
-            => throw new InvalidOperationException("The heartbeat is silent.");
+        public Task WritePeerAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl)
+            => throw new InvalidOperationException("The store check is silent.");
 
         public Task<IReadOnlyList<PeerInfo>> ListPeersAsync() => _inner.ListPeersAsync();
         public ValueTask DisposeAsync() => _inner.DisposeAsync();

@@ -201,7 +201,7 @@ namespace CMiX.Core.Networking.Store
         public Task TrimAsync(StreamPosition minId)
             => Database().ExecuteAsync("XTRIM", _streamKey, "MINID", minId.ToString());
 
-        public async Task HeartbeatAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl)
+        public async Task WritePeerAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl)
         {
             var database = Database();
             var key = _peerKeyPrefix + peerId;

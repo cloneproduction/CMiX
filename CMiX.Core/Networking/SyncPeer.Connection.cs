@@ -17,7 +17,7 @@ namespace CMiX.Core.Networking
                 if (store.IsConnected) return;
 
                 // A store can miss the connect event, so the wait is a short poll.
-                await WaitForConnectionEventAsync(store, wake => wake.WaitAsync(timings.HeartbeatInterval, ct)).ConfigureAwait(false);
+                await WaitForConnectionEventAsync(store, wake => wake.WaitAsync(timings.StoreCheckInterval, ct)).ConfigureAwait(false);
                 if (store.IsConnected) return;
             }
         }

@@ -8,8 +8,8 @@ namespace CMiX.Core.Networking
     public sealed record SyncTimings(
         // How long a reader waits for new entries before it reads again.
         TimeSpan ReadTimeout,
-        TimeSpan HeartbeatInterval,
-        TimeSpan HeartbeatTtl,
+        TimeSpan StoreCheckInterval,
+        TimeSpan PeerTimeToLive,
         // Entries younger than this are never trimmed, so a peer that lags a little does not lose
         // them. A peer that lags more re-joins from the snapshot.
         TimeSpan Retention,
@@ -27,8 +27,8 @@ namespace CMiX.Core.Networking
     {
         public static readonly SyncTimings Default = new(
             ReadTimeout: TimeSpan.FromMilliseconds(250),
-            HeartbeatInterval: TimeSpan.FromSeconds(2),
-            HeartbeatTtl: TimeSpan.FromSeconds(6),
+            StoreCheckInterval: TimeSpan.FromSeconds(2),
+            PeerTimeToLive: TimeSpan.FromSeconds(6),
             Retention: TimeSpan.FromSeconds(60),
             StalePause: TimeSpan.FromSeconds(30),
             CompactionDelay: TimeSpan.FromSeconds(5),

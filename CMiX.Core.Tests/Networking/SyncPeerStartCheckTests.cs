@@ -189,9 +189,9 @@ namespace CMiX.Core.Tests.Networking
             Assert.Equal(ProjectStateHash.Compute(target.Model), ProjectStateHash.Compute(ModelOf(snapshot)));
         }
 
-        // Another Studio pushes. The start check of the next heartbeat makes a pull possible.
+        // Another Studio pushes. The start check of the next store check makes a pull possible.
         [Fact]
-        public async Task Heartbeat_AfterAPushOfAnotherPeer_AllowsAPull()
+        public async Task StoreCheck_AfterAPushOfAnotherPeer_AllowsAPull()
         {
             var store = new InMemorySyncStore();
             await WriteOlderSnapshotAsync(store, ModelWithOneComposition());

@@ -19,14 +19,14 @@ using static CMiX.Core.Tests.Support.SyncWaits;
 
 namespace CMiX.Core.Tests.Networking
 {
-    // A restart or a stop while a join, a push, an append, a recovery or a presence tick still runs. The store is in memory. Peers apply inline, because no dispatcher is set.
+    // A restart or a stop while a join, a push, an append, a recovery or a store check still runs. The store is in memory. Peers apply inline, because no dispatcher is set.
     public class SyncPeerRestartTests
     {
-        // A presence tick reads the tail, and the own appends of a drag move the position on before the tick is applied.
+        // A store check reads the tail, and the own appends of a drag move the position on before the store check is applied.
         // The old tail is then below the position, but the store is the same. The peer must not join again: a join
         // drops the own edits that wait to be sent and applies the snapshot, so the value goes back.
         [Fact]
-        public async Task PresenceTick_OwnAppendsPassTheReadTail_DoesNotJoinAgain()
+        public async Task StoreCheck_OwnAppendsPassTheReadTail_DoesNotJoinAgain()
         {
             var inner = new InMemorySyncStore(1000000);
             var store = new WrappingSyncStore(inner);
@@ -393,16 +393,16 @@ namespace CMiX.Core.Tests.Networking
             Assert.Equal(ProjectStateHash.Compute(modelB), ProjectStateHash.Compute(target.Model));
         }
 
-        // A presence tick of the store that the restart left behind must not move the tail or the
+        // A store check of the store that the restart left behind must not move the tail or the
         // peer list.
         [Fact]
-        public async Task Restart_DuringAPresenceTick_KeepsTheTailAndThePeersOfTheNewStore()
+        public async Task Restart_DuringAStoreCheck_KeepsTheTailAndThePeersOfTheNewStore()
         {
             var innerA = new InMemorySyncStore(1000000);
             var storeA = new WrappingSyncStore(innerA);
             var storeB = new InMemorySyncStore();
             await storeB.ConnectAsync(default);
-            await storeB.HeartbeatAsync("fresh", new Dictionary<string, string> { ["name"] = "New" }, TimeSpan.FromMinutes(1));
+            await storeB.WritePeerAsync("fresh", new Dictionary<string, string> { ["name"] = "New" }, TimeSpan.FromMinutes(1));
 
             var stores = new Queue<ISyncStore>(new ISyncStore[] { storeA, storeB });
             var target = new RecordingSyncTarget();
@@ -411,7 +411,7 @@ namespace CMiX.Core.Tests.Networking
             peer.StartAndJoin(Options("Engine"));
             await WaitUntilAsync(() => peer.IsJoined, detail: () => $"status={peer.Status}");
 
-            // The join read the tail already. From here only a presence tick reads it.
+            // The join read the tail already. From here only a store check reads it.
             var gate = new StoreGate();
             storeA.BeforeReadTail = gate.Hold;
             await WaitUntilAsync(() => gate.IsReached, 15000, () => $"status={peer.Status}");
@@ -425,7 +425,7 @@ namespace CMiX.Core.Tests.Networking
             await WaitUntilAsync(() => !innerA.IsConnected, 3000);
             await innerA.ConnectAsync(default);
             await innerA.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
-            await innerA.HeartbeatAsync("ghost", new Dictionary<string, string> { ["name"] = "Old" }, TimeSpan.FromMinutes(1));
+            await innerA.WritePeerAsync("ghost", new Dictionary<string, string> { ["name"] = "Old" }, TimeSpan.FromMinutes(1));
             await gate.ReleaseAndSettleAsync();
 
             Assert.Equal(StreamPosition.Zero, peer.TailId);
@@ -434,7 +434,7 @@ namespace CMiX.Core.Tests.Networking
         }
 
         [Fact]
-        public async Task PresenceTick_OfAStoppedRun_StartsNoJoinOnTheNewRun()
+        public async Task StoreCheck_OfAStoppedRun_StartsNoJoinOnTheNewRun()
         {
             using var dispatcher = new SingleThreadDispatcher();
             var innerA = new InMemorySyncStore();
@@ -458,9 +458,9 @@ namespace CMiX.Core.Tests.Networking
             storeA.BeforeReadBlocking = followerGate.Hold;
             await WaitUntilAsync(() => followerGate.IsReached, 15000, () => $"status={peer.Status}");
 
-            var tickGate = new StoreGate();
-            storeA.BeforeReadTail = tickGate.Hold;
-            await WaitUntilAsync(() => tickGate.IsReached, 15000, () => $"status={peer.Status}");
+            var storeCheckGate = new StoreGate();
+            storeA.BeforeReadTail = storeCheckGate.Hold;
+            await WaitUntilAsync(() => storeCheckGate.IsReached, 15000, () => $"status={peer.Status}");
             storeA.BeforeReadTail = null;
 
             var tailA = await innerA.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
@@ -476,7 +476,7 @@ namespace CMiX.Core.Tests.Networking
                 peer.Stop();
                 peer.Start(Options("Studio"));
             };
-            tickGate.Release();
+            storeCheckGate.Release();
 
             await WaitUntilAsync(() => Volatile.Read(ref restarted) == 1, 15000, () => $"status={peer.Status} tail={peer.TailId}");
             await WaitUntilAsync(() => peer.Status == "Not in sync" || peer.IsJoined, 15000,
@@ -489,7 +489,7 @@ namespace CMiX.Core.Tests.Networking
             Assert.Equal("Not in sync", peer.Status);
         }
 
-        // The presence tick replaces Peers on its own thread. Copy it again when the copy fails.
+        // The store check replaces Peers on its own thread. Copy it again when the copy fails.
         private static string[] PeerIds(SyncPeer peer) => PeersOf(peer).Select(info => info.PeerID).ToArray();
 
         // Stop cancels the follower source that a join can stop at the same time. A disposed source

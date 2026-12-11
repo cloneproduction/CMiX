@@ -23,7 +23,7 @@ namespace CMiX.Core.Tests.Support
         public Task<IReadOnlyList<StreamEntry>> ReadBlockingAsync(StreamPosition afterExclusive, int count, TimeSpan timeout, CancellationToken ct) => throw new InvalidOperationException();
         public Task<StreamPosition> ReadTailAsync() => throw new InvalidOperationException();
         public Task TrimAsync(StreamPosition minId) => throw new InvalidOperationException();
-        public Task HeartbeatAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl) => throw new InvalidOperationException();
+        public Task WritePeerAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl) => throw new InvalidOperationException();
         public Task<IReadOnlyList<PeerInfo>> ListPeersAsync() => throw new InvalidOperationException();
         public ValueTask DisposeAsync() => default;
     }
