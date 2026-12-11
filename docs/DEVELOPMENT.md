@@ -1366,7 +1366,7 @@ shows "Not in sync". A push that fails in an outage is sent again at the reconne
 A project that the user opens during a push is pushed after it.
 
 **Pull.** Only the Studio pulls, and only while it is not joined. A pull is a
-join: the Redis state replaces the loaded project.
+join: the Redis state replaces the loaded project. A pull of older data also pushes (see Gap).
 
 **Compaction.** Only the Studio compacts. After a structural edit it writes a
 new snapshot at once. A `MessageTransaction` is structural when one of its parts is. After a value change or a selection it writes a new snapshot 5 s later.
@@ -1383,8 +1383,10 @@ empty stream has no gap. A tail below the own position is older data, for exampl
 after Redis restarts on an old file. Every peer checks both on each store check.
 On older data the Studio and the engines keep their project and leave the joined state.
 An engine joins again when the tail is above its position again, after a push.
-After a pull, the joined Studio sees that an engine is ahead of the tail and pushes the
-project once. After a gap an engine joins again by itself from the store. The Studio keeps
+A pull of older data pushes the project at once, before any edit, so it reaches every engine. When that push
+fails, the Studio shows "Not in sync" and the next pull pushes again. A start check that finds the same project in
+older data pushes it too. A joined Studio that sees an engine ahead of the tail, for example after a restart of the
+Studio or a clock that went back, pushes the project one time more. After a gap an engine joins again by itself from the store. The Studio keeps
 its project, leaves the joined state and shows "Not in sync", until the user pushes or pulls. A push that waits
 for its retry goes first. Data of another version shows "Update needed" or "Older data in Redis".
 

@@ -20,7 +20,7 @@ namespace CMiX.Core.Networking.Workers
         // The reaction to the last check. A re-join can take longer than the peer key lives.
         private Task _reaction = Task.CompletedTask;
 
-        // The highest position of an engine that the Studio pushed for. A clock that went back gives no higher tail.
+        // The highest position of an engine that the Studio pushed for while joined. A clock that went back gives no higher tail.
         private StreamPosition _pushedFor;
 
         public StoreCheck(SyncRun run, SyncState state, PushPull pushPull, string peerId, Func<IReadOnlyDictionary<string, string>> fields)
@@ -84,6 +84,8 @@ namespace CMiX.Core.Networking.Workers
             var isPeerAhead = false;
             await _run.DispatchAsync(() =>
             {
+                if (!_state.IsJoined) _pushedFor = StreamPosition.Zero;
+
                 behindTail = _state.IsJoined && positions.IsBehindTail(_state.LastAppliedId);
                 // The tail of another store is the true one. Every other result only moves it up.
                 if (positions.Tail > _state.TailId || behindTail) _state.TailId = positions.Tail;
@@ -116,8 +118,9 @@ namespace CMiX.Core.Networking.Workers
 
             if (isPeerAhead)
             {
-                _pushedFor = HighestPositionOf(peers);
                 await _pushPull.PushWhenJoinedAsync(_run).ConfigureAwait(false);
+                // A push that failed left the joined state.
+                if (_state.IsJoined) _pushedFor = HighestPositionOf(peers);
                 return;
             }
 
@@ -147,7 +150,8 @@ namespace CMiX.Core.Networking.Workers
             if (peers == null || tail == StreamPosition.Zero) return false;
 
             var highest = HighestPositionOf(peers);
-            return highest > tail && highest > _pushedFor;
+            // A push since the read can have given a position above the engine.
+            return highest > tail && highest > _state.LastAppliedId && highest > _pushedFor;
         }
 
         // The entry of this peer can hold the position before a pull.

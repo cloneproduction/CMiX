@@ -230,11 +230,15 @@ namespace CMiX.Core.Networking
 
             var tail = await run.Step(store.ReadTailAsync()).ConfigureAwait(false);
 
-            if (snapshot != null)
+            var isOlderData = IsOlderData(tail);
+
+            if (snapshot != null && isOlderData)
             {
-                var model = MessageApplier.DecodeModel(snapshot);
-                await run.Step(run.DispatchAsync(() => _applier.ApplySnapshot(model, snapshot.StreamId))).ConfigureAwait(false);
-                await run.Step(_applier.ReplayAfterSnapshotAsync(run, snapshot.StreamId)).ConfigureAwait(false);
+                await LoadAndPushAsync(run, snapshot).ConfigureAwait(false);
+            }
+            else if (snapshot != null)
+            {
+                await LoadAsync(run, snapshot).ConfigureAwait(false);
             }
             else if (tail != StreamPosition.Zero)
             {
@@ -260,6 +264,39 @@ namespace CMiX.Core.Networking
             }
 
             await FinishJoinAsync(run).ConfigureAwait(false);
+        }
+
+        // The store went back below the position of a writer, so an engine can hold a newer project.
+        private bool IsOlderData(StreamPosition tail)
+            => _state.IsWriter && SyncRules.IsBehindTail(tail, _state.LastAppliedId, _state.LastAppliedId);
+
+        private async Task LoadAsync(SyncRun run, Snapshot snapshot)
+        {
+            var model = MessageApplier.DecodeModel(snapshot);
+            await run.Step(run.DispatchAsync(() => _applier.ApplySnapshot(model, snapshot.StreamId))).ConfigureAwait(false);
+            await run.Step(_applier.ReplayAfterSnapshotAsync(run, snapshot.StreamId)).ConfigureAwait(false);
+        }
+
+        // The push comes before any edit, so it reaches an engine that holds a newer project.
+        private async Task LoadAndPushAsync(SyncRun run, Snapshot snapshot)
+        {
+            var position = _state.LastAppliedId;
+            try
+            {
+                await LoadAsync(run, snapshot).ConfigureAwait(false);
+                await SetActivityAsync(SyncPhase.Pushing).ConfigureAwait(false);
+                await run.Step(PushCoreAsync(run)).ConfigureAwait(false);
+            }
+            // The position goes back, so the next pull or start check pushes again.
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                await run.DispatchAsync(() =>
+                {
+                    _state.LastAppliedId = position;
+                    _state.MarkNotInSync();
+                }).ConfigureAwait(false);
+                throw;
+            }
         }
 
         // The caller holds the join lock.
@@ -346,6 +383,10 @@ namespace CMiX.Core.Networking
                     break;
                 case StartCheck.OlderStore:
                     await run.DispatchAsync(_state.MarkStoreOlder).ConfigureAwait(false);
+                    break;
+                // The projects are equal, but an engine can hold a newer one.
+                case StartCheck.AlreadyInSync when IsOlderData(result.Position):
+                    await PushLockedAsync(run).ConfigureAwait(false);
                     break;
                 default:
                     await run.Follower.StopAsync().ConfigureAwait(false);

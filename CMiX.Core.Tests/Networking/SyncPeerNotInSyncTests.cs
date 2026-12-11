@@ -188,7 +188,7 @@ namespace CMiX.Core.Tests.Networking
             await _older.ConnectAsync(default);
             var pushed = await _older.AppendAsync(_inner.Entries[0].Envelope);
             await _older.WriteSnapshotAsync((await _inner.ReadSnapshotAsync()) with { StreamId = pushed });
-            var edit = await _older.AppendAsync(_inner.Entries[1].Envelope);
+            await _older.AppendAsync(_inner.Entries[1].Envelope);
             _store.Replace(_older);
             await WaitForNotInSyncAsync();
 
@@ -197,8 +197,7 @@ namespace CMiX.Core.Tests.Networking
 
             Assert.True(_studio.IsJoined);
             Assert.Equal(first, Assert.Single(_project.CompositionManager.ManagerData.Items).ID);
-            Assert.Equal(edit, _studio.LastAppliedId);
-            Assert.Equal(2, _older.Entries.Count);
+            Assert.Equal(_studio.LastSentId, Assert.Single(_older.Entries).Id);
         }
 
         [Fact]
@@ -211,10 +210,7 @@ namespace CMiX.Core.Tests.Networking
             var hash = ProjectStateHash.Compute(_project);
             var move = _studio.LastSentId;
             await _inner.TrimAsync(move, move);
-            _store.BeforeAppend = () => throw new TimeoutException("The append failed.");
-            await _studio.PushAsync();
-            _store.BeforeAppend = null;
-            Assert.Equal(SyncPhase.NotInSync, _studio.Phase);
+            await FailAPushAsync();
             _inner.ClearSnapshot();
 
             await _studio.JoinAsync();
@@ -412,18 +408,110 @@ namespace CMiX.Core.Tests.Networking
             await AssertOnePushAndNoMoreAsync();
         }
 
-        // The push of the Studio gives no tail above the position of the engine.
+        // The push of the pull gives no tail above the position of the engine, so the store check pushes one time more.
         [Fact]
-        public async Task Pull_OfOlderDataWithAClockThatWentBack_PushesOnce()
+        public async Task Pull_OfOlderDataWithAClockThatWentBack_PushesOnceMore()
         {
             await StartWithAnEngineAsync();
             await RestartBothOnOlderDataAsync();
-            var pulled = await _older.ReadTailAsync();
+            var sent = _studio.SentMessages;
 
             await _studio.JoinAsync();
 
-            await WaitUntilAsync(() => _older.Entries[^1].Id > pulled, detail: () => $"status={_studio.Status}");
+            await WaitUntilAsync(() => _studio.SentMessages == sent + 2, detail: () => $"status={_studio.Status}");
             await AssertOnePushAndNoMoreAsync();
+        }
+
+        [Fact]
+        public async Task Pull_OfOlderData_PushesOnce()
+        {
+            await StartWithAnEngineAsync();
+            await RestartBothOnOlderDataAsync();
+            _older.SetClock(LaterClock);
+            var sent = _studio.SentMessages;
+
+            await _studio.JoinAsync();
+
+            Assert.Equal(sent + 1, _studio.SentMessages);
+            await WaitForTheWallAsync();
+            await AssertOnePushAndNoMoreAsync();
+            Assert.Equal(sent + 1, _studio.SentMessages);
+        }
+
+        [Fact]
+        public async Task Pull_OfNewerData_PushesNothing()
+        {
+            await StartWithCompositionsAsync();
+            await FailAPushAsync();
+            await _inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+            var sent = _studio.SentMessages;
+            var entries = _inner.Entries.Count;
+
+            await _studio.JoinAsync();
+            await SettleAsync();
+
+            Assert.True(_studio.IsJoined);
+            Assert.Equal(sent, _studio.SentMessages);
+            Assert.Equal(entries, _inner.Entries.Count);
+        }
+
+        [Fact]
+        public async Task Pull_AfterAnAutomaticPushThatFailed_ReachesTheEngine()
+        {
+            await StartWithAnEngineAsync();
+            await RestartBothOnOlderDataAsync();
+            _older.SetClock(LaterClock);
+            await FailThePushOfAPullAsync();
+
+            await _studio.JoinAsync();
+
+            Assert.True(_studio.IsJoined);
+            Assert.Empty(_studio.ErrorMessage);
+            await WaitForTheWallAsync();
+            Assert.Equal(ProjectStateHash.Compute(_olderModel), ProjectStateHash.Compute(_wall));
+        }
+
+        [Fact]
+        public async Task Reconnect_AfterAnAutomaticPushThatFailed_ReachesTheEngine()
+        {
+            await StartWithAnEngineAsync();
+            await RestartBothOnOlderDataAsync();
+            _older.SetClock(LaterClock);
+            await FailThePushOfAPullAsync();
+            var sent = _studio.SentMessages;
+
+            _store.SetFail(true);
+            await WaitUntilAsync(() => !_studio.IsConnected);
+            _store.SetFail(false);
+            await WaitUntilAsync(() => _studio.IsJoined, detail: () => $"status={_studio.Status}");
+
+            Assert.Equal(sent + 1, _studio.SentMessages);
+            await WaitForTheWallAsync();
+            Assert.Equal(ProjectStateHash.Compute(_olderModel), ProjectStateHash.Compute(_wall));
+        }
+
+        // The engine is away from before the restart until after the edit.
+        [Fact]
+        public async Task Edit_RightAfterAPullOfOlderData_ReachesAnEngineThatWasAway()
+        {
+            var engineStore = new WrappingSyncStore(_inner);
+            await StartWithAnEngineAsync(engineStore);
+            engineStore.SetFail(true);
+            _store.SetFail(true);
+            await WaitUntilAsync(() => !_studio.IsConnected && !_engine.IsConnected);
+            await ReplaceWithOlderDataAsync();
+            engineStore.Replace(_older);
+            _store.SetFail(false);
+            await WaitForNotInSyncAsync();
+            _older.SetClock(LaterClock);
+
+            await _studio.JoinAsync();
+            _project.CompositionManager.AddItem(typeof(Composition));
+            await WaitUntilAsync(() => _studio.PendingMessages == 0, detail: () => $"status={_studio.Status}");
+            engineStore.SetFail(false);
+
+            await WaitForTheWallAsync();
+            Assert.Equal(2, _wall.CompositionManager.ManagerData.Items.Count);
         }
 
         [Fact]
@@ -489,14 +577,16 @@ namespace CMiX.Core.Tests.Networking
         }
 
         // The engine and the Studio use the same store, so both see the same restart.
-        private async Task StartWithAnEngineAsync()
+        private Task StartWithAnEngineAsync() => StartWithAnEngineAsync(_store);
+
+        private async Task StartWithAnEngineAsync(ISyncStore engineStore)
         {
             _studio.ListPeersEnabled = true;
             await StartWithCompositionsAsync();
 
             var provider = TestServiceProviderFactory.Create();
             _wall = provider.GetRequiredService<Project>();
-            _engine = CreatePeer(provider.GetRequiredService<ISyncTarget>(), _store, isWriter: false);
+            _engine = CreatePeer(provider.GetRequiredService<ISyncTarget>(), engineStore, isWriter: false);
             _engine.StartAndJoin(Options("Engine"));
             await WaitForTheWallAsync();
         }
@@ -521,6 +611,27 @@ namespace CMiX.Core.Tests.Networking
             var pushed = Assert.Single(_older.Entries);
             await WaitForStoreChecksAsync(10);
             Assert.Equal(pushed.Id, Assert.Single(_older.Entries).Id);
+        }
+
+        private async Task FailAPushAsync()
+        {
+            _store.BeforeAppend = () => throw new TimeoutException("The append failed.");
+            await _studio.PushAsync();
+            _store.BeforeAppend = null;
+            Assert.Equal(SyncPhase.NotInSync, _studio.Phase);
+        }
+
+        private async Task FailThePushOfAPullAsync()
+        {
+            _store.BeforeAppend = () => throw new TimeoutException("The append failed.");
+            await _studio.JoinAsync();
+            _store.BeforeAppend = null;
+            await SettleAsync();
+
+            Assert.False(_studio.IsJoined);
+            Assert.Equal(SyncPhase.NotInSync, _studio.Phase);
+            Assert.Equal("The append failed.", _studio.ErrorMessage);
+            Assert.Equal(0, _studio.PendingMessages);
         }
 
         // The held write goes to the store with the older data.
