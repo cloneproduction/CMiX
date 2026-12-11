@@ -19973,9 +19973,9 @@
             <Link Id="JWv0ogcS66rQLh2rAOn5SA" Ids="Qb6Xe55CxRCNWvX3FwX3LL,AeMFU5ZDVt8L44mQF27DIv" IsHidden="true" />
             <Link Id="P2fWEJQjRduNe9Eih6sQEu" Ids="AeMFU5ZDVt8L44mQF27DIv,Lp50PQP3lkELUzZCB49hHK" />
             <Slot Id="HD6WQ99AfOzN2z6gbM8ZYj" Name="ViewModel">
-              <p:TypeAnnotation p:Type="TypeReference" LastCategoryFullName="CMiX.Core.Compositing" LastDependency="CMiX.Core.dll">
+              <p:TypeAnnotation p:Type="TypeReference">
                 <Choice Kind="TypeFlag" Name="Entity" />
-                <FullNameCategoryReference ID="CMiX.Core.Compositing" />
+                <FullNameCategoryReference ID="CMiX.Core.Entities" />
               </p:TypeAnnotation>
             </Slot>
             <Link Id="Pprgdjw927rPjxrWNDYez2" Ids="UmwO4lOeIPxOVtUYzk6u3V,UvF6dHQbid0LwkAfEiUtVt" IsHidden="true" />
@@ -20069,7 +20069,7 @@
             <Slot Id="HBVhxZIyhVlP92pUQxHTEe" Name="ViewModel">
               <p:TypeAnnotation p:Type="TypeReference">
                 <Choice Kind="TypeFlag" Name="TextEntity" />
-                <FullNameCategoryReference ID="CMiX.Core.Compositing" />
+                <FullNameCategoryReference ID="CMiX.Core.Entities" />
               </p:TypeAnnotation>
             </Slot>
             <Slot Id="Sy3wcANopZMLfx3jaMhRNz" Name="CompositionService">
@@ -23007,7 +23007,7 @@
             <Slot Id="UGuwWhGij6ENhQU8ZUwZdo" Name="ViewModel">
               <p:TypeAnnotation p:Type="TypeReference">
                 <Choice Kind="TypeFlag" Name="Color" />
-                <FullNameCategoryReference ID="CMiX.Core.Compositing" />
+                <FullNameCategoryReference ID="CMiX.Core.Colors" />
               </p:TypeAnnotation>
             </Slot>
             <Link Id="F0mwnvZM5mjNkoDbfJbPHi" Ids="C30i1eDSGx2P9SxYAfEla6,RBE7pgILNhxLBtQCcoHBOI" />
@@ -23841,7 +23841,7 @@
             <Slot Id="P0blBS94shNOpztOeFnVZb" Name="ViewModel">
               <p:TypeAnnotation p:Type="TypeReference">
                 <Choice Kind="TypeFlag" Name="FullscreenQuad" />
-                <FullNameCategoryReference ID="CMiX.Core.Compositing" />
+                <FullNameCategoryReference ID="CMiX.Core.Entities" />
               </p:TypeAnnotation>
             </Slot>
             <Patch Id="Dy4f6kh2vK6OEk6XO5l8Jl" Name="Update" ManuallySortedPins="true" />
