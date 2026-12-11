@@ -1,13 +1,14 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.Networking;
 using CMiX.Core.Tests.Support;
 using Xunit;
 using static CMiX.Core.Tests.Support.SyncWaits;
 
 namespace CMiX.Core.Tests.Networking
 {
-    // The first connect of a run. The store is in memory.
+    // The first connect of a run, and a connection event at its end. The store is in memory.
     public class SyncPeerConnectionTests
     {
         [Fact]
@@ -47,6 +48,32 @@ namespace CMiX.Core.Tests.Networking
 
             peer.Stop();
             await peer.Stopped.WaitAsync(TimeSpan.FromSeconds(5));
+        }
+
+        // The test runs the posted actions, so the stop comes before the action of the event.
+        [Fact]
+        public async Task Stop_BeforeTheActionOfADisconnect_ShowsNoReason()
+        {
+            var store = new InMemorySyncStore();
+            await WriteProjectSnapshotAsync(store);
+            var queue = new MainloopQueue();
+            using var peer = CreatePeer(new RecordingSyncTarget(), store, isWriter: false);
+            peer.SetDispatcher(queue.Post);
+            peer.StartAndJoin(Options("Engine"));
+            await JoinAsync(peer, queue);
+
+            store.SimulateDisconnect("The server is gone.");
+            peer.Stop();
+            Assert.True(peer.IsConnected);
+            queue.Drain();
+
+            Assert.Equal(string.Empty, peer.ErrorMessage);
+            Assert.False(peer.IsConnected);
+
+            await peer.Stopped.WaitAsync(TimeSpan.FromSeconds(5));
+            queue.Drain();
+            Assert.Equal(string.Empty, peer.ErrorMessage);
+            Assert.False(peer.IsConnected);
         }
     }
 }
