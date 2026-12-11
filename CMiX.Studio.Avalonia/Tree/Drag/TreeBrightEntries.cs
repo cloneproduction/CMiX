@@ -3,10 +3,10 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using CMiX.Studio.Avalonia.Tree.Drag;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Move;
 
-namespace CMiX.Studio.Avalonia.Tree.Entries
+namespace CMiX.Studio.Avalonia.Tree.Drag
 {
     // During a drag, the entries where the source can land and the entries next to it stay bright.
     public static class TreeBrightEntries

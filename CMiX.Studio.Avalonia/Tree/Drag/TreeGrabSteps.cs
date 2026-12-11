@@ -3,9 +3,9 @@
 
 using System;
 using System.Collections.Generic;
-using CMiX.Studio.Avalonia.Tree.Drag;
+using CMiX.Studio.Avalonia.Tree.Move;
 
-namespace CMiX.Studio.Avalonia.Tree.Move
+namespace CMiX.Studio.Avalonia.Tree.Drag
 {
     // The keys of a grab step through the candidates of its drag, in tree order. A step stops at the first and at the last.
     public static class TreeGrabSteps

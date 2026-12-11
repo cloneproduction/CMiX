@@ -3,12 +3,12 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Layout;
+using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Tree.Move
+namespace CMiX.Studio.Avalonia.Tree.Drag
 {
     // The nodes that one drag moves, in tree order, with the pressed node among them.
     public sealed record TreeDragNodes(IReadOnlyList<TreeNode> Nodes, TreeNode Pressed)

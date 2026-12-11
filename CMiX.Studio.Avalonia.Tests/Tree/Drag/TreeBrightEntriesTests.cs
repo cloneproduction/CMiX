@@ -17,7 +17,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeScenes;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Layer = CMiX.Core.Compositing.Layer;
 
-namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
+namespace CMiX.Studio.Avalonia.Tests.Tree.Drag
 {
     public class TreeBrightEntriesTests
     {
