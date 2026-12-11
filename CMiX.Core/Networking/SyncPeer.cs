@@ -175,7 +175,7 @@ namespace CMiX.Core.Networking
         private void StartWith(SyncRun run)
         {
             run.Follower = new StreamFollower(run, _applier, _state);
-            run.Watcher = new ConnectionWatcher(run, _state, _dispatcher, _pushPull);
+            run.Watcher = new ConnectionWatcher(run, _state, _pushPull);
             // The run is set before the compactor. The run task starts with the run.
             Volatile.Write(ref _run, run);
             _state.IsStarted = true;

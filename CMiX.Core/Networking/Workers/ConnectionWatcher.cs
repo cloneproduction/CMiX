@@ -11,14 +11,12 @@ namespace CMiX.Core.Networking.Workers
     {
         private readonly SyncRun _run;
         private readonly SyncState _state;
-        private readonly SyncDispatcher _dispatcher;
         private readonly PushPull _pushPull;
 
-        public ConnectionWatcher(SyncRun run, SyncState state, SyncDispatcher dispatcher, PushPull pushPull)
+        public ConnectionWatcher(SyncRun run, SyncState state, PushPull pushPull)
         {
             _run = run;
             _state = state;
-            _dispatcher = dispatcher;
             _pushPull = pushPull;
         }
 
@@ -50,7 +48,7 @@ namespace CMiX.Core.Networking.Workers
 
             var reason = sender.LastError ?? string.Empty;
 
-            _dispatcher.Dispatch(() =>
+            _ = _run.DispatchAsync(() =>
             {
                 if (connected) _state.WasConnected = true;
                 _state.IsConnected = connected;
