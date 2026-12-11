@@ -602,7 +602,8 @@ namespace CMiX.Core.Tests.Networking
         }
 
         private Task WaitForTheWallAsync()
-            => WaitUntilAsync(() => _engine.IsInSync && ProjectStateHash.Compute(_wall) == ProjectStateHash.Compute(_project),
+            => WaitUntilAsync(() => _engine.IsInSync && _studio.PendingMessages == 0 && _engine.LastAppliedId == _studio.LastAppliedId
+                    && ProjectStateHash.Compute(_wall) == ProjectStateHash.Compute(_project),
                 detail: () => $"studio={_studio.Status} engine={_engine.Status}");
 
         // A push trims the stream to its own entry.

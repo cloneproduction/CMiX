@@ -472,6 +472,8 @@ namespace CMiX.Core.Tests.Networking
             await inner.TrimAsync(tail, tail);
 
             await WaitUntilAsync(() => store.OldestReadCalls > 0, 15000, () => $"status={peer.Status}");
+            // The join after the gap stops the follower first.
+            await Task.Delay(300);
             gate.Release();
 
             await WaitUntilAsync(() => target.SnapshotsApplied == 1, 15000, () => $"status={peer.Status} last={peer.LastAppliedId}");
