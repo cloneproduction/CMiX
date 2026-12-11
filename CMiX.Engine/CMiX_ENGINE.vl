@@ -153,7 +153,7 @@
                 <Pin Id="O5YB8NNA3XnMYPX14jfpGd" Name="Output" Kind="StateOutputPin" />
               </Node>
               <Node Bounds="531,1830,91,26" Id="BgzGmYwORUdOyCooYvvkg4">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.IO.ICMiXServiceNetwork" LastDependency="CMiX.Extensions.vl">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Networking.ICMiXServiceNetwork" LastDependency="CMiX.Extensions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <CategoryReference Kind="InterfaceTypeFlag" Name="ICMiXServiceNetwork" />
                   <Choice Kind="OperationCallFlag" Name="RedisClient" />
@@ -174,7 +174,7 @@
                 <Pin Id="GZVRlVn5H3WLWvPp4WVzyr" Name="Output" Kind="StateOutputPin" />
               </Node>
               <Node Bounds="531,1860,104,26" Id="KEtN90AdyIxPYSFqdiz6bH">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.IO.ICMiXServiceNetwork" LastDependency="CMiX.Extensions.vl">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Networking.ICMiXServiceNetwork" LastDependency="CMiX.Extensions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <CategoryReference Kind="InterfaceTypeFlag" Name="ICMiXServiceNetwork" />
                   <Choice Kind="OperationCallFlag" Name="ActivationKeyspace" />
@@ -194,7 +194,7 @@
                 <Pin Id="E9GvdZJ3uEhMTeyqDBVo2U" Name="Signals" Kind="InputPin" />
               </Node>
               <Node Bounds="531,2010,67,26" Id="BpUgCvQD849QEP7IKfmjhW">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.IO.Network" LastDependency="CMiX.Extensions.vl">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Networking.Network" LastDependency="CMiX.Extensions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <CategoryReference Kind="Category" Name="CMiX" />
                   <CategoryReference Kind="ClassType" Name="Network" />
@@ -205,7 +205,7 @@
                 <Pin Id="POc7DTt0F2RNd43KOHkEQN" Name="RedisClient" Kind="OutputPin" />
               </Node>
               <Node Bounds="656,1768,54,19" Id="Q78tLDE3mufMz7Q9IeZ7Nt">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.IO" LastDependency="CMiX.Extensions.vl">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Networking" LastDependency="CMiX.Extensions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <CategoryReference Kind="Category" Name="CMiX" />
                   <Choice Kind="ProcessAppFlag" Name="Network" />
@@ -429,7 +429,7 @@
                 <Pin Id="JBmfiJAnQmrOlHtl3kYaJL" Name="Texture Filter Manager" Kind="OutputPin" />
               </Node>
               <Node Bounds="784,1931,116,19" Id="EotRn0Xg0NhQYlSAWkbIzJ">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.Definitions.vl">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Processors" LastDependency="CMiX_ENGINE.Definitions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <Choice Kind="ProcessAppFlag" Name="ComposableProcessor" />
                 </p:NodeReference>
@@ -593,7 +593,7 @@
             <Pin Id="CQCmXrtaTS5Oakz07G9kWV" Name="Output" Kind="OutputPin" />
           </Node>
           <Node Bounds="782,498,54,19" Id="MKKBMP67EkeNUD0dwVHfxB">
-            <p:NodeReference LastCategoryFullName="CMiX.Engine.IO" LastDependency="CMiX.Extensions.vl">
+            <p:NodeReference LastCategoryFullName="CMiX.Engine.Networking" LastDependency="CMiX.Extensions.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="CMiX" />
               <Choice Kind="ProcessAppFlag" Name="Network" />
@@ -713,7 +713,7 @@
               <Patch Id="LjHPIAqFrTOPlbOeqmf1Jy" Name="Update" ManuallySortedPins="true" />
               <Patch Id="Q6zselqGTbhM7AdVoAt9Cu" Name="Dispose" ManuallySortedPins="true" />
               <Node Bounds="539,1195,37,19" Id="VzDKY6fCppcOHB6jlCfnvk">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.Definitions.vl">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Networking" LastDependency="CMiX_ENGINE.Definitions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <Choice Kind="ProcessAppFlag" Name="Sync" />
                 </p:NodeReference>
@@ -738,11 +738,8 @@
               <Patch Id="OKhcMDxfMeaOUPHSnpAB4R" Name="Update" ParticipatingElements="TlaEWL44nPpMIyK39CU7ar" ManuallySortedPins="true" />
               <Patch Id="Ej6bXCpipM6LlD5ZEZaRLe" Name="Dispose" ManuallySortedPins="true" />
               <Node Bounds="589,939,49,19" Id="TlaEWL44nPpMIyK39CU7ar">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.Definitions.vl">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Factories" LastDependency="CMiX_ENGINE.Definitions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="Category" Name="Engine" NeedsToBeDirectParent="true">
-                    <p:OuterCategoryReference Kind="Category" Name="CMiX" NeedsToBeDirectParent="true" />
-                  </CategoryReference>
                   <Choice Kind="ProcessAppFlag" Name="Factory" />
                 </p:NodeReference>
                 <Pin Id="HtdrxxDWOtQNoNvJlnUHtF" Name="Node Context" Kind="InputPin" IsHidden="true" />
@@ -861,7 +858,7 @@
             <Pin Id="SFTtkfcstvrPlawCsihc0v" Name="Update" Kind="InputPin" />
           </Node>
           <Node Bounds="609,680,78,19" Id="D64KUX1l0diMUbq5p4ikwl">
-            <p:NodeReference LastCategoryFullName="CMiX.Engine.IO" LastDependency="CMiX.Extensions.vl">
+            <p:NodeReference LastCategoryFullName="CMiX.Engine.Networking" LastDependency="CMiX.Extensions.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <CategoryReference Kind="Category" Name="CMiX" />
               <Choice Kind="ProcessAppFlag" Name="RedisAddress" />
@@ -953,7 +950,7 @@
               <Patch Id="JvkLrOFA4faNPL6VSmrV9W" Name="Update" ManuallySortedPins="true" />
               <Patch Id="NWF8dKljSoUL31voXKB8wq" Name="Dispose" ManuallySortedPins="true" />
               <Node Bounds="538,1365,116,19" Id="PSnuiNfb73YMQ7ipyvIPgt">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX.Extensions.vl">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Processors" LastDependency="CMiX.Extensions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <Choice Kind="ProcessAppFlag" Name="ComposableProcessor" />
                 </p:NodeReference>
@@ -1005,7 +1002,7 @@
             <Pin Id="UoUQiIOviUDNMA5WXH4aED" Name="Output" Kind="StateOutputPin" />
           </Node>
           <Node Bounds="831,451,100,19" Id="TFhpXer7iF0Oj4CJSs9YzT">
-            <p:NodeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.Definitions.vl">
+            <p:NodeReference LastCategoryFullName="CMiX.Engine.Networking" LastDependency="CMiX_ENGINE.Definitions.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessAppFlag" Name="DefaultRedisClient" />
             </p:NodeReference>
