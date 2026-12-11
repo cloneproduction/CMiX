@@ -45,8 +45,31 @@ namespace CMiX.Core.Networking.Messages
         private sealed class DragHandle : IValueDrag
         {
             private readonly ValueSync _owner;
+            private readonly SynchronizationContext _context = SynchronizationContext.Current;
+            private ITimer _tail;
 
             public DragHandle(ValueSync owner) => _owner = owner;
+
+            // With no context there is no tail: the last value goes out with the next write or at the end.
+            public void StartTail(TimeSpan due)
+            {
+                if (_context == null) return;
+
+                if (_tail == null)
+                    _tail = _owner._time.CreateTimer(static drag => ((DragHandle)drag).PostTail(), this, due, Timeout.InfiniteTimeSpan);
+                else
+                    _tail.Change(due, Timeout.InfiniteTimeSpan);
+            }
+
+            public void StopTail() => _tail?.Dispose();
+
+            // Runs on a pool thread.
+            private void PostTail() => _context.Post(static drag => ((DragHandle)drag).SendTail(), this);
+
+            private void SendTail()
+            {
+                if (_owner._drag == this) _owner.SendPending();
+            }
 
             public void Dispose()
             {
@@ -109,14 +132,33 @@ namespace CMiX.Core.Networking.Messages
                 _sendPending = false;
                 SendNow();
             }
-            else
+            else if (!_sendPending)
+            {
                 _sendPending = true;
+                _drag.StartTail(IntervalLeft(now));
+            }
+        }
+
+        // Rounds up to a millisecond, so the timer does not fire before the end of the interval.
+        private TimeSpan IntervalLeft(long now)
+        {
+            var ticks = _sendIntervalTicks - (now - _lastSendTicks);
+            return TimeSpan.FromMilliseconds(Math.Ceiling(ticks * 1000.0 / _time.TimestampFrequency));
+        }
+
+        // A tail can come in a later interval: then it starts again.
+        private void SendPending()
+        {
+            if (_cancelling || !_sendPending) return;
+            _sendPending = false;
+            WriteInDrag();
         }
 
         // Always sends the value the gesture ended on, so a throttled write is never the last one.
         private void EndDrag()
         {
             if (_drag == null) return;
+            _drag.StopTail();
             _drag = null;
 
             if (_sendPending)
@@ -143,6 +185,7 @@ namespace CMiX.Core.Networking.Messages
                 return;
             }
 
+            _drag.StopTail();
             _cancelling = true;
             try
             {

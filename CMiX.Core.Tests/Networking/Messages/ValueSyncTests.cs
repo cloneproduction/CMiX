@@ -375,6 +375,189 @@ namespace CMiX.Core.Tests.Networking.Messages
             }
         }
 
+        // Opens a drag with one value sent and one value that waits.
+        private static IValueDrag BeginThrottledDrag(Scene fixture, SynchronizationContext context, float sent, float waiting)
+        {
+            var before = SynchronizationContext.Current;
+            SynchronizationContext.SetSynchronizationContext(context);
+            try
+            {
+                var drag = fixture.Sync.BeginDrag();
+                fixture.Value.Value = sent;
+                fixture.Value.Value = waiting;
+                return drag;
+            }
+            finally
+            {
+                SynchronizationContext.SetSynchronizationContext(before);
+            }
+        }
+
+        private static float[] SentValues(Scene fixture) =>
+            fixture.Sender.Sent.Select(m => ((GenericValueModel<float>)((MessageValueChanged)m).Value).Value).ToArray();
+
+        [Fact]
+        public void WriteInDrag_ThenNoMove_SendsTheLastValue()
+        {
+            var fixture = Create();
+            var context = new QueuedSynchronizationContext();
+
+            using (BeginThrottledDrag(fixture, context, 1f, 2f))
+            {
+                fixture.Value.Value = 3f;
+                fixture.Time.Now += 2000;
+                fixture.Time.FireDueTimers();
+
+                Assert.Equal(new[] { 1f }, SentValues(fixture));
+
+                context.RunPosts();
+
+                Assert.Equal(new[] { 1f, 3f }, SentValues(fixture));
+
+                fixture.Value.Value = 4f;
+
+                Assert.Equal(new[] { 1f, 3f }, SentValues(fixture));
+
+                fixture.Time.Now += 2000;
+                fixture.Time.FireDueTimers();
+                context.RunPosts();
+
+                Assert.Equal(new[] { 1f, 3f, 4f }, SentValues(fixture));
+                Assert.Equal(1, fixture.Time.TimerCount);
+            }
+        }
+
+        [Fact]
+        public void WriteInDrag_BeforeTheIntervalEnds_PostsNothing()
+        {
+            var fixture = Create();
+            var context = new QueuedSynchronizationContext();
+
+            using (BeginThrottledDrag(fixture, context, 1f, 2f))
+            {
+                fixture.Time.Now += 999;
+                fixture.Time.FireDueTimers();
+
+                Assert.Equal(0, context.PostCount);
+            }
+        }
+
+        [Fact]
+        public void WriteInDrag_WithNoThrottledWrite_MakesNoTimer()
+        {
+            var fixture = Create();
+            var context = new QueuedSynchronizationContext();
+
+            using (BeginThrottledDrag(fixture, context, 1f, 1f))
+                Assert.Equal(0, fixture.Time.TimerCount);
+        }
+
+        [Fact]
+        public void WriteInDrag_WithNoContext_MakesNoTimerAndSendsTheLastValueAtTheEnd()
+        {
+            var fixture = Create();
+
+            using (BeginThrottledDrag(fixture, null, 1f, 2f))
+                Assert.Equal(0, fixture.Time.TimerCount);
+
+            Assert.Equal(new[] { 1f, 2f }, SentValues(fixture));
+        }
+
+        [Fact]
+        public void EndDrag_AfterTheTail_SendsNothingMore()
+        {
+            var fixture = Create();
+            var context = new QueuedSynchronizationContext();
+
+            using (BeginThrottledDrag(fixture, context, 1f, 2f))
+            {
+                fixture.Time.Now += 2000;
+                fixture.Time.FireDueTimers();
+                context.RunPosts();
+            }
+
+            Assert.Equal(new[] { 1f, 2f }, SentValues(fixture));
+            Assert.Equal(0, fixture.Time.TimerCount);
+            Assert.Equal(1, fixture.UndoManager.StepCount);
+            fixture.UndoManager.Undo();
+            Assert.Equal(0f, fixture.Value.Value);
+        }
+
+        [Fact]
+        public void Tail_AfterTheEnd_SendsNothing()
+        {
+            var fixture = Create();
+            var context = new QueuedSynchronizationContext();
+            var drag = BeginThrottledDrag(fixture, context, 1f, 2f);
+            fixture.Time.Now += 2000;
+            fixture.Time.FireDueTimers();
+
+            drag.Dispose();
+            context.RunPosts();
+
+            Assert.Equal(new[] { 1f, 2f }, SentValues(fixture));
+        }
+
+        [Fact]
+        public void Tail_AfterACancel_SendsNothing()
+        {
+            var fixture = Create();
+            var context = new QueuedSynchronizationContext();
+            var drag = BeginThrottledDrag(fixture, context, 1f, 2f);
+            fixture.Time.Now += 2000;
+            fixture.Time.FireDueTimers();
+
+            drag.Cancel();
+            context.RunPosts();
+
+            Assert.Equal(new[] { 1f, 0f }, SentValues(fixture));
+            Assert.Equal(0, fixture.Time.TimerCount);
+            Assert.False(fixture.UndoManager.CanUndo);
+        }
+
+        [Fact]
+        public void Tail_OfAnOlderDrag_SendsNothing()
+        {
+            var fixture = Create();
+            var context = new QueuedSynchronizationContext();
+            BeginThrottledDrag(fixture, context, 1f, 2f);
+            fixture.Time.Now += 2000;
+            fixture.Time.FireDueTimers();
+
+            using (BeginThrottledDrag(fixture, context, 3f, 4f))
+            {
+                fixture.Time.Now += 2000;
+                context.RunPosts();
+
+                Assert.Equal(new[] { 1f, 2f, 3f }, SentValues(fixture));
+                Assert.Equal(1, fixture.Time.TimerCount);
+            }
+        }
+
+        [Fact]
+        public void Tail_ThatRunsInTheNextInterval_WaitsForItsEnd()
+        {
+            var fixture = Create();
+            var context = new QueuedSynchronizationContext();
+
+            using (BeginThrottledDrag(fixture, context, 1f, 2f))
+            {
+                fixture.Time.Now += 2000;
+                fixture.Time.FireDueTimers();
+                fixture.Value.Value = 3f;
+                fixture.Value.Value = 4f;
+                context.RunPosts();
+
+                Assert.Equal(new[] { 1f, 3f }, SentValues(fixture));
+
+                fixture.Time.Now += 2000;
+                fixture.Time.FireDueTimers();
+                context.RunPosts();
+
+                Assert.Equal(new[] { 1f, 3f, 4f }, SentValues(fixture));
+            }
+        }
+
         [Fact]
         public void ValueSyncFactory_Called_GivesANewSyncEachTime()
         {
