@@ -122,7 +122,7 @@ namespace CMiX.Core.Tests.BaseControls
         }
 
         [Fact]
-        public void Receive_OfAMessageWithItsId_SetsTheValueAndCallsNothing()
+        public void Receive_OfAMessageWithItsId_SetsTheValueThroughItsSync()
         {
             var sync = new FakeValueSync();
             var value = sync.CreateActive<float>();
@@ -131,7 +131,7 @@ namespace CMiX.Core.Tests.BaseControls
             value.Receive(message);
 
             Assert.Equal(3f, value.Value);
-            Assert.Empty(sync.Calls);
+            Assert.Equal(new[] { "Changing", "Changed" }, sync.Calls);
         }
     }
 }

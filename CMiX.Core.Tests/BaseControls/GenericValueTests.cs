@@ -5,7 +5,7 @@ using CMiX.Core.Tests.Support;
 
 namespace CMiX.Core.Tests.BaseControls
 {
-    // A GenericValue: its defaults and a write that sends nothing.
+    // A GenericValue: its defaults and its label.
     public class GenericValueTests
     {
         [Fact]
@@ -54,61 +54,6 @@ namespace CMiX.Core.Tests.BaseControls
             value.Reset();
 
             Assert.Equal(5, value.Value);
-        }
-
-        [Fact]
-        public void SuppressSending_Write_SendsNothingAndLeavesNoUndoStep()
-        {
-            var sync = new FakeValueSync();
-            var control = sync.CreateActive<double>();
-
-            using (control.SuppressSending())
-                control.Value = 5;
-
-            Assert.Equal(5d, control.Value);
-            Assert.Empty(sync.Calls);
-        }
-
-        [Fact]
-        public void SuppressSending_WriteAfterScope_SendsAgain()
-        {
-            var sync = new FakeValueSync();
-            var control = sync.CreateActive<double>();
-
-            using (control.SuppressSending())
-                control.Value = 5;
-            control.Value = 6;
-
-            Assert.Equal(new[] { "Changing", "Changed" }, sync.Calls);
-        }
-
-        [Fact]
-        public void SuppressSending_WriteAfterInnerScopeEnds_StaysSuppressedUntilTheOuterScopeEnds()
-        {
-            var sync = new FakeValueSync();
-            var control = sync.CreateActive<double>();
-
-            using (control.SuppressSending())
-            {
-                using (control.SuppressSending())
-                    control.Value = 1;
-                control.Value = 2;
-            }
-
-            Assert.False(control.IsSendingSuppressed);
-            Assert.Empty(sync.Calls);
-        }
-
-        [Fact]
-        public void SuppressSending_OnAControlThatIsNotActive_DoesNotActivateIt()
-        {
-            var provider = TestServiceProviderFactory.Create();
-            var control = provider.GetRequiredService<GenericValue<double>>();
-
-            using (control.SuppressSending())
-                control.Value = 3;
-
-            Assert.False(control.IsActive);
         }
     }
 }

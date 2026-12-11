@@ -196,7 +196,6 @@ namespace CMiX.Core.Factories
             var label = TypeDisplayName.LabelOf(control.GetType());
             var typeName = label != null ? label + " Modifier" : TypeDisplayName.PascalCaseToDisplay(control.GetType().Name);
 
-            using var suppression = prefab.Name.SuppressSending();
             _applyingName = true;
 
             // A throwing name setter must not leave the factory permanently blind to renames,

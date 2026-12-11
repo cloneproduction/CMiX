@@ -24,13 +24,5 @@ namespace CMiX.Core
             field = value;
             registry.Rekey(this, old, value);
         }
-
-        private readonly DepthScope _suppression = new();
-
-        public bool IsSendingSuppressed => _suppression.IsEntered;
-
-        // Stops the network messages and the undo steps of this control until the scope ends.
-        // Scopes can nest. Always use it in a using statement.
-        public DepthScope SuppressSending() => _suppression.Enter();
     }
 }

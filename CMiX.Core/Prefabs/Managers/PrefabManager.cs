@@ -9,6 +9,7 @@ using CMiX.Core.Factories;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Presets;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Transactions;
 using CMiX.Core.Undo;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -24,7 +25,8 @@ namespace CMiX.Core.Prefabs.Managers
                              ControlRegistry registry,
                              GenericValue<bool> hidden,
                              UndoManager undoManager,
-                             FactoryPresets factoryPresets)
+                             FactoryPresets factoryPresets,
+                             ChangeOrigins origins)
         {
             ControlRepository = collection.ControlRepository;
             UndoManager = undoManager;
@@ -37,6 +39,7 @@ namespace CMiX.Core.Prefabs.Managers
             Collection = collection;
             _controlFactory = controlFactory;
             _factoryPresets = factoryPresets;
+            _origins = origins;
             Hidden = hidden;
             collection.Hidden = hidden;
             UpdateHiddenId();
@@ -63,6 +66,7 @@ namespace CMiX.Core.Prefabs.Managers
 
         private readonly ControlFactory _controlFactory;
         private readonly FactoryPresets _factoryPresets;
+        private readonly ChangeOrigins _origins;
         private readonly ListMessageApplier _messageHandler;
         private readonly ItemListFactory _listFor;
         private readonly IItemList _list;
@@ -162,7 +166,7 @@ namespace CMiX.Core.Prefabs.Managers
                 // The rename is part of the copy: it sends no message and leaves no undo step of its own.
                 var name = prefab.Name;
                 var newName = factory.UniqueName(name.Value);
-                using (name.SuppressSending())
+                using (_origins.Enter(ChangeOrigin.Load))
                     name.Value = newName;
             }
 
@@ -355,8 +359,7 @@ namespace CMiX.Core.Prefabs.Managers
         {
             if (message is not (IListMessage or MessageSetPresetName))
                 return;
-            using (SuppressSending())
-                _messageHandler.Handle(Collection, message);
+            _messageHandler.Handle(Collection, message);
         }
 
         public IControlModel ToModel() => new PrefabManagerModel

@@ -21,6 +21,7 @@ namespace CMiX.Core.Tests.Networking.Messages
             public RecordingMessageSender Sender { get; init; }
             public UndoManager UndoManager { get; init; }
             public GenericValue<float> Value { get; init; }
+            public ChangeOrigins Origins { get; init; }
 
             public void Change()
             {
@@ -52,7 +53,8 @@ namespace CMiX.Core.Tests.Networking.Messages
             var sender = new RecordingMessageSender();
             messenger.Register(sender);
             var time = new FakeTimeProvider { Now = 1000 };
-            var sync = new ValueSync(undoManager, messenger, time, provider.GetRequiredService<ChangeOrigins>());
+            var origins = provider.GetRequiredService<ChangeOrigins>();
+            var sync = new ValueSync(undoManager, messenger, time, origins);
             var value = new GenericValue<float>(sync, provider.GetRequiredService<ControlRegistry>());
             value.Activate();
             return new Scene
@@ -63,6 +65,7 @@ namespace CMiX.Core.Tests.Networking.Messages
                 Sender = sender,
                 UndoManager = undoManager,
                 Value = value,
+                Origins = origins,
             };
         }
 
@@ -88,6 +91,41 @@ namespace CMiX.Core.Tests.Networking.Messages
             Assert.False(fixture.UndoManager.CanUndo);
             Assert.True(fixture.UndoManager.CanRedo);
             fixture.AssertOneValueChanged();
+        }
+
+        [Theory]
+        [InlineData(ChangeOrigin.Load)]
+        [InlineData(ChangeOrigin.Peer)]
+        public void Value_SetUnderLoadOrPeer_SendsNothingAndRecordsNoStepUntilTheScopeEnds(ChangeOrigin origin)
+        {
+            var fixture = Create();
+
+            using (fixture.Origins.Enter(origin))
+                fixture.Value.Value = 5f;
+
+            Assert.Equal(5f, fixture.Value.Value);
+            Assert.Empty(fixture.Sender.Sent);
+            Assert.False(fixture.UndoManager.CanUndo);
+
+            fixture.Value.Value = 6f;
+
+            fixture.AssertOneValueChanged();
+            Assert.Equal(1, fixture.UndoManager.StepCount);
+        }
+
+        [Theory]
+        [InlineData(ChangeOrigin.Load)]
+        [InlineData(ChangeOrigin.Peer)]
+        public void Value_SetWhenMomentaryUnderLoadOrPeer_SendsNothing(ChangeOrigin origin)
+        {
+            var fixture = Create();
+            fixture.Value.IsMomentary = true;
+
+            using (fixture.Origins.Enter(origin))
+                fixture.Value.Value = 5f;
+
+            Assert.Equal(5f, fixture.Value.Value);
+            Assert.Empty(fixture.Sender.Sent);
         }
 
         [Fact]

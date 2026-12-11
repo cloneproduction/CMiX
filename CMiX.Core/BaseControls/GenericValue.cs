@@ -34,7 +34,7 @@ namespace CMiX.Core.BaseControls
             get => _value;
             set
             {
-                if (!IsActive || IsSendingSuppressed)
+                if (!IsActive)
                 {
                     SetProperty(ref _value, value);
                     return;
@@ -88,8 +88,7 @@ namespace CMiX.Core.BaseControls
         public override void Receive(IMessage message)
         {
             if (message is not MessageValueChanged change) return;
-            using (SuppressSending())
-                Value = ((GenericValueModel<T>)change.Value).Value;
+            Value = ((GenericValueModel<T>)change.Value).Value;
         }
 
         public virtual IControlModel ToModel() => new GenericValueModel<T>
