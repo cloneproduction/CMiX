@@ -7,25 +7,53 @@ using CMiX.Core.Networking.Messages;
 using CMiX.Core.Networking.Status;
 using CMiX.Core.Networking.Store;
 using CMiX.Core.Networking.Workers;
+using CMiX.Core.Persistence;
 using VL.Serialization.MessagePack;
 
 namespace CMiX.Core.Networking
 {
-    public partial class SyncPeer
+    // Pushes the local state, pulls the store state and checks the start. It lives as long as the peer.
+    internal sealed class PushPull
     {
-        // Pull: adopt the store state, then follow the stream.
-        public Task JoinAsync()
-        {
-            var run = Volatile.Read(ref _run);
-            if (run == null) return Task.CompletedTask;
+        private readonly ISyncTarget _target;
+        private readonly string _peerId;
+        private readonly OutgoingQueue _outgoing;
+        private readonly MessageApplier _applier;
+        private readonly SyncDispatcher _dispatcher;
+        private readonly SyncState _state;
+        // One push, pull or check at a time, also over a restart.
+        private readonly SemaphoreSlim _joinLock = new(1, 1);
 
-            return JoinAsync(run);
+        public PushPull(ISyncTarget target, string peerId, OutgoingQueue outgoing, MessageApplier applier, SyncDispatcher dispatcher, SyncState state)
+        {
+            _target = target;
+            _peerId = peerId;
+            _outgoing = outgoing;
+            _applier = applier;
+            _dispatcher = dispatcher;
+            _state = state;
         }
 
-        // Push: publish the local state as the new store state, then follow the stream.
-        public Task PushAsync() => PushAsync(Volatile.Read(ref _run));
+        // Pull: adopt the store state, then follow the stream.
+        public Task PullAsync(SyncRun run)
+            => RunUnderJoinLockAsync(run, () => AdoptStoreAsync(run));
 
-        private async Task OnConnectedAsync(SyncRun run)
+        // Push: publish the local state as the new store state, then follow the stream.
+        public async Task PushAsync(SyncRun run)
+        {
+            if (!_state.IsWriter)
+            {
+                await _dispatcher.DispatchAsync(() => _state.ErrorMessage = "This peer does not write.").ConfigureAwait(false);
+                return;
+            }
+
+            if (run == null) return;
+
+            await RunUnderJoinLockAsync(run, () => PushLockedAsync(run)).ConfigureAwait(false);
+        }
+
+        // The engine joins and tries again. The Studio checks the start one time.
+        public async Task JoinOnFirstConnectAsync(SyncRun run)
         {
             if (!run.AutoJoin)
             {
@@ -53,22 +81,27 @@ namespace CMiX.Core.Networking
                 }
                 else
                 {
-                    await WaitForConnectionEventAsync(store, wake => backoff.WaitAsync(wake, ct)).ConfigureAwait(false);
+                    await ConnectionEvent.WaitAsync(store, wake => backoff.WaitAsync(wake, ct)).ConfigureAwait(false);
                 }
 
                 // The loop checks the run after every wait.
             }
         }
 
-        private Task JoinAsync(SyncRun run)
-            => RunUnderJoinLockAsync(run, () => AdoptStoreAsync(run));
+        // The engine joins when the store holds a snapshot of this version. The Studio checks the start.
+        public Task JoinOrCheckAsync(SyncRun run)
+        {
+            if (run.AutoJoin) return AutoJoinAsync(run);
+
+            return RunStartCheckAsync(run);
+        }
 
         // The engine joins by itself. Under the lock, a peer that is joined already does nothing.
         private Task AutoJoinAsync(SyncRun run)
             => RunUnderJoinLockAsync(run, () => _state.IsJoined ? Task.CompletedTask : AdoptStoreAsync(run));
 
         // The re-join after a trim. The follower stop and the activity come before the shortcut.
-        private Task RejoinAfterGapAsync(SyncRun run)
+        public Task RejoinAfterGapAsync(SyncRun run)
             => RunUnderJoinLockAsync(run, () => RejoinLockedAsync(run));
 
         private async Task RejoinLockedAsync(SyncRun run)
@@ -114,10 +147,10 @@ namespace CMiX.Core.Networking
             switch (SyncRules.DataOf(snapshot?.Protocol))
             {
                 case StoreData.Newer:
-                    await MarkUpdateNeededAsync(run).ConfigureAwait(false);
+                    await run.DispatchAsync(_state.MarkUpdateNeeded).ConfigureAwait(false);
                     return;
                 case StoreData.Older:
-                    await MarkStoreOlderAsync(run).ConfigureAwait(false);
+                    await run.DispatchAsync(_state.MarkStoreOlder).ConfigureAwait(false);
                     return;
             }
 
@@ -155,19 +188,6 @@ namespace CMiX.Core.Networking
             }
 
             await FinishJoinAsync(run).ConfigureAwait(false);
-        }
-
-        private async Task PushAsync(SyncRun run)
-        {
-            if (!_state.IsWriter)
-            {
-                await _dispatcher.DispatchAsync(() => _state.ErrorMessage = "This peer does not write.").ConfigureAwait(false);
-                return;
-            }
-
-            if (run == null) return;
-
-            await RunUnderJoinLockAsync(run, () => PushLockedAsync(run)).ConfigureAwait(false);
         }
 
         private async Task RunUnderJoinLockAsync(SyncRun run, Func<Task> body)
@@ -263,5 +283,80 @@ namespace CMiX.Core.Networking
                 return false;
             }
         }
+
+        // Position is the stream position the peer keeps when it is already in sync.
+        public async Task<StartEvaluation> EvaluateStartAsync(ISyncStore store)
+        {
+            var snapshot = await store.ReadSnapshotAsync().ConfigureAwait(false);
+            var tail = await store.ReadTailAsync().ConfigureAwait(false);
+
+            switch (SyncRules.DataOf(snapshot?.Protocol))
+            {
+                // No snapshot and an empty stream gives PushSilently.
+                case StoreData.Empty:
+                    return new StartEvaluation(tail == StreamPosition.Zero ? StartCheck.PushSilently : StartCheck.NotInSync, tail);
+                case StoreData.Newer:
+                    return new StartEvaluation(StartCheck.UpdateNeeded, tail);
+                case StoreData.Older:
+                    return new StartEvaluation(StartCheck.OlderStore, tail);
+            }
+
+            // Entries after the snapshot are edits the local state does not have.
+            if (tail > snapshot.StreamId)
+                return new StartEvaluation(StartCheck.NotInSync, tail);
+
+            var local = await _dispatcher.DispatchAsync(() => _target.Capture()).ConfigureAwait(false);
+            var stored = MessageApplier.DecodeModel(snapshot);
+            var same = ProjectStateHash.Compute(local) == ProjectStateHash.Compute(stored);
+            return new StartEvaluation(same ? StartCheck.AlreadyInSync : StartCheck.NotInSync, snapshot.StreamId);
+        }
+
+        // Runs under the join lock. NotInSync leaves the peer blocked until the user pushes or pulls.
+        private Task RunStartCheckAsync(SyncRun run)
+            => RunUnderJoinLockAsync(run, () => CheckStartLockedAsync(run));
+
+        private async Task CheckStartLockedAsync(SyncRun run)
+        {
+            // A check queued after a join does nothing.
+            if (_state.IsJoined) return;
+
+            await SetActivityAsync(SyncPhase.Checking).ConfigureAwait(false);
+            var result = await run.Step(EvaluateStartAsync(run.Store)).ConfigureAwait(false);
+
+            // The activity clears before the check acts, and again in the finally of the lock.
+            await SetActivityAsync(null).ConfigureAwait(false);
+
+            switch (result.Check)
+            {
+                case StartCheck.PushSilently:
+                    await PushLockedAsync(run).ConfigureAwait(false);
+                    break;
+                case StartCheck.NotInSync:
+                    await run.DispatchAsync(() =>
+                    {
+                        _state.IsJoined = false;
+                        _state.ClearStoreOlder();
+                    }).ConfigureAwait(false);
+                    break;
+                case StartCheck.UpdateNeeded:
+                    await run.DispatchAsync(_state.MarkUpdateNeeded).ConfigureAwait(false);
+                    break;
+                case StartCheck.OlderStore:
+                    await run.DispatchAsync(_state.MarkStoreOlder).ConfigureAwait(false);
+                    break;
+                default:
+                    await run.Follower.StopAsync().ConfigureAwait(false);
+                    await run.DispatchAsync(() =>
+                    {
+                        _state.LastAppliedId = result.Position;
+                        _state.TailId = result.Position;
+                        MarkJoined(run);
+                    }).ConfigureAwait(false);
+                    break;
+            }
+        }
+
+        private Task SetActivityAsync(SyncPhase? activity)
+            => _dispatcher.DispatchAsync(() => _state.SetActivity(activity));
     }
 }

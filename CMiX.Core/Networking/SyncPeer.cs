@@ -19,9 +19,9 @@ namespace CMiX.Core.Networking
         private readonly OutgoingQueue _outgoing = new();
         private readonly SyncDispatcher _dispatcher = new();
         private readonly SyncState _state;
-        private readonly SemaphoreSlim _joinLock = new(1, 1);
         private readonly string _peerId;
         private readonly MessageApplier _applier;
+        private readonly PushPull _pushPull;
 
         // The run of the last Start. Null after a Stop. A caller of an earlier run must change nothing.
         private SyncRun _run;
@@ -41,6 +41,7 @@ namespace CMiX.Core.Networking
             _applier = new MessageApplier(target, _peerId, _state);
             _applier.MessageApplied += (_, e) => OnMessageApplied(e);
             _applier.SnapshotApplied += (_, e) => SnapshotApplied?.Invoke(this, e);
+            _pushPull = new PushPull(target, _peerId, _outgoing, _applier, _dispatcher, _state);
             PushCommand = new AsyncRelayCommand(() => PushAsync());
             PullCommand = new AsyncRelayCommand(() => JoinAsync());
         }
@@ -176,7 +177,7 @@ namespace CMiX.Core.Networking
                     () => _state.LastAppliedId, result => OnStoreCheckedAsync(run, result), timings);
                 storeCheck = Task.Run(() => storeCheckLoop.RunAsync(ct), ct);
 
-                await OnConnectedAsync(run).ConfigureAwait(false);
+                await _pushPull.JoinOnFirstConnectAsync(run).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
@@ -191,11 +192,6 @@ namespace CMiX.Core.Networking
                 await SyncRun.WaitForAsync(outgoing, storeCheck).ConfigureAwait(false);
             }
         }
-
-        private Task SetActivityAsync(SyncPhase? activity)
-            => _dispatcher.DispatchAsync(() => _state.SetActivity(activity));
-
-        private Task MarkUpdateNeededAsync(SyncRun run) => run.DispatchAsync(_state.MarkUpdateNeeded);
 
         private void OnMessageApplied(MessageAppliedEventArgs e)
         {

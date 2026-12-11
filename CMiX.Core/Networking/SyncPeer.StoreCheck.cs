@@ -43,7 +43,7 @@ namespace CMiX.Core.Networking
                 var protocol = await run.Step(run.Store.ReadSnapshotProtocolAsync()).ConfigureAwait(false);
                 if (SyncRules.DataOf(protocol) == StoreData.Older) return;
 
-                await JoinOrCheckAsync(run).ConfigureAwait(false);
+                await _pushPull.JoinOrCheckAsync(run).ConfigureAwait(false);
                 return;
             }
 
@@ -51,9 +51,9 @@ namespace CMiX.Core.Networking
             if (!gap) return;
 
             if (behindTail)
-                await JoinAsync(run).ConfigureAwait(false);
+                await _pushPull.PullAsync(run).ConfigureAwait(false);
             else
-                await RejoinAfterGapAsync(run).ConfigureAwait(false);
+                await _pushPull.RejoinAfterGapAsync(run).ConfigureAwait(false);
         }
     }
 }

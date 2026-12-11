@@ -17,28 +17,8 @@ namespace CMiX.Core.Networking
                 if (store.IsConnected) return;
 
                 // A store can miss the connect event, so the wait is a short poll.
-                await WaitForConnectionEventAsync(store, wake => wake.WaitAsync(timings.StoreCheckInterval, ct)).ConfigureAwait(false);
+                await ConnectionEvent.WaitAsync(store, wake => wake.WaitAsync(timings.StoreCheckInterval, ct)).ConfigureAwait(false);
                 if (store.IsConnected) return;
-            }
-        }
-
-        // A connection event of the store during the wait sets the wake.
-        private static async Task WaitForConnectionEventAsync(ISyncStore store, Func<WakeSignal, Task> wait)
-        {
-            var wake = new WakeSignal();
-            void OnChanged(ISyncStore sender, bool value)
-            {
-                if (value && ReferenceEquals(sender, store)) wake.Set();
-            }
-
-            store.ConnectionChanged += OnChanged;
-            try
-            {
-                await wait(wake).ConfigureAwait(false);
-            }
-            finally
-            {
-                store.ConnectionChanged -= OnChanged;
             }
         }
 
@@ -72,7 +52,7 @@ namespace CMiX.Core.Networking
             // A reconnect while not joined: the engine joins again, the Studio checks the start.
             if (connected && _state.IsAfterFirstConnect && !_state.IsJoined)
             {
-                _ = Task.Run(() => JoinOrCheckAsync(run), run.Cts.Token);
+                _ = Task.Run(() => _pushPull.JoinOrCheckAsync(run), run.Cts.Token);
             }
         }
     }
