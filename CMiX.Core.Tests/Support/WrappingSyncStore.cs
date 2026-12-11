@@ -67,7 +67,7 @@ namespace CMiX.Core.Tests.Support
         // Lets a test lose the answer of an append that reached the store.
         public Func<Task> AfterAppend { get; set; }
 
-        // Lets a test hold a tail read open,to check what happens during a store check.
+        // Lets a test hold a tail read open, to check what happens during a store check.
         public Func<Task> BeforeReadTail { get; set; }
 
         // Lets a test hold a blocking read open, to check what happens after a long pause.

@@ -1354,7 +1354,7 @@ is the UI thread. On the vvvv engine it is the mainloop.
 
 **Join.** The peer reads the snapshot and applies the model. It then replays
 the stream from the snapshot position to the tail, in batches of 256 entries.
-The replay also applies the entries that the peer sent itself, because the snapshot can be older.
+The replay after a snapshot also applies the entries that the peer sent itself, because the snapshot can be older.
 Then it starts the follower. An engine joins by itself and tries again until it
 succeeds.
 

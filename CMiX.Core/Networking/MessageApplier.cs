@@ -36,7 +36,15 @@ namespace CMiX.Core.Networking
         public static ProjectModel DecodeModel(Snapshot snapshot)
             => MessagePackSerialization.Deserialize<ProjectModel>(new ReadOnlyMemory<byte>(snapshot.Model));
 
-        public async Task ReplayAsync(SyncRun run, StreamPosition position)
+        // The project holds the edits of the own peer already.
+        public Task ReplayAsync(SyncRun run, StreamPosition position)
+            => ReplayAsync(run, position, ApplyEntriesAsync);
+
+        // The snapshot can be older than the edits of the own peer.
+        public Task ReplayAfterSnapshotAsync(SyncRun run, StreamPosition position)
+            => ReplayAsync(run, position, ApplyAllEntriesAsync);
+
+        private static async Task ReplayAsync(SyncRun run, StreamPosition position, Func<SyncRun, IReadOnlyList<StreamEntry>, Task> applyEntries)
         {
             var ct = run.Cts.Token;
             while (true)
@@ -45,18 +53,17 @@ namespace CMiX.Core.Networking
                 var entries = await run.Step(run.Store.ReadRangeAsync(position, run.Timings.ReadBatch)).ConfigureAwait(false);
                 if (entries.Count == 0) return;
 
-                await run.Step(ApplyAllEntriesAsync(run, entries)).ConfigureAwait(false);
+                await run.Step(applyEntries(run, entries)).ConfigureAwait(false);
 
                 position = entries[entries.Count - 1].Id;
             }
         }
 
-        // The project of a follower holds the edits of its own peer already.
+        // Skips the entries of the own peer.
         public Task ApplyEntriesAsync(SyncRun run, IReadOnlyList<StreamEntry> entries)
             => ApplyBatchAsync(run, entries, envelope => IsUnknown(envelope) || IsOwn(envelope));
 
-        // A snapshot that replaced the project can be older than the edits of the own peer.
-        public Task ApplyAllEntriesAsync(SyncRun run, IReadOnlyList<StreamEntry> entries)
+        private Task ApplyAllEntriesAsync(SyncRun run, IReadOnlyList<StreamEntry> entries)
             => ApplyBatchAsync(run, entries, IsUnknown);
 
         // One action per batch. The run check inside it covers the whole batch.

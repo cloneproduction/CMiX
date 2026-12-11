@@ -234,7 +234,7 @@ namespace CMiX.Core.Networking
             {
                 var model = MessageApplier.DecodeModel(snapshot);
                 await run.Step(run.DispatchAsync(() => _applier.ApplySnapshot(model, snapshot.StreamId))).ConfigureAwait(false);
-                await run.Step(_applier.ReplayAsync(run, snapshot.StreamId)).ConfigureAwait(false);
+                await run.Step(_applier.ReplayAfterSnapshotAsync(run, snapshot.StreamId)).ConfigureAwait(false);
             }
             else if (tail != StreamPosition.Zero)
             {

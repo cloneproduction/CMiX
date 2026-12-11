@@ -202,6 +202,29 @@ namespace CMiX.Core.Tests.Networking
         }
 
         [Fact]
+        public async Task Pull_OfAnOwnMoveWithoutASnapshot_KeepsTheProject()
+        {
+            await StartWithCompositionsAsync();
+            var sent = _studio.LastSentId;
+            _project.CompositionManager.MoveItem(0, CompositionCount - 1);
+            await WaitUntilAsync(() => _studio.LastSentId > sent && _studio.PendingMessages == 0, detail: () => $"status={_studio.Status}");
+            var hash = ProjectStateHash.Compute(_project);
+            var move = _studio.LastSentId;
+            await _inner.TrimAsync(move, move);
+            _store.BeforeAppend = () => throw new TimeoutException("The append failed.");
+            await _studio.PushAsync();
+            _store.BeforeAppend = null;
+            Assert.Equal(SyncPhase.NotInSync, _studio.Phase);
+            _inner.ClearSnapshot();
+
+            await _studio.JoinAsync();
+
+            Assert.True(_studio.IsJoined);
+            Assert.Equal(move, _studio.LastAppliedId);
+            Assert.Equal(hash, ProjectStateHash.Compute(_project));
+        }
+
+        [Fact]
         public async Task Push_ThatFailedBeforeTheStoreGotOlderData_IsRepeated()
         {
             await StartWithCompositionsAsync();
