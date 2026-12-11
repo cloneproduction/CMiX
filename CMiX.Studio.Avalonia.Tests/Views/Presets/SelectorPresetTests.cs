@@ -755,6 +755,20 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
         }
 
         [AvaloniaFact]
+        public void RemovePreset_OfTheCurrentPresetInAnotherCase_ShowsNoPreset()
+        {
+            var screen = Show(typeof(Mosaic));
+            var filterPreset = screen.Selector.FilterPreset!;
+            filterPreset.TrySavePreset("Mine");
+            var mosaic = (Mosaic)screen.Manager.ManagerData.Items[0];
+            screen.Manager.SetPresetName(mosaic, "mine");
+
+            filterPreset.RemovePresetCommand.Execute(filterPreset.CurrentPreset);
+
+            Assert.Null(mosaic.PresetName);
+        }
+
+        [AvaloniaFact]
         public void Save_AfterTheSelectorIsRemoved_ChangesNothingInItsFilterPreset()
         {
             var screen = Show(typeof(Mosaic));

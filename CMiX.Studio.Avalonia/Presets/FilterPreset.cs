@@ -132,13 +132,14 @@ namespace CMiX.Studio.Avalonia.Presets
         private void RemovePreset(Preset preset)
         {
             NameWarning = null;
+            var isCurrent = preset == CurrentPreset;
             if (!presets.TryRemove(preset))
             {
                 NameWarning = "The preset can not be removed.";
                 return;
             }
 
-            if (preset.Name == PresetName)
+            if (isCurrent)
                 manager.SetPresetName(filter, null);
         }
 
