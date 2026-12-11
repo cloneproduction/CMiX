@@ -131,7 +131,7 @@ namespace CMiX.Core.Tests.Presets
             var control = manager.ManagerData.Items[0];
             var preset = Dots;
 
-            var cloneJson = JsonOf(ApplyPresetRules.ModelFor(control, preset));
+            var cloneJson = JsonOf(PresetApplyRules.ModelFor(control, preset));
 
             var presetGuids = Regex.Matches(JsonOf(preset.Model), ControlCloner.GuidPattern).Select(match => match.Value);
             Assert.NotEmpty(presetGuids);
