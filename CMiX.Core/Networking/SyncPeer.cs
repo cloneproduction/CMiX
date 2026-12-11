@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System.Collections.ObjectModel;
 using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -16,9 +15,10 @@ namespace CMiX.Core.Networking
     public partial class SyncPeer : ObservableObject, IMessageSender, IDisposable
     {
         private readonly ISyncTarget _target;
-        private readonly ControlMessenger _messenger;
         private readonly Func<SyncOptions, ISyncStore> _storeFactory;
         private readonly OutgoingQueue _outgoing = new();
+        private readonly SyncDispatcher _dispatcher = new();
+        private readonly SyncState _state;
         private readonly SemaphoreSlim _joinLock = new(1, 1);
         private readonly string _peerId;
         // Only the dispatcher touches it.
@@ -31,25 +31,14 @@ namespace CMiX.Core.Networking
         private Task _runTask;
         // Stop completes it and does not null it.
         private TaskCompletionSource<bool> _stopped;
-        private Action<Action> _dispatcher;
-        private bool _wasConnected;
-        private bool _afterFirstConnect;
-        // True while the follower recovery runs. Read and written with Volatile.
-        private bool _recovering;
-        private SyncPhase? _activity;
-        // True when the store holds a newer protocol. The dispatcher writes it. Stop clears it.
-        private bool _updateNeeded;
-        // The last store reason the peer showed. A clear must not wipe another message.
-        private string _storeError = string.Empty;
 
         public SyncPeer(ISyncTarget target, ControlMessenger messenger, Func<SyncOptions, ISyncStore> storeFactory)
         {
             _target = target;
-            _messenger = messenger;
             _storeFactory = storeFactory;
             _peerId = PeerID.ToString();
-            _messenger.IsPeerGateClosed = true;
-            Peers = new ObservableCollection<PeerInfo>();
+            _state = new SyncState(messenger, _outgoing);
+            _state.PropertyChanged += (_, e) => OnPropertyChanged(e);
             PushCommand = new AsyncRelayCommand(() => PushAsync());
             PullCommand = new AsyncRelayCommand(() => JoinAsync());
         }
@@ -68,7 +57,7 @@ namespace CMiX.Core.Networking
             }
         }
 
-        public void SetDispatcher(Action<Action> dispatcher) => _dispatcher = dispatcher;
+        public void SetDispatcher(Action<Action> dispatcher) => _dispatcher.Set(dispatcher);
 
         // Returns at once. A background task connects, joins when asked, and starts the loops.
         public void Start(SyncOptions options)
@@ -91,16 +80,14 @@ namespace CMiX.Core.Networking
         {
             // The run is set before the compactor. The run task starts with the run.
             Volatile.Write(ref _run, run);
+            _state.IsStarted = true;
             CreateCompactor();
             _stopped = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-            _wasConnected = false;
-            _afterFirstConnect = false;
-            _storeError = string.Empty;
+            _state.ClearConnectionFlags();
             OnPropertyChanged(nameof(Options));
             OnPropertyChanged(nameof(Name));
             OnPropertyChanged(nameof(Role));
-            OnPropertyChanged(nameof(Phase));
-            OnPropertyChanged(nameof(Status));
+            _state.NotifyPhase();
 
             _runTask = Task.Run(() => RunAsync(run), run.Cts.Token);
         }
@@ -121,6 +108,7 @@ namespace CMiX.Core.Networking
             var store = run.Store;
             var stopTimeout = run.Timings.StopTimeout;
             Volatile.Write(ref _run, null);
+            _state.IsStarted = false;
             run.End();
             _runTask = null;
 
@@ -150,26 +138,10 @@ namespace CMiX.Core.Networking
                 }
             });
 
-            _activity = null;
-            Volatile.Write(ref _updateNeeded, false);
-            _wasConnected = false;
-            _afterFirstConnect = false;
-            _storeError = string.Empty;
+            _state.ClearFlags();
 
             // The state reset goes through the dispatcher, after the queued writes of the loops. It does not wait.
-            Dispatch(() =>
-            {
-                // A new store can restart its IDs, so the positions go back to zero.
-                LastSentId = StreamPosition.Zero;
-                LastAppliedId = StreamPosition.Zero;
-                TailId = StreamPosition.Zero;
-                IsConnected = false;
-                IsJoined = false;
-                ClearStoreOlder();
-                Peers.Clear();
-                OnPropertyChanged(nameof(Phase));
-                OnPropertyChanged(nameof(Status));
-            });
+            _dispatcher.Dispatch(_state.Reset);
         }
 
         public void Dispose() => Stop();
@@ -188,17 +160,17 @@ namespace CMiX.Core.Networking
                 store.ConnectionChanged += OnConnectionChanged;
                 await run.Step(WaitForConnectionAsync(store, timings, ct)).ConfigureAwait(false);
 
-                _afterFirstConnect = true;
+                _state.IsAfterFirstConnect = true;
                 await DispatchCurrentAsync(run, () =>
                 {
-                    _wasConnected = true;
-                    IsConnected = true;
+                    _state.WasConnected = true;
+                    _state.IsConnected = true;
                 }).ConfigureAwait(false);
 
                 outgoing = Task.Run(() => _outgoing.RunAsync(store, timings, id => OnSentAsync(run, id),
                     () => OnDrainedAsync(run), ct), ct);
-                var storeCheckLoop = new StoreCheck(store, _peerId, PeerFields, () => ListPeersEnabled,
-                    () => LastAppliedId, result => OnStoreCheckedAsync(run, result), timings);
+                var storeCheckLoop = new StoreCheck(store, _peerId, PeerFields, () => _state.ListPeersEnabled,
+                    () => _state.LastAppliedId, result => OnStoreCheckedAsync(run, result), timings);
                 storeCheck = Task.Run(() => storeCheckLoop.RunAsync(ct), ct);
 
                 await OnConnectedAsync(run).ConfigureAwait(false);
@@ -209,7 +181,7 @@ namespace CMiX.Core.Networking
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
-                await DispatchCurrentAsync(run, () => ErrorMessage = ex.Message).ConfigureAwait(false);
+                await DispatchCurrentAsync(run, () => _state.ErrorMessage = ex.Message).ConfigureAwait(false);
             }
             finally
             {
@@ -242,7 +214,7 @@ namespace CMiX.Core.Networking
         private bool IsCurrent(SyncRun run) => ReferenceEquals(Volatile.Read(ref _run), run);
 
         // Checks the run inside the dispatched action, on the dispatcher thread. Returns false when it did nothing.
-        private Task<bool> DispatchCurrentAsync(SyncRun run, Action action) => DispatchAsync(() =>
+        private Task<bool> DispatchCurrentAsync(SyncRun run, Action action) => _dispatcher.DispatchAsync(() =>
         {
             if (!IsCurrent(run)) return false;
 
@@ -262,16 +234,10 @@ namespace CMiX.Core.Networking
             }
         }
 
-        private Task SetActivityAsync(SyncPhase? activity) => DispatchAsync(() =>
-        {
-            _activity = activity;
-            OnPropertyChanged(nameof(Phase));
-            OnPropertyChanged(nameof(Status));
-        });
+        private Task SetActivityAsync(SyncPhase? activity)
+            => _dispatcher.DispatchAsync(() => _state.SetActivity(activity));
 
-        private bool UpdateNeeded => Volatile.Read(ref _updateNeeded);
-
-        private Task MarkUpdateNeededAsync(SyncRun run) => DispatchCurrentAsync(run, MarkUpdateNeeded);
+        private Task MarkUpdateNeededAsync(SyncRun run) => DispatchCurrentAsync(run, _state.MarkUpdateNeeded);
 
         // A joined peer stops its follower and leaves the joined state, so it reads and appends nothing in the newer stream.
         private Task LeaveForUpdateAsync(SyncRun run, CancellationTokenSource followerCts)
@@ -279,17 +245,9 @@ namespace CMiX.Core.Networking
             Cancel(followerCts);
             return DispatchCurrentAsync(run, () =>
             {
-                IsJoined = false;
-                MarkUpdateNeeded();
+                _state.IsJoined = false;
+                _state.MarkUpdateNeeded();
             });
-        }
-
-        private void MarkUpdateNeeded()
-        {
-            ClearStoreOlder();
-            Volatile.Write(ref _updateNeeded, true);
-            OnPropertyChanged(nameof(Phase));
-            OnPropertyChanged(nameof(Status));
         }
 
         private void CreateCompactor()
@@ -297,7 +255,7 @@ namespace CMiX.Core.Networking
             var run = _run;
             if (_compactor != null || !_compactionEnabled || run == null) return;
 
-            _compactor = new SnapshotCompactor(this, _target, run.Store, action => DispatchAsync(action), run.Timings);
+            _compactor = new SnapshotCompactor(this, _target, run.Store, action => _dispatcher.DispatchAsync(action), run.Timings);
         }
 
         private void DisposeCompactor()
@@ -305,40 +263,6 @@ namespace CMiX.Core.Networking
             var compactor = _compactor;
             _compactor = null;
             compactor?.Dispose();
-        }
-
-        private void Dispatch(Action action)
-        {
-            if (_dispatcher != null)
-                _dispatcher(action);
-            else
-                action();
-        }
-
-        private Task DispatchAsync(Action action) => DispatchAsync(() =>
-        {
-            action();
-            return true;
-        });
-
-        private Task<T> DispatchAsync<T>(Func<T> func)
-        {
-            if (_dispatcher == null)
-                return Task.FromResult(func());
-
-            var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
-            _dispatcher(() =>
-            {
-                try
-                {
-                    completion.SetResult(func());
-                }
-                catch (Exception ex)
-                {
-                    completion.SetException(ex);
-                }
-            });
-            return completion.Task;
         }
     }
 }

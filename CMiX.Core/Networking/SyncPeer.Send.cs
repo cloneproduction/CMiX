@@ -12,11 +12,11 @@ namespace CMiX.Core.Networking
         public void SendMessage(IMessage message)
         {
             // A peer that is not the writer drops the message.
-            if (message == null || !IsWriter) return;
+            if (message == null || !_state.IsWriter) return;
 
             _outgoing.Enqueue(MessagePackSerialization.Serialize(NewEnvelope(message)));
             // Through the dispatcher, so this notification and the one after the append keep their order.
-            Dispatch(() => OnPropertyChanged(nameof(PendingMessages)));
+            _dispatcher.Dispatch(_state.NotifyPendingMessages);
             MessageSent?.Invoke(this, new MessageSentEventArgs(message));
         }
 
@@ -24,12 +24,12 @@ namespace CMiX.Core.Networking
         private Task<bool> OnSentAsync(SyncRun run, StreamPosition id)
             => DispatchCurrentAsync(run, () =>
             {
-                SentMessages++;
-                LastSentId = id;
+                _state.SentMessages++;
+                _state.LastSentId = id;
             });
 
         private Task OnDrainedAsync(SyncRun run)
-            => DispatchCurrentAsync(run, () => OnPropertyChanged(nameof(PendingMessages)));
+            => DispatchCurrentAsync(run, _state.NotifyPendingMessages);
 
         private MessageEnvelope NewEnvelope(IMessage payload) => new()
         {

@@ -9,10 +9,18 @@ namespace CMiX.Core.Networking
         public string Name => Options?.PeerName ?? string.Empty;
         public string Role => Options?.Role ?? string.Empty;
 
-        public bool ListPeersEnabled { get; set; }
+        public bool ListPeersEnabled
+        {
+            get => _state.ListPeersEnabled;
+            set => _state.ListPeersEnabled = value;
+        }
 
         // Only a writer appends entries and pushes. Engines read and apply.
-        public bool IsWriter { get; set; }
+        public bool IsWriter
+        {
+            get => _state.IsWriter;
+            set => _state.IsWriter = value;
+        }
 
         // The time values of the sync. Start takes the set that its run uses.
         public SyncTimings Timings { get; set; } = SyncTimings.Default;

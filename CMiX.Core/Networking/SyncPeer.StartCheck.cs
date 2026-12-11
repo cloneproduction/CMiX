@@ -41,7 +41,7 @@ namespace CMiX.Core.Networking
             if (tail > snapshot.StreamId)
                 return new StartEvaluation(StartCheck.NotInSync, tail);
 
-            var local = await DispatchAsync(() => _target.Capture()).ConfigureAwait(false);
+            var local = await _dispatcher.DispatchAsync(() => _target.Capture()).ConfigureAwait(false);
             var stored = DecodeModel(snapshot);
             var same = ProjectStateHash.Compute(local) == ProjectStateHash.Compute(stored);
             return new StartEvaluation(same ? StartCheck.AlreadyInSync : StartCheck.NotInSync, snapshot.StreamId);
@@ -54,7 +54,7 @@ namespace CMiX.Core.Networking
         private async Task CheckStartLockedAsync(SyncRun run)
         {
             // A check queued after a join does nothing.
-            if (IsJoined) return;
+            if (_state.IsJoined) return;
 
             await SetActivityAsync(SyncPhase.Checking).ConfigureAwait(false);
             var result = await run.Step(EvaluateStartAsync(run.Store)).ConfigureAwait(false);
@@ -70,8 +70,8 @@ namespace CMiX.Core.Networking
                 case StartCheck.NotInSync:
                     await DispatchCurrentAsync(run, () =>
                     {
-                        IsJoined = false;
-                        ClearStoreOlder();
+                        _state.IsJoined = false;
+                        _state.ClearStoreOlder();
                     }).ConfigureAwait(false);
                     break;
                 case StartCheck.UpdateNeeded:
@@ -84,8 +84,8 @@ namespace CMiX.Core.Networking
                     await StopFollowerAsync(run).ConfigureAwait(false);
                     await DispatchCurrentAsync(run, () =>
                     {
-                        LastAppliedId = result.Position;
-                        TailId = result.Position;
+                        _state.LastAppliedId = result.Position;
+                        _state.TailId = result.Position;
                         MarkJoined(run);
                     }).ConfigureAwait(false);
                     break;

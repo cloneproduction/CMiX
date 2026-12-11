@@ -50,16 +50,15 @@ namespace CMiX.Core.Networking
 
             var reason = sender.LastError ?? string.Empty;
 
-            Dispatch(() =>
+            _dispatcher.Dispatch(() =>
             {
-                if (connected) _wasConnected = true;
-                IsConnected = connected;
+                if (connected) _state.WasConnected = true;
+                _state.IsConnected = connected;
                 if (connected)
-                    ClearStoreError();
+                    _state.ClearStoreError();
                 else
-                    ShowStoreError(reason);
-                OnPropertyChanged(nameof(Phase));
-                OnPropertyChanged(nameof(Status));
+                    _state.ShowStoreError(reason);
+                _state.NotifyPhase();
 
                 // A compaction that threw while the store was down is not retried by itself.
                 if (connected && _compactor != null && _compactor.HasFailed)
@@ -71,29 +70,10 @@ namespace CMiX.Core.Networking
                 run.Follower?.Wake();
 
             // A reconnect while not joined: the engine joins again, the Studio checks the start.
-            if (connected && _afterFirstConnect && !IsJoined)
+            if (connected && _state.IsAfterFirstConnect && !_state.IsJoined)
             {
                 _ = Task.Run(() => JoinOrCheckAsync(run), run.Cts.Token);
             }
-        }
-
-        // Clears ErrorMessage only when it still shows the store error. Runs on the dispatcher thread.
-        private void ClearStoreError()
-        {
-            if (ErrorMessage == _storeError)
-                ErrorMessage = string.Empty;
-
-            _storeError = string.Empty;
-        }
-
-        // Shows a reason only when it is not empty.
-        private void ShowStoreError(string reason)
-        {
-            if (reason.Length == 0)
-                return;
-
-            ErrorMessage = reason;
-            _storeError = reason;
         }
     }
 }

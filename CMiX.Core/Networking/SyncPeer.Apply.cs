@@ -88,17 +88,17 @@ namespace CMiX.Core.Networking
                     if (payload is MessageProjectSnapshot)
                         ForgetAppliedAndRaise();
 
-                    AppliedMessages++;
+                    _state.AppliedMessages++;
                 }
                 catch (Exception ex)
                 {
                     Debug.WriteLine(ex);
-                    ErrorMessage = ex.Message;
+                    _state.ErrorMessage = ex.Message;
                 }
             }
 
             // Ignored entries and duplicates also move the position.
-            AdvanceTo(entry.Id);
+            _state.AdvanceTo(entry.Id);
 
             // MessageApplied comes after the position.
             if (apply) MessageApplied?.Invoke(this, new MessageAppliedEventArgs(entry, payload));
@@ -115,14 +115,7 @@ namespace CMiX.Core.Networking
             _target.ApplySnapshot(model);
             ForgetAppliedAndRaise();
             // The positions come after the snapshot, Forget and SnapshotApplied.
-            AdvanceTo(position);
-        }
-
-        // The tail only moves up.
-        private void AdvanceTo(StreamPosition position)
-        {
-            LastAppliedId = position;
-            if (position > TailId) TailId = position;
+            _state.AdvanceTo(position);
         }
     }
 }

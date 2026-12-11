@@ -15,7 +15,7 @@ namespace CMiX.Core.Networking
             ["name"] = Name,
             ["role"] = Role,
             ["host"] = Environment.MachineName,
-            ["lastAppliedId"] = LastAppliedId.ToString(),
+            ["lastAppliedId"] = _state.LastAppliedId.ToString(),
             [SyncProtocol.Field] = SyncProtocol.Version.ToString(CultureInfo.InvariantCulture)
         };
 
@@ -25,20 +25,20 @@ namespace CMiX.Core.Networking
             var behindTail = false;
             await DispatchCurrentAsync(run, () =>
             {
-                behindTail = IsJoined && SyncRules.IsBehindTail(result.Tail, result.Position, LastAppliedId);
+                behindTail = _state.IsJoined && SyncRules.IsBehindTail(result.Tail, result.Position, _state.LastAppliedId);
                 // The tail of another store is the true one. Every other result only moves it up.
-                if (result.Tail > TailId || behindTail) TailId = result.Tail;
-                if (result.Peers != null) ReplacePeers(result.Peers);
+                if (result.Tail > _state.TailId || behindTail) _state.TailId = result.Tail;
+                if (result.Peers != null) _state.ReplacePeers(result.Peers);
                 // The recovery sees the same gap, so the check skips while it runs.
-                gap = IsJoined && !Volatile.Read(ref _recovering) && (behindTail || SyncRules.HasGap(result.SnapshotID, result.Oldest, LastAppliedId));
+                gap = _state.IsJoined && !_state.IsRecovering && (behindTail || SyncRules.HasGap(result.SnapshotID, result.Oldest, _state.LastAppliedId));
 
                 // The store lost the snapshot, for example after a restart. The writer makes a new one.
-                if (IsJoined && _compactor != null && result.SnapshotID == StreamPosition.Zero)
+                if (_state.IsJoined && _compactor != null && result.SnapshotID == StreamPosition.Zero)
                     _compactor.Request();
             }).ConfigureAwait(false);
 
             // A writer can have pushed since the last store check.
-            if (IsStoreOlder)
+            if (_state.IsStoreOlder)
             {
                 var protocol = await run.Step(run.Store.ReadSnapshotProtocolAsync()).ConfigureAwait(false);
                 if (SyncRules.DataOf(protocol) == StoreData.Older) return;
@@ -54,13 +54,6 @@ namespace CMiX.Core.Networking
                 await JoinAsync(run).ConfigureAwait(false);
             else
                 await RejoinAfterGapAsync(run).ConfigureAwait(false);
-        }
-
-        private void ReplacePeers(IReadOnlyList<PeerInfo> peers)
-        {
-            Peers.Clear();
-            foreach (var peer in peers)
-                Peers.Add(peer);
         }
     }
 }

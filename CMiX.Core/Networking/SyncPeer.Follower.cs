@@ -16,7 +16,7 @@ namespace CMiX.Core.Networking
             if (run.Cts.IsCancellationRequested) return;
 
             var followerCts = CancellationTokenSource.CreateLinkedTokenSource(run.Cts.Token);
-            var follower = new StreamFollower(run.Store, () => LastAppliedId, entries => ApplyEntriesAsync(run, entries),
+            var follower = new StreamFollower(run.Store, () => _state.LastAppliedId, entries => ApplyEntriesAsync(run, entries),
                 () => OnFollowerErrorAsync(run, followerCts), run.Timings);
             run.FollowerCts = followerCts;
             run.Follower = follower;
@@ -43,24 +43,23 @@ namespace CMiX.Core.Networking
         {
             var store = run.Store;
             // The flag covers the whole recovery.
-            Volatile.Write(ref _recovering, true);
+            _state.IsRecovering = true;
             try
             {
                 await run.Step(DispatchCurrentAsync(run, () =>
                 {
-                    IsConnected = store.IsConnected;
-                    OnPropertyChanged(nameof(Phase));
-                    OnPropertyChanged(nameof(Status));
+                    _state.IsConnected = store.IsConnected;
+                    _state.NotifyPhase();
                 })).ConfigureAwait(false);
 
                 var snapshotId = await run.Step(store.ReadSnapshotIdAsync()).ConfigureAwait(false);
-                if (snapshotId <= LastAppliedId) return;
+                if (snapshotId <= _state.LastAppliedId) return;
 
                 var oldest = await run.Step(store.ReadOldestAsync()).ConfigureAwait(false);
-                if (!SyncRules.HasGap(snapshotId, oldest?.Id, LastAppliedId)) return;
+                if (!SyncRules.HasGap(snapshotId, oldest?.Id, _state.LastAppliedId)) return;
 
                 var snapshot = await run.Step(store.ReadSnapshotAsync()).ConfigureAwait(false);
-                if (snapshot == null || snapshot.StreamId <= LastAppliedId) return;
+                if (snapshot == null || snapshot.StreamId <= _state.LastAppliedId) return;
 
                 switch (SyncRules.DataOf(snapshot.Protocol))
                 {
@@ -76,12 +75,12 @@ namespace CMiX.Core.Networking
                 await DispatchCurrentAsync(run, () =>
                 {
                     ApplySnapshotOnDispatcher(model, snapshot.StreamId);
-                    AppliedMessages++;
+                    _state.AppliedMessages++;
                 }).ConfigureAwait(false);
             }
             finally
             {
-                Volatile.Write(ref _recovering, false);
+                _state.IsRecovering = false;
             }
         }
     }

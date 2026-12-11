@@ -38,16 +38,16 @@ namespace CMiX.Core.Networking
 
             // An engine has no user who repeats a failed join, so it tries again with a growing backoff.
             var backoff = new Backoff(run.Timings);
-            while (!ct.IsCancellationRequested && !IsJoined)
+            while (!ct.IsCancellationRequested && !_state.IsJoined)
             {
                 run.ThrowIfEnded();
 
                 if (store.IsConnected)
                 {
                     // The store check watches an older store.
-                    if (!IsStoreOlder)
+                    if (!_state.IsStoreOlder)
                         await run.Step(AutoJoinAsync(run)).ConfigureAwait(false);
-                    if (IsJoined) return;
+                    if (_state.IsJoined) return;
 
                     await backoff.WaitAsync(ct).ConfigureAwait(false);
                 }
@@ -65,7 +65,7 @@ namespace CMiX.Core.Networking
 
         // The engine joins by itself. Under the lock, a peer that is joined already does nothing.
         private Task AutoJoinAsync(SyncRun run)
-            => RunUnderJoinLockAsync(run, () => IsJoined ? Task.CompletedTask : AdoptStoreAsync(run));
+            => RunUnderJoinLockAsync(run, () => _state.IsJoined ? Task.CompletedTask : AdoptStoreAsync(run));
 
         // The re-join after a trim. The follower stop and the activity come before the shortcut.
         private Task RejoinAfterGapAsync(SyncRun run)
@@ -79,9 +79,9 @@ namespace CMiX.Core.Networking
             var snapshotId = await run.Step(run.Store.ReadSnapshotIdAsync()).ConfigureAwait(false);
 
             // The follower recovery applied the snapshot already, so only replay from the position.
-            if (snapshotId != StreamPosition.Zero && snapshotId <= LastAppliedId)
+            if (snapshotId != StreamPosition.Zero && snapshotId <= _state.LastAppliedId)
             {
-                await run.Step(ReplayAsync(run, LastAppliedId)).ConfigureAwait(false);
+                await run.Step(ReplayAsync(run, _state.LastAppliedId)).ConfigureAwait(false);
 
                 await FinishJoinAsync(run).ConfigureAwait(false);
                 return;
@@ -126,15 +126,15 @@ namespace CMiX.Core.Networking
             // Nothing to adopt: a writer pushes its state, a non-writer follows the stream from the start.
             if (snapshot == null && tail == StreamPosition.Zero)
             {
-                if (IsWriter && UpdateNeeded) return;
+                if (_state.IsWriter && _state.IsUpdateNeeded) return;
 
-                if (IsWriter)
+                if (_state.IsWriter)
                     await run.Step(PushCoreAsync(run)).ConfigureAwait(false);
                 else
                     await run.Step(DispatchCurrentAsync(run, () =>
                     {
-                        LastAppliedId = StreamPosition.Zero;
-                        TailId = StreamPosition.Zero;
+                        _state.LastAppliedId = StreamPosition.Zero;
+                        _state.TailId = StreamPosition.Zero;
                     })).ConfigureAwait(false);
             }
             else
@@ -148,7 +148,7 @@ namespace CMiX.Core.Networking
                 }
                 else
                 {
-                    await run.Step(DispatchCurrentAsync(run, () => LastAppliedId = StreamPosition.Zero)).ConfigureAwait(false);
+                    await run.Step(DispatchCurrentAsync(run, () => _state.LastAppliedId = StreamPosition.Zero)).ConfigureAwait(false);
                 }
 
                 await run.Step(ReplayAsync(run, position)).ConfigureAwait(false);
@@ -159,9 +159,9 @@ namespace CMiX.Core.Networking
 
         private async Task PushAsync(SyncRun run)
         {
-            if (!IsWriter)
+            if (!_state.IsWriter)
             {
-                await DispatchAsync(() => ErrorMessage = "This peer does not write.").ConfigureAwait(false);
+                await _dispatcher.DispatchAsync(() => _state.ErrorMessage = "This peer does not write.").ConfigureAwait(false);
                 return;
             }
 
@@ -187,7 +187,7 @@ namespace CMiX.Core.Networking
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
-                await DispatchCurrentAsync(run, () => ErrorMessage = ex.Message).ConfigureAwait(false);
+                await DispatchCurrentAsync(run, () => _state.ErrorMessage = ex.Message).ConfigureAwait(false);
             }
             finally
             {
@@ -200,7 +200,7 @@ namespace CMiX.Core.Networking
         // The caller holds the join lock.
         private async Task PushLockedAsync(SyncRun run)
         {
-            if (UpdateNeeded) return;
+            if (_state.IsUpdateNeeded) return;
 
             await StopFollowerAsync(run).ConfigureAwait(false);
             await SetActivityAsync(SyncPhase.Pushing).ConfigureAwait(false);
@@ -214,9 +214,9 @@ namespace CMiX.Core.Networking
         // Ends a join or a push: ErrorMessage clears, IsJoined is true, then the follower starts.
         private void MarkJoined(SyncRun run)
         {
-            ErrorMessage = string.Empty;
-            ClearStoreOlder();
-            IsJoined = true;
+            _state.ErrorMessage = string.Empty;
+            _state.ClearStoreOlder();
+            _state.IsJoined = true;
             StartFollower(run);
         }
 
@@ -229,7 +229,7 @@ namespace CMiX.Core.Networking
             _outgoing.Discard();
             await run.Step(_outgoing.IdleAsync(run.Cts.Token)).ConfigureAwait(false);
 
-            var model = await run.Step(DispatchAsync(() => _target.Capture())).ConfigureAwait(false);
+            var model = await run.Step(_dispatcher.DispatchAsync(() => _target.Capture())).ConfigureAwait(false);
 
             var envelope = NewEnvelope(new MessageProjectSnapshot(Guid.NewGuid(), model));
             var id = await run.Step(store.AppendAsync(MessagePackSerialization.Serialize(envelope))).ConfigureAwait(false);
@@ -243,10 +243,10 @@ namespace CMiX.Core.Networking
             // The four state values change in one dispatched write.
             await DispatchCurrentAsync(run, () =>
             {
-                LastSentId = id;
-                LastAppliedId = id;
-                TailId = id;
-                SentMessages++;
+                _state.LastSentId = id;
+                _state.LastAppliedId = id;
+                _state.TailId = id;
+                _state.SentMessages++;
             }).ConfigureAwait(false);
         }
 

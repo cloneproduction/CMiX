@@ -3,7 +3,6 @@
 
 using System.Collections.ObjectModel;
 using System.Windows.Input;
-using CommunityToolkit.Mvvm.ComponentModel;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Networking.Status;
 using CMiX.Core.Networking.Store;
@@ -16,9 +15,9 @@ namespace CMiX.Core.Networking
 
         public ICommand PushCommand { get; }
         public ICommand PullCommand { get; }
-        public ObservableCollection<PeerInfo> Peers { get; }
+        public ObservableCollection<PeerInfo> Peers => _state.Peers;
 
-        public int PendingMessages => _outgoing.PendingCount;
+        public int PendingMessages => _state.PendingMessages;
 
         // Completes when the loops have returned and the store is disposed. Completed before the first Start.
         public Task Stopped => _stopped?.Task ?? Task.CompletedTask;
@@ -29,72 +28,30 @@ namespace CMiX.Core.Networking
         // Raised on the dispatcher thread after the target applied a snapshot.
         public event EventHandler SnapshotApplied;
 
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(IsInSync), nameof(Phase), nameof(Status))]
-        private bool _isConnected;
+        public bool IsConnected => _state.IsConnected;
 
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(IsInSync), nameof(Phase), nameof(Status), nameof(CanPull))]
-        private bool _isJoined;
-
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(IsInSync))]
-        private StreamPosition _lastAppliedId;
-
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(IsInSync))]
-        private StreamPosition _tailId;
-
-        [ObservableProperty]
-        private StreamPosition _lastSentId;
-
-        [ObservableProperty]
-        private string _errorMessage = string.Empty;
-
-        [ObservableProperty]
-        private long _sentMessages;
-
-        [ObservableProperty]
-        private long _appliedMessages;
-
-        // The queue appends only while joined, so old edits never land on a store the user has not chosen.
-        partial void OnIsJoinedChanged(bool value)
+        public bool IsJoined
         {
-            _messenger.IsPeerGateClosed = !value;
-            if (value)
-                _outgoing.Open();
-            else
-                _outgoing.Close();
+            get => _state.IsJoined;
+            set => _state.IsJoined = value;
         }
 
-        public bool IsInSync => IsConnected && IsJoined && LastAppliedId == TailId;
+        public StreamPosition LastAppliedId => _state.LastAppliedId;
+        public StreamPosition TailId => _state.TailId;
+        public StreamPosition LastSentId => _state.LastSentId;
 
-        public bool CanPull => !IsJoined && !IsStoreOlder;
-
-        // Another thread writes _activity, so the getter reads it once.
-        public SyncPhase Phase
+        public string ErrorMessage
         {
-            get
-            {
-                var activity = _activity;
-                if (_run == null)
-                    return SyncPhase.NotStarted;
-                if (UpdateNeeded)
-                    return SyncPhase.UpdateNeeded;
-                if (!IsConnected && _wasConnected)
-                    return SyncPhase.Reconnecting;
-                if (!IsConnected)
-                    return SyncPhase.Connecting;
-                if (IsStoreOlder && activity != SyncPhase.Pushing)
-                    return SyncPhase.OlderStore;
-                if (activity.HasValue)
-                    return activity.Value;
-                if (!IsJoined)
-                    return SyncPhase.NotInSync;
-                return SyncPhase.Connected;
-            }
+            get => _state.ErrorMessage;
+            set => _state.ErrorMessage = value;
         }
 
-        public string Status => SyncPhaseText.Of(Phase);
+        public long SentMessages => _state.SentMessages;
+        public long AppliedMessages => _state.AppliedMessages;
+
+        public bool IsInSync => _state.IsInSync;
+        public bool CanPull => _state.CanPull;
+        public SyncPhase Phase => _state.Phase;
+        public string Status => _state.Status;
     }
 }
