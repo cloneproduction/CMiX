@@ -21,23 +21,10 @@ namespace CMiX.Core.Processors
 
         public IReadOnlyList<AssetEntry> GetAssets()
         {
-            var textures = repository.Textures;
-            var count = 0;
-            var same = true;
+            var current = repository.Textures.OfType<IAssetTextureSource>().Select(EntryOf);
+            if (!current.SequenceEqual(entries))
+                entries = current.ToArray();
 
-            foreach (var texture in textures)
-            {
-                if (texture is not IAssetTextureSource source)
-                    continue;
-
-                same = same && count < entries.Length && entries[count] == EntryOf(source);
-                count++;
-            }
-
-            if (same && count == entries.Length)
-                return entries;
-
-            entries = textures.OfType<IAssetTextureSource>().Select(EntryOf).ToArray();
             return entries;
         }
 
