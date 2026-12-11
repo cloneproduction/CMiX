@@ -1572,7 +1572,7 @@ of the grid layer that changed. A leaf that stays keeps its host and its control
 
 #### The Area Options of an edge
 
-A right click on an edge opens the Area Options (`AreaOptionsMenu.BuildForEdge`), a menu with the title Area:
+A right click on an edge opens the Area Options (`MenuArea.EdgeEntries`), a menu with the title Area:
 
 ```
 Vertical Split          splits the area under the pointer, side by side

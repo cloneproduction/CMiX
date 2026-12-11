@@ -13,7 +13,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using CMiX.UI.Menus;
+using CMiX.UI.Areas.Menus;
 using CMiX.UI.Modes;
 using CMiX.UI.VisualTree;
 using CommunityToolkit.Mvvm.Input;
@@ -60,7 +60,7 @@ namespace CMiX.UI.Areas
         private readonly Dictionary<AreaLeaf, Control> placeholders = new();
         private readonly Dictionary<AreaSplit, AreaSplitGrid> grids = new();
         private readonly Panel gridLayer = new();
-        private readonly Dictionary<Control, ContextMenu> openMenus = new();
+        private readonly AreaMenuOpener menus = new();
         private readonly Border splitLine = new();
         private readonly Border splitHighlight = new();
         private bool prepared;
@@ -125,15 +125,7 @@ namespace CMiX.UI.Areas
         }
 
         // The open Area menu of a host or an edge, or null when it shows none.
-        internal ContextMenu? OpenMenuOf(Control owner)
-        {
-            if (openMenus.TryGetValue(owner, out var menu))
-            {
-                return menu;
-            }
-
-            return null;
-        }
+        internal ContextMenu? OpenMenuOf(Control owner) => menus.OpenMenuOf(owner);
 
         // The line that shows where a split goes while the split mode runs.
         internal Border SplitLine => splitLine;
@@ -572,7 +564,8 @@ namespace CMiX.UI.Areas
             var host = new Border { DataContext = leaf };
             host.Child = BuildContent(leaf);
             host.PointerEntered += (s, e) => AreaUnderPointer = leaf;
-            AreaOptionsMenu.AttachToHost(this, leaf, host);
+            menus.Attach(host, () => MenuArea.AreaEntries(this, leaf));
+            menus.AttachToMenusIn(host, () => MenuArea.AreaEntries(this, leaf));
             Children.Insert(HostIndexOf(leaf), host);
             hosts[leaf] = host;
         }
@@ -604,21 +597,6 @@ namespace CMiX.UI.Areas
             return end;
         }
 
-        // The menu replaces the menu that the owner showed before. The owner does not keep the menu, so each right click builds a new one.
-        internal void OpenMenu(Control owner, ContextMenu menu, Point point)
-        {
-            OpenMenuOf(owner)?.Close();
-            openMenus[owner] = menu;
-            menu.Closed += (s, args) =>
-            {
-                if (OpenMenuOf(owner) == menu)
-                {
-                    openMenus.Remove(owner);
-                }
-            };
-            ContextMenuTitled.OpenUnderCursor(menu, owner, point);
-        }
-
         private Control? BuildContent(AreaLeaf leaf)
         {
             if (LeafTemplate != null)
@@ -635,7 +613,7 @@ namespace CMiX.UI.Areas
         {
             var grid = AreaSplitGrid.Create(this, split);
             grid.Grid.PropertyChanged += OnCellPropertyChanged;
-            AreaOptionsMenu.AttachToEdge(this, split, grid.Edge);
+            menus.Attach(grid.Edge, () => MenuArea.EdgeEntries(this, split));
             grids[split] = grid;
             split.PropertyChanged += OnSplitChanged;
             grid.LayOutCells();

@@ -81,6 +81,18 @@ namespace CMiX.UI.Menus
         // A thin line between two groups of entries.
         public void Line() => items.Add(new MenuItem { Header = LineHeader });
 
+        // An entry without an id is a line.
+        public void Add(IEnumerable<MenuItem> entries)
+        {
+            foreach (var entry in entries)
+            {
+                if (MenuAnchor.GetId(entry) is { } id)
+                    Action(id, entry);
+                else
+                    items.Add(entry);
+            }
+        }
+
         public ContextMenu Build()
         {
             var menu = new ContextMenu { ItemsSource = items };
