@@ -2,19 +2,18 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Shaders;
 
 namespace CMiX.Core.Compositing
 {
     public class CompositingSettings : ControlBase
     {
-        public CompositingSettings(GenericValue<float> opacity,
-                                   GenericValue<string> backgroundColor, 
-                                   GenericValue<BlendMode> blendMode) 
+        public CompositingSettings(PartFactory parts)
         {
-            Opacity = opacity;
-            BackgroundColor = backgroundColor;
-            BlendMode = blendMode;
+            Opacity = parts.Value<float>();
+            BackgroundColor = parts.Value<string>();
+            BlendMode = parts.Value<BlendMode>();
         }
 
         public GenericValue<float> Opacity { get; set; }

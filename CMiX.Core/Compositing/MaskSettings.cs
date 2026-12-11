@@ -2,21 +2,19 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Texturing;
 
 namespace CMiX.Core.Compositing
 {
     public class MaskSettings : ControlBase
     {
-        public MaskSettings(GenericValue<bool> isMask,
-                            GenericValue<MaskChannel> maskChannel,
-                            GenericValue<MaskMode> maskMode,
-                            GenericValue<bool> invert)
+        public MaskSettings(PartFactory parts)
         {
-            IsMask = isMask;
-            MaskChannel = maskChannel;
-            MaskMode = maskMode;
-            Invert = invert;
+            IsMask = parts.Value<bool>();
+            MaskChannel = parts.Value<MaskChannel>();
+            MaskMode = parts.Value<MaskMode>();
+            Invert = parts.Value<bool>();
         }
 
         public GenericValue<bool> Invert { get; set; }

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -10,19 +11,14 @@ namespace CMiX.Core.Texturing
 {
     public partial class MaskTexture : ControlBase, ITexture
     {
-        public MaskTexture(PrefabManager prefabManager,
-                           Transform2D transform2D,
-                           SamplerState samplerState,
-                           GenericValue<bool> invert,
-                           GenericValue<MaskChannel> maskChannel,
-                           GenericValue<bool> isEnabled)
+        public MaskTexture(PartFactory parts)
         {
-            TextureManager = prefabManager;
-            Transform2D = transform2D;
-            SamplerState = samplerState;
-            Invert = invert;
-            MaskChannel = maskChannel;
-            IsEnabled = isEnabled;
+            TextureManager = parts.Make<PrefabManager>();
+            Transform2D = parts.Make<Transform2D>();
+            SamplerState = parts.Make<SamplerState>();
+            Invert = parts.Value<bool>();
+            MaskChannel = parts.Value<MaskChannel>();
+            IsEnabled = parts.Value<bool>();
         }
 
         public PrefabManager TextureManager { get; set; }

@@ -11,14 +11,13 @@ namespace CMiX.Core.Texturing.Sources
     {
         public VideoIn(PrefabManager textureModifierManager,
                        ModulatorHost modulators,
-                       GenericValue<int> sizeX,
-                       GenericValue<int> sizeZ,
+                       Integer2 resolution,
                        GenericValue<bool> useCompositionResolution)
             : base(textureModifierManager, modulators, useCompositionResolution)
         {
-            SizeX = sizeX;
-            SizeY = sizeZ;
-            Resolution = new Integer2(sizeX, sizeZ);
+            SizeX = resolution.X;
+            SizeY = resolution.Y;
+            Resolution = resolution;
         }
 
         public GenericValue<int> SizeX { get; set; }

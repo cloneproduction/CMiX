@@ -2,19 +2,18 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CommunityToolkit.Mvvm.ComponentModel;
 using VL.Lib.Mathematics;
 namespace CMiX.Core.Tempo
 {
     public partial class Easing : ControlBase
     {
-        public Easing(GenericValue<bool> isEnabled, 
-                      GenericValue<TweenerTransition> tweenerTransition, 
-                      GenericValue<TweenerMode> tweenerMode)
+        public Easing(PartFactory parts)
         {
-            IsEnabled = isEnabled;
-            Transition = tweenerTransition;
-            Mode = tweenerMode;
+            IsEnabled = parts.Value<bool>();
+            Transition = parts.Value<TweenerTransition>();
+            Mode = parts.Value<TweenerMode>();
         }
 
         public GenericValue<bool> IsEnabled { get; set; }

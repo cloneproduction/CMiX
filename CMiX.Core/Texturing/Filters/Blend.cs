@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -9,11 +10,10 @@ namespace CMiX.Core.Texturing.Filters
 {
     public partial class Blend : ControlBase
     {
-        public Blend(GenericValue<BlendMode> blendMode,
-                     GenericValue<float> opacity)
+        public Blend(PartFactory parts)
         {
-            BlendMode = blendMode;
-            Opacity = opacity;
+            BlendMode = parts.Value<BlendMode>();
+            Opacity = parts.Value<float>();
         }
 
         public GenericValue<BlendMode> BlendMode { get; set; }

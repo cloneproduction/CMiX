@@ -2,16 +2,16 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 
 namespace CMiX.Core.Tempo
 {
     public class Quantize : ControlBase
     {
-        public Quantize(GenericValue<bool> isEnabled,
-                        GenericValue<int> steps)
+        public Quantize(PartFactory parts)
         {
-            IsEnabled = isEnabled;
-            Steps = steps;
+            IsEnabled = parts.Value<bool>();
+            Steps = parts.Value<int>();
         }
 
         public GenericValue<bool> IsEnabled { get; set; }

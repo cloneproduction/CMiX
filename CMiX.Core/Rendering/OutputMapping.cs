@@ -2,18 +2,17 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 
 namespace CMiX.Core.Rendering
 {
     public class OutputMapping : ControlBase
     {
-        public OutputMapping(GenericValue<string> name,
-                             Integer2 resolution,
-                             GenericValue<TexcoordSemantic> texcoordSemantic)
+        public OutputMapping(PartFactory parts)
         {
-            Name = name;
-            Resolution = resolution;
-            TexcoordSemantic = texcoordSemantic;
+            Name = parts.Value<string>();
+            Resolution = parts.Make<Integer2>();
+            TexcoordSemantic = parts.Value<TexcoordSemantic>();
         }
 
         public GenericValue<string> Name { get; set; }

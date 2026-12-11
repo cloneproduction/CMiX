@@ -2,16 +2,16 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 
 namespace CMiX.Core.Texturing
 {
     public class Texture : ControlBase
     {
-        public Texture(DiffuseTexture diffuseTexture, 
-                       MaskTexture maskTexture)
+        public Texture(PartFactory parts)
         {
-            DiffuseTexture = diffuseTexture;
-            MaskTexture = maskTexture;
+            DiffuseTexture = parts.Make<DiffuseTexture>();
+            MaskTexture = parts.Make<MaskTexture>();
         }
 
         public DiffuseTexture DiffuseTexture { get; set; }

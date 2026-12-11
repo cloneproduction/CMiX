@@ -2,18 +2,17 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 
 namespace CMiX.Core.Texturing
 {
     public class SamplerState : ControlBase
     {
-        public SamplerState(GenericValue<string> borderColor, 
-                            GenericValue<TextureAddressMode> addresseU, 
-                            GenericValue<TextureAddressMode> addresseV)
+        public SamplerState(PartFactory parts)
         {
-            BorderColor = borderColor;
-            AddressU = addresseU;
-            AddressV = addresseV;
+            BorderColor = parts.Value<string>();
+            AddressU = parts.Value<TextureAddressMode>();
+            AddressV = parts.Value<TextureAddressMode>();
         }
 
         public GenericValue<string> BorderColor { get; set; }

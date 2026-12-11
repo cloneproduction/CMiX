@@ -2,24 +2,18 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Entities;
+using CMiX.Core.Factories;
 
 namespace CMiX.Core.Modulation.Modifiers
 {
     [ModifierPanel(typeof(Entity))]
     public class TexCoordModifier : Modifier, ISpreadableModifier
     {
-        public TexCoordModifier(ModulatorHost modulators,
-                                ModifierModeSelector modifierModeSelector,
-                                ModulatableValue<float> locationX, 
-                                ModulatableValue<float> locationY,
-                                ModulatableValue<float> scaleX, 
-                                ModulatableValue<float> scaleY,
-                                ModulatableValue<float> rotation,
-                                ModulatableValue<float> uniform)
+        public TexCoordModifier(PartFactory parts, ModulatorHost modulators, ModifierModeSelector modifierModeSelector)
             : base(modulators, modifierModeSelector.Bindables)
         {
             ModifierModeSelector = modifierModeSelector;
-            Transform = new TexCoordTransform(locationX, locationY, scaleX, scaleY, rotation, uniform);
+            Transform = new TexCoordTransform(parts);
             Bindables = Transform.Bindables;
         }
 

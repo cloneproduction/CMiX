@@ -2,21 +2,19 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Transformation
 {
     public partial class TransformSRT : ControlBase
     {
-        public TransformSRT(GenericValue<float> uniform,
-                            Vector3 scale,
-                            Vector3 translate,
-                            Vector3 rotation)
+        public TransformSRT(PartFactory parts)
         {
-            Uniform = uniform;
-            Scale = scale;
-            Translate = translate;
-            Rotation = rotation;
+            Uniform = parts.Value<float>();
+            Scale = parts.Make<Vector3>();
+            Translate = parts.Make<Vector3>();
+            Rotation = parts.Make<Vector3>();
             isExpanded = true;
         }
 

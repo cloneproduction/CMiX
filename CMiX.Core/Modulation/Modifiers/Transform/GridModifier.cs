@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Entities;
+using CMiX.Core.Factories;
 using CMiX.Core.Rendering.Lights;
 
 namespace CMiX.Core.Modulation.Modifiers
@@ -10,16 +11,14 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierPanel(typeof(Entity))]
     public class GridModifier : Modifier
     {
-        public GridModifier(ModulatorHost modulators,
-                            ModulatableValue<int> countX, ModulatableValue<int> countY, ModulatableValue<int> countZ,
-                            ModulatableValue<float> widthX, ModulatableValue<float> widthY, ModulatableValue<float> widthZ,
-                            ModulatableValue<float> phaseX, ModulatableValue<float> phaseY, ModulatableValue<float> phaseZ)
-            : base(modulators, new IModulatorBindable[] { countX, countY, countZ })
+        public GridModifier(PartFactory parts, ModulatorHost modulators)
+            : base(modulators, Array.Empty<IModulatorBindable>())
         {
-            Count = new ModulatableInteger3(countX, countY, countZ).Labeled(nameof(Count));
-            Width = new ModulatableVector3(widthX, widthY, widthZ).Labeled(nameof(Width));
-            Phase = new ModulatableVector3(phaseX, phaseY, phaseZ).Labeled(nameof(Phase));
-            Bindables = new List<ModulatableValue<float>> { widthX, widthY, widthZ, phaseX, phaseY, phaseZ };
+            Count = new ModulatableInteger3(parts).Labeled(nameof(Count));
+            Width = parts.Make<ModulatableVector3>().Labeled(nameof(Width));
+            Phase = parts.Make<ModulatableVector3>().Labeled(nameof(Phase));
+            Modulators.Add(Count.Bindables);
+            Bindables = new List<ModulatableValue<float>> { Width.X, Width.Y, Width.Z, Phase.X, Phase.Y, Phase.Z };
         }
 
         public ModulatableVector3 Width { get; }

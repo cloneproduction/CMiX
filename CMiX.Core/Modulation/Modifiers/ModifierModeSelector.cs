@@ -2,17 +2,16 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 
 namespace CMiX.Core.Modulation.Modifiers
 {
     public class ModifierModeSelector : ControlBase
     {
-        public ModifierModeSelector(GenericValue<ModifierMode> mode,
-                                    ModulatableValue<int> count)
+        public ModifierModeSelector(PartFactory parts)
         {
-            Mode = mode;
-            Count = count;
-            Count.Labeled(nameof(Count));
+            Mode = parts.Value<ModifierMode>();
+            Count = parts.Modulatable<int>().Labeled(nameof(Count));
         }
 
         public GenericValue<ModifierMode> Mode { get; set; }

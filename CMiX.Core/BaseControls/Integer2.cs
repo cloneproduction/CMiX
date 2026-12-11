@@ -1,17 +1,17 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.Factories;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Core.BaseControls
 {
     public partial class Integer2 : ControlBase
     {
-        public Integer2(GenericValue<int> x,
-                        GenericValue<int> y)
+        public Integer2(PartFactory parts)
         {
-            X = x;
-            Y = y;
+            X = parts.Value<int>();
+            Y = parts.Value<int>();
         }
 
         public GenericValue<int> X { get; set; }

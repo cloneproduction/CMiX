@@ -2,19 +2,17 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 
 namespace CMiX.Core.Modulation
 {
     public class ModulatableVector3 : ControlBase
     {
-        public ModulatableVector3(ModulatableValue<float> x, ModulatableValue<float> y, ModulatableValue<float> z)
+        public ModulatableVector3(PartFactory parts)
         {
-            x.Label = "X";
-            y.Label = "Y";
-            z.Label = "Z";
-            X = x;
-            Y = y;
-            Z = z;
+            X = parts.Modulatable<float>().Labeled(nameof(X));
+            Y = parts.Modulatable<float>().Labeled(nameof(Y));
+            Z = parts.Modulatable<float>().Labeled(nameof(Z));
         }
 
         public ModulatableValue<float> X { get; }

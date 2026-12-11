@@ -2,20 +2,18 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 
 namespace CMiX.Core.Transformation
 {
     public class Transform2D : ControlBase
     {
-        public Transform2D(GenericValue<float> uniformScale, 
-                           Vector2 translate, 
-                           Vector2 scale, 
-                           GenericValue<float> rotate)
+        public Transform2D(PartFactory parts)
         {
-            UniformScale = uniformScale;
-            Translate = translate;
-            Scale = scale;
-            Rotate = rotate;
+            UniformScale = parts.Value<float>();
+            Translate = parts.Make<Vector2>();
+            Scale = parts.Make<Vector2>();
+            Rotate = parts.Value<float>();
         }
 
         public GenericValue<float> UniformScale { get; set; }

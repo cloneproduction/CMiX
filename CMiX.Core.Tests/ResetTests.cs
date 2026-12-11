@@ -204,22 +204,24 @@ namespace CMiX.Core.Tests
         public void ResetAllCommand_OfACompositeValue_ResetsEveryPartToItsDefault(Type compositeType, Type valueType)
         {
             var provider = TestServiceProviderFactory.Create();
-            var partCount = compositeType.GetConstructors().Single().GetParameters().Length;
+            dynamic composite = provider.GetRequiredService(compositeType);
             var parts = new List<dynamic>();
-            for (var i = 0; i < partCount; i++)
+            foreach (var property in compositeType.GetProperties())
+                if (property.PropertyType == typeof(GenericValue<>).MakeGenericType(valueType))
+                    parts.Add(property.GetValue((object)composite)!);
+
+            Assert.True(parts.Count > 1);
+            for (var i = 0; i < parts.Count; i++)
             {
-                dynamic part = provider.GetRequiredService(typeof(GenericValue<>).MakeGenericType(valueType));
-                part.Value = (dynamic)Convert.ChangeType(i + 1, valueType);
-                part.SetDefaults();
-                parts.Add(part);
+                parts[i].Value = (dynamic)Convert.ChangeType(i + 1, valueType);
+                parts[i].SetDefaults();
             }
-            dynamic composite = Activator.CreateInstance(compositeType, parts.Cast<object>().ToArray())!;
 
             foreach (var part in parts)
                 part.Value = (dynamic)Convert.ChangeType(9, valueType);
             ((System.Windows.Input.ICommand)composite.ResetAllCommand).Execute(null);
 
-            for (var i = 0; i < partCount; i++)
+            for (var i = 0; i < parts.Count; i++)
                 Assert.Equal(Convert.ChangeType(i + 1, valueType), (object)parts[i].Value);
         }
     }
