@@ -7,7 +7,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:Tree="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Tree"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels"
+    xmlns:StudioAreas="clr-namespace:CMiX.Studio.Avalonia.Areas"
     x:Name="panelSide"
     ui:PopupOwner.IsEnabled="True"
     Classes="focuspanel">
@@ -38,12 +38,12 @@
                         SelectedItem="{Binding Choice, ElementName=panelSide, Mode=TwoWay}"
                         ToolTip.Tip="{Binding Choice.Name, ElementName=panelSide}">
                         <ui:ComboBoxCMiX.SelectionBoxItemTemplate>
-                            <DataTemplate DataType="StudioViewModels:PanelChoice">
+                            <DataTemplate DataType="StudioAreas:PanelChoice">
                                 <ui:AppIcon IconKey="{Binding IconKey}" />
                             </DataTemplate>
                         </ui:ComboBoxCMiX.SelectionBoxItemTemplate>
                         <ui:ComboBoxCMiX.ItemTemplate>
-                            <DataTemplate DataType="StudioViewModels:PanelChoice">
+                            <DataTemplate DataType="StudioAreas:PanelChoice">
                                 <ui:ContentIconName IconKey="{Binding IconKey}" Text="{Binding Name}" />
                             </DataTemplate>
                         </ui:ComboBoxCMiX.ItemTemplate>
@@ -56,10 +56,10 @@
                         VerticalContentAlignment="Center"
                         Content="{Binding Choice, ElementName=panelSide}">
                         <ContentControl.DataTemplates>
-                            <DataTemplate DataType="{x:Type StudioViewModels:TreePanelChoice}">
+                            <DataTemplate DataType="{x:Type StudioAreas:TreePanelChoice}">
                                 <Tree:TextBoxSearchTree DataContext="{Binding Context.ProjectTree, ElementName=panelSide}" />
                             </DataTemplate>
-                            <DataTemplate DataType="{x:Type StudioViewModels:PanelChoice}">
+                            <DataTemplate DataType="{x:Type StudioAreas:PanelChoice}">
                                 <Panel />
                             </DataTemplate>
                         </ContentControl.DataTemplates>
@@ -78,29 +78,29 @@
             Content="{Binding Choice, ElementName=panelSide}">
             <ContentControl.DataTemplates>
 
-                <DataTemplate DataType="{x:Type StudioViewModels:TreePanelChoice}">
+                <DataTemplate DataType="{x:Type StudioAreas:TreePanelChoice}">
                     <Panels:PanelProjectTree DataContext="{Binding Context.ProjectTree, ElementName=panelSide}" />
                 </DataTemplate>
 
-                <DataTemplate DataType="{x:Type StudioViewModels:TabsPanelChoice}">
+                <DataTemplate DataType="{x:Type StudioAreas:TabsPanelChoice}">
                     <Areas:PanelMainTabs DataContext="{Binding Context, ElementName=panelSide}" />
                 </DataTemplate>
 
-                <DataTemplate DataType="{x:Type StudioViewModels:AssetsPanelChoice}">
+                <DataTemplate DataType="{x:Type StudioAreas:AssetsPanelChoice}">
                     <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
                         <Views:AssetManager DataContext="{Binding Context.AssetManager, ElementName=panelSide}" />
                     </ScrollViewer>
                 </DataTemplate>
 
-                <DataTemplate DataType="{x:Type StudioViewModels:InspectorPanelChoice}">
+                <DataTemplate DataType="{x:Type StudioAreas:InspectorPanelChoice}">
                     <Panels:PanelInspector DataContext="{Binding Context.ProjectTree, ElementName=panelSide}" />
                 </DataTemplate>
 
-                <DataTemplate DataType="{x:Type StudioViewModels:SettingsPanelChoice}">
+                <DataTemplate DataType="{x:Type StudioAreas:SettingsPanelChoice}">
                     <Areas:TabSettings DataContext="{Binding Context, ElementName=panelSide}" />
                 </DataTemplate>
 
-                <DataTemplate DataType="{x:Type StudioViewModels:TempoPanelChoice}">
+                <DataTemplate DataType="{x:Type StudioAreas:TempoPanelChoice}">
                     <ui:BorderPositioned
                         Padding="{DynamicResource PaddingPanel}"
                         VerticalAlignment="Top"
@@ -110,7 +110,7 @@
                     </ui:BorderPositioned>
                 </DataTemplate>
 
-                <DataTemplate DataType="{x:Type StudioViewModels:NetworkPanelChoice}">
+                <DataTemplate DataType="{x:Type StudioAreas:NetworkPanelChoice}">
                     <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
                         <Panels:PanelSyncManagement DataContext="{Binding Context.SettingsSync, ElementName=panelSide}" />
                     </ScrollViewer>

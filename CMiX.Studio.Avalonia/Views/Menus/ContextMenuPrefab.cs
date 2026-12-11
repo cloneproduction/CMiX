@@ -13,7 +13,6 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Settings;
-using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views.Controls.Presets;
 using CMiX.Studio.Avalonia.Views.Windows;

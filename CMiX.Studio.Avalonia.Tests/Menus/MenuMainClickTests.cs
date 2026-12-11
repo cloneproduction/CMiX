@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             return (window, MenuMainEntries.TopItem(window, "File"));
         }
 
-        private (Window Window, ViewModels.Main ViewModel) ShowWithViewModel()
+        private (Window Window, CMiX.Studio.Avalonia.Windows.Main ViewModel) ShowWithViewModel()
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
             TestServiceProviderFactory.Pump();

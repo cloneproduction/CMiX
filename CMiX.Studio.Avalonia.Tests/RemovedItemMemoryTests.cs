@@ -9,7 +9,7 @@ using CMiX.Core.Entities;
 using CMiX.Core.Undo;
 using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.ViewModels;
+using CMiX.Studio.Avalonia.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

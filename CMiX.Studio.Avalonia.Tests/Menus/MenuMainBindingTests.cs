@@ -9,7 +9,7 @@ using CMiX.Core.Networking;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Integration;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.ViewModels;
+using CMiX.Studio.Avalonia.Windows;
 using CMiX.UI.Controls.Texts;
 using CommunityToolkit.Mvvm.Input;
 using HanumanInstitute.MvvmDialogs;

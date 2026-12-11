@@ -128,7 +128,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // The PanelSide of each area of the split of the side panels, from left to right.
         private static List<PanelSide> PanelsOf(Grid grid) =>
             grid.FindAncestorOfType<PanelAreas>()!.GetVisualDescendants().OfType<PanelSide>()
-                .Where(panel => panel.Choice != ViewModels.PanelChoice.Tempo).OrderBy(panel => Left(panel, grid)).ToList();
+                .Where(panel => panel.Choice != CMiX.Studio.Avalonia.Areas.PanelChoice.Tempo).OrderBy(panel => Left(panel, grid)).ToList();
 
         private static double Size(string key) => Convert.ToDouble(Application.Current!.FindResource(key));
 
@@ -145,19 +145,19 @@ namespace CMiX.Studio.Avalonia.Tests
             {
                 var panel = Assert.IsType<PanelSide>(areas.HostOf(leaf)!.Child);
                 Assert.Same(viewModel, panel.Context);
-                Assert.Same(ViewModels.PanelChoice.All, panel.Choices);
+                Assert.Same(CMiX.Studio.Avalonia.Areas.PanelChoice.All, panel.Choices);
                 Assert.Equal(leaf.Key, panel.Choice!.Key);
             });
         }
 
         // The area shows the Tree with the context of the window, and the tree view has the tree of the project.
-        private static void AssertShowsTheTree(PanelAreas areas, AreaLeaf leaf, ViewModels.Main viewModel)
+        private static void AssertShowsTheTree(PanelAreas areas, AreaLeaf leaf, CMiX.Studio.Avalonia.Windows.Main viewModel)
         {
             var panel = Assert.IsType<PanelSide>(areas.HostOf(leaf)!.Child);
             Assert.Same(viewModel, panel.Context);
-            Assert.Same(ViewModels.PanelChoice.All, panel.Choices);
-            Assert.Same(ViewModels.PanelChoice.Tree, panel.Choice);
-            Assert.Equal(ViewModels.PanelChoice.Tree.Key, leaf.Key);
+            Assert.Same(CMiX.Studio.Avalonia.Areas.PanelChoice.All, panel.Choices);
+            Assert.Same(CMiX.Studio.Avalonia.Areas.PanelChoice.Tree, panel.Choice);
+            Assert.Equal(CMiX.Studio.Avalonia.Areas.PanelChoice.Tree.Key, leaf.Key);
             var tree = panel.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             Assert.Same(viewModel.ProjectTree, tree.DataContext);
         }
@@ -168,7 +168,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var (_, window, viewModel) = windows.ShowMainWindow();
             var areas = window.FindControl<PanelAreas>("panelAreas")!;
             var first = viewModel.Areas.Leaves()[1];
-            Assert.Equal(ViewModels.PanelChoice.Tree.Key, first.Key);
+            Assert.Equal(CMiX.Studio.Avalonia.Areas.PanelChoice.Tree.Key, first.Key);
 
             var split = viewModel.Areas.SplitArea(first, SplitDirection.Horizontal);
             TestServiceProviderFactory.Pump();
@@ -419,7 +419,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             const string viewName = "PanelSync";
             var (_, window, viewModel) = windows.ShowMainWindow();
-            TestServiceProviderFactory.ShowChoice(viewModel, CMiX.Studio.Avalonia.ViewModels.PanelChoice.Network, PanelSidePosition.Right);
+            TestServiceProviderFactory.ShowChoice(viewModel, CMiX.Studio.Avalonia.Areas.PanelChoice.Network, PanelSidePosition.Right);
             TestServiceProviderFactory.Pump();
 
             var view = window.GetVisualDescendants().OfType<UserControl>().First(control => control.GetType().Name == viewName);
@@ -436,7 +436,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Show_TheAssetsPanel_SitsOnTheSurfaceOfTheWindow()
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
-            TestServiceProviderFactory.ShowChoice(viewModel, CMiX.Studio.Avalonia.ViewModels.PanelChoice.Assets, PanelSidePosition.Right);
+            TestServiceProviderFactory.ShowChoice(viewModel, CMiX.Studio.Avalonia.Areas.PanelChoice.Assets, PanelSidePosition.Right);
             TestServiceProviderFactory.Pump();
 
             var view = window.GetVisualDescendants().OfType<UserControl>().First(control => control.GetType().Name == "AssetManager");
@@ -535,7 +535,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var (_, window, viewModel) = windows.ShowMainWindow();
             var areas = window.FindControl<PanelAreas>("panelAreas")!;
             var leaf = viewModel.Areas.Leaves()[1];
-            leaf.Key = ViewModels.PanelChoice.Tabs.Key;
+            leaf.Key = CMiX.Studio.Avalonia.Areas.PanelChoice.Tabs.Key;
             TestServiceProviderFactory.Pump();
             var host = areas.HostOf(leaf)!;
             var center = host.TranslatePoint(new Point(host.Bounds.Width / 2, host.Bounds.Height / 2), window)!.Value;

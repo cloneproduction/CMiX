@@ -42,7 +42,7 @@ namespace CMiX.Studio.Avalonia.Tests
             return closed;
         }
 
-        private (Views.Windows.MainWindow Window, FakeUnsavedChangesPrompt Prompt, ViewModels.Main ViewModel) ShowWithChanges(UnsavedChangesChoice answer)
+        private (Views.Windows.MainWindow Window, FakeUnsavedChangesPrompt Prompt, CMiX.Studio.Avalonia.Windows.Main ViewModel) ShowWithChanges(UnsavedChangesChoice answer)
         {
             var (provider, window, viewModel) = windows.ShowMainWindow();
             var prompt = provider.GetRequiredService<FakeUnsavedChangesPrompt>();

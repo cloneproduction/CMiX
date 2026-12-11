@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using CMiX.Studio.Avalonia.ViewModels;
+using CMiX.Studio.Avalonia.Windows;
 using Xunit;
 using CMiX.Studio.Avalonia.Tests.Support;
 

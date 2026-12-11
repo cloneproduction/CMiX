@@ -4,7 +4,6 @@
 using System.Reflection;
 using Avalonia.Headless.XUnit;
 using CMiX.Core.Assets.Mesh;
-using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views;
 using Xunit;
 

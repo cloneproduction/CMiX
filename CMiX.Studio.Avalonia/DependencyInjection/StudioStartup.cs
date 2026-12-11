@@ -12,8 +12,8 @@ using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Settings.Theme;
 using CMiX.Studio.Avalonia.Tempo;
-using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views.Windows;
+using CMiX.Studio.Avalonia.Windows;
 using CMiX.UI.Themes;
 using Microsoft.Extensions.DependencyInjection;
 

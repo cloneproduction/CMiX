@@ -13,10 +13,11 @@ using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tempo;
 using CMiX.Studio.Avalonia.Tree;
+using CMiX.Studio.Avalonia.ViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CMiX.Studio.Avalonia.ViewModels
+namespace CMiX.Studio.Avalonia.Windows
 {
     public class Main : ObservableObject
     {

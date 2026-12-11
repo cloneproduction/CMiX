@@ -7,7 +7,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Session;
-using CMiX.Studio.Avalonia.ViewModels;
+using CMiX.Studio.Avalonia.Windows;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CMiX.Studio.Avalonia.Tests.Support

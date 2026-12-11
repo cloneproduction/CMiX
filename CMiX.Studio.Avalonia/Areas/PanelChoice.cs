@@ -3,7 +3,7 @@
 
 using System.Collections.Generic;
 
-namespace CMiX.Studio.Avalonia.ViewModels
+namespace CMiX.Studio.Avalonia.Areas
 {
     // What a side panel of the main window can show. The user picks it in the list that opens from the icon at the top of the panel.
     // Each choice is its own type, so the panel picks the view with a data template.

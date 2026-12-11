@@ -5,7 +5,7 @@ using System;
 using System.Globalization;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
-using CMiX.Studio.Avalonia.ViewModels;
+using CMiX.Studio.Avalonia.Areas;
 
 namespace CMiX.Studio.Avalonia.Views.Areas
 {

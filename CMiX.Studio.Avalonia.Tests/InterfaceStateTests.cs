@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.IO;
+using CMiX.Studio.Avalonia.Areas;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.UI.Areas;
 using Xunit;
 using CMiX.Core.Tests.Support;
