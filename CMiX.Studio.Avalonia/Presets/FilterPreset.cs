@@ -10,6 +10,7 @@ using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Presets;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Studio.Avalonia.Settings;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Wheel;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -36,7 +37,7 @@ namespace CMiX.Studio.Avalonia.Presets
         [NotifyPropertyChangedFor(nameof(CanSave))]
         private string newPresetName = NewPresetDefaultName;
 
-        // The line under the name field that says why a save was refused. Null when there is no warning.
+        // The line under the name field that says why a save or a remove failed. Null when there is no warning.
         [ObservableProperty]
         private string? nameWarning;
 
@@ -99,7 +100,7 @@ namespace CMiX.Studio.Avalonia.Presets
         }
 
         // Writes the filter as a user preset with the name and makes it the current preset.
-        // False when the name is empty or has a warning: nothing is saved.
+        // False when the name is empty or has a warning, or when the file can not be written: nothing is saved.
         public bool TrySavePreset(string name)
         {
             var trimmed = name.Trim();
@@ -107,7 +108,16 @@ namespace CMiX.Studio.Avalonia.Presets
             if (trimmed.Length == 0 || NameWarning != null)
                 return false;
 
-            presets.Save(filter.ToModel(), trimmed);
+            try
+            {
+                presets.Save(filter.ToModel(), trimmed);
+            }
+            catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
+            {
+                NameWarning = "The preset can not be saved.";
+                return false;
+            }
+
             manager.SetPresetName(filter, trimmed);
             return true;
         }
@@ -119,7 +129,17 @@ namespace CMiX.Studio.Avalonia.Presets
         [RelayCommand(CanExecute = nameof(CanRemove))]
         private void RemovePreset(Preset preset)
         {
-            presets.Remove(preset);
+            NameWarning = null;
+            try
+            {
+                presets.Remove(preset);
+            }
+            catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
+            {
+                NameWarning = "The preset can not be removed.";
+                return;
+            }
+
             if (preset.Name == PresetName)
                 manager.SetPresetName(filter, null);
         }

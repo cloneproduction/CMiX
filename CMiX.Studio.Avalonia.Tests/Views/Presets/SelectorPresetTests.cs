@@ -445,6 +445,35 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
         }
 
         [AvaloniaFact]
+        public void ClickAdd_WithANameTooLongForAFile_ShowsTheWarningAndKeepsTheListOpen()
+        {
+            var screen = Show(typeof(Mosaic));
+            var name = new string('a', 300);
+
+            TypeNewName(screen, name);
+            ClickAdd(screen);
+
+            Assert.Equal("The preset can not be saved.", screen.Selector.FilterPreset!.NameWarning);
+            AssertRefusedAndSelected(screen, name);
+            Assert.Equal("Tiles", screen.ShownName);
+        }
+
+        [AvaloniaFact]
+        public void RemovePreset_OfAFileThatIsInUse_ShowsTheWarningAndKeepsThePreset()
+        {
+            var screen = Show(typeof(Mosaic));
+            var filterPreset = screen.Selector.FilterPreset!;
+            filterPreset.TrySavePreset("Mine");
+            using var inUse = File.Open(FileOf("Mine"), FileMode.Open, FileAccess.Read, FileShare.None);
+
+            filterPreset.RemovePresetCommand.Execute(filterPreset.CurrentPreset);
+
+            Assert.Equal("The preset can not be removed.", filterPreset.NameWarning);
+            Assert.Contains(Assert.Single(filterPreset.Groups).Items, item => item.Text == "Mine");
+            Assert.Equal("Mine", filterPreset.CurrentPreset!.Name);
+        }
+
+        [AvaloniaFact]
         public void KeyInTheField_AfterAWarning_ClearsTheWarning()
         {
             var screen = Show(typeof(Mosaic));
