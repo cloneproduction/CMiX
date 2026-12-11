@@ -59,7 +59,7 @@ The view `Blur.axaml` in the Studio binds straight to the Core `Blur`. There is 
 | Shape | Main classes |
 |---|---|
 | Model | All 125 `...Model` records: `ProjectModel`, `CompositionModel`, `LayerModel`, `EntityModel`, `GenericValueModel<T>`, `ModulatableValueModel<T>`, `PrefabManagerModel`, `ManagerDataModel`, each filter, source, modifier and modulator model. Also `SyncOptions`, `SyncTimings`, `StreamPosition`, `PeerInfo`. |
-| Message | `MessageValueChanged`, `MessageAddItem`, `MessageRemoveItem`, `MessageMoveItem`, `MessageSelectItem`, `MessageClearSelection`, `MessageSetPresetName`, `MessageOnClick` (tests only), `MessageProjectSnapshot`, and the wrapper `MessageEnvelope` (all in `Networking/Messages`). |
+| Message | `MessageValueChanged`, `MessageAddItem`, `MessageRemoveItem`, `MessageMoveItem`, `MessageSelectItem`, `MessageClearSelection`, `MessageTransaction` (the messages of one action), `MessageSetPresetName`, `MessageOnClick` (tests only), `MessageProjectSnapshot`, and the wrapper `MessageEnvelope` (all in `Networking/Messages`). |
 | Service | `UndoManager`, `ControlFactory`, `ControlRepository`, `ControlMessenger`, `ModulatorHost` (the modulator list of one control, with the lookup and the unbinding), `ListMessageApplier`, `ControlRegistry` (the registry of every receivable control, with `Find` by id), `AssetRepository`, the five processors (`VisibilityProcessor`, `VisibleItemsProcessor`, `UpdateOrderProcessor`, `RenderListProcessor`, `AssetListProcessor`), `ProjectSyncTarget`, `RedisSyncStore`, `OutgoingQueue`, `StreamFollower`, `SnapshotCompactor`, `SnapshotWriter`, `StoreCheck`, `ConnectionWatcher`, `PushPull`, `MessageApplier`, `SyncDispatcher`, `MainloopQueue`, `EngineHost`, `WindowsCredentialStore`. |
 | ViewModel | None that is only a ViewModel. |
 | View | None. |
@@ -111,11 +111,11 @@ Three static entry points connect it to an application: `ValueDragSource`, `Icon
 
 1. **View.** `SliderModulatable` binds to `ModulatableValue<float>.Value`. The `DataContext` of the editor is the value. The editor opens a drag through `ValueDragSource.BeginDrag`. The handler that `App.Initialize` sets calls `IDraggable.BeginDrag` of that value.
 2. **Value.** `ModulatableValue.Value` passes the write to `GenericValue<T>.Value`. The setter calls `IValueSync.Changing`, stores the value and calls `IValueSync.Changed`. A momentary value calls `IValueSync.Send` instead. The value builds no model and has no drag code.
-3. **Message.** `ValueSync` implements `IValueSync`. Outside a drag it records the `ValueChangedUndoCommand` unless the undo stack is applying, then it builds a `MessageValueChanged` with the id of the value and its model. During a drag it sends at most 60 times each second and records one undo step when the drag ends. The drag belongs to the one value that is dragged, so two values can be dragged at once. `ControlMessenger.SendMessage` gives it to each registered sender. A blocked messenger drops it.
+3. **Message.** `ValueSync` implements `IValueSync`. Outside a drag it records the `ValueChangedUndoCommand` when the origin of the change is `User`, then it builds a `MessageValueChanged` with the id of the value and its model. During a drag it sends at most 60 times each second and records one undo step when the drag ends. The drag belongs to the one value that is dragged, so two values can be dragged at once. `ControlMessenger.SendMessage` gives it to each registered sender. The messenger drops it when the peer gate is closed or the origin sends no message.
 4. **Peer.** `SyncPeer.SendMessage` drops the message if the peer is not the writer. Else it wraps it in a `MessageEnvelope`, serializes it with MessagePack and puts it in `OutgoingQueue`.
 5. **Redis.** One task appends the entry to the stream `{prefix}:updates` through `RedisSyncStore`, sets the tail key and publishes a wake signal. `SnapshotCompactor` writes a new snapshot later.
 6. **Engine.** `StreamFollower` reads the new entries. `MessageApplier` posts each batch to its dispatcher. In vvvv that is `MainloopQueue`, which the patch drains once for each frame. In `CMiX.Console` the apply runs inline.
-7. **Apply.** `ProjectSyncTarget.Apply` asks `ControlRegistry.Find` for the control that answers to the id of the message and calls `Receive` on that one. `GenericValue.Receive` sets the value inside `SuppressSending()`, so it sends nothing and records no undo step.
+7. **Apply.** `ProjectSyncTarget.Apply` asks `ControlRegistry.Find` for the control that answers to the id of the message and calls `Receive` on that one. `Apply` runs the call with the origin `Peer`, so `GenericValue.Receive` sets the value, sends nothing and records no undo step. A `MessageTransaction` applies its parts in order.
 8. **Render.** The patch reads the state through `EngineHost.ServiceProvider`: `Project`, `ControlRepository`, `PrefabManager`, `ManagerData` and the processors. I did not open the patches in vvvv. I only searched them for type names.
 A click of a `CMiXButton` follows the same path: `Send` puts a `MessageValueChanged` with the `ButtonModel` on the wire, and the button on the other peer raises `Click`.
 
@@ -135,6 +135,7 @@ The engine does not write to the stream. Three things come back to the Studio:
 
 `UndoManager` is one singleton with two stacks and a limit of `MaxSteps` (128). `StepCount` and `RedoStepCount` give the sizes. `Changed` fires once after every operation that changes a stack. `Main.UndoCommand` and `RedoCommand` call it and follow `CanUndo` and `CanRedo`, so the Edit menu greys out when a stack is empty.
 A step undoes itself through the same code as a normal edit, so the undo also sends messages to the engine. `Push` records nothing while `IsApplying` is true.
+`using (transactions.Begin())` makes one action one undo step and one message: it holds the messages of the messenger and opens a capture. A transaction in a transaction joins the outer one. `ChangeOrigins` says who makes a change: `User` records undo and sends, `History` (undo, redo) only sends, `Peer` and `Load` do neither.
 `using (undoManager.Capture())` groups the steps inside it into one `CompositeUndoCommand`. Captures nest; only the outermost one pushes. `CaptureScope.Revert()` undoes what the capture recorded and pushes nothing. `using (undoManager.Suspend())` records nothing inside it. `RecordAsOneStep(control, action)` runs the action with the recording suspended and pushes one `ValueChangedUndoCommand` of the whole control; `MasterBeat` and the beat modulators use it. The toggle drag of the window holds one scope per stroke: `ToggleDragBehavior.BeginStroke` opens it and the end of the stroke disposes it.
 Two value steps of one control within 500 ms merge into one step. The window runs from the last push and reads the `TimeProvider`. A step that `RecordAsOneStep` pushes merges too, so two taps or two Multiply clicks within 500 ms are one step.
 A selection is a step only when an item was selected before. The first selection in a list, from nothing to an item, is not a step; a clear of the selection is.
@@ -182,6 +183,8 @@ The tree also has a **cursor entry** for the keyboard (`TargetNode`). It is not 
 | Output mapping | Where a composition goes on the outputs. I did not read it in detail. |
 | Master beat | The clock of the show. |
 | Processor | A service that gives the engine a ready list of ids (visible items, update order, assets). |
+| Transaction | One action of the user: one undo step and one message (`Transaction`, `TransactionManager`). |
+| Origin | Who makes a change: `User`, `History`, `Peer` or `Load` (`ChangeOrigin`). |
 | Snapshot, stream, tail | The full project in Redis. The log of messages. The id of the newest entry. |
 | Panel | An area of the window or a part of a view that holds other controls (`PanelInspector`, `PanelSide`). |
 | Card | One item of a list, on its own surface: a layer, a composition, a modulator, a filter (`Card`). |

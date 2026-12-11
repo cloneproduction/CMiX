@@ -145,6 +145,43 @@ An editor that is one part of a group (a vector) also takes a `ResetAllCommand`,
 its Reset menu then has a Reset All entry. `ValueBindingTests` fails when a
 `DragValue` or a `DragValueInteger` in an AXAML file has no `Value` binding.
 
+## Transactions
+
+One action of the user is one undo step and one message. A `TransactionManager` (`CMiX.Core/Transactions`) makes it so.
+Every change has an origin (`ChangeOrigin`). `ChangeOrigins` holds the origin as a stack: the top is the origin of the change.
+With no scope open, the origin is `User`.
+
+| Origin | Undo step | Message | When |
+|---|---|---|---|
+| `User` | yes | yes | The default. |
+| `History` | no | yes | Undo, redo and revert. |
+| `Peer` | no | no | A message from Redis. `ProjectSyncTarget.Apply` sets it. |
+| `Load` | no | no | A file or a snapshot. The program puts data in place, or takes a removed item apart. |
+
+The rules:
+
+1. `TransactionManager.Begin` starts a transaction. A transaction in a transaction joins the outer one. Only the outer one records and sends.
+2. The messages go out when the outer transaction ends. One message goes out as it is. Two or more go out as one `MessageTransaction`.
+3. `ControlMessenger.Hold` holds the messages. `Undo`, `Redo` and `RecordAsOneStep` of the manager hold them too.
+4. A single value edit needs no transaction.
+5. A drag and a toggle stroke send each write at once. They use `UndoManager.Capture`, so the undo step comes at the end.
+6. A transaction has no `await`. It runs on the UI thread.
+7. An error inside a transaction loses no change. The transaction records and sends what changed.
+8. `IsMomentary` is a property of the value. `IsPeerGateClosed` is a state of the connection. Neither one is an origin.
+
+A peer applies a `MessageTransaction` part by part, in order, with the origin `Peer`. A part that throws does not stop the parts after it.
+`SnapshotCompactor` treats a `MessageTransaction` as structural when one of its parts is.
+
+A new input that sets several values at once opens one transaction:
+
+```csharp
+// MIDI sets three values: one Ctrl+Z, one message
+using (_transactions.Begin())
+    foreach (var (value, number) in mapped) value.Value = number;
+```
+
+A knob that moves all the time uses the drag of the value (`IDraggable.BeginDrag`), as a slider does.
+
 ## Items, parts and IDs
 
 A control is an item or a part.
@@ -201,8 +238,8 @@ The rules of an apply:
   are not applied.
 - `ControlCloner.CloneForLive` gives the preset the modulator assignments of the
   live filter.
-- `PrefabManager.ApplyPreset` puts the apply into one `UndoManager.Capture()`, so
-  one undo gives the filter back.
+- `PrefabManager.ApplyPreset` puts the apply into one `TransactionManager.Begin()`, so
+  one undo gives the filter back and one message goes out.
 - A reset applies the first factory preset of the filter.
 - `PresetFingerprint` leaves out the textures and the modulators, so they do not mark
   a preset as changed.
@@ -1296,7 +1333,7 @@ show its own prefix if several shows share one server.
 
 ### The rules
 
-**Send.** The messenger gives the message to the peer. A peer that is not a
+**Send.** The messenger gives the message to the peer. A transaction ends with one message: a `MessageTransaction` when it holds two or more. A peer that is not a
 writer drops it. A writer wraps the message in an envelope with its peer ID and
 a new message ID, serializes the envelope, and puts the bytes in one queue. One
 task appends the entries in queue order, so a slider drag keeps its order. A
@@ -1325,7 +1362,7 @@ entry. A late peer gets the snapshot.
 join: the Redis state replaces the loaded project.
 
 **Compaction.** Only the Studio compacts. After a structural edit it writes a
-new snapshot at once. After a value change it writes a new snapshot 5 s later.
+new snapshot at once. A `MessageTransaction` is structural when one of its parts is. After a value change it writes a new snapshot 5 s later.
 More value changes in that window do not restart the timer. The compactor then
 trims the stream. It keeps every entry that is younger than 60 s, so a peer
 that lags a little does not lose entries. The compactor waits with the capture
@@ -1360,7 +1397,7 @@ equals the loaded project, the Studio is in sync. In every other case the state
 shows "Not in sync", sending is blocked, and the user clicks Push or Pull.
 
 **Protocol.** `SyncProtocol.Version` is the version of the data in the store. A peer
-loads only a snapshot of its own version, and it ignores a message of another version. On a newer one it shows "Update needed", until the store holds
+loads only a snapshot of its own version, and it ignores a message of another version. A peer of an older version ignores a `MessageTransaction`. On a newer one it shows "Update needed", until the store holds
 a version that it can load. On an
 older one it shows "Older data in Redis": the Studio can push over it and cannot pull, and
 an engine joins by itself after the push.

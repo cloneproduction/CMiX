@@ -13,7 +13,7 @@ namespace CMiX.Core.Networking.Store
         // The name of the version field in the snapshot hash and in the peer key.
         public const string Field = "protocol";
 
-        // The data of an older CMiX: its IDs or its messages differ, so no peer loads it.
+        // The data of an older CMiX: its IDs differ, or from version 5 on its messages differ, so no peer loads it.
         public static bool IsOlder(int protocol) => protocol < Version;
 
         // The data of a newer CMiX: this build must get an update.
