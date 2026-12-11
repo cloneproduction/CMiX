@@ -26,7 +26,7 @@
               <Patch Id="CnO8LX81PhOQSNaQp3nlPP" Name="Create" ManuallySortedPins="true" />
               <Patch Id="VH4y4N79lKbPBKNyUmSyKt" Name="Then" ManuallySortedPins="true" />
               <Node Bounds="393,1860,97,26" Id="U5QCMVIFxslNFFRACT9OoB">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Animations.BeatRandomModulator" LastDependency="CMiX_ENGINE.Definitions.vl">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators.BeatRandomModulator" LastDependency="CMiX_ENGINE.Definitions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <CategoryReference Kind="ClassType" Name="BeatRandomModulator" />
                   <Choice Kind="OperationCallFlag" Name="Create" />
@@ -38,7 +38,7 @@
                 <Pin Id="Lbz9qgIUMZvPSj1U5qFKFl" Name="ICMiXServiceBeatSource" Kind="InputPin" />
               </Node>
               <Node Bounds="393,1830,79,26" Id="QtjhXXtHb1HLgSfQjvvlWY">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Animations.IEngineModulator" LastDependency="CMiX_ENGINE.Definitions.vl">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators.IEngineModulator" LastDependency="CMiX_ENGINE.Definitions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <CategoryReference Kind="InterfaceTypeFlag" Name="IEngineModulator" />
                   <Choice Kind="OperationCallFlag" Name="Outputs" />
@@ -48,7 +48,7 @@
                 <Pin Id="NBT9N1YoEHfLtOFYx5qnP4" Name="Outputs" Kind="OutputPin" />
               </Node>
               <Node Bounds="393,1920,66,26" Id="LTHCc0j4AN1OhkfEyGe55r">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Animations.LFOModulator" LastDependency="CMiX_ENGINE.Definitions.vl">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators.LFOModulator" LastDependency="CMiX_ENGINE.Definitions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <CategoryReference Kind="ClassType" Name="LFOModulator" />
                   <CategoryReference Kind="ClassType" Name="LFOModulator" NeedsToBeDirectParent="true" />
@@ -60,7 +60,7 @@
                 <Pin Id="Aqbz1DB0fABOt5LMUCTa11" Name="ICMiXServiceMachineRole" Kind="InputPin" />
               </Node>
               <Node Bounds="393,1890,84,26" Id="K9FVMQWtqZaLvxtJ8jCVHT">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Animations.TrackingModulator" LastDependency="CMiX_ENGINE.Definitions.vl">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators.TrackingModulator" LastDependency="CMiX_ENGINE.Definitions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <CategoryReference Kind="ClassType" Name="TrackingModulator" />
                   <Choice Kind="OperationCallFlag" Name="Create" />
@@ -72,7 +72,7 @@
                 <Pin Id="PQSreMYn834Ncmq5y98ZQO" Name="ICMiXServiceSignals" Kind="InputPin" />
               </Node>
               <Node Bounds="393,1981,82,26" Id="Tt7alZAXwp3LRU3gzwxUtX">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Animations.RandomModulator" LastDependency="CMiX_ENGINE.Definitions.vl">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators.RandomModulator" LastDependency="CMiX_ENGINE.Definitions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <CategoryReference Kind="ClassType" Name="RandomModulator" />
                   <CategoryReference Kind="ClassType" Name="RandomModulator" NeedsToBeDirectParent="true" />
@@ -84,7 +84,7 @@
                 <Pin Id="TyPZfV62jEtPn12JIknFxr" Name="ICMiXServiceMachineRole" Kind="InputPin" />
               </Node>
               <Node Bounds="393,1950,65,26" Id="Rp54CqTgzEMPrH9xqMNjee">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Animations.FFTModulator" LastDependency="CMiX_ENGINE.Definitions.vl">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators.FFTModulator" LastDependency="CMiX_ENGINE.Definitions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <CategoryReference Kind="ClassType" Name="FFTModulator" />
                   <Choice Kind="OperationCallFlag" Name="Create" />
@@ -107,7 +107,7 @@
                 <Pin Id="MwJHdIO2JA3MnsM0JPDFrx" Name="Output" Kind="StateOutputPin" />
               </Node>
               <Node Bounds="393,2010,82,26" Id="T1FJHNHUld9NO4238HEvDD">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Animations.BeatLFOModulator" LastDependency="CMiX.Extensions.vl">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators.BeatLFOModulator" LastDependency="CMiX.Extensions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <CategoryReference Kind="ClassType" Name="BeatLFOModulator" />
                   <Choice Kind="OperationCallFlag" Name="Create" />
@@ -119,7 +119,7 @@
                 <Pin Id="AMX9KufwMzQMRnLJnSZGzz" Name="Output" Kind="StateOutputPin" />
               </Node>
               <Node Bounds="393,2040,83,26" Id="VcmnSwDVmI7Lhr3Kg0yUhx">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Animations.BeatStepModulator" LastDependency="CMiX.Extensions.vl">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators.BeatStepModulator" LastDependency="CMiX.Extensions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <CategoryReference Kind="ClassType" Name="BeatStepModulator" />
                   <Choice Kind="OperationCallFlag" Name="Create" />
@@ -216,7 +216,7 @@
                 <Pin Id="NbbAbQ44R8BMBSxhGyvQBm" Name="Output" Kind="StateOutputPin" />
               </Node>
               <Node Bounds="656,1790,65,26" Id="ETyTKxaIoFuLoYmr2JDvSI">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Animations.FFTModulator" LastDependency="CMiX.Extensions.vl">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators.FFTModulator" LastDependency="CMiX.Extensions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <CategoryReference Kind="ClassType" Name="FFTModulator" />
                   <Choice Kind="OperationCallFlag" Name="Create" />
@@ -228,7 +228,7 @@
                 <Pin Id="L5vjBbqYbbKLFQx7gKBpcw" Name="ICMiXServiceSignals" Kind="InputPin" />
               </Node>
               <Node Bounds="656,1880,84,26" Id="MJYK6gktA9qMrvQs0v4i4l">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Animations.TrackingModulator" LastDependency="CMiX.Extensions.vl">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators.TrackingModulator" LastDependency="CMiX.Extensions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <CategoryReference Kind="ClassType" Name="TrackingModulator" />
                   <Choice Kind="OperationCallFlag" Name="Create" />
