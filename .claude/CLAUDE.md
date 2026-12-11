@@ -99,7 +99,8 @@ and they win over the first rule of Answers.
   Project data stays in the project.
 - Wire data uses MessagePack through VL.Serialization.MessagePack. Project
   files and hashes use System.Text.Json with ProjectSerializer.Options.
-- Namespaces follow the folder. The enums in `CMiX.Core/Shaders` keep the namespace `CMiX.Shaders`:
+- Namespaces follow the folder. The view of a Core class is in the folder that the class has in CMiX.Core
+  (`ViewFolderTests`). The enums in `CMiX.Core/Shaders` keep the namespace `CMiX.Shaders`:
   the VL patches and the `EnumType` of the shader files name it. The views of CMiX.Studio.Avalonia keep the one namespace
   CMiX.Studio.Avalonia.Views for the view locator (see docs/DEVELOPMENT.md).
   A support control that is not the view of a model is in a child namespace that
