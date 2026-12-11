@@ -19,6 +19,9 @@ namespace CMiX.Core.Networking.Workers
             public CancellationTokenSource Cts { get; }
             public WakeSignal Wake { get; } = new();
 
+            // The gap check comes before the first read.
+            public bool IsResumed { get; init; }
+
             // When the last read returned. A pause without a store error leaves no other trace.
             public long LastRead { get; set; } = Stopwatch.GetTimestamp();
         }
@@ -40,11 +43,20 @@ namespace CMiX.Core.Networking.Workers
         // The loop of the last start. Null after StopAsync.
         public Task Running => _task;
 
-        public void Start()
+        public void Start() => Start(new Reading(CancellationTokenSource.CreateLinkedTokenSource(_run.Cts.Token)));
+
+        // Starts the reading again when no loop runs.
+        public void Resume()
+        {
+            if (_task is { IsCompleted: false }) return;
+
+            Start(new Reading(CancellationTokenSource.CreateLinkedTokenSource(_run.Cts.Token)) { IsResumed = true });
+        }
+
+        private void Start(Reading reading)
         {
             if (_run.Cts.IsCancellationRequested) return;
 
-            var reading = new Reading(CancellationTokenSource.CreateLinkedTokenSource(_run.Cts.Token));
             _reading = reading;
             _task = Task.Run(() => ReadAsync(reading), reading.Cts.Token);
         }
@@ -73,6 +85,9 @@ namespace CMiX.Core.Networking.Workers
         {
             var ct = reading.Cts.Token;
             var timings = _run.Timings;
+
+            if (reading.IsResumed && !await RecoverAsync(reading).ConfigureAwait(false)) return;
+
             while (!ct.IsCancellationRequested)
             {
                 try

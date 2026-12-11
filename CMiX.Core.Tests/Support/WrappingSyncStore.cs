@@ -74,6 +74,9 @@ namespace CMiX.Core.Tests.Support
         // restarts before it applies them.
         public Func<Task> AfterReadBlocking { get; set; }
 
+        // Lets a test fail or hold the replay of a join.
+        public Func<Task> BeforeReadRange { get; set; }
+
         public bool IsConnected => !Fail && _inner.IsConnected;
         public string LastError => _inner.LastError;
         public event Action<ISyncStore, bool> ConnectionChanged;
@@ -136,10 +139,14 @@ namespace CMiX.Core.Tests.Support
 
             return await _inner.AppendAsync(envelope);
         }
-        public Task<IReadOnlyList<StreamEntry>> ReadRangeAsync(StreamPosition afterExclusive, int count)
+        public async Task<IReadOnlyList<StreamEntry>> ReadRangeAsync(StreamPosition afterExclusive, int count)
         {
             Enter();
-            return _inner.ReadRangeAsync(afterExclusive, count);
+            var gate = BeforeReadRange;
+            if (gate != null)
+                await gate();
+
+            return await _inner.ReadRangeAsync(afterExclusive, count);
         }
         public Task<StreamEntry> ReadOldestAsync()
         {

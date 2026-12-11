@@ -601,6 +601,73 @@ namespace CMiX.Core.Tests.Networking
             Assert.Equal(sent + 1, studio.SentMessages);
         }
 
+        [Fact]
+        public async Task Rejoin_OfAnEngineThatFailsHalfway_StillGetsTheNextEdit()
+        {
+            var inner = new InMemorySyncStore();
+            var store = new WrappingSyncStore(inner);
+            var target = new RecordingSyncTarget();
+            using var engine = CreatePeer(target, store, isWriter: false);
+            engine.StartAndJoin(Options("Engine"));
+            await WaitUntilAsync(() => engine.IsJoined);
+
+            // The re-join applies the snapshot, then its replay fails.
+            store.BeforeReadRange = () => throw new TimeoutException("The replay failed.");
+            await RejoinAfterATrimmedGapAsync(store, inner, ModelWithOneComposition());
+            await WaitUntilAsync(() => engine.ErrorMessage == "The replay failed.", detail: () => $"status={engine.Status}");
+            store.BeforeReadRange = null;
+
+            var click = new MessageOnClick(Guid.NewGuid());
+            await inner.AppendAsync(Envelope("other", click));
+
+            await WaitUntilAsync(() => target.Applied.OfType<MessageOnClick>().Any(message => message.ID == click.ID),
+                detail: () => $"status={engine.Status} last={engine.LastAppliedId}");
+            Assert.Equal(1, target.SnapshotsApplied);
+        }
+
+        // The entry at the trim point is in the stream. A read of it would skip the trimmed edit.
+        [Fact]
+        public async Task Rejoin_ThatFailsBeforeTheSnapshot_AppliesTheSnapshotLater()
+        {
+            var inner = new InMemorySyncStore();
+            var store = new WrappingSyncStore(inner);
+            var target = new RecordingSyncTarget();
+            using var engine = CreatePeer(target, store, isWriter: false);
+            engine.StartAndJoin(Options("Engine"));
+            await WaitUntilAsync(() => engine.IsJoined);
+
+            var fails = 2;
+            store.BeforeReadSnapshot = () => Interlocked.Decrement(ref fails) >= 0
+                ? throw new TimeoutException("The snapshot read failed.")
+                : Task.CompletedTask;
+            var model = ModelWithOneComposition();
+            var tail = await RejoinAfterATrimmedGapAsync(store, inner, model);
+
+            await WaitUntilAsync(() => engine.LastAppliedId == tail && engine.Phase == SyncPhase.Connected,
+                detail: () => $"status={engine.Status} last={engine.LastAppliedId}");
+            Assert.Equal(1, target.SnapshotsApplied);
+            Assert.Equal(ProjectStateHash.Compute(model), ProjectStateHash.Compute(target.Model));
+            Assert.Empty(target.Applied);
+        }
+
+        // The follower waits in its read, so the store check finds the gap and starts the re-join.
+        private static async Task<StreamPosition> RejoinAfterATrimmedGapAsync(WrappingSyncStore store, InMemorySyncStore inner, ProjectModel model)
+        {
+            var gate = new StoreGate();
+            store.BeforeReadBlocking = gate.Hold;
+            await WaitUntilAsync(() => gate.IsReached);
+            store.BeforeReadBlocking = null;
+
+            var reads = store.OldestReadCalls;
+            var tail = await WriteTrimmedGapAsync(inner, model);
+            await WaitUntilAsync(() => store.OldestReadCalls > reads);
+
+            // Gives the re-join the time to cancel the read.
+            await Task.Delay(300);
+            gate.Release();
+            return tail;
+        }
+
         // The Studio pushes its model to the empty store, then the engine joins.
         private static async Task JoinBothAsync(SyncPeer studio, SyncPeer engine)
         {

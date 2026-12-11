@@ -379,10 +379,23 @@ namespace CMiX.Core.Networking
             }
             finally
             {
-                // The activity clears first, then the lock releases.
-                await SetActivityAsync(null).ConfigureAwait(false);
-                _joinLock.Release();
+                try
+                {
+                    // The activity clears first, then the lock releases.
+                    await SetActivityAsync(null).ConfigureAwait(false);
+                    await run.DispatchAsync(() => ResumeFollower(run)).ConfigureAwait(false);
+                }
+                finally
+                {
+                    _joinLock.Release();
+                }
             }
+        }
+
+        // A join or a push that failed stopped the reading of a joined peer.
+        private void ResumeFollower(SyncRun run)
+        {
+            if (_state.IsJoined) run.Follower.Resume();
         }
 
         // Returns false when the peer stopped while the caller waited for the lock.
