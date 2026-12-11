@@ -1,0 +1,27 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Compositing.SectionsComposable"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing">
+
+    <StackPanel Spacing="{DynamicResource SpacingItem}">
+
+        <Modulation:SectionEntityModifiers
+            Header="Filters"
+            IconKey="Filter"
+            IconBrush="{DynamicResource CategoryFilterBrush}"
+            Caption="Add Filter"
+            Category="Filter"
+            Manager="{Binding TextureModifierManager}"
+            IsExpanded="{Binding TextureModifierIsExpanded}"
+            Interface="{x:Type Filters:ITextureFilter}" />
+
+        <Modulation:SectionEntityModifiers
+            IsExpanded="{Binding ModifierIsExpanded}"
+            PanelOwner="{Binding PanelOwner, RelativeSource={RelativeSource AncestorType=ViewsCompositing:SectionsComposable}}" />
+
+    </StackPanel>
+
+</UserControl>

@@ -53,14 +53,14 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheTextureFiltersOfALayerWithTwoFilters_HasTheFilterIconColourAndCountTwo()
+        public void Show_TheFiltersOfALayerWithTwoFilters_HasTheFilterIconColourAndCountTwo()
         {
             var (layer, view) = ShowLayer();
             layer.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
             layer.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
             Show(view);
 
-            var group = Group(view, "Texture Filters");
+            var group = Group(view, "Filters");
 
             Assert.Equal("Filter", group.IconKey);
             Assert.Equal(Token("CategoryFilter"), ColorOf(group.IconBrush));

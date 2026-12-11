@@ -116,7 +116,7 @@ namespace CMiX.Studio.Avalonia.Tests
             windows.Add(new Window { Content = view, Width = 500, Height = 1600 }).Show();
             Dispatcher.UIThread.RunJobs();
 
-            var filters = ExpanderWith(view, "Texture Filters");
+            var filters = ExpanderWith(view, "Filters");
             var modifiers = ExpanderWith(view, "Modifiers");
 
             var filtersBottom = filters.TranslatePoint(new Point(0, filters.Bounds.Height), view)!.Value.Y;

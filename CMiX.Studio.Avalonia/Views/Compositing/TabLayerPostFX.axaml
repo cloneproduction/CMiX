@@ -3,25 +3,12 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core"
-    xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views">
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing">
 
     <StackPanel Spacing="{DynamicResource SpacingItem}">
-        <Modulation:SectionEntityModifiers
-            Header="Texture Filters"
-            IconKey="Filter"
-            IconBrush="{DynamicResource CategoryFilterBrush}"
-            Caption="Add Filter"
-            Category="Filter"
-            Manager="{Binding TextureModifierManager}"
-            IsExpanded="True"
-            Interface="{x:Type Filters:ITextureFilter}" />
-
-        <Modulation:SectionEntityModifiers
-            IsExpanded="True"
-            PanelOwner="{x:Type Compositing:Layer}" />
+        <ViewsCompositing:SectionsComposable PanelOwner="{x:Type Compositing:Layer}" />
 
         <Views:AmbientOcclusion DataContext="{Binding AmbientOcclusion}" />
 
