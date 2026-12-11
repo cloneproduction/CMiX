@@ -24,7 +24,7 @@ using CMiX.UI.Wheel;
 namespace CMiX.Studio.Avalonia.Views.Presets
 {
     // Shows the preset of a filter. Its dropdown applies a preset, saves the filter as a user preset and removes a user preset. The DataContext is the filter.
-    // The filter preset lives while the control is in the visual tree. The control is hidden when the filter type has no preset.
+    // The filter preset lives while the control is in the visual tree. The control is hidden until it has a filter preset.
     public partial class SelectorPreset : UserControl
     {
         private FilterPreset? filterPreset;
@@ -85,7 +85,7 @@ namespace CMiX.Studio.Avalonia.Views.Presets
             filterPreset = new FilterPreset(filter, manager, context.Presets);
             list.TrailingContent = RemoveButtonOf;
             toggle.DataContext = filterPreset;
-            IsVisible = filterPreset.HasPresets;
+            IsVisible = true;
         }
 
         private void Release()
@@ -96,32 +96,22 @@ namespace CMiX.Studio.Avalonia.Views.Presets
             filterPreset = null;
         }
 
-        // Shows the selector, opens the dropdown, puts the focus in the name field and selects its text.
-        // The selector of a type with no preset shows until the dropdown closes.
+        // Opens the dropdown, puts the focus in the name field and selects its text.
         public void BeginSave()
         {
             if (filterPreset == null)
                 return;
 
-            IsVisible = true;
             toggle.Open();
             // The list takes the focus when it opens, so the field takes it after that.
             Dispatcher.UIThread.Post(FocusNewName, DispatcherPriority.Background);
         }
 
-        // An open dropdown puts the default name into the name field. A closed dropdown shows the selector only when the filter type has a preset.
+        // An open dropdown puts the default name into the name field.
         private void OnToggleCheckedChanged(object? sender, RoutedEventArgs e)
         {
-            if (filterPreset == null)
-                return;
-
             if (toggle.IsChecked == true)
-            {
-                filterPreset.ResetNewPresetName();
-                return;
-            }
-
-            IsVisible = filterPreset.HasPresets;
+                filterPreset?.ResetNewPresetName();
         }
 
         // The filter list above the selector: the first ListCardModifier whose manager holds the filter.

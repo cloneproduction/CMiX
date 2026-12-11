@@ -85,9 +85,6 @@ namespace CMiX.Studio.Avalonia.Presets
             }
         }
 
-        // True when the type of the filter has a preset. The selector shows only then.
-        public bool HasPresets => presets.For(modelType).Count > 0;
-
         // False while the name field is empty or holds only spaces.
         public bool CanSave => !string.IsNullOrWhiteSpace(NewPresetName);
 

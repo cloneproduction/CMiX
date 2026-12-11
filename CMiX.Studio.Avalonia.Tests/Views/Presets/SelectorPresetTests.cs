@@ -229,8 +229,25 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
 
             var group = Assert.Single(screen.Selector.FilterPreset!.Groups);
             Assert.Equal("Default", Assert.Single(group.Items).Text);
-            Assert.True(screen.Selector.FilterPreset.HasPresets);
             Assert.True(screen.Selector.IsVisible);
+        }
+
+        public static IEnumerable<object[]> FilterTypes() =>
+            typeof(Mosaic).Assembly.GetTypes()
+                .Where(type => !type.IsAbstract && typeof(TextureFilterBase).IsAssignableFrom(type))
+                .Select(type => new object[] { type });
+
+        [AvaloniaTheory]
+        [MemberData(nameof(FilterTypes))]
+        public void TrySavePreset_OnEachFilterType_GivesACurrentPresetThatIsNotModified(Type filterType)
+        {
+            var screen = Show(filterType);
+            Assert.True(screen.Selector.IsVisible);
+
+            Assert.True(screen.Selector.FilterPreset!.TrySavePreset("Mine"));
+
+            Assert.Equal("Mine", screen.Selector.FilterPreset.CurrentPreset!.Name);
+            Assert.False(screen.Selector.FilterPreset.IsModified);
         }
 
         [AvaloniaFact]
