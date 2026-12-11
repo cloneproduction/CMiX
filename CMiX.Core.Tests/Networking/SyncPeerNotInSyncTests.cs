@@ -188,6 +188,95 @@ namespace CMiX.Core.Tests.Networking
             Assert.Single(_older.Entries);
         }
 
+        [Fact]
+        public async Task Append_InFlightDuringARestartOnOlderData_IsRefused()
+        {
+            await StartWithCompositionsAsync();
+            var gate = new StoreGate();
+            _store.BeforeAppend = gate.Hold;
+            _project.CompositionManager.AddItem(typeof(Composition));
+            await WaitUntilAsync(() => gate.IsReached);
+            _store.BeforeAppend = null;
+
+            await RestartOnOlderDataAsync(gate);
+            await WaitForNotInSyncAsync();
+            await SettleAsync();
+
+            Assert.False(_studio.IsJoined);
+            Assert.Single(_older.Entries);
+        }
+
+        [Fact]
+        public async Task Compaction_InFlightDuringARestartOnOlderData_KeepsTheOldSave()
+        {
+            _studio.CompactionEnabled = true;
+            await StartWithCompositionsAsync();
+            await SettleAsync();
+            var gate = new StoreGate();
+            _store.BeforeWriteSnapshot = gate.Hold;
+            _project.CompositionManager.AddItem(typeof(Composition));
+            await WaitUntilAsync(() => gate.IsReached);
+            _store.BeforeWriteSnapshot = null;
+
+            await RestartOnOlderDataAsync(gate);
+            await WaitForNotInSyncAsync();
+            await SettleAsync();
+
+            await AssertTheOldSaveIsKeptAsync();
+        }
+
+        [Fact]
+        public async Task StoreCheck_OnOlderDataWithoutASnapshot_WritesNone()
+        {
+            _studio.CompactionEnabled = true;
+            await StartWithCompositionsAsync();
+            await SettleAsync();
+            var writes = _store.WriteSnapshotCalls;
+
+            await _older.ConnectAsync(default);
+            await _older.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+            _store.Replace(_older);
+            await WaitForNotInSyncAsync();
+            await SettleAsync();
+
+            Assert.Equal(writes, _store.WriteSnapshotCalls);
+            Assert.Null(await _older.ReadSnapshotAsync());
+        }
+
+        [Fact]
+        public async Task Push_WhoseSnapshotIsRefused_IsNotInSync()
+        {
+            await StartWithCompositionsAsync();
+            var gate = new StoreGate();
+            _store.BeforeWriteSnapshot = gate.Hold;
+            var push = _studio.PushAsync();
+            await WaitUntilAsync(() => gate.IsReached);
+            _store.BeforeWriteSnapshot = null;
+
+            await ReplaceWithOlderDataAsync();
+            gate.Release();
+            await push;
+
+            Assert.Equal(SyncPhase.NotInSync, _studio.Phase);
+            await AssertTheOldSaveIsKeptAsync();
+        }
+
+        // The held write goes to the store with the older data.
+        private async Task RestartOnOlderDataAsync(StoreGate gate)
+        {
+            _store.SetFail(true);
+            await ReplaceWithOlderDataAsync();
+            gate.Release();
+            _store.SetFail(false);
+        }
+
+        private async Task AssertTheOldSaveIsKeptAsync()
+        {
+            var snapshot = await _older.ReadSnapshotAsync();
+            Assert.Equal(ProjectStateHash.Compute(_olderModel), ProjectStateHash.Compute(ModelOf(snapshot)));
+            Assert.Single(_older.Entries);
+        }
+
         private async Task StartWithCompositionsAsync()
         {
             _studio.Start(Options("Studio"));

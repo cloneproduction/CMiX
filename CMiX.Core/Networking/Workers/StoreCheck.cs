@@ -102,7 +102,7 @@ namespace CMiX.Core.Networking.Workers
                 if (!isDifferent) ShowConnection();
 
                 // The store lost the snapshot, for example after a restart. The writer makes a new one.
-                if (_state.IsJoined && result.SnapshotID == StreamPosition.Zero)
+                if (_state.IsJoined && !isDifferent && result.SnapshotID == StreamPosition.Zero)
                     _run.Compactor?.Request();
             }).ConfigureAwait(false);
 

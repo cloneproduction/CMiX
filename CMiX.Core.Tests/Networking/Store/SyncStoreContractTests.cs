@@ -129,7 +129,7 @@ namespace CMiX.Core.Tests.Networking.Store
             await store.AppendAsync(Payload("a"));
             var second = await store.AppendAsync(Payload("b"));
             await store.AppendAsync(Payload("c"));
-            await store.TrimAsync(second);
+            await store.TrimAsync(second, second);
 
             var oldest = await store.ReadOldestAsync();
 
@@ -166,13 +166,99 @@ namespace CMiX.Core.Tests.Networking.Store
             var second = await store.AppendAsync(Payload("b"));
             var third = await store.AppendAsync(Payload("c"));
 
-            await store.TrimAsync(second);
+            await store.TrimAsync(second, second);
 
             var entries = await store.ReadRangeAsync(StreamPosition.Zero, 10);
             Assert.Equal(2, entries.Count);
             Assert.Equal(second, entries[0].Id);
             Assert.Equal(third, entries[1].Id);
         }
+
+        [SkippableTheory]
+        [MemberData(nameof(Stores))]
+        public async Task AppendAfterAsync_OnATailBelowThePosition_Throws(string kind)
+        {
+            var store = await ConnectedStore(kind);
+            var tail = await store.AppendAsync(Payload("a"));
+
+            foreach (var position in PositionsAbove(tail))
+                await Assert.ThrowsAsync<StoreBehindException>(() => store.AppendAfterAsync(Payload("b"), position));
+
+            Assert.Single(await store.ReadRangeAsync(StreamPosition.Zero, 10));
+            Assert.Equal(tail, await store.ReadTailAsync());
+        }
+
+        [SkippableTheory]
+        [MemberData(nameof(Stores))]
+        public async Task AppendAfterAsync_OnAnEmptyStore_Appends(string kind)
+        {
+            var store = await ConnectedStore(kind);
+
+            var id = await store.AppendAfterAsync(Payload("a"), new StreamPosition(42, 1));
+
+            Assert.Equal(id, Assert.Single(await store.ReadRangeAsync(StreamPosition.Zero, 10)).Id);
+        }
+
+        [SkippableTheory]
+        [MemberData(nameof(Stores))]
+        public async Task AppendAfterAsync_OnTheSamePosition_Appends(string kind)
+        {
+            var store = await ConnectedStore(kind);
+            var tail = await store.AppendAsync(Payload("a"));
+
+            var id = await store.AppendAfterAsync(Payload("b"), tail);
+
+            Assert.True(id > tail);
+            Assert.Equal(id, await store.ReadTailAsync());
+        }
+
+        [SkippableTheory]
+        [MemberData(nameof(Stores))]
+        public async Task AppendAfterAsync_OnATailAboveThePosition_Appends(string kind)
+        {
+            var store = await ConnectedStore(kind);
+            var tail = await store.AppendAsync(Payload("a"));
+
+            // The sequence is above, but the time is below.
+            var id = await store.AppendAfterAsync(Payload("b"), new StreamPosition(tail.Milliseconds - 1, tail.Sequence + 1));
+
+            Assert.True(id > tail);
+        }
+
+        [SkippableTheory]
+        [MemberData(nameof(Stores))]
+        public async Task WriteSnapshotAsync_AboveTheTail_Throws(string kind)
+        {
+            var store = await ConnectedStore(kind);
+            var tail = await store.AppendAsync(Payload("a"));
+            var written = new Snapshot(Payload("old"), tail, "peer-1", DateTime.UtcNow, SyncProtocol.Version);
+            await store.WriteSnapshotAsync(written);
+
+            foreach (var position in PositionsAbove(tail))
+                await Assert.ThrowsAsync<StoreBehindException>(() => store.WriteSnapshotAsync(written with { Model = Payload("new"), StreamId = position }));
+
+            var read = await store.ReadSnapshotAsync();
+            Assert.Equal(Payload("old"), read.Model);
+            Assert.Equal(tail, read.StreamId);
+        }
+
+        [SkippableTheory]
+        [MemberData(nameof(Stores))]
+        public async Task TrimAsync_OnATailBelowThePosition_RemovesNothing(string kind)
+        {
+            var store = await ConnectedStore(kind);
+            await store.AppendAsync(Payload("a"));
+            var tail = await store.AppendAsync(Payload("b"));
+
+            foreach (var position in PositionsAbove(tail))
+                await Assert.ThrowsAsync<StoreBehindException>(() => store.TrimAsync(tail, position));
+
+            Assert.Equal(2, (await store.ReadRangeAsync(StreamPosition.Zero, 10)).Count);
+        }
+
+        // One above in the sequence, and one above in the time with a lower sequence.
+        private static StreamPosition[] PositionsAbove(StreamPosition id)
+            => new[] { new StreamPosition(id.Milliseconds, id.Sequence + 1), new StreamPosition(id.Milliseconds + 1, 0) };
 
         [SkippableTheory]
         [MemberData(nameof(Stores))]

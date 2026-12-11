@@ -29,10 +29,14 @@ namespace CMiX.Core.Networking.Store
         // The protocol of the snapshot. Null when there is no snapshot.
         Task<int?> ReadSnapshotProtocolAsync();
 
+        // Throws StoreBehindException when the tail is below the position of the snapshot.
         Task WriteSnapshotAsync(Snapshot snapshot);
 
         // Returns the ID the store assigned to the new entry.
         Task<StreamPosition> AppendAsync(byte[] envelope);
+
+        // Throws StoreBehindException when the tail is below the position.
+        Task<StreamPosition> AppendAfterAsync(byte[] envelope, StreamPosition position);
 
         // Entries with an ID greater than afterExclusive, oldest first, at most count.
         Task<IReadOnlyList<StreamEntry>> ReadRangeAsync(StreamPosition afterExclusive, int count);
@@ -47,8 +51,8 @@ namespace CMiX.Core.Networking.Store
         // trim does not lower it.
         Task<StreamPosition> ReadTailAsync();
 
-        // Removes the entries with an ID lower than minId.
-        Task TrimAsync(StreamPosition minId);
+        // Removes the entries with an ID lower than minId. Throws StoreBehindException when the tail is below the position.
+        Task TrimAsync(StreamPosition minId, StreamPosition position);
 
         // Writes the peer fields and sets the time to live on them.
         Task WritePeerAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl);

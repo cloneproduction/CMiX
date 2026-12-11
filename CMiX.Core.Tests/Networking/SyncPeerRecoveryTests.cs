@@ -469,7 +469,7 @@ namespace CMiX.Core.Tests.Networking
             var tail = await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
             var model = ModelWithOneComposition();
             await inner.WriteSnapshotAsync(SnapshotOf(model, tail));
-            await inner.TrimAsync(tail);
+            await inner.TrimAsync(tail, tail);
 
             await WaitUntilAsync(() => store.OldestReadCalls > 0, 15000, () => $"status={peer.Status}");
             gate.Release();

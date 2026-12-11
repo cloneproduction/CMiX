@@ -3,15 +3,43 @@
 
 namespace CMiX.Core.Networking.Store
 {
-    // The writes that Redis runs as one step.
+    // The writes that Redis runs as one step. Each returns nothing when the tail is below the position of the peer.
     internal static class RedisScripts
     {
-        // KEYS: stream, tail. ARGV: envelope, wake channel.
-        public const string Append = """
-            local id = redis.call('XADD', KEYS[1], '*', 'env', ARGV[1])
+        private const string IsBehind = """
+            local function isBehind(tailKey, position)
+                local tail = redis.call('GET', tailKey)
+                if not tail then return false end
+                local tailTime, tailSequence = string.match(tail, '(%d+)%-(%d+)')
+                local time, sequence = string.match(position, '(%d+)%-(%d+)')
+                tailTime, tailSequence = tonumber(tailTime), tonumber(tailSequence)
+                time, sequence = tonumber(time), tonumber(sequence)
+                return tailTime < time or (tailTime == time and tailSequence < sequence)
+            end
+
+            """;
+
+        // KEYS: stream, tail. ARGV: position, envelope, wake channel.
+        public const string Append = IsBehind + """
+            if isBehind(KEYS[2], ARGV[1]) then return false end
+            local id = redis.call('XADD', KEYS[1], '*', 'env', ARGV[2])
             redis.call('SET', KEYS[2], id)
-            redis.call('PUBLISH', ARGV[2], '')
+            redis.call('PUBLISH', ARGV[3], '')
             return id
+            """;
+
+        // The delete removes the fields of an earlier writer. KEYS: snapshot, tail. ARGV: position, then each field and its value.
+        public const string WriteSnapshot = IsBehind + """
+            if isBehind(KEYS[2], ARGV[1]) then return false end
+            redis.call('DEL', KEYS[1])
+            redis.call('HSET', KEYS[1], unpack(ARGV, 2))
+            return 1
+            """;
+
+        // KEYS: stream, tail. ARGV: position, the lowest entry to keep.
+        public const string Trim = IsBehind + """
+            if isBehind(KEYS[2], ARGV[1]) then return false end
+            return redis.call('XTRIM', KEYS[1], 'MINID', ARGV[2])
             """;
     }
 }

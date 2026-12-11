@@ -303,7 +303,7 @@ namespace CMiX.Core.Networking
             await run.Step(writer.WriteAsync(model, id)).ConfigureAwait(false);
 
             // The trim comes after the snapshot, so a late engine finds it.
-            await run.Step(writer.TrimAsync(id)).ConfigureAwait(false);
+            await run.Step(writer.TrimAsync(id, id)).ConfigureAwait(false);
 
             await run.DispatchAsync(() =>
             {

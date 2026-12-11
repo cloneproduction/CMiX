@@ -98,7 +98,8 @@ namespace CMiX.Core.Networking.Workers
             if (model == null) return;
 
             await _writer.WriteAsync(model, lastAppliedId).ConfigureAwait(false);
-            await _writer.TrimAsync(TrimPosition(lastAppliedId, tailId, _timings.Retention)).ConfigureAwait(false);
+            var minId = TrimPosition(lastAppliedId, tailId, _timings.Retention);
+            await _writer.TrimAsync(minId, lastAppliedId).ConfigureAwait(false);
         }
 
         // Keeps the last retention of entries, so a peer that lags a little does not lose them, and

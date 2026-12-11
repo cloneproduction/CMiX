@@ -43,11 +43,12 @@ namespace CMiX.Core.Tests.Support
         public Task<StreamPosition> ReadSnapshotIdAsync() { Enter(); return _inner.ReadSnapshotIdAsync(); }
         public Task WriteSnapshotAsync(Snapshot snapshot) { Enter(); return _inner.WriteSnapshotAsync(snapshot); }
         public Task<StreamPosition> AppendAsync(byte[] envelope) { Enter(); return _inner.AppendAsync(envelope); }
+        public Task<StreamPosition> AppendAfterAsync(byte[] envelope, StreamPosition position) { Enter(); return _inner.AppendAfterAsync(envelope, position); }
         public Task<IReadOnlyList<StreamEntry>> ReadRangeAsync(StreamPosition afterExclusive, int count) { Enter(); return _inner.ReadRangeAsync(afterExclusive, count); }
         public Task<StreamEntry> ReadOldestAsync() { Enter(); return _inner.ReadOldestAsync(); }
         public Task<IReadOnlyList<StreamEntry>> ReadBlockingAsync(StreamPosition afterExclusive, int count, TimeSpan timeout, CancellationToken ct) { Enter(); return _inner.ReadBlockingAsync(afterExclusive, count, timeout, ct); }
         public Task<StreamPosition> ReadTailAsync() { Enter(); return _inner.ReadTailAsync(); }
-        public Task TrimAsync(StreamPosition minId) { Enter(); return _inner.TrimAsync(minId); }
+        public Task TrimAsync(StreamPosition minId, StreamPosition position) { Enter(); return _inner.TrimAsync(minId, position); }
         public Task WritePeerAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl) { Enter(); return _inner.WritePeerAsync(peerId, fields, ttl); }
         public Task<IReadOnlyList<PeerInfo>> ListPeersAsync() { Enter(); return _inner.ListPeersAsync(); }
         public ValueTask DisposeAsync() => _inner.DisposeAsync();

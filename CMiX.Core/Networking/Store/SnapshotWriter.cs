@@ -24,6 +24,6 @@ namespace CMiX.Core.Networking.Store
             return _store.WriteSnapshotAsync(new Snapshot(bytes, position, _peerId, DateTime.UtcNow, SyncProtocol.Version));
         }
 
-        public Task TrimAsync(StreamPosition position) => _store.TrimAsync(position);
+        public Task TrimAsync(StreamPosition minId, StreamPosition position) => _store.TrimAsync(minId, position);
     }
 }

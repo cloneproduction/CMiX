@@ -66,22 +66,34 @@ namespace CMiX.Core.Networking.Store
 
         public Task WriteSnapshotAsync(Snapshot snapshot)
         {
-            var entries = SnapshotFields.Write(snapshot);
+            var keys = new RedisKey[] { _snapshotKey, _tailKey };
+            var values = new List<RedisValue> { snapshot.StreamId.ToString() };
+            foreach (var entry in SnapshotFields.Write(snapshot))
+            {
+                values.Add(entry.Name);
+                values.Add(entry.Value);
+            }
 
-            // The delete and the set run as one step, so no field of an earlier writer stays in the hash.
-            var transaction = Database().CreateTransaction();
-            _ = transaction.KeyDeleteAsync(_snapshotKey);
-            _ = transaction.HashSetAsync(_snapshotKey, entries);
-            return transaction.ExecuteAsync();
+            return RunAsync(RedisScripts.WriteSnapshot, keys, values.ToArray());
         }
 
-        public async Task<StreamPosition> AppendAsync(byte[] envelope)
+        public Task<StreamPosition> AppendAsync(byte[] envelope) => AppendAfterAsync(envelope, StreamPosition.Zero);
+
+        public async Task<StreamPosition> AppendAfterAsync(byte[] envelope, StreamPosition position)
         {
             // The tail key spares every reader an XINFO of the stream.
             var keys = new RedisKey[] { _streamKey, _tailKey };
-            var values = new RedisValue[] { envelope, _wakeChannel.ToString() };
-            var id = await Database().ScriptEvaluateAsync(RedisScripts.Append, keys, values).ConfigureAwait(false);
+            var values = new RedisValue[] { position.ToString(), envelope, _wakeChannel.ToString() };
+            var id = await RunAsync(RedisScripts.Append, keys, values).ConfigureAwait(false);
             return StreamPosition.Parse((string)id);
+        }
+
+        private async Task<RedisResult> RunAsync(string script, RedisKey[] keys, RedisValue[] values)
+        {
+            var result = await Database().ScriptEvaluateAsync(script, keys, values).ConfigureAwait(false);
+            if (result.IsNull) throw new StoreBehindException();
+
+            return result;
         }
 
         public async Task<IReadOnlyList<StreamEntry>> ReadRangeAsync(StreamPosition afterExclusive, int count)
@@ -139,9 +151,12 @@ namespace CMiX.Core.Networking.Store
             return id;
         }
 
-        // XTRIM goes through ExecuteAsync because the typed API only offers MAXLEN.
-        public Task TrimAsync(StreamPosition minId)
-            => Database().ExecuteAsync("XTRIM", _streamKey, "MINID", minId.ToString());
+        public Task TrimAsync(StreamPosition minId, StreamPosition position)
+        {
+            var keys = new RedisKey[] { _streamKey, _tailKey };
+            var values = new RedisValue[] { position.ToString(), minId.ToString() };
+            return RunAsync(RedisScripts.Trim, keys, values);
+        }
 
         public async Task WritePeerAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl)
         {

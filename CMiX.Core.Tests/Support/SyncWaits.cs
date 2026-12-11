@@ -106,7 +106,7 @@ namespace CMiX.Core.Tests.Support
             await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
             var tail = await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
             await store.WriteSnapshotAsync(SnapshotOf(model, tail) with { Protocol = protocol });
-            await store.TrimAsync(tail);
+            await store.TrimAsync(tail, tail);
             return tail;
         }
 

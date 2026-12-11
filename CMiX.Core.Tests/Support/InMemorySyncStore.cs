@@ -95,7 +95,10 @@ namespace CMiX.Core.Tests.Support
         {
             RequireConnection();
             lock (_gate)
+            {
+                RequireTailAt(snapshot.StreamId);
                 _snapshot = snapshot;
+            }
 
             return Task.CompletedTask;
         }
@@ -107,13 +110,21 @@ namespace CMiX.Core.Tests.Support
                 _snapshot = null;
         }
 
-        public Task<StreamPosition> AppendAsync(byte[] envelope)
+        private void RequireTailAt(StreamPosition position)
+        {
+            if (_tail != StreamPosition.Zero && _tail < position) throw new StoreBehindException();
+        }
+
+        public Task<StreamPosition> AppendAsync(byte[] envelope) => AppendAfterAsync(envelope, StreamPosition.Zero);
+
+        public Task<StreamPosition> AppendAfterAsync(byte[] envelope, StreamPosition position)
         {
             RequireConnection();
 
             StreamPosition id;
             lock (_gate)
             {
+                RequireTailAt(position);
                 id = new StreamPosition(++_ms, 0);
                 _entries.Add(new StreamEntry(id, envelope));
                 _tail = id;
@@ -174,12 +185,15 @@ namespace CMiX.Core.Tests.Support
                 return Task.FromResult(_tail);
         }
 
-        public Task TrimAsync(StreamPosition minId)
+        public Task TrimAsync(StreamPosition minId, StreamPosition position)
         {
             RequireConnection();
 
             lock (_gate)
+            {
+                RequireTailAt(position);
                 _entries.RemoveAll(entry => entry.Id < minId);
+            }
 
             return Task.CompletedTask;
         }

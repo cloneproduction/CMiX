@@ -442,7 +442,7 @@ namespace CMiX.Core.Tests.Networking
 
             var tailA = await innerA.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
             await innerA.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), tailA));
-            await innerA.TrimAsync(tailA);
+            await innerA.TrimAsync(tailA, tailA);
 
             var restarted = 0;
             peer.PropertyChanged += (_, e) =>

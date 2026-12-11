@@ -139,6 +139,15 @@ namespace CMiX.Core.Tests.Support
 
             return await _inner.AppendAsync(envelope);
         }
+        public async Task<StreamPosition> AppendAfterAsync(byte[] envelope, StreamPosition position)
+        {
+            Enter();
+            var gate = BeforeAppend;
+            if (gate != null)
+                await gate();
+
+            return await _inner.AppendAfterAsync(envelope, position);
+        }
         public async Task<IReadOnlyList<StreamEntry>> ReadRangeAsync(StreamPosition afterExclusive, int count)
         {
             Enter();
@@ -185,7 +194,7 @@ namespace CMiX.Core.Tests.Support
 
         // Lets a test hold a tail that was read, to check what happens when the tail is old at the store check.
         public Func<Task> AfterReadTail { get; set; }
-        public Task TrimAsync(StreamPosition minId) { Enter(); TrimCalls.Enqueue(minId); return _inner.TrimAsync(minId); }
+        public Task TrimAsync(StreamPosition minId, StreamPosition position) { Enter(); TrimCalls.Enqueue(minId); return _inner.TrimAsync(minId, position); }
         public Task WritePeerAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl) { Enter(); Interlocked.Increment(ref _peerWrites); return _inner.WritePeerAsync(peerId, fields, ttl); }
         public Task<IReadOnlyList<PeerInfo>> ListPeersAsync() { Enter(); return _inner.ListPeersAsync(); }
         public ValueTask DisposeAsync() { _isDisposed = true; return _inner.DisposeAsync(); }

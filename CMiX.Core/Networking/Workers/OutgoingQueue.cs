@@ -63,9 +63,9 @@ namespace CMiX.Core.Networking.Workers
             return idle.WaitAsync(ct);
         }
 
-        // Retries a failed append with the same entry. When onSent returns false, the entry stays for the next run.
-        public async Task RunAsync(ISyncStore store, SyncTimings timings, Func<StreamPosition, Task<bool>> onSent,
-            Func<Task> onDrained, CancellationToken ct)
+        // Retries a failed append with the same entry. The store refuses an entry when its tail is below the position. When onSent returns false, the entry stays for the next run.
+        public async Task RunAsync(ISyncStore store, SyncTimings timings, Func<StreamPosition> position,
+            Func<StreamPosition, Task<bool>> onSent, Func<Task> onDrained, CancellationToken ct)
         {
             await _consumer.WaitAsync(ct).ConfigureAwait(false);
             try
@@ -92,7 +92,7 @@ namespace CMiX.Core.Networking.Workers
                             StreamPosition id;
                             try
                             {
-                                id = await store.AppendAsync(item.Envelope).ConfigureAwait(false);
+                                id = await store.AppendAfterAsync(item.Envelope, position()).ConfigureAwait(false);
                             }
                             catch (OperationCanceledException)
                             {

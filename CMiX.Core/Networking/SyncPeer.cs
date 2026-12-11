@@ -273,8 +273,8 @@ namespace CMiX.Core.Networking
                 run.Watcher.Subscribe();
                 await run.Watcher.ConnectAsync().ConfigureAwait(false);
 
-                outgoing = Task.Run(() => _outgoing.RunAsync(run.Store, run.Timings, id => OnSentAsync(run, id),
-                    () => OnDrainedAsync(run), ct), ct);
+                outgoing = Task.Run(() => _outgoing.RunAsync(run.Store, run.Timings, () => _state.LastAppliedId,
+                    id => OnSentAsync(run, id), () => OnDrainedAsync(run), ct), ct);
                 var storeCheckLoop = new StoreCheck(run, _state, _pushPull, _peerId, () => PeerInfoFields.Of(Name, Role, _state.LastAppliedId));
                 storeCheck = Task.Run(() => storeCheckLoop.RunAsync(), ct);
 

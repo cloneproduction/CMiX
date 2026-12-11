@@ -275,7 +275,7 @@ namespace CMiX.Core.Tests.Networking
             compositions.SelectAt(0);
             await WaitUntilAsync(() => studio.LastSentId > pushed && studio.LastAppliedId >= studio.LastSentId);
             // A trim never goes past the snapshot.
-            await store.TrimAsync(pushed);
+            await store.TrimAsync(pushed, pushed);
 
             var engineProvider = TestServiceProviderFactory.Create();
             var received = engineProvider.GetRequiredService<Project>().CompositionManager.ManagerData;

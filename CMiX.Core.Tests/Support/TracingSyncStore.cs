@@ -53,6 +53,13 @@ namespace CMiX.Core.Tests.Support
             return id;
         }
 
+        public override async Task<StreamPosition> AppendAfterAsync(byte[] envelope, StreamPosition position)
+        {
+            var id = await base.AppendAfterAsync(envelope, position);
+            _trace.Add($"store Append {id}");
+            return id;
+        }
+
         public override async Task<IReadOnlyList<StreamEntry>> ReadRangeAsync(StreamPosition afterExclusive, int count)
         {
             var entries = await base.ReadRangeAsync(afterExclusive, count);
@@ -74,9 +81,9 @@ namespace CMiX.Core.Tests.Support
             return tail;
         }
 
-        public override async Task TrimAsync(StreamPosition minId)
+        public override async Task TrimAsync(StreamPosition minId, StreamPosition position)
         {
-            await base.TrimAsync(minId);
+            await base.TrimAsync(minId, position);
             _trace.Add($"store Trim {minId}");
         }
 
