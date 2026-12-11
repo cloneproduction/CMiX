@@ -167,10 +167,10 @@ namespace CMiX.Core.Networking.Workers
                 switch (SyncRules.DataOf(snapshot.Protocol))
                 {
                     case StoreData.Newer:
-                        await LeaveForUpdateAsync(reading).ConfigureAwait(false);
+                        await LeaveAsync(reading, _state.MarkUpdateNeeded).ConfigureAwait(false);
                         return;
                     case StoreData.Older:
-                        await LeaveOlderStoreAsync(reading).ConfigureAwait(false);
+                        await LeaveAsync(reading, _state.MarkStoreOlder).ConfigureAwait(false);
                         return;
                 }
 
@@ -187,17 +187,11 @@ namespace CMiX.Core.Networking.Workers
             }
         }
 
-        // A joined peer stops its follower and leaves the joined state, so it reads and appends nothing in the newer stream.
-        private Task LeaveForUpdateAsync(Reading reading)
+        // A joined peer stops its follower and leaves the joined state, so it reads and appends nothing in a stream of another version.
+        private Task LeaveAsync(Reading reading, Action mark)
         {
             reading.Cts.Cancel();
-            return _run.DispatchAsync(_state.MarkUpdateNeeded);
-        }
-
-        private Task LeaveOlderStoreAsync(Reading reading)
-        {
-            reading.Cts.Cancel();
-            return _run.DispatchAsync(_state.MarkStoreOlder);
+            return _run.DispatchAsync(mark);
         }
     }
 }
