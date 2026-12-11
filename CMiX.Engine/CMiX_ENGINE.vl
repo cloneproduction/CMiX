@@ -540,7 +540,7 @@
           <Node Bounds="589,640,51,19" Id="Sp5OBz7DvllNOVsPgPEy32">
             <p:NodeReference LastCategoryFullName="CMiX.Engine.IO" LastDependency="CMiX_ENGINE.Definitions.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <Choice Kind="ProcessAppFlag" Name="VideoIn" />
+              <Choice Kind="ProcessAppFlag" Name="VideoInSource" />
             </p:NodeReference>
             <Pin Id="Li6zejmlHNmLJvTELP9NZd" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="AM76x6opdGkMkzXBPsSKCW" Name="Output" Kind="OutputPin" />
@@ -559,7 +559,7 @@
           <Node Bounds="569,600,66,19" Id="VNNwBXDl0ZENezRnnV0S2x">
             <p:NodeReference LastCategoryFullName="CMiX.Engine.IO" LastDependency="CMiX_ENGINE.Definitions.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <Choice Kind="ProcessAppFlag" Name="MasterBeat" />
+              <Choice Kind="ProcessAppFlag" Name="BeatSource" />
             </p:NodeReference>
             <Pin Id="HSYR4dqNRxQOLFaXaSRR6F" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="S2Agqngd8nsL7WcxDCe200" Name="Output" Kind="OutputPin" />

@@ -27347,7 +27347,7 @@
     ************************ MasterBeat ************************
 
 -->
-        <Node Name="MasterBeat" Bounds="89,900" Id="Ht16oonFVXePLGMRFcEqwP">
+        <Node Name="BeatSource" Bounds="89,900" Id="Ht16oonFVXePLGMRFcEqwP">
           <p:NodeReference>
             <Choice Kind="ClassDefinition" />
           </p:NodeReference>
@@ -27690,7 +27690,7 @@
     ************************ VideoIn ************************
 
 -->
-        <Node Name="VideoIn" Bounds="95,1030" Id="TYGdvzP7osOMgupD1FR3tI">
+        <Node Name="VideoInSource" Bounds="95,1030" Id="TYGdvzP7osOMgupD1FR3tI">
           <p:NodeReference>
             <Choice Kind="ClassDefinition" />
           </p:NodeReference>
