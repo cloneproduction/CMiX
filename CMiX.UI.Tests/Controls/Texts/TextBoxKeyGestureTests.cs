@@ -1,0 +1,213 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Media;
+using Avalonia.Threading;
+using CMiX.UI.Controls.Texts;
+using CMiX.UI.Tests.Support;
+using CommunityToolkit.Mvvm.Input;
+using Xunit;
+
+namespace CMiX.UI.Tests.Controls.Texts
+{
+    // TextBoxKeyGesture shows a gesture as text. While it has the focus, it records the next key combination.
+    public class TextBoxKeyGestureTests
+    {
+        private static (Window Window, TextBoxKeyGesture Box) ShowFocused(KeyGesture? gesture)
+        {
+            var box = new TextBoxKeyGesture { Gesture = gesture };
+            var window = TestWindow.Show(box, 300, 100);
+            box.Focus();
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(box.IsFocused);
+            return (window, box);
+        }
+
+        private static void Press(Window window, Key key, RawInputModifiers modifiers = RawInputModifiers.None)
+        {
+            window.KeyPress(key, modifiers, PhysicalKey.None, null);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        [AvaloniaFact]
+        public void Show_AGesture_ShowsItsText()
+        {
+            var box = new TextBoxKeyGesture { Gesture = new KeyGesture(Key.S, KeyModifiers.Control) };
+            TestWindow.Show(box, 300, 100);
+
+            Assert.Equal("Ctrl+S", box.ShownText);
+        }
+
+        [AvaloniaFact]
+        public void Show_ANumberKey_ShowsTheDigit()
+        {
+            var box = new TextBoxKeyGesture { Gesture = new KeyGesture(Key.D1, KeyModifiers.Control) };
+            TestWindow.Show(box, 300, 100);
+
+            Assert.Equal("Ctrl+1", box.ShownText);
+        }
+
+        [AvaloniaFact]
+        public void Show_NoGesture_ShowsNone()
+        {
+            var box = new TextBoxKeyGesture();
+            TestWindow.Show(box, 300, 100);
+
+            Assert.Equal("None", box.ShownText);
+        }
+
+        [AvaloniaFact]
+        public void KeyDown_WhileFocused_RecordsTheChord()
+        {
+            var (window, box) = ShowFocused(null);
+
+            Press(window, Key.Z, RawInputModifiers.Control | RawInputModifiers.Shift);
+
+            Assert.Equal(KeyGesture.Parse("Ctrl+Shift+Z"), box.Gesture);
+            Assert.False(box.IsFocused);
+            Assert.Equal("Ctrl+Shift+Z", box.ShownText);
+        }
+
+        [AvaloniaFact]
+        public void KeyDown_AModifierAlone_RecordsNothing()
+        {
+            var old = new KeyGesture(Key.S, KeyModifiers.Control);
+            var (window, box) = ShowFocused(old);
+
+            Press(window, Key.LeftCtrl, RawInputModifiers.Control);
+            Press(window, Key.LeftShift, RawInputModifiers.Shift);
+
+            Assert.Equal(old, box.Gesture);
+            Assert.True(box.IsFocused);
+            Assert.Equal("Press keys", box.ShownText);
+        }
+
+        [AvaloniaFact]
+        public void Escape_WhileFocused_KeepsTheOldGesture()
+        {
+            var old = new KeyGesture(Key.S, KeyModifiers.Control);
+            var (window, box) = ShowFocused(old);
+
+            Press(window, Key.Escape);
+
+            Assert.Equal(old, box.Gesture);
+            Assert.False(box.IsFocused);
+        }
+
+        [AvaloniaFact]
+        public void Backspace_WhileFocused_ClearsTheGesture()
+        {
+            var (window, box) = ShowFocused(new KeyGesture(Key.S, KeyModifiers.Control));
+
+            Press(window, Key.Back);
+
+            Assert.Null(box.Gesture);
+        }
+
+        [AvaloniaFact]
+        public void Box_WithoutResetCommand_HasNoMenu()
+        {
+            var box = new TextBoxKeyGesture();
+            TestWindow.Show(box, 300, 100);
+
+            Assert.Null(box.ContextMenu);
+        }
+
+        [AvaloniaFact]
+        public void Box_WithResetCommand_HasAResetMenuThatRunsIt()
+        {
+            var ran = false;
+            var box = new TextBoxKeyGesture { ResetCommand = new RelayCommand(() => ran = true) };
+            TestWindow.Show(box, 300, 100);
+
+            box.ContextMenu!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")).Command!.Execute(null);
+
+            Assert.True(ran);
+        }
+
+        [AvaloniaFact]
+        public void Focus_TheBox_ShowsTheRecordingLook()
+        {
+            var (_, box) = ShowFocused(null);
+            var frame = box.FindControl<Border>("frame")!;
+
+            Assert.True(box.Classes.Contains(":recording"));
+            Assert.Equal(Tokens.Color("SurfaceInputPressedBrush"), ((ISolidColorBrush)frame.Background!).Color);
+            Assert.Equal(Tokens.Color("OutlineInputBrush"), ((ISolidColorBrush)frame.BorderBrush!).Color);
+        }
+
+        // A press ends the recording as PressEndsMode says: a right press cancels and is taken, a left press outside the box commits.
+
+        private sealed record Shown(Window Window, TextBoxKeyGesture Box, Border Other);
+
+        private static Shown ShowWithOther(KeyGesture? gesture)
+        {
+            var box = new TextBoxKeyGesture { Gesture = gesture, ResetCommand = new RelayCommand(() => { }) };
+            var other = new Border { Height = 40, Background = Brushes.Gray };
+            var window = TestWindow.Show(new StackPanel { Children = { box, other } }, 300, 200);
+            return new Shown(window, box, other);
+        }
+
+        private static void StartRecording(Shown shown)
+        {
+            shown.Box.Focus();
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(shown.Box.IsFocused);
+        }
+
+        [AvaloniaFact]
+        public void LeftPress_OutsideWhileRecording_EndsTheRecordingAndKeepsTheGesture()
+        {
+            var shown = ShowWithOther(new KeyGesture(Key.S, KeyModifiers.Control));
+            StartRecording(shown);
+            Press(shown.Window, Key.Back);
+
+            PointerInput.Click(shown.Window, PointerInput.CenterOf(shown.Window, shown.Other));
+
+            Assert.False(shown.Box.IsFocused);
+            Assert.False(shown.Box.Classes.Contains(":recording"));
+            Assert.Null(shown.Box.Gesture);
+        }
+
+        [AvaloniaFact]
+        public void RightPress_WhileRecording_PutsBackTheOldGestureAndOpensNoMenu()
+        {
+            var old = new KeyGesture(Key.S, KeyModifiers.Control);
+            var shown = ShowWithOther(old);
+            StartRecording(shown);
+            Press(shown.Window, Key.Back);
+
+            PointerInput.Click(shown.Window, PointerInput.CenterOf(shown.Window, shown.Box), MouseButton.Right);
+
+            Assert.False(shown.Box.IsFocused);
+            Assert.Equal(old, shown.Box.Gesture);
+            Assert.False(shown.Box.ContextMenu!.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void RightPress_WhenNotRecording_OpensTheResetMenu()
+        {
+            var shown = ShowWithOther(new KeyGesture(Key.S, KeyModifiers.Control));
+
+            PointerInput.Click(shown.Window, PointerInput.CenterOf(shown.Window, shown.Box), MouseButton.Right);
+
+            Assert.True(shown.Box.ContextMenu!.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void ContextRequest_WhileRecording_OpensNoMenu()
+        {
+            var box = new TextBoxKeyGesture { ResetCommand = new RelayCommand(() => { }) };
+            TestWindow.Show(box, 300, 100);
+            box.Focus();
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(box.IsFocused);
+
+            ContextMenuInput.Request(box);
+
+            Assert.False(box.ContextMenu!.IsOpen);
+        }
+    }
+}
