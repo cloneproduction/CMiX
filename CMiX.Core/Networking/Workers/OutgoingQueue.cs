@@ -85,9 +85,8 @@ namespace CMiX.Core.Networking.Workers
                         }
 
                         await OpenTask().WaitAsync(ct).ConfigureAwait(false);
-                        if (IsDiscarded(item.Sequence)) continue;
+                        if (!TryBeginAppend(item.Sequence)) continue;
 
-                        BeginAppend();
                         try
                         {
                             StreamPosition id;
@@ -136,12 +135,17 @@ namespace CMiX.Core.Networking.Workers
                 return _open.Task;
         }
 
-        private void BeginAppend()
+        // One step, so a discard never comes between the test and the append.
+        private bool TryBeginAppend(long sequence)
         {
             lock (_gate)
             {
+                if (sequence < _discardBelow) return false;
+
                 if (_idle.Task.IsCompleted)
                     _idle = NewSource();
+
+                return true;
             }
         }
 
