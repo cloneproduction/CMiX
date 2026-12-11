@@ -9,8 +9,10 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
+using CMiX.Core.Factories;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Presets;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Presets;
@@ -644,7 +646,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
         }
 
         [AvaloniaFact]
-        public void Refresh_AfterARemoveOnAnotherCard_DropsThePreset()
+        public void RemovePreset_OnAnotherCard_DropsThePresetOfThisCard()
         {
             var screen = Show(typeof(Mosaic));
             screen.Manager.AddItem(typeof(Mosaic));
@@ -655,14 +657,60 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             var second = selectors[1].FilterPreset!;
             first.TrySavePreset("Mine");
             var mine = first.CurrentPreset!;
-            second.Refresh();
             Assert.Contains(Assert.Single(second.Groups).Items, item => item.Text == "Mine");
 
             first.RemovePresetCommand.Execute(mine);
-            selectors[1].Toggle.Open();
-            Dispatcher.UIThread.RunJobs();
 
             Assert.DoesNotContain(Assert.Single(second.Groups).Items, item => item.Text == "Mine");
+        }
+
+        [AvaloniaFact]
+        public void SaveAndRemove_OnOneCard_ShowAtOnceInTheOpenListOfAnotherCard()
+        {
+            var screen = Show(typeof(Mosaic));
+            screen.Manager.AddItem(typeof(Mosaic));
+            Dispatcher.UIThread.RunJobs();
+            var selectors = screen.View.GetVisualDescendants().OfType<SelectorPreset>().ToList();
+            var first = selectors[0].FilterPreset!;
+            selectors[1].Toggle.Open();
+            screen.Window.Settle();
+
+            first.TrySavePreset("Mine");
+            Assert.Contains(Assert.Single(selectors[1].List.Groups!).Items, item => item.Text == "Mine");
+
+            first.RemovePresetCommand.Execute(first.CurrentPreset);
+            Assert.DoesNotContain(Assert.Single(selectors[1].List.Groups!).Items, item => item.Text == "Mine");
+        }
+
+        [AvaloniaFact]
+        public void Save_AfterTheSelectorIsRemoved_ChangesNothingInItsFilterPreset()
+        {
+            var screen = Show(typeof(Mosaic));
+            var filterPreset = screen.Selector.FilterPreset!;
+            var groups = filterPreset.Groups;
+            var changes = 0;
+            filterPreset.PropertyChanged += (_, _) => changes++;
+            screen.Window.Content = null;
+            Dispatcher.UIThread.RunJobs();
+
+            screen.Provider.GetRequiredService<PresetRepository>().Save(screen.Manager.ManagerData.Items[0].ToModel(), "Mine");
+
+            Assert.Same(groups, filterPreset.Groups);
+            Assert.Equal(0, changes);
+        }
+
+        [AvaloniaFact]
+        public void Groups_WithAUserFileOfAFactoryName_HoldTheFactoryPresetOnlyAndItHasNoMinus()
+        {
+            var mosaic = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Mosaic));
+            new PresetFiles(presetsRoot.Path).Write(mosaic.ToModel(), "Dots");
+            var screen = Show(typeof(Mosaic));
+
+            var item = Assert.Single(Assert.Single(screen.Selector.FilterPreset!.Groups).Items, item => item.Text == "Dots");
+
+            Assert.False(screen.Selector.FilterPreset.CanRemove((Preset)item.Value!));
+            Assert.Null(MinusOf(OpenEntryOf(screen, "Dots")));
+            Assert.True(File.Exists(FileOf("Dots")));
         }
 
         [AvaloniaFact]
@@ -677,7 +725,6 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             var firstMosaic = (Mosaic)screen.Manager.ManagerData.Items[0];
             var secondMosaic = (Mosaic)screen.Manager.ManagerData.Items[1];
             first.TrySavePreset("Warm");
-            second.Refresh();
             second.RemovePresetCommand.Execute(first.CurrentPreset);
             secondMosaic.Roundness.Value = 0.5f;
             Assert.True(second.TrySavePreset("Warm"));

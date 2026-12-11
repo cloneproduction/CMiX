@@ -17,29 +17,18 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Presets
 {
-    // The presets of one filter in its list: the current preset, the modified state, the apply, the save and the remove.
-    // An apply changes the filter in place, so the card stays. The filter preset reads the preset name again after each undo step and each change of the name by a peer.
+    // The preset of one filter in its list: the current preset, the modified state, the apply, the save and the remove.
     public sealed partial class FilterPreset : ObservableObject, IDisposable
     {
+        private const string NewPresetDefaultName = "New Preset";
+
         private readonly TextureFilterBase filter;
         private readonly PrefabManager manager;
         private readonly PresetRepository presets;
         private readonly Type modelType;
 
+        // One group with no header that holds every preset of the type.
         [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(DisplayName))]
-        private bool isModified;
-
-        // Null when the filter was not applied from a preset.
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(CurrentPreset))]
-        [NotifyPropertyChangedFor(nameof(DisplayName))]
-        [NotifyCanExecuteChangedFor(nameof(RemovePresetCommand))]
-        private string? presetName;
-
-        // One group with no header that holds every preset by name. Empty when the type has no preset.
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(HasPresets))]
         private IReadOnlyList<PickerGroup> groups;
 
         // The text of the name field at the end of the list.
@@ -51,40 +40,37 @@ namespace CMiX.Studio.Avalonia.Presets
         [ObservableProperty]
         private string? nameWarning;
 
-        private const string NewPresetDefaultName = "New Preset";
-
         public FilterPreset(TextureFilterBase filter, PrefabManager manager, PresetRepository presets)
         {
             this.filter = filter;
             this.manager = manager;
             this.presets = presets;
             modelType = filter.ToModel().GetType();
-            presetName = filter.PresetName;
-            groups = GroupsOf(presets.For(modelType));
-            isModified = ComputeIsModified();
-            manager.UndoManager.Changed += ReadFilter;
+            groups = ReadGroups();
+            presets.Changed += OnPresetsChanged;
+            manager.UndoManager.Changed += OnFilterChanged;
             filter.PropertyChanged += OnFilterPropertyChanged;
         }
 
-        // True when the type of the filter has a preset. The selector shows only then.
-        public bool HasPresets => Groups.Count > 0;
+        public string? PresetName => filter.PresetName;
 
-        // False while the name field is empty or holds only spaces.
-        public bool CanSave => !string.IsNullOrWhiteSpace(NewPresetName);
+        // Null when the filter has no preset name or when its preset was removed.
+        public Preset? CurrentPreset => presets.Find(modelType, PresetName);
 
-        // The factory preset or the user preset with the current name. Null when there is none.
-        public Preset? CurrentPreset
+        // True when a pin or the Blend differs from the preset with the current name.
+        public bool IsModified
         {
             get
             {
-                if (string.IsNullOrEmpty(PresetName))
-                    return null;
+                var preset = CurrentPreset;
+                if (preset == null)
+                    return false;
 
-                return presets.Find(modelType, PresetName);
+                return !PresetComparer.AreSame(preset.Model, filter.ToModel());
             }
         }
 
-        // The preset name, with an asterisk when the filter differs from the preset. No preset when there is no name.
+        // The preset name, with an asterisk when the filter differs from the preset.
         public string DisplayName
         {
             get
@@ -99,23 +85,14 @@ namespace CMiX.Studio.Avalonia.Presets
             }
         }
 
-        // True for a user preset. A factory preset can not be removed.
-        public bool CanRemove(Preset? preset)
-        {
-            if (preset == null)
-                return false;
+        // True when the type of the filter has a preset. The selector shows only then.
+        public bool HasPresets => presets.For(modelType).Count > 0;
 
-            return !presets.IsFactory(preset);
-        }
+        // False while the name field is empty or holds only spaces.
+        public bool CanSave => !string.IsNullOrWhiteSpace(NewPresetName);
 
-        // Reads the presets again, so a save or a remove on another card shows here too.
-        public void Refresh()
-        {
-            ReadGroups();
-            IsModified = ComputeIsModified();
-        }
-
-        private void ReadGroups() => Groups = GroupsOf(presets.For(modelType));
+        // A factory preset can not be removed.
+        public bool CanRemove(Preset? preset) => preset != null && !presets.IsFactory(preset);
 
         // Puts the default name back into the name field and removes the warning.
         public void ResetNewPresetName()
@@ -124,127 +101,86 @@ namespace CMiX.Studio.Avalonia.Presets
             NameWarning = null;
         }
 
-        // True when the name is a valid file name and no factory preset or user preset has it.
-        public bool IsNameAccepted(string name)
-        {
-            var trimmed = name.Trim();
-            if (trimmed.Length == 0 || trimmed.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
-                return false;
-
-            return presets.Find(modelType, trimmed) == null;
-        }
-
         // Writes the filter as a user preset with the name and makes it the current preset.
-        // A name that is not accepted saves nothing, sets the warning and gives false.
+        // False when the name is empty or has a warning: nothing is saved.
         public bool TrySavePreset(string name)
         {
             var trimmed = name.Trim();
-            if (!IsNameAccepted(trimmed))
-            {
-                NameWarning = WarningOf(trimmed);
+            NameWarning = WarningOf(trimmed);
+            if (trimmed.Length == 0 || NameWarning != null)
                 return false;
-            }
 
             presets.Save(filter.ToModel(), trimmed);
-            ShowPreset(trimmed);
-            NameWarning = null;
+            manager.SetPresetName(filter, trimmed);
             return true;
         }
 
         [RelayCommand]
-        private void ApplyPreset(Preset preset)
-        {
-            manager.ApplyPreset(filter, preset);
-        }
-
-        // Applies the preset before or after the current preset in the list. At the first and the last preset a step changes nothing.
-        public void StepPreset(double deltaY)
-        {
-            ReadGroups();
-            var all = presets.For(modelType).ToList();
-            var index = all.FindIndex(preset => preset.Name == PresetName);
-            var next = WheelStepRules.Next(index, all.Count, deltaY);
-            if (next >= 0 && next != index)
-                ApplyPreset(all[next]);
-        }
-
-        partial void OnNewPresetNameChanged(string value) => NameWarning = null;
-
-        // The warning of a name that is not accepted. An empty name gets no warning: the add button is disabled then.
-        private static string? WarningOf(string name)
-        {
-            if (string.IsNullOrWhiteSpace(name))
-                return null;
-
-            var invalid = name.IndexOfAny(Path.GetInvalidFileNameChars());
-            if (invalid >= 0)
-                return $"A preset name can not hold \"{name[invalid]}\".";
-
-            return $"The preset \"{name}\" exists.";
-        }
+        private void ApplyPreset(Preset preset) => manager.ApplyPreset(filter, preset);
 
         // Removes the file of the user preset. When it is the current preset, the filter then has no preset.
         [RelayCommand(CanExecute = nameof(CanRemove))]
         private void RemovePreset(Preset preset)
         {
-            if (!CanRemove(preset))
-                return;
-
             presets.Remove(preset);
             if (preset.Name == PresetName)
-            {
-                ShowPreset(null);
-                return;
-            }
+                manager.SetPresetName(filter, null);
+        }
 
-            Refresh();
+        // Applies the preset before or after the current preset in the list. At the first and the last preset a step changes nothing.
+        public void StepPreset(double deltaY)
+        {
+            var all = presets.For(modelType).ToList();
+            var index = all.FindIndex(preset => preset == CurrentPreset);
+            var next = WheelStepRules.Next(index, all.Count, deltaY);
+            if (next != index)
+                ApplyPreset(all[next]);
         }
 
         public void Dispose()
         {
-            manager.UndoManager.Changed -= ReadFilter;
+            presets.Changed -= OnPresetsChanged;
+            manager.UndoManager.Changed -= OnFilterChanged;
             filter.PropertyChanged -= OnFilterPropertyChanged;
+        }
+
+        partial void OnNewPresetNameChanged(string value) => NameWarning = null;
+
+        // Null when the name can be saved.
+        private string? WarningOf(string name)
+        {
+            var invalid = name.IndexOfAny(Path.GetInvalidFileNameChars());
+            if (invalid >= 0)
+                return $"A preset name can not hold \"{name[invalid]}\".";
+
+            if (presets.Find(modelType, name) != null)
+                return $"The preset \"{name}\" exists.";
+
+            return null;
+        }
+
+        private IReadOnlyList<PickerGroup> ReadGroups()
+        {
+            var items = presets.For(modelType).Select(preset => new PickerItem(preset.Name, preset)).ToList();
+            return new[] { new PickerGroup(string.Empty, items) };
+        }
+
+        private void OnPresetsChanged()
+        {
+            Groups = ReadGroups();
+            OnFilterChanged();
         }
 
         private void OnFilterPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(TextureFilterBase.PresetName))
-                ReadFilter();
+                OnFilterChanged();
         }
 
-        private void ReadFilter()
+        private void OnFilterChanged()
         {
-            PresetName = filter.PresetName;
-            IsModified = ComputeIsModified();
+            OnPropertyChanged(nameof(CurrentPreset));
+            OnPropertyChanged(nameof(DisplayName));
         }
-
-        // Gives the name to the filter and reads the groups and the modified state again.
-        private void ShowPreset(string? name)
-        {
-            manager.SetPresetName(filter, name);
-            Refresh();
-        }
-
-        // True when a pin or the Blend differs from the preset with the current name.
-        // A save or a remove on another card can give a new preset with the same name.
-        private bool ComputeIsModified()
-        {
-            var preset = CurrentPreset;
-            if (preset == null)
-                return false;
-
-            return !PresetComparer.AreSame(preset.Model, filter.ToModel());
-        }
-
-        private static IReadOnlyList<PickerGroup> GroupsOf(IReadOnlyList<Preset> all)
-        {
-            if (all.Count == 0)
-                return Array.Empty<PickerGroup>();
-
-            return new[] { new PickerGroup(string.Empty, ItemsOf(all)) };
-        }
-
-        private static IReadOnlyList<PickerItem> ItemsOf(IReadOnlyList<Preset> presets) =>
-            presets.Select(preset => new PickerItem(preset.Name, preset)).ToList();
     }
 }

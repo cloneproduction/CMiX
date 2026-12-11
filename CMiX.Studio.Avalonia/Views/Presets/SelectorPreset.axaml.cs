@@ -109,7 +109,7 @@ namespace CMiX.Studio.Avalonia.Views.Presets
             Dispatcher.UIThread.Post(FocusNewName, DispatcherPriority.Background);
         }
 
-        // An open dropdown reads the presets again and puts the default name into the name field. A closed dropdown shows the selector only when the filter type has a preset.
+        // An open dropdown puts the default name into the name field. A closed dropdown shows the selector only when the filter type has a preset.
         private void OnToggleCheckedChanged(object? sender, RoutedEventArgs e)
         {
             if (filterPreset == null)
@@ -117,7 +117,6 @@ namespace CMiX.Studio.Avalonia.Views.Presets
 
             if (toggle.IsChecked == true)
             {
-                filterPreset.Refresh();
                 filterPreset.ResetNewPresetName();
                 return;
             }
