@@ -2,32 +2,24 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 
 namespace CMiX.Core.Rendering.Cameras
 {
     public class CameraSettings : ControlBase
     {
-        public CameraSettings(GenericValue<float> distance,
-                              GenericValue<float> fov,
-                              GenericValue<float> yaw,
-                              GenericValue<float> pitch,
-                              Vector3 target,
-                              GenericValue<float> nearClip,
-                              GenericValue<float> farClip,
-                              GenericValue<bool> projection,
-                              GenericValue<bool> isOrthographic,
-                              GenericValue<float> orthographicSize) 
+        public CameraSettings(PartFactory parts)
         {
-            Distance = distance;
-            FOV = fov;
-            Yaw = yaw;
-            Pitch = pitch;
-            Target = target;
-            NearClip = nearClip;
-            FarClip = farClip;
-            Projection = projection;
-            IsOrthographic = isOrthographic;
-            OrthographicSize = orthographicSize;
+            Distance = parts.Value<float>();
+            FOV = parts.Value<float>();
+            Yaw = parts.Value<float>();
+            Pitch = parts.Value<float>();
+            Target = parts.Make<Vector3>();
+            NearClip = parts.Value<float>();
+            FarClip = parts.Value<float>();
+            Projection = parts.Value<bool>();
+            IsOrthographic = parts.Value<bool>();
+            OrthographicSize = parts.Value<float>();
         }
 
         public GenericValue<float> FOV { get; set; }

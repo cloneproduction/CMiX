@@ -3,6 +3,7 @@
 
 using CMiX.Core.Assets.Mesh;
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Prefabs.Managers;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -10,41 +11,25 @@ namespace CMiX.Core
 {
     public partial class Mesh : ControlBase, IDisposable
     {
-        public Mesh(GenericValue<MeshType> meshTypeSelector,
-                    Vector3 scale,
-                    Vector3 offset,
-                    GenericValue<float> radius,
-                    GenericValue<float> height,
-                    GenericValue<float> thickness,
-                    GenericValue<int> tessellation,
-                    Integer2 tessellationXY,
-                    GenericValue<bool> generateBackFace,
-                    GenericValue<bool> visibility,
-                    AssetSelector geometry,
-                    Text3DSettings text3DSettings,
-                    PrefabManager explodeTriangleTextureManager,
-                    GenericValue<float> explodeStrength,
-                    PrefabManager displacementTextureManager,
-                    GenericValue<float> displacementStrength,
-                    GenericValue<float> flatNormals)
+        public Mesh(PartFactory parts)
         {
-            MeshTypeSelector = meshTypeSelector;
-            Scale = scale;
-            Offset = offset;
-            Radius = radius;
-            Height = height;
-            Thickness = thickness;
-            Tessellation = tessellation;
-            TessellationXY = tessellationXY;
-            GenerateBackFace = generateBackFace;
-            Visibility = visibility;
-            Geometry = geometry;
-            Text3DSettings = text3DSettings;
-            ExplodeTriangleTextureManager = explodeTriangleTextureManager;
-            ExplodeStrength = explodeStrength;
-            DisplacementTextureManager = displacementTextureManager;
-            DisplacementStrength = displacementStrength;
-            FlatNormals = flatNormals;
+            MeshTypeSelector = parts.Value<MeshType>();
+            Scale = parts.Make<Vector3>();
+            Offset = parts.Make<Vector3>();
+            Radius = parts.Value<float>();
+            Height = parts.Value<float>();
+            Thickness = parts.Value<float>();
+            Tessellation = parts.Value<int>();
+            TessellationXY = parts.Make<Integer2>();
+            GenerateBackFace = parts.Value<bool>();
+            Visibility = parts.Value<bool>();
+            Geometry = parts.Make<AssetSelector>();
+            Text3DSettings = parts.Make<Text3DSettings>();
+            ExplodeTriangleTextureManager = parts.Make<PrefabManager>();
+            ExplodeStrength = parts.Value<float>();
+            DisplacementTextureManager = parts.Make<PrefabManager>();
+            DisplacementStrength = parts.Value<float>();
+            FlatNormals = parts.Value<float>();
         }
 
         [ObservableProperty]

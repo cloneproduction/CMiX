@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
@@ -13,29 +14,19 @@ namespace CMiX.Core.Entities
 {
     public partial class TextEntity : Item, IModelEntity, IModifiable, IDisposable
     {
-        public TextEntity(PrefabManager prefabManager,
-                          TransformSRT transformSRT,
-                          GenericValue<string> text,
-                          GenericValue<float> size,
-                          GenericValue<string> color,
-                          GenericValue<TextStyle> style,
-                          GenericValue<string> fontFamily,
-                          GenericValue<float> lineHeight,
-                          GenericValue<float> width,
-                          GenericValue<TextHorizontalAlignment> horizontalAlignment,
-                          GenericValue<TextAnchor> anchor)
+        public TextEntity(PartFactory parts)
         {
-            ModifierManager = prefabManager;
-            TransformSRT = transformSRT;
-            Text = text;
-            Size = size;
-            Color = color;
-            Style = style;
-            FontFamily = fontFamily;
-            LineHeight = lineHeight;
-            Width = width;
-            HorizontalAlignment = horizontalAlignment;
-            Anchor = anchor;
+            ModifierManager = parts.Make<PrefabManager>();
+            TransformSRT = parts.Make<TransformSRT>();
+            Text = parts.Value<string>();
+            Size = parts.Value<float>();
+            Color = parts.Value<string>();
+            Style = parts.Value<TextStyle>();
+            FontFamily = parts.Value<string>();
+            LineHeight = parts.Value<float>();
+            Width = parts.Value<float>();
+            HorizontalAlignment = parts.Value<TextHorizontalAlignment>();
+            Anchor = parts.Value<TextAnchor>();
         }
 
         public PrefabManager ModifierManager { get; set; }

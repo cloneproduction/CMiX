@@ -2,31 +2,24 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Rendering
 {
     public partial class AmbientOcclusion : ControlBase
     {
-        public AmbientOcclusion(GenericValue<bool> isEnable, 
-                                GenericValue<int> samples, 
-                                GenericValue<float> projectionScale, 
-                                GenericValue<float> intensity, 
-                                GenericValue<float> sampleBias, 
-                                GenericValue<float> sampleRadius, 
-                                GenericValue<int> blurCount, 
-                                GenericValue<float> blurRadius, 
-                                GenericValue<float> edgeSharpness)
+        public AmbientOcclusion(PartFactory parts)
         {
-            IsEnabled = isEnable;
-            Samples = samples;
-            ProjectionScale = projectionScale;
-            Intensity = intensity;
-            SampleBias = sampleBias;
-            SampleRadius = sampleRadius;
-            BlurCount = blurCount;
-            BlurRadius = blurRadius;
-            EdgeSharpness = edgeSharpness;
+            IsEnabled = parts.Value<bool>();
+            Samples = parts.Value<int>();
+            ProjectionScale = parts.Value<float>();
+            Intensity = parts.Value<float>();
+            SampleBias = parts.Value<float>();
+            SampleRadius = parts.Value<float>();
+            BlurCount = parts.Value<int>();
+            BlurRadius = parts.Value<float>();
+            EdgeSharpness = parts.Value<float>();
         }
 
         public GenericValue<bool> IsEnabled { get; set; }

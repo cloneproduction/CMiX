@@ -3,6 +3,7 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Colors;
+using CMiX.Core.Factories;
 using CMiX.Core.Materials;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
@@ -15,20 +16,15 @@ namespace CMiX.Core.Entities
 {
     public partial class Entity : Item, IModelEntity, ITexturable, IModifiable, IDisposable
     {
-        public Entity(Mesh mesh,
-                      TransformSRT transformSRT,
-                      PrefabManager modifierManager,
-                      Material material,
-                      Texture texture,
-                      Color color)
+        public Entity(PartFactory parts)
         {
-            Mesh = mesh;
-            TransformSRT = transformSRT;
+            Mesh = parts.Make<Mesh>();
+            TransformSRT = parts.Make<TransformSRT>();
             
-            ModifierManager = modifierManager;
-            Color = color;
-            Texture = texture;
-            Material = material;
+            ModifierManager = parts.Make<PrefabManager>();
+            Color = parts.Make<Color>();
+            Texture = parts.Make<Texture>();
+            Material = parts.Make<Material>();
         }
 
         public PrefabManager ModifierManager { get; set; }

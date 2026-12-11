@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
@@ -11,11 +12,10 @@ namespace CMiX.Core.Rendering.Cameras
 {
     public partial class Camera : Item, IModifiable, IDisposable
     {
-        public Camera(CameraSettings settings,
-                      PrefabManager modifierManager)
+        public Camera(PartFactory parts)
         {
-            Settings = settings;
-            ModifierManager = modifierManager;
+            Settings = parts.Make<CameraSettings>();
+            ModifierManager = parts.Make<PrefabManager>();
         }
 
         public CameraSettings Settings { get; set; }

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
@@ -12,13 +13,11 @@ namespace CMiX.Core.Rendering.Lights
 {
     public partial class LightEntity : Item, IModifiable, IDisposable
     {
-        public LightEntity(LightSettings settings,
-                           TransformSRT transformSRT,
-                           PrefabManager modifierManager)
+        public LightEntity(PartFactory parts)
         {
-            TransformSRT = transformSRT;
-            Settings = settings;
-            ModifierManager = modifierManager;
+            TransformSRT = parts.Make<TransformSRT>();
+            Settings = parts.Make<LightSettings>();
+            ModifierManager = parts.Make<PrefabManager>();
         }
 
         public LightSettings Settings { get; set; }

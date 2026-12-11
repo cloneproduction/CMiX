@@ -2,30 +2,23 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 
 namespace CMiX.Core.Rendering.Lights
 {
     public class LightSettings : ControlBase
     {
-        public LightSettings(GenericValue<string> lightColor, 
-                             Vector3 position, 
-                             Vector3 target, 
-                             GenericValue<float> radius, 
-                             GenericValue<float> angle, 
-                             GenericValue<float> softness, 
-                             GenericValue<float> intensity,
-                             GenericValue<bool> lightHelper,
-                             GenericValue<LightType> lightTypeSelector) 
+        public LightSettings(PartFactory parts)
         {
-            LightColor = lightColor;
-            LightHelper = lightHelper;
-            Position = position;
-            Target = target;
-            Radius = radius;
-            Angle = angle;
-            Softness = softness;
-            Intensity = intensity;
-            LightTypeSelector = lightTypeSelector;
+            LightColor = parts.Value<string>();
+            LightHelper = parts.Value<bool>();
+            Position = parts.Make<Vector3>();
+            Target = parts.Make<Vector3>();
+            Radius = parts.Value<float>();
+            Angle = parts.Value<float>();
+            Softness = parts.Value<float>();
+            Intensity = parts.Value<float>();
+            LightTypeSelector = parts.Value<LightType>();
         }
 
         public GenericValue<LightType> LightTypeSelector { get; set; }

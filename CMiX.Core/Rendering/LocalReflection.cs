@@ -2,15 +2,16 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Rendering
 {
     public partial class LocalReflection : ControlBase
     {
-        public LocalReflection(GenericValue<bool> isEnabled)
+        public LocalReflection(PartFactory parts)
         {
-            IsEnabled = isEnabled;
+            IsEnabled = parts.Value<bool>();
         }
 
         public GenericValue<bool> IsEnabled { get; set; }

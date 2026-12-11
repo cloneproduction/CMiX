@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
@@ -13,26 +14,18 @@ namespace CMiX.Core.Compositing
 {
     public partial class Layer : Item, ITextureModifiable, IModifiable, IMoveRestricted, IDisposable, IComposable
     {
-        public Layer(CompositingSettings compositingSettings,
-                     MaskSettings maskSettings,
-                     AmbientOcclusion ambientOcclusion,
-                     LocalReflection localReflectionModel,
-                     PrefabManager modelEntityManager,
-                     PrefabManager cameraManager,
-                     PrefabManager lightManager,
-                     PrefabManager textureModifierManager,
-                     PrefabManager layerModifier)
+        public Layer(PartFactory parts)
         {
-            Compositing = compositingSettings;
-            Mask = maskSettings;
-            AmbientOcclusion = ambientOcclusion;
-            LocalReflection = localReflectionModel;
+            Compositing = parts.Make<CompositingSettings>();
+            Mask = parts.Make<MaskSettings>();
+            AmbientOcclusion = parts.Make<AmbientOcclusion>();
+            LocalReflection = parts.Make<LocalReflection>();
 
-            TextureModifierManager = textureModifierManager;
-            ModelEntityManager = modelEntityManager;
-            CameraManager = cameraManager;
-            LightManager = lightManager;
-            ModifierManager = layerModifier;
+            TextureModifierManager = parts.Make<PrefabManager>();
+            ModelEntityManager = parts.Make<PrefabManager>();
+            CameraManager = parts.Make<PrefabManager>();
+            LightManager = parts.Make<PrefabManager>();
+            ModifierManager = parts.Make<PrefabManager>();
         }
 
         public CompositingSettings Compositing { get; set; }

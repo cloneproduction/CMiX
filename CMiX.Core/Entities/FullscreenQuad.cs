@@ -3,6 +3,7 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Colors;
+using CMiX.Core.Factories;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Texturing;
 using CMiX.Core.Transformation;
@@ -11,13 +12,11 @@ namespace CMiX.Core.Entities
 {
     public class FullscreenQuad : Item, ITexturable, IModelEntity, IDisposable
     {
-        public FullscreenQuad(Color color,
-                              Texture texture,
-                              Transform2D transformTexture)
+        public FullscreenQuad(PartFactory parts)
         {
-            Color = color;
-            Texture = texture;
-            TransformTexture = transformTexture;
+            Color = parts.Make<Color>();
+            Texture = parts.Make<Texture>();
+            TransformTexture = parts.Make<Transform2D>();
         }
 
         public Color Color { get; set; }
