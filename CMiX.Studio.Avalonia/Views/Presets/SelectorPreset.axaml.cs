@@ -107,11 +107,14 @@ namespace CMiX.Studio.Avalonia.Views.Presets
             Dispatcher.UIThread.Post(FocusNewName, DispatcherPriority.Background);
         }
 
-        // An open dropdown puts the default name into the name field.
+        // An open dropdown compares the filter with its preset again and puts the default name into the name field.
         private void OnToggleCheckedChanged(object? sender, RoutedEventArgs e)
         {
-            if (toggle.IsChecked == true)
-                filterPreset?.ResetNewPresetName();
+            if (filterPreset == null || toggle.IsChecked != true)
+                return;
+
+            filterPreset.Refresh();
+            filterPreset.ResetNewPresetName();
         }
 
         // The filter list above the selector: the first ListCardModifier whose manager holds the filter.

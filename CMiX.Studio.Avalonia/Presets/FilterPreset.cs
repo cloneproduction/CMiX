@@ -49,7 +49,7 @@ namespace CMiX.Studio.Avalonia.Presets
             modelType = filter.ToModel().GetType();
             groups = ReadGroups();
             presets.Changed += OnPresetsChanged;
-            manager.UndoManager.Changed += OnFilterChanged;
+            manager.UndoManager.Changed += Refresh;
             filter.PropertyChanged += OnFilterPropertyChanged;
         }
 
@@ -91,6 +91,13 @@ namespace CMiX.Studio.Avalonia.Presets
 
         // A factory preset can not be removed.
         public bool CanRemove(Preset? preset) => preset != null && !presets.IsFactory(preset);
+
+        // Reads the name of the filter and compares the filter with its preset again.
+        public void Refresh()
+        {
+            OnPropertyChanged(nameof(CurrentPreset));
+            OnPropertyChanged(nameof(DisplayName));
+        }
 
         // Puts the default name back into the name field and removes the warning.
         public void ResetNewPresetName()
@@ -157,7 +164,7 @@ namespace CMiX.Studio.Avalonia.Presets
         public void Dispose()
         {
             presets.Changed -= OnPresetsChanged;
-            manager.UndoManager.Changed -= OnFilterChanged;
+            manager.UndoManager.Changed -= Refresh;
             filter.PropertyChanged -= OnFilterPropertyChanged;
         }
 
@@ -185,19 +192,13 @@ namespace CMiX.Studio.Avalonia.Presets
         private void OnPresetsChanged()
         {
             Groups = ReadGroups();
-            OnFilterChanged();
+            Refresh();
         }
 
         private void OnFilterPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(TextureFilterBase.PresetName))
-                OnFilterChanged();
-        }
-
-        private void OnFilterChanged()
-        {
-            OnPropertyChanged(nameof(CurrentPreset));
-            OnPropertyChanged(nameof(DisplayName));
+                Refresh();
         }
     }
 }

@@ -728,6 +728,21 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             Assert.DoesNotContain(Assert.Single(selectors[1].List.Groups!).Items, item => item.Text == "Mine");
         }
 
+        // The change of a peer records no undo step here.
+        [AvaloniaFact]
+        public void Open_AfterAChangeOfAPeer_ShowsTheAsterisk()
+        {
+            var screen = Show(typeof(Mosaic));
+            var mosaic = (Mosaic)screen.Manager.ManagerData.Items[0];
+            using (screen.Provider.GetRequiredService<CMiX.Core.Transactions.ChangeOrigins>().Enter(CMiX.Core.Transactions.ChangeOrigin.Peer))
+                mosaic.Roundness.Value = 0.5f;
+
+            screen.Selector.Toggle.Open();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal("Tiles*", screen.ShownName);
+        }
+
         [AvaloniaFact]
         public void Save_AfterTheSelectorIsRemoved_ChangesNothingInItsFilterPreset()
         {
