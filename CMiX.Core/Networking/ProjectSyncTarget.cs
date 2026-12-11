@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Runtime.ExceptionServices;
 using CMiX.Core.Compositing;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Transactions;
@@ -44,8 +45,34 @@ namespace CMiX.Core.Networking
                 return;
             }
 
+            if (message is MessageTransaction transaction)
+            {
+                ApplyAll(transaction.Messages);
+                return;
+            }
+
             using (_origins.Enter(ChangeOrigin.Peer))
                 _registry.Find(message.ID)?.Receive(message);
+        }
+
+        // A part that throws does not stop the parts after it. The first error comes at the end.
+        private void ApplyAll(IReadOnlyList<IMessage> messages)
+        {
+            ExceptionDispatchInfo firstError = null;
+
+            foreach (var message in messages)
+            {
+                try
+                {
+                    Apply(message);
+                }
+                catch (Exception ex)
+                {
+                    firstError ??= ExceptionDispatchInfo.Capture(ex);
+                }
+            }
+
+            firstError?.Throw();
         }
     }
 }

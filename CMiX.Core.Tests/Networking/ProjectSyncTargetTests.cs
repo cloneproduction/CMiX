@@ -86,6 +86,46 @@ namespace CMiX.Core.Tests.Networking
         }
 
         [Fact]
+        public void Apply_OfATransaction_AppliesThePartsInOrder()
+        {
+            var (provider, target) = NewGraph();
+            var first = provider.GetRequiredService<GenericValue<float>>();
+            var second = provider.GetRequiredService<GenericValue<float>>();
+            provider.GetRequiredService<ControlRegistry>().ActivateAll();
+            var applied = new List<float>();
+            first.PropertyChanged += (_, e) => Record(first, e.PropertyName);
+            second.PropertyChanged += (_, e) => Record(second, e.PropertyName);
+
+            void Record(GenericValue<float> value, string? property)
+            {
+                if (property == nameof(value.Value)) applied.Add(value.Value);
+            }
+
+            target.Apply(new MessageTransaction(ManagerIDs.Project,
+                new[] { ValueMessage(first.ID, 3f), ValueMessage(second.ID, 4f), ValueMessage(first.ID, 5f) }));
+
+            Assert.Equal(new[] { 3f, 4f, 5f }, applied);
+        }
+
+        [Fact]
+        public void Apply_OfATransactionWithAPartThatThrows_AppliesTheOthersAndThrows()
+        {
+            var (provider, target) = NewGraph();
+            var first = provider.GetRequiredService<GenericValue<float>>();
+            var second = provider.GetRequiredService<GenericValue<float>>();
+            var third = provider.GetRequiredService<GenericValue<float>>();
+            provider.GetRequiredService<ControlRegistry>().ActivateAll();
+            first.PropertyChanged += (_, _) => throw new InvalidOperationException("first");
+            second.PropertyChanged += (_, _) => throw new InvalidOperationException("second");
+
+            var error = Assert.Throws<InvalidOperationException>(() => target.Apply(new MessageTransaction(ManagerIDs.Project,
+                new[] { ValueMessage(first.ID, 3f), ValueMessage(second.ID, 4f), ValueMessage(third.ID, 5f) })));
+
+            Assert.Equal("first", error.Message);
+            Assert.Equal(5f, third.Value);
+        }
+
+        [Fact]
         public void Apply_OfAMessageForAnUnknownId_DoesNothing()
         {
             var (provider, target) = NewGraph();

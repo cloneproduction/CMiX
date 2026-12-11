@@ -103,6 +103,38 @@ namespace CMiX.Core.Tests.Networking.Workers
         }
 
         [Fact]
+        public async Task OnMessage_OfATransactionWithAListMessage_WritesTheSnapshotAtOnce()
+        {
+            var store = new WrappingSyncStore(new InMemorySyncStore());
+            var target = new RecordingSyncTarget { Model = ModelWithOneComposition() };
+            using var peer = Studio(target, store, NoTimer);
+            peer.StartAndJoin(Options("Studio"));
+            await WaitUntilAsync(() => peer.IsJoined);
+            var pushWrites = store.WriteSnapshotCalls;
+
+            peer.SendMessage(new MessageTransaction(ManagerIDs.Project, new IMessage[] { ValueChange(0.25f), AddItem() }));
+
+            await WaitUntilAsync(() => store.WriteSnapshotCalls > pushWrites, 5000, () => $"writes={store.WriteSnapshotCalls}");
+        }
+
+        [Fact]
+        public async Task OnMessage_OfATransactionOfValues_StartsTheTimer()
+        {
+            var store = new WrappingSyncStore(new InMemorySyncStore());
+            var target = new RecordingSyncTarget { Model = ModelWithOneComposition() };
+            using var peer = Studio(target, store, Delay);
+            peer.StartAndJoin(Options("Studio"));
+            await WaitUntilAsync(() => peer.IsJoined);
+            var pushWrites = store.WriteSnapshotCalls;
+
+            peer.SendMessage(new MessageTransaction(ManagerIDs.Project, new[] { ValueChange(0.25f), ValueChange(0.5f) }));
+            await Task.Delay(Delay / 2);
+            Assert.Equal(pushWrites, store.WriteSnapshotCalls);
+
+            await WaitUntilAsync(() => store.WriteSnapshotCalls > pushWrites, 5000, () => $"writes={store.WriteSnapshotCalls}");
+        }
+
+        [Fact]
         public async Task TwoValueChanges_InOneWindow_CompactOnce()
         {
             var store = new WrappingSyncStore(new InMemorySyncStore());

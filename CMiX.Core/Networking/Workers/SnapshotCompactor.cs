@@ -134,7 +134,7 @@ namespace CMiX.Core.Networking.Workers
         {
             if (message == null) return;
 
-            if (message is IStructuralMessage)
+            if (IsStructural(message))
             {
                 StopTimer();
                 Request();
@@ -142,6 +142,15 @@ namespace CMiX.Core.Networking.Workers
             }
 
             StartTimer();
+        }
+
+        // A transaction is structural when one of its parts is.
+        private static bool IsStructural(IMessage message)
+        {
+            if (message is MessageTransaction transaction)
+                return transaction.Messages.Any(IsStructural);
+
+            return message is IStructuralMessage;
         }
 
         private void StartTimer()
