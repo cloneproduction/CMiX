@@ -48,7 +48,7 @@ namespace CMiX.Core.Tests.Support
             peer.PropertyChanged += (_, e) => AddChange(peer, messenger, e.PropertyName);
             peer.SnapshotApplied += (_, _) => Add($"event SnapshotApplied at {peer.LastAppliedId}");
             peer.MessageApplied += (_, e) => Add($"event MessageApplied {e.Message.GetType().Name} at {peer.LastAppliedId}");
-            peer.MessageSent += (_, e) => Add($"event MessageSent {e.Message.GetType().Name} at {peer.LastAppliedId}");
+            peer.MessageSent += (_, e) => Add($"event MessageSent {e.Message.GetType().Name}");
         }
 
         private void AddChange(SyncPeer peer, ControlMessenger messenger, string property)

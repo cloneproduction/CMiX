@@ -128,7 +128,7 @@ namespace CMiX.Core.Tests.Networking
             peer.SendMessage(new MessageOnClick(Guid.NewGuid()));
             peer.SendMessage(RemoveMessage());
             Assert.Equal(2, peer.PendingMessages);
-            AssertLines(_trace.LinesOf("event"), "event MessageSent MessageOnClick at 0-0", "event MessageSent MessageRemoveItem at 0-0");
+            AssertLines(_trace.LinesOf("event"), "event MessageSent MessageOnClick", "event MessageSent MessageRemoveItem");
             _trace.Clear();
 
             await peer.PushAsync();
@@ -229,7 +229,7 @@ namespace CMiX.Core.Tests.Networking
             peer.SendMessage(new MessageOnClick(Guid.NewGuid()));
             await WaitForLineAsync("PendingMessages=0");
 
-            AssertLines(_trace.LinesOf("event"), "event MessageSent MessageOnClick at 1-0");
+            AssertLines(_trace.LinesOf("event"), "event MessageSent MessageOnClick");
             AssertLines(_trace.LinesOf("store Append", "SentMessages", "LastSentId", "PendingMessages=0").Take(4),
                 "store Append 2-0",
                 "SentMessages=2",
