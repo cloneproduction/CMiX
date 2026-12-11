@@ -125,13 +125,13 @@ namespace CMiX.Core.Tests.Presets
         }
 
         [Fact]
-        public void ModelFor_OfAPreset_GivesNoIdOfThePreset()
+        public void CloneForLive_OfAPreset_GivesNoIdOfThePreset()
         {
             var manager = FilterListWithAMosaic(TestServiceProviderFactory.Create());
             var control = manager.ManagerData.Items[0];
             var preset = Dots;
 
-            var cloneJson = JsonOf(PresetApplyRules.ModelFor(control, preset));
+            var cloneJson = JsonOf(ControlCloner.CloneForLive(preset.Model, control.ToModel()));
 
             var presetGuids = Regex.Matches(JsonOf(preset.Model), ControlCloner.GuidPattern).Select(match => match.Value);
             Assert.NotEmpty(presetGuids);

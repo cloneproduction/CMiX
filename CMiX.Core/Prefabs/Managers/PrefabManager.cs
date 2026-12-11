@@ -240,7 +240,7 @@ namespace CMiX.Core.Prefabs.Managers
             if (preset == null) return;
             if (IndexToReplace(filter) < 0) return;
 
-            var model = PresetApplyRules.ModelFor(filter, preset);
+            var model = ControlCloner.CloneForLive(preset.Model, filter.ToModel());
             using (Transactions.Begin())
             {
                 // The name goes after the values, so a peer compares the preset with the new values.
