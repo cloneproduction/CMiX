@@ -77,13 +77,11 @@ namespace CMiX.Core.Networking.Store
 
         public async Task<StreamPosition> AppendAsync(byte[] envelope)
         {
-            var database = Database();
-            var id = await database.StreamAddAsync(_streamKey, EnvelopeField, envelope).ConfigureAwait(false);
-            // The tail key spares every reader an XINFO of the stream. One connection keeps the
-            // order, so no reader is woken before the key holds the new ID.
-            await database.StringSetAsync(_tailKey, id).ConfigureAwait(false);
-            await database.PublishAsync(_wakeChannel, RedisValue.EmptyString).ConfigureAwait(false);
-            return StreamPosition.Parse(id);
+            // The tail key spares every reader an XINFO of the stream.
+            var keys = new RedisKey[] { _streamKey, _tailKey };
+            var values = new RedisValue[] { envelope, _wakeChannel.ToString() };
+            var id = await Database().ScriptEvaluateAsync(RedisScripts.Append, keys, values).ConfigureAwait(false);
+            return StreamPosition.Parse((string)id);
         }
 
         public async Task<IReadOnlyList<StreamEntry>> ReadRangeAsync(StreamPosition afterExclusive, int count)
@@ -136,9 +134,8 @@ namespace CMiX.Core.Networking.Store
             if (!StreamPosition.TryParse(entries[0].Id, out var id))
                 return StreamPosition.Zero;
 
-            // Fills the key so the next reader skips this fallback. Any peer may do this, because
-            // the value is the same for all.
-            await database.StringSetAsync(_tailKey, entries[0].Id).ConfigureAwait(false);
+            // Fills the key so the next reader skips this fallback. A key that an append wrote in the meantime stays.
+            await database.StringSetAsync(_tailKey, entries[0].Id, when: When.NotExists).ConfigureAwait(false);
             return id;
         }
 
