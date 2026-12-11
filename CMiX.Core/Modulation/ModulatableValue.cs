@@ -5,7 +5,7 @@ using System.Windows.Input;
 using CMiX.Core.Persistence;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation.Modulators;
-using CMiX.Core.Undo;
+using CMiX.Core.Transactions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -16,12 +16,12 @@ namespace CMiX.Core.Modulation
         public ModulatableValue(GenericValue<T> value,
                                 GenericValue<Guid?> modulatorID,
                                 GenericValue<string> boundOutputName,
-                                UndoManager undoManager)
+                                TransactionManager transactions)
         {
             ValueSource = value;
             ModulatorIDSource = modulatorID;
             BoundOutputNameSource = boundOutputName;
-            _undoManager = undoManager;
+            _transactions = transactions;
 
             ValueSource.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(GenericValue<T>.Value)) OnPropertyChanged(nameof(Value)); };
             ModulatorIDSource.PropertyChanged += (s, e) =>
@@ -42,7 +42,7 @@ namespace CMiX.Core.Modulation
             };
         }
 
-        private readonly UndoManager _undoManager;
+        private readonly TransactionManager _transactions;
 
         public Guid ID { get; set; } = Guid.NewGuid();
         public string Label
@@ -96,7 +96,7 @@ namespace CMiX.Core.Modulation
         [RelayCommand]
         private void SetModulator(ModulatorOutputSelection selection)
         {
-            using (_undoManager.Capture())
+            using (_transactions.Begin())
             {
                 ModulatorID = selection?.Modulator?.ID;
                 BoundOutputName = selection?.Output?.Name;

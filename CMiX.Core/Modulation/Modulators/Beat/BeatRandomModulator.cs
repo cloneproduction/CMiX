@@ -3,14 +3,14 @@
 
 using CMiX.Core.Factories;
 using CMiX.Core.Tempo;
-using CMiX.Core.Undo;
+using CMiX.Core.Transactions;
 
 namespace CMiX.Core.Modulation.Modulators
 {
     public class BeatRandomModulator : BeatTimedModulatorBase
     {
-        public BeatRandomModulator(PartFactory parts, MasterBeat masterBeat, UndoManager undoManager)
-            : base(parts, masterBeat, undoManager)
+        public BeatRandomModulator(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions)
+            : base(parts, masterBeat, transactions)
         {
         }
 

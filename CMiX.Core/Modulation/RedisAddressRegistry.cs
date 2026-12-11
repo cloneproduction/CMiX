@@ -7,7 +7,7 @@ using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Undo;
+using CMiX.Core.Transactions;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Core.Modulation
@@ -15,12 +15,12 @@ namespace CMiX.Core.Modulation
     // The Redis addresses of the project. A Redis modulator selects one of them.
     public class RedisAddressRegistry
     {
-        private readonly UndoManager _undoManager;
+        private readonly TransactionManager _transactions;
         private readonly ControlRepository _controlRepository;
 
-        public RedisAddressRegistry(PrefabManager addressManager, UndoManager undoManager, ControlRepository controlRepository)
+        public RedisAddressRegistry(PrefabManager addressManager, TransactionManager transactions, ControlRepository controlRepository)
         {
-            _undoManager = undoManager;
+            _transactions = transactions;
             _controlRepository = controlRepository;
             AddressManager = addressManager;
             addressManager.Activate();
@@ -54,7 +54,7 @@ namespace CMiX.Core.Modulation
         // The modulators that select the address clear their selection in the same undo step as the removal.
         public void RemoveAddress(IControl address)
         {
-            using (_undoManager.Capture())
+            using (_transactions.Begin())
                 AddressManager.RemoveItem(address);
         }
 

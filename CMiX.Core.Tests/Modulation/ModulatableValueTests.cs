@@ -5,8 +5,10 @@ using System.Text.Json;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
+using CMiX.Core.Networking.Messages;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs;
+using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Core.Tests.Support;
@@ -172,6 +174,23 @@ namespace CMiX.Core.Tests.Modulation
             IModulatorBindable value = Create(TestServiceProviderFactory.Create(), valueType);
 
             Assert.Equal(expected, value.CanBind(OutputOf(outputType)));
+        }
+
+        [Fact]
+        public void SetModulator_OfAnOutput_SendsOneMessage()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var value = provider.GetRequiredService<ModulatableValue<float>>();
+            var modulator = new TestMultiOutputModulator();
+            var sender = new RecordingMessageSender();
+            provider.GetRequiredService<ControlRegistry>().ActivateAll();
+            provider.GetRequiredService<ControlMessenger>().Register(sender);
+
+            value.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
+
+            Assert.IsType<MessageTransaction>(Assert.Single(sender.Outgoing));
+            Assert.Equal(2, sender.Sent.Count);
+            Assert.Equal(1, provider.GetRequiredService<UndoManager>().StepCount);
         }
 
         [Fact]

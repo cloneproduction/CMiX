@@ -513,7 +513,7 @@ namespace CMiX.Core.Tests.Undo
         {
             var provider = TestServiceProviderFactory.Create();
             var undoManager = provider.GetRequiredService<UndoManager>();
-            var beat = provider.GetRequiredService<Tempo.MasterBeat>();
+            var beat = provider.GetRequiredService<CMiX.Core.Tempo.MasterBeat>();
             var index = beat.Index.Value;
             var beatIndex = beat.BeatIndex.Value;
 

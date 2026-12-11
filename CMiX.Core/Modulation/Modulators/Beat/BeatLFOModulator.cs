@@ -3,15 +3,15 @@
 
 using CMiX.Core.Factories;
 using CMiX.Core.Tempo;
-using CMiX.Core.Undo;
+using CMiX.Core.Transactions;
 
 namespace CMiX.Core.Modulation.Modulators
 {
     // An LFO whose period is a beat of the master beat, not a time in seconds.
     public class BeatLFOModulator : BeatTimedModulatorBase
     {
-        public BeatLFOModulator(PartFactory parts, MasterBeat masterBeat, UndoManager undoManager)
-            : base(parts, masterBeat, undoManager)
+        public BeatLFOModulator(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions)
+            : base(parts, masterBeat, transactions)
         {
             Quantize = parts.Make<Quantize>();
         }

@@ -5,7 +5,7 @@ using System.Windows.Input;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 using CMiX.Core.Tempo;
-using CMiX.Core.Undo;
+using CMiX.Core.Transactions;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Core.Modulation.Modulators
@@ -13,7 +13,7 @@ namespace CMiX.Core.Modulation.Modulators
     // A modulator that follows the master beat: a beat index, a center and a width, and the steps.
     public abstract class BeatTimedModulatorBase : ModulatorBase, IDisposable, IBeatTimedModulator
     {
-        protected BeatTimedModulatorBase(PartFactory parts, MasterBeat masterBeat, UndoManager undoManager)
+        protected BeatTimedModulatorBase(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions)
         {
             BeatIndex = parts.Value<int>();
             Easing = parts.Make<Easing>();
@@ -25,7 +25,7 @@ namespace CMiX.Core.Modulation.Modulators
             MultiplyCommand = new RelayCommand(Multiply);
             DivideCommand = new RelayCommand(Divide);
 
-            _undoManager = undoManager;
+            _transactions = transactions;
 
             _onBPMChanged = (s, e) =>
             {
@@ -41,7 +41,7 @@ namespace CMiX.Core.Modulation.Modulators
         }
 
         private readonly System.ComponentModel.PropertyChangedEventHandler _onBPMChanged;
-        private readonly UndoManager _undoManager;
+        private readonly TransactionManager _transactions;
 
         public ICommand ResetCommand { get; set; }
         public ICommand MultiplyCommand { get; set; }
@@ -141,15 +141,15 @@ namespace CMiX.Core.Modulation.Modulators
         private const int MaxIndex = 4;
         private const int MinIndex = -4;
 
-        public void Reset() => _undoManager.RecordAsOneStep(this, () => BeatIndex.Value = 0);
+        public void Reset() => _transactions.RecordAsOneStep(this, () => BeatIndex.Value = 0);
 
-        public void Multiply() => _undoManager.RecordAsOneStep(this, () =>
+        public void Multiply() => _transactions.RecordAsOneStep(this, () =>
         {
             if (BeatIndex.Value > MinIndex)
                 BeatIndex.Value--;
         });
 
-        public void Divide() => _undoManager.RecordAsOneStep(this, () =>
+        public void Divide() => _transactions.RecordAsOneStep(this, () =>
         {
             if (BeatIndex.Value < MaxIndex)
                 BeatIndex.Value++;

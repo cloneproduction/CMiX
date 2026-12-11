@@ -14,8 +14,12 @@ namespace CMiX.Core.Tests.BaseControls
     // What a GenericValue asks its sync to do.
     public class GenericValueSyncTests
     {
-        private static ModulatableValue<float> CreateModulatable(FakeValueSync sync, FakeValueSync other) =>
-            new(sync.CreateActive<float>(), other.CreateActive<Guid?>(), other.CreateActive<string>(), new UndoManager(TimeProvider.System, new ChangeOrigins()));
+        private static ModulatableValue<float> CreateModulatable(FakeValueSync sync, FakeValueSync other)
+        {
+            var origins = new ChangeOrigins();
+            var transactions = new TransactionManager(new UndoManager(TimeProvider.System, origins), new ControlMessenger(origins));
+            return new ModulatableValue<float>(sync.CreateActive<float>(), other.CreateActive<Guid?>(), other.CreateActive<string>(), transactions);
+        }
 
         [Fact]
         public void Value_SetWhenActive_ChangingThenChanged()

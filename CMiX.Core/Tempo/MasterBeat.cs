@@ -3,7 +3,7 @@
 
 using System.Diagnostics;
 using CMiX.Core.BaseControls;
-using CMiX.Core.Undo;
+using CMiX.Core.Transactions;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Core.Tempo
@@ -15,7 +15,7 @@ namespace CMiX.Core.Tempo
                           GenericValue<int> beatIndex,
                           GenericValue<bool> pause,
                           CMiXButton resync,
-                          UndoManager undoManager)
+                          TransactionManager transactions)
         {
             Index = index;
             Period = period;
@@ -34,7 +34,7 @@ namespace CMiX.Core.Tempo
             BeatIndex.SetDefaults();
             Pause.SetDefaults();
 
-            _undoManager = undoManager;
+            _transactions = transactions;
 
             Period.PropertyChanged += (s, e) =>
             {
@@ -48,7 +48,7 @@ namespace CMiX.Core.Tempo
             Pause.Activate();
         }
 
-        private readonly UndoManager _undoManager;
+        private readonly TransactionManager _transactions;
 
         public Guid ID { get; set; } = Guid.NewGuid();
         public GenericValue<bool> Pause { get; set; }
@@ -98,7 +98,7 @@ namespace CMiX.Core.Tempo
             set
             {
                 if (value <= 0) return;
-                _undoManager.RecordAsOneStep(this, () =>
+                _transactions.RecordAsOneStep(this, () =>
                 {
                     Period.Value = PeriodOf(value);
                     Index.Value = 0;
@@ -127,7 +127,7 @@ namespace CMiX.Core.Tempo
         }
 
         [RelayCommand]
-        public void Multiply() => _undoManager.RecordAsOneStep(this, () =>
+        public void Multiply() => _transactions.RecordAsOneStep(this, () =>
         {
             Index.Value = Math.Clamp(Index.Value - 1, MinIndex, MaxIndex);
             int midIndex = Index.Value + (Periods.Length - 1) / 2;
@@ -138,7 +138,7 @@ namespace CMiX.Core.Tempo
         });
 
         [RelayCommand]
-        public void Divide() => _undoManager.RecordAsOneStep(this, () =>
+        public void Divide() => _transactions.RecordAsOneStep(this, () =>
         {
             Index.Value = Math.Clamp(Index.Value + 1, MinIndex, MaxIndex);
             int midIndex = Index.Value + (Periods.Length - 1) / 2;
@@ -150,7 +150,7 @@ namespace CMiX.Core.Tempo
 
 
         [RelayCommand]
-        public void Tap() => _undoManager.RecordAsOneStep(this, () =>
+        public void Tap() => _transactions.RecordAsOneStep(this, () =>
         {
             UpdatePeriods(GetMasterPeriod());
             Index.Value = 0;

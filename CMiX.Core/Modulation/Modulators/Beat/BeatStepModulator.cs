@@ -4,7 +4,7 @@
 using CMiX.Core.Factories;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Tempo;
-using CMiX.Core.Undo;
+using CMiX.Core.Transactions;
 
 namespace CMiX.Core.Modulation.Modulators
 {
@@ -12,8 +12,8 @@ namespace CMiX.Core.Modulation.Modulators
     // of the StepManager.
     public class BeatStepModulator : BeatTimedModulatorBase
     {
-        public BeatStepModulator(PartFactory parts, MasterBeat masterBeat, UndoManager undoManager)
-            : base(parts, masterBeat, undoManager)
+        public BeatStepModulator(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions)
+            : base(parts, masterBeat, transactions)
         {
             StepManager = parts.Make<PrefabManager>();
         }
