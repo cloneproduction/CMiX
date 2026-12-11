@@ -8,9 +8,8 @@ using Avalonia.Controls.Documents;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.LogicalTree;
-using CMiX.Studio.Avalonia.Views.Tree;
 
-namespace CMiX.Studio.Avalonia.Tree.Kinds
+namespace CMiX.Studio.Avalonia.Views.Tree
 {
     public static class TreeEntryBrush
     {
