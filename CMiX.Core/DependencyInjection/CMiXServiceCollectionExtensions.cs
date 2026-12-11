@@ -15,6 +15,7 @@ using CMiX.Core.Networking.Messages;
 using CMiX.Core.Processors;
 using CMiX.Core.Rendering;
 using CMiX.Core.Tempo;
+using CMiX.Core.Transactions;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Scrutor;
@@ -26,6 +27,7 @@ namespace CMiX.Core.DependencyInjection
         // Registers the services that every host needs: Studio, engine and Console.
         public static IServiceCollection AddCMiXCore(this IServiceCollection services)
         {
+            services.AddSingleton<ChangeOrigins>();
             services.AddSingleton<UndoManager>();
             services.AddSingleton(TimeProvider.System);
 
