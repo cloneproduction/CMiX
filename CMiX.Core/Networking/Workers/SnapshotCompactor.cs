@@ -10,7 +10,7 @@ using CMiX.Core.Networking.Store;
 
 namespace CMiX.Core.Networking.Workers
 {
-    // The Studio writes a snapshot and trims the stream: at once after a structural message, after the delay after a value.
+    // The Studio writes a snapshot and trims the stream: at once after a structural message, after the delay after a value or a selection.
     internal sealed class SnapshotCompactor : IDisposable
     {
         private readonly ISyncTarget _target;

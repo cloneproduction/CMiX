@@ -3,5 +3,5 @@
 
 namespace CMiX.Core.Networking.Messages
 {
-    public record MessageRemoveItem(Guid ID, Guid ModelID, int SelectedIndex) : IListMessage;
+    public record MessageRemoveItem(Guid ID, Guid ModelID, int SelectedIndex) : IListMessage, IStructuralMessage;
 }

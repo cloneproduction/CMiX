@@ -4,6 +4,7 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
+using CMiX.Core.Networking.Status;
 using Xunit;
 using CMiX.Core.Networking.Store;
 using CMiX.Core.Networking.Workers;
@@ -35,6 +36,38 @@ namespace CMiX.Core.Tests.Networking.Workers
 
         private static MessageAddItem AddItem() =>
             new MessageAddItem(Guid.NewGuid(), new GenericValueModel<float>(1f), 0);
+
+        private static MessageSelectItem Selection() => new(Guid.NewGuid(), Guid.NewGuid(), 0);
+
+        // A compaction that runs at once sets Running before OnMessage returns.
+        private static bool CompactsAtOnce(IMessage message)
+        {
+            var state = new SyncState(CreateMessenger(), new OutgoingQueue());
+            var writer = new SnapshotWriter(new InMemorySyncStore(), "own");
+            var timings = Fast with { CompactionDelay = NoTimer };
+            using var compactor = new SnapshotCompactor(new RecordingSyncTarget(), state, writer, new SyncDispatcher(), timings);
+
+            compactor.OnMessage(message);
+
+            return compactor.Running != Task.CompletedTask;
+        }
+
+        private static async Task AssertTheTimerWritesTheSnapshotAsync(IMessage message)
+        {
+            var store = new InMemorySyncStore();
+            var target = new RecordingSyncTarget { Model = ModelWithOneComposition() };
+            using var peer = Studio(target, store, Delay);
+            peer.StartAndJoin(Options("Studio"));
+            await WaitUntilAsync(() => peer.IsJoined);
+
+            Snapshot Current() => store.ReadSnapshotAsync().GetAwaiter().GetResult();
+            var pushed = Current().StreamId;
+
+            peer.SendMessage(message);
+
+            await WaitUntilAsync(() => Current().StreamId > pushed, 5000, () => $"last={peer.LastAppliedId}");
+            Assert.Equal(peer.LastSentId, Current().StreamId);
+        }
 
         private static SyncPeer Studio(ISyncTarget target, ISyncStore store, TimeSpan delay)
         {
@@ -132,6 +165,41 @@ namespace CMiX.Core.Tests.Networking.Workers
             Assert.Equal(pushWrites, store.WriteSnapshotCalls);
 
             await WaitUntilAsync(() => store.WriteSnapshotCalls > pushWrites, 5000, () => $"writes={store.WriteSnapshotCalls}");
+        }
+
+        [Fact]
+        public async Task OnMessage_OfASelection_StartsTheTimer()
+        {
+            var message = Selection();
+
+            Assert.False(CompactsAtOnce(message));
+            await AssertTheTimerWritesTheSnapshotAsync(message);
+        }
+
+        [Fact]
+        public async Task OnMessage_OfAClearSelection_StartsTheTimer()
+        {
+            var message = new MessageClearSelection(Guid.NewGuid());
+
+            Assert.False(CompactsAtOnce(message));
+            await AssertTheTimerWritesTheSnapshotAsync(message);
+        }
+
+        [Fact]
+        public async Task OnMessage_OfATransactionOfSelections_StartsTheTimer()
+        {
+            var message = new MessageTransaction(ManagerIDs.Project, new IMessage[] { Selection(), new MessageClearSelection(Guid.NewGuid()) });
+
+            Assert.False(CompactsAtOnce(message));
+            await AssertTheTimerWritesTheSnapshotAsync(message);
+        }
+
+        [Fact]
+        public void OnMessage_OfATransactionWithAnAddAndASelection_CompactsAtOnce()
+        {
+            var message = new MessageTransaction(ManagerIDs.Project, new IMessage[] { AddItem(), Selection() });
+
+            Assert.True(CompactsAtOnce(message));
         }
 
         [Fact]

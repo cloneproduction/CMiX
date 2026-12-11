@@ -1363,8 +1363,8 @@ entry. A late peer gets the snapshot.
 join: the Redis state replaces the loaded project.
 
 **Compaction.** Only the Studio compacts. After a structural edit it writes a
-new snapshot at once. A `MessageTransaction` is structural when one of its parts is. After a value change it writes a new snapshot 5 s later.
-More value changes in that window do not restart the timer. The compactor then
+new snapshot at once. A `MessageTransaction` is structural when one of its parts is. After a value change or a selection it writes a new snapshot 5 s later.
+More of these messages in that window do not restart the timer. The compactor then
 trims the stream. It keeps every entry that is younger than 60 s, so a peer
 that lags a little does not lose entries. The compactor waits with the capture
 while own entries are not applied yet, so the snapshot position is never below

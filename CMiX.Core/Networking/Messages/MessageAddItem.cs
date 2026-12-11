@@ -3,5 +3,5 @@
 
 namespace CMiX.Core.Networking.Messages
 {
-    public record MessageAddItem(Guid ID, IControlModel Model, int SelectedIndex) : IListMessage;
+    public record MessageAddItem(Guid ID, IControlModel Model, int SelectedIndex) : IListMessage, IStructuralMessage;
 }

@@ -3,5 +3,5 @@
 
 namespace CMiX.Core.Networking.Messages
 {
-    public record MessageMoveItem(Guid ID, int OldIndex, int NewIndex) : IListMessage;
+    public record MessageMoveItem(Guid ID, int OldIndex, int NewIndex) : IListMessage, IStructuralMessage;
 }

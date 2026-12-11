@@ -3,7 +3,7 @@
 
 namespace CMiX.Core.Networking.Messages
 {
-    public interface IListMessage : IStructuralMessage
+    public interface IListMessage : IMessage
     {
 
     }

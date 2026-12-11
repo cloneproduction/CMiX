@@ -255,6 +255,39 @@ namespace CMiX.Core.Tests.Networking
             Assert.Equal(a.LastAppliedId, c.LastAppliedId);
         }
 
+        [Fact]
+        public async Task Join_AfterASelectionWithNoNewSnapshot_HasTheSelection()
+        {
+            var store = new InMemorySyncStore();
+            var studioProvider = TestServiceProviderFactory.Create();
+            var compositions = studioProvider.GetRequiredService<Project>().CompositionManager;
+            compositions.AddItem(typeof(Composition));
+            compositions.AddItem(typeof(Composition));
+            var messenger = studioProvider.GetRequiredService<ControlMessenger>();
+            using var studio = CreatePeer(studioProvider.GetRequiredService<ISyncTarget>(), store, messenger);
+            messenger.Register(studio);
+            studio.CompactionEnabled = true;
+            studio.CompactionDelay = TimeSpan.FromSeconds(30);
+            studio.StartAndJoin(Options("Studio"));
+            await WaitUntilAsync(() => studio.IsJoined);
+
+            var pushed = await store.ReadSnapshotIdAsync();
+            compositions.SelectAt(0);
+            await WaitUntilAsync(() => studio.LastSentId > pushed && studio.LastAppliedId >= studio.LastSentId);
+            // A trim never goes past the snapshot.
+            await store.TrimAsync(pushed);
+
+            var engineProvider = TestServiceProviderFactory.Create();
+            var received = engineProvider.GetRequiredService<Project>().CompositionManager.ManagerData;
+            using var engine = CreatePeer(engineProvider.GetRequiredService<ISyncTarget>(), store, isWriter: false);
+            engine.StartAndJoin(Options("Engine"));
+            await WaitUntilAsync(() => engine.IsJoined);
+
+            Assert.Equal(pushed, await store.ReadSnapshotIdAsync());
+            Assert.Equal(2, received.Items.Count);
+            Assert.Equal(0, received.SelectedIndex);
+        }
+
         // The Studio empties its repository managers when it gets a snapshot, so every snapshot
         // apply must tell it. There are three: the join, a snapshot entry, and the recovery.
         [Fact]
