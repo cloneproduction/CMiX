@@ -37,7 +37,6 @@ namespace CMiX.Core.Processors
             this.repository = repository;
             this.visibility = visibility;
 
-            repository.Controls.CollectionChanged += (_, _) => Refresh();
             visibility.Changed += Refresh;
             Refresh();
         }
