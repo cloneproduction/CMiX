@@ -8,6 +8,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Transactions;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -20,6 +21,8 @@ namespace CMiX.Studio.Avalonia.Persistence
         private readonly UndoManager _undoManager;
         private readonly ISyncTarget _syncTarget;
         private readonly SyncPeer _sync;
+        private readonly ChangeOrigins _origins;
+        private readonly TransactionManager _transactions;
         private readonly PrefabManager[] _lists;
 
         public ProjectSession(Project project,
@@ -31,7 +34,9 @@ namespace CMiX.Studio.Avalonia.Persistence
                               PrefabManager colorPalettes,
                               UndoManager undoManager,
                               ISyncTarget syncTarget,
-                              SyncPeer sync)
+                              SyncPeer sync,
+                              ChangeOrigins origins,
+                              TransactionManager transactions)
         {
             _project = project;
             Textures = textures;
@@ -43,6 +48,8 @@ namespace CMiX.Studio.Avalonia.Persistence
             _undoManager = undoManager;
             _syncTarget = syncTarget;
             _sync = sync;
+            _origins = origins;
+            _transactions = transactions;
             _lists = new[] { textures, entities, cameras, lights, beats, colorPalettes };
         }
 
@@ -80,7 +87,11 @@ namespace CMiX.Studio.Avalonia.Persistence
         }
 
         // A snapshot carries the project only. The undo manager stays untouched here, because ProjectSyncTarget clears it.
-        private void OnSnapshotApplied(object? sender, EventArgs e) => ClearLists();
+        private void OnSnapshotApplied(object? sender, EventArgs e)
+        {
+            using (_origins.Enter(ChangeOrigin.Load))
+                ClearLists();
+        }
 
         private void ClearLists()
         {
@@ -88,27 +99,33 @@ namespace CMiX.Studio.Avalonia.Persistence
                 list.ClearItems();
         }
 
-        // The undo clear comes last: it releases the removed controls that its commands still hold.
+        // One message. The undo clear comes last: it releases the removed controls that its commands still hold.
         public void ClearAll()
         {
-            _project.CompositionManager.ClearItems();
-            ClearLists();
-            _project.Reset();
+            using (_transactions.Begin())
+            {
+                _project.CompositionManager.ClearItems();
+                ClearLists();
+                _project.Reset();
+            }
             _undoManager.Clear();
         }
 
-        // The file replaces the session. The apply sends no message and records no undo step. A failed apply leaves an empty session.
+        // The file replaces the session. It sends no message and records no undo step. A failed apply leaves an empty session.
         public void LoadProject(ProjectModel model)
         {
-            ClearAll();
-            try
-            {
-                _syncTarget.ApplySnapshot(model);
-            }
-            catch
+            using (_origins.Enter(ChangeOrigin.Load))
             {
                 ClearAll();
-                throw;
+                try
+                {
+                    _syncTarget.ApplySnapshot(model);
+                }
+                catch
+                {
+                    ClearAll();
+                    throw;
+                }
             }
         }
 

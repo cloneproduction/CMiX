@@ -93,6 +93,7 @@ namespace CMiX.Studio.Avalonia.Persistence
 
             // A failed apply leaves an empty session, which is the saved state with no path.
             ProjectPath = null;
+            Exception? failure = null;
             try
             {
                 _session.LoadProject(model);
@@ -100,16 +101,19 @@ namespace CMiX.Studio.Avalonia.Persistence
             }
             catch (Exception ex)
             {
-                await ShowOpenFailure(path, ex);
-                return;
+                failure = ex;
             }
             finally
             {
                 _unsavedChanges.MarkSaved();
             }
 
-            // The push is outside the catch: the file is open, and a push failure shows in the sync status.
+            // The load sends nothing, so a failed load pushes too. A push failure shows in the sync status.
             await _session.PushToPeersAsync();
+
+            // The dialog waits for the operator, so it comes last.
+            if (failure != null)
+                await ShowOpenFailure(path, failure);
         }
 
         private Task ShowOpenFailure(string path, Exception ex) =>
