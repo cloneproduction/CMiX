@@ -21,8 +21,7 @@ namespace CMiX.Core.Networking
         private readonly SyncState _state;
         private readonly SemaphoreSlim _joinLock = new(1, 1);
         private readonly string _peerId;
-        // Only the dispatcher touches it.
-        private readonly AppliedMemory _applied = new();
+        private readonly MessageApplier _applier;
 
         // The run of the last Start. Null after a Stop. A caller of an earlier run must change nothing.
         private SyncRun _run;
@@ -39,6 +38,9 @@ namespace CMiX.Core.Networking
             _peerId = PeerID.ToString();
             _state = new SyncState(messenger, _outgoing);
             _state.PropertyChanged += (_, e) => OnPropertyChanged(e);
+            _applier = new MessageApplier(target, _peerId, _state);
+            _applier.MessageApplied += (_, e) => MessageApplied?.Invoke(this, e);
+            _applier.SnapshotApplied += (_, e) => SnapshotApplied?.Invoke(this, e);
             PushCommand = new AsyncRelayCommand(() => PushAsync());
             PullCommand = new AsyncRelayCommand(() => JoinAsync());
         }

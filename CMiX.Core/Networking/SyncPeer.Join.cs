@@ -81,7 +81,7 @@ namespace CMiX.Core.Networking
             // The follower recovery applied the snapshot already, so only replay from the position.
             if (snapshotId != StreamPosition.Zero && snapshotId <= _state.LastAppliedId)
             {
-                await run.Step(ReplayAsync(run, _state.LastAppliedId)).ConfigureAwait(false);
+                await run.Step(_applier.ReplayAsync(run, _state.LastAppliedId)).ConfigureAwait(false);
 
                 await FinishJoinAsync(run).ConfigureAwait(false);
                 return;
@@ -142,16 +142,16 @@ namespace CMiX.Core.Networking
                 var position = StreamPosition.Zero;
                 if (snapshot != null)
                 {
-                    var model = DecodeModel(snapshot);
+                    var model = MessageApplier.DecodeModel(snapshot);
                     position = snapshot.StreamId;
-                    await run.Step(run.DispatchAsync(() => ApplySnapshotOnDispatcher(model, position))).ConfigureAwait(false);
+                    await run.Step(run.DispatchAsync(() => _applier.ApplySnapshot(model, position))).ConfigureAwait(false);
                 }
                 else
                 {
                     await run.Step(run.DispatchAsync(() => _state.LastAppliedId = StreamPosition.Zero)).ConfigureAwait(false);
                 }
 
-                await run.Step(ReplayAsync(run, position)).ConfigureAwait(false);
+                await run.Step(_applier.ReplayAsync(run, position)).ConfigureAwait(false);
             }
 
             await FinishJoinAsync(run).ConfigureAwait(false);
@@ -231,7 +231,7 @@ namespace CMiX.Core.Networking
 
             var model = await run.Step(_dispatcher.DispatchAsync(() => _target.Capture())).ConfigureAwait(false);
 
-            var envelope = NewEnvelope(new MessageProjectSnapshot(Guid.NewGuid(), model));
+            var envelope = MessageEnvelope.Of(_peerId, new MessageProjectSnapshot(Guid.NewGuid(), model));
             var id = await run.Step(store.AppendAsync(MessagePackSerialization.Serialize(envelope))).ConfigureAwait(false);
 
             var snapshot = new Snapshot(MessagePackSerialization.Serialize(model), id, _peerId, DateTime.UtcNow, SyncProtocol.Version);

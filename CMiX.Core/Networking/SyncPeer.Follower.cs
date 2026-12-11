@@ -16,7 +16,7 @@ namespace CMiX.Core.Networking
             if (run.Cts.IsCancellationRequested) return;
 
             var followerCts = CancellationTokenSource.CreateLinkedTokenSource(run.Cts.Token);
-            var follower = new StreamFollower(run.Store, () => _state.LastAppliedId, entries => ApplyEntriesAsync(run, entries),
+            var follower = new StreamFollower(run.Store, () => _state.LastAppliedId, entries => _applier.ApplyEntriesAsync(run, entries),
                 () => OnFollowerErrorAsync(run, followerCts), run.Timings);
             run.FollowerCts = followerCts;
             run.Follower = follower;
@@ -71,10 +71,10 @@ namespace CMiX.Core.Networking
                         return;
                 }
 
-                var model = DecodeModel(snapshot);
+                var model = MessageApplier.DecodeModel(snapshot);
                 await run.DispatchAsync(() =>
                 {
-                    ApplySnapshotOnDispatcher(model, snapshot.StreamId);
+                    _applier.ApplySnapshot(model, snapshot.StreamId);
                     _state.AppliedMessages++;
                 }).ConfigureAwait(false);
             }

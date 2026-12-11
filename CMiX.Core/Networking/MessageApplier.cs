@@ -4,19 +4,39 @@
 using System.Diagnostics;
 using CMiX.Core.Compositing;
 using CMiX.Core.Networking.Messages;
+using CMiX.Core.Networking.Status;
 using CMiX.Core.Networking.Store;
 using VL.Serialization.MessagePack;
 
 namespace CMiX.Core.Networking
 {
-    public partial class SyncPeer
+    // Applies the entries and the snapshots of the store to the local state. It lives as long as the peer.
+    internal sealed class MessageApplier
     {
         private readonly record struct DecodedEntry(StreamEntry Entry, MessageEnvelope Envelope, bool IsIgnored);
 
-        private static ProjectModel DecodeModel(Snapshot snapshot)
+        private readonly ISyncTarget _target;
+        private readonly string _peerId;
+        private readonly SyncState _state;
+        // Only the dispatcher touches it.
+        private readonly AppliedMemory _applied = new();
+
+        public MessageApplier(ISyncTarget target, string peerId, SyncState state)
+        {
+            _target = target;
+            _peerId = peerId;
+            _state = state;
+        }
+
+        public event EventHandler<MessageAppliedEventArgs> MessageApplied;
+
+        // Raised on the dispatcher thread after the target applied a snapshot.
+        public event EventHandler SnapshotApplied;
+
+        public static ProjectModel DecodeModel(Snapshot snapshot)
             => MessagePackSerialization.Deserialize<ProjectModel>(new ReadOnlyMemory<byte>(snapshot.Model));
 
-        private async Task ReplayAsync(SyncRun run, StreamPosition position)
+        public async Task ReplayAsync(SyncRun run, StreamPosition position)
         {
             var ct = run.Cts.Token;
             while (true)
@@ -32,7 +52,7 @@ namespace CMiX.Core.Networking
         }
 
         // One action per batch. The run check inside it covers the whole batch.
-        private async Task ApplyEntriesAsync(SyncRun run, IReadOnlyList<StreamEntry> entries)
+        public async Task ApplyEntriesAsync(SyncRun run, IReadOnlyList<StreamEntry> entries)
         {
             if (entries.Count == 0) return;
 
@@ -110,7 +130,8 @@ namespace CMiX.Core.Networking
             SnapshotApplied?.Invoke(this, EventArgs.Empty);
         }
 
-        private void ApplySnapshotOnDispatcher(ProjectModel model, StreamPosition position)
+        // Runs on the dispatcher thread.
+        public void ApplySnapshot(ProjectModel model, StreamPosition position)
         {
             _target.ApplySnapshot(model);
             ForgetAppliedAndRaise();

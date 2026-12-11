@@ -42,7 +42,7 @@ namespace CMiX.Core.Networking
                 return new StartEvaluation(StartCheck.NotInSync, tail);
 
             var local = await _dispatcher.DispatchAsync(() => _target.Capture()).ConfigureAwait(false);
-            var stored = DecodeModel(snapshot);
+            var stored = MessageApplier.DecodeModel(snapshot);
             var same = ProjectStateHash.Compute(local) == ProjectStateHash.Compute(stored);
             return new StartEvaluation(same ? StartCheck.AlreadyInSync : StartCheck.NotInSync, snapshot.StreamId);
         }
