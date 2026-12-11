@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Collections.Generic;
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.UI.Areas
@@ -14,28 +16,21 @@ namespace CMiX.UI.Areas
         [ObservableProperty]
         private double ratio;
 
-        private AreaNode first;
-        private AreaNode second;
-
         public AreaSplit(SplitDirection direction, double ratio, AreaNode first, AreaNode second)
         {
             this.direction = direction;
             this.ratio = ratio;
-            this.first = first;
-            this.second = second;
+            First = first;
+            Second = second;
+            first.Parent = this;
+            second.Parent = this;
         }
 
-        public AreaNode First
-        {
-            get => first;
-            internal set => SetProperty(ref first, value);
-        }
+        public AreaNode First { get; private set; }
 
-        public AreaNode Second
-        {
-            get => second;
-            internal set => SetProperty(ref second, value);
-        }
+        public AreaNode Second { get; private set; }
+
+        public static bool IsShare(double value) => value > 0 && value < 1;
 
         public AreaNode ChildAt(AreaSide side)
         {
@@ -47,13 +42,38 @@ namespace CMiX.UI.Areas
             return Second;
         }
 
-        // Sets both children before it raises a change, so a view never sees a node in two places.
-        internal void SetChildren(AreaNode first, AreaNode second)
+        internal override IEnumerable<AreaNode> Nodes() => base.Nodes().Concat(First.Nodes()).Concat(Second.Nodes());
+
+        internal void Replace(AreaNode child, AreaNode replacement)
         {
-            OnPropertyChanging(nameof(First));
-            OnPropertyChanging(nameof(Second));
-            this.first = first;
-            this.second = second;
+            var side = nameof(Second);
+            if (child == First)
+            {
+                First = replacement;
+                side = nameof(First);
+            }
+            else
+            {
+                Second = replacement;
+            }
+
+            // A child that left the tree tells it nothing. A child that moved into the replacement has a new parent already.
+            if (child.Parent == this)
+            {
+                child.Parent = null;
+            }
+
+            replacement.Parent = this;
+            OnPropertyChanged(side);
+        }
+
+        // The two children change places and keep their sizes.
+        internal void Swap()
+        {
+            var first = First;
+            First = Second;
+            Second = first;
+            Ratio = 1 - Ratio;
             OnPropertyChanged(nameof(First));
             OnPropertyChanged(nameof(Second));
         }

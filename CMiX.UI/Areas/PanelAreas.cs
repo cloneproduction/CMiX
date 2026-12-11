@@ -362,7 +362,7 @@ namespace CMiX.UI.Areas
         private void Drag(AreaSplit split, Vector distance)
         {
             var ratio = layout.RatioAt(split, layout.BoundsOf(split).Position + distance);
-            if (AreaSplitShare.IsShare(ratio))
+            if (AreaSplit.IsShare(ratio))
             {
                 split.Ratio = ratio;
             }

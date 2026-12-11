@@ -6,24 +6,24 @@ using Xunit;
 
 namespace CMiX.UI.Tests.Areas
 {
-    public class AreaSplitShareTests
+    public class AreaSplitTests
     {
         [Fact]
         public void IsShare_Zero_IsFalse()
         {
-            Assert.False(AreaSplitShare.IsShare(0));
+            Assert.False(AreaSplit.IsShare(0));
         }
 
         [Fact]
         public void IsShare_One_IsFalse()
         {
-            Assert.False(AreaSplitShare.IsShare(1));
+            Assert.False(AreaSplit.IsShare(1));
         }
 
         [Fact]
         public void IsShare_InBetween_IsTrue()
         {
-            Assert.True(AreaSplitShare.IsShare(0.4));
+            Assert.True(AreaSplit.IsShare(0.4));
         }
     }
 }

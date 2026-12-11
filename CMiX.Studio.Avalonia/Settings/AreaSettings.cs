@@ -63,7 +63,7 @@ namespace CMiX.Studio.Avalonia.Settings
 
         private AreaNode ToSplit(string fallbackChoice)
         {
-            if (First == null || Second == null || !AreaSplitShare.IsShare(Ratio))
+            if (First == null || Second == null || !AreaSplit.IsShare(Ratio))
                 return new AreaLeaf(fallbackChoice);
 
             SplitDirection direction;

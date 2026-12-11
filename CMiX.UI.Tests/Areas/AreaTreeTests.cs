@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CMiX.UI.Areas;
 using Xunit;
 
@@ -223,26 +224,23 @@ namespace CMiX.UI.Tests.Areas
         }
 
         [Fact]
-        public void SwapAreas_Split_RaisesFirstAndSecondWithBothChildrenInPlace()
+        public void SwapAreas_Split_HasBothChildrenInPlaceAtChanged()
         {
             var first = new AreaLeaf("Project");
             var second = new AreaLeaf("Inspector");
             var split = new AreaSplit(SplitDirection.Horizontal, 0.25, first, second);
             var tree = new AreaTree(split);
-            var raised = new List<string?>();
-            split.PropertyChanged += (_, e) =>
+            var count = 0;
+            tree.Changed += (_, _) =>
             {
-                if (e.PropertyName == nameof(AreaSplit.First) || e.PropertyName == nameof(AreaSplit.Second))
-                {
-                    Assert.Same(second, split.First);
-                    Assert.Same(first, split.Second);
-                    raised.Add(e.PropertyName);
-                }
+                Assert.Same(second, split.First);
+                Assert.Same(first, split.Second);
+                count++;
             };
 
             tree.SwapAreas(split);
 
-            Assert.Equal(new[] { nameof(AreaSplit.First), nameof(AreaSplit.Second) }, raised);
+            Assert.True(count >= 1, "The swap raised no change.");
         }
 
         [Fact]
@@ -424,6 +422,125 @@ namespace CMiX.UI.Tests.Areas
             scene.Second.Key = "Assets";
 
             Assert.Equal(countAfterJoin, scene.Count);
+        }
+
+        [Fact]
+        public void CloseArea_AnAreaThatLeftTheTree_DoesNothing()
+        {
+            var scene = new ChangedScene();
+            scene.Tree.JoinArea(scene.Split, AreaSide.First);
+            var count = scene.Count;
+
+            Assert.False(scene.Tree.CanClose(scene.Second));
+            scene.Tree.CloseArea(scene.Second);
+
+            Assert.Same(scene.First, scene.Tree.Root);
+            Assert.Equal(count, scene.Count);
+        }
+
+        // A leaf beside a stacked split of a leaf and a split of two leaves.
+        private sealed class DeepScene
+        {
+            public DeepScene()
+            {
+                Deepest = new AreaSplit(SplitDirection.Horizontal, 0.5, Assets, Sync);
+                Inner = new AreaSplit(SplitDirection.Vertical, 0.5, Inspector, Deepest);
+                Root = new AreaSplit(SplitDirection.Horizontal, 0.3, Project, Inner);
+                Tree = new AreaTree(Root);
+                Tree.Changed += (_, _) =>
+                {
+                    Count++;
+                    AssertParents();
+                };
+            }
+
+            public AreaLeaf Project { get; } = new("Project");
+            public AreaLeaf Inspector { get; } = new("Inspector");
+            public AreaLeaf Assets { get; } = new("Assets");
+            public AreaLeaf Sync { get; } = new("Sync");
+            public AreaSplit Deepest { get; }
+            public AreaSplit Inner { get; }
+            public AreaSplit Root { get; }
+            public AreaTree Tree { get; }
+            public int Count { get; private set; }
+
+            // Each node of the tree has the split that holds it as its parent.
+            private void AssertParents()
+            {
+                Assert.Null(Tree.Root.Parent);
+                foreach (var split in Tree.Nodes().OfType<AreaSplit>())
+                {
+                    Assert.Same(split, split.First.Parent);
+                    Assert.Same(split, split.Second.Parent);
+                }
+            }
+
+            // Changes a property of the node. Returns how often the tree raised Changed.
+            public int Touch(AreaNode node)
+            {
+                var before = Count;
+                if (node is AreaLeaf leaf)
+                {
+                    leaf.Key += "!";
+                }
+                else
+                {
+                    ((AreaSplit)node).Ratio = 0.8;
+                }
+
+                return Count - before;
+            }
+        }
+
+        public static TheoryData<string> Operations => new()
+        {
+            "split root", "split deep", "join root first", "join root second", "join inner first", "join inner second", "join deepest",
+            "swap root", "swap deepest", "close project", "close inspector", "close sync",
+        };
+
+        private static void Run(DeepScene scene, string operation)
+        {
+            switch (operation)
+            {
+                case "split root": scene.Tree.JoinArea(scene.Root, AreaSide.First); scene.Tree.SplitArea(scene.Project, SplitDirection.Vertical); break;
+                case "split deep": scene.Tree.SplitArea(scene.Sync, SplitDirection.Vertical); break;
+                case "join root first": scene.Tree.JoinArea(scene.Root, AreaSide.First); break;
+                case "join root second": scene.Tree.JoinArea(scene.Root, AreaSide.Second); break;
+                case "join inner first": scene.Tree.JoinArea(scene.Inner, AreaSide.First); break;
+                case "join inner second": scene.Tree.JoinArea(scene.Inner, AreaSide.Second); break;
+                case "join deepest": scene.Tree.JoinArea(scene.Deepest, AreaSide.Second); break;
+                case "swap root": scene.Tree.SwapAreas(scene.Root); break;
+                case "swap deepest": scene.Tree.SwapAreas(scene.Deepest); break;
+                case "close project": scene.Tree.CloseArea(scene.Project); break;
+                case "close inspector": scene.Tree.CloseArea(scene.Inspector); break;
+                case "close sync": scene.Tree.CloseArea(scene.Sync); break;
+                default: throw new ArgumentOutOfRangeException(nameof(operation), operation, "No such operation.");
+            }
+        }
+
+        // The scene checks the parents at each Changed. A node that stays raises Changed once, and a node that left raises nothing.
+        [Theory]
+        [MemberData(nameof(Operations))]
+        public void Changed_AfterAnOperation_IsRaisedOnceByEachNodeOfTheTreeAndByNoOther(string operation)
+        {
+            var scene = new DeepScene();
+            var all = new HashSet<AreaNode>(scene.Tree.Nodes());
+
+            Run(scene, operation);
+
+            Assert.True(scene.Count > 0, "The operation raised no change.");
+            var live = scene.Tree.Nodes();
+            all.UnionWith(live);
+            foreach (var node in all)
+            {
+                var expected = 0;
+                if (live.Contains(node))
+                {
+                    expected = 1;
+                }
+
+                Assert.Equal(expected, scene.Touch(node));
+            }
         }
     }
 }

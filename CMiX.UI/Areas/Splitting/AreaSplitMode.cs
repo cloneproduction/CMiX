@@ -59,7 +59,7 @@ namespace CMiX.UI.Areas.Splitting
             }
 
             CancelMode();
-            if (AreaSplitShare.IsShare(Ratio))
+            if (AreaSplit.IsShare(Ratio))
             {
                 panel.Tree?.SplitAreaAt(Area, direction, Ratio);
             }
