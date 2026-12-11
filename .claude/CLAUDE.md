@@ -66,6 +66,7 @@ and they win over the first rule of Answers.
   Execute phase by phase.
 - Each step names what the owner checks in the Studio to call it done. A step
   with no visible change names the test that proves it.
+- A plan for a refactor lists each name it keeps, changes or adds, with the reason.
 - Every subagent prompt carries these rules. A subagent reads its step and the
   code it touches first. When it finds a problem that can change other steps
   or the shared design, it stops and asks instead of working around it.
