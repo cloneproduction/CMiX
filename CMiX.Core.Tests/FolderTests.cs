@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System.Text.RegularExpressions;
 using CMiX.Core.Tests.Support;
 using Xunit;
 
@@ -10,8 +9,6 @@ namespace CMiX.Core.Tests
     public class FolderTests
     {
         private const string Project = "CMiX.Core";
-
-        private static readonly Regex Namespace = new(@"^\s*namespace\s+([\w.]+)", RegexOptions.Compiled | RegexOptions.Multiline);
 
         // A file, or a folder that ends with a slash, and the namespace that its files keep.
         private static readonly (string Path, string Namespace, string Reason)[] Exceptions =
@@ -41,10 +38,9 @@ namespace CMiX.Core.Tests
         private static string ProjectFolder() => Path.Combine(RepositoryRoot.Find(), Project);
 
         private static string NamespaceOf(string file) =>
-            Namespace.Match(File.ReadAllText(Path.Combine(ProjectFolder(), file))).Groups[1].Value;
+            FileNamespace.Of(Path.Combine(ProjectFolder(), file));
 
-        private static string FolderNamespaceOf(string file) =>
-            $"{Project}/{file}"[..^(Path.GetFileName(file).Length + 1)].Replace('/', '.');
+        private static string FolderNamespaceOf(string file) => FileNamespace.OfFolder($"{Project}/{file}");
 
         private static bool Covers(string path, string file)
         {
