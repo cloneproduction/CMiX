@@ -2243,102 +2243,6 @@
         </Node>
       </Canvas>
       <Canvas Id="ErPnhUrU6QxOP6MpWsQaBP" Name="Modifiers" Position="38,227">
-        <!--
-
-    ************************ ManagerData ************************
-
--->
-        <Node Name="ManagerData" Bounds="71,208" Id="Iyo5ogHqf6ZLXNOy4LoIrh">
-          <p:NodeReference>
-            <Choice Kind="ClassDefinition" Name="Class" />
-            <CategoryReference Kind="Category" Name="Primitive" />
-          </p:NodeReference>
-          <Patch Id="CI5UT67DS5aN9umRS0LTuN">
-            <Canvas Id="UmZDEiaWa8vNJ7LiTEqDL8" CanvasType="Group">
-              <ControlPoint Id="HYYIvZLPEu0Nqgb4oCGI4G" Bounds="120,74" />
-              <Node Bounds="245,204,79,26" Id="TGg9mgTbEDqLEQCuWHATcQ">
-                <p:NodeReference LastCategoryFullName="CMiX.Core.Prefabs.Managers.ManagerData" LastDependency="CMiX.Core.dll">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="AssemblyCategory" Name="ManagerData" />
-                  <Choice Kind="OperationCallFlag" Name="SelectedIndex" />
-                </p:NodeReference>
-                <Pin Id="G0EAP6fYXNXMfGHuHQdhsb" Name="Input" Kind="StateInputPin" />
-                <Pin Id="QxtLH5XqPX4ODSl2fprSVe" Name="Output" Kind="StateOutputPin" />
-                <Pin Id="J8lvhZyM9YdMABE7gjez2e" Name="Selected Index" Kind="OutputPin" />
-              </Node>
-              <Node Bounds="403,204,63,26" Id="K9j7hG6LClBNl0it4l6hcv">
-                <p:NodeReference LastCategoryFullName="CMiX.Core.Prefabs.Managers.ManagerData" LastDependency="CMiX.Core.dll">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="AssemblyCategory" Name="ManagerData" />
-                  <Choice Kind="OperationCallFlag" Name="Items" />
-                </p:NodeReference>
-                <Pin Id="GWs4lgela9iPV9zJToCwQ8" Name="Input" Kind="StateInputPin" />
-                <Pin Id="FtcOhKowi4tQDiy4hKfm8Z" Name="Output" Kind="StateOutputPin" />
-                <Pin Id="HzszubDhsHhLRn8O2DipnT" Name="Items" Kind="OutputPin" />
-              </Node>
-              <Node Bounds="539,204,63,26" Id="VBkKedDiessOLMXrKBYinw">
-                <p:NodeReference LastCategoryFullName="CMiX.Core.Prefabs.Managers.ManagerData" LastDependency="CMiX.Core.dll">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="AssemblyCategory" Name="ManagerData" />
-                  <Choice Kind="OperationCallFlag" Name="ID" />
-                </p:NodeReference>
-                <Pin Id="DfI3mr3yxpONwh2m676fuE" Name="Input" Kind="StateInputPin" />
-                <Pin Id="Tj5dSY0eNTnOMViO7KpWrj" Name="Output" Kind="StateOutputPin" />
-                <Pin Id="NYxtHTvVp3iMLk1imAGgGd" Name="ID" Kind="OutputPin" />
-              </Node>
-              <ControlPoint Id="Si4DuW6wu6iPVvw1kafjmR" Bounds="321,271" />
-              <ControlPoint Id="BMA2eYlEsceM7mjp71BQAy" Bounds="189,271" />
-              <ControlPoint Id="OFcnK1LouwaNLFvkBDKZ6R" Bounds="463,271" />
-              <ControlPoint Id="OAtB3FX5Vj2LeGxLILZl6v" Bounds="599,271" />
-              <Node Bounds="118,190,74,26" Id="LQvetV17GdYQU76KDjIomE">
-                <p:NodeReference LastCategoryFullName="CMiX.Core.Prefabs.Managers.PrefabManager" LastDependency="CMiX.Core.dll">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="AssemblyCategory" Name="PrefabManager" />
-                  <Choice Kind="OperationCallFlag" Name="SelectedItem" />
-                </p:NodeReference>
-                <Pin Id="AvfTzCpBaeVMDyHqSJp8qC" Name="Input" Kind="StateInputPin" />
-                <Pin Id="CIaFWtxYxwsO6t1Ex9TdX3" Name="Output" Kind="StateOutputPin" />
-                <Pin Id="DNcpjftUkyIQMqyc7xsmwG" Name="Selected Item" Kind="OutputPin" />
-              </Node>
-              <Node Bounds="332,130,76,26" Id="Ts5DL0vsTwIN7ZywqfXMtN">
-                <p:NodeReference LastCategoryFullName="CMiX.Core.Prefabs.Managers.PrefabManager" LastDependency="CMiX.Core.dll">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="AssemblyCategory" Name="PrefabManager" />
-                  <Choice Kind="OperationCallFlag" Name="ManagerData" />
-                </p:NodeReference>
-                <Pin Id="TfWZhtjxvTjPiDmhkg9Kkz" Name="Input" Kind="StateInputPin" />
-                <Pin Id="RzAjxoBAZEYOe9EaDl7ouB" Name="Output" Kind="StateOutputPin" />
-                <Pin Id="NSPtrSW67b8PUXnFcr9Usq" Name="Manager Data" Kind="OutputPin" />
-              </Node>
-            </Canvas>
-            <Patch Id="JBpjGF9xcqCLSHJehtGGay" Name="Create" />
-            <Patch Id="L6Vg4Xc7VxGMCXofTzJDSd" Name="Update">
-              <Pin Id="VaGLc96ftY0P6QnbqxBJYQ" Name="Input" Kind="InputPin" Bounds="384,282" />
-              <Pin Id="In5MJ7e5CiQNQsmoKwrX1Q" Name="Selected Item" Kind="OutputPin" Bounds="561,609" />
-              <Pin Id="ITJHIIHEsLaLhkjxk7MAhE" Name="Selected Index" Kind="OutputPin" Bounds="442,574" />
-              <Pin Id="Ls7HikrFMtjPZ9R1KaeqlM" Name="Items" Kind="OutputPin" Bounds="671,627" />
-              <Pin Id="OcZIjfCpvsmO7s1LiQcSvF" Name="ID" Kind="OutputPin" Bounds="820,609" />
-            </Patch>
-            <ProcessDefinition Id="HLUToBrSaFvO2ZZn2zduqa" HasStateOut="true">
-              <Fragment Id="OnRDMaaVQHgMuPFZ99Djgv" Patch="JBpjGF9xcqCLSHJehtGGay" Enabled="true" />
-              <Fragment Id="SneER2nu69SOfeMMvv8eaJ" Patch="L6Vg4Xc7VxGMCXofTzJDSd" Enabled="true" />
-            </ProcessDefinition>
-            <Link Id="VjfRgG0RTOZQGyLdHOKtCH" Ids="VaGLc96ftY0P6QnbqxBJYQ,HYYIvZLPEu0Nqgb4oCGI4G" IsHidden="true" />
-            <Link Id="QxSgoKrvC2xPGQyz8PT9QO" Ids="J8lvhZyM9YdMABE7gjez2e,Si4DuW6wu6iPVvw1kafjmR" />
-            <Link Id="FyBIW6SGe0KNtbMtKW2WsK" Ids="Si4DuW6wu6iPVvw1kafjmR,ITJHIIHEsLaLhkjxk7MAhE" IsHidden="true" />
-            <Link Id="AxZkyBPUYyaN1y21UiBESi" Ids="BMA2eYlEsceM7mjp71BQAy,In5MJ7e5CiQNQsmoKwrX1Q" IsHidden="true" />
-            <Link Id="GokftgSscibN2hs3sHyppb" Ids="HzszubDhsHhLRn8O2DipnT,OFcnK1LouwaNLFvkBDKZ6R" />
-            <Link Id="GjdbzK7yiwCLPP6jmXUmnN" Ids="OFcnK1LouwaNLFvkBDKZ6R,Ls7HikrFMtjPZ9R1KaeqlM" IsHidden="true" />
-            <Link Id="SEYgl9U1VLYLpsZbPeTOKK" Ids="NYxtHTvVp3iMLk1imAGgGd,OAtB3FX5Vj2LeGxLILZl6v" />
-            <Link Id="QzWnb8IaWB9PFo0YJMg08y" Ids="OAtB3FX5Vj2LeGxLILZl6v,OcZIjfCpvsmO7s1LiQcSvF" IsHidden="true" />
-            <Link Id="I98YTACmmUlMlKPVeRaDgS" Ids="HYYIvZLPEu0Nqgb4oCGI4G,AvfTzCpBaeVMDyHqSJp8qC" />
-            <Link Id="PzeF0RagxnRO3J2h3ghugW" Ids="DNcpjftUkyIQMqyc7xsmwG,BMA2eYlEsceM7mjp71BQAy" />
-            <Link Id="PztQHJSvlerP619jOvKRfu" Ids="HYYIvZLPEu0Nqgb4oCGI4G,TfWZhtjxvTjPiDmhkg9Kkz" />
-            <Link Id="U2RbtSGB2KzN7iEKVd9IEC" Ids="NSPtrSW67b8PUXnFcr9Usq,G0EAP6fYXNXMfGHuHQdhsb" />
-            <Link Id="NCthEcB3vJJQbRyxZpKZGR" Ids="NSPtrSW67b8PUXnFcr9Usq,GWs4lgela9iPV9zJToCwQ8" />
-            <Link Id="AZ2FfcMvg0vNGzigwGVkKN" Ids="NSPtrSW67b8PUXnFcr9Usq,DfI3mr3yxpONwh2m676fuE" />
-          </Patch>
-        </Node>
       </Canvas>
       <Canvas Id="JM8BwhKADZxLO0mE7YsQ0d" Name="Texturing" Position="38,267">
         <Canvas Id="Rt3zRxWsfdqOo8MQ56ERjI" Name="Sources" Position="18,79">
@@ -25878,6 +25782,104 @@
             <Link Id="MyEBfCHP3ByQSLyfGs2Sxl" Ids="NVUcZ4sbw3NOPVpg2wcGcx,BqUngcYpka6PpxTt6rChfm" />
           </Patch>
         </Node>
+        <Canvas Id="TVk2e42TdnyNEiebGT3LdX" Name="Managers" Position="48,69">
+          <!--
+
+    ************************ ManagerData ************************
+
+-->
+          <Node Name="ManagerData" Bounds="100,130" Id="Iyo5ogHqf6ZLXNOy4LoIrh">
+            <p:NodeReference>
+              <Choice Kind="ClassDefinition" Name="Class" />
+              <CategoryReference Kind="Category" Name="Primitive" />
+            </p:NodeReference>
+            <Patch Id="CI5UT67DS5aN9umRS0LTuN">
+              <Canvas Id="UmZDEiaWa8vNJ7LiTEqDL8" CanvasType="Group">
+                <ControlPoint Id="HYYIvZLPEu0Nqgb4oCGI4G" Bounds="120,74" />
+                <Node Bounds="245,204,79,26" Id="TGg9mgTbEDqLEQCuWHATcQ">
+                  <p:NodeReference LastCategoryFullName="CMiX.Core.Prefabs.Managers.ManagerData" LastDependency="CMiX.Core.dll">
+                    <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                    <CategoryReference Kind="AssemblyCategory" Name="ManagerData" />
+                    <Choice Kind="OperationCallFlag" Name="SelectedIndex" />
+                  </p:NodeReference>
+                  <Pin Id="G0EAP6fYXNXMfGHuHQdhsb" Name="Input" Kind="StateInputPin" />
+                  <Pin Id="QxtLH5XqPX4ODSl2fprSVe" Name="Output" Kind="StateOutputPin" />
+                  <Pin Id="J8lvhZyM9YdMABE7gjez2e" Name="Selected Index" Kind="OutputPin" />
+                </Node>
+                <Node Bounds="403,204,63,26" Id="K9j7hG6LClBNl0it4l6hcv">
+                  <p:NodeReference LastCategoryFullName="CMiX.Core.Prefabs.Managers.ManagerData" LastDependency="CMiX.Core.dll">
+                    <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                    <CategoryReference Kind="AssemblyCategory" Name="ManagerData" />
+                    <Choice Kind="OperationCallFlag" Name="Items" />
+                  </p:NodeReference>
+                  <Pin Id="GWs4lgela9iPV9zJToCwQ8" Name="Input" Kind="StateInputPin" />
+                  <Pin Id="FtcOhKowi4tQDiy4hKfm8Z" Name="Output" Kind="StateOutputPin" />
+                  <Pin Id="HzszubDhsHhLRn8O2DipnT" Name="Items" Kind="OutputPin" />
+                </Node>
+                <Node Bounds="539,204,63,26" Id="VBkKedDiessOLMXrKBYinw">
+                  <p:NodeReference LastCategoryFullName="CMiX.Core.Prefabs.Managers.ManagerData" LastDependency="CMiX.Core.dll">
+                    <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                    <CategoryReference Kind="AssemblyCategory" Name="ManagerData" />
+                    <Choice Kind="OperationCallFlag" Name="ID" />
+                  </p:NodeReference>
+                  <Pin Id="DfI3mr3yxpONwh2m676fuE" Name="Input" Kind="StateInputPin" />
+                  <Pin Id="Tj5dSY0eNTnOMViO7KpWrj" Name="Output" Kind="StateOutputPin" />
+                  <Pin Id="NYxtHTvVp3iMLk1imAGgGd" Name="ID" Kind="OutputPin" />
+                </Node>
+                <ControlPoint Id="Si4DuW6wu6iPVvw1kafjmR" Bounds="321,271" />
+                <ControlPoint Id="BMA2eYlEsceM7mjp71BQAy" Bounds="189,271" />
+                <ControlPoint Id="OFcnK1LouwaNLFvkBDKZ6R" Bounds="463,271" />
+                <ControlPoint Id="OAtB3FX5Vj2LeGxLILZl6v" Bounds="599,271" />
+                <Node Bounds="118,190,74,26" Id="LQvetV17GdYQU76KDjIomE">
+                  <p:NodeReference LastCategoryFullName="CMiX.Core.Prefabs.Managers.PrefabManager" LastDependency="CMiX.Core.dll">
+                    <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                    <CategoryReference Kind="AssemblyCategory" Name="PrefabManager" />
+                    <Choice Kind="OperationCallFlag" Name="SelectedItem" />
+                  </p:NodeReference>
+                  <Pin Id="AvfTzCpBaeVMDyHqSJp8qC" Name="Input" Kind="StateInputPin" />
+                  <Pin Id="CIaFWtxYxwsO6t1Ex9TdX3" Name="Output" Kind="StateOutputPin" />
+                  <Pin Id="DNcpjftUkyIQMqyc7xsmwG" Name="Selected Item" Kind="OutputPin" />
+                </Node>
+                <Node Bounds="332,130,76,26" Id="Ts5DL0vsTwIN7ZywqfXMtN">
+                  <p:NodeReference LastCategoryFullName="CMiX.Core.Prefabs.Managers.PrefabManager" LastDependency="CMiX.Core.dll">
+                    <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                    <CategoryReference Kind="AssemblyCategory" Name="PrefabManager" />
+                    <Choice Kind="OperationCallFlag" Name="ManagerData" />
+                  </p:NodeReference>
+                  <Pin Id="TfWZhtjxvTjPiDmhkg9Kkz" Name="Input" Kind="StateInputPin" />
+                  <Pin Id="RzAjxoBAZEYOe9EaDl7ouB" Name="Output" Kind="StateOutputPin" />
+                  <Pin Id="NSPtrSW67b8PUXnFcr9Usq" Name="Manager Data" Kind="OutputPin" />
+                </Node>
+              </Canvas>
+              <Patch Id="JBpjGF9xcqCLSHJehtGGay" Name="Create" />
+              <Patch Id="L6Vg4Xc7VxGMCXofTzJDSd" Name="Update">
+                <Pin Id="VaGLc96ftY0P6QnbqxBJYQ" Name="Input" Kind="InputPin" Bounds="384,282" />
+                <Pin Id="In5MJ7e5CiQNQsmoKwrX1Q" Name="Selected Item" Kind="OutputPin" Bounds="561,609" />
+                <Pin Id="ITJHIIHEsLaLhkjxk7MAhE" Name="Selected Index" Kind="OutputPin" Bounds="442,574" />
+                <Pin Id="Ls7HikrFMtjPZ9R1KaeqlM" Name="Items" Kind="OutputPin" Bounds="671,627" />
+                <Pin Id="OcZIjfCpvsmO7s1LiQcSvF" Name="ID" Kind="OutputPin" Bounds="820,609" />
+              </Patch>
+              <ProcessDefinition Id="HLUToBrSaFvO2ZZn2zduqa" HasStateOut="true">
+                <Fragment Id="OnRDMaaVQHgMuPFZ99Djgv" Patch="JBpjGF9xcqCLSHJehtGGay" Enabled="true" />
+                <Fragment Id="SneER2nu69SOfeMMvv8eaJ" Patch="L6Vg4Xc7VxGMCXofTzJDSd" Enabled="true" />
+              </ProcessDefinition>
+              <Link Id="VjfRgG0RTOZQGyLdHOKtCH" Ids="VaGLc96ftY0P6QnbqxBJYQ,HYYIvZLPEu0Nqgb4oCGI4G" IsHidden="true" />
+              <Link Id="QxSgoKrvC2xPGQyz8PT9QO" Ids="J8lvhZyM9YdMABE7gjez2e,Si4DuW6wu6iPVvw1kafjmR" />
+              <Link Id="FyBIW6SGe0KNtbMtKW2WsK" Ids="Si4DuW6wu6iPVvw1kafjmR,ITJHIIHEsLaLhkjxk7MAhE" IsHidden="true" />
+              <Link Id="AxZkyBPUYyaN1y21UiBESi" Ids="BMA2eYlEsceM7mjp71BQAy,In5MJ7e5CiQNQsmoKwrX1Q" IsHidden="true" />
+              <Link Id="GokftgSscibN2hs3sHyppb" Ids="HzszubDhsHhLRn8O2DipnT,OFcnK1LouwaNLFvkBDKZ6R" />
+              <Link Id="GjdbzK7yiwCLPP6jmXUmnN" Ids="OFcnK1LouwaNLFvkBDKZ6R,Ls7HikrFMtjPZ9R1KaeqlM" IsHidden="true" />
+              <Link Id="SEYgl9U1VLYLpsZbPeTOKK" Ids="NYxtHTvVp3iMLk1imAGgGd,OAtB3FX5Vj2LeGxLILZl6v" />
+              <Link Id="QzWnb8IaWB9PFo0YJMg08y" Ids="OAtB3FX5Vj2LeGxLILZl6v,OcZIjfCpvsmO7s1LiQcSvF" IsHidden="true" />
+              <Link Id="I98YTACmmUlMlKPVeRaDgS" Ids="HYYIvZLPEu0Nqgb4oCGI4G,AvfTzCpBaeVMDyHqSJp8qC" />
+              <Link Id="PzeF0RagxnRO3J2h3ghugW" Ids="DNcpjftUkyIQMqyc7xsmwG,BMA2eYlEsceM7mjp71BQAy" />
+              <Link Id="PztQHJSvlerP619jOvKRfu" Ids="HYYIvZLPEu0Nqgb4oCGI4G,TfWZhtjxvTjPiDmhkg9Kkz" />
+              <Link Id="U2RbtSGB2KzN7iEKVd9IEC" Ids="NSPtrSW67b8PUXnFcr9Usq,G0EAP6fYXNXMfGHuHQdhsb" />
+              <Link Id="NCthEcB3vJJQbRyxZpKZGR" Ids="NSPtrSW67b8PUXnFcr9Usq,GWs4lgela9iPV9zJToCwQ8" />
+              <Link Id="AZ2FfcMvg0vNGzigwGVkKN" Ids="NSPtrSW67b8PUXnFcr9Usq,DfI3mr3yxpONwh2m676fuE" />
+            </Patch>
+          </Node>
+        </Canvas>
       </Canvas>
       <Canvas Id="EEKYXnREfYwLkBxiCZ0Wbp" Name="Materials" Position="38,544">
         <!--
@@ -37356,11 +37358,9 @@
                       </p:TypeAnnotation>
                     </Pad>
                     <Node Bounds="294,791,85,19" Id="PJKbzpucpGNMxzBsqkdmgw">
-                      <p:NodeReference LastCategoryFullName="CMiX.Engine.Modifiers" LastDependency="CMiX_ENGINE.Definitions.vl">
+                      <p:NodeReference LastCategoryFullName="CMiX.Engine.Prefabs.Managers" LastDependency="CMiX_ENGINE.Definitions.vl">
                         <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                        <CategoryReference Kind="Category" Name="Modifiers" NeedsToBeDirectParent="true">
-                          <p:OuterCategoryReference Kind="Category" Name="Engine" NeedsToBeDirectParent="true" />
-                        </CategoryReference>
+                        <CategoryReference Kind="Category" Name="Managers" NeedsToBeDirectParent="true" />
                         <Choice Kind="ProcessAppFlag" Name="ManagerData" />
                       </p:NodeReference>
                       <Pin Id="OOrdI259lmfPp4xFQwCrLI" Name="Node Context" Kind="InputPin" IsHidden="true" />
@@ -44938,11 +44938,9 @@
             <Patch Id="KrjGVDI4AfrLfCebhl6ydO">
               <Canvas Id="OJ0MdMXxnthPT9BlE3yFwF" CanvasType="Group">
                 <Node Bounds="213,429,85,19" Id="UsxFIpIzxqUPClRV9f398X">
-                  <p:NodeReference LastCategoryFullName="CMiX.Engine.Modifiers" LastDependency="CMiX_ENGINE.vl">
+                  <p:NodeReference LastCategoryFullName="CMiX.Engine.Prefabs.Managers" LastDependency="CMiX_ENGINE.vl">
                     <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                    <CategoryReference Kind="Category" Name="Modifiers" NeedsToBeDirectParent="true">
-                      <p:OuterCategoryReference Kind="Category" Name="Engine" NeedsToBeDirectParent="true" />
-                    </CategoryReference>
+                    <CategoryReference Kind="Category" Name="Managers" NeedsToBeDirectParent="true" />
                     <Choice Kind="ProcessAppFlag" Name="ManagerData" />
                   </p:NodeReference>
                   <Pin Id="DGouXidDw3DNaVgKhDnsAt" Name="Node Context" Kind="InputPin" IsHidden="true" />
