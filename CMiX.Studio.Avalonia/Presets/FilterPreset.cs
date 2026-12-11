@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Presets;
@@ -21,6 +22,9 @@ namespace CMiX.Studio.Avalonia.Presets
     public sealed partial class FilterPreset : ObservableObject, IDisposable
     {
         private const string NewPresetDefaultName = "New Preset";
+
+        // Windows keeps these names for its devices, with or without an extension.
+        private static readonly Regex WindowsNames = new(@"^(con|prn|aux|nul|com\d|lpt\d) *(\.|$)", RegexOptions.IgnoreCase);
 
         private readonly TextureFilterBase filter;
         private readonly PrefabManager manager;
@@ -168,6 +172,9 @@ namespace CMiX.Studio.Avalonia.Presets
             var invalid = name.IndexOfAny(Path.GetInvalidFileNameChars());
             if (invalid >= 0)
                 return $"A preset name can not hold \"{name[invalid]}\".";
+
+            if (WindowsNames.IsMatch(name))
+                return $"Windows does not allow the name \"{name}\".";
 
             if (presets.IsTaken(modelType, name))
                 return $"The preset \"{name}\" exists.";

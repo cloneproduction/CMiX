@@ -780,6 +780,31 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             Assert.Equal("{", File.ReadAllText(FileOf("Warm")));
         }
 
+        [AvaloniaTheory]
+        [InlineData("nul")]
+        [InlineData("CON")]
+        [InlineData("com1.warm")]
+        public void TrySavePreset_WithANameOfWindows_ShowsTheWarning(string name)
+        {
+            var screen = Show(typeof(Mosaic));
+
+            Assert.False(screen.Selector.FilterPreset!.TrySavePreset(name));
+
+            Assert.Equal($"Windows does not allow the name \"{name}\".", screen.Selector.FilterPreset.NameWarning);
+            Assert.Equal("Tiles", screen.ShownName);
+        }
+
+        [AvaloniaTheory]
+        [InlineData("Null")]
+        [InlineData("Contrast")]
+        public void TrySavePreset_WithANameThatStartsLikeAWindowsName_Saves(string name)
+        {
+            var screen = Show(typeof(Mosaic));
+
+            Assert.True(screen.Selector.FilterPreset!.TrySavePreset(name));
+            Assert.True(File.Exists(FileOf(name)));
+        }
+
         [AvaloniaFact]
         public void Save_AfterTheSelectorIsRemoved_ChangesNothingInItsFilterPreset()
         {
