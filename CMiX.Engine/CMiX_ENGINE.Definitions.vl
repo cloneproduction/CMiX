@@ -23667,7 +23667,7 @@
             <Link Id="AoWbntTwBUYM3JxS4Ku7AG" Ids="RVPj8bUXkhYNgiBTrQGEGf,LuMIgNF04eQMNH80f9aXwD" IsHidden="true" />
             <Pin Id="S3dhZoKJGZJPcrYTEaVHUK" Name="Objects" Kind="InputPin" />
             <Link Id="Gwy9Thlgy19QYLSxE9kL06" Ids="S3dhZoKJGZJPcrYTEaVHUK,VW1BEoq0JbcQTUOKWTaaDn" IsHidden="true" />
-            <Node Bounds="2000,1158,75,26" Id="RxWZtziRpbkNCtIa5cexX7">
+            <Node Bounds="2000,1158,75,19" Id="RxWZtziRpbkNCtIa5cexX7">
               <p:NodeReference LastCategoryFullName="CMiX.Core.Rendering.Cameras.Modifiers.ICameraModifier" LastDependency="CMiX.Core.dll">
                 <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                 <CategoryReference Kind="AssemblyCategory" Name="ICameraModifier" NeedsToBeDirectParent="true" />
@@ -23677,7 +23677,7 @@
               <Pin Id="LL8a1DVp7BwQQ6LkFdAeuY" Name="Output" Kind="StateOutputPin" />
               <Pin Id="O10ycIcJ0c1NWQEgfnKp2T" Name="Axis" Kind="OutputPin" />
             </Node>
-            <Node Bounds="2000,1208,72,26" Id="AVMxQ9MRNYvMjivKkJiIjn">
+            <Node Bounds="2000,1208,72,19" Id="AVMxQ9MRNYvMjivKkJiIjn">
               <p:NodeReference LastCategoryFullName="CMiX.Core.BaseControls.GenericValue`1" LastDependency="CMiX.Core.dll">
                 <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                 <CategoryReference Kind="AssemblyCategory" Name="GenericValue`1" />
@@ -23896,7 +23896,7 @@
               <Patch Id="KBwG6JqDEJjOp8nECa0R5N" ManuallySortedPins="true">
                 <Patch Id="PvEag9vMMVMPdlxGGXYviX" Name="Create" ManuallySortedPins="true" />
                 <Patch Id="RoNR6TZsetSLGGSLJhlbZn" Name="Then" ManuallySortedPins="true" />
-                <Node Bounds="-460,410,100,26" Id="MgAZ7vAmcbbOHwclkbTrSd">
+                <Node Bounds="-460,410,100,19" Id="MgAZ7vAmcbbOHwclkbTrSd">
                   <p:NodeReference LastCategoryFullName="CMiX.Core.Rendering.OutputMapping" LastDependency="CMiX.Core.csproj">
                     <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                     <CategoryReference Kind="AssemblyCategory" Name="OutputMapping" />
@@ -23906,7 +23906,7 @@
                   <Pin Id="LHRFJGeWjriMLUXCS55YVM" Name="Output" Kind="StateOutputPin" />
                   <Pin Id="H2BdTT3aGXhLk5sUKvNPpz" Name="Texcoord Semantic" Kind="OutputPin" />
                 </Node>
-                <Node Bounds="-365,442,72,26" Id="HBHPnIWfykZQYc9FdOLVyu">
+                <Node Bounds="-365,442,72,19" Id="HBHPnIWfykZQYc9FdOLVyu">
                   <p:NodeReference LastCategoryFullName="CMiX.Core.BaseControls.GenericValue`1" LastDependency="CMiX.Core.csproj">
                     <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                     <CategoryReference Kind="AssemblyCategory" Name="GenericValue`1" />
@@ -23991,7 +23991,7 @@
               <Patch Id="MTRCwdGNNkCN3viftBG8tg" ManuallySortedPins="true">
                 <Patch Id="Sle8nUk2WNBLNJfQzcQ7mG" Name="Create" ManuallySortedPins="true" />
                 <Patch Id="QU7t0S0GwA7MM8yoAGkZgM" Name="Then" ManuallySortedPins="true" />
-                <Node Bounds="-460,790,72,26" Id="AyvLtg1RmVYPu0WKyAFKyX">
+                <Node Bounds="-460,790,72,19" Id="AyvLtg1RmVYPu0WKyAFKyX">
                   <p:NodeReference LastCategoryFullName="CMiX.Core.Rendering.OutputMapping" LastDependency="CMiX.Core.dll">
                     <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                     <CategoryReference Kind="AssemblyCategory" Name="OutputMapping" />
@@ -24001,7 +24001,7 @@
                   <Pin Id="PKiU4nPSD4pP9JFGlj991B" Name="Output" Kind="StateOutputPin" />
                   <Pin Id="KyGPtM4Hs6GQDjnPsJBdA4" Name="Resolution" Kind="OutputPin" />
                 </Node>
-                <Node Bounds="-393,880,46,26" Id="EFIoyl0c4yMP9q34TBNTzk">
+                <Node Bounds="-393,880,46,19" Id="EFIoyl0c4yMP9q34TBNTzk">
                   <p:NodeReference LastCategoryFullName="CMiX.Core.BaseControls.Integer2" LastDependency="CMiX.Core.csproj">
                     <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                     <CategoryReference Kind="AssemblyCategory" Name="Integer2" />
@@ -24011,7 +24011,7 @@
                   <Pin Id="LWIFqBMJ7pXPGWNcnnKMIc" Name="Output" Kind="StateOutputPin" />
                   <Pin Id="EJF8tHqGR2lMEmnoA2Hun4" Name="X" Kind="OutputPin" />
                 </Node>
-                <Node Bounds="-352,910,72,26" Id="NqWGXsJo1DvLhbsKCToeHH">
+                <Node Bounds="-352,910,72,19" Id="NqWGXsJo1DvLhbsKCToeHH">
                   <p:NodeReference LastCategoryFullName="CMiX.Core.BaseControls.GenericValue`1" LastDependency="CMiX.Core.csproj">
                     <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                     <CategoryReference Kind="AssemblyCategory" Name="GenericValue`1" />
@@ -24021,7 +24021,7 @@
                   <Pin Id="C1YOp2FZm0ILPPW9dhlNd0" Name="Output" Kind="StateOutputPin" />
                   <Pin Id="FcnWJnCGbnVQEXYKwjg5Yb" Name="Value" Kind="OutputPin" />
                 </Node>
-                <Node Bounds="-393,840,132,26" Id="G0C4pJVGNwuQSaBfIabkyR">
+                <Node Bounds="-393,840,132,19" Id="G0C4pJVGNwuQSaBfIabkyR">
                   <p:NodeReference LastCategoryFullName="CMiX.Core.BaseControls.Integer2" LastDependency="CMiX.Core.csproj">
                     <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                     <CategoryReference Kind="AssemblyCategory" Name="CMiX" />
@@ -24032,7 +24032,7 @@
                   <Pin Id="VHsfe25S1E0OMWwFmzxsgr" Name="Output" Kind="StateOutputPin" />
                   <Pin Id="VnBHIM11M7rP1tGhccgf0l" Name="Y" Kind="OutputPin" />
                 </Node>
-                <Node Bounds="-266,910,72,26" Id="TekUyAEZJl2L2cppL07DyR">
+                <Node Bounds="-266,910,72,19" Id="TekUyAEZJl2L2cppL07DyR">
                   <p:NodeReference LastCategoryFullName="CMiX.Core.BaseControls.GenericValue`1" LastDependency="CMiX.Core.csproj">
                     <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                     <CategoryReference Kind="AssemblyCategory" Name="GenericValue`1" />
@@ -24117,7 +24117,7 @@
               <Patch Id="PhQOMCyWaXWNTMstZNwpVr" ManuallySortedPins="true">
                 <Patch Id="FufnhGSHl03OppuvHjATZ0" Name="Create" ManuallySortedPins="true" />
                 <Patch Id="HBBnJtw7X8jMwOT5qJIUwQ" Name="Then" ManuallySortedPins="true" />
-                <Node Bounds="-395,1429,72,26" Id="IzhzjceuExlPujorK4iHfi">
+                <Node Bounds="-395,1429,72,19" Id="IzhzjceuExlPujorK4iHfi">
                   <p:NodeReference LastCategoryFullName="CMiX.Core.BaseControls.GenericValue`1" LastDependency="CMiX.Core.dll">
                     <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                     <CategoryReference Kind="AssemblyCategory" Name="GenericValue`1" />
@@ -24127,7 +24127,7 @@
                   <Pin Id="LN7MmjvPMCILiNoJ2wOGCq" Name="Output" Kind="StateOutputPin" />
                   <Pin Id="GE6OI5nmCVGO1uizNwtT4K" Name="Value" Kind="OutputPin" />
                 </Node>
-                <Node Bounds="-310,1330,72,26" Id="EYplAQu3sICLlKCKb6k2RR">
+                <Node Bounds="-310,1330,72,19" Id="EYplAQu3sICLlKCKb6k2RR">
                   <p:NodeReference LastCategoryFullName="CMiX.Core.BaseControls.GenericValue`1" LastDependency="CMiX.Core.dll">
                     <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                     <CategoryReference Kind="AssemblyCategory" Name="GenericValue`1" />
@@ -24137,7 +24137,7 @@
                   <Pin Id="AgmVcZoQzQ2QVCD6mWGB5v" Name="Output" Kind="StateOutputPin" />
                   <Pin Id="T9uBgXNW4GyMznTR6btfjl" Name="Value" Kind="OutputPin" />
                 </Node>
-                <Node Bounds="-464,1250,74,26" Id="JNlzGD4K2GvQbDdgysP0bH">
+                <Node Bounds="-464,1250,74,19" Id="JNlzGD4K2GvQbDdgysP0bH">
                   <p:NodeReference LastCategoryFullName="CMiX.Core.Compositing.IComposable" LastDependency="CMiX.Core.csproj">
                     <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                     <CategoryReference Kind="AssemblyCategory" Name="IComposable" />
@@ -24147,7 +24147,7 @@
                   <Pin Id="UVIBR8kSCqqNExUjpG5Vu4" Name="Output" Kind="StateOutputPin" />
                   <Pin Id="OQ3miE74ENnQYKthVKyz9T" Name="Compositing" Kind="OutputPin" />
                 </Node>
-                <Node Bounds="-395,1290,90,26" Id="IdEmj2SmOhiMuIvCjcuBtk">
+                <Node Bounds="-395,1290,90,19" Id="IdEmj2SmOhiMuIvCjcuBtk">
                   <p:NodeReference LastCategoryFullName="CMiX.Core.Compositing.CompositingSettings" LastDependency="CMiX.Core.csproj">
                     <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                     <CategoryReference Kind="AssemblyCategory" Name="CompositingSettings" />
@@ -24157,7 +24157,7 @@
                   <Pin Id="IIJgaNXxX2KPxzgnYudKz4" Name="Output" Kind="StateOutputPin" />
                   <Pin Id="Po2fZepBUepPX2f9CFdxY0" Name="Opacity" Kind="OutputPin" />
                 </Node>
-                <Node Bounds="-395,1380,90,26" Id="Od4qedcCXmuQZggrWaRkXi">
+                <Node Bounds="-395,1380,90,19" Id="Od4qedcCXmuQZggrWaRkXi">
                   <p:NodeReference LastCategoryFullName="CMiX.Core.Compositing.CompositingSettings" LastDependency="CMiX.Core.csproj">
                     <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                     <CategoryReference Kind="AssemblyCategory" Name="CompositingSettings" NeedsToBeDirectParent="true" />
@@ -24669,7 +24669,7 @@
                               <Pin Id="CON5JfPwTTPODnXDuLGXeL" Name="EngineControlLookup" Kind="InputPin" />
                               <Link Id="MlpYchFuZt2NgA9TBXjK09" Ids="CON5JfPwTTPODnXDuLGXeL,IH6TcSMenbLLDPvIK2O4mW" IsHidden="true" />
                               <Link Id="AOCKz9VhJfzOlcAxNEmrqZ" Ids="JeX1F2OpaRqLhI39EhLqs4,GG52OAxf4gMPr42AxGe3d4" />
-                              <Node Bounds="-178,350,93,26" Id="NugAVAJY77FOz7MOGY8dAL">
+                              <Node Bounds="-178,350,93,19" Id="NugAVAJY77FOz7MOGY8dAL">
                                 <p:NodeReference LastCategoryFullName="CMiX.Core.Modulation.Modifiers.IModifiable" LastDependency="CMiX.Core.csproj">
                                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                                   <CategoryReference Kind="AssemblyCategory" Name="IModifiable" NeedsToBeDirectParent="true" />
@@ -24805,7 +24805,7 @@
                                   <Pin Id="ODlEno1vKvmQJ7p2QXYVGQ" Name="Result" Kind="OutputPin" />
                                 </Node>
                                 <ControlPoint Id="KgNkqXQb3jlLwwnA0qevbV" Bounds="63,64" />
-                                <Node Bounds="103,210,93,26" Id="EMefN6OLU9sLvOLGf8MxT4">
+                                <Node Bounds="103,210,93,19" Id="EMefN6OLU9sLvOLGf8MxT4">
                                   <p:NodeReference LastCategoryFullName="CMiX.Core.Modulation.Modifiers.IModifiable" LastDependency="CMiX.Core.csproj">
                                     <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                                     <CategoryReference Kind="AssemblyCategory" Name="IModifiable" NeedsToBeDirectParent="true" />
@@ -25420,7 +25420,7 @@
                                 <Choice Kind="TypeFlag" Name="MaskMode" />
                               </p:TypeAnnotation>
                             </Pad>
-                            <Node Bounds="-210,490,72,26" Id="RcasN5sapXJOAg7NGXorRU">
+                            <Node Bounds="-210,490,72,19" Id="RcasN5sapXJOAg7NGXorRU">
                               <p:NodeReference LastCategoryFullName="CMiX.Core.BaseControls.GenericValue`1" LastDependency="CMiX.Core.dll">
                                 <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                                 <CategoryReference Kind="AssemblyCategory" Name="GenericValue`1" />
@@ -25430,7 +25430,7 @@
                               <Pin Id="QSD1EfM144bMJ598KHp2bt" Name="Output" Kind="StateOutputPin" />
                               <Pin Id="F5aI8QUkgn9L6hIHgpZ4je" Name="Value" Kind="OutputPin" />
                             </Node>
-                            <Node Bounds="-210,430,65,26" Id="BAqALRQwwFyLT7iaQl4cbk">
+                            <Node Bounds="-210,430,65,19" Id="BAqALRQwwFyLT7iaQl4cbk">
                               <p:NodeReference LastCategoryFullName="CMiX.Core.Compositing.MaskSettings" LastDependency="CMiX.Core.csproj">
                                 <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                                 <CategoryReference Kind="AssemblyCategory" Name="MaskSettings" NeedsToBeDirectParent="true" />
@@ -25440,7 +25440,7 @@
                               <Pin Id="GVEK59jXOhBOtx3nRzBsQH" Name="Output" Kind="StateOutputPin" />
                               <Pin Id="F5tuLAQXbYJNDEMWQGgLLX" Name="Mask Mode" Kind="OutputPin" />
                             </Node>
-                            <Node Bounds="-210,373,63,26" Id="JOey71KuHP6PSyszBbuc8g">
+                            <Node Bounds="-210,373,63,19" Id="JOey71KuHP6PSyszBbuc8g">
                               <p:NodeReference LastCategoryFullName="CMiX.Core.Compositing.IComposable" LastDependency="CMiX.Core.csproj">
                                 <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                                 <CategoryReference Kind="AssemblyCategory" Name="IComposable" />
