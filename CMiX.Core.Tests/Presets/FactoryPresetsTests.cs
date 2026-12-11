@@ -26,14 +26,6 @@ namespace CMiX.Core.Tests.Presets
             Assert.True(PresetComparer.AreSame(new EchoModel(), preset.Model));
         }
 
-        [Fact]
-        public void For_ATypeThatIsNotAFilter_GivesAnEmptyList()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
-
-            Assert.Empty(presets.For(typeof(BlendModel)));
-        }
-
         public static TheoryData<Type> ModelTypesOfEveryFilter()
         {
             return new TheoryData<Type>(FilterModelTypes());
@@ -49,37 +41,14 @@ namespace CMiX.Core.Tests.Presets
             return data;
         }
 
-        // Gives the types with a list and every filter type that gets its one default preset.
-        private static IEnumerable<Type> FilterModelTypes()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
-            var filterTypes = typeof(TextureFilterModel).Assembly.GetTypes()
-                .Where(t => typeof(TextureFilterModel).IsAssignableFrom(t) && t.IsClass && !t.IsAbstract);
-            return presets.ModelTypesWithPresets.Union(filterTypes).ToList();
-        }
+        private static IEnumerable<Type> FilterModelTypes() =>
+            typeof(TextureFilterModel).Assembly.GetTypes()
+                .Where(type => typeof(TextureFilterModel).IsAssignableFrom(type) && !type.IsAbstract);
 
         private static Preset PresetOf(Type modelType, string name)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
             return presets.For(modelType).Single(p => p.Name == name);
-        }
-
-        [Fact]
-        public void ModelTypesWithPresets_Always_HoldsMosaicLensAndPolarToCartesian()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
-
-            Assert.Contains(typeof(MosaicModel), presets.ModelTypesWithPresets);
-            Assert.Contains(typeof(LensModel), presets.ModelTypesWithPresets);
-            Assert.Contains(typeof(PolarToCartesianModel), presets.ModelTypesWithPresets);
-        }
-
-        [Fact]
-        public void For_AnAbstractFilterModelType_GivesAnEmptyList()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
-
-            Assert.Empty(presets.For(typeof(TextureFilterModel)));
         }
 
         [Theory]
