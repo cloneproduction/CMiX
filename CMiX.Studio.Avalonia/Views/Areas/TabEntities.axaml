@@ -5,7 +5,7 @@
     xmlns:Entities="clr-namespace:CMiX.Core.Entities;assembly=CMiX.Core"
     xmlns:Cameras="clr-namespace:CMiX.Core.Rendering.Cameras;assembly=CMiX.Core"
     xmlns:Lights="clr-namespace:CMiX.Core.Rendering.Lights;assembly=CMiX.Core"
-    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:ViewsEntities="clr-namespace:CMiX.Studio.Avalonia.Views.Entities"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists">
 
@@ -32,7 +32,7 @@
                         <ContentControl.DataTemplates>
 
                             <DataTemplate DataType="{x:Type Entities:Entity}">
-                                <Panels:PanelEntity />
+                                <ViewsEntities:PanelEntity />
                             </DataTemplate>
 
                             <DataTemplate DataType="{x:Type Cameras:Camera}">

@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Settings="clr-namespace:CMiX.Studio.Avalonia.Views.Settings">
 
     <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
@@ -14,7 +15,7 @@
             </ui:ExpanderIndented>
 
             <ui:ExpanderIndented Header="Redis Addresses">
-                <Settings:PanelRedisAddresses DataContext="{Binding Project.RedisAddressRegistry}" />
+                <Modulation:PanelRedisAddresses DataContext="{Binding Project.RedisAddressRegistry}" />
             </ui:ExpanderIndented>
 
         </StackPanel>

@@ -1,0 +1,76 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
+    xmlns:ViewsEntities="clr-namespace:CMiX.Studio.Avalonia.Views.Entities"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <ControlTheme x:Key="{x:Type ViewsEntities:SectionEntityTexture}" TargetType="ViewsEntities:SectionEntityTexture">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Spacing="{DynamicResource SpacingItem}">
+
+                    <ui:ExpanderIndented Padding="0"
+                        Header="Texture"
+                        IconKey="Texture"
+                        IconBrush="{DynamicResource CategoryTextureBrush}"
+                        Count="{Binding Texture.DiffuseTexture.TextureManager.ManagerData.Items.Count}"
+                        IsExpanded="{Binding TextureIsExpanded}">
+
+                      <ui:ExpanderIndented.Toggles>
+                        <Lists:ToggleButtonListHide Manager="{Binding Texture.DiffuseTexture.TextureManager}" />
+                      </ui:ExpanderIndented.Toggles>
+
+                      <StackPanel>
+
+                        <Views:DiffuseTexture DataContext="{Binding Texture.DiffuseTexture}" />
+
+                        <!-- The mask has the color of the texture panel around it, not the darker color of a deeper level. -->
+                        <ui:ExpanderIndented Padding="0"
+                            Background="{DynamicResource SurfacePanelBrush}"
+                            Indentation="{DynamicResource ExpanderIndent}"
+                            IsExpanded="{Binding Texture.MaskTexture.IsExpanded}">
+
+                          <ui:ExpanderIndented.Header>
+                            <DockPanel>
+                              <ui:ToggleButtonCMiX
+                                  Width="{DynamicResource ControlHeightXS}"
+                                  Height="{DynamicResource ControlHeightXS}"
+                                  IsChecked="{Binding Texture.MaskTexture.IsEnabled.Value, Mode=TwoWay}"
+                                  ResetCommand="{Binding Texture.MaskTexture.IsEnabled.ResetCommand}"
+                                  Theme="{StaticResource ToggleButtonBox}" />
+                              <TextBlock Text="Mask" />
+                            </DockPanel>
+                          </ui:ExpanderIndented.Header>
+
+                          <Views:MaskTexture DataContext="{Binding Texture.MaskTexture}" />
+
+                        </ui:ExpanderIndented>
+
+                      </StackPanel>
+
+                    </ui:ExpanderIndented>
+
+                    <ui:ExpanderIndented
+                      Header="Transform Texture"
+                      IsExpanded="{Binding TransformTextureIsExpanded}">
+
+                      <StackPanel Spacing="{DynamicResource SpacingMD}">
+
+                        <Views:Transform2D
+                          DataContext="{Binding Texture.DiffuseTexture.Transform2D}" />
+
+                        <Views:SamplerState
+                          DataContext="{Binding Texture.DiffuseTexture.SamplerState}" />
+
+                      </StackPanel>
+
+                    </ui:ExpanderIndented>
+
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+</ResourceDictionary>

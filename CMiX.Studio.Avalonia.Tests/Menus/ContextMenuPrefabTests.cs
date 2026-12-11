@@ -161,7 +161,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             var layers = ((Composition)compositions.SelectedItem).LayerManager;
             layers.AddItem(typeof(Layer));
             layers.AddItem(typeof(Layer));
-            var view = new CMiX.Studio.Avalonia.Views.Controls.Composable.ListCardComposable { ItemType = typeof(Layer), AddCaption = "Add Layer", DataContext = layers };
+            var view = new CMiX.Studio.Avalonia.Views.Compositing.ListCardComposable { ItemType = typeof(Layer), AddCaption = "Add Layer", DataContext = layers };
             windows.Add(new Window { Content = view, Width = 400, Height = 600 }).Show();
             Dispatcher.UIThread.RunJobs();
             var item = layers.ManagerData.Items[0];
@@ -183,7 +183,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             compositions.AddItem(typeof(Composition));
             var layers = ((Composition)compositions.SelectedItem).LayerManager;
             layers.AddItem(typeof(Layer));
-            var view = new CMiX.Studio.Avalonia.Views.Controls.Composable.ListCardComposable { ItemType = typeof(Layer), AddCaption = "Add Layer", DataContext = layers };
+            var view = new CMiX.Studio.Avalonia.Views.Compositing.ListCardComposable { ItemType = typeof(Layer), AddCaption = "Add Layer", DataContext = layers };
             windows.Add(new Window { Content = view, Width = 400, Height = 600 }).Show();
             Dispatcher.UIThread.RunJobs();
             var card = view.GetVisualDescendants().OfType<CMiX.UI.Controls.Collection.Card>().First();

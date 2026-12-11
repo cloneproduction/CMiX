@@ -40,7 +40,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // The filter list of a layer, with one filter of the type, shown in a window with the context of the Studio.
-        private sealed record Screen(PrefabManager Manager, Views.Controls.Layer.ListCardModifier View, Window Window, IServiceProvider Provider)
+        private sealed record Screen(PrefabManager Manager, Views.Modulation.ListCardModifier View, Window Window, IServiceProvider Provider)
         {
             public PresetFiles Files => Provider.GetRequiredService<PresetFiles>();
 
@@ -60,7 +60,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var manager = ((Layer)composition.LayerManager.SelectedItem).TextureModifierManager;
             manager.AddItem(filterType);
 
-            var view = new Views.Controls.Layer.ListCardModifier { DataContext = manager, Caption = "Add", AddContent = new Button { Content = "the panel" } };
+            var view = new Views.Modulation.ListCardModifier { DataContext = manager, Caption = "Add", AddContent = new Button { Content = "the panel" } };
             var window = windows.Add(new Window { Content = view, Width = 400, Height = 800 });
             Views.Windows.WindowContext.SetContext(window, provider.GetRequiredService<Views.Windows.WindowContext>());
             window.Show();

@@ -78,7 +78,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Show_TheRemoveButtonOfTheToolbar_HasTheTrashCan()
         {
-            var view = new Views.Controls.Composable.ToolbarComposable { DataContext = CreateManager() };
+            var view = new Views.Compositing.ToolbarComposable { DataContext = CreateManager() };
             Show(view);
 
             Assert.Equal(TrashCan, IconOf(RemoveButtonIn(view)));
@@ -88,7 +88,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void ToolbarRemoveButton_IsDisabledWithoutItems_AndEnabledWithOne()
         {
             var manager = CreateManager();
-            var view = new Views.Controls.Composable.ToolbarComposable { DataContext = manager };
+            var view = new Views.Compositing.ToolbarComposable { DataContext = manager };
             Show(view);
             var button = RemoveButtonIn(view);
 

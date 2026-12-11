@@ -17,7 +17,7 @@ using CMiX.Core.Factories;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Controls.Composable;
+using CMiX.Studio.Avalonia.Views.Compositing;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
@@ -141,7 +141,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private (Window Window, TextBoxEditable Name) ShowName()
         {
             var layer = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Layer));
-            var entry = new Views.Controls.Composable.EntryComposable { DataContext = layer };
+            var entry = new Views.Compositing.EntryComposable { DataContext = layer };
             var window = windows.Add(new Window { Content = entry, Width = 400, Height = 60 });
             window.Show();
             Dispatcher.UIThread.RunJobs();
@@ -151,7 +151,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private (EntryComposable Entry, AppIcon Icon, TextBoxEditable Name) ShowIcon(Action<EntryComposable> set)
         {
             var layer = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Layer));
-            var entry = new Views.Controls.Composable.EntryComposable { DataContext = layer };
+            var entry = new Views.Compositing.EntryComposable { DataContext = layer };
             set(entry);
             windows.Add(new Window { Content = entry, Width = 400, Height = 60 }).Show();
             Dispatcher.UIThread.RunJobs();

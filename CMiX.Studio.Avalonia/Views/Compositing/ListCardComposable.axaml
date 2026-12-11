@@ -1,0 +1,42 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Compositing.ListCardComposable"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    d:DesignHeight="450">
+
+    <ui:ListCard
+        x:Name="cards"
+        ReorderTarget="{Binding Converter={StaticResource PrefabManagerToReorderTarget}}"
+        AddCaption="{Binding $parent[ViewsCompositing:ListCardComposable].AddCaption}"
+        AddCommand="{Binding AddItemCommand}"
+        AddCommandParameter="{Binding $parent[ViewsCompositing:ListCardComposable].ItemType}"
+        ItemsSource="{Binding ManagerData.Items}"
+        SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
+
+        <ui:ListCard.ItemTemplate>
+            <DataTemplate>
+
+                <!-- A layer has no saved open state, so the card is open each time the list shows it. -->
+                <ui:Card
+                    Theme="{StaticResource CardComposable}"
+                    Title="{Binding Name.Value, Mode=TwoWay}"
+                    IsExpanded="True"
+                    IsChecked="{Binding Hidden.Value, Mode=OneWay}"
+                    IconKey="{Binding $parent[ViewsCompositing:ListCardComposable].IconKey}"
+                    IconBrush="{Binding $parent[ViewsCompositing:ListCardComposable].IconBrush}"
+                    DragHandleIsPressed="{Binding $parent[ItemsControl].(ui:ListBoxReorder.Target).DragHandleIsPressed, Mode=TwoWay}">
+
+                    <ViewsCompositing:SettingsComposable />
+
+                </ui:Card>
+
+            </DataTemplate>
+        </ui:ListCard.ItemTemplate>
+
+    </ui:ListCard>
+
+</UserControl>

@@ -1,0 +1,23 @@
+﻿<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Compositing.EntryComposable"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing">
+
+    <!-- The entry of a composable: the kind icon when IconKey is set, the name, then the mask toggle and the visibility toggle at the right end.
+         The Background takes the press on the empty area. -->
+    <ui:EntryContent
+        x:Name="content"
+        Background="Transparent"
+        IconKey="{Binding $parent[ViewsCompositing:EntryComposable].IconKey}"
+        IconBrush="{Binding $parent[ViewsCompositing:EntryComposable].IconBrush}"
+        PointerPressed="Content_PointerPressed"
+        PointerReleased="Content_PointerReleased"
+        ui:EntryState.IsHidden="{Binding Hidden.Value}"
+        Text="{Binding Name.Value, Mode=TwoWay}">
+        <ui:EntryContent.Toggles>
+            <ViewsCompositing:TogglesComposable />
+        </ui:EntryContent.Toggles>
+    </ui:EntryContent>
+</UserControl>

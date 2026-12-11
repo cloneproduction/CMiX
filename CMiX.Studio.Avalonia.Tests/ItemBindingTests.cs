@@ -19,7 +19,7 @@ using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Controls.Composable;
+using CMiX.Studio.Avalonia.Views.Compositing;
 using CMiX.Studio.Avalonia.Views.Lists;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Pickers;

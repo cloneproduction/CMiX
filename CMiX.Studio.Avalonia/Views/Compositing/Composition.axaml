@@ -5,14 +5,14 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core"
     xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
-    xmlns:Layer="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Layer"
-    xmlns:Composable="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Composable"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
     <StackPanel Spacing="{DynamicResource SpacingItem}">
 
-        <Layer:SectionEntityModifiers
+        <Modulation:SectionEntityModifiers
             Header="Filters"
             IconKey="Filter"
             IconBrush="{DynamicResource CategoryFilterBrush}"
@@ -21,14 +21,14 @@
             IsExpanded="{Binding TextureModifierIsExpanded}"
             Interface="{x:Type Filters:ITextureFilter}" />
 
-        <Layer:SectionEntityModifiers
+        <Modulation:SectionEntityModifiers
             IsExpanded="{Binding ModifierIsExpanded}"
             PanelOwner="{x:Type Compositing:Composition}" />
 
         <ui:ExpanderIndented
             Header="Settings"
             IsExpanded="{Binding OutputSettingsIsExpanded}">
-            <Composable:SettingsComposition DataContext="{Binding}" />
+            <ViewsCompositing:SettingsComposition DataContext="{Binding}" />
         </ui:ExpanderIndented>
 
     </StackPanel>

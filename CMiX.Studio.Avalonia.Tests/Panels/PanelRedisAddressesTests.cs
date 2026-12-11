@@ -10,7 +10,7 @@ using CMiX.Core.Modulation.Modulators;
 using CMiX.Studio.Avalonia.Areas;
 using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Settings;
+using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Panels;

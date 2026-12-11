@@ -3,7 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core"
-    xmlns:Composable="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Composable"
+    xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views">
 
     <Border IsVisible="{Binding Project.CompositionManager.SelectedItem, Converter={StaticResource NullToBool}}">
@@ -22,7 +22,7 @@
                 <Views:Layer DataContext="{Binding Project.CompositionManager.SelectedItem.LayerManager.SelectedItem}" />
             </Border>
 
-            <Composable:ListComposable
+            <ViewsCompositing:ListComposable
                 Grid.Row="0"
                 ItemType="{x:Type Compositing:Layer}"
                 DataContext="{Binding Project.CompositionManager.SelectedItem.LayerManager}" />

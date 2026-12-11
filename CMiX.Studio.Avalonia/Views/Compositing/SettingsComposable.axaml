@@ -1,0 +1,17 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Compositing.SettingsComposable"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400">
+
+    <!-- The settings of a composition or of a layer: the alpha, the background, the blend mode, then the mask settings when it is a mask.
+         The DataContext is the composition or the layer. The lists, the cards and the inspector show the same settings with this one view. -->
+    <ui:StackPanelSections>
+        <ViewsCompositing:SettingsComposableCompositing />
+        <ViewsCompositing:SettingsComposableMask IsVisible="{Binding Mask.IsMask.Value}" />
+    </ui:StackPanelSections>
+
+</UserControl>

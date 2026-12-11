@@ -1,0 +1,40 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Compositing.ListComposable"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    d:DesignHeight="450">
+
+    <Border >
+        <DockPanel >
+
+            <ViewsCompositing:ToolbarComposable 
+                Background="{DynamicResource SurfaceCardBrush}"
+                DockPanel.Dock="Bottom" 
+                Padding="{DynamicResource PaddingTight}"/>
+
+            <Border DockPanel.Dock="Bottom"
+                    Background="{DynamicResource SurfacePanelBrush}"
+                    Padding="{DynamicResource PaddingSection}"
+                    IsVisible="{Binding SelectedItem, Converter={StaticResource NullToBool}}">
+                <ViewsCompositing:SettingsComposable DataContext="{Binding SelectedItem}" />
+            </Border>
+
+            <ListBox
+                DockPanel.Dock="Top"
+                ui:ListBoxReorder.Target="{Binding Converter={StaticResource PrefabManagerToReorderTarget}}"
+                ItemsSource="{Binding ManagerData.Items}"
+                SelectedItem="{Binding SelectedItem}"
+                Theme="{StaticResource ListBoxComposable}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <ViewsCompositing:EntryComposable DragHandleIsPressed="{Binding $parent[ListBox].(ui:ListBoxReorder.Target).DragHandleIsPressed, Mode=TwoWay}" />
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+    </Border>
+</UserControl>

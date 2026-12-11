@@ -2,7 +2,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Composable="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Composable">
+    xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing">
 
     <!-- The card of a layer or a composition: the name is editable and the header has the toggles of the item, without a close button. -->
     <ControlTheme
@@ -14,7 +14,7 @@
 
         <Setter Property="Toggles">
             <Template>
-                <Composable:TogglesComposable Classes="card" />
+                <ViewsCompositing:TogglesComposable Classes="card" />
             </Template>
         </Setter>
     </ControlTheme>
@@ -28,7 +28,7 @@
         <Setter Property="Toggles">
             <Template>
                 <ui:StackPanelIcons>
-                    <Composable:TogglesComposable Classes="card" />
+                    <ViewsCompositing:TogglesComposable Classes="card" />
                     <ui:ButtonIcon
                         Command="{Binding $parent[ui:Card].CloseCommand}"
                         CommandParameter="{Binding $parent[ui:Card].CloseCommandParameter}"

@@ -11,7 +11,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 using CMiX.Core.Prefabs;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Controls.Composable;
+using CMiX.Studio.Avalonia.Views.Compositing;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Controls.Number;
@@ -91,8 +91,8 @@ namespace CMiX.Studio.Avalonia.Tests.Settings
                 {
                     Children =
                     {
-                        new Views.Controls.Composable.SettingsComposableCompositing { DataContext = item },
-                        new Views.Controls.Composable.SettingsComposableMask { DataContext = item }
+                        new Views.Compositing.SettingsComposableCompositing { DataContext = item },
+                        new Views.Compositing.SettingsComposableMask { DataContext = item }
                     }
                 };
                 windows.Add(new Window { Content = panels, Width = 400, Height = 600 }).Show();

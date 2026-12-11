@@ -3,7 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
-    xmlns:Layer="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Layer"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
@@ -15,9 +15,9 @@
         <ui:ExpanderIndented Header="Transform" IsExpanded="{Binding TransformSRTIsExpanded}">
             <Views:TransformSRT DataContext="{Binding TransformSRT}" />
         </ui:ExpanderIndented>
-        <Layer:SectionEntityModifiers PanelOwner="{x:Type Entities:TextEntity}">
+        <Modulation:SectionEntityModifiers PanelOwner="{x:Type Entities:TextEntity}">
             <Panels:PanelAddTypes PanelOwner="{x:Type Entities:Entity}" />
-        </Layer:SectionEntityModifiers>
+        </Modulation:SectionEntityModifiers>
 
         <ui:ExpanderIndented Header="Settings" IsExpanded="{Binding SettingsIsExpanded}">
             <StackPanel Spacing="{DynamicResource SpacingMD}">

@@ -14,7 +14,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Presets;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Presets;
-using CMiX.Studio.Avalonia.Views.Controls.Layer;
+using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Pickers;

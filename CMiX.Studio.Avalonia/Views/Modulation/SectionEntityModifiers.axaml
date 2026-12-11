@@ -1,0 +1,42 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <ControlTheme x:Key="{x:Type Modulation:SectionEntityModifiers}" TargetType="Modulation:SectionEntityModifiers">
+        <Setter Property="IconBrush" Value="{DynamicResource CategoryModifierBrush}" />
+        <Setter Property="Manager" Value="{Binding ModifierManager}" />
+        <Setter Property="IsExpanded" Value="{Binding ModifierManagerIsExpanded, Mode=TwoWay}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ui:ExpanderIndented
+                    Header="{TemplateBinding Header}"
+                    IconKey="{TemplateBinding IconKey}"
+                    IconBrush="{TemplateBinding IconBrush}"
+                    Count="{Binding Manager.ManagerData.Items.Count, RelativeSource={RelativeSource TemplatedParent}}"
+                    IsExpanded="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                    <ui:ExpanderIndented.Toggles>
+                        <Lists:ToggleButtonListHide Manager="{Binding Manager, RelativeSource={RelativeSource TemplatedParent}}" />
+                    </ui:ExpanderIndented.Toggles>
+                    <!-- With an Interface the add button opens the Add panel of the window, and AddContent is not shown. -->
+                    <Modulation:ListCardModifier
+                        Caption="{TemplateBinding Caption}"
+                        Category="{TemplateBinding Category}"
+                        AddPanelInterface="{TemplateBinding Interface}"
+                        DataContext="{TemplateBinding Manager}">
+                        <Modulation:ListCardModifier.AddContent>
+                            <StackPanel>
+                                <Panels:PanelAddTypes PanelOwner="{TemplateBinding PanelOwner}" />
+                                <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                            </StackPanel>
+                        </Modulation:ListCardModifier.AddContent>
+                    </Modulation:ListCardModifier>
+                </ui:ExpanderIndented>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+</ResourceDictionary>

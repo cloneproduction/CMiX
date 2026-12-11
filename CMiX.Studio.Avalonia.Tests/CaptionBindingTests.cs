@@ -32,8 +32,6 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             ("Assets/Mesh/", null, NoLabelYet),
             ("Compositing/", null, NoLabelYet),
-            ("Controls/Composable/", null, NoLabelYet),
-            ("Controls/Layer/", null, NoLabelYet),
             ("Controls/Light/", null, NoLabelYet),
             ("Controls/Mesh/", null, NoLabelYet),
             ("Controls/Texture/TextureResolution.axaml", null, NoLabelYet),
@@ -76,6 +74,7 @@ namespace CMiX.Studio.Avalonia.Tests
             ("Modulation/Modulators/", null, NoLabelYet),
             ("Dialogs/", null, NotACoreValue),
             ("Modulation/PanelModulatable.axaml", null, NotACoreValue),
+            ("Modulation/SectionEntityModifiers.axaml", null, NotACoreValue),
             ("Panels/", null, NotACoreValue),
             ("Settings/", null, NotACoreValue),
             ("Tempo/", null, NotACoreValue),

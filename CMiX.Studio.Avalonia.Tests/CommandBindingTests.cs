@@ -102,7 +102,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Scan_TheComposableToolbar_HoldsTheAddMoveAndRemoveCommands()
         {
             var manager = LayerManagerWithItems(2);
-            var view = new Views.Controls.Composable.ToolbarComposable { DataContext = manager };
+            var view = new Views.Compositing.ToolbarComposable { DataContext = manager };
             Show(view);
 
             var commands = CommandsOf(view);
@@ -129,7 +129,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void ListCardComposable_AddButton_HoldsTheAddCommandWithTheItemType()
         {
             var manager = LayerManagerWithItems(1);
-            var view = new Views.Controls.Composable.ListCardComposable { ItemType = typeof(Layer), DataContext = manager };
+            var view = new Views.Compositing.ListCardComposable { ItemType = typeof(Layer), DataContext = manager };
             Show(view);
 
             var button = view.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "addButton");
@@ -158,7 +158,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
             blur.ModulatorManager.AddItem(typeof(FFTModulator));
             blur.ModulatorManager.AddItem(typeof(FFTModulator));
-            var view = new Views.Controls.Layer.ListCardModifier { DataContext = blur.ModulatorManager, Caption = "Add Modulator" };
+            var view = new Views.Modulation.ListCardModifier { DataContext = blur.ModulatorManager, Caption = "Add Modulator" };
             Show(view);
 
             var entries = view.GetVisualDescendants().OfType<Card>().ToList();
@@ -286,7 +286,7 @@ namespace CMiX.Studio.Avalonia.Tests
             layers.AddItem(typeof(Layer));
             var filters = ((Layer)layers.SelectedItem).TextureModifierManager;
             filters.AddItem(typeof(Mosaic));
-            var view = new Views.Controls.Layer.ListCardModifier { DataContext = filters, Caption = "Add", AddContent = new Button() };
+            var view = new Views.Modulation.ListCardModifier { DataContext = filters, Caption = "Add", AddContent = new Button() };
             var window = windows.Add(new Window { Content = view, Width = 400, Height = 800 });
             Views.Windows.WindowContext.SetContext(window, provider.GetRequiredService<Views.Windows.WindowContext>());
             window.Show();
@@ -313,7 +313,7 @@ namespace CMiX.Studio.Avalonia.Tests
             layers.AddItem(typeof(Layer));
             var filters = ((Layer)layers.SelectedItem).TextureModifierManager;
             filters.AddItem(typeof(Mosaic));
-            var view = new Views.Controls.Layer.ListCardModifier { DataContext = filters, Caption = "Add", AddContent = new Button() };
+            var view = new Views.Modulation.ListCardModifier { DataContext = filters, Caption = "Add", AddContent = new Button() };
             var window = windows.Add(new Window { Content = view, Width = 400, Height = 800 });
             Views.Windows.WindowContext.SetContext(window, provider.GetRequiredService<Views.Windows.WindowContext>());
             window.Show();

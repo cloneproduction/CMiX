@@ -1,0 +1,24 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Modulation.PanelRedisAddresses"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:CoreModulation="clr-namespace:CMiX.Core.Modulation;assembly=CMiX.Core">
+
+    <ui:ListBoxEditable
+        AddCommand="{Binding AddAddressCommand}"
+        ItemsSource="{Binding AddressManager.ManagerData.Items}"
+        MoveDownCommand="{Binding AddressManager.MoveItemDownCommand}"
+        MoveUpCommand="{Binding AddressManager.MoveItemUpCommand}"
+        RemoveCommand="{Binding RemoveAddressCommand}"
+        ReorderTarget="{Binding AddressManager, Converter={StaticResource PrefabManagerToReorderTarget}}"
+        SelectedItem="{Binding AddressManager.SelectedItem, Mode=TwoWay}">
+
+        <ui:ListBoxEditable.ItemTemplate>
+            <DataTemplate DataType="{x:Type CoreModulation:RedisAddress}">
+                <ui:TextBoxEditable Text="{Binding Value, Mode=TwoWay}" />
+            </DataTemplate>
+        </ui:ListBoxEditable.ItemTemplate>
+
+    </ui:ListBoxEditable>
+</UserControl>

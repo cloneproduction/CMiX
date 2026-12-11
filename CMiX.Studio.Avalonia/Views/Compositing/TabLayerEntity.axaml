@@ -1,0 +1,69 @@
+
+  <UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Compositing.TabLayerEntity"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity"
+    xmlns:Entities="clr-namespace:CMiX.Core.Entities;assembly=CMiX.Core"
+    xmlns:Cameras="clr-namespace:CMiX.Core.Rendering.Cameras;assembly=CMiX.Core"
+    xmlns:Lights="clr-namespace:CMiX.Core.Rendering.Lights;assembly=CMiX.Core"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:ViewsEntities="clr-namespace:CMiX.Studio.Avalonia.Views.Entities"
+    xmlns:FileDrop="clr-namespace:CMiX.Studio.Avalonia.FileDrop"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    d:DesignHeight="600">
+
+    <DockPanel>
+
+        <Border Padding="{DynamicResource PaddingSection}" DockPanel.Dock="Top">
+            <Lists:ListPrefabSlot
+                MinItemCount="3"
+                ItemIconBrush="{DynamicResource CategoryEntityBrush}"
+                EntryMenu="Slot"
+                DataContext="{Binding ModelEntityManager}"
+                ItemsSource="{Binding ControlRepository.ModelEntities}">
+
+                <i:Interaction.Behaviors>
+                    <FileDrop:EntityDropBehavior PrefabManager="{Binding}" />
+                </i:Interaction.Behaviors>
+
+                <Lists:ListPrefabSlot.AddContent>
+                    <ui:ToggleButtonPopup Content="Add Entity">
+                        <ui:ToggleButtonPopup.PopupContent>
+                            <ViewsEntities:PanelAddEntity />
+                        </ui:ToggleButtonPopup.PopupContent>
+                    </ui:ToggleButtonPopup>
+                </Lists:ListPrefabSlot.AddContent>
+
+            </Lists:ListPrefabSlot>
+        </Border>
+
+        <Border IsVisible="{Binding ModelEntityManager.SelectedItem, Converter={StaticResource NullToBool}}">
+            <ContentControl Content="{Binding}" DataContext="{Binding ModelEntityManager.SelectedItem}">
+                <ContentControl.DataTemplates>
+
+                    <DataTemplate DataType="{x:Type Entities:Entity}">
+                        <ViewsEntities:PanelEntity />
+                    </DataTemplate>
+
+                    <DataTemplate DataType="{x:Type Cameras:Camera}">
+                        <Views:Camera />
+                    </DataTemplate>
+
+                    <DataTemplate DataType="{x:Type Lights:LightEntity}">
+                        <Views:LightEntity />
+                    </DataTemplate>
+
+                    <DataTemplate DataType="{x:Type Entities:TextEntity}">
+                        <Views:TextEntity />
+                    </DataTemplate>
+
+                </ContentControl.DataTemplates>
+            </ContentControl>
+        </Border>
+    </DockPanel>
+
+</UserControl>

@@ -10,7 +10,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 using Blur = CMiX.Core.Texturing.Filters.Blur;
 using CMiX.Core.Factories;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Controls.Composable;
+using CMiX.Studio.Avalonia.Views.Compositing;
 using CMiX.Studio.Avalonia.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
