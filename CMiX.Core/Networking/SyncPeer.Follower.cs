@@ -3,6 +3,7 @@
 
 using System.Diagnostics;
 using CMiX.Core.Compositing;
+using CMiX.Core.Networking.Status;
 using CMiX.Core.Networking.Store;
 using CMiX.Core.Networking.Workers;
 
@@ -10,10 +11,6 @@ namespace CMiX.Core.Networking
 {
     public partial class SyncPeer
     {
-        // The stream was trimmed past the own position: the oldest entry is newer and the snapshot is ahead.
-        private bool HasGap(StreamPosition snapshotId, StreamPosition? oldest)
-            => snapshotId > LastAppliedId && oldest.HasValue && oldest.Value > LastAppliedId;
-
         private void StartFollower(SyncRun run)
         {
             if (run.Cts.IsCancellationRequested) return;
@@ -60,21 +57,19 @@ namespace CMiX.Core.Networking
                 if (snapshotId <= LastAppliedId) return;
 
                 var oldest = await run.Step(store.ReadOldestAsync()).ConfigureAwait(false);
-                if (!HasGap(snapshotId, oldest?.Id)) return;
+                if (!SyncRules.HasGap(snapshotId, oldest?.Id, LastAppliedId)) return;
 
                 var snapshot = await run.Step(store.ReadSnapshotAsync()).ConfigureAwait(false);
                 if (snapshot == null || snapshot.StreamId <= LastAppliedId) return;
 
-                if (SyncProtocol.IsNewer(snapshot.Protocol))
+                switch (SyncRules.DataOf(snapshot.Protocol))
                 {
-                    await LeaveForUpdateAsync(run, followerCts).ConfigureAwait(false);
-                    return;
-                }
-
-                if (SyncProtocol.IsOlder(snapshot.Protocol))
-                {
-                    await LeaveOlderStoreAsync(run, followerCts).ConfigureAwait(false);
-                    return;
+                    case StoreData.Newer:
+                        await LeaveForUpdateAsync(run, followerCts).ConfigureAwait(false);
+                        return;
+                    case StoreData.Older:
+                        await LeaveOlderStoreAsync(run, followerCts).ConfigureAwait(false);
+                        return;
                 }
 
                 var model = DecodeModel(snapshot);

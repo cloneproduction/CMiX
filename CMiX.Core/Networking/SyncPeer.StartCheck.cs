@@ -26,15 +26,16 @@ namespace CMiX.Core.Networking
             var snapshot = await store.ReadSnapshotAsync().ConfigureAwait(false);
             var tail = await store.ReadTailAsync().ConfigureAwait(false);
 
-            // No snapshot and an empty stream gives PushSilently.
-            if (snapshot == null)
-                return new StartEvaluation(tail == StreamPosition.Zero ? StartCheck.PushSilently : StartCheck.NotInSync, tail);
-
-            if (SyncProtocol.IsNewer(snapshot.Protocol))
-                return new StartEvaluation(StartCheck.UpdateNeeded, tail);
-
-            if (SyncProtocol.IsOlder(snapshot.Protocol))
-                return new StartEvaluation(StartCheck.OlderStore, tail);
+            switch (SyncRules.DataOf(snapshot?.Protocol))
+            {
+                // No snapshot and an empty stream gives PushSilently.
+                case StoreData.Empty:
+                    return new StartEvaluation(tail == StreamPosition.Zero ? StartCheck.PushSilently : StartCheck.NotInSync, tail);
+                case StoreData.Newer:
+                    return new StartEvaluation(StartCheck.UpdateNeeded, tail);
+                case StoreData.Older:
+                    return new StartEvaluation(StartCheck.OlderStore, tail);
+            }
 
             // Entries after the snapshot are edits the local state does not have.
             if (tail > snapshot.StreamId)

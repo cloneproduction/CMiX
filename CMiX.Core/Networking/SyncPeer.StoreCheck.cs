@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Globalization;
+using CMiX.Core.Networking.Status;
 using CMiX.Core.Networking.Store;
 using CMiX.Core.Networking.Workers;
 
@@ -24,12 +25,12 @@ namespace CMiX.Core.Networking
             var behindTail = false;
             await DispatchCurrentAsync(run, () =>
             {
-                behindTail = IsJoined && IsBehindTail(result.Tail, result.Position);
+                behindTail = IsJoined && SyncRules.IsBehindTail(result.Tail, result.Position, LastAppliedId);
                 // The tail of another store is the true one. Every other result only moves it up.
                 if (result.Tail > TailId || behindTail) TailId = result.Tail;
                 if (result.Peers != null) ReplacePeers(result.Peers);
                 // The recovery sees the same gap, so the check skips while it runs.
-                gap = IsJoined && !Volatile.Read(ref _recovering) && (behindTail || HasGap(result.SnapshotID, result.Oldest));
+                gap = IsJoined && !Volatile.Read(ref _recovering) && (behindTail || SyncRules.HasGap(result.SnapshotID, result.Oldest, LastAppliedId));
 
                 // The store lost the snapshot, for example after a restart. The writer makes a new one.
                 if (IsJoined && _compactor != null && result.SnapshotID == StreamPosition.Zero)
@@ -40,7 +41,7 @@ namespace CMiX.Core.Networking
             if (IsStoreOlder)
             {
                 var protocol = await run.Step(run.Store.ReadSnapshotProtocolAsync()).ConfigureAwait(false);
-                if (protocol.HasValue && SyncProtocol.IsOlder(protocol.Value)) return;
+                if (SyncRules.DataOf(protocol) == StoreData.Older) return;
 
                 await JoinOrCheckAsync(run).ConfigureAwait(false);
                 return;
@@ -53,13 +54,6 @@ namespace CMiX.Core.Networking
                 await JoinAsync(run).ConfigureAwait(false);
             else
                 await RejoinAfterGapAsync(run).ConfigureAwait(false);
-        }
-
-        // The tail is below the lower of the own position and the position at the read: a replacement store.
-        private bool IsBehindTail(StreamPosition tail, StreamPosition positionAtRead)
-        {
-            var position = positionAtRead < LastAppliedId ? positionAtRead : LastAppliedId;
-            return tail != StreamPosition.Zero && tail < position;
         }
 
         private void ReplacePeers(IReadOnlyList<PeerInfo> peers)

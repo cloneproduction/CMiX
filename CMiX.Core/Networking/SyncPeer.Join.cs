@@ -111,16 +111,14 @@ namespace CMiX.Core.Networking
             // Read the snapshot, then the tail.
             var snapshot = await run.Step(store.ReadSnapshotAsync()).ConfigureAwait(false);
 
-            if (snapshot != null && SyncProtocol.IsNewer(snapshot.Protocol))
+            switch (SyncRules.DataOf(snapshot?.Protocol))
             {
-                await MarkUpdateNeededAsync(run).ConfigureAwait(false);
-                return;
-            }
-
-            if (snapshot != null && SyncProtocol.IsOlder(snapshot.Protocol))
-            {
-                await MarkStoreOlderAsync(run).ConfigureAwait(false);
-                return;
+                case StoreData.Newer:
+                    await MarkUpdateNeededAsync(run).ConfigureAwait(false);
+                    return;
+                case StoreData.Older:
+                    await MarkStoreOlderAsync(run).ConfigureAwait(false);
+                    return;
             }
 
             var tail = await run.Step(store.ReadTailAsync()).ConfigureAwait(false);
