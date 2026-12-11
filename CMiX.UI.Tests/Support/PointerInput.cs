@@ -55,6 +55,21 @@ namespace CMiX.UI.Tests.Support
             Dispatcher.UIThread.RunJobs();
         }
 
+        // A press of the left button at the start, a move to each point and a release at the last one.
+        public static void Drag(Window window, Point start, params Point[] path)
+        {
+            Move(window, start);
+            window.MouseDown(start, MouseButton.Left);
+            foreach (var point in path)
+            {
+                window.MouseMove(point, RawInputModifiers.LeftMouseButton);
+                Dispatcher.UIThread.RunJobs();
+            }
+
+            window.MouseUp(path[^1], MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+        }
+
         public static void Move(Window window, Point to)
         {
             window.MouseMove(to);

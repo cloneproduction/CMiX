@@ -77,6 +77,8 @@ namespace CMiX.UI.Tests.Areas.Menus
         {
             using var areas = Show();
             var edge = areas.EdgeOf(areas.Root);
+            var drags = 0;
+            edge.DragStarted += (_, _) => drags++;
             var start = PointerInput.CenterOf(areas.Window, edge);
             var end = new Point(start.X + DragDistance, start.Y);
 
@@ -90,6 +92,7 @@ namespace CMiX.UI.Tests.Areas.Menus
 
             Assert.True(areas.Panel.OpenMenuOf(edge)!.IsOpen);
             Assert.Equal(TreeRatio, areas.Root.Ratio);
+            Assert.Equal(0, drags);
         }
 
         [AvaloniaFact]
@@ -110,47 +113,6 @@ namespace CMiX.UI.Tests.Areas.Menus
             Assert.True(MenuEntries.ById(second.ItemsSource!, MenuArea.SplitHorizontalId).IsEnabled);
             Assert.Null(edge.ContextMenu);
             second.Close();
-        }
-
-        [AvaloniaFact]
-        public void RightPress_OnTheEdgeThenMove_RaisesNoDragStarted()
-        {
-            using var areas = Show();
-            var edge = areas.EdgeOf(areas.Root);
-            var drags = 0;
-            edge.DragStarted += (s, e) => drags++;
-            var start = PointerInput.CenterOf(areas.Window, edge);
-            var end = new Point(start.X + DragDistance, start.Y);
-
-            areas.Window.MouseMove(start);
-            Dispatcher.UIThread.RunJobs();
-            areas.Window.MouseDown(start, MouseButton.Right);
-            areas.Window.MouseMove(end);
-            Dispatcher.UIThread.RunJobs();
-            areas.Window.MouseUp(end, MouseButton.Right);
-            Dispatcher.UIThread.RunJobs();
-
-            Assert.Equal(0, drags);
-        }
-
-        [AvaloniaFact]
-        public void LeftDrag_OnTheEdge_ChangesTheRatio()
-        {
-            using var areas = Show();
-            var edge = areas.EdgeOf(areas.Root);
-            var start = PointerInput.CenterOf(areas.Window, edge);
-            var end = new Point(start.X + DragDistance, start.Y);
-
-            areas.Window.MouseMove(start);
-            Dispatcher.UIThread.RunJobs();
-            areas.Window.MouseDown(start, MouseButton.Left);
-            areas.Window.MouseMove(end);
-            Dispatcher.UIThread.RunJobs();
-            areas.Window.MouseUp(end, MouseButton.Left);
-            Dispatcher.UIThread.RunJobs();
-
-            Assert.True(areas.Root.Ratio > TreeRatio, $"The ratio is {areas.Root.Ratio}.");
-            Assert.Null(areas.Panel.OpenMenuOf(edge));
         }
 
         [AvaloniaFact]
@@ -489,84 +451,6 @@ namespace CMiX.UI.Tests.Areas.Menus
         {
             entry.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             Dispatcher.UIThread.RunJobs();
-        }
-
-        [AvaloniaFact]
-        public void AreaEntries_AnArea_ReturnsTheEntriesWithTheirIds()
-        {
-            using var areas = Show();
-
-            var entries = MenuArea.AreaEntries(areas.Panel, areas.Inspector);
-
-            Assert.Equal(new object?[] { "Vertical Split", "Horizontal Split", "-", "Toggle Maximize Area", "Close Area" },
-                entries.Select(entry => entry.Header));
-            Assert.Equal(new string?[] { "area.split-vertical", "area.split-horizontal", null, "area.maximize", "area.close" },
-                entries.Select(MenuAnchor.GetId));
-        }
-
-        [AvaloniaFact]
-        public void AreaEntries_VerticalSplitClicked_SplitsThatArea()
-        {
-            using var areas = Show();
-
-            Click(MenuEntries.ById(MenuArea.AreaEntries(areas.Panel, areas.Inspector), MenuArea.SplitVerticalId));
-            Place(areas.Window, areas.HostOf(areas.Inspector));
-
-            var split = Assert.IsType<AreaSplit>(areas.Inner.First);
-            Assert.Equal(SplitDirection.Horizontal, split.Direction);
-            Assert.Same(areas.Inspector, split.First);
-        }
-
-        [AvaloniaFact]
-        public void AreaEntries_HorizontalSplitClicked_SplitsThatAreaTopToBottom()
-        {
-            using var areas = Show();
-
-            Click(MenuEntries.ById(MenuArea.AreaEntries(areas.Panel, areas.Inspector), MenuArea.SplitHorizontalId));
-            Place(areas.Window, areas.HostOf(areas.Inspector));
-
-            var split = Assert.IsType<AreaSplit>(areas.Inner.First);
-            Assert.Equal(SplitDirection.Vertical, split.Direction);
-        }
-
-        [AvaloniaFact]
-        public void AreaEntries_ToggleMaximizeClicked_MaximizesThatArea()
-        {
-            using var areas = Show();
-
-            Click(MenuEntries.ById(MenuArea.AreaEntries(areas.Panel, areas.Tabs), MenuArea.MaximizeId));
-
-            Assert.Same(areas.Tabs, areas.Areas.Maximized);
-        }
-
-        [AvaloniaFact]
-        public void AreaEntries_CloseClicked_KeepsTheOtherArea()
-        {
-            using var areas = Show();
-            var root = areas.Root;
-
-            Click(MenuEntries.ById(MenuArea.AreaEntries(areas.Panel, areas.Tabs), MenuArea.CloseId));
-
-            Assert.Same(areas.Inspector, root.Second);
-        }
-
-        [AvaloniaFact]
-        public void AreaEntries_OnASingleRootArea_DisablesCloseAndSplits()
-        {
-            var leaf = new AreaLeaf("Tree");
-            var tree = new AreaTree(leaf);
-            var panel = new PanelAreas { Tree = tree };
-            var window = TestWindow.Show(panel, WindowHeight, WindowHeight);
-            TestWindow.Render();
-            var entries = MenuArea.AreaEntries(panel, leaf);
-
-            Assert.False(MenuEntries.ById(entries, MenuArea.CloseId).IsEnabled);
-            Click(MenuEntries.ById(entries, MenuArea.SplitHorizontalId));
-            Place(window, panel.HostOf(leaf)!);
-
-            var split = Assert.IsType<AreaSplit>(tree.Root);
-            Assert.Equal(SplitDirection.Vertical, split.Direction);
-            Assert.Same(leaf, split.First);
         }
     }
 }

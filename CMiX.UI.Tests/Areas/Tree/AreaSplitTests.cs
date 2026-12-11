@@ -8,22 +8,13 @@ namespace CMiX.UI.Tests.Areas.Tree
 {
     public class AreaSplitTests
     {
-        [Fact]
-        public void IsShare_Zero_IsFalse()
+        [Theory]
+        [InlineData(0, false)]
+        [InlineData(0.4, true)]
+        [InlineData(1, false)]
+        public void IsShare_AValue_IsTrueBetweenZeroAndOne(double value, bool expected)
         {
-            Assert.False(AreaSplit.IsShare(0));
-        }
-
-        [Fact]
-        public void IsShare_One_IsFalse()
-        {
-            Assert.False(AreaSplit.IsShare(1));
-        }
-
-        [Fact]
-        public void IsShare_InBetween_IsTrue()
-        {
-            Assert.True(AreaSplit.IsShare(0.4));
+            Assert.Equal(expected, AreaSplit.IsShare(value));
         }
     }
 }

@@ -41,6 +41,18 @@ namespace CMiX.UI.Tests
             Assert.DoesNotContain("ProjectReference", project);
         }
 
+        // The tree and the layout of the areas know no control.
+        [Theory]
+        [InlineData("Tree")]
+        [InlineData("Layout")]
+        public void SourceFiles_OfTheAreas_NeverNamePanelAreas(string folder)
+        {
+            var files = Directory.GetFiles(Path.Combine(LibraryFolder(), "Areas", folder), "*.cs");
+
+            Assert.NotEmpty(files);
+            Assert.DoesNotContain(files, file => File.ReadAllText(file).Contains("PanelAreas"));
+        }
+
         [Fact]
         public void SourceFiles_OfTheLibrary_NameNoCoreOrStudioNamespace()
         {

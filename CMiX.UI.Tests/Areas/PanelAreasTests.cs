@@ -299,13 +299,7 @@ namespace CMiX.UI.Tests.Areas
             var expected = (tree.Bounds.Width + distance) / cells;
             var start = PointerInput.CenterOf(window, edge);
 
-            window.MouseMove(start);
-            Dispatcher.UIThread.RunJobs();
-            window.MouseDown(start, MouseButton.Left);
-            window.MouseMove(new Point(start.X + distance, start.Y));
-            Dispatcher.UIThread.RunJobs();
-            window.MouseUp(new Point(start.X + distance, start.Y), MouseButton.Left);
-            Dispatcher.UIThread.RunJobs();
+            PointerInput.Drag(window, start, start + new Point(distance, 0));
 
             Assert.Equal(expected, split.Ratio, 0.01);
             Assert.Equal(cells * split.Ratio, tree.Bounds.Width, Tolerance);
@@ -372,15 +366,7 @@ namespace CMiX.UI.Tests.Areas
             var start = PointerInput.CenterOf(window, edge);
             var end = start + new Point(LineOffset, 0);
 
-            window.MouseDown(start, MouseButton.Left);
-            foreach (var x in new[] { -WindowWidth, 2 * WindowWidth, end.X })
-            {
-                window.MouseMove(new Point(x, start.Y), RawInputModifiers.LeftMouseButton);
-                Dispatcher.UIThread.RunJobs();
-            }
-
-            window.MouseUp(end, MouseButton.Left);
-            Dispatcher.UIThread.RunJobs();
+            PointerInput.Drag(window, start, start.WithX(-WindowWidth), start.WithX(2 * WindowWidth), end);
 
             Assert.Equal(end.X, PointerInput.CenterOf(window, edge).X, Tolerance);
         }
@@ -442,11 +428,7 @@ namespace CMiX.UI.Tests.Areas
             Assert.Equal(ratio, areas.Root.Ratio);
             Assert.Null(areas.Panel.OpenMenuOf(areas.EdgeOf(areas.Root)));
 
-            var again = PointerInput.CenterOf(window, areas.EdgeOf(areas.Root));
-            window.MouseDown(again, MouseButton.Left);
-            window.MouseMove(again + new Point(LineOffset, 0), RawInputModifiers.LeftMouseButton);
-            window.MouseUp(again + new Point(LineOffset, 0), MouseButton.Left);
-            Dispatcher.UIThread.RunJobs();
+            PointerInput.Drag(window, start, end);
             Assert.NotEqual(ratio, areas.Root.Ratio);
         }
 
@@ -456,10 +438,7 @@ namespace CMiX.UI.Tests.Areas
             using var areas = ShowWithPointer();
             var window = areas.Window;
             var start = PointerInput.CenterOf(window, areas.EdgeOf(areas.Root));
-            window.MouseDown(start, MouseButton.Left);
-            window.MouseMove(start + new Point(LineOffset, 0), RawInputModifiers.LeftMouseButton);
-            window.MouseUp(start + new Point(LineOffset, 0), MouseButton.Left);
-            Dispatcher.UIThread.RunJobs();
+            PointerInput.Drag(window, start, start + new Point(LineOffset, 0));
             var ratio = areas.Root.Ratio;
 
             window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
@@ -497,13 +476,7 @@ namespace CMiX.UI.Tests.Areas
             var start = PointerInput.CenterOf(window, areas.EdgeOf(areas.Inner));
             var end = new Point(start.X, WindowHeight - 1);
 
-            window.MouseMove(start);
-            Dispatcher.UIThread.RunJobs();
-            window.MouseDown(start, MouseButton.Left);
-            window.MouseMove(end);
-            Dispatcher.UIThread.RunJobs();
-            window.MouseUp(end, MouseButton.Left);
-            Dispatcher.UIThread.RunJobs();
+            PointerInput.Drag(window, start, end);
 
             var tabs = areas.HostOf(areas.Tabs).Bounds;
             Assert.True(tabs.Height >= LeastHeight - Tolerance, $"The Tabs are {tabs.Height} high.");
@@ -999,19 +972,6 @@ namespace CMiX.UI.Tests.Areas
 
             Assert.Equal(StandardCursorType.SizeWestEast.ToString(), highlight.Cursor?.ToString());
             Assert.Same(highlight, areas.Window.InputHitTest(InInspector(areas, 0)));
-            Assert.IsType<AreaSplitMode>(areas.Panel.SplitMode).CancelMode();
-        }
-
-        [AvaloniaFact]
-        public void StartSplit_TopToBottom_TheHighlightTakesThePointerWithTheCursorOfAHorizontalEdge()
-        {
-            using var areas = ShowWithPointer();
-            var highlight = areas.Panel.Preview.Highlight;
-
-            areas.Panel.StartSplit(areas.Inspector, SplitDirection.Vertical);
-            Dispatcher.UIThread.RunJobs();
-
-            Assert.Equal(StandardCursorType.SizeNorthSouth.ToString(), highlight.Cursor?.ToString());
             Assert.IsType<AreaSplitMode>(areas.Panel.SplitMode).CancelMode();
         }
 

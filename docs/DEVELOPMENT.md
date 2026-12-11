@@ -1551,7 +1551,7 @@ of the project: Output Mappings and Redis Addresses. No menu entry opens it: the
 | `Splitting` | The split mode: `AreaSplitMode`, `AreaSplitPreview`. |
 | `Menus` | The right click: `MenuArea`, `AreaMenuOpener`. |
 
-`Tree` and `Layout` never name `PanelAreas`. `AreaLayerTests` keeps it so.
+`Tree` and `Layout` never name `PanelAreas`. `LibraryBoundaryTests` keeps it so.
 
 #### The tree
 
