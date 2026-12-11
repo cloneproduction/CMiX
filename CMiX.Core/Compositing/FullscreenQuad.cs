@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Colors;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Texturing;
 using CMiX.Core.Transformation;

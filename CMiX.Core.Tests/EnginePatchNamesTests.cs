@@ -28,6 +28,7 @@ namespace CMiX.Core.Tests
             "CMiX.Core.Animations.Quantize",
             "CMiX.Core.Assets.Materials.MaterialSettings",
             "CMiX.Core.Colors.Modifiers.ColorPaletteModifier",
+            "CMiX.Core.Compositing.Color",
             "CMiX.Core.Modulation.CircularSpreadModifier",
             "CMiX.Core.Modulation.GridModifier",
             "CMiX.Core.Modulation.RotationModifier",

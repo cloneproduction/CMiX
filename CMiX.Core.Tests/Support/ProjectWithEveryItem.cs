@@ -79,7 +79,7 @@ namespace CMiX.Core.Tests.Support
             {
                 var modifier = Add(list, type);
                 if (modifier is ColorPaletteModifier palette)
-                    Add(palette.ColorManager, typeof(Compositing.Color));
+                    Add(palette.ColorManager, typeof(Colors.Color));
                 if (modifier is IModulatable modulatable)
                     FillModulators(modulatable, TypesOf<IModulator>().ToArray());
             }

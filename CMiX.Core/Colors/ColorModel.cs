@@ -4,7 +4,7 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
 
-namespace CMiX.Core.Compositing
+namespace CMiX.Core.Colors
 {
     public record ColorModel() : GenericValueModel<string>("#FFFFFFFF"), IItemModel
     {

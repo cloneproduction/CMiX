@@ -5,7 +5,7 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs;
 
-namespace CMiX.Core.Compositing
+namespace CMiX.Core.Colors
 {
     // A value that is also an item of a palette, so it takes its name, hidden and solo itself.
     public class Color : GenericValue<string>, IPrefab

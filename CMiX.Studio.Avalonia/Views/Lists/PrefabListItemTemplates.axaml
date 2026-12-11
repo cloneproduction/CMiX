@@ -5,11 +5,12 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Cameras="clr-namespace:CMiX.Core.Rendering.Cameras;assembly=CMiX.Core"
     xmlns:Modifiers="clr-namespace:CMiX.Core.Modulation.Modifiers;assembly=CMiX.Core"
+    xmlns:Colors="clr-namespace:CMiX.Core.Colors;assembly=CMiX.Core"
     xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core"
     xmlns:Lights="clr-namespace:CMiX.Core.Rendering.Lights;assembly=CMiX.Core"
     xmlns:TextureSources="clr-namespace:CMiX.Core.Texturing.Sources;assembly=CMiX.Core">
 
-    <DataTemplate DataType="{x:Type Compositing:Color}">
+    <DataTemplate DataType="{x:Type Colors:Color}">
         <ui:SelectorColor Caption="{Binding Value}" />
     </DataTemplate>
 

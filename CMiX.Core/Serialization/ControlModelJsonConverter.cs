@@ -42,6 +42,7 @@ namespace CMiX.Core.Serialization
             ["CMiX.Core.Animations.EasingModel"] = "CMiX.Core.Tempo.EasingModel",
             ["CMiX.Core.Animations.MasterBeatModel"] = "CMiX.Core.Tempo.MasterBeatModel",
             ["CMiX.Core.Animations.QuantizeModel"] = "CMiX.Core.Tempo.QuantizeModel",
+            ["CMiX.Core.Compositing.ColorModel"] = "CMiX.Core.Colors.ColorModel",
         };
 
         public override IControlModel Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
