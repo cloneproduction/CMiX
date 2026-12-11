@@ -10,6 +10,7 @@ using Avalonia.Input.Raw;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using CMiX.Core.Networking.Messages;
 using CMiX.Studio.Avalonia.FileDrop;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Themes;
@@ -17,6 +18,7 @@ using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Tree;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Core.Tests.Support;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
@@ -119,6 +121,20 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             Drag(EntryPoint(TextureModifiers), FilesOf(temp.File("one.png")), RawDragEventType.Drop);
 
             Assert.Equal(before + 1, Shown.Layer.ModelEntityManager.ManagerData.Items.Count);
+        }
+
+        [AvaloniaFact]
+        public void Drop_OfThreeFiles_SendsOneMessage()
+        {
+            Show([1]);
+            var before = Shown.Layer.ModelEntityManager.ManagerData.Items.Count;
+            var recorder = new MessageRecorder();
+            Shown.Provider.GetRequiredService<ControlMessenger>().Register(recorder);
+
+            Shown.Tree.DropPaths(Shown.LayerNode, [temp.File("one.png"), temp.File("two.png"), temp.File("three.png")]);
+
+            Assert.Equal(before + 3, Shown.Layer.ModelEntityManager.ManagerData.Items.Count);
+            Assert.IsType<MessageTransaction>(Assert.Single(recorder.Outgoing));
         }
 
         [AvaloniaFact]

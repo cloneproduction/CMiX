@@ -5,6 +5,7 @@ using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Processors;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Transactions;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.FileDrop;
 using CMiX.Studio.Avalonia.Notices;
@@ -89,7 +90,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         // A new tree of the project of the provider, with the services of the provider.
         public static ProjectTree CreateTree(IServiceProvider provider) =>
             new(provider.GetRequiredService<Project>(),
-                provider.GetRequiredService<UndoManager>(),
+                provider.GetRequiredService<TransactionManager>(),
                 provider.GetRequiredService<IMoveBlockedNotice>(),
                 provider.GetRequiredService<ShortcutMap>(),
                 provider.GetRequiredService<PathDropRules>(),

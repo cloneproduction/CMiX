@@ -6,7 +6,7 @@ using System.Linq;
 using CMiX.Core.Assets;
 using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Undo;
+using CMiX.Core.Transactions;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.FileDrop
@@ -15,13 +15,13 @@ namespace CMiX.Studio.Avalonia.FileDrop
     {
         private readonly PathDropRules pathDrop;
         private readonly PrefabManager compositions;
-        private readonly UndoManager undoManager;
+        private readonly TransactionManager transactions;
 
-        public TreeFileDropRules(PathDropRules pathDrop, PrefabManager compositions, UndoManager undoManager)
+        public TreeFileDropRules(PathDropRules pathDrop, PrefabManager compositions, TransactionManager transactions)
         {
             this.pathDrop = pathDrop;
             this.compositions = compositions;
-            this.undoManager = undoManager;
+            this.transactions = transactions;
         }
 
         // No node, or a node under no composition, gives null: the drop then makes a new composition.
@@ -44,7 +44,7 @@ namespace CMiX.Studio.Avalonia.FileDrop
                 return;
 
             var target = FindTarget(hovered);
-            using (undoManager.Capture())
+            using (transactions.Begin())
             {
                 switch (target?.Item)
                 {

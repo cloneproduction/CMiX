@@ -9,6 +9,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
+using CMiX.Core.Networking.Messages;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Presets;
 using CMiX.Core.Tests.Support;
@@ -16,6 +17,7 @@ using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Presets;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Presets;
+using CMiX.Studio.Avalonia.Windows;
 using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Parts;
@@ -275,6 +277,28 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             Assert.Equal("Tiles", screen.Selector.Selection!.PresetName);
             Assert.Equal("Tiles", screen.ShownName);
             Assert.False(screen.Selector.Selection.IsModified);
+        }
+
+        [AvaloniaFact]
+        public void Undo_OfAPreset_SendsOneMessage()
+        {
+            var screen = Show(typeof(Mosaic));
+            Pick(screen, "Dots");
+            var messenger = screen.Provider.GetRequiredService<ControlMessenger>();
+            var main = screen.Provider.GetRequiredService<Main>();
+            messenger.IsPeerGateClosed = false;
+            var recorder = new MessageRecorder();
+            messenger.Register(recorder);
+
+            main.UndoCommand.Execute(null);
+
+            Assert.Equal("Tiles", ((Mosaic)screen.Manager.ManagerData.Items[0]).PresetName);
+            Assert.IsType<MessageTransaction>(Assert.Single(recorder.Outgoing));
+
+            main.RedoCommand.Execute(null);
+
+            Assert.Equal("Dots", ((Mosaic)screen.Manager.ManagerData.Items[0]).PresetName);
+            Assert.Equal(2, recorder.Outgoing.Count);
         }
 
         [AvaloniaFact]

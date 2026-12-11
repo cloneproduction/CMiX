@@ -10,7 +10,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Processors;
-using CMiX.Core.Undo;
+using CMiX.Core.Transactions;
 using CMiX.Studio.Avalonia.FileDrop;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Prefabs;
@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.Tree
 {
     public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNodeOwner
     {
-        private readonly UndoManager undoManager;
+        private readonly TransactionManager transactions;
         private readonly TreeDropRules dropRules = new();
         private readonly PrefabManager compositions;
         private readonly Project project;
@@ -43,11 +43,11 @@ namespace CMiX.Studio.Avalonia.Tree
         private IReadOnlyList<TreeAdd> targetAdds;
         private bool isAnySoloOn;
 
-        public ProjectTree(Project project, UndoManager undoManager, IMoveBlockedNotice notice,
+        public ProjectTree(Project project, TransactionManager transactions, IMoveBlockedNotice notice,
             ShortcutMap shortcuts, PathDropRules pathDrop, InterfaceState interfaceState, VisibilityProcessor visibility,
             SoloRules soloRules)
         {
-            this.undoManager = undoManager;
+            this.transactions = transactions;
             this.visibility = visibility;
             this.soloRules = soloRules;
             Shortcuts = shortcuts;
@@ -56,8 +56,8 @@ namespace CMiX.Studio.Avalonia.Tree
             compositions = project.CompositionManager;
             Views = new TreeViewSet();
             adds = new TreeAddCatalogue(compositions);
-            fileDrop = new TreeFileDropRules(pathDrop, compositions, undoManager);
-            edit = new TreeEdit(undoManager);
+            fileDrop = new TreeFileDropRules(pathDrop, compositions, transactions);
+            edit = new TreeEdit(transactions);
             dragState = new TreeDragState(dropRules);
             drop = new TreeDrop(dropRules, notice);
             search = new TreeSearch();

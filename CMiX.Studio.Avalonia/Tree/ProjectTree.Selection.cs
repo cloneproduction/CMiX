@@ -50,7 +50,7 @@ namespace CMiX.Studio.Avalonia.Tree
             selecting = true;
             try
             {
-                using (undoManager.Capture())
+                using (transactions.Begin())
                 {
                     foreach (var step in chain)
                         if (step.Owner != null && step.Item != null)

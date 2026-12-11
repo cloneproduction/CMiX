@@ -53,7 +53,7 @@ namespace CMiX.Studio.Avalonia.Tree
         public async Task DropAsync(TreeNode source, TreeNode target, DropPosition position)
         {
             DropMove move;
-            using (undoManager.Capture())
+            using (transactions.Begin())
             {
                 // Read before the drop: the drop removes the source node, and NodeRemoved passes the inspector up.
                 var inspected = ReferenceEquals(inspectedNode, source);
@@ -74,7 +74,7 @@ namespace CMiX.Studio.Avalonia.Tree
         {
             DropBlockMove move;
             var pressedItem = pressed.Item;
-            using (var capture = undoManager.Capture())
+            using (var transaction = transactions.Begin())
             {
                 // Read before the drop: the drop removes the source nodes, and NodeRemoved passes the inspector up.
                 var inspected = nodes.FirstOrDefault(source => ReferenceEquals(inspectedNode, source))?.Item;
@@ -82,7 +82,7 @@ namespace CMiX.Studio.Avalonia.Tree
                 if (move.Refusal != null && move.MovedNodes.Count > 0)
                 {
                     // A block moves whole or not at all: the entries that moved before the refusal go back.
-                    capture.Revert();
+                    transaction.Revert();
                 }
                 else if (move.MovedNodes.Count > 0)
                 {

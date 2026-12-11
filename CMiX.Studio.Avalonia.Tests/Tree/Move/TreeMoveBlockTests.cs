@@ -3,6 +3,7 @@
 
 using CMiX.Core;
 using CMiX.Core.Entities;
+using CMiX.Core.Networking.Messages;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -184,6 +185,34 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
             Assert.Equal(0, UndoCounts.StepsOf(scene.Undo));
             Assert.False(scene.Undo.CanRedo);
+        }
+
+        [Fact]
+        public async Task DropBlockAsync_ABlockWithAnEntryThatTheListRefuses_SendsNothing()
+        {
+            var scene = CreateScene();
+            var modifiers = ModifiersOfALightOfB(scene);
+            var nodes = new[] { Modifier(scene, 0, 0), Modifier(scene, 0, 1) };
+            var recorder = new MessageRecorder();
+            scene.Provider.GetRequiredService<ControlMessenger>().Register(recorder);
+
+            await scene.Tree.DropBlockAsync(nodes, nodes[0], modifiers, DropPosition.Inside);
+
+            Assert.Empty(recorder.Outgoing);
+        }
+
+        [Fact]
+        public async Task DropBlockAsync_TwoModifiersToAnotherEntity_SendsOneMessage()
+        {
+            var scene = CreateScene();
+            var nodes = new[] { Modifier(scene, 0, 0), Modifier(scene, 0, 1) };
+            var recorder = new MessageRecorder();
+            scene.Provider.GetRequiredService<ControlMessenger>().Register(recorder);
+
+            await scene.Tree.DropBlockAsync(nodes, nodes[0], Modifier(scene, 1, 0), DropPosition.Before);
+
+            Assert.Equal(3, ((Entity)EntitiesOf(scene.LayerOfA(0))[1]).ModifierManager.ManagerData.Items.Count);
+            Assert.IsType<MessageTransaction>(Assert.Single(recorder.Outgoing));
         }
 
         [Fact]

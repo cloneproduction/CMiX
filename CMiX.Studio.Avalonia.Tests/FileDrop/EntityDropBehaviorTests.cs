@@ -7,6 +7,7 @@ using CMiX.Core;
 using CMiX.Core.Assets;
 using CMiX.Core.Entities;
 using CMiX.Core.Factories;
+using CMiX.Core.Networking.Messages;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Sources;
@@ -227,6 +228,21 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             undo.Undo();
 
             Assert.Empty(entities.ManagerData.Items);
+        }
+
+        [AvaloniaFact]
+        public void Drop_OfThreeFiles_SendsOneMessage()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var entities = provider.GetRequiredService<PrefabManager>();
+            var dropper = new Dropper { PrefabManager = entities, PathDropRules = provider.GetRequiredService<PathDropRules>() };
+            var recorder = new MessageRecorder();
+            provider.GetRequiredService<ControlMessenger>().Register(recorder);
+
+            dropper.Drop(new[] { temp.File("one.png"), temp.File("model.obj"), temp.File("notes.txt") });
+
+            Assert.Equal(3, entities.ManagerData.Items.Count);
+            Assert.IsType<MessageTransaction>(Assert.Single(recorder.Outgoing));
         }
 
         [AvaloniaFact]

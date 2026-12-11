@@ -10,8 +10,13 @@ namespace CMiX.Studio.Avalonia.Tests.Support
     {
         public List<IMessage> Sent { get; } = new();
 
+        // The messages as they went out: a transaction is one message.
+        public List<IMessage> Outgoing { get; } = new();
+
         public void SendMessage(IMessage message)
         {
+            Outgoing.Add(message);
+
             if (message is MessageTransaction transaction)
                 Sent.AddRange(transaction.Messages);
             else

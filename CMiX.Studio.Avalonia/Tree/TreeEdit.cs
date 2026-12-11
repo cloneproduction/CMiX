@@ -3,16 +3,16 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using CMiX.Core.Undo;
+using CMiX.Core.Transactions;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.Tree
 {
     public sealed class TreeEdit
     {
-        private readonly UndoManager undoManager;
+        private readonly TransactionManager transactions;
 
-        public TreeEdit(UndoManager undoManager) => this.undoManager = undoManager;
+        public TreeEdit(TransactionManager transactions) => this.transactions = transactions;
 
         public void ToggleHide(TreeNode target)
         {
@@ -28,7 +28,7 @@ namespace CMiX.Studio.Avalonia.Tree
             if (hidden.Count == 0)
                 return;
 
-            using (undoManager.Capture())
+            using (transactions.Begin())
             {
                 foreach (var value in hidden)
                     value!.Value = false;

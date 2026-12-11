@@ -7,6 +7,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Transactions;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Editing;
 using CMiX.Studio.Avalonia.Networking;
@@ -33,6 +34,7 @@ namespace CMiX.Studio.Avalonia.Windows
                              SyncSetup settingsSync,
                              Preferences preferences,
                              UndoManager undoManager,
+                             TransactionManager transactions,
                              ShortcutMap shortcuts,
                              InterfaceState interfaceState,
                              ProjectTree projectTree,
@@ -45,8 +47,8 @@ namespace CMiX.Studio.Avalonia.Windows
             Shortcuts = shortcuts;
             Interface = interfaceState;
             interfaceState.PropertyChanged += OnInterfacePropertyChanged;
-            UndoCommand = new RelayCommand(undoManager.Undo, () => undoManager.CanUndo);
-            RedoCommand = new RelayCommand(undoManager.Redo, () => undoManager.CanRedo);
+            UndoCommand = new RelayCommand(transactions.Undo, () => undoManager.CanUndo);
+            RedoCommand = new RelayCommand(transactions.Redo, () => undoManager.CanRedo);
             undoManager.Changed += () =>
             {
                 UndoCommand.NotifyCanExecuteChanged();

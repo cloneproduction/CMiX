@@ -11,7 +11,7 @@ using CMiX.UI.FileDrop;
 namespace CMiX.Studio.Avalonia.FileDrop
 {
     // Files and folders dropped on the control become items of the prefab manager.
-    // PathDropRules holds the rules. A drop of several paths is one undo step.
+    // PathDropRules holds the rules. A drop of several paths is one undo step and one message.
     public abstract class PrefabFileDropBehavior : FileDropBehavior
     {
         static PrefabFileDropBehavior()
@@ -53,7 +53,7 @@ namespace CMiX.Studio.Avalonia.FileDrop
             if (PrefabManager == null || Rules == null)
                 return;
 
-            using (PrefabManager.UndoManager.Capture())
+            using (PrefabManager.Transactions.Begin())
             {
                 foreach (var path in paths)
                     Add(path);
