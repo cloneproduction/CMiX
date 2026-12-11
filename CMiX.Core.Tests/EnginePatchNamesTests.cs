@@ -79,6 +79,18 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void PinnedTypes_OfTheEnginePatches_ResolveInCore()
+        {
+            var pins = PatchNames.PinnedTypesOf(PatchFiles());
+
+            var broken = pins.Where(pin => !Unresolved.Contains(pin) && !CoreNames.Resolves(pin)).ToList();
+
+            Assert.True(pins.Count > 10, $"Only {pins.Count} pinned types were found. The search is broken.");
+            Assert.True(broken.Count == 0,
+                $"{broken.Count} pinned types of the engine patches do not resolve:{Environment.NewLine}{string.Join(Environment.NewLine, broken)}");
+        }
+
+        [Fact]
         public void Unresolved_Names_StillDoNotResolve()
         {
             var stale = Unresolved.Where(CoreNames.Resolves).OrderBy(name => name, StringComparer.Ordinal).ToList();

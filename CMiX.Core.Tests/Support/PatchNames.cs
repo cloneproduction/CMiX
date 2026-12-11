@@ -6,7 +6,7 @@ using System.Xml.Linq;
 
 namespace CMiX.Core.Tests.Support
 {
-    // Reads the Core names that VL patches hold in the attribute LastCategoryFullName.
+    // Reads the Core names that VL patches hold.
     internal static class PatchNames
     {
         private static readonly Regex CoreName = new(@"LastCategoryFullName=""(CMiX\.Core[\w.]*)""", RegexOptions.Compiled);
@@ -33,6 +33,28 @@ namespace CMiX.Core.Tests.Support
                 .Distinct()
                 .OrderBy(member => member.ToString(), StringComparer.Ordinal)
                 .ToList();
+        }
+
+        // Gives every distinct Core type that a slot of the files is pinned to, in order.
+        public static IReadOnlyList<string> PinnedTypesOf(IEnumerable<string> patchFiles)
+        {
+            return patchFiles.SelectMany(file => XDocument.Load(file).Descendants())
+                .Where(element => element.Name.LocalName == "FullNameCategoryReference")
+                .SelectMany(PinnedTypesOf)
+                .Distinct()
+                .OrderBy(name => name, StringComparer.Ordinal)
+                .ToList();
+        }
+
+        private static IEnumerable<string> PinnedTypesOf(XElement reference)
+        {
+            var category = (string)reference.Attribute("ID");
+            if (category == null || !category.StartsWith("CMiX.Core", StringComparison.Ordinal))
+                return Enumerable.Empty<string>();
+
+            return reference.Parent.Elements()
+                .Where(choice => choice.Name.LocalName == "Choice" && (string)choice.Attribute("Kind") == "TypeFlag")
+                .Select(choice => category + "." + (string)choice.Attribute("Name"));
         }
 
         private static IEnumerable<PatchMember> MembersOf(XElement node)
