@@ -67,42 +67,28 @@ namespace CMiX.Core.Networking.Workers
 
         private async Task ReadAndReactAsync(ISyncStore store)
         {
-            // The position is taken before the tail. Own appends after that can move the position past the tail.
-            var position = _state.LastAppliedId;
-            var tail = await store.ReadTailAsync().ConfigureAwait(false);
-            var snapshotId = await store.ReadSnapshotIdAsync().ConfigureAwait(false);
-
-            // A joined peer is at or above the snapshot, so the oldest entry is read only
-            // when a gap is possible.
-            var oldest = (StreamPosition?)null;
-            if (snapshotId > _state.LastAppliedId)
-            {
-                var entry = await store.ReadOldestAsync().ConfigureAwait(false);
-                oldest = entry?.Id;
-            }
-
+            var positions = await StorePositions.ReadAsync(store, _state).ConfigureAwait(false);
             var peers = _state.ListPeersEnabled ? await store.ListPeersAsync().ConfigureAwait(false) : null;
-            var result = new StoreCheckResult(tail, snapshotId, oldest, peers, position);
-            _reaction = Task.Run(() => ReactAsync(result));
+            _reaction = Task.Run(() => ReactAsync(positions, peers));
         }
 
-        private async Task ReactAsync(StoreCheckResult result)
+        private async Task ReactAsync(StorePositions positions, IReadOnlyList<PeerInfo> peers)
         {
             var gap = false;
             var behindTail = false;
             await _run.DispatchAsync(() =>
             {
-                behindTail = _state.IsJoined && SyncRules.IsBehindTail(result.Tail, result.Position, _state.LastAppliedId);
+                behindTail = _state.IsJoined && positions.IsBehindTail(_state.LastAppliedId);
                 // The tail of another store is the true one. Every other result only moves it up.
-                if (result.Tail > _state.TailId || behindTail) _state.TailId = result.Tail;
-                if (result.Peers != null) _state.ReplacePeers(result.Peers);
-                var isDifferent = _state.IsJoined && (behindTail || SyncRules.HasGap(result.SnapshotID, result.Oldest, _state.LastAppliedId));
+                if (positions.Tail > _state.TailId || behindTail) _state.TailId = positions.Tail;
+                if (peers != null) _state.ReplacePeers(peers);
+                var isDifferent = _state.IsJoined && positions.IsDifferentFrom(_state.LastAppliedId);
                 // The recovery sees the same gap, so the check skips while it runs.
                 gap = isDifferent && !_run.IsRecovering;
                 if (!isDifferent) ShowConnection();
 
                 // The store lost the snapshot, for example after a restart. The writer makes a new one.
-                if (_state.IsJoined && !isDifferent && result.SnapshotID == StreamPosition.Zero)
+                if (_state.IsJoined && !isDifferent && positions.SnapshotID == StreamPosition.Zero)
                     _run.Compactor?.Request();
             }).ConfigureAwait(false);
 

@@ -152,7 +152,7 @@ namespace CMiX.Core.Networking
             if (run.IsPushPending) return;
 
             // A push can have ended since the store check.
-            if (!await IsGapInStoreAsync(run).ConfigureAwait(false)) return;
+            if (!await IsStoreDifferentAsync(run).ConfigureAwait(false)) return;
 
             // The reads come before the stop, so a read that fails leaves the follower running.
             var protocol = await run.Step(run.Store.ReadSnapshotProtocolAsync()).ConfigureAwait(false);
@@ -172,18 +172,10 @@ namespace CMiX.Core.Networking
             }
         }
 
-        private async Task<bool> IsGapInStoreAsync(SyncRun run)
+        private async Task<bool> IsStoreDifferentAsync(SyncRun run)
         {
-            var store = run.Store;
-
-            // The position is taken before the tail, as in the store check.
-            var position = _state.LastAppliedId;
-            var tail = await run.Step(store.ReadTailAsync()).ConfigureAwait(false);
-            if (SyncRules.IsBehindTail(tail, position, _state.LastAppliedId)) return true;
-
-            var snapshotId = await run.Step(store.ReadSnapshotIdAsync()).ConfigureAwait(false);
-            var oldest = await run.Step(store.ReadOldestAsync()).ConfigureAwait(false);
-            return SyncRules.HasGap(snapshotId, oldest?.Id, _state.LastAppliedId);
+            var positions = await run.Step(StorePositions.ReadAsync(run.Store, _state)).ConfigureAwait(false);
+            return positions.IsDifferentFrom(_state.LastAppliedId);
         }
 
         private async Task RejoinLockedAsync(SyncRun run)
