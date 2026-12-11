@@ -47,6 +47,7 @@ namespace CMiX.Core.DependencyInjection
             services.AddSingleton<PathDropRules>();
             services.AddSingleton<UpdateOrderProcessor>();
             services.AddSingleton<VisibleItemsProcessor>();
+            services.AddSingleton<TextureListProcessor>();
             services.AddSingleton<RenderListProcessor>();
             services.AddSingleton<AssetListProcessor>();
             services.AddSingleton<AssetRepository>();

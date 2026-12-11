@@ -201,7 +201,7 @@ Layer 8f3c...                                saved
 `ItemIds` computes the IDs with `DerivedId.Of`, so the Studio and the engine have the same ones. The name is the name
 of the C# property, not the name that the user types. The project has the one fixed ID, `ManagerIDs.Project`.
 `ItemIds` also gives each list its owner, `CollectionManager.Owner`: the item that the list is a part of.
-`RenderListProcessor` goes up from a texture, from list to owner, to find the compositions that show it. No item stores its
+`TextureListProcessor` goes up from a texture, from list to owner, to find the compositions that show it. No item stores its
 composition, so an item can be in several compositions.
 
 `ModelMapper` saves and loads a control. It copies each property that the control and its model share by name. To add
@@ -250,7 +250,7 @@ The rules of an apply:
 ## Duplicates and shared textures
 
 A texture can be in many lists: each list shows the same texture. The composition
-renders a texture when one of its visible lists holds it (`RenderListProcessor`).
+renders a texture when one of its visible lists holds it (`TextureListProcessor`).
 
 `PrefabManager.DuplicateItem` copies an item:
 
