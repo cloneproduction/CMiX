@@ -1113,7 +1113,7 @@ An entry has small types: `EntryCounts` (the kind counts, the hidden count and t
 ### The folders
 
 - `Tree`: the hub `ProjectTree` and its parts. The rules, the layout math and the drag snapshots have one subfolder for each job. `Nodes` holds `TreeNode`, the groups and the counts. `Kinds` holds the kinds, their colours and icons, and their converters. `Add` holds the add catalogue. `Drag` holds one drag, its entries, its look, its note and the steps of a grab. `Drop` holds the drop rules. `Layout`, `Move` and `Entries` are the pure core of the view.
-- `FileDrop`: the files from disk (`TreeFileDropRules` only for the tree).
+- `FileDrop`: the rules of the files from disk (`TreeFileDropRules`). The behavior, `TreeFileDropInput`, is in `Views/Tree/Input`.
 - `Views/Tree`: the view `PanelProjectTree`, the entry `EntryTree`, the toolbar, the search field, the panel of the entries and the shared parts. `Views/Tree/Input`: the behaviors, with `Drag` (the drag, the grab and the drop of entries), `Focus` (the focus, the keys and the clicks) and `Scroll` (the scroll and the reveal of entries); the shared parts, the menus and the hints stay at its root. `Views/Menus`: the Add panel.
 
 The hub, `ProjectTree`, in six partial files:
