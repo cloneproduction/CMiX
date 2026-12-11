@@ -292,7 +292,7 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Show();
             Dispatcher.UIThread.RunJobs();
             var selector = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Presets.SelectorPreset>().Single();
-            Assert.Same(selector.Selection?.Groups, selector.List.Groups);
+            Assert.Same(selector.FilterPreset?.Groups, selector.List.Groups);
             var group = selector.List.Groups!.First();
 
             selector.List.Pick(group, group.Items.Single(item => item.Text == "Dots"));
@@ -319,15 +319,15 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Show();
             Dispatcher.UIThread.RunJobs();
             var selector = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Presets.SelectorPreset>().Single();
-            selector.Selection!.TrySavePreset("Mine");
+            selector.FilterPreset!.TrySavePreset("Mine");
             selector.Toggle.Open();
             Dispatcher.UIThread.RunJobs();
-            var mine = selector.Selection.CurrentPreset!;
+            var mine = selector.FilterPreset.CurrentPreset!;
 
             var minus = selector.List.EntryOf(selector.List.Groups!.Single().Items.Single(item => item.Text == "Mine"))!
                 .GetVisualDescendants().OfType<CMiX.UI.Controls.Buttons.ButtonIcon>().Single();
 
-            Assert.Same(selector.Selection.RemovePresetCommand, minus.Command);
+            Assert.Same(selector.FilterPreset.RemovePresetCommand, minus.Command);
             Assert.Same(mine, minus.CommandParameter);
         }
     }

@@ -7,7 +7,7 @@
     d:DesignWidth="400"
     IsVisible="False">
 
-    <!-- The code behind sets a PresetSelection as the DataContext of the toggle. -->
+    <!-- The code behind sets a FilterPreset as the DataContext of the toggle. -->
     <ui:ContentCaptioned Caption="Preset">
         <ui:ToggleButtonPopup
             x:Name="toggle"

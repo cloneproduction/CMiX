@@ -168,12 +168,12 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
 
             Assert.True(screen.Selector.IsVisible);
             Assert.Equal("Tiles", screen.ShownName);
-            var group = Assert.Single(screen.Selector.Selection!.Groups);
+            var group = Assert.Single(screen.Selector.FilterPreset!.Groups);
             Assert.False(group.HasHeader);
             Assert.Equal(18, group.Items.Count);
             var names = group.Items.Select(item => item.Text).ToList();
             Assert.Equal(names.OrderBy(name => name, StringComparer.OrdinalIgnoreCase), names);
-            Assert.False(screen.Selector.Selection.IsModified);
+            Assert.False(screen.Selector.FilterPreset.IsModified);
         }
 
         [AvaloniaFact]
@@ -181,10 +181,10 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
         {
             var screen = Show(typeof(Mosaic));
 
-            screen.Selector.Selection!.TrySavePreset("Mine");
+            screen.Selector.FilterPreset!.TrySavePreset("Mine");
             Dispatcher.UIThread.RunJobs();
 
-            var group = Assert.Single(screen.Selector.Selection.Groups);
+            var group = Assert.Single(screen.Selector.FilterPreset.Groups);
             var names = group.Items.Select(item => item.Text).ToList();
             Assert.Contains("Mine", names);
             Assert.Equal(19, names.Count);
@@ -197,7 +197,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
         {
             var screen = Show(typeof(Mosaic));
 
-            Assert.Equal("Tiles", screen.Selector.Selection!.CurrentPreset!.Name);
+            Assert.Equal("Tiles", screen.Selector.FilterPreset!.CurrentPreset!.Name);
         }
 
         [AvaloniaFact]
@@ -207,7 +207,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
 
             Pick(screen, "Dots");
 
-            Assert.Equal("Dots", screen.Selector.Selection!.CurrentPreset!.Name);
+            Assert.Equal("Dots", screen.Selector.FilterPreset!.CurrentPreset!.Name);
         }
 
         [AvaloniaFact]
@@ -218,7 +218,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             TypeNewName(screen, "Mine");
             ClickAdd(screen);
 
-            Assert.Equal("Mine", screen.Selector.Selection!.CurrentPreset!.Name);
+            Assert.Equal("Mine", screen.Selector.FilterPreset!.CurrentPreset!.Name);
         }
 
         [AvaloniaFact]
@@ -226,9 +226,9 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
         {
             var screen = Show(typeof(TransformTexture));
 
-            var group = Assert.Single(screen.Selector.Selection!.Groups);
+            var group = Assert.Single(screen.Selector.FilterPreset!.Groups);
             Assert.Equal("Default", Assert.Single(group.Items).Text);
-            Assert.True(screen.Selector.Selection.HasPresets);
+            Assert.True(screen.Selector.FilterPreset.HasPresets);
             Assert.True(screen.Selector.IsVisible);
         }
 
@@ -237,7 +237,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
         {
             var screen = Show(typeof(Mosaic));
             var before = screen.Manager.ManagerData.Items[0];
-            var selection = screen.Selector.Selection;
+            var filterPreset = screen.Selector.FilterPreset;
             var steps = screen.Manager.UndoManager.StepCount;
 
             Pick(screen, "Dots");
@@ -247,9 +247,9 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             Assert.Equal("Dots", applied.PresetName);
             Assert.Equal(steps + 1, screen.Manager.UndoManager.StepCount);
             Assert.Same(applied, screen.Selector.DataContext);
-            Assert.Same(selection, screen.Selector.Selection);
+            Assert.Same(filterPreset, screen.Selector.FilterPreset);
             Assert.Equal("Dots", screen.ShownName);
-            Assert.False(screen.Selector.Selection!.IsModified);
+            Assert.False(screen.Selector.FilterPreset!.IsModified);
         }
 
         [AvaloniaFact]
@@ -261,7 +261,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             screen.Manager.Receive(new CMiX.Core.Networking.Messages.MessageSetPresetName(screen.Manager.ManagerData.ID, filter.ID, "Dots"));
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal("Dots", screen.Selector.Selection!.PresetName);
+            Assert.Equal("Dots", screen.Selector.FilterPreset!.PresetName);
         }
 
         [AvaloniaFact]
@@ -274,9 +274,9 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal("Tiles", ((Mosaic)screen.Manager.ManagerData.Items[0]).PresetName);
-            Assert.Equal("Tiles", screen.Selector.Selection!.PresetName);
+            Assert.Equal("Tiles", screen.Selector.FilterPreset!.PresetName);
             Assert.Equal("Tiles", screen.ShownName);
-            Assert.False(screen.Selector.Selection.IsModified);
+            Assert.False(screen.Selector.FilterPreset.IsModified);
         }
 
         [AvaloniaFact]
@@ -325,7 +325,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             screen.Manager.UndoManager.RecordAsOneStep(mosaic, () => mosaic.Roundness.Value = 0.5f);
             Dispatcher.UIThread.RunJobs();
 
-            Assert.True(screen.Selector.Selection!.IsModified);
+            Assert.True(screen.Selector.FilterPreset!.IsModified);
             Assert.Equal("Dots*", screen.ShownName);
         }
 
@@ -342,7 +342,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             Dispatcher.UIThread.RunJobs();
 
             Assert.Same(mosaic, screen.Manager.ManagerData.Items[0]);
-            Assert.False(screen.Selector.Selection!.IsModified);
+            Assert.False(screen.Selector.FilterPreset!.IsModified);
             Assert.Equal("Dots", screen.ShownName);
         }
 
@@ -358,9 +358,9 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             Assert.True(File.Exists(FileOf("Mine")));
             Assert.Equal("Mine", ((Mosaic)screen.Manager.ManagerData.Items[0]).PresetName);
             Assert.Equal("Mine", screen.ShownName);
-            Assert.False(screen.Selector.Selection!.IsModified);
+            Assert.False(screen.Selector.FilterPreset!.IsModified);
             Assert.False(screen.Selector.Toggle.IsChecked);
-            Assert.Contains(Assert.Single(screen.Selector.Selection.Groups).Items, item => item.Text == "Mine");
+            Assert.Contains(Assert.Single(screen.Selector.FilterPreset.Groups).Items, item => item.Text == "Mine");
         }
 
         [AvaloniaFact]
@@ -388,7 +388,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
 
             Assert.Empty(screen.Files.For(typeof(MosaicModel)));
             Assert.False(Directory.Exists(Path.Combine(presetsRoot.Path, nameof(MosaicModel))));
-            Assert.Equal($"The preset \"{name}\" exists.", screen.Selector.Selection!.NameWarning);
+            Assert.Equal($"The preset \"{name}\" exists.", screen.Selector.FilterPreset!.NameWarning);
             AssertRefusedAndSelected(screen, name);
             Assert.Equal("Tiles", screen.ShownName);
         }
@@ -399,7 +399,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
         public void Enter_WithAUserName_WritesNothingShowsTheWarningAndKeepsTheListOpen(string name)
         {
             var screen = Show(typeof(Mosaic));
-            screen.Selector.Selection!.TrySavePreset("Mine");
+            screen.Selector.FilterPreset!.TrySavePreset("Mine");
             Pick(screen, "Dots");
             var written = File.GetLastWriteTimeUtc(FileOf("Mine"));
 
@@ -408,7 +408,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
 
             Assert.Equal(new[] { "Mine" }, screen.Files.For(typeof(MosaicModel)).Select(preset => preset.Name));
             Assert.Equal(written, File.GetLastWriteTimeUtc(FileOf("Mine")));
-            Assert.Equal($"The preset \"{name}\" exists.", screen.Selector.Selection!.NameWarning);
+            Assert.Equal($"The preset \"{name}\" exists.", screen.Selector.FilterPreset!.NameWarning);
             AssertRefusedAndSelected(screen, name);
             Assert.Equal("Dots", screen.ShownName);
         }
@@ -422,7 +422,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             ClickAdd(screen);
 
             Assert.Empty(screen.Files.For(typeof(MosaicModel)));
-            Assert.Equal("A preset name can not hold \"/\".", screen.Selector.Selection!.NameWarning);
+            Assert.Equal("A preset name can not hold \"/\".", screen.Selector.FilterPreset!.NameWarning);
             AssertRefusedAndSelected(screen, "a/b");
         }
 
@@ -432,13 +432,13 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             var screen = Show(typeof(Mosaic));
             TypeNewName(screen, "Dots");
             PressEnter(screen);
-            Assert.NotNull(screen.Selector.Selection!.NameWarning);
+            Assert.NotNull(screen.Selector.FilterPreset!.NameWarning);
 
             TopLevel.GetTopLevel(screen.Selector.NewName)!.KeyTextInput("X");
             TestServiceProviderFactory.Pump();
 
             Assert.Equal("X", screen.Selector.NewName.Text);
-            Assert.Null(screen.Selector.Selection.NameWarning);
+            Assert.Null(screen.Selector.FilterPreset.NameWarning);
             Assert.False(screen.Selector.NameWarningLine.IsVisible);
         }
 
@@ -451,11 +451,11 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
 
             TypeNewName(screen, "   ");
 
-            Assert.False(screen.Selector.Selection!.CanSave);
+            Assert.False(screen.Selector.FilterPreset!.CanSave);
             Assert.False(screen.Selector.AddPreset.IsEnabled);
             PressEnter(screen);
             Assert.Empty(screen.Files.For(typeof(MosaicModel)));
-            Assert.Null(screen.Selector.Selection.NameWarning);
+            Assert.Null(screen.Selector.FilterPreset.NameWarning);
         }
 
         [AvaloniaFact]
@@ -470,7 +470,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             screen.Window.Settle();
 
             Assert.Equal("New Preset", screen.Selector.NewName.Text);
-            Assert.Equal("New Preset", screen.Selector.Selection!.NewPresetName);
+            Assert.Equal("New Preset", screen.Selector.FilterPreset!.NewPresetName);
         }
 
         [AvaloniaFact]
@@ -567,7 +567,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
         public void Entries_OfAUserAndAFactoryPreset_OnlyTheUserEntryHoldsTheMinus()
         {
             var screen = Show(typeof(Mosaic));
-            screen.Selector.Selection!.TrySavePreset("Mine");
+            screen.Selector.FilterPreset!.TrySavePreset("Mine");
             Dispatcher.UIThread.RunJobs();
 
             var minus = MinusOf(OpenEntryOf(screen, "Mine"));
@@ -581,7 +581,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
         public void ClickMinus_OfAUserPresetThatIsNotCurrent_RemovesTheFileAndTheEntryAndKeepsTheListOpen()
         {
             var screen = Show(typeof(Mosaic));
-            screen.Selector.Selection!.TrySavePreset("Mine");
+            screen.Selector.FilterPreset!.TrySavePreset("Mine");
             Pick(screen, "Dots");
             Assert.True(File.Exists(FileOf("Mine")));
 
@@ -598,7 +598,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
         public void ClickMinus_OfTheCurrentUserPreset_RemovesTheFileAndShowsNoPreset()
         {
             var screen = Show(typeof(Mosaic));
-            screen.Selector.Selection!.TrySavePreset("Mine");
+            screen.Selector.FilterPreset!.TrySavePreset("Mine");
             Dispatcher.UIThread.RunJobs();
 
             ClickMinus(screen, "Mine");
@@ -607,8 +607,8 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             Assert.False(File.Exists(FileOf("Mine")));
             Assert.Null(((Mosaic)screen.Manager.ManagerData.Items[0]).PresetName);
             Assert.Equal("No preset", screen.ShownName);
-            Assert.Null(screen.Selector.Selection.CurrentPreset);
-            Assert.DoesNotContain(Assert.Single(screen.Selector.Selection.Groups).Items, item => item.Text == "Mine");
+            Assert.Null(screen.Selector.FilterPreset.CurrentPreset);
+            Assert.DoesNotContain(Assert.Single(screen.Selector.FilterPreset.Groups).Items, item => item.Text == "Mine");
             Assert.True(screen.Selector.Toggle.IsChecked);
         }
 
@@ -616,32 +616,32 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
         public void RemovePreset_OnAUserPresetThatIsNotCurrent_KeepsTheNameAndDropsTheEntry()
         {
             var screen = Show(typeof(Mosaic));
-            var selection = screen.Selector.Selection!;
-            selection.TrySavePreset("Mine");
-            var mine = selection.CurrentPreset!;
+            var filterPreset = screen.Selector.FilterPreset!;
+            filterPreset.TrySavePreset("Mine");
+            var mine = filterPreset.CurrentPreset!;
             Pick(screen, "Dots");
-            selection = screen.Selector.Selection!;
+            filterPreset = screen.Selector.FilterPreset!;
 
-            selection.RemovePresetCommand.Execute(mine);
+            filterPreset.RemovePresetCommand.Execute(mine);
             Dispatcher.UIThread.RunJobs();
 
             Assert.False(File.Exists(FileOf("Mine")));
             Assert.Equal("Dots", screen.ShownName);
-            Assert.Equal("Dots", selection.CurrentPreset!.Name);
-            Assert.DoesNotContain(Assert.Single(selection.Groups).Items, item => item.Text == "Mine");
+            Assert.Equal("Dots", filterPreset.CurrentPreset!.Name);
+            Assert.DoesNotContain(Assert.Single(filterPreset.Groups).Items, item => item.Text == "Mine");
         }
 
         [AvaloniaFact]
         public void CanRemove_OnAUserPreset_IsTrue()
         {
             var screen = Show(typeof(Mosaic));
-            var selection = screen.Selector.Selection!;
+            var filterPreset = screen.Selector.FilterPreset!;
 
-            selection.TrySavePreset("Mine");
+            filterPreset.TrySavePreset("Mine");
             Dispatcher.UIThread.RunJobs();
 
-            Assert.True(selection.CanRemove(selection.CurrentPreset));
-            Assert.True(selection.RemovePresetCommand.CanExecute(selection.CurrentPreset));
+            Assert.True(filterPreset.CanRemove(filterPreset.CurrentPreset));
+            Assert.True(filterPreset.RemovePresetCommand.CanExecute(filterPreset.CurrentPreset));
         }
 
         [AvaloniaFact]
@@ -652,8 +652,8 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             Dispatcher.UIThread.RunJobs();
             var selectors = screen.View.GetVisualDescendants().OfType<SelectorPreset>().ToList();
             Assert.Equal(2, selectors.Count);
-            var first = selectors[0].Selection!;
-            var second = selectors[1].Selection!;
+            var first = selectors[0].FilterPreset!;
+            var second = selectors[1].FilterPreset!;
             first.TrySavePreset("Mine");
             var mine = first.CurrentPreset!;
             second.Refresh();
@@ -673,8 +673,8 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             screen.Manager.AddItem(typeof(Mosaic));
             Dispatcher.UIThread.RunJobs();
             var selectors = screen.View.GetVisualDescendants().OfType<SelectorPreset>().ToList();
-            var first = selectors[0].Selection!;
-            var second = selectors[1].Selection!;
+            var first = selectors[0].FilterPreset!;
+            var second = selectors[1].FilterPreset!;
             var firstMosaic = (Mosaic)screen.Manager.ManagerData.Items[0];
             var secondMosaic = (Mosaic)screen.Manager.ManagerData.Items[1];
             first.TrySavePreset("Warm");
@@ -701,10 +701,10 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             screen.Selector.Toggle.Open();
             Dispatcher.UIThread.RunJobs();
 
-            var selection = screen.Selector.Selection!;
-            Assert.False(selection.CanRemove(selection.CurrentPreset));
-            Assert.False(selection.RemovePresetCommand.CanExecute(selection.CurrentPreset));
-            Assert.False(selection.RemovePresetCommand.CanExecute(null));
+            var filterPreset = screen.Selector.FilterPreset!;
+            Assert.False(filterPreset.CanRemove(filterPreset.CurrentPreset));
+            Assert.False(filterPreset.RemovePresetCommand.CanExecute(filterPreset.CurrentPreset));
+            Assert.False(filterPreset.RemovePresetCommand.CanExecute(null));
         }
 
         [AvaloniaFact]
@@ -771,7 +771,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
         }
 
         private static List<string> NamesOf(Screen screen) =>
-            screen.Selector.Selection!.Groups.SelectMany(group => group.Items).Select(item => item.Text).ToList();
+            screen.Selector.FilterPreset!.Groups.SelectMany(group => group.Items).Select(item => item.Text).ToList();
 
         [AvaloniaFact]
         public void Wheel_CtrlDownThenUp_AppliesTheNextPresetAndThenTheOneBefore()

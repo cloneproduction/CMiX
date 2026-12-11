@@ -18,8 +18,8 @@ using CommunityToolkit.Mvvm.Input;
 namespace CMiX.Studio.Avalonia.Presets
 {
     // The presets of one filter in its list: the current preset, the modified state, the apply, the save and the remove.
-    // An apply changes the filter in place, so the card stays. The selection reads the preset name again after each undo step and each change of the name by a peer.
-    public sealed partial class PresetSelection : ObservableObject, IDisposable
+    // An apply changes the filter in place, so the card stays. The filter preset reads the preset name again after each undo step and each change of the name by a peer.
+    public sealed partial class FilterPreset : ObservableObject, IDisposable
     {
         private readonly TextureFilterBase filter;
         private readonly PrefabManager manager;
@@ -54,7 +54,7 @@ namespace CMiX.Studio.Avalonia.Presets
 
         private const string NewPresetDefaultName = "New Preset";
 
-        public PresetSelection(TextureFilterBase filter, PrefabManager manager, FactoryPresets factoryPresets, PresetFiles presetFiles)
+        public FilterPreset(TextureFilterBase filter, PrefabManager manager, FactoryPresets factoryPresets, PresetFiles presetFiles)
         {
             this.filter = filter;
             this.manager = manager;

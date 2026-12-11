@@ -24,10 +24,10 @@ using CMiX.UI.Wheel;
 namespace CMiX.Studio.Avalonia.Views.Presets
 {
     // Shows the preset of a filter. Its dropdown applies a preset, saves the filter as a user preset and removes a user preset. The DataContext is the filter.
-    // The selection lives while the control is in the visual tree. The control is hidden when the filter type has no preset.
+    // The filter preset lives while the control is in the visual tree. The control is hidden when the filter type has no preset.
     public partial class SelectorPreset : UserControl
     {
-        private PresetSelection? selection;
+        private FilterPreset? filterPreset;
 
         public SelectorPreset()
         {
@@ -41,7 +41,7 @@ namespace CMiX.Studio.Avalonia.Views.Presets
         }
 
         // For the tests.
-        internal PresetSelection? Selection => selection;
+        internal FilterPreset? FilterPreset => filterPreset;
 
         internal ToggleButtonPopup Toggle => toggle;
 
@@ -82,25 +82,25 @@ namespace CMiX.Studio.Avalonia.Views.Presets
             if (context == null || manager == null)
                 return;
 
-            selection = new PresetSelection(filter, manager, context.FactoryPresets, context.PresetFiles);
+            filterPreset = new FilterPreset(filter, manager, context.FactoryPresets, context.PresetFiles);
             list.TrailingContent = RemoveButtonOf;
-            toggle.DataContext = selection;
-            IsVisible = selection.HasPresets;
+            toggle.DataContext = filterPreset;
+            IsVisible = filterPreset.HasPresets;
         }
 
         private void Release()
         {
             IsVisible = false;
             toggle.DataContext = null;
-            selection?.Dispose();
-            selection = null;
+            filterPreset?.Dispose();
+            filterPreset = null;
         }
 
         // Shows the selector, opens the dropdown, puts the focus in the name field and selects its text.
         // The selector of a type with no preset shows until the dropdown closes.
         public void BeginSave()
         {
-            if (selection == null)
+            if (filterPreset == null)
                 return;
 
             IsVisible = true;
@@ -112,17 +112,17 @@ namespace CMiX.Studio.Avalonia.Views.Presets
         // An open dropdown reads the presets again and puts the default name into the name field. A closed dropdown shows the selector only when the filter type has a preset.
         private void OnToggleCheckedChanged(object? sender, RoutedEventArgs e)
         {
-            if (selection == null)
+            if (filterPreset == null)
                 return;
 
             if (toggle.IsChecked == true)
             {
-                selection.Refresh();
-                selection.ResetNewPresetName();
+                filterPreset.Refresh();
+                filterPreset.ResetNewPresetName();
                 return;
             }
 
-            IsVisible = selection.HasPresets;
+            IsVisible = filterPreset.HasPresets;
         }
 
         // The filter list above the selector: the first ListCardModifier whose manager holds the filter.
@@ -135,25 +135,25 @@ namespace CMiX.Studio.Avalonia.Views.Presets
         // The button at the end of the entry of a user preset: a click removes the preset. A factory preset gets no button.
         private Control? RemoveButtonOf(PickerItem item)
         {
-            if (selection == null || item.Value is not Preset preset || !selection.CanRemove(preset))
+            if (filterPreset == null || item.Value is not Preset preset || !filterPreset.CanRemove(preset))
                 return null;
 
-            return new ButtonIcon { IconKey = "Sub", Command = selection.RemovePresetCommand, CommandParameter = preset };
+            return new ButtonIcon { IconKey = "Sub", Command = filterPreset.RemovePresetCommand, CommandParameter = preset };
         }
 
         private void OnPicked(object? sender, PickerPickedEventArgs e)
         {
-            if (selection != null && e.Item.Value is Preset preset)
-                selection.ApplyPresetCommand.Execute(preset);
+            if (filterPreset != null && e.Item.Value is Preset preset)
+                filterPreset.ApplyPresetCommand.Execute(preset);
         }
 
         // Ctrl and the wheel over the closed box apply the preset before or after. A plain wheel goes on to the panel around.
         private void OnWheel(object? sender, PointerWheelEventArgs e)
         {
-            if (selection == null || toggle.IsChecked == true || !WheelStepRules.IsStepFor(toggle, e))
+            if (filterPreset == null || toggle.IsChecked == true || !WheelStepRules.IsStepFor(toggle, e))
                 return;
 
-            selection.StepPreset(e.Delta.Y);
+            filterPreset.StepPreset(e.Delta.Y);
             e.Handled = true;
         }
 
@@ -181,10 +181,10 @@ namespace CMiX.Studio.Avalonia.Views.Presets
         // A saved preset closes the list. A refused name keeps the list open and selects the text of the field.
         private void Save()
         {
-            if (selection == null)
+            if (filterPreset == null)
                 return;
 
-            if (selection.TrySavePreset(newName.Text ?? string.Empty))
+            if (filterPreset.TrySavePreset(newName.Text ?? string.Empty))
             {
                 toggle.IsChecked = false;
                 return;
