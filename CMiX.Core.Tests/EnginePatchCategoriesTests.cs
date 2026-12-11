@@ -20,11 +20,6 @@ namespace CMiX.Core.Tests
         // Engine classes that are not in the category of their CMiX.Core class. Take a name out when the owner moves it.
         private static readonly HashSet<string> Misplaced = new(StringComparer.Ordinal)
         {
-            "CMiX.Engine.Assets.Image",
-            "CMiX.Engine.Assets.SequencePlayer",
-            "CMiX.Engine.Assets.TypeWriter",
-            "CMiX.Engine.Assets.VideoIn",
-            "CMiX.Engine.Assets.VideoPlayer",
             "CMiX.Engine.Colors.ColorModifier",
             "CMiX.Engine.Compositing.Color",
             "CMiX.Engine.Compositing.ColorPaletteModifier",
