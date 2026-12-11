@@ -169,24 +169,19 @@ namespace CMiX.Core.Tests.Networking
             peer.StartAndJoin(Options("Studio"));
             await WaitUntilAsync(() => peer.IsJoined);
             var gate = HoldTheNextAppend(store);
-            var reads = 0;
-            store.BeforeReadSnapshot = () =>
-            {
-                Interlocked.Increment(ref reads);
-                return Task.CompletedTask;
-            };
+            var reads = store.SnapshotReadCalls;
             peer.SendMessage(new MessageOnClick(Guid.NewGuid()));
             await WaitUntilAsync(() => gate.IsReached);
 
             var pull = peer.JoinAsync();
             await SettleAsync();
             Assert.False(pull.IsCompleted);
-            Assert.Equal(0, Volatile.Read(ref reads));
+            Assert.Equal(reads, store.SnapshotReadCalls);
 
             gate.Release();
             await pull;
 
-            Assert.Equal(1, Volatile.Read(ref reads));
+            Assert.Equal(reads + 1, store.SnapshotReadCalls);
             Assert.Equal(2, inner.Entries.Count);
             Assert.Equal(inner.Entries[^1].Id, peer.LastAppliedId);
             Assert.True(peer.IsJoined);

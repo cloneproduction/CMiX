@@ -21,12 +21,6 @@ namespace CMiX.Core.Tests.Networking
             await inner.ConnectAsync(default);
             await inner.WriteSnapshotAsync(NewerSnapshot(StreamPosition.Zero));
             var store = new WrappingSyncStore(inner);
-            var reads = 0;
-            store.BeforeReadSnapshot = () =>
-            {
-                Interlocked.Increment(ref reads);
-                return Task.CompletedTask;
-            };
             var target = new RecordingSyncTarget();
             using var engine = CreatePeer(target, store, isWriter: false);
 
@@ -34,7 +28,7 @@ namespace CMiX.Core.Tests.Networking
             await WaitUntilAsync(() => engine.Phase == SyncPhase.UpdateNeeded, detail: () => $"status={engine.Status}");
             await WaitForStoreChecksAsync(store, 6);
 
-            Assert.Equal(1, Volatile.Read(ref reads));
+            Assert.Equal(1, store.SnapshotReadCalls);
             Assert.Equal(SyncPhase.UpdateNeeded, engine.Phase);
             Assert.False(engine.IsJoined);
 

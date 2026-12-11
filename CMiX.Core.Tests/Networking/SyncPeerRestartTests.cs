@@ -70,12 +70,7 @@ namespace CMiX.Core.Tests.Networking
             Assert.NotEqual(ProjectStateHash.Compute(modelA), ProjectStateHash.Compute(modelB));
 
             var gate = new StoreGate();
-            var reads = 0;
-            storeA.BeforeReadSnapshot = () =>
-            {
-                Interlocked.Increment(ref reads);
-                return gate.Hold();
-            };
+            storeA.BeforeReadSnapshot = gate.Hold;
 
             var stores = new Queue<ISyncStore>(new ISyncStore[] { storeA, storeB });
             var target = new RecordingSyncTarget();
@@ -100,7 +95,7 @@ namespace CMiX.Core.Tests.Networking
             Assert.Equal(1, target.SnapshotsApplied);
             Assert.Equal(ProjectStateHash.Compute(modelB), ProjectStateHash.Compute(target.Model));
             Assert.Equal(tailB, peer.LastAppliedId);
-            Assert.Equal(1, Volatile.Read(ref reads));
+            Assert.Equal(1, storeA.SnapshotReadCalls);
             Assert.Equal(0, storeA.WriteSnapshotCalls);
             Assert.Empty(storeA.TrimCalls);
             Assert.Single(innerA.Entries);

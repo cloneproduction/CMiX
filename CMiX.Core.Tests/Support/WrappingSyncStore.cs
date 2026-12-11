@@ -31,6 +31,7 @@ namespace CMiX.Core.Tests.Support
         }
 
         private int _writeSnapshotCalls;
+        private int _snapshotReadCalls;
         private int _failedCalls;
         private int _oldestReadCalls;
         private int _peerWrites;
@@ -41,6 +42,8 @@ namespace CMiX.Core.Tests.Support
         public int FailedCalls => Volatile.Read(ref _failedCalls);
 
         public int WriteSnapshotCalls => Volatile.Read(ref _writeSnapshotCalls);
+
+        public int SnapshotReadCalls => Volatile.Read(ref _snapshotReadCalls);
 
         // The reads of the oldest entry, the call that a store check makes only for a gap check.
         public int OldestReadCalls => Volatile.Read(ref _oldestReadCalls);
@@ -105,6 +108,7 @@ namespace CMiX.Core.Tests.Support
         public async Task<Snapshot> ReadSnapshotAsync()
         {
             Enter();
+            Interlocked.Increment(ref _snapshotReadCalls);
             var gate = BeforeReadSnapshot;
             if (gate != null)
                 await gate();

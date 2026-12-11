@@ -16,6 +16,7 @@ namespace CMiX.Core.Tests.Networking.Workers
         private readonly WrappingSyncStore _store = new(new InMemorySyncStore(1000000));
         private readonly InMemorySyncStore _replacement = new();
         private readonly StoreGate _gate = new();
+        // The snapshot reads before the held join.
         private int _snapshotReads;
 
         [Fact]
@@ -31,7 +32,7 @@ namespace CMiX.Core.Tests.Networking.Workers
             var tail = await _replacement.ReadTailAsync();
             await WaitUntilAsync(() => peer.IsInSync && peer.LastAppliedId == tail, detail: () => $"status={peer.Status} last={peer.LastAppliedId}");
             await SettleAsync();
-            Assert.Equal(1, Volatile.Read(ref _snapshotReads));
+            Assert.Equal(_snapshotReads + 1, _store.SnapshotReadCalls);
             Assert.Equal(1, _target.SnapshotsApplied);
         }
 
@@ -65,11 +66,8 @@ namespace CMiX.Core.Tests.Networking.Workers
             peer.StartAndJoin(Options("Studio"));
             await WaitUntilAsync(() => peer.IsInSync, detail: () => $"status={peer.Status}");
 
-            _store.BeforeReadSnapshot = () =>
-            {
-                Interlocked.Increment(ref _snapshotReads);
-                return _gate.Hold();
-            };
+            _snapshotReads = _store.SnapshotReadCalls;
+            _store.BeforeReadSnapshot = _gate.Hold;
             await WriteEntryAndSnapshotAsync(_replacement, ModelWithOneComposition());
             _store.Replace(_replacement);
             await WaitUntilAsync(() => _gate.IsReached, detail: () => $"status={peer.Status}");
