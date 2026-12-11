@@ -5,7 +5,6 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using CMiX.Core.Factories;
-using CMiX.Core.Modulation;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
@@ -26,18 +25,15 @@ namespace CMiX.Core.Presets
 
         private static string TextOf(IControlModel model)
         {
-            var node = JsonSerializer.SerializeToNode(model, typeof(IControlModel), ProjectSerializer.Options)!;
-            if (node is JsonObject root)
-            {
-                root.Remove(nameof(ItemModel.Name));
-                root.Remove(nameof(ItemModel.Hidden));
-                root.Remove(nameof(ItemModel.Solo));
-                root.Remove("PresetName");
-                root.Remove(nameof(TextureFilterModel.ModulatorManager));
-            }
-            RemoveState(node);
+            var root = JsonSerializer.SerializeToNode(model, typeof(IControlModel), ProjectSerializer.Options)!.AsObject();
+            root.Remove(nameof(ItemModel.Name));
+            root.Remove(nameof(ItemModel.Hidden));
+            root.Remove(nameof(ItemModel.Solo));
+            root.Remove(nameof(TextureFilterModel.PresetName));
+            root.Remove(nameof(TextureFilterModel.ModulatorManager));
+            RemoveState(root);
 
-            return Guids.Replace(node.ToJsonString(), string.Empty);
+            return Guids.Replace(root.ToJsonString(), string.Empty);
         }
 
         // The selected index of a list is state, not data: a new model has 0, an empty live list has -1.
@@ -48,8 +44,8 @@ namespace CMiX.Core.Presets
             {
                 obj.Remove("SelectedIndex");
                 obj.Remove(nameof(ManagerDataModel.Items));
-                obj.Remove(nameof(ModulatableValueModel<float>.ModulatorID));
-                obj.Remove(nameof(ModulatableValueModel<float>.BoundOutputName));
+                foreach (var key in ControlCloner.KeptFromLive)
+                    obj.Remove(key);
                 foreach (var property in obj)
                     if (property.Value != null) RemoveState(property.Value);
             }

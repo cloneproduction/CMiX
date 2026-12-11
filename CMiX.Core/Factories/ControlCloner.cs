@@ -42,7 +42,7 @@ namespace CMiX.Core.Factories
                 ?? throw new InvalidOperationException($"Failed to clone {type.Name}: deserialization returned null.");
 
         // The two values of a modulator assignment.
-        private static readonly string[] KeptFromLive =
+        internal static readonly string[] KeptFromLive =
         {
             nameof(ModulatableValueModel<float>.ModulatorID),
             nameof(ModulatableValueModel<float>.BoundOutputName),
