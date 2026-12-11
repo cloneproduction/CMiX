@@ -261,6 +261,30 @@ namespace CMiX.Core.Tests.Networking
             await AssertTheOldSaveIsKeptAsync();
         }
 
+        [Fact]
+        public async Task StartCheck_OnAnEqualStoreAfterAnUndo_SendsNoOldEdit()
+        {
+            await StartWithCompositionsAsync();
+            await WriteEntryAndSnapshotAsync(_older, (ProjectModel)_project.ToModel());
+            _store.SetFail(true);
+            await WaitUntilAsync(() => !_studio.IsConnected);
+            _project.CompositionManager.AddItem(typeof(Composition));
+            _store.Replace(_older);
+            _store.SetFail(false);
+            await WaitForNotInSyncAsync();
+
+            _undo.Undo();
+            _store.SetFail(true);
+            await WaitUntilAsync(() => !_studio.IsConnected);
+            _store.SetFail(false);
+            await WaitUntilAsync(() => _studio.IsJoined, detail: () => $"status={_studio.Status}");
+            await WaitUntilAsync(() => _studio.PendingMessages == 0, detail: () => $"status={_studio.Status}");
+            await SettleAsync();
+
+            Assert.Single(_older.Entries);
+            Assert.Equal(CompositionCount, _project.CompositionManager.ManagerData.Items.Count);
+        }
+
         // The held write goes to the store with the older data.
         private async Task RestartOnOlderDataAsync(StoreGate gate)
         {

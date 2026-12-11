@@ -14,7 +14,6 @@ using CMiX.Core.Networking.Store;
 using CMiX.Core.Persistence;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
-using VL.Serialization.MessagePack;
 using Xunit;
 using CMiX.Core.Tests.Support;
 using static CMiX.Core.Tests.Support.SyncWaits;
@@ -566,9 +565,9 @@ namespace CMiX.Core.Tests.Networking
             Assert.True(storeB.IsDisposed);
         }
 
-        // Both stores hold the state of the peer, so the peer joins with no push and the queue stays.
+        // Both stores hold the state of the peer, so the peer joins with no push and drops the queue.
         [Fact]
-        public async Task Restart_DuringAnAppend_CountsOnlyTheAppendOfTheNewStore()
+        public async Task Restart_DuringAnAppend_SendsNothingToAnEqualStore()
         {
             var model = ModelWithOneComposition();
             var innerA = new InMemorySyncStore(1000000);
@@ -588,8 +587,7 @@ namespace CMiX.Core.Tests.Networking
 
             var gate = new StoreGate();
             storeA.BeforeAppend = gate.Hold;
-            var click = Guid.NewGuid();
-            peer.SendMessage(new MessageOnClick(click));
+            peer.SendMessage(new MessageOnClick(Guid.NewGuid()));
             await WaitUntilAsync(() => gate.IsReached);
 
             peer.Start(Options("Studio"));
@@ -600,10 +598,8 @@ namespace CMiX.Core.Tests.Networking
             await WaitUntilAsync(() => peer.PendingMessages == 0, detail: () => $"status={peer.Status}");
 
             Assert.Single(innerA.Entries);
-            var entry = Assert.Single(storeB.Entries);
-            Assert.Equal(click, MessagePackSerialization.Deserialize<MessageEnvelope>(new ReadOnlyMemory<byte>(entry.Envelope)).Payload.ID);
-            Assert.Equal(entry.Id, peer.LastSentId);
-            Assert.Equal(1, peer.SentMessages);
+            Assert.Empty(storeB.Entries);
+            Assert.Equal(0, peer.SentMessages);
         }
 
         [Fact]

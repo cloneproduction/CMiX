@@ -347,6 +347,8 @@ namespace CMiX.Core.Networking
                     await run.Follower.StopAsync().ConfigureAwait(false);
                     await run.DispatchAsync(() =>
                     {
+                        // The projects are equal, so a waiting edit is in both or in neither.
+                        _outgoing.Discard();
                         _state.LastAppliedId = result.Position;
                         _state.TailId = result.Position;
                         MarkJoined(run);
