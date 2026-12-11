@@ -51,12 +51,12 @@ namespace CMiX.Studio.Avalonia.Tests
         // Take an entry out when the type has its own file. The test fails for an entry that no longer matches anything.
         private static readonly (string File, string Type, string Reason)[] Allowed =
         {
-            ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "Alpha", "the locator test needs types in several namespaces"),
-            ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "Beta", "the locator test needs types in several namespaces"),
-            ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "Delta", "the locator test needs types in several namespaces"),
-            ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "Epsilon", "the locator test needs types in several namespaces"),
-            ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "Zeta", "the locator test needs types in several namespaces"),
-            ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "DialogMessage", "the locator test needs types in several namespaces"),
+            ("CMiX.Studio.Avalonia.Tests/Views/ViewModelToViewTemplateTests.cs", "Alpha", "the locator test needs types in several namespaces"),
+            ("CMiX.Studio.Avalonia.Tests/Views/ViewModelToViewTemplateTests.cs", "Beta", "the locator test needs types in several namespaces"),
+            ("CMiX.Studio.Avalonia.Tests/Views/ViewModelToViewTemplateTests.cs", "Delta", "the locator test needs types in several namespaces"),
+            ("CMiX.Studio.Avalonia.Tests/Views/ViewModelToViewTemplateTests.cs", "Epsilon", "the locator test needs types in several namespaces"),
+            ("CMiX.Studio.Avalonia.Tests/Views/ViewModelToViewTemplateTests.cs", "Zeta", "the locator test needs types in several namespaces"),
+            ("CMiX.Studio.Avalonia.Tests/Views/ViewModelToViewTemplateTests.cs", "DialogMessage", "the locator test needs types in several namespaces"),
         };
 
         // A nested type of a production file that is not private, and the reason it stays.

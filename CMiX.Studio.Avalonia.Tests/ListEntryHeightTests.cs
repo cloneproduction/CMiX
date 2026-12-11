@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var palette = (ColorPaletteModifier)factory.Create(typeof(ColorPaletteModifier));
             palette.ColorManager.AddItem(typeof(Color));
             palette.ColorManager.AddItem(typeof(Color));
-            var view = new Views.ColorPaletteModifier { DataContext = palette };
+            var view = new CMiX.Studio.Avalonia.Views.ColorPaletteModifier { DataContext = palette };
             windows.Add(new Window { Content = view, Width = 600, Height = 900 }).Show();
             Dispatcher.UIThread.RunJobs();
 

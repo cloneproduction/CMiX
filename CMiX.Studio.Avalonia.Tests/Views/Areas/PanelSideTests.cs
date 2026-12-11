@@ -1,0 +1,201 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Input.Raw;
+using Avalonia.VisualTree;
+using CMiX.Studio.Avalonia.Areas;
+using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Views.Areas;
+using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Tempo;
+using CMiX.Studio.Avalonia.Windows;
+using CMiX.UI.Areas;
+using CMiX.UI.Menus;
+using CMiX.UI.Popups.Frames;
+using Xunit;
+
+namespace CMiX.Studio.Avalonia.Tests.Views.Areas
+{
+    // PanelSide: Ctrl and the wheel over the picker button move the choice of the panel by one item. A plain wheel keeps the choice.
+    // A right click on the surface opens the Area menu. The menu of the tree ends with the Area entry. The panel with the keyboard
+    // focus shows a white frame.
+    public class PanelSideTests : IDisposable
+    {
+        private readonly TestWindows windows = new();
+
+        public void Dispose() => windows.Dispose();
+
+        private sealed record Scene(CMiX.Studio.Avalonia.Views.Windows.MainWindow Window, Main ViewModel, PanelSide Left)
+        {
+            public PanelChoice LeftChoice => TestServiceProviderFactory.ChoiceAt(ViewModel, PanelSidePosition.Left);
+        }
+
+        private Scene Show(PanelChoice choice)
+        {
+            var (_, window, viewModel) = windows.ShowMainWindow();
+            TestServiceProviderFactory.ShowChoice(viewModel, choice, PanelSidePosition.Left);
+            var left = TestServiceProviderFactory.PanelSideAt(window, PanelSidePosition.Left);
+            return new Scene(window, viewModel, left);
+        }
+
+        private static void WheelOverPicker(Scene screen, RawInputModifiers modifiers, double delta)
+        {
+            var picker = screen.Left.FindControl<ComboBox>("picker")!;
+            var point = picker.TranslatePoint(new Point(picker.Bounds.Width / 2, picker.Bounds.Height / 2), screen.Window)!.Value;
+            screen.Window.MouseMove(point);
+            screen.Window.MouseWheel(point, new Vector(0, delta), modifiers);
+            TestServiceProviderFactory.Pump();
+        }
+
+        [AvaloniaFact]
+        public void Wheel_CtrlDownOverThePicker_ShowsTheNextChoice()
+        {
+            var screen = Show(PanelChoice.Tabs);
+
+            WheelOverPicker(screen, RawInputModifiers.Control, -1);
+
+            Assert.Same(PanelChoice.Assets, screen.LeftChoice);
+            Assert.Single(screen.Left.GetVisualDescendants().OfType<AssetManager>());
+        }
+
+        [AvaloniaFact]
+        public void Pick_TheEntryProject_SavesTheKeySettings()
+        {
+            var screen = Show(PanelChoice.Tabs);
+            var picker = screen.Left.FindControl<ComboBox>("picker")!;
+
+            picker.SelectedItem = PanelChoice.Settings;
+            TestServiceProviderFactory.Pump();
+
+            Assert.Equal("Settings", screen.ViewModel.Areas.Leaves()[(int)PanelSidePosition.Left].Key);
+            Assert.Equal("Project", ToolTip.GetTip(picker));
+        }
+
+        [AvaloniaFact]
+        public void Wheel_CtrlUpOverThePicker_ShowsTheChoiceBefore()
+        {
+            var screen = Show(PanelChoice.Tabs);
+
+            WheelOverPicker(screen, RawInputModifiers.Control, 1);
+
+            Assert.Same(PanelChoice.Tree, screen.LeftChoice);
+        }
+
+        private static void RightClick(Scene screen, Control control, Point local)
+        {
+            var point = control.TranslatePoint(local, screen.Window)!.Value;
+            screen.Window.MouseMove(point);
+            TestServiceProviderFactory.Pump();
+            screen.Window.MouseDown(point, MouseButton.Right);
+            TestServiceProviderFactory.Pump();
+            screen.Window.MouseUp(point, MouseButton.Right);
+            TestServiceProviderFactory.Pump();
+        }
+
+        private static Border HostOf(Scene screen)
+        {
+            var panel = screen.Left.FindAncestorOfType<PanelAreas>()!;
+            return panel.HostOf(panel.LeafOf(screen.Left)!)!;
+        }
+
+        private static ContextMenu? AreaMenuOf(Scene screen) => screen.Left.FindAncestorOfType<PanelAreas>()!.OpenMenuOf(HostOf(screen));
+
+        [AvaloniaFact]
+        public void RightClick_OnTheSurfaceOfTabs_OpensTheAreaMenu()
+        {
+            var screen = Show(PanelChoice.Tabs);
+            var bar = screen.Left.FindControl<Border>("bar")!;
+
+            RightClick(screen, bar, new Point(bar.Bounds.Width * 3 / 4, bar.Bounds.Height / 2));
+
+            var menu = Assert.IsType<ContextMenu>(AreaMenuOf(screen));
+            Assert.True(menu.IsOpen);
+            var entries = menu.ItemsSource!.OfType<MenuItem>().ToList();
+            Assert.Equal(AreaOptionsMenu.Title, PopupTitle.GetText(menu));
+            Assert.Equal("Vertical Split", entries.First(entry => MenuAnchor.GetId(entry) != null).Header);
+            menu.Close();
+        }
+
+        [AvaloniaFact]
+        public void RightClick_InTheTree_OpensTheMenuOfTheTreeThatEndsWithTheAreaEntry()
+        {
+            var screen = Show(PanelChoice.Tree);
+            var center = new Point(screen.Left.Bounds.Width / 2, screen.Left.Bounds.Height / 2);
+
+            RightClick(screen, screen.Left, center);
+
+            var menu = screen.Left.GetVisualDescendants().OfType<Control>().Select(control => control.ContextMenu).OfType<ContextMenu>().Single(open => open.IsOpen);
+            var items = menu.ItemsSource!.OfType<MenuItem>().ToList();
+            Assert.Equal(ContextMenuTitled.LineHeader, items[^2].Header);
+            Assert.Equal(AreaOptionsMenu.EntryId, MenuAnchor.GetId(items[^1]));
+            Assert.Equal(5, items[^1].ItemsSource!.OfType<MenuItem>().Count());
+            Assert.Null(AreaMenuOf(screen));
+            menu.Close();
+        }
+
+        [AvaloniaFact]
+        public void Choice_Tempo_ShowsThePanelTempoOfTheContext()
+        {
+            var screen = Show(PanelChoice.Tempo);
+
+            var tempo = Assert.Single(screen.Left.GetVisualDescendants().OfType<PanelTempo>());
+            Assert.Same(screen.ViewModel.Tempo, tempo.DataContext);
+        }
+
+        [AvaloniaFact]
+        public void Wheel_PlainOverThePicker_KeepsTheChoice()
+        {
+            var screen = Show(PanelChoice.Tabs);
+
+            WheelOverPicker(screen, RawInputModifiers.None, -1);
+
+            Assert.Same(PanelChoice.Tabs, screen.LeftChoice);
+        }
+
+        [AvaloniaFact]
+        public void LeastHeight_OfAPanelSide_IsTheMeasuredBarAndTheOutlineAroundIt()
+        {
+            var screen = Show(PanelChoice.Tabs);
+            var bar = screen.Left.FindControl<Border>("bar")!;
+            var surface = screen.Left.FindControl<Border>("surface")!;
+            var outline = surface.BorderThickness.Top + surface.BorderThickness.Bottom;
+
+            Assert.True(bar.DesiredSize.Height > 0, $"The bar is {bar.DesiredSize.Height} high.");
+            Assert.True(outline > 0, $"The outline is {outline} thick.");
+            Assert.Equal(bar.DesiredSize.Height + outline, AreaLeastHeight.GetValue(screen.Left));
+        }
+
+        // The room of the area clamps the bounds of the bar, not its measured size: the least height stays.
+        [AvaloniaFact]
+        public void LeastHeight_WhenTheAreaIsLowerThanTheBar_KeepsTheMeasuredHeight()
+        {
+            var screen = Show(PanelChoice.Tabs);
+            var least = AreaLeastHeight.GetValue(screen.Left);
+
+            screen.Left.Measure(new Size(400, least / 2));
+            screen.Left.Arrange(new Rect(0, 0, 400, least / 2));
+
+            Assert.Equal(least, AreaLeastHeight.GetValue(screen.Left));
+        }
+
+        // The focus of a control makes its panel the active area. The active area shows a white frame all around, as in Cubase.
+        [AvaloniaFact]
+        public void Focus_APanel_PaintsTheActiveOutlineOnItsSurface()
+        {
+            var screen = Show(PanelChoice.Tabs);
+            var right = TestServiceProviderFactory.PanelSideAt(screen.Window, PanelSidePosition.Right);
+
+            screen.Left.FindControl<ComboBox>("picker")!.Focus();
+            TestServiceProviderFactory.Pump();
+
+            Assert.Same(Application.Current!.FindResource("OutlineActiveBrush"), screen.Left.FindControl<Border>("surface")!.BorderBrush);
+            Assert.Same(Application.Current!.FindResource("OutlinePanelBrush"), right.FindControl<Border>("surface")!.BorderBrush);
+        }
+    }
+}

@@ -45,7 +45,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 "Settings" => new TabSettings { DataContext = viewModel },
                 "Entities" => new TabEntities { DataContext = viewModel },
                 "Composition" => new TabComposition { DataContext = viewModel },
-                "LayerPostFX" or "LayerLight" => new Views.Layer { DataContext = layer },
+                "LayerPostFX" or "LayerLight" => new CMiX.Studio.Avalonia.Views.Layer { DataContext = layer },
                 _ => throw new ArgumentOutOfRangeException(nameof(name)),
             };
             if (panel is PanelInspector)
@@ -54,7 +54,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var window = new Window { Content = panel, Width = 300, Height = 60 };
             window.Show();
             TestServiceProviderFactory.Pump();
-            if (panel is Views.Layer)
+            if (panel is CMiX.Studio.Avalonia.Views.Layer)
             {
                 panel.GetVisualDescendants().OfType<TabControl>().First().SelectedIndex = name == "LayerPostFX" ? 3 : 2;
                 TestServiceProviderFactory.Pump();
@@ -70,7 +70,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 return inspector.FindControl<ScrollViewer>("scroller")!;
             if (panel is TabComposition)
                 return panel.GetVisualDescendants().OfType<CompositionView>().Single().FindAncestorOfType<ScrollViewer>()!;
-            if (panel is Views.Layer)
+            if (panel is CMiX.Studio.Avalonia.Views.Layer)
             {
                 var tabControl = panel.GetVisualDescendants().OfType<TabControl>().First();
                 return tabControl.GetVisualDescendants().OfType<ScrollViewer>().First(v => v.TemplatedParent == tabControl);

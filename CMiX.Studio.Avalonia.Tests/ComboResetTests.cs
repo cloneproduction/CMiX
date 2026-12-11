@@ -122,7 +122,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Reset_TheSetAlphaAlphaBlendCombo_RestoresTheModelDefault()
         {
             var filter = (SetAlpha)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(SetAlpha));
-            var view = new Views.SetAlpha { DataContext = filter };
+            var view = new CMiX.Studio.Avalonia.Views.SetAlpha { DataContext = filter };
             Host(view);
             var original = filter.AlphaBlend.Value;
             filter.AlphaBlend.Value = Enum.GetValues<CMiX.Shaders.AlphaBlend>().First(v => v != original);

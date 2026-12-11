@@ -60,7 +60,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void MenuMain_AboutEntry_HoldsTheShowAboutCommand()
         {
             var menu = TestServiceProviderFactory.Create().GetRequiredService<MainMenu>();
-            var view = new Views.Menus.MenuMain { DataContext = menu };
+            var view = new CMiX.Studio.Avalonia.Views.Menus.MenuMain { DataContext = menu };
             Show(view);
 
             var about = EditEntry(view, "About CMiX");
@@ -68,7 +68,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Same(menu.ShowAboutCommand, about.Command);
         }
 
-        private static MenuItem EditEntry(Views.Menus.MenuMain view, string header)
+        private static MenuItem EditEntry(CMiX.Studio.Avalonia.Views.Menus.MenuMain view, string header)
         {
             var edit = view.GetVisualDescendants().OfType<Menu>().Single().Items.OfType<MenuItem>().Single(item => (string?)item.Header == "Edit");
             return edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == header);
@@ -78,7 +78,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void MenuMain_PreferencesEntry_HoldsTheOpenCommandOfThePreferences()
         {
             var menu = TestServiceProviderFactory.Create().GetRequiredService<MainMenu>();
-            var view = new Views.Menus.MenuMain { DataContext = menu };
+            var view = new CMiX.Studio.Avalonia.Views.Menus.MenuMain { DataContext = menu };
             Show(view);
 
             var preferences = EditEntry(view, "Preferences");
@@ -90,7 +90,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void TheSelectorPrefab_MinusButton_HoldsTheCommandThatClearsTheSelection()
         {
             var manager = LayerManagerWithItems(2);
-            var view = new Views.Prefabs.SelectorPrefab { DataContext = manager, ItemsSource = manager.ManagerData.Items };
+            var view = new CMiX.Studio.Avalonia.Views.Prefabs.SelectorPrefab { DataContext = manager, ItemsSource = manager.ManagerData.Items };
             Show(view);
 
             var button = view.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "deleteItemButton");
@@ -102,7 +102,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Scan_TheComposableToolbar_HoldsTheAddMoveAndRemoveCommands()
         {
             var manager = LayerManagerWithItems(2);
-            var view = new Views.Compositing.ToolbarComposable { DataContext = manager };
+            var view = new CMiX.Studio.Avalonia.Views.Compositing.ToolbarComposable { DataContext = manager };
             Show(view);
 
             var commands = CommandsOf(view);
@@ -117,7 +117,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void ToolbarProjectTree_ClearSoloButton_HoldsTheClearSoloCommand()
         {
             var tree = TreeFixtures.CreateScene().Tree;
-            var view = new Views.Tree.ToolbarProjectTree { DataContext = tree };
+            var view = new CMiX.Studio.Avalonia.Views.Tree.ToolbarProjectTree { DataContext = tree };
             Show(view);
 
             var button = view.GetVisualDescendants().OfType<ToggleButton>().Single(b => b.Name == "clearSoloButton");
@@ -129,7 +129,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void ListCardComposable_AddButton_HoldsTheAddCommandWithTheItemType()
         {
             var manager = LayerManagerWithItems(1);
-            var view = new Views.Compositing.ListCardComposable { ItemType = typeof(Layer), DataContext = manager };
+            var view = new CMiX.Studio.Avalonia.Views.Compositing.ListCardComposable { ItemType = typeof(Layer), DataContext = manager };
             Show(view);
 
             var button = view.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "addButton");
@@ -142,7 +142,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Scan_TheListPrefabSlot_HoldsTheMoveAndRemoveCommands()
         {
             var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
-            var view = new Views.Prefabs.ListPrefabSlot { DataContext = manager };
+            var view = new CMiX.Studio.Avalonia.Views.Prefabs.ListPrefabSlot { DataContext = manager };
             Show(view);
 
             var commands = CommandsOf(view);
@@ -158,7 +158,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
             blur.ModulatorManager.AddItem(typeof(FFTModulator));
             blur.ModulatorManager.AddItem(typeof(FFTModulator));
-            var view = new Views.Modulation.ListCardModifier { DataContext = blur.ModulatorManager, Caption = "Add Modulator" };
+            var view = new CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier { DataContext = blur.ModulatorManager, Caption = "Add Modulator" };
             Show(view);
 
             var entries = view.GetVisualDescendants().OfType<Card>().ToList();
@@ -202,7 +202,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Scan_TheRepositoryList_HoldsTheRemoveEverywhereCommand()
         {
             var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
-            var view = new Views.Prefabs.ListRepository { DataContext = manager, ItemsSource = manager.ManagerData.Items };
+            var view = new CMiX.Studio.Avalonia.Views.Prefabs.ListRepository { DataContext = manager, ItemsSource = manager.ManagerData.Items };
             Show(view);
 
             var list = view.GetVisualDescendants().OfType<ListBoxRepository>().Single();
@@ -214,7 +214,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void SettingsSyncConnection_ConnectButton_HoldsTheConnectCommand()
         {
             var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SyncSetup>();
-            var view = new Views.Networking.SettingsSyncConnection { DataContext = viewModel };
+            var view = new CMiX.Studio.Avalonia.Views.Networking.SettingsSyncConnection { DataContext = viewModel };
             Show(view);
 
             var button = view.FindControl<Button>("connectButton")!;
@@ -226,7 +226,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void SettingsSyncConnection_RevertButton_HoldsTheLoadConnectionCommand()
         {
             var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SyncSetup>();
-            var view = new Views.Networking.SettingsSyncConnection { DataContext = viewModel };
+            var view = new CMiX.Studio.Avalonia.Views.Networking.SettingsSyncConnection { DataContext = viewModel };
             Show(view);
 
             var button = view.FindControl<Button>("revertButton")!;
@@ -238,7 +238,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void SettingsSync_ConnectionButton_HoldsTheOpenPageCommandOfPreferencesWithSync()
         {
             var main = TestServiceProviderFactory.Create().GetRequiredService<Main>();
-            var view = new Views.Networking.SettingsSync { DataContext = main.SettingsSync };
+            var view = new CMiX.Studio.Avalonia.Views.Networking.SettingsSync { DataContext = main.SettingsSync };
             windows.Add(new Window { DataContext = main, Content = view, Width = 400, Height = 400 }).Show();
             Dispatcher.UIThread.RunJobs();
 
@@ -252,7 +252,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void SettingsSync_ResolveSyncEntries_HoldThePushAndPullCommands()
         {
             var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SyncSetup>();
-            var view = new Views.Networking.SettingsSync { DataContext = viewModel };
+            var view = new CMiX.Studio.Avalonia.Views.Networking.SettingsSync { DataContext = viewModel };
             Show(view);
             var syncButton = view.FindControl<Button>("syncButton")!;
             syncButton.Flyout!.ShowAt(syncButton);
@@ -268,7 +268,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Show_TheWindowButtons_HoldTheWindowCommands()
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
-            var buttons = window.GetVisualDescendants().OfType<Views.Windows.ToolbarWindow>().Single();
+            var buttons = window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Windows.ToolbarWindow>().Single();
             var commands = viewModel.WindowCommands;
 
             Assert.Equal(
@@ -286,12 +286,12 @@ namespace CMiX.Studio.Avalonia.Tests
             layers.AddItem(typeof(Layer));
             var filters = ((Layer)layers.SelectedItem).TextureModifierManager;
             filters.AddItem(typeof(Mosaic));
-            var view = new Views.Modulation.ListCardModifier { DataContext = filters, Caption = "Add", AddContent = new Button() };
+            var view = new CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier { DataContext = filters, Caption = "Add", AddContent = new Button() };
             var window = windows.Add(new Window { Content = view, Width = 400, Height = 800 });
-            Views.Windows.WindowContext.SetContext(window, provider.GetRequiredService<Views.Windows.WindowContext>());
+            CMiX.Studio.Avalonia.Views.Windows.WindowContext.SetContext(window, provider.GetRequiredService<CMiX.Studio.Avalonia.Views.Windows.WindowContext>());
             window.Show();
             Dispatcher.UIThread.RunJobs();
-            var selector = view.GetVisualDescendants().OfType<Views.Presets.SelectorPreset>().Single();
+            var selector = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Presets.SelectorPreset>().Single();
             Assert.Same(selector.Selection?.Groups, selector.List.Groups);
             var group = selector.List.Groups!.First();
 
@@ -313,12 +313,12 @@ namespace CMiX.Studio.Avalonia.Tests
             layers.AddItem(typeof(Layer));
             var filters = ((Layer)layers.SelectedItem).TextureModifierManager;
             filters.AddItem(typeof(Mosaic));
-            var view = new Views.Modulation.ListCardModifier { DataContext = filters, Caption = "Add", AddContent = new Button() };
+            var view = new CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier { DataContext = filters, Caption = "Add", AddContent = new Button() };
             var window = windows.Add(new Window { Content = view, Width = 400, Height = 800 });
-            Views.Windows.WindowContext.SetContext(window, provider.GetRequiredService<Views.Windows.WindowContext>());
+            CMiX.Studio.Avalonia.Views.Windows.WindowContext.SetContext(window, provider.GetRequiredService<CMiX.Studio.Avalonia.Views.Windows.WindowContext>());
             window.Show();
             Dispatcher.UIThread.RunJobs();
-            var selector = view.GetVisualDescendants().OfType<Views.Presets.SelectorPreset>().Single();
+            var selector = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Presets.SelectorPreset>().Single();
             selector.Selection!.TrySavePreset("Mine");
             selector.Toggle.Open();
             Dispatcher.UIThread.RunJobs();

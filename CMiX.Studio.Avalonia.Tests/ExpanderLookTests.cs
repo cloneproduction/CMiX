@@ -129,7 +129,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public static TheoryData<string> EveryFilterView()
         {
             var names = new TheoryData<string>();
-            foreach (var type in typeof(Views.Texturing.PanelFilter).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(Views.Texturing.PanelFilter))))
+            foreach (var type in typeof(CMiX.Studio.Avalonia.Views.Texturing.PanelFilter).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(CMiX.Studio.Avalonia.Views.Texturing.PanelFilter))))
                 names.Add(type.Name);
             return names;
         }
@@ -137,7 +137,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private Control ShowFilterView(string filter, double height)
         {
             var provider = TestServiceProviderFactory.Create();
-            var view = (Control)Activator.CreateInstance(typeof(Views.Texturing.PanelFilter).Assembly.GetType("CMiX.Studio.Avalonia.Views." + filter)!)!;
+            var view = (Control)Activator.CreateInstance(typeof(CMiX.Studio.Avalonia.Views.Texturing.PanelFilter).Assembly.GetType("CMiX.Studio.Avalonia.Views." + filter)!)!;
             view.DataContext = provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Texturing.Filters.Blur).Assembly.GetType("CMiX.Core.Texturing.Filters." + filter)!);
             windows.Add(new Window { Content = view, Width = 500, Height = height }).Show();
             Dispatcher.UIThread.RunJobs();
@@ -160,7 +160,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var transform = view.GetLogicalDescendants().OfType<ExpanderIndented>().Single(expander => Equals(expander.Header, "Transform"));
             Assert.Equal(shows, transform.IsVisible);
             // A card with no Transform shows the sampler on the card itself.
-            Assert.Equal(samplersOnTheCard, view.GetLogicalDescendants().OfType<Views.SamplerState>().Count(sampler => sampler.FindLogicalAncestorOfType<ExpanderIndented>() != transform));
+            Assert.Equal(samplersOnTheCard, view.GetLogicalDescendants().OfType<CMiX.Studio.Avalonia.Views.SamplerState>().Count(sampler => sampler.FindLogicalAncestorOfType<ExpanderIndented>() != transform));
         }
 
         [AvaloniaTheory]
@@ -225,7 +225,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 TestServiceProviderFactory.Pump();
 
                 var closed = inspector.GetVisualDescendants().OfType<Expander>()
-                    .Where(expander => expander.IsEffectivelyVisible && !expander.IsExpanded && expander.FindAncestorOfType<Views.Texturing.PanelFilter>() == null)
+                    .Where(expander => expander.IsEffectivelyVisible && !expander.IsExpanded && expander.FindAncestorOfType<CMiX.Studio.Avalonia.Views.Texturing.PanelFilter>() == null)
                     .ToList();
                 Assert.True(closed.Count == 0, node.Header + " has a closed expander.");
             }
@@ -235,8 +235,8 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static Control Create(string panel) => panel switch
         {
-            "AmbientOcclusion" => new Views.AmbientOcclusion(),
-            _ => new Views.LocalReflection()
+            "AmbientOcclusion" => new CMiX.Studio.Avalonia.Views.AmbientOcclusion(),
+            _ => new CMiX.Studio.Avalonia.Views.LocalReflection()
         };
 
         [AvaloniaTheory]

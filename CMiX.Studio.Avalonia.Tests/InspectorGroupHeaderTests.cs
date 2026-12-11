@@ -88,7 +88,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (layer, view) = ShowLayer();
             Show(view);
-            var group = view.GetVisualDescendants().OfType<Views.AmbientOcclusion>().Single().GetVisualDescendants().OfType<ExpanderIndented>().First();
+            var group = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.AmbientOcclusion>().Single().GetVisualDescendants().OfType<ExpanderIndented>().First();
             Assert.Null(group.Summary);
 
             layer.AmbientOcclusion.IsEnabled.Value = true;
@@ -106,7 +106,7 @@ namespace CMiX.Studio.Avalonia.Tests
             composition.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
             composition.ModifierManager.AddItem(typeof(CMiX.Core.Modulation.Modifiers.AlphaModifier));
             composition.ModifierManager.AddItem(typeof(CMiX.Core.Modulation.Modifiers.AlphaModifier));
-            var view = Show(new Views.Composition { DataContext = composition });
+            var view = Show(new CMiX.Studio.Avalonia.Views.Composition { DataContext = composition });
 
             var filters = Group(view, "Filters");
             var modifiers = Group(view, "Modifiers");
@@ -119,7 +119,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void AddItem_AFilterOfATextureSource_RaisesTheCountOfItsFilterGroup()
         {
             var source = (CMiX.Core.Texturing.Sources.CheckerBoard)Factory().Create(typeof(CMiX.Core.Texturing.Sources.CheckerBoard));
-            var view = Show(new Views.Texture { DataContext = source });
+            var view = Show(new CMiX.Studio.Avalonia.Views.Texture { DataContext = source });
             var group = Group(view, "Filter");
             Assert.Equal(0, group.Count);
 

@@ -44,7 +44,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             // against the manager at load, which is where the startup accessor transients the
             // binding integrity test counts come from. Selecting an item must scope it to that
             // item, which is what makes those first evaluations transient rather than broken.
-            var editingPanel = Assert.Single(window.GetVisualDescendants().OfType<Views.Texture>());
+            var editingPanel = Assert.Single(window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Texture>());
             Assert.Same(texture, editingPanel.DataContext);
         }
 
@@ -79,11 +79,11 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
 
             var tabControl = TestServiceProviderFactory.MainTabControl(window);
             var layersTab = tabControl.Items.OfType<TabItem>()
-                .Single(tab => tab.Content is Views.Areas.TabLayers);
+                .Single(tab => tab.Content is CMiX.Studio.Avalonia.Views.Areas.TabLayers);
             tabControl.SelectedItem = layersTab;
             TestServiceProviderFactory.Pump();
 
-            var layerView = Assert.Single(window.GetVisualDescendants().OfType<Views.Layer>());
+            var layerView = Assert.Single(window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Layer>());
             Assert.True(
                 layerView.GetVisualDescendants().OfType<ListPrefabSlot>()
                     .Any(slotManager => ReferenceEquals(slotManager.ItemsSource, viewModel.ControlRepository.ModelEntities)),

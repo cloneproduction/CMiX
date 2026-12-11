@@ -96,7 +96,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Reset_TheTogglesOfASequencePlayer_RestoresTheModelDefault()
         {
             var player = (SequencePlayer)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(SequencePlayer));
-            var view = new Views.SequencePlayer { DataContext = player };
+            var view = new CMiX.Studio.Avalonia.Views.SequencePlayer { DataContext = player };
             Host(view);
             Assert.True(player.Playing.Value);
             Assert.True(player.Looping.Value);

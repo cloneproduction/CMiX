@@ -1,0 +1,43 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using System.Linq;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Modulation;
+using CMiX.UI.Controls.Choices;
+using Xunit;
+
+namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modifiers
+{
+    // The Type row and the Count row of ModifierModeSelector end their value at the same x.
+    public class ModifierModeSelectorAlignmentTests : IDisposable
+    {
+        private readonly TestWindows windows = new();
+
+        public void Dispose() => windows.Dispose();
+
+        private static double RightOf(Control control, Control root) =>
+            control.TranslatePoint(new Point(control.Bounds.Width, 0), root)!.Value.X;
+
+        [AvaloniaFact]
+        public void Show_TypeRowAndCountRow_EndTheirValueAtTheSameX()
+        {
+            var view = new ModifierModeSelector();
+            var window = windows.Add(new Window { Content = view, Width = 400, Height = 200 });
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+
+            var type = view.GetVisualDescendants().OfType<ListBoxCaptioned>().Single().GetVisualDescendants().OfType<ListBox>().Single();
+            var count = view.GetVisualDescendants().OfType<DragValueIntegerModulatable>().Single()
+                .GetVisualDescendants().OfType<Border>().First(b => b.Name == "mainBorder");
+
+            Assert.Equal(RightOf(count, view), RightOf(type, view), 0.5);
+        }
+    }
+}

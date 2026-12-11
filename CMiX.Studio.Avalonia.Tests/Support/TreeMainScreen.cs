@@ -16,7 +16,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 namespace CMiX.Studio.Avalonia.Tests.Support
 {
     // The main window with one composition of empty layers, all entries open. The tree moves its entries with no animation.
-    internal record TreeMainScreen(IServiceProvider Provider, Views.Windows.MainWindow Window, Main ViewModel)
+    internal record TreeMainScreen(IServiceProvider Provider, CMiX.Studio.Avalonia.Views.Windows.MainWindow Window, Main ViewModel)
     {
         public ProjectTree Tree => ViewModel.ProjectTree;
         public PanelProjectTree View => Window.GetVisualDescendants().OfType<PanelProjectTree>().Single();

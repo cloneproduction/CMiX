@@ -246,7 +246,7 @@ namespace CMiX.Studio.Avalonia.Tests
             blur.ModulatorManager.AddItem(typeof(FFTModulator));
             prepare(blur);
 
-            var view = new Views.Blur { DataContext = blur };
+            var view = new CMiX.Studio.Avalonia.Views.Blur { DataContext = blur };
             // The dot is at the right edge of the view. A window of the width of the screen holds the card, which stops at the edge of the screen.
             var window = ShowWindow(view, 1920, 900);
             var assign = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single(button => button.DataContext == blur.Amount);
