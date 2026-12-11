@@ -14,7 +14,7 @@ using CMiX.Core.Texturing.Filters;
 namespace CMiX.Core.Presets
 {
     // Two models with the same pins and Blend are the same, whatever their IDs, name, modulators and selection.
-    // The selector of the Studio compares a filter to its preset to show the modified dot.
+    // The selector of the Studio compares a filter to its preset to show the asterisk.
     public static class PresetComparer
     {
         private static readonly Regex Guids = new(ControlCloner.GuidPattern, RegexOptions.Compiled);

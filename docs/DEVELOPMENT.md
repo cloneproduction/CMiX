@@ -336,7 +336,7 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
 - `Persistence`: the running project: load, save, unsaved changes, the emergency save.
 - `Networking`: the settings of the sync panel (`SyncSetup`).
 - `Prefabs`: the edits of a list (`ListEdit`) and the reorder of a manager (`ManagerReorder`, made by `PrefabManagerToReorderTargetConverter`).
-- `Presets`: the preset files of the user and the selected preset.
+- `Presets`: the preset files of the user (`PresetFiles`), the presets of each filter type (`PresetRepository`) and the preset of one filter (`FilterPreset`).
 - `FileDrop`: the files that the user drops from disk: the rules of the tree (`TreeFileDropRules`) and the drop behaviors. The rules of a path (`PathDropRules`) are in `CMiX.Core/Assets`.
 - `Areas`: what each area of the main window can show (`PanelChoice`).
 - `Windows`: what the main window and the main menu bind (`Main`, `MainMenu`).
