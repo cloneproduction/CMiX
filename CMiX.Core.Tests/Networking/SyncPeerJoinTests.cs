@@ -12,7 +12,6 @@ using CMiX.Core.Networking.Messages;
 using CMiX.Core.Networking.Status;
 using CMiX.Core.Networking.Store;
 using CMiX.Core.Persistence;
-using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Core.Tests.Support;
@@ -209,7 +208,7 @@ namespace CMiX.Core.Tests.Networking
             var providerB = TestServiceProviderFactory.Create();
             var projectB = providerB.GetRequiredService<Project>();
             var messengerB = providerB.GetRequiredService<ControlMessenger>();
-            var targetB = new ProjectSyncTarget(projectB, messengerB, providerB.GetRequiredService<UndoManager>(), providerB.GetRequiredService<ControlRegistry>());
+            var targetB = providerB.GetRequiredService<ISyncTarget>();
             using var b = CreatePeer(targetB, store, messengerB, isWriter: false);
             messengerB.Register(b);
             b.StartAndJoin(Options("B"));

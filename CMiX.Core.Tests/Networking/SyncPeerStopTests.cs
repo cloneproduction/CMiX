@@ -26,7 +26,7 @@ namespace CMiX.Core.Tests.Networking
         [Fact]
         public void StartAndStop_WhenTheStoreNeverConnects_ReturnAtOnce()
         {
-            var messenger = new ControlMessenger();
+            var messenger = CreateMessenger();
             using var peer = CreatePeer(new RecordingSyncTarget(), new HangingSyncStore(), messenger);
 
             var timeout = Task.Delay(AtOnce);

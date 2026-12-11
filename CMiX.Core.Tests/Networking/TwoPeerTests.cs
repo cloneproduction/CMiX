@@ -5,6 +5,8 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Tests.Support;
+using CMiX.Core.Transactions;
+using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using VL.Serialization.MessagePack;
 using Xunit;
@@ -23,12 +25,16 @@ namespace CMiX.Core.Tests.Networking
                 Target = provider.GetRequiredService<ISyncTarget>();
                 Project = provider.GetRequiredService<Project>();
                 Messenger = provider.GetRequiredService<ControlMessenger>();
+                Origins = provider.GetRequiredService<ChangeOrigins>();
+                UndoManager = provider.GetRequiredService<UndoManager>();
                 provider.GetRequiredService<ControlRegistry>().ActivateAll();
             }
 
             public ISyncTarget Target { get; }
             public Project Project { get; }
             public ControlMessenger Messenger { get; }
+            public ChangeOrigins Origins { get; }
+            public UndoManager UndoManager { get; }
 
             public Layer Layer => (Layer)((Composition)Project.CompositionManager.ManagerData.Items[0]).LayerManager.ManagerData.Items[0];
         }
@@ -59,7 +65,7 @@ namespace CMiX.Core.Tests.Networking
         private static (Peer Studio, Peer Engine) PeersAfterASnapshot()
         {
             var (studio, engine) = NewPeers();
-            using (studio.Messenger.Block())
+            using (studio.Origins.Enter(ChangeOrigin.Load))
                 ProjectWithEveryItem.Fill(studio.Project);
             engine.Target.ApplySnapshot(OverTheWire(studio.Target.Capture()));
             return (studio, engine);
@@ -114,6 +120,21 @@ namespace CMiX.Core.Tests.Networking
             ChangeEveryValue(studio);
 
             AssertSameValues(studio, engine);
+        }
+
+        [Fact]
+        public void UndoAndRedo_OfAValue_ReachTheOtherPeer()
+        {
+            var (studio, engine) = PeersAfterASnapshot();
+            studio.Layer.Name.Value = "Before";
+            studio.UndoManager.Clear();
+            studio.Layer.Name.Value = "After";
+
+            studio.UndoManager.Undo();
+            Assert.Equal("Before", engine.Layer.Name.Value);
+
+            studio.UndoManager.Redo();
+            Assert.Equal("After", engine.Layer.Name.Value);
         }
 
         [Fact]

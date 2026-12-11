@@ -57,7 +57,7 @@ namespace CMiX.Core.Tests.Networking
             var store = new InMemorySyncStore();
             await WriteEntryAndSnapshotAsync(store, ModelWithOneComposition());
 
-            var messenger = new ControlMessenger();
+            var messenger = CreateMessenger();
             var target = new RecordingSyncTarget { Model = ModelWithOneComposition() };
             using var peer = CreatePeer(target, store, messenger);
 
@@ -115,7 +115,7 @@ namespace CMiX.Core.Tests.Networking
             var newer = SnapshotOf(model, tail) with { Protocol = SyncProtocol.Version + 1 };
             await store.WriteSnapshotAsync(newer);
 
-            var messenger = new ControlMessenger();
+            var messenger = CreateMessenger();
             var target = new RecordingSyncTarget { Model = model };
             using var peer = CreatePeer(target, store, messenger);
 
@@ -140,7 +140,7 @@ namespace CMiX.Core.Tests.Networking
             var store = new InMemorySyncStore();
             var target = new RecordingSyncTarget { Model = ModelWithOneComposition() };
             var older = await WriteOlderSnapshotAsync(store, target.Model);
-            var messenger = new ControlMessenger();
+            var messenger = CreateMessenger();
             using var peer = CreatePeer(target, store, messenger);
 
             peer.Start(Options("Studio"));
@@ -217,7 +217,7 @@ namespace CMiX.Core.Tests.Networking
             var storeModel = ModelWithOneComposition();
             await WriteEntryAndSnapshotAsync(store, storeModel);
 
-            var messenger = new ControlMessenger();
+            var messenger = CreateMessenger();
             var target = new RecordingSyncTarget { Model = ModelWithOneComposition() };
             using var peer = CreatePeer(target, store, messenger);
 
@@ -238,7 +238,7 @@ namespace CMiX.Core.Tests.Networking
             var store = new InMemorySyncStore();
             await WriteEntryAndSnapshotAsync(store, ModelWithOneComposition());
 
-            var messenger = new ControlMessenger();
+            var messenger = CreateMessenger();
             var localModel = ModelWithOneComposition();
             var target = new RecordingSyncTarget { Model = localModel };
             using var peer = CreatePeer(target, store, messenger);

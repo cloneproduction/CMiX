@@ -18,7 +18,7 @@ namespace CMiX.Core.Tests.Networking
         private const string OlderStoreOfTheStudio = "The data in Redis comes from an older CMiX. Push replaces it with the open project.";
 
         private readonly SingleThreadDispatcher _dispatcher = new();
-        private readonly ControlMessenger _messenger = new();
+        private readonly ControlMessenger _messenger = CreateMessenger();
         private readonly SyncTrace _trace = new();
         private readonly TracingSyncTarget _target;
 

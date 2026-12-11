@@ -329,7 +329,7 @@ namespace CMiX.Core.Tests.Networking
         private SyncPeer CreatePeer(ISyncStore[] stores, bool isWriter)
         {
             var queue = new Queue<ISyncStore>(stores);
-            var peer = new SyncPeer(_target, new ControlMessenger(), _ => queue.Dequeue()) { IsWriter = isWriter, Timings = Fast };
+            var peer = new SyncPeer(_target, CreateMessenger(), _ => queue.Dequeue()) { IsWriter = isWriter, Timings = Fast };
             peer.SetDispatcher(_dispatcher.Post);
             peer.SnapshotApplied += (_, _) => _snapshotAppliedThreads.Enqueue(Environment.CurrentManagedThreadId);
             return peer;

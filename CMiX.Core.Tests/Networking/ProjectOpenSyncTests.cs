@@ -20,7 +20,7 @@ namespace CMiX.Core.Tests.Networking
             public Project Project { get; }
             public UndoManager UndoManager { get; }
             public SyncPeer Peer { get; }
-            public ProjectSyncTarget Target { get; }
+            public ISyncTarget Target { get; }
 
             public JoinedPeer(InMemorySyncStore store, string name, bool isWriter)
             {
@@ -28,7 +28,7 @@ namespace CMiX.Core.Tests.Networking
                 Project = provider.GetRequiredService<Project>();
                 UndoManager = provider.GetRequiredService<UndoManager>();
                 var messenger = provider.GetRequiredService<ControlMessenger>();
-                Target = new ProjectSyncTarget(Project, messenger, UndoManager, provider.GetRequiredService<ControlRegistry>());
+                Target = provider.GetRequiredService<ISyncTarget>();
                 Peer = CreatePeer(Target, store, messenger, isWriter);
                 messenger.Register(Peer);
                 Peer.StartAndJoin(Options(name));

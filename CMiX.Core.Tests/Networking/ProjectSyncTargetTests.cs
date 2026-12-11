@@ -3,9 +3,13 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
+using CMiX.Core.Factories;
+using CMiX.Core.Modulation;
+using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -94,7 +98,27 @@ namespace CMiX.Core.Tests.Networking
         }
 
         [Fact]
-        public void Apply_OfAValueMessage_SendsNothingBackAndRecordsNoUndoStep()
+        public void Apply_OfARemoveOfABoundModulator_RecordsNoStep()
+        {
+            var (provider, target) = NewGraph();
+            var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
+            provider.GetRequiredService<ControlRegistry>().ActivateAll();
+            blur.ModulatorManager.AddItem(typeof(LFOModulator));
+            var modulator = (IModulator)blur.ModulatorManager.SelectedItem;
+            var value = blur.Modulators.Floats[0];
+            value.ModulatorID = modulator.ID;
+            var undo = provider.GetRequiredService<UndoManager>();
+            undo.Clear();
+
+            target.Apply(new MessageRemoveItem(blur.ModulatorManager.ManagerData.ID, modulator.ID, -1));
+
+            Assert.Empty(blur.ModulatorManager.ManagerData.Items);
+            Assert.Null(value.ModulatorID);
+            Assert.Equal(0, undo.StepCount);
+        }
+
+        [Fact]
+        public void Apply_OfAValueMessage_SendsNothingAndRecordsNoStep()
         {
             var (provider, target) = NewGraph();
             var value = provider.GetRequiredService<GenericValue<float>>();

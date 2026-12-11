@@ -3,6 +3,7 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Networking.Messages;
+using CMiX.Core.Transactions;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -51,7 +52,7 @@ namespace CMiX.Core.Tests.Networking.Messages
             var sender = new RecordingMessageSender();
             messenger.Register(sender);
             var time = new FakeTimeProvider { Now = 1000 };
-            var sync = new ValueSync(undoManager, messenger, time);
+            var sync = new ValueSync(undoManager, messenger, time, provider.GetRequiredService<ChangeOrigins>());
             var value = new GenericValue<float>(sync, provider.GetRequiredService<ControlRegistry>());
             value.Activate();
             return new Scene

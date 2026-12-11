@@ -6,6 +6,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Networking.Store;
+using CMiX.Core.Transactions;
 using Microsoft.Extensions.DependencyInjection;
 using VL.Serialization.MessagePack;
 
@@ -134,8 +135,11 @@ namespace CMiX.Core.Tests.Support
                 Payload = message
             });
 
+        // A messenger with its own origins. A test with a provider takes the messenger of the provider.
+        public static ControlMessenger CreateMessenger() => new(new ChangeOrigins());
+
         public static SyncPeer CreatePeer(ISyncTarget target, ISyncStore store, ControlMessenger messenger = null, bool isWriter = true)
-            => new SyncPeer(target, messenger ?? new ControlMessenger(), _ => store) { IsWriter = isWriter, Timings = Fast };
+            => new SyncPeer(target, messenger ?? CreateMessenger(), _ => store) { IsWriter = isWriter, Timings = Fast };
 
         public static SyncOptions Options(string name) => SyncOptions.Defaults with { PeerName = name, Role = "test" };
     }

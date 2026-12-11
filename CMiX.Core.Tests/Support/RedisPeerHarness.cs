@@ -29,7 +29,7 @@ namespace CMiX.Core.Tests.Support
 
         public SyncPeer NewPeer(ISyncTarget target, bool isWriter = true)
         {
-            var peer = new SyncPeer(target, new ControlMessenger(), o => new RedisSyncStore(o)) { IsWriter = isWriter };
+            var peer = new SyncPeer(target, SyncWaits.CreateMessenger(), o => new RedisSyncStore(o)) { IsWriter = isWriter };
             _peers.Add(peer);
             return peer;
         }

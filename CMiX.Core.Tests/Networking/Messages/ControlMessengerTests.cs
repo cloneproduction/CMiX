@@ -1,5 +1,6 @@
 ﻿using CMiX.Core.Compositing;
 using CMiX.Core.Networking.Messages;
+using CMiX.Core.Transactions;
 using Xunit;
 using CMiX.Core.Tests.Support;
 
@@ -10,7 +11,7 @@ namespace CMiX.Core.Tests.Networking.Messages
         [Fact]
         public void SendMessage_WhileSendingIsBlocked_DropsEverything()
         {
-            var messenger = new ControlMessenger();
+            var messenger = SyncWaits.CreateMessenger();
             var sender = new RecordingMessageSender();
             messenger.Register(sender);
             messenger.IsPeerGateClosed = true;
@@ -24,7 +25,7 @@ namespace CMiX.Core.Tests.Networking.Messages
         [Fact]
         public void SendMessage_WhileSendingIsNotBlocked_SendsEverything()
         {
-            var messenger = new ControlMessenger();
+            var messenger = SyncWaits.CreateMessenger();
             var sender = new RecordingMessageSender();
             messenger.Register(sender);
 
@@ -35,15 +36,16 @@ namespace CMiX.Core.Tests.Networking.Messages
         }
 
         [Fact]
-        public void Block_Nested_SendsOnlyAfterTheLastScopeEnds()
+        public void SendMessage_InNestedOriginsThatSendNothing_SendsOnlyAfterTheLastScopeEnds()
         {
-            var messenger = new ControlMessenger();
+            var origins = new ChangeOrigins();
+            var messenger = new ControlMessenger(origins);
             var sender = new RecordingMessageSender();
             messenger.Register(sender);
 
-            using (messenger.Block())
+            using (origins.Enter(ChangeOrigin.Load))
             {
-                using (messenger.Block())
+                using (origins.Enter(ChangeOrigin.Peer))
                     messenger.SendMessage(new MessageValueChanged());
 
                 Assert.True(messenger.IsSendingBlocked);
@@ -56,24 +58,26 @@ namespace CMiX.Core.Tests.Networking.Messages
         }
 
         [Fact]
-        public void Block_WhileThePeerGateIsClosed_KeepsTheGateClosedAfterTheScope()
+        public void IsSendingBlocked_WhileThePeerGateIsClosed_StaysTrueAfterTheOriginEnds()
         {
-            var messenger = new ControlMessenger();
+            var origins = new ChangeOrigins();
+            var messenger = new ControlMessenger(origins);
             messenger.IsPeerGateClosed = true;
 
-            using (messenger.Block())
+            using (origins.Enter(ChangeOrigin.Load))
                 Assert.True(messenger.IsSendingBlocked);
 
             Assert.True(messenger.IsSendingBlocked);
         }
 
         [Fact]
-        public void Block_WhenThePeerGateOpensInsideTheScope_StaysBlockedUntilTheScopeEnds()
+        public void IsSendingBlocked_WhenThePeerGateOpensInALoad_StaysTrueUntilTheOriginEnds()
         {
-            var messenger = new ControlMessenger();
+            var origins = new ChangeOrigins();
+            var messenger = new ControlMessenger(origins);
             messenger.IsPeerGateClosed = true;
 
-            using (messenger.Block())
+            using (origins.Enter(ChangeOrigin.Load))
             {
                 messenger.IsPeerGateClosed = false;
                 Assert.True(messenger.IsSendingBlocked);

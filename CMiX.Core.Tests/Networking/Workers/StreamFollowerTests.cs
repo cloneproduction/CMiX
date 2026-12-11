@@ -26,7 +26,7 @@ namespace CMiX.Core.Tests.Networking.Workers
             var timings = Fast with { StalePause = TimeSpan.FromMilliseconds(-1) };
             var run = SyncRun.AsReader(store, timings, dispatcher);
             var target = new RecordingSyncTarget();
-            var state = new SyncState(new ControlMessenger(), new OutgoingQueue());
+            var state = new SyncState(CreateMessenger(), new OutgoingQueue());
             var follower = new StreamFollower(run, new MessageApplier(target, "own", state), state);
 
             follower.Start();

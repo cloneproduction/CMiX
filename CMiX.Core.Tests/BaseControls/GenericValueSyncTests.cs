@@ -4,6 +4,7 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Networking.Messages;
+using CMiX.Core.Transactions;
 using CMiX.Core.Undo;
 using Xunit;
 using CMiX.Core.Tests.Support;
@@ -13,6 +14,9 @@ namespace CMiX.Core.Tests.BaseControls
     // What a GenericValue asks its sync to do.
     public class GenericValueSyncTests
     {
+        private static ModulatableValue<float> CreateModulatable(FakeValueSync sync, FakeValueSync other) =>
+            new(sync.CreateActive<float>(), other.CreateActive<Guid?>(), other.CreateActive<string>(), new UndoManager(TimeProvider.System, new ChangeOrigins()));
+
         [Fact]
         public void Value_SetWhenActive_ChangingThenChanged()
         {
@@ -96,7 +100,7 @@ namespace CMiX.Core.Tests.BaseControls
         {
             var sync = new FakeValueSync();
             var other = new FakeValueSync();
-            var value = new ModulatableValue<float>(sync.CreateActive<float>(), other.CreateActive<Guid?>(), other.CreateActive<string>(), new UndoManager(TimeProvider.System));
+            var value = CreateModulatable(sync, other);
 
             using (value.BeginDrag()) { }
 
@@ -109,7 +113,7 @@ namespace CMiX.Core.Tests.BaseControls
         {
             var sync = new FakeValueSync();
             var other = new FakeValueSync();
-            var value = new ModulatableValue<float>(sync.CreateActive<float>(), other.CreateActive<Guid?>(), other.CreateActive<string>(), new UndoManager(TimeProvider.System));
+            var value = CreateModulatable(sync, other);
 
             value.BeginDrag().Cancel();
 

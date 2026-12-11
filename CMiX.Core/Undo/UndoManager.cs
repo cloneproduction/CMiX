@@ -1,6 +1,8 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.Transactions;
+
 namespace CMiX.Core.Undo
 {
     public class UndoManager
@@ -8,6 +10,7 @@ namespace CMiX.Core.Undo
         public const int MaxSteps = 128;
 
         private readonly TimeProvider _time;
+        private readonly ChangeOrigins _origins;
         // Two value steps of one control inside this window become one step.
         private readonly long _mergeWindowTicks;
 
@@ -18,15 +21,16 @@ namespace CMiX.Core.Undo
         private readonly List<IUndoCommand> _captured = new();
         private readonly Stack<int> _captureStarts = new();
 
-        public bool IsApplying { get; private set; }
+        public bool IsApplying => _origins.Current == ChangeOrigin.History;
         public bool CanUndo => _undoStack.Count > 0;
         public bool CanRedo => _redoStack.Count > 0;
         public int StepCount => _undoStack.Count;
         public int RedoStepCount => _redoStack.Count;
 
-        public UndoManager(TimeProvider time)
+        public UndoManager(TimeProvider time, ChangeOrigins origins)
         {
             _time = time;
+            _origins = origins;
             _mergeWindowTicks = time.TimestampFrequency / 2;
         }
 
@@ -58,7 +62,7 @@ namespace CMiX.Core.Undo
             AddStep(command);
         }
 
-        private bool IsRecording => !IsApplying && !_suspension.IsEntered;
+        private bool IsRecording => _origins.RecordsUndo && !_suspension.IsEntered;
 
         // Two value steps of one control inside the merge window are one step: the older step leaves the stack and gives its Before to the new one.
         private void MergeIntoTop(ValueChangedUndoCommand step)
@@ -109,7 +113,7 @@ namespace CMiX.Core.Undo
             var reverted = _captured.GetRange(start, _captured.Count - start);
             _captured.RemoveRange(start, reverted.Count);
 
-            using (Applying())
+            using (_origins.Enter(ChangeOrigin.History))
             {
                 for (var i = reverted.Count - 1; i >= 0; i--)
                     reverted[i].Undo();
@@ -126,8 +130,7 @@ namespace CMiX.Core.Undo
             var command = _undoStack.Last.Value;
             _undoStack.RemoveLast();
 
-            // IsApplying gates every recording, so a throwing command must not leave it set.
-            using (Applying())
+            using (_origins.Enter(ChangeOrigin.History))
                 command.Undo();
 
             _redoStack.Push(command);
@@ -140,7 +143,7 @@ namespace CMiX.Core.Undo
             if (!CanRedo) return;
             var command = _redoStack.Pop();
 
-            using (Applying())
+            using (_origins.Enter(ChangeOrigin.History))
                 command.Execute();
 
             _undoStack.AddLast(command);
@@ -180,21 +183,6 @@ namespace CMiX.Core.Undo
             if (command is not IDisposable disposable) return;
             using (Suspend())
                 disposable.Dispose();
-        }
-
-        private ApplyScope Applying()
-        {
-            IsApplying = true;
-            return new ApplyScope(this);
-        }
-
-        private readonly struct ApplyScope : IDisposable
-        {
-            private readonly UndoManager _owner;
-
-            public ApplyScope(UndoManager owner) => _owner = owner;
-
-            public void Dispose() => _owner.IsApplying = false;
         }
     }
 }

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Transactions;
 using CMiX.Core.Undo;
 
 namespace CMiX.Core.Networking.Messages
@@ -11,6 +12,7 @@ namespace CMiX.Core.Networking.Messages
         private readonly UndoManager _undoManager;
         private readonly ControlMessenger _messenger;
         private readonly TimeProvider _time;
+        private readonly ChangeOrigins _origins;
         private readonly long _sendIntervalTicks;
 
         private IControl _value;
@@ -20,11 +22,12 @@ namespace CMiX.Core.Networking.Messages
         private bool _sendPending;
         private bool _cancelling;
 
-        public ValueSync(UndoManager undoManager, ControlMessenger messenger, TimeProvider time)
+        public ValueSync(UndoManager undoManager, ControlMessenger messenger, TimeProvider time, ChangeOrigins origins)
         {
             _undoManager = undoManager;
             _messenger = messenger;
             _time = time;
+            _origins = origins;
             _sendIntervalTicks = time.TimestampFrequency / 60;
         }
 
@@ -58,6 +61,7 @@ namespace CMiX.Core.Networking.Messages
 
         public void Changing(IControl value)
         {
+            if (!_origins.SendsMessages) return;
             _value = value;
             // In a drag the model before the first write is the before of the undo step.
             if (_drag == null || _before == null)
@@ -66,6 +70,7 @@ namespace CMiX.Core.Networking.Messages
 
         public void Changed(IControl value)
         {
+            if (!_origins.SendsMessages) return;
             _value = value;
             if (_drag != null)
             {
@@ -80,6 +85,7 @@ namespace CMiX.Core.Networking.Messages
 
         public void Send(IControl value)
         {
+            if (!_origins.SendsMessages) return;
             _value = value;
             if (_drag != null)
             {

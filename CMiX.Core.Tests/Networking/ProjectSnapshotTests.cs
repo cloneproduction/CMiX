@@ -9,6 +9,7 @@ using CMiX.Core.Networking.Messages;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Tempo;
+using CMiX.Core.Transactions;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -46,7 +47,8 @@ namespace CMiX.Core.Tests.Networking
                 Project = provider.GetRequiredService<Project>();
                 Messenger = provider.GetRequiredService<ControlMessenger>();
                 UndoManager = provider.GetRequiredService<UndoManager>();
-                Target = new ProjectSyncTarget(Project, Messenger, UndoManager, provider.GetRequiredService<ControlRegistry>());
+                Origins = provider.GetRequiredService<ChangeOrigins>();
+                Target = provider.GetRequiredService<ISyncTarget>();
                 Sender = new RecordingMessageSender();
                 Messenger.Register(Sender);
             }
@@ -54,7 +56,8 @@ namespace CMiX.Core.Tests.Networking
             public Project Project { get; }
             public ControlMessenger Messenger { get; }
             public UndoManager UndoManager { get; }
-            public ProjectSyncTarget Target { get; }
+            public ChangeOrigins Origins { get; }
+            public ISyncTarget Target { get; }
             public RecordingMessageSender Sender { get; }
 
             public PrefabManager CompositionManager => Project.CompositionManager;
@@ -250,6 +253,17 @@ namespace CMiX.Core.Tests.Networking
             Assert.False(fixture.Messenger.IsSendingBlocked);
             AssertRecordsAgain(fixture.UndoManager);
             Assert.Empty(fixture.Sender.Sent);
+        }
+
+        [Fact]
+        public void ApplySnapshot_ThatThrows_GivesTheOriginBack()
+        {
+            var fixture = new Scene();
+            using var outer = fixture.Origins.Enter(ChangeOrigin.Peer);
+
+            Assert.ThrowsAny<Exception>(() => fixture.Target.ApplySnapshot(null));
+
+            Assert.Equal(ChangeOrigin.Peer, fixture.Origins.Current);
         }
 
         [Fact]

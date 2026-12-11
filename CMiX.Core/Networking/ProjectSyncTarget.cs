@@ -3,6 +3,7 @@
 
 using CMiX.Core.Compositing;
 using CMiX.Core.Networking.Messages;
+using CMiX.Core.Transactions;
 using CMiX.Core.Undo;
 
 namespace CMiX.Core.Networking
@@ -11,16 +12,16 @@ namespace CMiX.Core.Networking
     public sealed class ProjectSyncTarget : ISyncTarget
     {
         private readonly Project _project;
-        private readonly ControlMessenger _messenger;
         private readonly UndoManager _undoManager;
         private readonly ControlRegistry _registry;
+        private readonly ChangeOrigins _origins;
 
-        public ProjectSyncTarget(Project project, ControlMessenger messenger, UndoManager undoManager, ControlRegistry registry)
+        public ProjectSyncTarget(Project project, UndoManager undoManager, ControlRegistry registry, ChangeOrigins origins)
         {
             _project = project;
-            _messenger = messenger;
             _undoManager = undoManager;
             _registry = registry;
+            _origins = origins;
         }
 
         public ProjectModel Capture() => (ProjectModel)_project.ToModel();
@@ -28,8 +29,7 @@ namespace CMiX.Core.Networking
         // A snapshot apply sends no message and records no step. The clear of the stack comes last.
         public void ApplySnapshot(ProjectModel model)
         {
-            using (_messenger.Block())
-            using (_undoManager.Suspend())
+            using (_origins.Enter(ChangeOrigin.Load))
             {
                 _project.ApplySnapshot(model);
                 _undoManager.Clear();
@@ -44,7 +44,8 @@ namespace CMiX.Core.Networking
                 return;
             }
 
-            _registry.Find(message.ID)?.Receive(message);
+            using (_origins.Enter(ChangeOrigin.Peer))
+                _registry.Find(message.ID)?.Receive(message);
         }
     }
 }

@@ -43,6 +43,20 @@ namespace CMiX.Core.Tests.Transactions
             Assert.Equal(ChangeOrigin.Peer, origins.Current);
         }
 
+        [Fact]
+        public void Dispose_OutOfOrder_TakesOutOnlyItself()
+        {
+            var origins = new ChangeOrigins();
+            var outer = origins.Enter(ChangeOrigin.Peer);
+            var inner = origins.Enter(ChangeOrigin.Load);
+
+            outer.Dispose();
+            Assert.Equal(ChangeOrigin.Load, origins.Current);
+
+            inner.Dispose();
+            Assert.Equal(ChangeOrigin.User, origins.Current);
+        }
+
         [Theory]
         [InlineData(ChangeOrigin.User, true)]
         [InlineData(ChangeOrigin.History, false)]

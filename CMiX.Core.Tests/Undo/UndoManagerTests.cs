@@ -482,6 +482,19 @@ namespace CMiX.Core.Tests.Undo
         }
 
         [Fact]
+        public void Revert_ThrowingCommand_LeavesIsApplyingFalse()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var undoManager = provider.GetRequiredService<UndoManager>();
+
+            using var scope = undoManager.Capture();
+            undoManager.Push(new ThrowingUndoCommand());
+
+            Assert.Throws<InvalidOperationException>(() => scope.Revert());
+            Assert.False(undoManager.IsApplying);
+        }
+
+        [Fact]
         public void Push_WhileApplying_RecordsNothing()
         {
             var provider = TestServiceProviderFactory.Create();
