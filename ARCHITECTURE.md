@@ -87,7 +87,7 @@ Classes that are several shapes at once, or none:
 |---|---|
 | View | Everything in `Views/`: one view for each Core control with the same name (`Blur`, `Layer`, `Camera`, ...), `MainWindow`, `PanelProjectTree`, `PanelInspector`, `PanelSync`, `AssetManager`, `MainMenu` (the view), `PanelFocusCycle` (moves the focus between the panels), `WindowCommands` (the window buttons), the tree parts (`PanelAdd`, `ContextMenuPrefab`, `TogglesRow`, ...), the converters and the behaviors, among them the behaviors of the tree in `Views/Tree/Input`. |
 | ViewModel | `Main`, `MainMenu`, `ProjectFile`, `ShortcutTable`, `PanelChoice`, and the tree: `ProjectTree`, `TreeNode`, `TreeGroup`, `TreeAdd`, `TreeViewHooks`. |
-| Service | `ShortcutMap`, `InterfaceState`, `StudioSettings`, `StudioSettingsFile`, `JsonSettingsFile`, `UnsavedChanges`, `UnsavedChangesPrompt`, `MessageNotice`, `MoveBlockedNotice`, `MainWindowDialogManager`, `MainWindowOwner`, `TreeDropRules`. They live in the folders `Notices`, `Prompts`, `Settings`, `Session`, `FileDrop`, `Tree/Drop` and `Views/Dialogs`, named for their job. |
+| Service | `ShortcutMap`, `InterfaceState`, `StudioSettings`, `StudioSettingsFile`, `JsonSettingsFile`, `UnsavedChanges`, `UnsavedChangesPrompt`, `MessageNotice`, `MoveBlockedNotice`, `MainWindowDialogManager`, `MainWindowOwner`, `TreeDropRules`. They live in the folders `Notices`, `Prompts`, `Settings`, `Persistence`, `FileDrop`, `Tree/Drop` and `Views/Dialogs`, named for their job. |
 | Model, Message | None. |
 
 Several at once, or none:
@@ -191,17 +191,17 @@ Names that collide:
 
 | Problem | Where |
 |---|---|
-| **Control** means three things | A domain object (`IControl`), an Avalonia control, and the folder `Views/Controls`. |
+| **Control** means three things | A domain object (`IControl`), an Avalonia control, and the folder `Controls` of `CMiX.UI`. |
 | **Model** means three things | A data record (`BlurModel`). The live control: `DEVELOPMENT.md` says "the view of a model", and `ControlFactory` names the same thing `viewModelType`. A 3D model (`ModelEntityManager`, `ControlRepository.ModelEntities`). |
 | **Manager** means five things | A list (`PrefabManager`), its inner part (`CollectionManager`), a singleton (`AssetManager`, `OutputMappingManager`, `UndoManager`), a view (`ListCardModifier`), a dialog helper. |
 | **Entity** | `Entity` is the mesh object. The view is `PanelEntity`. `ControlRepository.ModelEntities` is `Entity`, `TextEntity` and `FullscreenQuad`. `LightEntity` is a light. |
 | **Texture** | `Texture` is the pair of diffuse and mask. `ControlRepository.Textures` and `Main.TextureManager` hold texture sources. |
 | **Filter = texture modifier** | The classes are filters (`ITextureFilter`, folder `Filters`). The list is `TextureModifierManager` and the interface is `ITextureModifiable`. A texture modifier is not a `Modifier`. |
-| **Message** | A wire message (`IMessage`) and a notice to the user (`MessageNotice`, `DialogMessage`). The sync views are in `Views/Sync`, the code is in `Networking`, the classes say `Sync`. |
+| **Message** | A wire message (`IMessage`) and a notice to the user (`MessageNotice`, `DialogMessage`). The classes of the folder `Networking` say `Sync`. |
 | **Command** | `...Command` is for XAML and `...UndoCommand` is an undo step. |
 | **Visible, Visibility, Hidden** | `IPrefab.Hidden`, `PrefabManager.Hidden`, and `VisibilityComponent.IsVisible => !Visible.Value`, where true means hidden. |
 | **Repository** | `ControlRepository` is the index. `ListRepository` and `TabRepository` are views of the six lists that `Main` owns. |
-| **Tree, SelectorPrefab** | `ProjectTree` is the tree. `Views/Lists/SelectorPrefab` is another control, used in the `Mesh` view. |
+| **Tree, SelectorPrefab** | `ProjectTree` is the tree. `Views/Prefabs/SelectorPrefab` is another control, used in the `Mesh` view. |
 | **Delete** | The rule says no `Delete` in code. The tree has `RemoveItemCommand`. Only a menu header or a button says Delete. |
 
 ## 5. Rule violations
@@ -306,15 +306,15 @@ For a domain object named `X` in the area `Area`:
 | `X.cs` | `CMiX.Core/Area/` | The control: the values and the lists, with the names of the model. An item of a list derives from `Item`, a part from `ControlBase`. `ModelMapper` saves and loads it. No view state. |
 | `X.axaml`, `X.axaml.cs` | `CMiX.Studio.Avalonia/Views/Area/` | The view. The code-behind holds only `InitializeComponent`. |
 | `XTests.cs` | `CMiX.Core.Tests/Area/` | The round trip of the model and the behaviour. |
-| `XViewTests.cs` | `CMiX.Studio.Avalonia.Tests/` | The bindings and the Reset menu. |
+| `XViewTests.cs` | `CMiX.Studio.Avalonia.Tests/Views/Area/` | The bindings and the Reset menu. |
 
 For a feature of the Studio with no domain object (the tree, the sync panel, the main menu):
 
 | File | Place | Content |
 |---|---|---|
-| `FeatureViewModel.cs` | `ViewModels/Feature/` | State and commands. One class for one job: the tree, the search and the Add catalogue are three classes. |
+| `FeatureViewModel.cs` | `Feature/` | State and commands. One class for one job: the tree, the search and the Add catalogue are three classes. |
 | `FeatureView.axaml` | `Views/Feature/` | The view. |
-| `IFeatureXxx.cs` and its class | `Notices/`, `Settings/` or `Session/` | What the ViewModel needs from the window or the disk. |
+| `IFeatureXxx.cs` and its class | `Notices/`, `Settings/` or `Persistence/` | What the ViewModel needs from the window or the disk. |
 
 The namespace follows the folder, with the one known exception of the domain views.
 
@@ -331,7 +331,7 @@ These add to the rules in `.claude/CLAUDE.md`. They do not replace them.
 - An undo step ends with `UndoCommand`: `ValueChangedUndoCommand`, `CompositeUndoCommand`.
 - No `Delete` in code: `RemoveItemCommand`.
 - A flag says what true means: `IsHidden` or `IsVisible`, never `Visible` that means hidden.
-- **Sync** for the feature in every layer: folder, views, classes.
+- **Sync** for the feature in the names of the views and the classes. Their folder is `Networking`.
 - **Notice** for a text to the user. **Message** only for the wire.
 
 ## 4. Order of the cleanup

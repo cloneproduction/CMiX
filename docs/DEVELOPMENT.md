@@ -20,7 +20,7 @@ server, so composing and rendering can run on separate machines.
   project and gets its packages from it.
   - `CMiX.Core/Prefabs` holds the items of the lists and the index of all items (`ControlRepository`). `Prefabs/Managers`
     holds the lists. `Factories` makes, copies and names an item. `Persistence` saves and loads it (`ModelMapper`).
-    `Modifiers` holds the labels of a modifier class (`ModifierPanelAttribute`).
+    `Modulation/Modifiers` holds the modifiers and the labels of a modifier class (`ModifierPanelAttribute`).
   - `CMiX.Core/Networking` holds the peer (`SyncPeer`) and its options. `Messages` holds what a peer sends and its senders.
     `Store` holds the data in Redis (`RedisSyncStore`). `Workers` holds the background loops (`OutgoingQueue`,
     `StreamFollower`). `Status` holds the states that the sync panel shows. `Credentials` reads the Redis password.
@@ -49,7 +49,8 @@ server, so composing and rendering can run on separate machines.
 - CMiX.Console: a headless engine. It joins the sync and applies the updates,
   without a window.
 - CMiX.Core.Tests, CMiX.UI.Tests and CMiX.Studio.Avalonia.Tests: automated
-  tests for the shared model, the UI library and the Studio views respectively.
+  tests for the shared model, the UI library and the Studio views respectively. A test is in
+  the folder of the type that it tests. A test of a rule of the whole project is in the root.
 - `build`: the Fallout pipeline that publishes the Studio (see Distribution).
 - `choco`: the Chocolatey package of the Studio.
 - `docs`: the notes for developers, the plans and the HTML copy of the UI (`docs/ui-kit`).
@@ -230,76 +231,73 @@ A project file saved before version 1.0.0 stores the Gamma of a gradient, the Fr
 
 ## Views and folders
 
-`ViewModelToViewTemplate` finds the view of a model by name. The view has the type
-name of the model, for example `Blur` for the model `Blur`. It looks at the
-controls in the namespace `CMiX.Studio.Avalonia.Views` and in its child
-namespaces. The child namespaces `Areas`, `Controls`, `Dialogs`, `Lists`, `Menus`, `Modulation`, `Panels`,
-`Settings` and `Windows` hold support controls, so the locator skips them. Two views with the same name
-make the locator throw, and the message names both types.
+One subject has one word: CMiX.Core gives it, else CMiX.UI, else the Studio. The code of a subject is in `<Subject>`,
+its controls are in `Views/<Subject>`. `FolderWordsTests` keeps it so.
 
-The domain views keep the one namespace `CMiX.Studio.Avalonia.Views`, whatever the
+`ViewModelToViewTemplate` finds the view of a model by name. The view has the type
+name of the model, for example `Blur` for the model `Blur`. It looks only at the
+controls in the namespace `CMiX.Studio.Avalonia.Views`. Two views with the same name
+make the locator throw.
+
+The view of a model has the namespace `CMiX.Studio.Avalonia.Views`, whatever the
 folder. A view can move to another folder without a change to its namespace or its
 `x:Class`. The view of a Core class is in the folder that the class has in CMiX.Core. `ViewFolderTests` keeps it so.
-The folders are:
+Every other type has the namespace of its folder, so the locator does not see it. `FolderTests` keeps it so.
+The folders of `Views` are:
 
-- `Views/Modulation/Modulators`: the modulator views (`LFOModulator`, ...).
-  The three parts that only they use (`PanelBeat`, `EditorFloatRange`, `SelectorRedisAddress`) are support controls.
-- `Views/Modulation`: `PanelModulatable`, the settings of an item with its modulators. `Editors` holds the modulatable
-  value editors (`DragValueModulatable`, `SliderModulatable`, ...). `Assignment` holds the button that assigns a
-  modulator (`ButtonModulatorAssign`). All support controls keep the one namespace
-  `CMiX.Studio.Avalonia.Views.Modulation`, which the locator skips.
-- `Views/Modulation/Modifiers`: the modifier views, in the subfolders `Camera`, `Color`, `Compositing`, `Layer`,
-  `Text` and `Transform`. `Views/Modifiers` holds the one view `ModifierModeSelector`.
-- `Views/Entities`: the views of a text and of a fullscreen quad. The panel of an entity is `PanelEntity`, in `Views/Panels`.
-- `Views/Compositing`: the views of a composition and of a layer.
-- `Views/Rendering`: the views of the ambient occlusion and the local reflection. `Cameras` and `Lights` hold the views of a camera and of a light.
+- `Views/Modulation`: the settings of an item with its modulators (`PanelModulatable`), the card of a modifier and the Redis addresses.
+  `Modulators` holds the modulator views (`LFOModulator`, ...) and three parts that only they use (`PanelBeat`,
+  `EditorFloatRange`, `SelectorRedisAddress`). `Modifiers` holds the modifier views, in the subfolders `Camera`, `Color`,
+  `Compositing`, `Layer`, `Text` and `Transform`. `Editors` holds the modulatable value editors (`DragValueModulatable`, ...).
+  `Assignment` holds the button that assigns a modulator (`ButtonModulatorAssign`). The controls of `Editors`,
+  `Assignment` and `Modulators` that are not views keep the one namespace `CMiX.Studio.Avalonia.Views.Modulation`.
+- `Views/Entities`: the views of a text and of a fullscreen quad, and the panel of an entity (`PanelEntity`).
+- `Views/Compositing`: the views of a composition and of a layer, with their list, cards, settings and tabs (`TabLayerCamera`).
+- `Views/Rendering`: the views of the ambient occlusion and the local reflection, and the output mappings. `Cameras` and `Lights` hold the views of a camera and of a light.
 - `Views/Materials`: the views of a material. `Views/Transformation`: the views of a transform.
 - `Views/Texturing`: the texture views. The subfolders `Filters` and `Sources` hold the filter and the source views.
-- `Views/Assets`: the view of the asset manager. `Mesh` holds the views of a mesh and of a 3D text.
-- `Views/Tempo`: the views of the tempo strip: the clock states, the easing and the quantize.
-- `Views/Sync`: the converters of the sync views.
+- `Views/Assets`: the view of the asset manager. `Mesh` holds the views of a mesh and of a 3D text (`SettingsMeshBox`).
+- `Views/Colors`: the ramp editor. `Views/Text`: the toggles of the text style. `Views/Presets`: the preset list.
+- `Views/Tempo`: the tempo panel, the clock states, the easing and the quantize.
+- `Views/Networking`: the panels, the settings and the converters of the sync.
+- `Views/Prefabs`: the lists of prefabs and of the repository, for example `ListPrefabSlot` and `SelectorPrefab`.
+- `Views/Tree`: the view `PanelProjectTree` and its parts. See "The project tree" below.
+- `Views/Areas`: the side panel `PanelSide`, the inspector `PanelInspector`, the main tabs `PanelMainTabs` and their tabs.
+- `Views/Menus`: the main menu, the Add panels and the entry menu `ContextMenuPrefab`.
 - `Views/Keyboard`: the keys and the focus between the panels.
 - `Views/Dialogs`: the dialog window, its owner and its view locator.
 - `Views/Windows`: the main window, the toolbar window and the window dock.
-- `Views/Areas`: the side panel `PanelSide`, the main tabs `PanelMainTabs` and their tabs.
-- `Views/Panels`: the panels that are not the view of a model, for example `PanelInspector`
-  and the project tree view `PanelProjectTree`.
-- `Views/Tree`: the parts of the project tree view: the panel of the entries and the shared parts. The subfolder `Input` holds the behaviors. The Add panel of an entry is in `Views/Menus`. The model hub `ProjectTree` and `TreeNode` are in `ViewModels/Tree`. The rules, the layout math and the drag snapshots are in the root folder `Tree`, one subfolder and one namespace per job: `Nodes`, `Kinds`, `Drag`, `Drop`, `Add`, `Layout`, `Move`, `Entries`. `Kinds` holds the kind colours and icons and their converters.
-- `Views/Lists`: the lists of prefabs and of the repository, for example `ListPrefabSlot` and `SelectorPrefab`.
-- `Views/Menus`: the main menu and the entry menu `ContextMenuPrefab`.
-- `Views/Settings`: the settings panels, for example `SettingsSync` and `PanelOutputMappings`.
-- `Views/Controls`: the Studio controls that are not views, in a folder per job: `Tree` (the entry, the toolbar and the
-  search field of the project tree), `Composable` (the list, the cards and the settings of a layer or a composition),
-  `Layer` (the tabs and the sections of the inspector), `Mesh`, `Light` and `Texture` (the settings of one kind).
-  The view locator skips every namespace under `Controls`, so a new folder needs no entry in `ExcludedNamespaces`.
-  `EntryTree` and the parts of a view (`SettingsMeshBox`, `TabLayerCamera`).
-  The generic controls are in CMiX.UI.
+- `Views/Settings`: the settings of the shortcuts.
+
+The generic controls are in CMiX.UI.
 
 The names of the views and the controls follow the order rule in `.claude/CLAUDE.md`, section Names: the kind first, then the thing.
 
 The `DataContext` of a value editor is the value it edits. On pointer down the editor hands it to `ValueDragSource.BeginDrag`, and the handler maps it to `IDraggable.BeginDrag`.
 The test `EditorDataContextTests` pins this rule. The one exception is the `BPM` editor of `PanelTempo`.
 
-The folders of CMiX.Studio.Avalonia have the name of a job. The rules for a new type
+The other folders of CMiX.Studio.Avalonia are below. The rules for a new type
 are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
 
 - `Notices`: what the Studio tells the user: the status message and the move blocked notice.
 - `Prompts`: what the Studio asks the user: the save prompt `UnsavedChangesPrompt`.
-- `Settings`: the files of the user: `studio-settings.json` and the shortcut file. `Settings/Theme` reads `theme.json`.
-- `Session`: the running project: load, save, unsaved changes.
+- `Settings`: the files of the user: `studio-settings.json` and, in `Shortcuts`, the shortcut file. `Theme` reads `theme.json`.
+- `Persistence`: the running project: load, save, unsaved changes, the emergency save.
+- `Networking`: the settings of the sync panel (`SyncSetup`).
+- `Prefabs`: the edits of a list (`ListEdit`) and the reorder of a manager (`ManagerReorder`, made by `PrefabManagerToReorderTargetConverter`).
+- `Presets`: the preset files of the user and the selected preset.
 - `FileDrop`: the files that the user drops from disk: the rules of the tree (`TreeFileDropRules`) and the drop behaviors. The rules of a path (`PathDropRules`) are in `CMiX.Core/Assets`.
-- `ViewModels`: the classes that a view binds.
-- `Editing`: the types that join an edit of a CMiX.UI control to Core: the undo scope of a stroke (`StrokeUndoScope`), the ramp sync (`RampEditSync`), the value drag of an editor (`ValueDragOfEditor`), the reorder of a manager (`ManagerReorder`, made by `PrefabManagerToReorderTargetConverter`).
-- `Views`: the controls and the code that reads the visual tree. The sync views are in `Views/Sync`.
+- `Areas`: what each area of the main window can show (`PanelChoice`).
+- `Windows`: what the main window and the main menu bind (`Main`, `MainMenu`).
+- `Editing`: the types that join an edit of a CMiX.UI control to Core: the undo scope of a stroke (`StrokeUndoScope`), the ramp sync (`RampEditSync`), the value drag of an editor (`ValueDragOfEditor`).
+- `Views`: the controls and the code that reads the visual tree.
   `EnumValues` holds the lists of enum values for the combo boxes (`x:Static`).
-  A behavior is next to the views it serves: the parts of `PanelProjectTree` are in `Views/Tree/Input`,
-  `ModulatorHoverBehavior` is in `Views/Controls/Layer`. The file drop behaviors are in `FileDrop`.
-  The list of the `Views` folders is above.
+  A behavior is next to the views it serves, for example `ModulatorHoverBehavior` in `Views/Modulation`.
 - `Tempo`: the master beat of the Studio: the clock sources, the tempo strip and the beat animation
   (`BeatAnimations`, `AnimatedDouble` and the beat converter).
-- `Tree`: the rules, the layout math and the drag snapshots of the project tree, with the kind colours and icons in `Tree/Kinds`.
+- `Tree`: the hub, the rules, the layout math and the drag snapshots of the project tree.
 - `Themes`: `Generic.axaml`, the shared styles in `Styles`, the icons in `StudioIcons` and the converters in `Converters.axaml`.
-  The control theme of a Studio control is next to its class, for example `Views/Controls/Mesh/FrameMeshShape.axaml`.
+  The control theme of a Studio control is next to its class, for example `Views/Assets/Mesh/FrameMeshShape.axaml`.
 - `DependencyInjection`: `AddCMiXStudio`, the one registration of the Studio graph that the app and the tests call.
 
 ## The UI library
@@ -1037,7 +1035,7 @@ The tree has two halves. Each half is a hub that owns small parts. A part has on
             v
  +------------------------------+     requests (8 events)     +-------------------------------+
  |  ProjectTree  (model hub)    | --------------------------> |  PanelProjectTree (screen hub) |
- |  ViewModels/Tree             | <-------------------------- |  Views/Panels                  |
+ |  Tree                        | <-------------------------- |  Views/Tree                    |
  |  one ObservableObject,       |     hooks (TreeViewHooks,   |  one UserControl,              |
  |  six partial files           |      one set per view)      |  behaviors in Views/Tree/Input |
  +------------------------------+                             +-------------------------------+
@@ -1063,10 +1061,9 @@ An entry has small types: `EntryCounts` (the kind counts, the hidden count and t
 
 ### The folders
 
-- `ViewModels/Tree`: the hub `ProjectTree`, `TreeNode` and the parts of the hub.
-- `Tree`: the rules, the layout math and the drag snapshots, one subfolder and one namespace for each job. `Nodes` holds the groups and the counts. `Kinds` holds the kinds, their colours and icons, and their converters. `Add` holds the add catalogue. `Drag` holds the drag look and the drag state. `Drop` holds the drop rules. `Layout`, `Move` and `Entries` are the pure core of the view.
+- `Tree`: the hub `ProjectTree` and its parts. The rules, the layout math and the drag snapshots have one subfolder for each job. `Nodes` holds `TreeNode`, the groups and the counts. `Kinds` holds the kinds, their colours and icons, and their converters. `Add` holds the add catalogue. `Drag` holds the drag look and the drag state. `Drop` holds the drop rules. `Layout`, `Move` and `Entries` are the pure core of the view.
 - `FileDrop`: the files from disk (`TreeFileDropRules`, `TreeFileDropInput`).
-- `Views/Panels`: the view `PanelProjectTree`. `Views/Controls/Tree`: the entry `EntryTree`, the toolbar and the search field. `Views/Tree`: the panel of the entries and the shared parts. `Views/Tree/Input`: the behaviors, with `Drag` (the drag, the grab and the drop of entries), `Focus` (the focus, the keys and the clicks) and `Scroll` (the scroll and the reveal of entries); the shared parts, the menus and the hints stay at its root. `Views/Menus`: the Add panel.
+- `Views/Tree`: the view `PanelProjectTree`, the entry `EntryTree`, the toolbar, the search field, the panel of the entries and the shared parts. `Views/Tree/Input`: the behaviors, with `Drag` (the drag, the grab and the drop of entries), `Focus` (the focus, the keys and the clicks) and `Scroll` (the scroll and the reveal of entries); the shared parts, the menus and the hints stay at its root. `Views/Menus`: the Add panel.
 
 The hub, `ProjectTree`, in six partial files:
 
@@ -1128,10 +1125,10 @@ The core has no Avalonia type. Most of it is records and static classes of pure 
 - `TreeEntryControls` holds the entry controls by key. An entry slides with a render offset (`TreeEntrySlide`): the entry gets its new top in the layout at once, and only its render moves for 160 ms, so a frame of the slide needs no layout.
 - `TreeSurfaces` holds the card areas (`FrameTreeCard`) in the entry window, in tree order. The ZIndex of an area is `TreeLayers.CardArea` plus its depth, so an inner area draws over its outer area. It keeps the area of a card across the looks of a drag. An area whose card leaves the window waits hidden in `TreeSpareControls` for the next card. A card area shows only the drop target state: the hover and the selection mark the entry only. `FrameTreeOutline` is the one outline of the drop target, full width, in the kind colour.
 - `TreeLayers` gives the ZIndex of each layer, from the bottom: card areas, entries, the cursor entry, the drop outline, the dragged entry. The entries take it from the styles of `EntryTree`.
-- The entry uses the shared parts `TogglesRow`, `BadgesKindCount` (in `Views/Controls/Tree`: the icon of each kind with its count at its bottom right, white with an outline, and the orange Warning icon for a missing asset) and `TreeEntryBrush` (in `Tree/Kinds`). `TogglesRow` keeps its name: it is a horizontal strip of toggles inside an entry, not an entry.
+- The entry uses the shared parts `TogglesRow`, `BadgesKindCount` (the icon of each kind with its count at its bottom right, white with an outline, and the orange Warning icon for a missing asset) and `TreeEntryBrush` (in `Tree/Kinds`). `TogglesRow` keeps its name: it is a horizontal strip of toggles inside an entry, not an entry.
 - The other shared parts: `AnchoredEntry` and `FrameHold` keep an entry still while entries close, over a few frames. `TreeKeyHints` gives the keys of each mode of the hint strip. `TreeTooltips` gives the tooltips of the entries. `TreeViewLifetime` runs a posted action only while the view is attached. `ToolbarProjectTree` is the toolbar over the entries. `TextBoxSearchTree` is the search field of the side panel.
 
-The look of an entry is in `Views/Controls/Tree/EntryTree.axaml`. The converters `CategoryTone` and `KindIconBrush` are resources of `Themes/Converters.axaml`. The states of an entry come from the tokens `Entry...` and `Tree...` in `CMiX.UI/Themes/Tokens`. The lists and the menus share the `Entry...` tokens. An entry is ControlHeightMD (24) high. Each icon is in a square cell of the entry height. An entry with a state has its surface at full width. The classes `cursor`, `inspected` and `searchparent` come from bindings to the node, because the entries are reused.
+The look of an entry is in `Views/Tree/EntryTree.axaml`. The converters `CategoryTone` and `KindIconBrush` are resources of `Themes/Converters.axaml`. The states of an entry come from the tokens `Entry...` and `Tree...` in `CMiX.UI/Themes/Tokens`. The lists and the menus share the `Entry...` tokens. An entry is ControlHeightMD (24) high. Each icon is in a square cell of the entry height. An entry with a state has its surface at full width. The classes `cursor`, `inspected` and `searchparent` come from bindings to the node, because the entries are reused.
 
 - Rest: a faint band from the indent. Only the icon has the kind colour.
 - Hover: the hover surface and a 3 px left mark in the kind colour at 45 %. A card header gets the same marks as an item. The children of a card stay at rest.
