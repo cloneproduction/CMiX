@@ -89,7 +89,7 @@
 
         <!-- The menu row. The sync status is at its right end. -->
         <DockPanel DockPanel.Dock="Top">
-            <Border Padding="{DynamicResource PaddingControl}" DockPanel.Dock="Right">
+            <Border Padding="{DynamicResource PaddingControlSides}" DockPanel.Dock="Right">
                 <ViewsNetworking:BadgeSyncStatus DataContext="{Binding Sync}" />
             </Border>
             <Menus:MenuMain DataContext="{Binding MainMenu}" />

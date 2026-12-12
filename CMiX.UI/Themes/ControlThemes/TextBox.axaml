@@ -106,6 +106,8 @@
         </Setter>
     </ControlTheme>
 
-    <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox" BasedOn="{StaticResource TextBoxInput}" />
+    <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox" BasedOn="{StaticResource TextBoxInput}">
+        <Setter Property="Padding" Value="{DynamicResource PaddingControlOutlined}" />
+    </ControlTheme>
 
 </ResourceDictionary>

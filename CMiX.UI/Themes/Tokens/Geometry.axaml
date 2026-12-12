@@ -89,8 +89,12 @@
     <Thickness x:Key="PaddingPanel">8</Thickness>
     <!-- The content of a section card, such as the body of an ExpanderIndented. -->
     <Thickness x:Key="PaddingSection">8</Thickness>
-    <!-- The text inside a control: a header, a menu item, a combo box item. -->
-    <Thickness x:Key="PaddingControl">8,0</Thickness>
+    <!-- The text inside a control of height 24: a header, a menu item, a combo box item. The bottom 2 moves the text 1 up. -->
+    <Thickness x:Key="PaddingControl">7,0,7,2</Thickness>
+    <!-- 7 on each side, with no lift, for a part with no text to lift. -->
+    <Thickness x:Key="PaddingControlSides">7,0</Thickness>
+    <!-- PaddingControl minus the outline of 1, for the text inside an outlined field. -->
+    <Thickness x:Key="PaddingControlOutlined">6,0,6,2</Thickness>
     <!-- The text inside a small control: a key cap, a badge, a name field. -->
     <Thickness x:Key="PaddingControlTight">4,0</Thickness>
     <!-- The space on every side inside a small box: a check mark, a toolbar, a text area, the content of a tab. -->
@@ -178,8 +182,8 @@
     <!-- The entries of the tree, the lists, the menus and the cards. -->
     <!-- The last icon of an entry ends SpacingIcons before the end of the entry. -->
     <Thickness x:Key="EntryContentMargin">0,0,4,0</Thickness>
-    <!-- A name after the icon cell: SpacingSM before the text, so the text starts the same distance after every icon. -->
-    <Thickness x:Key="EntryNamePadding">4,0,6,0</Thickness>
+    <!-- A name after the icon cell: SpacingSM before the text, so the text starts the same distance after every icon. The bottom 2 moves the text 1 up. -->
+    <Thickness x:Key="EntryNamePadding">4,0,6,2</Thickness>
     <!-- A name box after the icon cell: the box has its own SpacingSM before the text. -->
     <Thickness x:Key="EntryNameBoxPadding">0,0,6,0</Thickness>
 

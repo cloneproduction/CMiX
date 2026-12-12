@@ -34,7 +34,7 @@ namespace CMiX.UI.Tests.Themes
         {
             Assert.Equal(new Thickness(0, 0, Tokens.Get<double>("SpacingIcons"), 0), Tokens.Get<Thickness>("EntryContentMargin"));
             Assert.Equal(new Thickness(6, 0), Tokens.Get<Thickness>("IconCellMargin"));
-            Assert.Equal(new Thickness(4, 0, 6, 0), Tokens.Get<Thickness>("EntryNamePadding"));
+            Assert.Equal(new Thickness(4, 0, 6, 2), Tokens.Get<Thickness>("EntryNamePadding"));
             Assert.Equal(new Thickness(0, 0, 6, 0), Tokens.Get<Thickness>("EntryNameBoxPadding"));
             Assert.Equal(new Thickness(8, 8, 0, 8), Tokens.Get<Thickness>("TreeMargin"));
             Assert.Equal(new Thickness(4), Tokens.Get<Thickness>("TreeToolbarPadding"));

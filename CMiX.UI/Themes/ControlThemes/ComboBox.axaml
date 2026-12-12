@@ -10,6 +10,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />
         <Setter Property="BorderThickness" Value="{DynamicResource OutlineThickness}" />
         <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+        <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
         <Setter Property="Padding" Value="{DynamicResource PaddingControl}" />
         <Setter Property="Template">
             <ControlTemplate>

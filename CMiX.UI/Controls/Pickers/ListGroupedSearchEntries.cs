@@ -31,7 +31,7 @@ namespace CMiX.UI.Controls.Pickers
                 if (list.Collapsible)
                     itemIndent = iconSize + iconSpacing;
 
-                var padding = ThemeResource.Get(list, "PaddingControl", new Thickness(8, 0));
+                var padding = ThemeResource.Get(list, "PaddingControl", new Thickness(7, 0, 7, 2));
                 var iconsSpacing = ThemeResource.Get(list, "SpacingIcons", 4.0);
 
                 return new EntryLook(

@@ -60,7 +60,11 @@ namespace CMiX.UI.Tests.Themes
         {
             Assert.Equal(new Thickness(Size("SpacingMD")), Space("PaddingPanel"));
             Assert.Equal(new Thickness(Size("SpacingMD")), Space("PaddingSection"));
-            Assert.Equal(new Thickness(Size("SpacingMD"), 0), Space("PaddingControl"));
+            var side = Size("SpacingMD") - Size("SpacingXXS");
+            var outline = Space("OutlineThickness").Left;
+            Assert.Equal(new Thickness(side, 0, side, Size("SpacingXS")), Space("PaddingControl"));
+            Assert.Equal(new Thickness(side, 0), Space("PaddingControlSides"));
+            Assert.Equal(new Thickness(side - outline, 0, side - outline, Size("SpacingXS")), Space("PaddingControlOutlined"));
             Assert.Equal(new Thickness(Size("SpacingSM"), 0), Space("PaddingControlTight"));
             Assert.Equal(new Thickness(Size("SpacingSM")), Space("PaddingTight"));
             Assert.Equal(new Thickness(0, Size("SpacingSM")), Space("PaddingRule"));        }

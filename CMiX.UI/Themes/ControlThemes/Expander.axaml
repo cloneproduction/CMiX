@@ -10,7 +10,7 @@
                     Name="mainBorder"
                     Background="{DynamicResource SurfaceSubBandBrush}"
                     Height="{DynamicResource ControlHeightMD}"
-                    Margin="{DynamicResource PaddingControl}"
+                    Margin="{DynamicResource PaddingControlSides}"
                     VerticalAlignment="Center">
                     <DockPanel>
                         <ui:Chevron Name="image" IsOpen="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" />
