@@ -157,8 +157,12 @@ namespace CMiX.UI.Controls.Number
 
         bool IEditableValue.CanEdit => IsEditable && !IsReadOnly;
 
-        // The thumb follows the cursor: one pixel of mouse move is one pixel of the track. The keys change the speed (DragStepRules).
+        // The thumb follows the cursor: one pixel of mouse move is one pixel of the track. Shift makes the drag fine (DragStepRules).
+        // The drag value keeps every move. Ctrl shows it snapped to a tenth of the range, so a small move still reaches the next step.
         private double _pressValue;
+        private double _dragValue;
+
+        private const double SnapStepsPerRange = 10;
 
         private void OnTunnelPointerPressed(object? sender, PointerPressedEventArgs e)
         {
@@ -172,6 +176,7 @@ namespace CMiX.UI.Controls.Number
                 return;
 
             _pressValue = Value;
+            _dragValue = Value;
         }
 
         void IDragTarget.DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers)
@@ -190,8 +195,16 @@ namespace CMiX.UI.Controls.Number
             if (length <= 0)
                 return;
 
-            var factor = DragStepRules.FactorOf(modifiers);
-            SetCurrentValue(ValueProperty, Math.Clamp(Value + move / length * (Maximum - Minimum) * factor, Minimum, Maximum));
+            var range = Maximum - Minimum;
+            _dragValue = Math.Clamp(_dragValue + move / length * range * DragStepRules.FineFactorOf(modifiers), Minimum, Maximum);
+
+            if (!modifiers.HasFlag(KeyModifiers.Control))
+            {
+                SetCurrentValue(ValueProperty, _dragValue);
+                return;
+            }
+
+            SetCurrentValue(ValueProperty, Math.Clamp(DragStepRules.Snap(_dragValue, range / SnapStepsPerRange), Minimum, Maximum));
         }
 
         void IDragTarget.Click() => _edit.EnterEditMode();
