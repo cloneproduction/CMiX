@@ -49,6 +49,36 @@ namespace CMiX.UI.Tests.Controls.Texts
             Assert.Equal("Ctrl+1", box.ShownText);
         }
 
+        // The box is a box of the content panel: its text is at the edge, PaddingContent and SpacingContent from the outer edge.
+        [AvaloniaFact]
+        public void Show_AGesture_StartsItsTextAtTheTextEdge()
+        {
+            var box = new TextBoxKeyGesture { Gesture = new KeyGesture(Key.S, KeyModifiers.Control) };
+            TestWindow.Show(box, 300, 100);
+            var text = box.FindControl<TextBlock>("gestureText")!;
+
+            var left = text.TranslatePoint(new Point(text.Padding.Left, 0), box)!.Value.X;
+
+            Assert.Equal(Tokens.Get<Thickness>("PaddingText"), text.Padding);
+            Assert.Equal(Tokens.Get<Thickness>("PaddingContent").Left + Tokens.Get<double>("SpacingContent"), left);
+            Assert.Equal(Tokens.Get<double>("ControlHeightMD"), box.FindControl<Border>("frame")!.Bounds.Height);
+        }
+
+        [AvaloniaFact]
+        public void Hover_TheBox_GivesTheFrameTheHoverFillAndOutline()
+        {
+            var box = new TextBoxKeyGesture();
+            var window = TestWindow.Show(box, 300, 100);
+            var frame = box.FindControl<Border>("frame")!;
+
+            window.MouseMove(new Point(box.Bounds.Width / 2, box.Bounds.Height / 2));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Contains("pointerover", frame.Classes);
+            Assert.Equal(Tokens.Color("SurfaceInputHoverBrush"), ((ISolidColorBrush)frame.Background!).Color);
+            Assert.Equal(Tokens.Color("OutlineInputHoverBrush"), ((ISolidColorBrush)frame.BorderBrush!).Color);
+        }
+
         [AvaloniaFact]
         public void Show_NoGesture_ShowsNone()
         {

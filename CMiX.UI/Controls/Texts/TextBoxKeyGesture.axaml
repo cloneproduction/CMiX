@@ -7,15 +7,20 @@
     x:Name="textBoxKeyGesture"
     Focusable="True">
 
-    <ui:BorderPositioned
-        x:Name="frame"
-        Theme="{StaticResource BorderInput}"
-        Classes.pressed="{Binding IsFocused, ElementName=textBoxKeyGesture}"
-        Height="{DynamicResource ControlHeightMD}"
-        ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=textBoxKeyGesture}">
-        <TextBlock
-            x:Name="gestureText"
-            Padding="{DynamicResource PaddingControlTight}" />
-    </ui:BorderPositioned>
+    <!-- The text is beside the frame, not in it: the padding is from the outer edge and holds the outline.
+         The frame follows the box under the pointer and while it records. -->
+    <Panel Height="{DynamicResource ControlHeightMD}">
+        <ui:BorderPositioned
+            x:Name="frame"
+            Theme="{StaticResource BorderInput}"
+            Classes.pressed="{Binding IsFocused, ElementName=textBoxKeyGesture}"
+            Classes.pointerover="{Binding IsPointerOver, ElementName=textBoxKeyGesture}"
+            ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=textBoxKeyGesture}" />
+        <Border Padding="{DynamicResource PaddingContent}">
+            <ui:DockPanelContent>
+                <TextBlock x:Name="gestureText" />
+            </ui:DockPanelContent>
+        </Border>
+    </Panel>
 
 </UserControl>
