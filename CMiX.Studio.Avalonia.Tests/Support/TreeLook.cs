@@ -12,7 +12,6 @@ using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
-using CMiX.UI.Search;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Support
@@ -42,7 +41,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
 
         public static TreeKindColors KindOf(TreeNode node) => CategoryPalette.FromApplication().ForListTree(node.Category!.Value, node.ComposableDepth);
 
-        public static Button ClearButtonOf(TextBoxSearchTree box) =>
-            box.Field.GetVisualDescendants().OfType<Button>().First(button => button.Name == TextBoxSearch.ClearPartName);
+        // The clear button is in the field only while it shows.
+        public static Button ClearButtonOf(TextBoxSearchTree box) => box.Field.ClearButton!;
     }
 }

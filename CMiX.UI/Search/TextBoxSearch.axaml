@@ -5,9 +5,9 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     x:Name="textBoxSearch">
 
-    <!-- The search field of every list and drop-down that filters its entries. The magnifier is inside the field, at its left, in a
-         square cell as high as the inside of the frame. With ShowsClear, a clear button with no background is in a cell of the same size at the
-         right, while the field holds text. The cell keeps its room while the button is hidden, so the text does not move. -->
+    <!-- The search field of every list and drop-down that filters its entries. The magnifier, the text and the clear button are parts of
+         the content panel of the field. With ShowsClear, a clear button with no background is at the right while the field holds text.
+         A hidden clear button takes its gap with it, so the text gets the room. -->
     <UserControl.Styles>
         <Style Selector="ui|ButtonIcon:pressed">
             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
@@ -22,14 +22,10 @@
         Text="{Binding Text, ElementName=textBoxSearch, Mode=TwoWay}"
         Watermark="{Binding PlaceholderText, ElementName=textBoxSearch}">
         <TextBox.InnerLeftContent>
-            <Panel Theme="{StaticResource PanelSquareCell}">
-                <ui:AppIcon
-                    x:Name="PART_SearchIcon"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    IconKey="Search"
-                    IsHitTestVisible="False" />
-            </Panel>
+            <ui:AppIcon
+                x:Name="PART_SearchIcon"
+                IconKey="Search"
+                IsHitTestVisible="False" />
         </TextBox.InnerLeftContent>
     </TextBox>
 

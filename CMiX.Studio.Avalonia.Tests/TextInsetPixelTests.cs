@@ -13,6 +13,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Search;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
@@ -132,6 +133,19 @@ namespace CMiX.Studio.Avalonia.Tests
             var space = Measure(box, box, () => box.Text = Capitals, () => box.Text = string.Empty);
 
             Assert.True(Math.Abs(space.Left - TextEdge) <= 1 && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
+        }
+
+        // The text of a search field is a text part after the magnifier: within 1 of the place of a text after an icon.
+        [AvaloniaFact]
+        public void Render_ASearchField_StartsTheCapitalsAfterTheMagnifier()
+        {
+            var search = new TextBoxSearch { Width = Wide };
+            var afterIcon = ((Thickness)Application.Current!.FindResource("PaddingContent")!).Left + (double)Application.Current!.FindResource("IconSize")!
+                + (double)Application.Current!.FindResource("SpacingContent")! + ((Thickness)Application.Current!.FindResource("PaddingText")!).Left;
+
+            var space = Measure(search, search, () => search.Text = Capitals, () => search.Text = string.Empty);
+
+            Assert.True(Math.Abs(space.Left - afterIcon) <= 1 && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
         }
 
         [AvaloniaFact]

@@ -44,9 +44,6 @@ namespace CMiX.UI.Search
         // The clear button. It exists only after ShowsClear was set, so a field without it has the same parts as before.
         private Button? clear;
 
-        // The square cell of the clear button. It is the inner content at the right of the field while ShowsClear is true.
-        private Panel? clearCell;
-
         // For the tests: the clear button, or null.
         internal Button? ClearButton => clear;
 
@@ -56,46 +53,34 @@ namespace CMiX.UI.Search
                 return;
 
             if (ShowsClear && clear == null)
-            {
                 clear = CreateClear();
-                clearCell = CreateSquareCell(clear);
-            }
-
-            // The cell of the clear button keeps its room while the button is hidden, so the text does not move.
-            if (ShowsClear)
-                PART_Search.InnerRightContent = clearCell;
-            else
-                PART_Search.InnerRightContent = null;
 
             if (clear != null)
             {
                 clear.IsVisible = ShowsClear && !string.IsNullOrEmpty(Text);
                 clear.IsEnabled = !IsReadOnly;
             }
+
+            // The clear button is a part of the field only while it shows, so a hidden button takes its gap with it.
+            if (clear != null && clear.IsVisible)
+                PART_Search.InnerRightContent = clear;
+            else
+                PART_Search.InnerRightContent = null;
         }
 
-        // The button is a flat icon button: it has no fill. It takes no focus, and is disabled while the field is read only.
+        // The button is a flat icon button with the hit area of a button in a field: it has no fill. It takes no focus, and is disabled while the field is read only.
         private Button CreateClear()
         {
             var button = new ButtonIcon
             {
                 IconKey = "Close",
                 Name = ClearPartName,
-                Width = double.NaN,
-                Height = double.NaN,
                 Focusable = false,
             };
+            button.Bind(ThemeProperty, button.GetResourceObservable("ButtonIconInField"));
             ToolTip.SetTip(button, "Clear");
             button.Click += OnClearClick;
             return button;
-        }
-
-        // The cell has the theme PanelSquareCell, as the cell of the magnifier. The content fills it.
-        private static Panel CreateSquareCell(Control content)
-        {
-            var cell = new Panel { Children = { content } };
-            cell.Bind(ThemeProperty, cell.GetResourceObservable("PanelSquareCell"));
-            return cell;
         }
 
         // The clear button empties the field, and the field keeps the focus.

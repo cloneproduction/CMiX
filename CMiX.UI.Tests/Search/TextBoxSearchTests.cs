@@ -8,6 +8,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Search;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -15,7 +16,7 @@ using Xunit;
 namespace CMiX.UI.Tests.Search
 {
     // The clear button of a search field (TextBoxSearch.ShowsClear): inside the field at its right, with no background, only while the field
-    // holds text. A click empties the field and keeps the focus in it. Without ShowsClear the field has no clear button.
+    // holds text. A click on it or near it empties the field and keeps the focus in it. Without ShowsClear the field has no clear button.
     public class TextBoxSearchTests
     {
         private static (Window Window, TextBoxSearch Box) Show(bool showsClear, string text = "")
@@ -66,10 +67,11 @@ namespace CMiX.UI.Tests.Search
 
             var field = BoundsIn(window, box);
             var clear = BoundsIn(window, box.ClearButton!);
+            var icon = BoundsIn(window, box.ClearButton!.GetVisualDescendants().OfType<AppIcon>().Single());
 
             Assert.True(box.ClearButton!.IsVisible);
             Assert.InRange(clear.Left, field.Center.X, field.Right);
-            Assert.Equal(field.Right - Tokens.Get<Thickness>("PaddingContent").Right, clear.Right, 0.5);
+            Assert.Equal(field.Right - Tokens.Get<Thickness>("PaddingContent").Right, icon.Right, 0.5);
             Assert.Equal(field.Center.Y, clear.Center.Y, 0.51);
         }
 
@@ -129,6 +131,20 @@ namespace CMiX.UI.Tests.Search
             Assert.Equal(string.Empty, box.Text);
             Assert.True(InputOf(box).IsFocused);
             Assert.False(box.ClearButton!.Focusable);
+        }
+
+        // The hit area of the button is a box of ControlHeightMD around its icon: a click beside the icon clears.
+        [AvaloniaFact]
+        public void Click_BesideTheIconOfTheClearButton_EmptiesTheField()
+        {
+            var (window, box) = Show(true, "Echo");
+            box.FocusInput();
+            Dispatcher.UIThread.RunJobs();
+            var icon = BoundsIn(window, box.ClearButton!.GetVisualDescendants().OfType<AppIcon>().Single());
+
+            PointerInput.Click(window, new Point(icon.Right + Tokens.Get<double>("SpacingContent") / 2, icon.Center.Y));
+
+            Assert.Equal(string.Empty, box.Text);
         }
 
         [AvaloniaFact]
@@ -198,21 +214,20 @@ namespace CMiX.UI.Tests.Search
         {
             var (window, box) = Show(true, "Echo");
 
-            var size = Tokens.Get<double>("IconSize");
-            var right = box.Bounds.Width - Tokens.Get<Thickness>("PaddingContent").Right;
-            var top = (Tokens.Get<double>("ControlHeightMD") - size) / 2;
+            var size = Tokens.Get<double>("ControlHeightMD");
 
-            Assert.Equal(new Rect(right - size, top, size, size), BoundsIn(window, box.ClearButton!));
+            Assert.Equal(new Rect(box.Bounds.Width - size, 0, size, size), BoundsIn(window, box.ClearButton!));
         }
 
         [AvaloniaFact]
-        public void Show_TheMagnifierAndTheClearButton_SitInTheSharedSquareCell()
+        public void Show_TheMagnifierAndTheClearButton_ArePartsWithNoCell()
         {
             var (_, box) = Show(true, "Echo");
             var icon = box.GetVisualDescendants().OfType<Control>().First(part => part.Name == "PART_SearchIcon");
 
-            Assert.Same(Tokens.Theme("PanelSquareCell"), ((Panel)icon.Parent!).Theme);
-            Assert.Same(Tokens.Theme("PanelSquareCell"), ((Panel)box.ClearButton!.Parent!).Theme);
+            Assert.IsType<ContentPresenter>(icon.GetVisualParent());
+            Assert.IsType<ContentPresenter>(box.ClearButton!.GetVisualParent());
+            Assert.Same(Tokens.Theme("ButtonIconInField"), box.ClearButton!.Theme);
         }
 
         [AvaloniaFact]
@@ -243,6 +258,22 @@ namespace CMiX.UI.Tests.Search
             Assert.True(box.ClearButton!.IsVisible);
             var after = BoundsIn(window, TextOf(box));
             Assert.Equal(before.Left, after.Left);
+        }
+
+        // A hidden clear button takes its gap with it: the text ends at the text edge, and before the button while it shows.
+        [AvaloniaFact]
+        public void Type_WithShowsClear_GivesTheTextTheRoomOfTheHiddenButton()
+        {
+            var (window, box) = Show(true);
+            var end = box.Bounds.Width - Tokens.Get<Thickness>("PaddingContent").Right;
+            var gap = Tokens.Get<double>("SpacingContent");
+            Assert.Equal(end - gap, BoundsIn(window, TextOf(box)).Right);
+
+            box.Text = "Echo";
+            window.UpdateLayout();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(end - Tokens.Get<double>("IconSize") - gap - Tokens.Get<Thickness>("PaddingText").Right, BoundsIn(window, TextOf(box)).Right);
         }
     }
 }

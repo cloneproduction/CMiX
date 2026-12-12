@@ -33,6 +33,13 @@ namespace CMiX.UI.Tests.Themes
         }
 
         [AvaloniaFact]
+        public void MarginHitArea_Token_TakesIconSizeOfLayoutFromABoxOfControlHeightMD()
+        {
+            Assert.Equal(new Thickness(-Size("SpacingContent")), Space("MarginHitArea"));
+            Assert.Equal(Size("IconSize"), Size("ControlHeightMD") + Space("MarginHitArea").Left + Space("MarginHitArea").Right);
+        }
+
+        [AvaloniaFact]
         public void PaddingPanels_Token_IsSpacingMD()
         {
             Assert.Equal(new Thickness(Size("SpacingMD")), Space("PaddingPanels"));

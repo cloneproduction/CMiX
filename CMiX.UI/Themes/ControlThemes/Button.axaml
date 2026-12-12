@@ -178,6 +178,13 @@
         </Style>
     </ControlTheme>
 
+    <!-- An icon button inside a field, as the clear button of a search field: a hit area of ControlHeightMD that takes IconSize of layout. -->
+    <ControlTheme x:Key="ButtonIconInField"
+        BasedOn="{StaticResource {x:Type ui:ButtonIcon}}"
+        TargetType="ui:ButtonIcon">
+        <Setter Property="Margin" Value="{DynamicResource MarginHitArea}" />
+    </ControlTheme>
+
     <!-- A button of the title bar of the window. It is larger and square, flat in every container, and its icon is dim at rest. -->
     <ControlTheme x:Key="ButtonWindow"
         BasedOn="{StaticResource {x:Type ui:ButtonIcon}}"

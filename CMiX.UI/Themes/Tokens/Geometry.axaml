@@ -56,6 +56,8 @@
     <x:Double x:Key="SpacingContent">4</x:Double>
     <!-- A text part: 1 free at the sides, and the bottom 2 lifts the text 1 up. -->
     <Thickness x:Key="PaddingText">1,0,1,2</Thickness>
+    <!-- Minus SpacingContent on every side: an icon button of ControlHeightMD inside a field takes IconSize of layout and keeps its hit area. -->
+    <Thickness x:Key="MarginHitArea">-4</Thickness>
 
     <!-- Lists and drop downs. The height of each is a number of entries of ControlHeightMD, plus the
          margins and the spaces around the entries. No other file holds one of these numbers.
