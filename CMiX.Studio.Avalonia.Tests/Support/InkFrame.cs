@@ -60,6 +60,9 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             return new PixelRect(left, top, right - left + 1, bottom - top + 1);
         }
 
+        // One channel of one pixel, in the order of the frame.
+        public int Channel(int x, int y, int channel) => pixels[y * rowBytes + x * 4 + channel];
+
         private bool DiffersAt(InkFrame other, int x, int y)
         {
             var index = y * rowBytes + x * 4;
