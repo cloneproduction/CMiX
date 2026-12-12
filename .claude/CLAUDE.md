@@ -145,8 +145,11 @@ A control never sets the space around itself. Its parent sets it.
   Insides: `PaddingPanel` (root of a panel), `PaddingSection` (content of a card), `PaddingControl` (text in a control),
   `PaddingControlTight` (text in a small control), `PaddingTight` (4 on every side), `PaddingRule` (around a line).
   All in `Geometry.axaml`.
-- The panels that hold their gap: `StackPanelPositioned` and `DockPanelPositioned` are stitched: no gap, and the joined controls share one line (set no Spacing on them). `ExpanderIndented` has
-  `PaddingSection` around its content (a card that holds cards sets `Padding="0"`). `ContentCaptioned` holds the gap of a
+- The panels that hold their gap: `StackPanelPositioned` and `DockPanelPositioned` are stitched: no gap, and the joined controls share one line (set no Spacing on them).
+  The body of a card or a section is a `PanelSectionBody`, with `PaddingSection` around its content. A section in a
+  body reaches the edges of the body, with square corners. Its rows are inset once, by its own body. A card of a list
+  in a body stays inset as a row. A view never pads its own root. Two sections next to each other are `SpacingItem`
+  apart. A control in a header is always at the right end, in `Toggles`. `ContentCaptioned` holds the gap of a
   label and its value. A row of icon buttons is a `DockPanelPositioned` with `HorizontalSpacing`.
   The root of the content of a view is a `StackPanelSections`: its style holds the gap `SpacingMD` between the sections.
 - An entry of a menu, of a list to pick from or of a search list has the look of `Entry` (`Entry.axaml`): use
@@ -350,7 +353,9 @@ The compiler does not check these names. Ask the owner before you change one.
   CMiX.Studio.Avalonia.Tests only.
 - Tests run in two tiers. Never a full suite before the end of a plan.
   1. Step and phase: `--filter FullyQualifiedName~<Type>Tests` for every type that changed,
-     plus SizeLiteralTests, ColorLiteralTests and the tests the brief names. Core: the Redis class the step touches.
+     plus SizeLiteralTests, ColorLiteralTests, TestNameTests, XmlnsPrefixTests and the tests the brief names.
+     A step that changes a shared control (ExpanderIndented, Card, EntryContent) also runs the tests that name it.
+     Core: the Redis class the step touches.
   2. End of a plan, or before a push: the three suites once. Twice only when a
      test was flaky in this plan.
 - A mockup gets no tests (see UI kit). Tests come when it becomes a real feature.
