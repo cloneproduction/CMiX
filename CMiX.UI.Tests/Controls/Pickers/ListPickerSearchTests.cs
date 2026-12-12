@@ -299,7 +299,8 @@ namespace CMiX.UI.Tests.Controls.Pickers
             Assert.Equal("Search", icon.IconKey);
             Assert.True(origin.X >= 0 && origin.X + icon.Bounds.Width <= box.Bounds.Width);
             Assert.True(origin.Y >= 0 && origin.Y + icon.Bounds.Height <= box.Bounds.Height);
-            Assert.True(box.Padding.Left >= origin.X + icon.Bounds.Width, "The text would start under the icon.");
+            var text = box.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.TextPresenter>().First();
+            Assert.True(text.TranslatePoint(new Point(0, 0), box)!.Value.X >= origin.X + icon.Bounds.Width, "The text would start under the icon.");
             Assert.False(icon.IsHitTestVisible);
         }
 

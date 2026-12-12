@@ -28,16 +28,19 @@
                     Classes.pressed="{TemplateBinding IsFocused}"
                     Margin="0"
                     Padding="0">
-                    <!-- The inner content of the field is inside the frame, so the frame keeps its hover over an inner button. -->
-                    <DockPanel>
+                    <!-- The inner content of the field is inside the frame, so the frame keeps its hover over an inner button.
+                         A presenter with no content is hidden, so it adds no gap. -->
+                    <DockPanel HorizontalSpacing="{DynamicResource SpacingXS}">
                         <ContentPresenter
                             Name="innerLeft"
                             DockPanel.Dock="Left"
-                            Content="{TemplateBinding InnerLeftContent}" />
+                            Content="{TemplateBinding InnerLeftContent}"
+                            IsVisible="{TemplateBinding InnerLeftContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         <ContentPresenter
                             Name="innerRight"
                             DockPanel.Dock="Right"
-                            Content="{TemplateBinding InnerRightContent}" />
+                            Content="{TemplateBinding InnerRightContent}"
+                            IsVisible="{TemplateBinding InnerRightContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         <ScrollViewer
                             Name="PART_ScrollViewer"
                             AllowAutoHide="{TemplateBinding (ScrollViewer.AllowAutoHide)}"

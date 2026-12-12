@@ -5,50 +5,40 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     x:Name="textBoxSearch">
 
-    <!-- The search field of every list and drop-down that filters its entries. The magnifier is inside the field, at its left. The text starts after it.
-         With ShowsClear, a clear button with no background is inside the field, at its right, while the field holds text. The text always
-         stops before the place of that button, so the text does not move when the button shows (see TextBoxSearch.axaml.cs). -->
+    <!-- The search field of every list and drop-down that filters its entries. The magnifier is inside the field, at its left, in a
+         square cell as high as the inside of the frame. With ShowsClear, a clear button with no background is in a cell of the same size at the
+         right, while the field holds text. The cell keeps its room while the button is hidden, so the text does not move. -->
     <UserControl.Styles>
         <Style Selector="ui|ButtonIcon:pressed">
             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         </Style>
-        <Style Selector="TextBox#PART_Search">
-            <Setter Property="Padding" Value="{DynamicResource PaddingSearchText}" />
-        </Style>
-        <Style Selector="ui|TextBoxSearch:clear TextBox#PART_Search">
-            <Setter Property="Padding" Value="{DynamicResource PaddingSearchTextWithClear}" />
-        </Style>
     </UserControl.Styles>
 
-    <Panel x:Name="PART_Panel">
-
-        <TextBox
-            x:Name="PART_Search"
-            VerticalContentAlignment="Center"
-            Theme="{StaticResource TextBoxInput}"
-            IsReadOnly="{Binding IsReadOnly, ElementName=textBoxSearch}"
-            Text="{Binding Text, ElementName=textBoxSearch, Mode=TwoWay}">
-            <!-- The watermark goes when the field gets the focus. -->
-            <TextBox.Styles>
-                <Style Selector="TextBox">
-                    <Setter Property="Watermark" Value="{Binding Watermark, ElementName=textBoxSearch}" />
-                </Style>
-                <Style Selector="TextBox:focus">
-                    <Setter Property="Watermark" Value="{x:Null}" />
-                </Style>
-            </TextBox.Styles>
-        </TextBox>
-
-        <Border
-            Padding="{DynamicResource PaddingControl}"
-            HorizontalAlignment="Left"
-            VerticalAlignment="Center">
-            <ui:AppIcon
-                x:Name="PART_SearchIcon"
-                IconKey="Search"
-                IsHitTestVisible="False" />
-        </Border>
-
-    </Panel>
+    <TextBox
+        x:Name="PART_Search"
+        VerticalContentAlignment="Center"
+        Theme="{StaticResource TextBoxInput}"
+        IsReadOnly="{Binding IsReadOnly, ElementName=textBoxSearch}"
+        Text="{Binding Text, ElementName=textBoxSearch, Mode=TwoWay}">
+        <!-- The watermark goes when the field gets the focus. -->
+        <TextBox.Styles>
+            <Style Selector="TextBox">
+                <Setter Property="Watermark" Value="{Binding Watermark, ElementName=textBoxSearch}" />
+            </Style>
+            <Style Selector="TextBox:focus">
+                <Setter Property="Watermark" Value="{x:Null}" />
+            </Style>
+        </TextBox.Styles>
+        <TextBox.InnerLeftContent>
+            <Panel Width="{Binding Bounds.Height, RelativeSource={RelativeSource Self}}">
+                <ui:AppIcon
+                    x:Name="PART_SearchIcon"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    IconKey="Search"
+                    IsHitTestVisible="False" />
+            </Panel>
+        </TextBox.InnerLeftContent>
+    </TextBox>
 
 </UserControl>

@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -138,22 +139,88 @@ namespace CMiX.UI.Tests.Search
             Assert.False(box.ClearButton!.IsEffectivelyEnabled);
         }
 
+        // The field is 200 wide. The text ends PaddingControlTight before the outline.
         [AvaloniaFact]
-        public void Show_WithoutShowsClear_HasNoClearButtonAndTheOldPadding()
+        public void Show_WithoutShowsClear_HasNoClearButtonAndNoRoomForIt()
         {
-            var (_, box) = Show(false, "Echo");
+            var (window, box) = Show(false, "Echo");
 
             Assert.Null(box.ClearButton);
             Assert.Empty(box.GetVisualDescendants().OfType<Button>());
-            Assert.Equal(6, InputOf(box).Padding.Right);
+            Assert.Equal(195, BoundsIn(window, TextOf(box)).Right);
         }
 
         [AvaloniaFact]
         public void Show_WithShowsClear_KeepsTheTextBeforeTheButton()
         {
-            var (_, box) = Show(true);
+            var (window, box) = Show(true, "Echo");
 
-            Assert.True(InputOf(box).Padding.Right >= box.ClearButton!.Width);
+            Assert.True(BoundsIn(window, TextOf(box)).Right <= BoundsIn(window, box.ClearButton!).Left);
+        }
+
+        private static TextPresenter TextOf(TextBoxSearch box) => box.GetVisualDescendants().OfType<TextPresenter>().First();
+
+        // The text and the placeholder start at the same place, with or without the clear button.
+        [AvaloniaTheory]
+        [InlineData(false, "")]
+        [InlineData(false, "Echo")]
+        [InlineData(true, "")]
+        [InlineData(true, "Echo")]
+        public void Show_ATextOrAPlaceholder_StartsAfterTheMagnifier(bool showsClear, string text)
+        {
+            var (window, box) = Show(showsClear, text);
+            var placeholder = box.GetVisualDescendants().OfType<TextBlock>().First(part => part.Name == "watermark");
+
+            Assert.Equal(29, BoundsIn(window, TextOf(box)).Left);
+            Assert.Equal(29, BoundsIn(window, placeholder).Left);
+        }
+
+        [AvaloniaFact]
+        public void Show_TheMagnifier_IsAtTheLeftOfTheField()
+        {
+            var (window, box) = Show(true, "Echo");
+            var icon = box.GetVisualDescendants().OfType<Control>().First(part => part.Name == "PART_SearchIcon");
+
+            Assert.Equal(new Rect(5, 5, 14, 14), BoundsIn(window, icon));
+        }
+
+        [AvaloniaFact]
+        public void Show_WithShowsClearAndAText_PutsTheButtonAtTheRightOfTheField()
+        {
+            var (window, box) = Show(true, "Echo");
+
+            Assert.Equal(new Rect(177, 1, 22, 22), BoundsIn(window, box.ClearButton!));
+        }
+
+        [AvaloniaFact]
+        public void MouseMove_OverTheClearButton_KeepsTheHoverOfTheFrame()
+        {
+            var (window, box) = Show(true, "Echo");
+            var frame = InputOf(box).GetVisualDescendants().OfType<Border>().First(part => part.Name == "border");
+
+            window.MouseMove(BoundsIn(window, box.ClearButton!).Center);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Contains(":pointerover", box.ClearButton!.Classes);
+            Assert.Contains(":pointerover", frame.Classes);
+            Assert.Equal(Tokens.Color("SurfaceInputHoverBrush"), ((ISolidColorBrush)frame.Background!).Color);
+        }
+
+        // The button keeps its room while it is hidden.
+        [AvaloniaFact]
+        public void Type_WithShowsClear_DoesNotMoveTheText()
+        {
+            var (window, box) = Show(true);
+            var before = BoundsIn(window, TextOf(box));
+
+            box.Text = "Echo";
+            window.UpdateLayout();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(box.ClearButton!.IsVisible);
+            var after = BoundsIn(window, TextOf(box));
+            Assert.Equal(before.Left, after.Left);
+            Assert.Equal(before.Right, after.Right);
         }
     }
 }

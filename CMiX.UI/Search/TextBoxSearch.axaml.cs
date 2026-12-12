@@ -5,7 +5,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Interactivity;
-using Avalonia.Layout;
 using Avalonia.Threading;
 using CMiX.UI.Controls.Buttons;
 
@@ -45,6 +44,9 @@ namespace CMiX.UI.Search
         // The clear button. It exists only after ShowsClear was set, so a field without it has the same parts as before.
         private Button? clear;
 
+        // The square cell of the clear button. It is the inner content at the right of the field while ShowsClear is true.
+        private Panel? clearCell;
+
         // For the tests: the clear button, or null.
         internal Button? ClearButton => clear;
 
@@ -53,10 +55,17 @@ namespace CMiX.UI.Search
             if (PART_Search == null)
                 return;
 
-            // The pseudo class :clear gives the text the room of the clear button at the right.
-            PseudoClasses.Set(":clear", ShowsClear);
             if (ShowsClear && clear == null)
+            {
                 clear = CreateClear();
+                clearCell = CreateSquareCell(clear);
+            }
+
+            // The cell of the clear button keeps its room while the button is hidden, so the text does not move.
+            if (ShowsClear)
+                PART_Search.InnerRightContent = clearCell;
+            else
+                PART_Search.InnerRightContent = null;
 
             if (clear != null)
             {
@@ -72,14 +81,21 @@ namespace CMiX.UI.Search
             {
                 IconKey = "Close",
                 Name = ClearPartName,
-                HorizontalAlignment = HorizontalAlignment.Right,
-                VerticalAlignment = VerticalAlignment.Center,
+                Width = double.NaN,
+                Height = double.NaN,
                 Focusable = false,
             };
             ToolTip.SetTip(button, "Clear");
             button.Click += OnClearClick;
-            PART_Panel.Children.Add(button);
             return button;
+        }
+
+        // A square cell as high as the inside of the frame, as the cell of the magnifier. The content fills it.
+        private static Panel CreateSquareCell(Control content)
+        {
+            var cell = new Panel { Children = { content } };
+            cell.Bind(WidthProperty, new Binding(nameof(Bounds) + "." + nameof(Rect.Height)) { RelativeSource = new RelativeSource(RelativeSourceMode.Self) });
+            return cell;
         }
 
         // The clear button empties the field, and the field keeps the focus.

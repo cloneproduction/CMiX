@@ -129,9 +129,6 @@
     <!-- The gaps between two regions: between two panels and between two tabs. -->
     <Thickness x:Key="PanelGapThickness">2,0</Thickness>
     <Thickness x:Key="TabGapThickness">0,2</Thickness>
-    <!-- The text of a search field: room for the magnifier at the left. The second one also has room for the clear button at the right. -->
-    <Thickness x:Key="PaddingSearchText">28,0,6,0</Thickness>
-    <Thickness x:Key="PaddingSearchTextWithClear">28,0,28,0</Thickness>
     <!-- The room of the shadow around a popup. The popup is this much larger than its visible panel on every side. -->
     <Thickness x:Key="ShadowMargin">8</Thickness>
     <!-- The space at the two sides of an icon in its cell. -->
