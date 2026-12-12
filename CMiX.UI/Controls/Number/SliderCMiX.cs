@@ -109,10 +109,12 @@ namespace CMiX.UI.Controls.Number
         private Border? Border { get; set; }
         private readonly ContextMenuGuard _contextMenuGuard;
         private readonly ValueEdit _edit;
+        private readonly ValuePress _press;
 
         public SliderCMiX()
         {
             _edit = new ValueEdit(this, ValueProperty, IsEditingProperty);
+            _press = ValuePress.Of(this, PseudoClasses);
             AddHandler(PointerPressedEvent, OnTunnelPointerPressed, RoutingStrategies.Tunnel);
             AddHandler(PointerWheelChangedEvent, OnTunnelPointerWheelChanged, RoutingStrategies.Tunnel);
             _contextMenuGuard = ContextMenuGuard.InstallWithEditModeAndSideContent(this, () => IsEditing, () => new[] { TrailingContent });
@@ -156,25 +158,20 @@ namespace CMiX.UI.Controls.Number
         bool IEditableValue.CanEdit => IsEditable && !IsReadOnly;
 
         // The thumb follows the cursor: one pixel of mouse move is one pixel of the track. The keys change the speed (DragStepRules).
-        private DragGesture? _gesture;
         private double _pressValue;
 
         private void OnTunnelPointerPressed(object? sender, PointerPressedEventArgs e)
         {
-            var properties = e.GetCurrentPoint(this).Properties;
-            _contextMenuGuard.PointerPressed(properties.IsRightButtonPressed);
+            _contextMenuGuard.PointerPressed(e.GetCurrentPoint(this).Properties.IsRightButtonPressed);
 
-            if (!properties.IsLeftButtonPressed || IsEditing || Border == null)
+            if (Border == null)
                 return;
 
             // A press on TrailingContent (the modulator assign button) is not a drag. Only a press on the track starts a drag.
-            if (!Border.IsPointerOver)
+            if (!_press.TryStart(Border, this, e))
                 return;
 
             _pressValue = Value;
-            PseudoClasses.Set(":pressed", true);
-            _gesture = DragGesture.Start(this, this, this, e);
-            e.Handled = true;
         }
 
         void IDragTarget.DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers)
@@ -214,11 +211,7 @@ namespace CMiX.UI.Controls.Number
             return InsideTheTrack(thumb);
         }
 
-        void IDragTarget.DragEnded()
-        {
-            PseudoClasses.Set(":pressed", false);
-            _gesture = null;
-        }
+        void IDragTarget.DragEnded() => _press.End();
 
         // Ctrl and the wheel step the value by this part of the range. Ctrl and Shift give a tenth of the step.
         private const double WheelStepsPerRange = 100;

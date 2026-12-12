@@ -24,15 +24,16 @@ namespace CMiX.UI.Controls.Number
         private Border? _borderValueDisplay;
         private Button? _addButton;
         private Button? _subButton;
-        private DragGesture? _gesture;
         private Point _pressPoint;
         private double _pressValue;
         private readonly ContextMenuGuard _contextMenuGuard;
         private readonly ValueEdit _edit;
+        private readonly ValuePress _press;
 
         public DragValue()
         {
             _edit = new ValueEdit(this, ValueProperty, IsEditingProperty);
+            _press = ValuePress.Of(this, PseudoClasses);
             AddHandler(PointerPressedEvent, Control_PointerPressed, RoutingStrategies.Tunnel);
             AddHandler(PointerWheelChangedEvent, Control_PointerWheelChanged, RoutingStrategies.Tunnel);
             _contextMenuGuard = ContextMenuGuard.InstallWithEditModeAndSideContent(this, () => IsEditing, () => new[] { LeadingContent, TrailingContent });
@@ -86,21 +87,15 @@ namespace CMiX.UI.Controls.Number
 
         private void Border_PointerPressed(object? sender, PointerPressedEventArgs e)
         {
-            if (_borderValueDisplay == null || !e.GetCurrentPoint(_borderValueDisplay).Properties.IsLeftButtonPressed)
-                return;
-
-            if (IsEditing || !_borderValueDisplay.IsPointerOver)
-                return;
-
             // The sub and add buttons are inside the frame. A press on a button goes to the button and starts no drag.
-            if (IsInSideButton(e.Source))
+            if (_borderValueDisplay == null || IsInSideButton(e.Source))
+                return;
+
+            if (!_press.TryStart(_borderValueDisplay, _borderValueDisplay, e))
                 return;
 
             _pressPoint = e.GetPosition(_borderValueDisplay);
             _pressValue = Value;
-            PseudoClasses.Set(":pressed", true);
-            _gesture = DragGesture.Start(this, _borderValueDisplay, this, e);
-            e.Handled = true;
         }
 
         private bool IsInSideButton(object? source)
@@ -129,11 +124,7 @@ namespace CMiX.UI.Controls.Number
         // After a drag the cursor goes back to the place of the press.
         Point IDragTarget.CursorHome() => _pressPoint;
 
-        void IDragTarget.DragEnded()
-        {
-            PseudoClasses.Set(":pressed", false);
-            _gesture = null;
-        }
+        void IDragTarget.DragEnded() => _press.End();
 
         private void Control_PointerPressed(object? sender, PointerPressedEventArgs e)
         {
