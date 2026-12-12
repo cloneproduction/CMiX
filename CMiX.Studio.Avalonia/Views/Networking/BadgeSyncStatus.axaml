@@ -2,15 +2,13 @@
     x:Class="CMiX.Studio.Avalonia.Views.Networking.BadgeSyncStatus"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="200">
 
     <!-- The status of a SyncPeer, as in the Network panel, without the caption. The status text says Connected, or Not in sync
-         while the peer is connected and has not joined. -->
-    <StackPanel
-        VerticalAlignment="Center"
-        Orientation="Horizontal"
-        Spacing="{DynamicResource SpacingSM}">
+         while the peer is connected and has not joined. The dot and the text are parts of one content panel. -->
+    <ui:DockPanelContent VerticalAlignment="Center">
         <Ellipse
             Name="connectionDot"
             Width="{DynamicResource IndicatorSize}"
@@ -23,6 +21,6 @@
         <TextBlock
             Name="connectionText"
             Text="{Binding Status}" />
-    </StackPanel>
+    </ui:DockPanelContent>
 
 </UserControl>

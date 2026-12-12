@@ -86,6 +86,16 @@ namespace CMiX.Studio.Avalonia.Tests
         // A text at the edge of a box starts PaddingContent and SpacingContent from the outer edge, as far in as the ink of an icon.
         private static double TextEdge => ((Thickness)Application.Current!.FindResource("PaddingContent")!).Left + (double)Application.Current!.FindResource("SpacingContent")!;
 
+        [AvaloniaFact]
+        public void Render_ATextTab_StartsTheCapitalsAtTheTextEdgeAndLeaves7AboveAndBelow()
+        {
+            var tab = new TabItem { Theme = Theme("TabItemText"), Width = Wide };
+
+            var space = Measure(tab, tab, () => tab.Header = Capitals, () => tab.Header = string.Empty);
+
+            Assert.True(space.Left == TextEdge && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
+        }
+
         // A top entry of the menu is a box with a content panel: its text is at the edge of the box.
         [AvaloniaFact]
         public void Render_AMenuEntry_StartsTheCapitalsAtTheTextEdgeAndLeaves7AboveAndBelow()

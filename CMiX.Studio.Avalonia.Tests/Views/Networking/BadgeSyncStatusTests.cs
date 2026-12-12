@@ -60,7 +60,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Networking
 
             Assert.InRange(badge.Center.Y - item.Center.Y, -1, 1);
             Assert.True(badge.Left >= menu.Right);
-            Assert.Equal(window.ClientSize.Width - Token<Thickness>("PaddingControl").Right, badge.Right, 3);
+            Assert.Equal(window.ClientSize.Width - Token<Thickness>("PaddingContent").Right, badge.Right, 3);
         }
 
         private static Rect BoundsIn(Window window, Control control) =>

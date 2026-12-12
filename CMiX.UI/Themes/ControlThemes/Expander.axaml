@@ -1,27 +1,38 @@
 <ResourceDictionary
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:sys="using:System">
 
     <ControlTheme x:Key="ToggleButtonExpanderDown" TargetType="ToggleButton">
         <Setter Property="Template">
             <ControlTemplate>
+                <!-- The chevron and the header are parts of one content panel. -->
                 <Border
                     Name="mainBorder"
                     Background="{DynamicResource SurfaceSubBandBrush}"
                     Height="{DynamicResource ControlHeightMD}"
-                    Margin="{DynamicResource PaddingControlSides}"
+                    Padding="{DynamicResource PaddingContent}"
                     VerticalAlignment="Center">
-                    <DockPanel>
-                        <ui:Chevron Name="image" IsOpen="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" />
+                    <ui:DockPanelContent>
+                        <ui:Chevron
+                            Name="image"
+                            VerticalAlignment="Center"
+                            IsOpen="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" />
                         <ContentPresenter
                             Name="PART_ContentPresenter"
                             Content="{TemplateBinding Content}"
                             ContentTemplate="{TemplateBinding ContentTemplate}"
-                            Margin="{DynamicResource PaddingControl}"
                             RecognizesAccessKey="True"
-                            VerticalAlignment="Center" />
-                    </DockPanel>
+                            VerticalAlignment="Center">
+                            <!-- The text of the header is a text part. The style of the content panel does not reach it: its logical parent is the toggle. -->
+                            <ContentPresenter.DataTemplates>
+                                <DataTemplate DataType="sys:String">
+                                    <AccessText Padding="{DynamicResource PaddingText}" Text="{Binding}" />
+                                </DataTemplate>
+                            </ContentPresenter.DataTemplates>
+                        </ContentPresenter>
+                    </ui:DockPanelContent>
                 </Border>
             </ControlTemplate>
         </Setter>

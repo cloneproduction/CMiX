@@ -40,6 +40,22 @@ namespace CMiX.UI.Tests.Panels
             Assert.True(expander.IsExpanded);
         }
 
+        // The header of an Expander in the theme is a box with a content panel: the chevron at the padding, then the text part.
+        [AvaloniaFact]
+        public void Show_AnExpanderInTheTheme_StartsTheChevronAtThePaddingAndTheTextAfterIt()
+        {
+            var expander = new Expander { Header = "Peers", Content = new Border() };
+            TestWindow.Show(expander, 200, 200);
+            var header = expander.GetVisualDescendants().OfType<Border>().First(border => border.Name == "mainBorder");
+            var chevron = header.GetVisualDescendants().OfType<Chevron>().Single();
+            var text = header.GetVisualDescendants().OfType<TextBlock>().Single();
+            var padding = Tokens.Get<Thickness>("PaddingContent").Left;
+
+            Assert.Equal(padding, chevron.TranslatePoint(default, header)!.Value.X, 3);
+            Assert.Equal(Tokens.Get<Thickness>("PaddingText"), text.Padding);
+            Assert.Equal(padding + Tokens.Get<double>("IconSize") + Tokens.Get<double>("SpacingContent"), text.TranslatePoint(default, header)!.Value.X, 3);
+        }
+
         // An ExpanderIndented is a card with no margin of its own: a column of the header and the content, each with the corners of its place.
 
         private static (StackPanel stack, ExpanderIndented first, ExpanderIndented second) ShowTwoCards()

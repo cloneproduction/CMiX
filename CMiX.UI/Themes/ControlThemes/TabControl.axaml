@@ -1,7 +1,8 @@
 ﻿<ResourceDictionary
     xmlns="https://github.com/avaloniaui"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:sys="using:System">
 
     <!-- Ported from CMiX.Studio\Themes\Styles\Tab.xaml using the Avalonia Simple theme TabControl and TabItem templates as structural skeleton -->
 
@@ -143,7 +144,7 @@
     <!-- A tab with a text header, in the strip of a TabControlVertical with the class text. It has the look of an entry of a list. -->
     <ControlTheme x:Key="TabItemText" TargetType="TabItem" BasedOn="{StaticResource Entry}">
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
-        <Setter Property="Padding" Value="{DynamicResource PaddingControl}" />
+        <Setter Property="Padding" Value="{DynamicResource PaddingContent}" />
         <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Template">
@@ -153,13 +154,22 @@
                     Padding="{TemplateBinding Padding}"
                     Background="{TemplateBinding Background}"
                     CornerRadius="{TemplateBinding CornerRadius}">
-                    <ContentPresenter
-                        Name="PART_ContentPresenter"
-                        VerticalAlignment="Center"
-                        Content="{TemplateBinding Header}"
-                        ContentTemplate="{TemplateBinding HeaderTemplate}"
-                        Focusable="False"
-                        RecognizesAccessKey="True" />
+                    <ui:DockPanelContent>
+                        <ContentPresenter
+                            Name="PART_ContentPresenter"
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Header}"
+                            ContentTemplate="{TemplateBinding HeaderTemplate}"
+                            Focusable="False"
+                            RecognizesAccessKey="True">
+                            <!-- The text of the tab is a text part. The style of the content panel does not reach it: its logical parent is the tab. -->
+                            <ContentPresenter.DataTemplates>
+                                <DataTemplate DataType="sys:String">
+                                    <AccessText Padding="{DynamicResource PaddingText}" Text="{Binding}" />
+                                </DataTemplate>
+                            </ContentPresenter.DataTemplates>
+                        </ContentPresenter>
+                    </ui:DockPanelContent>
                 </Border>
             </ControlTemplate>
         </Setter>

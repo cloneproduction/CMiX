@@ -105,5 +105,21 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
 
             Assert.True(scroller.Offset.Y > 0);
         }
+
+        // A text tab is a box with a content panel: its text is a text part at the edge of the box.
+        [AvaloniaFact]
+        public void Show_ATextTab_StartsItsTextAtPaddingContentAndSpacingContent()
+        {
+            var tabs = new TabControl { Theme = Tokens.Theme("TabControlVertical"), Classes = { "text" } };
+            tabs.Items.Add(new TabItem { Header = "Interface", Content = new Border() });
+            TestWindow.Show(tabs, 400, 200);
+            var tab = tabs.GetVisualDescendants().OfType<TabItem>().Single();
+            var text = tab.GetVisualDescendants().OfType<TextBlock>().Single();
+            var textStart = text.TranslatePoint(new Point(text.Padding.Left, 0), tab)!.Value.X;
+
+            Assert.Same(Tokens.Theme("TabItemText"), tab.Theme ?? tabs.ItemContainerTheme);
+            Assert.Equal(Tokens.Get<Thickness>("PaddingText"), text.Padding);
+            Assert.Equal(Tokens.Get<Thickness>("PaddingContent").Left + Tokens.Get<double>("SpacingContent"), textStart, 3);
+        }
     }
 }
