@@ -147,6 +147,7 @@
              field in every state and no outline of its own: the field draws the line around it. -->
         <Style Selector="^[(ui|ButtonLook.Surface)=Input]">
             <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
+            <Setter Property="Focusable" Value="False" />
         </Style>
         <Style Selector="^[(ui|ButtonLook.Surface)=Input]:pointerover /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceInputHoverBrush}" />

@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
@@ -308,6 +309,30 @@ namespace CMiX.UI.Tests.Controls.Number
             Dispatcher.UIThread.RunJobs();
             Assert.Equal(expected, drag.Value, 9);
             Assert.False(drag.IsEditing);
+        }
+
+        [AvaloniaFact]
+        public void Click_OnASideButton_KeepsTheFocusOnTheOtherControl()
+        {
+            var other = new Button { Content = "Other", Width = 160 };
+            var drag = new DragValue { Minimum = 0, Maximum = 1, Value = 0.5, SmallChange = 0.1, Width = 160, Theme = Tokens.Theme("DragValuePlain") };
+            var panel = new StackPanel { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+            panel.Children.Add(other);
+            panel.Children.Add(drag);
+            var window = TestWindow.ShowWithoutClips(panel, 300, 100);
+            other.Focus();
+            Dispatcher.UIThread.RunJobs();
+            var add = HoverSideButton(window, drag, "AddButton");
+            var at = CenterIn(window, add);
+
+            window.MouseDown(at, MouseButton.Left);
+            window.MouseUp(at, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(0.6, drag.Value, 9);
+            Assert.True(other.IsFocused);
+            Assert.False(add.IsFocused);
+            Assert.DoesNotContain(add.GetVisualDescendants().OfType<InputElement>(), element => element.IsFocused);
         }
     }
 }
