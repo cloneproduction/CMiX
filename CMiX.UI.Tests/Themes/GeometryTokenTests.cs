@@ -106,14 +106,12 @@ namespace CMiX.UI.Tests.Themes
         }
 
         [AvaloniaFact]
-        public void Gaps_EachToken_IsAStepOfTheSpacingScaleOrAControlHeight()
+        public void Gaps_EachToken_IsAStepOfTheSpacingScale()
         {
             Assert.Equal(new Thickness(Size("SpacingSM"), 0, 0, 0), Space("GapStartSM"));
             Assert.Equal(new Thickness(Size("SpacingMD"), 0, 0, 0), Space("GapStartMD"));
             Assert.Equal(new Thickness(Size("SpacingLG"), 0, 0, 0), Space("GapStartLG"));
-            Assert.Equal(new Thickness(Size("ControlHeightMD"), 0, 0, 0), Space("GapStartControl"));
             Assert.Equal(new Thickness(0, 0, Size("SpacingMD"), 0), Space("GapEndMD"));
-            Assert.Equal(new Thickness(0, 0, Size("ControlHeightMD"), 0), Space("GapEndControl"));
         }
     }
 }

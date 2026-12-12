@@ -169,7 +169,7 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         [AvaloniaTheory]
         [InlineData(null)]
         [InlineData("DragValueInlineCaption")]
-        public void Show_ADragValueUnderThePointer_KeepsItsButtonsInsideTheOutline(string? theme)
+        public void Show_ADragValueUnderThePointer_DrawsNoFillOfItsButtonsOverTheOutline(string? theme)
         {
             var drag = new DragValue { Minimum = 0, Maximum = 1, Value = 0.5, Width = 160 };
             if (theme != null)
@@ -179,15 +179,14 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
             PseudoClassInput.Force(Parts.Find<Border>(drag, "mainBorder"), ":pointerover");
 
             AssertOutline(border, "OutlineInputHoverBrush");
-            var inside = new Rect(border.Bounds.Size).Deflate(border.BorderThickness);
             foreach (var name in new[] { "SubButton", "AddButton" })
             {
                 var button = Parts.Find<ButtonIcon>(drag, name);
-                Assert.True(button.IsVisible);
-                var origin = button.TranslatePoint(default, border)!.Value;
-                var bounds = new Rect(origin, button.Bounds.Size);
-                Assert.True(inside.Contains(bounds), $"{name} {bounds} covers the outline, the inside is {inside}");
-                Assert.Equal(inside.Height, bounds.Height);
+                Assert.Equal(1, button.Opacity);
+                Assert.Equal(Colors.Transparent, Fill(Parts.Find<Border>(button, "border")));
+
+                PseudoClassInput.Force(button, ":pointerover");
+                Assert.Equal(Colors.Transparent, Fill(Parts.Find<Border>(button, "border")));
             }
         }
 
@@ -204,7 +203,7 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         [AvaloniaFact]
         public void Show_AButtonIcon_HasNoFillUnderThePointer()
         {
-            foreach (var surface in new[] { ButtonSurface.Flat, ButtonSurface.Handle })
+            foreach (var surface in new[] { ButtonSurface.Flat, ButtonSurface.Input, ButtonSurface.Handle })
             {
                 var button = new ButtonIcon { IconKey = "Add" };
                 ButtonLook.SetSurface(button, surface);
@@ -221,24 +220,14 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         [AvaloniaFact]
         public void Show_AButtonIconWithALook_KeepsItsFillUnderThePointer()
         {
-            var input = new ButtonIcon { IconKey = "Add" };
-            ButtonLook.SetSurface(input, ButtonSurface.Input);
-            var window = new ButtonIcon { IconKey = "Add", Theme = Tokens.Theme("ButtonWindow") };
-            var looks = new[]
-            {
-                (input, "SurfaceInputHoverBrush", "SurfaceInputPressedBrush"),
-                (window, "SurfaceRaisedHoverBrush", "SurfaceRaisedPressedBrush"),
-            };
-            foreach (var (button, hover, pressed) in looks)
-            {
-                var border = Show(button, "border");
+            var button = new ButtonIcon { IconKey = "Add", Theme = Tokens.Theme("ButtonWindow") };
+            var border = Show(button, "border");
 
-                PseudoClassInput.Force(button, ":pointerover");
-                Assert.Equal(Tokens.Color(hover), Fill(border));
+            PseudoClassInput.Force(button, ":pointerover");
+            Assert.Equal(Tokens.Color("SurfaceRaisedHoverBrush"), Fill(border));
 
-                PseudoClassInput.Force(button, ":pressed");
-                Assert.Equal(Tokens.Color(pressed), Fill(border));
-            }
+            PseudoClassInput.Force(button, ":pressed");
+            Assert.Equal(Tokens.Color("SurfaceRaisedPressedBrush"), Fill(border));
         }
 
         private static void AssertFlat(ButtonIcon button)
@@ -296,8 +285,7 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
             ButtonLook.SetSurface(container, ButtonSurface.Raised);
             TestWindow.Show(container, 300, 200);
 
-            Assert.Equal(Tokens.Color("SurfaceInputBrush"), Fill(Parts.Find<Border>(input, "border")));
-            Assert.Equal(default, Parts.Find<Border>(input, "border").BorderThickness);
+            AssertFlat(input);
             AssertFlat(handle);
             AssertFlat(window);
         }

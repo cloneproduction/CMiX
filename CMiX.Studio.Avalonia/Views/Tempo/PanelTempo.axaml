@@ -213,17 +213,24 @@
                         Theme="{StaticResource DragValueInlineCaption}"
                         Value="{Binding $parent[UserControl].((tempo:MasterBeatTempo)DataContext).BPM, Mode=TwoWay}" />
 
-                    <!-- A follower shows the tempo of the input as text: no surface, no outline. The margins are the ones of DragValueInlineCaption. -->
-                    <DockPanel Height="{DynamicResource ControlHeightMD}" IsVisible="{Binding !IsBpmEditable}">
-                        <TextBlock
-                            Margin="{DynamicResource GapStartControl}"
-                            DockPanel.Dock="Left"
-                            Text="BPM" />
-                        <TextBlock
-                            Margin="{DynamicResource GapEndControl}"
-                            HorizontalAlignment="Right"
-                            Text="{Binding BPM, StringFormat={}{0:N3}}" />
-                    </DockPanel>
+                    <!-- A follower shows the tempo of the input as text: no surface, no outline. The texts are at the places of
+                         DragValueInlineCaption: two empty parts take the places of its sub and add buttons, and a Border pads each text. -->
+                    <Border
+                        x:Name="bpmFollower"
+                        Height="{DynamicResource ControlHeightMD}"
+                        Padding="{DynamicResource PaddingContent}"
+                        IsVisible="{Binding !IsBpmEditable}">
+                        <ui:DockPanelContent>
+                            <Panel Width="{DynamicResource IconSize}" DockPanel.Dock="Left" />
+                            <Panel Width="{DynamicResource IconSize}" DockPanel.Dock="Right" />
+                            <Border DockPanel.Dock="Left" Padding="{DynamicResource PaddingText}">
+                                <TextBlock Text="BPM" />
+                            </Border>
+                            <Border HorizontalAlignment="Right" Padding="{DynamicResource PaddingText}">
+                                <TextBlock Text="{Binding BPM, StringFormat={}{0:N3}}" />
+                            </Border>
+                        </ui:DockPanelContent>
+                    </Border>
                 </Panel>
 
             </DockPanel>

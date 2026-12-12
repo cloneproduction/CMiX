@@ -21,44 +21,65 @@
                                 Background="Transparent">
 
                                 <Panel>
+                                    <!-- The edit text lies between the places of the sub and add buttons, where the value text lies. -->
                                     <ui:NumericInput
                                         Name="numericInput"
-                                        IsInteger="{TemplateBinding IsInteger}" />
+                                        IsInteger="{TemplateBinding IsInteger}">
+                                        <ui:NumericInput.InnerLeftContent>
+                                            <Panel Width="{DynamicResource IconSize}" />
+                                        </ui:NumericInput.InnerLeftContent>
+                                        <ui:NumericInput.InnerRightContent>
+                                            <Panel Width="{DynamicResource IconSize}" />
+                                        </ui:NumericInput.InnerRightContent>
+                                    </ui:NumericInput>
 
-                                    <!-- The buttons are inside the frame, so the frame keeps its hover over a button. The display lies under
-                                         the buttons and has the padding of the frame, so the text keeps its place and the buttons keep their size. -->
+                                    <!-- The content is beside the frame, not in it: the padding is from the outer edge and holds the outline.
+                                         The frame follows the value under the pointer, so it keeps its hover over a button. The texts take
+                                         no press: a press on a text goes to the frame and starts a drag. -->
                                     <ui:BorderPositioned
                                         Name="borderValueDisplay"
                                         ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                                         Theme="{StaticResource BorderInput}"
+                                        Classes.pointerover="{Binding #mainBorder.IsPointerOver}"
+                                        IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}" />
+                                    <Border
+                                        Name="content"
                                         IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}">
-                                        <Panel>
-                                            <ContentPresenter
-                                                Name="PART_Display"
-                                                Margin="{DynamicResource PaddingControlTight}"
-                                                Classes.integer="{TemplateBinding IsInteger}"
-                                                ContentTemplate="{TemplateBinding DisplayTemplate}" />
-
-                                            <DockPanel LastChildFill="False">
-                                                <Panel Theme="{StaticResource PanelSquareCell}" DockPanel.Dock="Left">
-                                                    <ui:ButtonIcon
-                                                        Name="SubButton"
-                                                        Width="NaN" Height="NaN"
-                                                        ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
-                                                        ui:ButtonLook.Surface="Input"
-                                                        IconKey="Sub" />
-                                                </Panel>
-                                                <Panel Theme="{StaticResource PanelSquareCell}" DockPanel.Dock="Right">
-                                                    <ui:ButtonIcon
-                                                        Name="AddButton"
-                                                        Width="NaN" Height="NaN"
-                                                        ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
-                                                        ui:ButtonLook.Surface="Input"
-                                                        IconKey="Add" />
-                                                </Panel>
-                                            </DockPanel>
-                                        </Panel>
-                                    </ui:BorderPositioned>
+                                        <ui:DockPanelContent>
+                                            <ui:ButtonIcon
+                                                Name="SubButton"
+                                                DockPanel.Dock="Left"
+                                                ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
+                                                Theme="{StaticResource ButtonIconInField}"
+                                                ui:ButtonLook.Surface="Input"
+                                                IconKey="Sub" />
+                                            <ui:ButtonIcon
+                                                Name="AddButton"
+                                                DockPanel.Dock="Right"
+                                                ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
+                                                Theme="{StaticResource ButtonIconInField}"
+                                                ui:ButtonLook.Surface="Input"
+                                                IconKey="Add" />
+                                            <!-- A Border pads each text as the edit box pads its text. The Padding of a TextBlock
+                                                 rounds to other pixels at a display scale of 175%. -->
+                                            <Border
+                                                Name="captionBorder"
+                                                DockPanel.Dock="Left"
+                                                IsHitTestVisible="False"
+                                                Padding="{DynamicResource PaddingText}">
+                                                <TextBlock Name="captionDisplay" Text="{TemplateBinding Caption}" />
+                                            </Border>
+                                            <Border
+                                                Name="displayBorder"
+                                                IsHitTestVisible="False"
+                                                Padding="{DynamicResource PaddingText}">
+                                                <ContentPresenter
+                                                    Name="PART_Display"
+                                                    Classes.integer="{TemplateBinding IsInteger}"
+                                                    ContentTemplate="{TemplateBinding DisplayTemplate}" />
+                                            </Border>
+                                        </ui:DockPanelContent>
+                                    </Border>
                                 </Panel>
 
                             </Border>
@@ -70,10 +91,25 @@
             </ControlTemplate>
         </Setter>
 
+        <!-- A style, not the template, sets the parts that a theme of a value changes. -->
+        <Style Selector="^ /template/ Border#content">
+            <Setter Property="Padding" Value="{DynamicResource PaddingContent}" />
+        </Style>
+        <Style Selector="^ /template/ Border#captionBorder">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <!-- The shown value and the edit text align their text in the same part, so a click to type does not move the text. -->
+        <Style Selector="^ /template/ ContentPresenter#PART_Display">
+            <Setter Property="TextAlignment" Value="Center" />
+        </Style>
+        <Style Selector="^ /template/ ui|NumericInput#numericInput">
+            <Setter Property="TextAlignment" Value="Center" />
+        </Style>
+
         <Style Selector="^ /template/ ui|BorderPositioned#borderValueDisplay:pointerover">
             <Setter Property="Cursor" Value="SizeWestEast" />
         </Style>
-        <!-- A button inside the frame does not drag, so it does not take the cursor of a drag from the frame. -->
+        <!-- A button over the frame does not drag, so it does not take the cursor of a drag. -->
         <Style Selector="^ /template/ ui|ButtonIcon#SubButton, ^ /template/ ui|ButtonIcon#AddButton">
             <Setter Property="Cursor" Value="Arrow" />
         </Style>
@@ -88,26 +124,15 @@
         </Style>
 
         <!-- The two buttons show under the pointer, and stay while the value is pressed: the cursor of a drag goes where it
-             wants, and the buttons must not blink. While the value is pressed they are as dark as the rest. -->
-        <Style Selector="^ /template/ ui|ButtonIcon#SubButton">
-            <Setter Property="IsVisible" Value="False" />
+             wants, and the buttons must not blink. A hidden button keeps its place, so the texts do not move. -->
+        <Style Selector="^ /template/ ui|ButtonIcon#SubButton, ^ /template/ ui|ButtonIcon#AddButton">
+            <Setter Property="Opacity" Value="0" />
         </Style>
-        <Style Selector="^ /template/ ui|ButtonIcon#AddButton">
-            <Setter Property="IsVisible" Value="False" />
+        <Style Selector="^ /template/ Border#mainBorder:pointerover ui|ButtonIcon#SubButton, ^ /template/ Border#mainBorder:pointerover ui|ButtonIcon#AddButton">
+            <Setter Property="Opacity" Value="1" />
         </Style>
-        <Style Selector="^ /template/ Border#mainBorder:pointerover ui|ButtonIcon#SubButton">
-            <Setter Property="IsVisible" Value="True" />
-        </Style>
-        <Style Selector="^ /template/ Border#mainBorder:pointerover ui|ButtonIcon#AddButton">
-            <Setter Property="IsVisible" Value="True" />
-        </Style>
-        <Style Selector="^:pressed /template/ ui|ButtonIcon#SubButton">
-            <Setter Property="IsVisible" Value="True" />
-            <Setter Property="Background" Value="{DynamicResource SurfaceInputPressedBrush}" />
-        </Style>
-        <Style Selector="^:pressed /template/ ui|ButtonIcon#AddButton">
-            <Setter Property="IsVisible" Value="True" />
-            <Setter Property="Background" Value="{DynamicResource SurfaceInputPressedBrush}" />
+        <Style Selector="^:pressed /template/ ui|ButtonIcon#SubButton, ^:pressed /template/ ui|ButtonIcon#AddButton">
+            <Setter Property="Opacity" Value="1" />
         </Style>
 
         <!-- The content of the display is the value as text. -->
@@ -130,25 +155,17 @@
         </Style>
     </ControlTheme>
 
-    <!-- The caption is inside the value area, on the left. The value is on the right. -->
+    <!-- The caption is inside the value area, after the sub button. The value is on the right, before the add button, and the edit text too. -->
     <ControlTheme x:Key="DragValueInlineCaption" TargetType="ui:DragValue" BasedOn="{StaticResource {x:Type ui:DragValue}}">
-        <Setter Property="DisplayTemplate">
-            <DataTemplate>
-                <DockPanel>
-                    <TextBlock
-                        Name="captionDisplay"
-                        DockPanel.Dock="Left"
-                        Margin="{DynamicResource GapStartControl}"
-                        HorizontalAlignment="Left"
-                        Text="{Binding $parent[ui:DragValue].Caption}" />
-                    <ContentPresenter
-                        Margin="{DynamicResource GapEndControl}"
-                        HorizontalAlignment="Right"
-                        Content="{Binding}"
-                        ContentTemplate="{StaticResource DataTemplateValueText}" />
-                </DockPanel>
-            </DataTemplate>
-        </Setter>
+        <Style Selector="^ /template/ Border#captionBorder">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^ /template/ ContentPresenter#PART_Display">
+            <Setter Property="TextAlignment" Value="Right" />
+        </Style>
+        <Style Selector="^ /template/ ui|NumericInput#numericInput">
+            <Setter Property="TextAlignment" Value="Right" />
+        </Style>
 
         <Style Selector="^ /template/ ui|ContentCaptioned#captioned">
             <Setter Property="Template">

@@ -101,8 +101,8 @@ namespace CMiX.UI.Tests.Controls.Number
             HoverOn(window, side);
 
             Assert.True(drag.IsPointerOver);
-            Assert.False(Parts.Find<Button>(drag, "SubButton").IsVisible);
-            Assert.False(Parts.Find<Button>(drag, "AddButton").IsVisible);
+            Assert.Equal(0, Parts.Find<Button>(drag, "SubButton").Opacity);
+            Assert.Equal(0, Parts.Find<Button>(drag, "AddButton").Opacity);
             Assert.False(valueArea.IsPointerOver);
             Assert.Equal(resting, (valueArea.Background as ISolidColorBrush)?.Color);
         }

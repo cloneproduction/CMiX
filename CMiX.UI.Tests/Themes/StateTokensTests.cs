@@ -140,7 +140,7 @@ namespace CMiX.UI.Tests.Themes
         {
             var (drag, _) = Show(new DragValue { Minimum = 0, Maximum = 1, Value = 0.5, Width = 160 }, "borderValueDisplay");
 
-            Assert.False(Side(drag, name).IsVisible);
+            Assert.Equal(0, Side(drag, name).Opacity);
         }
 
         [AvaloniaTheory]
@@ -154,13 +154,13 @@ namespace CMiX.UI.Tests.Themes
                 PseudoClassInput.Set(part, ":pointerover");
             Dispatcher.UIThread.RunJobs();
 
-            Assert.True(Side(drag, name).IsVisible);
+            Assert.Equal(1, Side(drag, name).Opacity);
         }
 
         [AvaloniaTheory]
         [InlineData("SubButton")]
         [InlineData("AddButton")]
-        public void WhileTheDragValueIsPressed_TheSideButtonsStayVisible_AndAreAsDarkAsTheRest(string name)
+        public void WhileTheDragValueIsPressed_TheSideButtonsStayVisible_AndShowTheFrameThrough(string name)
         {
             var (drag, border) = Show(new DragValue { Minimum = 0, Maximum = 1, Value = 0.5, Width = 160 }, "borderValueDisplay");
 
@@ -168,10 +168,10 @@ namespace CMiX.UI.Tests.Themes
             Dispatcher.UIThread.RunJobs();
 
             var button = Side(drag, name);
-            Assert.True(button.IsVisible);
+            Assert.Equal(1, button.Opacity);
             var buttonBorder = button.GetVisualDescendants().OfType<Border>().First(part => part.Name == "border");
-            Assert.Equal(Background(border), Background(buttonBorder));
-            Assert.Equal(Tokens.Color("SurfaceInputPressedBrush"), Background(buttonBorder));
+            Assert.Equal(Colors.Transparent, Background(buttonBorder));
+            Assert.Equal(Tokens.Color("SurfaceInputPressedBrush"), Background(border));
         }
 
         // A button lies on SurfaceRaised and a value field or a slider on SurfaceInput: pressed, each is the Pressed step of its surface.

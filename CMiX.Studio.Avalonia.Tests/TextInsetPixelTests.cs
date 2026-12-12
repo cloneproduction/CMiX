@@ -148,6 +148,19 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(Math.Abs(space.Left - afterIcon) <= 1 && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
         }
 
+        // The caption inside a DragValue is a text part after the place of the sub button: within 1 of a text after an icon.
+        [AvaloniaFact]
+        public void Render_ADragValueWithTheCaptionInside_StartsTheCapitalsAfterThePlaceOfTheSubButton()
+        {
+            var drag = new CMiX.UI.Controls.Number.DragValue { Width = Wide * 2, Theme = Theme("DragValueInlineCaption") };
+            var afterIcon = ((Thickness)Application.Current!.FindResource("PaddingContent")!).Left + (double)Application.Current!.FindResource("IconSize")!
+                + (double)Application.Current!.FindResource("SpacingContent")! + ((Thickness)Application.Current!.FindResource("PaddingText")!).Left;
+
+            var space = Measure(drag, drag, () => drag.Caption = Capitals, () => drag.Caption = string.Empty);
+
+            Assert.True(Math.Abs(space.Left - afterIcon) <= 1 && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
+        }
+
         [AvaloniaFact]
         public void Render_AContextMenuEntry_Leaves7AboveAndBelowTheCapitals()
         {

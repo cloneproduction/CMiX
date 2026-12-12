@@ -86,7 +86,7 @@ namespace CMiX.UI.Controls.Number
 
         private void Border_PointerPressed(object? sender, PointerPressedEventArgs e)
         {
-            // The sub and add buttons are inside the frame. A press on a button goes to the button and starts no drag.
+            // The sub and add buttons lie over the frame. A press on a button goes to the button and starts no drag.
             if (_borderValueDisplay == null || IsInSideButton(e.Source))
                 return;
 

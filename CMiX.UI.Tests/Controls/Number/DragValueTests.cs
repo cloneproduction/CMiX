@@ -176,7 +176,7 @@ namespace CMiX.UI.Tests.Controls.Number
             Assert.Equal(DragValue.DefaultSmallChange, range.SmallChange);
         }
 
-        // The two themes share one template. Each draws the value with its own DisplayTemplate.
+        // The themes share one template and draw the value with DisplayTemplate. DragValueInlineCaption shows the caption part.
 
         [AvaloniaFact]
         public void DisplayTemplate_Default_ShowsTheValueWithThreeDecimals()
@@ -228,10 +228,17 @@ namespace CMiX.UI.Tests.Controls.Number
             TestWindow.Show(drag, 300, 100);
 
             var area = Parts.Find<Border>(drag, "borderValueDisplay");
-            Assert.Equal("Size", Parts.Find<TextBlock>(area, "captionDisplay").Text);
-            Assert.Equal(ValueText.FormatDisplay(2), Parts.Find<TextBlock>(area, "valueDisplay").Text);
+            var caption = Parts.Find<TextBlock>(drag, "captionDisplay");
+            Assert.True(caption.IsVisible);
+            Assert.Equal("Size", caption.Text);
+            Assert.Equal(ValueText.FormatDisplay(2), Parts.Find<TextBlock>(drag, "valueDisplay").Text);
             Assert.Equal(drag.Bounds.Width, area.Bounds.Width);
         }
+
+        // The places in a value: the content panel pads PaddingContent, a button takes IconSize, the parts are SpacingContent apart.
+        private static double Pad => Tokens.Get<Thickness>("PaddingContent").Left;
+
+        private static double ButtonPart => Pad + Tokens.Get<double>("IconSize") + Tokens.Get<double>("SpacingContent");
 
         // The sub and add buttons of a value 160 wide, and its text. The default theme has a caption column of 64.
         private static (Window Window, DragValue Drag) ShowSideButtons(string? theme)
@@ -250,34 +257,48 @@ namespace CMiX.UI.Tests.Controls.Number
 
         private static Point CenterIn(Window window, Control control) => BoundsIn(window, control).Center;
 
+        // A button is a hit area of ControlHeightMD at the edge of the frame. The default theme has a caption column of 64.
         [AvaloniaTheory]
-        [InlineData(null, 65)]
-        [InlineData("DragValuePlain", 1)]
-        [InlineData("DragValueInlineCaption", 1)]
-        public void Show_TheSideButtons_KeepTheirPlaceAndSize(string? theme, double subLeft)
+        [InlineData(null, 64)]
+        [InlineData("DragValuePlain", 0)]
+        [InlineData("DragValueInlineCaption", 0)]
+        public void Show_TheSideButtons_TakeAHitAreaOfAControlHeightAtTheEdges(string? theme, double frameLeft)
         {
             var (_, drag) = ShowSideButtons(theme);
-            var sub = Parts.Find<Button>(drag, "SubButton");
-            var add = Parts.Find<Button>(drag, "AddButton");
-            sub.IsVisible = true;
-            add.IsVisible = true;
-            drag.UpdateLayout();
+            var height = Tokens.Get<double>("ControlHeightMD");
 
-            Assert.Equal(new Rect(subLeft, 1, 22, 22), BoundsIn(drag, sub));
-            Assert.Equal(new Rect(137, 1, 22, 22), BoundsIn(drag, add));
+            Assert.Equal(new Rect(frameLeft, 0, height, height), BoundsIn(drag, Parts.Find<Button>(drag, "SubButton")));
+            Assert.Equal(new Rect(drag.Bounds.Width - height, 0, height, height), BoundsIn(drag, Parts.Find<Button>(drag, "AddButton")));
         }
 
+        // The value fills the part between the buttons, centred. With the caption inside, the caption is the part after the
+        // sub button and the value is at the right of its part. A hidden button keeps its place, so the texts do not move.
         [AvaloniaTheory]
-        [InlineData(null, 87)]
-        [InlineData("DragValuePlain", 55)]
-        [InlineData("DragValueInlineCaption", 81)]
-        public void Show_TheValueText_KeepsItsPlace(string? theme, double valueLeft)
+        [InlineData(null, 64)]
+        [InlineData("DragValuePlain", 0)]
+        [InlineData("DragValueInlineCaption", 0)]
+        public void Show_TheValueText_IsAPartBetweenTheButtons(string? theme, double frameLeft)
         {
             var (_, drag) = ShowSideButtons(theme);
+            var value = Parts.Find<TextBlock>(drag, "valueDisplay");
+            var part = Parts.Find<Border>(drag, "displayBorder");
+            var shown = BoundsIn(drag, part);
 
-            Assert.Equal(new Rect(valueLeft, 7, 50, 10), BoundsIn(drag, Parts.Find<TextBlock>(drag, "valueDisplay")));
+            Assert.Equal(Tokens.Get<Thickness>("PaddingText"), part.Padding);
+            Assert.Equal(drag.Bounds.Width - ButtonPart, shown.Right);
             if (theme == "DragValueInlineCaption")
-                Assert.Equal(new Rect(29, 7, 50, 10), BoundsIn(drag, Parts.Find<TextBlock>(drag, "captionDisplay")));
+            {
+                Assert.Equal(TextAlignment.Right, value.TextAlignment);
+                Assert.Equal(ButtonPart, BoundsIn(drag, Parts.Find<Border>(drag, "captionBorder")).Left);
+            }
+            else
+            {
+                Assert.Equal(TextAlignment.Center, value.TextAlignment);
+                Assert.Equal(frameLeft + ButtonPart, shown.Left);
+            }
+
+            PseudoClassInput.Force(Parts.Find<Border>(drag, "mainBorder"), ":pointerover");
+            Assert.Equal(shown, BoundsIn(drag, part));
         }
 
         // The pointer goes over the value first, so the buttons show, then over a button.
@@ -302,7 +323,7 @@ namespace CMiX.UI.Tests.Controls.Number
             var button = HoverSideButton(window, drag, name);
 
             Assert.Contains(":pointerover", button.Classes);
-            Assert.Contains(":pointerover", frame.Classes);
+            Assert.Contains("pointerover", frame.Classes);
             Assert.Equal(Tokens.Color("SurfaceInputHoverBrush"), ((ISolidColorBrush)frame.Background!).Color);
         }
 
@@ -335,6 +356,48 @@ namespace CMiX.UI.Tests.Controls.Number
             Dispatcher.UIThread.RunJobs();
             Assert.Equal(expected, drag.Value, 9);
             Assert.False(drag.IsEditing);
+        }
+
+        // A point 3 inside the gap after the sub button: outside its icon, inside its hit area.
+        private static Point NearTheSubButton(Window window, DragValue drag)
+        {
+            var frame = BoundsIn(window, Parts.Find<Border>(drag, "borderValueDisplay"));
+            return new Point(frame.Left + Pad + Tokens.Get<double>("IconSize") + 3, frame.Center.Y);
+        }
+
+        [AvaloniaFact]
+        public void Click_NearASideButton_StepsOnceAndStartsNoDrag()
+        {
+            var (window, drag) = ShowSideButtons("DragValuePlain");
+            var at = NearTheSubButton(window, drag);
+            window.MouseMove(at);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Contains(":pointerover", Parts.Find<Button>(drag, "SubButton").Classes);
+
+            window.MouseDown(at, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            Assert.DoesNotContain(":pressed", drag.Classes);
+            window.MouseUp(at, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(0.4, drag.Value, 9);
+        }
+
+        [AvaloniaFact]
+        public void PressMoveRelease_NearASideButton_ChangesNothing()
+        {
+            var (window, drag) = ShowSideButtons("DragValuePlain");
+            var at = NearTheSubButton(window, drag);
+            window.MouseMove(at);
+            Dispatcher.UIThread.RunJobs();
+
+            window.MouseDown(at, MouseButton.Left);
+            window.MouseMove(at + new Vector(10, 0));
+            window.MouseUp(at + new Vector(10, 0), MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(0.5, drag.Value, 9);
+            Assert.DoesNotContain(":pressed", drag.Classes);
         }
 
         [AvaloniaFact]

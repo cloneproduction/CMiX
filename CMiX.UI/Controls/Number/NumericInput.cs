@@ -8,6 +8,7 @@ using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.Threading;
 using CMiX.UI.Modes;
 using CMiX.UI.Values;
@@ -68,6 +69,32 @@ namespace CMiX.UI.Controls.Number
         {
             get => GetValue(TextProperty);
             set => SetValue(TextProperty, value);
+        }
+
+        // The control that holds the box puts the typed text where it shows its value.
+        public static readonly StyledProperty<TextAlignment> TextAlignmentProperty =
+            TextBox.TextAlignmentProperty.AddOwner<NumericInput>();
+        public TextAlignment TextAlignment
+        {
+            get => GetValue(TextAlignmentProperty);
+            set => SetValue(TextAlignmentProperty, value);
+        }
+
+        // The parts beside the text, as in a TextBox. A DragValue keeps the room of its sub and add buttons here.
+        public static readonly StyledProperty<object?> InnerLeftContentProperty =
+            TextBox.InnerLeftContentProperty.AddOwner<NumericInput>();
+        public object? InnerLeftContent
+        {
+            get => GetValue(InnerLeftContentProperty);
+            set => SetValue(InnerLeftContentProperty, value);
+        }
+
+        public static readonly StyledProperty<object?> InnerRightContentProperty =
+            TextBox.InnerRightContentProperty.AddOwner<NumericInput>();
+        public object? InnerRightContent
+        {
+            get => GetValue(InnerRightContentProperty);
+            set => SetValue(InnerRightContentProperty, value);
         }
 
         static NumericInput()

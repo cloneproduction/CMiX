@@ -23,6 +23,9 @@
                         ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}}"
                         Height="{Binding Bounds.Height, RelativeSource={RelativeSource TemplatedParent}}"
                         HorizontalContentAlignment="Left"
+                        InnerLeftContent="{TemplateBinding InnerLeftContent}"
+                        InnerRightContent="{TemplateBinding InnerRightContent}"
+                        TextAlignment="{TemplateBinding TextAlignment}"
                         VerticalAlignment="Center"
                         ui:TextEdit.Text="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
                 </Border>

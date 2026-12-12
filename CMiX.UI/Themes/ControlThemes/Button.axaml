@@ -159,17 +159,10 @@
             <Setter Property="Opacity" Value="1" />
         </Style>
 
-        <!-- Input: a button inside an input field, such as the sub and add buttons of a value. It has the fill of the
-             field in every state and no outline of its own: the field draws the line around it. -->
+        <!-- Input: a button inside an input field, such as the sub and add buttons of a value. It has no fill and no
+             outline of its own: its hit area lies over the frame of the field, and the field shows through in every state. -->
         <Style Selector="^[(ui|ButtonLook.Surface)=Input]">
-            <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
             <Setter Property="Focusable" Value="False" />
-        </Style>
-        <Style Selector="^[(ui|ButtonLook.Surface)=Input]:pointerover /template/ ui|BorderPositioned#border">
-            <Setter Property="Background" Value="{DynamicResource SurfaceInputHoverBrush}" />
-        </Style>
-        <Style Selector="^[(ui|ButtonLook.Surface)=Input]:pressed /template/ ui|BorderPositioned#border">
-            <Setter Property="Background" Value="{DynamicResource SurfaceInputPressedBrush}" />
         </Style>
 
         <!-- Handle: the handle that drags an entry or a panel. It has no fill and the hand cursor. -->

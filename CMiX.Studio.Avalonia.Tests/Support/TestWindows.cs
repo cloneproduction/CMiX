@@ -52,6 +52,17 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             }
         }
 
+        // A window with the display scale of a monitor. The layout rounds every box to the pixels of that scale.
+        public static Window WindowAtScale(Control content, double scale)
+        {
+            var window = new Window { Content = content, Width = 300, Height = 100 };
+            var field = window.PlatformImpl!.GetType().GetField("<RenderScaling>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            field.SetValue(window.PlatformImpl, scale);
+            var changed = (Action<double>?)window.PlatformImpl.GetType().GetProperty("ScalingChanged")!.GetValue(window.PlatformImpl);
+            changed?.Invoke(scale);
+            return window;
+        }
+
         // The Preferences window that a window owns, or null when it is not open.
         public static CMiX.Studio.Avalonia.Views.Windows.WindowPreferences? PreferencesOf(Window window) =>
             window.OwnedWindows.OfType<CMiX.Studio.Avalonia.Views.Windows.WindowPreferences>().SingleOrDefault();

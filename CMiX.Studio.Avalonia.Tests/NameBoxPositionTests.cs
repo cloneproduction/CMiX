@@ -1,4 +1,3 @@
-using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
@@ -103,24 +102,13 @@ namespace CMiX.Studio.Avalonia.Tests
             }
         }
 
-        // A window with the display scale of a monitor. The layout rounds every box to the pixels of that scale.
-        private static Window ScaledWindow(Control content, double scale)
-        {
-            var window = new Window { Content = content, Width = 300, Height = 100 };
-            var field = window.PlatformImpl!.GetType().GetField("<RenderScaling>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!;
-            field.SetValue(window.PlatformImpl, scale);
-            var changed = (Action<double>?)window.PlatformImpl.GetType().GetProperty("ScalingChanged")!.GetValue(window.PlatformImpl);
-            changed?.Invoke(scale);
-            return window;
-        }
-
         // The origin of the text line in the pixels of the monitor, in the display mode and then in the edit mode.
         private sealed record TextOrigins(Point Shown, Point Edited);
 
         private static TextOrigins TextOriginsInPixels(double scale)
         {
             var entry = new EntryIcon { Icon = "Camera", Title = "Camera.001" };
-            var window = ScaledWindow(new ListBoxCMiX { ItemsSource = new[] { entry } }, scale);
+            var window = TestWindows.WindowAtScale(new ListBoxCMiX { ItemsSource = new[] { entry } }, scale);
             window.Show();
             Dispatcher.UIThread.RunJobs();
             var box = entry.GetVisualDescendants().OfType<TextBoxEditable>().Single();
