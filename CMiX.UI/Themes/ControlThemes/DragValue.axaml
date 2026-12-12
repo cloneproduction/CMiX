@@ -28,54 +28,50 @@
                                 Background="Transparent">
 
                                 <Panel>
+                                    <ui:NumericInput
+                                        Name="numericInput"
+                                        ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}}"
+                                        Height="{Binding Bounds.Height, RelativeSource={RelativeSource TemplatedParent}}"
+                                        IsEditing="{Binding IsEditing, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                        IsInteger="{TemplateBinding IsInteger}"
+                                        Maximum="{TemplateBinding Maximum}"
+                                        Minimum="{TemplateBinding Minimum}"
+                                        Value="{TemplateBinding Value}" />
 
-                                    <Panel>
-                                        <ui:NumericInput
-                                            Name="numericInput"
-                                            ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}}"
-                                            Height="{Binding Bounds.Height, RelativeSource={RelativeSource TemplatedParent}}"
-                                            IsEditing="{Binding IsEditing, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                                            IsInteger="{TemplateBinding IsInteger}"
-                                            Maximum="{TemplateBinding Maximum}"
-                                            Minimum="{TemplateBinding Minimum}"
-                                            Value="{TemplateBinding Value}" />
-
-                                        <ui:BorderPositioned
-                                            Name="borderValueDisplay"
-                                            ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
-                                            Theme="{StaticResource BorderInput}"
-                                            Padding="{DynamicResource PaddingControlTight}"
-                                            IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <!-- The buttons are inside the frame, so the frame keeps its hover over a button. The display lies under
+                                         the buttons and has the padding of the frame, so the text keeps its place and the buttons keep their size. -->
+                                    <ui:BorderPositioned
+                                        Name="borderValueDisplay"
+                                        ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
+                                        Theme="{StaticResource BorderInput}"
+                                        IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}">
+                                        <Panel>
                                             <ContentPresenter
                                                 Name="PART_Display"
+                                                Margin="{DynamicResource PaddingControlTight}"
                                                 Classes.integer="{TemplateBinding IsInteger}"
                                                 ContentTemplate="{TemplateBinding DisplayTemplate}" />
-                                        </ui:BorderPositioned>
-                                    </Panel>
 
-                                    <!-- The margin keeps the buttons inside the outline. The buttons are as high as the inside and square. -->
-                                    <DockPanel
-                                        Margin="{DynamicResource OutlineThickness}"
-                                        IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}"
-                                        LastChildFill="False">
-
-                                        <ui:ButtonIcon
-                                            Name="SubButton"
-                                            Width="{Binding Bounds.Height, RelativeSource={RelativeSource AncestorType=DockPanel}}" Height="NaN"
-                                            HorizontalAlignment="Left"
-                                            DockPanel.Dock="Left"
-                                            ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
-                                            ui:ButtonLook.Surface="Input"
-                                            IconKey="Sub" />
-                                        <ui:ButtonIcon
-                                            Name="AddButton"
-                                            Width="{Binding Bounds.Height, RelativeSource={RelativeSource AncestorType=DockPanel}}" Height="NaN"
-                                            HorizontalAlignment="Right"
-                                            DockPanel.Dock="Right"
-                                            ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
-                                            ui:ButtonLook.Surface="Input"
-                                            IconKey="Add" />
-                                    </DockPanel>
+                                            <DockPanel LastChildFill="False">
+                                                <Panel Theme="{StaticResource PanelSquareCell}" DockPanel.Dock="Left">
+                                                    <ui:ButtonIcon
+                                                        Name="SubButton"
+                                                        Width="NaN" Height="NaN"
+                                                        ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
+                                                        ui:ButtonLook.Surface="Input"
+                                                        IconKey="Sub" />
+                                                </Panel>
+                                                <Panel Theme="{StaticResource PanelSquareCell}" DockPanel.Dock="Right">
+                                                    <ui:ButtonIcon
+                                                        Name="AddButton"
+                                                        Width="NaN" Height="NaN"
+                                                        ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
+                                                        ui:ButtonLook.Surface="Input"
+                                                        IconKey="Add" />
+                                                </Panel>
+                                            </DockPanel>
+                                        </Panel>
+                                    </ui:BorderPositioned>
                                 </Panel>
 
                             </Border>
@@ -89,6 +85,10 @@
 
         <Style Selector="^ /template/ ui|BorderPositioned#borderValueDisplay:pointerover">
             <Setter Property="Cursor" Value="SizeWestEast" />
+        </Style>
+        <!-- A button inside the frame does not drag, so it does not take the cursor of a drag from the frame. -->
+        <Style Selector="^ /template/ ui|ButtonIcon#SubButton, ^ /template/ ui|ButtonIcon#AddButton">
+            <Setter Property="Cursor" Value="Arrow" />
         </Style>
         <!-- A read-only value disables the frame but does not dim it. -->
         <Style Selector="^:not(:disabled) /template/ ui|BorderPositioned#borderValueDisplay:disabled">

@@ -10,6 +10,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Menus;
 using CMiX.UI.Values;
@@ -102,11 +103,27 @@ namespace CMiX.UI.Controls.Number
             if (IsEditing || !_borderValueDisplay.IsPointerOver)
                 return;
 
+            // The sub and add buttons are inside the frame. A press on a button goes to the button and starts no drag.
+            if (IsInSideButton(e.Source))
+                return;
+
             _pressPoint = e.GetPosition(_borderValueDisplay);
             _pressValue = Value;
             PseudoClasses.Set(":pressed", true);
             _gesture = DragGesture.Start(this, _borderValueDisplay, this, e);
             e.Handled = true;
+        }
+
+        private bool IsInSideButton(object? source)
+        {
+            if (source is not Visual visual)
+                return false;
+
+            var button = visual.FindAncestorOfType<Button>(includeSelf: true);
+            if (button == null)
+                return false;
+
+            return button == _addButton || button == _subButton;
         }
 
         // The value changes by pixels of the screen, so the units of the visual are scaled back.

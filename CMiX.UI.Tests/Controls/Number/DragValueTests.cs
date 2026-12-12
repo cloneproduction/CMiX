@@ -1,7 +1,10 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using CMiX.UI.Controls.Number;
@@ -201,6 +204,110 @@ namespace CMiX.UI.Tests.Controls.Number
             Assert.Equal("Size", Parts.Find<TextBlock>(area, "captionDisplay").Text);
             Assert.Equal(2.0.ToString("N3"), Parts.Find<TextBlock>(area, "valueDisplay").Text);
             Assert.Equal(drag.Bounds.Width, area.Bounds.Width);
+        }
+
+        // The sub and add buttons of a value 160 wide, and its text. The default theme has a caption column of 64.
+        private static (Window Window, DragValue Drag) ShowSideButtons(string? theme)
+        {
+            var drag = new DragValue { Minimum = 0, Maximum = 1, Value = 0.5, SmallChange = 0.1, Width = 160, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+            if (theme == "DragValueInlineCaption")
+                drag.Caption = "Speed";
+            if (theme != null)
+                drag.Theme = Tokens.Theme(theme);
+            var window = TestWindow.ShowWithoutClips(drag, 300, 100);
+            return (window, drag);
+        }
+
+        private static Rect BoundsIn(Visual root, Control control) =>
+            new(control.TranslatePoint(default, root)!.Value, control.Bounds.Size);
+
+        private static Point CenterIn(Window window, Control control) => BoundsIn(window, control).Center;
+
+        [AvaloniaTheory]
+        [InlineData(null, 65)]
+        [InlineData("DragValuePlain", 1)]
+        [InlineData("DragValueInlineCaption", 1)]
+        public void Show_TheSideButtons_KeepTheirPlaceAndSize(string? theme, double subLeft)
+        {
+            var (_, drag) = ShowSideButtons(theme);
+            var sub = Parts.Find<Button>(drag, "SubButton");
+            var add = Parts.Find<Button>(drag, "AddButton");
+            sub.IsVisible = true;
+            add.IsVisible = true;
+            drag.UpdateLayout();
+
+            Assert.Equal(new Rect(subLeft, 1, 22, 22), BoundsIn(drag, sub));
+            Assert.Equal(new Rect(137, 1, 22, 22), BoundsIn(drag, add));
+        }
+
+        [AvaloniaTheory]
+        [InlineData(null, 87)]
+        [InlineData("DragValuePlain", 55)]
+        [InlineData("DragValueInlineCaption", 81)]
+        public void Show_TheValueText_KeepsItsPlace(string? theme, double valueLeft)
+        {
+            var (_, drag) = ShowSideButtons(theme);
+
+            Assert.Equal(new Rect(valueLeft, 7, 50, 10), BoundsIn(drag, Parts.Find<TextBlock>(drag, "valueDisplay")));
+            if (theme == "DragValueInlineCaption")
+                Assert.Equal(new Rect(29, 7, 50, 10), BoundsIn(drag, Parts.Find<TextBlock>(drag, "captionDisplay")));
+        }
+
+        // The pointer goes over the value first, so the buttons show, then over a button.
+        private static Button HoverSideButton(Window window, DragValue drag, string name)
+        {
+            window.MouseMove(CenterIn(window, Parts.Find<Border>(drag, "borderValueDisplay")));
+            Dispatcher.UIThread.RunJobs();
+            var button = Parts.Find<Button>(drag, name);
+            window.MouseMove(CenterIn(window, button));
+            Dispatcher.UIThread.RunJobs();
+            return button;
+        }
+
+        [AvaloniaTheory]
+        [InlineData("SubButton")]
+        [InlineData("AddButton")]
+        public void MouseMove_OverASideButton_KeepsTheHoverOfTheFrame(string name)
+        {
+            var (window, drag) = ShowSideButtons("DragValuePlain");
+            var frame = Parts.Find<Border>(drag, "borderValueDisplay");
+
+            var button = HoverSideButton(window, drag, name);
+
+            Assert.Contains(":pointerover", button.Classes);
+            Assert.Contains(":pointerover", frame.Classes);
+            Assert.Equal(Tokens.Color("SurfaceInputHoverBrush"), ((ISolidColorBrush)frame.Background!).Color);
+        }
+
+        [AvaloniaTheory]
+        [InlineData("SubButton")]
+        [InlineData("AddButton")]
+        public void MouseMove_OverASideButton_DoesNotShowTheCursorOfADrag(string name)
+        {
+            var (window, drag) = ShowSideButtons("DragValuePlain");
+
+            var button = HoverSideButton(window, drag, name);
+
+            Assert.NotEqual(StandardCursorType.SizeWestEast.ToString(), button.Cursor?.ToString());
+        }
+
+        [AvaloniaTheory]
+        [InlineData("SubButton", 0.4)]
+        [InlineData("AddButton", 0.6)]
+        public void Click_OnASideButton_StepsBySmallChangeAndStartsNoDrag(string name, double expected)
+        {
+            using var spy = new CursorSpy();
+            var (window, drag) = ShowSideButtons("DragValuePlain");
+            var at = CenterIn(window, HoverSideButton(window, drag, name));
+
+            window.MouseDown(at, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            Assert.DoesNotContain(":pressed", drag.Classes);
+
+            window.MouseUp(at, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(expected, drag.Value, 9);
+            Assert.False(drag.IsEditing);
         }
     }
 }
