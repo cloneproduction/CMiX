@@ -12,6 +12,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Drag;
 using CMiX.UI.Menus;
 using CMiX.UI.Values;
 using CMiX.UI.Wheel;
@@ -130,8 +131,7 @@ namespace CMiX.UI.Controls.Number
         void IDragTarget.DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers)
         {
             var scaling = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
-            double step = modifiers.HasFlag(KeyModifiers.Shift) ? SmallChange : LargeChange;
-            AdjustValue(delta.X * scaling * step);
+            AdjustValue(delta.X * scaling * LargeChange * DragStepRules.FactorOf(modifiers));
         }
 
         void IDragTarget.Click() => SetCurrentValue(IsEditingProperty, true);
@@ -217,7 +217,7 @@ namespace CMiX.UI.Controls.Number
             set => SetValue(ValueProperty, value);
         }
 
-        // The value change per pixel of mouse move. Shift gives the small step.
+        // LargeChange is the value change per pixel of mouse move. SmallChange is the step of the + and - buttons.
         public const double DefaultLargeChange = 0.001;
         public const double DefaultSmallChange = 0.0001;
 

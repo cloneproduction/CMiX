@@ -20,7 +20,11 @@ namespace CMiX.UI.Tests.Drag
     // Most tests use a screen as big as the window, so the edges of the two are the same.
     public class DragCursorWrapTests
     {
-        private const double FineSpeed = CursorWin32.FineSpeed;
+        private const double FineFactor = DragStepRules.FineFactor;
+
+        // The mouse move of a wheel test. With Shift the indicator moves 85 pixels: it stays inside the disc of radius 94,
+        // and the cursor wraps at least twice on a screen of 400.
+        private const int Travel = 850;
 
         private static PixelRect ScreenOf(Window window)
         {
@@ -28,7 +32,7 @@ namespace CMiX.UI.Tests.Drag
             return new PixelRect(topLeft.X, topLeft.Y, 400, 400);
         }
 
-        // A wheel pressed at one pixel from its center. With Shift, the indicator is at (1 + 0.01 * moved) / radius.
+        // A wheel pressed at one pixel from its center. With Shift, the indicator is at (1 + FineFactor * moved) / radius.
         private static (ColorPickerWheel Wheel, FakeMouse Mouse, CursorSpy Spy, FakeScreen Screen) WheelDrag()
         {
             var spy = new CursorSpy();
@@ -58,11 +62,11 @@ namespace CMiX.UI.Tests.Drag
             using var keepScreen = screen;
             mouse.StaleMoves = staleMoves;
 
-            for (var i = 0; i < 400; i++)
+            for (var i = 0; i < Travel / 20; i++)
                 mouse.Move(20, 0);
 
-            Assert.True(mouse.Placements >= 8, "placements: " + mouse.Placements);
-            var expected = (1 + FineSpeed * mouse.MovedX) / Radius(wheel);
+            Assert.True(mouse.Placements >= 2, "placements: " + mouse.Placements);
+            var expected = (1 + FineFactor * mouse.MovedX) / Radius(wheel);
             Assert.InRange(wheel.Color.HsvSaturation, expected - 0.01, expected + 0.01);
             Assert.InRange(wheel.Color.HsvSaturation, 0.5, 1.0);
         }
@@ -83,18 +87,18 @@ namespace CMiX.UI.Tests.Drag
             var last = wheel.Color.HsvSaturation;
             var biggest = 0.0;
 
-            for (var i = 0; i < 300; i++)
+            for (var i = 0; i < Travel / step; i++)
             {
                 mouse.Move(step, 0);
                 biggest = Math.Max(biggest, Math.Abs(wheel.Color.HsvSaturation - last));
                 last = wheel.Color.HsvSaturation;
             }
 
-            Assert.True(mouse.Placements >= 8, "placements: " + mouse.Placements);
-            // One event moves the indicator by step * FineSpeed / radius at most, and nothing else.
-            Assert.True(biggest <= step * FineSpeed / Radius(wheel) + 0.001, "biggest step: " + biggest);
-            var expected = (1 + FineSpeed * mouse.MovedX) / Radius(wheel);
-            Assert.InRange(wheel.Color.HsvSaturation, Math.Min(expected, 1) - 0.01, Math.Min(expected, 1) + 0.01);
+            Assert.True(mouse.Placements >= 2, "placements: " + mouse.Placements);
+            // One event moves the indicator by step * FineFactor / radius at most, and nothing else.
+            Assert.True(biggest <= step * FineFactor / Radius(wheel) + 0.001, "biggest step: " + biggest);
+            var expected = (1 + FineFactor * mouse.MovedX) / Radius(wheel);
+            Assert.InRange(wheel.Color.HsvSaturation, expected - 0.01, expected + 0.01);
         }
 
         [AvaloniaFact]
@@ -104,12 +108,12 @@ namespace CMiX.UI.Tests.Drag
             using var keepSpy = spy;
             using var keepScreen = screen;
 
-            for (var i = 0; i < 400; i++)
+            for (var i = 0; i < Travel / 20; i++)
                 mouse.Move(-20, 0);
 
-            Assert.True(mouse.Placements >= 8, "placements: " + mouse.Placements);
+            Assert.True(mouse.Placements >= 2, "placements: " + mouse.Placements);
             // The indicator went through the center and out on the other side.
-            var expected = Math.Abs(1 + FineSpeed * mouse.MovedX) / Radius(wheel);
+            var expected = Math.Abs(1 + FineFactor * mouse.MovedX) / Radius(wheel);
             Assert.InRange(wheel.Color.HsvSaturation, expected - 0.01, expected + 0.01);
             Assert.InRange(wheel.Color.HsvHue, 179, 181);
         }
@@ -121,18 +125,18 @@ namespace CMiX.UI.Tests.Drag
             using var keepSpy = spy;
             using var keepScreen = screen;
 
-            for (var i = 0; i < 400; i++)
+            for (var i = 0; i < Travel / 20; i++)
                 mouse.Move(0, 20);
 
-            Assert.True(mouse.Placements >= 8, "placements: " + mouse.Placements);
-            var expected = Math.Sqrt(1 + Math.Pow(FineSpeed * mouse.MovedY, 2)) / Radius(wheel);
+            Assert.True(mouse.Placements >= 2, "placements: " + mouse.Placements);
+            var expected = Math.Sqrt(1 + Math.Pow(FineFactor * mouse.MovedY, 2)) / Radius(wheel);
             Assert.InRange(wheel.Color.HsvSaturation, expected - 0.01, expected + 0.01);
 
-            for (var i = 0; i < 400; i++)
+            for (var i = 0; i < Travel / 20; i++)
                 mouse.Move(0, -20);
 
-            Assert.True(mouse.Placements >= 16, "placements: " + mouse.Placements);
-            var back = Math.Sqrt(1 + Math.Pow(FineSpeed * mouse.MovedY, 2)) / Radius(wheel);
+            Assert.True(mouse.Placements >= 4, "placements: " + mouse.Placements);
+            var back = Math.Sqrt(1 + Math.Pow(FineFactor * mouse.MovedY, 2)) / Radius(wheel);
             Assert.InRange(wheel.Color.HsvSaturation, back - 0.01, back + 0.01);
         }
 
@@ -144,11 +148,12 @@ namespace CMiX.UI.Tests.Drag
             using var keepScreen = screen;
             mouse.StaleMoves = 2;
 
-            for (var i = 0; i < 400; i++)
+            // A move of (17, 11) is 20 pixels long.
+            for (var i = 0; i < Travel / 20; i++)
                 mouse.Move(17, 11);
 
-            Assert.True(mouse.Placements >= 8, "placements: " + mouse.Placements);
-            var expected = Math.Sqrt(Math.Pow(1 + FineSpeed * mouse.MovedX, 2) + Math.Pow(FineSpeed * mouse.MovedY, 2)) / Radius(wheel);
+            Assert.True(mouse.Placements >= 2, "placements: " + mouse.Placements);
+            var expected = Math.Sqrt(Math.Pow(1 + FineFactor * mouse.MovedX, 2) + Math.Pow(FineFactor * mouse.MovedY, 2)) / Radius(wheel);
             Assert.InRange(wheel.Color.HsvSaturation, expected - 0.01, expected + 0.01);
         }
 
@@ -201,15 +206,15 @@ namespace CMiX.UI.Tests.Drag
             CursorWin32.ScreenBoundsAt = (_, _) => bigScreen;
             var big = new FakeMouse((Window)TopLevel.GetTopLevel(wheel)!, wheel, mouse.Pointer, spy, bigScreen, mouse.Cursor) { StaleMoves = 2 };
 
-            for (var i = 0; i < 200; i++)
+            for (var i = 0; i < Travel / Math.Max(Math.Abs(dx), Math.Abs(dy)); i++)
             {
                 big.Move(dx, dy);
                 Assert.True(window.Contains(big.Cursor), "the cursor left the window: " + big.Cursor);
             }
 
-            Assert.True(big.Placements >= 4, "placements: " + big.Placements);
-            var expected = Math.Sqrt(Math.Pow(1 + FineSpeed * big.MovedX, 2) + Math.Pow(FineSpeed * big.MovedY, 2)) / Radius(wheel);
-            Assert.InRange(wheel.Color.HsvSaturation, Math.Min(expected, 1) - 0.01, Math.Min(expected, 1) + 0.01);
+            Assert.True(big.Placements >= 2, "placements: " + big.Placements);
+            var expected = Math.Sqrt(Math.Pow(1 + FineFactor * big.MovedX, 2) + Math.Pow(FineFactor * big.MovedY, 2)) / Radius(wheel);
+            Assert.InRange(wheel.Color.HsvSaturation, expected - 0.01, expected + 0.01);
         }
 
         [AvaloniaFact]
@@ -262,8 +267,9 @@ namespace CMiX.UI.Tests.Drag
         public void Drag_ASliderWithShiftPastTheRightEdge_KeepsMoving()
         {
             using var spy = new CursorSpy();
-            var slider = new SliderCMiX { Minimum = 0, Maximum = 1, Value = 0.1, Width = 300, Height = 30, IsEditable = false };
-            var window = TestWindow.ShowWithoutClips(slider, 400, 400);
+            // The track is wider than the screen, so the move of 4000 pixels stays inside it with Shift.
+            var slider = new SliderCMiX { Minimum = 0, Maximum = 1, Value = 0.1, Width = 1500, Height = 30, IsEditable = false };
+            var window = TestWindow.ShowWithoutClips(slider, 1600, 400);
             var bounds = ScreenOf(window);
             using var screen = new FakeScreen(bounds);
             var real = PointerInput.WatchPressedPointer(slider);
@@ -283,7 +289,7 @@ namespace CMiX.UI.Tests.Drag
 
             Assert.True(mouse.Placements - placementsBefore >= 8, "placements: " + (mouse.Placements - placementsBefore));
             var track = slider.GetVisualDescendants().OfType<Border>().First(b => b.Name == "sliderBorder").Bounds.Width;
-            var expected = 0.1 + 0.01 * (mouse.MovedX - movedBefore + 2) / track;
+            var expected = 0.1 + FineFactor * (mouse.MovedX - movedBefore + 2) / track;
             Assert.InRange(slider.Value, expected - 0.01, expected + 0.01);
         }
 
@@ -313,7 +319,7 @@ namespace CMiX.UI.Tests.Drag
                 mouse.Move(step, 0);
 
             Assert.True(mouse.Placements >= 8, "placements: " + mouse.Placements);
-            var expected = (mouse.MovedX - movedBefore) * drag.SmallChange;
+            var expected = (mouse.MovedX - movedBefore) * drag.LargeChange * FineFactor;
             Assert.InRange(drag.Value, expected * 0.98, expected * 1.02);
         }
 

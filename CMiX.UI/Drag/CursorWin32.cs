@@ -81,8 +81,5 @@ namespace CMiX.UI.Drag
 
             return ScreenOf.ClientArea(topLevel);
         };
-
-        // How much of the mouse movement counts while Shift is held, for the fine adjustment of a slider or a color wheel.
-        public const double FineSpeed = 0.01;
     }
 }

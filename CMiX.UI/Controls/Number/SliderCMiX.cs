@@ -11,6 +11,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Drag;
 using CMiX.UI.Menus;
 using CMiX.UI.Positioning;
 using CMiX.UI.Values;
@@ -151,11 +152,7 @@ namespace CMiX.UI.Controls.Number
 
         bool IEditableValue.CanEdit => IsEditable && !IsReadOnly;
 
-        // The thumb follows the cursor: one pixel of mouse move is one pixel of the track.
-        // Shift divides the change by 100. Ctrl multiplies it by 10.
-        private const double ShiftFactor = 0.01;
-        private const double CtrlFactor = 10;
-
+        // The thumb follows the cursor: one pixel of mouse move is one pixel of the track. The keys change the speed (DragStepRules).
         private DragGesture? _gesture;
         private double _pressValue;
 
@@ -194,12 +191,7 @@ namespace CMiX.UI.Controls.Number
             if (length <= 0)
                 return;
 
-            var factor = 1.0;
-            if (modifiers.HasFlag(KeyModifiers.Shift))
-                factor = ShiftFactor;
-            else if (modifiers.HasFlag(KeyModifiers.Control))
-                factor = CtrlFactor;
-
+            var factor = DragStepRules.FactorOf(modifiers);
             SetCurrentValue(ValueProperty, Math.Clamp(Value + move / length * (Maximum - Minimum) * factor, Minimum, Maximum));
         }
 

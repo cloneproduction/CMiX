@@ -1,11 +1,14 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Linq;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Drag;
 using CMiX.UI.Tests.Support;
@@ -13,10 +16,11 @@ using Xunit;
 
 namespace CMiX.UI.Tests.Drag
 {
-    // Shift slows a drag down to CursorWin32.FineSpeed, and Ctrl speeds it up.
+    // Shift slows a drag down by DragStepRules.FineFactor, and Ctrl speeds it up by DragStepRules.CoarseFactor.
     public class DragSpeedTests
     {
-        private const double FineSpeed = CursorWin32.FineSpeed;
+        private const double FineFactor = DragStepRules.FineFactor;
+        private const double CoarseFactor = DragStepRules.CoarseFactor;
 
         // The saturation of the wheel after a press at the given local point and the moves that follow.
         private static double SaturationAfter(Point pressAt, params (Point At, KeyModifiers Modifiers)[] moves)
@@ -33,22 +37,42 @@ namespace CMiX.UI.Tests.Drag
             return wheel.Color.HsvSaturation;
         }
 
+        // A drag of 20 pixels from the press point. The change stays inside the range also with Ctrl.
+        private static void DragBy20(Window window, Point press, RawInputModifiers modifiers)
+        {
+            window.MouseMove(press);
+            window.MouseDown(press, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            window.MouseMove(new Point(press.X + 10, press.Y), modifiers);
+            window.MouseMove(new Point(press.X + 20, press.Y), modifiers);
+            Dispatcher.UIThread.RunJobs();
+        }
+
         private static double SliderGainWith(RawInputModifiers modifiers)
         {
-            var slider = new SliderCMiX { Minimum = 0, Maximum = 1, Value = 0.5, Width = 300, Height = 30, IsEditable = false };
+            var slider = new SliderCMiX { Minimum = 0, Maximum = 1, Value = 0, Width = 300, Height = 30, IsEditable = false };
             var window = TestWindow.ShowWithoutClips(slider, 1500, 400);
-            var center = slider.TranslatePoint(new Point(150, 15), window)!.Value;
+            var press = slider.TranslatePoint(new Point(150, 15), window)!.Value;
 
-            window.MouseMove(center);
-            window.MouseDown(center, MouseButton.Left);
-            Dispatcher.UIThread.RunJobs();
-            window.MouseMove(new Point(center.X + 30, center.Y), modifiers);
-            window.MouseMove(new Point(center.X + 60, center.Y), modifiers);
-            Dispatcher.UIThread.RunJobs();
+            DragBy20(window, press, modifiers);
             var value = slider.Value;
-            window.MouseUp(new Point(center.X + 60, center.Y), MouseButton.Left);
+            window.MouseUp(new Point(press.X + 20, press.Y), MouseButton.Left);
 
-            return value - 0.5;
+            return value;
+        }
+
+        private static double DragValueGainWith(RawInputModifiers modifiers)
+        {
+            var drag = new DragValue { Value = 0, Width = 300, Height = 30 };
+            var window = TestWindow.ShowWithoutClips(drag, 1500, 400);
+            var border = drag.GetVisualDescendants().OfType<Border>().First(b => b.Name == "borderValueDisplay");
+            var press = border.TranslatePoint(new Point(border.Bounds.Width / 2, border.Bounds.Height / 2), window)!.Value;
+
+            DragBy20(window, press, modifiers);
+            var value = drag.Value;
+            window.MouseUp(new Point(press.X + 20, press.Y), MouseButton.Left);
+
+            return value;
         }
 
         [AvaloniaFact]
@@ -62,7 +86,7 @@ namespace CMiX.UI.Tests.Drag
             var fine = SaturationAfter(press, (to, KeyModifiers.Shift)) - start;
 
             Assert.True(normal > 0.3);
-            Assert.InRange(fine / normal, FineSpeed * 0.9, FineSpeed * 1.1);
+            Assert.InRange(fine / normal, FineFactor * 0.9, FineFactor * 1.1);
         }
 
         [AvaloniaFact]
@@ -77,7 +101,8 @@ namespace CMiX.UI.Tests.Drag
             var start = wheel.Color.HsvSaturation;
             PointerInput.Move(wheel, pointer, InWindow(170, 100), window, KeyModifiers.Shift);
             var slowed = wheel.Color.HsvSaturation;
-            Assert.InRange(slowed - start, 0, 0.01);
+            var radius = (wheel.Height - 12) / 2;
+            Assert.InRange(slowed - start, 0, 40 * FineFactor / radius + 0.001);
 
             // Shift is let go and the mouse has not moved: the indicator stays where it is.
             PointerInput.Move(wheel, pointer, InWindow(170, 100), window);
@@ -85,7 +110,7 @@ namespace CMiX.UI.Tests.Drag
 
             // And it follows the mouse at full speed again.
             PointerInput.Move(wheel, pointer, InWindow(180, 100), window);
-            Assert.Equal(slowed + 10 / ((wheel.Height - 12) / 2), wheel.Color.HsvSaturation, 3);
+            Assert.Equal(slowed + 10 / radius, wheel.Color.HsvSaturation, 3);
         }
 
         [AvaloniaFact]
@@ -95,10 +120,23 @@ namespace CMiX.UI.Tests.Drag
             var fine = SliderGainWith(RawInputModifiers.Shift);
             var fast = SliderGainWith(RawInputModifiers.Control);
 
-            // The thumb moves as far as the cursor: 60 pixels of a track of 300.
-            Assert.InRange(normal, 0.05, 0.25);
-            Assert.InRange(fine / normal, 0.0099, 0.0101);
-            Assert.True(fast > normal * 2, "fast: " + fast);
+            // The thumb moves as far as the cursor: 20 pixels of a track of 300.
+            Assert.InRange(normal, 0.05, 0.1);
+            Assert.InRange(fine / normal, FineFactor * 0.99, FineFactor * 1.01);
+            Assert.InRange(fast / normal, CoarseFactor * 0.99, CoarseFactor * 1.01);
+        }
+
+        [AvaloniaFact]
+        public void Drag_ADragValueWithShiftOrCtrl_ChangesTheSpeed()
+        {
+            var normal = DragValueGainWith(RawInputModifiers.None);
+            var fine = DragValueGainWith(RawInputModifiers.Shift);
+            var fast = DragValueGainWith(RawInputModifiers.Control);
+
+            // One pixel of mouse move is one LargeChange.
+            Assert.Equal(20 * DragValue.DefaultLargeChange, normal, 6);
+            Assert.InRange(fine / normal, FineFactor * 0.99, FineFactor * 1.01);
+            Assert.InRange(fast / normal, CoarseFactor * 0.99, CoarseFactor * 1.01);
         }
     }
 }

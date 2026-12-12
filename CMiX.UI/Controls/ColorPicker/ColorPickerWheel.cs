@@ -69,7 +69,7 @@ namespace CMiX.UI.Controls.ColorPicker
         void IDragTarget.DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers)
         {
             if (modifiers.HasFlag(KeyModifiers.Shift))
-                delta *= CursorWin32.FineSpeed;
+                delta *= DragStepRules.FineFactor;
 
             _point = ClampToDisc(_point + delta);
             SetColor(_point);

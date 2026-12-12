@@ -3,15 +3,13 @@
 
 using System;
 using Avalonia.Input;
+using CMiX.UI.Drag;
 
 namespace CMiX.UI.Wheel
 {
     // Ctrl and the wheel move a selection or a value by one step per wheel event. A plain wheel never changes them.
     public static class WheelStepRules
     {
-        // Ctrl and Shift step a value by this part of the step.
-        public const double FineFactor = 0.1;
-
         public static bool IsStep(PointerWheelEventArgs e) =>
             e.KeyModifiers.HasFlag(KeyModifiers.Control) && e.Delta.Y != 0;
 
@@ -23,7 +21,7 @@ namespace CMiX.UI.Wheel
         public static double SignedStep(PointerWheelEventArgs e, double step)
         {
             if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
-                step *= FineFactor;
+                step *= DragStepRules.FineFactor;
 
             return Math.Sign(e.Delta.Y) * step;
         }

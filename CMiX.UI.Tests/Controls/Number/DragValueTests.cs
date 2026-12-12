@@ -19,7 +19,7 @@ namespace CMiX.UI.Tests.Controls.Number
     using Parts = CMiX.UI.Tests.Support.Parts;
 
     // The defaults and the steps of DragValue and DragValueInteger, the two way binding and Reset All.
-    // The drag steps have one source, and Shift stays slower than the normal drag.
+    // The drag steps have one source. DragSpeedTests checks the keys of a drag.
     public class DragValueTests
     {
         // DragValueInteger is a DragValue that starts as a whole number editor. It takes the same bindings.
@@ -155,10 +155,10 @@ namespace CMiX.UI.Tests.Controls.Number
             Assert.Equal(7, drag.Value);
         }
 
-        // The drag steps have one source. Shift must stay slower than the normal drag.
+        // The drag steps have one source. The step of the + and - buttons is smaller than the step of a pixel of drag.
 
         [AvaloniaFact]
-        public void DragValue_ShiftStep_IsSmallerThanTheNormalStep()
+        public void DragValue_ButtonStep_IsSmallerThanTheDragStep()
         {
             var drag = new DragValue();
 
