@@ -56,13 +56,13 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         }
 
         [AvaloniaFact]
-        public void Show_AtRest_HasTheSoftFillAndOutline()
+        public void Show_AtRest_HasTheFillAndOutlineOfAnInput()
         {
             AssertLook(ShowInput(), "SurfaceInputBrush", "OutlineInputBrush");
         }
 
         [AvaloniaFact]
-        public void Show_UnderThePointer_HasTheBrightOutline()
+        public void Show_UnderThePointer_HasTheHoverFillAndOutlineOfAnInput()
         {
             var textBox = ShowInput();
             PseudoClassInput.Force(textBox, ":pointerover");
