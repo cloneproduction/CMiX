@@ -3,7 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
-    xmlns:Badges="clr-namespace:CMiX.Studio.Avalonia.Views.Badges"
+    xmlns:ViewsBadges="clr-namespace:CMiX.Studio.Avalonia.Views.Badges"
     xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Menus"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
@@ -14,8 +14,8 @@
             <ControlTemplate>
                 <ui:ExpanderIndented
                     Header="{TemplateBinding Header}"
-                    Badges:SectionBadges.Items="{Binding Manager.ManagerData.Items, RelativeSource={RelativeSource TemplatedParent}}"
-                    Badges:SectionBadges.Category="{TemplateBinding Category}"
+                    ViewsBadges:SectionBadges.Items="{Binding Manager.ManagerData.Items, RelativeSource={RelativeSource TemplatedParent}}"
+                    ViewsBadges:SectionBadges.Category="{TemplateBinding Category}"
                     IsExpanded="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
                     <ui:ExpanderIndented.Toggles>
                         <ViewsPrefabs:ToggleButtonListHide Manager="{Binding Manager, RelativeSource={RelativeSource TemplatedParent}}" />
