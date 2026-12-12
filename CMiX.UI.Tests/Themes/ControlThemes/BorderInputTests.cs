@@ -1,12 +1,17 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
+using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Positioning;
@@ -105,6 +110,40 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
             PseudoClassInput.Force(gesture, ":pointerover");
             Assert.Equal(Tokens.Color("SurfaceInputHoverBrush"), ((ISolidColorBrush)frame.Background!).Color);
             Assert.Equal(Tokens.Color("OutlineInputHoverBrush"), ((ISolidColorBrush)frame.BorderBrush!).Color);
+        }
+
+        [AvaloniaFact]
+        public void Show_AButtonInInnerRightContent_PutsItInsideTheFrame()
+        {
+            var button = new ButtonIcon { IconKey = "Close" };
+            var textBox = new TextBox { Text = "Text", Width = 160, InnerRightContent = button };
+            TestWindow.Show(textBox, 300, 100);
+            Assert.Contains(Frame(textBox), button.GetVisualAncestors());
+        }
+
+        [AvaloniaFact]
+        public void MouseMove_OverAButtonInInnerRightContent_KeepsTheHoverOfTheFrame()
+        {
+            var button = new ButtonIcon { IconKey = "Close" };
+            var textBox = new TextBox { Text = "Text", Width = 160, InnerRightContent = button };
+            var window = TestWindow.ShowWithoutClips(textBox, 300, 100);
+            var at = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
+
+            window.MouseMove(at);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Contains(":pointerover", button.Classes);
+            Assert.Contains(":pointerover", Frame(textBox).Classes);
+            Assert.Equal(Tokens.Color("SurfaceInputHoverBrush"), Fill(textBox));
+        }
+
+        // The outline and PaddingControlTight: the inner content takes no room when a TextBox has none.
+        [AvaloniaFact]
+        public void Show_WithNoInnerContent_KeepsTheTextAtItsPlace()
+        {
+            var textBox = Show();
+            var text = textBox.GetVisualDescendants().OfType<TextPresenter>().First();
+            Assert.Equal(new Point(5, 45), text.TranslatePoint(default, textBox));
         }
 
         private static BorderPositioned ShowDragValue(DragValue drag)
