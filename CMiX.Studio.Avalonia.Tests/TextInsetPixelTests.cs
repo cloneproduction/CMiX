@@ -18,7 +18,7 @@ using Xunit;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The capitals of the text of a control of height 24 have 7 above and 7 below.
-    // A text at the edge of a box starts PaddingContent and SpacingContent from the outer edge. The text of a list entry and of a text box starts 7 from the edge.
+    // A text at the edge of a box starts PaddingContent and SpacingContent from the outer edge. The text of a text box starts 7 from the edge.
     // The test renders each control with its text and without it. The pixels that change are the ink of the text.
     // This needs the real renderer, which TestAppBuilder starts, because only it has the real metrics of the font.
     public class TextInsetPixelTests
@@ -60,13 +60,27 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Render_AListEntry_Leaves7LeftAboveAndBelowTheCapitals()
+        public void Render_AListEntry_StartsTheCapitalsAtTheTextEdgeAndLeaves7AboveAndBelow()
         {
             var entry = new ContentControl { Theme = Theme("EntryWithContent"), Width = Wide };
 
             var space = Measure(entry, entry, () => entry.Content = Capitals, () => entry.Content = null);
 
-            AssertStartsAtTheInset(space);
+            Assert.True(space.Left == TextEdge && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
+        }
+
+        // A text after an icon starts at the end of the icon, SpacingContent and the side of PaddingText.
+        [AvaloniaFact]
+        public void Render_AListEntryWithAnIcon_StartsTheCapitalsAfterTheIconAndLeaves7AboveAndBelow()
+        {
+            var content = new ContentIconName { IconKey = "Settings" };
+            var entry = new ContentControl { Theme = Theme("EntryWithContent"), Width = Wide, Content = content };
+            var afterIcon = ((Thickness)Application.Current!.FindResource("PaddingContent")!).Left + (double)Application.Current!.FindResource("IconSize")!
+                + (double)Application.Current!.FindResource("SpacingContent")! + ((Thickness)Application.Current!.FindResource("PaddingText")!).Left;
+
+            var space = Measure(entry, entry, () => content.Text = Capitals, () => content.Text = string.Empty);
+
+            Assert.True(space.Left == afterIcon && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
         }
 
         // A text at the edge of a box starts PaddingContent and SpacingContent from the outer edge, as far in as the ink of an icon.

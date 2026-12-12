@@ -14,8 +14,8 @@
             <ui:ComboBoxCMiX
                 x:Name="innerComboBox"
                 ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=comboBox}"
+                Theme="{Binding ComboBoxTheme, ElementName=comboBox}"
                 ItemsSource="{Binding ItemsSource, ElementName=comboBox}"
-                ItemTemplate="{Binding ItemTemplate, ElementName=comboBox}"
                 SelectedItem="{Binding SelectedItem, ElementName=comboBox, Mode=OneWay}"
                 ui:ComboBoxSearch.IsSearchable="{Binding IsSearchable, ElementName=comboBox}" />
 

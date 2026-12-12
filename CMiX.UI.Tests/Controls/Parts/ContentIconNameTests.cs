@@ -12,11 +12,11 @@ using Xunit;
 
 namespace CMiX.UI.Tests.Controls.Parts
 {
-    // ContentIconName shows the icon, then the name, SpacingIcon apart and centered on the height.
+    // ContentIconName shows the icon, then the name, as parts of a content panel: SpacingContent apart, the name a text part, both centered on the height.
     public class ContentIconNameTests
     {
         [AvaloniaFact]
-        public void Show_AnIconAndAName_PutsTheNameSpacingIconAfterTheIcon()
+        public void Show_AnIconAndAName_PutsTheNameSpacingContentAfterTheIcon()
         {
             var content = new ContentIconName { IconKey = "Close", Text = "Close", Height = 40 };
             TestWindow.Show(content, 300, 100);
@@ -27,7 +27,8 @@ namespace CMiX.UI.Tests.Controls.Parts
 
             Assert.Equal("Close", icon.IconKey);
             Assert.Equal("Close", name.Text);
-            Assert.Equal(Tokens.Get<double>("SpacingIcon"), nameLeft - iconRight, 3);
+            Assert.Equal(Tokens.Get<double>("SpacingContent"), nameLeft - iconRight, 3);
+            Assert.Equal(Tokens.Get<Thickness>("PaddingText"), name.Padding);
             Assert.Equal(20, icon.TranslatePoint(new Point(0, icon.Bounds.Height / 2), content)!.Value.Y, 3);
             Assert.Equal(20, name.TranslatePoint(new Point(0, name.Bounds.Height / 2), content)!.Value.Y, 3);
         }

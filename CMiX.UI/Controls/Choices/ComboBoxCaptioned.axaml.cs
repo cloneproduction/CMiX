@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Styling;
 using CMiX.UI.Controls.Parts;
 
 namespace CMiX.UI.Controls.Choices
@@ -32,6 +33,37 @@ namespace CMiX.UI.Controls.Choices
         {
             get => GetValue(IsSearchableProperty);
             set => SetValue(IsSearchableProperty, value);
+        }
+
+        // The theme of the inner box. Null keeps the theme of a ComboBox. ComboBoxIconName shows the icon of each value before its name.
+        public static readonly StyledProperty<ControlTheme?> ComboBoxThemeProperty =
+            AvaloniaProperty.Register<ComboBoxCaptioned, ControlTheme?>(nameof(ComboBoxTheme));
+        public ControlTheme? ComboBoxTheme
+        {
+            get => GetValue(ComboBoxThemeProperty);
+            set => SetValue(ComboBoxThemeProperty, value);
+        }
+
+        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+        {
+            base.OnPropertyChanged(change);
+            if (change.Property == ItemTemplateProperty)
+                SendItemTemplate();
+        }
+
+        // A null template sets nothing on the inner box, so the item template of its theme stays.
+        private void SendItemTemplate()
+        {
+            if (_innerComboBox == null)
+                return;
+
+            if (ItemTemplate == null)
+            {
+                _innerComboBox.ClearValue(ItemsControl.ItemTemplateProperty);
+                return;
+            }
+
+            _innerComboBox.ItemTemplate = ItemTemplate;
         }
 
         private void FocusInnerComboBox(object? sender, PointerPressedEventArgs e) => _innerComboBox?.Focus();

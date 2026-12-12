@@ -5,7 +5,6 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
-using Avalonia.Layout;
 using Avalonia.Data;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -64,18 +63,15 @@ namespace CMiX.UI.Controls.Pickers
                 return entry;
             }
 
-            // The icon, then the text. The icon has the size of the icons of the buttons.
-            var icon = new AppIcon { VerticalAlignment = VerticalAlignment.Center };
-            icon.Bind(AppIcon.IconKeyProperty, new Binding(IconPath) { Source = item });
-            icon.Size = ThemeResource.Get(this, "IconSize", icon.Size);
-
-            var text = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
+            // The icon, then the text: the parts of the content panel of the entry.
+            var content = new ContentIconName();
+            content.Bind(ContentIconName.IconKeyProperty, new Binding(IconPath) { Source = item });
             if (string.IsNullOrEmpty(TextPath))
-                text.Text = item.ToString();
+                content.Text = item.ToString();
             else
-                text.Bind(TextBlock.TextProperty, new Binding(TextPath) { Source = item });
+                content.Bind(ContentIconName.TextProperty, new Binding(TextPath) { Source = item });
 
-            entry.Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = ThemeResource.Get(this, "SpacingMD", 8.0), Children = { icon, text } };
+            entry.Content = content;
             return entry;
         }
 

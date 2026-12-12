@@ -18,7 +18,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
         {
             var list = new ListPicker
             {
-                ItemsSource = new[] { new Item("Tree", "Tree"), new Item("Assets", "Resources") },
+                ItemsSource = new[] { new Item("Tree", "Folder"), new Item("Assets", "Settings") },
                 TextPath = nameof(Item.Name),
                 IconPath = iconPath,
                 Width = 200
@@ -33,7 +33,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
 
             var entries = list.GetVisualDescendants().OfType<Button>().ToList();
 
-            Assert.Equal(new[] { "Tree", "Resources" }, entries.Select(entry => entry.GetVisualDescendants().OfType<AppIcon>().Single().IconKey));
+            Assert.Equal(new[] { "Folder", "Settings" }, entries.Select(entry => entry.GetVisualDescendants().OfType<AppIcon>().Single().IconKey));
             Assert.Equal(new[] { "Tree", "Assets" }, entries.Select(entry => entry.GetVisualDescendants().OfType<TextBlock>().Single().Text));
         }
 

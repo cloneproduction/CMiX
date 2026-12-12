@@ -6,7 +6,7 @@ using Avalonia.Controls.Primitives;
 
 namespace CMiX.UI.Controls.Parts
 {
-    // An icon, then a name, SpacingIcon apart.
+    // An icon, then a name: two parts of a content panel.
     public class ContentIconName : TemplatedControl
     {
         public static readonly StyledProperty<string?> IconKeyProperty =

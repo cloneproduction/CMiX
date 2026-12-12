@@ -130,14 +130,16 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         }
 
         [AvaloniaFact]
-        public void Show_AnEntryOfAComboBox_StartsItsContentAtPaddingControl()
+        public void Show_AnEntryOfAComboBox_StartsItsTextAtPaddingContentAndSpacingContent()
         {
             var item = Show(new ComboBoxItem { Content = "Item", Width = 140 });
 
-            var presenter = Parts.Find<ContentPresenter>(item, "PART_ContentPresenter");
+            var text = item.GetVisualDescendants().OfType<TextBlock>().Single();
             var root = Parts.Find<Border>(item, "root");
+            var textStart = text.TranslatePoint(new Point(text.Padding.Left, 0), item)!.Value.X;
 
-            Assert.Equal(Tokens.Get<Thickness>("PaddingControl").Left, presenter.TranslatePoint(new Point(0, 0), item)!.Value.X);
+            Assert.Equal(Tokens.Get<Thickness>("PaddingText"), text.Padding);
+            Assert.Equal(Tokens.Get<Thickness>("PaddingContent").Left + Tokens.Get<double>("SpacingContent"), textStart, 3);
             Assert.Equal(Round, root.CornerRadius);
         }
     }

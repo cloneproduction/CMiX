@@ -3,6 +3,7 @@
 
 using Avalonia.Headless.XUnit;
 using Xunit;
+using CMiX.Core;
 using CMiX.Core.Assets.Mesh;
 using CMiX.Core.Text;
 using CMiX.Studio.Avalonia.Themes;
@@ -34,6 +35,12 @@ namespace CMiX.Studio.Avalonia.Tests.Themes
         public void Register_EveryValueOfTextAnchor_HasARegisteredIcon()
         {
             AssertEveryValueHasAnIcon<TextAnchor>();
+        }
+
+        [AvaloniaFact]
+        public void Register_EveryValueOfMeshType_HasARegisteredIcon()
+        {
+            AssertEveryValueHasAnIcon<MeshType>();
         }
 
         private static void AssertEveryValueHasAnIcon<T>() where T : struct, Enum

@@ -19,6 +19,7 @@
 
         <ui:ComboBoxCaptioned
             Caption="Type"
+            ComboBoxTheme="{StaticResource ComboBoxIconName}"
             ItemsSource="{x:Static Views:EnumValues.MeshType}"
             ResetCommand="{Binding MeshTypeSelector.ResetCommand}"
             SelectedItem="{Binding MeshTypeSelector.Value}" />

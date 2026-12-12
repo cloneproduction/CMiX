@@ -19,8 +19,8 @@ namespace CMiX.UI.Controls.Pickers
     internal sealed class ListGroupedSearchEntries
     {
         // The tokens of the entries.
-        // An entry with a trailing control ends SpacingIcons after it.
-        private sealed record EntryLook(ControlTheme? Theme, double IconSpacing, double IconSize, double ItemIndent, Thickness TrailingPadding)
+        // An entry keeps PaddingControl: its parts are not parts of a content panel. An entry with a trailing control ends SpacingIcons after it.
+        private sealed record EntryLook(ControlTheme? Theme, double IconSpacing, double IconSize, double ItemIndent, Thickness Padding, Thickness TrailingPadding)
         {
             // The text of an item starts under the text of its header: after the chevron and its gap, or a step in when there is no chevron.
             public static EntryLook Read(ListGroupedSearch list)
@@ -39,6 +39,7 @@ namespace CMiX.UI.Controls.Pickers
                     iconSpacing,
                     iconSize,
                     itemIndent,
+                    padding,
                     new Thickness(padding.Left, padding.Top, iconsSpacing, padding.Bottom));
             }
         }
@@ -170,7 +171,7 @@ namespace CMiX.UI.Controls.Pickers
         // An entry has the look of Entry. The classes entry, header, highlighted, disabled and dimmed are for the styles of this list. A trailing control has the class trailing.
         private ContentControl Entry(Control content)
         {
-            var entry = new ContentControl { Content = content };
+            var entry = new ContentControl { Content = content, Padding = look.Padding };
             if (look.Theme != null)
                 entry.Theme = look.Theme;
             entry.Classes.Add("entry");

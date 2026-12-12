@@ -176,4 +176,9 @@
         <Setter Property="HorizontalAlignment" Value="Left" />
     </ControlTheme>
 
+    <!-- The picker of a value with an icon: the icon of the value, then its name, in the box and in the list. -->
+    <ControlTheme x:Key="ComboBoxIconName" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+        <Setter Property="ItemTemplate" Value="{StaticResource DataTemplateValueIconName}" />
+    </ControlTheme>
+
 </ResourceDictionary>

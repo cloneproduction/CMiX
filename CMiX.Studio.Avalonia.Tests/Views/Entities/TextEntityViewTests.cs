@@ -57,7 +57,10 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Entities
 
             var anchor = view.GetVisualDescendants().OfType<ComboBoxCaptioned>().Single(c => c.Caption == "Anchor");
 
-            Assert.Same(Application.Current!.FindResource("DataTemplateValueIconName"), anchor.ItemTemplate);
+            var box = anchor.GetVisualDescendants().OfType<ComboBox>().Single();
+            Assert.Same(Application.Current!.FindResource("ComboBoxIconName"), anchor.ComboBoxTheme);
+            Assert.Same(Application.Current!.FindResource("DataTemplateValueIconName"), box.ItemTemplate);
+            Assert.Single(box.GetVisualDescendants().OfType<ContentIconName>());
         }
 
         [AvaloniaFact]

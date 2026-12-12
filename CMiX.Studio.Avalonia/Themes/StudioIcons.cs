@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Material.Icons;
+using CMiX.Core;
 using CMiX.Core.Assets.Mesh;
 using CMiX.Core.Text;
 using CMiX.UI.Themes;
@@ -51,6 +52,14 @@ namespace CMiX.Studio.Avalonia.Themes
             Icons.Register("Lock", MaterialIconKind.Lock);
             Icons.Register("ClockLink", MaterialIconKind.LinkVariant);
             Icons.Register("ClockMidi", MaterialIconKind.Midi);
+            Icons.Register("MeshPlane", MaterialIconKind.Square);
+            Icons.Register("MeshBox", MaterialIconKind.Cube);
+            Icons.Register("MeshSphere", MaterialIconKind.Sphere);
+            Icons.Register("MeshTorus", MaterialIconKind.Ring);
+            Icons.Register("MeshCone", MaterialIconKind.Cone);
+            Icons.Register("MeshCylinder", MaterialIconKind.Cylinder);
+            Icons.Register("MeshFromFile", MaterialIconKind.FileOutline);
+            Icons.Register("MeshText", MaterialIconKind.FormatText);
 
             Icons.RegisterValue(TextHorizontalAlignment.Left, "AlignLeft");
             Icons.RegisterValue(TextHorizontalAlignment.Center, "AlignCenter");
@@ -75,6 +84,15 @@ namespace CMiX.Studio.Avalonia.Themes
             Icons.RegisterValue(TextAnchor.BottomLeft, "AnchorBottomLeft");
             Icons.RegisterValue(TextAnchor.BottomCenter, "AnchorBottom");
             Icons.RegisterValue(TextAnchor.BottomRight, "AnchorBottomRight");
+
+            Icons.RegisterValue(MeshType.Plane, "MeshPlane");
+            Icons.RegisterValue(MeshType.Box, "MeshBox");
+            Icons.RegisterValue(MeshType.Sphere, "MeshSphere");
+            Icons.RegisterValue(MeshType.Torus, "MeshTorus");
+            Icons.RegisterValue(MeshType.Cone, "MeshCone");
+            Icons.RegisterValue(MeshType.Cylinder, "MeshCylinder");
+            Icons.RegisterValue(MeshType.FromFile, "MeshFromFile");
+            Icons.RegisterValue(MeshType.Text, "MeshText");
         }
     }
 }
