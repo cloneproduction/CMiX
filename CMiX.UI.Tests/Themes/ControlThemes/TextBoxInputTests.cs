@@ -13,7 +13,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests.Themes.ControlThemes
 {
-    // TextBoxInput is the look of every text field: a soft fill and outline at rest, a brighter outline under the pointer,
+    // TextBoxInput is the look of every text field: the frame BorderInput, a brighter fill and outline under the pointer,
     // a darker fill and the same outline with the focus, no accent. The field of TextBoxSearch has this look.
     public class TextBoxInputTests
     {
@@ -35,6 +35,14 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
 
         private static Color Outline(TextBox textBox) => ((ISolidColorBrush)Parts.Find<Border>(textBox, "border").BorderBrush!).Color;
 
+        // The pointer leaves the field and every part of its template.
+        private static void Leave(TextBox textBox)
+        {
+            foreach (var part in textBox.GetSelfAndVisualDescendants().OfType<Control>())
+                PseudoClassInput.Set(part, ":pointerover", false);
+            Dispatcher.UIThread.RunJobs();
+        }
+
         private static void Focus(TextBox textBox)
         {
             textBox.Focus();
@@ -50,7 +58,7 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         [AvaloniaFact]
         public void Show_AtRest_HasTheSoftFillAndOutline()
         {
-            AssertLook(ShowInput(), "SurfacePanelBrush", "OutlineInputBrush");
+            AssertLook(ShowInput(), "SurfaceInputBrush", "OutlineInputBrush");
         }
 
         [AvaloniaFact]
@@ -58,7 +66,7 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         {
             var textBox = ShowInput();
             PseudoClassInput.Force(textBox, ":pointerover");
-            AssertLook(textBox, "SurfacePanelBrush", "OutlineInputHoverBrush");
+            AssertLook(textBox, "SurfaceInputHoverBrush", "OutlineInputHoverBrush");
         }
 
         [AvaloniaFact]
@@ -75,12 +83,12 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         {
             var textBox = new TextBox { Text = "Text", Width = 160 };
             TestWindow.Show(textBox, 300, 100);
-            AssertLook(textBox, "SurfacePanelBrush", "OutlineInputBrush");
+            AssertLook(textBox, "SurfaceInputBrush", "OutlineInputBrush");
 
             PseudoClassInput.Force(textBox, ":pointerover");
-            AssertLook(textBox, "SurfacePanelBrush", "OutlineInputHoverBrush");
+            AssertLook(textBox, "SurfaceInputHoverBrush", "OutlineInputHoverBrush");
 
-            PseudoClassInput.Set(textBox, ":pointerover", false);
+            Leave(textBox);
             Focus(textBox);
             Assert.True(textBox.IsFocused);
             AssertLook(textBox, "SurfaceInputPressedBrush", "OutlineInputBrush");
@@ -93,12 +101,12 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
             TestWindow.Show(ip, 300, 100);
             var textBox = Assert.Single(ip.GetVisualDescendants().OfType<TextBox>());
             Assert.Equal("192.168.1.10", textBox.Text);
-            AssertLook(textBox, "SurfacePanelBrush", "OutlineInputBrush");
+            AssertLook(textBox, "SurfaceInputBrush", "OutlineInputBrush");
 
             PseudoClassInput.Force(textBox, ":pointerover");
-            AssertLook(textBox, "SurfacePanelBrush", "OutlineInputHoverBrush");
+            AssertLook(textBox, "SurfaceInputHoverBrush", "OutlineInputHoverBrush");
 
-            PseudoClassInput.Set(textBox, ":pointerover", false);
+            Leave(textBox);
             Focus(textBox);
             Assert.True(textBox.IsFocused);
             AssertLook(textBox, "SurfaceInputPressedBrush", "OutlineInputBrush");
@@ -108,12 +116,12 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         public void Show_TheFieldOfATextBoxSearch_HasTheLookOfTextBoxInput()
         {
             var search = ShowSearchField();
-            AssertLook(search, "SurfacePanelBrush", "OutlineInputBrush");
+            AssertLook(search, "SurfaceInputBrush", "OutlineInputBrush");
 
             PseudoClassInput.Force(search, ":pointerover");
-            AssertLook(search, "SurfacePanelBrush", "OutlineInputHoverBrush");
+            AssertLook(search, "SurfaceInputHoverBrush", "OutlineInputHoverBrush");
 
-            PseudoClassInput.Set(search, ":pointerover", false);
+            Leave(search);
             Focus(search);
             Assert.True(search.IsFocused);
             AssertLook(search, "SurfaceInputPressedBrush", "OutlineInputBrush");

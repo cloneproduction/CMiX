@@ -5,10 +5,8 @@
 
     <!-- Template structure follows the Avalonia Simple theme TextBox skeleton with CMiX visual properties applied -->
 
-    <!-- The look of every text field: a soft fill and outline at rest, a brighter outline under the pointer, a darker fill with the focus, no accent. -->
+    <!-- The look of every text field: the frame BorderInput, with the darker fill while the field has the focus. -->
     <ControlTheme x:Key="TextBoxInput" TargetType="TextBox">
-        <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputBrush}" />
         <Setter Property="CaretBrush" Value="{DynamicResource ForegroundBrush}" />
         <Setter Property="ui:SelectOnFocus.IsEnabled" Value="True" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
@@ -25,8 +23,8 @@
                 <ui:BorderPositioned
                     Name="border"
                     ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
-                    Background="{TemplateBinding Background}"
-                    BorderBrush="{TemplateBinding BorderBrush}"
+                    Theme="{StaticResource BorderInput}"
+                    Classes.pressed="{TemplateBinding IsFocused}"
                     Margin="0"
                     Padding="0">
                     <ScrollViewer
@@ -87,16 +85,6 @@
                 </ui:BorderPositioned>
             </ControlTemplate>
         </Setter>
-
-        <Style Selector="^:disabled /template/ ui|BorderPositioned#border">
-            <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
-        </Style>
-        <Style Selector="^:pointerover /template/ ui|BorderPositioned#border">
-            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
-        </Style>
-        <Style Selector="^:focus /template/ ui|BorderPositioned#border">
-            <Setter Property="Background" Value="{DynamicResource SurfaceInputPressedBrush}" />
-        </Style>
     </ControlTheme>
 
     <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox" BasedOn="{StaticResource TextBoxInput}" />

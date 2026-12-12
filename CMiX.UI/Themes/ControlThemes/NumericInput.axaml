@@ -14,7 +14,6 @@
                     <TextBox
                         Name="PART_TextBox"
                         ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}}"
-                        Background="{DynamicResource SurfaceInputBrush}"
                         CaretBrush="{DynamicResource ForegroundBrush}"
                         Height="{Binding Bounds.Height, RelativeSource={RelativeSource TemplatedParent}}"
                         HorizontalContentAlignment="Left"
