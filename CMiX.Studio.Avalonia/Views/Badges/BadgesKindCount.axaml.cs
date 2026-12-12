@@ -4,7 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Tree
+namespace CMiX.Studio.Avalonia.Views.Badges
 {
     public partial class BadgesKindCount : UserControl
     {

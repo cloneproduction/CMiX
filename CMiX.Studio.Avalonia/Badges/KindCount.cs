@@ -3,7 +3,7 @@
 
 using CMiX.Studio.Avalonia.Tree.Kinds;
 
-namespace CMiX.Studio.Avalonia.Tree.Nodes
+namespace CMiX.Studio.Avalonia.Badges
 {
     public sealed record KindCount(TreeCategory Category, int Count)
     {

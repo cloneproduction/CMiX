@@ -15,6 +15,7 @@ using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
+using CMiX.Studio.Avalonia.Views.Badges;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Popups.Frames;
 using Xunit;

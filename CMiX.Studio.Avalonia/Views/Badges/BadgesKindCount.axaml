@@ -1,9 +1,9 @@
 <UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.Tree.BadgesKindCount"
+    x:Class="CMiX.Studio.Avalonia.Views.Badges.BadgesKindCount"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:TreeNodes="clr-namespace:CMiX.Studio.Avalonia.Tree.Nodes"
+    xmlns:Badges="clr-namespace:CMiX.Studio.Avalonia.Badges"
     ClipToBounds="False">
 
     <!-- What a collapsed entry holds: the icon of each kind, in the colour of the kind, with how many at its bottom right in white; the
@@ -26,7 +26,7 @@
                 </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
-                <DataTemplate DataType="{x:Type TreeNodes:KindCount}">
+                <DataTemplate DataType="{x:Type Badges:KindCount}">
                     <Panel
                         Classes="kindcount"
                         Width="{DynamicResource IconSize}"

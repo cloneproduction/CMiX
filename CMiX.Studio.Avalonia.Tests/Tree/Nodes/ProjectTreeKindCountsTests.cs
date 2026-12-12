@@ -2,6 +2,7 @@ using CMiX.Core.Entities;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Undo;
+using CMiX.Studio.Avalonia.Badges;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;

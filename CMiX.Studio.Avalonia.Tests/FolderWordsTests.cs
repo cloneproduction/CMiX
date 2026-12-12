@@ -27,6 +27,7 @@ namespace CMiX.Studio.Avalonia.Tests
             ("Prompts", "only the Studio asks the user something"),
             ("Dialogs", "the dialogs are only in the Studio"),
             ("Keyboard", "the keys of the panels are only in the Studio"),
+            ("Badges", "the badges of the tree and of the sections are only in the Studio"),
         };
 
         // Folders of CMiX.UI that name a kind of class and not a subject.

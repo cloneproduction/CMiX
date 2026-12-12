@@ -9,11 +9,13 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.VisualTree;
+using CMiX.Studio.Avalonia.Badges;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Badges;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
@@ -21,7 +23,7 @@ using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Tree
+namespace CMiX.Studio.Avalonia.Tests.Views.Badges
 {
     // A collapsed entry of the tree shows what it holds: the icon of each kind, in the color of the kind, with how many.
     public class BadgesKindCountTests : IDisposable

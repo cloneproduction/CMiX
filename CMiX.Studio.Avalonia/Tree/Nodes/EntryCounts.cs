@@ -7,6 +7,7 @@ using System.ComponentModel;
 using System.Linq;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Texturing.Sources;
+using CMiX.Studio.Avalonia.Badges;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 
 namespace CMiX.Studio.Avalonia.Tree.Nodes
