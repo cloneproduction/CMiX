@@ -1,8 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
@@ -114,29 +114,57 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs
             Assert.Equal(Line, border.BorderThickness);
         }
 
+        private static BorderPositioned NameFrame(SelectorPrefab outliner)
+        {
+            var name = outliner.GetVisualDescendants().OfType<TextBoxEditable>().Single(box => box.Name == "nameBox");
+            return name.GetVisualDescendants().OfType<BorderPositioned>().Single(part => part.Name == "frame");
+        }
+
+        private static Color ColorOf(IBrush? brush) => ((ISolidColorBrush)brush!).Color;
+
+        private static Color Token(string key) => ((ISolidColorBrush)Application.Current!.FindResource(key)!).Color;
+
         [AvaloniaFact]
-        public void Show_APrefabSelected_TheNameBoxHasTheInputOutline()
+        public void Show_APrefabSelected_TheNameBoxHasTheFrameOfAnInput()
         {
             var outliner = ShowSelector(CompositionsWithOne(), new Button { Content = "New Control Texture" });
 
             var name = outliner.GetVisualDescendants().OfType<TextBoxEditable>().Single(box => box.Name == "nameBox");
-            var presenter = name.GetVisualDescendants().OfType<ContentPresenter>().First();
+            var frame = NameFrame(outliner);
 
             Assert.True(name.IsVisible);
-            Assert.Equal(ControlPosition.None, PositionedControl.GetPosition(name));
-            Assert.Equal(Line, presenter.BorderThickness);
-            Assert.Same(Application.Current!.FindResource("OutlineInputBrush"), presenter.BorderBrush);
+            Assert.Same(Application.Current!.FindResource("BorderInput"), frame.Theme);
+            Assert.Equal(ControlPosition.None, PositionedControl.GetPosition(frame));
+            Assert.Equal(Line, frame.BorderThickness);
+            Assert.Equal(Token("SurfaceInputBrush"), ColorOf(frame.Background));
+            Assert.Equal(Token("OutlineInputBrush"), ColorOf(frame.BorderBrush));
         }
 
         [AvaloniaFact]
-        public void Show_APrefabSelected_TheNameBoxHasTheInputFill()
+        public void Show_APrefabSelectedUnderThePointer_TheNameBoxHasTheHoverFillAndOutline()
         {
             var outliner = ShowSelector(CompositionsWithOne(), new Button { Content = "New Control Texture" });
+            var frame = NameFrame(outliner);
 
+            ((IPseudoClasses)frame.Classes).Set(":pointerover", true);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(Token("SurfaceInputHoverBrush"), ColorOf(frame.Background));
+            Assert.Equal(Token("OutlineInputHoverBrush"), ColorOf(frame.BorderBrush));
+        }
+
+        [AvaloniaFact]
+        public void Edit_TheNameOfAPrefab_GivesTheNameBoxThePressedFill()
+        {
+            var outliner = ShowSelector(CompositionsWithOne(), new Button { Content = "New Control Texture" });
             var name = outliner.GetVisualDescendants().OfType<TextBoxEditable>().Single(box => box.Name == "nameBox");
-            var presenter = name.GetVisualDescendants().OfType<ContentPresenter>().First();
+            var frame = NameFrame(outliner);
 
-            Assert.Same(Application.Current!.FindResource("SurfacePanelBrush"), presenter.Background);
+            name.SetCurrentValue(TextBoxEditable.IsEditingProperty, true);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Contains("pressed", frame.Classes);
+            Assert.Equal(Token("SurfaceInputPressedBrush"), ColorOf(frame.Background));
         }
 
         [AvaloniaFact]
