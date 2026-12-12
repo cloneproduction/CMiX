@@ -46,7 +46,6 @@
           Minimum="-1" />
 
       <ui:ExpanderIndented
-          Background="{DynamicResource SurfaceCardBrush}"
           Header="Alpha From"
           IsExpanded="{Binding AlphaFromIsExpanded}">
 

@@ -50,7 +50,6 @@
         </ui:StackPanelPositioned>
 
         <ui:ExpanderIndented
-            Background="{DynamicResource SurfaceCardBrush}"
             Header="Fog"
             IsExpanded="{Binding FogIsExpanded}">
 

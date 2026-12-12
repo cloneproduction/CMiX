@@ -49,7 +49,6 @@
       </ui:StackPanelPositioned>
 
       <ui:ExpanderIndented
-          Background="{DynamicResource SurfaceCardBrush}"
           Header="Glyphs"
           IsExpanded="{Binding GlyphsIsExpanded}">
 

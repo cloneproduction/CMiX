@@ -17,7 +17,6 @@
         <StackPanel Spacing="{DynamicResource SpacingMD}">
 
           <ui:ExpanderIndented
-            Background="{DynamicResource SurfaceCardBrush}"
             Header="Blend"
             IsExpanded="{Binding BlendIsExpanded}">
 
@@ -45,7 +44,6 @@
             </ui:ExpanderIndented>
 
           <ui:ExpanderIndented
-            Background="{DynamicResource SurfaceCardBrush}"
             Header="Transform"
             IsExpanded="{Binding TransformIsExpanded}"
             IsVisible="{Binding $parent[ViewsTexturing:PanelFilter].ShowsTransform}">

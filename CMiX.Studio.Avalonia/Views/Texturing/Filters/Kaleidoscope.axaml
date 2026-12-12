@@ -40,7 +40,6 @@
             DataContext="{Binding Center}" />
 
         <ui:ExpanderIndented
-            Background="{DynamicResource SurfaceCardBrush}"
             Header="Folds"
             IsExpanded="{Binding FoldsIsExpanded}">
 
@@ -66,7 +65,6 @@
         </ui:ExpanderIndented>
 
         <ui:ExpanderIndented
-            Background="{DynamicResource SurfaceCardBrush}"
             Header="Cell"
             IsExpanded="{Binding CellIsExpanded}">
 
@@ -89,7 +87,6 @@
         </ui:ExpanderIndented>
 
         <ui:ExpanderIndented
-            Background="{DynamicResource SurfaceCardBrush}"
             Header="Map"
             IsExpanded="{Binding MapIsExpanded}">
 

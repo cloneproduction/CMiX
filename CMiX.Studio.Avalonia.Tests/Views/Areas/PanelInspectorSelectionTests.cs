@@ -195,6 +195,42 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Areas
             Assert.NotNull(screen.Editor.GetVisualDescendants().OfType<Control>().FirstOrDefault(control => control.GetType().Name == "Blur"));
         }
 
+        private static PanelInspectorScreen ShowAKaleidoscope(TestWindows windows)
+        {
+            var screen = PanelInspectorScreen.Show(windows);
+            screen.Layer.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Kaleidoscope));
+            TestServiceProviderFactory.Pump();
+            screen.Select(screen.LayerNode.Children.Single(group => group.Group is FiltersGroup).Children[0]);
+            return screen;
+        }
+
+        [AvaloniaFact]
+        public void Select_AFilterEntry_ShowsItsSectionsAtDepthOne()
+        {
+            var screen = ShowAKaleidoscope(windows);
+
+            var sections = screen.Editor.GetVisualDescendants().OfType<ExpanderIndented>().Where(section => section.FindAncestorOfType<ExpanderIndented>() == null).ToList();
+
+            Assert.NotEmpty(sections);
+            Assert.All(sections, section => Assert.Equal(1, PanelSectionBody.GetDepth(section)));
+        }
+
+        [AvaloniaFact]
+        public void Select_AFilterEntry_KeepsTheRowsOfTheFilterAtTheirPlace()
+        {
+            var screen = ShowAKaleidoscope(windows);
+
+            var folds = screen.Editor.GetVisualDescendants().OfType<ExpanderIndented>().Single(section => section.Header as string == "Folds");
+            folds.IsExpanded = true;
+            TestServiceProviderFactory.Pump();
+            var amount = screen.Editor.GetVisualDescendants().OfType<DragValueModulatable>().First();
+            var iterations = folds.GetVisualDescendants().OfType<DragValueModulatable>().First();
+            var padding = (Thickness)Application.Current!.FindResource("PaddingSection")!;
+
+            Assert.Equal(0, amount.TranslatePoint(new Point(0, 0), screen.Scroller)!.Value.X, 3);
+            Assert.Equal(padding.Left, iterations.TranslatePoint(new Point(0, 0), screen.Scroller)!.Value.X, 3);
+        }
+
         [AvaloniaFact]
         public void Select_ATextureEntry_ShowsTheEditorOfThatTexture()
         {

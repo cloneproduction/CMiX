@@ -194,6 +194,48 @@ namespace CMiX.UI.Tests.Panels
         }
 
         [AvaloniaFact]
+        public void Depth_SectionAtTheRoot_IsZero()
+        {
+            var section = Section(new Border { Height = 20 });
+            TestWindow.Show(new StackPanel { Children = { section } }, 300, 400);
+
+            Assert.Equal(0, PanelSectionBody.GetDepth(section));
+        }
+
+        [AvaloniaFact]
+        public void Depth_SectionInACard_IsOne()
+        {
+            var section = Section(new Border { Height = 20 });
+            var card = new Card { Title = "Card", IsExpanded = true, Content = new StackPanel { Children = { section } } };
+            TestWindow.Show(new StackPanel { Children = { card } }, 300, 400);
+
+            Assert.Equal(1, PanelSectionBody.GetDepth(section));
+        }
+
+        [AvaloniaFact]
+        public void Depth_SectionInACardInASection_IsOne()
+        {
+            var inner = Section(new Border { Height = 20 });
+            var card = new Card { Title = "Card", IsExpanded = true, Content = new StackPanel { Children = { inner } } };
+            var outer = Section(card);
+            TestWindow.Show(new StackPanel { Children = { outer } }, 300, 400);
+
+            Assert.Equal(0, PanelSectionBody.GetDepth(outer));
+            Assert.Equal(1, PanelSectionBody.GetDepth(inner));
+        }
+
+        [AvaloniaFact]
+        public void Depth_ThreeNestedSections_AreZeroOneTwo()
+        {
+            var inner = Section(new Border { Height = 20 });
+            var middle = Section(inner);
+            var outer = Section(middle);
+            TestWindow.Show(new StackPanel { Children = { outer } }, 300, 400);
+
+            Assert.Equal(new[] { 0, 1, 2 }, new[] { outer, middle, inner }.Select(PanelSectionBody.GetDepth));
+        }
+
+        [AvaloniaFact]
         public void Bleed_ListOfCardsInABody_StaysInset()
         {
             var first = new Card { Title = "First", IsExpanded = false };

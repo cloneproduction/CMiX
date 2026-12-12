@@ -24,7 +24,6 @@
       </ui:StackPanelPositioned>
 
       <ui:ExpanderIndented
-          Background="{DynamicResource SurfaceCardBrush}"
           Header="Channels"
           IsExpanded="{Binding ChannelsIsExpanded}">
 

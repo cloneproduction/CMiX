@@ -31,7 +31,6 @@
     </ui:StackPanelPositioned>
 
     <ui:ExpanderIndented
-        Background="{DynamicResource SurfaceCardBrush}"
         Header="Twirl"
         IsExpanded="{Binding TwirlIsExpanded}">
 
@@ -50,7 +49,6 @@
     </ui:ExpanderIndented>
 
     <ui:ExpanderIndented
-        Background="{DynamicResource SurfaceCardBrush}"
         Header="Rings"
         IsExpanded="{Binding RingsIsExpanded}">
 

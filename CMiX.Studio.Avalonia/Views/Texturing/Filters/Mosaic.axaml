@@ -31,7 +31,6 @@
     </ui:StackPanelPositioned>
 
     <ui:ExpanderIndented
-        Background="{DynamicResource SurfaceCardBrush}"
         Header="Shape"
         IsExpanded="{Binding ShapeIsExpanded}">
 
@@ -104,7 +103,6 @@
         DataContext="{Binding Background}" />
 
     <ui:ExpanderIndented
-        Background="{DynamicResource SurfaceCardBrush}"
         Header="Picture"
         IsExpanded="{Binding PictureIsExpanded}">
 

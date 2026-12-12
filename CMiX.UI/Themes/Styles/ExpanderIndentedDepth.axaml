@@ -4,16 +4,16 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <!--
-        The default background of an ExpanderIndented comes from the number of ExpanderIndented
-        parents. Level 1 is the background set in Expander.axaml. The header and the content take
-        it from the Background of the expander. A deeper expander keeps the level 3 color.
+        The default background of an ExpanderIndented comes from the number of bodies above it (PanelSectionBody.Depth).
+        Depth 0 keeps the background of Expander.axaml. Depth 1 is the color of a card, as a section in a card.
+        Depth 2 and more is the raised color. The header and the content take it from the Background of the expander.
         A Background that a view sets on an expander is a local value, so it wins at every depth.
     -->
-    <Style Selector="ui|ExpanderIndented ui|ExpanderIndented">
-        <Setter Property="Background" Value="{DynamicResource SurfaceCardBrush}" />
-    </Style>
-    <Style Selector="ui|ExpanderIndented ui|ExpanderIndented ui|ExpanderIndented">
+    <Style Selector="ui|ExpanderIndented:not(ui|ExpanderIndented[(ui|PanelSectionBody.Depth)=0])">
         <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+    </Style>
+    <Style Selector="ui|ExpanderIndented[(ui|PanelSectionBody.Depth)=1]">
+        <Setter Property="Background" Value="{DynamicResource SurfaceCardBrush}" />
     </Style>
 
 </Styles>

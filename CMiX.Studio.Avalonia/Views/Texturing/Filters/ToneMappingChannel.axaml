@@ -33,7 +33,6 @@
         </ui:StackPanelPositioned>
 
         <ui:ExpanderIndented
-            Background="{DynamicResource SurfaceCardBrush}"
             Header="Luminance"
             IsExpanded="{Binding LuminanceIsExpanded}">
 

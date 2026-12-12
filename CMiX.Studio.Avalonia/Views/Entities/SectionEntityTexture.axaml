@@ -26,9 +26,9 @@
 
                         <Views:DiffuseTexture DataContext="{Binding Texture.DiffuseTexture}" />
 
-                        <!-- The mask has the color of the texture panel around it, not the darker color of a deeper level. -->
+                        <!-- The mask is at the depth of the texture panel around it, so it has the same color. -->
                         <ui:ExpanderIndented
-                            Background="{DynamicResource SurfacePanelBrush}"
+                            ui:PanelSectionBody.Depth="0"
                             Header="Mask"
                             Indentation="{DynamicResource ExpanderIndent}"
                             IsExpanded="{Binding Texture.MaskTexture.IsExpanded}">

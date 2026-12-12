@@ -217,6 +217,7 @@
                                     Focusable="False"
                                     HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                     Padding="{TemplateBinding Padding}"
+                                    StartsSurface="True"
                                     VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                             </ui:PanelCollapse>
                         </DockPanel>

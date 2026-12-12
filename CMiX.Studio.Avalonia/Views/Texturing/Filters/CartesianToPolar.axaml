@@ -36,7 +36,6 @@
     </ui:StackPanelPositioned>
 
     <ui:ExpanderIndented
-        Background="{DynamicResource SurfaceCardBrush}"
         Header="Distance"
         IsExpanded="{Binding DistanceIsExpanded}">
 
@@ -63,7 +62,6 @@
     </ui:ExpanderIndented>
 
     <ui:ExpanderIndented
-        Background="{DynamicResource SurfaceCardBrush}"
         Header="Motion"
         IsExpanded="{Binding MotionIsExpanded}">
 

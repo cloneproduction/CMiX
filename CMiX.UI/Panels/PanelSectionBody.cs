@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Styling;
+using Avalonia.VisualTree;
 using CMiX.UI.Values;
 
 namespace CMiX.UI.Panels
@@ -26,9 +27,65 @@ namespace CMiX.UI.Panels
         public static Thickness GetInset(Control control) => control.GetValue(InsetProperty);
         public static void SetInset(Control control, Thickness value) => control.SetValue(InsetProperty, value);
 
+        // The number of bodies above. A section takes its background from it. It is 0 when no body is above.
+        public static readonly AttachedProperty<int> DepthProperty =
+            AvaloniaProperty.RegisterAttached<PanelSectionBody, Control, int>("Depth", inherits: true);
+
+        public static int GetDepth(Control control) => control.GetValue(DepthProperty);
+        public static void SetDepth(Control control, int value) => control.SetValue(DepthProperty, value);
+
+        // True when the body is a surface of its own, as the body of a card: the depth starts again at 1.
+        public static readonly StyledProperty<bool> StartsSurfaceProperty =
+            AvaloniaProperty.Register<PanelSectionBody, bool>(nameof(StartsSurface));
+
+        public bool StartsSurface
+        {
+            get => GetValue(StartsSurfaceProperty);
+            set => SetValue(StartsSurfaceProperty, value);
+        }
+
+        private Visual? _parent;
+
         public PanelSectionBody()
         {
             SetInset(this, default);
+        }
+
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnAttachedToVisualTree(e);
+            _parent = this.GetVisualParent();
+            if (_parent != null)
+                _parent.PropertyChanged += OnParentPropertyChanged;
+            UpdateDepth();
+        }
+
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnDetachedFromVisualTree(e);
+            if (_parent != null)
+                _parent.PropertyChanged -= OnParentPropertyChanged;
+            _parent = null;
+        }
+
+        private void OnParentPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (e.Property == DepthProperty)
+                UpdateDepth();
+        }
+
+        private void UpdateDepth()
+        {
+            if (StartsSurface)
+            {
+                SetDepth(this, 1);
+                return;
+            }
+
+            var above = 0;
+            if (_parent != null)
+                above = _parent.GetValue(DepthProperty);
+            SetDepth(this, above + 1);
         }
 
         private readonly Style _noClip = new(selector => selector.Is<ContentControl>())
@@ -43,6 +100,9 @@ namespace CMiX.UI.Panels
 
             if (change.Property == PaddingProperty)
                 SetInset(this, new Thickness(Padding.Left, 0, Padding.Right, 0));
+
+            if (change.Property == StartsSurfaceProperty)
+                UpdateDepth();
 
             if (change.Property == ChildProperty)
             {

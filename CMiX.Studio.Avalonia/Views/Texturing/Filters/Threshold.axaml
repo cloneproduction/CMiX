@@ -48,7 +48,6 @@
     </ui:StackPanelPositioned>
 
     <ui:ExpanderIndented
-        Background="{DynamicResource SurfaceCardBrush}"
         Header="Ramp"
         IsExpanded="{Binding RampIsExpanded}">
 

@@ -39,6 +39,11 @@
         </Style>
     </UserControl.Styles>
 
+    <UserControl.Resources>
+        <!-- The view locator of the app. A template that shows its own data again uses it, so it does not find itself. -->
+        <Views:ViewModelToViewTemplate x:Key="ViewLocator" />
+    </UserControl.Resources>
+
     <DockPanel>
 
         <!-- The title bar: the inspected entry of the tree. The tint and the left border of its kind, its icon, its name and its toggles. -->
@@ -137,6 +142,15 @@
                                     Category="Filter"
                                     AddPanelInterface="{x:Type Filters:ITextureFilter}"
                                     DataContext="{Binding Manager}" />
+                            </ui:PanelSectionBody.Content>
+                        </ui:PanelSectionBody>
+                    </DataTemplate>
+
+                    <!-- A filter is a surface of its own, as a card: its sections have the color of the sections in a card. -->
+                    <DataTemplate DataType="{x:Type Filters:ITextureFilter}">
+                        <ui:PanelSectionBody StartsSurface="True">
+                            <ui:PanelSectionBody.Content>
+                                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ViewLocator}" />
                             </ui:PanelSectionBody.Content>
                         </ui:PanelSectionBody>
                     </DataTemplate>

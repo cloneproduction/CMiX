@@ -22,7 +22,6 @@
         </ui:StackPanelPositioned>
 
         <ui:ExpanderIndented
-            Background="{DynamicResource SurfaceCardBrush}"
             Header="Transform 0"
             IsExpanded="{Binding Transform0IsExpanded}">
 
@@ -31,7 +30,6 @@
         </ui:ExpanderIndented>
 
         <ui:ExpanderIndented
-            Background="{DynamicResource SurfaceCardBrush}"
             Header="Transform 1"
             IsExpanded="{Binding Transform1IsExpanded}">
 
@@ -40,7 +38,6 @@
         </ui:ExpanderIndented>
 
         <ui:ExpanderIndented
-            Background="{DynamicResource SurfaceCardBrush}"
             Header="Transform 2"
             IsExpanded="{Binding Transform2IsExpanded}">
 
@@ -49,7 +46,6 @@
         </ui:ExpanderIndented>
 
         <ui:ExpanderIndented
-            Background="{DynamicResource SurfaceCardBrush}"
             Header="Transform 3"
             IsExpanded="{Binding Transform3IsExpanded}">
 

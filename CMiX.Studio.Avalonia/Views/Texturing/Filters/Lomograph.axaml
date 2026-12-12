@@ -47,7 +47,6 @@
         </ui:StackPanelPositioned>
 
         <ui:ExpanderIndented
-            Background="{DynamicResource SurfaceCardBrush}"
             Header="Vignette"
             IsExpanded="{Binding VignetteIsExpanded}">
 

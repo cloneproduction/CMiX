@@ -20,7 +20,6 @@
     </ui:StackPanelPositioned>
 
     <ui:ExpanderIndented
-        Background="{DynamicResource SurfaceCardBrush}"
         Header="Levels"
         IsExpanded="{Binding LevelsIsExpanded}">
 
@@ -55,7 +54,6 @@
     </ui:ExpanderIndented>
 
     <ui:ExpanderIndented
-        Background="{DynamicResource SurfaceCardBrush}"
         Header="Wheels"
         IsExpanded="{Binding WheelsIsExpanded}">
 
@@ -78,7 +76,6 @@
     </ui:ExpanderIndented>
 
     <ui:ExpanderIndented
-        Background="{DynamicResource SurfaceCardBrush}"
         Header="Tone"
         IsExpanded="{Binding ToneIsExpanded}">
 

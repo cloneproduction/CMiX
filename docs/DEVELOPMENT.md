@@ -499,6 +499,10 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   Its rows are inset once, by its own body. A card of a list in a body stays inset as a row.
   A view never pads its own root: the body around it gives the inset. The detail of `ListBoxRepository` and
   each group of `PanelInspector` is a `PanelSectionBody`.
+- The background of a section comes from `PanelSectionBody.Depth`, the number of bodies above it
+  (`ExpanderIndentedDepth.axaml`). Depth 0 is `SurfacePanelBrush`, depth 1 is `SurfaceCardBrush`, depth 2 and more is
+  `SurfaceRaisedBrush`. A body with `StartsSurface` starts the depth again at 1: the body of a `Card` and the body around
+  a filter in `PanelInspector`. A view sets a `Background` on a section only when the section has another color on purpose.
 - `Chevron` is the disclosure triangle of a card, a group or a menu. It draws the icon `Disclosure`, a path
   icon of `Icons.Geometries`, with `AppIcon` at `IconSize`, and it turns when `IsOpen` changes.
   `EntryIcon` is an entry with an icon, a name and a toggle. `ListBoxRepository` is a list

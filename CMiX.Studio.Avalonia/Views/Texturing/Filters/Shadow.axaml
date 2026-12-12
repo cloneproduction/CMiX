@@ -34,7 +34,6 @@
         </ui:StackPanelPositioned>
 
         <ui:ExpanderIndented
-            Background="{DynamicResource SurfaceCardBrush}"
             Header="Blur"
             IsExpanded="{Binding BlurIsExpanded}">
 

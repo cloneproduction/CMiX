@@ -38,7 +38,6 @@
     </ui:StackPanelPositioned>
 
     <ui:ExpanderIndented
-        Background="{DynamicResource SurfaceCardBrush}"
         Header="Shape"
         IsExpanded="{Binding ShapeIsExpanded}">
 
@@ -61,7 +60,6 @@
     </ui:ExpanderIndented>
 
     <ui:ExpanderIndented
-        Background="{DynamicResource SurfaceCardBrush}"
         Header="Octaves"
         IsExpanded="{Binding OctavesIsExpanded}">
 
@@ -84,7 +82,6 @@
     </ui:ExpanderIndented>
 
     <ui:ExpanderIndented
-        Background="{DynamicResource SurfaceCardBrush}"
         Header="Noise"
         IsExpanded="{Binding NoiseIsExpanded}">
 

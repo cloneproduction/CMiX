@@ -40,7 +40,6 @@
         </ui:StackPanelPositioned>
 
         <ui:ExpanderIndented
-            Background="{DynamicResource SurfaceCardBrush}"
             Header="Bump"
             IsExpanded="{Binding BumpIsExpanded}">
 
