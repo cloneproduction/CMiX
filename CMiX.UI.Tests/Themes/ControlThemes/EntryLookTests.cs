@@ -130,14 +130,14 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         }
 
         [AvaloniaFact]
-        public void Show_AnEntryOfAComboBox_StartsItsContentAtEight()
+        public void Show_AnEntryOfAComboBox_StartsItsContentAtPaddingControl()
         {
             var item = Show(new ComboBoxItem { Content = "Item", Width = 140 });
 
             var presenter = Parts.Find<ContentPresenter>(item, "PART_ContentPresenter");
             var root = Parts.Find<Border>(item, "root");
 
-            Assert.Equal(8, presenter.TranslatePoint(new Point(0, 0), item)!.Value.X);
+            Assert.Equal(Tokens.Get<Thickness>("PaddingControl").Left, presenter.TranslatePoint(new Point(0, 0), item)!.Value.X);
             Assert.Equal(Round, root.CornerRadius);
         }
     }

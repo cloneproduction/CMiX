@@ -137,13 +137,14 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
             Assert.Equal(Tokens.Color("SurfaceInputHoverBrush"), Fill(textBox));
         }
 
-        // The outline and PaddingControlTight: the inner content takes no room when a TextBox has none.
+        // The outline and PaddingControlOutlined: the inner content takes no room when a TextBox has none.
         [AvaloniaFact]
         public void Show_WithNoInnerContent_KeepsTheTextAtItsPlace()
         {
             var textBox = Show();
             var text = textBox.GetVisualDescendants().OfType<TextPresenter>().First();
-            Assert.Equal(new Point(5, 45), text.TranslatePoint(default, textBox));
+            var left = Tokens.Get<Thickness>("OutlineThickness").Left + Tokens.Get<Thickness>("PaddingControlOutlined").Left;
+            Assert.Equal(new Point(left, 44), text.TranslatePoint(default, textBox));
         }
 
         private static BorderPositioned ShowDragValue(DragValue drag)
