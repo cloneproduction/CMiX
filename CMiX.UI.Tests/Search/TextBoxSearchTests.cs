@@ -193,6 +193,16 @@ namespace CMiX.UI.Tests.Search
         }
 
         [AvaloniaFact]
+        public void Show_TheMagnifierAndTheClearButton_SitInTheSharedSquareCell()
+        {
+            var (_, box) = Show(true, "Echo");
+            var icon = box.GetVisualDescendants().OfType<Control>().First(part => part.Name == "PART_SearchIcon");
+
+            Assert.Same(Tokens.Theme("PanelSquareCell"), ((Panel)icon.Parent!).Theme);
+            Assert.Same(Tokens.Theme("PanelSquareCell"), ((Panel)box.ClearButton!.Parent!).Theme);
+        }
+
+        [AvaloniaFact]
         public void MouseMove_OverTheClearButton_KeepsTheHoverOfTheFrame()
         {
             var (window, box) = Show(true, "Echo");

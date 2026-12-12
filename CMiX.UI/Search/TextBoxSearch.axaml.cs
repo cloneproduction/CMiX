@@ -90,11 +90,11 @@ namespace CMiX.UI.Search
             return button;
         }
 
-        // A square cell as high as the inside of the frame, as the cell of the magnifier. The content fills it.
+        // The cell has the theme PanelSquareCell, as the cell of the magnifier. The content fills it.
         private static Panel CreateSquareCell(Control content)
         {
             var cell = new Panel { Children = { content } };
-            cell.Bind(WidthProperty, new Binding(nameof(Bounds) + "." + nameof(Rect.Height)) { RelativeSource = new RelativeSource(RelativeSourceMode.Self) });
+            cell.Bind(ThemeProperty, cell.GetResourceObservable("PanelSquareCell"));
             return cell;
         }
 

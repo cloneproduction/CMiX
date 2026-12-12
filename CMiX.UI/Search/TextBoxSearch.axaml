@@ -30,7 +30,7 @@
             </Style>
         </TextBox.Styles>
         <TextBox.InnerLeftContent>
-            <Panel Width="{Binding Bounds.Height, RelativeSource={RelativeSource Self}}">
+            <Panel Theme="{StaticResource PanelSquareCell}">
                 <ui:AppIcon
                     x:Name="PART_SearchIcon"
                     HorizontalAlignment="Center"

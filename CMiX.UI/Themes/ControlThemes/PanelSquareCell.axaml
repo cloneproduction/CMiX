@@ -1,0 +1,11 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- A square cell inside a field, as high as the inside of the frame: the magnifier and the clear button of a search field,
+         the sub and add buttons of a value. The content fills the cell. -->
+    <ControlTheme x:Key="PanelSquareCell" TargetType="Panel">
+        <Setter Property="Width" Value="{Binding Bounds.Height, RelativeSource={RelativeSource Self}}" />
+    </ControlTheme>
+
+</ResourceDictionary>
