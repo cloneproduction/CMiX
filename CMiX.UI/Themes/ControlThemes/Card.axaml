@@ -31,14 +31,10 @@
                 <Expander
                     Name="PART_Expander"
                     IsExpanded="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                    Content="{TemplateBinding Content}"
+                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                    Padding="{DynamicResource PaddingSection}"
                     Theme="{StaticResource ExpanderItem}">
-
-                    <!-- The parts inside the panel do not clip. -->
-                    <Expander.Styles>
-                        <Style Selector=":is(ContentControl)">
-                            <Setter Property="ClipToBounds" Value="False" />
-                        </Style>
-                    </Expander.Styles>
 
                     <Expander.Header>
                         <ui:EntryContent
@@ -52,6 +48,12 @@
                             Text="{Binding Title, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                             Toggles="{TemplateBinding Toggles}"
                             ui:EntryState.IsUnderHiddenParent="{TemplateBinding IsListHidden}">
+                            <!-- The toggles of the header do not clip, as the header that holds them. -->
+                            <ui:EntryContent.Styles>
+                                <Style Selector=":is(ContentControl)">
+                                    <Setter Property="ClipToBounds" Value="False" />
+                                </Style>
+                            </ui:EntryContent.Styles>
                             <ui:EntryState.IsHidden>
                                 <MultiBinding Converter="{x:Static BoolConverters.Or}">
                                     <Binding Path="IsChecked" RelativeSource="{RelativeSource TemplatedParent}" />
@@ -60,13 +62,6 @@
                             </ui:EntryState.IsHidden>
                         </ui:EntryContent>
                     </Expander.Header>
-
-                    <!-- Tab and Shift+Tab in an edit box go from value to value inside the body. -->
-                    <ContentPresenter
-                        Padding="{DynamicResource PaddingSection}"
-                        Content="{TemplateBinding Content}"
-                        ContentTemplate="{TemplateBinding ContentTemplate}"
-                        ui:EditCycle.IsLoop="True" />
 
                 </Expander>
             </ControlTemplate>

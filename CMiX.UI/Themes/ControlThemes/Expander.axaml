@@ -54,12 +54,12 @@
                         <Border
                             Background="{DynamicResource SurfaceSubBandBrush}">
                             <ui:PanelCollapse IsExpanded="{TemplateBinding IsExpanded}">
-                                <ContentPresenter
+                                <ui:PanelSectionBody
                                     Name="PART_ContentPresenter"
                                     Content="{TemplateBinding Content}"
                                     ContentTemplate="{TemplateBinding ContentTemplate}"
                                     Focusable="False"
-                                    ui:EditCycle.IsLoop="True"
+                                    Padding="{TemplateBinding Padding}"
                                     VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                             </ui:PanelCollapse>
                         </Border>
@@ -213,6 +213,7 @@
     </ControlTheme>
 
     <ControlTheme x:Key="ExpanderItem" TargetType="Expander">
+        <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="IsExpanded" Value="True" />
         <Setter Property="Background" Value="{DynamicResource EntryRestBandBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
@@ -237,14 +238,13 @@
                                 Theme="{StaticResource ToggleButtonExpanderItem}"
                                 VerticalContentAlignment="Center" />
                             <ui:PanelCollapse IsExpanded="{TemplateBinding IsExpanded}">
-                                <ContentPresenter
+                                <ui:PanelSectionBody
                                     Name="PART_ContentPresenter"
                                     Content="{TemplateBinding Content}"
                                     ContentTemplate="{TemplateBinding ContentTemplate}"
                                     Focusable="False"
-                                    ui:EditCycle.IsLoop="True"
                                     HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                    Margin="{TemplateBinding Padding}"
+                                    Padding="{TemplateBinding Padding}"
                                     VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                             </ui:PanelCollapse>
                         </DockPanel>
@@ -257,6 +257,11 @@
             </ControlTemplate>
         </Setter>
 
+
+        <!-- The card and its header do not clip, so the hit area of the header takes a press in the half gaps around the card. -->
+        <Style Selector="^ /template/ ToggleButton#PART_toggle">
+            <Setter Property="ClipToBounds" Value="False" />
+        </Style>
 
         <Style Selector="^:disabled /template/ ToggleButton#PART_toggle">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
@@ -293,13 +298,12 @@
                   BorderThickness="0"
                   ui:PositionedControl.Position="Bottom">
                 <ui:PanelCollapse IsExpanded="{TemplateBinding IsExpanded}">
-                  <ContentPresenter
+                  <ui:PanelSectionBody
                       Name="PART_ContentPresenter"
                       Content="{TemplateBinding Content}"
                       ContentTemplate="{TemplateBinding ContentTemplate}"
                       Padding="{TemplateBinding Padding}"
                       Focusable="False"
-                      ui:EditCycle.IsLoop="True"
                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                 </ui:PanelCollapse>
               </ui:BorderPositioned>
