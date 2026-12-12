@@ -7,6 +7,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using CMiX.UI.Controls.Number;
+using CMiX.UI.Controls.Texts;
 using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -91,6 +92,17 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
             Assert.Contains(":focus-within", textBox.Classes);
             Assert.Contains("pressed", Frame(textBox).Classes);
             Assert.DoesNotContain(":focus-within", Frame(textBox).Classes);
+        }
+
+        [AvaloniaFact]
+        public void Show_ATextBoxKeyGestureUnderThePointer_HasTheHoverFillAndOutline()
+        {
+            var gesture = new TextBoxKeyGesture { Width = 160 };
+            TestWindow.Show(gesture, 300, 100);
+            var frame = Parts.Find<BorderPositioned>(gesture, "frame");
+            PseudoClassInput.Force(gesture, ":pointerover");
+            Assert.Equal(Tokens.Color("SurfaceInputHoverBrush"), ((ISolidColorBrush)frame.Background!).Color);
+            Assert.Equal(Tokens.Color("OutlineInputHoverBrush"), ((ISolidColorBrush)frame.BorderBrush!).Color);
         }
 
         private static BorderPositioned ShowDragValue(DragValue drag)
