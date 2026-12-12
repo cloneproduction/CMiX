@@ -70,6 +70,25 @@ namespace CMiX.UI.Tests.Themes
             Assert.Equal(new Thickness(0, Size("SpacingSM")), Space("PaddingRule"));        }
 
         [AvaloniaFact]
+        public void PaddingContent_Token_IsSpacingContentAtTheSides()
+        {
+            Assert.Equal(new Thickness(Size("SpacingContent"), 0), Space("PaddingContent"));
+        }
+
+        [AvaloniaFact]
+        public void IconBoxes_EachToken_IsIconSize()
+        {
+            Assert.Equal(Size("IconSize"), Size("ControlHeightXS"));
+            Assert.Equal(Size("IconSize"), Size("TreeKindSquareSize"));
+        }
+
+        [AvaloniaFact]
+        public void RampHandleOverhang_Token_IsHalfOfControlHeightXS()
+        {
+            Assert.Equal(Size("ControlHeightXS") / 2, Size("RampHandleOverhang"));
+        }
+
+        [AvaloniaFact]
         public void PaddingGapHalf_Token_IsHalfOfSpacingItemAboveAndBelow()
         {
             Assert.Equal(new Thickness(0, Size("SpacingItem") / 2), Space("PaddingGapHalf"));

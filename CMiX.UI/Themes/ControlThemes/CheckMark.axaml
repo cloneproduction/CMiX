@@ -11,7 +11,6 @@
                     Name="box"
                     Width="{DynamicResource ControlHeightXS}"
                     Height="{DynamicResource ControlHeightXS}"
-                    Padding="{DynamicResource PaddingTight}"
                     Background="{DynamicResource SurfaceRaisedBrush}"
                     BorderBrush="{DynamicResource OutlineWidgetBrush}"
                     BorderThickness="{DynamicResource OutlineThickness}"

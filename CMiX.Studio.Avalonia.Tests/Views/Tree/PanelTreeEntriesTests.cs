@@ -76,13 +76,13 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
         }
 
         [AvaloniaFact]
-        public void Arrange_EntriesAtSeveralDepths_IndentTheContentSixteenPerDepth()
+        public void Arrange_EntriesAtSeveralDepths_IndentTheContentTreeIndentPerDepth()
         {
             Assert.Contains(Panel.Layout.Places, place => place.Depth >= 2);
             Assert.All(Panel.Layout.Places, place =>
             {
                 var entry = EntryOf(place);
-                Assert.Equal(place.Depth * 16, entry.IndentedContent.TranslatePoint(new Point(0, 0), entry)!.Value.X);
+                Assert.Equal(place.Depth * TokenSize("TreeIndent"), entry.IndentedContent.TranslatePoint(new Point(0, 0), entry)!.Value.X);
             });
         }
 

@@ -9,9 +9,6 @@
 
 
     <!-- Control heights -->
-    <x:Double x:Key="ControlHeightXS">14</x:Double>
-    <!-- Half of ControlHeightXS: the height of the tip of a ramp handle, inside the lower edge of the bar. -->
-    <x:Double x:Key="RampHandleOverhang">7</x:Double>
     <x:Double x:Key="ControlHeightMD">24</x:Double>
     <x:Double x:Key="ControlHeightXL">28</x:Double>
     <x:Double x:Key="ControlHeightXXL">32</x:Double>
@@ -47,14 +44,20 @@
     <x:Double x:Key="TextAreaHeight4">80</x:Double>
 
     <!-- The one size of every icon of CMiX. ControlHeight sizes the box of a control, not the icon. -->
-    <x:Double x:Key="IconSize">14</x:Double>
+    <x:Double x:Key="IconSize">16</x:Double>
+    <!-- The box of an icon button, a toggle and a check mark: an alias of IconSize. -->
+    <StaticResource x:Key="ControlHeightXS" ResourceKey="IconSize" />
+    <!-- Half of ControlHeightXS: the height of the tip of a ramp handle, inside the lower edge of the bar. -->
+    <x:Double x:Key="RampHandleOverhang">8</x:Double>
     <!-- The size of the box of the chevron. It does not follow IconSize. -->
     <x:Double x:Key="ChevronSize">14</x:Double>
+    <!-- The width of the tight box of the chevron part. -->
+    <x:Double x:Key="ChevronBoxSize">8</x:Double>
 
     <!-- The space from the edge of a box of ControlHeightMD to its first part. -->
-    <Thickness x:Key="PaddingContent">5,0</Thickness>
+    <Thickness x:Key="PaddingContent">4,0</Thickness>
     <!-- The space between two parts of a box. -->
-    <x:Double x:Key="SpacingContent">5</x:Double>
+    <x:Double x:Key="SpacingContent">4</x:Double>
     <!-- A text part: 1 free at the sides, and the bottom 2 lifts the text 1 up. -->
     <Thickness x:Key="PaddingText">1,0,1,2</Thickness>
 
@@ -104,7 +107,7 @@
     <Thickness x:Key="PaddingControlOutlined">6,0,6,2</Thickness>
     <!-- The text inside a small control: a key cap, a badge, a name field. -->
     <Thickness x:Key="PaddingControlTight">4,0</Thickness>
-    <!-- The space on every side inside a small box: a check mark, a toolbar, a text area, the content of a tab. -->
+    <!-- The space on every side inside a small box: a toolbar, a text area, the content of a tab. -->
     <Thickness x:Key="PaddingTight">4</Thickness>
     <!-- The space inside every popup of entries: a menu, a context menu, a menu flyout, a drop down, the Add panel. -->
     <Thickness x:Key="PaddingPopup">4</Thickness>
@@ -145,7 +148,7 @@
     <!-- The room of the shadow around a popup. The popup is this much larger than its visible panel on every side. -->
     <Thickness x:Key="ShadowMargin">8</Thickness>
     <!-- The space at the two sides of an icon in its cell. -->
-    <Thickness x:Key="IconCellMargin">5,0</Thickness>
+    <Thickness x:Key="IconCellMargin">4,0</Thickness>
 
     <!-- The space inside the card of a tooltip and of the Add panel: SpacingMD above and below, 10 at the sides. -->
     <Thickness x:Key="PopupCardPadding">10,8</Thickness>
@@ -173,7 +176,7 @@
     <!-- The project tree. Tests pin the numbers that the code also holds. -->
     <!-- The square of a kind after the name of a collapsed entry, and the sign of a missing asset: the icon (IconSize) sits in it with
          the same margin on every side, so every kind shows the same way. -->
-    <x:Double x:Key="TreeKindSquareSize">14</x:Double>
+    <StaticResource x:Key="TreeKindSquareSize" ResourceKey="IconSize" />
     <!-- The count on the icon of a badge or a group: its outline in the background under it, and the margin that puts it at the bottom right. -->
     <x:Double x:Key="BadgeCountOutline">2.5</x:Double>
     <Thickness x:Key="BadgeCountOffset">0,0,-5,-4</Thickness>
@@ -184,7 +187,7 @@
     <Thickness x:Key="TreeDropLineTopMargin">0,-2,0,0</Thickness>
     <Thickness x:Key="TreeSelectionThickness">1</Thickness>
     <!-- The gap before the first slot and the toggle column. A test keeps it in step. -->
-    <x:Double x:Key="TreeToggleWidth">72</x:Double>
+    <x:Double x:Key="TreeToggleWidth">80</x:Double>
 
     <!-- The entries of the tree, the lists, the menus and the cards. -->
     <!-- The last icon of an entry ends SpacingIcons before the end of the entry. -->
@@ -195,7 +198,7 @@
     <Thickness x:Key="EntryNameBoxPadding">0,0,6,0</Thickness>
 
     <!-- The tree. An entry is ControlHeightMD high. The corners are CornerRadiusAll. -->
-    <x:Double x:Key="TreeIndent">16</x:Double>
+    <x:Double x:Key="TreeIndent">12</x:Double>
     <!-- The indentation of the toggle of an ExpanderIndented in a group of the inspector. It is an int, as the property. -->
     <x:Int32 x:Key="ExpanderIndent">4</x:Int32>
     <!-- An alias of SpacingItem between two entries of the tree. Each entry takes half of the gap above and below its box. -->
@@ -212,7 +215,7 @@
     <!-- The size and the gap are aliases of ControlHeightXS and SpacingIcons. A test keeps the column width in step. -->
     <StaticResource x:Key="TreeToggleSize" ResourceKey="ControlHeightXS" />
     <StaticResource x:Key="TreeToggleGap" ResourceKey="SpacingIcons" />
-    <x:Double x:Key="TreeToggleColumnWidth">68</x:Double>
+    <x:Double x:Key="TreeToggleColumnWidth">76</x:Double>
 
     <!-- The accent frame around the entries of the tree during a grab. -->
     <Thickness x:Key="CursorFrameThickness">2</Thickness>

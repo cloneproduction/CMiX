@@ -267,9 +267,10 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Badges
             var countCorner = count.TranslatePoint(new Point(count.Bounds.Width, count.Bounds.Height), badge)!.Value;
 
             Assert.Equal("Entity", icon.IconKey);
-            Assert.Equal(new Point(14, 14), iconCorner);
-            Assert.Equal(14 - offset.Right, countCorner.X, 1);
-            Assert.Equal(14 - offset.Bottom, countCorner.Y, 1);
+            var square = (double)Application.Current!.FindResource("TreeKindSquareSize")!;
+            Assert.Equal(new Point(square, square), iconCorner);
+            Assert.Equal(square - offset.Right, countCorner.X, 1);
+            Assert.Equal(square - offset.Bottom, countCorner.Y, 1);
             Assert.Equal(9, count.FontSize);
             Assert.Equal(FontWeight.Normal, count.FontWeight);
             Assert.Equal(2.5, count.OutlineThickness);

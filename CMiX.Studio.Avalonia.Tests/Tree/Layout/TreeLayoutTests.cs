@@ -46,12 +46,13 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
         }
 
         [Fact]
-        public void Of_EntriesAtSeveralDepths_IndentsTheContentSixteenPerDepth()
+        public void Of_EntriesAtSeveralDepths_IndentsTheContentOneIndentPerDepth()
         {
             var layout = LayoutOf(OpenCard(0, 0, OpenCard(1, 1, Item(2, 2))));
+            var indent = TreeSizes.Default.Indent;
 
             Assert.Equal(new[] { 0, 1, 2 }, layout.Places.Select(place => place.Depth));
-            Assert.Equal(new[] { 0d, 16, 32 }, layout.Places.Select(place => place.Indent));
+            Assert.Equal(new[] { 0d, indent, 2 * indent }, layout.Places.Select(place => place.Indent));
         }
 
         [Fact]

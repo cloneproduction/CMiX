@@ -19,11 +19,9 @@ namespace CMiX.UI.Tests.Themes
             ColorMix.Over(Colors.White, Tokens.Get<Color>("SurfaceSide"), strength);
 
         [AvaloniaTheory]
-        [InlineData("TreeIndent", 16)]
+        [InlineData("ChevronBoxSize", 8)]
         [InlineData("TreeDropOutlineThickness", 1.5)]
-        [InlineData("TreeToggleSize", 14)]
         [InlineData("TreeToggleGap", 4)]
-        [InlineData("TreeToggleColumnWidth", 68)]
         public void Size_EachKey_HasTheValueOfTheSpec(string key, double expected)
         {
             Assert.Equal(expected, Tokens.Get<double>(key));
@@ -33,11 +31,17 @@ namespace CMiX.UI.Tests.Themes
         public void Space_EachKey_HasTheValueOfTheSpec()
         {
             Assert.Equal(new Thickness(0, 0, Tokens.Get<double>("SpacingIcons"), 0), Tokens.Get<Thickness>("EntryContentMargin"));
-            Assert.Equal(new Thickness(5, 0), Tokens.Get<Thickness>("IconCellMargin"));
+            Assert.Equal(new Thickness(Tokens.Get<double>("SpacingContent"), 0), Tokens.Get<Thickness>("IconCellMargin"));
             Assert.Equal(new Thickness(4, 0, 6, 2), Tokens.Get<Thickness>("EntryNamePadding"));
             Assert.Equal(new Thickness(0, 0, 6, 0), Tokens.Get<Thickness>("EntryNameBoxPadding"));
             Assert.Equal(new Thickness(8, 8, 0, 8), Tokens.Get<Thickness>("TreeMargin"));
             Assert.Equal(new Thickness(4), Tokens.Get<Thickness>("TreeToolbarPadding"));
+        }
+
+        [AvaloniaFact]
+        public void TreeIndent_Token_IsTheChevronPartAndItsGap()
+        {
+            Assert.Equal(Tokens.Get<double>("ChevronBoxSize") + Tokens.Get<double>("SpacingContent"), Tokens.Get<double>("TreeIndent"));
         }
 
         [AvaloniaFact]

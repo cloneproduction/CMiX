@@ -22,5 +22,11 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
         {
             Assert.Equal((double)Application.Current!.FindResource("TreeEntryGap")!, TreeSizes.Default.Gap);
         }
+
+        [AvaloniaFact]
+        public void Default_Indent_IsTheTokenTreeIndent()
+        {
+            Assert.Equal((double)Application.Current!.FindResource("TreeIndent")!, TreeSizes.Default.Indent);
+        }
     }
 }
