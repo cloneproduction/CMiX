@@ -3,40 +3,30 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    x:Name="entryIcon"
-    Padding="{DynamicResource PaddingControlTight}">
+    x:Name="entryIcon">
 
-    <!-- An IconBrush gives the icon its category colour. A hidden item mutes its name and its category icon. -->
+    <!-- An IconBrush gives the icon its category colour. -->
     <UserControl.Styles>
         <Style Selector="ui|EntryIcon">
             <Setter Property="IconBrush" Value="{Binding $parent[ui:ListBoxCMiX].ItemIconBrush, FallbackValue={x:Null}}" />
         </Style>
-        <Style Selector="ui|EntryIcon:hidden">
-            <Setter Property="ui:IconState.IsMuted" Value="True" />
-        </Style>
-        <Style Selector="ui|EntryIcon:hidden ui|TextBoxEditable#nameBox">
-            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
-        </Style>
     </UserControl.Styles>
 
-    <!-- SpacingSM: the name box has its own SpacingSM before the text, so the text is SpacingIcon after the icon. -->
-    <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
+    <!-- The layout of an entry of the tree without a chevron. A hidden item mutes its name and its category icon. -->
+    <ui:EntryContent
+        IconKey="{Binding Icon, ElementName=entryIcon}"
+        IconBrush="{Binding IconBrush, ElementName=entryIcon}"
+        ui:EntryState.IsHidden="{Binding IsChecked, ElementName=entryIcon}"
+        Text="{Binding Title, ElementName=entryIcon, Mode=TwoWay}">
+        <ui:EntryContent.Toggles>
+            <ui:StackPanelIcons>
 
-        <ui:AppIcon
-            x:Name="icon"
-            CategoryBrush="{Binding IconBrush, ElementName=entryIcon}"
-            IconKey="{Binding Icon, ElementName=entryIcon}" />
+                <ToggleButton
+                    IsChecked="{Binding IsChecked, ElementName=entryIcon, Mode=TwoWay}"
+                    Theme="{DynamicResource ToggleButtonVisibility}" />
 
-        <ui:StackPanelIcons DockPanel.Dock="Right">
-
-            <ToggleButton
-                IsChecked="{Binding IsChecked, ElementName=entryIcon, Mode=TwoWay}"
-                Theme="{DynamicResource ToggleButtonVisibility}" />
-
-        </ui:StackPanelIcons>
-
-        <ui:TextBoxEditable x:Name="nameBox" Text="{Binding Title, ElementName=entryIcon, Mode=TwoWay}" />
-
-    </DockPanel>
+            </ui:StackPanelIcons>
+        </ui:EntryContent.Toggles>
+    </ui:EntryContent>
 
 </UserControl>

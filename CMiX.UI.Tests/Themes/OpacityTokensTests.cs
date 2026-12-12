@@ -10,6 +10,7 @@ using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Entries;
 using CMiX.UI.Search;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -88,7 +89,7 @@ namespace CMiX.UI.Tests.Themes
         {
             var item = ShowAtTheLeft(new EntryIcon { Icon = "Folder", Title = "Item" });
 
-            Assert.Equal(1, IconOf(item).Opacity);
+            Assert.Equal(1, item.GetVisualDescendants().OfType<EntryContent>().Single().KindIcon!.Opacity);
         }
 
         [AvaloniaFact]

@@ -13,6 +13,7 @@ using Avalonia.VisualTree;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
+using CMiX.UI.Entries;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -45,13 +46,13 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         private static ListBoxItem ContainerAt(ListBox list, int index) => Assert.IsType<ListBoxItem>(list.ContainerFromIndex(index));
 
         private static Border Part(ListBoxItem entry, string name) =>
-            entry.GetVisualDescendants().OfType<Border>().Single(border => border.Name == name);
+            entry.GetVisualDescendants().OfType<Border>().First(border => border.Name == name);
 
         private static Color ColorOf(IBrush? brush) => Assert.IsAssignableFrom<ISolidColorBrush>(brush).Color;
 
         private static Color TextOf(ListBoxItem entry) => ColorOf(entry.GetVisualDescendants().OfType<TextBoxEditable>().Single().Foreground);
 
-        private static AppIcon IconOf(ListBoxItem entry) => entry.GetVisualDescendants().OfType<EntryIcon>().Single().GetVisualDescendants().OfType<AppIcon>().First();
+        private static AppIcon IconOf(ListBoxItem entry) => Assert.IsType<AppIcon>(entry.GetVisualDescendants().OfType<EntryContent>().Single().KindIcon);
 
         private static double LeftOf(Visual part, Visual item) => part.TranslatePoint(new Point(0, 0), item)!.Value.X;
 
