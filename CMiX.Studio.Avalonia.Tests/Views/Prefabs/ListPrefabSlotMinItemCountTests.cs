@@ -7,6 +7,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Prefabs;
 using CMiX.UI.Controls.Collection;
+using CMiX.UI.Panels;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs
@@ -72,16 +73,17 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs
         }
 
         [AvaloniaFact]
-        public void Show_TheTextureListInTheMask_IsOneMarginFromTheEdge()
+        public void Show_TheTextureListOfTheMaskInABody_StartsPaddingSectionInFromTheBody()
         {
-            var mask = new MaskTexture();
-            windows.Add(new Window { Content = mask, Width = 400, Height = 800 }).Show();
+            var padding = Token<Thickness>("PaddingSection");
+            var body = new PanelSectionBody { Padding = padding, Content = new MaskTexture() };
+            windows.Add(new Window { Content = body, Width = 400, Height = 800 }).Show();
             Dispatcher.UIThread.RunJobs();
 
-            var manager = mask.GetVisualDescendants().OfType<ListPrefabSlot>().First();
-            var left = manager.TranslatePoint(new Point(0, 0), mask)!.Value.X;
+            var manager = body.GetVisualDescendants().OfType<ListPrefabSlot>().First();
+            var left = manager.TranslatePoint(new Point(0, 0), body)!.Value.X;
 
-            Assert.Equal(Token<double>("SpacingMD"), left);
+            Assert.Equal(padding.Left, left);
         }
     }
 }
