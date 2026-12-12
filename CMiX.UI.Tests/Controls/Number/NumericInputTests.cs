@@ -1,9 +1,12 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Controls.Presenters;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -75,6 +78,23 @@ namespace CMiX.UI.Tests.Controls.Number
 
             Assert.Equal(6, input.Value);
             Assert.False(input.IsEditing);
+        }
+
+        [AvaloniaFact]
+        public void EditBox_Text_StartsAtTheSameXAsThePlainTextBox()
+        {
+            var input = StartEdit(4, isInteger: false);
+            var plain = new TextBox { Width = EditBox(input).Bounds.Width, Text = "4" };
+            TestWindow.Show(plain);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(TextStartX(plain), TextStartX(EditBox(input)));
+        }
+
+        private static double TextStartX(TextBox box)
+        {
+            var presenter = box.GetVisualDescendants().OfType<TextPresenter>().First();
+            return presenter.TranslatePoint(new Point(0, 0), box)!.Value.X;
         }
     }
 }

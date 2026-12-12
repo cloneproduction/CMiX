@@ -14,13 +14,9 @@
                     <TextBox
                         Name="PART_TextBox"
                         ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}}"
-                        CaretBrush="{DynamicResource ForegroundBrush}"
                         Height="{Binding Bounds.Height, RelativeSource={RelativeSource TemplatedParent}}"
                         HorizontalContentAlignment="Left"
-                        Padding="{DynamicResource PaddingControl}"
-                        SelectionBrush="{DynamicResource AccentBrush}"
                         VerticalAlignment="Center"
-                        VerticalContentAlignment="Center"
                         ui:TextEdit.Text="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
                 </Border>
             </ControlTemplate>
