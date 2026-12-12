@@ -24,7 +24,6 @@
 
         <TextBox
             x:Name="PART_Search"
-            Height="{DynamicResource ControlHeightMD}"
             VerticalContentAlignment="Center"
             Theme="{StaticResource TextBoxInput}"
             IsReadOnly="{Binding IsReadOnly, ElementName=textBoxSearch}"

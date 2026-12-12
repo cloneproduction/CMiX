@@ -11,6 +11,7 @@
         <Setter Property="ui:SelectOnFocus.IsEnabled" Value="True" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="MinHeight" Value="{DynamicResource ControlHeightMD}" />
         <Setter Property="Padding" Value="{DynamicResource PaddingControlTight}" />
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Hidden" />
         <Setter Property="ScrollViewer.IsScrollChainingEnabled" Value="True" />

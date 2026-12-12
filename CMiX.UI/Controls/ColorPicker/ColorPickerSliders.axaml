@@ -112,7 +112,6 @@
 
         <TextBox
             x:Name="hexBox"
-            Height="{DynamicResource ControlHeightMD}"
             ui:TextEdit.Converter="{StaticResource ColorToHex}"
             ui:TextEdit.Text="{Binding SelectedColor, ElementName=colorPickerSliders, Mode=TwoWay, Converter={StaticResource ColorToHex}}" />
 

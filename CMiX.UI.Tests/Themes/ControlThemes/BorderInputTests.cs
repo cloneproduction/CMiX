@@ -3,12 +3,14 @@
 
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Positioning;
+using CMiX.UI.Search;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -138,6 +140,26 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
             drag.IsEnabled = false;
             var frame = ShowDragValue(drag);
             Assert.Equal(Tokens.Get<double>("OpacityDisabled"), frame.Opacity);
+        }
+
+        [AvaloniaFact]
+        public void Show_EveryInputField_HasTheHeightOfAValueField()
+        {
+            var height = Tokens.Get<double>("ControlHeightMD");
+            Control[] fields =
+            {
+                new TextBox { Text = "Text", Width = 160 },
+                new TextBoxSearch { Width = 160 },
+                NewDragValue(),
+                new TextBoxKeyGesture { Width = 160 },
+            };
+
+            foreach (var field in fields)
+            {
+                field.VerticalAlignment = VerticalAlignment.Top;
+                TestWindow.Show(field, 300, 100);
+                Assert.Equal(height, field.Bounds.Height);
+            }
         }
 
         // The same style as the BPM field of PanelTempo: a style wins over the theme BorderInput, also under the pointer.
