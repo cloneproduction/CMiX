@@ -124,10 +124,10 @@
 
         <!-- The content of the display is the value as text. -->
         <Style Selector="^ /template/ ContentPresenter#PART_Display">
-            <Setter Property="Content" Value="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, StringFormat={}{0:N3}}" />
+            <Setter Property="Content" Value="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DoubleToString}}" />
         </Style>
         <Style Selector="^ /template/ ContentPresenter#PART_Display.integer">
-            <Setter Property="Content" Value="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, StringFormat={}{0:N0}}" />
+            <Setter Property="Content" Value="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DoubleToIntegerString}}" />
         </Style>
     </ControlTheme>
 

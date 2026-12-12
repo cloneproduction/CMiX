@@ -10,6 +10,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Tests.Support;
+using CMiX.UI.Values;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
 
@@ -183,7 +184,7 @@ namespace CMiX.UI.Tests.Controls.Number
             var drag = new DragValue { Value = 1.5 };
             TestWindow.Show(drag, 300, 100);
 
-            Assert.Equal(1.5.ToString("N3"), Parts.Find<TextBlock>(drag, "valueDisplay").Text);
+            Assert.Equal(ValueText.FormatDisplay(1.5), Parts.Find<TextBlock>(drag, "valueDisplay").Text);
         }
 
         [AvaloniaFact]
@@ -192,7 +193,32 @@ namespace CMiX.UI.Tests.Controls.Number
             var drag = new DragValue { Value = 7, IsInteger = true };
             TestWindow.Show(drag, 300, 100);
 
-            Assert.Equal(7.0.ToString("N0"), Parts.Find<TextBlock>(drag, "valueDisplay").Text);
+            Assert.Equal(ValueText.FormatDisplayInteger(7), Parts.Find<TextBlock>(drag, "valueDisplay").Text);
+        }
+
+        // The display text follows ValueText, as the slider does: no group separator.
+        [AvaloniaFact]
+        public void DisplayTemplate_ALargeValue_ShowsNoGroupSeparator()
+        {
+            CultureScope.Run("en-US", () =>
+            {
+                var drag = new DragValue { Minimum = 0, Maximum = 10000, Value = 1234.5 };
+                TestWindow.Show(drag, 300, 100);
+
+                Assert.Equal("1234.500", Parts.Find<TextBlock>(drag, "valueDisplay").Text);
+            });
+        }
+
+        [AvaloniaFact]
+        public void DisplayTemplate_ALargeInteger_ShowsNoGroupSeparator()
+        {
+            CultureScope.Run("en-US", () =>
+            {
+                var drag = new DragValue { Minimum = 0, Maximum = 10000, Value = 1234, IsInteger = true };
+                TestWindow.Show(drag, 300, 100);
+
+                Assert.Equal("1234", Parts.Find<TextBlock>(drag, "valueDisplay").Text);
+            });
         }
 
         [AvaloniaFact]
@@ -203,7 +229,7 @@ namespace CMiX.UI.Tests.Controls.Number
 
             var area = Parts.Find<Border>(drag, "borderValueDisplay");
             Assert.Equal("Size", Parts.Find<TextBlock>(area, "captionDisplay").Text);
-            Assert.Equal(2.0.ToString("N3"), Parts.Find<TextBlock>(area, "valueDisplay").Text);
+            Assert.Equal(ValueText.FormatDisplay(2), Parts.Find<TextBlock>(area, "valueDisplay").Text);
             Assert.Equal(drag.Bounds.Width, area.Bounds.Width);
         }
 

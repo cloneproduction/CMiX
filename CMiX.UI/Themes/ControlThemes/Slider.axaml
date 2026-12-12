@@ -91,7 +91,7 @@
 
                             <Label
                                 Name="textDisplay"
-                                Content="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DoubleToString}, StringFormat='{}{0:0.000}'}"
+                                Content="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DoubleToString}}"
                                 HorizontalAlignment="Right"
                                 IsHitTestVisible="False"
                                 IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}"
