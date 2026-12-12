@@ -20,7 +20,7 @@ namespace CMiX.UI.Panels
             EditCycle.IsLoopProperty.OverrideDefaultValue<PanelSectionBody>(true);
         }
 
-        // The left and the right of the padding of the nearest body above. It is 0 when no body is above.
+        // The left and the right of the padding of the nearest body above that has a side padding. It is 0 when no such body is above.
         public static readonly AttachedProperty<Thickness> InsetProperty =
             AvaloniaProperty.RegisterAttached<PanelSectionBody, Control, Thickness>("Inset", inherits: true);
 
@@ -45,11 +45,6 @@ namespace CMiX.UI.Panels
         }
 
         private Visual? _parent;
-
-        public PanelSectionBody()
-        {
-            SetInset(this, default);
-        }
 
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
         {
@@ -88,6 +83,18 @@ namespace CMiX.UI.Panels
             SetDepth(this, above + 1);
         }
 
+        // A body with no side padding gives no inset: the sections inside it take the inset of the body above.
+        private void UpdateInset()
+        {
+            if (Padding.Left == 0 && Padding.Right == 0)
+            {
+                ClearValue(InsetProperty);
+                return;
+            }
+
+            SetInset(this, new Thickness(Padding.Left, 0, Padding.Right, 0));
+        }
+
         private readonly Style _noClip = new(selector => selector.Is<ContentControl>())
         {
             Setters = { new Setter(ClipToBoundsProperty, false) }
@@ -99,7 +106,7 @@ namespace CMiX.UI.Panels
             base.OnPropertyChanged(change);
 
             if (change.Property == PaddingProperty)
-                SetInset(this, new Thickness(Padding.Left, 0, Padding.Right, 0));
+                UpdateInset();
 
             if (change.Property == StartsSurfaceProperty)
                 UpdateDepth();

@@ -118,6 +118,22 @@ namespace CMiX.UI.Tests.Panels
         }
 
         [AvaloniaFact]
+        public void Bleed_SectionInABodyWithNoPaddingInACard_TouchesTheEdgesOfTheCardBody()
+        {
+            var section = Section(new Border { Height = 20 });
+            var inner = new PanelSectionBody { Content = new StackPanel { Children = { section } } };
+            var card = new Card { Title = "Card", IsExpanded = true, Content = inner };
+            TestWindow.Show(new StackPanel { Children = { card } }, 300, 400);
+
+            var body = CardBodyOf(card);
+            var header = HeaderOf(section);
+
+            Assert.Equal(0, TopLeftIn(header, body).X, 3);
+            Assert.Equal(body.Bounds.Width, header.Bounds.Width, 3);
+            Assert.Contains(":bleeds", section.Classes);
+        }
+
+        [AvaloniaFact]
         public void Bleed_ThreeDepths_ValuesStartAtTheSameX()
         {
             var first = new Border { Height = 20 };

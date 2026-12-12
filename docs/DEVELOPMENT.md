@@ -506,6 +506,7 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   A section in a body has square corners at every depth, open or closed: `ExpanderIndented` gets the pseudo class
   `:bleeds` when `PanelSectionBody.Inset` is not 0, and its header and its content take `ControlPosition.None`.
   A section with no body above (the root of a panel, Preferences, the Gallery) keeps `CornerRadiusAll`.
+  A body with no side padding gives no inset: the sections inside it take the inset of the body above.
   A view never pads its own root: the body around it gives the inset. The detail of `ListBoxRepository` and
   each group of `PanelInspector` is a `PanelSectionBody`.
 - `StackPanelSections` sets the gap between its children: two sections next to each other are `SpacingItem` apart,
