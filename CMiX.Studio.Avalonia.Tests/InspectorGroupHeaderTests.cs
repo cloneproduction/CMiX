@@ -23,7 +23,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The groups of the inspector for a layer and an entity: a list group has its kind icon, its kind colour and the count of its list.
-    // A group of values has an icon and no kind colour. Some closed groups show a summary.
+    // A group of values has an icon and no kind colour.
     public class InspectorGroupHeaderTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -84,19 +84,17 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheAmbientOcclusionOfALayer_HasNoIconAndNoSummary()
+        public void Show_TheAmbientOcclusionOfALayer_HasNoIcon()
         {
             var (layer, view) = ShowLayer();
             Show(view);
             var group = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.AmbientOcclusion>().Single().GetVisualDescendants().OfType<ExpanderIndented>().First();
-            Assert.Null(group.Summary);
 
             layer.AmbientOcclusion.IsEnabled.Value = true;
             Dispatcher.UIThread.RunJobs();
 
             Assert.Null(group.IconKey);
             Assert.Null(group.IconBrush);
-            Assert.Null(group.Summary);
         }
 
         [AvaloniaFact]
@@ -186,28 +184,6 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Null(group.IconKey);
             Assert.Null(group.IconBrush);
             Assert.Equal(0, group.Count);
-        }
-
-        [AvaloniaFact]
-        public void Value_TheMeshTypeOfAnEntity_IsTheSummaryOfTheGeometryGroup()
-        {
-            var (entity, view) = ShowEntity();
-            Show(view);
-            var group = Group(view, "Geometry");
-
-            entity.Mesh.MeshTypeSelector.Value = MeshType.Box;
-            Dispatcher.UIThread.RunJobs();
-
-            Assert.Equal("Box", group.Summary);
-        }
-
-        [AvaloniaFact]
-        public void Value_ThePipelineOfAnEntity_IsTheSummaryOfTheMaterialGroup()
-        {
-            var (entity, view) = ShowEntity();
-            Show(view);
-
-            Assert.Equal(entity.Material.MaterialSettings.Pipeline.Value.ToString(), Group(view, "Material").Summary);
         }
     }
 }

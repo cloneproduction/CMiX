@@ -193,18 +193,17 @@ namespace CMiX.UI.Tests.Panels
             Assert.NotEqual(Header(outer), Header(inner2));
         }
 
-        // The optional parts of the header: the badge after the title, the summary, the count.
+        // The optional parts of the header: the badge after the title, the count.
 
         private static readonly IBrush Orange = new SolidColorBrush(Colors.Orange);
 
-        private static ExpanderIndented ShowGroup(string? iconKey, IBrush? iconBrush, string? summary, int count)
+        private static ExpanderIndented ShowGroup(string? iconKey, IBrush? iconBrush, int count)
         {
             var expander = new ExpanderIndented
             {
                 Header = "Filters",
                 IconKey = iconKey,
                 IconBrush = iconBrush,
-                Summary = summary,
                 Count = count,
                 Content = new Border { Height = 80 }
             };
@@ -215,9 +214,9 @@ namespace CMiX.UI.Tests.Panels
         private static T Part<T>(ExpanderIndented expander, string name) where T : Control =>
             expander.GetVisualDescendants().OfType<T>().First(part => part.Name == name);
 
-        private static ExpanderIndented ShowClosedGroup(string? iconKey, IBrush? iconBrush, string? summary, int count)
+        private static ExpanderIndented ShowClosedGroup(string? iconKey, IBrush? iconBrush, int count)
         {
-            var expander = ShowGroup(iconKey, iconBrush, summary, count);
+            var expander = ShowGroup(iconKey, iconBrush, count);
             expander.IsExpanded = false;
             Dispatcher.UIThread.RunJobs();
             return expander;
@@ -226,7 +225,7 @@ namespace CMiX.UI.Tests.Panels
         [AvaloniaFact]
         public void IconKey_SetAndClosed_ShowsTheBadgeRightOfTheTitle()
         {
-            var expander = ShowClosedGroup("Folder", Orange, null, 3);
+            var expander = ShowClosedGroup("Folder", Orange, 3);
             var badge = Part<Panel>(expander, "badge");
             var title = HeaderBorder(expander).GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "Filters").FindAncestorOfType<ContentPresenter>()!;
             var iconSize = Tokens.Get<double>("IconSize");
@@ -243,7 +242,7 @@ namespace CMiX.UI.Tests.Panels
         [AvaloniaFact]
         public void IconKey_SetAndOpen_HidesTheBadge()
         {
-            var expander = ShowGroup("Folder", Orange, null, 3);
+            var expander = ShowGroup("Folder", Orange, 3);
 
             Assert.False(Part<Panel>(expander, "badge").IsVisible);
         }
@@ -251,7 +250,7 @@ namespace CMiX.UI.Tests.Panels
         [AvaloniaFact]
         public void IconKey_NotSet_HidesTheBadgeWhenClosed()
         {
-            var expander = ShowClosedGroup(null, null, null, 3);
+            var expander = ShowClosedGroup(null, null, 3);
 
             Assert.False(Part<Panel>(expander, "badge").IsVisible);
         }
@@ -260,7 +259,7 @@ namespace CMiX.UI.Tests.Panels
         [AvaloniaFact]
         public void IconKey_Set_StartsTheTitleAtTheTextOfATreeEntryWithoutIcon()
         {
-            var expander = ShowClosedGroup("Folder", Orange, null, 3);
+            var expander = ShowClosedGroup("Folder", Orange, 3);
             var title = HeaderBorder(expander).GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "Filters");
             var titleLeft = title.TranslatePoint(new Point(title.Padding.Left, 0), HeaderBorder(expander))!.Value.X;
 
@@ -275,7 +274,7 @@ namespace CMiX.UI.Tests.Panels
         [AvaloniaFact]
         public void IconBrush_Set_IsTheForegroundOfTheIcon()
         {
-            var expander = ShowGroup("Folder", Orange, null, 0);
+            var expander = ShowGroup("Folder", Orange, 0);
 
             Assert.Same(Orange, Part<AppIcon>(expander, "icon").Foreground);
         }
@@ -283,46 +282,15 @@ namespace CMiX.UI.Tests.Panels
         [AvaloniaFact]
         public void IconBrush_NotSet_GivesTheIconTheForegroundOfTheHeader()
         {
-            var expander = ShowGroup("Folder", null, null, 0);
+            var expander = ShowGroup("Folder", null, 0);
 
             Assert.Same(HeaderToggle(expander).Foreground, Part<AppIcon>(expander, "icon").Foreground);
         }
 
         [AvaloniaFact]
-        public void Summary_Set_ShowsOnlyWhenTheGroupIsClosed()
-        {
-            var expander = ShowGroup(null, null, "4 filters", 0);
-            var summary = Part<TextBlock>(expander, "summary");
-            Assert.False(summary.IsVisible);
-
-            expander.IsExpanded = false;
-            Dispatcher.UIThread.RunJobs();
-
-            var right = summary.TranslatePoint(new Point(summary.Bounds.Width, 0), HeaderBorder(expander))!.Value.X;
-            Assert.True(summary.IsEffectivelyVisible);
-            Assert.Equal("4 filters", summary.Text);
-            Assert.Equal(HeaderBorder(expander).Bounds.Width, right);
-            Assert.Equal(Tokens.Get<double>("FontSizeMD"), summary.FontSize);
-            Assert.Equal(FontWeight.Normal, summary.FontWeight);
-            Assert.Equal(Tokens.Color("TextQuietBrush"), ((ISolidColorBrush)summary.Foreground!).Color);
-            Assert.Equal(Tokens.Get<Thickness>("EntryNamePadding").Right, summary.Padding.Right);
-        }
-
-        [AvaloniaFact]
-        public void Summary_NotSet_ShowsNothingWhenClosed()
-        {
-            var expander = ShowGroup(null, null, null, 0);
-
-            expander.IsExpanded = false;
-            Dispatcher.UIThread.RunJobs();
-
-            Assert.False(Part<TextBlock>(expander, "summary").IsVisible);
-        }
-
-        [AvaloniaFact]
         public void Count_Set_ShowsTheNumberAtTheBottomRightOfTheIcon()
         {
-            var expander = ShowClosedGroup("Folder", Orange, null, 3);
+            var expander = ShowClosedGroup("Folder", Orange, 3);
             var icon = Part<AppIcon>(expander, "icon");
             var count = Part<TextOutlined>(expander, "count");
             var cell = Part<Panel>(expander, "badge");
@@ -342,18 +310,17 @@ namespace CMiX.UI.Tests.Panels
         [AvaloniaFact]
         public void Count_Set_HasTheWeightAndTheFontFamilyOfTheHeaderText()
         {
-            var expander = ShowGroup("Folder", Orange, "4 filters", 3);
+            var expander = ShowGroup("Folder", Orange, 3);
             var count = Part<TextOutlined>(expander, "count");
-            var summary = Part<TextBlock>(expander, "summary");
 
             Assert.Equal(FontWeight.Normal, count.FontWeight);
-            Assert.Equal(summary.FontFamily, count.FontFamily);
+            Assert.Equal(HeaderToggle(expander).FontFamily, count.FontFamily);
         }
 
         [AvaloniaFact]
         public void Count_OpenAndClosed_HasTheOutlineOfTheHeaderBackground()
         {
-            var expander = ShowGroup("Folder", Orange, null, 3);
+            var expander = ShowGroup("Folder", Orange, 3);
             var count = Part<TextOutlined>(expander, "count");
             Assert.Same(HeaderBorder(expander).Background, count.OutlineBrush);
 
@@ -367,7 +334,7 @@ namespace CMiX.UI.Tests.Panels
         [AvaloniaFact]
         public void Count_Zero_HidesTheBadgeWhenClosed()
         {
-            var expander = ShowClosedGroup("Folder", Orange, null, 0);
+            var expander = ShowClosedGroup("Folder", Orange, 0);
 
             Assert.False(Part<Panel>(expander, "badge").IsVisible);
         }
@@ -375,7 +342,7 @@ namespace CMiX.UI.Tests.Panels
         [AvaloniaFact]
         public void Count_One_ShowsTheBadgeWhenClosed()
         {
-            var expander = ShowClosedGroup("Folder", Orange, null, 1);
+            var expander = ShowClosedGroup("Folder", Orange, 1);
 
             Assert.True(Part<Panel>(expander, "badge").IsVisible);
         }
@@ -385,7 +352,7 @@ namespace CMiX.UI.Tests.Panels
         [AvaloniaFact]
         public void Toggles_NotSet_LeaveNoPartInTheHeader()
         {
-            var expander = ShowGroup(null, null, null, 0);
+            var expander = ShowGroup(null, null, 0);
 
             Assert.False(Part<ContentPresenter>(expander, "PART_Toggles").IsVisible);
         }

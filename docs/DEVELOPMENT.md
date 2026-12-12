@@ -489,8 +489,8 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   list sets `Card.IsSelected` of each card (the pseudo class `:selected`). This works when the
   `Card` is the root of the `ItemTemplate`.
 - `ExpanderIndented` is a group with a header. The header is an entry of `ControlHeightMD`, with a `Chevron`,
-  an optional icon (`IconKey`, `IconBrush`), a `Count` at the bottom right of the icon, and a `Summary` that
-  shows at the right when the group is closed. A header with none of them is the name alone. The control
+  an optional icon (`IconKey`, `IconBrush`) and a `Count` at the bottom right of the icon. A header with
+  none of them is the name alone. The control
   knows no kind: the Studio sets the properties from the kind of the node.
 - `Chevron` is the disclosure triangle of a card, a group or a menu. It draws the icon `Disclosure`, a path
   icon of `Icons.Geometries`, with `AppIcon` at `IconSize`, and it turns when `IsOpen` changes.

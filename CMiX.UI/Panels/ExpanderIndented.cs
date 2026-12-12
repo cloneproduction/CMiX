@@ -71,15 +71,6 @@ namespace CMiX.UI.Panels
             set => SetValue(IconBrushProperty, value);
         }
 
-        // The text at the right of a closed header.
-        public static readonly StyledProperty<string?> SummaryProperty =
-            AvaloniaProperty.Register<ExpanderIndented, string?>(nameof(Summary));
-        public string? Summary
-        {
-            get => GetValue(SummaryProperty);
-            set => SetValue(SummaryProperty, value);
-        }
-
         // The number at the bottom right of the icon. Zero shows no number.
         public static readonly StyledProperty<int> CountProperty =
             AvaloniaProperty.Register<ExpanderIndented, int>(nameof(Count));

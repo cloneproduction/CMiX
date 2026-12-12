@@ -102,20 +102,6 @@
                     VerticalAlignment="Center"
                     Content="{Binding $parent[ui:ExpanderIndented].Toggles}"
                     IsVisible="{Binding $parent[ui:ExpanderIndented].Toggles, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <TextBlock
-                    Name="summary"
-                    DockPanel.Dock="Right"
-                    Padding="{DynamicResource EntryNamePadding}"
-                    FontSize="{DynamicResource FontSizeMD}"
-                    Foreground="{DynamicResource TextQuietBrush}"
-                    Text="{Binding $parent[ui:ExpanderIndented].Summary}">
-                  <TextBlock.IsVisible>
-                    <MultiBinding Converter="{x:Static BoolConverters.And}">
-                      <Binding Path="!$parent[ui:ExpanderIndented].IsExpanded" />
-                      <Binding Path="$parent[ui:ExpanderIndented].Summary" Converter="{x:Static StringConverters.IsNotNullOrEmpty}" />
-                    </MultiBinding>
-                  </TextBlock.IsVisible>
-                </TextBlock>
                 <!-- The badge follows the title as the suffix of an entry of the tree, and shows only when the section is closed. -->
                 <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingSM}">
                   <ContentPresenter
