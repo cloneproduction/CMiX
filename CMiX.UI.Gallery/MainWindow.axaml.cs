@@ -16,6 +16,7 @@ using Avalonia.VisualTree;
 using CMiX.UI.Controls.ColorRamp;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Texts;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Panels;
 using CMiX.UI.Popups.Frames;
@@ -55,6 +56,7 @@ namespace CMiX.UI.Gallery
             Bind(pressedBox, "SurfaceRaisedPressedBrush");
             Bind(entryBox, "EntryHoverBrush");
 
+            sections.Children.Add(TextFields());
             sections.Children.Add(Chevrons());
             sections.Children.Add(Stacked());
             sections.Children.Add(Section("Surface controls", "surface", SurfaceSamples()));
@@ -196,6 +198,74 @@ namespace CMiX.UI.Gallery
             stacked.Width = 420;
             // The panels of the application lie on the surface of a card.
             return Frame("Expanders on top of each other", "stacked", new Border { Background = Brush("SurfaceCardBrush"), Padding = new Thickness(8), Child = stacked });
+        }
+
+        // The input fields side by side, one column each, in the states idle, hover, focus, pressed and disabled.
+        private Control TextFields()
+        {
+            var kinds = new (string Name, Func<Control> Make, bool HasPress)[]
+            {
+                ("TextBox", () => new TextBox { Text = "Text", Width = 160 }, false),
+                ("TextBoxSearch", () => new CMiX.UI.Search.TextBoxSearch { ShowsClear = true, Text = "blur", Width = 160 }, false),
+                ("DragValue", () => new DragValue { Minimum = 0, Maximum = 1, Value = 0.5, Caption = "Value", Width = 160 }, true),
+                ("SliderCMiX", () => new SliderCMiX { Minimum = 0, Maximum = 1, Value = 0, Caption = "Value", Width = 160 }, true),
+                ("TextBoxKeyGesture", () => new TextBoxKeyGesture { Width = 160 }, false),
+            };
+            var states = new (string Name, string[] PseudoClasses)[]
+            {
+                ("Idle", Array.Empty<string>()),
+                ("Hover", new[] { ":pointerover" }),
+                ("Focus", new[] { ":focus", ":focus-within" }),
+                ("Pressed", new[] { ":pressed" }),
+                ("Disabled", Array.Empty<string>()),
+            };
+
+            var grid = new Grid { Margin = new Thickness(8) };
+            grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(80)));
+            foreach (var _ in kinds)
+                grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+
+            grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            for (var column = 0; column < kinds.Length; column++)
+                grid.Children.Add(At(Header(kinds[column].Name), 0, column + 1));
+
+            for (var row = 0; row < states.Length; row++)
+            {
+                grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+                grid.Children.Add(At(Header(states[row].Name), row + 1, 0));
+                for (var column = 0; column < kinds.Length; column++)
+                {
+                    var state = states[row].Name;
+                    if (state == "Pressed" && !kinds[column].HasPress)
+                        continue;
+
+                    var control = kinds[column].Make();
+                    control.VerticalAlignment = VerticalAlignment.Center;
+                    if (states[row].PseudoClasses.Length > 0)
+                        Force(control, states[row].PseudoClasses);
+                    if (state == "Focus")
+                        ForceFramePressed(control);
+                    if (state == "Disabled")
+                        control.IsEnabled = false;
+                    grid.Children.Add(At(control, row + 1, column + 1));
+                }
+            }
+
+            var narrow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Margin = new Thickness(8) };
+            foreach (var width in new double[] { 160, 60, 40 })
+            {
+                var pair = new StackPanel { Spacing = 4 };
+                pair.Children.Add(Header($"Width {width}"));
+                pair.Children.Add(new SliderCMiX { Minimum = 0, Maximum = 2000, Value = 1234.5, Width = width, HorizontalAlignment = HorizontalAlignment.Left });
+                pair.Children.Add(new DragValue { Minimum = 0, Maximum = 2000, Value = 1234.5, Width = width, HorizontalAlignment = HorizontalAlignment.Left });
+                narrow.Children.Add(pair);
+            }
+
+            var holder = new StackPanel { Spacing = 4 };
+            holder.Children.Add(grid);
+            holder.Children.Add(Header("Narrow: the slider (top) and the DragValue (bottom)"));
+            holder.Children.Add(narrow);
+            return Frame("Text fields", "textfields", holder);
         }
 
         // Every control that opens has the same chevron. Each kind is shown closed, then open.
@@ -486,6 +556,28 @@ namespace CMiX.UI.Gallery
                     item.IsSelected = true;
                     break;
             }
+        }
+
+        // The focus binding sets the class pressed on the frame BorderInput. Forcing :focus does not set it, so this does.
+        private static void ForceFramePressed(Control control)
+        {
+            var frameTheme = Theme("BorderInput");
+            void Apply()
+            {
+                foreach (var frame in control.GetSelfAndVisualDescendants().OfType<BorderPositioned>())
+                    if (frame.Theme == frameTheme)
+                        frame.Classes.Set("pressed", true);
+            }
+
+            var passes = 0;
+            void OnLayout(object? sender, EventArgs e)
+            {
+                Apply();
+                if (++passes >= 8)
+                    control.LayoutUpdated -= OnLayout;
+            }
+
+            control.LayoutUpdated += OnLayout;
         }
 
         // The pseudo classes go on the control and on every part of its template. The parts of a template exist
