@@ -201,7 +201,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Select_EveryKindOfNode_ShowsOnlyOpenExpandersOutsideTheFilters()
+        public void Inspect_EveryKindOfNode_ShowsOnlyOpenExpandersOutsideTheFilters()
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
             viewModel.Project.CompositionManager.AddItem(typeof(CMiX.Core.Compositing.Composition));
@@ -220,16 +220,24 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.ShowChoice(window, CMiX.Studio.Avalonia.Areas.PanelChoice.Inspector, PanelSidePosition.Right);
             var inspector = window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Areas.PanelInspector>().Single();
 
+            var nodesWithSections = 0;
             foreach (var node in viewModel.ProjectTree.VisibleNodes().ToList())
             {
-                viewModel.ProjectTree.SelectedNode = node;
+                viewModel.ProjectTree.Inspect(node);
                 TestServiceProviderFactory.Pump();
 
-                var closed = inspector.GetVisualDescendants().OfType<Expander>()
-                    .Where(expander => expander.IsEffectivelyVisible && !expander.IsExpanded && expander.FindAncestorOfType<CMiX.Studio.Avalonia.Views.Texturing.PanelFilter>() == null)
+                var sections = inspector.GetVisualDescendants().OfType<Expander>()
+                    .Where(expander => expander.IsEffectivelyVisible && expander.FindAncestorOfType<CMiX.Studio.Avalonia.Views.Texturing.PanelFilter>() == null)
                     .ToList();
-                Assert.True(closed.Count == 0, node.Header + " has a closed expander.");
+                if (sections.Count > 0)
+                    nodesWithSections++;
+                var closed = sections.Where(expander => !expander.IsExpanded).Select(expander => expander.Header).ToList();
+                Assert.True(closed.Count == 0, node.Header + " has a closed expander: " + string.Join(", ", closed));
             }
+
+            // The composition, the layer, the three entities, the camera and the light.
+            const int kindsWithSections = 7;
+            Assert.True(nodesWithSections >= kindsWithSections, $"Only {nodesWithSections} nodes show a section.");
         }
 
         public static TheoryData<string> PanelsWithAToggle => new() { "AmbientOcclusion", "LocalReflection" };
