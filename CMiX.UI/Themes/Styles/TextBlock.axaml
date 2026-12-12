@@ -44,15 +44,9 @@
         <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
 
-    <Style Selector="TextBlock:disabled">
+    <!-- A disabled text dims itself, except inside a part that already dims itself: that part sets TextState.IsDimmed. -->
+    <Style Selector="TextBlock:disabled:not(TextBlock[(ui|TextState.IsDimmed)=True])">
         <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
-    </Style>
-
-    <!-- The frame of a disabled field dims the text inside it, so the text is not dimmed again. A read-only value disables only
-         its body and keeps its frame at full opacity: its text keeps the dim of the style above.
-         This is a style and not a part of the control themes, because a style wins over a control theme. -->
-    <Style Selector="ui|DragValue:disabled TextBlock#valueDisplay, ui|DragValue:disabled TextBlock#captionDisplay, ui|SliderCMiX:disabled TextBlock#valueDisplay, ui|SliderCMiX:disabled TextBlock#sliderName, ui|TextBoxKeyGesture:disabled TextBlock#gestureText">
-        <Setter Property="Opacity" Value="1" />
     </Style>
 
 </Styles>

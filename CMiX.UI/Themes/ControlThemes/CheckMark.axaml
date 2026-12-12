@@ -39,6 +39,7 @@
         </Style>
         <Style Selector="^:disabled /template/ Border#box">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
+            <Setter Property="ui:TextState.IsDimmed" Value="True" />
         </Style>
     </ControlTheme>
 

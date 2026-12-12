@@ -80,6 +80,7 @@
         <!-- A read-only value disables the frame but does not dim it. -->
         <Style Selector="^:not(:disabled) /template/ ui|BorderPositioned#borderValueDisplay:disabled">
             <Setter Property="Opacity" Value="1" />
+            <Setter Property="ui:TextState.IsDimmed" Value="False" />
         </Style>
         <Style Selector="^:pressed /template/ ui|BorderPositioned#borderValueDisplay">
             <Setter Property="Background" Value="{DynamicResource SurfaceInputPressedBrush}" />

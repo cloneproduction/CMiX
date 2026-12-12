@@ -127,10 +127,12 @@
 
         <Style Selector="^ /template/ Border#mainBorder:disabled">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
+            <Setter Property="ui:TextState.IsDimmed" Value="True" />
         </Style>
         <!-- A read-only value disables the body but does not dim it, as in a DragValue. -->
         <Style Selector="^:not(:disabled) /template/ Border#mainBorder:disabled">
             <Setter Property="Opacity" Value="1" />
+            <Setter Property="ui:TextState.IsDimmed" Value="False" />
         </Style>
 
         <Style Selector="^:pressed /template/ RepeatButton#PART_DecreaseButton">

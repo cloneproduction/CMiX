@@ -56,6 +56,7 @@
 
         <Style Selector="^:disabled /template/ ui|BorderPositioned#borderAlpha">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
+            <Setter Property="ui:TextState.IsDimmed" Value="True" />
         </Style>
 
         <!-- An open swatch with an attached dropdown keeps only its top corners (see ToggleButton.Dropdown.axaml). -->

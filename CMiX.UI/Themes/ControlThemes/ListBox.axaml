@@ -190,6 +190,7 @@
         <!-- An entry of a list keeps its full opacity when it is disabled. -->
         <Style Selector="^:disabled /template/ Border#root">
             <Setter Property="Opacity" Value="1" />
+            <Setter Property="ui:TextState.IsDimmed" Value="False" />
         </Style>
         <Style Selector="^:pointerover /template/ Border#root">
             <Setter Property="TextElement.Foreground" Value="{DynamicResource ForegroundBrush}" />
@@ -261,6 +262,7 @@
         </Style>
         <Style Selector="^:disabled">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
+            <Setter Property="ui:TextState.IsDimmed" Value="True" />
         </Style>
     </ControlTheme>
 

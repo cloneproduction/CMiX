@@ -70,6 +70,7 @@
 
         <Style Selector="^:disabled /template/ ToggleButton#PART_toggle">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
+            <Setter Property="ui:TextState.IsDimmed" Value="True" />
         </Style>    </ControlTheme>
 
       <ControlTheme x:Key="ToggleButtonExpanderIndented" TargetType="ToggleButton">

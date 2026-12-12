@@ -31,6 +31,7 @@
 
         <Style Selector="^[TabStripPlacement=Top]:disabled /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
+            <Setter Property="ui:TextState.IsDimmed" Value="True" />
         </Style>
 
         <Style Selector="^[TabStripPlacement=Top]:not(:selected)">
