@@ -4,7 +4,9 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.Threading;
+using CMiX.UI.Controls.Number;
 using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -89,6 +91,61 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
             Assert.Contains(":focus-within", textBox.Classes);
             Assert.Contains("pressed", Frame(textBox).Classes);
             Assert.DoesNotContain(":focus-within", Frame(textBox).Classes);
+        }
+
+        private static BorderPositioned ShowDragValue(DragValue drag)
+        {
+            TestWindow.Show(drag, 300, 100);
+            return Parts.Find<BorderPositioned>(drag, "borderValueDisplay");
+        }
+
+        private static DragValue NewDragValue() => new() { Minimum = 0, Maximum = 1, Value = 0.5, Width = 160 };
+
+        [AvaloniaFact]
+        public void Show_ADragValue_HasTheBorderInputTheme()
+        {
+            var frame = ShowDragValue(NewDragValue());
+            Assert.Same(Tokens.Theme("BorderInput"), frame.Theme);
+            Assert.Equal(Tokens.Color("SurfaceInputBrush"), ((ISolidColorBrush)frame.Background!).Color);
+        }
+
+        [AvaloniaFact]
+        public void Show_AReadOnlyDragValue_DoesNotDimTheFrame()
+        {
+            var drag = NewDragValue();
+            drag.IsReadOnly = true;
+            var frame = ShowDragValue(drag);
+            Assert.False(frame.IsEffectivelyEnabled);
+            Assert.Equal(1, frame.Opacity);
+        }
+
+        [AvaloniaFact]
+        public void Show_ADisabledDragValue_DimsTheFrame()
+        {
+            var drag = NewDragValue();
+            drag.IsEnabled = false;
+            var frame = ShowDragValue(drag);
+            Assert.Equal(Tokens.Get<double>("OpacityDisabled"), frame.Opacity);
+        }
+
+        // The same style as the BPM field of PanelTempo: a style wins over the theme BorderInput, also under the pointer.
+        [AvaloniaFact]
+        public void Show_ASharedDragValueUnderThePointer_KeepsTheAccentOutline()
+        {
+            var drag = NewDragValue();
+            drag.Classes.Add("shared");
+            var window = new Window { Content = drag, Width = 300, Height = 100 };
+            window.Styles.Add(new Style(x => x.OfType<DragValue>().Class("shared").Template().OfType<BorderPositioned>().Name("borderValueDisplay"))
+            {
+                Setters = { new Setter(Border.BorderBrushProperty, Tokens.Brush("AccentBrush")) },
+            });
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            var frame = Parts.Find<BorderPositioned>(drag, "borderValueDisplay");
+            Assert.Equal(Tokens.Color("AccentBrush"), ((ISolidColorBrush)frame.BorderBrush!).Color);
+
+            PseudoClassInput.Force(drag, ":pointerover");
+            Assert.Equal(Tokens.Color("AccentBrush"), ((ISolidColorBrush)frame.BorderBrush!).Color);
         }
     }
 }

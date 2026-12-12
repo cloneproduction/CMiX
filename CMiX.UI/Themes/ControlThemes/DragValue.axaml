@@ -43,8 +43,8 @@
                                         <ui:BorderPositioned
                                             Name="borderValueDisplay"
                                             ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
+                                            Theme="{StaticResource BorderInput}"
                                             Padding="{DynamicResource PaddingControlTight}"
-                                            BorderBrush="{DynamicResource OutlineInputBrush}"
                                             IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}">
                                             <ContentPresenter
                                                 Name="PART_Display"
@@ -87,13 +87,12 @@
             </ControlTemplate>
         </Setter>
 
-        <Style Selector="^ /template/ ui|BorderPositioned#borderValueDisplay">
-            <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
-        </Style>
         <Style Selector="^ /template/ ui|BorderPositioned#borderValueDisplay:pointerover">
             <Setter Property="Cursor" Value="SizeWestEast" />
-            <Setter Property="Background" Value="{DynamicResource SurfaceInputHoverBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
+        </Style>
+        <!-- A read-only value disables the frame but does not dim it. -->
+        <Style Selector="^:not(:disabled) /template/ ui|BorderPositioned#borderValueDisplay:disabled">
+            <Setter Property="Opacity" Value="1" />
         </Style>
         <Style Selector="^:pressed /template/ ui|BorderPositioned#borderValueDisplay">
             <Setter Property="Background" Value="{DynamicResource SurfaceInputPressedBrush}" />
