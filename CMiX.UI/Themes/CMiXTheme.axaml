@@ -32,7 +32,6 @@
                 <ResourceInclude Source="avares://CMiX.UI/Themes/Templates/ItemsPanelEntries.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ScrollViewer.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ToolTip.axaml" />
-                <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Label.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/TextOutlined.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ContentCaptioned.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ContentControlSlots.axaml" />
