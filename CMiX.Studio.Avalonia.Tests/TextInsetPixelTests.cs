@@ -3,15 +3,14 @@
 
 using System;
 using System.Linq;
-using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Controls.Parts;
 using Xunit;
 
@@ -26,13 +25,9 @@ namespace CMiX.Studio.Avalonia.Tests
         private const double Inset = 10;
         private const string Capitals = "EH";
         private const int Expected = 7;
-        // A channel that changes by more than this is ink, also the faint edge of the anti-aliasing.
-        private const int InkThreshold = 3;
 
         // The free pixels between the ink and each edge of the control.
         private sealed record InkSpace(int Left, int Top, int Right, int Bottom);
-
-        private sealed record Frame(byte[] Pixels, int RowBytes);
 
         private static ControlTheme Theme(string key) => (ControlTheme)Application.Current!.FindResource(key)!;
 
@@ -44,54 +39,17 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Show();
 
             showText();
-            var withText = Capture(window);
+            var withText = InkFrame.Capture(window);
             var origin = measured.TranslatePoint(new Point(0, 0), window)!.Value;
             var bounds = new PixelRect((int)Math.Round(origin.X), (int)Math.Round(origin.Y), (int)Math.Round(measured.Bounds.Width), (int)Math.Round(measured.Bounds.Height));
             hideText();
-            var withoutText = Capture(window);
+            var withoutText = InkFrame.Capture(window);
             window.Close();
 
-            var left = int.MaxValue;
-            var right = int.MinValue;
-            var top = int.MaxValue;
-            var bottom = int.MinValue;
-            for (var y = bounds.Y; y < bounds.Bottom; y++)
-            {
-                for (var x = bounds.X; x < bounds.Right; x++)
-                {
-                    if (!IsInk(withText, withoutText, x, y))
-                        continue;
-                    left = Math.Min(left, x);
-                    right = Math.Max(right, x);
-                    top = Math.Min(top, y);
-                    bottom = Math.Max(bottom, y);
-                }
-            }
-
-            Assert.True(left != int.MaxValue, "The text draws no ink.");
-            return new InkSpace(left - bounds.X, top - bounds.Y, bounds.Right - 1 - right, bounds.Bottom - 1 - bottom);
-        }
-
-        private static Frame Capture(Window window)
-        {
-            Dispatcher.UIThread.RunJobs();
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame: the test needs the real renderer.");
-            using var locked = frame.Lock();
-            var pixels = new byte[locked.RowBytes * locked.Size.Height];
-            Marshal.Copy(locked.Address, pixels, 0, pixels.Length);
-            return new Frame(pixels, locked.RowBytes);
-        }
-
-        private static bool IsInk(Frame one, Frame two, int x, int y)
-        {
-            var index = y * one.RowBytes + x * 4;
-            for (var channel = 0; channel < 3; channel++)
-            {
-                if (Math.Abs(one.Pixels[index + channel] - two.Pixels[index + channel]) > InkThreshold)
-                    return true;
-            }
-            return false;
+            var ink = withText.InkIn(withoutText, bounds);
+            Assert.True(ink.HasValue, "The text draws no ink.");
+            var box = ink.Value;
+            return new InkSpace(box.X - bounds.X, box.Y - bounds.Y, bounds.Right - box.Right, bounds.Bottom - box.Bottom);
         }
 
         private static void AssertStartsAtTheInset(InkSpace space)

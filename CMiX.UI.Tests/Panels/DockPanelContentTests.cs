@@ -1,0 +1,73 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
+using CMiX.UI.Controls.Parts;
+using CMiX.UI.Panels;
+using CMiX.UI.Tests.Support;
+using Xunit;
+
+namespace CMiX.UI.Tests.Panels
+{
+    // The parts of a box of ControlHeightMD: the box pads them with PaddingContent, the panel puts SpacingContent between them,
+    // and a text part has PaddingText, also the text that a presenter makes.
+    public class DockPanelContentTests
+    {
+        private sealed class BoxOfThreeParts
+        {
+            public AppIcon Icon { get; } = new() { IconKey = "Add" };
+            public TextBlock Text { get; } = new() { Text = "Name" };
+            public ContentPresenter Presenter { get; } = new() { Content = "Value" };
+
+            public Border Box()
+            {
+                var panel = new DockPanelContent { Children = { Icon, Text, Presenter } };
+                return new Border { Width = 200, Height = Tokens.Get<double>("ControlHeightMD"), Padding = Tokens.Get<Thickness>("PaddingContent"), Child = panel };
+            }
+        }
+
+        private static double LeftIn(Visual part, Visual box) => part.TranslatePoint(new Point(0, 0), box)!.Value.X;
+
+        private static double RightIn(Control part, Visual box) => LeftIn(part, box) + part.Bounds.Width;
+
+        [AvaloniaFact]
+        public void Show_ThreeParts_StartAtThePaddingAndAreSpacingContentApart()
+        {
+            var parts = new BoxOfThreeParts();
+            var box = parts.Box();
+            TestWindow.Show(box, 300, 100);
+
+            var gap = Tokens.Get<double>("SpacingContent");
+            Assert.Equal(Tokens.Get<Thickness>("PaddingContent").Left, LeftIn(parts.Icon, box));
+            Assert.Equal(Tokens.Get<double>("IconSize"), parts.Icon.Bounds.Width);
+            Assert.Equal(RightIn(parts.Icon, box) + gap, LeftIn(parts.Text, box));
+            Assert.Equal(RightIn(parts.Text, box) + gap, LeftIn(parts.Presenter, box));
+        }
+
+        [AvaloniaFact]
+        public void Show_ATextAndThePresentedText_HavePaddingText()
+        {
+            var parts = new BoxOfThreeParts();
+            TestWindow.Show(parts.Box(), 300, 100);
+
+            var padding = Tokens.Get<Thickness>("PaddingText");
+            Assert.Equal(padding, parts.Text.Padding);
+            Assert.Equal(padding, parts.Presenter.GetVisualDescendants().OfType<TextBlock>().Single().Padding);
+        }
+
+        [AvaloniaFact]
+        public void Show_AHiddenPart_TakesItsGapWithIt()
+        {
+            var parts = new BoxOfThreeParts();
+            parts.Text.IsVisible = false;
+            var box = parts.Box();
+            TestWindow.Show(box, 300, 100);
+
+            Assert.Equal(RightIn(parts.Icon, box) + Tokens.Get<double>("SpacingContent"), LeftIn(parts.Presenter, box));
+        }
+    }
+}

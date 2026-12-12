@@ -1,0 +1,15 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <!-- The parts of a box are SpacingContent apart. A hidden part takes its gap with it. -->
+    <Style Selector="ui|DockPanelContent">
+        <Setter Property="HorizontalSpacing" Value="{DynamicResource SpacingContent}" />
+    </Style>
+    <!-- A text part has PaddingText, also the text that a presenter makes. -->
+    <Style Selector="ui|DockPanelContent > TextBlock, ui|DockPanelContent > ContentPresenter > TextBlock">
+        <Setter Property="Padding" Value="{DynamicResource PaddingText}" />
+    </Style>
+
+</Styles>
