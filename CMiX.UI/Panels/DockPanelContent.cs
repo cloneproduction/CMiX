@@ -94,7 +94,7 @@ namespace CMiX.UI.Panels
             }
             if (part is ScrollViewer viewer && HoldsTextPresenter(viewer.Content))
             {
-                return viewer.Padding;
+                return viewer.Margin + viewer.Padding;
             }
             return null;
         }

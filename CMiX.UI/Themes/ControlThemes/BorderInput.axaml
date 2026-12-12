@@ -3,11 +3,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- The frame of every input field: a brighter fill and outline under the pointer, a darker fill with the class pressed. -->
+    <!-- The frame of every input field: a brighter fill and outline under the pointer, a darker fill with the class pressed.
+         A frame beside the content of its field takes the class pointerover from the field. -->
     <ControlTheme x:Key="BorderInput" TargetType="ui:BorderPositioned">
         <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputBrush}" />
-        <Style Selector="^:pointerover">
+        <Style Selector="^:pointerover, ^.pointerover">
             <Setter Property="Background" Value="{DynamicResource SurfaceInputHoverBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
         </Style>

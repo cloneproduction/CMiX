@@ -69,7 +69,7 @@ namespace CMiX.UI.Tests.Search
 
             Assert.True(box.ClearButton!.IsVisible);
             Assert.InRange(clear.Left, field.Center.X, field.Right);
-            Assert.InRange(clear.Right, field.Right - 1, field.Right + 0.5);
+            Assert.Equal(field.Right - Tokens.Get<Thickness>("PaddingContent").Right, clear.Right, 0.5);
             Assert.Equal(field.Center.Y, clear.Center.Y, 0.51);
         }
 
@@ -142,7 +142,7 @@ namespace CMiX.UI.Tests.Search
             Assert.False(box.ClearButton!.IsEffectivelyEnabled);
         }
 
-        // The field is 200 wide. The text ends PaddingControlTight before the outline.
+        // The text is at the end of the box: it ends PaddingContent and SpacingContent before the outer edge.
         [AvaloniaFact]
         public void Show_WithoutShowsClear_HasNoClearButtonAndNoRoomForIt()
         {
@@ -150,7 +150,7 @@ namespace CMiX.UI.Tests.Search
 
             Assert.Null(box.ClearButton);
             Assert.Empty(box.GetVisualDescendants().OfType<Button>());
-            Assert.Equal(195, BoundsIn(window, TextOf(box)).Right);
+            Assert.Equal(box.Bounds.Width - Tokens.Get<Thickness>("PaddingContent").Right - Tokens.Get<double>("SpacingContent"), BoundsIn(window, TextOf(box)).Right);
         }
 
         [AvaloniaFact]
@@ -163,7 +163,7 @@ namespace CMiX.UI.Tests.Search
 
         private static TextPresenter TextOf(TextBoxSearch box) => box.GetVisualDescendants().OfType<TextPresenter>().First();
 
-        // The text and the placeholder start at the same place, with or without the clear button.
+        // The text and the placeholder start at the same place, with or without the clear button: the magnifier is a part, the text a text part after it.
         [AvaloniaTheory]
         [InlineData(false, "")]
         [InlineData(false, "Echo")]
@@ -174,8 +174,10 @@ namespace CMiX.UI.Tests.Search
             var (window, box) = Show(showsClear, text);
             var placeholder = box.GetVisualDescendants().OfType<TextBlock>().First(part => part.Name == "placeholder");
 
-            Assert.Equal(29, BoundsIn(window, TextOf(box)).Left);
-            Assert.Equal(29, BoundsIn(window, placeholder).Left);
+            var left = Tokens.Get<Thickness>("PaddingContent").Left + Tokens.Get<double>("IconSize") + Tokens.Get<double>("SpacingContent") + Tokens.Get<Thickness>("PaddingText").Left;
+
+            Assert.Equal(left, BoundsIn(window, TextOf(box)).Left);
+            Assert.Equal(left, BoundsIn(window, placeholder).Left);
         }
 
         [AvaloniaFact]
@@ -185,7 +187,7 @@ namespace CMiX.UI.Tests.Search
             var icon = box.GetVisualDescendants().OfType<Control>().First(part => part.Name == "PART_SearchIcon");
 
             var size = Tokens.Get<double>("IconSize");
-            var left = Tokens.Get<Thickness>("IconCellMargin").Left;
+            var left = Tokens.Get<Thickness>("PaddingContent").Left;
             var top = (Tokens.Get<double>("ControlHeightMD") - size) / 2;
 
             Assert.Equal(new Rect(left, top, size, size), BoundsIn(window, icon));
@@ -196,7 +198,11 @@ namespace CMiX.UI.Tests.Search
         {
             var (window, box) = Show(true, "Echo");
 
-            Assert.Equal(new Rect(177, 1, 22, 22), BoundsIn(window, box.ClearButton!));
+            var size = Tokens.Get<double>("IconSize");
+            var right = box.Bounds.Width - Tokens.Get<Thickness>("PaddingContent").Right;
+            var top = (Tokens.Get<double>("ControlHeightMD") - size) / 2;
+
+            Assert.Equal(new Rect(right - size, top, size, size), BoundsIn(window, box.ClearButton!));
         }
 
         [AvaloniaFact]
@@ -219,13 +225,13 @@ namespace CMiX.UI.Tests.Search
             Dispatcher.UIThread.RunJobs();
 
             Assert.Contains(":pointerover", box.ClearButton!.Classes);
-            Assert.Contains(":pointerover", frame.Classes);
+            Assert.Contains("pointerover", frame.Classes);
             Assert.Equal(Tokens.Color("SurfaceInputHoverBrush"), ((ISolidColorBrush)frame.Background!).Color);
         }
 
-        // The button keeps its room while it is hidden.
+        // The text keeps its start when the button shows.
         [AvaloniaFact]
-        public void Type_WithShowsClear_DoesNotMoveTheText()
+        public void Type_WithShowsClear_KeepsTheStartOfTheText()
         {
             var (window, box) = Show(true);
             var before = BoundsIn(window, TextOf(box));
@@ -237,7 +243,6 @@ namespace CMiX.UI.Tests.Search
             Assert.True(box.ClearButton!.IsVisible);
             var after = BoundsIn(window, TextOf(box));
             Assert.Equal(before.Left, after.Left);
-            Assert.Equal(before.Right, after.Right);
         }
     }
 }

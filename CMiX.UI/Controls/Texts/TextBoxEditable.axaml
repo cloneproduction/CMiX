@@ -6,10 +6,17 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     x:Name="textBoxEditable">
 
-    <!-- The edit box has the fill of an input and no outline, so its text is where the shown text was. -->
+    <!-- The edit box has the fill of an input and no outline, so its text is where the shown text was.
+         The text is not at the edge of a box: the field pads its text with PaddingText and adds no inset. -->
     <UserControl.Styles>
         <Style Selector="TextBox#inputValue /template/ ui|BorderPositioned#border">
             <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="TextBox#inputValue /template/ Border#content">
+            <Setter Property="Padding" Value="{DynamicResource PaddingText}" />
+        </Style>
+        <Style Selector="TextBox#inputValue /template/ ui|DockPanelContent">
+            <Setter Property="HorizontalSpacing" Value="0" />
         </Style>
     </UserControl.Styles>
 
@@ -59,7 +66,7 @@
             VerticalContentAlignment="Center"
             CaretBrush="{DynamicResource AccentMutedBrush}"
             ContextFlyout="{x:Null}"
-            Padding="{DynamicResource PaddingText}"
+            Padding="0"
             ScrollViewer.VerticalScrollBarVisibility="Disabled"
             Foreground="{DynamicResource ActiveForegroundBrush}"
             SelectionBrush="{DynamicResource AccentBrush}" />

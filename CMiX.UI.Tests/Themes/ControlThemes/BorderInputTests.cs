@@ -118,7 +118,9 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
             var button = new ButtonIcon { IconKey = "Close" };
             var textBox = new TextBox { Text = "Text", Width = 160, InnerRightContent = button };
             TestWindow.Show(textBox, 300, 100);
-            Assert.Contains(Frame(textBox), button.GetVisualAncestors());
+            var frame = Frame(textBox);
+            var place = new Rect(button.TranslatePoint(default, frame)!.Value, button.Bounds.Size);
+            Assert.True(new Rect(frame.Bounds.Size).Deflate(Tokens.Get<Thickness>("OutlineThickness")).Contains(place), $"The button is at {place}.");
         }
 
         [AvaloniaFact]
@@ -133,17 +135,17 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
             Dispatcher.UIThread.RunJobs();
 
             Assert.Contains(":pointerover", button.Classes);
-            Assert.Contains(":pointerover", Frame(textBox).Classes);
+            Assert.Contains("pointerover", Frame(textBox).Classes);
             Assert.Equal(Tokens.Color("SurfaceInputHoverBrush"), Fill(textBox));
         }
 
-        // The outline and PaddingControlOutlined: the inner content takes no room when a TextBox has none.
+        // The text is at the edge of the box: PaddingContent and SpacingContent from the outer edge. The inner content takes no room when a TextBox has none.
         [AvaloniaFact]
         public void Show_WithNoInnerContent_KeepsTheTextAtItsPlace()
         {
             var textBox = Show();
             var text = textBox.GetVisualDescendants().OfType<TextPresenter>().First();
-            var left = Tokens.Get<Thickness>("OutlineThickness").Left + Tokens.Get<Thickness>("PaddingControlOutlined").Left;
+            var left = Tokens.Get<Thickness>("PaddingContent").Left + Tokens.Get<double>("SpacingContent");
             Assert.Equal(new Point(left, 44), text.TranslatePoint(default, textBox));
         }
 

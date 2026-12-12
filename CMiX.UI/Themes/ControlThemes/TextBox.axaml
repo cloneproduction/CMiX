@@ -12,7 +12,7 @@
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="MinHeight" Value="{DynamicResource ControlHeightMD}" />
-        <Setter Property="Padding" Value="{DynamicResource PaddingControlTight}" />
+        <Setter Property="Padding" Value="{DynamicResource PaddingText}" />
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Hidden" />
         <Setter Property="ScrollViewer.IsScrollChainingEnabled" Value="True" />
         <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Hidden" />
@@ -21,93 +21,108 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template">
             <ControlTemplate>
-                <ui:BorderPositioned
-                    Name="border"
-                    ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
-                    Theme="{StaticResource BorderInput}"
-                    Classes.pressed="{TemplateBinding IsFocused}"
-                    Margin="0"
-                    Padding="0">
-                    <!-- The inner content of the field is inside the frame, so the frame keeps its hover over an inner button.
-                         A presenter with no content is hidden, so it adds no gap. -->
-                    <DockPanel HorizontalSpacing="{DynamicResource SpacingXS}">
-                        <ContentPresenter
-                            Name="innerLeft"
-                            DockPanel.Dock="Left"
-                            Content="{TemplateBinding InnerLeftContent}"
-                            IsVisible="{TemplateBinding InnerLeftContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        <ContentPresenter
-                            Name="innerRight"
-                            DockPanel.Dock="Right"
-                            Content="{TemplateBinding InnerRightContent}"
-                            IsVisible="{TemplateBinding InnerRightContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        <ScrollViewer
-                            Name="PART_ScrollViewer"
-                            AllowAutoHide="{TemplateBinding (ScrollViewer.AllowAutoHide)}"
-                            BringIntoViewOnFocusChange="{TemplateBinding (ScrollViewer.BringIntoViewOnFocusChange)}"
-                            Focusable="False"
-                            HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
-                            IsScrollChainingEnabled="{TemplateBinding (ScrollViewer.IsScrollChainingEnabled)}"
-                            Margin="{TemplateBinding Padding}"
-                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                            VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
-                            <Panel>
-                                <TextBlock
-                                    Name="placeholder"
-                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                    Opacity="{DynamicResource OpacityPlaceholder}"
-                                    Text="{TemplateBinding Watermark}"
-                                    TextAlignment="{TemplateBinding TextAlignment}"
-                                    TextWrapping="{TemplateBinding TextWrapping}"
-                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
-                                    <TextBlock.IsVisible>
-                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                            <Binding
-                                                Converter="{x:Static StringConverters.IsNullOrEmpty}"
-                                                ElementName="PART_TextPresenter"
-                                                Path="PreeditText" />
-                                            <Binding
-                                                Converter="{x:Static StringConverters.IsNullOrEmpty}"
-                                                Path="Text"
-                                                RelativeSource="{RelativeSource TemplatedParent}" />
-                                            <Binding
-                                                Converter="{x:Static BoolConverters.Not}"
-                                                Path="IsFocused"
-                                                RelativeSource="{RelativeSource TemplatedParent}" />
-                                        </MultiBinding>
-                                    </TextBlock.IsVisible>
-                                </TextBlock>
-                                <TextPresenter
-                                    Name="PART_TextPresenter"
-                                    CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
-                                    CaretBrush="{TemplateBinding CaretBrush}"
-                                    CaretIndex="{TemplateBinding CaretIndex}"
-                                    LetterSpacing="{TemplateBinding LetterSpacing}"
-                                    LineHeight="{TemplateBinding LineHeight}"
-                                    PasswordChar="{TemplateBinding PasswordChar}"
-                                    RevealPassword="{TemplateBinding RevealPassword}"
-                                    SelectionBrush="{TemplateBinding SelectionBrush}"
-                                    SelectionEnd="{TemplateBinding SelectionEnd}"
-                                    SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
-                                    SelectionStart="{TemplateBinding SelectionStart}"
-                                    Text="{TemplateBinding Text, Mode=TwoWay}"
-                                    TextAlignment="{TemplateBinding TextAlignment}"
-                                    TextWrapping="{TemplateBinding TextWrapping}" />
-                            </Panel>
-                            <ScrollViewer.Styles>
-                                <Style Selector="ScrollContentPresenter#PART_ContentPresenter">
-                                    <Setter Property="Cursor" Value="IBeam" />
-                                </Style>
-                            </ScrollViewer.Styles>
-                        </ScrollViewer>
-                    </DockPanel>
-                </ui:BorderPositioned>
+                <!-- The content is beside the frame, not in it: the padding is from the outer edge and holds the outline.
+                     The frame follows the field under the pointer, so it keeps its hover over an inner button. -->
+                <Panel>
+                    <ui:BorderPositioned
+                        Name="border"
+                        ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
+                        Theme="{StaticResource BorderInput}"
+                        Classes.pressed="{TemplateBinding IsFocused}"
+                        Classes.pointerover="{TemplateBinding IsPointerOver}" />
+                    <!-- The inner content and the text are parts of one content panel. A presenter with no content is hidden, so it adds no gap.
+                         The Padding of the field is the padding of its text part. -->
+                    <Border Name="content">
+                        <ui:DockPanelContent>
+                            <ContentPresenter
+                                Name="innerLeft"
+                                VerticalAlignment="Center"
+                                DockPanel.Dock="Left"
+                                Content="{TemplateBinding InnerLeftContent}"
+                                IsVisible="{TemplateBinding InnerLeftContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <ContentPresenter
+                                Name="innerRight"
+                                VerticalAlignment="Center"
+                                DockPanel.Dock="Right"
+                                Content="{TemplateBinding InnerRightContent}"
+                                IsVisible="{TemplateBinding InnerRightContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <ScrollViewer
+                                Name="PART_ScrollViewer"
+                                AllowAutoHide="{TemplateBinding (ScrollViewer.AllowAutoHide)}"
+                                BringIntoViewOnFocusChange="{TemplateBinding (ScrollViewer.BringIntoViewOnFocusChange)}"
+                                Focusable="False"
+                                HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                IsScrollChainingEnabled="{TemplateBinding (ScrollViewer.IsScrollChainingEnabled)}"
+                                Margin="{TemplateBinding Padding}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
+                                <Panel>
+                                    <TextBlock
+                                        Name="placeholder"
+                                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                        Opacity="{DynamicResource OpacityPlaceholder}"
+                                        Text="{TemplateBinding Watermark}"
+                                        TextAlignment="{TemplateBinding TextAlignment}"
+                                        TextWrapping="{TemplateBinding TextWrapping}"
+                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                                        <TextBlock.IsVisible>
+                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                <Binding
+                                                    Converter="{x:Static StringConverters.IsNullOrEmpty}"
+                                                    ElementName="PART_TextPresenter"
+                                                    Path="PreeditText" />
+                                                <Binding
+                                                    Converter="{x:Static StringConverters.IsNullOrEmpty}"
+                                                    Path="Text"
+                                                    RelativeSource="{RelativeSource TemplatedParent}" />
+                                                <Binding
+                                                    Converter="{x:Static BoolConverters.Not}"
+                                                    Path="IsFocused"
+                                                    RelativeSource="{RelativeSource TemplatedParent}" />
+                                            </MultiBinding>
+                                        </TextBlock.IsVisible>
+                                    </TextBlock>
+                                    <TextPresenter
+                                        Name="PART_TextPresenter"
+                                        CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
+                                        CaretBrush="{TemplateBinding CaretBrush}"
+                                        CaretIndex="{TemplateBinding CaretIndex}"
+                                        LetterSpacing="{TemplateBinding LetterSpacing}"
+                                        LineHeight="{TemplateBinding LineHeight}"
+                                        PasswordChar="{TemplateBinding PasswordChar}"
+                                        RevealPassword="{TemplateBinding RevealPassword}"
+                                        SelectionBrush="{TemplateBinding SelectionBrush}"
+                                        SelectionEnd="{TemplateBinding SelectionEnd}"
+                                        SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                        SelectionStart="{TemplateBinding SelectionStart}"
+                                        Text="{TemplateBinding Text, Mode=TwoWay}"
+                                        TextAlignment="{TemplateBinding TextAlignment}"
+                                        TextWrapping="{TemplateBinding TextWrapping}" />
+                                </Panel>
+                                <ScrollViewer.Styles>
+                                    <Style Selector="ScrollContentPresenter#PART_ContentPresenter">
+                                        <Setter Property="Cursor" Value="IBeam" />
+                                    </Style>
+                                </ScrollViewer.Styles>
+                            </ScrollViewer>
+                        </ui:DockPanelContent>
+                    </Border>
+                </Panel>
             </ControlTemplate>
         </Setter>
+
+        <!-- A style, not the template, pads the content: a field that is not a box of ControlHeightMD sets its own. -->
+        <Style Selector="^ /template/ Border#content">
+            <Setter Property="Padding" Value="{DynamicResource PaddingContent}" />
+        </Style>
+
+        <!-- The content is beside the frame: both dim. -->
+        <Style Selector="^:disabled /template/ Border#content">
+            <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
+            <Setter Property="ui:TextState.IsDimmed" Value="True" />
+        </Style>
     </ControlTheme>
 
-    <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox" BasedOn="{StaticResource TextBoxInput}">
-        <Setter Property="Padding" Value="{DynamicResource PaddingControlOutlined}" />
-    </ControlTheme>
+    <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox" BasedOn="{StaticResource TextBoxInput}" />
 
 </ResourceDictionary>

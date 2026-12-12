@@ -197,6 +197,18 @@ namespace CMiX.UI.Tests.Panels
             Assert.Equal(TextEdge, LeftIn(TextOf(viewer), box), 3);
         }
 
+        // The text box template puts the padding of its text on the margin of its ScrollViewer.
+        [AvaloniaFact]
+        public void Show_AScrollViewerWithTheTextPaddingAsMarginFirst_StartsItsTextPaddingContentAndSpacingContentFromTheEdge()
+        {
+            var viewer = new ScrollViewer { Content = new TextPresenter { Text = "Name" }, Margin = Tokens.Get<Thickness>("PaddingText") };
+            DockPanel.SetDock(viewer, Dock.Left);
+            var box = BoxOf(viewer, new AppIcon { IconKey = "Add" });
+            TestWindow.Show(box, 300, 100);
+
+            Assert.Equal(TextEdge, LeftIn(TextOf(viewer), box), 3);
+        }
+
         [AvaloniaFact]
         public void Show_AHiddenPart_TakesItsGapWithIt()
         {

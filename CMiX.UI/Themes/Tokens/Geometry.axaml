@@ -98,8 +98,6 @@
     <Thickness x:Key="PaddingControl">7,0,7,2</Thickness>
     <!-- 7 on each side, with no lift, for a part with no text to lift. -->
     <Thickness x:Key="PaddingControlSides">7,0</Thickness>
-    <!-- PaddingControl minus the outline of 1, for the text inside an outlined field. -->
-    <Thickness x:Key="PaddingControlOutlined">6,0,6,2</Thickness>
     <!-- The text inside a small control: a key cap, a badge, a name field. -->
     <Thickness x:Key="PaddingControlTight">4,0</Thickness>
     <!-- The space on every side inside a small box: a toolbar, a text area, the content of a tab. -->

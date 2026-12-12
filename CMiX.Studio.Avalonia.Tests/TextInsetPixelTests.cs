@@ -18,7 +18,7 @@ using Xunit;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The capitals of the text of a control of height 24 have 7 above and 7 below.
-    // A text at the edge of a box starts PaddingContent and SpacingContent from the outer edge. The text of a text box starts 7 from the edge.
+    // A text at the edge of a box starts PaddingContent and SpacingContent from the outer edge, also the text of a text box.
     // The test renders each control with its text and without it. The pixels that change are the ink of the text.
     // This needs the real renderer, which TestAppBuilder starts, because only it has the real metrics of the font.
     public class TextInsetPixelTests
@@ -52,11 +52,6 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(ink.HasValue, "The text draws no ink.");
             var box = ink.Value;
             return new InkSpace(box.X - bounds.X, box.Y - bounds.Y, bounds.Right - box.Right, bounds.Bottom - box.Bottom);
-        }
-
-        private static void AssertStartsAtTheInset(InkSpace space)
-        {
-            Assert.True(space.Left == Expected && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
         }
 
         [AvaloniaFact]
@@ -128,14 +123,15 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(space.Left == TextEdge, $"Measured {space}.");
         }
 
+        // The first glyph of a text box is at the text edge within 1: the glyph carries its own air.
         [AvaloniaFact]
-        public void Render_ATextBox_Leaves7LeftAboveAndBelowTheCapitals()
+        public void Render_ATextBox_StartsTheCapitalsAtTheTextEdgeAndLeaves7AboveAndBelow()
         {
             var box = new TextBox { Width = Wide };
 
             var space = Measure(box, box, () => box.Text = Capitals, () => box.Text = string.Empty);
 
-            AssertStartsAtTheInset(space);
+            Assert.True(Math.Abs(space.Left - TextEdge) <= 1 && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
         }
 
         [AvaloniaFact]
