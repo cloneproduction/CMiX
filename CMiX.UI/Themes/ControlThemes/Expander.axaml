@@ -279,8 +279,11 @@
     <Setter Property="Padding" Value="{DynamicResource PaddingSection}" />
     <Setter Property="Template">
       <ControlTemplate>
-        <!-- The card is a column: the header is its Top and the content its Bottom. The parent sets the gap between two cards. -->
-          <Border Background="Transparent">
+        <!-- The card is a column: the header is its Top and the content its Bottom. The parent sets the gap between two cards.
+             The card reaches out to the edges of the body that holds it. -->
+          <Border
+              Background="Transparent"
+              Margin="{TemplateBinding ui:PanelSectionBody.Inset, Converter={x:Static ui:ThicknessConverters.Outward}}">
             <DockPanel>
               <ToggleButton
                   Name="PART_toggle"
