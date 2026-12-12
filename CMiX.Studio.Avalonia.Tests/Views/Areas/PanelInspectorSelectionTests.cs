@@ -132,6 +132,20 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Areas
         }
 
         [AvaloniaFact]
+        public void Select_TheTexturesGroupOfAnEntity_StartsTheTexturePaddingSectionInFromItsBody()
+        {
+            var screen = PanelInspectorScreen.Show(windows);
+            var entityNode = screen.Group<EntitiesGroup>().Children[0];
+
+            screen.Select(entityNode.Children.Single(group => group.Group is TexturesGroup));
+
+            var diffuse = screen.Find<DiffuseTexture>()!;
+            var body = diffuse.GetVisualAncestors().OfType<PanelSectionBody>().First();
+            var padding = (Thickness)Application.Current!.FindResource("PaddingSection")!;
+            Assert.Equal(new Point(padding.Left, padding.Top), diffuse.TranslatePoint(new Point(0, 0), body));
+        }
+
+        [AvaloniaFact]
         public void Select_AModifierEntry_ShowsTheEditorOfThatModifier()
         {
             var screen = PanelInspectorScreen.Show(windows);

@@ -13,13 +13,11 @@
 
     <StackPanel>
 
-        <Border Padding="{DynamicResource PaddingSection}">
-            <ContentControl Content="{Binding}">
-                <ContentControl.DataTemplates>
-                    <Views:ViewModelToViewTemplate />
-                </ContentControl.DataTemplates>
-            </ContentControl>
-        </Border>
+        <ContentControl Content="{Binding}">
+            <ContentControl.DataTemplates>
+                <Views:ViewModelToViewTemplate />
+            </ContentControl.DataTemplates>
+        </ContentControl>
 
         <ui:ExpanderIndented
             Header="Filter"

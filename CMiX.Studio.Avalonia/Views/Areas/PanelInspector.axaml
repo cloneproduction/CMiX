@@ -130,28 +130,36 @@
                     </DataTemplate>
 
                     <DataTemplate DataType="{x:Type TreeNodes:FiltersGroup}">
-                        <Border Padding="{DynamicResource PaddingSection}">
-                            <Modulation:ListCardModifier
-                                Caption="Add Filter"
-                                Category="Filter"
-                                AddPanelInterface="{x:Type Filters:ITextureFilter}"
-                                DataContext="{Binding Manager}" />
-                        </Border>
+                        <ui:PanelSectionBody Padding="{DynamicResource PaddingSection}">
+                            <ui:PanelSectionBody.Content>
+                                <Modulation:ListCardModifier
+                                    Caption="Add Filter"
+                                    Category="Filter"
+                                    AddPanelInterface="{x:Type Filters:ITextureFilter}"
+                                    DataContext="{Binding Manager}" />
+                            </ui:PanelSectionBody.Content>
+                        </ui:PanelSectionBody>
                     </DataTemplate>
 
                     <DataTemplate DataType="{x:Type TreeNodes:TexturesGroup}">
-                        <Views:DiffuseTexture DataContext="{Binding Owner.Texture.DiffuseTexture}" />
+                        <ui:PanelSectionBody Padding="{DynamicResource PaddingSection}">
+                            <ui:PanelSectionBody.Content>
+                                <Views:DiffuseTexture DataContext="{Binding Owner.Texture.DiffuseTexture}" />
+                            </ui:PanelSectionBody.Content>
+                        </ui:PanelSectionBody>
                     </DataTemplate>
 
                     <!-- The structure groups show a card per item. -->
                     <DataTemplate DataType="{x:Type TreeNodes:StructureGroup}">
-                        <Border Padding="{DynamicResource PaddingSection}">
-                            <ViewsCompositing:ListCardComposable
-                                AddCaption="{Binding $parent.DataContext.AddCaption}"
-                                ItemType="{Binding $parent.DataContext.AddableTypes[0]}"
-                                IconKey="{Binding $parent.DataContext.IconKey}"
-                                DataContext="{Binding Manager}" />
-                        </Border>
+                        <ui:PanelSectionBody Padding="{DynamicResource PaddingSection}">
+                            <ui:PanelSectionBody.Content>
+                                <ViewsCompositing:ListCardComposable
+                                    AddCaption="{Binding $parent.DataContext.AddCaption}"
+                                    ItemType="{Binding $parent.DataContext.AddableTypes[0]}"
+                                    IconKey="{Binding $parent.DataContext.IconKey}"
+                                    DataContext="{Binding Manager}" />
+                            </ui:PanelSectionBody.Content>
+                        </ui:PanelSectionBody>
                     </DataTemplate>
 
                     <DataTemplate DataType="{x:Type Entities:Entity}">

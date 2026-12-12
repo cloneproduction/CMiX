@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
@@ -6,6 +7,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Collection;
+using CMiX.UI.Panels;
 using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
@@ -121,6 +123,19 @@ namespace CMiX.UI.Tests.Controls.Collection
             detail.SelectedItem = null;
             Dispatcher.UIThread.RunJobs();
             Assert.False(content.IsEffectivelyVisible);
+        }
+
+        [AvaloniaFact]
+        public void TheDetail_StartsPaddingSectionInFromItsBody()
+        {
+            var content = new Border { Height = 40 };
+            var (_, detail, entries) = Show(d => d.DetailContent = content);
+            detail.SelectedItem = entries[0];
+            Dispatcher.UIThread.RunJobs();
+
+            var body = content.GetVisualAncestors().OfType<PanelSectionBody>().First();
+            var padding = Tokens.Get<Thickness>("PaddingSection");
+            Assert.Equal(new Point(padding.Left, padding.Top), content.TranslatePoint(new Point(0, 0), body));
         }
     }
 }

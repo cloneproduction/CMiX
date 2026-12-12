@@ -492,6 +492,10 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   an optional icon (`IconKey`, `IconBrush`) and a `Count` at the bottom right of the icon. A header with
   none of them is the name alone. The control
   knows no kind: the Studio sets the properties from the kind of the node.
+- The body of a card or a section is a `PanelSectionBody`. A section in a body reaches the edges of the body.
+  Its rows are inset once, by its own body. A card of a list in a body stays inset as a row.
+  A view never pads its own root: the body around it gives the inset. The detail of `ListBoxRepository` and
+  each group of `PanelInspector` is a `PanelSectionBody`.
 - `Chevron` is the disclosure triangle of a card, a group or a menu. It draws the icon `Disclosure`, a path
   icon of `Icons.Geometries`, with `AppIcon` at `IconSize`, and it turns when `IsOpen` changes.
   `EntryIcon` is an entry with an icon, a name and a toggle. `ListBoxRepository` is a list

@@ -28,10 +28,12 @@
         </ui:DockPanelPositioned>
 
         <!-- The detail shows only while an item is selected. Its DataContext is that item. -->
-        <Border IsVisible="{Binding SelectedItem, ElementName=listBoxRepository, Converter={StaticResource NullToBool}}">
-            <ContentControl
-                Content="{Binding DetailContent, ElementName=listBoxRepository}"
-                DataContext="{Binding SelectedItem, ElementName=listBoxRepository}" />
+        <Border
+            DataContext="{Binding SelectedItem, ElementName=listBoxRepository}"
+            IsVisible="{Binding SelectedItem, ElementName=listBoxRepository, Converter={StaticResource NullToBool}}">
+            <ui:PanelSectionBody
+                Padding="{DynamicResource PaddingSection}"
+                Content="{Binding DetailContent, ElementName=listBoxRepository}" />
         </Border>
 
     </ui:StackPanelSections>

@@ -276,7 +276,7 @@
     <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="VerticalContentAlignment" Value="Stretch" />
-    <!-- The space around the content. A card that holds cards sets 0: the inner cards fill it. -->
+    <!-- The space around the content. A section inside the content reaches the edges of the body. -->
     <Setter Property="Padding" Value="{DynamicResource PaddingSection}" />
     <Setter Property="Template">
       <ControlTemplate>

@@ -11,7 +11,7 @@
             <ControlTemplate>
                 <StackPanel Spacing="{DynamicResource SpacingItem}">
 
-                    <ui:ExpanderIndented Padding="0"
+                    <ui:ExpanderIndented
                         Header="Texture"
                         IconKey="Texture"
                         IconBrush="{DynamicResource CategoryTextureBrush}"
@@ -27,7 +27,7 @@
                         <Views:DiffuseTexture DataContext="{Binding Texture.DiffuseTexture}" />
 
                         <!-- The mask has the color of the texture panel around it, not the darker color of a deeper level. -->
-                        <ui:ExpanderIndented Padding="0"
+                        <ui:ExpanderIndented
                             Background="{DynamicResource SurfacePanelBrush}"
                             Indentation="{DynamicResource ExpanderIndent}"
                             IsExpanded="{Binding Texture.MaskTexture.IsExpanded}">

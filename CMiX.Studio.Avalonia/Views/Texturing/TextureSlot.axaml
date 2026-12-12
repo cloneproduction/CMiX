@@ -7,8 +7,7 @@
     xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Menus"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:FileDrop="clr-namespace:CMiX.Studio.Avalonia.FileDrop"
-    xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity"
-    Padding="{DynamicResource PaddingSection}">
+    xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity">
 
     <ViewsPrefabs:ListPrefabSlot
         MinItemCount="2"

@@ -13,22 +13,20 @@
 
         <ViewsTexturing:TextureSlot />
 
-        <Border Padding="{DynamicResource PaddingSection}">
-            <StackPanel Spacing="{DynamicResource SpacingMD}">
+        <StackPanel Spacing="{DynamicResource SpacingMD}">
 
-                <ui:ComboBoxCaptioned
-                    Caption="MaskChannel"
-                    ItemsSource="{x:Static Views:EnumValues.MaskChannel}"
-                    ResetCommand="{Binding MaskChannel.ResetCommand}"
-                    SelectedItem="{Binding MaskChannel.Value}" />
+            <ui:ComboBoxCaptioned
+                Caption="MaskChannel"
+                ItemsSource="{x:Static Views:EnumValues.MaskChannel}"
+                ResetCommand="{Binding MaskChannel.ResetCommand}"
+                SelectedItem="{Binding MaskChannel.Value}" />
 
-                <ui:ToggleButtonCaptioned
-                    Caption="Invert"
-                    IsChecked="{Binding Invert.Value}"
-                    ResetCommand="{Binding Invert.ResetCommand}" />
+            <ui:ToggleButtonCaptioned
+                Caption="Invert"
+                IsChecked="{Binding Invert.Value}"
+                ResetCommand="{Binding Invert.ResetCommand}" />
 
-            </StackPanel>
-        </Border>
+        </StackPanel>
 
         <ViewsTexturing:SelectedTexture />
 

@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
@@ -32,6 +33,23 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
             var expander = Assert.Single(Show().GetVisualDescendants().OfType<ExpanderIndented>());
 
             Assert.Equal("Filter", expander.Header);
+        }
+
+        [AvaloniaFact]
+        public void Show_InABody_TheSettingsStartPaddingSectionInAndTheFilterReachesTheEdges()
+        {
+            var view = new Texture();
+            var padding = (Thickness)Application.Current!.FindResource("PaddingSection")!;
+            var body = new PanelSectionBody { Padding = padding, Content = view };
+            windows.Add(new Window { Content = body, Width = 400, Height = 600 }).Show();
+            Dispatcher.UIThread.RunJobs();
+
+            var settings = view.GetVisualDescendants().OfType<ContentControl>().First();
+            var filter = (Control)view.GetVisualDescendants().OfType<ExpanderIndented>().Single().GetVisualChildren().Single();
+
+            Assert.Equal(new Point(padding.Left, padding.Top), settings.TranslatePoint(new Point(0, 0), body));
+            Assert.Equal(0, filter.TranslatePoint(new Point(0, 0), body)!.Value.X);
+            Assert.Equal(body.Bounds.Width, filter.Bounds.Width);
         }
 
         [AvaloniaFact]
