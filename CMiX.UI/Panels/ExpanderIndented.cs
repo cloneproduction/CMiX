@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.LogicalTree;
 
@@ -67,6 +68,28 @@ namespace CMiX.UI.Panels
             base.OnPropertyChanged(change);
             if (change.Property == IndentationProperty)
                 IndentationMargin = new Thickness(Indentation, 0, 0, 0);
+
+            if (change.Property == PanelSectionBody.InsetProperty)
+                UpdateBleeds();
+        }
+
+        private ToggleButton? _toggle;
+
+        protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+        {
+            base.OnApplyTemplate(e);
+            _toggle = e.NameScope.Find<ToggleButton>("PART_toggle");
+            UpdateBleeds();
+        }
+
+        // A section in a body reaches the edges of the body: its header and its content have square corners.
+        // The header is in the template of the toggle, so the toggle gets the class too.
+        private void UpdateBleeds()
+        {
+            var inset = PanelSectionBody.GetInset(this);
+            var bleeds = inset.Left != 0 || inset.Right != 0;
+            PseudoClasses.Set(":bleeds", bleeds);
+            _toggle?.Classes.Set("bleeds", bleeds);
         }
     }
 }

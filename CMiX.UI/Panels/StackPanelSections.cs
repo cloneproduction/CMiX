@@ -1,12 +1,83 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
 
 namespace CMiX.UI.Panels
 {
     // The root of the content of a view. Its style sets the gap between the sections.
+    // Two sections next to each other are SectionSpacing apart, as two entries of the tree. A hidden child takes no gap.
     public class StackPanelSections : StackPanel
     {
+        // The gap between two sections next to each other. The gap between other children is Spacing.
+        public static readonly StyledProperty<double> SectionSpacingProperty =
+            AvaloniaProperty.Register<StackPanelSections, double>(nameof(SectionSpacing));
+
+        public double SectionSpacing
+        {
+            get => GetValue(SectionSpacingProperty);
+            set => SetValue(SectionSpacingProperty, value);
+        }
+
+        static StackPanelSections()
+        {
+            AffectsMeasure<StackPanelSections>(SectionSpacingProperty);
+        }
+
+        protected override Size MeasureOverride(Size availableSize)
+        {
+            if (Orientation == Orientation.Horizontal)
+                return base.MeasureOverride(availableSize);
+
+            var slot = new Size(availableSize.Width, double.PositiveInfinity);
+            double width = 0;
+            double height = 0;
+            Control? previous = null;
+            foreach (var child in Children)
+            {
+                child.Measure(slot);
+                if (!child.IsVisible)
+                    continue;
+
+                if (previous != null)
+                    height += GapBetween(previous, child);
+                width = Math.Max(width, child.DesiredSize.Width);
+                height += child.DesiredSize.Height;
+                previous = child;
+            }
+            return new Size(width, height);
+        }
+
+        protected override Size ArrangeOverride(Size finalSize)
+        {
+            if (Orientation == Orientation.Horizontal)
+                return base.ArrangeOverride(finalSize);
+
+            double y = 0;
+            Control? previous = null;
+            foreach (var child in Children)
+            {
+                if (!child.IsVisible)
+                    continue;
+
+                if (previous != null)
+                    y += GapBetween(previous, child);
+                var width = Math.Max(finalSize.Width, child.DesiredSize.Width);
+                child.Arrange(new Rect(0, y, width, child.DesiredSize.Height));
+                y += child.DesiredSize.Height;
+                previous = child;
+            }
+            return finalSize;
+        }
+
+        private double GapBetween(Control above, Control below)
+        {
+            if (above is ExpanderIndented && below is ExpanderIndented)
+                return SectionSpacing;
+            return Spacing;
+        }
     }
 }

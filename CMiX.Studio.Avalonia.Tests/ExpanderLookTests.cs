@@ -170,7 +170,8 @@ namespace CMiX.Studio.Avalonia.Tests
             var view = ShowFilterView(filter, 2000);
 
             var blend = view.GetVisualDescendants().OfType<ExpanderIndented>().First(expander => Equals(expander.Header, "Blend"));
-            var sections = blend.FindAncestorOfType<StackPanelSections>()!;
+            // The Header is a StackPanelSections in the StackPanelSections of the filter.
+            var sections = blend.FindAncestorOfType<StackPanelSections>()!.FindAncestorOfType<StackPanelSections>()!;
             // The preset selector is the first child and the Header is the last. The content is just before the Header.
             var content = (Control)sections.Children[^2];
             var contentBottom = content.TranslatePoint(new Point(0, content.Bounds.Height), view)!.Value.Y;

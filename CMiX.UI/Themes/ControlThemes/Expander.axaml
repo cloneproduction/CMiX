@@ -115,6 +115,10 @@
         <Style Selector="^:checked /template/ ui|BorderPositioned#mainBorder">
           <Setter Property="(ui:PositionedControl.Position)" Value="Top" />
         </Style>
+        <!-- A section in a body reaches the edges of the body, so its header has square corners, open or closed. -->
+        <Style Selector="^.bleeds /template/ ui|BorderPositioned#mainBorder">
+          <Setter Property="(ui:PositionedControl.Position)" Value="None" />
+        </Style>
         <Style Selector="^:unchecked /template/ :is(Border)#mainBorder">
           <Setter Property="Background" Value="{DynamicResource EntryRestBandBrush}" />
         </Style>
@@ -271,8 +275,7 @@
               <ui:BorderPositioned
                   Name="contentBackground"
                   Background="{TemplateBinding Background}"
-                  BorderThickness="0"
-                  ui:PositionedControl.Position="Bottom">
+                  BorderThickness="0">
                 <ui:PanelCollapse IsExpanded="{TemplateBinding IsExpanded}">
                   <ui:PanelSectionBody
                       Name="PART_ContentPresenter"
@@ -287,6 +290,14 @@
           </Border>
       </ControlTemplate>
     </Setter>
+
+    <Style Selector="^ /template/ ui|BorderPositioned#contentBackground">
+      <Setter Property="(ui:PositionedControl.Position)" Value="Bottom" />
+    </Style>
+    <!-- A section in a body reaches the edges of the body, so its content has square corners. -->
+    <Style Selector="^:bleeds /template/ ui|BorderPositioned#contentBackground">
+      <Setter Property="(ui:PositionedControl.Position)" Value="None" />
+    </Style>
   </ControlTheme>
 
 </ResourceDictionary>

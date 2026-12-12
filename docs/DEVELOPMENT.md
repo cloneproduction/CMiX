@@ -497,8 +497,14 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   Each section keeps its own `BadgesState` and lets go of the items when it leaves the visual tree.
 - The body of a card or a section is a `PanelSectionBody`. A section in a body reaches the edges of the body.
   Its rows are inset once, by its own body. A card of a list in a body stays inset as a row.
+  A section in a body has square corners at every depth, open or closed: `ExpanderIndented` gets the pseudo class
+  `:bleeds` when `PanelSectionBody.Inset` is not 0, and its header and its content take `ControlPosition.None`.
+  A section with no body above (the root of a panel, Preferences, the Gallery) keeps `CornerRadiusAll`.
   A view never pads its own root: the body around it gives the inset. The detail of `ListBoxRepository` and
   each group of `PanelInspector` is a `PanelSectionBody`.
+- `StackPanelSections` sets the gap between its children: two sections next to each other are `SpacingItem` apart,
+  as two entries of the tree. A row and a section are `SpacingMD` apart. A hidden child takes no gap.
+  A stack that holds sections and rows is a `StackPanelSections`.
 - The background of a section comes from `PanelSectionBody.Depth`, the number of bodies above it
   (`ExpanderIndentedDepth.axaml`). Depth 0 is `SurfacePanelBrush`, depth 1 is `SurfaceCardBrush`, depth 2 and more is
   `SurfaceRaisedBrush`. A body with `StartsSurface` starts the depth again at 1: the body of a `Card` and the body around

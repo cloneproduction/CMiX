@@ -8,6 +8,7 @@ using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Panels;
@@ -89,6 +90,49 @@ namespace CMiX.UI.Tests.Panels
             first.IsExpanded = true;
             Dispatcher.UIThread.RunJobs();
             Assert.Equal(ControlPosition.Top, PositionedControl.GetPosition(header));
+        }
+
+        // A section that reaches the edges of a body has square corners. A section with no body above keeps the round corners.
+
+        [AvaloniaTheory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void Show_ASectionInACardBody_HasSquareCorners(bool open)
+        {
+            var section = new ExpanderIndented { Header = "Folds", IsExpanded = open, Content = new Border { Height = 40 } };
+            var card = new Card { Title = "Kaleidoscope", IsExpanded = true, Content = new StackPanel { Children = { section } } };
+            TestWindow.Show(new StackPanel { Children = { card } }, 400, 400);
+
+            Assert.Equal(default, Part(section, "mainBorder").CornerRadius);
+            Assert.Equal(default, Part(section, "contentBackground").CornerRadius);
+        }
+
+        [AvaloniaFact]
+        public void Show_ASectionInASection_HasSquareCorners()
+        {
+            var inner = new ExpanderIndented { Header = "Inner", Content = new Border { Height = 40 } };
+            var outer = new ExpanderIndented { Header = "Outer", Content = new StackPanel { Children = { inner } } };
+            TestWindow.Show(new StackPanel { Children = { outer } }, 400, 400);
+
+            Assert.Equal(default, Part(inner, "mainBorder").CornerRadius);
+            Assert.Equal(default, Part(inner, "contentBackground").CornerRadius);
+            Assert.NotEqual(default, Part(outer, "mainBorder").CornerRadius);
+        }
+
+        [AvaloniaTheory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void Show_ASectionAtTheRoot_KeepsCornerRadiusAll(bool open)
+        {
+            var section = new ExpanderIndented { Header = "Peers", IsExpanded = open, Content = new Border { Height = 40 } };
+            TestWindow.Show(new StackPanel { Children = { section } }, 400, 400);
+            var radius = Tokens.Get<CornerRadius>("CornerRadiusAll").TopLeft;
+
+            var header = new CornerRadius(radius);
+            if (open)
+                header = new CornerRadius(radius, radius, 0, 0);
+            Assert.Equal(header, Part(section, "mainBorder").CornerRadius);
+            Assert.Equal(new CornerRadius(0, 0, radius, radius), Part(section, "contentBackground").CornerRadius);
         }
 
         [AvaloniaFact]

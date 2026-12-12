@@ -9,9 +9,52 @@ using Xunit;
 
 namespace CMiX.UI.Tests.Panels
 {
-    // The sections of a view are SpacingMD apart.
+    // A row and a section are SpacingMD apart. Two sections next to each other are SpacingItem apart.
     public class StackPanelSectionsTests
     {
+        private static ExpanderIndented Section(string header) =>
+            new() { Header = header, Content = new Border { Height = 20 } };
+
+        private static double GapBetween(Control above, Control below) => below.Bounds.Y - above.Bounds.Bottom;
+
+        [AvaloniaFact]
+        public void Show_TwoSectionsNextToEachOther_AreSpacingItemApart()
+        {
+            var first = Section("First");
+            var second = Section("Second");
+            TestWindow.Show(new StackPanelSections { Children = { first, second } }, 200, 300);
+
+            Assert.Equal(Tokens.Get<double>("SpacingItem"), GapBetween(first, second));
+        }
+
+        [AvaloniaFact]
+        public void Show_ARowAndASection_AreSpacingMDApart()
+        {
+            var row = new Border { Height = 20 };
+            var section = Section("Section");
+            var after = new Border { Height = 20 };
+            TestWindow.Show(new StackPanelSections { Children = { row, section, after } }, 200, 300);
+
+            Assert.Equal(Tokens.Get<double>("SpacingMD"), GapBetween(row, section));
+            Assert.Equal(Tokens.Get<double>("SpacingMD"), GapBetween(section, after));
+        }
+
+        [AvaloniaFact]
+        public void Show_AHiddenSection_TakesNoGap()
+        {
+            var first = Section("First");
+            var hidden = Section("Hidden");
+            hidden.IsVisible = false;
+            var last = Section("Last");
+            var row = new Border { Height = 20 };
+            var panel = new StackPanelSections { Children = { first, hidden, last, row } };
+            TestWindow.Show(panel, 200, 300);
+
+            Assert.Equal(Tokens.Get<double>("SpacingItem"), GapBetween(first, last));
+            Assert.Equal(Tokens.Get<double>("SpacingMD"), GapBetween(last, row));
+            Assert.Equal(row.Bounds.Bottom, panel.DesiredSize.Height, 3);
+        }
+
         [AvaloniaFact]
         public void Show_TwoSections_AreSpacingMDApart()
         {

@@ -14,7 +14,7 @@
     d:DesignWidth="400">
 
     <HeaderedContentControl.Header>
-        <StackPanel Spacing="{DynamicResource SpacingMD}">
+        <ui:StackPanelSections>
 
           <ui:ExpanderIndented
             Header="Blend"
@@ -76,7 +76,7 @@
             </Modulation:ListCardModifier.AddContent>
           </Modulation:ListCardModifier>
 
-        </StackPanel>
+        </ui:StackPanelSections>
       
     </HeaderedContentControl.Header>
 
