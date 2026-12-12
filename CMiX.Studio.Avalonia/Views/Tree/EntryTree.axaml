@@ -195,7 +195,7 @@
                 <!-- The badges of a closed card follow the name. During a search, the matched letters of the name have the highlight colour. -->
                 <ui:EntryContent.Suffix>
                     <ViewsBadges:BadgesKindCount
-                        IsVisible="{Binding ShowsBadges}"
+                        DataContext="{Binding Badges}"
                         IsHovered="{Binding $parent[ViewsTree:EntryTree].IsPointerOver}"
                         IsSelected="{Binding $parent[ViewsTree:EntryTree].IsSelected}" />
                 </ui:EntryContent.Suffix>

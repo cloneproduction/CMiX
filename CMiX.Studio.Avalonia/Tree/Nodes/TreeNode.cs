@@ -37,6 +37,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
 
             // An entry made while the project loads starts collapsed.
             isExpanded = !host.IsLoading;
+            Badges.IsOpen = isExpanded;
             Parent = parent;
             Owner = owner;
             Item = item;
@@ -113,60 +114,13 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
         public PrefabManager? ChildManager { get; }
         public ObservableCollection<TreeNode> Children { get; } = new();
 
-        public IReadOnlyList<KindCount> KindCounts => counts.KindCounts;
-
-        public bool HasKindCounts => counts.HasKindCounts;
-
-        public const int MaxShownKindCounts = 3;
-
-        public IReadOnlyList<KindCount> ShownKindCounts => counts.ShownKindCounts;
-
-        public int MoreKindsCount => counts.MoreKindsCount;
-
-        public bool HasMoreKinds => MoreKindsCount > 0;
-
-        public string MoreKindsDescription => counts.MoreKindsDescription;
-
-        public bool ShowsKindCounts => (HasKindCounts || HasHiddenEntries) && !IsExpanded;
-
-        // The missing entry always shows the sign, so the sign shows at every level down to the file.
-        public bool ShowsMissingSign => HasMissingAssets && (IsMissingAsset || !IsExpanded);
-
-        public bool ShowsBadges => ShowsKindCounts || ShowsMissingSign;
-
-        public bool IsMissingAsset => counts.IsMissingAsset;
-
-        public int MissingCount => counts.MissingCount;
-
-        public bool HasMissingAssets => counts.HasMissingAssets;
-
-        internal void RaiseKindCountsChanged()
-        {
-            OnPropertyChanged(nameof(KindCounts));
-            OnPropertyChanged(nameof(HasKindCounts));
-            OnPropertyChanged(nameof(ShownKindCounts));
-            OnPropertyChanged(nameof(MoreKindsCount));
-            OnPropertyChanged(nameof(HasMoreKinds));
-            OnPropertyChanged(nameof(MoreKindsDescription));
-            OnPropertyChanged(nameof(ShowsKindCounts));
-            OnPropertyChanged(nameof(ShowsBadges));
-        }
-
-        internal void RaiseMissingCountChanged()
-        {
-            OnPropertyChanged(nameof(MissingCount));
-            OnPropertyChanged(nameof(HasMissingAssets));
-            OnPropertyChanged(nameof(ShowsMissingSign));
-            OnPropertyChanged(nameof(ShowsBadges));
-        }
+        // The kinds and the missing assets under the entry, for the badges of a closed entry.
+        public BadgesState Badges { get; } = new();
 
         [ObservableProperty]
         private string header;
 
         [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(ShowsKindCounts))]
-        [NotifyPropertyChangedFor(nameof(ShowsMissingSign))]
-        [NotifyPropertyChangedFor(nameof(ShowsBadges))]
         private bool isExpanded = true;
 
         // The name box of an entry writes Header. An item takes the new name, a group keeps its header.
@@ -186,7 +140,11 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
             return name == header;
         }
 
-        partial void OnIsExpandedChanged(bool value) => host.EntryExpandedChanged(this);
+        partial void OnIsExpandedChanged(bool value)
+        {
+            Badges.IsOpen = value;
+            host.EntryExpandedChanged(this);
+        }
 
         public void ToggleExpand() => IsExpanded = !IsExpanded;
 

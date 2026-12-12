@@ -397,7 +397,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Badges
 
             var sign = NamedIn(BadgesOf(Layer), "MissingSign");
 
-            Assert.False(Layer.HasMissingAssets);
+            Assert.False(Layer.Badges.HasMissingAssets);
             Assert.False(sign.IsEffectivelyVisible);
         }
 

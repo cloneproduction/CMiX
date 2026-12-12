@@ -27,8 +27,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
 
             Assert.Equal(
                 new[] { new KindCount(TreeCategory.Entity, 2), new KindCount(TreeCategory.Filter, 1), new KindCount(TreeCategory.Modifier, 3) },
-                scene.LayerNode.KindCounts);
-            Assert.True(scene.LayerNode.HasKindCounts);
+                scene.LayerNode.Badges.KindCounts);
+            Assert.True(scene.LayerNode.Badges.HasKindCounts);
         }
 
         [Fact]
@@ -36,7 +36,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
         {
             var scene = CreateScene();
 
-            Assert.Equal(new[] { new KindCount(TreeCategory.Composable, 2) }, scene.CompositionNode.KindCounts);
+            Assert.Equal(new[] { new KindCount(TreeCategory.Composable, 2) }, scene.CompositionNode.Badges.KindCounts);
         }
 
         [Fact]
@@ -44,9 +44,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
         {
             var scene = CreateScene();
 
-            Assert.Equal(new[] { new KindCount(TreeCategory.Entity, 2) }, Scene.Group<EntitiesGroup>(scene.LayerNode).KindCounts);
-            Assert.Empty(Scene.Group<CamerasGroup>(scene.LayerNode).KindCounts);
-            Assert.False(Scene.Group<CamerasGroup>(scene.LayerNode).HasKindCounts);
+            Assert.Equal(new[] { new KindCount(TreeCategory.Entity, 2) }, Scene.Group<EntitiesGroup>(scene.LayerNode).Badges.KindCounts);
+            Assert.Empty(Scene.Group<CamerasGroup>(scene.LayerNode).Badges.KindCounts);
+            Assert.False(Scene.Group<CamerasGroup>(scene.LayerNode).Badges.HasKindCounts);
         }
 
         [Fact]
@@ -55,8 +55,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
             var scene = CreateScene();
             var secondLayer = scene.CompositionNode.Children[0].Children[1];
 
-            Assert.Empty(secondLayer.KindCounts);
-            Assert.False(secondLayer.HasKindCounts);
+            Assert.Empty(secondLayer.Badges.KindCounts);
+            Assert.False(secondLayer.Badges.HasKindCounts);
         }
 
         [Fact]
@@ -64,18 +64,18 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
         {
             var scene = CreateScene();
             var changes = new List<string?>();
-            scene.LayerNode.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+            scene.LayerNode.Badges.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
 
             scene.Layer.CameraManager.AddItem(typeof(CMiX.Core.Rendering.Cameras.Camera));
 
-            Assert.Contains(nameof(TreeNode.KindCounts), changes);
-            Assert.Contains(new KindCount(TreeCategory.Camera, 1), scene.LayerNode.KindCounts);
+            Assert.Contains(nameof(BadgesState.KindCounts), changes);
+            Assert.Contains(new KindCount(TreeCategory.Camera, 1), scene.LayerNode.Badges.KindCounts);
 
             scene.Layer.ModelEntityManager.RemoveItem(scene.Layer.ModelEntityManager.ManagerData.Items[0]);
-            Assert.Contains(new KindCount(TreeCategory.Entity, 1), scene.LayerNode.KindCounts);
+            Assert.Contains(new KindCount(TreeCategory.Entity, 1), scene.LayerNode.Badges.KindCounts);
 
             scene.Layer.ModelEntityManager.ClearItems();
-            Assert.DoesNotContain(scene.LayerNode.KindCounts, count => count.Category == TreeCategory.Entity);
+            Assert.DoesNotContain(scene.LayerNode.Badges.KindCounts, count => count.Category == TreeCategory.Entity);
         }
 
         [Fact]
@@ -83,17 +83,17 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
         {
             var scene = CreateScene();
             var changes = new List<string?>();
-            scene.LayerNode.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+            scene.LayerNode.Badges.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
 
-            Assert.False(scene.LayerNode.ShowsKindCounts);
+            Assert.False(scene.LayerNode.Badges.ShowsKindCounts);
 
             scene.LayerNode.IsExpanded = false;
-            Assert.True(scene.LayerNode.ShowsKindCounts);
-            Assert.Contains(nameof(TreeNode.ShowsKindCounts), changes);
+            Assert.True(scene.LayerNode.Badges.ShowsKindCounts);
+            Assert.Contains(nameof(BadgesState.ShowsKindCounts), changes);
 
             var empty = scene.CompositionNode.Children[0].Children[1];
             empty.IsExpanded = false;
-            Assert.False(empty.ShowsKindCounts);
+            Assert.False(empty.Badges.ShowsKindCounts);
         }
 
         [Fact]
@@ -101,12 +101,12 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
         {
             var scene = CreateScene();
             var changes = new List<string?>();
-            scene.CompositionNode.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+            scene.CompositionNode.Badges.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
 
             scene.Composition.LayerManager.AddItem(typeof(Layer));
 
-            Assert.Contains(nameof(TreeNode.HasKindCounts), changes);
-            Assert.Equal(new KindCount(TreeCategory.Composable, 3), scene.CompositionNode.KindCounts.Single());
+            Assert.Contains(nameof(BadgesState.HasKindCounts), changes);
+            Assert.Equal(new KindCount(TreeCategory.Composable, 3), scene.CompositionNode.Badges.KindCounts.Single());
         }
 
         [Fact]
@@ -116,7 +116,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
 
             scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
 
-            Assert.Contains(new KindCount(TreeCategory.Entity, 3), scene.LayerNode.KindCounts);
+            Assert.Contains(new KindCount(TreeCategory.Entity, 3), scene.LayerNode.Badges.KindCounts);
         }
 
         [Theory]

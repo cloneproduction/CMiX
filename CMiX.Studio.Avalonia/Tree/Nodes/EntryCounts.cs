@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -17,8 +16,6 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
     {
         private readonly TreeNode entry;
         private readonly EntryCounts? parentCounts;
-        private IReadOnlyList<KindCount> kindCounts = Array.Empty<KindCount>();
-        private int missingCount;
         private int hiddenCount;
 
         public EntryCounts(TreeNode entry, EntryCounts? parentCounts)
@@ -27,32 +24,21 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
             this.parentCounts = parentCounts;
         }
 
-        public IReadOnlyList<KindCount> KindCounts => kindCounts;
-        public bool HasKindCounts => kindCounts.Count > 0;
-
-        public IReadOnlyList<KindCount> ShownKindCounts =>
-            kindCounts.Count <= TreeNode.MaxShownKindCounts ? kindCounts : kindCounts.Take(TreeNode.MaxShownKindCounts).ToList();
-
-        public int MoreKindsCount => Math.Max(0, kindCounts.Count - TreeNode.MaxShownKindCounts);
-
-        public string MoreKindsDescription =>
-            string.Join(Environment.NewLine, kindCounts.Skip(TreeNode.MaxShownKindCounts).Select(count => count.Description));
-
         // A path with no asset counts as missing too.
-        public bool IsMissingAsset =>
+        private bool IsMissingAsset =>
             entry.Item is IAssetTextureSource { AssetSelector: { } selector }
             && (selector.Asset is { FileExists: false } || (selector.Asset == null && !string.IsNullOrEmpty(selector.FilePath?.Value)));
 
-        public int MissingCount => missingCount;
-        public bool HasMissingAssets => missingCount > 0;
         public int HiddenCount => hiddenCount;
         public bool HasHiddenEntries => hiddenCount > 0;
 
         public void Count()
         {
-            kindCounts = ComputeKindCounts();
+            entry.Badges.SetKindCounts(ComputeKindCounts());
             hiddenCount = ComputeHiddenCount();
-            missingCount = ComputeMissingCount();
+            entry.Badges.HasHiddenEntries = HasHiddenEntries;
+            entry.Badges.IsMissingAsset = IsMissingAsset;
+            entry.Badges.SetMissingCount(ComputeMissingCount());
         }
 
         public void WatchAsset()
@@ -92,27 +78,26 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
             return counts.Select(count => new KindCount(count.Key, count.Value)).ToList();
         }
 
-        private int ComputeMissingCount() => (IsMissingAsset ? 1 : 0) + entry.Children.Sum(child => child.MissingCount);
+        private int ComputeMissingCount() => (IsMissingAsset ? 1 : 0) + entry.Children.Sum(child => child.Badges.MissingCount);
 
         private int ComputeHiddenCount() => entry.Children.Sum(child => (child.IsHidden ? 1 : 0) + child.HiddenCount);
 
         // The entries under a group change what its parent holds.
         private void RecountKinds()
         {
-            kindCounts = ComputeKindCounts();
-            entry.RaiseKindCountsChanged();
+            entry.Badges.SetKindCounts(ComputeKindCounts());
             if (entry.Item == null)
                 parentCounts?.RecountKinds();
         }
 
         private void RecountMissing()
         {
+            entry.Badges.IsMissingAsset = IsMissingAsset;
             var count = ComputeMissingCount();
-            if (count == missingCount)
+            if (count == entry.Badges.MissingCount)
                 return;
 
-            missingCount = count;
-            entry.RaiseMissingCountChanged();
+            entry.Badges.SetMissingCount(count);
             parentCounts?.RecountMissing();
         }
 
@@ -122,11 +107,9 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
             if (count == hiddenCount)
                 return;
 
-            var had = HasHiddenEntries;
             hiddenCount = count;
             entry.RaiseHiddenCountChanged();
-            if (had != HasHiddenEntries)
-                entry.RaiseHasHiddenEntriesChanged();
+            entry.Badges.HasHiddenEntries = HasHiddenEntries;
 
             parentCounts?.RecountHidden();
         }

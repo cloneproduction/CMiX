@@ -56,16 +56,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
 
         public int HiddenCount => counts.HiddenCount;
 
-        public bool HasHiddenEntries => counts.HasHiddenEntries;
-
         internal void RaiseHiddenCountChanged() => OnPropertyChanged(nameof(HiddenCount));
-
-        internal void RaiseHasHiddenEntriesChanged()
-        {
-            OnPropertyChanged(nameof(HasHiddenEntries));
-            OnPropertyChanged(nameof(ShowsKindCounts));
-            OnPropertyChanged(nameof(ShowsBadges));
-        }
 
         private void RaiseUnderHiddenParentChanged()
         {
