@@ -86,56 +86,52 @@
                 BorderThickness="0"
                 Height="{DynamicResource ControlHeightMD}"
                 VerticalAlignment="Center">
-              <DockPanel>
-                <ui:StackPanelIcons Name="icons" Margin="{DynamicResource IconCellMargin}">
-                  <ui:Chevron Name="image" IsOpen="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" />
+              <!-- The header draws the content of an entry. The toggles and the suffix stay logical children of the section, so a presenter shows them. -->
+              <ui:EntryContent
+                  Name="PART_Header"
+                  HasDisclosureCell="True"
+                  CanOpen="True"
+                  IsOpen="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
+                  IsReadOnly="True"
+                  Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}">
+                <ui:EntryContent.Suffix>
+                  <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingSM}">
+                    <ContentPresenter
+                        Name="PART_Suffix"
+                        VerticalAlignment="Center"
+                        Content="{Binding $parent[ui:ExpanderIndented].Suffix}"
+                        IsVisible="{Binding $parent[ui:ExpanderIndented].Suffix, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <!-- The badge shows only when the section is closed. -->
+                    <Panel
+                        Name="badge"
+                        Width="{DynamicResource IconSize}"
+                        Height="{DynamicResource IconSize}"
+                        VerticalAlignment="Center">
+                      <Panel.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                          <Binding Path="!$parent[ui:ExpanderIndented].IsExpanded" />
+                          <Binding Path="$parent[ui:ExpanderIndented].IconKey" Converter="{x:Static StringConverters.IsNotNullOrEmpty}" />
+                          <Binding Path="$parent[ui:ExpanderIndented].Count" Converter="{StaticResource CountToBool}" ConverterParameter="0" />
+                        </MultiBinding>
+                      </Panel.IsVisible>
+                      <ui:AppIcon
+                          Name="icon"
+                          IconKey="{Binding $parent[ui:ExpanderIndented].IconKey}"
+                          CategoryBrush="{Binding $parent[ui:ExpanderIndented].IconBrush}" />
+                      <ui:TextOutlined
+                          Name="count"
+                          Theme="{StaticResource TextOutlinedCount}"
+                          OutlineBrush="{Binding #mainBorder.Background}"
+                          Text="{Binding $parent[ui:ExpanderIndented].Count}" />
+                    </Panel>
+                  </StackPanel>
+                </ui:EntryContent.Suffix>
+                <ui:EntryContent.Toggles>
                   <ContentPresenter
-                      Name="PART_IconContent"
-                      VerticalAlignment="Center"
-                      Content="{Binding $parent[ui:ExpanderIndented].IconContent}"
-                      IsVisible="{Binding $parent[ui:ExpanderIndented].IconContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                </ui:StackPanelIcons>
-                <!-- The toggles end SpacingIcons before the end of the header, as on an entry. A header without toggles has no part here. -->
-                <ContentPresenter
-                    Name="PART_Toggles"
-                    DockPanel.Dock="Right"
-                    Padding="{DynamicResource EntryContentMargin}"
-                    VerticalAlignment="Center"
-                    Content="{Binding $parent[ui:ExpanderIndented].Toggles}"
-                    IsVisible="{Binding $parent[ui:ExpanderIndented].Toggles, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <!-- The badge follows the title as the suffix of an entry of the tree, and shows only when the section is closed. -->
-                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingSM}">
-                  <ContentPresenter
-                      Name="PART_ContentPresenter"
-                      Content="{TemplateBinding Content}"
-                      ContentTemplate="{TemplateBinding ContentTemplate}"
-                      Padding="{DynamicResource EntryNamePadding}"
-                      RecognizesAccessKey="True"
-                      VerticalAlignment="Center" />
-                  <Panel
-                      Name="badge"
-                      Width="{DynamicResource IconSize}"
-                      Height="{DynamicResource IconSize}"
-                      VerticalAlignment="Center">
-                    <Panel.IsVisible>
-                      <MultiBinding Converter="{x:Static BoolConverters.And}">
-                        <Binding Path="!$parent[ui:ExpanderIndented].IsExpanded" />
-                        <Binding Path="$parent[ui:ExpanderIndented].IconKey" Converter="{x:Static StringConverters.IsNotNullOrEmpty}" />
-                        <Binding Path="$parent[ui:ExpanderIndented].Count" Converter="{StaticResource CountToBool}" ConverterParameter="0" />
-                      </MultiBinding>
-                    </Panel.IsVisible>
-                    <ui:AppIcon
-                        Name="icon"
-                        IconKey="{Binding $parent[ui:ExpanderIndented].IconKey}"
-                        CategoryBrush="{Binding $parent[ui:ExpanderIndented].IconBrush}" />
-                    <ui:TextOutlined
-                        Name="count"
-                        Theme="{StaticResource TextOutlinedCount}"
-                        OutlineBrush="{Binding #mainBorder.Background}"
-                        Text="{Binding $parent[ui:ExpanderIndented].Count}" />
-                  </Panel>
-                </StackPanel>
-              </DockPanel>
+                      Name="PART_Toggles"
+                      Content="{Binding $parent[ui:ExpanderIndented].Toggles}" />
+                </ui:EntryContent.Toggles>
+              </ui:EntryContent>
             </ui:BorderPositioned>
           </ControlTemplate>
         </Setter>

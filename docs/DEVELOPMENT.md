@@ -488,9 +488,11 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   A click on a header raises `Card.HeaderClicked`, the list sets `SelectedItem`, and the
   list sets `Card.IsSelected` of each card (the pseudo class `:selected`). This works when the
   `Card` is the root of the `ItemTemplate`.
-- `ExpanderIndented` is a group with a header. The header is an entry of `ControlHeightMD`, with a `Chevron`,
-  an optional icon (`IconKey`, `IconBrush`) and a `Count` at the bottom right of the icon. A header with
-  none of them is the name alone. The control
+- `ExpanderIndented` is a group with a header. The header is an entry of `ControlHeightMD` that draws
+  `EntryContent`, as an entry of the tree and the header of `Card` do: the `Chevron` in the disclosure cell,
+  the name (`Header`, a string), the `Suffix` after the name and the `Toggles` at the right end. `Suffix` and
+  `Toggles` are logical children of the section, so they take its DataContext. A closed header also shows an
+  icon (`IconKey`, `IconBrush`) with its `Count` after the name. The control
   knows no kind: the Studio sets the properties from the kind of the node.
 - The body of a card or a section is a `PanelSectionBody`. A section in a body reaches the edges of the body.
   Its rows are inset once, by its own body. A card of a list in a body stays inset as a row.

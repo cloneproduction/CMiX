@@ -11,6 +11,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Entities;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Texturing;
+using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -36,7 +37,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Entities
                 .ToList();
 
         private static bool IsMask(ExpanderIndented expander) =>
-            expander.Header is Panel header && header.Children.OfType<TextBlock>().Any(text => text.Text == "Mask");
+            Equals(expander.Header, "Mask");
 
         [AvaloniaFact]
         public void Template_FullscreenQuadAndModelEntity_ShowTheSameExpanders()
@@ -71,6 +72,21 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Entities
             mask.IsExpanded = true;
             Dispatcher.UIThread.RunJobs();
             return (texture, mask);
+        }
+
+        // The box of the mask is a toggle of the header. A click on it turns the mask on or off and does not close the section.
+        [AvaloniaFact]
+        public void Click_TheBoxOfTheMaskHeader_TogglesTheMaskAndKeepsTheSectionOpen()
+        {
+            var (_, mask) = ShowTextureAndMask();
+            var box = Assert.IsType<ToggleButtonCMiX>(mask.Toggles);
+            var before = box.IsChecked;
+            var window = (Window)TopLevel.GetTopLevel(mask)!;
+
+            window.Click(box);
+
+            Assert.NotEqual(before, box.IsChecked);
+            Assert.True(mask.IsExpanded);
         }
 
         private static PanelSectionBody BodyOf(ExpanderIndented expander) =>

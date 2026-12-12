@@ -193,6 +193,73 @@ namespace CMiX.UI.Tests.Panels
             Assert.NotEqual(Header(outer), Header(inner2));
         }
 
+        // The header draws the shared content of an entry, with the look of the header before EntryContent.
+
+        private static TextBlock NameOf(ExpanderIndented expander, string name) =>
+            HeaderBorder(expander).GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == name);
+
+        private static double MiddleOf(Control part, Visual header) =>
+            part.TranslatePoint(new Point(0, part.Bounds.Height / 2), header)!.Value.Y;
+
+        private static Color ForegroundOf(TextBlock text) => ((ISolidColorBrush)text.Foreground!).Color;
+
+        [AvaloniaFact]
+        public void Header_ASection_HoldsOneEntryContent()
+        {
+            var (_, first, _) = ShowTwoCards();
+
+            var entry = Assert.Single(HeaderBorder(first).GetVisualDescendants().OfType<EntryContent>());
+            Assert.Equal("Transform", entry.Text);
+        }
+
+        [AvaloniaFact]
+        public void Header_ASectionAndATreeEntry_StartTheNameAtTheSameX()
+        {
+            var (_, first, _) = ShowTwoCards();
+            var name = NameOf(first, "Transform");
+            var sectionLeft = name.TranslatePoint(new Point(name.Padding.Left, 0), HeaderBorder(first))!.Value.X;
+
+            var entry = new EntryContent { HasDisclosureCell = true, CanOpen = true, Text = "Transform" };
+            TestWindow.Show(entry, 400, 100);
+            var entryText = entry.GetVisualDescendants().OfType<TextBlockHighlighted>().Single();
+            var entryLeft = entryText.TranslatePoint(new Point(entryText.Padding.Left, 0), entry)!.Value.X;
+
+            Assert.Equal(entryLeft, sectionLeft);
+            Assert.Equal(Tokens.Get<Thickness>("IconCellMargin").Left * 2 + Tokens.Get<double>("IconSize") + Tokens.Get<Thickness>("EntryNamePadding").Left, sectionLeft);
+        }
+
+        [AvaloniaTheory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void Header_OpenAndClosed_CentersTheNameAndTheChevronInTheHeight(bool open)
+        {
+            var (_, first, _) = ShowTwoCards();
+            first.IsExpanded = open;
+            Dispatcher.UIThread.RunJobs();
+            var header = HeaderBorder(first);
+            var chevron = header.GetVisualDescendants().OfType<Chevron>().Single();
+            var middle = Tokens.Get<double>("ControlHeightMD") / 2;
+
+            Assert.Equal(middle, MiddleOf(NameOf(first, "Transform"), header), 3);
+            Assert.Equal(middle, MiddleOf(chevron, header), 3);
+            Assert.Equal(Tokens.Get<double>("IconSize"), chevron.Bounds.Width);
+        }
+
+        [AvaloniaTheory]
+        [InlineData(true, false, "ForegroundBrush")]
+        [InlineData(false, false, "TextQuietBrush")]
+        [InlineData(true, true, "ForegroundBrush")]
+        [InlineData(false, true, "ForegroundBrush")]
+        public void Header_EachState_GivesTheNameTheForegroundOfTheState(bool open, bool pointerOver, string brush)
+        {
+            var (_, first, _) = ShowTwoCards();
+            first.IsExpanded = open;
+            PseudoClassInput.Set(HeaderToggle(first), ":pointerover", pointerOver);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(Tokens.Color(brush), ForegroundOf(NameOf(first, "Transform")));
+        }
+
         // The optional parts of the header: the badge after the title, the count.
 
         private static readonly IBrush Orange = new SolidColorBrush(Colors.Orange);
@@ -227,7 +294,7 @@ namespace CMiX.UI.Tests.Panels
         {
             var expander = ShowClosedGroup("Folder", Orange, 3);
             var badge = Part<Panel>(expander, "badge");
-            var title = HeaderBorder(expander).GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "Filters").FindAncestorOfType<ContentPresenter>()!;
+            var title = NameOf(expander, "Filters");
             var iconSize = Tokens.Get<double>("IconSize");
 
             var titleRight = title.TranslatePoint(new Point(title.Bounds.Width, 0), HeaderBorder(expander))!.Value.X;
@@ -253,22 +320,6 @@ namespace CMiX.UI.Tests.Panels
             var expander = ShowClosedGroup(null, null, 3);
 
             Assert.False(Part<Panel>(expander, "badge").IsVisible);
-        }
-
-        // The title is where the text of a tree entry without a kind icon starts: the header has the disclosure cell only.
-        [AvaloniaFact]
-        public void IconKey_Set_StartsTheTitleAtTheTextOfATreeEntryWithoutIcon()
-        {
-            var expander = ShowClosedGroup("Folder", Orange, 3);
-            var title = HeaderBorder(expander).GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "Filters");
-            var titleLeft = title.TranslatePoint(new Point(title.Padding.Left, 0), HeaderBorder(expander))!.Value.X;
-
-            var entry = new EntryContent { HasDisclosureCell = true, Text = "Filters" };
-            TestWindow.Show(entry, 400, 100);
-            var entryText = entry.GetVisualDescendants().OfType<TextBlockHighlighted>().Single();
-            var entryTextLeft = entryText.TranslatePoint(new Point(entryText.Padding.Left, 0), entry)!.Value.X;
-
-            Assert.Equal(entryTextLeft, titleLeft);
         }
 
         [AvaloniaFact]
@@ -347,6 +398,24 @@ namespace CMiX.UI.Tests.Panels
             Assert.True(Part<Panel>(expander, "badge").IsVisible);
         }
 
+        // The suffix slot after the name.
+
+        [AvaloniaFact]
+        public void Suffix_Set_FollowsTheNameAndIsALogicalChildOfTheSection()
+        {
+            var suffix = new Border { Width = Tokens.Get<double>("IconSize"), Height = Tokens.Get<double>("IconSize") };
+            var expander = new ExpanderIndented { Header = "Filters", Suffix = suffix, Content = new Border { Height = 80 } };
+            TestWindow.Show(new StackPanel { Children = { expander } }, 400, 400);
+            var name = NameOf(expander, "Filters");
+
+            var nameRight = name.TranslatePoint(new Point(name.Bounds.Width, 0), HeaderBorder(expander))!.Value.X;
+            var suffixLeft = suffix.TranslatePoint(new Point(), HeaderBorder(expander))!.Value.X;
+
+            Assert.True(suffix.IsEffectivelyVisible);
+            Assert.Equal(nameRight + Tokens.SpacingSM, suffixLeft);
+            Assert.Same(expander, suffix.GetLogicalParent());
+        }
+
         // The toggles slot at the right end of the header.
 
         [AvaloniaFact]
@@ -354,7 +423,7 @@ namespace CMiX.UI.Tests.Panels
         {
             var expander = ShowGroup(null, null, 0);
 
-            Assert.False(Part<ContentPresenter>(expander, "PART_Toggles").IsVisible);
+            Assert.Equal(0, Part<ContentPresenter>(expander, "PART_Toggles").Bounds.Width);
         }
 
         [AvaloniaFact]

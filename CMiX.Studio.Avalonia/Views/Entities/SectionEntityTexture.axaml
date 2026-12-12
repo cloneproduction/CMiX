@@ -29,20 +29,18 @@
                         <!-- The mask has the color of the texture panel around it, not the darker color of a deeper level. -->
                         <ui:ExpanderIndented
                             Background="{DynamicResource SurfacePanelBrush}"
+                            Header="Mask"
                             Indentation="{DynamicResource ExpanderIndent}"
                             IsExpanded="{Binding Texture.MaskTexture.IsExpanded}">
 
-                          <ui:ExpanderIndented.Header>
-                            <DockPanel>
-                              <ui:ToggleButtonCMiX
-                                  Width="{DynamicResource ControlHeightXS}"
-                                  Height="{DynamicResource ControlHeightXS}"
-                                  IsChecked="{Binding Texture.MaskTexture.IsEnabled.Value, Mode=TwoWay}"
-                                  ResetCommand="{Binding Texture.MaskTexture.IsEnabled.ResetCommand}"
-                                  Theme="{StaticResource ToggleButtonBox}" />
-                              <TextBlock Text="Mask" />
-                            </DockPanel>
-                          </ui:ExpanderIndented.Header>
+                          <ui:ExpanderIndented.Toggles>
+                            <ui:ToggleButtonCMiX
+                                Width="{DynamicResource ControlHeightXS}"
+                                Height="{DynamicResource ControlHeightXS}"
+                                IsChecked="{Binding Texture.MaskTexture.IsEnabled.Value, Mode=TwoWay}"
+                                ResetCommand="{Binding Texture.MaskTexture.IsEnabled.ResetCommand}"
+                                Theme="{StaticResource ToggleButtonBox}" />
+                          </ui:ExpanderIndented.Toggles>
 
                           <Views:MaskTexture DataContext="{Binding Texture.MaskTexture}" />
 
