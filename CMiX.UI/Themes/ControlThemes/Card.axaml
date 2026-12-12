@@ -46,6 +46,7 @@
                             IconBrush="{TemplateBinding IconBrush}"
                             IsReadOnly="{TemplateBinding IsNameEditable, Converter={x:Static BoolConverters.Not}}"
                             Text="{Binding Title, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                            Suffix="{TemplateBinding Suffix}"
                             Toggles="{TemplateBinding Toggles}"
                             ui:EntryState.IsUnderHiddenParent="{TemplateBinding IsListHidden}">
                             <!-- The toggles of the header do not clip, as the header that holds them. -->

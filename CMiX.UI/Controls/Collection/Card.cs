@@ -114,6 +114,16 @@ namespace CMiX.UI.Controls.Collection
             set => SetValue(IsNameEditableProperty, value);
         }
 
+        // What follows the title in the header, as the suffix of an entry.
+        public static readonly StyledProperty<object?> SuffixProperty =
+            AvaloniaProperty.Register<Card, object?>(nameof(Suffix));
+
+        public object? Suffix
+        {
+            get => GetValue(SuffixProperty);
+            set => SetValue(SuffixProperty, value);
+        }
+
         // The buttons at the right end of the header. The default theme sets the eye and the close button.
         public static readonly StyledProperty<object?> TogglesProperty =
             AvaloniaProperty.Register<Card, object?>(nameof(Toggles));

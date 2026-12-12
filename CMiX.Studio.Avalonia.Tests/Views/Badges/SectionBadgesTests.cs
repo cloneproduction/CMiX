@@ -4,22 +4,33 @@
 using System.Collections;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.ComponentModel;
+using System.Windows.Input;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Core.Factories;
+using CMiX.Core.Modulation;
+using CMiX.Core.Modulation.Modulators;
 using CMiX.Studio.Avalonia.Badges;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Views.Badges;
+using CMiX.Studio.Avalonia.Views.Modulation;
+using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Panels;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using KaleidoscopeFilter = CMiX.Core.Texturing.Filters.Kaleidoscope;
+using KaleidoscopeView = CMiX.Studio.Avalonia.Views.Kaleidoscope;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Badges
 {
-    // A closed section shows the badge of the tree for its items: the icon of the kind with the number of items.
+    // A closed section or card shows the badges of the tree: the icon of the kind with the number of items or of modulated values.
     public class SectionBadgesTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -100,6 +111,224 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Badges
             stack.Children.Add(section);
             Dispatcher.UIThread.RunJobs();
             Assert.Equal(1, items.Subscriptions);
+        }
+
+        private readonly IServiceProvider provider = TestServiceProviderFactory.Create();
+
+        private KaleidoscopeFilter NewKaleidoscope() =>
+            (KaleidoscopeFilter)provider.GetRequiredService<ControlFactory>().Create(typeof(KaleidoscopeFilter));
+
+        private static ExpanderIndented ClosedCounting(KaleidoscopeFilter filter)
+        {
+            var section = new ExpanderIndented { Header = "Kaleidoscope", IsExpanded = false, DataContext = filter, Content = new KaleidoscopeView() };
+            SectionBadges.SetCountsModulated(section, true);
+            return section;
+        }
+
+        private static RandomModulator Bind(KaleidoscopeFilter filter, IModulatorBindable target)
+        {
+            if (filter.ModulatorManager.ManagerData.Items.Count == 0)
+                filter.ModulatorManager.AddItem(typeof(RandomModulator));
+
+            var modulator = (RandomModulator)filter.ModulatorManager.ManagerData.Items[0];
+            target.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
+            TestServiceProviderFactory.Pump();
+            return modulator;
+        }
+
+        private static IReadOnlyList<KindCount> CountsOf(ExpanderIndented section) => SectionBadges.GetState(section)!.ShownKindCounts;
+
+        [AvaloniaFact]
+        public void Closed_SectionNeverOpened_HoldsItsEditors()
+        {
+            var filter = NewKaleidoscope();
+            var section = ClosedCounting(filter);
+            Show(section);
+
+            Assert.False(section.IsExpanded);
+            Assert.Contains(section.GetLogicalDescendants().OfType<DragValueModulatable>(), editor => editor.DataContext == filter.Iterations);
+        }
+
+        [AvaloniaFact]
+        public void Count_TwoModulatedValues_ShowsTwo()
+        {
+            var filter = NewKaleidoscope();
+            var section = ClosedCounting(filter);
+            Show(section);
+
+            Bind(filter, filter.Iterations);
+            Bind(filter, filter.Rotation);
+
+            Assert.Equal(new[] { new KindCount(TreeCategory.Modulator, 2) }, CountsOf(section));
+            Assert.Equal("2", BadgesOf(section).GetVisualDescendants().OfType<TextOutlined>().Single().Text);
+        }
+
+        [AvaloniaFact]
+        public void Count_NoModulatedValue_ShowsNoBadge()
+        {
+            var section = ClosedCounting(NewKaleidoscope());
+            Show(section);
+
+            Assert.Empty(CountsOf(section));
+            Assert.DoesNotContain(BadgesOf(section).GetVisualDescendants().OfType<AppIcon>(), icon => icon.IsEffectivelyVisible);
+        }
+
+        [AvaloniaFact]
+        public void Count_AVector2WithOneModulatedPart_ShowsOne()
+        {
+            var filter = NewKaleidoscope();
+            var section = ClosedCounting(filter);
+            Show(section);
+
+            Bind(filter, filter.CellOffset.X);
+
+            Assert.Equal(new[] { new KindCount(TreeCategory.Modulator, 1) }, CountsOf(section));
+        }
+
+        [AvaloniaFact]
+        public void Count_OtherFilterSelected_CountsTheNewValues()
+        {
+            var first = NewKaleidoscope();
+            var second = NewKaleidoscope();
+            Bind(first, first.Iterations);
+            Bind(second, second.Iterations);
+            Bind(second, second.Zoom);
+            var section = ClosedCounting(first);
+            Show(section);
+            Assert.Equal(new[] { new KindCount(TreeCategory.Modulator, 1) }, CountsOf(section));
+
+            section.DataContext = second;
+            TestServiceProviderFactory.Pump();
+
+            Assert.Equal(new[] { new KindCount(TreeCategory.Modulator, 2) }, CountsOf(section));
+        }
+
+        [AvaloniaFact]
+        public void Count_SectionRemoved_KeepsNoSubscription()
+        {
+            var value = new CountedBindable();
+            var section = new ExpanderIndented { Header = "Values", IsExpanded = false, Content = new EditorCounted { DataContext = value } };
+            SectionBadges.SetCountsModulated(section, true);
+            var stack = Show(section);
+            Assert.Equal(1, value.Subscriptions);
+
+            stack.Children.Remove(section);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(0, value.Subscriptions);
+
+            stack.Children.Add(section);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(1, value.Subscriptions);
+        }
+
+        [AvaloniaFact]
+        public void Count_ModulatorRemoved_RemovesTheBadge()
+        {
+            var filter = NewKaleidoscope();
+            var section = ClosedCounting(filter);
+            Show(section);
+            var modulator = Bind(filter, filter.Iterations);
+
+            filter.ModulatorManager.RemoveItem(modulator);
+            TestServiceProviderFactory.Pump();
+
+            Assert.Empty(CountsOf(section));
+        }
+
+        [AvaloniaFact]
+        public void Count_FilterAndModulatorBadges_ShowTogether()
+        {
+            var filter = NewKaleidoscope();
+            var section = ClosedCounting(filter);
+            SectionBadges.SetCategory(section, TreeCategory.Filter);
+            SectionBadges.SetItems(section, new ObservableCollection<string> { "a", "b", "c" });
+            Show(section);
+
+            Bind(filter, filter.Iterations);
+
+            var counts = CountsOf(section);
+            Assert.Equal(2, counts.Count);
+            Assert.Contains(new KindCount(TreeCategory.Filter, 3), counts);
+            Assert.Contains(new KindCount(TreeCategory.Modulator, 1), counts);
+        }
+
+        private Card ShowClosedCard(KaleidoscopeFilter filter)
+        {
+            var card = new Card { Title = "Kaleidoscope", IsExpanded = false, DataContext = filter, Content = new KaleidoscopeView() };
+            SectionBadges.SetCountsModulated(card, true);
+            windows.Add(new Window { Content = new StackPanel { Children = { card } }, Width = 400, Height = 400 }).Show();
+            Dispatcher.UIThread.RunJobs();
+            return card;
+        }
+
+        private static BadgesKindCount CardBadgesOf(Card card) =>
+            card.GetVisualDescendants().OfType<BadgesKindCount>().Single();
+
+        [AvaloniaFact]
+        public void Count_CardWithAModulatedValueInASection_ShowsOne()
+        {
+            var filter = NewKaleidoscope();
+            var card = ShowClosedCard(filter);
+
+            Bind(filter, filter.Iterations);
+
+            Assert.Equal(new[] { new KindCount(TreeCategory.Modulator, 1) }, SectionBadges.GetState(card)!.ShownKindCounts);
+            Assert.True(CardBadgesOf(card).IsEffectivelyVisible);
+            Assert.Equal("1", CardBadgesOf(card).GetVisualDescendants().OfType<TextOutlined>().Single().Text);
+        }
+
+        [AvaloniaFact]
+        public void Count_CardOpen_HidesTheBadge()
+        {
+            var filter = NewKaleidoscope();
+            var card = ShowClosedCard(filter);
+            Bind(filter, filter.Iterations);
+
+            card.IsExpanded = true;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(SectionBadges.GetState(card)!.IsOpen);
+            Assert.False(CardBadgesOf(card).IsEffectivelyVisible);
+        }
+
+        [AvaloniaFact]
+        public void Count_CardModulatorRemoved_RemovesTheBadge()
+        {
+            var filter = NewKaleidoscope();
+            var card = ShowClosedCard(filter);
+            var modulator = Bind(filter, filter.Iterations);
+
+            filter.ModulatorManager.RemoveItem(modulator);
+            TestServiceProviderFactory.Pump();
+
+            Assert.Empty(SectionBadges.GetState(card)!.ShownKindCounts);
+            Assert.False(CardBadgesOf(card).IsEffectivelyVisible);
+        }
+
+        // An editor with no bindings of its own, so only the section follows its value.
+        private sealed class EditorCounted : UserControlModulatable
+        {
+        }
+
+        // A value that counts the handlers of PropertyChanged.
+        private sealed class CountedBindable : IModulatorBindable, INotifyPropertyChanged
+        {
+            public int Subscriptions { get; private set; }
+
+            public event PropertyChangedEventHandler? PropertyChanged
+            {
+                add => Subscriptions++;
+                remove => Subscriptions--;
+            }
+
+            public Guid? ModulatorID => null;
+            public string BoundOutputName => string.Empty;
+            public IModulator BoundModulator => null!;
+            public bool IsModulated => false;
+            public ICommand SetModulatorCommand => null!;
+            public Func<Guid, IModulator> ModulatorLookup { get; set; } = _ => null!;
+
+            public bool CanBind(IModulatorOutput output) => false;
         }
 
         // A list that counts the handlers of CollectionChanged.
