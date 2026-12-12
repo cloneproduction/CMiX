@@ -88,7 +88,7 @@ namespace CMiX.Studio.Avalonia.Tests
             layer.AmbientOcclusion.IsEnabled.Value = true;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Null(SectionBadges.GetState(group));
+            Assert.Empty(KindCounts(group));
         }
 
         [AvaloniaFact]
@@ -169,7 +169,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var group = Group(view, header);
 
-            Assert.Null(SectionBadges.GetState(group));
+            Assert.Empty(KindCounts(group));
         }
     }
 }

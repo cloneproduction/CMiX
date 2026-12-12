@@ -6,11 +6,13 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Windows.Input;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
@@ -54,7 +56,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Badges
         }
 
         private static BadgesKindCount BadgesOf(ExpanderIndented section) =>
-            section.GetVisualDescendants().OfType<BadgesKindCount>().Single();
+            Assert.IsType<BadgesKindCount>(section.Suffix);
 
         [AvaloniaFact]
         public void Items_ThreeFilters_ShowsAFilterBadgeWithThree()
@@ -262,7 +264,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Badges
         }
 
         private static BadgesKindCount CardBadgesOf(Card card) =>
-            card.GetVisualDescendants().OfType<BadgesKindCount>().Single();
+            Assert.IsType<BadgesKindCount>(card.Suffix);
 
         [AvaloniaFact]
         public void Count_CardWithAModulatedValueInASection_ShowsOne()
@@ -305,6 +307,99 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Badges
             Assert.False(CardBadgesOf(card).IsEffectivelyVisible);
         }
 
+        // The filter list of a composition with one Kaleidoscope card, as the inspector shows it.
+        private Card ShowFilterCard()
+        {
+            var composition = (Composition)provider.GetRequiredService<ControlFactory>().Create(typeof(Composition));
+            composition.TextureModifierManager.AddItem(typeof(KaleidoscopeFilter));
+            var filter = (KaleidoscopeFilter)composition.TextureModifierManager.ManagerData.Items.Single();
+            var view = new ListCardModifier { DataContext = composition.TextureModifierManager, Caption = "Add Filter" };
+            windows.Add(new Window { Content = view, Width = 400, Height = 1200 }).Show();
+            Dispatcher.UIThread.RunJobs();
+            return view.GetVisualDescendants().OfType<Card>().Single(candidate => candidate.DataContext == filter);
+        }
+
+        private static ExpanderIndented SectionOf(Control body, string header) =>
+            body.GetVisualDescendants().OfType<ExpanderIndented>().Single(section => Equals(section.Header, header));
+
+        [AvaloniaFact]
+        public void Style_ModulatedIterationsInTheFilterCard_ShowsTheModulatorOnFoldsAndOnTheCardUntilTheModulatorGoes()
+        {
+            var card = ShowFilterCard();
+            var filter = (KaleidoscopeFilter)card.DataContext!;
+            var folds = SectionOf(card, "Folds");
+            var modulator = Bind(filter, filter.Iterations);
+
+            folds.IsExpanded = false;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(new[] { new KindCount(TreeCategory.Modulator, 1) }, CountsOf(folds));
+            Assert.True(BadgesOf(folds).IsEffectivelyVisible);
+
+            card.IsExpanded = false;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(new[] { new KindCount(TreeCategory.Modulator, 1) }, SectionBadges.GetState(card)!.ShownKindCounts);
+            Assert.True(SectionBadges.GetState(card)!.ShowsBadges);
+
+            filter.ModulatorManager.RemoveItem(modulator);
+            TestServiceProviderFactory.Pump();
+            Assert.False(SectionBadges.GetState(card)!.ShowsBadges);
+
+            card.IsExpanded = true;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Empty(CountsOf(SectionOf(card, "Folds")));
+        }
+
+        public static TheoryData<string> Hosts => new() { "section", "card" };
+
+        // The name and the toggles of a closed host with no modulatable value, with its badges and without them.
+        [AvaloniaTheory]
+        [MemberData(nameof(Hosts))]
+        public void Style_HostWithNoModulatableValue_ShowsNoBadgeAndKeepsTheNameAndTheTogglesInPlace(string kind)
+        {
+            var toggles = new Button { Content = "T" };
+            Control host = new Card { Title = "Values", IsExpanded = false, Content = new Border(), Toggles = toggles };
+            if (kind == "section")
+                host = new ExpanderIndented { Header = "Values", IsExpanded = false, Content = new Border(), Toggles = toggles };
+            var window = windows.Add(new Window { Content = new StackPanel { Children = { host } }, Width = 400, Height = 400 });
+            window.Show();
+            window.Settle();
+            var name = host.GetVisualDescendants().OfType<TextBlockHighlighted>().Single();
+            Point PlaceOf(Control part) => part.TranslatePoint(new Point(0, 0), window)!.Value;
+            var nameWithBadges = PlaceOf(name);
+            var togglesWithBadges = PlaceOf(toggles);
+
+            Assert.True(SectionBadges.GetCountsModulated(host));
+            Assert.False(host.GetVisualDescendants().OfType<BadgesKindCount>().Single().IsVisible);
+
+            if (host is Card card)
+                card.Suffix = null;
+            else
+                ((ExpanderIndented)host).Suffix = null;
+            window.Settle();
+
+            Assert.Equal(nameWithBadges, PlaceOf(name));
+            Assert.Equal(togglesWithBadges, PlaceOf(toggles));
+        }
+
+        [AvaloniaFact]
+        public void Count_NothingChanges_ScansNoMore()
+        {
+            var value = new CountedBindable();
+            var section = new ExpanderIndented { Header = "Values", IsExpanded = false, Content = new EditorCounted { DataContext = value } };
+            var window = windows.Add(new Window { Content = new StackPanel { Children = { section } }, Width = 400, Height = 400 });
+            window.Show();
+            window.Settle();
+            var scans = value.Adds;
+
+            for (var frame = 0; frame < 5; frame++)
+            {
+                section.InvalidateMeasure();
+                window.Settle();
+            }
+
+            Assert.Equal(scans, value.Adds);
+        }
+
         // An editor with no bindings of its own, so only the section follows its value.
         private sealed class EditorCounted : UserControlModulatable
         {
@@ -315,9 +410,16 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Badges
         {
             public int Subscriptions { get; private set; }
 
+            // Each scan of a section adds one handler.
+            public int Adds { get; private set; }
+
             public event PropertyChangedEventHandler? PropertyChanged
             {
-                add => Subscriptions++;
+                add
+                {
+                    Subscriptions++;
+                    Adds++;
+                }
                 remove => Subscriptions--;
             }
 

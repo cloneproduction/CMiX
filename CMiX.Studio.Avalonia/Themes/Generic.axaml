@@ -17,4 +17,6 @@
         </ResourceDictionary>
     </Styles.Resources>
 
+    <StyleInclude Source="avares://CMiX.Studio.Avalonia/Themes/Styles/SectionBadges.axaml" />
+
 </Styles>
