@@ -74,29 +74,26 @@
                                 </Thumb>
                             </Track>
 
+                            <!-- The caption and the value lie inside the outline with the inset of the text of a DragValue. -->
                             <ui:BorderPositioned
                                 Name="sliderBorder"
                                 ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                                 Background="Transparent"
                                 BorderBrush="{DynamicResource OutlineInputBrush}"
-                                IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}" />
-
-                            <TextBlock
-                                Name="sliderName"
-                                HorizontalAlignment="Left"
-                                IsHitTestVisible="False"
                                 IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}"
-                                Padding="{DynamicResource PaddingControl}"
-                                Text="{TemplateBinding Caption}" />
-
-                            <Label
-                                Name="textDisplay"
-                                Content="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DoubleToString}}"
-                                HorizontalAlignment="Right"
-                                IsHitTestVisible="False"
-                                IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}"
-                                Padding="{DynamicResource PaddingControl}"
-                                VerticalAlignment="Center" />
+                                Padding="{DynamicResource PaddingControlTight}">
+                                <DockPanel IsHitTestVisible="False">
+                                    <TextBlock
+                                        Name="sliderName"
+                                        DockPanel.Dock="Left"
+                                        Text="{TemplateBinding Caption}" />
+                                    <ContentPresenter
+                                        Name="textDisplay"
+                                        HorizontalAlignment="Right"
+                                        Content="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DoubleToString}}"
+                                        ContentTemplate="{StaticResource DataTemplateValueText}" />
+                                </DockPanel>
+                            </ui:BorderPositioned>
 
                             <ui:NumericInput
                                 Name="textInput"

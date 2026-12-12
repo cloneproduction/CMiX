@@ -5,14 +5,7 @@
 
     <ControlTheme x:Key="{x:Type ui:DragValue}" TargetType="ui:DragValue">
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
-        <Setter Property="DisplayTemplate">
-            <DataTemplate>
-                <TextBlock
-                    Name="valueDisplay"
-                    HorizontalAlignment="Center"
-                    Text="{Binding}" />
-            </DataTemplate>
-        </Setter>
+        <Setter Property="DisplayTemplate" Value="{StaticResource DataTemplateValueText}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <ui:ContentCaptioned Name="captioned" Caption="{TemplateBinding Caption}">
@@ -153,11 +146,11 @@
                         Margin="{DynamicResource GapStartControl}"
                         HorizontalAlignment="Left"
                         Text="{Binding $parent[ui:DragValue].Caption}" />
-                    <TextBlock
-                        Name="valueDisplay"
+                    <ContentPresenter
                         Margin="{DynamicResource GapEndControl}"
                         HorizontalAlignment="Right"
-                        Text="{Binding}" />
+                        Content="{Binding}"
+                        ContentTemplate="{StaticResource DataTemplateValueText}" />
                 </DockPanel>
             </DataTemplate>
         </Setter>

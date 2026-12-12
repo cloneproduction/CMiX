@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -140,6 +141,51 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
             Assert.False(Parts.Find<BorderPositioned>(drag, "borderValueDisplay").IsEffectivelyEnabled);
             Assert.Equal(new Frame(Tokens.Color("SurfaceInputBrush"), Tokens.Color("OutlineInputBrush"), 1), LookOf(drag).Frame);
             Assert.Equal(LookOf(drag), LookOf(slider));
+        }
+
+        private static TextBlock ValueText(Control control) => Parts.Find<TextBlock>(control, "valueDisplay");
+
+        private static Rect BoundsIn(Visual root, Control part) => new(part.TranslatePoint(default, root)!.Value, part.Bounds.Size);
+
+        [AvaloniaFact]
+        public void Show_ASliderAndADragValue_ShowTheValueWithOneTemplate()
+        {
+            var slider = NewSlider();
+            var drag = NewDragValue();
+            Show(slider);
+            Show(drag);
+
+            var template = Tokens.Get<object>("DataTemplateValueText");
+            Assert.Same(template, Parts.Find<ContentPresenter>(slider, "textDisplay").ContentTemplate);
+            Assert.Same(template, drag.DisplayTemplate);
+        }
+
+        // The outline is 1 and the inset is PaddingControlTight (4): the caption starts at 5, the value ends at 160 - 5.
+        [AvaloniaFact]
+        public void Show_ASlider160Wide_PutsTheCaptionAndTheValue4InsideTheFrame()
+        {
+            var slider = NewSlider();
+            slider.Caption = "Speed";
+            Show(slider);
+
+            var caption = BoundsIn(slider, Parts.Find<TextBlock>(slider, "sliderName"));
+            var value = BoundsIn(slider, ValueText(slider));
+            Assert.Equal(160, slider.Bounds.Width);
+            Assert.Equal(5, caption.Left);
+            Assert.Equal(155, value.Right);
+        }
+
+        [AvaloniaFact]
+        public void Show_AValueWiderThanANarrowSlider_IsNotScaled()
+        {
+            var slider = new SliderCMiX { Minimum = 0, Maximum = 10000, Value = 1234.5, Width = 30 };
+            var drag = NewDragValue();
+            Show(slider);
+            Show(drag);
+
+            var text = ValueText(slider);
+            Assert.Empty(text.GetVisualAncestors().OfType<Viewbox>());
+            Assert.Equal(ValueText(drag).FontSize, text.FontSize);
         }
     }
 }

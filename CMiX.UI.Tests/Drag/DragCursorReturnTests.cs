@@ -339,11 +339,11 @@ namespace CMiX.UI.Tests.Drag
         {
             var slider = HorizontalSlider();
             var window = TestWindow.ShowWithoutClips(slider, 1500, 1200);
-            var label = Parts.Find<Label>(slider, "textDisplay");
+            var value = Parts.Find<TextBlock>(slider, "valueDisplay");
 
-            PointerInput.Move(window, label.TranslatePoint(new Point(label.Bounds.Width - 12, label.Bounds.Height / 2), window)!.Value);
+            PointerInput.Move(window, value.TranslatePoint(new Point(value.Bounds.Width - 12, value.Bounds.Height / 2), window)!.Value);
 
-            Assert.False(label.IsHitTestVisible);
+            Assert.Contains(value.GetSelfAndVisualAncestors().OfType<InputElement>(), part => !part.IsHitTestVisible);
             Assert.True(TrackIsUnderThePointer(slider));
         }
 
