@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
@@ -176,8 +177,13 @@ namespace CMiX.Studio.Avalonia.Tests
             var content = (Control)sections.Children[^2];
             var contentBottom = content.TranslatePoint(new Point(0, content.Bounds.Height), view)!.Value.Y;
             var blendTop = blend.TranslatePoint(new Point(0, 0), view)!.Value.Y;
+            // A section above the Blend is SpacingItem apart, as two sections next to each other. A row is SpacingMD apart.
+            var shown = ((ContentPresenter)content).Child as Panel;
+            var gapKey = "SpacingMD";
+            if (shown?.Children.LastOrDefault(child => child.IsVisible) is ExpanderIndented)
+                gapKey = "SpacingItem";
 
-            Assert.Equal((double)view.FindResource("SpacingMD")!, blendTop - contentBottom, 3);
+            Assert.Equal((double)view.FindResource(gapKey)!, blendTop - contentBottom, 3);
         }
 
         [AvaloniaTheory]

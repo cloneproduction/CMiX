@@ -2,14 +2,17 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Layout;
 
 namespace CMiX.UI.Panels
 {
     // The root of the content of a view. Its style sets the gap between the sections.
     // Two sections next to each other are SectionSpacing apart, as two entries of the tree. A hidden child takes no gap.
+    // A presenter or a stack of sections that shows a section at its edge counts as that section.
     public class StackPanelSections : StackPanel
     {
         // The gap between two sections next to each other. The gap between other children is Spacing.
@@ -75,9 +78,45 @@ namespace CMiX.UI.Panels
 
         private double GapBetween(Control above, Control below)
         {
-            if (above is ExpanderIndented && below is ExpanderIndented)
+            if (EndsWithSection(above) && StartsWithSection(below))
                 return SectionSpacing;
             return Spacing;
+        }
+
+        // A section, or a presenter or a stack of sections that shows a section first.
+        private static bool StartsWithSection(Control control)
+        {
+            if (control is ExpanderIndented)
+                return true;
+
+            if (control is ContentPresenter { Child: { } child })
+                return StartsWithSection(child);
+
+            if (control is StackPanelSections { Orientation: Orientation.Vertical } sections)
+            {
+                var first = sections.Children.FirstOrDefault(candidate => candidate.IsVisible);
+                return first != null && StartsWithSection(first);
+            }
+
+            return false;
+        }
+
+        // A section, or a presenter or a stack of sections that shows a section last.
+        private static bool EndsWithSection(Control control)
+        {
+            if (control is ExpanderIndented)
+                return true;
+
+            if (control is ContentPresenter { Child: { } child })
+                return EndsWithSection(child);
+
+            if (control is StackPanelSections { Orientation: Orientation.Vertical } sections)
+            {
+                var last = sections.Children.LastOrDefault(candidate => candidate.IsVisible);
+                return last != null && EndsWithSection(last);
+            }
+
+            return false;
         }
     }
 }

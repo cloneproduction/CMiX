@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Headless.XUnit;
 using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
@@ -25,6 +27,20 @@ namespace CMiX.UI.Tests.Panels
             TestWindow.Show(new StackPanelSections { Children = { first, second } }, 200, 300);
 
             Assert.Equal(Tokens.Get<double>("SpacingItem"), GapBetween(first, second));
+        }
+
+        [AvaloniaFact]
+        public void Show_TwoStacksThatMeetAtTwoSections_AreSpacingItemApart()
+        {
+            var last = Section("Last");
+            var first = Section("First");
+            var above = new ContentPresenter { Content = new StackPanelSections { Children = { new Border { Height = 20 }, last } } };
+            var below = new ContentPresenter { Content = new StackPanelSections { Children = { first, new Border { Height = 20 } } } };
+            var window = TestWindow.Show(new StackPanelSections { Children = { above, below } }, 200, 300);
+
+            var gap = first.TranslatePoint(new Point(), window)!.Value.Y - last.TranslatePoint(new Point(0, last.Bounds.Height), window)!.Value.Y;
+
+            Assert.Equal(Tokens.Get<double>("SpacingItem"), gap, 3);
         }
 
         [AvaloniaFact]

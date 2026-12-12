@@ -14,7 +14,7 @@ using KaleidoscopeFilter = CMiX.Core.Texturing.Filters.Kaleidoscope;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
 {
-    // The sections of a filter card and of the header of PanelFilter reach the edges of the card body.
+    // The sections of a filter card and of the header of PanelFilter reach the edges of the card body, as one stack of sections.
     public class PanelFilterTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -59,6 +59,18 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
             Assert.Equal(0, bounds.Left, 3);
             Assert.Equal(body.Bounds.Width, bounds.Right, 3);
             Assert.Contains(":bleeds", section.Classes);
+        }
+
+        [AvaloniaFact]
+        public void Layout_TheLastSectionOfAFilterAndTheBlendSection_AreSpacingItemApart()
+        {
+            var body = ShowFilterCardBody();
+            var spacing = (double)Application.Current!.FindResource("SpacingItem")!;
+
+            var map = SectionBoundsIn(SectionOf(body, "Map"), body);
+            var blend = SectionBoundsIn(SectionOf(body, "Blend"), body);
+
+            Assert.Equal(spacing, blend.Top - map.Bottom, 3);
         }
     }
 }

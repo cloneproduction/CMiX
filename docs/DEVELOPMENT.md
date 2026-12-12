@@ -511,6 +511,8 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   each group of `PanelInspector` is a `PanelSectionBody`.
 - `StackPanelSections` sets the gap between its children: two sections next to each other are `SpacingItem` apart,
   as two entries of the tree. A row and a section are `SpacingMD` apart. A hidden child takes no gap.
+  A presenter or a nested `StackPanelSections` that shows a section at its edge counts as that section: the last section
+  of a filter and the Blend of `PanelFilter` are `SpacingItem` apart.
   A stack that holds sections and rows is a `StackPanelSections`.
 - The background of a section comes from `PanelSectionBody.Depth`, the number of bodies above it
   (`ExpanderIndentedDepth.axaml`). Depth 0 is `SurfacePanelBrush`, depth 1 is `SurfaceCardBrush`, depth 2 and more is
