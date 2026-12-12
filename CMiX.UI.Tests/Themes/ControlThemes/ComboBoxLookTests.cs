@@ -115,14 +115,16 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
 
         private static Rect BoxOf(Visual part, Visual box) => new(part.TranslatePoint(default, box)!.Value, part.Bounds.Size);
 
-        // The first part starts PaddingContent after the outer edge, the chevron box ends PaddingContent before the outer right edge, and the parts are SpacingContent apart.
+        // The text starts PaddingContent and SpacingContent after the outer edge, the chevron box ends PaddingContent before the outer right edge,
+        // and the parts are SpacingContent apart.
         private static void AssertThePartsArePaddedFromTheOuterEdge(ToggleButton toggle)
         {
             var content = BoxOf(toggle.Presenter!, toggle);
+            var text = toggle.Presenter!.GetVisualDescendants().OfType<TextBlock>().Single();
             var chevron = BoxOf(Parts.Find<Chevron>(toggle, "PART_Chevron"), toggle);
 
             Assert.Equal(Tokens.EntryHeight, toggle.Bounds.Height);
-            Assert.Equal(PaddingContent.Left, content.X, 3);
+            Assert.Equal(PaddingContent.Left + Tokens.Get<double>("SpacingContent"), BoxOf(text, toggle).X + text.Padding.Left, 3);
             Assert.Equal(Tokens.Get<double>("IconSize"), chevron.Width, 3);
             Assert.Equal(toggle.Bounds.Width - PaddingContent.Right, chevron.Right, 3);
             Assert.Equal(Tokens.Get<double>("SpacingContent"), chevron.X - content.Right, 3);

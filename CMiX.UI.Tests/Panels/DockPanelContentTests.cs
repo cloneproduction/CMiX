@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Headless.XUnit;
+using Avalonia.Layout;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Panels;
@@ -57,6 +58,84 @@ namespace CMiX.UI.Tests.Panels
             var padding = Tokens.Get<Thickness>("PaddingText");
             Assert.Equal(padding, parts.Text.Padding);
             Assert.Equal(padding, parts.Presenter.GetVisualDescendants().OfType<TextBlock>().Single().Padding);
+        }
+
+        private static Border BoxOf(params Control[] parts)
+        {
+            var panel = new DockPanelContent();
+            panel.Children.AddRange(parts);
+            return new Border { Width = 200, Height = Tokens.Get<double>("ControlHeightMD"), Padding = Tokens.Get<Thickness>("PaddingContent"), Child = panel };
+        }
+
+        private static double TextEdge => Tokens.Get<Thickness>("PaddingContent").Left + Tokens.Get<double>("SpacingContent");
+
+        private static double TextStartIn(TextBlock text, Visual box) => LeftIn(text, box) + text.Padding.Left;
+
+        private static double TextEndIn(TextBlock text, Visual box) => RightIn(text, box) - text.Padding.Right;
+
+        [AvaloniaFact]
+        public void Show_ATextFirst_StartsItsTextPaddingContentAndSpacingContentFromTheEdge()
+        {
+            var text = new TextBlock { Text = "Name" };
+            DockPanel.SetDock(text, Dock.Left);
+            var box = BoxOf(text, new AppIcon { IconKey = "Add" });
+            TestWindow.Show(box, 300, 100);
+
+            Assert.Equal(TextEdge, TextStartIn(text, box), 3);
+        }
+
+        [AvaloniaFact]
+        public void Show_ATextLast_EndsItsTextPaddingContentAndSpacingContentFromTheEdge()
+        {
+            var text = new TextBlock { Text = "Name" };
+            var box = BoxOf(new AppIcon { IconKey = "Add" }, text);
+            TestWindow.Show(box, 300, 100);
+
+            Assert.Equal(box.Bounds.Width - TextEdge, TextEndIn(text, box), 3);
+        }
+
+        [AvaloniaFact]
+        public void Show_ATextAlone_IsPaddingContentAndSpacingContentFromBothEdges()
+        {
+            var presenter = new ContentPresenter { Content = "Value" };
+            var box = BoxOf(presenter);
+            TestWindow.Show(box, 300, 100);
+
+            var text = presenter.GetVisualDescendants().OfType<TextBlock>().Single();
+            Assert.Equal(TextEdge, TextStartIn(text, box), 3);
+            Assert.Equal(box.Bounds.Width - TextEdge, TextEndIn(text, box), 3);
+        }
+
+        [AvaloniaFact]
+        public void Show_ATextAfterAnIcon_StartsSpacingContentAfterTheIcon()
+        {
+            var icon = new AppIcon { IconKey = "Add" };
+            var text = new TextBlock { Text = "Name" };
+            var box = BoxOf(icon, text);
+            TestWindow.Show(box, 300, 100);
+
+            Assert.Equal(RightIn(icon, box) + Tokens.Get<double>("SpacingContent"), LeftIn(text, box), 3);
+        }
+
+        [AvaloniaFact]
+        public void Show_AnIconFirst_StaysAtThePadding()
+        {
+            var icon = new AppIcon { IconKey = "Add" };
+            var box = BoxOf(icon, new TextBlock { Text = "Name" });
+            TestWindow.Show(box, 300, 100);
+
+            Assert.Equal(Tokens.Get<Thickness>("PaddingContent").Left, LeftIn(icon, box), 3);
+        }
+
+        [AvaloniaFact]
+        public void Show_ACentredText_TouchesNoEdge()
+        {
+            var icon = new AppIcon { IconKey = "Add" };
+            var presenter = new ContentPresenter { Content = "Value", HorizontalContentAlignment = HorizontalAlignment.Center };
+            var box = BoxOf(icon, presenter);
+            TestWindow.Show(box, 300, 100);
+
+            Assert.Equal(box.Bounds.Width - Tokens.Get<Thickness>("PaddingContent").Right, RightIn(presenter, box), 3);
         }
 
         [AvaloniaFact]

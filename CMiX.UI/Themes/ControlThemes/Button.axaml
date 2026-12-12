@@ -30,11 +30,13 @@
                             Name="PART_ContentPresenter"
                             Content="{TemplateBinding Content}"
                             ContentTemplate="{TemplateBinding ContentTemplate}">
-                            <!-- A text content is a text part in a box padded with PaddingContent. An icon content keeps its place. -->
+                            <!-- A text content is the text part of a content panel in a box padded with PaddingContent. An icon content keeps its place. -->
                             <ContentPresenter.DataTemplates>
                                 <DataTemplate DataType="sys:String">
                                     <Border Padding="{DynamicResource PaddingContent}">
-                                        <TextBlock Padding="{DynamicResource PaddingText}" Text="{Binding}" />
+                                        <ui:DockPanelContent>
+                                            <TextBlock Text="{Binding}" />
+                                        </ui:DockPanelContent>
                                     </Border>
                                 </DataTemplate>
                             </ContentPresenter.DataTemplates>

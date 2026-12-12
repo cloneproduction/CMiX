@@ -5,6 +5,7 @@ using System;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -67,17 +68,39 @@ namespace CMiX.Studio.Avalonia.Tests
             AssertStartsAtTheInset(space);
         }
 
-        // A top entry of the menu is a box with a content panel: the text starts at PaddingContent and PaddingText.
+        // A text at the edge of a box starts PaddingContent and SpacingContent from the outer edge, as far in as the ink of an icon.
+        private static double TextEdge => ((Thickness)Application.Current!.FindResource("PaddingContent")!).Left + (double)Application.Current!.FindResource("SpacingContent")!;
+
+        // A top entry of the menu is a box with a content panel: its text is at the edge of the box.
         [AvaloniaFact]
-        public void Render_AMenuEntry_StartsTheCapitalsAtThePaddingAndLeaves7AboveAndBelow()
+        public void Render_AMenuEntry_StartsTheCapitalsAtTheTextEdgeAndLeaves7AboveAndBelow()
         {
             var entry = new MenuItem();
             var menu = new Menu { Items = { entry } };
-            var start = ((Thickness)Application.Current!.FindResource("PaddingContent")!).Left + ((Thickness)Application.Current!.FindResource("PaddingText")!).Left;
 
             var space = Measure(menu, entry, () => entry.Header = Capitals, () => entry.Header = string.Empty);
 
-            Assert.True(space.Left == start && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
+            Assert.True(space.Left == TextEdge && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
+        }
+
+        [AvaloniaFact]
+        public void Render_APickerToggle_StartsTheCapitalsAtTheTextEdge()
+        {
+            var toggle = new ToggleButton { Theme = Theme("ToggleButtonComboBox"), Width = Wide };
+
+            var space = Measure(toggle, toggle, () => toggle.Content = Capitals, () => toggle.Content = string.Empty);
+
+            Assert.True(Math.Abs(space.Left - TextEdge) <= 1, $"Measured {space}.");
+        }
+
+        [AvaloniaFact]
+        public void Render_AButtonThatFitsItsText_StartsTheCapitalsAtTheTextEdge()
+        {
+            var button = new Button { Content = Capitals };
+
+            var space = Measure(button, button, () => { }, () => button.GetVisualDescendants().OfType<TextBlock>().Single().Opacity = 0);
+
+            Assert.True(Math.Abs(space.Left - TextEdge) <= 1, $"Measured {space}.");
         }
 
         [AvaloniaFact]
@@ -111,6 +134,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(space.Left == Expected, $"Measured {space}.");
         }
 
+        // The capitals carry 1 of air at one side, and the layout rounds a half pixel to even: the ink is centred within 2.
         [AvaloniaFact]
         public void Render_AButton_CentresTheCapitalsWith7AboveAndBelow()
         {
@@ -118,7 +142,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var space = Measure(button, button, () => button.Content = Capitals, () => button.Content = null);
 
-            Assert.True(Math.Abs(space.Left - space.Right) <= 1 && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
+            Assert.True(Math.Abs(space.Left - space.Right) <= 2 && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
         }
 
         [AvaloniaFact]
@@ -131,11 +155,12 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
 
             var block = text.GetVisualDescendants().OfType<TextBlock>().Single();
+            var textPadding = block.Padding;
             var iconPadding = icon.GetVisualDescendants().OfType<TextBlock>().Select(part => part.Padding).ToList();
             window.Close();
 
-            Assert.Equal((Thickness)Application.Current!.FindResource("PaddingText")!, block.Padding);
-            Assert.Equal((Thickness)Application.Current!.FindResource("PaddingContent")!, ((Border)block.Parent!).Padding);
+            Assert.Equal((Thickness)Application.Current!.FindResource("PaddingText")!, textPadding);
+            Assert.Equal((Thickness)Application.Current!.FindResource("PaddingContent")!, ((Border)block.Parent!.Parent!).Padding);
             Assert.All(iconPadding, padding => Assert.Equal(default, padding));
         }
     }
