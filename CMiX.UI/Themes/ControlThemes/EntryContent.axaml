@@ -41,8 +41,8 @@
                                 <!-- The cell takes the press beside the glyph of the chevron. -->
                                 <Panel
                                     Name="PART_Disclosure"
-                                    Width="{DynamicResource IconSize}"
-                                    Height="{DynamicResource IconSize}"
+                                    Width="{DynamicResource ChevronSize}"
+                                    Height="{DynamicResource ChevronSize}"
                                     Background="Transparent"
                                     IsVisible="{TemplateBinding HasDisclosureCell}">
                                     <ui:Chevron

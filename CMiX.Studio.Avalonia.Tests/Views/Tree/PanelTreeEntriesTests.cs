@@ -314,7 +314,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
 
             Assert.Equal(expected, ColorOf(icon.Foreground));
             Assert.Equal((double)icon.FindResource("IconSize")!, icon.Size);
-            Assert.Equal(TokenThickness("IconCellMargin").Left + icon.Size + (double)icon.FindResource("SpacingIcons")!, icon.TranslatePoint(new Point(0, 0), Named<Border>(EntryOf(node), "PART_Icons"))!.Value.X);
+            Assert.Equal(TokenThickness("IconCellMargin").Left + (double)icon.FindResource("ChevronSize")! + (double)icon.FindResource("SpacingIcons")!, icon.TranslatePoint(new Point(0, 0), Named<Border>(EntryOf(node), "PART_Icons"))!.Value.X);
         }
 
         [AvaloniaFact]
@@ -329,8 +329,11 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
             Assert.Equal((double)entry.FindResource("ControlHeightMD")!, entry.Box.Bounds.Height);
             Assert.Equal((double)entry.FindResource("SpacingIcons")!, origin.X - chevronRight, 0.5);
             Assert.Equal(TokenThickness("IconCellMargin").Right, cell.TranslatePoint(new Point(cell.Bounds.Width, 0), entry.Box)!.Value.X - (origin.X + icon.Bounds.Width), 0.5);
-            Assert.Equal(5, origin.Y, 0.5);
-            Assert.Equal(5, entry.Box.Bounds.Height - (origin.Y + icon.Bounds.Height), 0.5);
+            var inset = ((double)entry.FindResource("ControlHeightMD")! - (double)entry.FindResource("IconSize")!) / 2;
+            var square = icon.GetVisualDescendants().OfType<Viewbox>().Single();
+            var top = square.TranslatePoint(new Point(0, 0), entry.Box)!.Value.Y;
+            Assert.Equal(inset, top, 0.5);
+            Assert.Equal(inset, entry.Box.Bounds.Height - (top + square.Bounds.Height), 0.5);
         }
 
         private static Chevron ChevronOf(EntryTree entry) => entry.GetVisualDescendants().OfType<Chevron>().Single();
@@ -338,12 +341,12 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
         private static double LeftIn(Visual part, Visual root) => part.TranslatePoint(new Point(0, 0), root)!.Value.X;
 
         [AvaloniaFact]
-        public void Entry_TheChevronOfACard_IsIconSizeAtIconCellMarginFromTheIndentBeforeTheKindIcon()
+        public void Entry_TheChevronOfACard_IsChevronSizeAtIconCellMarginFromTheIndentBeforeTheKindIcon()
         {
             var entry = EntryOf(scene.NodeA);
             var chevron = ChevronOf(entry);
             var indented = entry.IndentedContent;
-            var size = (double)entry.FindResource("IconSize")!;
+            var size = (double)entry.FindResource("ChevronSize")!;
             var margin = TokenThickness("IconCellMargin");
 
             Assert.True(chevron.IsVisible);

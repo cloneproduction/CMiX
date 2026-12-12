@@ -222,7 +222,7 @@
                         BorderBrush="{DynamicResource OutlineWidgetBrush}" />
                     <DockPanel>
                         <ui:StackPanelIcons Margin="{DynamicResource IconCellMargin}" VerticalAlignment="Center">
-                            <ui:AppIcon Name="icon" IconKey="Add" />
+                            <ui:AppIcon Name="icon" IconKey="Add" Width="{DynamicResource ChevronSize}" />
                             <ui:AppIcon
                                 Name="kindIcon"
                                 IconKey="{Binding $parent[ui:ListCard].AddIconKey}"

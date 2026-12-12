@@ -77,7 +77,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Areas
             }
         }
 
-        // The icon sits in the square cell of a tree entry: 5 px from the left edge. The name is a selected card name.
+        // The icon sits in the square cell of a tree entry: IconCellMargin from the left edge. The name is a selected card name.
         [AvaloniaFact]
         public void Show_TheIconAndTheName_HaveTheLookOfTheInspectedTreeEntry()
         {
@@ -88,7 +88,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Areas
                 screen.Select(node);
                 var icon = screen.HeaderIcon;
 
-                Assert.Equal(5, icon.TranslatePoint(new Point(0, 0), screen.Header)!.Value.X, 1);
+                Assert.Equal(((Thickness)Application.Current!.FindResource("IconCellMargin")!).Left, icon.TranslatePoint(new Point(0, 0), screen.Header)!.Value.X, 1);
                 Assert.Equal(Convert.ToDouble(Application.Current!.FindResource("IconSize")), icon.Bounds.Width);
 
                 var kind = palette.For(node.Category!.Value, node.ComposableDepth, node.KindDepth).Of(CMiX.Studio.Avalonia.Tree.Kinds.ToneRole.KindSelected);

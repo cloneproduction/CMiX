@@ -26,7 +26,7 @@ namespace CMiX.UI.Controls.Pickers
             public static EntryLook Read(ListGroupedSearch list)
             {
                 var iconSpacing = ThemeResource.Get(list, "SpacingIcon", 8.0);
-                var iconSize = ThemeResource.Get(list, "IconSize", 14.0);
+                var iconSize = ThemeResource.Get(list, "IconSize", 12.0);
                 var itemIndent = ThemeResource.Get(list, "SpacingSM", 4.0);
                 if (list.Collapsible)
                     itemIndent = iconSize + iconSpacing;

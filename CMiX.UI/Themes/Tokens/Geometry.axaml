@@ -47,7 +47,9 @@
     <x:Double x:Key="TextAreaHeight4">80</x:Double>
 
     <!-- The one size of every icon of CMiX. ControlHeight sizes the box of a control, not the icon. -->
-    <x:Double x:Key="IconSize">14</x:Double>
+    <x:Double x:Key="IconSize">12</x:Double>
+    <!-- The size of the box of the chevron. It does not follow IconSize. -->
+    <x:Double x:Key="ChevronSize">14</x:Double>
 
     <!-- Lists and drop downs. The height of each is a number of entries of ControlHeightMD, plus the
          margins and the spaces around the entries. No other file holds one of these numbers.
@@ -132,7 +134,7 @@
     <!-- The room of the shadow around a popup. The popup is this much larger than its visible panel on every side. -->
     <Thickness x:Key="ShadowMargin">8</Thickness>
     <!-- The space at the two sides of an icon in its cell. -->
-    <Thickness x:Key="IconCellMargin">5,0</Thickness>
+    <Thickness x:Key="IconCellMargin">6,0</Thickness>
 
     <!-- The space inside the card of a tooltip and of the Add panel: SpacingMD above and below, 10 at the sides. -->
     <Thickness x:Key="PopupCardPadding">10,8</Thickness>

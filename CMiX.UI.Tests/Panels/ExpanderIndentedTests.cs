@@ -190,7 +190,7 @@ namespace CMiX.UI.Tests.Panels
             var left = chevron.TranslatePoint(new Point(), header)!.Value.X;
 
             Assert.Equal(Tokens.Get<Thickness>("IconCellMargin").Left, left);
-            Assert.Equal(Tokens.Get<double>("IconSize"), chevron.Bounds.Width);
+            Assert.Equal(Tokens.Get<double>("ChevronSize"), chevron.Bounds.Width);
         }
 
         [AvaloniaFact]
@@ -269,7 +269,7 @@ namespace CMiX.UI.Tests.Panels
             var entryLeft = entryText.TranslatePoint(new Point(entryText.Padding.Left, 0), entry)!.Value.X;
 
             Assert.Equal(entryLeft, sectionLeft);
-            Assert.Equal(Tokens.Get<Thickness>("IconCellMargin").Left * 2 + Tokens.Get<double>("IconSize") + Tokens.Get<Thickness>("EntryNamePadding").Left, sectionLeft);
+            Assert.Equal(Tokens.Get<Thickness>("IconCellMargin").Left * 2 + Tokens.Get<double>("ChevronSize") + Tokens.Get<Thickness>("EntryNamePadding").Left, sectionLeft);
         }
 
         [AvaloniaTheory]
@@ -286,7 +286,7 @@ namespace CMiX.UI.Tests.Panels
 
             Assert.Equal(middle, MiddleOf(NameOf(first, "Transform"), header), 3);
             Assert.Equal(middle, MiddleOf(chevron, header), 3);
-            Assert.Equal(Tokens.Get<double>("IconSize"), chevron.Bounds.Width);
+            Assert.Equal(Tokens.Get<double>("ChevronSize"), chevron.Bounds.Width);
         }
 
         [AvaloniaTheory]

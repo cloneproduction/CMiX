@@ -136,12 +136,13 @@ namespace CMiX.UI.Tests.Entries
             var content = ShowACard();
             var margin = (Thickness)Application.Current!.FindResource("IconCellMargin")!;
             var size = (double)Application.Current!.FindResource("IconSize")!;
+            var chevron = (double)Application.Current!.FindResource("ChevronSize")!;
             var gap = (double)Application.Current!.FindResource("SpacingIcons")!;
             double LeftOf(Control part) => part.TranslatePoint(new Point(0, 0), content)!.Value.X;
 
             Assert.Equal(margin.Left, LeftOf(content.DisclosureCell!));
-            Assert.Equal(size, content.DisclosureCell!.Bounds.Width);
-            Assert.Equal(margin.Left + size + gap, LeftOf(content.KindIcon!));
+            Assert.Equal(chevron, content.DisclosureCell!.Bounds.Width);
+            Assert.Equal(margin.Left + chevron + gap, LeftOf(content.KindIcon!));
             Assert.Equal(size, ((AppIcon)content.KindIcon!).Size);
         }
     }

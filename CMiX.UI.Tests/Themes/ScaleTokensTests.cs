@@ -26,8 +26,8 @@ namespace CMiX.UI.Tests.Themes
         {
             var md = Size("ControlHeightMD");
 
-            // An icon sits in an entry of ControlHeightMD with 5 on each side.
-            Assert.Equal(md - 10, Size("IconSize"));
+            // An icon sits in an entry of ControlHeightMD with 6 on each side.
+            Assert.Equal(md - 12, Size("IconSize"));
         }
 
         [AvaloniaFact]

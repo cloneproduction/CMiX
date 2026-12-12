@@ -8,7 +8,7 @@
         <Setter Property="IsHitTestVisible" Value="False" />
         <Setter Property="Template">
             <ControlTemplate>
-                <ui:AppIcon Name="PART_Icon" IconKey="Disclosure" />
+                <ui:AppIcon Name="PART_Icon" IconKey="Disclosure" Size="{DynamicResource ChevronSize}" />
             </ControlTemplate>
         </Setter>
     </ControlTheme>

@@ -30,8 +30,8 @@
                 <DataTemplate DataType="{x:Type Badges:KindCount}">
                     <Panel
                         Classes="kindcount"
-                        Width="{DynamicResource IconSize}"
-                        Height="{DynamicResource IconSize}"
+                        Width="{DynamicResource TreeKindSquareSize}"
+                        Height="{DynamicResource TreeKindSquareSize}"
                         VerticalAlignment="Center"
                         Background="Transparent"
                         ToolTip.Tip="{Binding Description}">
