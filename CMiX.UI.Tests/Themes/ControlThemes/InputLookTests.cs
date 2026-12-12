@@ -1,0 +1,145 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Media;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using CMiX.UI.Controls.Number;
+using CMiX.UI.Positioning;
+using CMiX.UI.Tests.Support;
+using Xunit;
+
+namespace CMiX.UI.Tests.Themes.ControlThemes
+{
+    // The slider draws its frame in two layers and cannot use BorderInput. In each state it shows the same fill, outline
+    // and dim as the BorderInput frame of a DragValue, and its value text has the same dim as the value of a DragValue.
+    public class InputLookTests
+    {
+        private sealed record Frame(Color Fill, Color Outline, double Opacity);
+
+        private sealed record Look(Frame Frame, double TextOpacity);
+
+        private static Color ColorOf(IBrush? brush) => ((ISolidColorBrush)brush!).Color;
+
+        // The opacity that the user sees: the product of the part and its ancestors up to the control.
+        private static double VisibleOpacity(Visual part, Visual control)
+        {
+            var opacity = 1.0;
+            foreach (var visual in part.GetSelfAndVisualAncestors())
+            {
+                opacity *= visual.Opacity;
+                if (ReferenceEquals(visual, control))
+                    break;
+            }
+
+            return opacity;
+        }
+
+        private static SliderCMiX NewSlider() => new() { Minimum = 0, Maximum = 1, Value = 0.5, Width = 160 };
+
+        private static DragValue NewDragValue() => new() { Minimum = 0, Maximum = 1, Value = 0.5, Width = 160 };
+
+        private static Look LookOf(SliderCMiX slider)
+        {
+            var surface = Parts.Find<BorderPositioned>(slider, "sliderSurface");
+            var line = Parts.Find<BorderPositioned>(slider, "sliderBorder");
+            var text = Parts.Find<Control>(slider, "textDisplay").GetSelfAndVisualDescendants().OfType<TextBlock>().First();
+            return new Look(new Frame(ColorOf(surface.Background), ColorOf(line.BorderBrush), VisibleOpacity(surface, slider)), VisibleOpacity(text, slider));
+        }
+
+        private static Look LookOf(DragValue drag)
+        {
+            var frame = Parts.Find<BorderPositioned>(drag, "borderValueDisplay");
+            var text = Parts.Find<TextBlock>(drag, "valueDisplay");
+            return new Look(new Frame(ColorOf(frame.Background), ColorOf(frame.BorderBrush), VisibleOpacity(frame, drag)), VisibleOpacity(text, drag));
+        }
+
+        private static void Show(Control control)
+        {
+            TestWindow.Show(control, 300, 100);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        [AvaloniaFact]
+        public void Show_AtRest_TheSliderHasTheLookOfADragValue()
+        {
+            var slider = NewSlider();
+            var drag = NewDragValue();
+            Show(slider);
+            Show(drag);
+
+            Assert.Equal(new Frame(Tokens.Color("SurfaceInputBrush"), Tokens.Color("OutlineInputBrush"), 1), LookOf(drag).Frame);
+            Assert.Equal(LookOf(drag), LookOf(slider));
+        }
+
+        // The hover target is the body of the slider, mainBorder, and the frame of the DragValue.
+        [AvaloniaFact]
+        public void Show_UnderThePointer_TheSliderHasTheLookOfADragValue()
+        {
+            var slider = NewSlider();
+            var drag = NewDragValue();
+            Show(slider);
+            Show(drag);
+
+            PseudoClassInput.Set(slider, ":pointerover");
+            PseudoClassInput.Set(Parts.Find<Border>(slider, "mainBorder"), ":pointerover");
+            PseudoClassInput.Set(drag, ":pointerover");
+            PseudoClassInput.Set(Parts.Find<BorderPositioned>(drag, "borderValueDisplay"), ":pointerover");
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(new Frame(Tokens.Color("SurfaceInputHoverBrush"), Tokens.Color("OutlineInputHoverBrush"), 1), LookOf(drag).Frame);
+            Assert.Equal(LookOf(drag), LookOf(slider));
+        }
+
+        [AvaloniaFact]
+        public void Show_Pressed_TheSliderHasTheLookOfADragValue()
+        {
+            var slider = NewSlider();
+            var drag = NewDragValue();
+            Show(slider);
+            Show(drag);
+
+            PseudoClassInput.Set(slider, ":pressed");
+            PseudoClassInput.Set(drag, ":pressed");
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(new Frame(Tokens.Color("SurfaceInputPressedBrush"), Tokens.Color("OutlineInputHoverBrush"), 1), LookOf(drag).Frame);
+            Assert.Equal(LookOf(drag), LookOf(slider));
+        }
+
+        [AvaloniaFact]
+        public void Show_Disabled_TheSliderIsAsDimAsADragValue()
+        {
+            var slider = NewSlider();
+            var drag = NewDragValue();
+            slider.IsEnabled = false;
+            drag.IsEnabled = false;
+            Show(slider);
+            Show(drag);
+
+            var dim = Tokens.Get<double>("OpacityDisabled");
+            Assert.Equal(new Frame(Tokens.Color("SurfaceInputBrush"), Tokens.Color("OutlineInputBrush"), dim), LookOf(drag).Frame);
+            Assert.Equal(LookOf(drag), LookOf(slider));
+        }
+
+        // A read-only value takes no input but is not dimmed.
+        [AvaloniaFact]
+        public void Show_ReadOnly_TheSliderIsNotDimmedAsADragValue()
+        {
+            var slider = NewSlider();
+            var drag = NewDragValue();
+            slider.IsReadOnly = true;
+            drag.IsReadOnly = true;
+            Show(slider);
+            Show(drag);
+
+            Assert.False(Parts.Find<Border>(slider, "mainBorder").IsEffectivelyEnabled);
+            Assert.False(Parts.Find<BorderPositioned>(drag, "borderValueDisplay").IsEffectivelyEnabled);
+            Assert.Equal(new Frame(Tokens.Color("SurfaceInputBrush"), Tokens.Color("OutlineInputBrush"), 1), LookOf(drag).Frame);
+            Assert.Equal(LookOf(drag), LookOf(slider));
+        }
+    }
+}

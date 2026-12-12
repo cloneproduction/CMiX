@@ -138,6 +138,10 @@
         <Style Selector="^ /template/ Border#mainBorder:disabled">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
         </Style>
+        <!-- A read-only value disables the body but does not dim it, as in a DragValue. -->
+        <Style Selector="^:not(:disabled) /template/ Border#mainBorder:disabled">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
 
         <Style Selector="^:pressed /template/ RepeatButton#PART_DecreaseButton">
             <Setter Property="Background" Value="{DynamicResource SliderFillPressedBrush}" />
