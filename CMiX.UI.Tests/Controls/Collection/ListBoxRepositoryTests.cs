@@ -126,7 +126,7 @@ namespace CMiX.UI.Tests.Controls.Collection
         }
 
         [AvaloniaFact]
-        public void TheDetail_StartsPaddingSectionInFromItsBody()
+        public void Show_TheDetail_StartsPaddingSectionInFromItsBody()
         {
             var content = new Border { Height = 40 };
             var (_, detail, entries) = Show(d => d.DetailContent = content);
