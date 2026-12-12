@@ -134,7 +134,8 @@ and they win over the first rule of Answers.
 
 A control never sets the space around itself. Its parent sets it.
 
-- A control theme sets no outer `Margin` on the control. A part inside its template can have a margin from a token.
+- A control theme sets no outer `Margin` on the control. A part inside a box of 24 has no margin and no padding. The box
+  pads its content with `PaddingContent`, and `DockPanelContent` spaces the parts with `SpacingContent`.
 - The parent sets the gap between children: `Spacing` (StackPanel), `RowSpacing` and `ColumnSpacing`
   (Grid, UniformGrid), `HorizontalSpacing` (DockPanel), `ItemSpacing` (WrapPanel), or a spaced `ItemsPanel`.
   Good: `<StackPanel Spacing="{DynamicResource SpacingMD}"><A /><B /></StackPanel>`.
@@ -142,8 +143,8 @@ A control never sets the space around itself. Its parent sets it.
 - The parent sets the space around its content with `Padding`, never with a margin on the first or the last child.
   Good: `<Border Padding="{DynamicResource PaddingSection}">`. Bad: `<Border><StackPanel Margin="8" /></Border>`.
 - Gaps, small to large: `SpacingXXS`, `SpacingXS`, `SpacingSM`, `SpacingMD`, `SpacingLG` (values in `Geometry.axaml`).
-  Insides: `PaddingPanel` (root of a panel), `PaddingSection` (content of a card), `PaddingControl` (text in a control),
-  `PaddingControlTight` (text in a small control), `PaddingTight` (4 on every side), `PaddingRule` (around a line).
+  Insides: `PaddingPanel` (root of a panel), `PaddingSection` (content of a card), `PaddingContent` (content of a box
+  of 24), `PaddingText` (a text part), `PaddingTight` (4 on every side), `PaddingRule` (around a line).
   All in `Geometry.axaml`.
 - The panels that hold their gap: `StackPanelPositioned` and `DockPanelPositioned` are stitched: no gap, and the joined controls share one line (set no Spacing on them).
   The body of a card or a section is a `PanelSectionBody`, with `PaddingSection` around its content. A section in a
@@ -158,11 +159,10 @@ A control never sets the space around itself. Its parent sets it.
   type that its template also holds: Avalonia gives the setters of a theme to the parts of its template.
 - One gap between two items of every stack (entries of a list, a tree, a menu, a drop down, cards): `SpacingItem` (2).
   The add button under a stack is one more item. Each card takes `PaddingGapHalf` above and below.
-- Icons next to each other in an entry are a `StackPanelIcons`, `SpacingIcons` apart: the icons at the start of an entry (the
-  triangle and the kind icon) and the icon buttons at the end (boxes of `ControlHeightXS`). The entry ends `SpacingIcons` after
-  the last button. Every popup has the inset `PaddingPopup`. The content of a popup sets no padding of its own.
-- The text is `SpacingIcon` after an icon. In an entry the icon has a square cell, and the name has `EntryNamePadding`
-  (a text) or `EntryNameBoxPadding` (a name box).
+- The icon buttons at the end of an entry are a `StackPanelIcons`, `SpacingIcons` apart (boxes of `ControlHeightXS`).
+  The entry ends `SpacingIcons` after the last button. The triangle and the kind icon are parts of the content panel.
+  Every popup has the inset `PaddingPopup`. The content of a popup sets no padding of its own.
+- The text is `SpacingContent` after an icon, as every part.
 - A part that hides takes its gap with it: a margin on that part is an exception.
 - An exception is a line in `Allowed` of `SizeLiteralTests`, with its reason. There is no other way to keep a number.
 - A view never repeats a value that a style or the default of Avalonia already gives: the `Foreground` and the
@@ -268,6 +268,7 @@ A control never sets the space around itself. Its parent sets it.
 - Before a new name, search the project for the pattern of its family and follow it.
   Propose two or three candidates. A word that CMiX does not use yet is a question
   for the owner. The vocabulary of ARCHITECTURE.md section 4 wins.
+- A new space token is a question for the owner. First use `PaddingContent`, `SpacingContent` and `PaddingText`.
 - A test class ends with `Tests`. A test method is `Method_Scenario_Result`, for example
   `Move_Entries_MoveTheItemAndStopAtTheEdges`. A file has the name of its type.
   When a member gets a new name, the tests that carry the old name get the new one.
@@ -333,6 +334,7 @@ The compiler does not check these names. Ask the owner before you change one.
 - Do not take or read screenshots of the application. The owner looks at the UI.
 - Check a look with a test that measures a value: a color, a size or a position.
   Then tell the owner what to look at.
+- A layout test measures the boxes of the parts. Only the glyph table measures ink.
 
 ## UI kit
 
