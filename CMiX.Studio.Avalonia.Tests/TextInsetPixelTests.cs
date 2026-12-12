@@ -17,7 +17,8 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The text of every control of height 24 starts 7 from the left edge and sits 1 up: its capitals have 7 above and 7 below.
+    // The capitals of the text of a control of height 24 have 7 above and 7 below.
+    // A text at the edge of a box starts PaddingContent and SpacingContent from the outer edge. The text of a list entry and of a text box starts 7 from the edge.
     // The test renders each control with its text and without it. The pixels that change are the ink of the text.
     // This needs the real renderer, which TestAppBuilder starts, because only it has the real metrics of the font.
     public class TextInsetPixelTests
@@ -84,13 +85,13 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Render_APickerToggle_StartsTheCapitalsAtTheTextEdge()
+        public void Render_APickerToggle_StartsTheCapitalsAtTheTextEdgeAndLeaves7AboveAndBelow()
         {
             var toggle = new ToggleButton { Theme = Theme("ToggleButtonComboBox"), Width = Wide };
 
             var space = Measure(toggle, toggle, () => toggle.Content = Capitals, () => toggle.Content = string.Empty);
 
-            Assert.True(Math.Abs(space.Left - TextEdge) <= 1, $"Measured {space}.");
+            Assert.True(space.Left == TextEdge && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
         }
 
         [AvaloniaFact]
@@ -100,7 +101,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var space = Measure(button, button, () => { }, () => button.GetVisualDescendants().OfType<TextBlock>().Single().Opacity = 0);
 
-            Assert.True(Math.Abs(space.Left - TextEdge) <= 1, $"Measured {space}.");
+            Assert.True(space.Left == TextEdge, $"Measured {space}.");
         }
 
         [AvaloniaFact]

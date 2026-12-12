@@ -16,16 +16,18 @@
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="Template">
             <ControlTemplate>
-                <ui:BorderPositioned
-                    Name="border"
+                <!-- The content is beside the border, not in it: the padding is from the outer edge and holds the outline. -->
+                <Panel
                     Width="{TemplateBinding Width}"
                     Height="{TemplateBinding Height}"
                     HorizontalAlignment="{TemplateBinding HorizontalAlignment}"
-                    VerticalAlignment="{TemplateBinding VerticalAlignment}"
-                    ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
-                    Background="{TemplateBinding Background}"
-                    BorderBrush="{TemplateBinding BorderBrush}">
-                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
+                    VerticalAlignment="{TemplateBinding VerticalAlignment}">
+                    <ui:BorderPositioned
+                        Name="border"
+                        ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}" />
+                    <Viewbox Name="content" Stretch="Uniform" StretchDirection="DownOnly">
                         <ContentPresenter
                             Name="PART_ContentPresenter"
                             Content="{TemplateBinding Content}"
@@ -42,7 +44,7 @@
                             </ContentPresenter.DataTemplates>
                         </ContentPresenter>
                     </Viewbox>
-                </ui:BorderPositioned>
+                </Panel>
             </ControlTemplate>
         </Setter>
 
@@ -60,7 +62,8 @@
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
         </Style>
 
-        <Style Selector="^:disabled /template/ ui|BorderPositioned#border">
+        <!-- The content is beside the border: both dim. -->
+        <Style Selector="^:disabled /template/ ui|BorderPositioned#border, ^:disabled /template/ Viewbox#content">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
             <Setter Property="ui:TextState.IsDimmed" Value="True" />
         </Style>
