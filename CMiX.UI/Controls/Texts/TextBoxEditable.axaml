@@ -39,11 +39,13 @@
 
         <!-- TextEdit gives the typed text to Text only on a commit, and an empty text not at all.
              So the text of the owner never holds a half edited or an empty text. -->
+        <!-- MinHeight 0: the box fits its text as the TextBlock does, not the height of a field. -->
         <TextBox
             x:Name="inputValue"
             ui:TextEdit.Converter="{StaticResource TextToNotBlank}"
             ui:TextEdit.Text="{Binding Text, ElementName=textBoxEditable, Mode=TwoWay, Converter={StaticResource TextToNotBlank}}"
             ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=textBoxEditable}"
+            MinHeight="0"
             VerticalAlignment="Center"
             VerticalContentAlignment="Center"
             CaretBrush="{DynamicResource AccentMutedBrush}"
