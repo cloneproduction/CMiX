@@ -184,7 +184,11 @@ namespace CMiX.UI.Tests.Search
             var (window, box) = Show(true, "Echo");
             var icon = box.GetVisualDescendants().OfType<Control>().First(part => part.Name == "PART_SearchIcon");
 
-            Assert.Equal(new Rect(5, 5, 14, 14), BoundsIn(window, icon));
+            var size = Tokens.Get<double>("IconSize");
+            var left = Tokens.Get<Thickness>("IconCellMargin").Left;
+            var top = (Tokens.Get<double>("ControlHeightMD") - size) / 2;
+
+            Assert.Equal(new Rect(left, top, size, size), BoundsIn(window, icon));
         }
 
         [AvaloniaFact]
