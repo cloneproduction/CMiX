@@ -108,9 +108,11 @@ namespace CMiX.UI.Controls.Number
 
         private Border? Border { get; set; }
         private readonly ContextMenuGuard _contextMenuGuard;
+        private readonly ValueEdit _edit;
 
         public SliderCMiX()
         {
+            _edit = new ValueEdit(this, ValueProperty, IsEditingProperty);
             AddHandler(PointerPressedEvent, OnTunnelPointerPressed, RoutingStrategies.Tunnel);
             AddHandler(PointerWheelChangedEvent, OnTunnelPointerWheelChanged, RoutingStrategies.Tunnel);
             _contextMenuGuard = ContextMenuGuard.InstallWithEditModeAndSideContent(this, () => IsEditing, () => new[] { TrailingContent });
@@ -122,6 +124,7 @@ namespace CMiX.UI.Controls.Number
         {
             base.OnApplyTemplate(e);
             Border = e.NameScope.Find<Border>("sliderBorder");
+            _edit.FindInput(e.NameScope);
 
             if (increaseButton != null)
                 increaseButton.SizeChanged -= OnIncreaseButtonSizeChanged;
@@ -194,11 +197,7 @@ namespace CMiX.UI.Controls.Number
             SetCurrentValue(ValueProperty, Math.Clamp(Value + move / length * (Maximum - Minimum) * factor, Minimum, Maximum));
         }
 
-        void IDragTarget.Click()
-        {
-            if (IsEditable)
-                SetCurrentValue(IsEditingProperty, true);
-        }
+        void IDragTarget.Click() => _edit.EnterEditMode();
 
         void IDragTarget.Restore() => SetCurrentValue(ValueProperty, _pressValue);
 

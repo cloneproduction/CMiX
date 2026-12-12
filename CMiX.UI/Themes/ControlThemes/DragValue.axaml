@@ -23,13 +23,7 @@
                                 <Panel>
                                     <ui:NumericInput
                                         Name="numericInput"
-                                        ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}}"
-                                        Height="{Binding Bounds.Height, RelativeSource={RelativeSource TemplatedParent}}"
-                                        IsEditing="{Binding IsEditing, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                                        IsInteger="{TemplateBinding IsInteger}"
-                                        Maximum="{TemplateBinding Maximum}"
-                                        Minimum="{TemplateBinding Minimum}"
-                                        Value="{TemplateBinding Value}" />
+                                        IsInteger="{TemplateBinding IsInteger}" />
 
                                     <!-- The buttons are inside the frame, so the frame keeps its hover over a button. The display lies under
                                          the buttons and has the padding of the frame, so the text keeps its place and the buttons keep their size. -->

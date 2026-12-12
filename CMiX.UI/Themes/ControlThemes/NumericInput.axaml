@@ -4,9 +4,16 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
 
+    <!-- The edit layer of a SliderCMiX and of a DragValue. It follows the control that holds it in its template. ValueEdit writes a typed value back. -->
     <ControlTheme x:Key="{x:Type ui:NumericInput}" TargetType="ui:NumericInput">
         <Setter Property="Focusable" Value="False" />
         <Setter Property="IsVisible" Value="False" />
+        <Setter Property="(ui:PositionedControl.Position)" Value="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}}" />
+        <Setter Property="Height" Value="{Binding Bounds.Height, RelativeSource={RelativeSource TemplatedParent}}" />
+        <Setter Property="IsEditing" Value="{Binding IsEditing, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
+        <Setter Property="Minimum" Value="{Binding Minimum, RelativeSource={RelativeSource TemplatedParent}}" />
+        <Setter Property="Maximum" Value="{Binding Maximum, RelativeSource={RelativeSource TemplatedParent}}" />
+        <Setter Property="Value" Value="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Border Background="Transparent">

@@ -95,14 +95,7 @@
                                 </DockPanel>
                             </ui:BorderPositioned>
 
-                            <ui:NumericInput
-                                Name="textInput"
-                                ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}}"
-                                Height="{Binding Bounds.Height, RelativeSource={RelativeSource TemplatedParent}}"
-                                IsEditing="{Binding IsEditing, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                                Maximum="{TemplateBinding Maximum}"
-                                Minimum="{TemplateBinding Minimum}"
-                                Value="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
+                            <ui:NumericInput Name="numericInput" />
 
                         </Panel>
                     </Border>

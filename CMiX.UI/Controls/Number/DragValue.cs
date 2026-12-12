@@ -22,16 +22,17 @@ namespace CMiX.UI.Controls.Number
     public class DragValue : TemplatedControl, IValueText, ICaptioned, IEditableValue, IDragTarget
     {
         private Border? _borderValueDisplay;
-        private NumericInput? _input;
         private Button? _addButton;
         private Button? _subButton;
         private DragGesture? _gesture;
         private Point _pressPoint;
         private double _pressValue;
         private readonly ContextMenuGuard _contextMenuGuard;
+        private readonly ValueEdit _edit;
 
         public DragValue()
         {
+            _edit = new ValueEdit(this, ValueProperty, IsEditingProperty);
             AddHandler(PointerPressedEvent, Control_PointerPressed, RoutingStrategies.Tunnel);
             AddHandler(PointerWheelChangedEvent, Control_PointerWheelChanged, RoutingStrategies.Tunnel);
             _contextMenuGuard = ContextMenuGuard.InstallWithEditModeAndSideContent(this, () => IsEditing, () => new[] { LeadingContent, TrailingContent });
@@ -48,15 +49,11 @@ namespace CMiX.UI.Controls.Number
                 _addButton.Click -= AddButton_Click;
             if (_subButton != null)
                 _subButton.Click -= SubButton_Click;
-            if (_input != null)
-                _input.PropertyChanged -= Input_PropertyChanged;
 
             _borderValueDisplay = e.NameScope.Find<Border>("borderValueDisplay");
             _addButton = e.NameScope.Find<Button>("AddButton");
             _subButton = e.NameScope.Find<Button>("SubButton");
-            _input = e.NameScope.Find<NumericInput>("numericInput");
-            if (_input != null)
-                _input.PropertyChanged += Input_PropertyChanged;
+            _edit.FindInput(e.NameScope);
 
             if (_borderValueDisplay != null)
                 _borderValueDisplay.AddHandler(PointerPressedEvent, Border_PointerPressed, RoutingStrategies.Tunnel);
@@ -66,15 +63,6 @@ namespace CMiX.UI.Controls.Number
 
             if (_subButton != null)
                 _subButton.Click += SubButton_Click;
-        }
-
-        // A typed edit comes back from the input as the current value, as a drag does: a binding of Value in a template keeps driving it.
-        private void Input_PropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-        {
-            if (e.Property != NumericInput.ValueProperty || _input == null)
-                return;
-
-            SetCurrentValue(ValueProperty, _input.Value);
         }
 
 
@@ -134,7 +122,7 @@ namespace CMiX.UI.Controls.Number
             AdjustValue(delta.X * scaling * LargeChange * DragStepRules.FactorOf(modifiers));
         }
 
-        void IDragTarget.Click() => SetCurrentValue(IsEditingProperty, true);
+        void IDragTarget.Click() => _edit.EnterEditMode();
 
         void IDragTarget.Restore() => SetCurrentValue(ValueProperty, _pressValue);
 
