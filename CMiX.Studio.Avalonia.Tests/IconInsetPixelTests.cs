@@ -21,9 +21,6 @@ namespace CMiX.Studio.Avalonia.Tests
         // The free pixels at the left and the right of the ink of an icon, inside its box.
         private const int LeastFree = 1;
         private const int MostFree = 2;
-        // The width of the tight box of the chevron.
-        private const double ChevronBoxWidth = 8;
-
         private static double Token(string key) => (double)Application.Current!.FindResource(key)!;
 
         private static Window Open(Control target)
@@ -79,19 +76,20 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaTheory]
         [InlineData(false)]
         [InlineData(true)]
-        public void Render_TheChevronInATightBox_DrawsInTheBoxWithNoClip(bool open)
+        public void Render_TheChevronInABoxOfIconSize_DrawsCentredInTheBox(bool open)
         {
-            var wide = InkOfAChevronIn(Token("ChevronSize"), open, out _);
-            var tight = InkOfAChevronIn(ChevronBoxWidth, open, out var cell);
+            var ink = InkOfAChevronIn(Token("IconSize"), open, out var cell);
+            var left = ink.X - cell.X;
+            var right = cell.Right - ink.Right;
 
-            Assert.Equal(wide.Size, tight.Size);
-            Assert.True(tight.X >= cell.X && tight.Right <= cell.Right, $"Ink {tight} out of the box {cell}.");
+            Assert.True(left >= LeastFree && right >= LeastFree, $"Ink {ink} out of the box {cell}.");
+            Assert.True(Math.Abs(left - right) <= 1, $"{left} free at the left, {right} at the right.");
         }
 
         private static PixelRect InkOfAChevronIn(double width, bool open, out PixelRect cell)
         {
             var chevron = new Chevron { IsOpen = open };
-            var box = new Border { Width = width, Height = Token("ChevronSize"), Child = chevron };
+            var box = new Border { Width = width, Height = Token("IconSize"), Child = chevron };
             var window = Open(box);
 
             cell = Box(window, box);

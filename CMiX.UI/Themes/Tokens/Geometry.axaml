@@ -49,10 +49,6 @@
     <StaticResource x:Key="ControlHeightXS" ResourceKey="IconSize" />
     <!-- Half of ControlHeightXS: the height of the tip of a ramp handle, inside the lower edge of the bar. -->
     <x:Double x:Key="RampHandleOverhang">8</x:Double>
-    <!-- The size of the box of the chevron. It does not follow IconSize. -->
-    <x:Double x:Key="ChevronSize">14</x:Double>
-    <!-- The width of the tight box of the chevron part. -->
-    <x:Double x:Key="ChevronBoxSize">8</x:Double>
 
     <!-- The space from the edge of a box of ControlHeightMD to its first part. -->
     <Thickness x:Key="PaddingContent">4,0</Thickness>
@@ -189,16 +185,8 @@
     <!-- The gap before the first slot and the toggle column. A test keeps it in step. -->
     <x:Double x:Key="TreeToggleWidth">80</x:Double>
 
-    <!-- The entries of the tree, the lists, the menus and the cards. -->
-    <!-- The last icon of an entry ends SpacingIcons before the end of the entry. -->
-    <Thickness x:Key="EntryContentMargin">0,0,4,0</Thickness>
-    <!-- A name after the icon cell: SpacingSM before the text, so the text starts the same distance after every icon. The bottom 2 moves the text 1 up. -->
-    <Thickness x:Key="EntryNamePadding">4,0,6,2</Thickness>
-    <!-- A name box after the icon cell: the box has its own SpacingSM before the text. -->
-    <Thickness x:Key="EntryNameBoxPadding">0,0,6,0</Thickness>
-
     <!-- The tree. An entry is ControlHeightMD high. The corners are CornerRadiusAll. -->
-    <x:Double x:Key="TreeIndent">12</x:Double>
+    <x:Double x:Key="TreeIndent">20</x:Double>
     <!-- The indentation of the toggle of an ExpanderIndented in a group of the inspector. It is an int, as the property. -->
     <x:Int32 x:Key="ExpanderIndent">4</x:Int32>
     <!-- An alias of SpacingItem between two entries of the tree. Each entry takes half of the gap above and below its box. -->

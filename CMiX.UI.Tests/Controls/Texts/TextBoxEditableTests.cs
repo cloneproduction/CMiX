@@ -502,6 +502,42 @@ namespace CMiX.UI.Tests.Controls.Texts
             Assert.Equal(shownOrigin.Y, editedOrigin.Y);
         }
 
+        // The edit box of a name has the fill of an input and no outline.
+        [AvaloniaFact]
+        public void Edit_AnyText_ShowsTheInputFillAndNoOutline()
+        {
+            var shown = Show();
+
+            shown.Box.IsEditing = true;
+            Dispatcher.UIThread.RunJobs();
+            var border = shown.Input.GetVisualDescendants().OfType<Border>().First(part => part.Name == "border");
+            var fill = "SurfaceInputBrush";
+            if (shown.Input.IsFocused)
+                fill = "SurfaceInputPressedBrush";
+
+            Assert.Equal(default, border.BorderThickness);
+            Assert.Equal(Tokens.Color(fill), ((ISolidColorBrush)border.Background!).Color);
+        }
+
+        // The text is a text part: it starts at the padding of a text, in the display and in the edit box, which has no outline.
+        [AvaloniaFact]
+        public void Edit_AnyText_StartsTheTextAtThePaddingOfAText()
+        {
+            var box = new TextBoxEditable { Text = "Layer 1" };
+            TestWindow.Show(box, 300, 60);
+            var grid = (Grid)box.Content!;
+            var block = box.FindControl<TextBlock>("textDisplay")!;
+            var start = Tokens.Get<Thickness>("PaddingText").Left;
+
+            Assert.Equal(start, block.TranslatePoint(new Point(block.Padding.Left, 0), grid)!.Value.X);
+
+            box.IsEditing = true;
+            Dispatcher.UIThread.RunJobs();
+            var presenter = box.GetVisualDescendants().OfType<TextPresenter>().First();
+
+            Assert.Equal(start, presenter.TranslatePoint(new Point(0, 0), grid)!.Value.X);
+        }
+
         [AvaloniaFact]
         public void Show_AnyText_KeepsTheSuffixAtAFixedDistanceFromItsEnd()
         {

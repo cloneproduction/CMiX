@@ -112,12 +112,12 @@ namespace CMiX.UI.Tests.Controls.Collection
             var caption = toggle.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "Add Modulator");
             double Left(Visual part) => part.TranslatePoint(new Point(0, 0), toggle)!.Value.X;
             double Right(Visual part) => part.TranslatePoint(new Point(part.Bounds.Width, 0), toggle)!.Value.X;
-            var iconCell = (Thickness)Application.Current!.FindResource("IconCellMargin")!;
-            var spacingIcons = (double)Application.Current!.FindResource("SpacingIcons")!;
+            var padding = (Thickness)Application.Current!.FindResource("PaddingContent")!;
+            var gap = (double)Application.Current!.FindResource("SpacingContent")!;
 
             Assert.Equal(new[] { "Add", "Modulator" }, icons.Select(icon => icon.IconKey));
-            Assert.Equal(iconCell.Left, Left(icons[0]), 1);
-            Assert.Equal(spacingIcons, Left(icons[1]) - Right(icons[0]), 1);
+            Assert.Equal(padding.Left, Left(icons[0]), 1);
+            Assert.Equal(gap, Left(icons[1]) - Right(icons[0]), 1);
             Assert.True(Right(icons[1]) <= Left(caption));
             Assert.Equal("Add Modulator", ToolTip.GetTip(AddToggleOf(list)));
         }

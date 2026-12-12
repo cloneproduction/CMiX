@@ -17,7 +17,6 @@ namespace CMiX.UI.Entries
     // An entry of the tree, the title of the inspector, a composable entry and the header of a card draw it. The host draws the surface around it.
     public class EntryContent : TemplatedControl
     {
-        private Control? _icons;
         private Control? _disclosure;
         private Chevron? _chevron;
         private Control? _kindIcon;
@@ -143,7 +142,6 @@ namespace CMiX.UI.Entries
         protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
         {
             base.OnApplyTemplate(e);
-            _icons = e.NameScope.Find<Control>("PART_Icons");
             _disclosure = e.NameScope.Find<Control>("PART_Disclosure");
             _chevron = e.NameScope.Find<Chevron>("PART_Chevron");
             _kindIcon = e.NameScope.Find<Control>("PART_KindIcon");
@@ -151,7 +149,7 @@ namespace CMiX.UI.Entries
             _toggles = e.NameScope.Find<Control>("PART_Toggles");
         }
 
-        // One rule for every entry. An entry that can not open has no disclosure, and its icon cell is a part of the empty area.
+        // One rule for every entry. An entry that can not open has no disclosure, and its icons are a part of the empty area.
         public EntryPart PartOf(object? source)
         {
             if (source is not Visual visual)
@@ -160,7 +158,7 @@ namespace CMiX.UI.Entries
             if (_toggles != null && VisualContainment.Contains(_toggles, visual))
                 return EntryPart.Toggle;
 
-            if (_icons != null && VisualContainment.Contains(_icons, visual))
+            if (IsInIcons(visual))
                 return IconPartOf(visual);
 
             if (_name != null && _name.IsOnText(visual))
@@ -169,7 +167,16 @@ namespace CMiX.UI.Entries
             return EntryPart.Empty;
         }
 
-        // The press is in the icon cell. The chevron cell is the disclosure, the rest of the cell is the kind icon.
+        // The icons are the chevron box and the kind icon.
+        private bool IsInIcons(Visual visual)
+        {
+            if (_disclosure != null && VisualContainment.Contains(_disclosure, visual))
+                return true;
+
+            return _kindIcon != null && VisualContainment.Contains(_kindIcon, visual);
+        }
+
+        // The press is on an icon. The chevron box is the disclosure, the other icon is the kind icon.
         private EntryPart IconPartOf(Visual visual)
         {
             if (!CanOpen)

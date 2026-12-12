@@ -103,7 +103,6 @@ namespace CMiX.Studio.Avalonia.Tests
             AtRest("ToggleButtonColor", () => new ToggleButton { Width = Wide, Height = 24, Theme = Theme("ToggleButtonColor"), Background = Brushes.Orange }),
             AtRest("RadioButton", () => new RadioButton { Width = Wide, Content = "A" }),
             AtRest("TextBox", () => new TextBox { Width = Wide }),
-            Editing("TextBoxEditable editing", () => new TextBoxEditable { Width = Wide, Text = "Name" }),
             AtRest("TextBoxKeyGesture", () => new TextBoxKeyGesture { Width = Wide, Gesture = new KeyGesture(Key.S, KeyModifiers.Control) }),
             AtRest("TextBoxIP", () => new TextBoxIP { Width = Wide, Caption = string.Empty }),
             AtRest("DragValue", () => new DragValue { Width = Wide }),
@@ -138,10 +137,6 @@ namespace CMiX.Studio.Avalonia.Tests
         private static Case AtRest(string name, Func<Control> create) => new(name, create, (_, _) => { }, EveryPlace);
 
         private static Case Hovered(string name, Func<Control> create) => new(name, create, MovePointerOnto, EveryPlace);
-
-        // In the display mode the box paints only its text, so the edit mode shows the field.
-        private static Case Editing(string name, Func<Control> create) =>
-            new(name, create, (_, control) => ((TextBoxEditable)control).IsEditing = true, EveryPlace);
 
         // An open dropdown keeps the top corners of its place and loses the bottom ones. The table has no Button place for an open dropdown in a row.
         private static Case Opened(string name, Func<Control> create) =>

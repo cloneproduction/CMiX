@@ -30,10 +30,12 @@
                             Name="PART_ContentPresenter"
                             Content="{TemplateBinding Content}"
                             ContentTemplate="{TemplateBinding ContentTemplate}">
-                            <!-- A text content starts 7 from the edges and sits 1 up. An icon content keeps its place. -->
+                            <!-- A text content is a text part in a box padded with PaddingContent. An icon content keeps its place. -->
                             <ContentPresenter.DataTemplates>
                                 <DataTemplate DataType="sys:String">
-                                    <TextBlock Padding="{DynamicResource PaddingControl}" Text="{Binding}" />
+                                    <Border Padding="{DynamicResource PaddingContent}">
+                                        <TextBlock Padding="{DynamicResource PaddingText}" Text="{Binding}" />
+                                    </Border>
                                 </DataTemplate>
                             </ContentPresenter.DataTemplates>
                         </ContentPresenter>
@@ -212,9 +214,9 @@
         </Style>
     </ControlTheme>
 
-    <!-- The add button of a ListCard: the plus in the place of the chevron of a card, the kind icon of the list (AddIconKey) in the place
-         of its kind icon, then the caption. The content is beside the border, not in it, so the outline does not move it: the icons line
-         up with the icons of the cards. A Button asks its owner to add (ListCard.AddRequested). ToggleButtonPopupSurface is the same
+    <!-- The add button of a ListCard: the parts of one content panel. The plus in the place of the chevron of a card, the kind icon of the
+         list (AddIconKey) in the place of its kind icon, then the caption. The content is beside the border, not in it, so the outline does
+         not move it: the icons line up with the icons of the cards. A Button asks its owner to add (ListCard.AddRequested). ToggleButtonPopupSurface is the same
          look on the toggle that opens the add popup. -->
     <ControlTheme x:Key="ButtonPopupSurface" TargetType="Button">
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
@@ -228,23 +230,28 @@
                         ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                         Background="{DynamicResource SurfaceRaisedBrush}"
                         BorderBrush="{DynamicResource OutlineWidgetBrush}" />
-                    <DockPanel>
-                        <ui:StackPanelIcons Margin="{DynamicResource IconCellMargin}" VerticalAlignment="Center">
-                            <ui:AppIcon Name="icon" IconKey="Add" Width="{DynamicResource ChevronSize}" />
+                    <Border Padding="{DynamicResource PaddingContent}">
+                        <ui:DockPanelContent>
+                            <ui:AppIcon
+                                Name="icon"
+                                VerticalAlignment="Center"
+                                DockPanel.Dock="Left"
+                                IconKey="Add" />
                             <ui:AppIcon
                                 Name="kindIcon"
+                                VerticalAlignment="Center"
+                                DockPanel.Dock="Left"
                                 IconKey="{Binding $parent[ui:ListCard].AddIconKey}"
                                 CategoryBrush="{Binding $parent[ui:ListCard].AddIconBrush}"
                                 IsVisible="{Binding $parent[ui:ListCard].AddIconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
-                        </ui:StackPanelIcons>
-                        <ContentPresenter
-                            Name="PART_ContentPresenter"
-                            Padding="{DynamicResource EntryNamePadding}"
-                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                            VerticalAlignment="Center"
-                            Content="{TemplateBinding Content}"
-                            ContentTemplate="{TemplateBinding ContentTemplate}" />
-                    </DockPanel>
+                            <ContentPresenter
+                                Name="PART_ContentPresenter"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="Center"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </ui:DockPanelContent>
+                    </Border>
                 </Panel>
             </ControlTemplate>
         </Setter>

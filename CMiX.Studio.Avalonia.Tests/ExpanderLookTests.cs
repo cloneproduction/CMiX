@@ -267,7 +267,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var eyeEnd = eye.TranslatePoint(new Point(eye.Bounds.Width, 0), expander)!.Value.X;
 
             Assert.Equal("PART_Toggles", eye.FindAncestorOfType<global::Avalonia.Controls.Presenters.ContentPresenter>()!.Name);
-            Assert.Equal((double)Application.Current!.FindResource("SpacingIcons")!, expander.Bounds.Width - eyeEnd, 3);
+            Assert.Equal((double)Application.Current!.FindResource("SpacingContent")! + (double)Application.Current!.FindResource("SpacingIcons")!, expander.Bounds.Width - eyeEnd, 3);
         }
 
         [AvaloniaTheory]

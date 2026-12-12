@@ -13,8 +13,8 @@
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
         <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
         <Setter Property="Background" Value="Transparent" />
-        <!-- The icon cell starts at the left edge, as in an entry of the tree. -->
-        <Setter Property="Padding" Value="{DynamicResource GapEndMD}" />
+        <!-- The icon starts at the padding of the box, as in an entry of the tree. -->
+        <Setter Property="Padding" Value="{DynamicResource PaddingContent}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Border
@@ -22,50 +22,50 @@
                     Padding="{TemplateBinding Padding}"
                     CornerRadius="{TemplateBinding CornerRadius}"
                     Background="{TemplateBinding Background}">
-                    <Grid VerticalAlignment="Center">
-                        <!-- The icon, the label, the shortcut and the arrow of an entry that opens something. The shortcut and the arrow have the
-                             same width in every entry of a menu, so they line up. -->
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition />
-                            <ColumnDefinition Width="Auto" SharedSizeGroup="MenuGesture" />
-                            <ColumnDefinition Width="Auto" SharedSizeGroup="MenuArrow" />
-                        </Grid.ColumnDefinitions>
-                        <ContentControl
-                            Name="PART_IconPresenter"
-                            Grid.Column="0"
-                            Width="{DynamicResource IconSize}"
-                            Height="{DynamicResource IconSize}"
-                            Margin="{DynamicResource IconCellMargin}"
-                            Padding="0"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            Content="{TemplateBinding Icon}" />
-                        <ContentPresenter
-                            Name="PART_HeaderPresenter"
-                            Grid.Column="1"
-                            Padding="{DynamicResource EntryNamePadding}"
-                            VerticalAlignment="Center"
-                            Content="{TemplateBinding Header}"
-                            ContentTemplate="{TemplateBinding HeaderTemplate}">
-                            <ContentPresenter.DataTemplates>
-                                <DataTemplate DataType="sys:String">
-                                    <AccessText Text="{Binding}" TextTrimming="CharacterEllipsis" />
-                                </DataTemplate>
-                            </ContentPresenter.DataTemplates>
-                        </ContentPresenter>
-                        <TextBlock
-                            Name="PART_InputGestureText"
-                            Grid.Column="2"
-                            Margin="{DynamicResource GapStartControl}"
-                            Classes="shortcut"
-                            IsVisible="{TemplateBinding InputGesture, Converter={x:Static ObjectConverters.IsNotNull}}"
-                            Text="{TemplateBinding InputGesture, Converter={StaticResource KeyGestureToText}}" />
-                        <ui:Chevron
-                            Name="PART_Arrow"
-                            Grid.Column="3"
-                            Margin="{DynamicResource GapStartMD}"
-                            VerticalAlignment="Center" />
+                    <Panel VerticalAlignment="Center">
+                        <!-- The icon, the label, the shortcut and the arrow of an entry that opens something are parts of one content panel.
+                             The shortcut and the arrow have the same width in every entry of a menu, so they line up. -->
+                        <ui:DockPanelContent>
+                            <Grid ColumnSpacing="{DynamicResource SpacingContent}" DockPanel.Dock="Right">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="MenuGesture" />
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="MenuArrow" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock
+                                    Name="PART_InputGestureText"
+                                    Grid.Column="0"
+                                    Classes="shortcut"
+                                    IsVisible="{TemplateBinding InputGesture, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                    Text="{TemplateBinding InputGesture, Converter={StaticResource KeyGestureToText}}" />
+                                <ui:Chevron
+                                    Name="PART_Arrow"
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center" />
+                            </Grid>
+                            <ContentControl
+                                Name="PART_IconPresenter"
+                                Width="{DynamicResource IconSize}"
+                                Height="{DynamicResource IconSize}"
+                                Padding="0"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Content="{TemplateBinding Icon}"
+                                DockPanel.Dock="Left" />
+                            <ContentPresenter
+                                Name="PART_HeaderPresenter"
+                                VerticalAlignment="Center"
+                                Content="{TemplateBinding Header}"
+                                ContentTemplate="{TemplateBinding HeaderTemplate}">
+                                <ContentPresenter.DataTemplates>
+                                    <DataTemplate DataType="sys:String">
+                                        <AccessText
+                                            Padding="{DynamicResource PaddingText}"
+                                            Text="{Binding}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </DataTemplate>
+                                </ContentPresenter.DataTemplates>
+                            </ContentPresenter>
+                        </ui:DockPanelContent>
 
                         <!-- The submenu opens beside the card of the menu, with its first entry at the height of this entry. -->
                         <Popup
@@ -83,7 +83,7 @@
                                 </ScrollViewer>
                             </ui:PopupFrame>
                         </Popup>
-                    </Grid>
+                    </Panel>
                 </Border>
             </ControlTemplate>
         </Setter>

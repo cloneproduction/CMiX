@@ -3,71 +3,57 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- The content of an entry: the chevron cell and the kind icon in one icon cell, the name box with its suffix, the toggles at the right end.
+    <!-- The content of an entry: the parts of one content panel. The chevron box, the kind icon, the name box with its suffix, the toggles at the right end.
          The geometry is the one of an entry of the tree. The host draws the surface, the indent and the state around it. -->
     <ControlTheme x:Key="{x:Type ui:EntryContent}" TargetType="ui:EntryContent">
-        <Setter Property="Padding" Value="{DynamicResource EntryContentMargin}" />
+        <Setter Property="Padding" Value="{DynamicResource PaddingContent}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Border
                     Name="root"
                     Padding="{TemplateBinding Padding}"
                     Background="{TemplateBinding Background}">
-                    <DockPanel>
+                    <ui:DockPanelContent>
 
+                        <!-- The last icon button ends SpacingIcons before the padding of the box. -->
                         <ContentPresenter
                             Name="PART_Toggles"
+                            Padding="{DynamicResource GapEndSM}"
                             VerticalAlignment="Center"
                             Content="{TemplateBinding Toggles}"
                             DockPanel.Dock="Right" />
 
-                        <Border
-                            Name="PART_Icons"
-                            Padding="{DynamicResource IconCellMargin}"
+                        <!-- The box of the chevron takes the press beside the glyph. An entry that can not open keeps the box, so the icons of all entries line up. -->
+                        <Panel
+                            Name="PART_Disclosure"
+                            Width="{DynamicResource IconSize}"
                             VerticalAlignment="Center"
                             Background="Transparent"
-                            DockPanel.Dock="Left">
-                            <!-- An entry without a cell and without an icon has no gap before its name. -->
-                            <Border.IsVisible>
-                                <MultiBinding Converter="{x:Static BoolConverters.Or}">
-                                    <Binding Path="HasDisclosureCell" RelativeSource="{RelativeSource TemplatedParent}" />
-                                    <Binding
-                                        Converter="{x:Static StringConverters.IsNotNullOrEmpty}"
-                                        Path="IconKey"
-                                        RelativeSource="{RelativeSource TemplatedParent}" />
-                                </MultiBinding>
-                            </Border.IsVisible>
-                            <ui:StackPanelIcons>
-                                <!-- The cell takes the press beside the glyph of the chevron. -->
-                                <Panel
-                                    Name="PART_Disclosure"
-                                    Width="{DynamicResource ChevronSize}"
-                                    Height="{DynamicResource ChevronSize}"
-                                    Background="Transparent"
-                                    IsVisible="{TemplateBinding HasDisclosureCell}">
-                                    <ui:Chevron
-                                        Name="PART_Chevron"
-                                        IsOpen="{Binding IsOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                                        IsVisible="{TemplateBinding CanOpen}" />
-                                </Panel>
-                                <ui:AppIcon
-                                    Name="PART_KindIcon"
-                                    IconKey="{TemplateBinding IconKey}"
-                                    CategoryBrush="{TemplateBinding IconBrush}"
-                                    IsVisible="{TemplateBinding IconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                            </ui:StackPanelIcons>
-                        </Border>
+                            DockPanel.Dock="Left"
+                            IsVisible="{TemplateBinding HasDisclosureCell}">
+                            <ui:Chevron
+                                Name="PART_Chevron"
+                                IsOpen="{Binding IsOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                IsVisible="{TemplateBinding CanOpen}" />
+                        </Panel>
+
+                        <ui:AppIcon
+                            Name="PART_KindIcon"
+                            VerticalAlignment="Center"
+                            DockPanel.Dock="Left"
+                            IconKey="{TemplateBinding IconKey}"
+                            CategoryBrush="{TemplateBinding IconBrush}"
+                            IsVisible="{TemplateBinding IconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
                         <ui:TextBoxEditable
                             Name="PART_Name"
-                            Padding="{DynamicResource EntryNameBoxPadding}"
                             VerticalAlignment="Center"
                             HighlightText="{TemplateBinding HighlightText}"
                             IsReadOnly="{TemplateBinding IsReadOnly}"
                             Suffix="{TemplateBinding Suffix}"
                             Text="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
 
-                    </DockPanel>
+                    </ui:DockPanelContent>
                 </Border>
             </ControlTemplate>
         </Setter>

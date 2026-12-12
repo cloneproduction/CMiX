@@ -67,15 +67,17 @@ namespace CMiX.Studio.Avalonia.Tests
             AssertStartsAtTheInset(space);
         }
 
+        // A top entry of the menu is a box with a content panel: the text starts at PaddingContent and PaddingText.
         [AvaloniaFact]
-        public void Render_AMenuEntry_Leaves7LeftAboveAndBelowTheCapitals()
+        public void Render_AMenuEntry_StartsTheCapitalsAtThePaddingAndLeaves7AboveAndBelow()
         {
             var entry = new MenuItem();
             var menu = new Menu { Items = { entry } };
+            var start = ((Thickness)Application.Current!.FindResource("PaddingContent")!).Left + ((Thickness)Application.Current!.FindResource("PaddingText")!).Left;
 
             var space = Measure(menu, entry, () => entry.Header = Capitals, () => entry.Header = string.Empty);
 
-            AssertStartsAtTheInset(space);
+            Assert.True(space.Left == start && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
         }
 
         [AvaloniaFact]
@@ -132,7 +134,8 @@ namespace CMiX.Studio.Avalonia.Tests
             var iconPadding = icon.GetVisualDescendants().OfType<TextBlock>().Select(part => part.Padding).ToList();
             window.Close();
 
-            Assert.Equal((Thickness)Application.Current!.FindResource("PaddingControl")!, block.Padding);
+            Assert.Equal((Thickness)Application.Current!.FindResource("PaddingText")!, block.Padding);
+            Assert.Equal((Thickness)Application.Current!.FindResource("PaddingContent")!, ((Border)block.Parent!).Padding);
             Assert.All(iconPadding, padding => Assert.Equal(default, padding));
         }
     }

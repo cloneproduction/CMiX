@@ -160,17 +160,17 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Compositing
         }
 
         [AvaloniaFact]
-        public void Show_AnEntryWithoutIconKey_HidesTheIconCellAndTakesNoGap()
+        public void Show_AnEntryWithoutIconKey_HidesTheIconAndTakesItsGap()
         {
             var (entry, icon, name) = ShowIcon(_ => { });
 
             Assert.False(icon.IsEffectivelyVisible);
-            Assert.Equal(0, name.TranslatePoint(new Point(0, 0), entry)!.Value.X);
+            Assert.Equal(((Thickness)Application.Current!.FindResource("PaddingContent")!).Left, name.TranslatePoint(new Point(0, 0), entry)!.Value.X);
         }
 
-        // The icon has the cell of a tree entry: IconCellMargin on each side.
+        // The icon is the first part of the box, SpacingContent before the name.
         [AvaloniaFact]
-        public void Show_AnEntryWithIconKey_ShowsTheKeyAndTheBrushInTheIconCellBeforeTheName()
+        public void Show_AnEntryWithIconKey_ShowsTheKeyAndTheBrushBeforeTheName()
         {
             var brush = new SolidColorBrush(Colors.Orange);
             var (entry, icon, name) = ShowIcon(set => { set.IconKey = "LayerScene"; set.IconBrush = brush; });
@@ -178,9 +178,10 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Compositing
             Assert.True(icon.IsVisible);
             Assert.Equal("LayerScene", icon.IconKey);
             Assert.Same(brush, icon.Foreground);
-            var cell = (Thickness)Application.Current!.FindResource("IconCellMargin")!;
-            Assert.Equal(cell.Left, icon.TranslatePoint(new Point(0, 0), entry)!.Value.X, 3);
-            Assert.Equal(icon.TranslatePoint(new Point(icon.Bounds.Width, 0), entry)!.Value.X + cell.Right, name.TranslatePoint(new Point(0, 0), entry)!.Value.X, 3);
+            var padding = (Thickness)Application.Current!.FindResource("PaddingContent")!;
+            var gap = (double)Application.Current!.FindResource("SpacingContent")!;
+            Assert.Equal(padding.Left, icon.TranslatePoint(new Point(0, 0), entry)!.Value.X, 3);
+            Assert.Equal(icon.TranslatePoint(new Point(icon.Bounds.Width, 0), entry)!.Value.X + gap, name.TranslatePoint(new Point(0, 0), entry)!.Value.X, 3);
         }
 
         [AvaloniaFact]

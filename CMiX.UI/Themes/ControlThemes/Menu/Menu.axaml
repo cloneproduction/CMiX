@@ -7,7 +7,7 @@
     <ControlTheme x:Key="MenuItemTop" TargetType="MenuItem">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
-        <Setter Property="Padding" Value="{DynamicResource PaddingControl}" />
+        <Setter Property="Padding" Value="{DynamicResource PaddingContent}" />
         <!-- The drop down of the main menu has the look of a context menu: the entries of MenuItemContext in a PopupFrame. -->
         <Setter Property="ItemContainerTheme" Value="{DynamicResource MenuItemContext}" />
         <Setter Property="ItemsPanel" Value="{StaticResource ItemsPanelEntries}" />
@@ -15,32 +15,30 @@
             <ControlTemplate>
                 <Border
                     Name="root"
+                    Padding="{TemplateBinding Padding}"
                     Background="{TemplateBinding Background}">
-                    <Grid VerticalAlignment="Center">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <ContentControl
-                            Name="PART_IconPresenter"
-                            Grid.Column="0"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            Content="{TemplateBinding Icon}"
-                            IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        <ContentPresenter
-                            Name="PART_HeaderPresenter"
-                            Grid.Column="1"
-                            Margin="{TemplateBinding Padding}"
-                            VerticalAlignment="Center"
-                            Content="{TemplateBinding Header}"
-                            ContentTemplate="{TemplateBinding HeaderTemplate}">
-                            <ContentPresenter.DataTemplates>
-                                <DataTemplate DataType="sys:String">
-                                    <AccessText Text="{Binding}" />
-                                </DataTemplate>
-                            </ContentPresenter.DataTemplates>
-                        </ContentPresenter>
+                    <Panel VerticalAlignment="Center">
+                        <!-- The icon and the name are parts of one content panel. -->
+                        <ui:DockPanelContent>
+                            <ContentControl
+                                Name="PART_IconPresenter"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Content="{TemplateBinding Icon}"
+                                DockPanel.Dock="Left"
+                                IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <ContentPresenter
+                                Name="PART_HeaderPresenter"
+                                VerticalAlignment="Center"
+                                Content="{TemplateBinding Header}"
+                                ContentTemplate="{TemplateBinding HeaderTemplate}">
+                                <ContentPresenter.DataTemplates>
+                                    <DataTemplate DataType="sys:String">
+                                        <AccessText Padding="{DynamicResource PaddingText}" Text="{Binding}" />
+                                    </DataTemplate>
+                                </ContentPresenter.DataTemplates>
+                            </ContentPresenter>
+                        </ui:DockPanelContent>
                         <Popup
                             Name="PART_Popup"
                             ui:PopupAnchoring.Place="UnderButton"
@@ -57,7 +55,7 @@
                                 </ScrollViewer>
                             </ui:PopupFrame>
                         </Popup>
-                    </Grid>
+                    </Panel>
                 </Border>
             </ControlTemplate>
         </Setter>

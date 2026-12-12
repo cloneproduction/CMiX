@@ -258,7 +258,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
 
             Assert.Equal(TokenSize("TreeToggleSize"), visibility.Bounds.Width);
             Assert.Equal(TokenSize("TreeToggleSize"), solo.Bounds.Width);
-            Assert.Equal(entry.Bounds.Width - TokenThickness("EntryContentMargin").Right, visibilityLeft + visibility.Bounds.Width, 0.5);
+            Assert.Equal(entry.Bounds.Width - TokenSize("SpacingContent") - TokenSize("SpacingIcons"), visibilityLeft + visibility.Bounds.Width, 0.5);
             Assert.Equal(TokenSize("TreeToggleGap"), visibilityLeft - (soloLeft + solo.Bounds.Width), 0.5);
         }
 
@@ -314,21 +314,20 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
 
             Assert.Equal(expected, ColorOf(icon.Foreground));
             Assert.Equal((double)icon.FindResource("IconSize")!, icon.Size);
-            Assert.Equal(TokenThickness("IconCellMargin").Left + (double)icon.FindResource("ChevronSize")! + (double)icon.FindResource("SpacingIcons")!, icon.TranslatePoint(new Point(0, 0), Named<Border>(EntryOf(node), "PART_Icons"))!.Value.X);
+            Assert.Equal(TokenThickness("PaddingContent").Left + TokenSize("IconSize") + TokenSize("SpacingContent"), icon.TranslatePoint(new Point(0, 0), EntryOf(node).IndentedContent)!.Value.X);
         }
 
         [AvaloniaFact]
-        public void Entry_TheKindIcon_IsSpacingIconsAfterTheChevronCellAndIconCellMarginBeforeTheEndOfItsCell()
+        public void Entry_TheKindIcon_IsSpacingContentAfterTheChevronBoxAndBeforeTheName()
         {
             var entry = EntryOf(scene.LayerNodeOfA(0));
             var icon = Named<AppIcon>(entry, "PART_KindIcon");
-            var cell = Named<Border>(entry, "PART_Icons");
             var origin = icon.TranslatePoint(new Point(0, 0), entry.Box)!.Value;
             var chevronRight = entry.ChevronHit.TranslatePoint(new Point(entry.ChevronHit.Bounds.Width, 0), entry.Box)!.Value.X;
 
             Assert.Equal((double)entry.FindResource("ControlHeightMD")!, entry.Box.Bounds.Height);
-            Assert.Equal((double)entry.FindResource("SpacingIcons")!, origin.X - chevronRight, 0.5);
-            Assert.Equal(TokenThickness("IconCellMargin").Right, cell.TranslatePoint(new Point(cell.Bounds.Width, 0), entry.Box)!.Value.X - (origin.X + icon.Bounds.Width), 0.5);
+            Assert.Equal(TokenSize("SpacingContent"), origin.X - chevronRight, 0.5);
+            Assert.Equal(TokenSize("SpacingContent"), LeftIn(entry.NameText, entry.Box) - (origin.X + icon.Bounds.Width), 0.5);
             var inset = ((double)entry.FindResource("ControlHeightMD")! - (double)entry.FindResource("IconSize")!) / 2;
             var square = icon.GetVisualDescendants().OfType<Viewbox>().Single();
             var top = square.TranslatePoint(new Point(0, 0), entry.Box)!.Value.Y;
@@ -341,20 +340,28 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
         private static double LeftIn(Visual part, Visual root) => part.TranslatePoint(new Point(0, 0), root)!.Value.X;
 
         [AvaloniaFact]
-        public void Entry_TheChevronOfACard_IsChevronSizeAtIconCellMarginFromTheIndentBeforeTheKindIcon()
+        public void Entry_TheChevronOfACard_IsAChevronBoxAtThePaddingFromTheIndentBeforeTheKindIcon()
         {
             var entry = EntryOf(scene.NodeA);
             var chevron = ChevronOf(entry);
             var indented = entry.IndentedContent;
-            var size = (double)entry.FindResource("ChevronSize")!;
-            var margin = TokenThickness("IconCellMargin");
+            var size = TokenSize("IconSize");
 
             Assert.True(chevron.IsVisible);
             Assert.Equal(size, chevron.Bounds.Width, 0.5);
-            Assert.Equal(size, chevron.Bounds.Height, 0.5);
-            Assert.Equal(margin.Left, LeftIn(chevron, entry) - LeftIn(indented, entry), 0.5);
-            Assert.Equal(LeftIn(chevron, entry) + size + (double)entry.FindResource("SpacingIcons")!, LeftIn(entry.IconHit, entry), 0.5);
-            Assert.Equal(entry.Bounds.Height / 2, chevron.TranslatePoint(new Point(0, size / 2), entry)!.Value.Y, 0.5);
+            Assert.Equal(TokenSize("IconSize"), chevron.Bounds.Height, 0.5);
+            Assert.Equal(TokenThickness("PaddingContent").Left, LeftIn(chevron, entry) - LeftIn(indented, entry), 0.5);
+            Assert.Equal(LeftIn(chevron, entry) + size + TokenSize("SpacingContent"), LeftIn(entry.IconHit, entry), 0.5);
+            Assert.Equal(entry.Bounds.Height / 2, chevron.TranslatePoint(new Point(0, chevron.Bounds.Height / 2), entry)!.Value.Y, 0.5);
+        }
+
+        [AvaloniaFact]
+        public void Entry_TheChevronOfAChild_IsUnderTheKindIconOfItsParent()
+        {
+            var parent = scene.NodeA;
+            var child = parent.Children[0];
+
+            Assert.Equal(LeftIn(EntryOf(parent).IconHit, Panel), LeftIn(ChevronOf(EntryOf(child)), Panel), 0.5);
         }
 
         [AvaloniaFact]
@@ -443,19 +450,16 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
         }
 
         [AvaloniaFact]
-        public void Entry_TheName_StartsSpacingSMAfterTheIconCell()
+        public void Entry_TheNameBox_StartsSpacingContentAfterTheKindIcon()
         {
             var entry = EntryOf(scene.LayerNodeOfA(0));
-            var cell = Named<Border>(entry, "PART_Icons");
-            var text = Named<TextBlockHighlighted>(entry, "textDisplay");
-            var cellRight = cell.TranslatePoint(new Point(cell.Bounds.Width, 0), entry)!.Value.X;
-            var textStart = text.TranslatePoint(new Point(0, 0), entry)!.Value.X + text.Padding.Left;
+            var iconRight = entry.IconHit.TranslatePoint(new Point(entry.IconHit.Bounds.Width, 0), entry)!.Value.X;
 
-            Assert.Equal((double)entry.FindResource("SpacingSM")!, textStart - cellRight, 0.5);
+            Assert.Equal(TokenSize("SpacingContent"), LeftIn(entry.NameText, entry) - iconRight, 0.5);
         }
 
         [AvaloniaFact]
-        public void Entry_TheTwoToggles_AreSpacingIconsApartAndEndSpacingIconsBeforeTheEntryEnd()
+        public void Entry_TheTwoToggles_AreSpacingIconsApartAndEndSpacingContentAndSpacingIconsBeforeTheEntryEnd()
         {
             var entry = EntryOf(scene.LayerNodeOfA(0));
             var slots = entry.Toggles.GetVisualDescendants().OfType<Border>().Where(border => border.Classes.Contains("slot")).ToList();
@@ -469,7 +473,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
             Assert.Equal((double)solo.FindResource("ControlHeightXS")!, solo.Bounds.Width, 0.5);
             Assert.Equal((double)eye.FindResource("ControlHeightXS")!, eye.Bounds.Width, 0.5);
             Assert.Equal((double)eye.FindResource("SpacingIcons")!, eyeLeft - soloRight, 0.5);
-            Assert.Equal((double)eye.FindResource("SpacingIcons")!, entry.Bounds.Width - eyeRight, 0.5);
+            Assert.Equal(TokenSize("SpacingContent") + TokenSize("SpacingIcons"), entry.Bounds.Width - eyeRight, 0.5);
         }
 
         private static ToggleButton ToggleOf(Border slot) =>

@@ -29,7 +29,11 @@ namespace CMiX.UI.Tests.Entries
 
         private static TextBlock TextOf(EntryContent content) => Parts.Find<TextBlock>(content, "textDisplay");
 
-        private static Border IconsOf(EntryContent content) => Parts.Find<Border>(content, "PART_Icons");
+        private static double Token(string key) => (double)Application.Current!.FindResource(key)!;
+
+        private static double LeftIn(Control part, EntryContent content) => part.TranslatePoint(new Point(0, 0), content)!.Value.X;
+
+        private static double RightIn(Control part, EntryContent content) => part.TranslatePoint(new Point(part.Bounds.Width, 0), content)!.Value.X;
 
         [AvaloniaFact]
         public void Show_ACard_HasTheChevronTheIconTheNameAndTheTogglesInThisOrder()
@@ -70,28 +74,28 @@ namespace CMiX.UI.Tests.Entries
         }
 
         [AvaloniaFact]
-        public void Show_AnEntryWithoutACellAndWithoutAnIcon_HasNoGapBeforeTheName()
+        public void Show_AnEntryWithoutACellAndWithoutAnIcon_HasTheNameAtThePaddingOfTheBox()
         {
             var content = Show(new EntryContent { Text = "Blur" });
 
-            Assert.False(IconsOf(content).IsVisible);
-            Assert.Equal(0, content.NameBox!.TranslatePoint(new Point(0, 0), content)!.Value.X);
+            Assert.False(content.DisclosureCell!.IsVisible);
+            Assert.False(content.KindIcon!.IsVisible);
+            Assert.Equal(((Thickness)Application.Current!.FindResource("PaddingContent")!).Left, LeftIn(content.NameBox!, content));
         }
 
         [AvaloniaFact]
-        public void Show_AnIconKey_ShowsTheIconCellAndHidesItAgainWithoutTheKey()
+        public void Show_AnIconKey_ShowsTheIconAndHidesItAgainWithoutTheKey()
         {
             var content = Show(new EntryContent { Text = "Blur" });
 
             content.IconKey = "Close";
             Dispatcher.UIThread.RunJobs();
-            Assert.True(IconsOf(content).IsVisible);
             Assert.True(content.KindIcon!.IsVisible);
             Assert.False(content.DisclosureCell!.IsVisible);
 
             content.IconKey = null;
             Dispatcher.UIThread.RunJobs();
-            Assert.False(IconsOf(content).IsVisible);
+            Assert.False(content.KindIcon.IsVisible);
         }
 
         [AvaloniaFact]
@@ -131,19 +135,36 @@ namespace CMiX.UI.Tests.Entries
         }
 
         [AvaloniaFact]
-        public void Show_TheIconCell_HasTheMarginAndTheIconSizeOfATreeEntry()
+        public void Show_TheParts_AreSpacingContentApartFromThePaddingOfTheBox()
         {
             var content = ShowACard();
-            var margin = (Thickness)Application.Current!.FindResource("IconCellMargin")!;
-            var size = (double)Application.Current!.FindResource("IconSize")!;
-            var chevron = (double)Application.Current!.FindResource("ChevronSize")!;
-            var gap = (double)Application.Current!.FindResource("SpacingIcons")!;
-            double LeftOf(Control part) => part.TranslatePoint(new Point(0, 0), content)!.Value.X;
+            var padding = (Thickness)Application.Current!.FindResource("PaddingContent")!;
+            var gap = Token("SpacingContent");
 
-            Assert.Equal(margin.Left, LeftOf(content.DisclosureCell!));
-            Assert.Equal(chevron, content.DisclosureCell!.Bounds.Width);
-            Assert.Equal(margin.Left + chevron + gap, LeftOf(content.KindIcon!));
-            Assert.Equal(size, ((AppIcon)content.KindIcon!).Size);
+            Assert.Equal(padding.Left, LeftIn(content.DisclosureCell!, content));
+            Assert.Equal(Token("IconSize"), content.DisclosureCell!.Bounds.Width);
+            Assert.Equal(RightIn(content.DisclosureCell!, content) + gap, LeftIn(content.KindIcon!, content));
+            Assert.Equal(Token("IconSize"), content.KindIcon!.Bounds.Width);
+            Assert.Equal(RightIn(content.KindIcon!, content) + gap, LeftIn(content.NameBox!, content));
+        }
+
+        [AvaloniaFact]
+        public void Show_TheToggles_EndSpacingContentAndSpacingIconsBeforeTheEndOfTheRow()
+        {
+            var content = ShowACard();
+
+            Assert.Equal(Token("SpacingContent") + Token("SpacingIcons"), content.Bounds.Width - RightIn((Control)content.Toggles!, content));
+        }
+
+        [AvaloniaFact]
+        public void Show_TheChevron_IsCentredInItsBox()
+        {
+            var content = ShowACard();
+            var chevron = content.GetVisualDescendants().OfType<Chevron>().Single();
+            var square = chevron.GetVisualDescendants().OfType<Viewbox>().Single();
+            var box = content.DisclosureCell!;
+
+            Assert.Equal(LeftIn(box, content) + box.Bounds.Width / 2, LeftIn(square, content) + square.Bounds.Width / 2, 3);
         }
     }
 }

@@ -89,18 +89,18 @@ namespace CMiX.UI.Tests.Controls.Parts
             var icon = chevron.GetVisualDescendants().OfType<AppIcon>().Single();
 
             Assert.Equal("Disclosure", icon.IconKey);
-            Assert.Equal(Tokens.Get<double>("ChevronSize"), icon.Size);
+            Assert.Equal(Tokens.Get<double>("IconSize"), icon.Size);
             Assert.Equal(1, chevron.Opacity);
         }
 
-        // The drawn box of an icon of ChevronSize, in pixels of its square.
+        // The drawn box of an icon of IconSize, in pixels of its square.
         private static Rect DrawnBoundsOf(string key)
         {
-            var icon = new AppIcon { IconKey = key, Size = Tokens.Get<double>("ChevronSize") };
+            var icon = new AppIcon { IconKey = key, Size = Tokens.Get<double>("IconSize") };
             Show(new StackPanel { Children = { icon } });
             var square = icon.GetVisualDescendants().OfType<Viewbox>().Single();
             var shape = square.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Shape>().Single();
-            Assert.Equal(Tokens.Get<double>("ChevronSize"), square.Bounds.Width);
+            Assert.Equal(Tokens.Get<double>("IconSize"), square.Bounds.Width);
             var scale = square.Bounds.Width / shape.Bounds.Width;
             var bounds = shape.RenderedGeometry!.Bounds;
             return new Rect(bounds.X * scale, bounds.Y * scale, bounds.Width * scale, bounds.Height * scale);
@@ -109,12 +109,12 @@ namespace CMiX.UI.Tests.Controls.Parts
         [AvaloniaFact]
         public void Show_TheDisclosureIcon_IsHalfAsBigAsTheOtherIconsAndCentred()
         {
-            var size = Tokens.Get<double>("ChevronSize");
+            var size = Tokens.Get<double>("IconSize");
             var disclosure = DrawnBoundsOf("Disclosure");
             var visible = DrawnBoundsOf("Visible");
 
             Assert.InRange(disclosure.Width, visible.Width / 2 - 0.2, visible.Width / 2 + 0.2);
-            Assert.InRange(disclosure.Height, 5.3, 5.8);
+            Assert.InRange(disclosure.Height, 6.05, 6.65);
             Assert.InRange(disclosure.Center.X, size / 2 - 0.5, size / 2 + 0.5);
             Assert.InRange(disclosure.Center.Y, size / 2 - 0.5, size / 2 + 0.5);
         }

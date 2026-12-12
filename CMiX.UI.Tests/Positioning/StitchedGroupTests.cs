@@ -285,7 +285,6 @@ namespace CMiX.UI.Tests.Positioning
             "SliderCMiXEditing" => new SliderCMiX { Width = 60 },
             "DragValueEditing" => new DragValue { Width = 60 },
             "DragValue" => new DragValue { Width = 60 },
-            "TextBoxEditableEditing" => new TextBoxEditable { Width = 60, Text = "A" },
             _ => new TextBox { Width = 60, Text = "A" },
         };
 
@@ -295,8 +294,6 @@ namespace CMiX.UI.Tests.Positioning
                 slider.IsEditing = true;
             if (field is DragValue value)
                 value.IsEditing = true;
-            if (field is TextBoxEditable name)
-                name.IsEditing = true;
         }
 
         // The Border that draws the outline of the field: the track of a slider at rest, else the border of the text box.
@@ -332,7 +329,6 @@ namespace CMiX.UI.Tests.Positioning
         [InlineData("SliderCMiXEditing")]
         [InlineData("DragValueEditing")]
         [InlineData("TextBox")]
-        [InlineData("TextBoxEditableEditing")]
         public void Show_FieldsInAStitchedRow_KeepTheFullOutline(string kind)
         {
             var group = new StackPanelPositioned { Orientation = Orientation.Horizontal };
@@ -347,7 +343,6 @@ namespace CMiX.UI.Tests.Positioning
         [InlineData("SliderCMiXEditing")]
         [InlineData("DragValueEditing")]
         [InlineData("TextBox")]
-        [InlineData("TextBoxEditableEditing")]
         public void Show_FieldsInAStitchedColumn_KeepTheFullOutline(string kind)
         {
             var group = new StackPanelPositioned { Orientation = Orientation.Vertical };
@@ -362,7 +357,6 @@ namespace CMiX.UI.Tests.Positioning
         [InlineData("SliderCMiXEditing")]
         [InlineData("DragValueEditing")]
         [InlineData("TextBox")]
-        [InlineData("TextBoxEditableEditing")]
         public void Show_FieldsOutsideAStitchedGroup_KeepTheFullOutline(string kind)
         {
             var group = new StackPanel { Orientation = Orientation.Horizontal };
@@ -459,7 +453,6 @@ namespace CMiX.UI.Tests.Positioning
         [InlineData("DragValue")]
         [InlineData("DragValueEditing")]
         [InlineData("TextBox")]
-        [InlineData("TextBoxEditableEditing")]
         public void Show_ARowAsTheSecondItemOfAColumn_KeepsTheFullOutline(string kind)
         {
             var controls = new[] { CreateJoined(kind), CreateJoined(kind), CreateJoined(kind) };

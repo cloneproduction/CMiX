@@ -195,7 +195,7 @@ namespace CMiX.UI.Tests.Panels
         }
 
         [AvaloniaFact]
-        public void Show_AHeader_PutsTheChevronInTheIconCell()
+        public void Show_AHeader_PutsTheChevronBoxAtThePaddingOfTheBox()
         {
             var (_, first, _) = ShowTwoCards();
             var header = HeaderBorder(first);
@@ -203,8 +203,8 @@ namespace CMiX.UI.Tests.Panels
 
             var left = chevron.TranslatePoint(new Point(), header)!.Value.X;
 
-            Assert.Equal(Tokens.Get<Thickness>("IconCellMargin").Left, left);
-            Assert.Equal(Tokens.Get<double>("ChevronSize"), chevron.Bounds.Width);
+            Assert.Equal(Tokens.Get<Thickness>("PaddingContent").Left, left);
+            Assert.Equal(Tokens.Get<double>("IconSize"), chevron.Bounds.Width);
         }
 
         [AvaloniaFact]
@@ -283,7 +283,7 @@ namespace CMiX.UI.Tests.Panels
             var entryLeft = entryText.TranslatePoint(new Point(entryText.Padding.Left, 0), entry)!.Value.X;
 
             Assert.Equal(entryLeft, sectionLeft);
-            Assert.Equal(Tokens.Get<Thickness>("IconCellMargin").Left * 2 + Tokens.Get<double>("ChevronSize") + Tokens.Get<Thickness>("EntryNamePadding").Left, sectionLeft);
+            Assert.Equal(Tokens.Get<Thickness>("PaddingContent").Left + Tokens.Get<double>("IconSize") + Tokens.Get<double>("SpacingContent") + Tokens.Get<Thickness>("PaddingText").Left, sectionLeft);
         }
 
         [AvaloniaTheory]
@@ -300,7 +300,7 @@ namespace CMiX.UI.Tests.Panels
 
             Assert.Equal(middle, MiddleOf(NameOf(first, "Transform"), header), 3);
             Assert.Equal(middle, MiddleOf(chevron, header), 3);
-            Assert.Equal(Tokens.Get<double>("ChevronSize"), chevron.Bounds.Width);
+            Assert.Equal(Tokens.Get<double>("IconSize"), chevron.Bounds.Width);
         }
 
         [AvaloniaTheory]
@@ -351,15 +351,16 @@ namespace CMiX.UI.Tests.Panels
         // The toggles slot at the right end of the header.
 
         [AvaloniaFact]
-        public void Toggles_NotSet_LeaveNoPartInTheHeader()
+        public void Toggles_NotSet_LeaveTheSlotOfTheSectionEmpty()
         {
             var expander = ShowSection();
+            var slot = expander.GetVisualDescendants().OfType<ContentPresenter>().Last(part => part.Name == "PART_Toggles");
 
-            Assert.Equal(0, Part<ContentPresenter>(expander, "PART_Toggles").Bounds.Width);
+            Assert.Equal(0, slot.Bounds.Width);
         }
 
         [AvaloniaFact]
-        public void Toggles_Set_EndSpacingIconsBeforeTheRightEndOfTheHeader()
+        public void Toggles_Set_EndSpacingContentAndSpacingIconsBeforeTheRightEndOfTheHeader()
         {
             var toggle = new ToggleButton { Width = Tokens.Get<double>("ControlHeightXS"), Height = Tokens.Get<double>("ControlHeightXS") };
             var expander = new ExpanderIndented { Header = "Filters", Toggles = toggle, Content = new Border { Height = 80 } };
@@ -369,7 +370,7 @@ namespace CMiX.UI.Tests.Panels
             var right = toggle.TranslatePoint(new Point(toggle.Bounds.Width, 0), header)!.Value.X;
 
             Assert.True(toggle.IsEffectivelyVisible);
-            Assert.Equal(header.Bounds.Width - Tokens.Get<double>("SpacingIcons"), right);
+            Assert.Equal(header.Bounds.Width - Tokens.Get<double>("SpacingContent") - Tokens.Get<double>("SpacingIcons"), right);
             Assert.Same(expander, toggle.GetLogicalParent());
         }
 

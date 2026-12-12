@@ -6,13 +6,18 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     x:Name="textBoxEditable">
 
+    <!-- The edit box has the fill of an input and no outline, so its text is where the shown text was. -->
+    <UserControl.Styles>
+        <Style Selector="TextBox#inputValue /template/ ui|BorderPositioned#border">
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+    </UserControl.Styles>
+
     <Grid
         Height="{DynamicResource ControlHeightMD}"
         Background="Transparent">
 
-        <!-- The TextBox has a 1 border and the padding 3,1 (a ScrollViewer margin), so its text is 4,2 from its corner.
-             The TextBlock has the padding 4,2 to have the same box: both boxes are centered with the same numbers,
-             so the text does not move by a pixel when the edit mode starts. -->
+        <!-- The shown text and the text of the edit box are text parts with PaddingText, so the text does not move when the edit mode starts. -->
         <!-- Only as wide as its text: a double tap on the text starts the edit mode, a double tap on the rest of the entry does not.
              The least width keeps an empty name easy to hit. -->
         <!-- The suffix is something that follows the text, such as the counts of an entry of a tree. It shows with the text. -->
@@ -25,7 +30,7 @@
             <local:TextBlockHighlighted
                 x:Name="textDisplay"
                 MinWidth="{DynamicResource ControlHeightMD}"
-                Padding="4,2"
+                Padding="{DynamicResource PaddingText}"
                 Background="Transparent"
                 VerticalAlignment="Center"
                 Foreground="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=local:TextBoxEditable, Tree=Visual}}"
@@ -50,7 +55,7 @@
             VerticalContentAlignment="Center"
             CaretBrush="{DynamicResource AccentMutedBrush}"
             ContextFlyout="{x:Null}"
-            Padding="3,1"
+            Padding="{DynamicResource PaddingText}"
             ScrollViewer.VerticalScrollBarVisibility="Disabled"
             Foreground="{DynamicResource ActiveForegroundBrush}"
             SelectionBrush="{DynamicResource AccentBrush}" />

@@ -222,14 +222,14 @@ namespace CMiX.UI.Tests.Themes.ControlThemes.Menu
         }
 
         [AvaloniaFact]
-        public void Show_AnEntryOfAMenu_StartsItsIconCellAtTheEdge()
+        public void Show_AnEntryOfAMenu_StartsItsIconAtThePaddingOfTheBox()
         {
             var entry = new MenuItem { Header = "Duplicate", Theme = Tokens.Theme("MenuItemContext"), Width = 140 };
             TestWindow.Show(entry, 300, 200);
 
             var root = Parts.Find<Border>(entry, "root");
 
-            Assert.Equal(0, root.Padding.Left);
+            Assert.Equal(Tokens.Get<Thickness>("PaddingContent"), root.Padding);
             Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusAll"), root.CornerRadius);
         }
 

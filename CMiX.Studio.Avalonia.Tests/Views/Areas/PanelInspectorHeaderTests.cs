@@ -77,7 +77,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Areas
             }
         }
 
-        // The icon sits in the square cell of a tree entry: IconCellMargin from the left edge. The name is a selected card name.
+        // The icon is the first part of the box: PaddingContent from the left edge. The name is a selected card name.
         [AvaloniaFact]
         public void Show_TheIconAndTheName_HaveTheLookOfTheInspectedTreeEntry()
         {
@@ -88,7 +88,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Areas
                 screen.Select(node);
                 var icon = screen.HeaderIcon;
 
-                Assert.Equal(((Thickness)Application.Current!.FindResource("IconCellMargin")!).Left, icon.TranslatePoint(new Point(0, 0), screen.Header)!.Value.X, 1);
+                Assert.Equal(((Thickness)Application.Current!.FindResource("PaddingContent")!).Left, icon.TranslatePoint(new Point(0, 0), screen.Header)!.Value.X, 1);
                 Assert.Equal(Convert.ToDouble(Application.Current!.FindResource("IconSize")), icon.Bounds.Width);
 
                 var kind = palette.For(node.Category!.Value, node.ComposableDepth, node.KindDepth).Of(CMiX.Studio.Avalonia.Tree.Kinds.ToneRole.KindSelected);
@@ -128,7 +128,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Areas
             var treeEye = entry.Toggles.GetVisualDescendants().OfType<ToggleButton>().Single(button => button.Name == "visibilityToggle")
                 .GetVisualDescendants().OfType<AppIcon>().First();
             var treeEyeRight = treeEye.TranslatePoint(new Point(treeEye.Bounds.Width, 0), entry)!.Value.X;
-            Assert.Equal(headerWidth - (double)Application.Current!.FindResource("SpacingIcons")!, visibilityRight, 1);
+            Assert.Equal(headerWidth - (double)Application.Current!.FindResource("SpacingContent")! - (double)Application.Current!.FindResource("SpacingIcons")!, visibilityRight, 1);
             Assert.Equal(entry.Bounds.Width - treeEyeRight, headerWidth - eyeRight, 1);
             Assert.True(maskLeft < visibilityLeft);
 
