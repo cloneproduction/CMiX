@@ -169,7 +169,6 @@ namespace CMiX.UI.Controls.Number
                 return;
 
             _pressValue = Value;
-            Focus();
             PseudoClasses.Set(":pressed", true);
             _gesture = DragGesture.Start(this, this, this, e);
             e.Handled = true;
