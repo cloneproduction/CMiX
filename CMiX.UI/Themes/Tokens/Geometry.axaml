@@ -70,8 +70,7 @@
     <Thickness x:Key="ListEditablePadding">4</Thickness>
     <x:Int32 x:Key="ComboBoxVisibleItems">7</x:Int32>
     <x:Int32 x:Key="PresetListVisibleEntries">20</x:Int32>
-    <!-- The width of the toggle with the chevron, and the least width of the list of ComboBoxWithButton. -->
-    <x:Double x:Key="ComboBoxToggleWidth">22</x:Double>
+    <!-- The least width of the list of ComboBoxWithButton. -->
     <x:Double x:Key="ComboBoxDropDownWidth">266</x:Double>
 
     <!-- Spacing scale for Margin/Padding -->

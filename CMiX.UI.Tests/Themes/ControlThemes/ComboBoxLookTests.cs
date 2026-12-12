@@ -7,9 +7,11 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Choices;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Paths;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -107,6 +109,65 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
             TestWindow.Show(path, 300, 100);
 
             AssertNoFillAround(path);
+        }
+
+        private static Thickness PaddingContent => Tokens.Get<Thickness>("PaddingContent");
+
+        private static Rect BoxOf(Visual part, Visual box) => new(part.TranslatePoint(default, box)!.Value, part.Bounds.Size);
+
+        // The first part starts PaddingContent after the outer edge, the chevron box ends PaddingContent before the outer right edge, and the parts are SpacingContent apart.
+        private static void AssertThePartsArePaddedFromTheOuterEdge(ToggleButton toggle)
+        {
+            var content = BoxOf(toggle.Presenter!, toggle);
+            var chevron = BoxOf(Parts.Find<Chevron>(toggle, "PART_Chevron"), toggle);
+
+            Assert.Equal(Tokens.EntryHeight, toggle.Bounds.Height);
+            Assert.Equal(PaddingContent.Left, content.X, 3);
+            Assert.Equal(Tokens.Get<double>("IconSize"), chevron.Width, 3);
+            Assert.Equal(toggle.Bounds.Width - PaddingContent.Right, chevron.Right, 3);
+            Assert.Equal(Tokens.Get<double>("SpacingContent"), chevron.X - content.Right, 3);
+        }
+
+        [AvaloniaFact]
+        public void Show_AToggleButtonComboBox_PadsItsPartsFromTheOuterEdge()
+        {
+            var toggle = new ToggleButton { Theme = Tokens.Theme("ToggleButtonComboBox"), Content = "Preset", HorizontalAlignment = HorizontalAlignment.Left };
+            TestWindow.Show(toggle, 300, 100);
+
+            AssertThePartsArePaddedFromTheOuterEdge(toggle);
+        }
+
+        [AvaloniaFact]
+        public void Show_AComboBox_PadsThePartsOfItsToggleFromTheOuterEdge()
+        {
+            var combo = new ComboBox { ItemsSource = Items, SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Left };
+            TestWindow.Show(combo, 300, 100);
+
+            AssertThePartsArePaddedFromTheOuterEdge(Parts.Find<ToggleButton>(combo, "toggle"));
+        }
+
+        [AvaloniaFact]
+        public void Show_AComboBoxIcon_PadsThePartsOfItsToggleFromTheOuterEdge()
+        {
+            var combo = new ComboBox { Theme = Tokens.Theme("ComboBoxIcon"), ItemsSource = Items, SelectedIndex = 0 };
+            TestWindow.Show(combo, 300, 100);
+
+            AssertThePartsArePaddedFromTheOuterEdge(Parts.Find<ToggleButton>(combo, "toggle"));
+        }
+
+        // The box of a ComboBoxWithButton is square: the chevron box with PaddingContent at each side, and no content part.
+        [AvaloniaFact]
+        public void Show_AComboBoxWithButton_IsASquareBoxWithOneChevronInTheMiddle()
+        {
+            var combo = new ComboBox { Theme = Tokens.Theme("ComboBoxWithButton"), ItemsSource = Items, SelectedIndex = 0 };
+            TestWindow.Show(combo, 300, 100);
+
+            var toggle = Parts.Find<ToggleButton>(combo, "toggle");
+            var chevron = BoxOf(Assert.Single(combo.GetVisualDescendants().OfType<Chevron>()), toggle);
+            Assert.False(toggle.Presenter!.IsVisible);
+            Assert.Equal(new Size(Tokens.EntryHeight, Tokens.EntryHeight), toggle.Bounds.Size);
+            Assert.Equal(PaddingContent.Left, chevron.X, 3);
+            Assert.Equal(toggle.Bounds.Width - PaddingContent.Right, chevron.Right, 3);
         }
 
         [AvaloniaFact]

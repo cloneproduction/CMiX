@@ -137,10 +137,10 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         }
 
         [AvaloniaFact]
-        public void Show_TheIcon_HasTheIconCellMarginOnTheLeftAndIsCentredInTheHeight()
+        public void Show_TheIcon_HasPaddingContentOnTheLeftAndIsCentredInTheHeight()
         {
             var combo = Show();
-            var padding = Tokens.Get<Thickness>("IconCellMargin");
+            var padding = Tokens.Get<Thickness>("PaddingContent");
 
             var icon = IconOfTheBox(combo);
             var position = icon.TranslatePoint(new Point(0, 0), combo)!.Value;

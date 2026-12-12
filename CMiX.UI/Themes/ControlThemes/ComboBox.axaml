@@ -11,20 +11,21 @@
         <Setter Property="BorderThickness" Value="{DynamicResource OutlineThickness}" />
         <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
-        <Setter Property="Padding" Value="{DynamicResource PaddingControl}" />
+        <Setter Property="Padding" Value="{DynamicResource PaddingContent}" />
         <Setter Property="Template">
             <ControlTemplate>
+                <!-- The content is beside the border, not in it: the padding is from the outer edge and holds the outline. -->
                 <Panel>
                     <ui:BorderPositioned
                         Name="border"
                         ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                         Background="{TemplateBinding Background}"
-                        BorderBrush="{TemplateBinding BorderBrush}"
-                        HorizontalAlignment="{TemplateBinding HorizontalAlignment}"
-                        VerticalAlignment="{TemplateBinding VerticalAlignment}" />
+                        BorderBrush="{TemplateBinding BorderBrush}" />
                     <Border Padding="{TemplateBinding Padding}">
-                        <DockPanel Name="selectionBox" HorizontalSpacing="{DynamicResource SpacingIcon}">
+                        <ui:DockPanelContent Name="selectionBox">
                             <ui:Chevron
+                                Name="PART_Chevron"
+                                VerticalAlignment="Center"
                                 ClosedAngle="90"
                                 DockPanel.Dock="Right"
                                 IsOpen="{TemplateBinding IsChecked}" />
@@ -35,7 +36,7 @@
                                 Foreground="{DynamicResource ForegroundBrush}"
                                 HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                 VerticalAlignment="Center" />
-                        </DockPanel>
+                        </ui:DockPanelContent>
                     </Border>
                 </Panel>
             </ControlTemplate>
@@ -58,10 +59,11 @@
         </Style>
     </ControlTheme>
 
-    <!-- The toggle of ComboBoxIcon: the icon is closer to the chevron. -->
-    <ControlTheme x:Key="ToggleButtonComboBoxIcon" TargetType="ToggleButton" BasedOn="{StaticResource ToggleButtonComboBox}">
-        <Style Selector="^ /template/ DockPanel#selectionBox">
-            <Setter Property="HorizontalSpacing" Value="{DynamicResource SpacingSM}" />
+    <!-- The toggle with only the chevron: a square box, the chevron in the middle. -->
+    <ControlTheme x:Key="ToggleButtonComboBoxChevron" TargetType="ToggleButton" BasedOn="{StaticResource ToggleButtonComboBox}">
+        <Setter Property="Width" Value="{DynamicResource ControlHeightMD}" />
+        <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="IsVisible" Value="False" />
         </Style>
     </ControlTheme>
 
@@ -69,7 +71,7 @@
     <ControlTheme x:Key="{x:Type ComboBox}" TargetType="ComboBox">
         <Setter Property="ItemsPanel" Value="{StaticResource ItemsPanelEntries}" />
         <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
-        <Setter Property="Padding" Value="{DynamicResource PaddingControl}" />
+        <Setter Property="Padding" Value="{DynamicResource PaddingContent}" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template">
@@ -144,60 +146,23 @@
         </Style>
     </ControlTheme>
 
+    <!-- The chevron box of a selector: the toggle with only the chevron. The list is as wide as its entries. -->
     <ControlTheme x:Key="ComboBoxWithButton" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
         <Setter Property="ui:ComboBoxListWidth.FollowsBoxWidth" Value="False" />
-        <Setter Property="Template">
-            <ControlTemplate>
-                <DockPanel Name="templateRoot">
-                    <ToggleButton
-                        Name="toggle"
-                        Classes="dropdown"
-                        IsChecked="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
-                        ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
-                        ui:ToggleButtonWheel.IsSteppable="False"
-                        Width="{DynamicResource ComboBoxToggleWidth}">
-                        <ToggleButton.Content>
-                            <ui:Chevron IsOpen="{TemplateBinding IsDropDownOpen}" />
-                        </ToggleButton.Content>
-                    </ToggleButton>
-                    <Popup
-                        Name="PART_Popup"
-                        InheritsTransform="True"
-                        IsLightDismissEnabled="True"
-                        IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
-                        PlacementTarget="{TemplateBinding}">
-                        <ui:DropdownFrame Name="DropDownBorder" ui:PopupTitle.Text="{TemplateBinding (ui:PopupTitle.Text)}">
-                            <Grid>
-                                <ScrollViewer Name="DropDownScrollViewer" Theme="{DynamicResource ScrollViewerDropdown}">
-                                    <ItemsPresenter
-                                        Name="PART_ItemsPresenter"
-                                        ItemsPanel="{TemplateBinding ItemsPanel}" />
-                                </ScrollViewer>
-                            </Grid>
-                        </ui:DropdownFrame>
-                    </Popup>
-                </DockPanel>
-            </ControlTemplate>
-        </Setter>
-
+        <Style Selector="^ /template/ ToggleButton#toggle">
+            <Setter Property="Theme" Value="{StaticResource ToggleButtonComboBoxChevron}" />
+            <Setter Property="ui:ToggleButtonWheel.IsSteppable" Value="False" />
+        </Style>
         <Style Selector="^ /template/ Popup#PART_Popup">
             <Setter Property="ui:PopupWidth.LeastWidth" Value="{DynamicResource ComboBoxDropDownWidth}" />
-        </Style>
-        <Style Selector="^:empty /template/ ui|DropdownFrame#DropDownBorder">
-            <Setter Property="IsVisible" Value="False" />
         </Style>
     </ControlTheme>
 
     <!-- The picker of a panel: the box shows the icon of the choice, the list opens at the left edge and is as wide as a popup. -->
     <ControlTheme x:Key="ComboBoxIcon" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
         <Setter Property="ui:ComboBoxListWidth.FollowsBoxWidth" Value="False" />
-        <Setter Property="Padding" Value="{DynamicResource IconCellMargin}" />
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
         <Setter Property="HorizontalAlignment" Value="Left" />
-
-        <Style Selector="^ /template/ ToggleButton#toggle">
-            <Setter Property="Theme" Value="{StaticResource ToggleButtonComboBoxIcon}" />
-        </Style>
     </ControlTheme>
 
 </ResourceDictionary>

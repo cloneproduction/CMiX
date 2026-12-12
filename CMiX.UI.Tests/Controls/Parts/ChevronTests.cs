@@ -199,8 +199,8 @@ namespace CMiX.UI.Tests.Controls.Parts
             var chevronLeft = chevron.TranslatePoint(default, combo)!.Value.X;
             var chevronRight = chevronLeft + chevron.Bounds.Width;
 
-            Assert.Equal(chevronLeft - Tokens.Get<double>("SpacingIcon"), textRight, 3);
-            Assert.Equal(combo.Bounds.Width - Tokens.Get<Thickness>("PaddingControl").Right, chevronRight, 3);
+            Assert.Equal(chevronLeft - Tokens.Get<double>("SpacingContent"), textRight, 3);
+            Assert.Equal(combo.Bounds.Width - Tokens.Get<Thickness>("PaddingContent").Right, chevronRight, 3);
         }
 
         [AvaloniaFact]
