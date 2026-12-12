@@ -158,10 +158,7 @@ namespace CMiX.UI.Controls.Number
         bool IEditableValue.CanEdit => IsEditable && !IsReadOnly;
 
         // The thumb follows the cursor: one pixel of mouse move is one pixel of the track. Shift makes the drag fine (DragStepRules).
-        // The drag value keeps every move. Ctrl shows it snapped to a tenth of the range, so a small move still reaches the next step.
-        private double _pressValue;
-        private double _dragValue;
-
+        // The running value keeps every move. Ctrl shows it snapped to a tenth of the range, so a small move still reaches the next step.
         private const double SnapStepsPerRange = 10;
 
         private void OnTunnelPointerPressed(object? sender, PointerPressedEventArgs e)
@@ -175,8 +172,7 @@ namespace CMiX.UI.Controls.Number
             if (!_press.TryStart(Border, this, e))
                 return;
 
-            _pressValue = Value;
-            _dragValue = Value;
+            _press.Begin(Value);
         }
 
         void IDragTarget.DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers)
@@ -196,20 +192,20 @@ namespace CMiX.UI.Controls.Number
                 return;
 
             var range = Maximum - Minimum;
-            _dragValue = Math.Clamp(_dragValue + move / length * range * DragStepRules.FineFactorOf(modifiers), Minimum, Maximum);
+            var running = _press.Move(move / length * range * DragStepRules.FineFactorOf(modifiers), Minimum, Maximum);
 
             if (!modifiers.HasFlag(KeyModifiers.Control))
             {
-                SetCurrentValue(ValueProperty, _dragValue);
+                SetCurrentValue(ValueProperty, running);
                 return;
             }
 
-            SetCurrentValue(ValueProperty, Math.Clamp(DragStepRules.Snap(_dragValue, range / SnapStepsPerRange), Minimum, Maximum));
+            SetCurrentValue(ValueProperty, _press.Snap(range / SnapStepsPerRange, Minimum, Maximum));
         }
 
         void IDragTarget.Click() => _edit.EnterEditMode();
 
-        void IDragTarget.Restore() => SetCurrentValue(ValueProperty, _pressValue);
+        void IDragTarget.Restore() => SetCurrentValue(ValueProperty, _press.Restore());
 
         // After a drag the cursor goes on the thumb of the value.
         Point IDragTarget.CursorHome()

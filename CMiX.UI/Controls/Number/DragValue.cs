@@ -25,8 +25,6 @@ namespace CMiX.UI.Controls.Number
         private Button? _addButton;
         private Button? _subButton;
         private Point _pressPoint;
-        private double _pressValue;
-        private double _dragValue;
         private readonly ContextMenuGuard _contextMenuGuard;
         private readonly ValueEdit _edit;
         private readonly ValuePress _press;
@@ -96,8 +94,7 @@ namespace CMiX.UI.Controls.Number
                 return;
 
             _pressPoint = e.GetPosition(_borderValueDisplay);
-            _pressValue = Value;
-            _dragValue = Value;
+            _press.Begin(Value);
         }
 
         private bool IsInSideButton(object? source)
@@ -113,7 +110,7 @@ namespace CMiX.UI.Controls.Number
         }
 
         // The value changes by pixels of the screen, so the units of the visual are scaled back.
-        // The drag value keeps every move. Ctrl shows it snapped to a step, so a small move still reaches the next step.
+        // The running value keeps every move. Ctrl shows it snapped to a step, so a small move still reaches the next step.
         void IDragTarget.DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers)
         {
             var scaling = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
@@ -121,11 +118,11 @@ namespace CMiX.UI.Controls.Number
             if (!IsInteger)
                 move *= DragStepRules.FineFactorOf(modifiers);
 
-            _dragValue = Math.Clamp(_dragValue + move, Minimum, Maximum);
+            var running = _press.Move(move, Minimum, Maximum);
 
             if (!modifiers.HasFlag(KeyModifiers.Control))
             {
-                SetCurrentValue(ValueProperty, _dragValue);
+                SetCurrentValue(ValueProperty, running);
                 return;
             }
 
@@ -133,12 +130,12 @@ namespace CMiX.UI.Controls.Number
             if (IsInteger)
                 step = DragStepRules.SnapStepInteger;
 
-            SetCurrentValue(ValueProperty, Math.Clamp(DragStepRules.Snap(_dragValue, step), Minimum, Maximum));
+            SetCurrentValue(ValueProperty, _press.Snap(step, Minimum, Maximum));
         }
 
         void IDragTarget.Click() => _edit.EnterEditMode();
 
-        void IDragTarget.Restore() => SetCurrentValue(ValueProperty, _pressValue);
+        void IDragTarget.Restore() => SetCurrentValue(ValueProperty, _press.Restore());
 
         // After a drag the cursor goes back to the place of the press.
         Point IDragTarget.CursorHome() => _pressPoint;

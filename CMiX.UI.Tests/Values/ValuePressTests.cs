@@ -88,5 +88,57 @@ namespace CMiX.UI.Tests.Values
                 ValueDragSource.BeginDragHandler = saved;
             }
         }
+
+        private static ValuePress NewPress()
+        {
+            var drag = new DragValue();
+            return ValuePress.Of(drag, (IPseudoClasses)drag.Classes);
+        }
+
+        [AvaloniaFact]
+        public void Begin_AValue_StartsTheRunningValueFromIt()
+        {
+            var press = NewPress();
+
+            press.Begin(4);
+
+            Assert.Equal(4, press.Restore());
+            Assert.Equal(5, press.Move(1, 0, 10));
+        }
+
+        [AvaloniaFact]
+        public void Move_PastTheMaximumAndBack_KeepsTheRunningValueInTheRange()
+        {
+            var press = NewPress();
+            press.Begin(8);
+
+            Assert.Equal(10, press.Move(5, 0, 10));
+            Assert.Equal(7, press.Move(-3, 0, 10));
+            Assert.Equal(0, press.Move(-20, 0, 10));
+        }
+
+        [AvaloniaFact]
+        public void Restore_AfterMoves_GivesTheValueAtThePress()
+        {
+            var press = NewPress();
+            press.Begin(4);
+            press.Move(3, 0, 10);
+            press.Move(-1, 0, 10);
+
+            Assert.Equal(4, press.Restore());
+        }
+
+        [AvaloniaFact]
+        public void Snap_TheRunningValue_GivesTheNearestStepInTheRange()
+        {
+            var press = NewPress();
+            press.Begin(4);
+            press.Move(0.3, 0, 10);
+
+            Assert.Equal(4.5, press.Snap(0.5, 0, 10));
+            Assert.Equal(4.3, press.Move(0, 0, 10));
+            Assert.Equal(10, press.Move(10, 0, 10));
+            Assert.Equal(10, press.Snap(6, 0, 10));
+        }
     }
 }
