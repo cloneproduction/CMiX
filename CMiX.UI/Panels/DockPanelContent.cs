@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Layout;
+using Avalonia.Media;
 
 namespace CMiX.UI.Panels
 {
@@ -39,10 +41,16 @@ namespace CMiX.UI.Panels
 
         private Thickness TextInset()
         {
-            var start = TextOf(PartAt(Dock.Left));
-            var end = TextOf(PartAt(Dock.Right));
-            var left = start == null ? 0 : Math.Max(0, HorizontalSpacing - start.Padding.Left);
-            var right = end == null ? 0 : Math.Max(0, HorizontalSpacing - end.Padding.Right);
+            var left = 0.0;
+            var right = 0.0;
+            if (TextSpaceOf(PartAt(Dock.Left)) is Thickness start)
+            {
+                left = Math.Max(0, HorizontalSpacing - start.Left);
+            }
+            if (TextSpaceOf(PartAt(Dock.Right)) is Thickness end)
+            {
+                right = Math.Max(0, HorizontalSpacing - end.Right);
+            }
             return new Thickness(left, 0, right, 0);
         }
 
@@ -65,19 +73,40 @@ namespace CMiX.UI.Panels
             return null;
         }
 
-        // A centred text touches no edge.
-        private static TextBlock? TextOf(Control? part)
+        // The space between the edges of a text part and its text. Null when the part is not a text part. A centred text touches no edge.
+        private static Thickness? TextSpaceOf(Control? part)
         {
             if (part is TextBlock block && block.HorizontalAlignment != HorizontalAlignment.Center)
             {
-                return block;
+                return block.Padding;
             }
             if (part is ContentPresenter presenter && presenter.HorizontalContentAlignment != HorizontalAlignment.Center)
             {
                 presenter.ApplyTemplate();
-                return presenter.Child as TextBlock;
+                if (presenter.Child is TextBlock shown)
+                {
+                    return shown.Padding;
+                }
+            }
+            if (part is TextBox box && box.TextAlignment != TextAlignment.Center)
+            {
+                return box.BorderThickness + box.Padding;
+            }
+            if (part is ScrollViewer viewer && HoldsTextPresenter(viewer.Content))
+            {
+                return viewer.Padding;
             }
             return null;
+        }
+
+        // The text of a text box: a TextPresenter, alone or in a panel with the placeholder.
+        private static bool HoldsTextPresenter(object? content)
+        {
+            if (content is TextPresenter)
+            {
+                return true;
+            }
+            return content is Panel panel && panel.Children.Any(child => child is TextPresenter);
         }
     }
 }

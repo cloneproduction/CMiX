@@ -4,6 +4,8 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
@@ -136,6 +138,63 @@ namespace CMiX.UI.Tests.Panels
             TestWindow.Show(box, 300, 100);
 
             Assert.Equal(box.Bounds.Width - Tokens.Get<Thickness>("PaddingContent").Right, RightIn(presenter, box), 3);
+        }
+
+        // A text box whose text sits at its own padding, the shape that the text fields get in phase 2 of the content panel.
+        private static TextBox TextBoxAtItsPadding()
+        {
+            var template = new FuncControlTemplate<TextBox>((owner, scope) => new TextPresenter
+            {
+                Name = "PART_TextPresenter",
+                [!TextPresenter.TextProperty] = owner[!TextBox.TextProperty],
+                [!Layoutable.MarginProperty] = owner[!TemplatedControl.PaddingProperty],
+            }.RegisterInNameScope(scope));
+            return new TextBox { Text = "Name", Template = template, Padding = Tokens.Get<Thickness>("PaddingText") };
+        }
+
+        private static TextPresenter TextOf(Control part) => part.GetVisualDescendants().OfType<TextPresenter>().Single();
+
+        [AvaloniaFact]
+        public void Show_ATextBoxFirst_StartsItsTextPaddingContentAndSpacingContentFromTheEdge()
+        {
+            var textBox = TextBoxAtItsPadding();
+            DockPanel.SetDock(textBox, Dock.Left);
+            var box = BoxOf(textBox, new AppIcon { IconKey = "Add" });
+            TestWindow.Show(box, 300, 100);
+
+            Assert.Equal(TextEdge, LeftIn(TextOf(textBox), box), 3);
+        }
+
+        [AvaloniaFact]
+        public void Show_ATextBoxLast_EndsItsTextPaddingContentAndSpacingContentFromTheEdge()
+        {
+            var textBox = TextBoxAtItsPadding();
+            var box = BoxOf(new AppIcon { IconKey = "Add" }, textBox);
+            TestWindow.Show(box, 300, 100);
+
+            Assert.Equal(box.Bounds.Width - TextEdge, RightIn(TextOf(textBox), box), 3);
+        }
+
+        [AvaloniaFact]
+        public void Show_ATextBoxAfterAnIcon_StartsSpacingContentAfterTheIcon()
+        {
+            var icon = new AppIcon { IconKey = "Add" };
+            var textBox = TextBoxAtItsPadding();
+            var box = BoxOf(icon, textBox);
+            TestWindow.Show(box, 300, 100);
+
+            Assert.Equal(RightIn(icon, box) + Tokens.Get<double>("SpacingContent"), LeftIn(textBox, box), 3);
+        }
+
+        [AvaloniaFact]
+        public void Show_AScrollViewerOfATextPresenterFirst_StartsItsTextPaddingContentAndSpacingContentFromTheEdge()
+        {
+            var viewer = new ScrollViewer { Content = new TextPresenter { Text = "Name" } };
+            DockPanel.SetDock(viewer, Dock.Left);
+            var box = BoxOf(viewer, new AppIcon { IconKey = "Add" });
+            TestWindow.Show(box, 300, 100);
+
+            Assert.Equal(TextEdge, LeftIn(TextOf(viewer), box), 3);
         }
 
         [AvaloniaFact]
