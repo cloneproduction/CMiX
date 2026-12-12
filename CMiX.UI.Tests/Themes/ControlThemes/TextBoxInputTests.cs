@@ -95,12 +95,12 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         }
 
         [AvaloniaFact]
-        public void Focus_APlainTextBoxWithAWatermark_HidesThePlaceholderAndLeavingShowsItAgain()
+        public void Focus_APlainTextBoxWithAPlaceholder_HidesItAndLeavingShowsItAgain()
         {
             var textBox = new TextBox { Watermark = "Name", Width = 160 };
             var other = new Button();
             TestWindow.Show(new StackPanel { Children = { textBox, other } }, 300, 100);
-            var placeholder = Parts.Find<TextBlock>(textBox, "watermark");
+            var placeholder = Parts.Find<TextBlock>(textBox, "placeholder");
             Assert.Equal("Name", placeholder.Text);
             Assert.True(placeholder.IsVisible);
 

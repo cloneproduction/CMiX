@@ -53,7 +53,7 @@
                             VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
                             <Panel>
                                 <TextBlock
-                                    Name="watermark"
+                                    Name="placeholder"
                                     HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                     Opacity="{DynamicResource OpacityPlaceholder}"
                                     Text="{TemplateBinding Watermark}"

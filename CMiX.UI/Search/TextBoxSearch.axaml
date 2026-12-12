@@ -20,7 +20,7 @@
         Theme="{StaticResource TextBoxInput}"
         IsReadOnly="{Binding IsReadOnly, ElementName=textBoxSearch}"
         Text="{Binding Text, ElementName=textBoxSearch, Mode=TwoWay}"
-        Watermark="{Binding Watermark, ElementName=textBoxSearch}">
+        Watermark="{Binding PlaceholderText, ElementName=textBoxSearch}">
         <TextBox.InnerLeftContent>
             <Panel Theme="{StaticResource PanelSquareCell}">
                 <ui:AppIcon

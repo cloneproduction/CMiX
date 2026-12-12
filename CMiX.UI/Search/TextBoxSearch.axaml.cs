@@ -117,13 +117,13 @@ namespace CMiX.UI.Search
             set => SetValue(TextProperty, value);
         }
 
-        public static readonly StyledProperty<string> WatermarkProperty =
-            AvaloniaProperty.Register<TextBoxSearch, string>(nameof(Watermark), "Search");
+        public static readonly StyledProperty<string> PlaceholderTextProperty =
+            AvaloniaProperty.Register<TextBoxSearch, string>(nameof(PlaceholderText), "Search");
 
-        public string Watermark
+        public string PlaceholderText
         {
-            get => GetValue(WatermarkProperty);
-            set => SetValue(WatermarkProperty, value);
+            get => GetValue(PlaceholderTextProperty);
+            set => SetValue(PlaceholderTextProperty, value);
         }
 
         // True: the field keeps its text and takes no typing.

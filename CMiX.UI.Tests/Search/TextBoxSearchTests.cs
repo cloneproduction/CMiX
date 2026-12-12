@@ -28,15 +28,15 @@ namespace CMiX.UI.Tests.Search
 
         private static TextBox InputOf(TextBoxSearch box) => box.GetVisualDescendants().OfType<TextBox>().First();
 
-        private static TextBlock PlaceholderOf(TextBoxSearch box) => box.GetVisualDescendants().OfType<TextBlock>().First(part => part.Name == "watermark");
+        private static TextBlock PlaceholderOf(TextBoxSearch box) => box.GetVisualDescendants().OfType<TextBlock>().First(part => part.Name == "placeholder");
 
         private static Rect BoundsIn(Window window, Control control) =>
             new(control.TranslatePoint(default, window)!.Value, control.Bounds.Size);
 
         [AvaloniaFact]
-        public void Show_WithoutTheFocus_ShowsTheWatermark()
+        public void Show_WithoutTheFocus_ShowsThePlaceholder()
         {
-            var box = new TextBoxSearch { Width = 200, Watermark = "Search" };
+            var box = new TextBoxSearch { Width = 200, PlaceholderText = "Search" };
             TestWindow.Show(box, 400, 200);
 
             Assert.Equal("Search", PlaceholderOf(box).Text);
@@ -44,9 +44,9 @@ namespace CMiX.UI.Tests.Search
         }
 
         [AvaloniaFact]
-        public void Focus_TheField_HidesTheWatermarkAndLeavingShowsItAgain()
+        public void Focus_TheField_HidesThePlaceholderAndLeavingShowsItAgain()
         {
-            var box = new TextBoxSearch { Width = 200, Watermark = "Search" };
+            var box = new TextBoxSearch { Width = 200, PlaceholderText = "Search" };
             var other = new Button();
             TestWindow.Show(new StackPanel { Children = { box, other } }, 400, 200);
 
@@ -172,7 +172,7 @@ namespace CMiX.UI.Tests.Search
         public void Show_ATextOrAPlaceholder_StartsAfterTheMagnifier(bool showsClear, string text)
         {
             var (window, box) = Show(showsClear, text);
-            var placeholder = box.GetVisualDescendants().OfType<TextBlock>().First(part => part.Name == "watermark");
+            var placeholder = box.GetVisualDescendants().OfType<TextBlock>().First(part => part.Name == "placeholder");
 
             Assert.Equal(29, BoundsIn(window, TextOf(box)).Left);
             Assert.Equal(29, BoundsIn(window, placeholder).Left);
