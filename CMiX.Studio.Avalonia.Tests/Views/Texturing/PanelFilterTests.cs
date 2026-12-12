@@ -9,6 +9,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Panels;
+using CMiX.UI.Positioning;
 using Xunit;
 using KaleidoscopeFilter = CMiX.Core.Texturing.Filters.Kaleidoscope;
 
@@ -59,6 +60,22 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
             Assert.Equal(0, bounds.Left, 3);
             Assert.Equal(body.Bounds.Width, bounds.Right, 3);
             Assert.Contains(":bleeds", section.Classes);
+        }
+
+        [AvaloniaTheory]
+        [InlineData("Folds")]
+        [InlineData("Map")]
+        public void Inspect_AFilterAlone_GivesItsSectionsSquareCorners(string header)
+        {
+            var screen = PanelInspectorScreen.Show(windows);
+            screen.Layer.TextureModifierManager.AddItem(typeof(KaleidoscopeFilter));
+            TestServiceProviderFactory.Pump();
+            screen.Select(screen.Group<FiltersGroup>().Children.Single(node => node.Item is KaleidoscopeFilter));
+
+            var section = SectionOf(screen.Editor, header);
+
+            Assert.Contains(":bleeds", section.Classes);
+            Assert.Equal(default, section.GetVisualDescendants().OfType<BorderPositioned>().First(border => border.Name == "mainBorder").CornerRadius);
         }
 
         [AvaloniaFact]

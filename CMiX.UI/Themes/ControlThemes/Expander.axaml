@@ -115,7 +115,7 @@
         <Style Selector="^:checked /template/ ui|BorderPositioned#mainBorder">
           <Setter Property="(ui:PositionedControl.Position)" Value="Top" />
         </Style>
-        <!-- A section in a body reaches the edges of the body, so its header has square corners, open or closed. -->
+        <!-- A section in a body has a header with square corners, open or closed. -->
         <Style Selector="^.bleeds /template/ ui|BorderPositioned#mainBorder">
           <Setter Property="(ui:PositionedControl.Position)" Value="None" />
         </Style>
@@ -294,7 +294,7 @@
     <Style Selector="^ /template/ ui|BorderPositioned#contentBackground">
       <Setter Property="(ui:PositionedControl.Position)" Value="Bottom" />
     </Style>
-    <!-- A section in a body reaches the edges of the body, so its content has square corners. -->
+    <!-- A section in a body has content with square corners. -->
     <Style Selector="^:bleeds /template/ ui|BorderPositioned#contentBackground">
       <Setter Property="(ui:PositionedControl.Position)" Value="None" />
     </Style>

@@ -504,7 +504,8 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
 - The body of a card or a section is a `PanelSectionBody`. A section in a body reaches the edges of the body.
   Its rows are inset once, by its own body. A card of a list in a body stays inset as a row.
   A section in a body has square corners at every depth, open or closed: `ExpanderIndented` gets the pseudo class
-  `:bleeds` when `PanelSectionBody.Inset` is not 0, and its header and its content take `ControlPosition.None`.
+  `:bleeds` when a `PanelSectionBody` is above it, with or without padding, and its header and its content take
+  `ControlPosition.None`. The filter alone in `PanelInspector` and the Mask of `SectionEntityTexture` are square too.
   A section with no body above (the root of a panel, Preferences, the Gallery) keeps `CornerRadiusAll`.
   A body with no side padding gives no inset: the sections inside it take the inset of the body above.
   A view never pads its own root: the body around it gives the inset. The detail of `ListBoxRepository` and

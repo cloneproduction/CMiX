@@ -107,6 +107,20 @@ namespace CMiX.UI.Tests.Panels
             Assert.Equal(default, Part(section, "contentBackground").CornerRadius);
         }
 
+        [AvaloniaTheory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void Show_ASectionInABodyWithNoPadding_HasSquareCorners(bool open)
+        {
+            var section = new ExpanderIndented { Header = "Folds", IsExpanded = open, Content = new Border { Height = 40 } };
+            var body = new PanelSectionBody { StartsSurface = true, Content = new StackPanel { Children = { section } } };
+            TestWindow.Show(new StackPanel { Children = { body } }, 400, 400);
+
+            Assert.Equal(new Thickness(0), PanelSectionBody.GetInset(section));
+            Assert.Equal(default, Part(section, "mainBorder").CornerRadius);
+            Assert.Equal(default, Part(section, "contentBackground").CornerRadius);
+        }
+
         [AvaloniaFact]
         public void Show_ASectionInASection_HasSquareCorners()
         {
