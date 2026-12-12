@@ -272,6 +272,10 @@ namespace CMiX.UI.Tests.Panels
         private static TextBlock NameOf(ExpanderIndented expander, string name) =>
             HeaderBorder(expander).GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == name);
 
+        // The text part of the name: the Border that pads the text with PaddingText.
+        private static Border NamePartOf(ExpanderIndented expander, string name) =>
+            (Border)NameOf(expander, name).GetVisualParent()!;
+
         private static double MiddleOf(Control part, Visual header) =>
             part.TranslatePoint(new Point(0, part.Bounds.Height / 2), header)!.Value.Y;
 
@@ -314,7 +318,7 @@ namespace CMiX.UI.Tests.Panels
             var chevron = header.GetVisualDescendants().OfType<Chevron>().Single();
             var middle = Tokens.Get<double>("ControlHeightMD") / 2;
 
-            Assert.Equal(middle, MiddleOf(NameOf(first, "Transform"), header), 3);
+            Assert.Equal(middle, MiddleOf(NamePartOf(first, "Transform"), header), 3);
             Assert.Equal(middle, MiddleOf(chevron, header), 3);
             Assert.Equal(Tokens.Get<double>("IconSize"), chevron.Bounds.Width);
         }
@@ -354,7 +358,7 @@ namespace CMiX.UI.Tests.Panels
             var suffix = new Border { Width = Tokens.Get<double>("IconSize"), Height = Tokens.Get<double>("IconSize") };
             var expander = new ExpanderIndented { Header = "Filters", Suffix = suffix, Content = new Border { Height = 80 } };
             TestWindow.Show(new StackPanel { Children = { expander } }, 400, 400);
-            var name = NameOf(expander, "Filters");
+            var name = NamePartOf(expander, "Filters");
 
             var nameRight = name.TranslatePoint(new Point(name.Bounds.Width, 0), HeaderBorder(expander))!.Value.X;
             var suffixLeft = suffix.TranslatePoint(new Point(), HeaderBorder(expander))!.Value.X;
