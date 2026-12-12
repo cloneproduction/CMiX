@@ -127,7 +127,7 @@ namespace CMiX.UI.Controls.Texts
             if (IsReadOnly)
                 return;
 
-            if (ReferenceEquals(e.Source, textDisplay))
+            if (e.Source is Visual shown && VisualContainment.Contains(textDisplayBorder, shown))
             {
                 SetCurrentValue(IsEditingProperty, true);
                 e.Handled = true;
@@ -140,7 +140,7 @@ namespace CMiX.UI.Controls.Texts
 
         // True on the shown text and in the input of an edit, false on the rest of the box and on the suffix.
         public bool IsOnText(Visual source) =>
-            ReferenceEquals(source, textDisplay) || VisualContainment.Contains(inputValue, source);
+            VisualContainment.Contains(textDisplayBorder, source) || VisualContainment.Contains(inputValue, source);
 
         // The edit ends and the old text stays. TextEdit writes Text only on a commit.
         private void CancelEdit()

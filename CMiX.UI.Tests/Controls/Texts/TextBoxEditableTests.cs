@@ -480,7 +480,7 @@ namespace CMiX.UI.Tests.Controls.Texts
             var shown = Show("");
             var height = Tokens.Get<double>("ControlHeightMD");
 
-            Assert.True(shown.Text.Bounds.Width >= height);
+            Assert.True(shown.Box.FindControl<Border>("textDisplayBorder")!.Bounds.Width >= height);
         }
 
         [AvaloniaFact]
@@ -544,7 +544,8 @@ namespace CMiX.UI.Tests.Controls.Texts
             var suffix = new Border { Width = 20, Height = 10 };
             var shown = Show(suffix: suffix);
 
-            var textRight = shown.Text.TranslatePoint(new Point(shown.Text.Bounds.Width, 0), shown.Window)!.Value.X;
+            var text = shown.Box.FindControl<Border>("textDisplayBorder")!;
+            var textRight = text.TranslatePoint(new Point(text.Bounds.Width, 0), shown.Window)!.Value.X;
 
             Assert.Equal(4, SuffixLeft(shown, suffix) - textRight, 1);
         }

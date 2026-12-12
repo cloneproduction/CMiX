@@ -17,7 +17,8 @@
         Height="{DynamicResource ControlHeightMD}"
         Background="Transparent">
 
-        <!-- The shown text and the text of the edit box are text parts with PaddingText, so the text does not move when the edit mode starts. -->
+        <!-- The shown text and the text of the edit box are inset by PaddingText, so the text does not move when the edit mode starts. -->
+        <!-- A Border pads the shown text as the edit box pads its text. The Padding of a TextBlock rounds to other pixels at a display scale of 175%. -->
         <!-- Only as wide as its text: a double tap on the text starts the edit mode, a double tap on the rest of the entry does not.
              The least width keeps an empty name easy to hit. -->
         <!-- The suffix is something that follows the text, such as the counts of an entry of a tree. It shows with the text. -->
@@ -27,15 +28,18 @@
             VerticalAlignment="Center"
             Orientation="Horizontal"
             Spacing="{DynamicResource SpacingSM}">
-            <local:TextBlockHighlighted
-                x:Name="textDisplay"
+            <Border
+                x:Name="textDisplayBorder"
                 MinWidth="{DynamicResource ControlHeightMD}"
                 Padding="{DynamicResource PaddingText}"
                 Background="Transparent"
-                VerticalAlignment="Center"
-                Foreground="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=local:TextBoxEditable, Tree=Visual}}"
-                HighlightText="{Binding HighlightText, ElementName=textBoxEditable}"
-                Text="{Binding Text, ElementName=textBoxEditable}" />
+                VerticalAlignment="Center">
+                <local:TextBlockHighlighted
+                    x:Name="textDisplay"
+                    Foreground="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=local:TextBoxEditable, Tree=Visual}}"
+                    HighlightText="{Binding HighlightText, ElementName=textBoxEditable}"
+                    Text="{Binding Text, ElementName=textBoxEditable}" />
+            </Border>
             <ContentPresenter
                 x:Name="suffixPresenter"
                 VerticalAlignment="Center"

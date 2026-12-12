@@ -1,3 +1,4 @@
+using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
@@ -9,6 +10,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Compositing;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Tree;
+using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Texts;
 using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
@@ -37,10 +39,11 @@ namespace CMiX.Studio.Avalonia.Tests
         private static Measure Take(Window window, TextBoxEditable box)
         {
             var display = box.GetVisualDescendants().OfType<TextBlock>().First(block => block.Name == "textDisplay");
+            var displayBorder = box.GetVisualDescendants().OfType<Border>().First(border => border.Name == "textDisplayBorder");
             var input = box.GetVisualDescendants().OfType<TextBox>().First();
 
             window.UpdateLayout();
-            var displayBox = new Rect(display.TranslatePoint(new Point(0, 0), window)!.Value, display.Bounds.Size);
+            var displayBox = new Rect(displayBorder.TranslatePoint(new Point(0, 0), window)!.Value, displayBorder.Bounds.Size);
             var displayText = display.TranslatePoint(new Point(display.Padding.Left, display.Padding.Top), window)!.Value;
 
             box.IsEditing = true;
@@ -97,6 +100,51 @@ namespace CMiX.Studio.Avalonia.Tests
 
                 AssertSamePlace(Take(window, box));
                 window.Close();
+            }
+        }
+
+        // A window with the display scale of a monitor. The layout rounds every box to the pixels of that scale.
+        private static Window ScaledWindow(Control content, double scale)
+        {
+            var window = new Window { Content = content, Width = 300, Height = 100 };
+            var field = window.PlatformImpl!.GetType().GetField("<RenderScaling>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            field.SetValue(window.PlatformImpl, scale);
+            var changed = (Action<double>?)window.PlatformImpl.GetType().GetProperty("ScalingChanged")!.GetValue(window.PlatformImpl);
+            changed?.Invoke(scale);
+            return window;
+        }
+
+        // The origin of the text line in the pixels of the monitor, in the display mode and then in the edit mode.
+        private sealed record TextOrigins(Point Shown, Point Edited);
+
+        private static TextOrigins TextOriginsInPixels(double scale)
+        {
+            var entry = new EntryIcon { Icon = "Camera", Title = "Camera.001" };
+            var window = ScaledWindow(new ListBoxCMiX { ItemsSource = new[] { entry } }, scale);
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            var box = entry.GetVisualDescendants().OfType<TextBoxEditable>().Single();
+            var display = box.GetVisualDescendants().OfType<TextBlock>().First(block => block.Name == "textDisplay");
+            var shown = display.TranslatePoint(new Point(display.Padding.Left, display.Padding.Top), window)!.Value * scale;
+
+            box.IsEditing = true;
+            TestServiceProviderFactory.Pump();
+            window.UpdateLayout();
+            var presenter = box.GetVisualDescendants().OfType<TextPresenter>().First(part => part.Name == "PART_TextPresenter");
+            var edited = presenter.TranslatePoint(default, window)!.Value * scale;
+            window.Close();
+            return new TextOrigins(shown, edited);
+        }
+
+        // The Studio runs at a display scale of 175% on a 4K monitor. The text line starts on the same pixel in both modes.
+        [AvaloniaFact]
+        public void Edit_ANameInAListAtAnyDisplayScale_KeepsTheTextOnTheSamePixel()
+        {
+            foreach (var scale in new[] { 1.0, 1.25, 1.5, 1.75, 2.0 })
+            {
+                var origins = TextOriginsInPixels(scale);
+
+                Assert.True(Math.Abs(origins.Shown.X - origins.Edited.X) < 0.01 && Math.Abs(origins.Shown.Y - origins.Edited.Y) < 0.01, $"At {scale}: {origins}.");
             }
         }
 
