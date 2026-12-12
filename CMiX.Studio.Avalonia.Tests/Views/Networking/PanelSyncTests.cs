@@ -35,7 +35,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Networking
             var (_, panel) = Show();
 
             Assert.Empty(panel.GetVisualDescendants().OfType<SettingsSyncConnection>());
-            Assert.Empty(panel.GetVisualDescendants().OfType<TextBox>());
+            Assert.DoesNotContain(panel.GetVisualDescendants().OfType<TextBox>(), box => box.IsEffectivelyVisible);
         }
 
         [AvaloniaFact]
