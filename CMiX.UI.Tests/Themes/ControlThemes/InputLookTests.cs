@@ -9,6 +9,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Number;
+using CMiX.UI.Controls.Texts;
 using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -141,6 +142,53 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
             Assert.False(Parts.Find<BorderPositioned>(drag, "borderValueDisplay").IsEffectivelyEnabled);
             Assert.Equal(new Frame(Tokens.Color("SurfaceInputBrush"), Tokens.Color("OutlineInputBrush"), 1), LookOf(drag).Frame);
             Assert.Equal(LookOf(drag), LookOf(slider));
+        }
+
+        // The frame of a disabled field dims its text. The text is not dimmed a second time.
+        [AvaloniaFact]
+        public void Show_Disabled_DimsTheTextInsideTheFrameOnce()
+        {
+            var slider = NewSlider();
+            slider.Caption = "Speed";
+            var drag = NewDragValue();
+            var inline = new DragValue { Value = 2, Caption = "Size", Width = 160, Theme = Tokens.Theme("DragValueInlineCaption") };
+            var gesture = new TextBoxKeyGesture { Width = 160 };
+            slider.IsEnabled = false;
+            drag.IsEnabled = false;
+            inline.IsEnabled = false;
+            gesture.IsEnabled = false;
+            Show(slider);
+            Show(drag);
+            Show(inline);
+            Show(gesture);
+
+            var dim = Tokens.Get<double>("OpacityDisabled");
+            Assert.Equal(dim, VisibleOpacity(ValueText(slider), slider));
+            Assert.Equal(dim, VisibleOpacity(Parts.Find<TextBlock>(slider, "sliderName"), slider));
+            Assert.Equal(dim, VisibleOpacity(ValueText(drag), drag));
+            Assert.Equal(dim, VisibleOpacity(ValueText(inline), inline));
+            Assert.Equal(dim, VisibleOpacity(Parts.Find<TextBlock>(inline, "captionDisplay"), inline));
+            Assert.Equal(dim, VisibleOpacity(Parts.Find<TextBlock>(gesture, "gestureText"), gesture));
+        }
+
+        // A read-only value keeps its frame at full opacity and dims its text.
+        [AvaloniaFact]
+        public void Show_ReadOnly_DimsTheTextAndNotTheFrame()
+        {
+            var slider = NewSlider();
+            slider.Caption = "Speed";
+            var drag = NewDragValue();
+            slider.IsReadOnly = true;
+            drag.IsReadOnly = true;
+            Show(slider);
+            Show(drag);
+
+            var dim = Tokens.Get<double>("OpacityDisabled");
+            Assert.Equal(1, LookOf(slider).Frame.Opacity);
+            Assert.Equal(1, LookOf(drag).Frame.Opacity);
+            Assert.Equal(dim, VisibleOpacity(ValueText(slider), slider));
+            Assert.Equal(dim, VisibleOpacity(Parts.Find<TextBlock>(slider, "sliderName"), slider));
+            Assert.Equal(dim, VisibleOpacity(ValueText(drag), drag));
         }
 
         private static TextBlock ValueText(Control control) => Parts.Find<TextBlock>(control, "valueDisplay");
