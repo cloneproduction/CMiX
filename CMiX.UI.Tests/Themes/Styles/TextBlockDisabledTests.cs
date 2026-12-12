@@ -134,10 +134,11 @@ namespace CMiX.UI.Tests.Themes.Styles
         [AvaloniaFact]
         public void Show_ATextInADisabledExpanderIndented_IsDimmedOnce()
         {
-            var header = Text();
             var content = Text();
-            ShowDisabled(new ExpanderIndented { Header = header, Content = content });
+            var expander = new ExpanderIndented { Header = "Header", Content = content };
+            ShowDisabled(expander);
 
+            var header = expander.GetVisualDescendants().OfType<TextBlock>().First(text => text.Text == "Header");
             Assert.Equal(Dim, VisibleOpacity(header));
             Assert.Equal(Dim, VisibleOpacity(content));
         }
