@@ -4,20 +4,21 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
-using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core;
 using CMiX.Core.Entities;
 using CMiX.Core.Factories;
+using CMiX.Studio.Avalonia.Badges;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Views.Compositing;
 using CMiX.Studio.Avalonia.Views.Entities;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Badges;
 using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using Color = Avalonia.Media.Color;
 using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests
@@ -42,9 +43,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private static ExpanderIndented Group(Control view, string header) =>
             view.GetVisualDescendants().OfType<ExpanderIndented>().First(expander => Equals(expander.Header, header));
 
-        private static Color Token(string key) => (Color)Application.Current!.FindResource(key)!;
-
-        private static Color ColorOf(IBrush? brush) => ((ISolidColorBrush)brush!).Color;
+        private static IReadOnlyList<KindCount> KindCounts(ExpanderIndented group) => SectionBadges.GetState(group)!.KindCounts;
 
         private static (Layer layer, TabLayerPostFX view) ShowLayer()
         {
@@ -62,9 +61,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var group = Group(view, "Filters");
 
-            Assert.Equal("Filter", group.IconKey);
-            Assert.Equal(Token("CategoryFilter"), ColorOf(group.IconBrush));
-            Assert.Equal(2, group.Count);
+            Assert.Equal(new[] { new KindCount(TreeCategory.Filter, 2) }, KindCounts(group));
         }
 
         [AvaloniaFact]
@@ -73,14 +70,12 @@ namespace CMiX.Studio.Avalonia.Tests
             var (layer, view) = ShowLayer();
             Show(view);
             var group = Group(view, "Modifiers");
-            Assert.Equal(0, group.Count);
+            Assert.Empty(KindCounts(group));
 
             layer.ModifierManager.AddItem(typeof(CMiX.Core.Modulation.Modifiers.ScaleModifier));
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal("Modifier", group.IconKey);
-            Assert.Equal(Token("CategoryModifier"), ColorOf(group.IconBrush));
-            Assert.Equal(1, group.Count);
+            Assert.Equal(new[] { new KindCount(TreeCategory.Modifier, 1) }, KindCounts(group));
         }
 
         [AvaloniaFact]
@@ -93,8 +88,7 @@ namespace CMiX.Studio.Avalonia.Tests
             layer.AmbientOcclusion.IsEnabled.Value = true;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Null(group.IconKey);
-            Assert.Null(group.IconBrush);
+            Assert.Null(SectionBadges.GetState(group));
         }
 
         [AvaloniaFact]
@@ -109,8 +103,8 @@ namespace CMiX.Studio.Avalonia.Tests
             var filters = Group(view, "Filters");
             var modifiers = Group(view, "Modifiers");
 
-            Assert.Equal(("Filter", Token("CategoryFilter"), 1), (filters.IconKey, ColorOf(filters.IconBrush), filters.Count));
-            Assert.Equal(("Modifier", Token("CategoryModifier"), 2), (modifiers.IconKey, ColorOf(modifiers.IconBrush), modifiers.Count));
+            Assert.Equal(new[] { new KindCount(TreeCategory.Filter, 1) }, KindCounts(filters));
+            Assert.Equal(new[] { new KindCount(TreeCategory.Modifier, 2) }, KindCounts(modifiers));
         }
 
         [AvaloniaFact]
@@ -119,14 +113,12 @@ namespace CMiX.Studio.Avalonia.Tests
             var source = (CMiX.Core.Texturing.Sources.CheckerBoard)Factory().Create(typeof(CMiX.Core.Texturing.Sources.CheckerBoard));
             var view = Show(new CMiX.Studio.Avalonia.Views.Texture { DataContext = source });
             var group = Group(view, "Filter");
-            Assert.Equal(0, group.Count);
+            Assert.Empty(KindCounts(group));
 
             source.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal("Filter", group.IconKey);
-            Assert.Equal(Token("CategoryFilter"), ColorOf(group.IconBrush));
-            Assert.Equal(1, group.Count);
+            Assert.Equal(new[] { new KindCount(TreeCategory.Filter, 1) }, KindCounts(group));
         }
 
         private static (Entity entity, PanelEntity view) ShowEntity()
@@ -144,9 +136,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var group = Group(view, "Modifiers");
 
-            Assert.Equal("Modifier", group.IconKey);
-            Assert.Equal(Token("CategoryModifier"), ColorOf(group.IconBrush));
-            Assert.Equal(1, group.Count);
+            Assert.Equal(new[] { new KindCount(TreeCategory.Modifier, 1) }, KindCounts(group));
         }
 
         [AvaloniaFact]
@@ -159,9 +149,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var group = Group(view, "Texture");
 
-            Assert.Equal("Texture", group.IconKey);
-            Assert.Equal(Token("CategoryTexture"), ColorOf(group.IconBrush));
-            Assert.Equal(2, group.Count);
+            Assert.Equal(new[] { new KindCount(TreeCategory.Texture, 2) }, KindCounts(group));
         }
 
         public static TheoryData<string> ValueGroupsOfAnEntity => new()
@@ -181,9 +169,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var group = Group(view, header);
 
-            Assert.Null(group.IconKey);
-            Assert.Null(group.IconBrush);
-            Assert.Equal(0, group.Count);
+            Assert.Null(SectionBadges.GetState(group));
         }
     }
 }

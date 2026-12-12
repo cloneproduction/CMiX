@@ -491,9 +491,10 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
 - `ExpanderIndented` is a group with a header. The header is an entry of `ControlHeightMD` that draws
   `EntryContent`, as an entry of the tree and the header of `Card` do: the `Chevron` in the disclosure cell,
   the name (`Header`, a string), the `Suffix` after the name and the `Toggles` at the right end. `Suffix` and
-  `Toggles` are logical children of the section, so they take its DataContext. A closed header also shows an
-  icon (`IconKey`, `IconBrush`) with its `Count` after the name. The control
-  knows no kind: the Studio sets the properties from the kind of the node.
+  `Toggles` are logical children of the section, so they take its DataContext. The control
+  knows no kind. In the Studio, `SectionBadges.Items` and `SectionBadges.Category` put the badges of the tree
+  (`BadgesKindCount`) into the `Suffix`: a closed section shows the icon of the kind with the number of items.
+  Each section keeps its own `BadgesState` and lets go of the items when it leaves the visual tree.
 - The body of a card or a section is a `PanelSectionBody`. A section in a body reaches the edges of the body.
   Its rows are inset once, by its own body. A card of a list in a body stays inset as a row.
   A view never pads its own root: the body around it gives the inset. The detail of `ListBoxRepository` and

@@ -3,6 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs"
     xmlns:ViewsEntities="clr-namespace:CMiX.Studio.Avalonia.Views.Entities"
+    xmlns:Badges="clr-namespace:CMiX.Studio.Avalonia.Views.Badges"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
@@ -13,9 +14,8 @@
 
                     <ui:ExpanderIndented
                         Header="Texture"
-                        IconKey="Texture"
-                        IconBrush="{DynamicResource CategoryTextureBrush}"
-                        Count="{Binding Texture.DiffuseTexture.TextureManager.ManagerData.Items.Count}"
+                        Badges:SectionBadges.Items="{Binding Texture.DiffuseTexture.TextureManager.ManagerData.Items}"
+                        Badges:SectionBadges.Category="Texture"
                         IsExpanded="{Binding TextureIsExpanded}">
 
                       <ui:ExpanderIndented.Toggles>

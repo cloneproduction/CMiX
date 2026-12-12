@@ -3,20 +3,19 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:Badges="clr-namespace:CMiX.Studio.Avalonia.Views.Badges"
     xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Menus"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <ControlTheme x:Key="{x:Type Modulation:SectionEntityModifiers}" TargetType="Modulation:SectionEntityModifiers">
-        <Setter Property="IconBrush" Value="{DynamicResource CategoryModifierBrush}" />
         <Setter Property="Manager" Value="{Binding ModifierManager}" />
         <Setter Property="IsExpanded" Value="{Binding ModifierManagerIsExpanded, Mode=TwoWay}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <ui:ExpanderIndented
                     Header="{TemplateBinding Header}"
-                    IconKey="{TemplateBinding IconKey}"
-                    IconBrush="{TemplateBinding IconBrush}"
-                    Count="{Binding Manager.ManagerData.Items.Count, RelativeSource={RelativeSource TemplatedParent}}"
+                    Badges:SectionBadges.Items="{Binding Manager.ManagerData.Items, RelativeSource={RelativeSource TemplatedParent}}"
+                    Badges:SectionBadges.Category="{TemplateBinding Category}"
                     IsExpanded="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
                     <ui:ExpanderIndented.Toggles>
                         <ViewsPrefabs:ToggleButtonListHide Manager="{Binding Manager, RelativeSource={RelativeSource TemplatedParent}}" />

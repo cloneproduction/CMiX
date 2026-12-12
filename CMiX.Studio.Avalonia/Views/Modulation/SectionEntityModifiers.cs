@@ -5,7 +5,6 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
-using Avalonia.Media;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
@@ -26,24 +25,6 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
             set => SetValue(HeaderProperty, value);
         }
 
-        public static readonly StyledProperty<string> IconKeyProperty =
-            AvaloniaProperty.Register<SectionEntityModifiers, string>(nameof(IconKey), "Modifier");
-
-        public string IconKey
-        {
-            get => GetValue(IconKeyProperty);
-            set => SetValue(IconKeyProperty, value);
-        }
-
-        public static readonly StyledProperty<IBrush> IconBrushProperty =
-            AvaloniaProperty.Register<SectionEntityModifiers, IBrush>(nameof(IconBrush));
-
-        public IBrush IconBrush
-        {
-            get => GetValue(IconBrushProperty);
-            set => SetValue(IconBrushProperty, value);
-        }
-
         // The text of the add button.
         public static readonly StyledProperty<string> CaptionProperty =
             AvaloniaProperty.Register<SectionEntityModifiers, string>(nameof(Caption), "Add Modifier");
@@ -54,7 +35,7 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
             set => SetValue(CaptionProperty, value);
         }
 
-        // The kind of the items. The add button shows its icon after the plus.
+        // The kind of the items. The add button shows its icon after the plus, and the closed section shows its badge.
         public static readonly StyledProperty<TreeCategory> CategoryProperty =
             AvaloniaProperty.Register<SectionEntityModifiers, TreeCategory>(nameof(Category), TreeCategory.Modifier);
 

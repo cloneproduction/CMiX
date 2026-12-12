@@ -10,8 +10,6 @@
 
         <Modulation:SectionEntityModifiers
             Header="Filters"
-            IconKey="Filter"
-            IconBrush="{DynamicResource CategoryFilterBrush}"
             Caption="Add Filter"
             Category="Filter"
             Manager="{Binding TextureModifierManager}"

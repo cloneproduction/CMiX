@@ -5,7 +5,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.LogicalTree;
-using Avalonia.Media;
 
 namespace CMiX.UI.Panels
 {
@@ -52,32 +51,6 @@ namespace CMiX.UI.Panels
         {
             get => GetValue(IndentationProperty);
             set => SetValue(IndentationProperty, value);
-        }
-
-        public static readonly StyledProperty<string?> IconKeyProperty =
-            AvaloniaProperty.Register<ExpanderIndented, string?>(nameof(IconKey));
-        public string? IconKey
-        {
-            get => GetValue(IconKeyProperty);
-            set => SetValue(IconKeyProperty, value);
-        }
-
-        // The colour of the icon of the group.
-        public static readonly StyledProperty<IBrush?> IconBrushProperty =
-            AvaloniaProperty.Register<ExpanderIndented, IBrush?>(nameof(IconBrush));
-        public IBrush? IconBrush
-        {
-            get => GetValue(IconBrushProperty);
-            set => SetValue(IconBrushProperty, value);
-        }
-
-        // The number at the bottom right of the icon. Zero shows no number.
-        public static readonly StyledProperty<int> CountProperty =
-            AvaloniaProperty.Register<ExpanderIndented, int>(nameof(Count));
-        public int Count
-        {
-            get => GetValue(CountProperty);
-            set => SetValue(CountProperty, value);
         }
 
         public static readonly DirectProperty<ExpanderIndented, Thickness> IndentationMarginProperty =

@@ -260,143 +260,17 @@ namespace CMiX.UI.Tests.Panels
             Assert.Equal(Tokens.Color(brush), ForegroundOf(NameOf(first, "Transform")));
         }
 
-        // The optional parts of the header: the badge after the title, the count.
+        // The optional parts of the header.
 
-        private static readonly IBrush Orange = new SolidColorBrush(Colors.Orange);
-
-        private static ExpanderIndented ShowGroup(string? iconKey, IBrush? iconBrush, int count)
+        private static ExpanderIndented ShowSection()
         {
-            var expander = new ExpanderIndented
-            {
-                Header = "Filters",
-                IconKey = iconKey,
-                IconBrush = iconBrush,
-                Count = count,
-                Content = new Border { Height = 80 }
-            };
+            var expander = new ExpanderIndented { Header = "Filters", Content = new Border { Height = 80 } };
             TestWindow.Show(new StackPanel { Children = { expander } }, 400, 400);
             return expander;
         }
 
         private static T Part<T>(ExpanderIndented expander, string name) where T : Control =>
             expander.GetVisualDescendants().OfType<T>().First(part => part.Name == name);
-
-        private static ExpanderIndented ShowClosedGroup(string? iconKey, IBrush? iconBrush, int count)
-        {
-            var expander = ShowGroup(iconKey, iconBrush, count);
-            expander.IsExpanded = false;
-            Dispatcher.UIThread.RunJobs();
-            return expander;
-        }
-
-        [AvaloniaFact]
-        public void IconKey_SetAndClosed_ShowsTheBadgeRightOfTheTitle()
-        {
-            var expander = ShowClosedGroup("Folder", Orange, 3);
-            var badge = Part<Panel>(expander, "badge");
-            var title = NameOf(expander, "Filters");
-            var iconSize = Tokens.Get<double>("IconSize");
-
-            var titleRight = title.TranslatePoint(new Point(title.Bounds.Width, 0), HeaderBorder(expander))!.Value.X;
-            var badgeLeft = badge.TranslatePoint(new Point(), HeaderBorder(expander))!.Value.X;
-
-            Assert.True(badge.IsEffectivelyVisible);
-            Assert.Equal(iconSize, Part<AppIcon>(expander, "icon").Bounds.Width);
-            Assert.Equal(iconSize, Part<AppIcon>(expander, "icon").Bounds.Height);
-            Assert.Equal(titleRight + Tokens.Get<double>("SpacingSM"), badgeLeft);
-        }
-
-        [AvaloniaFact]
-        public void IconKey_SetAndOpen_HidesTheBadge()
-        {
-            var expander = ShowGroup("Folder", Orange, 3);
-
-            Assert.False(Part<Panel>(expander, "badge").IsVisible);
-        }
-
-        [AvaloniaFact]
-        public void IconKey_NotSet_HidesTheBadgeWhenClosed()
-        {
-            var expander = ShowClosedGroup(null, null, 3);
-
-            Assert.False(Part<Panel>(expander, "badge").IsVisible);
-        }
-
-        [AvaloniaFact]
-        public void IconBrush_Set_IsTheForegroundOfTheIcon()
-        {
-            var expander = ShowGroup("Folder", Orange, 0);
-
-            Assert.Same(Orange, Part<AppIcon>(expander, "icon").Foreground);
-        }
-
-        [AvaloniaFact]
-        public void IconBrush_NotSet_GivesTheIconTheForegroundOfTheHeader()
-        {
-            var expander = ShowGroup("Folder", null, 0);
-
-            Assert.Same(HeaderToggle(expander).Foreground, Part<AppIcon>(expander, "icon").Foreground);
-        }
-
-        [AvaloniaFact]
-        public void Count_Set_ShowsTheNumberAtTheBottomRightOfTheIcon()
-        {
-            var expander = ShowClosedGroup("Folder", Orange, 3);
-            var icon = Part<AppIcon>(expander, "icon");
-            var count = Part<TextOutlined>(expander, "count");
-            var cell = Part<Panel>(expander, "badge");
-            var offset = Tokens.Get<Thickness>("BadgeCountOffset");
-
-            var iconCorner = icon.TranslatePoint(new Point(icon.Bounds.Width, icon.Bounds.Height), cell)!.Value;
-            var countCorner = count.TranslatePoint(new Point(count.Bounds.Width, count.Bounds.Height), cell)!.Value;
-
-            Assert.True(count.IsEffectivelyVisible);
-            Assert.Equal("3", count.Text);
-            Assert.Equal(iconCorner.X - offset.Right, countCorner.X, 3);
-            Assert.Equal(iconCorner.Y - offset.Bottom, countCorner.Y, 3);
-            Assert.Equal(Tokens.Get<double>("FontSizeXS"), count.FontSize);
-            Assert.Equal(Tokens.Get<double>("BadgeCountOutline"), count.OutlineThickness);
-        }
-
-        [AvaloniaFact]
-        public void Count_Set_HasTheWeightAndTheFontFamilyOfTheHeaderText()
-        {
-            var expander = ShowGroup("Folder", Orange, 3);
-            var count = Part<TextOutlined>(expander, "count");
-
-            Assert.Equal(FontWeight.Normal, count.FontWeight);
-            Assert.Equal(HeaderToggle(expander).FontFamily, count.FontFamily);
-        }
-
-        [AvaloniaFact]
-        public void Count_OpenAndClosed_HasTheOutlineOfTheHeaderBackground()
-        {
-            var expander = ShowGroup("Folder", Orange, 3);
-            var count = Part<TextOutlined>(expander, "count");
-            Assert.Same(HeaderBorder(expander).Background, count.OutlineBrush);
-
-            expander.IsExpanded = false;
-            Dispatcher.UIThread.RunJobs();
-
-            Assert.True(count.IsEffectivelyVisible);
-            Assert.Equal(Tokens.Color("EntryRestBandBrush"), ((ISolidColorBrush)count.OutlineBrush!).Color);
-        }
-
-        [AvaloniaFact]
-        public void Count_Zero_HidesTheBadgeWhenClosed()
-        {
-            var expander = ShowClosedGroup("Folder", Orange, 0);
-
-            Assert.False(Part<Panel>(expander, "badge").IsVisible);
-        }
-
-        [AvaloniaFact]
-        public void Count_One_ShowsTheBadgeWhenClosed()
-        {
-            var expander = ShowClosedGroup("Folder", Orange, 1);
-
-            Assert.True(Part<Panel>(expander, "badge").IsVisible);
-        }
 
         // The suffix slot after the name.
 
@@ -421,7 +295,7 @@ namespace CMiX.UI.Tests.Panels
         [AvaloniaFact]
         public void Toggles_NotSet_LeaveNoPartInTheHeader()
         {
-            var expander = ShowGroup(null, null, 0);
+            var expander = ShowSection();
 
             Assert.Equal(0, Part<ContentPresenter>(expander, "PART_Toggles").Bounds.Width);
         }
