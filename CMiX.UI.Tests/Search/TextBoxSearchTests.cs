@@ -28,6 +28,8 @@ namespace CMiX.UI.Tests.Search
 
         private static TextBox InputOf(TextBoxSearch box) => box.GetVisualDescendants().OfType<TextBox>().First();
 
+        private static TextBlock PlaceholderOf(TextBoxSearch box) => box.GetVisualDescendants().OfType<TextBlock>().First(part => part.Name == "watermark");
+
         private static Rect BoundsIn(Window window, Control control) =>
             new(control.TranslatePoint(default, window)!.Value, control.Bounds.Size);
 
@@ -37,7 +39,8 @@ namespace CMiX.UI.Tests.Search
             var box = new TextBoxSearch { Width = 200, Watermark = "Search" };
             TestWindow.Show(box, 400, 200);
 
-            Assert.Equal("Search", InputOf(box).Watermark);
+            Assert.Equal("Search", PlaceholderOf(box).Text);
+            Assert.True(PlaceholderOf(box).IsVisible);
         }
 
         [AvaloniaFact]
@@ -49,11 +52,11 @@ namespace CMiX.UI.Tests.Search
 
             InputOf(box).Focus();
             Dispatcher.UIThread.RunJobs();
-            Assert.Null(InputOf(box).Watermark);
+            Assert.False(PlaceholderOf(box).IsVisible);
 
             other.Focus();
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal("Search", InputOf(box).Watermark);
+            Assert.True(PlaceholderOf(box).IsVisible);
         }
 
         [AvaloniaFact]

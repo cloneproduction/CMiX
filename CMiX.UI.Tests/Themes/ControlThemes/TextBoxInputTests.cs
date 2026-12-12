@@ -95,6 +95,25 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         }
 
         [AvaloniaFact]
+        public void Focus_APlainTextBoxWithAWatermark_HidesThePlaceholderAndLeavingShowsItAgain()
+        {
+            var textBox = new TextBox { Watermark = "Name", Width = 160 };
+            var other = new Button();
+            TestWindow.Show(new StackPanel { Children = { textBox, other } }, 300, 100);
+            var placeholder = Parts.Find<TextBlock>(textBox, "watermark");
+            Assert.Equal("Name", placeholder.Text);
+            Assert.True(placeholder.IsVisible);
+
+            Focus(textBox);
+            Assert.True(textBox.IsFocused);
+            Assert.False(placeholder.IsVisible);
+
+            other.Focus();
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(placeholder.IsVisible);
+        }
+
+        [AvaloniaFact]
         public void Show_ATextBoxIP_IsOneTextBoxWithTheLookOfTextBoxInput()
         {
             var ip = new TextBoxIP { IPAddress = "192.168.1.10", Width = 160 };

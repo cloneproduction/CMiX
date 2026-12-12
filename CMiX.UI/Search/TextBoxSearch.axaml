@@ -19,16 +19,8 @@
         VerticalContentAlignment="Center"
         Theme="{StaticResource TextBoxInput}"
         IsReadOnly="{Binding IsReadOnly, ElementName=textBoxSearch}"
-        Text="{Binding Text, ElementName=textBoxSearch, Mode=TwoWay}">
-        <!-- The watermark goes when the field gets the focus. -->
-        <TextBox.Styles>
-            <Style Selector="TextBox">
-                <Setter Property="Watermark" Value="{Binding Watermark, ElementName=textBoxSearch}" />
-            </Style>
-            <Style Selector="TextBox:focus">
-                <Setter Property="Watermark" Value="{x:Null}" />
-            </Style>
-        </TextBox.Styles>
+        Text="{Binding Text, ElementName=textBoxSearch, Mode=TwoWay}"
+        Watermark="{Binding Watermark, ElementName=textBoxSearch}">
         <TextBox.InnerLeftContent>
             <Panel Theme="{StaticResource PanelSquareCell}">
                 <ui:AppIcon

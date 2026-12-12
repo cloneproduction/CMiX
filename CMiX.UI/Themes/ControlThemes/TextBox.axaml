@@ -70,6 +70,10 @@
                                                 Converter="{x:Static StringConverters.IsNullOrEmpty}"
                                                 Path="Text"
                                                 RelativeSource="{RelativeSource TemplatedParent}" />
+                                            <Binding
+                                                Converter="{x:Static BoolConverters.Not}"
+                                                Path="IsFocused"
+                                                RelativeSource="{RelativeSource TemplatedParent}" />
                                         </MultiBinding>
                                     </TextBlock.IsVisible>
                                 </TextBlock>
