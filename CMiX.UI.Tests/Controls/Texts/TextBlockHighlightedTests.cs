@@ -39,6 +39,14 @@ namespace CMiX.UI.Tests.Controls.Texts
         }
 
         [AvaloniaFact]
+        public void HighlightText_WithoutTheSpaceOfTheText_DrawsTheSpaceBetweenTheLetters()
+        {
+            var block = new TextBlockHighlighted { Text = "My Color Grading", HighlightText = "colorgr" };
+
+            Assert.Equal(new[] { "My ", "Color Gr", "ading" }, RunTextsOf(block));
+        }
+
+        [AvaloniaFact]
         public void HighlightForeground_NotSet_IsTheAccentHoverBrush()
         {
             var block = new TextBlockHighlighted { Text = "Blur", HighlightText = "lu" };

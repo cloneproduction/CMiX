@@ -2,30 +2,64 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Text;
 
 namespace CMiX.UI.Search
 {
-    // The rule of every search field: the text contains the query, with no regard to case.
+    // The rule of every search field: the text contains the query, with no regard to case and to white space.
     public static class SearchRules
     {
         public static bool Matches(string? query, string? text)
         {
-            if (string.IsNullOrEmpty(query))
+            if (RemoveWhiteSpace(query).Length == 0)
                 return true;
 
-            return text != null && text.Contains(query, StringComparison.OrdinalIgnoreCase);
+            return MatchIn(query, text).IsFound;
         }
 
         public static bool MatchesAny(string? query, string? first, string? second) =>
             Matches(query, first) || Matches(query, second);
 
-        // The start of the query in the text, with no regard to case. An empty query marks no letter, so it gives -1.
-        public static int IndexOfMatch(string? query, string? text)
+        // The letters of the text that the query matches, white space inside them included. An empty query marks no letter.
+        public static SearchMatch MatchIn(string? query, string? text)
         {
-            if (string.IsNullOrEmpty(query) || text == null)
-                return -1;
+            var letters = RemoveWhiteSpace(query);
+            if (letters.Length == 0 || text == null)
+                return SearchMatch.None;
 
-            return text.IndexOf(query, StringComparison.OrdinalIgnoreCase);
+            var compact = new StringBuilder(text.Length);
+            var places = new int[text.Length];
+            for (var i = 0; i < text.Length; i++)
+            {
+                if (char.IsWhiteSpace(text[i]))
+                    continue;
+
+                places[compact.Length] = i;
+                compact.Append(text[i]);
+            }
+
+            var start = compact.ToString().IndexOf(letters, StringComparison.OrdinalIgnoreCase);
+            if (start < 0)
+                return SearchMatch.None;
+
+            var first = places[start];
+            var last = places[start + letters.Length - 1];
+            return new SearchMatch(first, last - first + 1);
+        }
+
+        private static string RemoveWhiteSpace(string? value)
+        {
+            if (string.IsNullOrEmpty(value))
+                return "";
+
+            var letters = new StringBuilder(value.Length);
+            foreach (var letter in value)
+            {
+                if (!char.IsWhiteSpace(letter))
+                    letters.Append(letter);
+            }
+
+            return letters.ToString();
         }
     }
 }

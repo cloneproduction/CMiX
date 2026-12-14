@@ -50,21 +50,20 @@ namespace CMiX.UI.Controls.Texts
         // A new collection each time: an Add to the collection of the TextBlock moves its Text into a run and empties the Text.
         private void ShowHighlight()
         {
-            var start = SearchRules.IndexOfMatch(HighlightText, Text);
-            if (start < 0)
+            var match = SearchRules.MatchIn(HighlightText, Text);
+            if (!match.IsFound)
             {
                 ClearHighlight();
                 return;
             }
 
             var text = Text!;
-            var length = HighlightText!.Length;
-            HighlightRun = CreateHighlightRun(text.Substring(start, length));
+            HighlightRun = CreateHighlightRun(text.Substring(match.Start, match.Length));
             Inlines = new InlineCollection
             {
-                new Run(text.Substring(0, start)),
+                new Run(text.Substring(0, match.Start)),
                 HighlightRun,
-                new Run(text.Substring(start + length)),
+                new Run(text.Substring(match.Start + match.Length)),
             };
         }
 

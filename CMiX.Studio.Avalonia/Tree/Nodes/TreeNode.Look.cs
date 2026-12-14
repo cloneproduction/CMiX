@@ -91,8 +91,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
 
         internal void ShowSearchLook(string text)
         {
-            var start = SearchRules.IndexOfMatch(text, Header);
-            IsSearchMatch = start >= 0 || SearchRules.Matches(text, kindLabel);
+            IsSearchMatch = SearchRules.MatchIn(text, Header).IsFound || SearchRules.Matches(text, kindLabel);
             if (IsSearchMatch)
                 SearchHighlight = text;
             else

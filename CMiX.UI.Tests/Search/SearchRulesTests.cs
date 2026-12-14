@@ -46,24 +46,58 @@ namespace CMiX.UI.Tests.Search
         }
 
         [Fact]
-        public void IndexOfMatch_APartOfAWord_GivesItsStart()
+        public void Matches_SpacesInTheQueryOrTheText_Matches()
         {
-            Assert.Equal(1, SearchRules.IndexOfMatch("lur", "Blur"));
-            Assert.Equal(0, SearchRules.IndexOfMatch("BL", "Blur"));
+            Assert.True(SearchRules.Matches("ColorGrading", "Color Grading"));
+            Assert.True(SearchRules.Matches("color grading", "Color Grading"));
+            Assert.True(SearchRules.Matches("Color  Grading", "Color Grading"));
+            Assert.True(SearchRules.Matches("rgr", "Color Grading"));
+            Assert.True(SearchRules.Matches("color grading", "ColorGrading"));
+            Assert.False(SearchRules.Matches("color glow", "Color Grading"));
         }
 
         [Fact]
-        public void IndexOfMatch_NoMatch_GivesMinusOne()
+        public void Matches_AWhiteQuery_MatchesEveryText()
         {
-            Assert.Equal(-1, SearchRules.IndexOfMatch("glow", "Blur"));
-            Assert.Equal(-1, SearchRules.IndexOfMatch("blur", null));
+            Assert.True(SearchRules.Matches("  ", "Blur"));
+            Assert.True(SearchRules.Matches(" ", null));
         }
 
         [Fact]
-        public void IndexOfMatch_AnEmptyQuery_GivesMinusOne()
+        public void MatchIn_APartOfAWord_GivesItsStartAndLength()
         {
-            Assert.Equal(-1, SearchRules.IndexOfMatch("", "Blur"));
-            Assert.Equal(-1, SearchRules.IndexOfMatch(null, "Blur"));
+            Assert.Equal(new SearchMatch(1, 3), SearchRules.MatchIn("lur", "Blur"));
+            Assert.Equal(new SearchMatch(0, 2), SearchRules.MatchIn("BL", "Blur"));
+        }
+
+        [Fact]
+        public void MatchIn_NoMatch_GivesNone()
+        {
+            Assert.Equal(SearchMatch.None, SearchRules.MatchIn("glow", "Blur"));
+            Assert.Equal(SearchMatch.None, SearchRules.MatchIn("blur", null));
+            Assert.False(SearchMatch.None.IsFound);
+        }
+
+        [Fact]
+        public void MatchIn_AnEmptyOrWhiteQuery_GivesNone()
+        {
+            Assert.Equal(SearchMatch.None, SearchRules.MatchIn("", "Blur"));
+            Assert.Equal(SearchMatch.None, SearchRules.MatchIn(null, "Blur"));
+            Assert.Equal(SearchMatch.None, SearchRules.MatchIn("  ", "Blur"));
+        }
+
+        [Fact]
+        public void MatchIn_AQueryWithoutTheSpaceOfTheText_CoversTheSpace()
+        {
+            Assert.Equal(new SearchMatch(0, 13), SearchRules.MatchIn("ColorGrading", "Color Grading"));
+            Assert.Equal(new SearchMatch(4, 4), SearchRules.MatchIn("rgr", "Color Grading"));
+        }
+
+        [Fact]
+        public void MatchIn_AQueryWithSpaces_GivesTheLettersOfTheText()
+        {
+            Assert.Equal(new SearchMatch(0, 12), SearchRules.MatchIn("color grading", "ColorGrading"));
+            Assert.Equal(new SearchMatch(4, 3), SearchRules.MatchIn(" r g ", "Color Grading"));
         }
 
         [Fact]
