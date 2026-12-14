@@ -1,0 +1,10 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- No control draws the dashed line of the SimpleTheme around itself when it gets the focus from the keyboard. -->
+    <Style Selector="AdornerLayer">
+        <Setter Property="DefaultFocusAdorner" Value="{x:Null}" />
+    </Style>
+
+</Styles>

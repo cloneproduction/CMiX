@@ -7,7 +7,6 @@
     xmlns:ViewsBadges="clr-namespace:CMiX.Studio.Avalonia.Views.Badges"
     xmlns:Kinds="clr-namespace:CMiX.Studio.Avalonia.Tree.Kinds"
     ClipToBounds="False"
-    FocusAdorner="{x:Null}"
     Classes.cursor="{Binding IsCursor}"
     Classes.inspected="{Binding IsInspected}"
     Classes.searchparent="{Binding IsSearchParent}"
