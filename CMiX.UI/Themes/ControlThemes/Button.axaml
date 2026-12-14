@@ -178,12 +178,12 @@
         <Setter Property="Margin" Value="{DynamicResource MarginHitArea}" />
     </ControlTheme>
 
-    <!-- A button of the title bar of the window. It is larger and square, flat in every container, and its icon is dim at rest. -->
+    <!-- A button of the title bar of the window. It is a square box of ControlHeightMD, flat in every container, and its icon is dim at rest. -->
     <ControlTheme x:Key="ButtonWindow"
         BasedOn="{StaticResource {x:Type ui:ButtonIcon}}"
         TargetType="ui:ButtonIcon">
-        <Setter Property="Width" Value="{DynamicResource ControlHeightXL}" />
-        <Setter Property="Height" Value="{DynamicResource ControlHeightXL}" />
+        <Setter Property="Width" Value="{DynamicResource ControlHeightMD}" />
+        <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
         <Setter Property="(ui:PositionedControl.Position)" Value="None" />
         <Setter Property="(ui:ButtonLook.Surface)" Value="Flat" />
         <Style Selector="^:pointerover /template/ ui|BorderPositioned#border">

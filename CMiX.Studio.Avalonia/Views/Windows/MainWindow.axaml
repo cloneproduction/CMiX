@@ -76,13 +76,16 @@
 
                 <Windows:ToolbarWindow DataContext="{Binding WindowCommands}" DockPanel.Dock="Right" />
 
-                <ui:TextBlockTrimmed
-                    Padding="{DynamicResource PaddingControl}"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Center"
-                    DataContext="{Binding ProjectFile}"
-                    Text="{Binding TitleBarText}"
-                    ToolTipText="{Binding ProjectPath}" />
+                <Border Padding="{DynamicResource PaddingContent}">
+                    <ui:DockPanelContent>
+                        <ui:TextBlockTrimmed
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            DataContext="{Binding ProjectFile}"
+                            Text="{Binding TitleBarText}"
+                            ToolTipText="{Binding ProjectPath}" />
+                    </ui:DockPanelContent>
+                </Border>
 
             </DockPanel>
         </Border>

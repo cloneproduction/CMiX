@@ -51,13 +51,13 @@ namespace CMiX.UI.Tests.Themes
         }
 
         [AvaloniaFact]
-        public void Show_AWindowButtonIcon_HasTheIdleOpacityAndTheLargeSize()
+        public void Show_AWindowButtonIcon_HasTheIdleOpacityAndTheSizeOfABox()
         {
             var button = ShowAtTheLeft(new ButtonIcon { IconKey = "Close", Theme = Tokens.Theme("ButtonWindow") });
 
             Assert.Equal(Tokens.Get<double>("OpacityIconIdle"), IconOf(button).Opacity);
-            Assert.Equal(Tokens.Get<double>("ControlHeightXL"), button.Bounds.Width);
-            Assert.Equal(Tokens.Get<double>("ControlHeightXL"), button.Bounds.Height);
+            Assert.Equal(Tokens.Get<double>("ControlHeightMD"), button.Bounds.Width);
+            Assert.Equal(Tokens.Get<double>("ControlHeightMD"), button.Bounds.Height);
         }
 
         [AvaloniaFact]

@@ -32,7 +32,7 @@
                     DockPanel.Dock="Right"
                     IconKey="Close" />
 
-                <Border Padding="{DynamicResource PaddingControl}" HorizontalAlignment="Left">
+                <Border Padding="{DynamicResource PaddingContent}" HorizontalAlignment="Left">
                     <ui:ContentIconName x:Name="titleContent" IconKey="Settings" Text="Preferences" />
                 </Border>
 
