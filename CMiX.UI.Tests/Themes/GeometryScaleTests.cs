@@ -40,6 +40,7 @@ namespace CMiX.UI.Tests.Themes
             ["SpacingStitched"] = () => -Space("OutlineThickness").Left,
             ["MarginGapHalfOut"] = () => new Thickness(0, -Size("SpacingItem") / 2),
             ["MarginGapHalfOutTop"] = () => new Thickness(0, -Size("SpacingItem") / 2, 0, 0),
+            ["BadgeCountOffset"] = () => new Thickness(0, 0, -Size("SpacingSM"), -Size("SpacingSM")),
             ["TextAreaHeight2"] = () => 2 * (Size("ControlHeightMD") - Size("SpacingSM")),
             ["TextAreaHeight4"] = () => 4 * (Size("ControlHeightMD") - Size("SpacingSM")),
         };
@@ -64,7 +65,6 @@ namespace CMiX.UI.Tests.Themes
             ["SettingsSyncErrorMinHeight"] = "owner question: 40, a height of the room of an error",
             ["TempoTapMinWidth"] = "owner question: 64, a width of the Tap slot",
             ["TreeSearchWidth"] = "owner question: 160, a width of the search field of the tree",
-            ["BadgeCountOffset"] = "owner question: -5 and -4, the place of the count on a badge",
         };
 
         private static double Size(string key) => Tokens.Get<double>(key);

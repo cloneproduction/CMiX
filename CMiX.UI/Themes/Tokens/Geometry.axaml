@@ -162,7 +162,7 @@
     <StaticResource x:Key="TreeKindSquareSize" ResourceKey="IconSize" />
     <!-- The count on the icon of a badge or a group: its outline in the background under it, and the margin that puts it at the bottom right. -->
     <x:Double x:Key="BadgeCountOutline">2.5</x:Double>
-    <Thickness x:Key="BadgeCountOffset">0,0,-5,-4</Thickness>
+    <Thickness x:Key="BadgeCountOffset">0,0,-4,-4</Thickness>
     <!-- The width of the search field of the tree, in the bar of the panel, at the right. -->
     <x:Double x:Key="TreeSearchWidth">160</x:Double>
     <x:Double x:Key="TreeDropLineThickness">1</x:Double>
