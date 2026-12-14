@@ -44,7 +44,7 @@ namespace CMiX.Studio.Avalonia.Themes
             Icons.Register("Inspector", MaterialIconKind.TuneVariant);
             Icons.Register("Tree", MaterialIconKind.FileTree);
             Icons.Register("Tabs", MaterialIconKind.TabUnselected);
-            Icons.Register("Filter", MaterialIconKind.FilterVariant);
+            Icons.Register("Filter", MaterialIconKind.ImageFilterBlackWhite);
             Icons.Register("Modifier", MaterialIconKind.Wrench);
             Icons.Register("Modulator", MaterialIconKind.SineWave);
             Icons.Register("Error", MaterialIconKind.AlertCircle);
@@ -55,7 +55,7 @@ namespace CMiX.Studio.Avalonia.Themes
             Icons.Register("MeshPlane", MaterialIconKind.Square);
             Icons.Register("MeshBox", MaterialIconKind.Cube);
             Icons.Register("MeshSphere", MaterialIconKind.Sphere);
-            Icons.Register("MeshTorus", MaterialIconKind.Ring);
+            Icons.Register("MeshTorus", MaterialIconKind.CircleOutline);
             Icons.Register("MeshCone", MaterialIconKind.Cone);
             Icons.Register("MeshCylinder", MaterialIconKind.Cylinder);
             Icons.Register("MeshFromFile", MaterialIconKind.FileOutline);
