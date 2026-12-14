@@ -7,6 +7,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -60,6 +61,7 @@ namespace CMiX.UI.Gallery
             sections.Children.Add(Chevrons());
             sections.Children.Add(Stacked());
             sections.Children.Add(Section("Surface controls", "surface", SurfaceSamples()));
+            sections.Children.Add(Section("Pickers: every ComboBox and popup toggle (On is open)", "pickers", PickerSamples()));
             sections.Children.Add(Section("Entries", "entry", EntrySamples()));
             sections.Children.Add(Tabs());
             sections.Children.Add(Section("Icon only (the rule is already this one)", "icon", IconSamples()));
@@ -94,6 +96,33 @@ namespace CMiX.UI.Gallery
             yield return new("SliderCMiX", () => new SliderCMiX { Minimum = 0, Maximum = 1, Value = 0.4, Width = 140 }, false);
         }
 
+        // Each control that opens a list or a popup, with the place in the Studio that uses it.
+        private static IEnumerable<Sample> PickerSamples()
+        {
+            var texts = new[] { "Item A", "Item B" };
+            var icons = new[] { "Folder", "Settings", "Menu" };
+
+            yield return new("ComboBox (default)", () => new ComboBox { ItemsSource = texts, SelectedIndex = 0, Width = 120 }, true);
+            yield return new("ComboBoxWithButton (SelectorPrefab)", () => new ComboBox { Theme = Theme("ComboBoxWithButton"), ItemsSource = texts, SelectedIndex = 0 }, true);
+            yield return new("ComboBoxIcon (PanelSide, clock source)", () => new ComboBox
+            {
+                Theme = Theme("ComboBoxIcon"),
+                ItemsSource = icons,
+                SelectedIndex = 0,
+                SelectionBoxItemTemplate = new FuncDataTemplate<string>((key, _) => new AppIcon { IconKey = key }),
+            }, true);
+            yield return new("ToggleButtonComboBox (SelectorPreset)", () => new ToggleButton { Theme = Theme("ToggleButtonComboBox"), Content = "Preset", Width = 120 }, true);
+            yield return new("ToggleButtonIconBoxed (clock settings, swap)", () => new ToggleButton
+            {
+                Theme = Theme("ToggleButtonIconBoxed"),
+                Width = 24,
+                Height = 24,
+                Content = new AppIcon { IconKey = "Settings" },
+            }, true);
+            yield return new("ToggleButtonPopupSurface (add of a ListCard)", () => new ToggleButton { Theme = Theme("ToggleButtonPopupSurface"), Content = "Add", Width = 120 }, true);
+            yield return new("ToggleButtonColor (SelectorColor)", () => new ToggleButton { Theme = Theme("ToggleButtonColor"), Background = Brushes.OrangeRed, Width = 120, Height = 24 }, true);
+        }
+
         private static IEnumerable<Sample> EntrySamples()
         {
             yield return new("List entry", () => new ListBox { ItemsSource = new[] { "Entry" }, Width = 140, Height = 34 }, true);
@@ -123,7 +152,9 @@ namespace CMiX.UI.Gallery
             foreach (var sample in samples)
             {
                 grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-                grid.Children.Add(At(Header(sample.Name), row, 0));
+                var name = Header(sample.Name);
+                name.TextWrapping = TextWrapping.Wrap;
+                grid.Children.Add(At(name, row, 0));
 
                 for (var column = 0; column < States.Length; column++)
                 {
@@ -554,6 +585,10 @@ namespace CMiX.UI.Gallery
                     break;
                 case ComboBoxItem item:
                     item.IsSelected = true;
+                    break;
+                // An open list would cover the grid, so the toggle of the box takes the look of open only.
+                case ComboBox combo:
+                    Force(combo, ":checked");
                     break;
             }
         }
