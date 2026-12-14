@@ -22,8 +22,9 @@
     </Style>
 
     <!-- A text that is the content of a control that is on, or of an entry that is selected, lies on the accent: it is ActiveForegroundBrush.
-         These styles are here and not in the themes of the controls: a ControlTheme can not style a child of its control. -->
-    <Style Selector="ToggleButton:checked > TextBlock, RadioButton:checked > TextBlock, ListBoxItem:selected > TextBlock, ComboBoxItem:selected > TextBlock">
+         These styles are here and not in the themes of the controls: a ControlTheme can not style a child of its control.
+         The text template of a Button puts the text in a padded content panel: the second selector reaches that text. -->
+    <Style Selector="ToggleButton:checked > TextBlock, ToggleButton:checked > Border > ui|DockPanelContent > TextBlock, RadioButton:checked > TextBlock, ListBoxItem:selected > TextBlock, ComboBoxItem:selected > TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
     </Style>
 
