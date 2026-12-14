@@ -268,6 +268,7 @@ A control never sets the space around itself. Its parent sets it.
 - Before a new name, search the project for the pattern of its family and follow it.
   Propose two or three candidates. A word that CMiX does not use yet is a question
   for the owner. The vocabulary of ARCHITECTURE.md section 4 wins.
+- Before a new name on a subclass or a shader, search its base class and its base shader for the same name.
 - A new space token is a question for the owner. First use `PaddingContent`, `SpacingContent` and `PaddingText`.
 - A test class ends with `Tests`. A test method is `Method_Scenario_Result`, for example
   `Move_Entries_MoveTheItemAndStopAtTheEdges`. A file has the name of its type.
