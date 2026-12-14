@@ -10,6 +10,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Placement;
 using CMiX.UI.VisualTree;
 
@@ -146,12 +147,14 @@ namespace CMiX.UI.Popups.Input
         private static bool TakesPointer(Popup popup) =>
             popup.Child is Control child && child is not ToolTip && child.IsHitTestVisible && child.IsEffectivelyVisible;
 
+        // The card holds the point. The room around the card is outside: under a dropdown it covers the edge of the toggle.
         private static bool Holds(Popup popup, PixelPoint point)
         {
             if (popup.Child is not Control child || TopLevel.GetTopLevel(child) == null)
                 return false;
 
-            return ScreenOf.Rect(child).Contains(point);
+            var card = PopupSurface.CardOf(child) ?? child;
+            return ScreenOf.Rect(card).Contains(point);
         }
 
         // The entry of a submenu or the entry that a flyout opens beside. A top entry of the menu bar is not an entry of a menu: a press on it

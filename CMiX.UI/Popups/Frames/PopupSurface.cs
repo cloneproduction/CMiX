@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.VisualTree;
 
 namespace CMiX.UI.Popups.Frames
 {
@@ -47,6 +50,19 @@ namespace CMiX.UI.Popups.Frames
         {
             get => GetValue(OverlayProperty);
             set => SetValue(OverlayProperty, value);
+        }
+
+        // The fill and the outline, without the room around them.
+        public Control? Card { get; private set; }
+
+        // The card of the first surface in the content of a popup. Null when the content has no surface.
+        public static Control? CardOf(Control content) =>
+            content.GetSelfAndVisualDescendants().OfType<PopupSurface>().FirstOrDefault()?.Card;
+
+        protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+        {
+            base.OnApplyTemplate(e);
+            Card = e.NameScope.Find<Control>("PART_Surface");
         }
     }
 }

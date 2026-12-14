@@ -156,6 +156,21 @@ namespace CMiX.UI.Tests.Popups.Input
             Assert.Equal(1, closed);
         }
 
+        // The room around the card of the list covers the bottom edge of the toggle. A click there is outside the list and closes it.
+        [AvaloniaFact]
+        public void Click_TheBottomEdgeOfTheToggleOfAnOpenComboBox_ClosesTheDropDown()
+        {
+            var combo = new ComboBox { ItemsSource = new[] { "One", "Two", "Three" }, Width = 150, HorizontalAlignment = HorizontalAlignment.Left };
+            var window = TestWindow.Show(new StackPanel { Children = { combo } }, 800, 600);
+            var bottomEdge = new Point(combo.Bounds.Center.X, combo.Bounds.Bottom - 2);
+            PointerInput.Click(window, bottomEdge);
+            Assert.True(combo.IsDropDownOpen);
+
+            PointerInput.Click(window, bottomEdge);
+
+            Assert.False(combo.IsDropDownOpen);
+        }
+
         // A press outside closes a flyout as its own Hide does: the toggle that opened it stays checked.
         [AvaloniaFact]
         public void Click_OutsideAFlyoutOfACheckedToggle_LeavesTheToggleAsHideLeavesIt()
