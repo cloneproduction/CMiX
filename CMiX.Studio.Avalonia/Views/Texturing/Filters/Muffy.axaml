@@ -11,21 +11,17 @@
 
     <ui:StackPanelSections>
 
-        <ui:StackPanelPositioned>
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Amount}" />
 
-            <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Amount}" />
+        <Modulation:Vector2Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Frequency}" />
 
-            <Modulation:Vector2Modulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Frequency}" />
-
-            <Modulation:Vector2Modulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Phase}" />
-
-        </ui:StackPanelPositioned>
+        <Modulation:Vector2Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Phase}" />
 
     </ui:StackPanelSections>
 

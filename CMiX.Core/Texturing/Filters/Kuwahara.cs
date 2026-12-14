@@ -31,9 +31,5 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValue<KuwaharaWeight> Weight { get; set; }
         public ModulatableValue<float> Sharpness { get; }
         public ModulatableValue<int> Samples { get; set; }
-        public ModulatableValue<float> Mip { get; }
-
-        [ObservableProperty]
-        private bool fineIsExpanded;
-    }
+        public ModulatableValue<float> Mip { get; }    }
 }

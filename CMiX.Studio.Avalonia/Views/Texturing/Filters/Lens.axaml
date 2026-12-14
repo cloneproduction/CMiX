@@ -11,11 +11,11 @@
 
   <ui:StackPanelSections>
 
-    <ui:StackPanelPositioned>
+    <Modulation:Vector2Modulatable
+        Caption="{Binding Label}"
+        DataContext="{Binding Center}" />
 
-      <Modulation:Vector2Modulatable
-          Caption="{Binding Label}"
-          DataContext="{Binding Center}" />
+    <ui:StackPanelPositioned>
 
       <Modulation:DragValueModulatable
           Caption="{Binding Label}"
@@ -34,7 +34,7 @@
         Header="Twirl"
         IsExpanded="{Binding TwirlIsExpanded}">
 
-      <ui:StackPanelPositioned>
+      <ui:StackPanelSections>
 
         <Modulation:DragValueModulatable
             Caption="{Binding Label}"
@@ -44,7 +44,7 @@
             Caption="{Binding Label}"
             DataContext="{Binding Magnify}" />
 
-      </ui:StackPanelPositioned>
+      </ui:StackPanelSections>
 
     </ui:ExpanderIndented>
 

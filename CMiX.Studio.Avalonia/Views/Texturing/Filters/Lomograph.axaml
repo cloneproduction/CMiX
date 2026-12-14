@@ -12,13 +12,13 @@
 
     <ui:StackPanelSections>
 
-        <ui:StackPanelPositioned>
+        <ui:ComboBoxCaptioned
+            Caption="{Binding Kind.Label}"
+            ItemsSource="{x:Static Views:EnumValues.LomographKind}"
+            ResetCommand="{Binding Kind.ResetCommand}"
+            SelectedItem="{Binding Kind.Value}" />
 
-            <ui:ComboBoxCaptioned
-                Caption="{Binding Kind.Label}"
-                ItemsSource="{x:Static Views:EnumValues.LomographKind}"
-                ResetCommand="{Binding Kind.ResetCommand}"
-                SelectedItem="{Binding Kind.Value}" />
+        <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
                 Caption="{Binding Label}"
@@ -50,22 +50,26 @@
             Header="Vignette"
             IsExpanded="{Binding VignetteIsExpanded}">
 
-            <ui:StackPanelPositioned>
+            <ui:StackPanelSections>
 
-                <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding VignetteStart}"
-                    Minimum="0" />
+                <ui:StackPanelPositioned>
 
-                <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding VignetteAmount}"
-                    Minimum="0" />
+                    <Modulation:DragValueModulatable
+                        Caption="{Binding Label}"
+                        DataContext="{Binding VignetteStart}"
+                        Minimum="0" />
 
-                <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding VignetteDodge}"
-                    Minimum="0" />
+                    <Modulation:DragValueModulatable
+                        Caption="{Binding Label}"
+                        DataContext="{Binding VignetteAmount}"
+                        Minimum="0" />
+
+                    <Modulation:DragValueModulatable
+                        Caption="{Binding Label}"
+                        DataContext="{Binding VignetteDodge}"
+                        Minimum="0" />
+
+                </ui:StackPanelPositioned>
 
                 <Modulation:DragValueIntegerModulatable
                     Caption="{Binding Label}"
@@ -73,7 +77,7 @@
                     Minimum="0"
                     DataContext="{Binding Iterations}" />
 
-            </ui:StackPanelPositioned>
+            </ui:StackPanelSections>
 
         </ui:ExpanderIndented>
 

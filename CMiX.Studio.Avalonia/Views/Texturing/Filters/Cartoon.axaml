@@ -41,21 +41,11 @@
 
         </ui:StackPanelPositioned>
 
-        <ui:ExpanderIndented
-            Header="Fine"
-            IsExpanded="{Binding FineIsExpanded}">
-
-            <ui:StackPanelPositioned>
-
-                <Modulation:DragValueIntegerModulatable
-                    Caption="{Binding Label}"
-                    Maximum="64"
-                    Minimum="1"
-                    DataContext="{Binding Samples}" />
-
-            </ui:StackPanelPositioned>
-
-        </ui:ExpanderIndented>
+        <Modulation:DragValueIntegerModulatable
+            Caption="{Binding Label}"
+            Maximum="64"
+            Minimum="1"
+            DataContext="{Binding Samples}" />
 
     </ui:StackPanelSections>
 

@@ -12,18 +12,18 @@
 
     <ui:StackPanelSections>
 
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Width}"
+            Minimum="0" />
+
+        <Modulation:DragValueIntegerModulatable
+            Caption="{Binding Label}"
+            Maximum="64"
+            Minimum="1"
+            DataContext="{Binding Count}" />
+
         <ui:StackPanelPositioned>
-
-            <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Width}"
-                Minimum="0" />
-
-            <Modulation:DragValueIntegerModulatable
-                Caption="{Binding Label}"
-                Maximum="64"
-                Minimum="1"
-                DataContext="{Binding Count}" />
 
             <Modulation:DragValueModulatable
                 Caption="{Binding Label}"
@@ -43,38 +43,32 @@
 
         </ui:StackPanelPositioned>
 
-        <ui:ExpanderIndented
-            Header="Fine"
-            IsExpanded="{Binding FineIsExpanded}">
+        <Modulation:DragValueIntegerModulatable
+            Caption="{Binding Label}"
+            Maximum="65535"
+            Minimum="0"
+            DataContext="{Binding Seed}" />
 
-            <ui:StackPanelPositioned>
+        <ui:ComboBoxCaptioned
+            Caption="{Binding TapBlend.Label}"
+            ItemsSource="{x:Static Views:EnumValues.BlendMode}"
+            ResetCommand="{Binding TapBlend.ResetCommand}"
+            SelectedItem="{Binding TapBlend.Value}" />
 
-                <Modulation:DragValueIntegerModulatable
-                    Caption="{Binding Label}"
-                    Maximum="65535"
-                    Minimum="0"
-                    DataContext="{Binding Seed}" />
+        <ui:StackPanelPositioned>
 
-                <ui:ComboBoxCaptioned
-                    Caption="{Binding TapBlend.Label}"
-                    ItemsSource="{x:Static Views:EnumValues.BlendMode}"
-                    ResetCommand="{Binding TapBlend.ResetCommand}"
-                    SelectedItem="{Binding TapBlend.Value}" />
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Fade}"
+                Maximum="1"
+                Minimum="0" />
 
-                <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding Fade}"
-                    Maximum="1"
-                    Minimum="0" />
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Mip}"
+                Minimum="0" />
 
-                <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding Mip}"
-                    Minimum="0" />
-
-            </ui:StackPanelPositioned>
-
-        </ui:ExpanderIndented>
+        </ui:StackPanelPositioned>
 
     </ui:StackPanelSections>
 

@@ -33,9 +33,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Shape { get; }
         public ModulatableValue<float> FlipY { get; }
         public ModulatableValue<float> Mip { get; }
-        public ModulatableValue<int> Levels { get; set; }
-
-        [ObservableProperty]
-        private bool fineIsExpanded;
-    }
+        public ModulatableValue<int> Levels { get; set; }    }
 }

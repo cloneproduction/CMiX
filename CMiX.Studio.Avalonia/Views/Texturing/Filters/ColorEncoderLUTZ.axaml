@@ -11,18 +11,14 @@
 
     <ui:StackPanelSections>
 
-        <ui:StackPanelPositioned>
+        <ui:ContentCaptioned Caption="Lut">
+            <ViewsTexturing:SelectorTexture DataContext="{Binding LutSelector}" />
+        </ui:ContentCaptioned>
 
-            <ui:ContentCaptioned Caption="Lut">
-                <ViewsTexturing:SelectorTexture DataContext="{Binding LutSelector}" />
-            </ui:ContentCaptioned>
-
-            <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Size}"
-                Minimum="2" />
-
-        </ui:StackPanelPositioned>
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Size}"
+            Minimum="2" />
 
     </ui:StackPanelSections>
 

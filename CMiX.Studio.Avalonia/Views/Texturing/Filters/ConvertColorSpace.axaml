@@ -26,12 +26,12 @@
                 ResetCommand="{Binding Curve.ResetCommand}"
                 SelectedItem="{Binding Curve.Value}" />
 
-            <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Gamma}"
-                Minimum="0" />
-
         </ui:StackPanelPositioned>
+
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Gamma}"
+            Minimum="0" />
 
     </ui:StackPanelSections>
 

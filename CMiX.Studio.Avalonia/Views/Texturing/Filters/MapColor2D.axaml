@@ -12,33 +12,29 @@
 
     <ui:StackPanelSections>
 
-        <ui:StackPanelPositioned>
+        <ui:ContentCaptioned Caption="Map">
+            <ViewsTexturing:SelectorTexture DataContext="{Binding MapTextureSelector}" />
+        </ui:ContentCaptioned>
 
-            <ui:ContentCaptioned Caption="Map">
-                <ViewsTexturing:SelectorTexture DataContext="{Binding MapTextureSelector}" />
-            </ui:ContentCaptioned>
+        <ui:ComboBoxCaptioned
+            Caption="{Binding Mode.Label}"
+            ItemsSource="{x:Static Views:EnumValues.MapColor2DMode}"
+            ResetCommand="{Binding Mode.ResetCommand}"
+            SelectedItem="{Binding Mode.Value}" />
 
-            <ui:ComboBoxCaptioned
-                Caption="{Binding Mode.Label}"
-                ItemsSource="{x:Static Views:EnumValues.MapColor2DMode}"
-                ResetCommand="{Binding Mode.ResetCommand}"
-                SelectedItem="{Binding Mode.Value}" />
+        <Modulation:Vector2Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Start}" />
 
-            <Modulation:Vector2Modulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Start}" />
+        <Modulation:Vector2Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding End}" />
 
-            <Modulation:Vector2Modulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding End}" />
-
-            <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Soften}"
-                Maximum="1"
-                Minimum="0" />
-
-        </ui:StackPanelPositioned>
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Soften}"
+            Maximum="1"
+            Minimum="0" />
 
     </ui:StackPanelSections>
 

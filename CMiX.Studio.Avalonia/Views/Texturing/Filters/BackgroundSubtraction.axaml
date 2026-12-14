@@ -12,17 +12,17 @@
 
     <ui:StackPanelSections>
 
+        <ui:ContentCaptioned Caption="Background">
+            <ViewsTexturing:SelectorTexture DataContext="{Binding BackgroundSelector}" />
+        </ui:ContentCaptioned>
+
+        <ui:ComboBoxCaptioned
+            Caption="{Binding BackgroundSpace.Label}"
+            ItemsSource="{x:Static Views:EnumValues.TextureSpace}"
+            ResetCommand="{Binding BackgroundSpace.ResetCommand}"
+            SelectedItem="{Binding BackgroundSpace.Value}" />
+
         <ui:StackPanelPositioned>
-
-            <ui:ContentCaptioned Caption="Background">
-                <ViewsTexturing:SelectorTexture DataContext="{Binding BackgroundSelector}" />
-            </ui:ContentCaptioned>
-
-            <ui:ComboBoxCaptioned
-                Caption="{Binding BackgroundSpace.Label}"
-                ItemsSource="{x:Static Views:EnumValues.TextureSpace}"
-                ResetCommand="{Binding BackgroundSpace.ResetCommand}"
-                SelectedItem="{Binding BackgroundSpace.Value}" />
 
             <Modulation:DragValueModulatable
                 Caption="{Binding Label}"

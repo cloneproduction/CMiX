@@ -30,11 +30,11 @@
                 Maximum="100"
                 Minimum="0" />
 
-            <Modulation:Vector2Modulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Warp}" />
-
         </ui:StackPanelPositioned>
+
+        <Modulation:Vector2Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Warp}" />
 
         <ui:ExpanderIndented
             Header="Mask"

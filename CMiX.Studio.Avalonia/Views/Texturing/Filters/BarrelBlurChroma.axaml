@@ -11,19 +11,15 @@
 
     <ui:StackPanelSections>
 
-        <ui:StackPanelPositioned>
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Distort}" />
 
-            <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Distort}" />
-
-            <Modulation:DragValueIntegerModulatable
-                Caption="{Binding Label}"
-                Maximum="64"
-                Minimum="3"
-                DataContext="{Binding Samples}" />
-
-        </ui:StackPanelPositioned>
+        <Modulation:DragValueIntegerModulatable
+            Caption="{Binding Label}"
+            Maximum="64"
+            Minimum="3"
+            DataContext="{Binding Samples}" />
 
     </ui:StackPanelSections>
 

@@ -11,7 +11,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests.Panels
 {
-    // A row and a section are SpacingMD apart. Two sections next to each other are SpacingItem apart.
+    // Two rows are SpacingSM apart. A row and a section are SpacingMD apart. Two sections next to each other are SpacingItem apart.
     public class StackPanelSectionsTests
     {
         private static ExpanderIndented Section(string header) =>
@@ -72,14 +72,29 @@ namespace CMiX.UI.Tests.Panels
         }
 
         [AvaloniaFact]
-        public void Show_TwoSections_AreSpacingMDApart()
+        public void Show_TwoRows_AreSpacingSMApart()
         {
             var first = new Border { Height = 20 };
             var second = new Border { Height = 20 };
             var panel = new StackPanelSections { Children = { first, second } };
             TestWindow.Show(panel, 200, 100);
 
-            Assert.Equal(Tokens.Get<double>("SpacingMD"), second.Bounds.Y - first.Bounds.Bottom);
+            Assert.Equal(Tokens.Get<double>("SpacingSM"), second.Bounds.Y - first.Bounds.Bottom);
+        }
+
+        // The rows of a filter end in a presenter, and the Blend section starts the next presenter.
+        [AvaloniaFact]
+        public void Show_AStackOfRowsAndAStackThatStartsWithASection_AreSpacingMDApart()
+        {
+            var row = new Border { Height = 20 };
+            var section = Section("Blend");
+            var above = new ContentPresenter { Content = new StackPanelSections { Children = { new Border { Height = 20 }, row } } };
+            var below = new ContentPresenter { Content = new StackPanelSections { Children = { section } } };
+            var window = TestWindow.Show(new StackPanelSections { Children = { above, below } }, 200, 300);
+
+            var gap = section.TranslatePoint(new Point(), window)!.Value.Y - row.TranslatePoint(new Point(0, row.Bounds.Height), window)!.Value.Y;
+
+            Assert.Equal(Tokens.Get<double>("SpacingMD"), gap, 3);
         }
     }
 }

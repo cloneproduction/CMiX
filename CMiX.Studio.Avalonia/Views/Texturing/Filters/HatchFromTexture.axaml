@@ -11,15 +11,15 @@
 
     <ui:StackPanelSections>
 
+        <ui:ContentCaptioned Caption="Hatch">
+            <ViewsTexturing:SelectorTexture DataContext="{Binding HatchSelector}" />
+        </ui:ContentCaptioned>
+
+        <ui:SelectorColor
+            Caption="{Binding Label}"
+            DataContext="{Binding Color}" />
+
         <ui:StackPanelPositioned>
-
-            <ui:ContentCaptioned Caption="Hatch">
-                <ViewsTexturing:SelectorTexture DataContext="{Binding HatchSelector}" />
-            </ui:ContentCaptioned>
-
-            <ui:SelectorColor
-                Caption="{Binding Label}"
-                DataContext="{Binding Color}" />
 
             <Modulation:DragValueModulatable
                 Caption="{Binding Label}"

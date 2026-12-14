@@ -12,20 +12,17 @@
             Text="{Binding Text.Value}"
             Theme="{StaticResource TextBoxTypeWriter}" />
 
-        <ui:StackPanelPositioned>
-            
-            <ui:ComboBoxCaptioned
-                Caption="Font Family"
-                ItemsSource="{x:Static Views:EnumValues.SortedFontsCollection}"
-                ResetCommand="{Binding FontFamily.ResetCommand}"
-                SelectedItem="{Binding FontFamily.Value, Converter={StaticResource FontFamilyToString}}" />
+        <ui:ComboBoxCaptioned
+            Caption="Font Family"
+            ItemsSource="{x:Static Views:EnumValues.SortedFontsCollection}"
+            ResetCommand="{Binding FontFamily.ResetCommand}"
+            SelectedItem="{Binding FontFamily.Value, Converter={StaticResource FontFamilyToString}}" />
 
-            <ui:DragValueInteger
-                Caption="Size"
-                DataContext="{Binding FontSize}"
-                Value="{Binding Value}"
-                ResetCommand="{Binding ResetCommand}" />
-        </ui:StackPanelPositioned>
+        <ui:DragValueInteger
+            Caption="Size"
+            DataContext="{Binding FontSize}"
+            Value="{Binding Value}"
+            ResetCommand="{Binding ResetCommand}" />
 
         <ui:DragValue
             Caption="Extrude Amount"

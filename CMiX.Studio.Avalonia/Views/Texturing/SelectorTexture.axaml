@@ -7,16 +7,20 @@
     xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Menus"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <ViewsPrefabs:SelectorPrefab ItemsSource="{Binding ControlRepository.Textures}">
+    <ui:ContentControlSlots>
 
-        <ViewsPrefabs:SelectorPrefab.AddContent>
-            <ui:ToggleButtonPopup Content="New Control Texture" ui:PopupAnchoring.Place="UnderCursor" ui:PopupTitle.Text="New Control Texture">
-                <ui:ToggleButtonPopup.PopupContent>
-                    <Menus:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
-                </ui:ToggleButtonPopup.PopupContent>
-            </ui:ToggleButtonPopup>
-        </ViewsPrefabs:SelectorPrefab.AddContent>
+        <ViewsPrefabs:SelectorPrefab ItemsSource="{Binding ControlRepository.Textures}">
 
-    </ViewsPrefabs:SelectorPrefab>
+            <ViewsPrefabs:SelectorPrefab.AddContent>
+                <ui:ToggleButtonPopup Content="New Control Texture" ui:PopupAnchoring.Place="UnderCursor" ui:PopupTitle.Text="New Control Texture">
+                    <ui:ToggleButtonPopup.PopupContent>
+                        <Menus:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
+                    </ui:ToggleButtonPopup.PopupContent>
+                </ui:ToggleButtonPopup>
+            </ViewsPrefabs:SelectorPrefab.AddContent>
+
+        </ViewsPrefabs:SelectorPrefab>
+
+    </ui:ContentControlSlots>
 
 </UserControl>

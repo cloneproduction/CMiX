@@ -42,32 +42,40 @@
           Header="Map"
           IsExpanded="{Binding MapIsExpanded}">
 
-        <ui:StackPanelPositioned>
+        <ui:StackPanelSections>
 
-          <ui:ComboBoxCaptioned
-              Caption="{Binding MapSpace.Label}"
-              ItemsSource="{x:Static Views:EnumValues.TextureSpace}"
-              ResetCommand="{Binding MapSpace.ResetCommand}"
-              SelectedItem="{Binding MapSpace.Value}" />
+          <ui:StackPanelPositioned>
 
-          <ui:ComboBoxCaptioned
-              Caption="{Binding MapRead.Label}"
-              ItemsSource="{x:Static Views:EnumValues.Read}"
-              ResetCommand="{Binding MapRead.ResetCommand}"
-              SelectedItem="{Binding MapRead.Value}" />
+            <ui:ComboBoxCaptioned
+                Caption="{Binding MapSpace.Label}"
+                ItemsSource="{x:Static Views:EnumValues.TextureSpace}"
+                ResetCommand="{Binding MapSpace.ResetCommand}"
+                SelectedItem="{Binding MapSpace.Value}" />
 
-          <Modulation:DragValueModulatable
-              Caption="{Binding Label}"
-              DataContext="{Binding Neutral}"
-              Maximum="1"
-              Minimum="0" />
+            <ui:ComboBoxCaptioned
+                Caption="{Binding MapRead.Label}"
+                ItemsSource="{x:Static Views:EnumValues.Read}"
+                ResetCommand="{Binding MapRead.ResetCommand}"
+                SelectedItem="{Binding MapRead.Value}" />
 
-          <Modulation:DragValueModulatable
-              Caption="{Binding Label}"
-              DataContext="{Binding Step}"
-              Minimum="0" />
+          </ui:StackPanelPositioned>
 
-        </ui:StackPanelPositioned>
+          <ui:StackPanelPositioned>
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Neutral}"
+                Maximum="1"
+                Minimum="0" />
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Step}"
+                Minimum="0" />
+
+          </ui:StackPanelPositioned>
+
+        </ui:StackPanelSections>
 
       </ui:ExpanderIndented>
 

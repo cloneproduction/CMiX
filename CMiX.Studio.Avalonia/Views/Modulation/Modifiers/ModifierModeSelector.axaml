@@ -10,7 +10,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-    <ui:StackPanelPositioned>
+    <ui:StackPanelSections>
 
         <ui:ListBoxCaptioned
             Caption="Type"
@@ -21,12 +21,12 @@
             <Border Width="{DynamicResource ControlHeightMD}" />
           </ui:ListBoxCaptioned.TrailingContent>
         </ui:ListBoxCaptioned>
-            
+
         <Modulation:DragValueIntegerModulatable
             Caption="{Binding Label}"
             DataContext="{Binding Count}"
             IsEnabled="{Binding DataContext.Mode.Value, ElementName=modifierModeSelector, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modifiers:ModifierMode.ToSpread}}" />
 
-    </ui:StackPanelPositioned>
+    </ui:StackPanelSections>
 
 </Modulation:UserControlModulatable>

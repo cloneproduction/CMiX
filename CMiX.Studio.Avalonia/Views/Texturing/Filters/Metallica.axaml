@@ -11,13 +11,13 @@
 
     <ui:StackPanelSections>
 
-        <ui:StackPanelPositioned>
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Amount}"
+            Maximum="1"
+            Minimum="0" />
 
-            <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Amount}"
-                Maximum="1"
-                Minimum="0" />
+        <ui:StackPanelPositioned>
 
             <ui:SelectorColor
                 Caption="{Binding Label}"
@@ -26,6 +26,10 @@
             <ui:SelectorColor
                 Caption="{Binding Label}"
                 DataContext="{Binding ColorB}" />
+
+        </ui:StackPanelPositioned>
+
+        <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
                 Caption="{Binding Label}"
@@ -43,7 +47,7 @@
             Header="Bump"
             IsExpanded="{Binding BumpIsExpanded}">
 
-            <ui:StackPanelPositioned>
+            <ui:StackPanelSections>
 
                 <Modulation:Vector2Modulatable
                     Caption="{Binding Label}"
@@ -65,7 +69,7 @@
                     Caption="{Binding Label}"
                     DataContext="{Binding Shape}" />
 
-            </ui:StackPanelPositioned>
+            </ui:StackPanelSections>
 
         </ui:ExpanderIndented>
 

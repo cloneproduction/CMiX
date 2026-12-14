@@ -12,13 +12,13 @@
 
     <ui:StackPanelSections>
 
-        <ui:StackPanelPositioned>
+        <ui:ComboBoxCaptioned
+            Caption="{Binding Curve.Label}"
+            ItemsSource="{x:Static Views:EnumValues.ToneMappingCurve}"
+            ResetCommand="{Binding Curve.ResetCommand}"
+            SelectedItem="{Binding Curve.Value}" />
 
-            <ui:ComboBoxCaptioned
-                Caption="{Binding Curve.Label}"
-                ItemsSource="{x:Static Views:EnumValues.ToneMappingCurve}"
-                ResetCommand="{Binding Curve.ResetCommand}"
-                SelectedItem="{Binding Curve.Value}" />
+        <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
                 Caption="{Binding Label}"

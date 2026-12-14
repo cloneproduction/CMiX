@@ -23,11 +23,11 @@
                 Caption="{Binding Label}"
                 DataContext="{Binding Angle}" />
 
-            <Modulation:Vector2Modulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Center}" />
-
         </ui:StackPanelPositioned>
+
+        <Modulation:Vector2Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Center}" />
 
     </ui:StackPanelSections>
 

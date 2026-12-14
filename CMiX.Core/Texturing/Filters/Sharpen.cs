@@ -32,8 +32,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Shape { get; }
         public ModulatableValue<float> Radius { get; }
         public ModulatableValue<float> Clip { get; }
-
-        [ObservableProperty]
-        private bool fineIsExpanded;
     }
 }

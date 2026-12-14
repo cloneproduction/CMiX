@@ -54,7 +54,7 @@
                       Header="Transform Texture"
                       IsExpanded="{Binding TransformTextureIsExpanded}">
 
-                      <StackPanel Spacing="{DynamicResource SpacingMD}">
+                      <ui:StackPanelSections>
 
                         <Views:Transform2D
                           DataContext="{Binding Texture.DiffuseTexture.Transform2D}" />
@@ -62,7 +62,7 @@
                         <Views:SamplerState
                           DataContext="{Binding Texture.DiffuseTexture.SamplerState}" />
 
-                      </StackPanel>
+                      </ui:StackPanelSections>
 
                     </ui:ExpanderIndented>
 

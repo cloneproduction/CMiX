@@ -13,7 +13,7 @@
 
         <ViewsTexturing:TextureSlot />
 
-        <StackPanel Spacing="{DynamicResource SpacingMD}">
+        <ui:StackPanelSections>
 
             <ui:ComboBoxCaptioned
                 Caption="MaskChannel"
@@ -26,7 +26,7 @@
                 IsChecked="{Binding Invert.Value}"
                 ResetCommand="{Binding Invert.ResetCommand}" />
 
-        </StackPanel>
+        </ui:StackPanelSections>
 
         <ViewsTexturing:SelectedTexture />
 
@@ -36,7 +36,7 @@
         IsExpanded="{Binding TransformIsExpanded}"
         IsVisible="{Binding TextureManager.SelectedItem, Converter={StaticResource NullToBool}}">
         
-        <StackPanel Spacing="{DynamicResource SpacingMD}">
+        <ui:StackPanelSections>
           
           <Views:Transform2D
             DataContext="{Binding Transform2D}"  />
@@ -44,7 +44,7 @@
           <Views:SamplerState
             DataContext="{Binding SamplerState}"/>
           
-        </StackPanel>
+        </ui:StackPanelSections>
 
       </ui:ExpanderIndented>
       

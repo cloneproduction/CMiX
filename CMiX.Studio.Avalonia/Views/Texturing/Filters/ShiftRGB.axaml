@@ -27,7 +27,7 @@
           Header="Channels"
           IsExpanded="{Binding ChannelsIsExpanded}">
 
-        <ui:StackPanelPositioned>
+        <ui:StackPanelSections>
 
           <Modulation:Vector3Modulatable
               Caption="{Binding Label}"
@@ -39,7 +39,7 @@
               Maximum="1"
               Minimum="0" />
 
-        </ui:StackPanelPositioned>
+        </ui:StackPanelSections>
 
       </ui:ExpanderIndented>
 

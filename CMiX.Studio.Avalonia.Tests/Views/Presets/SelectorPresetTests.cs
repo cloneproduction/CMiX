@@ -160,6 +160,18 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             TestServiceProviderFactory.Pump();
         }
 
+        // The values of a filter have modulator dots, so the preset keeps an empty cell and ends at the line of the values.
+        [AvaloniaFact]
+        public void Selector_InAFilterCard_KeepsAnEmptyTrailingCell()
+        {
+            var screen = Show(typeof(Mosaic));
+
+            var slots = screen.Selector.GetVisualDescendants().OfType<ContentControlSlots>().Single();
+
+            Assert.Null(slots.TrailingContent);
+            Assert.True(slots.GetVisualDescendants().OfType<Panel>().Single(cell => cell.Name == "cellTrailing").IsVisible);
+        }
+
         [AvaloniaFact]
         public void Selector_OnANewMosaic_ShowsTilesAndOneGroupWithNoHeader()
         {

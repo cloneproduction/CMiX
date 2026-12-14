@@ -30,9 +30,36 @@
                 Caption="{Binding Label}"
                 DataContext="{Binding Spin}" />
 
-            <Modulation:Vector2Modulatable
+        </ui:StackPanelPositioned>
+
+        <Modulation:Vector2Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Center}" />
+
+        <Modulation:DragValueIntegerModulatable
+            Caption="{Binding Label}"
+            Maximum="64"
+            Minimum="1"
+            DataContext="{Binding Samples}" />
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueModulatable
                 Caption="{Binding Label}"
-                DataContext="{Binding Center}" />
+                DataContext="{Binding Mip}"
+                Minimum="0" />
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Spread}"
+                Maximum="1"
+                Minimum="0" />
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Softness}"
+                Maximum="1"
+                Minimum="0" />
 
         </ui:StackPanelPositioned>
 
@@ -40,7 +67,7 @@
             Header="Flow"
             IsExpanded="{Binding FlowIsExpanded}">
 
-            <ui:StackPanelPositioned>
+            <ui:StackPanelSections>
 
                 <ui:ContentCaptioned Caption="Flow Map">
                     <ViewsTexturing:SelectorTexture DataContext="{Binding FlowMapSelector}" />
@@ -52,50 +79,21 @@
                     ResetCommand="{Binding FlowSpace.ResetCommand}"
                     SelectedItem="{Binding FlowSpace.Value}" />
 
-                <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding Flow}" />
+                <ui:StackPanelPositioned>
 
-                <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding FlowNeutral}"
-                    Maximum="1"
-                    Minimum="0" />
+                    <Modulation:DragValueModulatable
+                        Caption="{Binding Label}"
+                        DataContext="{Binding Flow}" />
 
-            </ui:StackPanelPositioned>
+                    <Modulation:DragValueModulatable
+                        Caption="{Binding Label}"
+                        DataContext="{Binding FlowNeutral}"
+                        Maximum="1"
+                        Minimum="0" />
 
-        </ui:ExpanderIndented>
+                </ui:StackPanelPositioned>
 
-        <ui:ExpanderIndented
-            Header="Fine"
-            IsExpanded="{Binding FineIsExpanded}">
-
-            <ui:StackPanelPositioned>
-
-                <Modulation:DragValueIntegerModulatable
-                    Caption="{Binding Label}"
-                    Maximum="64"
-                    Minimum="1"
-                    DataContext="{Binding Samples}" />
-
-                <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding Mip}"
-                    Minimum="0" />
-
-                <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding Spread}"
-                    Maximum="1"
-                    Minimum="0" />
-
-                <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding Softness}"
-                    Maximum="1"
-                    Minimum="0" />
-
-            </ui:StackPanelPositioned>
+            </ui:StackPanelSections>
 
         </ui:ExpanderIndented>
 

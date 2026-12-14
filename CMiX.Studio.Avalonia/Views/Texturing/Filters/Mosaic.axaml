@@ -12,11 +12,11 @@
 
   <ui:StackPanelSections>
 
-    <ui:StackPanelPositioned>
+    <Modulation:Vector2Modulatable
+        Caption="{Binding Label}"
+        DataContext="{Binding CellSize}" />
 
-      <Modulation:Vector2Modulatable
-          Caption="{Binding Label}"
-          DataContext="{Binding CellSize}" />
+    <ui:StackPanelPositioned>
 
       <Modulation:DragValueModulatable
           Caption="{Binding Label}"

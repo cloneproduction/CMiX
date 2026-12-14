@@ -29,9 +29,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<int> Samples { get; set; }
         public ModulatableValue<float> EdgeBoost { get; }
         public ModulatableValue<float> ColorBoost { get; }
-        public ModulatableValue<float> ShadeGamma { get; }
-
-        [ObservableProperty]
-        private bool fineIsExpanded;
-    }
+        public ModulatableValue<float> ShadeGamma { get; }    }
 }

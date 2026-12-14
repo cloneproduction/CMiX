@@ -39,9 +39,5 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValue<string> TintB { get; set; }
         public ModulatableValue<float> Emboss { get; }
         public ModulatableValue<float> Vignette { get; }
-        public ModulatableValue<float> Gain { get; }
-
-        [ObservableProperty]
-        private bool fineIsExpanded;
-    }
+        public ModulatableValue<float> Gain { get; }    }
 }

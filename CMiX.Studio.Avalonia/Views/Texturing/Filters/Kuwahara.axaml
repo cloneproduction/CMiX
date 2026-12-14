@@ -23,40 +23,34 @@
                 Maximum="12"
                 Minimum="0" />
 
-            <ui:ComboBoxCaptioned
-                Caption="{Binding Weight.Label}"
-                ItemsSource="{x:Static Views:EnumValues.KuwaharaWeight}"
-                ResetCommand="{Binding Weight.ResetCommand}"
-                SelectedItem="{Binding Weight.Value}" />
+        </ui:StackPanelPositioned>
+
+        <ui:ComboBoxCaptioned
+            Caption="{Binding Weight.Label}"
+            ItemsSource="{x:Static Views:EnumValues.KuwaharaWeight}"
+            ResetCommand="{Binding Weight.ResetCommand}"
+            SelectedItem="{Binding Weight.Value}" />
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueIntegerModulatable
+                Caption="{Binding Label}"
+                Maximum="8"
+                Minimum="2"
+                DataContext="{Binding Sectors}" />
+
+            <Modulation:DragValueIntegerModulatable
+                Caption="{Binding Label}"
+                Maximum="32"
+                Minimum="1"
+                DataContext="{Binding Samples}" />
 
         </ui:StackPanelPositioned>
 
-        <ui:ExpanderIndented
-            Header="Fine"
-            IsExpanded="{Binding FineIsExpanded}">
-
-            <ui:StackPanelPositioned>
-
-                <Modulation:DragValueIntegerModulatable
-                    Caption="{Binding Label}"
-                    Maximum="8"
-                    Minimum="2"
-                    DataContext="{Binding Sectors}" />
-
-                <Modulation:DragValueIntegerModulatable
-                    Caption="{Binding Label}"
-                    Maximum="32"
-                    Minimum="1"
-                    DataContext="{Binding Samples}" />
-
-                <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding Mip}"
-                    Minimum="0" />
-
-            </ui:StackPanelPositioned>
-
-        </ui:ExpanderIndented>
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Mip}"
+            Minimum="0" />
 
     </ui:StackPanelSections>
 

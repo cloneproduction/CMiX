@@ -61,6 +61,17 @@ namespace CMiX.UI.Tests.Controls.Parts
         }
 
         [AvaloniaFact]
+        public void Show_NoTrailingContentUnderAPanelThatReservesTrailing_EndsTheContentAtTheCell()
+        {
+            var slots = new ContentControlSlots { Content = new Border() };
+            var panel = new StackPanel { Children = { slots } };
+            ContentControlSlots.SetReservesTrailing(panel, true);
+            TestWindow.Show(panel, 400, 100);
+
+            Assert.Equal(slots.Bounds.Width - CellWidth, RightOf(slots), 3);
+        }
+
+        [AvaloniaFact]
         public void Show_ALeadingContent_StartsTheContentAtTheCellWithNoGap()
         {
             var slots = Show(new ContentControlSlots { LeadingContent = new Border { Width = SlotWidth } });

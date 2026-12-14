@@ -11,19 +11,19 @@
 
   <ui:StackPanelSections>
 
+    <Modulation:Vector2Modulatable
+        Caption="{Binding Label}"
+        DataContext="{Binding Amplitude}" />
+
+    <Modulation:Vector2Modulatable
+        Caption="{Binding Label}"
+        DataContext="{Binding Frequency}" />
+
+    <Modulation:Vector2Modulatable
+        Caption="{Binding Label}"
+        DataContext="{Binding Phase}" />
+
     <ui:StackPanelPositioned>
-
-      <Modulation:Vector2Modulatable
-          Caption="{Binding Label}"
-          DataContext="{Binding Amplitude}" />
-
-      <Modulation:Vector2Modulatable
-          Caption="{Binding Label}"
-          DataContext="{Binding Frequency}" />
-
-      <Modulation:Vector2Modulatable
-          Caption="{Binding Label}"
-          DataContext="{Binding Phase}" />
 
       <Modulation:DragValueModulatable
           Caption="{Binding Label}"
@@ -63,7 +63,7 @@
         Header="Octaves"
         IsExpanded="{Binding OctavesIsExpanded}">
 
-      <ui:StackPanelPositioned>
+      <ui:StackPanelSections>
 
         <Modulation:DragValueIntegerModulatable
             Caption="{Binding Label}"
@@ -77,7 +77,7 @@
             Maximum="1"
             Minimum="0" />
 
-      </ui:StackPanelPositioned>
+      </ui:StackPanelSections>
 
     </ui:ExpanderIndented>
 

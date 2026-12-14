@@ -11,11 +11,11 @@
 
     <ui:StackPanelSections>
 
-        <ui:StackPanelPositioned>
+        <ui:SelectorColor
+            Caption="{Binding Label}"
+            DataContext="{Binding KeyColor}" />
 
-            <ui:SelectorColor
-                Caption="{Binding Label}"
-                DataContext="{Binding KeyColor}" />
+        <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
                 Caption="{Binding Label}"

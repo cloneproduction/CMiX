@@ -12,21 +12,21 @@
 
     <ui:StackPanelSections>
 
+        <ui:ComboBoxCaptioned
+            Caption="{Binding Curve.Label}"
+            ItemsSource="{x:Static Views:EnumValues.WaveShaperCurve}"
+            ResetCommand="{Binding Curve.ResetCommand}"
+            SelectedItem="{Binding Curve.Value}" />
+
+        <Modulation:Vector4Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Frequency}" />
+
+        <Modulation:Vector4Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Phase}" />
+
         <ui:StackPanelPositioned>
-
-            <ui:ComboBoxCaptioned
-                Caption="{Binding Curve.Label}"
-                ItemsSource="{x:Static Views:EnumValues.WaveShaperCurve}"
-                ResetCommand="{Binding Curve.ResetCommand}"
-                SelectedItem="{Binding Curve.Value}" />
-
-            <Modulation:Vector4Modulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Frequency}" />
-
-            <Modulation:Vector4Modulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Phase}" />
 
             <Modulation:DragValueModulatable
                 Caption="{Binding Label}"

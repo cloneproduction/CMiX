@@ -21,7 +21,7 @@
             IsExpanded="{Binding BlendIsExpanded}">
 
 
-              <StackPanel Spacing="{DynamicResource SpacingMD}">
+              <ui:StackPanelSections>
 
                 <ui:SliderCMiX
                     ui:PositionedControl.Position="All"
@@ -39,7 +39,7 @@
                     ResetCommand="{Binding Blend.BlendMode.ResetCommand}"
                     SelectedItem="{Binding Blend.BlendMode.Value}" />
 
-              </StackPanel>
+              </ui:StackPanelSections>
 
             </ui:ExpanderIndented>
 
@@ -48,7 +48,7 @@
             IsExpanded="{Binding TransformIsExpanded}"
             IsVisible="{Binding $parent[ViewsTexturing:PanelFilter].ShowsTransform}">
 
-            <StackPanel Spacing="{DynamicResource SpacingMD}">
+            <ui:StackPanelSections>
 
               <Views:Transform2D DataContext="{Binding Transform2D}" />
 
@@ -60,7 +60,7 @@
 
               <Views:SamplerState DataContext="{Binding SamplerState}" />
 
-            </StackPanel>
+            </ui:StackPanelSections>
 
           </ui:ExpanderIndented>
 
@@ -85,9 +85,10 @@
 
             <ui:StackPanelSections>
 
-                <ViewsPresets:SelectorPreset />
+                <ViewsPresets:SelectorPreset ui:ContentControlSlots.ReservesTrailing="True" />
 
                 <ContentPresenter
+                    ui:ContentControlSlots.ReservesTrailing="True"
                     Content="{TemplateBinding Content}"
                     ContentTemplate="{TemplateBinding ContentTemplate}" />
 

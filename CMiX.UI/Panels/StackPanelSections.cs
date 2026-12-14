@@ -11,7 +11,8 @@ using Avalonia.Layout;
 namespace CMiX.UI.Panels
 {
     // The root of the content of a view. Its style sets the gap between the sections.
-    // Two sections next to each other are SectionSpacing apart, as two entries of the tree. A hidden child takes no gap.
+    // Two sections next to each other are SectionSpacing apart, as two entries of the tree. A section and a row are RowSectionSpacing
+    // apart. A hidden child takes no gap.
     // A presenter or a stack of sections that shows a section at its edge counts as that section.
     public class StackPanelSections : StackPanel
     {
@@ -25,9 +26,19 @@ namespace CMiX.UI.Panels
             set => SetValue(SectionSpacingProperty, value);
         }
 
+        // The gap between a section and a child that is not a section.
+        public static readonly StyledProperty<double> RowSectionSpacingProperty =
+            AvaloniaProperty.Register<StackPanelSections, double>(nameof(RowSectionSpacing));
+
+        public double RowSectionSpacing
+        {
+            get => GetValue(RowSectionSpacingProperty);
+            set => SetValue(RowSectionSpacingProperty, value);
+        }
+
         static StackPanelSections()
         {
-            AffectsMeasure<StackPanelSections>(SectionSpacingProperty);
+            AffectsMeasure<StackPanelSections>(SectionSpacingProperty, RowSectionSpacingProperty);
         }
 
         protected override Size MeasureOverride(Size availableSize)
@@ -78,8 +89,12 @@ namespace CMiX.UI.Panels
 
         private double GapBetween(Control above, Control below)
         {
-            if (EndsWithSection(above) && StartsWithSection(below))
+            var sectionAbove = EndsWithSection(above);
+            var sectionBelow = StartsWithSection(below);
+            if (sectionAbove && sectionBelow)
                 return SectionSpacing;
+            if (sectionAbove || sectionBelow)
+                return RowSectionSpacing;
             return Spacing;
         }
 

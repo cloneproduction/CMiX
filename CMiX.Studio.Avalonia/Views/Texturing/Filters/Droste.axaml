@@ -24,15 +24,15 @@
                 DataContext="{Binding Scale}"
                 Minimum="1" />
 
-            <Modulation:Vector2Modulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Center}" />
-
-            <Modulation:Vector2Modulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Phase}" />
-
         </ui:StackPanelPositioned>
+
+        <Modulation:Vector2Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Center}" />
+
+        <Modulation:Vector2Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Phase}" />
 
         <ui:ExpanderIndented
             Header="Spiral"

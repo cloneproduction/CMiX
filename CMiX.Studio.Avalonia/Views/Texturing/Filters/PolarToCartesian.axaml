@@ -11,17 +11,17 @@
 
   <ui:StackPanelSections>
 
+    <Modulation:DragValueModulatable
+        Caption="{Binding Label}"
+        DataContext="{Binding Amount}"
+        Maximum="1"
+        Minimum="0" />
+
+    <Modulation:Vector2Modulatable
+        Caption="{Binding Label}"
+        DataContext="{Binding Center}" />
+
     <ui:StackPanelPositioned>
-
-      <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
-          DataContext="{Binding Amount}"
-          Maximum="1"
-          Minimum="0" />
-
-      <Modulation:Vector2Modulatable
-          Caption="{Binding Label}"
-          DataContext="{Binding Center}" />
 
       <Modulation:DragValueModulatable
           Caption="{Binding Label}"

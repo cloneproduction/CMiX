@@ -49,7 +49,7 @@
           Header="Alpha From"
           IsExpanded="{Binding AlphaFromIsExpanded}">
 
-        <ui:StackPanelPositioned>
+        <ui:StackPanelSections>
 
           <ui:ContentCaptioned Caption="Texture">
             <ViewsTexturing:SelectorTexture DataContext="{Binding TextureSelector}" />
@@ -61,7 +61,7 @@
               ResetCommand="{Binding AlphaFromSpace.ResetCommand}"
               SelectedItem="{Binding AlphaFromSpace.Value}" />
 
-        </ui:StackPanelPositioned>
+        </ui:StackPanelSections>
 
       </ui:ExpanderIndented>
 

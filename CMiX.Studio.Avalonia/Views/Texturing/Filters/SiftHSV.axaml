@@ -12,11 +12,11 @@
 
     <ui:StackPanelSections>
 
-        <ui:StackPanelPositioned>
+        <ui:SelectorColor
+            Caption="{Binding Label}"
+            DataContext="{Binding KeyColor}" />
 
-            <ui:SelectorColor
-                Caption="{Binding Label}"
-                DataContext="{Binding KeyColor}" />
+        <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
                 Caption="{Binding Label}"
@@ -42,7 +42,7 @@
             Header="Replace"
             IsExpanded="{Binding ReplaceIsExpanded}">
 
-            <ui:StackPanelPositioned>
+            <ui:StackPanelSections>
 
                 <ui:ContentCaptioned Caption="Match Texture">
                     <ViewsTexturing:SelectorTexture DataContext="{Binding MatchTextureSelector}" />
@@ -84,7 +84,7 @@
                     Maximum="1"
                     Minimum="0" />
 
-            </ui:StackPanelPositioned>
+            </ui:StackPanelSections>
 
         </ui:ExpanderIndented>
 

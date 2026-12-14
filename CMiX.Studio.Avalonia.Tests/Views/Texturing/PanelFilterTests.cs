@@ -7,11 +7,14 @@ using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Nodes;
+using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Collection;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Panels;
 using CMiX.UI.Positioning;
 using Xunit;
 using KaleidoscopeFilter = CMiX.Core.Texturing.Filters.Kaleidoscope;
+using SharpenFilter = CMiX.Core.Texturing.Filters.Sharpen;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
 {
@@ -76,6 +79,26 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
 
             Assert.Contains(":bleeds", section.Classes);
             Assert.Equal(default, section.GetVisualDescendants().OfType<BorderPositioned>().First(border => border.Name == "mainBorder").CornerRadius);
+        }
+
+        private static bool ShowsTrailingCell(Visual control) =>
+            control.GetVisualDescendants().OfType<ContentControlSlots>().First()
+                .GetVisualDescendants().OfType<Panel>().Single(cell => cell.Name == "cellTrailing").IsVisible;
+
+        // The content of a filter has modulator dots, so a value with no dot keeps an empty cell and the rows end at one line.
+        [AvaloniaFact]
+        public void Inspect_Sharpen_TheCombineComboBoxKeepsATrailingCellAndTheBlendModeDoesNot()
+        {
+            var screen = PanelInspectorScreen.Show(windows);
+            screen.Layer.TextureModifierManager.AddItem(typeof(SharpenFilter));
+            TestServiceProviderFactory.Pump();
+            screen.Select(screen.Group<FiltersGroup>().Children.Single(node => node.Item is SharpenFilter));
+            SectionOf(screen.Editor, "Blend").IsExpanded = true;
+            TestServiceProviderFactory.Pump();
+            var comboBoxes = screen.Editor.GetVisualDescendants().OfType<ComboBoxCaptioned>().ToList();
+
+            Assert.True(ShowsTrailingCell(comboBoxes.Single(comboBox => Equals(comboBox.Caption, "Combine"))));
+            Assert.False(ShowsTrailingCell(comboBoxes.Single(comboBox => Equals(comboBox.Caption, "Blend Mode"))));
         }
 
         [AvaloniaFact]

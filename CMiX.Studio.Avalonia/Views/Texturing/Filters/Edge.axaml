@@ -62,7 +62,7 @@
         Header="Ramp"
         IsExpanded="{Binding RampIsExpanded}">
 
-      <StackPanel Spacing="{DynamicResource SpacingMD}">
+      <ui:StackPanelSections>
 
         <ViewsColors:EditorRampValue
             Caption="{Binding Label}"
@@ -81,7 +81,7 @@
 
         </ui:StackPanelPositioned>
 
-      </StackPanel>
+      </ui:StackPanelSections>
 
     </ui:ExpanderIndented>
 

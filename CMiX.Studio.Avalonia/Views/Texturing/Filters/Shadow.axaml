@@ -11,17 +11,17 @@
 
     <ui:StackPanelSections>
 
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Opacity}"
+            Maximum="1"
+            Minimum="0" />
+
+        <ui:SelectorColor
+            Caption="{Binding Label}"
+            DataContext="{Binding Color}" />
+
         <ui:StackPanelPositioned>
-
-            <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Opacity}"
-                Maximum="1"
-                Minimum="0" />
-
-            <ui:SelectorColor
-                Caption="{Binding Label}"
-                DataContext="{Binding Color}" />
 
             <Modulation:DragValueModulatable
                 Caption="{Binding Label}"
@@ -37,17 +37,21 @@
             Header="Blur"
             IsExpanded="{Binding BlurIsExpanded}">
 
-            <ui:StackPanelPositioned>
+            <ui:StackPanelSections>
 
-                <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding Radius}"
-                    Minimum="0" />
+                <ui:StackPanelPositioned>
 
-                <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding Mip}"
-                    Minimum="0" />
+                    <Modulation:DragValueModulatable
+                        Caption="{Binding Label}"
+                        DataContext="{Binding Radius}"
+                        Minimum="0" />
+
+                    <Modulation:DragValueModulatable
+                        Caption="{Binding Label}"
+                        DataContext="{Binding Mip}"
+                        Minimum="0" />
+
+                </ui:StackPanelPositioned>
 
                 <Modulation:DragValueIntegerModulatable
                     Caption="{Binding Label}"
@@ -59,7 +63,7 @@
                     Caption="{Binding Label}"
                     DataContext="{Binding Extension}" />
 
-            </ui:StackPanelPositioned>
+            </ui:StackPanelSections>
 
         </ui:ExpanderIndented>
 

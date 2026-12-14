@@ -38,40 +38,38 @@
 
         </ui:StackPanelPositioned>
 
-        <ui:ExpanderIndented
-            Header="Fine"
-            IsExpanded="{Binding FineIsExpanded}">
+        <Modulation:DragValueIntegerModulatable
+            Caption="{Binding Label}"
+            Maximum="64"
+            Minimum="1"
+            DataContext="{Binding Samples}" />
 
-            <ui:StackPanelPositioned>
+        <ui:StackPanelPositioned>
 
-                <Modulation:DragValueIntegerModulatable
-                    Caption="{Binding Label}"
-                    Maximum="64"
-                    Minimum="1"
-                    DataContext="{Binding Samples}" />
+            <ui:SelectorColor
+                Caption="{Binding Label}"
+                DataContext="{Binding TintA}" />
 
-                <ui:SelectorColor
-                    Caption="{Binding Label}"
-                    DataContext="{Binding TintA}" />
+            <ui:SelectorColor
+                Caption="{Binding Label}"
+                DataContext="{Binding TintB}" />
 
-                <ui:SelectorColor
-                    Caption="{Binding Label}"
-                    DataContext="{Binding TintB}" />
+        </ui:StackPanelPositioned>
 
-                <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding Vignette}"
-                    Maximum="1"
-                    Minimum="0" />
+        <ui:StackPanelPositioned>
 
-                <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding Gain}"
-                    Minimum="0" />
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Vignette}"
+                Maximum="1"
+                Minimum="0" />
 
-            </ui:StackPanelPositioned>
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Gain}"
+                Minimum="0" />
 
-        </ui:ExpanderIndented>
+        </ui:StackPanelPositioned>
 
     </ui:StackPanelSections>
 

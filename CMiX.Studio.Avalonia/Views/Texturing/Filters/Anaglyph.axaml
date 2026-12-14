@@ -24,18 +24,18 @@
                 Maximum="1"
                 Minimum="0" />
 
-            <ui:ComboBoxCaptioned
-                Caption="{Binding DepthRead.Label}"
-                ItemsSource="{x:Static Views:EnumValues.Read}"
-                ResetCommand="{Binding DepthRead.ResetCommand}"
-                SelectedItem="{Binding DepthRead.Value}" />
-
-            <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Mip}"
-                Minimum="0" />
-
         </ui:StackPanelPositioned>
+
+        <ui:ComboBoxCaptioned
+            Caption="{Binding DepthRead.Label}"
+            ItemsSource="{x:Static Views:EnumValues.Read}"
+            ResetCommand="{Binding DepthRead.ResetCommand}"
+            SelectedItem="{Binding DepthRead.Value}" />
+
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Mip}"
+            Minimum="0" />
 
     </ui:StackPanelSections>
 

@@ -18,39 +18,29 @@
           Maximum="1"
           Minimum="0" />
 
+      <Modulation:DragValueModulatable
+          Caption="{Binding Label}"
+          DataContext="{Binding Radius}"
+          Minimum="0" />
+
+      <Modulation:DragValueModulatable
+          Caption="{Binding Label}"
+          DataContext="{Binding Mip}"
+          Minimum="0" />
+
     </ui:StackPanelPositioned>
 
-    <ui:ExpanderIndented
-        Header="Fine"
-        IsExpanded="{Binding FineIsExpanded}">
-
-      <ui:StackPanelPositioned>
-
-        <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding Radius}"
-            Minimum="0" />
-
-        <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding Mip}"
-            Minimum="0" />
-
-        <Modulation:DragValueIntegerModulatable
-            Caption="{Binding Label}"
-            Maximum="64"
-            Minimum="1"
-            DataContext="{Binding Samples}" />
-
-      </ui:StackPanelPositioned>
-
-    </ui:ExpanderIndented>
+    <Modulation:DragValueIntegerModulatable
+        Caption="{Binding Label}"
+        Maximum="64"
+        Minimum="1"
+        DataContext="{Binding Samples}" />
 
     <ui:ExpanderIndented
         Header="Reduce"
         IsExpanded="{Binding ReduceIsExpanded}">
 
-      <ui:StackPanelPositioned>
+      <ui:StackPanelSections>
 
         <Modulation:DragValueModulatable
             Caption="{Binding Label}"
@@ -58,17 +48,21 @@
             Maximum="1"
             Minimum="-1" />
 
-        <ui:ComboBoxCaptioned
-            Caption="{Binding ReduceBy.Label}"
-            ItemsSource="{x:Static Views:EnumValues.ReduceBy}"
-            ResetCommand="{Binding ReduceBy.ResetCommand}"
-            SelectedItem="{Binding ReduceBy.Value}" />
+        <ui:StackPanelPositioned>
 
-        <ui:ComboBoxCaptioned
-            Caption="{Binding Read.Label}"
-            ItemsSource="{x:Static Views:EnumValues.Read}"
-            ResetCommand="{Binding Read.ResetCommand}"
-            SelectedItem="{Binding Read.Value}" />
+          <ui:ComboBoxCaptioned
+              Caption="{Binding ReduceBy.Label}"
+              ItemsSource="{x:Static Views:EnumValues.ReduceBy}"
+              ResetCommand="{Binding ReduceBy.ResetCommand}"
+              SelectedItem="{Binding ReduceBy.Value}" />
+
+          <ui:ComboBoxCaptioned
+              Caption="{Binding Read.Label}"
+              ItemsSource="{x:Static Views:EnumValues.Read}"
+              ResetCommand="{Binding Read.ResetCommand}"
+              SelectedItem="{Binding Read.Value}" />
+
+        </ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
             Caption="{Binding Label}"
@@ -76,7 +70,7 @@
             Maximum="1"
             Minimum="0" />
 
-      </ui:StackPanelPositioned>
+      </ui:StackPanelSections>
 
     </ui:ExpanderIndented>
 

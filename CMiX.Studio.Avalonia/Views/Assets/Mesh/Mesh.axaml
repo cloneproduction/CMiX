@@ -15,7 +15,7 @@
     <!-- The fields, then the cards. The stack of the cards sets the gap between two cards. -->
     <ui:StackPanelSections>
 
-      <StackPanel Spacing="{DynamicResource SpacingMD}">
+      <ui:StackPanelSections>
 
         <ui:ComboBoxCaptioned
             Caption="Type"
@@ -69,7 +69,7 @@
 
         </Panel>
 
-      </StackPanel>
+      </ui:StackPanelSections>
 
       <StackPanel Spacing="{DynamicResource SpacingItem}">
 

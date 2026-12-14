@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Menus"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulators="clr-namespace:CMiX.Core.Modulation.Modulators;assembly=CMiX.Core">
 
     <HeaderedContentControl.Styles>
@@ -25,7 +26,7 @@
 
     <HeaderedContentControl.Template>
         <ControlTemplate TargetType="Modulation:PanelModulatable">
-            <StackPanel Spacing="{DynamicResource SpacingMD}">
+            <ui:StackPanelSections>
 
                 <ContentPresenter
                     Content="{TemplateBinding Content}"
@@ -35,7 +36,7 @@
                     Content="{TemplateBinding Header}"
                     ContentTemplate="{TemplateBinding HeaderTemplate}" />
 
-            </StackPanel>
+            </ui:StackPanelSections>
         </ControlTemplate>
     </HeaderedContentControl.Template>
 

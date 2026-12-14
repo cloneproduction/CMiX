@@ -16,6 +16,14 @@ namespace CMiX.UI.Controls.Parts
         public static readonly StyledProperty<object?> TrailingContentProperty =
             AvaloniaProperty.Register<ContentControlSlots, object?>(nameof(TrailingContent));
 
+        // Set on a panel: each ContentControlSlots below it keeps its trailing cell, also when the cell is empty.
+        public static readonly AttachedProperty<bool> ReservesTrailingProperty =
+            AvaloniaProperty.RegisterAttached<ContentControlSlots, Control, bool>("ReservesTrailing", inherits: true);
+
+        public static bool GetReservesTrailing(Control control) => control.GetValue(ReservesTrailingProperty);
+
+        public static void SetReservesTrailing(Control control, bool value) => control.SetValue(ReservesTrailingProperty, value);
+
         // A slot control is a logical child, so the presenter that shows it leaves its template parent alone.
         static ContentControlSlots()
         {

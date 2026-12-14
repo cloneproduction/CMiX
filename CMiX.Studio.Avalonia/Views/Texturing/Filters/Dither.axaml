@@ -35,17 +35,17 @@
                 Maximum="1"
                 Minimum="0" />
 
-            <Modulation:Vector2Modulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Offset}" />
-
-            <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Softness}"
-                Maximum="1"
-                Minimum="0" />
-
         </ui:StackPanelPositioned>
+
+        <Modulation:Vector2Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Offset}" />
+
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Softness}"
+            Maximum="1"
+            Minimum="0" />
 
     </ui:StackPanelSections>
 

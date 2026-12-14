@@ -36,10 +36,6 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValue<ReduceBy> ReduceBy { get; }
         public GenericValue<Read> Read { get; }
         public ModulatableValue<float> Softness { get; }
-
-        [ObservableProperty]
-        private bool fineIsExpanded;
-
         [ObservableProperty]
         private bool reduceIsExpanded;
     }

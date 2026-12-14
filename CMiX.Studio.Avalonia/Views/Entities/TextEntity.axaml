@@ -20,7 +20,7 @@
         </Modulation:SectionEntityModifiers>
 
         <ui:ExpanderIndented Header="Settings" IsExpanded="{Binding SettingsIsExpanded}">
-            <StackPanel Spacing="{DynamicResource SpacingMD}">
+            <ui:StackPanelSections>
 
                 <TextBox
                     Height="{DynamicResource TextAreaHeight4}"
@@ -44,32 +44,30 @@
                         ResetCommand="{Binding ResetCommand}" />
                 </ui:StackPanelPositioned>
 
-                <ui:StackPanelPositioned>
-                    <ui:ComboBoxCaptioned
-                        Caption="Font Family"
-                        ItemsSource="{x:Static Views:EnumValues.SortedFontsCollection}"
-                        ResetCommand="{Binding FontFamily.ResetCommand}"
-                        SelectedItem="{Binding FontFamily.Value, Converter={StaticResource FontFamilyToString}}" />
-                    <ViewsText:TogglesTextStyle
-                        Caption="Style"
-                        Value="{Binding Style.Value}"
-                        ResetCommand="{Binding Style.ResetCommand}" />
-                </ui:StackPanelPositioned>
+                <ui:ComboBoxCaptioned
+                    Caption="Font Family"
+                    ItemsSource="{x:Static Views:EnumValues.SortedFontsCollection}"
+                    ResetCommand="{Binding FontFamily.ResetCommand}"
+                    SelectedItem="{Binding FontFamily.Value, Converter={StaticResource FontFamilyToString}}" />
 
-                <ui:StackPanelPositioned>
-                    <ui:ListBoxCaptioned
-                        Caption="Horizontal Alignment"
-                        ItemTemplate="{StaticResource DataTemplateValueIcon}"
-                        ItemsSource="{x:Static Views:EnumValues.TextHorizontalAlignment}"
-                        ResetCommand="{Binding HorizontalAlignment.ResetCommand}"
-                        SelectedItem="{Binding HorizontalAlignment.Value}" />
-                    <ui:ComboBoxCaptioned
-                        Caption="Anchor"
-                        ComboBoxTheme="{StaticResource ComboBoxIconName}"
-                        ItemsSource="{x:Static Views:EnumValues.Anchor}"
-                        ResetCommand="{Binding Anchor.ResetCommand}"
-                        SelectedItem="{Binding Anchor.Value}" />
-                </ui:StackPanelPositioned>
+                <ViewsText:TogglesTextStyle
+                    Caption="Style"
+                    Value="{Binding Style.Value}"
+                    ResetCommand="{Binding Style.ResetCommand}" />
+
+                <ui:ListBoxCaptioned
+                    Caption="Horizontal Alignment"
+                    ItemTemplate="{StaticResource DataTemplateValueIcon}"
+                    ItemsSource="{x:Static Views:EnumValues.TextHorizontalAlignment}"
+                    ResetCommand="{Binding HorizontalAlignment.ResetCommand}"
+                    SelectedItem="{Binding HorizontalAlignment.Value}" />
+
+                <ui:ComboBoxCaptioned
+                    Caption="Anchor"
+                    ComboBoxTheme="{StaticResource ComboBoxIconName}"
+                    ItemsSource="{x:Static Views:EnumValues.Anchor}"
+                    ResetCommand="{Binding Anchor.ResetCommand}"
+                    SelectedItem="{Binding Anchor.Value}" />
 
                 <ui:DragValue
                     Caption="Width"
@@ -77,7 +75,7 @@
                     Value="{Binding Value}"
                     ResetCommand="{Binding ResetCommand}" />
 
-            </StackPanel>
+            </ui:StackPanelSections>
         </ui:ExpanderIndented>
 
     </StackPanel>

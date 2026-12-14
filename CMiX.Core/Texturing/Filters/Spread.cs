@@ -37,9 +37,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<int> Seed { get; set; }
         public GenericValue<BlendMode> TapBlend { get; set; }
         public ModulatableValue<float> Fade { get; }
-        public ModulatableValue<float> Mip { get; }
-
-        [ObservableProperty]
-        private bool fineIsExpanded;
-    }
+        public ModulatableValue<float> Mip { get; }    }
 }

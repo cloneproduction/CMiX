@@ -55,9 +55,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Softness { get; }
 
         [ObservableProperty]
-        private bool flowIsExpanded;
-
-        [ObservableProperty]
-        private bool fineIsExpanded;
-    }
+        private bool flowIsExpanded;    }
 }

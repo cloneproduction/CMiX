@@ -16,7 +16,7 @@
 
         <Border IsEnabled="{Binding IsEnabled.Value}">
 
-            <StackPanel Spacing="{DynamicResource SpacingMD}">
+            <ui:StackPanelSections>
 
                 <ui:DragValueInteger Caption="Samples" DataContext="{Binding Samples}" Value="{Binding Value}" ResetCommand="{Binding ResetCommand}" />
 
@@ -39,18 +39,17 @@
                         ResetCommand="{Binding ResetCommand}" />
                 </ui:StackPanelPositioned>
 
-                <ui:StackPanelPositioned>
-                    <ui:DragValueInteger
-                        Caption="Blur Count"
-                        DataContext="{Binding BlurCount}"
-                        Value="{Binding Value}"
-                        ResetCommand="{Binding ResetCommand}" />
-                    <ui:DragValue
-                        Caption="Blur Radius"
-                        DataContext="{Binding BlurRadius}"
-                        Value="{Binding Value}"
-                        ResetCommand="{Binding ResetCommand}" />
-                </ui:StackPanelPositioned>
+                <ui:DragValueInteger
+                    Caption="Blur Count"
+                    DataContext="{Binding BlurCount}"
+                    Value="{Binding Value}"
+                    ResetCommand="{Binding ResetCommand}" />
+
+                <ui:DragValue
+                    Caption="Blur Radius"
+                    DataContext="{Binding BlurRadius}"
+                    Value="{Binding Value}"
+                    ResetCommand="{Binding ResetCommand}" />
 
                 <ui:DragValue
                     Caption="Edge Sharpness"
@@ -58,7 +57,7 @@
                     Value="{Binding Value}"
                     ResetCommand="{Binding ResetCommand}" />
 
-            </StackPanel>
+            </ui:StackPanelSections>
 
         </Border>
 

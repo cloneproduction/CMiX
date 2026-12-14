@@ -15,20 +15,16 @@
             Text="{Binding StringControl.Value}"
             Theme="{StaticResource TextBoxTypeWriter}" />
 
-        <ui:StackPanelPositioned>
+        <ui:ComboBoxCaptioned
+            Caption="Font Family"
+            ItemsSource="{x:Static Views:EnumValues.SortedFontsCollection}"
+            ResetCommand="{Binding FontFamily.ResetCommand}"
+            SelectedItem="{Binding FontFamily.Value, Converter={StaticResource FontFamilyToString}}" />
 
-            <ui:ComboBoxCaptioned
-                Caption="Font Family"
-                ItemsSource="{x:Static Views:EnumValues.SortedFontsCollection}"
-                ResetCommand="{Binding FontFamily.ResetCommand}"
-                SelectedItem="{Binding FontFamily.Value, Converter={StaticResource FontFamilyToString}}" />
-
-            <ViewsText:TogglesTextStyle
-                Caption="Style"
-                Value="{Binding Style.Value}"
-                ResetCommand="{Binding Style.ResetCommand}" />
-
-        </ui:StackPanelPositioned>
+        <ViewsText:TogglesTextStyle
+            Caption="Style"
+            Value="{Binding Style.Value}"
+            ResetCommand="{Binding Style.ResetCommand}" />
 
         <ui:DragValue
             Caption="Size"

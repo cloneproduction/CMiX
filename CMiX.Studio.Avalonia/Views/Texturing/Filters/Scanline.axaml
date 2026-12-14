@@ -24,17 +24,17 @@
                 DataContext="{Binding Brightness}"
                 Minimum="0" />
 
-            <Modulation:Vector2Modulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Frequency}" />
-
         </ui:StackPanelPositioned>
+
+        <Modulation:Vector2Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Frequency}" />
 
         <ui:ExpanderIndented
             Header="Shift"
             IsExpanded="{Binding ShiftIsExpanded}">
 
-            <ui:StackPanelPositioned>
+            <ui:StackPanelSections>
 
                 <Modulation:Vector2Modulatable
                     Caption="{Binding Label}"
@@ -48,7 +48,7 @@
                     Caption="{Binding Label}"
                     DataContext="{Binding BlueShift}" />
 
-            </ui:StackPanelPositioned>
+            </ui:StackPanelSections>
 
         </ui:ExpanderIndented>
 

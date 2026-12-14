@@ -18,44 +18,38 @@
                 Caption="{Binding Label}"
                 DataContext="{Binding Amount}" />
 
-            <ui:ComboBoxCaptioned
-                Caption="{Binding Combine.Label}"
-                ItemsSource="{x:Static Views:EnumValues.SharpenCombine}"
-                ResetCommand="{Binding Combine.ResetCommand}"
-                SelectedItem="{Binding Combine.Value}" />
+        </ui:StackPanelPositioned>
 
-            <Modulation:DragValueIntegerModulatable
-                Caption="{Binding Label}"
-                Maximum="7"
-                Minimum="1"
-                DataContext="{Binding Levels}" />
+        <ui:ComboBoxCaptioned
+            Caption="{Binding Combine.Label}"
+            ItemsSource="{x:Static Views:EnumValues.SharpenCombine}"
+            ResetCommand="{Binding Combine.ResetCommand}"
+            SelectedItem="{Binding Combine.Value}" />
+
+        <Modulation:DragValueIntegerModulatable
+            Caption="{Binding Label}"
+            Maximum="7"
+            Minimum="1"
+            DataContext="{Binding Levels}" />
+
+        <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
                 Caption="{Binding Label}"
                 DataContext="{Binding Shape}" />
 
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Radius}"
+                Minimum="0" />
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Clip}"
+                Maximum="1"
+                Minimum="0" />
+
         </ui:StackPanelPositioned>
-
-        <ui:ExpanderIndented
-            Header="Fine"
-            IsExpanded="{Binding FineIsExpanded}">
-
-            <ui:StackPanelPositioned>
-
-                <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding Radius}"
-                    Minimum="0" />
-
-                <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding Clip}"
-                    Maximum="1"
-                    Minimum="0" />
-
-            </ui:StackPanelPositioned>
-
-        </ui:ExpanderIndented>
 
     </ui:StackPanelSections>
 

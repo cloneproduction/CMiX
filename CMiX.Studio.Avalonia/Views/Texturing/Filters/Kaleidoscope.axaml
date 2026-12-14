@@ -68,7 +68,7 @@
             Header="Cell"
             IsExpanded="{Binding CellIsExpanded}">
 
-            <ui:StackPanelPositioned>
+            <ui:StackPanelSections>
 
                 <Modulation:DragValueModulatable
                     Caption="{Binding Label}"
@@ -82,7 +82,7 @@
                     Caption="{Binding Label}"
                     DataContext="{Binding CellScale}" />
 
-            </ui:StackPanelPositioned>
+            </ui:StackPanelSections>
 
         </ui:ExpanderIndented>
 
@@ -90,7 +90,7 @@
             Header="Map"
             IsExpanded="{Binding MapIsExpanded}">
 
-            <ui:StackPanelPositioned>
+            <ui:StackPanelSections>
 
                 <ui:ContentCaptioned Caption="Map">
                     <ViewsTexturing:SelectorTexture DataContext="{Binding MapSelector}" />
@@ -106,7 +106,7 @@
                     Caption="{Binding Label}"
                     DataContext="{Binding MapFactors}" />
 
-            </ui:StackPanelPositioned>
+            </ui:StackPanelSections>
 
         </ui:ExpanderIndented>
 

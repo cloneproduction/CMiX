@@ -3,9 +3,11 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- A row and a section are SpacingMD apart. Two sections next to each other are SpacingItem apart. A view sets no gap here. -->
+    <!-- Two rows are SpacingSM apart. A row and a section are SpacingMD apart, as the inset of a body.
+         Two sections next to each other are SpacingItem apart. A view sets no gap here. -->
     <Style Selector="ui|StackPanelSections">
-        <Setter Property="Spacing" Value="{DynamicResource SpacingMD}" />
+        <Setter Property="Spacing" Value="{DynamicResource SpacingSM}" />
+        <Setter Property="RowSectionSpacing" Value="{DynamicResource SpacingMD}" />
         <Setter Property="SectionSpacing" Value="{DynamicResource SpacingItem}" />
     </Style>
 

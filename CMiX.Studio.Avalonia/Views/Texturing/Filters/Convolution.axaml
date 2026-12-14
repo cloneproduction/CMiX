@@ -11,19 +11,19 @@
 
     <ui:StackPanelSections>
 
+        <Modulation:Vector3Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Row0}" />
+
+        <Modulation:Vector3Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Row1}" />
+
+        <Modulation:Vector3Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Row2}" />
+
         <ui:StackPanelPositioned>
-
-            <Modulation:Vector3Modulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Row0}" />
-
-            <Modulation:Vector3Modulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Row1}" />
-
-            <Modulation:Vector3Modulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Row2}" />
 
             <Modulation:DragValueModulatable
                 Caption="{Binding Label}"
@@ -34,28 +34,18 @@
                 Caption="{Binding Label}"
                 DataContext="{Binding Bias}" />
 
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Mip}"
+                Minimum="0" />
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Normalize}"
+                Maximum="1"
+                Minimum="0" />
+
         </ui:StackPanelPositioned>
-
-        <ui:ExpanderIndented
-            Header="Fine"
-            IsExpanded="{Binding FineIsExpanded}">
-
-            <ui:StackPanelPositioned>
-
-                <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding Mip}"
-                    Minimum="0" />
-
-                <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding Normalize}"
-                    Maximum="1"
-                    Minimum="0" />
-
-            </ui:StackPanelPositioned>
-
-        </ui:ExpanderIndented>
 
     </ui:StackPanelSections>
 

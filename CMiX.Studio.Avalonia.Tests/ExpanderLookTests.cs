@@ -36,6 +36,9 @@ namespace CMiX.Studio.Avalonia.Tests
         private static Color Header(Expander expander) =>
             ((ISolidColorBrush)expander.GetVisualDescendants().OfType<Border>().First(border => border.Name == "mainBorder").Background!).Color;
 
+        private static Color Body(Expander expander) =>
+            ((ISolidColorBrush)expander.GetVisualDescendants().OfType<Border>().First(border => border.Name == "contentBackground").Background!).Color;
+
         private static double Brightness(Color color) => color.R + color.G + color.B;
 
         private static ExpanderIndented ExpanderWith(Control view, string header) =>
@@ -99,9 +102,9 @@ namespace CMiX.Studio.Avalonia.Tests
             windows.Add(new Window { Content = view, Width = 500, Height = 2000 }).Show();
             Dispatcher.UIThread.RunJobs();
 
-            var geometry = Header(ExpanderWith(view, "Geometry"));
-            var fx = Header(ExpanderWith(view, "Geometry FX"));
-            var displacement = Header(ExpanderWith(view, "Displacement"));
+            var geometry = Body(ExpanderWith(view, "Geometry"));
+            var fx = Body(ExpanderWith(view, "Geometry FX"));
+            var displacement = Body(ExpanderWith(view, "Displacement"));
 
             Assert.True(Brightness(fx) > Brightness(geometry), "Geometry FX is not brighter than Geometry.");
             Assert.True(Brightness(displacement) > Brightness(geometry), "Displacement is not brighter than Geometry.");
@@ -199,11 +202,11 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_EveryFilterView_FindsAtLeastTheFortyViewsWithASection()
+        public void Show_EveryFilterView_FindsAtLeastTheThirtyThreeViewsWithASection()
         {
             var count = EveryFilterView().Cast<object[]>().Count(row => Sections(ShowFilterView((string)row[0], 800)).Count > 0);
 
-            Assert.True(count >= 40, $"Only {count} filter views have a section.");
+            Assert.True(count >= 33, $"Only {count} filter views have a section.");
         }
 
         [AvaloniaFact]

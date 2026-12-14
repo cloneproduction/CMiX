@@ -21,6 +21,10 @@
                 Caption="{Binding Label}"
                 DataContext="{Binding ColorB}" />
 
+        </ui:StackPanelPositioned>
+
+        <ui:StackPanelPositioned>
+
             <Modulation:DragValueModulatable
                 Caption="{Binding Label}"
                 DataContext="{Binding Brightness}" />
