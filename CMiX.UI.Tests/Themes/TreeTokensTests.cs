@@ -29,9 +29,7 @@ namespace CMiX.UI.Tests.Themes
         public void Space_EachKey_HasTheValueOfTheSpec()
         {
             Assert.Equal(new Thickness(Tokens.Get<double>("SpacingContent"), 0), Tokens.Get<Thickness>("IconCellMargin"));
-            Assert.Equal(new Thickness(8, 8, 0, 8), Tokens.Get<Thickness>("TreeMargin"));
-            Assert.Equal(new Thickness(4), Tokens.Get<Thickness>("TreeToolbarPadding"));
-        }
+            Assert.Equal(new Thickness(8, 8, 0, 8), Tokens.Get<Thickness>("TreeMargin"));        }
 
         [AvaloniaFact]
         public void TreeIndent_Token_IsTheChevronPartAndItsGap()

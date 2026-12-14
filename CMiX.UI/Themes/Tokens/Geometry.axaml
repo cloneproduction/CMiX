@@ -100,7 +100,7 @@
     <Thickness x:Key="PaddingControl">7,0,7,2</Thickness>
     <!-- The text inside a small control: a key cap, a badge, a name field. -->
     <Thickness x:Key="PaddingControlTight">4,0</Thickness>
-    <!-- The space on every side inside a small box: a toolbar, a text area, the content of a tab. -->
+    <!-- The space on every side inside a small box: a toolbar, a text area, the content of a tab, a line of text under the tree. -->
     <Thickness x:Key="PaddingTight">4</Thickness>
     <!-- The space inside every popup of entries: a menu, a context menu, a menu flyout, a drop down, the Add panel. -->
     <Thickness x:Key="PaddingPopup">4</Thickness>
@@ -182,10 +182,6 @@
     <StaticResource x:Key="TreeEntryGap" ResourceKey="SpacingItem" />
     <!-- The space around the entries: SpacingMD at the left, top and bottom. The scroll bar gutter is at the right. -->
     <Thickness x:Key="TreeMargin">8,8,0,8</Thickness>
-    <!-- The space inside the toolbar: SpacingSM. -->
-    <Thickness x:Key="TreeToolbarPadding">4</Thickness>
-    <!-- The space at the two sides of the toolbar of the tree. The toolbar is one row of ControlHeightMD. -->
-    <Thickness x:Key="TreeToolbarPaddingSides">4,0</Thickness>
     <!-- The outline of the current drop target, inside the card at its edge. -->
     <x:Double x:Key="TreeDropOutlineThickness">1.5</x:Double>
 

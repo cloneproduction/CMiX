@@ -59,7 +59,7 @@
         <ViewsTree:ToolbarProjectTree
             Background="{DynamicResource SurfaceToolbarBrush}"
             DockPanel.Dock="Top"
-            Padding="{DynamicResource TreeToolbarPaddingSides}" />
+            Padding="{DynamicResource PaddingContent}" />
 
         <!-- The keys of the mode of the tree, under the entries. -->
         <ui:KeyHintStrip
@@ -74,7 +74,7 @@
             FontSize="{DynamicResource FontSizeMD}"
             Foreground="{DynamicResource TextQuietBrush}"
             IsVisible="False"
-            Padding="{DynamicResource TreeToolbarPadding}"
+            Padding="{DynamicResource PaddingTight}"
             TextTrimming="CharacterEllipsis" />
 
         <Panel>
@@ -103,7 +103,7 @@
                 FontSize="{DynamicResource FontSizeMD}"
                 Foreground="{DynamicResource TextQuietBrush}"
                 IsVisible="{Binding HasNoSearchMatch}"
-                Padding="{DynamicResource TreeToolbarPadding}"
+                Padding="{DynamicResource PaddingTight}"
                 Text="No match" />
 
             <!-- The room under the entries (TreeEndRoom). -->
