@@ -15,7 +15,7 @@
       </p:NodeReference>
       <Patch Id="BjnNngzXQuqQR82LV9HIT9">
         <Canvas Id="JfmXxCYustaPonif9cOSKH" CanvasType="Group">
-          <Node Bounds="93,1597,412,490" Id="JKutNzeJ7m2MHlBlFzCGca">
+          <Node Bounds="93,1597,412,509" Id="JKutNzeJ7m2MHlBlFzCGca">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="Builtin">
               <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
               <CategoryReference Kind="Category" Name="Primitive" />
@@ -395,6 +395,15 @@
                 </p:NodeReference>
                 <Pin Id="R8vnTkEVH48QWuRSttYKgo" Name="Input" Kind="StateInputPin" />
                 <Pin Id="OgVNHzAoErnQOrSgeuCGvH" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="313,2060,65,26" Id="Qmf5h1rX1q1OLN8L3wCaEB">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Compositing.IEnginePrefab" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
+                  <Choice Kind="OperationCallFlag" Name="Update" />
+                </p:NodeReference>
+                <Pin Id="KOMGENtaSr3OK8GJojIkaM" Name="Input" Kind="StateInputPin" />
+                <Pin Id="VD52AlF9y8pOqwLsk32DJl" Name="Output" Kind="StateOutputPin" />
               </Node>
             </Patch>
           </Node>

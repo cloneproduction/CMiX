@@ -21413,14 +21413,10 @@
           <p:NodeReference LastCategoryFullName="Primitive" LastDependency="Builtin">
             <Choice Kind="InterfaceDefinition" Name="Interface" />
           </p:NodeReference>
-          <p:Interfaces>
-            <TypeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.vl">
-              <Choice Kind="InterfaceTypeFlag" Name="IEngineControl" />
-            </TypeReference>
-          </p:Interfaces>
           <Patch Id="NOXv5ttggokPpOaInTLuTJ">
             <Canvas Id="A8If6Dpte1vO3o2dDzufXJ" CanvasType="Group">
               <ControlPoint Id="Ul3ePSfq8VbNBVSponk2NL" Bounds="276,140" />
+              <ControlPoint Id="EFHiUhVnDyvLtYWUQp26IM" Bounds="191,161" />
             </Canvas>
             <Patch Id="Dr3uR3RvagpPRSMnx3qQfX" Name="Update" />
             <Link Id="BUW2sL4bgzrLhJAAvymtL5" Ids="Ul3ePSfq8VbNBVSponk2NL,VOZidRnr9ElNbl95Qt7ZoP" IsHidden="true" />
@@ -21434,7 +21430,16 @@
             <ProcessDefinition Id="KnPDS2Ml5jUNPEgRMjHK2k" IsHidden="true">
               <Fragment Id="B1KqP0SEqSEL3OmOPcwtQg" Patch="Dr3uR3RvagpPRSMnx3qQfX" />
               <Fragment Id="ASZ1mWwdE1IPOmxSbubmtx" Patch="MZFa07qj5BENHupKtcqto3" />
+              <Fragment Id="D6Ux5s9afGZOQWdkNeBolb" Patch="Dxro7VWvpnvMnL6O5pXj5D" />
             </ProcessDefinition>
+            <Patch Id="Dxro7VWvpnvMnL6O5pXj5D" Name="ID">
+              <Pin Id="AhBNeLVQE0pP5hRWjha07f" Name="ID" Kind="OutputPin">
+                <p:TypeAnnotation LastCategoryFullName="System" LastDependency="VL.CoreLib.vl">
+                  <Choice Kind="TypeFlag" Name="GUID" />
+                </p:TypeAnnotation>
+              </Pin>
+            </Patch>
+            <Link Id="DNJ31YjlbtsMN7sLZF9NmK" Ids="EFHiUhVnDyvLtYWUQp26IM,AhBNeLVQE0pP5hRWjha07f" IsHidden="true" />
           </Patch>
         </Node>
         <!--
@@ -34045,32 +34050,6 @@
           <Link Id="K86g7wQ4MMrMCapeq4GAuc" Ids="HaqXCwVTj95QZ0ba1Trlzy,Skiwnp60JrWOGT2tyHluXF" />
           <Link Id="CgHv0YFzKtCNBVzppl9O7C" Ids="U4UhJnlPZZZOUc9HRbLXw1,RaWbVhFcG2NOUZQG4hGQHX" />
           <Link Id="F8uU5yuvn2vLftNoWhGUHL" Ids="De7Hr2RYgEENSRv6VMBPno,KwQlYwMFef1LLg0WZwkn9v" />
-        </Patch>
-      </Node>
-      <!--
-
-    ************************ IEngineControl ************************
-
--->
-      <Node Name="IEngineControl" Bounds="322,451" Id="J54tK1KaeTJNVcP0NEQDxK">
-        <p:NodeReference LastCategoryFullName="Primitive" LastDependency="Builtin">
-          <Choice Kind="InterfaceDefinition" Name="Interface" />
-        </p:NodeReference>
-        <Patch Id="SwDoVeI4F1WOTN2Jp2GuZZ">
-          <Canvas Id="PBhGdvSf7kZL0iGAKtFloh" CanvasType="Group">
-            <ControlPoint Id="TfVhXySj8eIMBdA2ldRhv4" Bounds="370,347" />
-          </Canvas>
-          <ProcessDefinition Id="NewOH7NpMyYPhGZ8jEWfug" IsHidden="true">
-            <Fragment Id="TQOKeg5WGYGO7ttATbVpPj" Patch="KyUjVbbMWuYPBLJs4GKOk2" />
-          </ProcessDefinition>
-          <Patch Id="KyUjVbbMWuYPBLJs4GKOk2" Name="ID">
-            <Pin Id="UnN4hZi1GnfOV2frQlewec" MergeId="10993" Name="ID" Kind="OutputPin">
-              <p:TypeAnnotation LastCategoryFullName="System" LastDependency="VL.CoreLib.vl">
-                <Choice Kind="TypeFlag" Name="GUID" />
-              </p:TypeAnnotation>
-            </Pin>
-          </Patch>
-          <Link Id="QVdFwnprnDdPwL2o9bTqPc" Ids="TfVhXySj8eIMBdA2ldRhv4,UnN4hZi1GnfOV2frQlewec" IsHidden="true" />
         </Patch>
       </Node>
       <Canvas Id="D0lrLVxL2MpPazNdvs0NO6" Name="IO" Position="41,76">
