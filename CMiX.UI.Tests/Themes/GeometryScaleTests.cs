@@ -52,7 +52,6 @@ namespace CMiX.UI.Tests.Themes
             ["PopupMaxWidth"] = "owner question: 400, a width of a popup",
             ["DialogMinWidth"] = "owner question: 380, a width of a dialog",
             ["ColorWheelSize"] = "owner question: 200, the size of the color wheel",
-            ["ListResizeHandleHeight"] = "owner question: 12, the strip under a list",
             ["ComboBoxDropDownWidth"] = "owner question: 266, a width of a list",
             ["PaddingControl"] = "owner question: 7, the last users are not boxes of the content panel",
             ["GapStartLG"] = "owner question: 12, the gap of the shortcut of a tooltip",

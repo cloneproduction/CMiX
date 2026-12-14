@@ -234,7 +234,7 @@ namespace CMiX.UI.Tests.Wheel
 
             var strip = list.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "resizeBorder");
 
-            Assert.Equal(Tokens.Get<double>("ListResizeHandleHeight"), strip.Bounds.Height);
+            Assert.Equal(Tokens.Get<double>("IconSize"), strip.Bounds.Height);
             Assert.True(strip.Bounds.Y >= HeightBorderOf(list).Bounds.Bottom - 0.5);
         }
 

@@ -24,7 +24,7 @@
                             Name="resizeBorder"
                             Background="{DynamicResource SurfaceSubBandBrush}"
                             DockPanel.Dock="Bottom"
-                            Height="{DynamicResource ListResizeHandleHeight}"
+                            Height="{DynamicResource IconSize}"
                             Theme="{StaticResource BorderListBoxResize}">
                             <ui:AppIcon
                                 IsHitTestVisible="False"
