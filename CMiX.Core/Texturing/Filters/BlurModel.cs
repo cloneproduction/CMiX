@@ -12,10 +12,10 @@ namespace CMiX.Core.Texturing.Filters
 {
     public record BlurModel : TextureFilterModel
     {
-        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(0.5f);
         public ModulatableValueModel<float> Radius { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<int> Samples { get; set; } = ModulatableValueModel<int>.Of(32);
-        public ModulatableValueModel<float> Mip { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<int> Samples { get; set; } = ModulatableValueModel<int>.Of(6);
+        public ModulatableValueModel<float> Mip { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public ModulatableValueModel<float> Reduce { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public GenericValueModel<ReduceBy> ReduceBy { get; set; } = new(Shaders.ReduceBy.Channel);
         public GenericValueModel<Read> Read { get; set; } = new(Shaders.Read.Luma);

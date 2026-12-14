@@ -17,27 +17,27 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("Blur", new BlurModel()),
             Preset.Named("Addon Blur", new BlurModel
             {
-                Amount = Of(0.25f), Samples = ModulatableValueModel<int>.Of(48),
+                Amount = Of(0.25f), Mip = Of(0f), Samples = ModulatableValueModel<int>.Of(48),
             }),
             Preset.Named("Blur No Mips", new BlurModel
             {
-                Radius = Of(136f), Samples = ModulatableValueModel<int>.Of(64),
+                Amount = Of(0f), Radius = Of(136f), Mip = Of(0f), Samples = ModulatableValueModel<int>.Of(64),
             }),
             Preset.Named("Blur Mips", new BlurModel
             {
-                Mip = Of(2.73f),
+                Amount = Of(0f), Mip = Of(2.73f), Samples = ModulatableValueModel<int>.Of(32),
             }),
             Preset.Named("Blur Max", new BlurModel
             {
-                Reduce = Of(1f), Radius = Of(97f), Mip = Of(3.45f), Samples = ModulatableValueModel<int>.Of(32),
+                Amount = Of(0f), Reduce = Of(1f), Radius = Of(97f), Mip = Of(3.45f), Samples = ModulatableValueModel<int>.Of(32),
             }),
             Preset.Named("Dilate", new BlurModel
             {
-                Reduce = Of(1f), ReduceBy = ReduceByOf(Shaders.ReduceBy.Pixel), Radius = Of(1f), Samples = ModulatableValueModel<int>.Of(9),
+                Amount = Of(0f), Reduce = Of(1f), ReduceBy = ReduceByOf(Shaders.ReduceBy.Pixel), Radius = Of(1f), Mip = Of(0f), Samples = ModulatableValueModel<int>.Of(9),
             }),
             Preset.Named("Erode", new BlurModel
             {
-                Reduce = Of(-1f), ReduceBy = ReduceByOf(Shaders.ReduceBy.Pixel), Radius = Of(1f), Samples = ModulatableValueModel<int>.Of(9),
+                Amount = Of(0f), Reduce = Of(-1f), ReduceBy = ReduceByOf(Shaders.ReduceBy.Pixel), Radius = Of(1f), Mip = Of(0f), Samples = ModulatableValueModel<int>.Of(9),
             }),
         };
 
