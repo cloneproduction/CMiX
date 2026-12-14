@@ -2258,9 +2258,6 @@
               <TypeReference LastCategoryFullName="CMiX.Engine.Texturing" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="ITextureSource" />
               </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
             </p:Interfaces>
             <Patch Id="GBrhIyXL7MaMxstBrivlpw">
               <Canvas Id="KnRlWNuypYnMu1BWeprlWU" CanvasType="Group">
@@ -2523,9 +2520,6 @@
             <p:Interfaces>
               <TypeReference LastCategoryFullName="CMiX.Engine.Texturing" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="ITextureSource" />
-              </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
               </TypeReference>
             </p:Interfaces>
             <Patch Id="R5zP42jzAgvNp3KdPIyPs4">
@@ -2891,9 +2885,6 @@
               <Choice Kind="ClassDefinition" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Texturing.Sources" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="ITextureSource" />
               </TypeReference>
@@ -3340,9 +3331,6 @@
               <TypeReference LastCategoryFullName="CMiX.Engine.Texturing" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="ITextureSource" />
               </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
             </p:Interfaces>
             <Patch Id="TUJILmTISdKOnRCtSRGAqG">
               <Canvas Id="IOOlYuLZzw4M6x49vXWfZU" CanvasType="Group">
@@ -3576,9 +3564,6 @@
             <p:Interfaces>
               <TypeReference LastCategoryFullName="CMiX.Engine.Texturing" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="ITextureSource" />
-              </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
               </TypeReference>
             </p:Interfaces>
             <Patch Id="QC1joLaX2rCLkodBoBkfmC">
@@ -3927,9 +3912,6 @@
             <p:Interfaces>
               <TypeReference LastCategoryFullName="CMiX.Engine.Texturing" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="ITextureSource" />
-              </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
               </TypeReference>
             </p:Interfaces>
             <Patch Id="M2vpZQhkbRNMtf8kG9HvRi">
@@ -4318,9 +4300,6 @@
               <TypeReference LastCategoryFullName="CMiX.Engine.Texturing" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="ITextureSource" />
               </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Assets" LastDependency="CMiX_ENGINE.Definitions.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IEngineAsset" />
               </TypeReference>
@@ -4541,9 +4520,6 @@
               <TypeReference LastCategoryFullName="CMiX.Engine.Texturing" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="ITextureSource" />
               </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Assets" LastDependency="CMiX_ENGINE.Definitions.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IEngineAsset" />
               </TypeReference>
@@ -4703,9 +4679,6 @@
               <TypeReference LastCategoryFullName="CMiX.Engine.Texturing" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="ITextureSource" />
               </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
             </p:Interfaces>
             <Patch Id="NoXG9W4PxtQPXAHgHksDEj">
               <Canvas Id="J8S5aZlLYMtLfdiojpyEky" CanvasType="Group">
@@ -4817,9 +4790,6 @@
             <p:Interfaces>
               <TypeReference LastCategoryFullName="CMiX.Engine.Texturing" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="ITextureSource" />
-              </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
               </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Assets" LastDependency="CMiX_ENGINE.Definitions.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IEngineAsset" />
@@ -7184,9 +7154,6 @@
               <TypeReference LastCategoryFullName="CMiX.Engine.Texturing" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="ITextureSource" />
               </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
             </p:Interfaces>
             <Patch Id="ElSir725WD7M1zouEb1IFg">
               <Canvas Id="GSQukKIJBRvPHep69DEwb6" CanvasType="Group">
@@ -8660,9 +8627,6 @@
               <TypeReference LastCategoryFullName="CMiX.Engine.Texturing" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="ITextureFilter" />
               </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
             </p:Interfaces>
             <Patch Id="JTR99RNmmF6PZvtDPpyrLZ">
               <Canvas Id="D2cljOrGEVgPmjeNPp3K0X" CanvasType="Group">
@@ -8977,12 +8941,6 @@
               <TypeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="ITextureFilter" />
               </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEngineControl" />
-              </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
             </p:Interfaces>
             <Patch Id="UpAQRhECLHhQPByEqd6GoI">
               <Canvas Id="MDtkWj0u7ByMdaxmEndNZ6" CanvasType="Group">
@@ -9144,12 +9102,6 @@
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEngineControl" />
-              </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="ITextureFilter" />
               </TypeReference>
@@ -9536,9 +9488,6 @@
             <p:Interfaces>
               <TypeReference LastCategoryFullName="CMiX.Engine.Texturing" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="ITextureFilter" />
-              </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
               </TypeReference>
             </p:Interfaces>
             <Patch Id="Avn6XKQJs3NQZhTu4VuVXN">
@@ -10197,9 +10146,6 @@
               <Choice Kind="ClassDefinition" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="ITextureFilter" />
               </TypeReference>
@@ -10454,12 +10400,6 @@
               <Choice Kind="ClassDefinition" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEngineControl" />
-              </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="ITextureFilter" />
               </TypeReference>
@@ -10838,9 +10778,6 @@
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="ITextureFilter" />
               </TypeReference>
@@ -13124,12 +13061,6 @@
               <TypeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="ITextureFilter" />
               </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEngineControl" />
-              </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
             </p:Interfaces>
             <Patch Id="EwQEeHVwNr0OLCeVQbPM7L">
               <Canvas Id="Ice38ta3GSMLnTUT0ejRgk" CanvasType="Group">
@@ -15381,9 +15312,6 @@
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="ITextureFilter" />
               </TypeReference>
@@ -17928,9 +17856,6 @@
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="ITextureFilter" />
               </TypeReference>
@@ -21305,9 +21230,6 @@
             <CategoryReference Kind="Category" Name="Primitive" />
           </p:NodeReference>
           <p:Interfaces>
-            <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE_02_Testing_Recovery.vl">
-              <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-            </TypeReference>
             <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.Definitions.vl">
               <Choice Kind="InterfaceTypeFlag" Name="IEngineComposable" />
             </TypeReference>
@@ -21367,9 +21289,6 @@
             <CategoryReference Kind="Category" Name="Primitive" />
           </p:NodeReference>
           <p:Interfaces>
-            <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE_02_Testing_Recovery.vl">
-              <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-            </TypeReference>
             <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
               <Choice Kind="InterfaceTypeFlag" Name="IEngineModifiable" />
             </TypeReference>
@@ -26036,9 +25955,6 @@
             <Choice Kind="ClassDefinition" />
           </p:NodeReference>
           <p:Interfaces>
-            <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-              <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-            </TypeReference>
             <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
               <Choice Kind="InterfaceTypeFlag" Name="IEngineModifiable" />
             </TypeReference>
@@ -30749,9 +30665,6 @@
             </p:NodeReference>
             <p:Interfaces>
               <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IEngineModifiable" />
               </TypeReference>
             </p:Interfaces>
@@ -31643,9 +31556,6 @@
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IEngineModifiable" />
               </TypeReference>
@@ -32680,9 +32590,6 @@
             <p:Interfaces>
               <TypeReference LastCategoryFullName="CMiX.Engine.Entities" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="ITransformable" />
-              </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Entities" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEntityData" />
               </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Entities" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IColorable" />
@@ -40094,9 +40001,6 @@
               <CategoryReference Kind="Category" Name="Primitive" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators" LastDependency="CMiX_ENGINE.Definitions.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IEngineModulator" />
               </TypeReference>
@@ -40288,9 +40192,6 @@
               <CategoryReference Kind="Category" Name="Primitive" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators" LastDependency="CMiX_ENGINE.Definitions.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IEngineModulator" />
               </TypeReference>
@@ -41110,9 +41011,6 @@
               <CategoryReference Kind="Category" Name="Primitive" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators" LastDependency="CMiX_ENGINE.Definitions.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IEngineModulator" />
               </TypeReference>
@@ -42688,9 +42586,6 @@
               <CategoryReference Kind="Category" Name="Primitive" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators" LastDependency="CMiX_ENGINE.Definitions.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IEngineModulator" />
               </TypeReference>
@@ -43082,9 +42977,6 @@
               <CategoryReference Kind="Category" Name="Primitive" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators" LastDependency="CMiX_ENGINE.Definitions.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IEngineModulator" />
               </TypeReference>
@@ -43424,9 +43316,6 @@
               <CategoryReference Kind="Category" Name="Primitive" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators" LastDependency="CMiX_ENGINE.Definitions.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IEngineModulator" />
               </TypeReference>
@@ -45915,9 +45804,6 @@
               <FullNameCategoryReference ID="Primitive" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modifiers" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IFXModifier" />
               </TypeReference>
@@ -46084,9 +45970,6 @@
               <FullNameCategoryReference ID="Primitive" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modifiers" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IFXModifier" />
               </TypeReference>
@@ -46241,9 +46124,6 @@
               <FullNameCategoryReference ID="Primitive" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modifiers" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IFXModifier" />
               </TypeReference>
@@ -46396,9 +46276,6 @@
               <FullNameCategoryReference ID="Primitive" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modifiers" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IFXModifier" />
               </TypeReference>
@@ -46622,9 +46499,6 @@
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modifiers" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IFXModifier" />
               </TypeReference>
@@ -46941,9 +46815,6 @@
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modifiers" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IFXModifier" />
               </TypeReference>
@@ -47116,9 +46987,6 @@
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modifiers" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IFXModifier" />
               </TypeReference>
@@ -47319,12 +47187,6 @@
               <Choice Kind="ClassDefinition" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEngineControl" />
-              </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modifiers" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IFXModifier" />
               </TypeReference>
@@ -47512,9 +47374,6 @@
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modifiers" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IFXModifier" />
               </TypeReference>
@@ -47743,9 +47602,6 @@
               <FullNameCategoryReference ID="Primitive" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modifiers" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IFXModifier" />
               </TypeReference>
@@ -47811,12 +47667,6 @@
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEngineControl" />
-              </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modifiers" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IFXModifier" />
               </TypeReference>
@@ -48420,9 +48270,6 @@
               <Choice Kind="ClassDefinition" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modifiers" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IFXModifier" />
               </TypeReference>
@@ -48580,9 +48427,6 @@
               <Choice Kind="ClassDefinition" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modifiers" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IFXModifier" />
               </TypeReference>
@@ -48664,9 +48508,6 @@
               <Choice Kind="ClassDefinition" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modifiers" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IFXModifier" />
               </TypeReference>
@@ -48797,12 +48638,6 @@
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEngineControl" />
-              </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modifiers" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IFXModifier" />
               </TypeReference>
@@ -49099,12 +48934,6 @@
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEngineControl" />
-              </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modifiers" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IFXModifier" />
               </TypeReference>
@@ -49357,12 +49186,6 @@
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEngineControl" />
-              </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modifiers" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IFXModifier" />
               </TypeReference>
@@ -49617,9 +49440,6 @@
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modifiers" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IFXModifier" />
               </TypeReference>
@@ -49979,9 +49799,6 @@
             <p:Interfaces>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modifiers" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IFXModifier" />
-              </TypeReference>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
               </TypeReference>
             </p:Interfaces>
             <Patch Id="KrjGVDI4AfrLfCebhl6ydO">
@@ -50444,9 +50261,6 @@
               <FullNameCategoryReference ID="Primitive" />
             </p:NodeReference>
             <p:Interfaces>
-              <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-                <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-              </TypeReference>
               <TypeReference LastCategoryFullName="CMiX.Engine.Modulation.Modifiers" LastDependency="CMiX_ENGINE.vl">
                 <Choice Kind="InterfaceTypeFlag" Name="IFXModifier" />
               </TypeReference>
@@ -59472,9 +59286,6 @@
             <CategoryReference Kind="Category" Name="Primitive" />
           </p:NodeReference>
           <p:Interfaces>
-            <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE_02_Testing_Recovery.vl">
-              <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-            </TypeReference>
             <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
               <Choice Kind="InterfaceTypeFlag" Name="IEngineModifiable" />
             </TypeReference>
@@ -59574,9 +59385,6 @@
             <Choice Kind="ClassDefinition" />
           </p:NodeReference>
           <p:Interfaces>
-            <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
-              <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-            </TypeReference>
             <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.vl">
               <Choice Kind="InterfaceTypeFlag" Name="IEngineModifiable" />
             </TypeReference>
@@ -60357,9 +60165,6 @@
             <Choice Kind="ClassDefinition" />
           </p:NodeReference>
           <p:Interfaces>
-            <TypeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.Definitions.vl">
-              <Choice Kind="InterfaceTypeFlag" Name="IEnginePrefab" />
-            </TypeReference>
             <TypeReference LastCategoryFullName="CMiX.Engine.Entities" LastDependency="CMiX_ENGINE.Definitions.vl">
               <Choice Kind="InterfaceTypeFlag" Name="IEngineEntity" />
             </TypeReference>
@@ -60453,9 +60258,6 @@
           <p:Interfaces>
             <TypeReference LastCategoryFullName="CMiX.Engine.Entities" LastDependency="CMiX_ENGINE.vl">
               <Choice Kind="InterfaceTypeFlag" Name="ITransformable" />
-            </TypeReference>
-            <TypeReference LastCategoryFullName="CMiX.Engine.Entities" LastDependency="CMiX_ENGINE.vl">
-              <Choice Kind="InterfaceTypeFlag" Name="IEntityData" />
             </TypeReference>
             <TypeReference LastCategoryFullName="CMiX.Engine.Entities" LastDependency="CMiX_ENGINE.vl">
               <Choice Kind="InterfaceTypeFlag" Name="ITransformableUV" />
@@ -60604,9 +60406,6 @@
             </TypeReference>
             <TypeReference LastCategoryFullName="CMiX.Engine.Entities" LastDependency="CMiX_ENGINE.vl">
               <Choice Kind="InterfaceTypeFlag" Name="IColorable" />
-            </TypeReference>
-            <TypeReference LastCategoryFullName="CMiX.Engine.Entities" LastDependency="CMiX_ENGINE.vl">
-              <Choice Kind="InterfaceTypeFlag" Name="IEntityData" />
             </TypeReference>
           </p:Interfaces>
           <Patch Id="CjKmh1Xx3s8QFVOOU2CTpv">
