@@ -102,8 +102,8 @@
     <Thickness x:Key="PaddingPopup">4</Thickness>
     <!-- The space above and below a line that parts a menu or a tooltip. -->
     <Thickness x:Key="PaddingRule">0,4</Thickness>
-    <!-- Half of SpacingItem above and below an item, so the gap takes the press. -->
-    <Thickness x:Key="PaddingGapHalf">0,1</Thickness>
+    <!-- Half of SpacingMD above and below a card of a list and its add button, so the gap takes the press. -->
+    <Thickness x:Key="PaddingCardGapHalf">0,4</Thickness>
     <!-- The hit area of a header goes into the half gap above and below it. The box does not move. -->
     <Thickness x:Key="MarginGapHalfOut">0,-1</Thickness>
     <!-- The hit area of the header of an open card goes into the half gap above it only. -->

@@ -5,35 +5,15 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     x:Name="listCard">
 
-    <!-- The items, then the add control: the button of AddCommand, else the toggle whose popup shows AddContent,
+    <!-- The add control, then the items. The add control is the button of AddCommand, else the toggle whose popup shows AddContent,
          else the button that raises AddRequested. The code shows one of the three.
          This control is not a templated control on purpose: a control that shows foreign content
          in its template takes over the template parent of that content, and the bindings of the
          application to its own template would break. -->
     <StackPanel>
 
-        <ItemsControl
-            x:Name="items"
-            ContainerPrepared="OnContainerPrepared"
-            ui:ListBoxReorder.Target="{Binding ReorderTarget, ElementName=listCard}"
-            ItemTemplate="{Binding ItemTemplate, ElementName=listCard}"
-            ItemsSource="{Binding ItemsSource, ElementName=listCard}">
-            <!-- Each card takes half of the gap above and below it, so a press in the gap goes to the nearest card. -->
-            <ItemsControl.ItemContainerTheme>
-                <ControlTheme TargetType="ContentPresenter">
-                    <Setter Property="Padding" Value="{DynamicResource PaddingGapHalf}" />
-                    <Setter Property="Background" Value="Transparent" />
-                </ControlTheme>
-            </ItemsControl.ItemContainerTheme>
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <StackPanel />
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-        </ItemsControl>
-
-        <!-- The add button is one more item: it takes the other half of the item gap. -->
-        <Border Padding="{DynamicResource PaddingGapHalf}">
+        <!-- The add button is one more item: it takes half of the card gap above and below it. -->
+        <Border Padding="{DynamicResource PaddingCardGapHalf}">
 
             <Panel>
 
@@ -68,6 +48,26 @@
             </Panel>
 
         </Border>
+
+        <ItemsControl
+            x:Name="items"
+            ContainerPrepared="OnContainerPrepared"
+            ui:ListBoxReorder.Target="{Binding ReorderTarget, ElementName=listCard}"
+            ItemTemplate="{Binding ItemTemplate, ElementName=listCard}"
+            ItemsSource="{Binding ItemsSource, ElementName=listCard}">
+            <!-- Each card takes half of the gap above and below it, so a press in the gap goes to the nearest card. -->
+            <ItemsControl.ItemContainerTheme>
+                <ControlTheme TargetType="ContentPresenter">
+                    <Setter Property="Padding" Value="{DynamicResource PaddingCardGapHalf}" />
+                    <Setter Property="Background" Value="Transparent" />
+                </ControlTheme>
+            </ItemsControl.ItemContainerTheme>
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+        </ItemsControl>
 
     </StackPanel>
 

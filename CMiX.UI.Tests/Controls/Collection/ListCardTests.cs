@@ -89,14 +89,14 @@ namespace CMiX.UI.Tests.Controls.Collection
         }
 
         [AvaloniaFact]
-        public void AddButton_Show_SitsUnderTheItems()
+        public void AddButton_Show_SitsAboveTheItems()
         {
             var (_, list) = Show(NewList());
 
             var toggle = AddToggleOf(list);
-            var lastItem = list.GetVisualDescendants().OfType<Card>().Last();
+            var firstItem = list.GetVisualDescendants().OfType<Card>().First();
 
-            Assert.True(toggle.TranslatePoint(new Point(0, 0), list)!.Value.Y >= lastItem.TranslatePoint(new Point(0, lastItem.Bounds.Height), list)!.Value.Y);
+            Assert.True(toggle.TranslatePoint(new Point(0, toggle.Bounds.Height), list)!.Value.Y <= firstItem.TranslatePoint(new Point(0, 0), list)!.Value.Y);
         }
 
         [AvaloniaFact]
@@ -366,26 +366,26 @@ namespace CMiX.UI.Tests.Controls.Collection
         }
 
         [AvaloniaFact]
-        public void Cards_TwoCards_AreSpacingXSApart()
+        public void Cards_TwoCards_AreSpacingMDApart()
         {
             var (window, list) = Show(NewList());
 
             var upper = BoxOf(window, CardOf(list, "one"));
             var lower = BoxOf(window, CardOf(list, "two"));
 
-            Assert.Equal(Tokens.Get<double>("SpacingXS"), lower.Top - upper.Bottom, 3);
+            Assert.Equal(Tokens.Get<double>("SpacingMD"), lower.Top - upper.Bottom, 3);
         }
 
         [AvaloniaFact]
-        public void AddButton_UnderTheLastCard_IsSpacingItemBelowIt()
+        public void AddButton_AboveTheFirstCard_IsSpacingMDAboveIt()
         {
             var (window, list) = Show(NewList());
             var toggle = AddToggleOf(list);
 
-            var lastCard = BoxOf(window, CardOf(list, "three"));
+            var firstCard = BoxOf(window, CardOf(list, "one"));
             var add = BoxOf(window, toggle);
 
-            Assert.Equal(Tokens.SpacingItem, add.Top - lastCard.Bottom, 3);
+            Assert.Equal(Tokens.Get<double>("SpacingMD"), firstCard.Top - add.Bottom, 3);
         }
 
         [AvaloniaFact]

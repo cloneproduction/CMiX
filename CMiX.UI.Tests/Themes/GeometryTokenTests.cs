@@ -88,9 +88,9 @@ namespace CMiX.UI.Tests.Themes
         }
 
         [AvaloniaFact]
-        public void PaddingGapHalf_Token_IsHalfOfSpacingItemAboveAndBelow()
+        public void PaddingCardGapHalf_Token_IsHalfOfSpacingMDAboveAndBelow()
         {
-            Assert.Equal(new Thickness(0, Size("SpacingItem") / 2), Space("PaddingGapHalf"));
+            Assert.Equal(new Thickness(0, Size("SpacingMD") / 2), Space("PaddingCardGapHalf"));
         }
 
         [AvaloniaFact]
