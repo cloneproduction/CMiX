@@ -294,7 +294,7 @@ namespace CMiX.UI.Tests.Popups.Placement
         }
 
         private static string[] Texts(ToolTip tip) =>
-            tip.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible).Select(text => text.Text ?? string.Empty).ToArray();
+            tip.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible).Select(TextRuns.TextOf).ToArray();
 
         [AvaloniaFact]
         public void Show_ATooltip_HasTheLookOfTheCard()
@@ -350,8 +350,10 @@ namespace CMiX.UI.Tests.Popups.Placement
             var tip = ShowTip(new TipContent("Add", "Shift+A", Footer: "List.Add"));
 
             var mono = Tokens.Get<FontFamily>("FontFamilyMono");
-            Assert.All(new[] { "Shift+A", "List.Add" }, text =>
-                Assert.Equal(mono, tip.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Text == text).FontFamily));
+            var shortcut = tip.GetVisualDescendants().OfType<TextBlock>().Single(block => TextRuns.TextOf(block) == "Shift+A");
+            var footer = tip.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Text == "List.Add");
+            Assert.Equal(mono, TextRuns.Single(shortcut).FontFamily);
+            Assert.Equal(mono, footer.FontFamily);
         }
 
         // The last line of a tooltip is quiet, and it can still be read: TextMutedBrush has a contrast of 4.5:1 or more on the card.
@@ -361,7 +363,7 @@ namespace CMiX.UI.Tests.Popups.Placement
             var tip = new ToolTip { Content = new TipContent("Add", "Shift+A") };
             TestWindow.Show(tip, 300, 200);
 
-            var text = tip.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Text == "Shift+A");
+            var text = TextRuns.Single(tip.GetVisualDescendants().OfType<TextBlock>().Single(block => TextRuns.TextOf(block) == "Shift+A"));
 
             Assert.Equal(Tokens.Get<FontFamily>("FontFamilyMono"), text.FontFamily);
             Assert.Equal(Tokens.Get<Color>("TextMuted"), ((ISolidColorBrush)text.Foreground!).Color);

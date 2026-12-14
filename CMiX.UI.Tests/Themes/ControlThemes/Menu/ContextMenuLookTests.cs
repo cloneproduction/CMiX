@@ -70,7 +70,7 @@ namespace CMiX.UI.Tests.Themes.ControlThemes.Menu
 
         private static TextBlock GestureOf(MenuItem entry) => Parts.Find<TextBlock>(entry, "PART_InputGestureText");
 
-        private static Color ShortcutOf(MenuItem entry) => ((ISolidColorBrush)GestureOf(entry).Foreground!).Color;
+        private static Color ShortcutOf(MenuItem entry) => ((ISolidColorBrush)TextRuns.Single(GestureOf(entry)).Foreground!).Color;
 
         // The card and the separator.
 
@@ -121,8 +121,8 @@ namespace CMiX.UI.Tests.Themes.ControlThemes.Menu
             var gesture = GestureOf(entries["Duplicate"]);
 
             Assert.True(gesture.IsEffectivelyVisible);
-            Assert.Equal("Ctrl+D", gesture.Text);
-            Assert.Equal(Tokens.Get<FontFamily>("FontFamilyMono"), gesture.FontFamily);
+            Assert.Equal("Ctrl+D", TextRuns.TextOf(gesture));
+            Assert.Equal(Tokens.Get<FontFamily>("FontFamilyMono"), TextRuns.Single(gesture).FontFamily);
         }
 
         [AvaloniaFact]
@@ -132,9 +132,9 @@ namespace CMiX.UI.Tests.Themes.ControlThemes.Menu
 
             var gesture = menu.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "PART_InputGestureText");
 
-            Assert.Equal("Ctrl+D", gesture.Text);
-            Assert.Equal(Tokens.Get<FontFamily>("FontFamilyMono"), gesture.FontFamily);
-            Assert.Equal(Tokens.Get<Color>("TextMuted"), ((ISolidColorBrush)gesture.Foreground!).Color);
+            Assert.Equal("Ctrl+D", TextRuns.TextOf(gesture));
+            Assert.Equal(Tokens.Get<FontFamily>("FontFamilyMono"), TextRuns.Single(gesture).FontFamily);
+            Assert.Equal(Tokens.Get<Color>("TextMuted"), ((ISolidColorBrush)TextRuns.Single(gesture).Foreground!).Color);
         }
 
         [AvaloniaFact]

@@ -10,14 +10,15 @@
     </Style>
 
     <!-- The one look of a shortcut: in a tooltip, in a menu entry and in a key cap (ContentControlKeyCap).
-         It is a style and not a control theme, because a style wins over the TextBlock style above. -->
-    <Style Selector="TextBlock.shortcut">
+         The shortcut is a Run in a TextBlock with the default font: the TextBlock has the line box of a title,
+         so the shortcut and the title have one baseline. -->
+    <Style Selector="Run.shortcut">
         <Setter Property="FontFamily" Value="{DynamicResource FontFamilyMono}" />
         <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
     </Style>
 
     <!-- On the hover fill of a menu entry, the shortcut is lighter, so it stays readable. -->
-    <Style Selector="MenuItem:pointerover /template/ TextBlock.shortcut, MenuItem:selected /template/ TextBlock.shortcut">
+    <Style Selector="MenuItem:pointerover /template/ Run.shortcut, MenuItem:selected /template/ Run.shortcut">
         <Setter Property="Foreground" Value="{DynamicResource ShortcutTextHoverBrush}" />
     </Style>
 

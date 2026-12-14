@@ -1,4 +1,5 @@
 ﻿using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.VisualTree;
@@ -35,7 +36,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
 
             var expected = viewModel.Shortcuts[shortcut];
             Assert.True(gesture.IsEffectivelyVisible);
-            Assert.Equal(expected!.ToString(), gesture.Text);
+            Assert.Equal(expected!.ToString(), gesture.Inlines!.Text);
         }
 
         [AvaloniaFact]
@@ -44,9 +45,10 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
             var (gesture, _) = OpenAndFindGesture("Edit", "Undo");
 
             var application = global::Avalonia.Application.Current!;
-            Assert.Equal("Ctrl+Z", gesture.Text);
-            Assert.Equal((FontFamily)application.FindResource("FontFamilyMono")!, gesture.FontFamily);
-            Assert.Equal(((ISolidColorBrush)application.FindResource("TextMutedBrush")!).Color, ((ISolidColorBrush)gesture.Foreground!).Color);
+            var shortcut = gesture.Inlines!.OfType<Run>().Single();
+            Assert.Equal("Ctrl+Z", shortcut.Text);
+            Assert.Equal((FontFamily)application.FindResource("FontFamilyMono")!, shortcut.FontFamily);
+            Assert.Equal(((ISolidColorBrush)application.FindResource("TextMutedBrush")!).Color, ((ISolidColorBrush)shortcut.Foreground!).Color);
         }
     }
 }

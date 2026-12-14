@@ -3,7 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- A key cap: the text of one key in a small rounded frame, for example in a hint strip. Set it on a ContentControl,
-         with the key text as the content. The text has the look of every shortcut (TextBlock.shortcut). -->
+         with the key text as the content. The text has the look of every shortcut (Run.shortcut). -->
     <ControlTheme x:Key="ContentControlKeyCap" TargetType="ContentControl">
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Template">
@@ -14,10 +14,9 @@
                     BorderBrush="{DynamicResource OutlineWidgetBrush}"
                     BorderThickness="{DynamicResource KeyCapBorderThickness}"
                     CornerRadius="{DynamicResource CornerRadiusAll}">
-                    <TextBlock
-                        Name="PART_KeyText"
-                        Classes="shortcut"
-                        Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" />
+                    <TextBlock Name="PART_KeyText">
+                        <Run Classes="shortcut" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" />
+                    </TextBlock>
                 </Border>
             </ControlTemplate>
         </Setter>

@@ -40,9 +40,9 @@
                                         <TextBlock
                                             Grid.Column="1"
                                             Margin="{DynamicResource GapStartLG}"
-                                            Classes="shortcut"
-                                            IsVisible="{Binding Shortcut, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                            Text="{Binding Shortcut}" />
+                                            IsVisible="{Binding Shortcut, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                            <Run Classes="shortcut" Text="{Binding Shortcut}" />
+                                        </TextBlock>
                                     </Grid>
                                     <TextBlock
                                         Foreground="{DynamicResource TextQuietBrush}"

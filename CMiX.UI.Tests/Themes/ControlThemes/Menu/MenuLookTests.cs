@@ -67,7 +67,7 @@ namespace CMiX.UI.Tests.Themes.ControlThemes.Menu
 
         private static TextBlock GestureOf(MenuItem entry) => Parts.Find<TextBlock>(entry, "PART_InputGestureText");
 
-        private static Color ShortcutOf(MenuItem entry) => ((ISolidColorBrush)GestureOf(entry).Foreground!).Color;
+        private static Color ShortcutOf(MenuItem entry) => ((ISolidColorBrush)TextRuns.Single(GestureOf(entry)).Foreground!).Color;
 
         // The fill of the panel of the dropdown of an item: the one Border of the frame that has an opaque fill.
         private static Color BackgroundOf(MenuItem item)
@@ -225,8 +225,8 @@ namespace CMiX.UI.Tests.Themes.ControlThemes.Menu
             OpenTop("Edit", undo, plain);
 
             Assert.True(GestureOf(undo).IsEffectivelyVisible);
-            Assert.Equal("Ctrl+Z", GestureOf(undo).Text);
-            Assert.Equal(Tokens.Get<FontFamily>("FontFamilyMono"), GestureOf(undo).FontFamily);
+            Assert.Equal("Ctrl+Z", TextRuns.TextOf(GestureOf(undo)));
+            Assert.Equal(Tokens.Get<FontFamily>("FontFamilyMono"), TextRuns.Single(GestureOf(undo)).FontFamily);
             Assert.Equal(Tokens.Get<Color>("TextMuted"), ShortcutOf(undo));
             Assert.False(GestureOf(plain).IsEffectivelyVisible);
         }

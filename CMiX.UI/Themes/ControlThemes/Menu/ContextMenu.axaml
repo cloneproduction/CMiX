@@ -24,7 +24,8 @@
                     Background="{TemplateBinding Background}">
                     <Panel VerticalAlignment="Center">
                         <!-- The icon, the label, the shortcut and the arrow of an entry that opens something are parts of one content panel.
-                             The shortcut and the arrow have the same width in every entry of a menu, so they line up. -->
+                             The shortcut and the arrow have the same width in every entry of a menu, so they line up.
+                             The shortcut is a text part in the Grid: it takes PaddingText itself, so it is on the line of the label. -->
                         <ui:DockPanelContent>
                             <Grid ColumnSpacing="{DynamicResource SpacingContent}" DockPanel.Dock="Right">
                                 <Grid.ColumnDefinitions>
@@ -34,9 +35,10 @@
                                 <TextBlock
                                     Name="PART_InputGestureText"
                                     Grid.Column="0"
-                                    Classes="shortcut"
-                                    IsVisible="{TemplateBinding InputGesture, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                    Text="{TemplateBinding InputGesture, Converter={StaticResource KeyGestureToText}}" />
+                                    Padding="{DynamicResource PaddingText}"
+                                    IsVisible="{TemplateBinding InputGesture, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                    <Run Classes="shortcut" Text="{TemplateBinding InputGesture, Converter={StaticResource KeyGestureToText}}" />
+                                </TextBlock>
                                 <ui:Chevron
                                     Name="PART_Arrow"
                                     Grid.Column="1"

@@ -28,7 +28,7 @@ namespace CMiX.UI.Tests.KeyHints
         }
 
         private static string?[] KeyTexts(Control strip) =>
-            strip.GetVisualDescendants().OfType<TextBlock>().Where(text => text.Name == "PART_KeyText").Select(text => text.Text).ToArray();
+            strip.GetVisualDescendants().OfType<TextBlock>().Where(text => text.Name == "PART_KeyText").Select(TextRuns.TextOf).ToArray();
 
         private static string?[] Words(KeyHintStrip strip) =>
             strip.GetVisualDescendants().OfType<TextBlock>().Where(text => text.Name != "PART_KeyText").Select(text => text.Text).ToArray();
@@ -78,7 +78,7 @@ namespace CMiX.UI.Tests.KeyHints
             Assert.All(Words(strip).Select(word => strip.GetVisualDescendants().OfType<TextBlock>().First(text => text.Text == word)),
                 text => Assert.Equal(Tokens.Get<Color>("TextMuted"), ((ISolidColorBrush)text.Foreground!).Color));
             Assert.All(strip.GetVisualDescendants().OfType<TextBlock>().Where(text => text.Name == "PART_KeyText"),
-                text => Assert.Equal(Tokens.Get<FontFamily>("FontFamilyMono"), text.FontFamily));
+                text => Assert.Equal(Tokens.Get<FontFamily>("FontFamilyMono"), TextRuns.Single(text).FontFamily));
         }
 
         [AvaloniaFact]

@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -14,7 +15,7 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
     // The menus test their shortcut in ContextMenuLookTests and MenuLookTests, the tooltip in ToolTipTests.
     public class ShortcutTextLookTests
     {
-        private static void AssertShortcutLook(TextBlock text)
+        private static void AssertShortcutLook(Run text)
         {
             Assert.Equal(Tokens.Get<FontFamily>("FontFamilyMono"), text.FontFamily);
             Assert.Equal(Tokens.Get<Color>("TextMuted"), ((ISolidColorBrush)text.Foreground!).Color);
@@ -35,8 +36,8 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
             var frame = cap.GetVisualDescendants().OfType<Border>().Single(part => part.Name == "PART_Cap");
             var text = cap.GetVisualDescendants().OfType<TextBlock>().Single(part => part.Name == "PART_KeyText");
 
-            Assert.Equal("G", text.Text);
-            AssertShortcutLook(text);
+            Assert.Equal("G", TextRuns.TextOf(text));
+            AssertShortcutLook(TextRuns.Single(text));
             Assert.Equal(Tokens.Get<Color>("OutlineWidget"), ((ISolidColorBrush)frame.BorderBrush!).Color);
             Assert.Equal(Tokens.Get<Thickness>("KeyCapBorderThickness"), frame.BorderThickness);
             Assert.Equal(Tokens.Get<Thickness>("KeyCapPadding"), frame.Padding);
