@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convolution kernel</title>
+<!-- Mockup: the Convolution card with a Kernel list, Amount, Angle and Radius. The rows show only for Custom. The switch picks the kernel. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../tokens.js"></script>
+<script src="../icons.js"></script>
+<script src="../cmix.js"></script>
+<style>
+    body { margin: 0; padding: 24px; background: var(--Grey100Brush); font-size: 12px; }
+    .switches { display: flex; gap: 16px; color: var(--Text); margin-bottom: 16px; }
+    .switches label { display: flex; gap: 4px; align-items: center; }
+    .frame { width: 360px; background: var(--Grey100); border: 1px solid var(--Grey200); padding: 8px; }
+    .body { display: flex; flex-direction: column; gap: var(--SpacingMD); }
+</style>
+</head>
+<body class="cmix">
+<div class="switches" id="switches"></div>
+<div class="frame" id="main"></div>
+<script>
+    var kernels = ['Custom', 'Sharpen', 'Soften', 'Edge', 'HighPass', 'Emboss'];
+    var picked = 1;
+
+    function card() {
+        var items = kernels.map(function (k) { return '<div class="ComboBoxItem">' + k + '</div>'; }).join('');
+        var custom = picked === 0
+            ? '<div class="ExpanderIndented" data-header="Custom"><div class="body">'
+              + '<div class="Vector3Modulatable" data-caption="Top" data-x="0" data-y="1" data-z="0"></div>'
+              + '<div class="Vector3Modulatable" data-caption="Middle" data-x="1" data-y="-3" data-z="1"></div>'
+              + '<div class="Vector3Modulatable" data-caption="Bottom" data-x="0" data-y="1" data-z="0"></div>'
+              + '<div class="DragValueModulatable" data-caption="Normalize" data-value="1"></div>'
+              + '</div></div>'
+            : '';
+        return '<div class="PanelItem" data-title="Convolution" data-icon-key="Filter"><div class="body">'
+            + '<div class="ComboBoxCaptioned" data-caption="Kernel" data-selected-index="' + picked + '">' + items + '</div>'
+            + '<div class="StackPanelPositioned">'
+            + '<div class="DragValueModulatable" data-caption="Amount" data-value="1"></div>'
+            + '<div class="DragValueModulatable" data-caption="Angle" data-value="0"></div>'
+            + '<div class="DragValueModulatable" data-caption="Radius" data-value="1"></div>'
+            + '</div>'
+            + '<div class="StackPanelPositioned">'
+            + '<div class="DragValueModulatable" data-caption="Bias" data-value="' + (picked >= 3 ? '0.5' : '0') + '"></div>'
+            + '<div class="DragValueModulatable" data-caption="Mip" data-value="0"></div>'
+            + '</div>'
+            + custom
+            + '<div class="ExpanderIndented collapsed" data-header="Blend"></div>'
+            + '<div class="ExpanderIndented collapsed" data-header="Transform"></div>'
+            + '</div></div>';
+    }
+
+    function render() {
+        var main = document.getElementById('main');
+        main.innerHTML = card();
+        CMiX.apply(main);
+    }
+
+    document.getElementById('switches').innerHTML = kernels.map(function (k, i) {
+        return '<label><input type="radio" name="kernel" value="' + i + '"' + (i === picked ? ' checked' : '') + '> ' + k + '</label>';
+    }).join('');
+    document.querySelectorAll('[name=kernel]').forEach(function (r) {
+        r.addEventListener('change', function () { picked = Number(r.value); render(); });
+    });
+    render();
+</script>
+</body>
+</html>
