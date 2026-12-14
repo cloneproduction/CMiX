@@ -450,8 +450,8 @@ them in step with it:
 
 | Token | Value |
 |---|---|
-| `ControlHeightXS`, `SM`, `XL`, `XXL` | `ControlHeightMD` minus 8, minus 4, plus 6, plus 10 |
-| `IconSize` | `ControlHeightMD` minus 10 |
+| `ControlHeightXL` | `ControlHeightMD` plus 4 |
+| `IconSize` | `ControlHeightMD` minus 8. `ControlHeightXS` is an alias of it |
 | `TextAreaHeight2` and `TextAreaHeight4` | 2 and 4 times (`ControlHeightMD` minus 2) |
 | `FontSizeMD` | about half of `ControlHeightMD` |
 
@@ -461,6 +461,33 @@ The text size comes from `FontSizeMD`, which the style in `Styles/TopLevel.axaml
 The font sizes are in `Themes/Tokens/Typography.axaml`. The opacities are in `Themes/Tokens/Opacity.axaml`.
 The small parts that are not controls (`IndicatorSize`, `SplitterSize`, `ScrollBarSize` and the like) are separate
 tokens and do not move with the scale.
+
+### The content panel of a box
+
+Every box of `ControlHeightMD` lays out its parts in one `DockPanelContent` (`Panels/DockPanelContent.cs`, its style in
+`Styles/DockPanelContent.axaml`): a tree entry, a menu entry, a picker, a tab, a section header, a text field, a
+DragValue and a slider.
+
+- The box pads the panel with `PaddingContent` (4 at the start and at the end). The panel puts `SpacingContent` (4)
+  between two parts. A part has no margin and no padding of its own.
+- A part is an icon (`AppIcon` at `IconSize`, 16), the chevron (`Chevron`, also an icon of `IconSize`) or a text.
+  A text part has `PaddingText` (1,0,1,2): 1 free at the sides, and the bottom 2 lifts the text 1 up.
+- The style of the panel gives `PaddingText` to a `TextBlock` in the panel and to the `TextBlock` that a presenter in
+  the panel makes. The style does not reach a presenter whose logical parent is the control. That presenter takes the
+  shared templates of `Templates/DataTemplateText.axaml`.
+- A framed box (an outline of 1) pads `PaddingContent` from its outer edge. The outline is inside the padding.
+- A text at the start or at the end of a box, with no icon between it and the edge, starts its first glyph 8 from the
+  outer edge: `PaddingContent` plus `SpacingContent`. The panel adds this inset, so no view and no token sets it.
+  A text after an icon starts 25 from the edge.
+- A part that hides with `IsVisible` takes its gap with it. A part that must not move the others turns transparent
+  (`Opacity` 0).
+- An icon button inside a field (the - and the + of a DragValue) has the theme
+  `ButtonIconInField`: a box of `ControlHeightMD` with the margin `MarginHitArea` (minus `SpacingContent`). It takes
+  `IconSize` of layout and keeps a hit area of 24.
+- At a display scale of 175%, the `Padding` of a `TextBlock` rounds to other pixels than the `Padding` of a `Border`.
+  A text that must stay on the pixel of another text (the shown text and the edit text of a name, a DragValue or a
+  slider) is a `TextBlock` in a `Border` with `PaddingText`.
+- `DockPanelContentTests` pins the layout. `TextInsetPixelTests` and `IconInsetPixelTests` measure the ink.
 
 ### Panels of a list
 
@@ -520,7 +547,8 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   `SurfaceRaisedBrush`. A body with `StartsSurface` starts the depth again at 1: the body of a `Card` and the body around
   a filter in `PanelInspector`. A view sets a `Background` on a section only when the section has another color on purpose.
 - `Chevron` is the disclosure triangle of a card, a group or a menu. It draws the icon `Disclosure`, a path
-  icon of `Icons.Geometries`, with `AppIcon` at `IconSize`, and it turns when `IsOpen` changes.
+  icon of `Icons.Geometries`, with `AppIcon` at `IconSize`, and it turns when `IsOpen` changes. It is a part of the
+  content panel of its box, as every icon.
   `EntryIcon` is an entry with an icon, a name and a toggle. `ListBoxRepository` is a list
   with a delete button, an add area and the detail of the selected item.
 - A variant of a panel is a theme, not a switch. The default theme of `Card` has a
@@ -638,7 +666,7 @@ No theme writes a grey for a state. To change a grey for the whole application, 
 | Icon only | eye, power, update, mask, tabs of icons | opacity 0.6 | opacity 1 | none | opacity 1 |
 | Entry of the tree | entry of `PanelProjectTree` | `EntryRestBandBrush`, a band from the indent | `EntryHoverBrush`, a 3 px left mark in the kind color at 45 % | none | selected: `EntrySelectedBrush`, a 3 px left mark in the full kind color, a white name |
 
-Every entry of CMiX shares one look, from the `Entry...` tokens: `EntryRestBand`, `EntryHover`, `EntrySelected` and `EntrySelectedHover` are white bands with alpha. `ControlHeightMD` is the one entry height and `IconSize` is the one icon size. The icon sits in a cell with the margin `IconCellMargin`, and two icons of an entry are `SpacingIcons` apart (`StackPanelIcons`). The tree entries, the list entries (the theme of the type `ListBoxItem`, based on `Entry`), the menu entries, the headers of `ExpanderIndented` and the headers of `Card` use them.
+Every entry of CMiX shares one look, from the `Entry...` tokens: `EntryRestBand`, `EntryHover`, `EntrySelected` and `EntrySelectedHover` are white bands with alpha. `ControlHeightMD` is the one entry height and `IconSize` is the one icon size. The chevron, the icon and the name are parts of the content panel of the entry (`DockPanelContent`), `SpacingContent` apart. The icon buttons at the end of an entry are `SpacingIcons` apart (`StackPanelIcons`). The tree entries, the list entries (the theme of the type `ListBoxItem`, based on `Entry`), the menu entries, the headers of `ExpanderIndented` and the headers of `Card` use them.
 
 The entry of the tree has three more states. Selected: the selected surface and a 3 px left border in the kind color (`RowLeftBorderWidth`). Cursor: a white frame of 1 px. Inspected: the kind color at 18 % as the surface, 25 % under the pointer (`CategoryPalette.ListTreeEntryInspectedStrength`). Its text is `TextQuietBrush` at rest, `ForegroundBrush` under the pointer, `ActiveForegroundBrush` when selected and `TextMutedBrush` when hidden or dimmed. The colors of a drag and of the cursor come from the `ListTree...` tokens, and the color of its left mark comes from the kind of the entry (`CategoryPalette`). A card shows the hover and the selected surface on its whole area. A selected entry shows no cursor frame. During a drag, an entry that can not take the drop has a fixed grey for its text and its icon, never an opacity.
 
@@ -739,7 +767,7 @@ The states have the names of the pseudo classes of Avalonia, in the words of CMi
   stronger step is a place or a state: `TextEntry` in place of `TextQuiet`, `SurfaceControl` in place of `SurfaceRaised`,
   `TextHint` in place of `TextMuted`.
 - The word is `Control`, the word of CMiX, not `Widget`.
-- The size tokens follow the same grammar, with no state: `PaddingControl`, `PaddingSection`, `SpacingItem`, `SpacingIcons`.
+- The size tokens follow the same grammar, with no state: `PaddingContent`, `PaddingSection`, `SpacingItem`, `SpacingIcons`.
 - The four icon roles (Label, Button, Category, Status) are the places of the family `Icon`. Only Category has a color
   token of its own. Label and Button take the Foreground of their parent.
 
@@ -1084,7 +1112,7 @@ Each entry has a kind: composable (a composition and a layer), entity, camera, l
 
 - The colors of the kinds are in `Colors.axaml`, with the names `Category` and the kind. A composable inside a composable has one more color for each level, `CategoryComposableLevel1` to `CategoryComposableLevel3`.
 - An entry has one of four looks. At rest it is a faint white band from its indent, and only its icon has the color of its kind. Under the pointer the band is brighter and a 3 px mark at the left has the color of the kind at 45 %. A selected entry has a brighter surface, a 3 px mark at the left in the full color of the kind, and a white name. The cursor entry has a white frame of 1 px. An inspected entry (the entry that the inspector shows) has the color of its kind at 18 % as its surface, and 25 % under the pointer. The bands are the tokens `EntryRestBand`, `EntryHover`, `EntrySelected` and `EntrySelectedHover`. `CategoryPalette` holds the strengths of the kind color, and a test checks the contrast of the text on every kind, level and state.
-- An entry is `ControlHeightMD` high, and every icon of an entry is `IconSize`. An icon has a cell with the margin `IconCellMargin`, and two icons of an entry are `SpacingIcons` apart. The entries of the lists, the menus and the headers of the groups and the cards of the inspector have the same height, icon size and bands as the entries of the tree. `EntryContent` (`CMiX.UI/Entries`) draws the content of an entry: the chevron cell, the kind icon, the name with its suffix and the toggles at the right end. The entries of the tree, the title of the inspector, the composable entries and the headers of the cards use it, and the host draws the surface around it.
+- An entry is `ControlHeightMD` high, and every icon of an entry is `IconSize`. The parts of an entry are in its content panel (`DockPanelContent`, see The content panel of a box), and the icon buttons at its end are `SpacingIcons` apart. The entries of the lists, the menus and the headers of the groups and the cards of the inspector have the same height, icon size and bands as the entries of the tree. `EntryContent` (`CMiX.UI/Entries`) draws the content of an entry: the chevron, the kind icon, the name with its suffix and the toggles at the right end. The entries of the tree, the title of the inspector, the composable entries and the headers of the cards use it, and the host draws the surface around it.
 - A click on the triangle of a card opens and closes the card. A click on the name selects the entry, and a double click on the name renames it. A click on the empty area after the name selects the entry. A double click on the icon or on the empty area opens or closes the card. A drag from the name or from the empty area moves the entry. A press on the eye, the mask or the triangle starts no drag. The header of a card in the inspector follows the same rule and has no drag handle (`EntryPressRules`).
 - The fill of an entry starts at its indent, so no fill touches the left border of the tree. The space between two entries is 1 pixel (the token `SpacingItem`).
 - A collapsed entry shows what it holds: a small square for each kind, in the color of the kind, with the number of items. An open entry shows none. A new entry, made by the user, starts open, and the entries above it open too. When a project opens, every entry starts collapsed.
