@@ -1,4 +1,4 @@
-[Summary("Generates the instance transformations")]
+[Summary("Keeps the trail of Feedback in a buffer and writes it into a texture for the output pass")]
 
 shader CMiXFeedback_ComputeFX : ComputeShaderBase, ShaderUtils, TransformUtils, Global, Texturing
 {
@@ -11,6 +11,9 @@ shader CMiXFeedback_ComputeFX : ComputeShaderBase, ShaderUtils, TransformUtils, 
     [Color]
     RWStructuredBuffer<float4> Out;
 
+    // The trail as a texture of Reso. CMiXEcho lays it on the input with the Blend of the filter.
+    RWTexture2D<float4> Trail;
+
     override void Compute()
     {
         uint3 DTid = streams.DispatchThreadId;
@@ -19,11 +22,17 @@ shader CMiXFeedback_ComputeFX : ComputeShaderBase, ShaderUtils, TransformUtils, 
         float4 c = Out[DTid.x];
         float4 cc = TexCol.SampleLevel(LinearSampler, uv, 0);
 
-        Out[DTid.x] = lerp(lerp(cc, c, Fade), cc, cc.a);
-
+        float4 result = lerp(lerp(cc, c, Fade), cc, cc.a);
         if(Reset)
         {
-            Out[DTid.x] = float4(cc.xyz, c.a);
+            result = float4(cc.xyz, c.a);
+        }
+        Out[DTid.x] = result;
+
+        int2 pixel = int2(DTid.x % Reso.x, DTid.x / Reso.x);
+        if (pixel.y < Reso.y)
+        {
+            Trail[pixel] = result;
         }
     }
 };
