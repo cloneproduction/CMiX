@@ -10,9 +10,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Blur)]
-    public partial class Spread : TextureFilterBase
+    public partial class Spreading : TextureFilterBase
     {
-        public Spread(PartFactory parts) : base(parts)
+        public Spreading(PartFactory parts) : base(parts)
         {
             Width = parts.Modulatable<float>().Labeled(nameof(Width));
             Count = parts.Modulatable<int>().Labeled(nameof(Count));

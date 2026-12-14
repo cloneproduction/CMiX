@@ -8,14 +8,14 @@ using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    // The factory presets of Spread.
-    public static class SpreadPresets
+    // The factory presets of Spreading.
+    public static class SpreadingPresets
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("CircleSpread", new SpreadModel()),
-            Preset.Named("LinearSpread", new SpreadModel { Curve = Of(0f) }),
-            Preset.Named("RandomSpread", new SpreadModel { Curve = Of(0f), Jitter = Of(1f) }),
+            Preset.Named("CircleSpread", new SpreadingModel()),
+            Preset.Named("LinearSpread", new SpreadingModel { Curve = Of(0f) }),
+            Preset.Named("RandomSpread", new SpreadingModel { Curve = Of(0f), Jitter = Of(1f) }),
         };
     }
 }

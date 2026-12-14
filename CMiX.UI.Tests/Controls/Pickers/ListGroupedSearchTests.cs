@@ -862,7 +862,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
 
         private static readonly string[] ColorFilters = { "Dither", "HSCB", "Invert" };
 
-        private static readonly string[] BlurFilters = { "Blur", "Spread" };
+        private static readonly string[] BlurFilters = { "Blur", "Spreading" };
 
         // The Filter row opens the rows Color and Blur, which open their filters beside them, and the leaf Echo.
         private static (Window Window, ListGroupedSearch List, List<PickerPickedEventArgs> Picks) ShowNested()

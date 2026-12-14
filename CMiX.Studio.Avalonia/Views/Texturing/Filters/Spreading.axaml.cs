@@ -5,9 +5,9 @@ using CMiX.Studio.Avalonia.Views.Texturing;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    public partial class Spread : PanelFilter
+    public partial class Spreading : PanelFilter
     {
-        public Spread()
+        public Spreading()
         {
             InitializeComponent();
         }

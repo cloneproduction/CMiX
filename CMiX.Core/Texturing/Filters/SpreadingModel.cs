@@ -10,7 +10,7 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public record SpreadModel : TextureFilterModel
+    public record SpreadingModel : TextureFilterModel
     {
         public ModulatableValueModel<float> Width { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public ModulatableValueModel<int> Count { get; set; } = ModulatableValueModel<int>.Of(1);

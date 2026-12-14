@@ -42,7 +42,7 @@ namespace CMiX.Core.Presets
             [typeof(ColorEncoderLUTZModel)] = ColorEncoderLUTZPresets.All,
             [typeof(HatchFromTextureModel)] = HatchFromTexturePresets.All,
             [typeof(UndistortOpenCVModel)] = UndistortOpenCVPresets.All,
-            [typeof(SpreadModel)] = SpreadPresets.All,
+            [typeof(SpreadingModel)] = SpreadingPresets.All,
             [typeof(BlurNoiseModel)] = BlurNoisePresets.All,
             [typeof(MotionModel)] = MotionPresets.All,
             [typeof(KuwaharaSquareModel)] = KuwaharaSquarePresets.All,

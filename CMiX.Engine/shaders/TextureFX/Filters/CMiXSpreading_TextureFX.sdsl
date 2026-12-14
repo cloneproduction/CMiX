@@ -2,7 +2,7 @@
 [Summary("Folds copies of the input onto each other with a blend mode: the copies lie on a line, on a circle or at random places around each pixel")]
 [Tags("spread, copies, echo, circle, linear, random, blur")]
 [WantsMips("Texture0")]
-shader CMiXSpread_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXTurn
+shader CMiXSpreading_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXTurn
 {
     // The reach of the copies in composition heights. With Width 0 and Mip 0, the node gives the exact input.
     [Default(0.0f)]

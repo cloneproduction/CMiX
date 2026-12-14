@@ -99,7 +99,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(ToneMappingModel), 4)]
         [InlineData(typeof(ToneMappingChannelModel), 2)]
         [InlineData(typeof(ColorMatrixModel), 18)]
-        [InlineData(typeof(SpreadModel), 3)]
+        [InlineData(typeof(SpreadingModel), 3)]
         [InlineData(typeof(MotionModel), 5)]
         [InlineData(typeof(ConvolutionModel), 4)]
         [InlineData(typeof(SharpenModel), 2)]
@@ -119,7 +119,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(ToneMappingModel), "Reinhard")]
         [InlineData(typeof(ToneMappingChannelModel), "Linear")]
         [InlineData(typeof(ColorMatrixModel), "ColorMatrix")]
-        [InlineData(typeof(SpreadModel), "CircleSpread")]
+        [InlineData(typeof(SpreadingModel), "CircleSpread")]
         [InlineData(typeof(MotionModel), "BlurDirectional")]
         [InlineData(typeof(ConvolutionModel), "Convolution")]
         [InlineData(typeof(SharpenModel), "UnsharpMask")]
@@ -844,7 +844,7 @@ namespace CMiX.Core.Tests.Presets
         [Fact]
         public void All_RandomSpread_PutsTheCopiesAtRandomPlaces()
         {
-            var randomSpread = (SpreadModel)SpreadPresets.All().Single(p => p.Name == "RandomSpread").Model;
+            var randomSpread = (SpreadingModel)SpreadingPresets.All().Single(p => p.Name == "RandomSpread").Model;
 
             Assert.Equal(1f, randomSpread.Jitter.Value.Value);
             Assert.Equal(0f, randomSpread.Curve.Value.Value);
