@@ -370,36 +370,42 @@ The alpha of the input passes through.
 
 ### ColorMatrix
 
-The matrix runs on the components of Space: the encoded color for RGB, HSV, HSL and CMYK, the linear color for Oklab.
-Each row gives one output component from the three components and the alpha, then Offset is added. In CMYK the fourth
-component is the black, and the alpha passes through. The default is the exact input: the identity rows, Offset 0, Clip 0.
-A row names only the pins that it sets. The other pins keep their defaults, Space is RGB, Blend Mode is Normal and Mix is
-(1, 1, 1, 1).
+The transform runs on the components of Space: the encoded color for RGB, HSV, HSL and CMYK, the linear color for Oklab.
+The pin ColorTransform is a 4 by 4 matrix from the vvvv node TransformSRT: Scale, then Rotation in cycles, then
+Translate, on the three components, with the color as a row vector, `mul(c, ColorTransform)`. The transform runs around
+the centre of the space: 0.5 on each component in RGB, HSV, HSL and CMYK, and L 0.5, a 0, b 0 in Oklab. So a scale
+changes the contrast around the centre, and in Oklab Rotation X turns the hue and keeps every grey. ScaleW scales the
+fourth component around 0.5, then TranslateW is added. In CMYK the fourth component is the black, and the alpha passes
+through. In the other spaces it is the alpha. The default is the exact input: ColorTransform the identity, ScaleW 1,
+TranslateW 0, Clip 0. A row names only the values that it sets. The other values keep their defaults, Space is RGB,
+Blend Mode is Normal and Mix is (1, 1, 1, 1). The test `All_ColorMatrixPreset_GivesTheColorOfItsOldRows` of
+`FactoryPresetsTests` proves that each preset gives the color of its old rows.
 
-For the Factor f of the old Invert, each -1 of a row becomes 1 - 2f and each 1 of Offset becomes f. For Invert Hue, the
-offset is 0.5 f. In HSV, HSL and CMYK, and for Invert Hue, this rule lerps the component by f. InvertAlpha of the old node had no effect: the code dropped its result. Row3 (0, 0, 0, -1) with the
-Offset w 1 inverts the alpha in every space except CMYK. A matrix with an offset gives all 16 modes of the old Invert.
+For the Factor f of the old Invert, each Scale -1 becomes 1 - 2f. For Invert Hue, Translate X is 0.5 f. In HSV, HSL and
+CMYK, and for Invert Hue, this rule lerps the component by f. InvertAlpha of the old node had no effect: the code dropped
+its result. Scale W -1 inverts the alpha in every space except CMYK. A transform gives all 16 modes of the old Invert.
+A transform cannot mix two components freely, as a row of the old matrix did: only a rotation mixes them.
 
-| Preset | Pins | What the preset corrects |
+| Preset | Values | What the preset corrects |
 |---|---|---|
-| ColorMatrix | Space: RGB for the RGBA type of the old node, HSL for HSLA, HSV for HSVA, CMYK for CMYK. Row0 to Row3: Channel0 to Channel3 of the old node. Clip 1 | The matrix runs on encoded values in place of linear values. The default is the identity in place of rows of 1. Clip is on the result color, not on the components, so a hue above 1 turns around in place of a stop at red |
-| TransformColor | Row0 to Row3: the columns 0 to 3 of the Transform of the old node. Clip 0 | The old node multiplied the color as a row vector, `mul(color, Transform)`, so a row of this file is a column of the old matrix. The matrix runs on encoded values |
-| Invert RGB | Row0 (-1, 0, 0, 0), Row1 (0, -1, 0, 0), Row2 (0, 0, -1, 0), Offset (1, 1, 1, 0) | The invert runs on encoded values, as the Invert pin of ColorGrading |
-| Invert Red | Row0 (-1, 0, 0, 0), Offset (1, 0, 0, 0) | As Invert RGB |
-| Invert Green | Row1 (0, -1, 0, 0), Offset (0, 1, 0, 0) | As Invert RGB |
-| Invert Blue | Row2 (0, 0, -1, 0), Offset (0, 0, 1, 0) | As Invert RGB |
-| Invert Red Green | Row0 (-1, 0, 0, 0), Row1 (0, -1, 0, 0), Offset (1, 1, 0, 0) | As Invert RGB |
-| Invert Red Blue | Row0 (-1, 0, 0, 0), Row2 (0, 0, -1, 0), Offset (1, 0, 1, 0) | As Invert RGB |
-| Invert Green Blue | Row1 (0, -1, 0, 0), Row2 (0, 0, -1, 0), Offset (0, 1, 1, 0) | As Invert RGB |
-| Invert Value | Space HSV, Row2 (0, 0, -1, 0), Offset (0, 0, 1, 0) | The value of the encoded color in place of the linear color |
-| Invert Lightness | Space HSL, Row2 (0, 0, -1, 0), Offset (0, 0, 1, 0) | The old mode read the hue, the chroma and the value, and wrote them back as hue, saturation and lightness, so the hue and the saturation changed too. Now only the HSL lightness changes |
-| Invert Saturation | Space HSL, Row1 (0, -1, 0, 0), Offset (0, 1, 0, 0) | As Invert Lightness: the HSL saturation in place of the chroma. A grey gets saturation 1 and hue 0, so it turns red, as in the old mode |
-| Invert Hue | Space HSV, Offset (0.5, 0, 0, 0) | The complementary hue with the same saturation and value. The old mode mirrored the color around its mean, 2 * mean - c, which changed the saturation and the value. The rows (-1/3, 2/3, 2/3, 0), (2/3, -1/3, 2/3, 0), (2/3, 2/3, -1/3, 0) in RGB give that mirror |
-| Invert Lightness RGB | Row0 (1/3, -2/3, -2/3, 0), Row1 (-2/3, 1/3, -2/3, 0), Row2 (-2/3, -2/3, 1/3, 0), Offset (1, 1, 1, 0) | The same math as the old mode, Invert RGB then Invert Hue, c + 1 - 2 * mean, on encoded values |
-| Invert Cyan | Space CMYK, Row0 (-1, 0, 0, 0), Offset (1, 0, 0, 0) | The CMYK of the encoded color, with no clamp of the components to 1e-8 |
-| Invert Magenta | Space CMYK, Row1 (0, -1, 0, 0), Offset (0, 1, 0, 0) | As Invert Cyan |
-| Invert Yellow | Space CMYK, Row2 (0, 0, -1, 0), Offset (0, 0, 1, 0) | As Invert Cyan |
-| Invert Black | Space CMYK, Row3 (0, 0, 0, -1), Offset (0, 0, 0, 1) | As Invert Cyan |
+| ColorMatrix | Space: RGB for the RGBA type of the old node, HSL for HSLA, HSV for HSVA, CMYK for CMYK. Clip 1 | The transform runs on encoded values in place of linear values. The default is the identity in place of rows of 1. Clip is on the result color, not on the components, so a hue above 1 turns around in place of a stop at red |
+| TransformColor | Clip 0 | The old node multiplied the color as a row vector by its Transform, `mul(color, Transform)`, as this file does. The transform runs on encoded values |
+| Invert RGB | Scale (-1, -1, -1, 1) | The invert runs on encoded values, as the Invert pin of ColorGrading |
+| Invert Red | Scale (-1, 1, 1, 1) | As Invert RGB |
+| Invert Green | Scale (1, -1, 1, 1) | As Invert RGB |
+| Invert Blue | Scale (1, 1, -1, 1) | As Invert RGB |
+| Invert Red Green | Scale (-1, -1, 1, 1) | As Invert RGB |
+| Invert Red Blue | Scale (-1, 1, -1, 1) | As Invert RGB |
+| Invert Green Blue | Scale (1, -1, -1, 1) | As Invert RGB |
+| Invert Value | Space HSV, Scale (1, 1, -1, 1) | The value of the encoded color in place of the linear color |
+| Invert Lightness | Space HSL, Scale (1, 1, -1, 1) | The old mode read the hue, the chroma and the value, and wrote them back as hue, saturation and lightness, so the hue and the saturation changed too. Now only the HSL lightness changes |
+| Invert Saturation | Space HSL, Scale (1, -1, 1, 1) | As Invert Lightness: the HSL saturation in place of the chroma. A grey gets saturation 1 and hue 0, so it turns red, as in the old mode |
+| Invert Hue | Space HSV, Translate (0.5, 0, 0, 0) | The complementary hue with the same saturation and value. The old mode mirrored the color around its mean, 2 * mean - c, which changed the saturation and the value |
+| Invert Lightness RGB | Scale (-1, -1, -1, 1). Rotation: a half turn around the grey axis (1, 1, 1), X `-asin(2/3) / 2 pi`, Y and Z `atan2(2, -1) / 2 pi` | A mirror across the grey axis: the same math as the old mode, Invert RGB then Invert Hue, c + 1 - 2 * mean, on encoded values. A dark grey becomes a light grey, and the hue stays |
+| Invert Cyan | Space CMYK, Scale (-1, 1, 1, 1) | The CMYK of the encoded color, with no clamp of the components to 1e-8 |
+| Invert Magenta | Space CMYK, Scale (1, -1, 1, 1) | As Invert Cyan |
+| Invert Yellow | Space CMYK, Scale (1, 1, -1, 1) | As Invert Cyan |
+| Invert Black | Space CMYK, Scale (1, 1, 1, -1) | As Invert Cyan |
 
 ### ConvertColor
 
