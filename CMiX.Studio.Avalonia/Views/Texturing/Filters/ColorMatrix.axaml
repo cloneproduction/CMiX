@@ -25,30 +25,22 @@
             Minimum="0" />
 
         <ui:ExpanderIndented
-            Header="Matrix"
-            IsExpanded="{Binding MatrixIsExpanded}">
+            Header="Transform"
+            IsExpanded="{Binding TransformIsExpanded}">
 
             <ui:StackPanelSections>
 
                 <Modulation:Vector4Modulatable
                     Caption="{Binding Label}"
-                    DataContext="{Binding Row0}" />
+                    DataContext="{Binding Translate}" />
+
+                <Modulation:Vector3Modulatable
+                    Caption="{Binding Label}"
+                    DataContext="{Binding Rotation}" />
 
                 <Modulation:Vector4Modulatable
                     Caption="{Binding Label}"
-                    DataContext="{Binding Row1}" />
-
-                <Modulation:Vector4Modulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding Row2}" />
-
-                <Modulation:Vector4Modulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding Row3}" />
-
-                <Modulation:Vector4Modulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding Offset}" />
+                    DataContext="{Binding Scale}" />
 
             </ui:StackPanelSections>
 

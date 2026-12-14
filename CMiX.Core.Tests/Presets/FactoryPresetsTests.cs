@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Numerics;
 using System.Text.Json;
 using CMiX.Core.Factories;
 using CMiX.Core.Persistence;
@@ -1079,10 +1080,10 @@ namespace CMiX.Core.Tests.Presets
             var colorMatrix = (ColorMatrixModel)ColorMatrixPresets.All().Single(p => p.Name == "ColorMatrix").Model;
 
             Assert.Equal(CMiX.Shaders.ColorSpace.RGB, colorMatrix.Space.Value);
-            Assert.Equal(1f, colorMatrix.Row0.X.Value.Value);
-            Assert.Equal(0f, colorMatrix.Row0.Y.Value.Value);
-            Assert.Equal(1f, colorMatrix.Row3.W.Value.Value);
-            Assert.Equal(0f, colorMatrix.Offset.X.Value.Value);
+            Assert.Equal(1f, colorMatrix.Scale.X.Value.Value);
+            Assert.Equal(1f, colorMatrix.Scale.W.Value.Value);
+            Assert.Equal(0f, colorMatrix.Rotation.X.Value.Value);
+            Assert.Equal(0f, colorMatrix.Translate.X.Value.Value);
             Assert.Equal(1f, colorMatrix.Clip.Value.Value);
         }
 
@@ -1092,9 +1093,9 @@ namespace CMiX.Core.Tests.Presets
             var invertBlack = (ColorMatrixModel)ColorMatrixPresets.All().Single(p => p.Name == "Invert Black").Model;
 
             Assert.Equal(CMiX.Shaders.ColorSpace.CMYK, invertBlack.Space.Value);
-            Assert.Equal(-1f, invertBlack.Row3.W.Value.Value);
-            Assert.Equal(1f, invertBlack.Offset.W.Value.Value);
-            Assert.Equal(1f, invertBlack.Row0.X.Value.Value);
+            Assert.Equal(-1f, invertBlack.Scale.W.Value.Value);
+            Assert.Equal(0f, invertBlack.Translate.W.Value.Value);
+            Assert.Equal(1f, invertBlack.Scale.X.Value.Value);
             Assert.Equal(0f, invertBlack.Clip.Value.Value);
         }
 
@@ -1104,8 +1105,109 @@ namespace CMiX.Core.Tests.Presets
             var invertHue = (ColorMatrixModel)ColorMatrixPresets.All().Single(p => p.Name == "Invert Hue").Model;
 
             Assert.Equal(CMiX.Shaders.ColorSpace.HSV, invertHue.Space.Value);
-            Assert.Equal(0.5f, invertHue.Offset.X.Value.Value);
-            Assert.Equal(1f, invertHue.Row0.X.Value.Value);
+            Assert.Equal(0.5f, invertHue.Translate.X.Value.Value);
+            Assert.Equal(1f, invertHue.Scale.X.Value.Value);
+        }
+
+        private const float Third = 1f / 3f;
+
+        // The rows and the offset of each preset before the Transform: c' = rows * c + offset.
+        private static readonly Dictionary<string, OldRows> OldColorMatrixRows = new()
+        {
+            ["ColorMatrix"] = new(Rows(1, 1, 1, 1), new[] { 0f, 0f, 0f, 0f }),
+            ["TransformColor"] = new(Rows(1, 1, 1, 1), new[] { 0f, 0f, 0f, 0f }),
+            ["Invert RGB"] = new(Rows(-1, -1, -1, 1), new[] { 1f, 1f, 1f, 0f }),
+            ["Invert Red"] = new(Rows(-1, 1, 1, 1), new[] { 1f, 0f, 0f, 0f }),
+            ["Invert Green"] = new(Rows(1, -1, 1, 1), new[] { 0f, 1f, 0f, 0f }),
+            ["Invert Blue"] = new(Rows(1, 1, -1, 1), new[] { 0f, 0f, 1f, 0f }),
+            ["Invert Red Green"] = new(Rows(-1, -1, 1, 1), new[] { 1f, 1f, 0f, 0f }),
+            ["Invert Red Blue"] = new(Rows(-1, 1, -1, 1), new[] { 1f, 0f, 1f, 0f }),
+            ["Invert Green Blue"] = new(Rows(1, -1, -1, 1), new[] { 0f, 1f, 1f, 0f }),
+            ["Invert Value"] = new(Rows(1, 1, -1, 1), new[] { 0f, 0f, 1f, 0f }),
+            ["Invert Lightness"] = new(Rows(1, 1, -1, 1), new[] { 0f, 0f, 1f, 0f }),
+            ["Invert Saturation"] = new(Rows(1, -1, 1, 1), new[] { 0f, 1f, 0f, 0f }),
+            ["Invert Hue"] = new(Rows(1, 1, 1, 1), new[] { 0.5f, 0f, 0f, 0f }),
+            ["Invert Lightness RGB"] = new(new[]
+            {
+                Third, -2f * Third, -2f * Third, 0f,
+                -2f * Third, Third, -2f * Third, 0f,
+                -2f * Third, -2f * Third, Third, 0f,
+                0f, 0f, 0f, 1f,
+            }, new[] { 1f, 1f, 1f, 0f }),
+            ["Invert Cyan"] = new(Rows(-1, 1, 1, 1), new[] { 1f, 0f, 0f, 0f }),
+            ["Invert Magenta"] = new(Rows(1, -1, 1, 1), new[] { 0f, 1f, 0f, 0f }),
+            ["Invert Yellow"] = new(Rows(1, 1, -1, 1), new[] { 0f, 0f, 1f, 0f }),
+            ["Invert Black"] = new(Rows(1, 1, 1, -1), new[] { 0f, 0f, 0f, 1f }),
+        };
+
+        private sealed record OldRows(float[] Rows, float[] Offset);
+
+        private static readonly Vector4[] Colors =
+        {
+            new(0.2f, 0.5f, 0.9f, 0.7f),
+            new(1f, 0f, 0f, 1f),
+            new(0.3f, 0.3f, 0.3f, 0.5f),
+        };
+
+        public static TheoryData<string> ColorMatrixPresetNames()
+        {
+            var names = new TheoryData<string>();
+            foreach (var preset in ColorMatrixPresets.All())
+                names.Add(preset.Name);
+            return names;
+        }
+
+        [Theory]
+        [MemberData(nameof(ColorMatrixPresetNames))]
+        public void All_ColorMatrixPreset_GivesTheColorOfItsOldRows(string name)
+        {
+            var model = (ColorMatrixModel)ColorMatrixPresets.All().Single(p => p.Name == name).Model;
+            var old = OldColorMatrixRows[name];
+
+            foreach (var color in Colors)
+            {
+                var expected = OldTransform(old.Rows, old.Offset, color);
+                var actual = NewTransform(model, color);
+                Assert.Equal(expected.X, actual.X, 1e-5f);
+                Assert.Equal(expected.Y, actual.Y, 1e-5f);
+                Assert.Equal(expected.Z, actual.Z, 1e-5f);
+                Assert.Equal(expected.W, actual.W, 1e-5f);
+            }
+        }
+
+        private static float[] Rows(float x, float y, float z, float w) => new[]
+        {
+            x, 0f, 0f, 0f,
+            0f, y, 0f, 0f,
+            0f, 0f, z, 0f,
+            0f, 0f, 0f, w,
+        };
+
+        private static Vector4 OldTransform(float[] rows, float[] offset, Vector4 color)
+        {
+            var c = new[] { color.X, color.Y, color.Z, color.W };
+            var result = new float[4];
+            for (var i = 0; i < 4; i++)
+                result[i] = rows[i * 4] * c[0] + rows[i * 4 + 1] * c[1] + rows[i * 4 + 2] * c[2] + rows[i * 4 + 3] * c[3] + offset[i];
+            return new Vector4(result[0], result[1], result[2], result[3]);
+        }
+
+        // The Transform of the shader: scale, rotation and translation around the centre of the space, row vectors.
+        private static Vector4 NewTransform(ColorMatrixModel model, Vector4 color)
+        {
+            var centre = new Vector3(0.5f);
+            if (model.Space.Value == CMiX.Shaders.ColorSpace.Oklab)
+                centre = new Vector3(0.5f, 0f, 0f);
+
+            const float cycle = 2f * MathF.PI;
+            var matrix = Matrix4x4.CreateScale(model.Scale.X.Value.Value, model.Scale.Y.Value.Value, model.Scale.Z.Value.Value)
+                * Matrix4x4.CreateFromYawPitchRoll(
+                    model.Rotation.Y.Value.Value * cycle, model.Rotation.X.Value.Value * cycle, model.Rotation.Z.Value.Value * cycle)
+                * Matrix4x4.CreateTranslation(model.Translate.X.Value.Value, model.Translate.Y.Value.Value, model.Translate.Z.Value.Value);
+
+            var xyz = Vector3.Transform(new Vector3(color.X, color.Y, color.Z) - centre, matrix) + centre;
+            var w = (color.W - 0.5f) * model.Scale.W.Value.Value + 0.5f + model.Translate.W.Value.Value;
+            return new Vector4(xyz, w);
         }
 
         [Fact]

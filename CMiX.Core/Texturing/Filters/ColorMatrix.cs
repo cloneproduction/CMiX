@@ -15,34 +15,28 @@ namespace CMiX.Core.Texturing.Filters
         public ColorMatrix(PartFactory parts) : base(parts)
         {
             Space = parts.Value<ColorSpace>().Labeled(nameof(Space));
-            Row0 = parts.Make<ModulatableVector4>().Labeled(nameof(Row0));
-            Row1 = parts.Make<ModulatableVector4>().Labeled(nameof(Row1));
-            Row2 = parts.Make<ModulatableVector4>().Labeled(nameof(Row2));
-            Row3 = parts.Make<ModulatableVector4>().Labeled(nameof(Row3));
-            Offset = parts.Make<ModulatableVector4>().Labeled(nameof(Offset));
+            Translate = parts.Make<ModulatableVector4>().Labeled(nameof(Translate));
+            Rotation = parts.Make<ModulatableVector3>().Labeled(nameof(Rotation));
+            Scale = parts.Make<ModulatableVector4>().Labeled(nameof(Scale));
             Clip = parts.Modulatable<float>().Labeled(nameof(Clip));
 
             // The order of the shader pins.
             Bindables = new()
             {
                 Clip,
-                Row0.X, Row0.Y, Row0.Z, Row0.W,
-                Row1.X, Row1.Y, Row1.Z, Row1.W,
-                Row2.X, Row2.Y, Row2.Z, Row2.W,
-                Row3.X, Row3.Y, Row3.Z, Row3.W,
-                Offset.X, Offset.Y, Offset.Z, Offset.W
+                Translate.X, Translate.Y, Translate.Z, Translate.W,
+                Rotation.X, Rotation.Y, Rotation.Z,
+                Scale.X, Scale.Y, Scale.Z, Scale.W
             };
         }
 
         public GenericValue<ColorSpace> Space { get; set; }
-        public ModulatableVector4 Row0 { get; }
-        public ModulatableVector4 Row1 { get; }
-        public ModulatableVector4 Row2 { get; }
-        public ModulatableVector4 Row3 { get; }
-        public ModulatableVector4 Offset { get; }
+        public ModulatableVector4 Translate { get; }
+        public ModulatableVector3 Rotation { get; }
+        public ModulatableVector4 Scale { get; }
         public ModulatableValue<float> Clip { get; }
 
         [ObservableProperty]
-        private bool matrixIsExpanded;
+        private bool transformIsExpanded;
     }
 }
