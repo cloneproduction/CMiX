@@ -46,7 +46,7 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
             swatch.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(CornerSide.TopStart, Parts.Find<BorderPositioned>(swatch, "mask").Corners);
+            Assert.Equal(CornerSide.Top, Parts.Find<BorderPositioned>(swatch, "mask").Corners);
             Assert.Equal(CornerSide.TopEnd, Parts.Find<BorderPositioned>(swatch, "checker").Corners);
             Assert.Equal(CornerSide.TopEnd, Parts.Find<BorderPositioned>(swatch, "borderAlpha").Corners);
             Assert.Equal(CornerSide.Top, Parts.Find<BorderPositioned>(swatch, "outline").Corners);
@@ -77,7 +77,7 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
             swatch.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(CornerSide.BottomStart, Parts.Find<BorderPositioned>(swatch, "mask").Corners);
+            Assert.Equal(CornerSide.Bottom, Parts.Find<BorderPositioned>(swatch, "mask").Corners);
             Assert.Equal(CornerSide.BottomEnd, Parts.Find<BorderPositioned>(swatch, "checker").Corners);
             Assert.Equal(CornerSide.BottomEnd, Parts.Find<BorderPositioned>(swatch, "borderAlpha").Corners);
             Assert.Equal(CornerSide.Bottom, Parts.Find<BorderPositioned>(swatch, "outline").Corners);
