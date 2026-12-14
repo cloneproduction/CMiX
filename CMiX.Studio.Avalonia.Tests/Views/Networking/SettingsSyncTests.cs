@@ -27,7 +27,8 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Networking
         {
             var provider = TestServiceProviderFactory.Create();
             var peer = provider.GetRequiredService<SyncPeer>();
-            var view = new SettingsSync { DataContext = provider.GetRequiredService<SyncSetup>() };
+            // The room above the view keeps the edge of the screen from stopping the menu, so the test does not depend on the place of the button.
+            var view = new SettingsSync { DataContext = provider.GetRequiredService<SyncSetup>(), Margin = new Thickness(0, 200, 0, 0) };
             var window = new Window { Content = view, Width = 400, Height = 600 };
             window.Show();
             Dispatcher.UIThread.RunJobs();
