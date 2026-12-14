@@ -9,11 +9,11 @@ shader CMiXHeightShadows_TextureFX : CMiXFilterBase, CMiXNoiseHash
     compose ComputeFloat Blur;
 
     // The power of the blur amount of the March result.
-    [Default(-0.49f)]
+    [Default(1.0f)]
     compose ComputeFloat BlurPower;
 
     // The blur amount less this value goes to the power. A higher value keeps the shadow sharp near its occluder.
-    [Default(-0.054f)]
+    [Default(0.0f)]
     compose ComputeFloat Sharpness;
 
     // The darkness of the shadow. 0 gives the exact input.

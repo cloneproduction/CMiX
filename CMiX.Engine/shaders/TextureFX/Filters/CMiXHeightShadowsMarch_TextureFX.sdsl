@@ -12,7 +12,7 @@ shader CMiXHeightShadowsMarch_TextureFX : TextureFX, CMiXCompositionSpace, CMiXV
     compose ComputeFloat Height;
 
     // The direction of the light in composition UV: x right, y down, z up. The ray goes against it.
-    [Default(2.51f, -0.91f, 1.15f)]
+    [Default(0.5f, 0.5f, 0.5f)]
     compose ComputeFloat3 Direction;
 
     // The shadow fades where the angle of the ray to the surface is below this value.
@@ -24,7 +24,7 @@ shader CMiXHeightShadowsMarch_TextureFX : TextureFX, CMiXCompositionSpace, CMiXV
     compose ComputeFloat RayJitter;
 
     // The length of the ray in composition UV, before the jitter.
-    [Default(-0.073f)]
+    [Default(1.0f)]
     compose ComputeFloat RayLength;
 
     // The blur amount at which the shadow is fully faded.
