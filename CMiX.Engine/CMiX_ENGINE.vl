@@ -366,6 +366,36 @@
                 <Pin Id="JFBq3i4HGiqOAl6SVXLjTC" Name="ViewModel" Kind="InputPin" />
                 <Pin Id="V8KcBFoTZ7PP4OBFtFbMYL" Name="Output" Kind="StateOutputPin" />
               </Node>
+              <Node Bounds="368,1981,87,26" Id="O5sQkNwsCyoMIxREpl6vMx">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Compositing.IEngineComposable" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="InterfaceTypeFlag" Name="IEngineComposable" />
+                  <Choice Kind="OperationCallFlag" Name="Render" />
+                </p:NodeReference>
+                <Pin Id="UauuhOUZDyrLzF3HBrJkQm" Name="Input" Kind="StateInputPin" />
+                <Pin Id="NsmsO5H3tOVPL842mEfIMS" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="OmJ9e1mZLlpOXDUAnDx9T8" Name="Render" Kind="OutputPin" />
+              </Node>
+              <Node Bounds="261,1991,57,26" Id="MBKPmO4VQo8LdMSXhx8eep">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.Modifiers.IFXModifier" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="InterfaceTypeFlag" Name="IFXModifier" />
+                  <Choice Kind="OperationCallFlag" Name="Modify" />
+                </p:NodeReference>
+                <Pin Id="R0NdPv06NFOOD22ClDDQZS" Name="Input" Kind="StateInputPin" />
+                <Pin Id="CLJ6BgnfEGPOA5g7e5dUdQ" Name="EntityObject" Kind="InputPin" />
+                <Pin Id="K8jF1D41UHPNLQ9SY8NNh9" Name="ModulatedValues" Kind="InputPin" />
+                <Pin Id="IwxnbDGgkzZLp8neW3o5I3" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="194,1991,70,26" Id="SGxFbWd4qpkMhSxWcoDpHC">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Texturing.Sources.ITextureSource" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="InterfaceTypeFlag" Name="ITextureSource" />
+                  <Choice Kind="OperationCallFlag" Name="Dispose" />
+                </p:NodeReference>
+                <Pin Id="R8vnTkEVH48QWuRSttYKgo" Name="Input" Kind="StateInputPin" />
+                <Pin Id="OgVNHzAoErnQOrSgeuCGvH" Name="Output" Kind="StateOutputPin" />
+              </Node>
             </Patch>
           </Node>
           <Node Bounds="218,859,78,19" Id="ACfocfb2zWJL1z3vlegnzx">
