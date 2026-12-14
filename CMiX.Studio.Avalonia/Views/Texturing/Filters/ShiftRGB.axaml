@@ -21,6 +21,10 @@
             Caption="{Binding Label}"
             DataContext="{Binding Angle}" />
 
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Hue}" />
+
       </ui:StackPanelPositioned>
 
       <ui:ExpanderIndented
@@ -30,14 +34,8 @@
         <ui:StackPanelSections>
 
           <Modulation:Vector3Modulatable
-              Caption="{Binding Label}"
+              Caption="Factors"
               DataContext="{Binding ChannelFactors}" />
-
-          <Modulation:DragValueModulatable
-              Caption="{Binding Label}"
-              DataContext="{Binding Hue}"
-              Maximum="1"
-              Minimum="0" />
 
         </ui:StackPanelSections>
 

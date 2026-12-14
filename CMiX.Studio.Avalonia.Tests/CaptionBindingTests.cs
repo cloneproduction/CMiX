@@ -83,6 +83,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private static readonly (string File, string Caption, string Reason)[] Allowed =
         {
             ("Texturing/Filters/Pixelate.axaml", "Factor", "The control shows the X and the Y of the filter, and no vector holds them."),
+            ("Texturing/Filters/ShiftRGB.axaml", "Factors", "The expander Channels already says what the factors move."),
             ("Texturing/PlayerTransport.axaml", "Play", TextDiffers),
             ("Texturing/PlayerTransport.axaml", "Loop", TextDiffers),
             ("Texturing/UVTransform.axaml", "Translate", TextDiffers),
