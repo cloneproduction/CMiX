@@ -450,7 +450,6 @@ them in step with it:
 
 | Token | Value |
 |---|---|
-| `ControlHeightXL` | `ControlHeightMD` plus 4 |
 | `IconSize` | `ControlHeightMD` minus 8. `ControlHeightXS` is an alias of it |
 | `TextAreaHeight2` and `TextAreaHeight4` | 2 and 4 times (`ControlHeightMD` minus 2) |
 | `FontSizeMD` | about half of `ControlHeightMD` |
