@@ -1,0 +1,84 @@
+﻿[Category("Filter.Rendering")]
+[Summary("Darkens the input with the soft shadow of its height: the second pass of HeightShadows, with the HeightShadowsMarch result on Input 2")]
+[Tags("shadow, height, relief, light")]
+[WantsMips("Texture1")]
+shader CMiXHeightShadows_TextureFX : CMiXFilterBase, CMiXNoiseHash
+{
+    // The radius of the blur in parts of the composition.
+    [Default(0.01f)]
+    compose ComputeFloat Blur;
+
+    // The power of the blur amount of the March result.
+    [Default(1.0f)]
+    compose ComputeFloat BlurPower;
+
+    // The blur amount less this value goes to the power. A higher value keeps the shadow sharp near its occluder.
+    [Default(0.0f)]
+    compose ComputeFloat Sharpness;
+
+    // The darkness of the shadow. 0 gives the exact input.
+    [Default(1.0f)]
+    compose ComputeFloat Opacity;
+
+    // The color of the shadow. Its alpha multiplies Opacity.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor Color;
+
+    // Texture1 is the March input: VL.Stride shows a built-in texture first.
+
+    static const int BlurTaps = 6;
+
+    float4 MarchAt(float2 cuv, float mip)
+    {
+        return SampleInSpace(Texture1, 0, cuv, mip);
+    }
+
+    float2 TapDirection(int i)
+    {
+        float angle = TwoPi * i / BlurTaps;
+        return float2(cos(angle), sin(angle));
+    }
+
+    // The input times the color of the shadow. The alpha of the result is the alpha of the input.
+    float4 Core(float2 cuv, float4 src)
+    {
+        float opacity = saturate(Opacity.Compute());
+        if (opacity == 0 || !IsConnected(Texture1))
+            return src;
+
+        int2 texel = CompositionTexel();
+        float blur = Blur.Compute();
+        float sharpness = Sharpness.Compute();
+        float blurPower = BlurPower.Compute();
+        float4 center = MarchAt(cuv, 0);
+
+        // The largest blur amount of the taps that are not lower than the pixel.
+        float amount = center.y;
+        for (int i = 0; i < BlurTaps; i++)
+        {
+            float4 tap = MarchAt(cuv + TapDirection(i) * blur * Hash3(int3(texel, i), 1) * 1.25, 0);
+            if (tap.z >= center.z)
+                amount = max(amount, tap.y);
+        }
+
+        amount = pow(max(amount - sharpness, 0), blurPower);
+        float lod = log2(max(CompositionResolution.x, CompositionResolution.y)) * 0.25 * saturate(amount);
+
+        // The mean light of the taps. A tap lower than the pixel takes the light of the pixel.
+        float light = 0;
+        for (int j = 0; j < BlurTaps; j++)
+        {
+            float spread = sqrt(Hash3(int3(texel, j), 2));
+            float4 tap = MarchAt(cuv + TapDirection(j) * spread * amount * blur, lod);
+            if (tap.z < center.z)
+                tap = center;
+
+            light += tap.x / BlurTaps;
+        }
+
+        float shade = (1 - saturate(light)) * opacity;
+        float4 color = Color.Compute();
+        return float4(src.rgb * lerp(float3(1, 1, 1), color.rgb, shade * color.a), src.a);
+    }
+};
