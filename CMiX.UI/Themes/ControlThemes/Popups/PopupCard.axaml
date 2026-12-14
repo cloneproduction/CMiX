@@ -9,8 +9,8 @@
         <Setter Property="Background" Value="{DynamicResource SurfacePopupBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource OutlinePopupBrush}" />
         <Setter Property="BorderThickness" Value="{DynamicResource OutlineThickness}" />
-        <Setter Property="Padding" Value="{DynamicResource PopupCardPadding}" />
-        <!-- A card that holds entries, such as the Add panel, has the space of every popup of entries. A card of text keeps PopupCardPadding. -->
+        <Setter Property="Padding" Value="{DynamicResource PaddingSection}" />
+        <!-- A card that holds entries, such as the Add panel, has the space of every popup of entries. A card of text keeps PaddingSection. -->
         <Style Selector="^.entries">
             <Setter Property="Padding" Value="{DynamicResource PaddingPopup}" />
         </Style>

@@ -94,7 +94,7 @@
     <!-- The space inside a container, around its content. A child has no margin at the edge of its parent. -->
     <!-- The root of a panel, a tab or a settings page. -->
     <Thickness x:Key="PaddingPanel">8</Thickness>
-    <!-- The content of a section card, such as the body of an ExpanderIndented. -->
+    <!-- The content of a card: a section card, such as the body of an ExpanderIndented, and a popup card of text, such as a tooltip. -->
     <Thickness x:Key="PaddingSection">8</Thickness>
     <!-- The text inside a control of height 24: a header, a menu item, a combo box item. The bottom 2 moves the text 1 up. -->
     <Thickness x:Key="PaddingControl">7,0,7,2</Thickness>
@@ -139,9 +139,6 @@
     <Thickness x:Key="ShadowMargin">8</Thickness>
     <!-- The space at the two sides of an icon in its cell. -->
     <Thickness x:Key="IconCellMargin">4,0</Thickness>
-
-    <!-- The space inside the card of a tooltip and of the Add panel: SpacingMD above and below, 10 at the sides. -->
-    <Thickness x:Key="PopupCardPadding">10,8</Thickness>
 
     <!-- The widest line of a tooltip. A longer description wraps. -->
     <x:Double x:Key="TipMaxWidth">260</x:Double>
