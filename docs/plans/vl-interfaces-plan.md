@@ -30,7 +30,7 @@ Check: no red node. The script shows 0 double entries.
 
 ### 1.2 Declare each operation once (complexity 1)
 - [ ] Remove `ViewModel` from `IEngineComposable` and `IFXModifier` (it is in `IEnginePrefab`)
-- [ ] Remove `ID` and `Dispose` from `ITextureSource`
+- [ ] Remove `ID` from `ITextureSource` (keep `Dispose`: `IEnginePrefab` does not declare it)
 
 Check: no red node. Studio: a layer with a video source and a filter still shows.
 
