@@ -117,6 +117,9 @@ namespace CMiX.Studio.Avalonia.Views
         public static CMiX.Shaders.SharpenCombine[] SharpenCombine { get; } =
             Enum.GetValues<CMiX.Shaders.SharpenCombine>();
 
+        public static CMiX.Shaders.ConvolutionKernel[] ConvolutionKernel { get; } =
+            Enum.GetValues<CMiX.Shaders.ConvolutionKernel>();
+
         public static CMiX.Shaders.ColorSpace[] ColorSpace { get; } =
             Enum.GetValues<CMiX.Shaders.ColorSpace>();
 

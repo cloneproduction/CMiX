@@ -84,6 +84,9 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             ("Texturing/Filters/Pixelate.axaml", "Factor", "The control shows the X and the Y of the filter, and no vector holds them."),
             ("Texturing/Filters/ShiftRGB.axaml", "Factors", "The expander Channels already says what the factors move."),
+            ("Texturing/Filters/Convolution.axaml", "Top", "The card names the place of the row Row0 in the kernel grid."),
+            ("Texturing/Filters/Convolution.axaml", "Middle", "The card names the place of the row Row1 in the kernel grid."),
+            ("Texturing/Filters/Convolution.axaml", "Bottom", "The card names the place of the row Row2 in the kernel grid."),
             ("Texturing/PlayerTransport.axaml", "Play", TextDiffers),
             ("Texturing/PlayerTransport.axaml", "Loop", TextDiffers),
             ("Texturing/UVTransform.axaml", "Translate", TextDiffers),
