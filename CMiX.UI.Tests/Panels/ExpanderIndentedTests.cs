@@ -178,12 +178,7 @@ namespace CMiX.UI.Tests.Panels
         public void Show_AFirstLevelCard_HasTheLevelOneBackground()
         {
             var (_, first, _) = ShowTwoCards();
-            var header = first.GetVisualDescendants().OfType<Border>().First(b => b.Name == "mainBorder");
-
-            var color = ((Avalonia.Media.ISolidColorBrush)header.Background!).Color;
-            var level1 = Tokens.Color("SurfacePanelBrush");
-
-            Assert.Equal(level1, color);
+            Assert.Equal(Tokens.Color("SurfacePanelBrush"), Content(first));
         }
 
         [AvaloniaFact]
@@ -258,13 +253,12 @@ namespace CMiX.UI.Tests.Panels
             expander.GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.Name == "PART_toggle");
 
         [AvaloniaFact]
-        public void IsExpanded_Open_GivesTheHeaderTheColorOfTheBodyAtDepthOneAndTwo()
+        public void IsExpanded_Open_KeepsTheRestBandOnTheHeaderAtDepthOneAndTwo()
         {
             var (outer, inner2, _) = ShowNested();
 
-            Assert.Equal(Content(outer), Header(outer));
-            Assert.Equal(Content(inner2), Header(inner2));
-            Assert.NotEqual(Header(outer), Header(inner2));
+            Assert.Equal(Tokens.Color("EntryRestBandBrush"), Header(outer));
+            Assert.Equal(Tokens.Color("EntryRestBandBrush"), Header(inner2));
         }
 
         // The header draws the shared content of an entry, with the look of the header before EntryContent.
@@ -436,13 +430,13 @@ namespace CMiX.UI.Tests.Panels
         }
 
         [AvaloniaFact]
-        public void Show_NestedExpanders_GiveTheHeaderTheColorOfItsLevel()
+        public void Show_NestedExpanders_GiveTheBodyTheColorOfItsLevel()
         {
             var (outer, inner2, inner3) = ShowNested();
 
-            Assert.Equal(Level(1), Header(outer));
-            Assert.Equal(Level(2), Header(inner2));
-            Assert.Equal(Level(3), Header(inner3));
+            Assert.Equal(Level(1), Content(outer));
+            Assert.Equal(Level(2), Content(inner2));
+            Assert.Equal(Level(3), Content(inner3));
         }
 
         [AvaloniaFact]
@@ -453,7 +447,6 @@ namespace CMiX.UI.Tests.Panels
             TestWindow.Show(expander, 400, 400);
 
             Assert.Equal(grey, Content(expander));
-            Assert.Equal(grey, Header(expander));
         }
 
         [AvaloniaFact]
@@ -465,7 +458,6 @@ namespace CMiX.UI.Tests.Panels
             TestWindow.Show(outer, 400, 400);
 
             Assert.Equal(orange, Content(inner));
-            Assert.Equal(orange, Header(inner));
             Assert.Equal(Level(1), Content(outer));
         }
 

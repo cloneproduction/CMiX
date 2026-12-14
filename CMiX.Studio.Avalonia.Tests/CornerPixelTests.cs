@@ -503,9 +503,9 @@ namespace CMiX.Studio.Avalonia.Tests
         private static readonly CardCase[] Cards =
         [
             new("closed", () => WithOpaqueBand(ClosedCard("Card")), (_, _) => { }),
-            new("open", () => OpenCard("Card"), (_, _) => { }),
-            new("open header pointerover", () => OpenCard("Card"), MovePointerOntoHeader),
-            new("holds cards", CardOfCards, (_, _) => { }),
+            new("open", () => WithOpaqueBand(OpenCard("Card")), (_, _) => { }),
+            new("open header pointerover", () => WithOpaqueBand(OpenCard("Card")), MovePointerOntoHeader),
+            new("holds cards", () => WithOpaqueBand(CardOfCards()), (_, _) => { }),
         ];
 
         public static TheoryData<string> CardNames()
@@ -528,13 +528,18 @@ namespace CMiX.Studio.Avalonia.Tests
             return card;
         }
 
-        // The band of a closed header is almost transparent, so the test paints it opaque to see its shape.
+        // The band of a header is almost transparent, so the test paints the header of the measured card opaque to see its shape.
         private static ExpanderIndented WithOpaqueBand(ExpanderIndented card)
         {
-            card.Styles.Add(new Style(x => x.OfType<ToggleButton>().Class(":unchecked").Template().Is<Border>().Name("mainBorder"))
+            card.Name = "measuredCard";
+            foreach (var state in new[] { ":unchecked", ":checked" })
             {
-                Setters = { new Setter(Border.BackgroundProperty, Brushes.Gray) },
-            });
+                card.Styles.Add(new Style(x => x.OfType<ExpanderIndented>().Name("measuredCard").Template()
+                    .OfType<ToggleButton>().Class(state).Template().Is<Border>().Name("mainBorder"))
+                {
+                    Setters = { new Setter(Border.BackgroundProperty, Brushes.Gray) },
+                });
+            }
             return card;
         }
 

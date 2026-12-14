@@ -88,9 +88,10 @@
         <Setter Property="FontSize" Value="{DynamicResource FontSizeMD}" />
         <Setter Property="Template">
           <ControlTemplate>
+            <!-- The header keeps the rest band, open or closed. -->
             <ui:BorderPositioned
                 Name="mainBorder"
-                Background="{TemplateBinding Background}"
+                Background="{DynamicResource EntryRestBandBrush}"
                 BorderThickness="0"
                 Height="{DynamicResource ControlHeightMD}"
                 VerticalAlignment="Center">
@@ -119,7 +120,7 @@
           </ControlTemplate>
         </Setter>
 
-        <!-- Open: the header is the Top of the card and has the background of the expander, so the header and the body are one card. -->
+        <!-- Open: the header is the Top of the card. -->
         <Style Selector="^:checked /template/ ui|BorderPositioned#mainBorder">
           <Setter Property="(ui:PositionedControl.Position)" Value="Top" />
         </Style>
@@ -127,10 +128,7 @@
         <Style Selector="^.bleeds /template/ ui|BorderPositioned#mainBorder">
           <Setter Property="(ui:PositionedControl.Position)" Value="None" />
         </Style>
-        <Style Selector="^:unchecked /template/ :is(Border)#mainBorder">
-          <Setter Property="Background" Value="{DynamicResource EntryRestBandBrush}" />
-        </Style>
-        <Style Selector="^:unchecked:pointerover /template/ :is(Border)#mainBorder">
+        <Style Selector="^:pointerover /template/ :is(Border)#mainBorder">
           <Setter Property="Background" Value="{DynamicResource EntryHoverBrush}" />
         </Style>
         <Style Selector="^:checked">
