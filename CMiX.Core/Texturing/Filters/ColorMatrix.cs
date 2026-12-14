@@ -5,7 +5,6 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Shaders;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -35,8 +34,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableVector3 Rotation { get; }
         public ModulatableVector4 Scale { get; }
         public ModulatableValue<float> Clip { get; }
-
-        [ObservableProperty]
-        private bool transformIsExpanded;
     }
 }

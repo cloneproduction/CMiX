@@ -24,27 +24,17 @@
             Maximum="1"
             Minimum="0" />
 
-        <ui:ExpanderIndented
-            Header="Transform"
-            IsExpanded="{Binding TransformIsExpanded}">
+        <Modulation:Vector4Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Translate}" />
 
-            <ui:StackPanelSections>
+        <Modulation:Vector3Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Rotation}" />
 
-                <Modulation:Vector4Modulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding Translate}" />
-
-                <Modulation:Vector3Modulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding Rotation}" />
-
-                <Modulation:Vector4Modulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding Scale}" />
-
-            </ui:StackPanelSections>
-
-        </ui:ExpanderIndented>
+        <Modulation:Vector4Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Scale}" />
 
     </ui:StackPanelSections>
 
