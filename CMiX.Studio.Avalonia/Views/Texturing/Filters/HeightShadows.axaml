@@ -1,0 +1,98 @@
+<ViewsTexturing:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.HeightShadows"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
+
+    <ui:StackPanelSections>
+
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Opacity}"
+            Maximum="1"
+            Minimum="0" />
+
+        <ui:SelectorColor
+            Caption="{Binding Label}"
+            DataContext="{Binding Color}" />
+
+        <ui:ComboBoxCaptioned
+            Caption="{Binding Read.Label}"
+            ItemsSource="{x:Static Views:EnumValues.Read}"
+            ResetCommand="{Binding Read.ResetCommand}"
+            SelectedItem="{Binding Read.Value}" />
+
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Height}" />
+
+        <Modulation:Vector3Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Direction}" />
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding RayLength}"
+                Minimum="0" />
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding RayJitter}"
+                Minimum="0" />
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding DotTolerance}" />
+
+        </ui:StackPanelPositioned>
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Fade}" />
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Falloff}" />
+
+        </ui:StackPanelPositioned>
+
+        <ui:ExpanderIndented
+            Header="Blur"
+            IsExpanded="{Binding BlurIsExpanded}">
+
+            <ui:StackPanelSections>
+
+                <ui:StackPanelPositioned>
+
+                    <Modulation:DragValueModulatable
+                        Caption="{Binding Label}"
+                        DataContext="{Binding Blur}"
+                        Minimum="0" />
+
+                    <Modulation:DragValueModulatable
+                        Caption="{Binding Label}"
+                        DataContext="{Binding BlurPower}" />
+
+                </ui:StackPanelPositioned>
+
+                <Modulation:DragValueModulatable
+                    Caption="{Binding Label}"
+                    DataContext="{Binding Sharpness}" />
+
+            </ui:StackPanelSections>
+
+        </ui:ExpanderIndented>
+
+    </ui:StackPanelSections>
+
+</ViewsTexturing:PanelFilter>
