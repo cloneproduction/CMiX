@@ -97,6 +97,8 @@ def main():
     entity = []
     if 'IEngineEntity' in types and 'Render' in operations_of(types['IEngineEntity'][1]):
         entity.append('2.0 IEngineEntity still has Render')
+    if 'TextEntity' in types and 'Render' in operations_of(types['TextEntity'][1]):
+        entity.append('2.0 TextEntity still has Render')
     root = ET.parse(path).getroot()
     parent = {child: element for element in root.iter() for child in element}
     systems = ('RenderEntities', 'RenderFullscreenQuad', 'RenderLights', 'RenderTextEntity')
