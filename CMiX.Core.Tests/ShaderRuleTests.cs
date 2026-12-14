@@ -54,6 +54,11 @@ namespace CMiX.Core.Tests
             ("Filters/CMiXMapColor2D_TextureFX.sdsl", "Soften needs the mip count of the map."),
         };
 
+        private static readonly (string File, string Reason)[] AllowedOtherBase =
+        {
+            ("Filters/CMiXHeightShadowsMarch_TextureFX.sdsl", "The March output is data, with no Transform and no blend."),
+        };
+
         [Fact]
         public void ViewSize_OutsideCompositionTexelIndex_IsNotFound()
         {
@@ -234,6 +239,7 @@ namespace CMiX.Core.Tests
         public void UberShader_WithThePrefix_InheritsItsBase()
         {
             var wrong = new List<string>();
+            var otherBase = new List<string>();
 
             foreach (var file in UberShaders())
             {
@@ -241,13 +247,14 @@ namespace CMiX.Core.Tests
                 var bases = Bases(code);
 
                 if (file.EndsWith("_TextureFX.sdsl", StringComparison.Ordinal) && !bases.Any(UberBases.Contains))
-                    wrong.Add($"{Relative(file)} inherits none of {string.Join(", ", UberBases)}");
+                    otherBase.Add(file);
 
                 if (TextureSource.IsMatch(code) && !bases.Contains("CMiXSourceBase"))
                     wrong.Add($"{Relative(file)} is a [TextureSource] and does not inherit CMiXSourceBase");
             }
 
             Assert.True(wrong.Count == 0, string.Join(Environment.NewLine, wrong));
+            AssertOnlyAllowed(otherBase, AllowedOtherBase, $"Inherit one of {string.Join(", ", UberBases)}, or add the file to the list with its reason:");
         }
 
         [Fact]
