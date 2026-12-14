@@ -306,7 +306,7 @@ namespace CMiX.Core.Tests.Presets
             var sender = new RecordingMessageSender();
             provider.GetRequiredService<ControlMessenger>().Register(sender);
 
-            manager.ApplyPreset((ColorMatrix)manager.SelectedItem, ColorMatrixPresets.All().Single(preset => preset.Name == "RGB Shift"));
+            manager.ApplyPreset((ColorMatrix)manager.SelectedItem, ColorMatrixPresets.All().Single(preset => preset.Name == "Invert Lightness RGB"));
 
             Assert.IsType<MessageTransaction>(Assert.Single(sender.Outgoing));
             Assert.True(sender.Sent.Count > 1);

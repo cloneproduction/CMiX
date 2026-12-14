@@ -395,7 +395,7 @@ Offset w 1 inverts the alpha in every space except CMYK. A matrix with an offset
 | Invert Lightness | Space HSL, Row2 (0, 0, -1, 0), Offset (0, 0, 1, 0) | The old mode read the hue, the chroma and the value, and wrote them back as hue, saturation and lightness, so the hue and the saturation changed too. Now only the HSL lightness changes |
 | Invert Saturation | Space HSL, Row1 (0, -1, 0, 0), Offset (0, 1, 0, 0) | As Invert Lightness: the HSL saturation in place of the chroma. A grey gets saturation 1 and hue 0, so it turns red, as in the old mode |
 | Invert Hue | Space HSV, Offset (0.5, 0, 0, 0) | The complementary hue with the same saturation and value. The old mode mirrored the color around its mean, 2 * mean - c, which changed the saturation and the value. The rows (-1/3, 2/3, 2/3, 0), (2/3, -1/3, 2/3, 0), (2/3, 2/3, -1/3, 0) in RGB give that mirror |
-| RGB Shift | Row0 (1/3, -2/3, -2/3, 0), Row1 (-2/3, 1/3, -2/3, 0), Row2 (-2/3, -2/3, 1/3, 0), Offset (1, 1, 1, 0) | The same math as the old mode, Invert RGB then Invert Hue, c + 1 - 2 * mean, on encoded values |
+| Invert Lightness RGB | Row0 (1/3, -2/3, -2/3, 0), Row1 (-2/3, 1/3, -2/3, 0), Row2 (-2/3, -2/3, 1/3, 0), Offset (1, 1, 1, 0) | The same math as the old mode, Invert RGB then Invert Hue, c + 1 - 2 * mean, on encoded values |
 | Invert Cyan | Space CMYK, Row0 (-1, 0, 0, 0), Offset (1, 0, 0, 0) | The CMYK of the encoded color, with no clamp of the components to 1e-8 |
 | Invert Magenta | Space CMYK, Row1 (0, -1, 0, 0), Offset (0, 1, 0, 0) | As Invert Cyan |
 | Invert Yellow | Space CMYK, Row2 (0, 0, -1, 0), Offset (0, 0, 1, 0) | As Invert Cyan |

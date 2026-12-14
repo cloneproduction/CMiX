@@ -62,7 +62,7 @@ namespace CMiX.Core.Texturing.Filters
             {
                 Space = SpaceOf(ColorSpace.HSV), Offset = Row(0.5f, 0f, 0f, 0f), Clip = NoClip(),
             }),
-            Preset.Named("RGB Shift", new ColorMatrixModel
+            Preset.Named("Invert Lightness RGB", new ColorMatrixModel
             {
                 Row0 = Row(Third, -2f * Third, -2f * Third, 0f),
                 Row1 = Row(-2f * Third, Third, -2f * Third, 0f),

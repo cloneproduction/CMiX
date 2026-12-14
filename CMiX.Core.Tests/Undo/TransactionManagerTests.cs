@@ -249,7 +249,7 @@ namespace CMiX.Core.Tests.Undo
             AssertEngineFollows(studio, engine);
 
             filter.Modulators.Floats[4].Value = 0.25f;
-            layer.TextureModifierManager.ApplyPreset(filter, ColorMatrixPresets.All().Single(preset => preset.Name == "RGB Shift"));
+            layer.TextureModifierManager.ApplyPreset(filter, ColorMatrixPresets.All().Single(preset => preset.Name == "Invert Lightness RGB"));
             AssertEngineFollows(studio, engine);
 
             var copy = (Layer)first.LayerManager.DuplicateItem(layer);
