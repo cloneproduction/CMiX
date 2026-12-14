@@ -208,19 +208,31 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
             Assert.Same(template, drag.DisplayTemplate);
         }
 
-        // The outline is 1 and the inset is PaddingControlTight (4): the caption starts at 5, the value ends at 160 - 5.
+        // A text at the edge of a box starts PaddingContent and SpacingContent from the outer edge.
+        private static double TextEdge => Tokens.Get<Thickness>("PaddingContent").Left + Tokens.Get<double>("SpacingContent");
+
+        // The slider, a text box and a DragValue look the same: the caption of the slider and the text of a text box start at
+        // the text edge, and the value of the slider ends there. The caption inside a DragValue starts after the place of its
+        // sub button, as a text after an icon.
         [AvaloniaFact]
-        public void Show_ASlider160Wide_PutsTheCaptionAndTheValue4InsideTheFrame()
+        public void Show_ASliderATextBoxAndADragValue_PutTheirFirstGlyphAtTheTextEdgeOrAfterTheButton()
         {
             var slider = NewSlider();
             slider.Caption = "Speed";
+            var box = new TextBox { Width = 160, Text = "Speed" };
+            var inline = new DragValue { Value = 2, Caption = "Speed", Width = 160, Theme = Tokens.Theme("DragValueInlineCaption") };
             Show(slider);
+            Show(box);
+            Show(inline);
 
-            var caption = BoundsIn(slider, Parts.Find<TextBlock>(slider, "sliderName"));
-            var value = BoundsIn(slider, ValueText(slider));
-            Assert.Equal(160, slider.Bounds.Width);
-            Assert.Equal(5, caption.Left);
-            Assert.Equal(155, value.Right);
+            var value = ValueText(slider);
+            var valueEnd = BoundsIn(slider, value).Left + value.TextLayout.HitTestTextPosition(0).X + value.TextLayout.WidthIncludingTrailingWhitespace;
+            var afterButton = Tokens.Get<Thickness>("PaddingContent").Left + Tokens.Get<double>("IconSize") + Tokens.Get<double>("SpacingContent")
+                + Tokens.Get<Thickness>("PaddingText").Left;
+            Assert.Equal(TextEdge, BoundsIn(slider, Parts.Find<TextBlock>(slider, "sliderName")).Left, 3);
+            Assert.Equal(slider.Bounds.Width - TextEdge, valueEnd, 3);
+            Assert.Equal(TextEdge, BoundsIn(box, box.GetVisualDescendants().OfType<TextPresenter>().Single()).Left, 3);
+            Assert.Equal(afterButton, BoundsIn(inline, Parts.Find<TextBlock>(inline, "captionDisplay")).Left, 3);
         }
 
         [AvaloniaFact]

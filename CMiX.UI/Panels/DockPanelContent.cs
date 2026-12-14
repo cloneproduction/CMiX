@@ -13,6 +13,7 @@ namespace CMiX.UI.Panels
 {
     // The parts of a box of ControlHeightMD: an icon, the chevron, a text. Its style sets the gap between the parts and the padding of a text.
     // A text part at the start or the end of the panel has its text one gap from that edge, as far in as the ink of an icon.
+    // A text part is a TextBlock, a presenter of a text, a text box, or a Border that pads a text.
     public class DockPanelContent : DockPanel
     {
         protected override Size MeasureOverride(Size availableSize)
@@ -96,7 +97,26 @@ namespace CMiX.UI.Panels
             {
                 return viewer.Margin + viewer.Padding;
             }
+            if (part is Border border && border.HorizontalAlignment != HorizontalAlignment.Center && HoldsText(border.Child))
+            {
+                return border.Padding;
+            }
             return null;
+        }
+
+        // A Border that pads a text as a text box pads its text: a TextBlock, or a presenter that shows one.
+        private static bool HoldsText(Control? child)
+        {
+            if (child is TextBlock)
+            {
+                return true;
+            }
+            if (child is ContentPresenter presenter)
+            {
+                presenter.ApplyTemplate();
+                return presenter.Child is TextBlock;
+            }
+            return false;
         }
 
         // The text of a text box: a TextPresenter, alone or in a panel with the placeholder.

@@ -66,5 +66,16 @@ namespace CMiX.Studio.Avalonia.Tests
                 AssertSamePixel(TextOriginsInPixels(drag, () => drag.IsEditing = true, scale), scale);
             }
         }
+
+        [AvaloniaFact]
+        public void Edit_ASliderAtAnyDisplayScale_KeepsTheValueOnTheSamePixel()
+        {
+            foreach (var scale in new[] { 1.0, 1.75 })
+            {
+                var slider = new SliderCMiX { Width = 200, Minimum = 0, Maximum = 10, Value = 4, Caption = "Speed" };
+
+                AssertSamePixel(TextOriginsInPixels(slider, () => slider.IsEditing = true, scale), scale);
+            }
+        }
     }
 }

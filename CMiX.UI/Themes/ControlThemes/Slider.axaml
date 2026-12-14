@@ -74,27 +74,33 @@
                                 </Thumb>
                             </Track>
 
-                            <!-- The caption and the value lie inside the outline with the inset of the text of a DragValue. -->
                             <ui:BorderPositioned
                                 Name="sliderBorder"
                                 ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                                 Background="Transparent"
                                 BorderBrush="{DynamicResource OutlineInputBrush}"
-                                IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}"
-                                Padding="{DynamicResource PaddingControlTight}">
-                                <DockPanel IsHitTestVisible="False">
-                                    <TextBlock
-                                        Name="sliderName"
-                                        DockPanel.Dock="Left"
-                                        Text="{TemplateBinding Caption}" />
-                                    <ContentPresenter
-                                        Name="textDisplay"
-                                        HorizontalAlignment="Right"
-                                        Content="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DoubleToString}}"
-                                        ContentTemplate="{StaticResource DataTemplateValueText}" />
-                                </DockPanel>
-                            </ui:BorderPositioned>
+                                IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}" />
 
+                            <!-- The caption and the value are parts of the content panel, beside the outline: the padding is from the
+                                 outer edge and holds the outline. A Border pads each text as the edit box pads its text. -->
+                            <Border
+                                Name="content"
+                                IsHitTestVisible="False"
+                                IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ui:DockPanelContent>
+                                    <Border DockPanel.Dock="Left" Padding="{DynamicResource PaddingText}">
+                                        <TextBlock Name="sliderName" Text="{TemplateBinding Caption}" />
+                                    </Border>
+                                    <Border Padding="{DynamicResource PaddingText}">
+                                        <ContentPresenter
+                                            Name="textDisplay"
+                                            Content="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DoubleToString}}"
+                                            ContentTemplate="{StaticResource DataTemplateValueText}" />
+                                    </Border>
+                                </ui:DockPanelContent>
+                            </Border>
+
+                            <!-- The edit text ends where the value text ends. -->
                             <ui:NumericInput Name="numericInput" />
 
                         </Panel>
@@ -103,6 +109,17 @@
                 </ui:ContentControlSlots>
             </ControlTemplate>
         </Setter>
+
+        <Style Selector="^ /template/ Border#content">
+            <Setter Property="Padding" Value="{DynamicResource PaddingContent}" />
+        </Style>
+        <!-- The shown value and the edit text align their text at the end of the same part, so a click to type does not move the text. -->
+        <Style Selector="^ /template/ ContentPresenter#textDisplay">
+            <Setter Property="TextAlignment" Value="Right" />
+        </Style>
+        <Style Selector="^ /template/ ui|NumericInput#numericInput">
+            <Setter Property="TextAlignment" Value="Right" />
+        </Style>
 
         <Style Selector="^ /template/ Track#PART_Track">
             <Setter Property="Minimum" Value="{TemplateBinding Minimum}" />

@@ -148,6 +148,17 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(Math.Abs(space.Left - afterIcon) <= 1 && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
         }
 
+        // The caption of a slider is a text at the edge of the box: its first glyph is at the text edge within 1.
+        [AvaloniaFact]
+        public void Render_ASlider_StartsTheCaptionAtTheTextEdgeAndLeaves7AboveAndBelow()
+        {
+            var slider = new CMiX.UI.Controls.Number.SliderCMiX { Width = Wide * 2, Minimum = 0, Maximum = 1, Value = 0 };
+
+            var space = Measure(slider, slider, () => slider.Caption = Capitals, () => slider.Caption = string.Empty);
+
+            Assert.True(Math.Abs(space.Left - TextEdge) <= 1 && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
+        }
+
         // The caption inside a DragValue is a text part after the place of the sub button: within 1 of a text after an icon.
         [AvaloniaFact]
         public void Render_ADragValueWithTheCaptionInside_StartsTheCapitalsAfterThePlaceOfTheSubButton()

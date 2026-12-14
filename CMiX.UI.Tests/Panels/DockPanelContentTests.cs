@@ -209,6 +209,22 @@ namespace CMiX.UI.Tests.Panels
             Assert.Equal(TextEdge, LeftIn(TextOf(viewer), box), 3);
         }
 
+        // A Border pads the text of a value as its edit box pads the typed text, so both round to the same pixels.
+        [AvaloniaFact]
+        public void Show_ABorderThatPadsATextFirstAndLast_PutsItsTextPaddingContentAndSpacingContentFromTheEdges()
+        {
+            var caption = new TextBlock { Text = "Name" };
+            var first = new Border { Padding = Tokens.Get<Thickness>("PaddingText"), Child = caption };
+            DockPanel.SetDock(first, Dock.Left);
+            var value = new ContentPresenter { Content = "Value" };
+            var last = new Border { Padding = Tokens.Get<Thickness>("PaddingText"), Child = value, HorizontalAlignment = HorizontalAlignment.Right };
+            var box = BoxOf(first, last);
+            TestWindow.Show(box, 300, 100);
+
+            Assert.Equal(TextEdge, LeftIn(caption, box), 3);
+            Assert.Equal(box.Bounds.Width - TextEdge, RightIn(value, box), 3);
+        }
+
         [AvaloniaFact]
         public void Show_AHiddenPart_TakesItsGapWithIt()
         {
