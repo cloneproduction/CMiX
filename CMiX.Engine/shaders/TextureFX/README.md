@@ -736,10 +736,12 @@ Contrast of the old HighPass node.
 
 | Preset | Pins | What differs |
 |---|---|---|
-| Convolution | Row0 (0, 1, 0). Row1 (1, -3, 1). Row2 (0, 1, 0) | The fixed kernel of the old node is now three pins. The old Multiplier 0.1 made the result a tenth as bright: for that look, set Normalize 0 and multiply the rows by 0.1. The old alpha was convolved too. The taps are composition texels in place of tile texels |
-| HighPass | Row0 (-C, -C, -C). Row1 (-C, 8 C, -C). Row2 (-C, -C, -C), with C 0.5 at the old default. Bias 0.5. Blend Mode Overlay | The center less the mean of the eight neighbours, times 8 C. The Blend stage of the base does the Overlay step of the old node; the old Composite off is Blend Mode Normal. The lower right tap is at (Radius, Radius): the old one used the x step for y. Bias is encoded, so a flat area gives mid grey and the Overlay leaves it as it is |
-| Sharpen3x3 | Row0 (0, -1, 0). Row1 (-1, 5, -1). Row2 (0, -1, 0) | New. The classic sharpen kernel: the sum is 1, so a flat area keeps its brightness |
-| Emboss | Row0 (-2, -1, 0). Row1 (-1, 0, 1). Row2 (0, 1, 2). Bias 0.5 | New. The classic emboss kernel with the center 0: the sum is 0, so a flat area is mid grey and an edge turns light where its lower right side is brighter. With the center 1 and Bias 0, the relief lies on the input |
+| Convolution | Kernel Custom. Row0 (0, 1, 0). Row1 (1, -3, 1). Row2 (0, 1, 0) | The fixed kernel of the old node is now three pins. The old Multiplier 0.1 made the result a tenth as bright: for that look, set Normalize 0 and multiply the rows by 0.1. The old alpha was convolved too. The taps are composition texels in place of tile texels |
+| HighPass | Kernel HighPass: C 0.5 of the old default. Bias 0.5. Blend Mode Overlay | The center less the mean of the eight neighbours, times 8 C. The Blend stage of the base does the Overlay step of the old node; the old Composite off is Blend Mode Normal. The lower right tap is at (Radius, Radius): the old one used the x step for y. Bias is encoded, so a flat area gives mid grey and the Overlay leaves it as it is |
+| Sharpen3x3 | Kernel Sharpen | New. The classic sharpen kernel: the sum is 1, so a flat area keeps its brightness |
+| Emboss | Kernel Emboss. Bias 0.5 | New. The classic emboss kernel with the center 0: the sum is 0, so a flat area is mid grey and an edge turns light where its lower right side is brighter. With the center 1 and Bias 0, the relief lies on the input |
+| Soften | Kernel Soften | New. The 3 by 3 Gaussian kernel: the sum is 1, so a flat area keeps its brightness |
+| Edge | Kernel Edge. Bias 0.5 | New. The Laplace kernel with all eight neighbours: the sum is 0, so a flat area is mid grey and an edge is light or dark |
 
 ### Sharpen
 
