@@ -1,0 +1,106 @@
+﻿[Category("Filter.Rendering")]
+[Summary("The first pass of HeightShadows: marches a ray over the height of the input toward the light and writes a data texture")]
+[OutputFormat("R16G16B16A16_Float")]
+shader CMiXHeightShadowsMarch_TextureFX : TextureFX, CMiXCompositionSpace, CMiXValueRead, CMiXNoiseHash
+{
+    // The value that gives the height of a pixel. The read is encoded, so the slope is the slope of the level the user sees.
+    [EnumType("CMiX.Shaders.Read, CMiX.Core")]
+    int Read;
+
+    // Multiplies the height of every read.
+    [Default(0.5f)]
+    compose ComputeFloat Height;
+
+    // The direction of the light in composition UV: x right, y down, z up. The ray goes against it.
+    [Default(0.5f, 0.5f, 0.5f)]
+    compose ComputeFloat3 Direction;
+
+    // The shadow fades where the angle of the ray to the surface is below this value.
+    [Default(0.5f)]
+    compose ComputeFloat DotTolerance;
+
+    // The random part of each ray step.
+    [Default(0.1f)]
+    compose ComputeFloat RayJitter;
+
+    // The length of the ray in composition UV, before the jitter.
+    [Default(1.0f)]
+    compose ComputeFloat RayLength;
+
+    // The blur amount at which the shadow is fully faded.
+    [Default(1.0f)]
+    compose ComputeFloat Fade;
+
+    // The power of the fade of the shadow.
+    [Default(1.0f)]
+    compose ComputeFloat Falloff;
+
+    static const int SampleCount = 24;
+
+    // value / end, clamped to 0 to 1.
+    float Ramp(float value, float end)
+    {
+        return saturate(value / end);
+    }
+
+    float HeightAt(float2 cuv)
+    {
+        return ReadValue(Texture0.SampleLevel(TileSampler, CompositionToTileUV(cuv), 0), Read);
+    }
+
+    // The change of the height over one composition texel on each side, x right and y down.
+    float2 Slope(float2 cuv)
+    {
+        float2 x = TexelsToUV(float2(1, 0));
+        float2 y = TexelsToUV(float2(0, 1));
+        return float2(HeightAt(cuv + x) - HeightAt(cuv - x), HeightAt(cuv + y) - HeightAt(cuv - y));
+    }
+
+    // The output is data: x the light (1 is lit), y the blur amount, z the height, w the depth of the ray under the height.
+    stage override float4 Shading()
+    {
+        int2 texel = CompositionTexelIndex(streams.TexCoord, ViewSize);
+        float2 cuv = (float2(texel) + 0.5) / CompositionResolution;
+
+        float height = Height.Compute();
+        float jitterScale = RayJitter.Compute();
+        float stepLength = RayLength.Compute() / SampleCount;
+        float3 ray = -normalize(Direction.Compute());
+
+        // A normal points away from the higher side. A flat area gives (0, 0, 1).
+        float3 normal = normalize(float3(-Slope(cuv), 1));
+        float facing = Ramp(abs(dot(ray, normal)), DotTolerance.Compute());
+
+        float3 origin = float3(cuv, HeightAt(cuv) * height);
+        float3 p = origin;
+        float3 occluder = 0;
+        bool occluded = false;
+        float depth = 1;
+        for (int i = 0; i < SampleCount; i++)
+        {
+            float jitter = 0;
+            if (i > 0)
+                jitter = Hash3(int3(texel, i), 0) * jitterScale;
+
+            p += ray * (stepLength + jitter * (0.2 + distance(p, origin)));
+            float diff = p.z - HeightAt(p.xy) * height;
+            depth = min(depth, diff);
+            if (!occluded && diff < 0)
+            {
+                occluded = true;
+                occluder = p;
+            }
+        }
+
+        if (depth >= 0)
+            return float4(1, 0, origin.z, 0);
+
+        float distanceToOccluder = 0;
+        if (occluded)
+            distanceToOccluder = distance(occluder, origin);
+
+        float blur = Ramp(distanceToOccluder, 0.8);
+        float shadow = lerp(1, pow(Ramp(blur, Fade.Compute()), Falloff.Compute()), pow(facing, 0.3333));
+        return float4(shadow, blur, origin.z, saturate(depth + 1));
+    }
+};
