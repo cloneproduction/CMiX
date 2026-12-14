@@ -1,8 +1,7 @@
 <ResourceDictionary
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:sys="using:System">
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <!-- The one look of an entry: a menu entry, an entry of a list to pick from, an entry of a search list. A template names its root Border#root. -->
     <!-- Entry has no setters: Avalonia gives them to every TemplatedControl in the template of the entry. Each entry theme sets its size and PopupPressDrag.IsEntry. -->
@@ -56,12 +55,8 @@
                             ContentTemplate="{TemplateBinding ContentTemplate}">
                             <!-- The text of the entry is a text part. The style of the content panel does not reach it: its logical parent is the entry. -->
                             <ContentPresenter.DataTemplates>
-                                <DataTemplate DataType="sys:String">
-                                    <TextBlock Padding="{DynamicResource PaddingText}" Text="{Binding}" />
-                                </DataTemplate>
-                                <DataTemplate DataType="sys:Enum">
-                                    <TextBlock Padding="{DynamicResource PaddingText}" Text="{Binding}" />
-                                </DataTemplate>
+                                <StaticResource ResourceKey="DataTemplateTextString" />
+                                <StaticResource ResourceKey="DataTemplateTextEnum" />
                             </ContentPresenter.DataTemplates>
                         </ContentPresenter>
                     </ui:DockPanelContent>

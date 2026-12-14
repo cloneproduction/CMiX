@@ -1,8 +1,7 @@
 ﻿<ResourceDictionary
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:sys="using:System">
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <ControlTheme x:Key="ToggleButtonComboBox" TargetType="ToggleButton">
         <Setter Property="ui:PopupPressDrag.Opens" Value="True" />
@@ -39,12 +38,8 @@
                                 VerticalAlignment="Center">
                                 <!-- The text of the choice is a text part. The style of the content panel does not reach it: its logical parent is the toggle. -->
                                 <ContentPresenter.DataTemplates>
-                                    <DataTemplate DataType="sys:String">
-                                        <TextBlock Padding="{DynamicResource PaddingText}" Text="{Binding}" />
-                                    </DataTemplate>
-                                    <DataTemplate DataType="sys:Enum">
-                                        <TextBlock Padding="{DynamicResource PaddingText}" Text="{Binding}" />
-                                    </DataTemplate>
+                                    <StaticResource ResourceKey="DataTemplateTextString" />
+                                    <StaticResource ResourceKey="DataTemplateTextEnum" />
                                 </ContentPresenter.DataTemplates>
                             </ContentPresenter>
                         </ui:DockPanelContent>

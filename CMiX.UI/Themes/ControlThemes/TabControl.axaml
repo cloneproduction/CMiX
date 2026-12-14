@@ -1,8 +1,7 @@
 ﻿<ResourceDictionary
     xmlns="https://github.com/avaloniaui"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:sys="using:System">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- Ported from CMiX.Studio\Themes\Styles\Tab.xaml using the Avalonia Simple theme TabControl and TabItem templates as structural skeleton -->
 
@@ -164,9 +163,7 @@
                             RecognizesAccessKey="True">
                             <!-- The text of the tab is a text part. The style of the content panel does not reach it: its logical parent is the tab. -->
                             <ContentPresenter.DataTemplates>
-                                <DataTemplate DataType="sys:String">
-                                    <AccessText Padding="{DynamicResource PaddingText}" Text="{Binding}" />
-                                </DataTemplate>
+                                <StaticResource ResourceKey="DataTemplateTextAccess" />
                             </ContentPresenter.DataTemplates>
                         </ContentPresenter>
                     </ui:DockPanelContent>

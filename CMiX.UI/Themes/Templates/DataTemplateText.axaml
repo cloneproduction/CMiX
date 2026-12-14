@@ -1,0 +1,21 @@
+﻿<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:sys="using:System">
+
+    <!-- The text of a content panel: a text part with PaddingText. A presenter in a template takes these templates,
+         because the style of the content panel does not reach the text that a presenter makes when its logical parent is the control. -->
+    <DataTemplate x:Key="DataTemplateTextString" DataType="sys:String">
+        <TextBlock Padding="{DynamicResource PaddingText}" Text="{Binding}" />
+    </DataTemplate>
+
+    <DataTemplate x:Key="DataTemplateTextEnum" DataType="sys:Enum">
+        <TextBlock Padding="{DynamicResource PaddingText}" Text="{Binding}" />
+    </DataTemplate>
+
+    <!-- The same text part with an access key. -->
+    <DataTemplate x:Key="DataTemplateTextAccess" DataType="sys:String">
+        <AccessText Padding="{DynamicResource PaddingText}" Text="{Binding}" />
+    </DataTemplate>
+
+</ResourceDictionary>

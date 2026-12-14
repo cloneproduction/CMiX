@@ -1,8 +1,7 @@
 ﻿<ResourceDictionary
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:sys="using:System">
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <ControlTheme x:Key="MenuItemTop" TargetType="MenuItem">
         <Setter Property="Background" Value="Transparent" />
@@ -33,9 +32,7 @@
                                 Content="{TemplateBinding Header}"
                                 ContentTemplate="{TemplateBinding HeaderTemplate}">
                                 <ContentPresenter.DataTemplates>
-                                    <DataTemplate DataType="sys:String">
-                                        <AccessText Padding="{DynamicResource PaddingText}" Text="{Binding}" />
-                                    </DataTemplate>
+                                    <StaticResource ResourceKey="DataTemplateTextAccess" />
                                 </ContentPresenter.DataTemplates>
                             </ContentPresenter>
                         </ui:DockPanelContent>
