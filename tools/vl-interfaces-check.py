@@ -91,7 +91,7 @@ def main():
             again.append(f'{name}: remove {", ".join(repeated)}')
     report('1.2 Operations declared again', again)
 
-    left = [name for name in ('IEngineControl', 'ISignal') if name in interfaces]
+    left = [name for name in ('IEngineControl',) if name in interfaces]
     report('1.3 Interfaces to remove', left)
 
     entity = []

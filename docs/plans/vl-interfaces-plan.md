@@ -34,10 +34,11 @@ Check: no red node. The script shows 0 double entries.
 
 Check: no red node. Studio: a layer with a video source and a filter still shows.
 
-### 1.3 Remove IEngineControl and ISignal (complexity 2)
+### 1.3 Remove IEngineControl (complexity 2)
 - [ ] Move the operation `ID` from `IEngineControl` to `IEnginePrefab`
 - [ ] Remove `IEnginePrefab : IEngineControl`, then remove `IEngineControl`
-- [ ] Remove `Signal : ISignal`, then remove `ISignal`
+
+`ISignal` stays: the owner keeps it for the work on dl_pm.vl.
 
 Check: no red node. Studio: add, select and remove a layer; the engine follows.
 
