@@ -5,34 +5,34 @@ shader CMiXHeightShadowsMarch_TextureFX : TextureFX, CMiXCompositionSpace, CMiXV
 {
     // The value that gives the height of a pixel. The read is encoded, so the slope is the slope of the level the user sees.
     [EnumType("CMiX.Shaders.Read, CMiX.Core")]
-    int Read;
+    int Read = 1;
 
     // Multiplies the height of every read.
-    [Default(0.5f)]
+    [Default(0.85f)]
     compose ComputeFloat Height;
 
     // The direction of the light in composition UV: x right, y down, z up. The ray goes against it.
-    [Default(0.5f, 0.5f, 0.5f)]
+    [Default(2.51f, -0.91f, 1.15f)]
     compose ComputeFloat3 Direction;
 
     // The shadow fades where the angle of the ray to the surface is below this value.
-    [Default(0.5f)]
+    [Default(0.361f)]
     compose ComputeFloat DotTolerance;
 
     // The random part of each ray step.
-    [Default(0.1f)]
+    [Default(0.0f)]
     compose ComputeFloat RayJitter;
 
     // The length of the ray in composition UV, before the jitter.
-    [Default(1.0f)]
+    [Default(-0.073f)]
     compose ComputeFloat RayLength;
 
     // The blur amount at which the shadow is fully faded.
-    [Default(1.0f)]
+    [Default(0.04f)]
     compose ComputeFloat Fade;
 
     // The power of the fade of the shadow.
-    [Default(1.0f)]
+    [Default(0.6f)]
     compose ComputeFloat Falloff;
 
     static const int SampleCount = 24;
