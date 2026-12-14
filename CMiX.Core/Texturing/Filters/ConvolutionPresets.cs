@@ -14,22 +14,15 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("Convolution", new ConvolutionModel()),
+            Preset.Named("Sharpen3x3", new ConvolutionModel()),
+            Preset.Named("Convolution", new ConvolutionModel { Kernel = new(ConvolutionKernel.Custom) }),
             Preset.Named("HighPass", new ConvolutionModel
             {
-                Row0 = Row(-0.5f, -0.5f, -0.5f), Row1 = Row(-0.5f, 4f, -0.5f), Row2 = Row(-0.5f, -0.5f, -0.5f),
-                Bias = Of(0.5f), Blend = BlendModel.Of(BlendMode.Overlay),
+                Kernel = new(ConvolutionKernel.HighPass), Bias = Of(0.5f), Blend = BlendModel.Of(BlendMode.Overlay),
             }),
-            Preset.Named("Sharpen3x3", new ConvolutionModel
-            {
-                Row0 = Row(0f, -1f, 0f), Row1 = Row(-1f, 5f, -1f), Row2 = Row(0f, -1f, 0f),
-            }),
-            Preset.Named("Emboss", new ConvolutionModel
-            {
-                Row0 = Row(-2f, -1f, 0f), Row1 = Row(-1f, 0f, 1f), Row2 = Row(0f, 1f, 2f), Bias = Of(0.5f),
-            }),
+            Preset.Named("Emboss", new ConvolutionModel { Kernel = new(ConvolutionKernel.Emboss), Bias = Of(0.5f) }),
+            Preset.Named("Soften", new ConvolutionModel { Kernel = new(ConvolutionKernel.Soften) }),
+            Preset.Named("Edge", new ConvolutionModel { Kernel = new(ConvolutionKernel.Edge), Bias = Of(0.5f) }),
         };
-
-        private static ModulatableVector3Model Row(float x, float y, float z) => ModulatableVector3Model.Of(x, y, z);
     }
 }

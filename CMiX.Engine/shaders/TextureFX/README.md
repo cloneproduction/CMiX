@@ -714,14 +714,12 @@ Ed in encoded space, as every ramp; the old lerp was linear.
 
 Kernel selects the grid of the kernel:
 
-| Kernel | Grid | Sum |
-|---|---|---|
-| Custom | Row0, Row1, Row2 | any |
-| Sharpen | 0 -1 0 / -1 5 -1 / 0 -1 0 | 1 |
-| Soften | 1 2 1 / 2 4 2 / 1 2 1, divided by 16 | 1 |
-| Edge | -1 -1 -1 / -1 8 -1 / -1 -1 -1 | 0 |
-| HighPass | -0.5 -0.5 -0.5 / -0.5 4 -0.5 / -0.5 -0.5 -0.5 | 0 |
-| Emboss | -2 -1 0 / -1 0 1 / 0 1 2 | 0 |
+* Custom: Row0, Row1, Row2. Sum: any.
+* Sharpen: 0 -1 0 / -1 5 -1 / 0 -1 0. Sum: 1.
+* Soften: 1 2 1 / 2 4 2 / 1 2 1, divided by 16. Sum: 1.
+* Edge: -1 -1 -1 / -1 8 -1 / -1 -1 -1. Sum: 0.
+* HighPass: -0.5 -0.5 -0.5 / -0.5 4 -0.5 / -0.5 -0.5 -0.5. Sum: 0.
+* Emboss: -2 -1 0 / -1 0 1 / 0 1 2. Sum: 0.
 
 Row0, Row1 and Row2 are the top, the middle and the bottom row of the Custom kernel, each from left to right. Each weight
 multiplies one tap, Radius composition texels away on each axis, at the mip level Mip. Angle turns the eight outer taps

@@ -9,6 +9,7 @@ The namespace CMiX.Shaders in CMiX.Core holds the enums of the uber TextureFX sh
 `BlendMode` binds the 45 blend modes.
 `ColorSpace` binds the five color spaces: RGB, HSV, HSL, CMYK and Oklab.
 `NoiseKind` binds the noise of Noise and Fbm: Value, Gradient and White. Fbm renders Value for White.
+`ConvolutionKernel` binds the kernel of Convolution: Custom reads Row0 to Row2, the other values use a fixed grid.
 A shader pin binds one with `[EnumType("CMiX.Shaders.Read, CMiX.Core")]`.
 The shader files are in `CMiX.Engine\shaders\TextureFX`, next to the old copies, with the prefix `CMiX`.
 The enums are in CMiX.Core and not in a project of their own: vvvv cannot build a document project that has a project reference.

@@ -101,7 +101,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(ColorMatrixModel), 18)]
         [InlineData(typeof(SpreadingModel), 3)]
         [InlineData(typeof(MotionModel), 5)]
-        [InlineData(typeof(ConvolutionModel), 4)]
+        [InlineData(typeof(ConvolutionModel), 6)]
         [InlineData(typeof(SharpenModel), 2)]
         [InlineData(typeof(NormalMapModel), 2)]
         public void For_ATypeWithAList_GivesItsCountOfPresets(Type modelType, int count)
@@ -121,7 +121,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(ColorMatrixModel), "ColorMatrix")]
         [InlineData(typeof(SpreadingModel), "CircleSpread")]
         [InlineData(typeof(MotionModel), "BlurDirectional")]
-        [InlineData(typeof(ConvolutionModel), "Convolution")]
+        [InlineData(typeof(ConvolutionModel), "Sharpen3x3")]
         [InlineData(typeof(SharpenModel), "UnsharpMask")]
         [InlineData(typeof(NormalMapModel), "NormalMap")]
         public void For_ATypeWithAList_GivesTheFirstPresetName(Type modelType, string name)
@@ -948,21 +948,36 @@ namespace CMiX.Core.Tests.Presets
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ConvolutionModel));
 
-            var convolution = Assert.IsType<ConvolutionModel>(presets[0].Model);
+            var sharpen = Assert.IsType<ConvolutionModel>(presets[0].Model);
+            Assert.Equal("Sharpen3x3", presets[0].Name);
+            Assert.Equal(CMiX.Shaders.ConvolutionKernel.Sharpen, sharpen.Kernel.Value);
+            Assert.Equal(1f, sharpen.Amount.Value.Value);
+
+            var convolution = Assert.IsType<ConvolutionModel>(presets[1].Model);
+            Assert.Equal("Convolution", presets[1].Name);
+            Assert.Equal(CMiX.Shaders.ConvolutionKernel.Custom, convolution.Kernel.Value);
             Assert.Equal(-3f, convolution.Row1.Y.Value.Value);
             Assert.Equal(1f, convolution.Normalize.Value.Value);
 
-            var highPass = Assert.IsType<ConvolutionModel>(presets[1].Model);
-            Assert.Equal("HighPass", presets[1].Name);
-            Assert.Equal(4f, highPass.Row1.Y.Value.Value);
-            Assert.Equal(-0.5f, highPass.Row0.X.Value.Value);
+            var highPass = Assert.IsType<ConvolutionModel>(presets[2].Model);
+            Assert.Equal("HighPass", presets[2].Name);
+            Assert.Equal(CMiX.Shaders.ConvolutionKernel.HighPass, highPass.Kernel.Value);
             Assert.Equal(0.5f, highPass.Bias.Value.Value);
             Assert.Equal(CMiX.Shaders.BlendMode.Overlay, highPass.Blend.BlendMode.Value);
 
             var emboss = Assert.IsType<ConvolutionModel>(presets[3].Model);
-            Assert.Equal(-2f, emboss.Row0.X.Value.Value);
-            Assert.Equal(2f, emboss.Row2.Z.Value.Value);
+            Assert.Equal("Emboss", presets[3].Name);
+            Assert.Equal(CMiX.Shaders.ConvolutionKernel.Emboss, emboss.Kernel.Value);
             Assert.Equal(0.5f, emboss.Bias.Value.Value);
+
+            var soften = Assert.IsType<ConvolutionModel>(presets[4].Model);
+            Assert.Equal("Soften", presets[4].Name);
+            Assert.Equal(CMiX.Shaders.ConvolutionKernel.Soften, soften.Kernel.Value);
+
+            var edge = Assert.IsType<ConvolutionModel>(presets[5].Model);
+            Assert.Equal("Edge", presets[5].Name);
+            Assert.Equal(CMiX.Shaders.ConvolutionKernel.Edge, edge.Kernel.Value);
+            Assert.Equal(0.5f, edge.Bias.Value.Value);
         }
 
         [Fact]
