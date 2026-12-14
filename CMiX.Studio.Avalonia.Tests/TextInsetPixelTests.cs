@@ -135,6 +135,21 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(Math.Abs(space.Left - TextEdge) <= 1 && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
         }
 
+        // The text area of a typewriter starts its first glyph at the text edge within 1, and its first line PaddingTight below the top edge.
+        [AvaloniaFact]
+        public void Render_ATypeWriterTextArea_StartsTheCapitalsAtTheTextEdgeAndTheLineAtPaddingTight()
+        {
+            var area = new TextBox { Width = Wide, Theme = Theme("TextBoxTypeWriter") };
+
+            var space = Measure(area, area, () => area.Text = Capitals, () => area.Text = string.Empty);
+            area.Text = Capitals;
+            var presenter = area.GetVisualDescendants().OfType<global::Avalonia.Controls.Presenters.TextPresenter>().Single();
+            var lineTop = presenter.TranslatePoint(new Point(0, 0), area)!.Value.Y;
+
+            Assert.True(Math.Abs(space.Left - TextEdge) <= 1, $"Measured {space}.");
+            Assert.Equal(((Thickness)Application.Current!.FindResource("PaddingTight")!).Top, lineTop);
+        }
+
         // The text of a search field is a text part after the magnifier: within 1 of the place of a text after an icon.
         [AvaloniaFact]
         public void Render_ASearchField_StartsTheCapitalsAfterTheMagnifier()

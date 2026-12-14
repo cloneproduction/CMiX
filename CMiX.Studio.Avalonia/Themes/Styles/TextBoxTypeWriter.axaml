@@ -7,20 +7,15 @@
     <ControlTheme x:Key="TextBoxTypeWriter" TargetType="TextBox" BasedOn="{StaticResource TextBoxInput}">
         <Setter Property="AcceptsReturn" Value="True" />
         <Setter Property="ui:SelectOnFocus.IsEnabled" Value="True" />
-        <Setter Property="Padding" Value="0" />
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Hidden" />
         <Setter Property="ScrollViewer.IsScrollChainingEnabled" Value="True" />
         <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Hidden" />
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="VerticalContentAlignment" Value="Top" />
 
-        <!-- A text area is not a box of ControlHeightMD: its text is PaddingTight inside the outline, with no inset. -->
+        <!-- A text area is not a box of ControlHeightMD: its first line starts PaddingTight from the top edge. The text starts at the text edge, as in every text box. -->
         <Style Selector="^ /template/ Border#content">
-            <Setter Property="Margin" Value="{DynamicResource OutlineThickness}" />
             <Setter Property="Padding" Value="{DynamicResource PaddingTight}" />
-        </Style>
-        <Style Selector="^ /template/ ui|DockPanelContent">
-            <Setter Property="HorizontalSpacing" Value="0" />
         </Style>
     </ControlTheme>
 
