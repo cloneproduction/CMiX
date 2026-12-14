@@ -187,6 +187,18 @@ namespace CMiX.UI.Tests.Controls.Parts
         }
 
         [AvaloniaFact]
+        public void ADropDownWithButton_TheChevronBeforeTheText_PointsRightWhenClosed()
+        {
+            var combo = new ComboBox { ItemsSource = new[] { "A", "B" }, SelectedIndex = 0 };
+            combo.Theme = (ControlTheme)Application.Current!.FindResource("ComboBoxWithButton")!;
+            Show(combo);
+
+            var chevron = Assert.Single(combo.GetVisualDescendants().OfType<Chevron>());
+            Assert.Equal(-90, chevron.ClosedAngle);
+            Assert.Equal(-90, chevron.Angle);
+        }
+
+        [AvaloniaFact]
         public void ADropDown_ALongItemInANarrowBox_EndsTheTextBeforeTheChevron()
         {
             var combo = Show(new ComboBox { ItemsSource = new[] { "A very long item text that does not fit" }, SelectedIndex = 0, Width = 80 });

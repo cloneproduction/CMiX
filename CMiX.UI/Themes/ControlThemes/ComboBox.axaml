@@ -26,7 +26,6 @@
                             <ui:Chevron
                                 Name="PART_Chevron"
                                 VerticalAlignment="Center"
-                                ClosedAngle="90"
                                 DockPanel.Dock="Right"
                                 IsOpen="{TemplateBinding IsChecked}" />
                             <ContentPresenter
@@ -47,6 +46,10 @@
                 </Panel>
             </ControlTemplate>
         </Setter>
+        <!-- The chevron is after the text, so the closed chevron points left at it. A style and not the template sets it, so a theme based on this one can turn it. -->
+        <Style Selector="^ /template/ ui|Chevron#PART_Chevron">
+            <Setter Property="ClosedAngle" Value="90" />
+        </Style>
         <Style Selector="^:pointerover">
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetHoverBrush}" />
         </Style>
@@ -65,11 +68,14 @@
         </Style>
     </ControlTheme>
 
-    <!-- The toggle with only the chevron: a square box, the chevron in the middle. -->
+    <!-- The toggle with only the chevron: a square box, the chevron in the middle. The box is before the text, so the closed chevron points right. -->
     <ControlTheme x:Key="ToggleButtonComboBoxChevron" TargetType="ToggleButton" BasedOn="{StaticResource ToggleButtonComboBox}">
         <Setter Property="Width" Value="{DynamicResource ControlHeightMD}" />
         <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^ /template/ ui|Chevron#PART_Chevron">
+            <Setter Property="ClosedAngle" Value="-90" />
         </Style>
     </ControlTheme>
 
