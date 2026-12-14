@@ -11,8 +11,9 @@ shader CMiXShiftRGB_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXTurn
     [Default(0.0f)]
     compose ComputeFloat Angle;
 
-    // The factor of the offset of red, green and blue. The default moves red forward, keeps green and moves blue back.
-    [Default(1.0f, 0.0f, -1.0f)]
+    // The factor of the offset of red, green and blue. The model sends 1, 0, -1: red forward, green kept, blue back.
+    // The parser of Stride refuses a negative default, so the default of the node moves red only.
+    [Default(1.0f, 0.0f, 0.0f)]
     compose ComputeFloat3 ChannelFactors;
 
     // Turns the hue before the split and back after it, in cycles. So the split moves other colors than red, green and blue.
