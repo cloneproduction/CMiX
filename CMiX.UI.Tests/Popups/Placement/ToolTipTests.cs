@@ -370,6 +370,31 @@ namespace CMiX.UI.Tests.Popups.Placement
         }
 
         [AvaloniaFact]
+        public void Show_TheShortcutOfATooltip_StartsSpacingMDAfterTheTitle()
+        {
+            var tip = ShowTip(new TipContent("Add", "Shift+A"));
+
+            var title = tip.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Text == "Add");
+            var shortcut = tip.GetVisualDescendants().OfType<TextBlock>().Single(block => TextRuns.TextOf(block) == "Shift+A");
+            var titleEnd = title.TranslatePoint(new Point(title.Bounds.Width, 0), tip)!.Value.X;
+            var shortcutStart = shortcut.TranslatePoint(default, tip)!.Value.X;
+
+            Assert.Equal(Tokens.Get<double>("SpacingMD"), shortcutStart - titleEnd);
+        }
+
+        // A tooltip with no shortcut keeps no gap for it: the line is as wide as its title.
+        [AvaloniaFact]
+        public void Show_ATooltipWithNoShortcut_KeepsNoGapAfterTheTitle()
+        {
+            var tip = ShowTip(new TipContent("Add"));
+
+            var title = tip.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Text == "Add");
+            var line = title.GetVisualAncestors().OfType<Grid>().First();
+
+            Assert.Equal(title.DesiredSize.Width, line.DesiredSize.Width);
+        }
+
+        [AvaloniaFact]
         public void Show_TheFooter_HasTheMutedTextColorThatCanBeRead()
         {
             var tip = ShowTip(new TipContent("Add", "Shift+A", Footer: "List.Add"));

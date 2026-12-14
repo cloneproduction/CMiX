@@ -39,7 +39,7 @@
                                             TextWrapping="Wrap" />
                                         <TextBlock
                                             Grid.Column="1"
-                                            Margin="{DynamicResource GapStartLG}"
+                                            Margin="{DynamicResource GapStartMD}"
                                             IsVisible="{Binding Shortcut, Converter={x:Static ObjectConverters.IsNotNull}}">
                                             <Run Classes="shortcut" Text="{Binding Shortcut}" />
                                         </TextBlock>
