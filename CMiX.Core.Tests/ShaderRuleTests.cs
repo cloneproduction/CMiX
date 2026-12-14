@@ -23,6 +23,7 @@ namespace CMiX.Core.Tests
         private static readonly Regex WrappedTileRead = new(@"\bTexture[01]\s*\.\s*\w+\s*\(\s*(LinearRepeatSampler|RepeatSampler|AnisotropicRepeatSampler|LinearMirrorSampler)\b", RegexOptions.Compiled);
         private static readonly Regex OwnTexture = new(@"\bstage\s+Texture2D\s+\w+\s*;", RegexOptions.Compiled);
         private static readonly Regex NegativeDefault = new(@"\[\s*Default\s*\([^)]*-", RegexOptions.Compiled);
+        private static readonly Regex BaseAsName = new(@"\bbase\b(?!\s*\.)", RegexOptions.Compiled);
         private static readonly Regex OverrideCore = new(@"\boverride\b[^;{}()]*\bCore\s*\(", RegexOptions.Compiled);
         private static readonly Regex ShaderBases = new(@"\bshader\s+\w+[^:{]*:([^{]*)\{", RegexOptions.Compiled);
         // A read without a level. SampleLevel is a read with a level.
@@ -96,6 +97,14 @@ namespace CMiX.Core.Tests
             var hits = AllShaders().Where(file => NegativeDefault.IsMatch(Code(file))).Select(Relative).ToList();
 
             Assert.True(hits.Count == 0, "Remove the minus from the Default attribute. The parser of Stride refuses it. Set the value in the model:" + Environment.NewLine + string.Join(Environment.NewLine, hits));
+        }
+
+        [Fact]
+        public void Base_AsAName_IsNotFound()
+        {
+            var hits = AllShaders().Where(file => BaseAsName.IsMatch(Code(file))).Select(Relative).ToList();
+
+            Assert.True(hits.Count == 0, "Rename the local base. In SDSL base is the parent shader (E0001):" + Environment.NewLine + string.Join(Environment.NewLine, hits));
         }
 
         [Fact]

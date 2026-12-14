@@ -83,7 +83,7 @@ shader CMiXEmboss_TextureFX : CMiXFilterBase, CMiXValueRead
             light = dot(shaped, direction / max(length(direction), 1e-5)) * amount;
         }
 
-        float3 base = lerp(float3(0.5, 0.5, 0.5), ToPerceptual(src.rgb), colored);
-        return float4(ToLinear(base + light), src.a);
+        float3 surface = lerp(float3(0.5, 0.5, 0.5), ToPerceptual(src.rgb), colored);
+        return float4(ToLinear(surface + light), src.a);
     }
 };
