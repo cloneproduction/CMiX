@@ -48,6 +48,7 @@
                                         <ui:DockPanelContent>
                                             <ui:ButtonIcon
                                                 Name="SubButton"
+                                                Classes="start"
                                                 DockPanel.Dock="Left"
                                                 ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                                                 Theme="{StaticResource ButtonIconInField}"
@@ -55,6 +56,7 @@
                                                 IconKey="Sub" />
                                             <ui:ButtonIcon
                                                 Name="AddButton"
+                                                Classes="end"
                                                 DockPanel.Dock="Right"
                                                 ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                                                 Theme="{StaticResource ButtonIconInField}"

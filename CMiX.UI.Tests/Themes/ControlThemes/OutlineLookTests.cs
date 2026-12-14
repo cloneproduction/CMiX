@@ -14,6 +14,7 @@ using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Popups.Frames;
+using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -169,24 +170,31 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         [AvaloniaTheory]
         [InlineData(null)]
         [InlineData("DragValueInlineCaption")]
-        public void Show_ADragValueUnderThePointer_DrawsNoFillOfItsButtonsOverTheOutline(string? theme)
+        public void Show_ADragValueUnderThePointer_FillsAButtonUnderThePointerInsideTheOutline(string? theme)
         {
             var drag = new DragValue { Minimum = 0, Maximum = 1, Value = 0.5, Width = 160 };
             if (theme != null)
                 drag.Theme = Tokens.Theme(theme);
             var border = Show(drag, "borderValueDisplay");
 
-            PseudoClassInput.Force(Parts.Find<Border>(drag, "mainBorder"), ":pointerover");
+            // The field is under the pointer, and no button is.
+            PseudoClassInput.Set(Parts.Find<Border>(drag, "mainBorder"), ":pointerover");
+            PseudoClassInput.Set(border, ":pointerover");
+            Dispatcher.UIThread.RunJobs();
 
             AssertOutline(border, "OutlineInputHoverBrush");
-            foreach (var name in new[] { "SubButton", "AddButton" })
+            foreach (var (name, corners) in new[] { ("SubButton", CornerSide.Start), ("AddButton", CornerSide.End) })
             {
                 var button = Parts.Find<ButtonIcon>(drag, name);
+                var fill = Parts.Find<BorderPositioned>(button, "border");
                 Assert.Equal(1, button.Opacity);
-                Assert.Equal(Colors.Transparent, Fill(Parts.Find<Border>(button, "border")));
+                Assert.Equal(Colors.Transparent, Fill(fill));
 
                 PseudoClassInput.Force(button, ":pointerover");
-                Assert.Equal(Colors.Transparent, Fill(Parts.Find<Border>(button, "border")));
+                Assert.Equal(Tokens.Color("SurfaceRaisedBrush"), Fill(fill));
+                Assert.Equal(corners, fill.Corners);
+                Assert.Equal(Tokens.Get<Thickness>("OutlineThickness"), fill.BorderThickness);
+                Assert.Equal(BackgroundSizing.InnerBorderEdge, fill.BackgroundSizing);
             }
         }
 
@@ -203,7 +211,7 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         [AvaloniaFact]
         public void Show_AButtonIcon_HasNoFillUnderThePointer()
         {
-            foreach (var surface in new[] { ButtonSurface.Flat, ButtonSurface.Input, ButtonSurface.Handle })
+            foreach (var surface in new[] { ButtonSurface.Flat, ButtonSurface.Handle })
             {
                 var button = new ButtonIcon { IconKey = "Add" };
                 ButtonLook.SetSurface(button, surface);
@@ -215,6 +223,23 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
                 PseudoClassInput.Force(button, ":pressed");
                 Assert.Equal(Colors.Transparent, Fill(border));
             }
+        }
+
+        // A button of a field fills the end of the field under the pointer and while pressed, with no outline of its own.
+        [AvaloniaFact]
+        public void Show_AButtonIconOfAField_HasTheRaisedFillUnderThePointerAndWhilePressed()
+        {
+            var button = new ButtonIcon { IconKey = "Add" };
+            ButtonLook.SetSurface(button, ButtonSurface.Input);
+            var border = Show(button, "border");
+            Assert.Equal(Colors.Transparent, Fill(border));
+
+            PseudoClassInput.Force(button, ":pointerover");
+            Assert.Equal(Tokens.Color("SurfaceRaisedBrush"), Fill(border));
+
+            PseudoClassInput.Force(button, ":pressed");
+            Assert.Equal(Tokens.Color("SurfaceRaisedHoverBrush"), Fill(border));
+            Assert.Equal(Colors.Transparent, ((ISolidColorBrush)border.BorderBrush!).Color);
         }
 
         [AvaloniaFact]
@@ -234,7 +259,7 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         {
             var border = Parts.Find<Border>(button, "border");
             Assert.Equal(Colors.Transparent, Fill(border));
-            Assert.Equal(default, border.BorderThickness);
+            Assert.True(border.BorderThickness == default || border.BorderBrush is ISolidColorBrush { Color.A: 0 }, "The button draws an outline.");
         }
 
         [AvaloniaFact]

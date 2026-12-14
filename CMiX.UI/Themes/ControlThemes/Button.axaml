@@ -138,7 +138,7 @@
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
         </Style>
         <!-- A raised button has the outline edges of its place. A flat, an input and a handle button take the thickness of the button. -->
-        <Style Selector="^[(ui|ButtonLook.Surface)=Flat] /template/ ui|BorderPositioned#border, ^[(ui|ButtonLook.Surface)=Input] /template/ ui|BorderPositioned#border, ^[(ui|ButtonLook.Surface)=Handle] /template/ ui|BorderPositioned#border">
+        <Style Selector="^[(ui|ButtonLook.Surface)=Flat] /template/ ui|BorderPositioned#border, ^[(ui|ButtonLook.Surface)=Handle] /template/ ui|BorderPositioned#border">
             <Setter Property="BorderThickness" Value="{Binding BorderThickness, RelativeSource={RelativeSource TemplatedParent}}" />
         </Style>
         <Style Selector="^[(ui|ButtonLook.Surface)=Raised]:pointerover /template/ ui|BorderPositioned#border">
@@ -159,10 +159,21 @@
             <Setter Property="Opacity" Value="1" />
         </Style>
 
-        <!-- Input: a button inside an input field, such as the sub and add buttons of a value. It has no fill and no
-             outline of its own: its hit area lies over the frame of the field, and the field shows through in every state. -->
+        <!-- Input: a button inside an input field, such as the sub and add buttons of a value. Its hit area lies over the end
+             of the field. It has no outline of its own, and its fill stays inside the outline of the field: no fill at rest,
+             SurfaceRaisedBrush under the pointer and SurfaceRaisedHoverBrush while pressed. The field sets the corners of the fill. -->
         <Style Selector="^[(ui|ButtonLook.Surface)=Input]">
             <Setter Property="Focusable" Value="False" />
+        </Style>
+        <Style Selector="^[(ui|ButtonLook.Surface)=Input] /template/ ui|BorderPositioned#border">
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BackgroundSizing" Value="InnerBorderEdge" />
+        </Style>
+        <Style Selector="^[(ui|ButtonLook.Surface)=Input]:pointerover /template/ ui|BorderPositioned#border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+        </Style>
+        <Style Selector="^[(ui|ButtonLook.Surface)=Input]:pressed /template/ ui|BorderPositioned#border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
         </Style>
 
         <!-- Handle: the handle that drags an entry or a panel. It has no fill and the hand cursor. -->
@@ -171,11 +182,18 @@
         </Style>
     </ControlTheme>
 
-    <!-- An icon button inside a field, as the clear button of a search field: a hit area of ControlHeightMD that takes IconSize of layout. -->
+    <!-- An icon button inside a field, as the clear button of a search field: a hit area of ControlHeightMD that takes IconSize of layout.
+         The class start or end puts it at that end of the field: its fill keeps only the corners of that end. -->
     <ControlTheme x:Key="ButtonIconInField"
         BasedOn="{StaticResource {x:Type ui:ButtonIcon}}"
         TargetType="ui:ButtonIcon">
         <Setter Property="Margin" Value="{DynamicResource MarginHitArea}" />
+        <Style Selector="^.start /template/ ui|BorderPositioned#border">
+            <Setter Property="Corners" Value="Start" />
+        </Style>
+        <Style Selector="^.end /template/ ui|BorderPositioned#border">
+            <Setter Property="Corners" Value="End" />
+        </Style>
     </ControlTheme>
 
     <!-- A button of the title bar of the window. It is a square box of ControlHeightMD, flat in every container, and its icon is dim at rest. -->

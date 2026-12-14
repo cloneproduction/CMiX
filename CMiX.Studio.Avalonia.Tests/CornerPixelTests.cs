@@ -108,6 +108,8 @@ namespace CMiX.Studio.Avalonia.Tests
             AtRest("DragValue", () => new DragValue { Width = Wide }),
             AtRest("DragValueInlineCaption", () => new DragValue { Width = Wide, Theme = Theme("DragValueInlineCaption") }),
             Hovered("DragValue pointerover", () => new DragValue { Width = Wide }),
+            new("DragValue sub button pointerover", () => new DragValue { Width = Wide }, (window, control) => MovePointerOntoPart(window, control, "SubButton"), EveryPlace),
+            new("DragValue add button pressed", () => new DragValue { Width = Wide }, (window, control) => PressPart(window, control, "AddButton"), EveryPlace),
             AtRest("RangeValue", () => new RangeValue { Width = Wide }),
             AtRest("SliderCMiX 0", () => new SliderCMiX { Width = Wide, Minimum = 0, Maximum = 1, Value = 0 }),
             AtRest("SliderCMiX 0.5", () => new SliderCMiX { Width = Wide, Minimum = 0, Maximum = 1, Value = 0.5 }),
@@ -169,6 +171,26 @@ namespace CMiX.Studio.Avalonia.Tests
             window.MouseMove(new Point(origin.X + control.Bounds.Width / 2, origin.Y + control.Bounds.Height / 2));
             Dispatcher.UIThread.RunJobs();
             Assert.True(control.IsPointerOver, "The headless pointer did not reach the control.");
+        }
+
+        private static Point CentreOfPart(Window window, Control control, string name)
+        {
+            var part = control.GetVisualDescendants().OfType<Control>().First(child => child.Name == name);
+            return part.TranslatePoint(new Point(part.Bounds.Width / 2, part.Bounds.Height / 2), window)!.Value;
+        }
+
+        private static void MovePointerOntoPart(Window window, Control control, string name)
+        {
+            window.MouseMove(CentreOfPart(window, control, name));
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        private static void PressPart(Window window, Control control, string name)
+        {
+            var centre = CentreOfPart(window, control, name);
+            window.MouseMove(centre);
+            window.MouseDown(centre, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
         }
 
         private static Button ColumnFiller() => new Button();
