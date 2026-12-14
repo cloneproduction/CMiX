@@ -33,10 +33,10 @@ namespace CMiX.UI.KeyHints
             Focusable = false;
             IsHitTestVisible = false;
             ClipToBounds = true;
-            this.Bind(HeightProperty, this.GetResourceObservable("HintStripHeight"));
+            this.Bind(HeightProperty, this.GetResourceObservable("ControlHeightMD"));
             this.Bind(PaddingProperty, this.GetResourceObservable("HintStripPadding"));
             this.Bind(BackgroundProperty, this.GetResourceObservable("SurfaceToolbarBrush"));
-            line.Bind(StackPanel.SpacingProperty, line.GetResourceObservable("HintStripSpacing"));
+            line.Bind(StackPanel.SpacingProperty, line.GetResourceObservable("SpacingLG"));
             Child = line;
         }
 

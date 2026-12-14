@@ -76,11 +76,10 @@
     <x:Double x:Key="ComboBoxDropDownWidth">266</x:Double>
 
     <!-- Spacing scale for Margin/Padding -->
-    <x:Double x:Key="SpacingXXS">1</x:Double>
     <x:Double x:Key="SpacingXS">2</x:Double>
     <x:Double x:Key="SpacingSM">4</x:Double>
     <x:Double x:Key="SpacingMD">8</x:Double>
-    <x:Double x:Key="SpacingLG">12</x:Double>
+    <x:Double x:Key="SpacingLG">16</x:Double>
     <!-- The gap between an icon and the text after it. -->
     <x:Double x:Key="SpacingIcon">8</x:Double>
     <!-- The gap between two items of every stack: rows of a list, a tree, a menu, a drop down, and joined controls. -->
@@ -191,9 +190,7 @@
     <!-- A key cap (ContentControlKeyCap): the line around the key text, and the space between the line and the text. -->
     <Thickness x:Key="KeyCapBorderThickness">1</Thickness>
     <Thickness x:Key="KeyCapPadding">4,0</Thickness>
-    <!-- A hint strip (KeyHintStrip): its height, the space at its two sides (SpacingMD), and the space between two hints. -->
-    <x:Double x:Key="HintStripHeight">22</x:Double>
+    <!-- A hint strip (KeyHintStrip): the space at its two sides (SpacingMD). -->
     <Thickness x:Key="HintStripPadding">8,0</Thickness>
-    <x:Double x:Key="HintStripSpacing">12</x:Double>
 
 </ResourceDictionary>

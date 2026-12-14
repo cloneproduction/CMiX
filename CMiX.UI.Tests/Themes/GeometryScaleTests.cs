@@ -54,7 +54,6 @@ namespace CMiX.UI.Tests.Themes
             ["ColorWheelSize"] = "owner question: 200, the size of the color wheel",
             ["ListResizeHandleHeight"] = "owner question: 12, the strip under a list",
             ["ComboBoxDropDownWidth"] = "owner question: 266, a width of a list",
-            ["SpacingLG"] = "owner question: 12, the plan removes it with a change of CLAUDE.md",
             ["PaddingControl"] = "owner question: 7, the last users are not boxes of the content panel",
             ["GapStartLG"] = "owner question: 12, the gap of the shortcut of a tooltip",
             ["TipMaxWidth"] = "owner question: 260, a width of a tooltip",
@@ -68,8 +67,6 @@ namespace CMiX.UI.Tests.Themes
             ["TempoTapMinWidth"] = "owner question: 64, a width of the Tap slot",
             ["TreeSearchWidth"] = "owner question: 160, a width of the search field of the tree",
             ["BadgeCountOffset"] = "owner question: -5 and -4, the place of the count on a badge",
-            ["HintStripHeight"] = "owner question: 22, the height of the hint strip",
-            ["HintStripSpacing"] = "owner question: 12, the gap between two hints",
         };
 
         private static double Size(string key) => Tokens.Get<double>(key);

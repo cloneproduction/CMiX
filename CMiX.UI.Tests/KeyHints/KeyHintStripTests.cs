@@ -13,7 +13,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests.KeyHints
 {
-    // The hint strip: one quiet line of key caps and words, as high as HintStripHeight, with its own brushes. No click and no focus.
+    // The hint strip: one quiet line of key caps and words, as high as ControlHeightMD, with its own brushes. No click and no focus.
     public class KeyHintStripTests
     {
         private static (KeyHintStrip Strip, Border Behind, Window Window) Show(params KeyHint[] hints)
@@ -71,9 +71,9 @@ namespace CMiX.UI.Tests.KeyHints
         {
             var (strip, _, _) = Show(new KeyHint("E", "open"), new KeyHint("W", "menu"));
 
-            Assert.Equal(Tokens.Get<double>("HintStripHeight"), strip.Bounds.Height);
+            Assert.Equal(Tokens.Get<double>("ControlHeightMD"), strip.Bounds.Height);
             Assert.Equal(Tokens.Get<Thickness>("HintStripPadding"), strip.Padding);
-            Assert.Equal(Tokens.Get<double>("HintStripSpacing"), strip.Line.Spacing);
+            Assert.Equal(Tokens.Get<double>("SpacingLG"), strip.Line.Spacing);
             Assert.Equal(Tokens.Get<Color>("SurfaceToolbar"), ((ISolidColorBrush)strip.Background!).Color);
             Assert.All(Words(strip).Select(word => strip.GetVisualDescendants().OfType<TextBlock>().First(text => text.Text == word)),
                 text => Assert.Equal(Tokens.Get<Color>("TextMuted"), ((ISolidColorBrush)text.Foreground!).Color));
