@@ -15,7 +15,7 @@
       </p:NodeReference>
       <Patch Id="BjnNngzXQuqQR82LV9HIT9">
         <Canvas Id="JfmXxCYustaPonif9cOSKH" CanvasType="Group">
-          <Node Bounds="93,1597,412,509" Id="JKutNzeJ7m2MHlBlFzCGca">
+          <Node Bounds="93,1597,425,509" Id="JKutNzeJ7m2MHlBlFzCGca">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="Builtin">
               <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
               <CategoryReference Kind="Category" Name="Primitive" />
@@ -404,6 +404,27 @@
                 </p:NodeReference>
                 <Pin Id="KOMGENtaSr3OK8GJojIkaM" Name="Input" Kind="StateInputPin" />
                 <Pin Id="VD52AlF9y8pOqwLsk32DJl" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="448,1921,58,26" Id="T48rwML9XAjPSDxHvBcD1J">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters.ColorMatrix" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="ColorMatrix" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="JQrPp7w2zwmM6RABEzh8Ah" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="O45NXQRUZA1Mq0kRrm1JMx" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="RL6YfEOwWmcN0pCTyPSRaZ" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="154,2001,46,26" Id="JcEsyH1v1pPOl2S5iSs2iq">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Entities.Entity" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="Category" Name="CMiX" />
+                  <CategoryReference Kind="ClassType" Name="Entity" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="Dpktc3EiRuOOHOSzhLgKhw" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="KRJbQyjyn9KOwUWgXxkDL0" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="KEQa90geu8yPODW8OMx435" Name="Output" Kind="StateOutputPin" />
               </Node>
             </Patch>
           </Node>
