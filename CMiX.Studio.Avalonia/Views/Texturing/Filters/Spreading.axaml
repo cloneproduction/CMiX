@@ -51,6 +51,7 @@
 
         <ui:ComboBoxCaptioned
             Caption="{Binding TapBlend.Label}"
+            IsSearchable="True"
             ItemsSource="{x:Static Views:EnumValues.BlendMode}"
             ResetCommand="{Binding TapBlend.ResetCommand}"
             SelectedItem="{Binding TapBlend.Value}" />
