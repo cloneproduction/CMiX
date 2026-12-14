@@ -1,18 +1,30 @@
 ﻿[Category("Filter.Enhancement")]
 [Summary("Convolves the input with a 3 by 3 kernel of taps at Radius composition texels, at one mip level")]
-[Tags("convolution, kernel, highpass, sharpen, emboss")]
+[Tags("convolution, kernel, highpass, sharpen, soften, edge, emboss")]
 [WantsMips("Texture0")]
-shader CMiXConvolution_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+shader CMiXConvolution_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXTurn
 {
-    // The top row of the kernel, from left to right. The default kernel gives the exact input.
+    // The grid of the kernel: Custom reads Row0, Row1 and Row2, the other values use a fixed grid.
+    [EnumType("CMiX.Shaders.ConvolutionKernel, CMiX.Core")]
+    int Kernel;
+
+    // The mix of the kernel result with the input: 0 gives the exact input, 1 the full kernel.
+    [Default(1.0f)]
+    compose ComputeFloat Amount;
+
+    // The turn of the taps around the pixel in cycles, counterclockwise. 0 gives the taps on the texel grid.
+    [Default(0.0f)]
+    compose ComputeFloat Angle;
+
+    // The top row of the Custom kernel, from left to right. The default kernel gives the exact input.
     [Default(0.0f, 0.0f, 0.0f)]
     compose ComputeFloat3 Row0;
 
-    // The middle row of the kernel. Its second value is the weight of the center tap.
+    // The middle row of the Custom kernel. Its second value is the weight of the center tap.
     [Default(0.0f, 1.0f, 0.0f)]
     compose ComputeFloat3 Row1;
 
-    // The bottom row of the kernel.
+    // The bottom row of the Custom kernel.
     [Default(0.0f, 0.0f, 0.0f)]
     compose ComputeFloat3 Row2;
 
@@ -24,7 +36,7 @@ shader CMiXConvolution_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     [Default(0.0f)]
     compose ComputeFloat Mip;
 
-    // 1 divides the result by the sum of the kernel when the sum is not 0, so a blur kernel keeps the brightness. 0 keeps the raw sum.
+    // 1 divides the Custom result by the sum of the kernel when the sum is not 0, so a blur kernel keeps the brightness. 0 keeps the raw sum.
     [Default(1.0f)]
     compose ComputeFloat Normalize;
 
@@ -37,18 +49,74 @@ shader CMiXConvolution_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         return all(row0 == 0) && all(row2 == 0) && all(row1 == float3(0, 1, 0));
     }
 
+    // Gives the fixed grid of a kernel. The grid of Soften is divided by 16.
+    void KernelRows(int kernel, out float3 r0, out float3 r1, out float3 r2)
+    {
+        switch (kernel)
+        {
+            case 1:   // Sharpen
+                r0 = float3( 0, -1,  0);
+                r1 = float3(-1,  5, -1);
+                r2 = float3( 0, -1,  0);
+                break;
+            case 2:   // Soften
+                r0 = float3(1, 2, 1) / 16;
+                r1 = float3(2, 4, 2) / 16;
+                r2 = float3(1, 2, 1) / 16;
+                break;
+            case 3:   // Edge
+                r0 = float3(-1, -1, -1);
+                r1 = float3(-1,  8, -1);
+                r2 = float3(-1, -1, -1);
+                break;
+            case 4:   // HighPass
+                r0 = float3(-0.5, -0.5, -0.5);
+                r1 = float3(-0.5,  4.0, -0.5);
+                r2 = float3(-0.5, -0.5, -0.5);
+                break;
+            case 5:   // Emboss
+                r0 = float3(-2, -1, 0);
+                r1 = float3(-1,  0, 1);
+                r2 = float3( 0,  1, 2);
+                break;
+            default:  // The identity
+                r0 = float3(0, 0, 0);
+                r1 = float3(0, 1, 0);
+                r2 = float3(0, 0, 0);
+                break;
+        }
+    }
+
+    // Gives the offset of one tap, turned by angle around the pixel.
+    // The y of a Tap offset points down, so the turn by -angle is counterclockwise on the screen.
+    float2 TapOffset(float2 offset, float angle)
+    {
+        return Turn(offset, -angle);
+    }
+
     // The kernel is light, so it runs on linear values. With a Bias other than 0 it runs on encoded values, as the Overlay of the Blend stage.
     // The alpha of the result is the alpha of the input: a convolution of the alpha gives dark fringes at the edges of a shape.
     float4 Core(float2 cuv, float4 src)
     {
+        float amount = saturate(Amount.Compute());
+        if (amount == 0)
+            return src;
+
+        bool custom = Kernel == 0;
         float3 row0 = Row0.Compute();
         float3 row1 = Row1.Compute();
         float3 row2 = Row2.Compute();
+        if (!custom)
+            KernelRows(Kernel, row0, row1, row2);
+
         float r = max(Radius.Compute(), 0);
         float mip = max(Mip.Compute(), 0);
         float bias = Bias.Compute();
-        if (IsIdentity(row0, row1, row2) && bias == 0 && mip == 0)
+        if (custom && IsIdentity(row0, row1, row2) && bias == 0 && mip == 0)
             return src;
+
+        float angle = Angle.Compute();
+        float normalizeMix = saturate(Normalize.Compute());
 
         float3 center = src.rgb;
         if (mip > 0)
@@ -56,15 +124,15 @@ shader CMiXConvolution_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 
         // Row0 is at -r on y, the top of the composition.
         float3 taps[9];
-        taps[0] = Tap(cuv, float2(-r, -r), mip).rgb;
-        taps[1] = Tap(cuv, float2( 0, -r), mip).rgb;
-        taps[2] = Tap(cuv, float2( r, -r), mip).rgb;
-        taps[3] = Tap(cuv, float2(-r,  0), mip).rgb;
+        taps[0] = Tap(cuv, TapOffset(float2(-r, -r), angle), mip).rgb;
+        taps[1] = Tap(cuv, TapOffset(float2( 0, -r), angle), mip).rgb;
+        taps[2] = Tap(cuv, TapOffset(float2( r, -r), angle), mip).rgb;
+        taps[3] = Tap(cuv, TapOffset(float2(-r,  0), angle), mip).rgb;
         taps[4] = center;
-        taps[5] = Tap(cuv, float2( r,  0), mip).rgb;
-        taps[6] = Tap(cuv, float2(-r,  r), mip).rgb;
-        taps[7] = Tap(cuv, float2( 0,  r), mip).rgb;
-        taps[8] = Tap(cuv, float2( r,  r), mip).rgb;
+        taps[5] = Tap(cuv, TapOffset(float2( r,  0), angle), mip).rgb;
+        taps[6] = Tap(cuv, TapOffset(float2(-r,  r), angle), mip).rgb;
+        taps[7] = Tap(cuv, TapOffset(float2( 0,  r), angle), mip).rgb;
+        taps[8] = Tap(cuv, TapOffset(float2( r,  r), angle), mip).rgb;
 
         if (bias != 0)
         {
@@ -76,18 +144,23 @@ shader CMiXConvolution_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
                  + row1.x * taps[3] + row1.y * taps[4] + row1.z * taps[5]
                  + row2.x * taps[6] + row2.y * taps[7] + row2.z * taps[8];
 
-        float sum = dot(row0 + row1 + row2, float3(1, 1, 1));
-        float3 normalized = c;
-        if (abs(sum) > 1e-5)
-            normalized = c / sum;
+        if (custom)
+        {
+            float sum = dot(row0 + row1 + row2, float3(1, 1, 1));
+            float3 normalized = c;
+            if (abs(sum) > 1e-5)
+                normalized = c / sum;
 
-        c = lerp(c, normalized, saturate(Normalize.Compute()));
+            c = lerp(c, normalized, normalizeMix);
+        }
 
         // Light is not negative. The result is not clamped at 1, so a float chain keeps its range.
-        if (bias == 0)
-            return float4(max(c, 0), src.a);
+        float3 result = max(c, 0);
 
         // The Bias is added to the encoded value, so the dark half of the detail stays above 0. The encode of the Blend stage gives NaN below 0.
-        return float4(ToLinear(c + bias), src.a);
+        if (bias != 0)
+            result = ToLinear(c + bias);
+
+        return float4(lerp(src.rgb, result, amount), src.a);
     }
 };
