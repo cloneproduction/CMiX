@@ -95,10 +95,10 @@ def main():
     report('1.3 Interfaces to remove', left)
 
     entity = []
-    if 'IEngineEntity' in types and 'Render' not in operations_of(types['IEngineEntity'][1]):
-        entity.append('IEngineEntity has no Render')
-    if 'TextEntity' in declared and 'IEngineEntity' not in declared['TextEntity']:
-        entity.append('TextEntity does not implement IEngineEntity')
+    if 'IEngineEntity' in types and 'Render' in operations_of(types['IEngineEntity'][1]):
+        entity.append('2.0 IEngineEntity still has Render')
+    if 'TextEntity' in types and 'Render' in operations_of(types['TextEntity'][1]):
+        entity.append('2.0 TextEntity still has Render')
     root = ET.parse(path).getroot()
     pin_node = {}
     for node in root.iter('Node'):
@@ -119,8 +119,8 @@ def main():
             reached = [pin_node.get(t, '') for o in outputs for t in targets.get(o, [])]
             for name in render_nodes:
                 if f'Node/{name}' in reached:
-                    entity.append(f'RenderAllEntities casts to the type of {name}')
-    report('2 Entities render themselves', entity)
+                    entity.append(f'RenderAllEntities still dispatches to {name}')
+    report('2 One render system per entity kind', entity)
 
     shell = [name for name in ('IFilterShader', 'ShaderFilter') if name not in types]
     report('3.1 Filter shell (missing types)', shell)
