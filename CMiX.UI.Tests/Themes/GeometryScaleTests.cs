@@ -47,7 +47,6 @@ namespace CMiX.UI.Tests.Themes
         // The tokens off the scale that the plan of the scale does not name. Each one is a question for the owner.
         private static readonly Dictionary<string, string> Allowed = new()
         {
-            ["ControlHeightXL"] = "owner question: 28, the line above the active stop of a ramp shows 4 above the tip",
             ["PopupMinWidth"] = "owner question: 200, a width of a popup",
             ["PopupMaxWidth"] = "owner question: 400, a width of a popup",
             ["DialogMinWidth"] = "owner question: 380, a width of a dialog",

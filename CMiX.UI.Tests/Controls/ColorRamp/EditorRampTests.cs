@@ -156,6 +156,22 @@ namespace CMiX.UI.Tests.Controls.ColorRamp
             Assert.Equal(Color.Parse("#FF000000"), ((SolidColorBrush)Parts.Find<Shape>(handles[0], "tip").Fill!).Color);
         }
 
+        // The line of the active stop ends at the bottom of the handle and shows RampHandleOverhang above the tip.
+        [AvaloniaFact]
+        public void Handles_Default_ShowTheLineOfTheActiveStopAboveTheTip()
+        {
+            var shown = Show();
+
+            var handle = Handles(shown.Editor)[1];
+            var line = Parts.Find<Control>(handle, "markerLine");
+            var tip = Parts.Find<Shape>(handle, "tip");
+            var lineTop = line.TranslatePoint(default, handle)!.Value.Y;
+            var lineBottom = line.TranslatePoint(new Point(0, line.Bounds.Height), handle)!.Value.Y;
+            Assert.True(line.IsEffectivelyVisible);
+            Assert.Equal(handle.Bounds.Height, lineBottom);
+            Assert.Equal(tip.Bounds.Y - Tokens.Get<double>("RampHandleOverhang"), lineTop);
+        }
+
         [AvaloniaFact]
         public void Handles_Default_SitOnThePositionsOfTheStops()
         {

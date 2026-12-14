@@ -83,16 +83,19 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel>
+                    <!-- The line of the active stop: RampHandleOverhang above the tip, then the tip and the body of the handle. -->
                     <Canvas Name="marker" IsHitTestVisible="False" IsVisible="False">
-                        <Border
-                            Canvas.Bottom="0"
-                            Width="{DynamicResource ControlHeightXS}"
-                            Height="{DynamicResource ControlHeightXL}">
+                        <Panel Name="markerLine" Canvas.Bottom="0" Width="{DynamicResource ControlHeightXS}">
+                            <StackPanel>
+                                <Panel Height="{DynamicResource RampHandleOverhang}" />
+                                <Panel Height="{DynamicResource RampHandleOverhang}" />
+                                <Panel Height="{DynamicResource ControlHeightXS}" />
+                            </StackPanel>
                             <Rectangle
                                 Width="1"
                                 HorizontalAlignment="Center"
                                 Fill="{DynamicResource OutlineWidgetBrush}" />
-                        </Border>
+                        </Panel>
                     </Canvas>
 
                     <StackPanel>
