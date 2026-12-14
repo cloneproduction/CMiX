@@ -142,7 +142,7 @@ A control never sets the space around itself. Its parent sets it.
   Bad: `<StackPanel><A Margin="0,8" /><B Margin="0,8" /></StackPanel>`.
 - The parent sets the space around its content with `Padding`, never with a margin on the first or the last child.
   Good: `<Border Padding="{DynamicResource PaddingSection}">`. Bad: `<Border><StackPanel Margin="8" /></Border>`.
-- Gaps, small to large: `SpacingXXS`, `SpacingXS`, `SpacingSM`, `SpacingMD`, `SpacingLG` (values in `Geometry.axaml`).
+- Gaps, small to large: `SpacingXS`, `SpacingSM`, `SpacingMD`, `SpacingLG` (values in `Geometry.axaml`).
   Insides: `PaddingPanel` (root of a panel), `PaddingSection` (content of a card), `PaddingContent` (content of a box
   of 24), `PaddingText` (a text part), `PaddingTight` (4 on every side), `PaddingRule` (around a line).
   All in `Geometry.axaml`.
@@ -157,8 +157,8 @@ A control never sets the space around itself. Its parent sets it.
   `MenuItemContext`, `ButtonItem` or `ContentControlEntry`. A new entry theme is `BasedOn` `Entry`, or `EntryWithContent`
   when it shows content. `Entry` holds only the states. Each entry theme sets its own size, and it never targets a
   type that its template also holds: Avalonia gives the setters of a theme to the parts of its template.
-- One gap between two items of every stack (entries of a list, a tree, a menu, a drop down, cards): `SpacingItem` (2).
-  The add button under a stack is one more item. Each card takes `PaddingGapHalf` above and below.
+- One gap between two items of every stack (entries of a list, a tree, a menu, a drop down): `SpacingItem` (2).
+  The add button above a list of cards is one more item. Each card takes `PaddingCardGapHalf` above and below: the cards are `SpacingMD` apart.
 - The icon buttons at the end of an entry are a `StackPanelIcons`, `SpacingIcons` apart (boxes of `ControlHeightXS`).
   The entry ends `SpacingIcons` after the last button. The triangle and the kind icon are parts of the content panel.
   Every popup has the inset `PaddingPopup`. The content of a popup sets no padding of its own.
@@ -326,7 +326,7 @@ The compiler does not check these names. Ask the owner before you change one.
    in this repository and in the parent repository.
 2. Write or find the test that shows the name works, before the change.
 3. Replace whole words only, for example `sed -E 's/\bOldName\b/NewName/g'`. Never replace plain text.
-4. Build. Run the three suites. Search the old name again. One commit per rename.
+4. Build. Run the tests of the types that changed (tier 1). Search the old name again. One commit per rename.
 5. For a bigger change or a new group of types, run the skill `naming-consistency` if you
    have it. It reports and does not rename. It is a personal skill and not part of this repository.
 
@@ -367,10 +367,12 @@ The compiler does not check these names. Ask the owner before you change one.
   does not answer. The outage tests start their own Memurai on port 6380 and
   skip when the port is busy. Never touch the cmix:default keys from a test.
 - Leave no memurai.exe or CMiX.Console.exe of a test run behind.
-- While the Studio of the owner runs, build and test in a scratch copy of the repo at
+- First check if the Studio runs (`Get-Process CMiX.Studio.Avalonia`). Else build and test in the repo.
+  Only while it runs, build and test in a scratch copy of the repo at
   `D:\scratch\CMiX\<session id>`, never on C:. Sync it with
   `robocopy <repo> <copy> /MIR /XD bin obj .git .vs`. Edit only in the repo.
-  Never delete a folder outside your own scratch copy. The owner deletes old copies.
+  Never delete a folder outside your own scratch copy. At the end of the work, the session
+  asks the owner to remove its own scratch copy, as it does for a finished plan.
 - Saved projects of users must keep opening. Before a change of a model, a JSON key or a fixed id, set
   `CMIX_SAMPLE_PROJECTS` to a folder with `.cmix` files and run `ProjectFileCompatibilityTests`.
   The test is skipped when the variable is not set. No user file is stored in the repository.
