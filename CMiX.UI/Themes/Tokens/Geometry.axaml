@@ -11,7 +11,6 @@
     <!-- Control heights -->
     <x:Double x:Key="ControlHeightMD">24</x:Double>
     <x:Double x:Key="ControlHeightXL">28</x:Double>
-    <x:Double x:Key="ControlHeightXXL">32</x:Double>
     <!-- Sizes of small parts. They are not control heights, but they sit in the same scale. -->
     <x:Double x:Key="IndicatorSize">8</x:Double>
     <x:Double x:Key="SplitterSize">8</x:Double>
@@ -98,8 +97,6 @@
     <Thickness x:Key="PaddingSection">8</Thickness>
     <!-- The text inside a control of height 24: a header, a menu item, a combo box item. The bottom 2 moves the text 1 up. -->
     <Thickness x:Key="PaddingControl">7,0,7,2</Thickness>
-    <!-- 7 on each side, with no lift, for a part with no text to lift. -->
-    <Thickness x:Key="PaddingControlSides">7,0</Thickness>
     <!-- The text inside a small control: a key cap, a badge, a name field. -->
     <Thickness x:Key="PaddingControlTight">4,0</Thickness>
     <!-- The space on every side inside a small box: a toolbar, a text area, the content of a tab. -->
@@ -135,8 +132,7 @@
     <Thickness x:Key="SeparatorThicknessBottom">0,0,0,1</Thickness>
     <!-- The line under the selected tab. -->
     <Thickness x:Key="TabUnderlineThickness">0,0,0,3</Thickness>
-    <!-- The gaps between two regions: between two panels and between two tabs. -->
-    <Thickness x:Key="PanelGapThickness">2,0</Thickness>
+    <!-- The gap between two tabs. -->
     <Thickness x:Key="TabGapThickness">0,2</Thickness>
     <!-- The room of the shadow around a popup. The popup is this much larger than its visible panel on every side. -->
     <Thickness x:Key="ShadowMargin">8</Thickness>
@@ -176,10 +172,8 @@
     <!-- The width of the search field of the tree, in the bar of the panel, at the right. -->
     <x:Double x:Key="TreeSearchWidth">160</x:Double>
     <x:Double x:Key="TreeDropLineThickness">1</x:Double>
-    <Thickness x:Key="TreeDropLineGapMargin">0,25,0,0</Thickness>
-    <Thickness x:Key="TreeDropLineTopMargin">0,-2,0,0</Thickness>
     <Thickness x:Key="TreeSelectionThickness">1</Thickness>
-    <!-- The gap before the first slot and the toggle column. A test keeps it in step. -->
+    <!-- The toggles at the right of an entry: four slots of ControlHeightXS, each SpacingIcons after the part before it. A test keeps it in step. -->
     <x:Double x:Key="TreeToggleWidth">80</x:Double>
 
     <!-- The tree. An entry is ControlHeightMD high. The corners are CornerRadiusAll. -->
@@ -196,11 +190,6 @@
     <Thickness x:Key="TreeToolbarPaddingSides">4,0</Thickness>
     <!-- The outline of the current drop target, inside the card at its edge. -->
     <x:Double x:Key="TreeDropOutlineThickness">1.5</x:Double>
-    <!-- The toggles at the right of an entry: four slots and the three gaps between them make the column. -->
-    <!-- The size and the gap are aliases of ControlHeightXS and SpacingIcons. A test keeps the column width in step. -->
-    <StaticResource x:Key="TreeToggleSize" ResourceKey="ControlHeightXS" />
-    <StaticResource x:Key="TreeToggleGap" ResourceKey="SpacingIcons" />
-    <x:Double x:Key="TreeToggleColumnWidth">76</x:Double>
 
     <!-- The accent frame around the entries of the tree during a grab. -->
     <Thickness x:Key="CursorFrameThickness">2</Thickness>

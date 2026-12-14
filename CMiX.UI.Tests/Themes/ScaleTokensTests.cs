@@ -18,7 +18,6 @@ namespace CMiX.UI.Tests.Themes
 
             Assert.Equal(md - 8, Size("ControlHeightXS"));
             Assert.Equal(md + 4, Size("ControlHeightXL"));
-            Assert.Equal(md + 8, Size("ControlHeightXXL"));
         }
 
         [AvaloniaFact]

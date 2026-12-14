@@ -256,10 +256,10 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
             var visibilityLeft = visibility.TranslatePoint(new Point(0, 0), entry)!.Value.X;
             var soloLeft = solo.TranslatePoint(new Point(0, 0), entry)!.Value.X;
 
-            Assert.Equal(TokenSize("TreeToggleSize"), visibility.Bounds.Width);
-            Assert.Equal(TokenSize("TreeToggleSize"), solo.Bounds.Width);
+            Assert.Equal(TokenSize("ControlHeightXS"), visibility.Bounds.Width);
+            Assert.Equal(TokenSize("ControlHeightXS"), solo.Bounds.Width);
             Assert.Equal(entry.Bounds.Width - TokenSize("SpacingContent") - TokenSize("SpacingIcons"), visibilityLeft + visibility.Bounds.Width, 0.5);
-            Assert.Equal(TokenSize("TreeToggleGap"), visibilityLeft - (soloLeft + solo.Bounds.Width), 0.5);
+            Assert.Equal(TokenSize("SpacingIcons"), visibilityLeft - (soloLeft + solo.Bounds.Width), 0.5);
         }
 
         [AvaloniaFact]

@@ -54,12 +54,9 @@ namespace CMiX.UI.Tests.Themes
         }
 
         [AvaloniaFact]
-        public void TreeToggles_EachToken_IsTheIconButtonOfEveryEntry()
+        public void TreeToggleWidth_Token_IsFourIconButtonsAndTheirGaps()
         {
-            Assert.Equal(Size("ControlHeightXS"), Size("TreeToggleSize"));
-            Assert.Equal(Size("SpacingIcons"), Size("TreeToggleGap"));
-            Assert.Equal(4 * Size("ControlHeightXS") + 3 * Size("SpacingIcons"), Size("TreeToggleColumnWidth"));
-            Assert.Equal(Size("TreeToggleGap") + Size("TreeToggleColumnWidth"), Size("TreeToggleWidth"));
+            Assert.Equal(4 * Size("ControlHeightXS") + 4 * Size("SpacingIcons"), Size("TreeToggleWidth"));
         }
 
         [AvaloniaFact]
@@ -69,7 +66,6 @@ namespace CMiX.UI.Tests.Themes
             Assert.Equal(new Thickness(Size("SpacingMD")), Space("PaddingSection"));
             var side = Size("SpacingMD") - Size("SpacingXXS");
             Assert.Equal(new Thickness(side, 0, side, Size("SpacingXS")), Space("PaddingControl"));
-            Assert.Equal(new Thickness(side, 0), Space("PaddingControlSides"));
             Assert.Equal(new Thickness(Size("SpacingSM"), 0), Space("PaddingControlTight"));
             Assert.Equal(new Thickness(Size("SpacingSM")), Space("PaddingTight"));
             Assert.Equal(new Thickness(0, Size("SpacingSM")), Space("PaddingRule"));        }
