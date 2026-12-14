@@ -97,39 +97,38 @@ def main():
     entity = []
     if 'IEngineEntity' in types and 'Render' in operations_of(types['IEngineEntity'][1]):
         entity.append('2.0 IEngineEntity still has Render')
-    if 'TextEntity' in types and 'Render' in operations_of(types['TextEntity'][1]):
-        entity.append('2.0 TextEntity still has Render')
     root = ET.parse(path).getroot()
-    pin_node = {}
+    parent = {child: element for element in root.iter() for child in element}
+    systems = ('RenderEntities', 'RenderFullscreenQuad', 'RenderLights', 'RenderTextEntity')
+    found = set()
     for node in root.iter('Node'):
-        for pin in node.findall('Pin'):
-            pin_node[pin.get('Id')] = label(node)
-    targets = {}
-    for link in root.iter('Link'):
-        ids = link.get('Ids').split(',')
-        targets.setdefault(ids[0], []).append(ids[1])
-    render_nodes = ('RenderEntities', 'RenderFullscreenQuad', 'RenderLights', 'RenderTextEntity')
-    for node in root.iter('Node'):
-        if node.get('Name') != 'RenderAllEntities (Internal)':
+        name = (node.get('Name') or '').replace(' (Internal)', '')
+        if name not in systems or node.find(P + 'Interfaces') is not None:
             continue
-        for cast in node.iter('Node'):
-            if not label(cast).endswith('CastAs'):
-                continue
-            outputs = [p.get('Id') for p in cast.findall('Pin') if 'Output' in p.get('Kind')]
-            reached = [pin_node.get(t, '') for o in outputs for t in targets.get(o, [])]
-            for name in render_nodes:
-                if f'Node/{name}' in reached:
-                    entity.append(f'RenderAllEntities still dispatches to {name}')
+        if node.find(P + 'NodeReference') is None or node.find('Patch') is None:
+            continue
+        owner = parent.get(node)
+        while owner is not None and not (owner.tag == 'Node' and owner.get('Name')):
+            owner = parent.get(owner)
+        found.add(name)
+        if owner is None or owner.get('Name') != 'RenderLayer (Internal)':
+            where = owner.get('Name') if owner is not None else 'the root'
+            entity.append(f'2.1 {name} is in {where}, not in RenderLayer')
+    for name in systems:
+        if name not in found:
+            entity.append(f'STOP: the definition of {name} is missing')
+    if any(node.get('Name') == 'RenderAllEntities (Internal)' for node in root.iter('Node')):
+        entity.append('2.3 RenderAllEntities is still there')
     report('2 One render system per entity kind', entity)
 
     shell = [name for name in ('IFilterShader', 'ShaderFilter') if name not in types]
-    report('3.1 Filter shell (missing types)', shell)
+    report('3.1 Filter shell, held (missing types)', shell)
 
     plain = []
     for name, own in sorted(declared.items()):
         if 'ITextureFilter' in own and name not in SPECIAL_FILTERS and name != 'ShaderFilter':
             plain.append(name)
-    report('3.2 and 3.3 Plain filters still ITextureFilter', plain)
+    report('3.2 and 3.3 Filters, held (still ITextureFilter)', plain)
 
 
 if __name__ == '__main__':

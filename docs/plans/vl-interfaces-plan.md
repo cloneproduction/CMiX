@@ -48,62 +48,57 @@ The entity classes hold data. The render nodes are the systems. Each system asks
 
 Today, in `RenderLayer`:
 ```
-ForEach entity (Z from the index)
-  -> RenderAllEntities: Dictionary<Type, stateful delegate> (4 entries)
-     -> GetType -> TryGetValue -> Invoke -> CastAs <kind> -> Render<kind>
+LayerItems -> ForEach entity (Z = index * -0.001)
+           -> RenderAllEntities: Dictionary<Type, stateful delegate> (4 entries)
+              -> GetType -> TryGetValue -> Invoke -> Render<kind>
 ```
 Target, in `RenderLayer`:
 ```
-entities -> OfType<TextEntity>     -> ForEach -> RenderTextEntity
-         -> OfType<LightEntity>    -> ForEach -> RenderLights
-         -> OfType<FullscreenQuad> -> ForEach -> RenderFullscreenQuad (Z, EngineControlLookup)
-         -> OfType<Entity>         -> ForEach -> RenderEntities       (Z, EngineControlLookup)
-         -> concatenate the outputs -> the children of the layer
+LayerItems -> OfType<TextEntity>     -> ForEach -> RenderTextEntity
+           -> OfType<LightEntity>    -> ForEach -> RenderLights
+           -> OfType<FullscreenQuad> -> ForEach -> RenderFullscreenQuad (Z, EngineControlLookup)
+           -> OfType<Entity>         -> ForEach -> RenderEntities       (Z, EngineControlLookup)
+           -> join the four outputs -> the children of the layer
 ```
-`Z` stays the index of the entity in the full list of the layer: `IndexOf(entity)` in that list, then the same
-math as today. A layer holds few entities, so the cost of `IndexOf` is small.
+All four kinds move in one go, so the old and the new path never run together.
 
-A kind that has moved to its own system has no entry in the dictionary any more. `TryGetValue` then fails and
-`RenderAllEntities` draws nothing for it. So each kind moves on its own, and the old and new paths can run together.
-
-### 2.0 Remove the Render work (complexity 1)
+### 2.0 Before you start (complexity 1)
 - [ ] Remove the operation `Render` from `IEngineEntity`
-- [ ] Remove the operation `Render` from `TextEntity`, and `IEngineEntity` from its Interfaces if it is there
+- [ ] In the Studio, make a layer with two texts that overlap, a text over a mesh, a light and a fullscreen quad.
+  Note the order in which they draw. Save the project for the checks of 2.3.
 
-Check: no red node. The script shows phase 2 as not started.
+Check: no red node.
 
-### 2.1 Pilot: the text system (complexity 3)
-- [ ] In `RenderLayer`, add `OfType<TextEntity>` -> ForEach -> `RenderTextEntity`, next to the ForEach of today
-- [ ] Concatenate its outputs with the outputs of the ForEach of today
-- [ ] In `RenderAllEntities`, remove the `TextEntity` entry of the dictionary (its `TypeOf`, `Delegate` and `Add`)
+### 2.1 Move the four systems into RenderLayer (complexity 2)
+- [ ] Move the definitions `RenderEntities`, `RenderLights`, `RenderTextEntity` and `RenderFullscreenQuad` from the
+  canvas of `RenderAllEntities` to the canvas of `RenderLayer`, next to `RenderCamera`
 
-Check: Studio: a text shows as before: font, size, colour, transform, visibility. Two texts that overlap
-keep their order. A text over a mesh keeps its order.
+Check: no red node. If a call inside a delegate of `RenderAllEntities` is red, point it to the moved system.
+The engine still draws as before.
 
-### 2.2 The light system (complexity 2)
-- [ ] Same as 2.1 for `LightEntity` and `RenderLights`
+### 2.2 Build the four systems in RenderLayer (complexity 3)
+- [ ] For each kind: `LayerItems` result -> `OfType<kind>` -> ForEach -> the system of the kind
+- [ ] For `RenderEntities` and `RenderFullscreenQuad`: `Z` = `IndexOf(entity)` in the same `LayerItems` result,
+  times -0.001, as today. Link `EngineControlLookup` as today.
+- [ ] Join the four outputs, and link them where the output of the old ForEach goes
 
-Check: Studio: a light lights a mesh as before. Its helper shows when it is on.
+### 2.3 Remove the dispatch table (complexity 2)
+- [ ] Delete the old ForEach and `RenderAllEntities`
 
-### 2.3 The fullscreen quad system (complexity 3)
-- [ ] Same as 2.1 for `FullscreenQuad` and `RenderFullscreenQuad`, with `Z` from `IndexOf` and `EngineControlLookup`
+Check: no red node. Studio, with the project of 2.0: the text, the light, the fullscreen quad and the mesh show
+as before. The order of drawing is the same as you noted. If it changed, sort the joined outputs by their index in
+`LayerItems`. Remove a text and a light: they leave the scene.
 
-Check: Studio: a fullscreen quad shows with its colour and its texture, at its place in the order.
+### 2.4 IEngineEntity (held: the owner decides)
+`IEngineEntity` has no operation and no node uses it. Remove it, or keep it as a tag. If you remove it, check the
+5 calls of `IEngineModifiable.EntityData` (BuildSpread, FlipModifier, SplitModifier, VisibilityModifier,
+ModifierMode): they still name it in a hint.
 
-### 2.4 The mesh system (complexity 3)
-- [ ] Same as 2.1 for `Entity` and `RenderEntities`, with `Z` from `IndexOf` and `EngineControlLookup`
+## Phase 3: Filter shell (held: the owner decides)
 
-Check: Studio: a mesh shows with its texture, its displacement and its geometry FX.
-
-### 2.5 Remove the dispatch table (complexity 2)
-- [ ] Remove the ForEach of today and `RenderAllEntities`
-
-Check: no red node. Studio: a layer with a mesh, a light, a text and a fullscreen quad looks as before.
-Reorder the entities of the layer: the order of drawing follows.
-
-`IEngineEntity` has no operation and no node uses it. Remove it, or keep it as a tag: the owner decides.
-
-## Phase 3: Filter shell (complexity 4)
+The review found that `TextureFXManager` already shares the filter inputs, and that the shell saves only `Create`,
+`ViewModel` and an empty `Dispose` per filter. The signature below is also wrong: it needs `Texture` and the whole
+`TextureFilterInputs` (9 filters use `TextureSource`).
 
 The `Factory` finds the engine class by the name of the Core model (`TypeRegistry`, `InstanceCreation`).
 So the small class of a filter keeps the name of the filter.
