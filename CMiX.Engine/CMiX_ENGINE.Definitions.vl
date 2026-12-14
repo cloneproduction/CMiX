@@ -14972,11 +14972,9 @@
                   <Pin Id="Rf0CZatUAprOJUMebRVc7n" Name="Blend Mode" Kind="InputPin" />
                   <Pin Id="UvZJ6D9V64GNeVtnzKcNJN" Name="Compute Alpha" Kind="InputPin" />
                   <Pin Id="LoO70XosmgyLfN3Hv2wOhL" Name="Space" Kind="InputPin" />
-                  <Pin Id="C2dun4DmtopLMQ0dyydRHa" Name="Row 0" Kind="InputPin" />
-                  <Pin Id="Ry4ruHWRUQYLwPMN9waROE" Name="Row 1" Kind="InputPin" />
-                  <Pin Id="A8feULh4k0wOtrrXPqibkb" Name="Row 2" Kind="InputPin" />
-                  <Pin Id="GsSlrwbV6EYQHybIKHI4gk" Name="Row 3" Kind="InputPin" />
-                  <Pin Id="SMhnAXJmpr3MZ3yXHRm4He" Name="Offset" Kind="InputPin" />
+                  <Pin Id="Oafbvnc5NsbLkgXwg1o2Wg" Name="Color Transform" Kind="InputPin" />
+                  <Pin Id="GXjYnbQx7OYOrD9DT04sBW" Name="Scale W" Kind="InputPin" />
+                  <Pin Id="PnX53FgZQh5LMCG5Lxup9Y" Name="Translate W" Kind="InputPin" />
                   <Pin Id="A1rLMrE7wxfPRwdlradvqQ" Name="Clip" Kind="InputPin" />
                   <Pin Id="FNhiwsuCCMALNWpLTJiqVw" Name="Mix" Kind="InputPin" />
                   <Pin Id="QFYNjO7Gn8gPAGQhGHReOP" Name="Output Texture" Kind="InputPin" IsHidden="true" />
