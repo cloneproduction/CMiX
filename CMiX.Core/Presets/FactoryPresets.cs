@@ -28,6 +28,7 @@ namespace CMiX.Core.Presets
             [typeof(KuwaharaModel)] = KuwaharaPresets.All,
             [typeof(SetAlphaModel)] = SetAlphaPresets.All,
             [typeof(ShadowModel)] = ShadowPresets.All,
+            [typeof(HeightShadowsModel)] = HeightShadowsPresets.All,
             [typeof(DitherModel)] = DitherPresets.All,
             [typeof(AsciiModel)] = AsciiPresets.All,
             [typeof(KeyingModel)] = KeyingPresets.All,

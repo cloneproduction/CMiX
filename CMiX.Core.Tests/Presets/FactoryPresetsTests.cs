@@ -426,6 +426,20 @@ namespace CMiX.Core.Tests.Presets
         }
 
         [Fact]
+        public void For_HeightShadowsModel_GivesOnePreset()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(HeightShadowsModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("HeightShadows", preset.Name);
+            var model = Assert.IsType<HeightShadowsModel>(preset.Model);
+            Assert.Equal(CMiX.Shaders.Read.Luma, model.Read.Value);
+            Assert.Equal(0.5f, model.Height.Value.Value);
+            Assert.Equal(1.0f, model.Opacity.Value.Value);
+            Assert.Equal("#FF000000", model.Color.Value);
+        }
+
+        [Fact]
         public void All_NoiseDithering_HasLevels256AndDitherNoiseOne()
         {
             var noise = (DitherModel)DitherPresets.All().Single(p => p.Name == "NoiseDithering").Model;
