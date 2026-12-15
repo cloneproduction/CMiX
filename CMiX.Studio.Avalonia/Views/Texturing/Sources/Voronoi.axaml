@@ -6,8 +6,7 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
-    xmlns:ViewsTexturingSources="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing.Sources"
-    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
+    xmlns:ViewsTexturingSources="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing.Sources">
 
     <ui:StackPanelSections>
 
