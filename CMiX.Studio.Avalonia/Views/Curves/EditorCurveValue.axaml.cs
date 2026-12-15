@@ -46,7 +46,7 @@ namespace CMiX.Studio.Avalonia.Views.Curves
             set => SetValue(ValueProperty, value);
         }
 
-        // The content at the left of the tools, as the channels of a color curve. Empty by default.
+        // The content of the line above the graph, as the channels of a color curve. Empty by default.
         public static readonly StyledProperty<object?> LeadProperty =
             AvaloniaProperty.Register<EditorCurveValue, object?>(nameof(Lead));
         public object? Lead

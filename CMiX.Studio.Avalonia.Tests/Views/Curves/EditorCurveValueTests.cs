@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -31,7 +32,7 @@ using CoreCurvePointShape = CMiX.Core.Curves.CurvePointShape;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Curves
 {
-    // The curve editor of a value: the sync of the value, one undo step for a drag, the toggles of the shapes, the fields of the active point and the keys of the map.
+    // The curve editor of a value: the sync of the value, one undo step for a drag, the tools under the graph, the fields of the active point and the keys of the map.
     public class EditorCurveValueTests : IDisposable
     {
         private const double EditorWidth = 300;
@@ -299,21 +300,62 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Curves
             Assert.True(FieldOf(shown, "dragValueX").IsEnabled);
         }
 
+        private static Rect BoundsIn(Shown shown, Control control) =>
+            new(control.TranslatePoint(new Point(), shown.View)!.Value, control.Bounds.Size);
+
         [AvaloniaFact]
-        public void Lead_AContent_ShowsLeftOfTheShapesAndTheToolsAreAboveTheGraph()
+        public void Lead_Empty_HidesTheTopLineWithItsGap()
+        {
+            var shown = Show(CreateActiveCurve(TestServiceProviderFactory.Create(), CoreCurve.Identity()));
+
+            Assert.False(shown.View.FindControl<ContentPresenter>("presenterLead")!.IsVisible);
+            Assert.Equal(0, BoundsIn(shown, shown.Editor).Y);
+        }
+
+        [AvaloniaFact]
+        public void Lead_AContent_ShowsAboveTheGraph()
         {
             var lead = new Border { Width = 40, Height = 10 };
-            var value = CreateActiveCurve(TestServiceProviderFactory.Create(), CoreCurve.Identity());
-            var shown = Show(value);
-            var firstShape = ToggleOf(shown, CurvePointShape.Smooth);
-            Assert.Equal(0, firstShape.TranslatePoint(new Point(), shown.View)!.Value.X);
+            var shown = Show(CreateActiveCurve(TestServiceProviderFactory.Create(), CoreCurve.Identity()));
 
             shown.View.Lead = lead;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(0, lead.TranslatePoint(new Point(), shown.View)!.Value.X);
-            Assert.True(firstShape.TranslatePoint(new Point(), shown.View)!.Value.X > lead.Bounds.Width);
-            Assert.True(firstShape.TranslatePoint(new Point(), shown.View)!.Value.Y < shown.Editor.TranslatePoint(new Point(), shown.View)!.Value.Y);
+            Assert.Equal(0, BoundsIn(shown, lead).Y);
+            Assert.True(BoundsIn(shown, lead).Bottom < BoundsIn(shown, shown.Editor).Y);
+        }
+
+        [AvaloniaFact]
+        public void Tools_Shown_AreTheShapesXYSnapAndRemoveOnOneLineUnderTheGraph()
+        {
+            var shown = Show(CreateActiveCurve(TestServiceProviderFactory.Create(), CoreCurve.Identity()));
+
+            var parts = new Control[]
+            {
+                ToggleOf(shown, CurvePointShape.Smooth),
+                ToggleOf(shown, CurvePointShape.Hold),
+                FieldOf(shown, "dragValueX"),
+                FieldOf(shown, "dragValueY"),
+                SnapOf(shown),
+                RemoveOf(shown),
+            };
+            var boxes = parts.Select(part => BoundsIn(shown, part)).ToList();
+
+            Assert.All(boxes, box => Assert.True(box.Y > BoundsIn(shown, shown.Editor).Bottom));
+            Assert.All(boxes, box => Assert.Equal(boxes[0].Center.Y, box.Center.Y, 1));
+            for (var i = 1; i < boxes.Count; i++)
+                Assert.True(boxes[i].X >= boxes[i - 1].Right, $"{parts[i].Name ?? parts[i].GetType().Name} is not right of the part before it.");
+            Assert.Equal(BoundsIn(shown, shown.Editor).Right, boxes[^1].Right, 1);
+        }
+
+        [AvaloniaTheory]
+        [InlineData("dragValueX")]
+        [InlineData("dragValueY")]
+        public void Field_Shown_ShowsItsCaptionInsideTheField(string name)
+        {
+            var shown = Show(CreateActiveCurve(TestServiceProviderFactory.Create(), CoreCurve.Identity()));
+
+            Assert.Same(Application.Current!.FindResource("DragValueInlineCaption"), FieldOf(shown, name).Theme);
         }
 
         [AvaloniaFact]

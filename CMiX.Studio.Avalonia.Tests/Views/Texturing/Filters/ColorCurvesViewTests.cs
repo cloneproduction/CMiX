@@ -7,28 +7,37 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Core;
 using CMiX.Core.Curves;
 using CMiX.Core.Factories;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Curves;
 using CMiX.Studio.Avalonia.Views.Texturing.Filters;
+using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using EditorCurve = CMiX.UI.Controls.Curves.EditorCurve;
 using ViewColorCurves = CMiX.Studio.Avalonia.Views.ColorCurves;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Filters
 {
-    // The channel toggles of the ColorCurves view pick the curve of the editor, its ghosts and its brush.
+    // The channel toggles of the ColorCurves view pick the curve of the editor, its ghosts and its brush. Reset All resets the five curves.
     public class ColorCurvesViewTests : IDisposable
     {
         private readonly TestWindows windows = new();
 
         public void Dispose() => windows.Dispose();
 
-        private readonly ColorCurves filter =
-            (ColorCurves)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(ColorCurves));
+        private readonly IServiceProvider provider;
+        private readonly ColorCurves filter;
+
+        public ColorCurvesViewTests()
+        {
+            provider = TestServiceProviderFactory.Create();
+            filter = (ColorCurves)provider.GetRequiredService<ControlFactory>().Create(typeof(ColorCurves));
+        }
 
         private ViewColorCurves Show()
         {
@@ -88,8 +97,14 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Filters
             Assert.Equal(new[] { "M" }, ChannelsOf(view).Where(button => button.IsChecked == true).Select(button => button.Content));
         }
 
+        private static Rect BoundsIn(Control view, Control control) =>
+            new(control.TranslatePoint(new Point(), view)!.Value, control.Bounds.Size);
+
+        private static EditorCurve GraphOf(Control view) =>
+            view.GetVisualDescendants().OfType<EditorCurve>().Single();
+
         [AvaloniaFact]
-        public void Channels_Shown_AreTheLettersWithTheNamesAsTooltipsInTwoGroupsLeftOfTheShapes()
+        public void Channels_Shown_AreTheLettersWithTheNamesAsTooltipsInTwoGroupsAboveTheGraph()
         {
             var view = Show();
 
@@ -99,8 +114,45 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Filters
             Assert.Equal(new[] { "Master", "Red", "Green", "Blue", "Alpha" }, channels.Select(button => ToolTip.GetTip(button)));
             Assert.Same(channels[1].Parent, channels[4].Parent);
             Assert.NotSame(channels[0].Parent, channels[1].Parent);
-            var firstShape = EditorOf(view).GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.Tag != null);
-            Assert.True(channels[4].TranslatePoint(new Point(channels[4].Bounds.Width, 0), view)!.Value.X < firstShape.TranslatePoint(new Point(), view)!.Value.X);
+            Assert.Equal(0, BoundsIn(view, channels[0]).X);
+            Assert.True(BoundsIn(view, channels[4]).Bottom < BoundsIn(view, GraphOf(view)).Y);
+        }
+
+        private static ButtonIcon ResetAllOf(Control view) =>
+            view.GetVisualDescendants().OfType<ButtonIcon>().Single(button => button.Name == "resetAllButton");
+
+        [AvaloniaFact]
+        public void ResetAll_Shown_IsTheResetIconAtTheRightEndOfTheChannelLine()
+        {
+            var view = Show();
+
+            var resetAll = ResetAllOf(view);
+            var channels = ChannelsOf(view);
+
+            Assert.Equal("Reset", resetAll.IconKey);
+            Assert.Equal("Reset all channels", resetAll.Tip);
+            Assert.Equal(BoundsIn(view, channels[0]).Center.Y, BoundsIn(view, resetAll).Center.Y, 1);
+            Assert.True(BoundsIn(view, resetAll).X > BoundsIn(view, channels[4]).Right);
+            Assert.Equal(BoundsIn(view, GraphOf(view)).Right, BoundsIn(view, resetAll).Right, 1);
+        }
+
+        [AvaloniaFact]
+        public void ClickOnResetAll_AfterAChangeOfEveryCurve_ResetsTheFive()
+        {
+            provider.GetRequiredService<ControlRegistry>().ActivateAll();
+            var curves = new[] { filter.Master, filter.Red, filter.Green, filter.Blue, filter.Alpha };
+            var changed = new Curve(new[]
+            {
+                new CurvePoint(0f, 0.2f, CurvePointShape.Smooth, 0f),
+                new CurvePoint(1f, 0.8f, CurvePointShape.Smooth, 0f),
+            });
+            foreach (var curve in curves)
+                curve.Value = changed;
+            var view = Show();
+
+            PointerInput.Click((Window)view.GetVisualRoot()!, PointerInput.CenterOf((Window)view.GetVisualRoot()!, ResetAllOf(view)));
+
+            Assert.All(curves, curve => Assert.Equal(Curve.Identity(), curve.Value));
         }
 
         [AvaloniaTheory]

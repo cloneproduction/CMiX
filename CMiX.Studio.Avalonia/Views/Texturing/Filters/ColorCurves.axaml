@@ -12,12 +12,6 @@
 
   <ui:StackPanelSections>
 
-    <Button
-        x:Name="resetAllButton"
-        HorizontalAlignment="Right"
-        Command="{Binding ResetAllCommand}"
-        Content="Reset All" />
-
     <ViewsCurves:EditorCurveValue
         Axis="Value"
         Caption="{Binding SelectedCurve.Label}"
@@ -31,46 +25,57 @@
         </MultiBinding>
       </ViewsCurves:EditorCurveValue.Ghosts>
 
-      <!-- The channel picks the curve that the editor shows. It is view state. -->
+      <!-- The channel picks the curve that the editor shows. It is view state. Reset All is at the right end. -->
       <ViewsCurves:EditorCurveValue.Lead>
-        <StackPanel
-            x:Name="channels"
-            Orientation="Horizontal"
-            Spacing="{DynamicResource SpacingSM}">
-          <StackPanel.Styles>
-            <Style Selector="RadioButton">
-              <Setter Property="Width" Value="{DynamicResource ControlHeightMD}" />
-            </Style>
-          </StackPanel.Styles>
+        <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
 
-          <RadioButton
-              Content="M"
-              IsChecked="{Binding Channel, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Filters:ColorCurvesChannel.Master}}"
-              ToolTip.Tip="Master" />
+          <ui:ButtonIcon
+              x:Name="resetAllButton"
+              Command="{Binding ResetAllCommand}"
+              DockPanel.Dock="Right"
+              IconKey="Reset"
+              Tip="Reset all channels" />
 
-          <ui:UniformGridPositioned
-              Rows="1"
-              ColumnSpacing="{DynamicResource SpacingStitched}"
-              ui:PositionedControl.Stitched="True">
-            <RadioButton
-                Content="R"
-                IsChecked="{Binding Channel, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Filters:ColorCurvesChannel.Red}}"
-                ToolTip.Tip="Red" />
-            <RadioButton
-                Content="G"
-                IsChecked="{Binding Channel, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Filters:ColorCurvesChannel.Green}}"
-                ToolTip.Tip="Green" />
-            <RadioButton
-                Content="B"
-                IsChecked="{Binding Channel, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Filters:ColorCurvesChannel.Blue}}"
-                ToolTip.Tip="Blue" />
-            <RadioButton
-                Content="A"
-                IsChecked="{Binding Channel, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Filters:ColorCurvesChannel.Alpha}}"
-                ToolTip.Tip="Alpha" />
-          </ui:UniformGridPositioned>
+          <StackPanel
+              x:Name="channels"
+              Orientation="Horizontal"
+              Spacing="{DynamicResource SpacingSM}">
+            <StackPanel.Styles>
+              <Style Selector="RadioButton">
+                <Setter Property="Width" Value="{DynamicResource ControlHeightMD}" />
+              </Style>
+            </StackPanel.Styles>
 
-        </StackPanel>
+            <RadioButton
+                Content="M"
+                IsChecked="{Binding Channel, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Filters:ColorCurvesChannel.Master}}"
+                ToolTip.Tip="Master" />
+
+            <ui:UniformGridPositioned
+                Rows="1"
+                ColumnSpacing="{DynamicResource SpacingStitched}"
+                ui:PositionedControl.Stitched="True">
+              <RadioButton
+                  Content="R"
+                  IsChecked="{Binding Channel, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Filters:ColorCurvesChannel.Red}}"
+                  ToolTip.Tip="Red" />
+              <RadioButton
+                  Content="G"
+                  IsChecked="{Binding Channel, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Filters:ColorCurvesChannel.Green}}"
+                  ToolTip.Tip="Green" />
+              <RadioButton
+                  Content="B"
+                  IsChecked="{Binding Channel, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Filters:ColorCurvesChannel.Blue}}"
+                  ToolTip.Tip="Blue" />
+              <RadioButton
+                  Content="A"
+                  IsChecked="{Binding Channel, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Filters:ColorCurvesChannel.Alpha}}"
+                  ToolTip.Tip="Alpha" />
+            </ui:UniformGridPositioned>
+
+          </StackPanel>
+
+        </DockPanel>
       </ViewsCurves:EditorCurveValue.Lead>
     </ViewsCurves:EditorCurveValue>
 

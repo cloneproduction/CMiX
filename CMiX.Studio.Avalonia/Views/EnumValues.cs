@@ -75,9 +75,6 @@ namespace CMiX.Studio.Avalonia.Views
         public static CMiX.Core.Texturing.Filters.PulseChannel[] PulseChannel { get; } =
             Enum.GetValues<CMiX.Core.Texturing.Filters.PulseChannel>();
 
-        public static CMiX.Core.Texturing.Filters.ColorCurvesChannel[] ColorCurvesChannel { get; } =
-            Enum.GetValues<CMiX.Core.Texturing.Filters.ColorCurvesChannel>();
-
         public static CMiX.Core.Materials.PipelineType[] PipelineType { get; } =
             Enum.GetValues<CMiX.Core.Materials.PipelineType>();
 
