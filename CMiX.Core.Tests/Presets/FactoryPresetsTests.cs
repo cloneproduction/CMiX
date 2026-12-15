@@ -112,6 +112,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(VoronoiModel), 4)]
         [InlineData(typeof(WhiteNoiseModel), 1)]
         [InlineData(typeof(ElectricityModel), 1)]
+        [InlineData(typeof(MandelbrotModel), 1)]
         public void For_ATypeWithAList_GivesItsCountOfPresets(Type modelType, int count)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
@@ -137,6 +138,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(VoronoiModel), "Voronoi_Border")]
         [InlineData(typeof(WhiteNoiseModel), "MyNoise")]
         [InlineData(typeof(ElectricityModel), "AddonElectricity")]
+        [InlineData(typeof(MandelbrotModel), "AddonMandelbrot")]
         public void For_ATypeWithAList_GivesTheFirstPresetName(Type modelType, string name)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
@@ -1441,6 +1443,20 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal(0.25f, model.Height.Value.Value);
             Assert.Equal(0.5f, model.GlowFalloff.Value.Value);
             Assert.Equal("#FF000000", model.ColorA.Value);
+        }
+
+        [Fact]
+        public void For_MandelbrotModel_GivesOnePresetWithTheZoomOfTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(MandelbrotModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("AddonMandelbrot", preset.Name);
+            var model = Assert.IsType<MandelbrotModel>(preset.Model);
+            Assert.Equal(10f, model.Zoom.Value.Value);
+            Assert.Equal(16, model.Iterations.Value.Value);
+            Assert.Equal(0.35f, model.Control.X.Value.Value);
+            Assert.Equal(1f, model.Morph.Value.Value);
         }
     }
 }

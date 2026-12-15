@@ -1,0 +1,47 @@
+﻿<ViewsTexturing:PanelSource
+    x:Class="CMiX.Studio.Avalonia.Views.Mandelbrot"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
+    xmlns:ViewsTexturingSources="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing.Sources"
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
+
+    <ui:StackPanelSections>
+
+        <Modulation:Vector2Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Center}" />
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Zoom}" />
+
+            <Modulation:DragValueIntegerModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Iterations}"
+                Maximum="2000"
+                Minimum="1" />
+
+        </ui:StackPanelPositioned>
+
+        <Modulation:Vector2Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Control}" />
+
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Morph}"
+            Maximum="1"
+            Minimum="0" />
+
+        <ViewsTexturingSources:EditorSourceLevels />
+
+        <ViewsTexturingSources:EditorSourceColors />
+
+    </ui:StackPanelSections>
+
+</ViewsTexturing:PanelSource>

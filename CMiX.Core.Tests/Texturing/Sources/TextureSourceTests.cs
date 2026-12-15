@@ -31,6 +31,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
             typeof(Plasma),
             typeof(QuasiCrystal),
             typeof(Electricity),
+            typeof(Mandelbrot),
         }.Select(type => new object[] { type });
 
         // Runs over every concrete texture source, so a new source cannot skip ITextureSource.
@@ -120,6 +121,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(Plasma), 512, 512)]
         [InlineData(typeof(QuasiCrystal), 512, 512)]
         [InlineData(typeof(Electricity), 512, 512)]
+        [InlineData(typeof(Mandelbrot), 512, 512)]
         [InlineData(typeof(TouchBlob), 1024, 1024)]
         [InlineData(typeof(TypeWriter), 1024, 1024)]
         public void TextureResolution_OfASourceThatDraws_ResetsToTheDefaultOfItsModel(Type type, int x, int y)
@@ -151,6 +153,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(Plasma))]
         [InlineData(typeof(QuasiCrystal))]
         [InlineData(typeof(Electricity))]
+        [InlineData(typeof(Mandelbrot))]
         [InlineData(typeof(TouchBlob))]
         [InlineData(typeof(TypeWriter))]
         public void FromModel_OfASourceWithCompositionResolution_KeepsIt(Type type)
@@ -402,6 +405,21 @@ namespace CMiX.Core.Tests.Texturing.Sources
                 source.GlowFalloff, source.AmbientGlow, source.AmbientGlowHeightScale,
             }, source.Bindables);
             Assert.Empty(source.BindableIntegers);
+            Assert.Equal(new[] { source.ColorA, source.ColorB }, source.Colors);
+            Assert.Empty(source.Switches);
+        }
+
+        [Fact]
+        public void PinLists_OfAMandelbrot_AreThePinsOfCMiXMandelbrotInOrder()
+        {
+            var source = Create<Mandelbrot>();
+
+            Assert.Equal(new[]
+            {
+                source.Center.X, source.Center.Y, source.Zoom, source.Control.X, source.Control.Y, source.Morph,
+                source.Contrast, source.Bias,
+            }, source.Bindables);
+            Assert.Equal(new[] { source.Iterations }, source.BindableIntegers);
             Assert.Equal(new[] { source.ColorA, source.ColorB }, source.Colors);
             Assert.Empty(source.Switches);
         }
