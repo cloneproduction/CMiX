@@ -34,7 +34,7 @@ namespace CMiX.Core.Tests.Factories
         }
 
         [Theory]
-        [MemberData(nameof(FactoryPresetsTests.ModelTypesOfEveryFilter), MemberType = typeof(FactoryPresetsTests))]
+        [MemberData(nameof(FactoryPresetsTests.ModelTypesOfEveryShader), MemberType = typeof(FactoryPresetsTests))]
         public void Create_EveryTypeWithPresets_EqualsTheFirstPreset(Type modelType)
         {
             var provider = TestServiceProviderFactory.Create();

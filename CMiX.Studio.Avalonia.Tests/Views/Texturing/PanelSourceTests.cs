@@ -1,12 +1,15 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Reflection;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
+using CMiX.Core.Modulation;
 using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -65,6 +68,38 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
             Assert.Same(TransformOf(panel), parts[2]);
             Assert.IsType<CMiX.Studio.Avalonia.Views.Texturing.TextureResolution>(((ContentPresenter)parts[3]).Child);
             Assert.IsType<ListModulators>(parts[4]);
+        }
+
+        private static bool IsPin(PropertyInfo property)
+        {
+            var type = property.PropertyType;
+            if (type == typeof(ModulatableVector2))
+                return true;
+            if (!type.IsGenericType)
+                return false;
+            var definition = type.GetGenericTypeDefinition();
+            return definition == typeof(ModulatableValue<>) || definition == typeof(GenericValue<>);
+        }
+
+        // The source types that are on their uber shader: they declare their pins in the order of the shader.
+        [AvaloniaTheory]
+        [InlineData(typeof(BubbleNoise))]
+        public void Show_AShaderSource_ShowsEveryPinInTheOrderOfTheShader(Type sourceType)
+        {
+            var panel = Show(sourceType);
+            var source = panel.DataContext!;
+            var pins = sourceType.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+                .Where(IsPin)
+                .Select(property => property.GetValue(source)!)
+                .ToList();
+
+            var shown = ((Control)panel.Content!).GetVisualDescendants().OfType<Control>()
+                .Select(control => control.DataContext)
+                .Where(context => context != null && pins.Contains(context))
+                .Distinct()
+                .ToList();
+
+            Assert.Equal(pins, shown);
         }
 
         [AvaloniaFact]

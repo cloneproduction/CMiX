@@ -186,16 +186,18 @@ namespace CMiX.Core.Tests.Texturing.Sources
         }
 
         [Fact]
-        public void Bindables_OfABubbleNoise_AreTimeFrequencyAndContrast()
+        public void PinLists_OfABubbleNoise_AreThePinsOfCMiXBubbleNoiseInOrder()
         {
-            var bubbleNoise = Create<BubbleNoise>();
+            var source = Create<BubbleNoise>();
 
-            var values = OwnValues(bubbleNoise);
-
-            Assert.Equal(3, values.Count);
-            Assert.Contains(values, b => ReferenceEquals(b, bubbleNoise.Time));
-            Assert.Contains(values, b => ReferenceEquals(b, bubbleNoise.Frequency));
-            Assert.Contains(values, b => ReferenceEquals(b, bubbleNoise.Contrast));
+            Assert.Equal(new[]
+            {
+                source.Scale, source.Offset.X, source.Offset.Y, source.Time, source.Seed,
+                source.Lacunarity, source.Gain, source.Contrast, source.Bias, source.Softness,
+            }, source.Bindables);
+            Assert.Equal(new[] { source.Octaves }, source.BindableIntegers);
+            Assert.Equal(new[] { source.ColorA, source.ColorB }, source.Colors);
+            Assert.Empty(source.Switches);
         }
 
         [Fact]

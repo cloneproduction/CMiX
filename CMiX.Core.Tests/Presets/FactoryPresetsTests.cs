@@ -6,7 +6,9 @@ using System.Text.Json;
 using CMiX.Core.Factories;
 using CMiX.Core.Persistence;
 using CMiX.Core.Presets;
+using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing.Sources;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Core.Tests.Support;
@@ -27,24 +29,25 @@ namespace CMiX.Core.Tests.Presets
             Assert.True(PresetComparer.AreSame(new EchoModel(), preset.Model));
         }
 
-        public static TheoryData<Type> ModelTypesOfEveryFilter()
+        public static TheoryData<Type> ModelTypesOfEveryShader()
         {
-            return new TheoryData<Type>(FilterModelTypes());
+            return new TheoryData<Type>(ShaderModelTypes());
         }
 
         public static TheoryData<Type, string> PresetsOfEveryType()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
             var data = new TheoryData<Type, string>();
-            foreach (var modelType in FilterModelTypes())
+            foreach (var modelType in ShaderModelTypes())
                 foreach (var preset in presets.For(modelType))
                     data.Add(modelType, preset.Name);
             return data;
         }
 
-        private static IEnumerable<Type> FilterModelTypes() =>
-            typeof(TextureFilterModel).Assembly.GetTypes()
-                .Where(type => typeof(TextureFilterModel).IsAssignableFrom(type) && !type.IsAbstract);
+        // The models of the filters and of the shader sources.
+        private static IEnumerable<Type> ShaderModelTypes() =>
+            typeof(TextureShaderModel).Assembly.GetTypes()
+                .Where(type => typeof(TextureShaderModel).IsAssignableFrom(type) && !type.IsAbstract);
 
         private static Preset PresetOf(Type modelType, string name)
         {
@@ -53,7 +56,7 @@ namespace CMiX.Core.Tests.Presets
         }
 
         [Theory]
-        [MemberData(nameof(ModelTypesOfEveryFilter))]
+        [MemberData(nameof(ModelTypesOfEveryShader))]
         public void For_EveryType_TheFirstPresetIsTheDefaultModel(Type modelType)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
@@ -72,7 +75,7 @@ namespace CMiX.Core.Tests.Presets
         }
 
         [Theory]
-        [MemberData(nameof(ModelTypesOfEveryFilter))]
+        [MemberData(nameof(ModelTypesOfEveryShader))]
         public void For_EveryType_GivesDistinctNames(Type modelType)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(modelType);
@@ -146,7 +149,7 @@ namespace CMiX.Core.Tests.Presets
         {
             var preset = PresetOf(modelType, name);
 
-            Assert.Equal(name, ((TextureFilterModel)preset.Model).PresetName);
+            Assert.Equal(name, ((TextureShaderModel)preset.Model).PresetName);
         }
 
         [Theory]
@@ -174,7 +177,7 @@ namespace CMiX.Core.Tests.Presets
             var control = factory.Create(preset.Model);
 
             Assert.IsType(controlType, control);
-            Assert.Equal(name, ((TextureFilterModel)control.ToModel()).PresetName);
+            Assert.Equal(name, ((TextureShaderModel)control.ToModel()).PresetName);
         }
 
         [Fact]
@@ -1246,6 +1249,21 @@ namespace CMiX.Core.Tests.Presets
 
             Assert.Equal(CMiX.Shaders.Read.Alpha, unPremultiply.Read.Value);
             Assert.Equal(-0.5f, unPremultiply.Premultiply.Value.Value);
+        }
+
+        [Fact]
+        public void For_BubbleNoiseModel_GivesOnePresetWithTheLookOfTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(BubbleNoiseModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("BubbleNoise", preset.Name);
+            var model = Assert.IsType<BubbleNoiseModel>(preset.Model);
+            Assert.Equal(3.5f, model.Scale.Value.Value);
+            Assert.Equal(3.33f, model.Contrast.Value.Value);
+            Assert.Equal(1.24f, model.Bias.Value.Value);
+            Assert.Equal("#FF000000", model.ColorA.Value);
+            Assert.Equal("#FFFFFFFF", model.ColorB.Value);
         }
     }
 }

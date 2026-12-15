@@ -12,7 +12,7 @@ namespace CMiX.Core.Tests.Presets
     public class PresetCoverageTests
     {
         private const string ReadmePath = "CMiX.Engine/shaders/TextureFX/README.md";
-        private const string ModelNamespace = "CMiX.Core.Texturing.Filters.";
+        private static readonly string[] ModelNamespaces = { "CMiX.Core.Texturing.Filters.", "CMiX.Core.Texturing.Sources." };
 
         // The README sections whose model has another name.
         private static readonly Dictionary<string, string> SectionModelNames = new()
@@ -21,6 +21,7 @@ namespace CMiX.Core.Tests.Presets
             ["Quantize"] = "Dither",
             ["DropShadow"] = "Shadow",
             ["Transform"] = "TransformTexture",
+            ["Checkerboard"] = "CheckerBoard",
         };
 
         // The Blend section is the Blend stage of every filter: BlendModel is not a filter.
@@ -62,6 +63,9 @@ namespace CMiX.Core.Tests.Presets
             "Edge: Edge_MotorSaw",
             "Edge: Edge_AieKick",
             "Kuwahara: PolynomalWeighting",
+            // Gradient is not on its uber shader yet.
+            "Gradient: AddonHalo",
+            "Gradient: AddonHalo_Gradient",
         };
 
         [Fact]
@@ -163,6 +167,8 @@ namespace CMiX.Core.Tests.Presets
         }
 
         private static Type ModelType(string modelName) =>
-            typeof(FactoryPresets).Assembly.GetType(ModelNamespace + modelName + "Model");
+            ModelNamespaces
+                .Select(ns => typeof(FactoryPresets).Assembly.GetType(ns + modelName + "Model"))
+                .FirstOrDefault(type => type != null);
     }
 }

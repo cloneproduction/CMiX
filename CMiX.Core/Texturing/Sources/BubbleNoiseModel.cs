@@ -13,10 +13,17 @@ namespace CMiX.Core.Texturing.Sources
             TextureResolution = new() { Resolution = new(512, 512) };
         }
 
+        public ModulatableValueModel<float> Scale { get; set; } = ModulatableValueModel<float>.Of(3.5f);
+        public ModulatableVector2Model Offset { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
         public ModulatableValueModel<float> Time { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<float> Frequency { get; set; } = ModulatableValueModel<float>.Of(3.5f);
-        public ModulatableValueModel<float> Contrast { get; set; } = ModulatableValueModel<float>.Of(0.15f);
-        public GenericValueModel<string> BackgroundColor { get; set; } = new("#FF000000");
-        public GenericValueModel<string> BubbleColor { get; set; } = new("#FFFFFFFF");
+        public ModulatableValueModel<float> Seed { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<int> Octaves { get; set; } = ModulatableValueModel<int>.Of(3);
+        public ModulatableValueModel<float> Lacunarity { get; set; } = ModulatableValueModel<float>.Of(2.0f);
+        public ModulatableValueModel<float> Gain { get; set; } = ModulatableValueModel<float>.Of(0.5f);
+        public ModulatableValueModel<float> Contrast { get; set; } = ModulatableValueModel<float>.Of(3.33f);
+        public ModulatableValueModel<float> Bias { get; set; } = ModulatableValueModel<float>.Of(1.24f);
+        public ModulatableValueModel<float> Softness { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public GenericValueModel<string> ColorA { get; set; } = new("#FF000000");
+        public GenericValueModel<string> ColorB { get; set; } = new("#FFFFFFFF");
     }
 }

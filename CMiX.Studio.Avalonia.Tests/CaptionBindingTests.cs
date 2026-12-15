@@ -50,8 +50,6 @@ namespace CMiX.Studio.Avalonia.Tests
             ("Modulation/Modifiers/Layer/RenderSequenceEntityModifier.axaml", "Entity Type", NoLabelYet),
             ("Modulation/Modifiers/ModifierModeSelector.axaml", "Type", NoLabelYet),
             ("Modulation/Modifiers/Transform/TransformSRTModifier.axaml", "Flip", NoLabelYet),
-            ("Texturing/Sources/BubbleNoise.axaml", "Background", NoLabelYet),
-            ("Texturing/Sources/BubbleNoise.axaml", "Bubble", NoLabelYet),
             ("Texturing/Sources/CheckerBoard.axaml", "Color A", NoLabelYet),
             ("Texturing/Sources/CheckerBoard.axaml", "Color B", NoLabelYet),
             ("Texturing/Sources/Gradient.axaml", "From", NoLabelYet),

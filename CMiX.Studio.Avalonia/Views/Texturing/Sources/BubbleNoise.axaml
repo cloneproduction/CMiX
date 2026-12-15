@@ -4,38 +4,41 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
+    xmlns:ViewsTexturingSources="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing.Sources"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
-        <ui:StackPanelPositioned>
+        <ViewsTexturingSources:EditorSourceField />
 
-            <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Time}" />
-
-            <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Frequency}" />
-
-            <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Contrast}" />
-
-        </ui:StackPanelPositioned>
+        <Modulation:DragValueIntegerModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Octaves}"
+            Maximum="8"
+            Minimum="1" />
 
         <ui:StackPanelPositioned>
 
-            <ui:SelectorColor
-                Caption="Background"
-                DataContext="{Binding BackgroundColor}" />
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Lacunarity}" />
 
-            <ui:SelectorColor
-                Caption="Bubble"
-                DataContext="{Binding BubbleColor}" />
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Gain}"
+                Minimum="0" />
 
         </ui:StackPanelPositioned>
+
+        <ViewsTexturingSources:EditorSourceLevels />
+
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Softness}"
+            Minimum="0" />
+
+        <ViewsTexturingSources:EditorSourceColors />
 
     </ui:StackPanelSections>
 

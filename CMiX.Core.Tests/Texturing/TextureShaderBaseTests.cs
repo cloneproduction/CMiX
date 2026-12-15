@@ -24,9 +24,12 @@ namespace CMiX.Core.Tests.Texturing
                 .OrderBy(t => t.Name, StringComparer.Ordinal)
                 .Select(t => new object[] { t });
 
-        // The shaders that list every pin. A shader source lists its pins when it moves to its uber shader.
+        // The shader sources that do not list every pin yet. A shader source lists its pins when it moves to its uber shader.
+        private static readonly Type[] SourcesOnOldShaders = { typeof(CheckerBoard), typeof(Gradient), typeof(GradientMesh), typeof(Liquish) };
+
+        // The shaders that list every pin.
         public static IEnumerable<object[]> PinListTypes() =>
-            ShaderTypes().Where(row => !typeof(TextureSourceShaderBase).IsAssignableFrom((Type)row[0]));
+            ShaderTypes().Where(row => !SourcesOnOldShaders.Contains((Type)row[0]));
 
         private static TextureShaderBase Create(Type type) =>
             (TextureShaderBase)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(type);
