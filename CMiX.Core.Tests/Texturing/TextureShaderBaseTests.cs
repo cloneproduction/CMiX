@@ -24,13 +24,6 @@ namespace CMiX.Core.Tests.Texturing
                 .OrderBy(t => t.Name, StringComparer.Ordinal)
                 .Select(t => new object[] { t });
 
-        // The shader sources that do not list every pin yet. A shader source lists its pins when it moves to its uber shader.
-        private static readonly Type[] SourcesOnOldShaders = { typeof(Gradient) };
-
-        // The shaders that list every pin.
-        public static IEnumerable<object[]> PinListTypes() =>
-            ShaderTypes().Where(row => !SourcesOnOldShaders.Contains((Type)row[0]));
-
         private static TextureShaderBase Create(Type type) =>
             (TextureShaderBase)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(type);
 
@@ -147,7 +140,7 @@ namespace CMiX.Core.Tests.Texturing
         }
 
         [Theory]
-        [MemberData(nameof(PinListTypes))]
+        [MemberData(nameof(ShaderTypes))]
         public void Labels_OfEveryEnumMember_AreTheNamesOfTheProperties(Type type)
         {
             var shader = Create(type);
@@ -197,7 +190,7 @@ namespace CMiX.Core.Tests.Texturing
         }
 
         [Theory]
-        [MemberData(nameof(PinListTypes))]
+        [MemberData(nameof(ShaderTypes))]
         public void Bindables_OfEveryShader_CarryTheShaderPinNames(Type type)
         {
             var shader = Create(type);
@@ -275,7 +268,7 @@ namespace CMiX.Core.Tests.Texturing
         }
 
         [Theory]
-        [MemberData(nameof(PinListTypes))]
+        [MemberData(nameof(ShaderTypes))]
         public void Colors_OfEveryShader_HoldEveryStringMember(Type type)
         {
             var shader = Create(type);
@@ -287,7 +280,7 @@ namespace CMiX.Core.Tests.Texturing
         }
 
         [Theory]
-        [MemberData(nameof(PinListTypes))]
+        [MemberData(nameof(ShaderTypes))]
         public void Switches_OfEveryShader_HoldEveryBoolMember(Type type)
         {
             var shader = Create(type);

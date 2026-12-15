@@ -63,9 +63,6 @@ namespace CMiX.Core.Tests.Presets
             "Edge: Edge_MotorSaw",
             "Edge: Edge_AieKick",
             "Kuwahara: PolynomalWeighting",
-            // Gradient is not on its uber shader yet.
-            "Gradient: AddonHalo",
-            "Gradient: AddonHalo_Gradient",
         };
 
         [Fact]

@@ -3,32 +3,70 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:ViewsColors="clr-namespace:CMiX.Studio.Avalonia.Views.Colors"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
+        <ui:ListBoxCaptioned
+            Caption="{Binding Kind.Label}"
+            ItemsSource="{x:Static Views:EnumValues.GradientKind}"
+            ResetCommand="{Binding Kind.ResetCommand}"
+            SelectedItem="{Binding Kind.Value}" />
+
+        <ui:ListBoxCaptioned
+            Caption="{Binding Orientation.Label}"
+            ItemsSource="{x:Static Views:EnumValues.Orientation}"
+            ResetCommand="{Binding Orientation.ResetCommand}"
+            SelectedItem="{Binding Orientation.Value}" />
+
         <Modulation:DragValueModulatable
             Caption="{Binding Label}"
-            DataContext="{Binding Gamma}" />
+            DataContext="{Binding Flip}"
+            Maximum="1"
+            Minimum="0" />
+
+        <Modulation:Vector2Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Center}" />
 
         <ui:StackPanelPositioned>
 
-            <ui:SelectorColor
-                Caption="From"
-                DataContext="{Binding From}" />
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Radius}"
+                Minimum="0" />
 
-            <ui:SelectorColor
-                Caption="To"
-                DataContext="{Binding To}" />
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Angle}" />
 
         </ui:StackPanelPositioned>
 
-        <ui:ToggleButtonCaptioned
-            Caption="Horizontal"
-            IsChecked="{Binding Horizontal.Value}"
-            ResetCommand="{Binding Horizontal.ResetCommand}" />
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Gamma}"
+            Minimum="0" />
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Cycles}"
+                Minimum="0" />
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Phase}" />
+
+        </ui:StackPanelPositioned>
+
+        <ViewsColors:EditorRampValue
+            Caption="{Binding Label}"
+            DataContext="{Binding Ramp}" />
 
     </ui:StackPanelSections>
 

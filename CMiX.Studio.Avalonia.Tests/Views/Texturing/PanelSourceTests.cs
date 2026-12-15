@@ -114,6 +114,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
         [AvaloniaTheory]
         [InlineData(typeof(BubbleNoise))]
         [InlineData(typeof(CheckerBoard))]
+        [InlineData(typeof(Gradient))]
         [InlineData(typeof(GradientMesh))]
         [InlineData(typeof(Liquish))]
         [InlineData(typeof(Noise))]

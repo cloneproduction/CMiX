@@ -153,6 +153,12 @@ namespace CMiX.Studio.Avalonia.Views
         public static CMiX.Shaders.GradientMeshInterpolation[] GradientMeshInterpolation { get; } =
             Enum.GetValues<CMiX.Shaders.GradientMeshInterpolation>();
 
+        public static CMiX.Shaders.GradientKind[] GradientKind { get; } =
+            Enum.GetValues<CMiX.Shaders.GradientKind>();
+
+        public static CMiX.Shaders.Orientation[] Orientation { get; } =
+            Enum.GetValues<CMiX.Shaders.Orientation>();
+
         public static CMiX.Shaders.NoiseKind[] NoiseKind { get; } =
             Enum.GetValues<CMiX.Shaders.NoiseKind>();
 

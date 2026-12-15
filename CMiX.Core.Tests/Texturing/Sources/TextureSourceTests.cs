@@ -55,10 +55,6 @@ namespace CMiX.Core.Tests.Texturing.Sources
 
         private static IModulatable Modulatable(ITextureSource source) => (IModulatable)source;
 
-        // The values of the source itself, without the Transform2D values of the base.
-        private static List<IModulatorBindable> OwnValues(ITextureSource source) =>
-            Modulatable(source).Modulators.Bindables.Except(Modulatable(source).Modulators.ReadByOwner).ToList();
-
         private static IControlModel ThroughJson(IControlModel model) =>
             JsonSerializer.Deserialize<IControlModel>(JsonSerializer.Serialize(model, ProjectSerializer.Options), ProjectSerializer.Options)!;
 
@@ -218,11 +214,18 @@ namespace CMiX.Core.Tests.Texturing.Sources
         }
 
         [Fact]
-        public void Bindables_OfAGradient_AreTheGamma()
+        public void PinLists_OfAGradient_AreThePinsOfCMiXGradientInOrder()
         {
-            var gradient = Create<Gradient>();
+            var source = Create<Gradient>();
 
-            Assert.Same(gradient.Gamma, Assert.Single(OwnValues(gradient)));
+            Assert.Equal(new[]
+            {
+                source.Flip, source.Center.X, source.Center.Y, source.Radius, source.Angle,
+                source.Gamma, source.Cycles, source.Phase,
+            }, source.Bindables);
+            Assert.Empty(source.BindableIntegers);
+            Assert.Empty(source.Colors);
+            Assert.Empty(source.Switches);
         }
 
         [Fact]

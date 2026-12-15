@@ -115,6 +115,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(MandelbrotModel), 1)]
         [InlineData(typeof(SolidColorModel), 1)]
         [InlineData(typeof(RectangleModel), 1)]
+        [InlineData(typeof(GradientModel), 3)]
         public void For_ATypeWithAList_GivesItsCountOfPresets(Type modelType, int count)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
@@ -143,6 +144,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(MandelbrotModel), "AddonMandelbrot")]
         [InlineData(typeof(SolidColorModel), "AddonColor")]
         [InlineData(typeof(RectangleModel), "Rectangle_Glow")]
+        [InlineData(typeof(GradientModel), "Gradient")]
         public void For_ATypeWithAList_GivesTheFirstPresetName(Type modelType, string name)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
@@ -1527,6 +1529,24 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal(1f, model.Falloff.Value.Value);
             Assert.Equal("#FF000000", model.ColorA.Value);
             Assert.Equal("#FFFFFFFF", model.ColorB.Value);
+        }
+        [Fact]
+        public void For_GradientModel_GivesTheOldNodesAsRampsInOrder()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(GradientModel));
+
+            Assert.Equal(new[] { "Gradient", "AddonHalo", "AddonHalo_Gradient" }, presets.Select(preset => preset.Name));
+            var gradient = Assert.IsType<GradientModel>(presets[0].Model);
+            Assert.Equal(CMiX.Shaders.Orientation.Vertical, gradient.Orientation.Value);
+            Assert.Equal(1f, gradient.Gamma.Value.Value);
+            var halo = Assert.IsType<GradientModel>(presets[1].Model);
+            Assert.Equal(CMiX.Shaders.GradientKind.Radial, halo.Kind.Value);
+            Assert.Equal(0.5f, halo.Radius.Value.Value);
+            Assert.Equal(2.2f, halo.Gamma.Value.Value);
+            Assert.Equal(9, halo.Ramp.Value.Stops.Count);
+            Assert.Equal("#FF808080", halo.Ramp.Value.Stops[4].Color);
+            var haloGradient = Assert.IsType<GradientModel>(presets[2].Model);
+            Assert.Equal("#00000000", haloGradient.Ramp.Value.Stops[^1].Color);
         }
     }
 }
