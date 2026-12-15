@@ -121,7 +121,12 @@ namespace CMiX.UI.Gallery
                 Height = 24,
                 Content = new AppIcon { IconKey = "Settings" },
             }, true);
-            yield return new("ToggleButtonPopupSurface (add of a ListCard)", () => new ToggleButton { Theme = Theme("ToggleButtonPopupSurface"), Content = "Add", Width = 120 }, true);
+            yield return new("ToggleButtonPopupSurface (add of a ListCard)", () =>
+            {
+                var toggle = new ToggleButton { Theme = Theme("ToggleButtonPopupSurface"), Content = "Add", Width = 120 };
+                ContentIconLead.SetIconKey(toggle, "Add");
+                return toggle;
+            }, true);
             yield return new("ToggleButtonColor (SelectorColor)", () => new ToggleButton { Theme = Theme("ToggleButtonColor"), Background = Brushes.OrangeRed, Width = 120, Height = 24 }, true);
         }
 
