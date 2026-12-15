@@ -1,0 +1,15 @@
+﻿<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <!-- The graph of a curve, with the look of an input box. EditorCurve draws the grid, the curve and the points in Render. -->
+    <ControlTheme x:Key="{x:Type ui:EditorCurve}" TargetType="ui:EditorCurve">
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
+        <Setter Property="CurveBrush" Value="{DynamicResource TextBrush}" />
+    </ControlTheme>
+
+</ResourceDictionary>

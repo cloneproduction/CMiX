@@ -65,6 +65,7 @@
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Slider.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ColorPicker.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/EditorRamp.axaml" />
+                <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/EditorCurve.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Card.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ContentControlKeyCap.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ContentIconName.axaml" />
