@@ -98,11 +98,8 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation
             var chevron = Items(view).Single().GetVisualDescendants().OfType<Chevron>().First(c => c.IsEffectivelyVisible);
             var addToggle = view.GetVisualDescendants().OfType<ToggleButtonPopup>().Single();
             var plus = addToggle.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.IconKey == "Add");
-            var kind = addToggle.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.IconKey == "Modulator");
-            var cardIcon = Items(view).Single().GetVisualDescendants().OfType<AppIcon>().First(icon => icon.Name == "PART_KindIcon");
 
             Assert.Equal(chevron.TranslatePoint(new Point(chevron.Bounds.Width / 2, 0), view)!.Value.X, plus.TranslatePoint(new Point(plus.Bounds.Width / 2, 0), view)!.Value.X, 1);
-            Assert.Equal(cardIcon.TranslatePoint(new Point(0, 0), view)!.Value.X, kind.TranslatePoint(new Point(0, 0), view)!.Value.X, 1);
         }
 
         [AvaloniaFact]

@@ -100,7 +100,7 @@ namespace CMiX.UI.Tests.Controls.Collection
         }
 
         [AvaloniaFact]
-        public void AddButton_Show_HasThePlusTheKindIconAndTheCaptionFromLeftToRight()
+        public void AddButton_Show_HasThePlusAtTheLeftAndTheKindIconAndTheCaptionInTheMiddle()
         {
             var list = NewList();
             list.AddCaption = "Add Modulator";
@@ -117,8 +117,11 @@ namespace CMiX.UI.Tests.Controls.Collection
 
             Assert.Equal(new[] { "Add", "Modulator" }, icons.Select(icon => icon.IconKey));
             Assert.Equal(padding.Left, Left(icons[0]), 1);
-            Assert.Equal(gap, Left(icons[1]) - Right(icons[0]), 1);
-            Assert.True(Right(icons[1]) <= Left(caption));
+            Assert.Equal(gap, Left(caption) - Right(icons[1]), 1);
+            var spaceLeft = Left(icons[1]) - Right(icons[0]) - gap;
+            var spaceRight = toggle.Bounds.Width - padding.Right - Right(caption);
+            Assert.True(spaceLeft > gap);
+            Assert.Equal(spaceLeft, spaceRight, 1);
             Assert.Equal("Add Modulator", ToolTip.GetTip(AddToggleOf(list)));
         }
 
