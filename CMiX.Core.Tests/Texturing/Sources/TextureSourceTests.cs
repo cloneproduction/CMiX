@@ -37,6 +37,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
             typeof(SolidColor),
             typeof(TexCoord),
             typeof(Rectangle),
+            typeof(GridPattern),
         }.Select(type => new object[] { type });
 
         // Runs over every concrete texture source, so a new source cannot skip ITextureSource.
@@ -128,6 +129,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(SolidColor), 512, 512)]
         [InlineData(typeof(TexCoord), 512, 512)]
         [InlineData(typeof(Rectangle), 512, 512)]
+        [InlineData(typeof(GridPattern), 512, 512)]
         [InlineData(typeof(TouchBlob), 1024, 1024)]
         [InlineData(typeof(TypeWriter), 1024, 1024)]
         public void TextureResolution_OfASourceThatDraws_ResetsToTheDefaultOfItsModel(Type type, int x, int y)
@@ -165,6 +167,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(SolidColor))]
         [InlineData(typeof(TexCoord))]
         [InlineData(typeof(Rectangle))]
+        [InlineData(typeof(GridPattern))]
         [InlineData(typeof(TouchBlob))]
         [InlineData(typeof(TypeWriter))]
         public void FromModel_OfASourceWithCompositionResolution_KeepsIt(Type type)
@@ -495,6 +498,21 @@ namespace CMiX.Core.Tests.Texturing.Sources
             {
                 source.Center.X, source.Center.Y, source.Size.X, source.Size.Y, source.Rotation, source.Sides,
                 source.Roundness, source.Softness, source.Falloff, source.Invert,
+            }, source.Bindables);
+            Assert.Empty(source.BindableIntegers);
+            Assert.Equal(new[] { source.ColorA, source.ColorB }, source.Colors);
+            Assert.Empty(source.Switches);
+        }
+
+        [Fact]
+        public void PinLists_OfAGridPattern_AreThePinsOfCMiXGridInOrder()
+        {
+            var source = Create<GridPattern>();
+
+            Assert.Equal(new[]
+            {
+                source.Size, source.Stagger, source.RowHeight, source.GridRotation, source.Line, source.Softness,
+                source.Dot, source.Seed,
             }, source.Bindables);
             Assert.Empty(source.BindableIntegers);
             Assert.Equal(new[] { source.ColorA, source.ColorB }, source.Colors);

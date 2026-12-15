@@ -60,6 +60,7 @@ namespace CMiX.Core.Presets
             [typeof(SolidColorModel)] = SolidColorPresets.All,
             [typeof(RectangleModel)] = RectanglePresets.All,
             [typeof(GradientModel)] = GradientPresets.All,
+            [typeof(GridPatternModel)] = GridPatternPresets.All,
         };
 
         // Each list is built on its first read.

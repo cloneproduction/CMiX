@@ -94,8 +94,18 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             Assert.All(groups, group => Assert.Equal(TreeCategory.Texture, group.Kind));
             Assert.Equal(6, groups[0].Items.Count);
             Assert.Equal(new[] { "Bubble Noise", "Fbm", "Lava", "Liquish", "Noise", "Voronoi", "Voronoise", "White Noise" }, groups[1].Items.Select(item => item.Text));
-            Assert.Equal(new[] { "Checker Board", "Electricity", "Mandelbrot", "Neurons", "Plasma", "Quasi Crystal" }, groups[2].Items.Select(item => item.Text));
+            Assert.Equal(new[] { "Checker Board", "Electricity", "Grid", "Mandelbrot", "Neurons", "Plasma", "Quasi Crystal" }, groups[2].Items.Select(item => item.Text));
             Assert.Equal(new[] { "Gradient", "Gradient Mesh", "Pillow", "Rectangle", "Solid Color", "Tex Coord" }, groups[3].Items.Select(item => item.Text));
+        }
+
+        [Fact]
+        public void GroupsOf_TheSources_ShowsGridPatternAsGridInThePatternGroup()
+        {
+            var groups = AddableTypes.GroupsOf(AddableTypes.ForInterface(typeof(ITextureSource)));
+
+            var pattern = Assert.Single(groups, group => group.Header == nameof(SourceCategory.Pattern));
+            var entry = Assert.Single(pattern.Items, item => Equals(item.Value, typeof(GridPattern)));
+            Assert.Equal("Grid", entry.Text);
         }
 
         private sealed class PlainModifier

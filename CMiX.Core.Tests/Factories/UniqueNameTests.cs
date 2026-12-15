@@ -94,6 +94,16 @@ namespace CMiX.Core.Tests.Factories
 
         // The factory caches the names. A rename must clear that cache, or the next control gets a duplicate.
         [Fact]
+        public void Create_AGridPattern_NamesItAfterItsDisplayName()
+        {
+            var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+
+            var grid = (IPrefab)factory.Create(typeof(GridPattern));
+
+            Assert.Equal("Grid", grid.Name.Value);
+        }
+
+        [Fact]
         public void NameControl_StaysUnique_AfterAControlWasRenamed()
         {
             var provider = TestServiceProviderFactory.Create();

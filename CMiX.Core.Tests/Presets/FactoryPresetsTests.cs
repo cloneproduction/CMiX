@@ -116,6 +116,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(SolidColorModel), 1)]
         [InlineData(typeof(RectangleModel), 1)]
         [InlineData(typeof(GradientModel), 3)]
+        [InlineData(typeof(GridPatternModel), 2)]
         public void For_ATypeWithAList_GivesItsCountOfPresets(Type modelType, int count)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
@@ -145,6 +146,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(SolidColorModel), "AddonColor")]
         [InlineData(typeof(RectangleModel), "Rectangle_Glow")]
         [InlineData(typeof(GradientModel), "Gradient")]
+        [InlineData(typeof(GridPatternModel), "Square")]
         public void For_ATypeWithAList_GivesTheFirstPresetName(Type modelType, string name)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
@@ -1547,6 +1549,21 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal("#FF808080", halo.Ramp.Value.Stops[4].Color);
             var haloGradient = Assert.IsType<GradientModel>(presets[2].Model);
             Assert.Equal("#00000000", haloGradient.Ramp.Value.Stops[^1].Color);
+        }
+
+        [Fact]
+        public void For_GridPatternModel_GivesSquareAndHexOn1920By1080()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(GridPatternModel));
+
+            Assert.Equal(new[] { "Square", "Hex" }, presets.Select(preset => preset.Name));
+            var square = Assert.IsType<GridPatternModel>(presets[0].Model);
+            Assert.Equal(1080f / 3.5f, square.Size.Value.Value);
+            Assert.Equal(CMiX.Shaders.GridShape.Lines, square.Shape.Value);
+            var hex = Assert.IsType<GridPatternModel>(presets[1].Model);
+            Assert.Equal(0.5f, hex.Stagger.Value.Value);
+            Assert.Equal(0.866f, hex.RowHeight.Value.Value);
+            Assert.Equal(2f, hex.Line.Value.Value);
         }
     }
 }

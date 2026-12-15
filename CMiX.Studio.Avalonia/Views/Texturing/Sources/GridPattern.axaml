@@ -1,0 +1,75 @@
+﻿<ViewsTexturing:PanelSource
+    x:Class="CMiX.Studio.Avalonia.Views.GridPattern"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
+    xmlns:ViewsTexturingSources="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing.Sources"
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
+
+    <ui:StackPanelSections>
+
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Size}"
+            Minimum="1" />
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Stagger}" />
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding RowHeight}"
+                Minimum="0" />
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding GridRotation}" />
+
+        </ui:StackPanelPositioned>
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Line}"
+                Minimum="0" />
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Softness}"
+                Minimum="0" />
+
+        </ui:StackPanelPositioned>
+
+        <ui:ListBoxCaptioned
+            Caption="{Binding Shape.Label}"
+            ItemsSource="{x:Static Views:EnumValues.GridShape}"
+            ResetCommand="{Binding Shape.ResetCommand}"
+            SelectedItem="{Binding Shape.Value}" />
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Dot}"
+                Minimum="0" />
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Seed}"
+                Maximum="65535"
+                Minimum="0" />
+
+        </ui:StackPanelPositioned>
+
+        <ViewsTexturingSources:EditorSourceColors />
+
+    </ui:StackPanelSections>
+
+</ViewsTexturing:PanelSource>

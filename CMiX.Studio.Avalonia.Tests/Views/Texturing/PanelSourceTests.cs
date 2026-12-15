@@ -70,6 +70,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
         [InlineData(typeof(Pillow))]
         [InlineData(typeof(SolidColor))]
         [InlineData(typeof(Rectangle))]
+        [InlineData(typeof(GridPattern))]
         public void Show_AShaderSource_ShowsThePresetThePinsTheTransformTheResolutionAndTheModulatorsInThatOrder(Type sourceType)
         {
             var panel = Show(sourceType);
@@ -131,6 +132,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
         [InlineData(typeof(Pillow))]
         [InlineData(typeof(SolidColor))]
         [InlineData(typeof(Rectangle))]
+        [InlineData(typeof(GridPattern))]
         public void Show_AShaderSource_ShowsEveryPinInTheOrderOfTheShader(Type sourceType)
         {
             var panel = Show(sourceType);

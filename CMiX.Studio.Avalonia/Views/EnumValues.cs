@@ -168,6 +168,9 @@ namespace CMiX.Studio.Avalonia.Views
         public static CMiX.Shaders.VoronoiOutput[] VoronoiOutput { get; } =
             Enum.GetValues<CMiX.Shaders.VoronoiOutput>();
 
+        public static CMiX.Shaders.GridShape[] GridShape { get; } =
+            Enum.GetValues<CMiX.Shaders.GridShape>();
+
         public static FontFamily[] SortedFontsCollection { get; } =
             FontManager.Current.SystemFonts.OrderBy(f => f.Name).ToArray();
     }
