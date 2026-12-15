@@ -63,6 +63,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
         [InlineData(typeof(Voronoise))]
         [InlineData(typeof(WhiteNoise))]
         [InlineData(typeof(Plasma))]
+        [InlineData(typeof(QuasiCrystal))]
         public void Show_AShaderSource_ShowsThePresetThePinsTheTransformTheResolutionAndTheModulatorsInThatOrder(Type sourceType)
         {
             var panel = Show(sourceType);
@@ -101,6 +102,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
         [InlineData(typeof(Voronoise))]
         [InlineData(typeof(WhiteNoise))]
         [InlineData(typeof(Plasma))]
+        [InlineData(typeof(QuasiCrystal))]
         public void Show_AShaderSource_ShowsEveryPinInTheOrderOfTheShader(Type sourceType)
         {
             var panel = Show(sourceType);

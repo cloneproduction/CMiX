@@ -29,6 +29,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
             typeof(TypeWriter), typeof(VideoIn), typeof(VideoPlayer), typeof(Noise),
             typeof(Fbm), typeof(Lava), typeof(Voronoi), typeof(Voronoise), typeof(WhiteNoise),
             typeof(Plasma),
+            typeof(QuasiCrystal),
         }.Select(type => new object[] { type });
 
         // Runs over every concrete texture source, so a new source cannot skip ITextureSource.
@@ -116,6 +117,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(Voronoise), 512, 512)]
         [InlineData(typeof(WhiteNoise), 512, 512)]
         [InlineData(typeof(Plasma), 512, 512)]
+        [InlineData(typeof(QuasiCrystal), 512, 512)]
         [InlineData(typeof(TouchBlob), 1024, 1024)]
         [InlineData(typeof(TypeWriter), 1024, 1024)]
         public void TextureResolution_OfASourceThatDraws_ResetsToTheDefaultOfItsModel(Type type, int x, int y)
@@ -145,6 +147,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(Voronoise))]
         [InlineData(typeof(WhiteNoise))]
         [InlineData(typeof(Plasma))]
+        [InlineData(typeof(QuasiCrystal))]
         [InlineData(typeof(TouchBlob))]
         [InlineData(typeof(TypeWriter))]
         public void FromModel_OfASourceWithCompositionResolution_KeepsIt(Type type)
@@ -370,6 +373,17 @@ namespace CMiX.Core.Tests.Texturing.Sources
                 source.Contrast, source.Bias,
             }, source.Bindables);
             Assert.Empty(source.BindableIntegers);
+            Assert.Equal(new[] { source.ColorA, source.ColorB }, source.Colors);
+            Assert.Empty(source.Switches);
+        }
+
+        [Fact]
+        public void PinLists_OfAQuasiCrystal_AreThePinsOfCMiXQuasiCrystalInOrder()
+        {
+            var source = Create<QuasiCrystal>();
+
+            Assert.Equal(new[] { source.Scale, source.Offset.X, source.Offset.Y, source.Time, source.Contrast, source.Bias }, source.Bindables);
+            Assert.Equal(new[] { source.Waves }, source.BindableIntegers);
             Assert.Equal(new[] { source.ColorA, source.ColorB }, source.Colors);
             Assert.Empty(source.Switches);
         }

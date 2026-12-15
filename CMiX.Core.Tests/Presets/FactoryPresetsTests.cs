@@ -1412,5 +1412,19 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal(1f, model.Frequency.Y.Value.Value);
             Assert.Equal("#00000000", model.ColorA.Value);
         }
+
+        [Fact]
+        public void For_QuasiCrystalModel_GivesOnePresetWithTheWavesAndTheColorsOfTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(QuasiCrystalModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("QuasiCrystal", preset.Name);
+            var model = Assert.IsType<QuasiCrystalModel>(preset.Model);
+            Assert.Equal(56f, model.Scale.Value.Value);
+            Assert.Equal(5, model.Waves.Value.Value);
+            Assert.Equal("#FFFFFFFF", model.ColorA.Value);
+            Assert.Equal("#FF000000", model.ColorB.Value);
+        }
     }
 }
