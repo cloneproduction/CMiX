@@ -1498,5 +1498,15 @@ namespace CMiX.Core.Tests.Presets
             var model = Assert.IsType<SolidColorModel>(preset.Model);
             Assert.Equal("#FFFFFFFF", model.Color.Value);
         }
+
+        [Fact]
+        public void For_TexCoordModel_GivesOnePresetNamedAfterTheShader()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(TexCoordModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("TexCoord", preset.Name);
+            Assert.IsType<TexCoordModel>(preset.Model);
+        }
     }
 }

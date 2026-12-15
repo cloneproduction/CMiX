@@ -35,6 +35,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
             typeof(Neurons),
             typeof(Pillow),
             typeof(SolidColor),
+            typeof(TexCoord),
         }.Select(type => new object[] { type });
 
         // Runs over every concrete texture source, so a new source cannot skip ITextureSource.
@@ -128,6 +129,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(Neurons), 512, 512)]
         [InlineData(typeof(Pillow), 512, 512)]
         [InlineData(typeof(SolidColor), 512, 512)]
+        [InlineData(typeof(TexCoord), 512, 512)]
         [InlineData(typeof(TouchBlob), 1024, 1024)]
         [InlineData(typeof(TypeWriter), 1024, 1024)]
         public void TextureResolution_OfASourceThatDraws_ResetsToTheDefaultOfItsModel(Type type, int x, int y)
@@ -163,6 +165,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(Neurons))]
         [InlineData(typeof(Pillow))]
         [InlineData(typeof(SolidColor))]
+        [InlineData(typeof(TexCoord))]
         [InlineData(typeof(TouchBlob))]
         [InlineData(typeof(TypeWriter))]
         public void FromModel_OfASourceWithCompositionResolution_KeepsIt(Type type)
@@ -463,6 +466,17 @@ namespace CMiX.Core.Tests.Texturing.Sources
             Assert.Empty(source.Bindables);
             Assert.Empty(source.BindableIntegers);
             Assert.Equal(new[] { source.Color }, source.Colors);
+            Assert.Empty(source.Switches);
+        }
+
+        [Fact]
+        public void PinLists_OfATexCoord_AreEmptyAsCMiXTexCoordHasNoPin()
+        {
+            var source = Create<TexCoord>();
+
+            Assert.Empty(source.Bindables);
+            Assert.Empty(source.BindableIntegers);
+            Assert.Empty(source.Colors);
             Assert.Empty(source.Switches);
         }
 

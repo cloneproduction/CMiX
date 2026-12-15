@@ -21,7 +21,8 @@
                 <ContentPresenter
                     ui:ContentControlSlots.ReservesTrailing="True"
                     Content="{TemplateBinding Content}"
-                    ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                    IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
                 <ContentPresenter
                     Content="{TemplateBinding SectionsBeforeTransform}"

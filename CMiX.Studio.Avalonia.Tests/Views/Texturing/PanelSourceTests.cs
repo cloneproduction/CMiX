@@ -83,6 +83,21 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
             Assert.IsType<ListModulators>(parts[4]);
         }
 
+        [AvaloniaFact]
+        public void Show_ATexCoord_ShowsThePresetTheTransformTheResolutionAndTheModulatorsWithNoPin()
+        {
+            var panel = Show(typeof(TexCoord));
+
+            var parts = PartsOf(panel);
+
+            Assert.Null(panel.Content);
+            Assert.Equal(4, parts.Count);
+            Assert.IsType<SelectorPreset>(parts[0]);
+            Assert.Same(TransformOf(panel), parts[1]);
+            Assert.IsType<CMiX.Studio.Avalonia.Views.Texturing.TextureResolution>(((ContentPresenter)parts[2]).Child);
+            Assert.IsType<ListModulators>(parts[3]);
+        }
+
         private static bool IsPin(PropertyInfo property)
         {
             var type = property.PropertyType;
