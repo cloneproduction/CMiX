@@ -7,6 +7,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Buttons;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
@@ -87,6 +88,24 @@ namespace CMiX.UI.Tests.Controls.Buttons
             Dispatcher.UIThread.RunJobs();
 
             Assert.False(button.ContextMenu!.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void Show_IconKeyAndCaption_PutsTheIconAtPaddingContentAndCentersTheCaptionInTheRest()
+        {
+            var button = new ButtonMomentary { Content = "Seek", Width = 200 };
+            ContentIconLead.SetIconKey(button, "Play");
+            TestWindow.Show(button, 300, 100);
+            var icon = button.GetVisualDescendants().OfType<AppIcon>().Single(i => i.Name == "PART_Icon");
+            var caption = button.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "Seek");
+            var padding = Tokens.Get<Thickness>("PaddingContent");
+            var iconLeft = icon.TranslatePoint(new Point(0, 0), button)!.Value.X;
+            var restLeft = icon.TranslatePoint(new Point(icon.Bounds.Width, 0), button)!.Value.X + Tokens.Get<double>("SpacingContent");
+            var captionCenter = caption.TranslatePoint(new Point(caption.Bounds.Width / 2, 0), button)!.Value.X;
+
+            Assert.True(icon.IsVisible);
+            Assert.Equal(padding.Left, iconLeft, 3);
+            Assert.Equal((restLeft + button.Bounds.Width - padding.Right) / 2, captionCenter, 3);
         }
     }
 }

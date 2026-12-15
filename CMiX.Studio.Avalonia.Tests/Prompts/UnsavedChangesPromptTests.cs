@@ -49,7 +49,7 @@ namespace CMiX.Studio.Avalonia.Tests.Prompts
             Assert.Equal("Save", ButtonNamed(dialog, "SaveButton").Content);
             Assert.Equal("Don't Save", ButtonNamed(dialog, "DontSaveButton").Content);
             Assert.Equal("Cancel", ButtonNamed(dialog, "CancelButton").Content);
-            Assert.Equal("Warning", dialog.GetVisualDescendants().OfType<AppIcon>().Single().IconKey);
+            Assert.Equal("Warning", dialog.GetVisualDescendants().OfType<AppIcon>().Single(icon => icon.IsVisible).IconKey);
         }
 
         [AvaloniaFact]

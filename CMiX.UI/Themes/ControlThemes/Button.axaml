@@ -27,23 +27,32 @@
                         ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                         Background="{TemplateBinding Background}"
                         BorderBrush="{TemplateBinding BorderBrush}" />
-                    <Viewbox Name="content" Stretch="Uniform" StretchDirection="DownOnly">
-                        <ContentPresenter
-                            Name="PART_ContentPresenter"
-                            Content="{TemplateBinding Content}"
-                            ContentTemplate="{TemplateBinding ContentTemplate}">
-                            <!-- A text content is the text part of a content panel in a box padded with PaddingContent. An icon content keeps its place. -->
-                            <ContentPresenter.DataTemplates>
-                                <DataTemplate DataType="sys:String">
-                                    <Border Padding="{DynamicResource PaddingContent}">
-                                        <ui:DockPanelContent>
-                                            <TextBlock Text="{Binding}" />
-                                        </ui:DockPanelContent>
-                                    </Border>
-                                </DataTemplate>
-                            </ContentPresenter.DataTemplates>
-                        </ContentPresenter>
-                    </Viewbox>
+                    <!-- A button with ContentIconLead.IconKey shows the icon at the left end. Only then the box pads the icon and the rest with PaddingContent. -->
+                    <Border
+                        Name="lead"
+                        Classes.icon="{TemplateBinding (ui:ContentIconLead.IconKey), Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <ui:ContentIconLead
+                            IconKey="{TemplateBinding (ui:ContentIconLead.IconKey)}"
+                            IconKeyChecked="{TemplateBinding (ui:ContentIconLead.IconKeyChecked)}">
+                            <Viewbox Name="content" Stretch="Uniform" StretchDirection="DownOnly">
+                                <ContentPresenter
+                                    Name="PART_ContentPresenter"
+                                    Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}">
+                                    <!-- A text content is the text part of a content panel in a box padded with PaddingContent. An icon content keeps its place. -->
+                                    <ContentPresenter.DataTemplates>
+                                        <DataTemplate DataType="sys:String">
+                                            <Border Padding="{DynamicResource PaddingContent}">
+                                                <ui:DockPanelContent>
+                                                    <TextBlock Text="{Binding}" />
+                                                </ui:DockPanelContent>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ContentPresenter.DataTemplates>
+                                </ContentPresenter>
+                            </Viewbox>
+                        </ui:ContentIconLead>
+                    </Border>
                 </Panel>
             </ControlTemplate>
         </Setter>
@@ -62,8 +71,20 @@
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
         </Style>
 
-        <!-- The content is beside the border: both dim. -->
-        <Style Selector="^:disabled /template/ ui|BorderPositioned#border, ^:disabled /template/ Viewbox#content">
+        <Style Selector="^ /template/ Border#lead.icon">
+            <Setter Property="Padding" Value="{DynamicResource PaddingContent}" />
+        </Style>
+
+        <Style Selector="^ /template/ ui|ContentIconLead">
+            <Setter Property="IconOpacity" Value="{DynamicResource OpacityIconAction}" />
+        </Style>
+
+        <Style Selector="^:pointerover /template/ ui|ContentIconLead">
+            <Setter Property="IconOpacity" Value="1" />
+        </Style>
+
+        <!-- The content and the icon are beside the border: all dim. -->
+        <Style Selector="^:disabled /template/ ui|BorderPositioned#border, ^:disabled /template/ ui|ContentIconLead">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
             <Setter Property="ui:TextState.IsDimmed" Value="True" />
         </Style>

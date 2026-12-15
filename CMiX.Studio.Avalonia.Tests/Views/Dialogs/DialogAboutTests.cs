@@ -78,7 +78,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Dialogs
                 "Sponsored by Refik Anadol Studio",
                 "© 2026 CloneProduction Shanghai Company Limited"
             }, lines);
-            Assert.Equal("Info", dialog.GetVisualDescendants().OfType<AppIcon>().Single().IconKey);
+            Assert.Equal("Info", dialog.GetVisualDescendants().OfType<AppIcon>().Single(icon => icon.IsVisible).IconKey);
         }
 
         [AvaloniaFact]

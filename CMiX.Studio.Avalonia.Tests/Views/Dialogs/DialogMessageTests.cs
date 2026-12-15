@@ -66,7 +66,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Dialogs
             Assert.Contains("The file is broken.", texts);
             Assert.Equal("OK", button.Content);
             Assert.Equal("OkButton", button.Name);
-            Assert.Equal("Warning", dialog.GetVisualDescendants().OfType<AppIcon>().Single().IconKey);
+            Assert.Equal("Warning", dialog.GetVisualDescendants().OfType<AppIcon>().Single(icon => icon.IsVisible).IconKey);
         }
 
         [AvaloniaFact]
@@ -82,7 +82,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Dialogs
             Assert.Equal("Open Project", title.Text);
             Assert.Equal("cmix.cmix: The file is broken.", message.Text);
             Assert.True(title.TranslatePoint(default, dialog)!.Value.Y < message.TranslatePoint(default, dialog)!.Value.Y);
-            Assert.Equal("Error", dialog.GetVisualDescendants().OfType<AppIcon>().Single().IconKey);
+            Assert.Equal("Error", dialog.GetVisualDescendants().OfType<AppIcon>().Single(icon => icon.IsVisible).IconKey);
         }
 
         [AvaloniaFact]

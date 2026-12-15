@@ -13,6 +13,11 @@
             <Setter Property="Background" Value="{DynamicResource SurfaceOnBrush}" />
         </Style>
 
+        <!-- A toggle that is on shows ContentIconLead.IconKeyChecked, as the Pause of Play. -->
+        <Style Selector="^:checked /template/ ui|ContentIconLead">
+            <Setter Property="IsChecked" Value="True" />
+        </Style>
+
         <Style Selector="^:unchecked:pointerover /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
         </Style>

@@ -26,7 +26,7 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
 
         private static Border Box(Control toggle) => toggle.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "border");
 
-        private static AppIcon Icon(Control toggle) => toggle.GetVisualDescendants().OfType<AppIcon>().Single();
+        private static AppIcon Icon(Control toggle) => toggle.GetVisualDescendants().OfType<AppIcon>().Single(icon => icon.IsVisible);
 
         [AvaloniaFact]
         public void TheEye_ShowsTheOpenEyeWhileOff_AndTheClosedEyeWhileOn()
