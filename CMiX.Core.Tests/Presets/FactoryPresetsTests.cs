@@ -1458,5 +1458,18 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal(0.35f, model.Control.X.Value.Value);
             Assert.Equal(1f, model.Morph.Value.Value);
         }
+
+        [Fact]
+        public void For_NeuronsModel_GivesOnePresetWithTheDefaultsOfTheShader()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(NeuronsModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Neurons", preset.Name);
+            var model = Assert.IsType<NeuronsModel>(preset.Model);
+            Assert.Equal(1f, model.Scale.X.Value.Value);
+            Assert.Equal(1f, model.Length.Value.Value);
+            Assert.Equal(64, model.Iterations.Value.Value);
+        }
     }
 }

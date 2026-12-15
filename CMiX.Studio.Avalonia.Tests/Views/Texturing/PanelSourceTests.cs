@@ -66,6 +66,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
         [InlineData(typeof(QuasiCrystal))]
         [InlineData(typeof(Electricity))]
         [InlineData(typeof(Mandelbrot))]
+        [InlineData(typeof(Neurons))]
         public void Show_AShaderSource_ShowsThePresetThePinsTheTransformTheResolutionAndTheModulatorsInThatOrder(Type sourceType)
         {
             var panel = Show(sourceType);
@@ -107,6 +108,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
         [InlineData(typeof(QuasiCrystal))]
         [InlineData(typeof(Electricity))]
         [InlineData(typeof(Mandelbrot))]
+        [InlineData(typeof(Neurons))]
         public void Show_AShaderSource_ShowsEveryPinInTheOrderOfTheShader(Type sourceType)
         {
             var panel = Show(sourceType);

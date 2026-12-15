@@ -44,6 +44,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(QuasiCrystal), SourceCategory.Pattern)]
         [InlineData(typeof(Electricity), SourceCategory.Pattern)]
         [InlineData(typeof(Mandelbrot), SourceCategory.Pattern)]
+        [InlineData(typeof(Neurons), SourceCategory.Pattern)]
         [InlineData(typeof(Gradient), SourceCategory.Shape)]
         [InlineData(typeof(GradientMesh), SourceCategory.Shape)]
         public void Of_ASource_GivesItsCategory(Type type, SourceCategory category) =>
