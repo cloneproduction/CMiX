@@ -49,6 +49,25 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         }
 
         [AvaloniaFact]
+        public void Show_AShaderSourceInTheTexturesTab_FindsItsListForThePresetSelector()
+        {
+            var (_, window, viewModel) = windows.ShowMainWindow();
+            var tabControl = TestServiceProviderFactory.MainTabControl(window);
+            tabControl.SelectedItem = tabControl.Items.OfType<TabRepository>()
+                .Single(tab => ReferenceEquals(tab.DataContext, viewModel.TextureManager));
+            Dispatcher.UIThread.RunJobs();
+            viewModel.TextureManager.AddItem(typeof(BubbleNoise));
+            viewModel.TextureManager.SelectedItem = Assert.Single(viewModel.TextureManager.ManagerData.Items);
+            TestServiceProviderFactory.Pump();
+
+            var editingPanel = Assert.Single(window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Texture>());
+            var selector = Assert.Single(editingPanel.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Presets.SelectorPreset>());
+
+            Assert.True(selector.IsVisible);
+            Assert.NotNull(selector.ShaderPreset);
+        }
+
+        [AvaloniaFact]
         public void TheDeleteButton_HasTheRemoveEverywhereCommandOfTheManager_AndTheSelectedTexture()
         {
             var (_, window, viewModel) = windows.ShowMainWindow();

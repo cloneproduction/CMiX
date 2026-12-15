@@ -5,10 +5,11 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ViewsPresets="clr-namespace:CMiX.Studio.Avalonia.Views.Presets">
 
+    <!-- The DataContext is the manager of the textures. -->
     <Border
-        ViewsPresets:PresetList.Manager="{Binding TextureManager}"
-        IsVisible="{Binding TextureManager.SelectedItem, Converter={StaticResource NullToBool}}">
-        <Views:Texture DataContext="{Binding TextureManager.SelectedItem}" />
+        ViewsPresets:PresetList.Manager="{Binding}"
+        IsVisible="{Binding SelectedItem, Converter={StaticResource NullToBool}}">
+        <Views:Texture DataContext="{Binding SelectedItem}" />
     </Border>
 
 </UserControl>

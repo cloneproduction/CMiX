@@ -6,7 +6,7 @@
 
     <StackPanel>
         <ViewsTexturing:TextureSlot />
-        <ViewsTexturing:SelectedTexture />
+        <ViewsTexturing:SelectedTexture DataContext="{Binding TextureManager}" />
     </StackPanel>
 
 </UserControl>

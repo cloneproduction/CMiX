@@ -28,7 +28,7 @@
 
         </ui:StackPanelSections>
 
-        <ViewsTexturing:SelectedTexture />
+        <ViewsTexturing:SelectedTexture DataContext="{Binding TextureManager}" />
 
       <ui:ExpanderIndented 
         Indentation="{DynamicResource ExpanderIndent}"

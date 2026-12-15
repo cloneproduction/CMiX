@@ -97,9 +97,7 @@
 
                 <ViewsTexturing:SelectorTexture DataContext="{Binding ExplodeTriangleTextureManager}" />
 
-                <Border IsVisible="{Binding ExplodeTriangleTextureManager.SelectedItem, Converter={StaticResource NullToBool}}">
-                    <Views:Texture DataContext="{Binding ExplodeTriangleTextureManager.SelectedItem}" />
-                </Border>
+                <ViewsTexturing:SelectedTexture DataContext="{Binding ExplodeTriangleTextureManager}" />
             </StackPanel>
 
         </ui:ExpanderIndented>
@@ -120,9 +118,7 @@
 
                 <ViewsTexturing:SelectorTexture DataContext="{Binding DisplacementTextureManager}" />
 
-                <Border IsVisible="{Binding DisplacementTextureManager.SelectedItem, Converter={StaticResource NullToBool}}">
-                    <Views:Texture DataContext="{Binding DisplacementTextureManager.SelectedItem}" />
-                </Border>
+                <ViewsTexturing:SelectedTexture DataContext="{Binding DisplacementTextureManager}" />
             </StackPanel>
 
         </ui:ExpanderIndented>

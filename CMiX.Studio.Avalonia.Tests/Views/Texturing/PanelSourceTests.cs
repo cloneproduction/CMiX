@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
             var provider = TestServiceProviderFactory.Create();
             var texture = (DiffuseTexture)provider.GetRequiredService<ControlFactory>().Create(typeof(DiffuseTexture));
             texture.TextureManager.AddItem(sourceType);
-            var view = new SelectedTexture { DataContext = texture };
+            var view = new SelectedTexture { DataContext = texture.TextureManager };
             var window = windows.Add(new Window { Content = view, Width = 500, Height = 1600 });
             CMiX.Studio.Avalonia.Views.Windows.WindowContext.SetContext(window, provider.GetRequiredService<CMiX.Studio.Avalonia.Views.Windows.WindowContext>());
             window.Show();
