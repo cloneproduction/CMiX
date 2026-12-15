@@ -1398,5 +1398,19 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal(1f, model.Morph.Value.Value);
             Assert.Equal(1f, model.Contrast.Value.Value);
         }
+
+        [Fact]
+        public void For_PlasmaModel_GivesOnePresetWithTheTimeAndTheColorsOfTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(PlasmaModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Plasma", preset.Name);
+            var model = Assert.IsType<PlasmaModel>(preset.Model);
+            Assert.Equal(1f, model.Time.Value.Value);
+            Assert.Equal(1f, model.Frequency.X.Value.Value);
+            Assert.Equal(1f, model.Frequency.Y.Value.Value);
+            Assert.Equal("#00000000", model.ColorA.Value);
+        }
     }
 }

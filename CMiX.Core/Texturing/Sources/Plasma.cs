@@ -1,0 +1,38 @@
+﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using CMiX.Core.BaseControls;
+using CMiX.Core.Factories;
+using CMiX.Core.Modulation;
+
+namespace CMiX.Core.Texturing.Sources
+{
+    [SourceCategory(SourceCategory.Pattern)]
+    public class Plasma : TextureSourceShaderBase
+    {
+        public Plasma(PartFactory parts) : base(parts)
+        {
+            Scale = parts.Modulatable<float>().Labeled(nameof(Scale));
+            Offset = parts.Make<ModulatableVector2>().Labeled(nameof(Offset));
+            Time = parts.Modulatable<float>().Labeled(nameof(Time));
+            Frequency = parts.Make<ModulatableVector2>().Labeled(nameof(Frequency));
+            Contrast = parts.Modulatable<float>().Labeled(nameof(Contrast));
+            Bias = parts.Modulatable<float>().Labeled(nameof(Bias));
+            ColorA = parts.Value<string>().Labeled(nameof(ColorA));
+            ColorB = parts.Value<string>().Labeled(nameof(ColorB));
+
+            // The order of the shader pins.
+            Bindables = new() { Scale, Offset.X, Offset.Y, Time, Frequency.X, Frequency.Y, Contrast, Bias };
+            Colors = new() { ColorA, ColorB };
+        }
+
+        public ModulatableValue<float> Scale { get; }
+        public ModulatableVector2 Offset { get; }
+        public ModulatableValue<float> Time { get; }
+        public ModulatableVector2 Frequency { get; }
+        public ModulatableValue<float> Contrast { get; }
+        public ModulatableValue<float> Bias { get; }
+        public GenericValue<string> ColorA { get; set; }
+        public GenericValue<string> ColorB { get; set; }
+    }
+}

@@ -40,6 +40,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(Voronoise), SourceCategory.Noise)]
         [InlineData(typeof(WhiteNoise), SourceCategory.Noise)]
         [InlineData(typeof(CheckerBoard), SourceCategory.Pattern)]
+        [InlineData(typeof(Plasma), SourceCategory.Pattern)]
         [InlineData(typeof(Gradient), SourceCategory.Shape)]
         [InlineData(typeof(GradientMesh), SourceCategory.Shape)]
         public void Of_ASource_GivesItsCategory(Type type, SourceCategory category) =>
