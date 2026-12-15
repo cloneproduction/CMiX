@@ -381,13 +381,13 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         public void IsAnySoloOn_ASoloOnALayerThenClearedOnTheEntry_FollowsTheSolo()
         {
             var scene = CreateScene();
-            Assert.False(scene.Tree.IsAnySoloOn);
+            Assert.False(scene.Tree.IsAnySolo);
 
             scene.LayerOfA(0).Solo.Value = true;
-            Assert.True(scene.Tree.IsAnySoloOn);
+            Assert.True(scene.Tree.IsAnySolo);
 
             scene.LayerOfA(0).Solo.Value = false;
-            Assert.False(scene.Tree.IsAnySoloOn);
+            Assert.False(scene.Tree.IsAnySolo);
         }
 
         [Fact]
@@ -397,7 +397,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             var raised = 0;
             scene.Tree.PropertyChanged += (_, e) =>
             {
-                if (e.PropertyName == nameof(ProjectTree.IsAnySoloOn))
+                if (e.PropertyName == nameof(ProjectTree.IsAnySolo))
                     raised++;
             };
 
@@ -418,7 +418,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
 
             Assert.False(scene.LayerOfA(1).Solo.Value);
             Assert.False(((IPrefab)scene.B.LayerManager.ManagerData.Items[0]).Solo.Value);
-            Assert.False(scene.Tree.IsAnySoloOn);
+            Assert.False(scene.Tree.IsAnySolo);
             Assert.False(scene.Undo.CanUndo);
         }
 

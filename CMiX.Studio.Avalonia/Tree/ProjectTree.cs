@@ -70,13 +70,13 @@ namespace CMiX.Studio.Avalonia.Tree
             visibility.Changed += OnVisibilityChanged;
         }
 
-        public bool IsAnySoloOn
+        public bool IsAnySolo
         {
             get => isAnySoloOn;
             private set => SetProperty(ref isAnySoloOn, value);
         }
 
-        private void OnVisibilityChanged() => IsAnySoloOn = soloRules.IsAnyOn;
+        private void OnVisibilityChanged() => IsAnySolo = soloRules.IsAnyOn;
 
         // These keys change only the open state: no undo step and no wire message.
 
