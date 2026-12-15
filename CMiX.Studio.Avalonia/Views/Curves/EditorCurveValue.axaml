@@ -1,0 +1,50 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Curves.EditorCurveValue"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    x:Name="editorCurveValue">
+
+    <StackPanel Spacing="{DynamicResource SpacingSM}">
+
+        <!-- The gestures come from the shortcut map of the window, as the key bindings of the window. -->
+        <ui:EditorCurve
+            x:Name="editor"
+            Axis="{Binding Axis, ElementName=editorCurveValue}"
+            Beats="{Binding Beats, ElementName=editorCurveValue}"
+            Caption="{Binding Caption, ElementName=editorCurveValue}"
+            Curve="{Binding Editor, Mode=OneWay}"
+            CurveBrush="{Binding CurveBrush, ElementName=editorCurveValue}"
+            Playhead="{Binding Playhead, ElementName=editorCurveValue}"
+            ResetCommand="{Binding ResetCommand}"
+            RemoveGesture="{Binding $parent[Window].DataContext.Shortcuts[Curve.Remove]}"
+            NudgeLeftGesture="{Binding $parent[Window].DataContext.Shortcuts[Curve.NudgeLeft]}"
+            NudgeRightGesture="{Binding $parent[Window].DataContext.Shortcuts[Curve.NudgeRight]}"
+            NudgeUpGesture="{Binding $parent[Window].DataContext.Shortcuts[Curve.NudgeUp]}"
+            NudgeDownGesture="{Binding $parent[Window].DataContext.Shortcuts[Curve.NudgeDown]}"
+            CopyGesture="{Binding $parent[Window].DataContext.Shortcuts[Curve.Copy]}"
+            PasteGesture="{Binding $parent[Window].DataContext.Shortcuts[Curve.Paste]}"
+            GridFinerGesture="{Binding $parent[Window].DataContext.Shortcuts[Curve.GridFiner]}"
+            GridCoarserGesture="{Binding $parent[Window].DataContext.Shortcuts[Curve.GridCoarser]}"
+            SnapGesture="{Binding $parent[Window].DataContext.Shortcuts[Curve.Snap]}" />
+
+        <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
+
+            <ToggleButton
+                x:Name="toggleSnap"
+                Content="Snap"
+                DockPanel.Dock="Right"
+                ToolTip.Tip="Hold the points on the grid" />
+
+            <!-- One toggle for each shape of PointShapes. The code makes them. -->
+            <ui:UniformGridPositioned
+                x:Name="togglesShape"
+                Rows="1"
+                ColumnSpacing="{DynamicResource SpacingStitched}"
+                ui:PositionedControl.Stitched="True" />
+
+        </DockPanel>
+
+    </StackPanel>
+
+</UserControl>

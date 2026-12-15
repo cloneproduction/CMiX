@@ -1,0 +1,211 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using System;
+using System.IO;
+using System.Linq;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using CMiX.Core;
+using CMiX.Core.BaseControls;
+using CMiX.Core.Undo;
+using CMiX.Studio.Avalonia.Editing;
+using CMiX.Studio.Avalonia.Settings.Shortcuts;
+using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Views.Curves;
+using CMiX.UI.Controls.Curves;
+using CMiX.UI.Tests.Support;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
+using CoreCurve = CMiX.Core.Curves.Curve;
+using CoreCurvePoint = CMiX.Core.Curves.CurvePoint;
+using CoreCurvePointShape = CMiX.Core.Curves.CurvePointShape;
+
+namespace CMiX.Studio.Avalonia.Tests.Views.Curves
+{
+    // The curve editor of a value: the sync of the value, one undo step for a drag, the toggles of the shapes and the keys of the map.
+    public class EditorCurveValueTests : IDisposable
+    {
+        private const double EditorWidth = 300;
+        private const float Near = 0.01f;
+
+        private readonly TestWindows windows = new();
+
+        public void Dispose() => windows.Dispose();
+
+        private sealed record Shown(Window Window, EditorCurveValue View, EditorCurve Editor);
+
+        // The window holds the shortcut map, as the main window does.
+        private sealed class WindowContextWithShortcuts
+        {
+            public WindowContextWithShortcuts(ShortcutMap shortcuts) => Shortcuts = shortcuts;
+
+            public ShortcutMap Shortcuts { get; }
+        }
+
+        private static GenericValue<CoreCurve> CreateActiveCurve(IServiceProvider provider, CoreCurve curve)
+        {
+            var value = provider.GetRequiredService<GenericValue<CoreCurve>>();
+            value.Value = curve;
+            value.SetDefaults();
+            provider.GetRequiredService<ControlRegistry>().ActivateAll();
+            return value;
+        }
+
+        private static CoreCurve WithMiddlePoint() => new(new[]
+        {
+            new CoreCurvePoint(0f, 0f, CoreCurvePointShape.Smooth, 0f),
+            new CoreCurvePoint(0.5f, 0.5f, CoreCurvePointShape.Smooth, 0f),
+            new CoreCurvePoint(1f, 1f, CoreCurvePointShape.Smooth, 0f),
+        });
+
+        // The view is in a stack, as in a card. The window has room around it, so the mouse reaches the points at the edges.
+        private Shown Show(GenericValue<CoreCurve> value, object? windowContext)
+        {
+            var view = new EditorCurveValue { Value = value, Width = EditorWidth };
+            var card = new StackPanel();
+            card.Children.Add(view);
+            var window = windows.Add(new Window { Content = new Border { Padding = new Thickness(20), Child = card }, Width = 340, Height = 500, DataContext = windowContext });
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            return new Shown(window, view, view.GetVisualDescendants().OfType<EditorCurve>().Single());
+        }
+
+        private Shown Show(GenericValue<CoreCurve> value) => Show(value, null);
+
+        // The place of a point of unit space in the window, with Y up.
+        private static Point At(Shown shown, double x, double y)
+        {
+            var size = shown.Editor.Bounds.Size;
+            return shown.Editor.TranslatePoint(new Point(x * size.Width, size.Height - y * size.Height), shown.Window)!.Value;
+        }
+
+        private static ToggleButton ToggleOf(Shown shown, CurvePointShape shape) =>
+            shown.View.GetVisualDescendants().OfType<ToggleButton>().Single(toggle => Equals(toggle.Tag, shape));
+
+        [AvaloniaFact]
+        public void Show_AValue_GivesTheEditorASyncOfThatValue()
+        {
+            var value = CreateActiveCurve(TestServiceProviderFactory.Create(), WithMiddlePoint());
+
+            var shown = Show(value);
+
+            var sync = Assert.IsType<CurveEditSync>(shown.Editor.DataContext);
+            Assert.Same(sync.Editor, shown.Editor.Curve);
+            Assert.Equal(3, shown.Editor.Curve!.Points.Count);
+            Assert.Same(value.ResetCommand, shown.Editor.ResetCommand);
+        }
+
+        [AvaloniaFact]
+        public void Value_ANewOne_BuildsANewSyncAndReleasesTheOld()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var first = CreateActiveCurve(provider, CoreCurve.Identity());
+            var shown = Show(first);
+            var oldSync = Assert.IsType<CurveEditSync>(shown.Editor.DataContext);
+            var second = CreateActiveCurve(provider, WithMiddlePoint());
+
+            shown.View.Value = second;
+            oldSync.Editor.Add(0.5f, 0.25f);
+
+            var newSync = Assert.IsType<CurveEditSync>(shown.Editor.DataContext);
+            Assert.NotSame(oldSync, newSync);
+            Assert.Equal(3, shown.Editor.Curve!.Points.Count);
+            Assert.Equal(CoreCurve.Identity(), first.Value);
+        }
+
+        [AvaloniaFact]
+        public void Drag_OfAPoint_IsOneUndoStep()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var undoManager = provider.GetRequiredService<UndoManager>();
+            var value = CreateActiveCurve(provider, WithMiddlePoint());
+            var shown = Show(value);
+
+            PointerInput.Drag(shown.Window, At(shown, 0.5, 0.5), At(shown, 0.55, 0.6), At(shown, 0.6, 0.7), At(shown, 0.6, 0.75));
+
+            Assert.Equal(0.6f, value.Value.Points[1].X, Near);
+            Assert.Equal(0.75f, value.Value.Points[1].Y, Near);
+            Assert.Equal(1, undoManager.StepCount);
+            undoManager.Undo();
+            Assert.Equal(WithMiddlePoint(), value.Value);
+        }
+
+        [AvaloniaFact]
+        public void Click_OnAShapeToggle_ChangesTheShapeOfTheSelectedPoint()
+        {
+            var value = CreateActiveCurve(TestServiceProviderFactory.Create(), WithMiddlePoint());
+            var shown = Show(value);
+            shown.Editor.Curve!.Select(1);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(ToggleOf(shown, CurvePointShape.Smooth).IsChecked);
+
+            PointerInput.Click(shown.Window, PointerInput.CenterOf(shown.Window, ToggleOf(shown, CurvePointShape.Hold)));
+
+            Assert.Equal(CoreCurvePointShape.Hold, value.Value.Points[1].Shape);
+            Assert.True(ToggleOf(shown, CurvePointShape.Hold).IsChecked);
+            Assert.False(ToggleOf(shown, CurvePointShape.Smooth).IsChecked);
+        }
+
+        [AvaloniaFact]
+        public void Show_WithNoSelection_ChecksNoShapeToggle()
+        {
+            var value = CreateActiveCurve(TestServiceProviderFactory.Create(), WithMiddlePoint());
+
+            var shown = Show(value);
+
+            Assert.All(shown.View.GetVisualDescendants().OfType<ToggleButton>(), toggle => Assert.False(toggle.IsChecked));
+        }
+
+        [AvaloniaFact]
+        public void Detach_FromTheWindow_ReleasesTheSync()
+        {
+            var value = CreateActiveCurve(TestServiceProviderFactory.Create(), CoreCurve.Identity());
+            var shown = Show(value);
+            var sync = Assert.IsType<CurveEditSync>(shown.Editor.DataContext);
+
+            ((StackPanel)shown.View.Parent!).Children.Remove(shown.View);
+            Dispatcher.UIThread.RunJobs();
+            sync.Editor.Add(0.5f, 0.25f);
+
+            Assert.Null(shown.Editor.DataContext);
+            Assert.Equal(CoreCurve.Identity(), value.Value);
+        }
+
+        [AvaloniaFact]
+        public void Gesture_RemappedInTheShortcutMap_ReachesTheEditor()
+        {
+            var shortcuts = new ShortcutMap(Path.Combine(Path.GetTempPath(), "cmix-no-file", ShortcutMap.FileName));
+            var remapped = new KeyGesture(Key.X);
+            shortcuts.Set("Curve.Remove", remapped);
+            var value = CreateActiveCurve(TestServiceProviderFactory.Create(), CoreCurve.Identity());
+
+            var shown = Show(value, new WindowContextWithShortcuts(shortcuts));
+
+            Assert.Equal(remapped, shown.Editor.RemoveGesture);
+            Assert.Equal(CurveGestureDefaults.Snap, shown.Editor.SnapGesture);
+        }
+
+        [AvaloniaFact]
+        public void SnapKey_InTheEditor_ChecksTheSnapToggle()
+        {
+            var value = CreateActiveCurve(TestServiceProviderFactory.Create(), CoreCurve.Identity());
+            var shown = Show(value);
+            var snap = shown.View.GetVisualDescendants().OfType<ToggleButton>().Single(toggle => Equals(toggle.Content, "Snap"));
+            shown.Editor.Focus();
+
+            shown.Window.KeyPressQwerty(PhysicalKey.S, RawInputModifiers.None);
+            shown.Window.KeyReleaseQwerty(PhysicalKey.S, RawInputModifiers.None);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(snap.IsChecked);
+            Assert.True(shown.Editor.Curve!.IsSnapping);
+        }
+    }
+}
