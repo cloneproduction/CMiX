@@ -65,7 +65,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
         {
             var (_, view) = ShowWithATexture();
             var (maskChannel, invert, slot) = SlotAndMaskControls(view);
-            var below = new Control[] { ExpanderWithHeader(view, "Filter"), ExpanderWithHeader(view, "Transform") };
+            var below = new Control[] { ExpanderWithHeader(view, "Filter"), ExpanderWithHeader(view, "Mask Transform") };
 
             Assert.True(TopOf(slot, view) < TopOf(maskChannel, view));
             Assert.True(TopOf(maskChannel, view) < TopOf(invert, view));
@@ -99,7 +99,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
         {
             var (_, view) = ShowWithATexture();
 
-            var indentations = new[] { "Filter", "Transform" }
+            var indentations = new[] { "Filter", "Mask Transform" }
                 .Select(header => ExpanderWithHeader(view, header).Indentation)
                 .Distinct()
                 .ToList();
@@ -116,7 +116,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
             var view = new CMiX.Studio.Avalonia.Views.MaskTexture { DataContext = mask };
             windows.Add(new Window { Content = view, Width = 400, Height = 800 }).Show();
             Dispatcher.UIThread.RunJobs();
-            var transform = ExpanderWithHeader(view, "Transform");
+            var transform = ExpanderWithHeader(view, "Mask Transform");
 
             // The transform is open, as every panel is when it is new.
             Assert.True(transform.IsExpanded);
@@ -140,7 +140,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
             var headers = VisibleHeaders(CreateMask());
 
             Assert.DoesNotContain("Filter", headers);
-            Assert.DoesNotContain("Transform", headers);
+            Assert.DoesNotContain("Mask Transform", headers);
         }
 
         [AvaloniaFact]
@@ -152,7 +152,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
             var headers = VisibleHeaders(mask);
 
             Assert.Contains("Filter", headers);
-            Assert.Contains("Transform", headers);
+            Assert.Contains("Mask Transform", headers);
         }
     }
 }
