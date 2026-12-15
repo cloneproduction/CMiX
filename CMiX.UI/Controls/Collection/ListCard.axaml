@@ -23,6 +23,7 @@
                     ui:PopupTitle.Text="{Binding AddCaption, ElementName=listCard}"
                     ui:PopupClose.ClosesOnPointerAway="{Binding AddClosesOnPointerAway, ElementName=listCard}"
                     ui:PopupClose.PointerAwayDistance="{Binding AddPointerAwayDistance, ElementName=listCard}"
+                    ui:ContentIconLead.IconKey="Add"
                     PopupContent="{Binding AddContent, ElementName=listCard}"
                     Theme="{StaticResource ToggleButtonPopupSurface}"
                     ToolTip.Tip="{Binding AddCaption, ElementName=listCard}">
@@ -36,6 +37,7 @@
                     x:Name="addRequestButton"
                     Click="OnAddRequestClick"
                     ui:PopupPressDrag.Opens="True"
+                    ui:ContentIconLead.IconKey="Add"
                     Theme="{StaticResource ButtonPopupSurface}"
                     ToolTip.Tip="{Binding AddCaption, ElementName=listCard}">
                     <ui:ContentIconName

@@ -258,11 +258,10 @@
         </Style>
     </ControlTheme>
 
-    <!-- The add button of a ListCard. A ContentIconLead puts the plus in the place of the chevron of a card, and the content in the middle of the rest.
-         The content is a ContentIconName: the kind icon of the list and the caption. The content is beside the border, not in it, so the outline does not move it. A Button asks its owner to add (ListCard.AddRequested). ToggleButtonPopupSurface is the same
-         look on the toggle that opens the add popup. -->
+    <!-- The popup surface look of an add button. A ContentIconLead shows the icon of ui:ContentIconLead.IconKey in the place of the chevron of a card, and the content in the middle of the rest.
+         The owner sets the plus. The content is a ContentIconName: the kind icon of the list and the caption. The content is beside the border, not in it, so the outline does not move it.
+         ToggleButtonPopupSurface is the same look on the toggle that opens the add popup. -->
     <ControlTheme x:Key="ButtonPopupSurface" TargetType="Button">
-        <Setter Property="ui:ContentIconLead.IconKey" Value="Add" />
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />

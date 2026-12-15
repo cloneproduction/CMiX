@@ -20,7 +20,7 @@
         </i:Interaction.Behaviors>
 
         <ViewsPrefabs:ListPrefabSlot.AddContent>
-            <ui:ToggleButtonPopup ui:PopupAnchoring.Place="UnderCursor" ui:PopupTitle.Text="Add Texture">
+            <ui:ToggleButtonPopup ui:PopupAnchoring.Place="UnderCursor" ui:PopupTitle.Text="Add Texture" Theme="{StaticResource ToggleButtonPopupSurface}">
                 <ui:ContentIconName IconKey="Texture" IconBrush="{DynamicResource CategoryTextureBrush}" Text="Add Texture" />
                 <ui:ToggleButtonPopup.PopupContent>
                     <Menus:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
