@@ -3,7 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- The icon, then the name: two parts of a content panel. Both are centered on the height of the entry. -->
+    <!-- The icon, then the name: two parts of a content panel. Both are centered on the height of the entry. With no IconKey, the icon and its gap hide. -->
     <ControlTheme x:Key="{x:Type ui:ContentIconName}" TargetType="ui:ContentIconName">
         <Setter Property="Template">
             <ControlTemplate>
@@ -12,6 +12,7 @@
                         Name="PART_Icon"
                         DockPanel.Dock="Left"
                         VerticalAlignment="Center"
+                        IsVisible="{TemplateBinding IconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                         IconKey="{TemplateBinding IconKey}"
                         CategoryBrush="{TemplateBinding IconBrush}" />
                     <TextBlock

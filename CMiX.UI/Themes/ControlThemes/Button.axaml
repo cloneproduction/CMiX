@@ -258,8 +258,8 @@
         </Style>
     </ControlTheme>
 
-    <!-- The add button of a ListCard. A ContentIconLead puts the plus in the place of the chevron of a card. The kind icon of the list (AddIconKey) and the
-         caption are one group in the middle of the rest. The content is beside the border, not in it, so the outline does not move it. A Button asks its owner to add (ListCard.AddRequested). ToggleButtonPopupSurface is the same
+    <!-- The add button of a ListCard. A ContentIconLead puts the plus in the place of the chevron of a card, and the content in the middle of the rest.
+         The content is a ContentIconName: the kind icon of the list and the caption. The content is beside the border, not in it, so the outline does not move it. A Button asks its owner to add (ListCard.AddRequested). ToggleButtonPopupSurface is the same
          look on the toggle that opens the add popup. -->
     <ControlTheme x:Key="ButtonPopupSurface" TargetType="Button">
         <Setter Property="ui:ContentIconLead.IconKey" Value="Add" />
@@ -278,21 +278,11 @@
                         <ui:ContentIconLead
                             HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                             IconKey="{TemplateBinding (ui:ContentIconLead.IconKey)}">
-                            <StackPanel
-                                Orientation="Horizontal"
-                                Spacing="{DynamicResource SpacingContent}">
-                                <ui:AppIcon
-                                    Name="kindIcon"
-                                    VerticalAlignment="Center"
-                                    IconKey="{Binding $parent[ui:ListCard].AddIconKey}"
-                                    CategoryBrush="{Binding $parent[ui:ListCard].AddIconBrush}"
-                                    IsVisible="{Binding $parent[ui:ListCard].AddIconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
-                                <ContentPresenter
-                                    Name="PART_ContentPresenter"
-                                    VerticalAlignment="Center"
-                                    Content="{TemplateBinding Content}"
-                                    ContentTemplate="{TemplateBinding ContentTemplate}" />
-                            </StackPanel>
+                            <ContentPresenter
+                                Name="PART_ContentPresenter"
+                                VerticalAlignment="Center"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}" />
                         </ui:ContentIconLead>
                     </Border>
                 </Panel>

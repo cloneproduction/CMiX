@@ -19,22 +19,30 @@
 
                 <ui:ToggleButtonPopup
                     x:Name="addToggle"
-                    Content="{Binding AddCaption, ElementName=listCard}"
                     ui:PopupAnchoring.Place="UnderCursor"
                     ui:PopupTitle.Text="{Binding AddCaption, ElementName=listCard}"
                     ui:PopupClose.ClosesOnPointerAway="{Binding AddClosesOnPointerAway, ElementName=listCard}"
                     ui:PopupClose.PointerAwayDistance="{Binding AddPointerAwayDistance, ElementName=listCard}"
                     PopupContent="{Binding AddContent, ElementName=listCard}"
                     Theme="{StaticResource ToggleButtonPopupSurface}"
-                    ToolTip.Tip="{Binding AddCaption, ElementName=listCard}" />
+                    ToolTip.Tip="{Binding AddCaption, ElementName=listCard}">
+                    <ui:ContentIconName
+                        IconKey="{Binding AddIconKey, ElementName=listCard}"
+                        IconBrush="{Binding AddIconBrush, ElementName=listCard}"
+                        Text="{Binding AddCaption, ElementName=listCard}" />
+                </ui:ToggleButtonPopup>
 
                 <Button
                     x:Name="addRequestButton"
                     Click="OnAddRequestClick"
-                    Content="{Binding AddCaption, ElementName=listCard}"
                     ui:PopupPressDrag.Opens="True"
                     Theme="{StaticResource ButtonPopupSurface}"
-                    ToolTip.Tip="{Binding AddCaption, ElementName=listCard}" />
+                    ToolTip.Tip="{Binding AddCaption, ElementName=listCard}">
+                    <ui:ContentIconName
+                        IconKey="{Binding AddIconKey, ElementName=listCard}"
+                        IconBrush="{Binding AddIconBrush, ElementName=listCard}"
+                        Text="{Binding AddCaption, ElementName=listCard}" />
+                </Button>
 
                 <Button
                     x:Name="addButton"

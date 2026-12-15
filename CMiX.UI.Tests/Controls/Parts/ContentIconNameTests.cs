@@ -16,7 +16,7 @@ using Xunit;
 namespace CMiX.UI.Tests.Controls.Parts
 {
     // ContentIconName shows the icon, then the name, as parts of a content panel: SpacingContent apart, the name a text part, both centered on the height.
-    // As the direct content of a button, the icon and the name are centered in the button.
+    // As the direct content of a button, the icon and the name are centered in the button. With no IconKey, it shows only the name.
     public class ContentIconNameTests
     {
         [AvaloniaFact]
@@ -35,6 +35,19 @@ namespace CMiX.UI.Tests.Controls.Parts
             Assert.Equal(Tokens.Get<Thickness>("PaddingText"), name.Padding);
             Assert.Equal(20, icon.TranslatePoint(new Point(0, icon.Bounds.Height / 2), content)!.Value.Y, 3);
             Assert.Equal(20, name.TranslatePoint(new Point(0, name.Bounds.Height / 2), content)!.Value.Y, 3);
+        }
+
+        [AvaloniaFact]
+        public void Show_NoIconKey_HidesTheIconAndItsGap()
+        {
+            var content = new ContentIconName { Text = "Close" };
+            TestWindow.Show(content, 300, 100);
+            var icon = content.GetVisualDescendants().OfType<AppIcon>().Single();
+            var name = Name(content);
+            var edgeInset = Tokens.Get<double>("SpacingContent") - name.Padding.Left;
+
+            Assert.False(icon.IsVisible);
+            Assert.Equal(edgeInset, name.TranslatePoint(new Point(0, 0), content)!.Value.X, 3);
         }
 
         [AvaloniaFact]

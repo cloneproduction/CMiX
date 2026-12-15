@@ -104,7 +104,7 @@ namespace CMiX.UI.Tests.Controls.Collection
         {
             var list = NewList();
             list.AddCaption = "Add Modulator";
-            list.AddIconKey = "Modulator";
+            list.AddIconKey = "Folder";
             Show(list);
 
             var toggle = AddToggleOf(list);
@@ -115,7 +115,7 @@ namespace CMiX.UI.Tests.Controls.Collection
             var padding = (Thickness)Application.Current!.FindResource("PaddingContent")!;
             var gap = (double)Application.Current!.FindResource("SpacingContent")!;
 
-            Assert.Equal(new[] { "Add", "Modulator" }, icons.Select(icon => icon.IconKey));
+            Assert.Equal(new[] { "Add", "Folder" }, icons.Select(icon => icon.IconKey));
             Assert.Equal(padding.Left, Left(icons[0]), 1);
             Assert.Equal(gap, Left(caption) - Right(icons[1]), 1);
             var spaceLeft = Left(icons[1]) - Right(icons[0]) - gap;
