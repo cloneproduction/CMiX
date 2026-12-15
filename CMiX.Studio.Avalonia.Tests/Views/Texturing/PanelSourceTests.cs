@@ -86,6 +86,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
         [InlineData(typeof(BubbleNoise))]
         [InlineData(typeof(CheckerBoard))]
         [InlineData(typeof(GradientMesh))]
+        [InlineData(typeof(Liquish))]
         public void Show_AShaderSource_ShowsEveryPinInTheOrderOfTheShader(Type sourceType)
         {
             var panel = Show(sourceType);

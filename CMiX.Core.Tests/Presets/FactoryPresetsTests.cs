@@ -1294,5 +1294,18 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal(new[] { "#FF3162EE", "#FFF4CD9F", "#FF59B5F3", "#FFE882CC" },
                 new[] { model.ColorA.Value, model.ColorB.Value, model.ColorC.Value, model.ColorD.Value });
         }
+
+        [Fact]
+        public void For_LiquishModel_GivesOnePresetWithTheScaleAndTheColorsOfTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(LiquishModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Liquish", preset.Name);
+            var model = Assert.IsType<LiquishModel>(preset.Model);
+            Assert.Equal(5f, model.Scale.Value.Value);
+            Assert.Equal(new[] { "#FF000000", "#FFFFFFFF", "#FF800026" },
+                new[] { model.ColorA.Value, model.ColorB.Value, model.ColorC.Value });
+        }
     }
 }

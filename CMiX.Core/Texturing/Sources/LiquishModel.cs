@@ -13,8 +13,11 @@ namespace CMiX.Core.Texturing.Sources
             TextureResolution = new() { Resolution = new(512, 512) };
         }
 
+        public ModulatableValueModel<float> Scale { get; set; } = ModulatableValueModel<float>.Of(5.0f);
+        public ModulatableVector2Model Offset { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
         public ModulatableValueModel<float> Time { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableVector2Model Scale { get; set; } = ModulatableVector2Model.Of(5f, 5f);
+        public ModulatableValueModel<float> Seed { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> Shade { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public GenericValueModel<string> ColorA { get; set; } = new("#FF000000");
         public GenericValueModel<string> ColorB { get; set; } = new("#FFFFFFFF");
         public GenericValueModel<string> ColorC { get; set; } = new("#FF800026");

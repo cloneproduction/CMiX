@@ -16,7 +16,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources
 {
-    // Liquish view: the time row, the scale, three colors and the resolution.
+    // Liquish view: the field rows, the shade, three colors and the resolution.
     public class LiquishViewTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -71,15 +71,15 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources
         }
 
         [AvaloniaFact]
-        public void Show_ScaleRow_BindsXAndYOfTheScale()
+        public void Show_OffsetRow_BindsXAndYOfTheOffset()
         {
             var (source, view) = Show();
 
-            var scale = view.GetVisualDescendants().OfType<Vector2Modulatable>().Single();
+            var offset = view.GetVisualDescendants().OfType<Vector2Modulatable>().Single();
 
-            Assert.Same(source.Scale, scale.DataContext);
-            Assert.Contains(view.GetVisualDescendants().OfType<Control>(), c => c.DataContext == source.Scale.X);
-            Assert.Contains(view.GetVisualDescendants().OfType<Control>(), c => c.DataContext == source.Scale.Y);
+            Assert.Same(source.Offset, offset.DataContext);
+            Assert.Contains(view.GetVisualDescendants().OfType<Control>(), c => c.DataContext == source.Offset.X);
+            Assert.Contains(view.GetVisualDescendants().OfType<Control>(), c => c.DataContext == source.Offset.Y);
         }
 
         [AvaloniaFact]

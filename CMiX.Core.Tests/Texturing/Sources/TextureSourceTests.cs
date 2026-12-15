@@ -240,16 +240,27 @@ namespace CMiX.Core.Tests.Texturing.Sources
         }
 
         [Fact]
-        public void FromModel_OfALiquishWithABoundScale_KeepsTheBinding()
+        public void FromModel_OfALiquishWithABoundOffset_KeepsTheBinding()
         {
             var liquish = Create<Liquish>();
             liquish.ModulatorManager.AddItem(typeof(LFOModulator));
             var modulator = (LFOModulator)liquish.ModulatorManager.ManagerData.Items[0];
-            liquish.Scale.X.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
+            liquish.Offset.X.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
 
             liquish.FromModel(liquish.ToModel());
 
-            Assert.Equal(modulator.ID, liquish.Scale.X.ModulatorID);
+            Assert.Equal(modulator.ID, liquish.Offset.X.ModulatorID);
+        }
+
+        [Fact]
+        public void PinLists_OfALiquish_AreThePinsOfCMiXLiquishInOrder()
+        {
+            var source = Create<Liquish>();
+
+            Assert.Equal(new[] { source.Scale, source.Offset.X, source.Offset.Y, source.Time, source.Seed, source.Shade }, source.Bindables);
+            Assert.Empty(source.BindableIntegers);
+            Assert.Equal(new[] { source.ColorA, source.ColorB, source.ColorC }, source.Colors);
+            Assert.Empty(source.Switches);
         }
 
         [Theory]
