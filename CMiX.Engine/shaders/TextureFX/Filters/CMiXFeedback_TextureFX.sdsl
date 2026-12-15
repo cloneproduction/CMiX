@@ -9,19 +9,6 @@ shader CMiXFeedback_TextureFX : CMiXFilterBase
     // The number of cells of the trail on x and y.
     int2 Reso = int2(512, 512);
 
-    // vvvv gives this node no Tile Sampler pin, so the input read uses the Sampler pin of the TextureFX.
-    override float4 SampleComposition(Texture2D t, float2 cuv)
-    {
-        float2 uv = CompositionToTileUV(cuv);
-        switch (SampleMode)
-        {
-            case 0: return t.SampleLevel(PointSampler, uv, 0);
-            case 2: return SampleCubicBSpline(t, Sampler, uv);
-            case 3: return SampleCubicCatmullRom(t, Sampler, uv);
-            default: return t.SampleLevel(Sampler, uv, 0);
-        }
-    }
-
     // The trail covers the whole composition, so a cell is the same on every machine.
     float4 Core(float2 cuv, float4 src)
     {
