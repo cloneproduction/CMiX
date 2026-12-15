@@ -7,11 +7,6 @@ namespace CMiX.Core.Texturing.Sources
 {
     public record SolidColorModel : TextureSourceShaderModel
     {
-        public SolidColorModel()
-        {
-            TextureResolution = new() { Resolution = new(512, 512) };
-        }
-
         public GenericValueModel<string> Color { get; set; } = new("#FFFFFFFF");
     }
 }

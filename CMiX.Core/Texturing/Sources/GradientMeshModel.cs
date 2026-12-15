@@ -9,11 +9,6 @@ namespace CMiX.Core.Texturing.Sources
 {
     public record GradientMeshModel : TextureSourceShaderModel
     {
-        public GradientMeshModel()
-        {
-            TextureResolution = new() { Resolution = new(512, 512) };
-        }
-
         public ModulatableValueModel<float> Time { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public ModulatableValueModel<float> TwistSpeed { get; set; } = ModulatableValueModel<float>.Of(0.1f);
         public ModulatableValueModel<float> Twist { get; set; } = ModulatableValueModel<float>.Of(1.0f);

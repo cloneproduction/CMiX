@@ -9,11 +9,6 @@ namespace CMiX.Core.Texturing.Sources
     // The defaults are the old node Rectangle_Glow on a composition of 16:9.
     public record RectangleModel : TextureSourceShaderModel
     {
-        public RectangleModel()
-        {
-            TextureResolution = new() { Resolution = new(512, 512) };
-        }
-
         public ModulatableVector2Model Center { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
         public ModulatableVector2Model Size { get; set; } = ModulatableVector2Model.Of(0.889f, 0.5f);
         public ModulatableValueModel<float> Rotation { get; set; } = ModulatableValueModel<float>.Of(0.0f);

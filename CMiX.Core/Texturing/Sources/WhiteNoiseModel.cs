@@ -8,11 +8,6 @@ namespace CMiX.Core.Texturing.Sources
 {
     public record WhiteNoiseModel : TextureSourceShaderModel
     {
-        public WhiteNoiseModel()
-        {
-            TextureResolution = new() { Resolution = new(512, 512) };
-        }
-
         public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public ModulatableValueModel<float> Time { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public ModulatableValueModel<float> Seed { get; set; } = ModulatableValueModel<float>.Of(0.0f);

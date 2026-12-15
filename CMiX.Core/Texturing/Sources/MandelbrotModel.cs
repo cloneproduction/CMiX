@@ -8,11 +8,6 @@ namespace CMiX.Core.Texturing.Sources
 {
     public record MandelbrotModel : TextureSourceShaderModel
     {
-        public MandelbrotModel()
-        {
-            TextureResolution = new() { Resolution = new(512, 512) };
-        }
-
         public ModulatableVector2Model Center { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
         public ModulatableValueModel<float> Zoom { get; set; } = ModulatableValueModel<float>.Of(10.0f);
         public ModulatableValueModel<int> Iterations { get; set; } = ModulatableValueModel<int>.Of(16);

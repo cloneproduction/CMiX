@@ -9,11 +9,6 @@ namespace CMiX.Core.Texturing.Sources
 {
     public record VoronoiModel : TextureSourceShaderModel
     {
-        public VoronoiModel()
-        {
-            TextureResolution = new() { Resolution = new(512, 512) };
-        }
-
         public ModulatableValueModel<float> Scale { get; set; } = ModulatableValueModel<float>.Of(8.0f);
         public ModulatableVector2Model Offset { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
         public ModulatableValueModel<float> Time { get; set; } = ModulatableValueModel<float>.Of(0.0f);

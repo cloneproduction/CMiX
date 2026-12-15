@@ -8,11 +8,6 @@ namespace CMiX.Core.Texturing.Sources
 {
     public record PillowModel : TextureSourceShaderModel
     {
-        public PillowModel()
-        {
-            TextureResolution = new() { Resolution = new(512, 512) };
-        }
-
         public ModulatableVector2Model Size { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
         public ModulatableVector2Model Falloff { get; set; } = ModulatableVector2Model.Of(1.0f, 1.0f);
         public GenericValueModel<string> ColorA { get; set; } = new("#FFFFFFFF");

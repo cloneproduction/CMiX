@@ -5,9 +5,5 @@ namespace CMiX.Core.Texturing.Sources
 {
     public record TexCoordModel : TextureSourceShaderModel
     {
-        public TexCoordModel()
-        {
-            TextureResolution = new() { Resolution = new(512, 512) };
-        }
     }
 }

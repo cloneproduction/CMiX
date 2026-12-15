@@ -11,11 +11,6 @@ namespace CMiX.Core.Texturing.Sources
     // The defaults are the old node Gradient: vertical, from black at the top to white at the bottom.
     public record GradientModel : TextureSourceShaderModel
     {
-        public GradientModel()
-        {
-            TextureResolution = new() { Resolution = new(512, 512) };
-        }
-
         public GenericValueModel<GradientKind> Kind { get; set; } = new(GradientKind.Linear);
         public GenericValueModel<Orientation> Orientation { get; set; } = new(Shaders.Orientation.Vertical);
         public ModulatableValueModel<float> Flip { get; set; } = ModulatableValueModel<float>.Of(0.0f);
