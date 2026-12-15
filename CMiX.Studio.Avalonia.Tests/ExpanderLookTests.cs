@@ -161,10 +161,10 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var view = ShowFilterView(filter, 2000);
 
-            var transform = view.GetLogicalDescendants().OfType<ExpanderIndented>().Single(expander => Equals(expander.Header, "Transform"));
+            var transform = view.GetVisualDescendants().OfType<ExpanderIndented>().Single(expander => Equals(expander.Header, "Transform"));
             Assert.Equal(shows, transform.IsVisible);
             // A card with no Transform shows the sampler on the card itself.
-            Assert.Equal(samplersOnTheCard, view.GetLogicalDescendants().OfType<CMiX.Studio.Avalonia.Views.SamplerState>().Count(sampler => sampler.FindLogicalAncestorOfType<ExpanderIndented>() != transform));
+            Assert.Equal(samplersOnTheCard, view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.SamplerState>().Count(sampler => !transform.IsVisualAncestorOf(sampler)));
         }
 
         [AvaloniaTheory]
@@ -174,10 +174,10 @@ namespace CMiX.Studio.Avalonia.Tests
             var view = ShowFilterView(filter, 2000);
 
             var blend = view.GetVisualDescendants().OfType<ExpanderIndented>().First(expander => Equals(expander.Header, "Blend"));
-            // The Header is a StackPanelSections in the StackPanelSections of the filter.
-            var sections = blend.FindAncestorOfType<StackPanelSections>()!.FindAncestorOfType<StackPanelSections>()!;
-            // The preset selector is the first child and the Header is the last. The content is just before the Header.
-            var content = (Control)sections.Children[^2];
+            // The Blend is in a slot of the StackPanelSections of the panel. The content is just before the slot.
+            var sections = blend.FindAncestorOfType<StackPanelSections>()!;
+            var slot = sections.Children.Single(child => child.IsVisualAncestorOf(blend));
+            var content = sections.Children[sections.Children.IndexOf(slot) - 1];
             var contentBottom = content.TranslatePoint(new Point(0, content.Bounds.Height), view)!.Value.Y;
             var blendTop = blend.TranslatePoint(new Point(0, 0), view)!.Value.Y;
             // A section above the Blend is SpacingItem apart, as two sections next to each other. A row is SpacingMD apart.

@@ -2,9 +2,12 @@
     x:Class="CMiX.Studio.Avalonia.Views.Texturing.SelectedTexture"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views">
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:ViewsPresets="clr-namespace:CMiX.Studio.Avalonia.Views.Presets">
 
-    <Border IsVisible="{Binding TextureManager.SelectedItem, Converter={StaticResource NullToBool}}">
+    <Border
+        ViewsPresets:PresetList.Manager="{Binding TextureManager}"
+        IsVisible="{Binding TextureManager.SelectedItem, Converter={StaticResource NullToBool}}">
         <Views:Texture DataContext="{Binding TextureManager.SelectedItem}" />
     </Border>
 

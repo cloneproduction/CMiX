@@ -1,0 +1,58 @@
+﻿<ContentControl
+    x:Class="CMiX.Studio.Avalonia.Views.Texturing.PanelShader"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ViewsPresets="clr-namespace:CMiX.Studio.Avalonia.Views.Presets"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignHeight="500"
+    d:DesignWidth="400">
+
+    <ContentControl.Template>
+        <ControlTemplate TargetType="ViewsTexturing:PanelShader">
+
+            <ui:StackPanelSections>
+
+                <ViewsPresets:SelectorPreset ui:ContentControlSlots.ReservesTrailing="True" />
+
+                <ContentPresenter
+                    ui:ContentControlSlots.ReservesTrailing="True"
+                    Content="{TemplateBinding Content}"
+                    ContentTemplate="{TemplateBinding ContentTemplate}" />
+
+                <ContentPresenter
+                    Content="{TemplateBinding SectionsBeforeTransform}"
+                    IsVisible="{TemplateBinding SectionsBeforeTransform, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                <ui:ExpanderIndented
+                    Header="Transform"
+                    IsExpanded="{Binding TransformIsExpanded}"
+                    IsVisible="{TemplateBinding ShowsTransform}">
+
+                    <ui:StackPanelSections>
+
+                        <Views:Transform2D DataContext="{Binding Transform2D}" />
+
+                        <ContentPresenter
+                            Content="{Binding $parent[ViewsTexturing:PanelShader].TransformExtras}"
+                            IsVisible="{Binding $parent[ViewsTexturing:PanelShader].TransformExtras, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                    </ui:StackPanelSections>
+
+                </ui:ExpanderIndented>
+
+                <ContentPresenter
+                    Content="{TemplateBinding SectionsAfterTransform}"
+                    IsVisible="{TemplateBinding SectionsAfterTransform, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                <Modulation:ListModulators />
+
+            </ui:StackPanelSections>
+
+        </ControlTemplate>
+    </ContentControl.Template>
+
+</ContentControl>

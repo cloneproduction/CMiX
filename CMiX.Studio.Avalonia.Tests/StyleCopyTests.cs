@@ -40,7 +40,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private const string OverlayTheme = "{DynamicResource ScrollViewerOverlay}";
 
         // The hosts of the content of a view: the root element of the file, or the element directly under it.
-        private static readonly string[] ViewHosts = { "UserControl", "PanelModulatable", "PanelFilter" };
+        private static readonly string[] ViewHosts = { "UserControl", "PanelModulatable", "PanelFilter", "PanelSource" };
 
         // A file (the end of its path), the text, and why the copy stays. Take an entry out when the copy goes.
         // The test fails for an entry that no longer matches anything.

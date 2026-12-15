@@ -1,4 +1,4 @@
-﻿<Modulation:PanelModulatable
+﻿<ViewsTexturing:PanelSource
     x:Class="CMiX.Studio.Avalonia.Views.BubbleNoise"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -37,8 +37,6 @@
 
         </ui:StackPanelPositioned>
 
-        <ViewsTexturing:TextureResolution DataContext="{Binding TextureResolution}" />
-
     </ui:StackPanelSections>
 
-</Modulation:PanelModulatable>
+</ViewsTexturing:PanelSource>

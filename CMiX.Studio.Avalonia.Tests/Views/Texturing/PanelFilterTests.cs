@@ -3,22 +3,29 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Core.Factories;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Nodes;
+using CMiX.Studio.Avalonia.Views.Modulation;
+using CMiX.Studio.Avalonia.Views.Presets;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Panels;
 using CMiX.UI.Positioning;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using BlurFilter = CMiX.Core.Texturing.Filters.Blur;
 using KaleidoscopeFilter = CMiX.Core.Texturing.Filters.Kaleidoscope;
 using SharpenFilter = CMiX.Core.Texturing.Filters.Sharpen;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
 {
-    // The sections of a filter card and of the header of PanelFilter reach the edges of the card body, as one stack of sections.
+    // The sections of a filter card and of PanelFilter reach the edges of the card body, as one stack of sections.
     public class PanelFilterTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -99,6 +106,33 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
 
             Assert.True(ShowsTrailingCell(comboBoxes.Single(comboBox => Equals(comboBox.Caption, "Combine"))));
             Assert.False(ShowsTrailingCell(comboBoxes.Single(comboBox => Equals(comboBox.Caption, "Blend Mode"))));
+        }
+
+        // The preset, the content, the Blend, the Transform with the Sample Mode and the sampler, then the modulators.
+        [AvaloniaFact]
+        public void Show_AFilterView_ShowsThePartsOfPanelFilterInTheirOrder()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var blur = provider.GetRequiredService<ControlFactory>().Create(typeof(BlurFilter));
+            var view = new CMiX.Studio.Avalonia.Views.Blur { DataContext = blur };
+            windows.Add(new Window { Content = view, Width = 500, Height = 1600 }).Show();
+            Dispatcher.UIThread.RunJobs();
+            var transform = SectionOf(view, "Transform");
+            transform.IsExpanded = true;
+            Dispatcher.UIThread.RunJobs();
+
+            var parts = view.GetVisualDescendants().OfType<StackPanelSections>().First().Children.ToList();
+
+            Assert.Equal(6, parts.Count);
+            Assert.IsType<SelectorPreset>(parts[0]);
+            Assert.Same(view.Content, ((ContentPresenter)parts[1]).Child);
+            Assert.Same(SectionOf(view, "Blend"), ((ContentPresenter)parts[2]).Child);
+            Assert.Same(transform, parts[3]);
+            Assert.False(parts[4].IsVisible);
+            Assert.IsType<ListModulators>(parts[5]);
+            Assert.True(transform.IsVisualAncestorOf(view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Transform2D>().Single()));
+            Assert.True(transform.IsVisualAncestorOf(view.GetVisualDescendants().OfType<ComboBoxCaptioned>().Single(comboBox => Equals(comboBox.Caption, "Sample Mode"))));
+            Assert.True(transform.IsVisualAncestorOf(view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.SamplerState>().Single()));
         }
 
         [AvaloniaFact]

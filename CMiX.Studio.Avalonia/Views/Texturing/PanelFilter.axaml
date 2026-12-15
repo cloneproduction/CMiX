@@ -1,27 +1,21 @@
-﻿<HeaderedContentControl
+﻿<ViewsTexturing:PanelShader
     x:Class="CMiX.Studio.Avalonia.Views.Texturing.PanelFilter"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
-    xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Menus"
-    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
-    xmlns:ViewsPresets="clr-namespace:CMiX.Studio.Avalonia.Views.Presets"
-    xmlns:Modulators="clr-namespace:CMiX.Core.Modulation.Modulators;assembly=CMiX.Core"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignHeight="500"
     d:DesignWidth="400">
 
-    <HeaderedContentControl.Header>
-        <ui:StackPanelSections>
+    <ViewsTexturing:PanelShader.SectionsBeforeTransform>
 
-          <ui:ExpanderIndented
+        <ui:ExpanderIndented
             Header="Blend"
             IsExpanded="{Binding BlendIsExpanded}">
 
-
-              <ui:StackPanelSections>
+            <ui:StackPanelSections>
 
                 <ui:SliderCMiX
                     ui:PositionedControl.Position="All"
@@ -39,66 +33,26 @@
                     ResetCommand="{Binding Blend.BlendMode.ResetCommand}"
                     SelectedItem="{Binding Blend.BlendMode.Value}" />
 
-              </ui:StackPanelSections>
-
-            </ui:ExpanderIndented>
-
-          <ui:ExpanderIndented
-            Header="Transform"
-            IsExpanded="{Binding TransformIsExpanded}"
-            IsVisible="{Binding $parent[ViewsTexturing:PanelFilter].ShowsTransform}">
-
-            <ui:StackPanelSections>
-
-              <Views:Transform2D DataContext="{Binding Transform2D}" />
-
-              <ui:ComboBoxCaptioned
-                  Caption="Sample Mode"
-                  ItemsSource="{x:Static Views:EnumValues.SampleMode}"
-                  ResetCommand="{Binding SampleMode.ResetCommand}"
-                  SelectedItem="{Binding SampleMode.Value}" />
-
-              <Views:SamplerState DataContext="{Binding SamplerState}" />
-
             </ui:StackPanelSections>
 
-          </ui:ExpanderIndented>
+        </ui:ExpanderIndented>
 
-          <Modulation:ListCardModifier
-            Caption="Add Modulator"
-            Category="Modulator"
-            PanelBackground="{DynamicResource SurfaceCardBrush}"
-            DataContext="{Binding ModulatorManager}">
-            <Modulation:ListCardModifier.AddContent>
+    </ViewsTexturing:PanelShader.SectionsBeforeTransform>
 
-              <Menus:PanelAddTypes Interface="{x:Type Modulators:IModulator}" />
+    <ViewsTexturing:PanelShader.TransformExtras>
 
-            </Modulation:ListCardModifier.AddContent>
-          </Modulation:ListCardModifier>
+        <ui:StackPanelSections>
+
+            <ui:ComboBoxCaptioned
+                Caption="Sample Mode"
+                ItemsSource="{x:Static Views:EnumValues.SampleMode}"
+                ResetCommand="{Binding SampleMode.ResetCommand}"
+                SelectedItem="{Binding SampleMode.Value}" />
+
+            <Views:SamplerState DataContext="{Binding SamplerState}" />
 
         </ui:StackPanelSections>
-      
-    </HeaderedContentControl.Header>
 
-    <HeaderedContentControl.Template>
-        <ControlTemplate TargetType="ViewsTexturing:PanelFilter">
+    </ViewsTexturing:PanelShader.TransformExtras>
 
-            <ui:StackPanelSections>
-
-                <ViewsPresets:SelectorPreset ui:ContentControlSlots.ReservesTrailing="True" />
-
-                <ContentPresenter
-                    ui:ContentControlSlots.ReservesTrailing="True"
-                    Content="{TemplateBinding Content}"
-                    ContentTemplate="{TemplateBinding ContentTemplate}" />
-
-                <ContentPresenter
-                    Content="{TemplateBinding Header}"
-                    ContentTemplate="{TemplateBinding HeaderTemplate}" />
-
-            </ui:StackPanelSections>
-
-        </ControlTemplate>
-    </HeaderedContentControl.Template>
-
-</HeaderedContentControl>
+</ViewsTexturing:PanelShader>

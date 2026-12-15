@@ -1,0 +1,22 @@
+﻿<ViewsTexturing:PanelShader
+    x:Class="CMiX.Studio.Avalonia.Views.Texturing.PanelSource"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignHeight="500"
+    d:DesignWidth="400">
+
+    <ViewsTexturing:PanelShader.Styles>
+        <Style Selector=":is(ContentControl)">
+            <Setter Property="ClipToBounds" Value="False" />
+        </Style>
+    </ViewsTexturing:PanelShader.Styles>
+
+    <ViewsTexturing:PanelShader.SectionsAfterTransform>
+
+        <ViewsTexturing:TextureResolution DataContext="{Binding TextureResolution}" />
+
+    </ViewsTexturing:PanelShader.SectionsAfterTransform>
+
+</ViewsTexturing:PanelShader>

@@ -1,0 +1,93 @@
+﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using CMiX.Core.Factories;
+using CMiX.Core.Texturing;
+using CMiX.Core.Texturing.Sources;
+using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Views.Modulation;
+using CMiX.Studio.Avalonia.Views.Presets;
+using CMiX.Studio.Avalonia.Views.Texturing;
+using CMiX.UI.Panels;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
+
+namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
+{
+    // A shader source in the texture of a material: the preset, the pins, the Transform, the resolution and the modulators.
+    public class PanelSourceTests : IDisposable
+    {
+        private readonly TestWindows windows = new();
+
+        public void Dispose() => windows.Dispose();
+
+        // The selected source of a diffuse texture, shown in a window with the context of the Studio.
+        private PanelSource Show(Type sourceType)
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var texture = (DiffuseTexture)provider.GetRequiredService<ControlFactory>().Create(typeof(DiffuseTexture));
+            texture.TextureManager.AddItem(sourceType);
+            var view = new SelectedTexture { DataContext = texture };
+            var window = windows.Add(new Window { Content = view, Width = 500, Height = 1600 });
+            CMiX.Studio.Avalonia.Views.Windows.WindowContext.SetContext(window, provider.GetRequiredService<CMiX.Studio.Avalonia.Views.Windows.WindowContext>());
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            return view.GetVisualDescendants().OfType<PanelSource>().Single();
+        }
+
+        // The visible children of the root of the panel, in their order.
+        private static List<Control> PartsOf(PanelSource panel) =>
+            panel.GetVisualDescendants().OfType<StackPanelSections>().First().Children.Where(child => child.IsVisible).ToList();
+
+        private static ExpanderIndented TransformOf(PanelSource panel) =>
+            panel.GetVisualDescendants().OfType<ExpanderIndented>().Single(expander => Equals(expander.Header, "Transform"));
+
+        [AvaloniaTheory]
+        [InlineData(typeof(BubbleNoise))]
+        [InlineData(typeof(CheckerBoard))]
+        [InlineData(typeof(Gradient))]
+        [InlineData(typeof(GradientMesh))]
+        [InlineData(typeof(Liquish))]
+        public void Show_AShaderSource_ShowsThePresetThePinsTheTransformTheResolutionAndTheModulatorsInThatOrder(Type sourceType)
+        {
+            var panel = Show(sourceType);
+
+            var parts = PartsOf(panel);
+
+            Assert.Equal(5, parts.Count);
+            Assert.IsType<SelectorPreset>(parts[0]);
+            Assert.Same(panel.Content, ((ContentPresenter)parts[1]).Child);
+            Assert.Same(TransformOf(panel), parts[2]);
+            Assert.IsType<CMiX.Studio.Avalonia.Views.Texturing.TextureResolution>(((ContentPresenter)parts[3]).Child);
+            Assert.IsType<ListModulators>(parts[4]);
+        }
+
+        [AvaloniaFact]
+        public void Show_ABubbleNoiseInASelectedTexture_FindsItsListForThePresetSelector()
+        {
+            var panel = Show(typeof(BubbleNoise));
+
+            var selector = panel.GetVisualDescendants().OfType<SelectorPreset>().Single();
+
+            Assert.True(selector.IsVisible);
+            Assert.NotNull(selector.ShaderPreset);
+        }
+
+        [AvaloniaFact]
+        public void Show_ACheckerBoard_ShowsOneTransform()
+        {
+            var panel = Show(typeof(CheckerBoard));
+            TransformOf(panel).IsExpanded = true;
+            Dispatcher.UIThread.RunJobs();
+
+            var transform = Assert.Single(panel.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Transform2D>());
+
+            Assert.True(TransformOf(panel).IsVisualAncestorOf(transform));
+        }
+    }
+}

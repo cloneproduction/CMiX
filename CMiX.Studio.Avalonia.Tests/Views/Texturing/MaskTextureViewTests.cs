@@ -38,8 +38,10 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
         private static CoreMaskTexture CreateMask() =>
             (CoreMaskTexture)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(CoreMaskTexture));
 
+        // An expander of the mask. The panel of a shader source has a Transform of its own.
         private static ExpanderIndented ExpanderWithHeader(Control view, string header) =>
-            view.GetVisualDescendants().OfType<ExpanderIndented>().Single(expander => Equals(expander.Header, header));
+            view.GetVisualDescendants().OfType<ExpanderIndented>()
+                .Single(expander => Equals(expander.Header, header) && expander.FindAncestorOfType<CMiX.Studio.Avalonia.Views.Texturing.PanelShader>() == null);
 
         private (CoreMaskTexture Mask, CMiX.Studio.Avalonia.Views.MaskTexture View) ShowWithATexture()
         {

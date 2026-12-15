@@ -1,4 +1,4 @@
-﻿<Modulation:PanelModulatable
+﻿<ViewsTexturing:PanelSource
     x:Class="CMiX.Studio.Avalonia.Views.GradientMesh"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -48,8 +48,6 @@
             ResetCommand="{Binding GradientType.ResetCommand}"
             SelectedItem="{Binding GradientType.Value}" />
 
-        <ViewsTexturing:TextureResolution DataContext="{Binding TextureResolution}" />
-
     </ui:StackPanelSections>
 
-</Modulation:PanelModulatable>
+</ViewsTexturing:PanelSource>
