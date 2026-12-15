@@ -33,6 +33,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(TypeWriter), SourceCategory.Media)]
         [InlineData(typeof(BubbleNoise), SourceCategory.Noise)]
         [InlineData(typeof(Liquish), SourceCategory.Noise)]
+        [InlineData(typeof(Noise), SourceCategory.Noise)]
         [InlineData(typeof(CheckerBoard), SourceCategory.Pattern)]
         [InlineData(typeof(Gradient), SourceCategory.Shape)]
         [InlineData(typeof(GradientMesh), SourceCategory.Shape)]

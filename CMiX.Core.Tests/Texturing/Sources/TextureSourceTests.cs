@@ -26,7 +26,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         {
             typeof(BubbleNoise), typeof(CheckerBoard), typeof(Gradient), typeof(GradientMesh),
             typeof(Image), typeof(Liquish), typeof(SequencePlayer), typeof(TouchBlob),
-            typeof(TypeWriter), typeof(VideoIn), typeof(VideoPlayer),
+            typeof(TypeWriter), typeof(VideoIn), typeof(VideoPlayer), typeof(Noise),
         }.Select(type => new object[] { type });
 
         // Runs over every concrete texture source, so a new source cannot skip ITextureSource.
@@ -107,6 +107,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(Gradient), 512, 512)]
         [InlineData(typeof(GradientMesh), 512, 512)]
         [InlineData(typeof(Liquish), 512, 512)]
+        [InlineData(typeof(Noise), 512, 512)]
         [InlineData(typeof(TouchBlob), 1024, 1024)]
         [InlineData(typeof(TypeWriter), 1024, 1024)]
         public void TextureResolution_OfASourceThatDraws_ResetsToTheDefaultOfItsModel(Type type, int x, int y)
@@ -129,6 +130,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(Gradient))]
         [InlineData(typeof(GradientMesh))]
         [InlineData(typeof(Liquish))]
+        [InlineData(typeof(Noise))]
         [InlineData(typeof(TouchBlob))]
         [InlineData(typeof(TypeWriter))]
         public void FromModel_OfASourceWithCompositionResolution_KeepsIt(Type type)
@@ -260,6 +262,17 @@ namespace CMiX.Core.Tests.Texturing.Sources
             Assert.Equal(new[] { source.Scale, source.Offset.X, source.Offset.Y, source.Time, source.Seed, source.Shade }, source.Bindables);
             Assert.Empty(source.BindableIntegers);
             Assert.Equal(new[] { source.ColorA, source.ColorB, source.ColorC }, source.Colors);
+            Assert.Empty(source.Switches);
+        }
+
+        [Fact]
+        public void PinLists_OfANoise_AreThePinsOfCMiXNoiseInOrder()
+        {
+            var source = Create<Noise>();
+
+            Assert.Equal(new[] { source.Scale, source.Offset.X, source.Offset.Y, source.Time, source.Seed, source.Contrast, source.Bias }, source.Bindables);
+            Assert.Empty(source.BindableIntegers);
+            Assert.Equal(new[] { source.ColorA, source.ColorB }, source.Colors);
             Assert.Empty(source.Switches);
         }
 

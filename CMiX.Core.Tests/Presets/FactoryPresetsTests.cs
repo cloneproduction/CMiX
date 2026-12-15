@@ -107,6 +107,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(ConvolutionModel), 6)]
         [InlineData(typeof(SharpenModel), 2)]
         [InlineData(typeof(NormalMapModel), 2)]
+        [InlineData(typeof(NoiseModel), 2)]
         public void For_ATypeWithAList_GivesItsCountOfPresets(Type modelType, int count)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
@@ -127,6 +128,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(ConvolutionModel), "Sharpen3x3")]
         [InlineData(typeof(SharpenModel), "UnsharpMask")]
         [InlineData(typeof(NormalMapModel), "NormalMap")]
+        [InlineData(typeof(NoiseModel), "Noise")]
         public void For_ATypeWithAList_GivesTheFirstPresetName(Type modelType, string name)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
@@ -1306,6 +1308,20 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal(5f, model.Scale.Value.Value);
             Assert.Equal(new[] { "#FF000000", "#FFFFFFFF", "#FF800026" },
                 new[] { model.ColorA.Value, model.ColorB.Value, model.ColorC.Value });
+        }
+
+        [Fact]
+        public void For_NoiseModel_GivesTheNoiseAndTheGrainOfTheOldNodes()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(NoiseModel));
+            NoiseModel Of(string name) => (NoiseModel)presets.Single(p => p.Name == name).Model;
+
+            Assert.Equal(4f, Of("Noise").Scale.Value.Value);
+            Assert.Equal(CMiX.Shaders.NoiseKind.Gradient, Of("Noise").Kind.Value);
+            Assert.Equal("#00000000", Of("Noise").ColorA.Value);
+            Assert.Equal(CMiX.Shaders.NoiseKind.White, Of("Grain_Source").Kind.Value);
+            Assert.Equal("#FF000000", Of("Grain_Source").ColorA.Value);
+            Assert.Equal("#FF00FF00", Of("Grain_Source").ColorB.Value);
         }
     }
 }

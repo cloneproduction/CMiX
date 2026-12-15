@@ -56,6 +56,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
         [InlineData(typeof(Gradient))]
         [InlineData(typeof(GradientMesh))]
         [InlineData(typeof(Liquish))]
+        [InlineData(typeof(Noise))]
         public void Show_AShaderSource_ShowsThePresetThePinsTheTransformTheResolutionAndTheModulatorsInThatOrder(Type sourceType)
         {
             var panel = Show(sourceType);
@@ -87,6 +88,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
         [InlineData(typeof(CheckerBoard))]
         [InlineData(typeof(GradientMesh))]
         [InlineData(typeof(Liquish))]
+        [InlineData(typeof(Noise))]
         public void Show_AShaderSource_ShowsEveryPinInTheOrderOfTheShader(Type sourceType)
         {
             var panel = Show(sourceType);

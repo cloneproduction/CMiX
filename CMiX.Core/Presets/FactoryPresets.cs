@@ -4,13 +4,14 @@
 using System.Collections.Concurrent;
 using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing.Sources;
 
 namespace CMiX.Core.Presets
 {
     // Holds the presets that ship with CMiX, keyed by the model type.
     public class FactoryPresets
     {
-        // The filter types with a list of their own.
+        // The shader types with a list of their own.
         private static readonly Dictionary<Type, Func<IReadOnlyList<Preset>>> Lists = new()
         {
             [typeof(MosaicModel)] = MosaicPresets.All,
@@ -50,6 +51,7 @@ namespace CMiX.Core.Presets
             [typeof(ConvolutionModel)] = ConvolutionPresets.All,
             [typeof(SharpenModel)] = SharpenPresets.All,
             [typeof(NormalMapModel)] = NormalMapPresets.All,
+            [typeof(NoiseModel)] = NoisePresets.All,
         };
 
         // Each list is built on its first read.
