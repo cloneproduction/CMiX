@@ -22,6 +22,13 @@
             <ui:StackPanelIcons>
 
                 <ToggleButton
+                    x:Name="soloToggle"
+                    IsChecked="{Binding IsSolo, ElementName=entryIcon, Mode=TwoWay}"
+                    Theme="{DynamicResource ToggleButtonSolo}"
+                    ToolTip.Tip="Solo" />
+
+                <ToggleButton
+                    x:Name="visibilityToggle"
                     IsChecked="{Binding IsChecked, ElementName=entryIcon, Mode=TwoWay}"
                     Theme="{DynamicResource ToggleButtonVisibility}" />
 

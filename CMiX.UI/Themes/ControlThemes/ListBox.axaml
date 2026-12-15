@@ -164,15 +164,16 @@
                     Background="{TemplateBinding Background}"
                     ClipToBounds="True"
                     CornerRadius="{TemplateBinding CornerRadius}">
-                    <!-- A TextBlock in the entry has the text colours of the entry. These styles are nearer than the TextBlock style, so they win. -->
+                    <!-- A TextBlock in the entry has the text colours of the entry. These styles are nearer than the TextBlock style, so they win.
+                         A TextBlock in a button keeps the colours of the button theme, as the S of the solo toggle. -->
                     <Border.Styles>
-                        <Style Selector="TextBlock">
+                        <Style Selector="TextBlock:not(:is(Button) TextBlock)">
                             <Setter Property="Foreground" Value="{DynamicResource TextQuietBrush}" />
                         </Style>
-                        <Style Selector="ListBoxItem:pointerover TextBlock">
+                        <Style Selector="ListBoxItem:pointerover TextBlock:not(:is(Button) TextBlock)">
                             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
                         </Style>
-                        <Style Selector="ListBoxItem:selected TextBlock">
+                        <Style Selector="ListBoxItem:selected TextBlock:not(:is(Button) TextBlock)">
                             <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
                         </Style>
                     </Border.Styles>

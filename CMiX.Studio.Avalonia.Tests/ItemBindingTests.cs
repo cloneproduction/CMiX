@@ -156,6 +156,24 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.False(HiddenOf(list.SelectedItem).Value);
         }
 
+        [AvaloniaTheory]
+        [MemberData(nameof(EntryTypes))]
+        public void Solo_InTheEntryOfASlot_SolosTheItem(Type type)
+        {
+            var list = ListWith(type);
+            var entry = EntryOf(list);
+            var solo = ((IPrefab)list.SelectedItem).Solo;
+
+            solo.Value = true;
+            TestServiceProviderFactory.Pump();
+            Assert.True(entry.IsSolo);
+
+            entry.SetCurrentValue(EntryIcon.IsSoloProperty, false);
+            TestServiceProviderFactory.Pump();
+
+            Assert.False(solo.Value);
+        }
+
         private SelectorPrefab ShowSelector(PrefabManager list) =>
             Show(new SelectorPrefab { DataContext = list, ItemsSource = list.ManagerData.Items });
 

@@ -8,7 +8,7 @@ using Avalonia.Media;
 
 namespace CMiX.UI.Controls.Collection
 {
-    // An entry of a list: an icon, a name that can be edited, and a toggle on the right (an eye).
+    // An entry of a list: an icon, a name that can be edited, and two toggles on the right (solo and an eye).
     // The application sets the properties. The entry knows nothing about the model.
     public partial class EntryIcon : UserControl
     {
@@ -54,6 +54,16 @@ namespace CMiX.UI.Controls.Collection
         {
             get => GetValue(IsCheckedProperty);
             set => SetValue(IsCheckedProperty, value);
+        }
+
+        public static readonly StyledProperty<bool> IsSoloProperty =
+            AvaloniaProperty.Register<EntryIcon, bool>(nameof(IsSolo), false, defaultBindingMode: BindingMode.TwoWay);
+
+        // The solo toggle, left of the eye.
+        public bool IsSolo
+        {
+            get => GetValue(IsSoloProperty);
+            set => SetValue(IsSoloProperty, value);
         }
 
         public static readonly StyledProperty<IBrush?> IconBrushProperty =

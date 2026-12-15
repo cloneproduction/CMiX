@@ -68,6 +68,28 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
             Dispatcher.UIThread.RunJobs();
         }
 
+        private static Color SoloLetterOf(ListBoxItem entry)
+        {
+            var solo = Support.Parts.Find<ToggleButton>(entry, "soloToggle");
+            return ColorOf(Support.Parts.Find<TextBlock>(solo, "glyph").Foreground);
+        }
+
+        [AvaloniaFact]
+        public void Solo_OnASelectedEntryUnderThePointer_KeepsTheDarkLetterOfTheSoloToggle()
+        {
+            var list = ShowList(Kind, Entries());
+            var entry = ContainerAt(list, 0);
+            entry.GetVisualDescendants().OfType<EntryIcon>().Single().IsSolo = true;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(Tokens.Color("SurfaceWindowBrush"), SoloLetterOf(entry));
+
+            Hover(entry);
+            Assert.Equal(Tokens.Color("SurfaceWindowBrush"), SoloLetterOf(entry));
+
+            Select(list, 0);
+            Assert.Equal(Tokens.Color("SurfaceWindowBrush"), SoloLetterOf(entry));
+        }
+
         [AvaloniaFact]
         public void Show_AnEntryAtRest_HasTheRestBandAndTheRestText()
         {
@@ -226,17 +248,18 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         }
 
         [AvaloniaFact]
-        public void Show_AnEntry_KeepsTheHeightAndTheOrderIconNameEye()
+        public void Show_AnEntry_KeepsTheHeightAndTheOrderIconNameSoloEye()
         {
             var entry = ContainerAt(ShowList(Kind, Entries()), 0);
             var item = entry.GetVisualDescendants().OfType<EntryIcon>().Single();
 
             var icon = LeftOf(IconOf(entry), item);
             var name = LeftOf(item.GetVisualDescendants().OfType<TextBoxEditable>().Single(), item);
-            var eye = LeftOf(item.GetVisualDescendants().OfType<ToggleButton>().Single(), item);
+            var solo = LeftOf(Support.Parts.Find<ToggleButton>(item, "soloToggle"), item);
+            var eye = LeftOf(Support.Parts.Find<ToggleButton>(item, "visibilityToggle"), item);
 
             Assert.Equal(Tokens.EntryHeight, entry.Bounds.Height);
-            Assert.True(icon < name && name < eye, $"icon {icon}, name {name}, eye {eye}");
+            Assert.True(icon < name && name < solo && solo < eye, $"icon {icon}, name {name}, solo {solo}, eye {eye}");
         }
 
         [AvaloniaFact]

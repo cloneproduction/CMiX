@@ -50,7 +50,7 @@ namespace CMiX.UI.Tests.Controls.Collection
         public void TheToggle_FollowsIsChecked_AndWritesIt()
         {
             var item = Show(new EntryIcon());
-            var toggle = item.GetVisualDescendants().OfType<ToggleButton>().First();
+            var toggle = Support.Parts.Find<ToggleButton>(item, "visibilityToggle");
 
             item.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
@@ -59,6 +59,31 @@ namespace CMiX.UI.Tests.Controls.Collection
             toggle.IsChecked = false;
             Dispatcher.UIThread.RunJobs();
             Assert.False(item.IsChecked);
+        }
+
+        [AvaloniaFact]
+        public void TheSoloToggle_FollowsIsSolo_AndWritesIt()
+        {
+            var item = Show(new EntryIcon());
+            var toggle = Support.Parts.Find<ToggleButton>(item, "soloToggle");
+
+            item.IsSolo = true;
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(toggle.IsChecked);
+
+            toggle.IsChecked = false;
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(item.IsSolo);
+        }
+
+        [AvaloniaFact]
+        public void Show_AnItem_PutsTheSoloToggleSpacingIconsBeforeTheEye()
+        {
+            var item = Show(new EntryIcon { Icon = "Folder", Title = "Beach", Width = 200 });
+            var solo = Support.Parts.Find<ToggleButton>(item, "soloToggle");
+            var eye = Support.Parts.Find<ToggleButton>(item, "visibilityToggle");
+
+            Assert.Equal(Token("SpacingIcons"), LeftIn(item, eye) - RightIn(item, solo));
         }
 
         private static double Token(string key) => (double)Application.Current!.FindResource(key)!;
@@ -86,7 +111,7 @@ namespace CMiX.UI.Tests.Controls.Collection
         public void Show_AnItem_EndsTheEyeSpacingContentAndSpacingIconsBeforeTheEdge()
         {
             var item = Show(new EntryIcon { Icon = "Folder", Title = "Beach", Width = 200 });
-            var eye = item.GetVisualDescendants().OfType<ToggleButton>().Single();
+            var eye = Support.Parts.Find<ToggleButton>(item, "visibilityToggle");
 
             Assert.Equal(Token("SpacingContent") + Token("SpacingIcons"), item.Bounds.Width - RightIn(item, eye));
         }
