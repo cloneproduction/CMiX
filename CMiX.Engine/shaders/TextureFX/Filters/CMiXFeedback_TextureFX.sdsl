@@ -9,11 +9,50 @@ shader CMiXFeedback_TextureFX : CMiXFilterBase
     // The number of cells of the trail on x and y.
     int2 Reso = int2(512, 512);
 
+    // A buffer read uses no sampler, so the shader does the address mode of the sampler of the card.
+    [EnumType("CMiX.Core.Texturing.TextureAddressMode, CMiX.Core")]
+    int AddressU = 1;
+
+    [EnumType("CMiX.Core.Texturing.TextureAddressMode, CMiX.Core")]
+    int AddressV = 1;
+
+    // 0 Clamp, 1 Mirror, 2 Wrap, 3 Border, 4 MirrorOnce. Border returns -1: the cell is outside.
+    int AddressCell(int i, int size, int mode)
+    {
+        if (mode == 1)
+        {
+            int period = 2 * size;
+            int m = ((i % period) + period) % period;
+            if (m >= size)
+                m = period - 1 - m;
+            return m;
+        }
+        if (mode == 2)
+            return ((i % size) + size) % size;
+        if (mode == 3)
+        {
+            if (i < 0 || i >= size)
+                return -1;
+            return i;
+        }
+        if (mode == 4)
+        {
+            if (i < 0)
+                i = -1 - i;
+            return min(i, size - 1);
+        }
+        return clamp(i, 0, size - 1);
+    }
+
     // The trail covers the whole composition, so a cell is the same on every machine.
     float4 Core(float2 cuv, float4 src)
     {
         int2 size = max(Reso, int2(1, 1));
-        int2 cell = clamp(int2(cuv * size), int2(0, 0), size - 1);
-        return Trail[cell.x + cell.y * size.x];
+        int2 texel = int2(floor(cuv * size));
+        int x = AddressCell(texel.x, size.x, AddressU);
+        int y = AddressCell(texel.y, size.y, AddressV);
+        if (x < 0 || y < 0)
+            return float4(0, 0, 0, 0);
+        return Trail[x + y * size.x];
     }
 };
