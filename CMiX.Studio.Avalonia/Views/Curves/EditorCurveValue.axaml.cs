@@ -21,7 +21,7 @@ using CoreCurvePreset = CMiX.Core.Curves.CurvePreset;
 
 namespace CMiX.Studio.Avalonia.Views.Curves
 {
-    // Edits one curve value with an EditorCurve, the toggles of the point shapes and the Snap toggle.
+    // Edits one curve value with an EditorCurve, the toggles of the point shapes, the Snap toggle and the fields of the active point.
     // The sync of the value lives while the control is in the visual tree.
     public partial class EditorCurveValue : UserControl
     {
@@ -32,6 +32,7 @@ namespace CMiX.Studio.Avalonia.Views.Curves
         {
             InitializeComponent();
             editor.DataContext = null;
+            panelPoint.DataContext = null;
             editor.KeyUp += Editor_KeyUp;
             toggleSnap.IsCheckedChanged += ToggleSnap_IsCheckedChanged;
             BuildTogglesShape();
@@ -43,6 +44,15 @@ namespace CMiX.Studio.Avalonia.Views.Curves
         {
             get => GetValue(ValueProperty);
             set => SetValue(ValueProperty, value);
+        }
+
+        // The content at the left of the tools, as the channels of a color curve. Empty by default.
+        public static readonly StyledProperty<object?> LeadProperty =
+            AvaloniaProperty.Register<EditorCurveValue, object?>(nameof(Lead));
+        public object? Lead
+        {
+            get => GetValue(LeadProperty);
+            set => SetValue(LeadProperty, value);
         }
 
         // The other curves of the same owner. The editor draws them faint.
@@ -180,12 +190,14 @@ namespace CMiX.Studio.Avalonia.Views.Curves
             curveEditSync.Editor.IsSnapping = toggleSnap.IsChecked == true;
             curveEditSync.Editor.Changed += Editor_Changed;
             editor.DataContext = curveEditSync;
+            panelPoint.DataContext = curveEditSync;
             ShowShape();
         }
 
         private void Release()
         {
             editor.DataContext = null;
+            panelPoint.DataContext = null;
             if (curveEditSync != null)
             {
                 curveEditSync.Editor.Changed -= Editor_Changed;

@@ -7,6 +7,35 @@
 
     <StackPanel Spacing="{DynamicResource SpacingSM}">
 
+        <!-- The tools: the Lead content, the toggles of the shapes, and Snap at the right end. -->
+        <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
+
+            <ToggleButton
+                x:Name="toggleSnap"
+                Width="{DynamicResource ControlHeightMD}"
+                Height="{DynamicResource ControlHeightMD}"
+                DockPanel.Dock="Right"
+                Theme="{DynamicResource ToggleButtonIconBoxed}"
+                ToolTip.Tip="{Binding SnapGesture, ElementName=editor, Converter={StaticResource KeyGestureToText}, StringFormat='Snap ({0})'}">
+                <ui:AppIcon IconKey="Snap" />
+            </ToggleButton>
+
+            <ContentPresenter
+                x:Name="presenterLead"
+                Content="{Binding Lead, ElementName=editorCurveValue}"
+                DockPanel.Dock="Left"
+                IsVisible="{Binding Lead, ElementName=editorCurveValue, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+            <!-- One toggle for each shape of PointShapes. The code makes them. -->
+            <ui:UniformGridPositioned
+                x:Name="togglesShape"
+                HorizontalAlignment="Left"
+                Rows="1"
+                ColumnSpacing="{DynamicResource SpacingStitched}"
+                ui:PositionedControl.Stitched="True" />
+
+        </DockPanel>
+
         <!-- The gestures come from the shortcut map of the window, as the key bindings of the window. -->
         <ui:EditorCurve
             x:Name="editor"
@@ -28,27 +57,39 @@
             GridCoarserGesture="{Binding $parent[Window].DataContext.Shortcuts[Curve.GridCoarser]}"
             SnapGesture="{Binding $parent[Window].DataContext.Shortcuts[Curve.Snap]}" />
 
-        <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
+        <!-- The active point: its X, its Y and the button that removes the selection. The code gives the sync as the data. -->
+        <Grid
+            x:Name="panelPoint"
+            ColumnDefinitions="*,*,Auto"
+            ColumnSpacing="{DynamicResource SpacingSM}">
 
-            <ToggleButton
-                x:Name="toggleSnap"
-                Width="{DynamicResource ControlHeightMD}"
-                Height="{DynamicResource ControlHeightMD}"
-                DockPanel.Dock="Right"
-                Theme="{DynamicResource ToggleButtonIconBoxed}"
-                ToolTip.Tip="{Binding SnapGesture, ElementName=editor, Converter={StaticResource KeyGestureToText}, StringFormat='Snap ({0})'}">
-                <ui:AppIcon IconKey="Snap" />
-            </ToggleButton>
+            <ui:DragValue
+                x:Name="dragValueX"
+                Caption="X"
+                IsEnabled="{Binding HasActivePoint}"
+                Maximum="1"
+                Minimum="0"
+                Value="{Binding ActiveX}" />
 
-            <!-- One toggle for each shape of PointShapes. The code makes them. -->
-            <ui:UniformGridPositioned
-                x:Name="togglesShape"
-                HorizontalAlignment="Left"
-                Rows="1"
-                ColumnSpacing="{DynamicResource SpacingStitched}"
-                ui:PositionedControl.Stitched="True" />
+            <ui:DragValue
+                x:Name="dragValueY"
+                Grid.Column="1"
+                Caption="Y"
+                IsEnabled="{Binding HasActivePoint}"
+                Maximum="1"
+                Minimum="0"
+                Value="{Binding ActiveY}" />
 
-        </DockPanel>
+            <ui:ButtonIcon
+                x:Name="removeButton"
+                Grid.Column="2"
+                Command="{Binding RemoveSelectionCommand}"
+                DisabledReason="Select a point that is not an end."
+                IconKey="Remove"
+                Tip="Remove point"
+                TipShortcut="{Binding RemoveGesture, ElementName=editor, Converter={StaticResource KeyGestureToText}}" />
+
+        </Grid>
 
     </StackPanel>
 

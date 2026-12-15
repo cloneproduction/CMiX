@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -12,13 +13,14 @@ using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Curves;
 using CMiX.Studio.Avalonia.Views.Texturing.Filters;
+using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using ViewColorCurves = CMiX.Studio.Avalonia.Views.ColorCurves;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Filters
 {
-    // The channel list of the ColorCurves view picks the curve of the editor, its ghosts and its brush.
+    // The channel toggles of the ColorCurves view pick the curve of the editor, its ghosts and its brush.
     public class ColorCurvesViewTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -50,14 +52,18 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Filters
             Assert.Same(CurvePresets.Tone, editor.Presets);
         }
 
+        private static RadioButton[] ChannelsOf(Control view) =>
+            view.GetVisualDescendants().OfType<RadioButton>().ToArray();
+
+        private static RadioButton ChannelOf(Control view, string letter) =>
+            ChannelsOf(view).Single(button => Equals(button.Content, letter));
+
         [AvaloniaFact]
-        public void ChannelList_PickOfRed_SetsTheChannelAndEditsRed()
+        public void ClickOnRed_FromMaster_SetsTheChannelAndEditsRed()
         {
             var view = Show();
-            var list = view.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "channelList");
 
-            list.SelectedItem = ColorCurvesChannel.Red;
-            Dispatcher.UIThread.RunJobs();
+            PointerInput.Click((Window)view.GetVisualRoot()!, PointerInput.CenterOf((Window)view.GetVisualRoot()!, ChannelOf(view, "R")));
 
             var editor = EditorOf(view);
             Assert.Equal(ColorCurvesChannel.Red, filter.Channel);
@@ -65,19 +71,36 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Filters
             Assert.DoesNotContain(filter.Red, editor.Ghosts!);
             Assert.Equal(4, editor.Ghosts!.Count);
             Assert.Same(Application.Current!.FindResource("RedBrush"), editor.CurveBrush);
+            Assert.Equal(new[] { "R" }, ChannelsOf(view).Where(button => button.IsChecked == true).Select(button => button.Content));
         }
 
         [AvaloniaFact]
-        public void ChannelList_Shown_ShowsTheLettersWithTheNamesAsTooltips()
+        public void ClickOnMaster_FromBlue_SetsTheChannelAndChecksOnlyMaster()
+        {
+            filter.Channel = ColorCurvesChannel.Blue;
+            var view = Show();
+            Assert.Equal(new[] { "B" }, ChannelsOf(view).Where(button => button.IsChecked == true).Select(button => button.Content));
+
+            PointerInput.Click((Window)view.GetVisualRoot()!, PointerInput.CenterOf((Window)view.GetVisualRoot()!, ChannelOf(view, "M")));
+
+            Assert.Equal(ColorCurvesChannel.Master, filter.Channel);
+            Assert.Same(filter.Master, EditorOf(view).Value);
+            Assert.Equal(new[] { "M" }, ChannelsOf(view).Where(button => button.IsChecked == true).Select(button => button.Content));
+        }
+
+        [AvaloniaFact]
+        public void Channels_Shown_AreTheLettersWithTheNamesAsTooltipsInTwoGroupsLeftOfTheShapes()
         {
             var view = Show();
-            var list = view.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "channelList");
 
-            var items = list.GetVisualDescendants().OfType<ListBoxItem>().ToArray();
+            var channels = ChannelsOf(view);
 
-            Assert.Equal(new[] { "M", "R", "G", "B", "A" }, items.Select(item => item.GetVisualDescendants().OfType<TextBlock>().Single().Text));
-            Assert.Equal(new object[] { ColorCurvesChannel.Master, ColorCurvesChannel.Red, ColorCurvesChannel.Green, ColorCurvesChannel.Blue, ColorCurvesChannel.Alpha },
-                items.Select(item => ToolTip.GetTip(item)));
+            Assert.Equal(new[] { "M", "R", "G", "B", "A" }, channels.Select(button => button.Content));
+            Assert.Equal(new[] { "Master", "Red", "Green", "Blue", "Alpha" }, channels.Select(button => ToolTip.GetTip(button)));
+            Assert.Same(channels[1].Parent, channels[4].Parent);
+            Assert.NotSame(channels[0].Parent, channels[1].Parent);
+            var firstShape = EditorOf(view).GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.Tag != null);
+            Assert.True(channels[4].TranslatePoint(new Point(channels[4].Bounds.Width, 0), view)!.Value.X < firstShape.TranslatePoint(new Point(), view)!.Value.X);
         }
 
         [AvaloniaTheory]

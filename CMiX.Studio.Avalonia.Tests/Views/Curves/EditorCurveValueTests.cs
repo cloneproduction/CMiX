@@ -20,6 +20,7 @@ using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Curves;
 using CMiX.UI.Controls.Curves;
+using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,7 +31,7 @@ using CoreCurvePointShape = CMiX.Core.Curves.CurvePointShape;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Curves
 {
-    // The curve editor of a value: the sync of the value, one undo step for a drag, the toggles of the shapes and the keys of the map.
+    // The curve editor of a value: the sync of the value, one undo step for a drag, the toggles of the shapes, the fields of the active point and the keys of the map.
     public class EditorCurveValueTests : IDisposable
     {
         private const double EditorWidth = 300;
@@ -219,6 +220,100 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Curves
 
             Assert.Equal(remapped, shown.Editor.RemoveGesture);
             Assert.Equal(CurveGestureDefaults.Snap, shown.Editor.SnapGesture);
+        }
+
+        private static DragValue FieldOf(Shown shown, string name) => shown.View.FindControl<DragValue>(name)!;
+
+        private static Button RemoveOf(Shown shown) => shown.View.FindControl<Button>("removeButton")!;
+
+        [AvaloniaFact]
+        public void Fields_WithNoActivePoint_AreDisabled()
+        {
+            var shown = Show(CreateActiveCurve(TestServiceProviderFactory.Create(), WithMiddlePoint()));
+
+            Assert.False(FieldOf(shown, "dragValueX").IsEnabled);
+            Assert.False(FieldOf(shown, "dragValueY").IsEnabled);
+            Assert.False(RemoveOf(shown).IsEffectivelyEnabled);
+        }
+
+        [AvaloniaFact]
+        public void Fields_OfASelectedPoint_ShowItsXAndY()
+        {
+            var shown = Show(CreateActiveCurve(TestServiceProviderFactory.Create(), WithMiddlePoint()));
+
+            PointerInput.Click(shown.Window, At(shown, 1, 1));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(FieldOf(shown, "dragValueX").IsEnabled);
+            Assert.Equal("X", FieldOf(shown, "dragValueX").Caption);
+            Assert.Equal("Y", FieldOf(shown, "dragValueY").Caption);
+            Assert.Equal(1, FieldOf(shown, "dragValueX").Value, 4);
+            Assert.Equal(1, FieldOf(shown, "dragValueY").Value, 4);
+        }
+
+        [AvaloniaFact]
+        public void Drag_OfTheFieldX_MovesTheActivePointAsOneUndoStep()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var undoManager = provider.GetRequiredService<UndoManager>();
+            var value = CreateActiveCurve(provider, WithMiddlePoint());
+            var shown = Show(value);
+            shown.Editor.Curve!.Select(1);
+            Dispatcher.UIThread.RunJobs();
+            var area = FieldOf(shown, "dragValueX").GetVisualDescendants().OfType<Border>().Single(border => border.Name == "borderValueDisplay");
+            var start = PointerInput.CenterOf(shown.Window, area);
+
+            PointerInput.Drag(shown.Window, start, start + new Point(20, 0), start + new Point(40, 0), start + new Point(60, 0));
+
+            Assert.True(value.Value.Points[1].X > 0.5f + Near);
+            Assert.Equal(0.5f, value.Value.Points[1].Y, Near);
+            Assert.Equal(1, undoManager.StepCount);
+            undoManager.Undo();
+            Assert.Equal(WithMiddlePoint(), value.Value);
+        }
+
+        [AvaloniaFact]
+        public void Click_OnRemove_RemovesTheSelectedPoint()
+        {
+            var value = CreateActiveCurve(TestServiceProviderFactory.Create(), WithMiddlePoint());
+            var shown = Show(value);
+            shown.Editor.Curve!.Select(1);
+            Dispatcher.UIThread.RunJobs();
+
+            PointerInput.Click(shown.Window, PointerInput.CenterOf(shown.Window, RemoveOf(shown)));
+
+            Assert.Equal(CoreCurve.Identity(), value.Value);
+            Assert.False(FieldOf(shown, "dragValueX").IsEnabled);
+        }
+
+        [AvaloniaFact]
+        public void Remove_WithOnlyTheEndsSelected_IsDisabled()
+        {
+            var shown = Show(CreateActiveCurve(TestServiceProviderFactory.Create(), WithMiddlePoint()));
+
+            shown.Editor.Curve!.Select(0);
+            shown.Editor.Curve!.SelectAlso(2);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(RemoveOf(shown).IsEffectivelyEnabled);
+            Assert.True(FieldOf(shown, "dragValueX").IsEnabled);
+        }
+
+        [AvaloniaFact]
+        public void Lead_AContent_ShowsLeftOfTheShapesAndTheToolsAreAboveTheGraph()
+        {
+            var lead = new Border { Width = 40, Height = 10 };
+            var value = CreateActiveCurve(TestServiceProviderFactory.Create(), CoreCurve.Identity());
+            var shown = Show(value);
+            var firstShape = ToggleOf(shown, CurvePointShape.Smooth);
+            Assert.Equal(0, firstShape.TranslatePoint(new Point(), shown.View)!.Value.X);
+
+            shown.View.Lead = lead;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(0, lead.TranslatePoint(new Point(), shown.View)!.Value.X);
+            Assert.True(firstShape.TranslatePoint(new Point(), shown.View)!.Value.X > lead.Bounds.Width);
+            Assert.True(firstShape.TranslatePoint(new Point(), shown.View)!.Value.Y < shown.Editor.TranslatePoint(new Point(), shown.View)!.Value.Y);
         }
 
         [AvaloniaFact]

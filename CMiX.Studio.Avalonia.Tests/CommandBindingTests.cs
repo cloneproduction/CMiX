@@ -234,6 +234,20 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void EditorCurveValue_RemoveButton_HoldsTheRemoveSelectionCommandOfTheSync()
+        {
+            var filter = (ColorCurves)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(ColorCurves));
+            var view = new CMiX.Studio.Avalonia.Views.ColorCurves { DataContext = filter };
+            Show(view);
+
+            var editor = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Curves.EditorCurveValue>().Single();
+            var sync = Assert.IsType<CMiX.Studio.Avalonia.Editing.CurveEditSync>(editor.GetVisualDescendants().OfType<CMiX.UI.Controls.Curves.EditorCurve>().Single().DataContext);
+            var button = editor.FindControl<Button>("removeButton")!;
+
+            Assert.Same(sync.RemoveSelectionCommand, button.Command);
+        }
+
+        [AvaloniaFact]
         public void CurveModulator_PlayButton_HoldsTheClickCommandOfPlay()
         {
             var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));

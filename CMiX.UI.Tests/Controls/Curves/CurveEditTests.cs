@@ -157,6 +157,117 @@ namespace CMiX.UI.Tests.Controls.Curves
         }
 
         [Fact]
+        public void ActiveIndex_AfterSelectAndSelectAlso_IsThePointSelectedLast()
+        {
+            var curve = ThreePoints();
+            Assert.Equal(-1, curve.ActiveIndex);
+
+            curve.Select(2);
+            Assert.Equal(2, curve.ActiveIndex);
+
+            curve.SelectAlso(1);
+            Assert.Equal(1, curve.ActiveIndex);
+
+            curve.SelectAlso(1);
+            Assert.Equal(2, curve.ActiveIndex);
+
+            curve.ClearSelection();
+            Assert.Equal(-1, curve.ActiveIndex);
+        }
+
+        [Fact]
+        public void ActiveIndex_AfterAdd_IsTheNewPoint()
+        {
+            var curve = ThreePoints();
+
+            var index = curve.Add(0.25f, 0.5f);
+
+            Assert.Equal(index, curve.ActiveIndex);
+        }
+
+        [Fact]
+        public void RemoveSelection_OfTheActivePoint_ClearsTheActivePoint()
+        {
+            var curve = ThreePoints();
+            curve.Select(1);
+
+            curve.RemoveSelection();
+
+            Assert.Equal(-1, curve.ActiveIndex);
+        }
+
+        [Fact]
+        public void CanRemoveSelection_OnlyEndsOrNothing_IsFalse()
+        {
+            var curve = ThreePoints();
+            Assert.False(curve.CanRemoveSelection);
+
+            curve.Select(0);
+            curve.SelectAlso(2);
+            Assert.False(curve.CanRemoveSelection);
+
+            curve.SelectAlso(1);
+            Assert.True(curve.CanRemoveSelection);
+        }
+
+        [Fact]
+        public void MoveActiveTo_APlace_MovesOnlyTheActivePoint()
+        {
+            var curve = CurveEdit.Identity();
+            curve.Load(new[] { Smooth(0f, 0f), Smooth(0.25f, 0.25f), Smooth(0.5f, 0.5f), Smooth(1f, 1f) });
+            curve.Select(1);
+            curve.SelectAlso(2);
+
+            curve.MoveActiveTo(0.6f, 0.2f);
+
+            Assert.Equal(new[] { 0f, 0.25f, 0.6f, 1f }, Xs(curve));
+            Assert.Equal(0.2f, curve.Points[2].Y);
+            Assert.Equal(0.25f, curve.Points[1].Y);
+        }
+
+        [Fact]
+        public void MoveActiveTo_PastANeighbor_StopsTheGapBeforeIt()
+        {
+            var curve = ThreePoints();
+            curve.Select(1);
+
+            curve.MoveActiveTo(2f, 5f);
+
+            Assert.Equal(1f - CurveEdit.MinimumGap, curve.Points[1].X, Tolerance);
+            Assert.Equal(1f, curve.Points[1].Y);
+
+            curve.MoveActiveTo(-1f, -1f);
+
+            Assert.Equal(CurveEdit.MinimumGap, curve.Points[1].X, Tolerance);
+            Assert.Equal(0f, curve.Points[1].Y);
+        }
+
+        [Fact]
+        public void MoveActiveTo_AnEnd_KeepsItsX()
+        {
+            var curve = ThreePoints();
+            curve.Select(2);
+
+            curve.MoveActiveTo(0.5f, 0.4f);
+
+            Assert.Equal(1f, curve.Points[2].X);
+            Assert.Equal(0.4f, curve.Points[2].Y);
+        }
+
+        [Fact]
+        public void MoveActiveTo_WithNoActivePoint_ChangesNothing()
+        {
+            var curve = ThreePoints();
+            var changes = 0;
+            curve.Changed += (_, _) => changes++;
+
+            curve.MoveActiveTo(0.3f, 0.3f);
+
+            Assert.Equal(new[] { 0f, 0.5f, 1f }, Xs(curve));
+            Assert.Equal(0, changes);
+        }
+
+        [Fact]
         public void SelectAlso_ASelectedPoint_TakesItOut()
         {
             var curve = ThreePoints();

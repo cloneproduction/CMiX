@@ -40,6 +40,27 @@ namespace CMiX.UI.Controls.Curves
         // The indices of the selected points, in the order of the selection.
         public IReadOnlyList<int> Selection => _selectionReadOnly;
 
+        // The index of the point that was selected last, or -1 with no selection.
+        public int ActiveIndex
+        {
+            get
+            {
+                if (_selection.Count == 0)
+                    return -1;
+                return _selection[^1];
+            }
+        }
+
+        // True when the selection holds a point that is not an end. RemoveSelection removes only these points.
+        public bool CanRemoveSelection
+        {
+            get
+            {
+                var last = _points.Count - 1;
+                return _selection.Any(index => index != 0 && index != last);
+            }
+        }
+
         // The shapes that this editor offers. A point with another shape becomes Smooth.
         public IReadOnlyList<CurvePointShape> PointShapes
         {
@@ -221,6 +242,25 @@ namespace CMiX.UI.Controls.Curves
         public void MoveSelectionFreeBy(float dx, float dy) => MoveFromStarts(dx, dy, Unchanged, Unchanged);
 
         public void EndMove() => _moveStarts = null;
+
+        // Moves only the active point to the place, off the grid. The ends keep their X and the neighbors stay MinimumGap away.
+        public void MoveActiveTo(float x, float y)
+        {
+            var index = ActiveIndex;
+            if (index < 0 || float.IsNaN(x) || float.IsNaN(y))
+                return;
+
+            var before = _points.ToArray();
+            Place(index, x, y);
+            var last = _points.Count - 1;
+            if (_isLooping && index == last)
+                _points[0] = _points[0] with { Y = _points[last].Y };
+            else
+                LinkEnds();
+
+            if (!_points.SequenceEqual(before))
+                OnChanged();
+        }
 
         // Moves the selection by one step from where it is now, off the grid.
         public void Nudge(float dx, float dy)
