@@ -3,6 +3,6 @@
 
 namespace CMiX.UI.Controls.Curves
 {
-    // One point of a curve: X and Y from 0 to 1. Bend from -1 to 1 bends the segment after the point in time; 0 is linear.
+    // One point of a curve: X and Y from 0 to 1. Bend from -1 to 1 bends the segment after a Corner point in time; 0 is linear.
     public sealed record CurvePoint(float X, float Y, CurvePointShape Shape, float Bend);
 }

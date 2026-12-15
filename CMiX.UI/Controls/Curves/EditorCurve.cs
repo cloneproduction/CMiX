@@ -20,7 +20,7 @@ namespace CMiX.UI.Controls.Curves
 {
     // Edits the points of a curve in a graph. A press on empty space adds a point, a press on a point selects it,
     // and a drag moves the selection. The control draws the graph, the curve and the points in Render, with Y up.
-    // In the Time axis an Alt press on a segment bends it.
+    // In the Time axis an Alt press on a segment that starts at a Corner point bends it.
     public class EditorCurve : TemplatedControl, IValueText, IValuePresets, ICaptioned, IDragTarget
     {
         private const float SmallStep = 0.01f;
@@ -641,11 +641,14 @@ namespace CMiX.UI.Controls.Curves
             _gesture = DragGesture.Start(this, this, this, e);
         }
 
-        // The drag bends the segment that starts at the point on the left of the press.
+        // The drag bends the segment that starts at the point on the left of the press. Only a Corner point has a bend.
         private void StartBend(CurveEdit curve, Point place, PointerPressedEventArgs e)
         {
             var box = GraphBox();
             var index = CurveEditMath.SegmentAt(curve.Points, (float)((place.X - box.X) / box.Width));
+            if (curve.Points[index].Shape != CurvePointShape.Corner)
+                return;
+
             curve.Select(index);
             KeepPress(curve, DragKind.Bend, index, e);
             _pressBend = curve.Points[index].Bend;

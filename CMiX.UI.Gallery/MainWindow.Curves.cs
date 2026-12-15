@@ -39,26 +39,19 @@ namespace CMiX.UI.Gallery
 
         private static readonly IReadOnlyList<CurvePreset> TimePresets = new[]
         {
-            new CurvePreset("Ramp up", new[] { Smooth(0f, 0f), Hold(0.999f, 1f), Smooth(1f, 0f) }),
-            new CurvePreset("Ramp down", new[] { Smooth(0f, 1f), Smooth(1f, 0f) }),
-            new CurvePreset("Triangle", new[] { Smooth(0f, 0f), Smooth(0.5f, 1f), Smooth(1f, 0f) }),
-            new CurvePreset("Sine", new[]
-            {
-                new CurvePoint(0f, 0.5f, CurvePointShape.Smooth, -0.6f),
-                new CurvePoint(0.25f, 1f, CurvePointShape.Smooth, 0.6f),
-                new CurvePoint(0.5f, 0.5f, CurvePointShape.Smooth, -0.6f),
-                new CurvePoint(0.75f, 0f, CurvePointShape.Smooth, 0.6f),
-                Smooth(1f, 0.5f),
-            }),
+            new CurvePreset("Ramp up", new[] { Corner(0f, 0f), Hold(0.999f, 1f), Smooth(1f, 0f) }),
+            new CurvePreset("Ramp down", new[] { Corner(0f, 1f), Corner(1f, 0f) }),
+            new CurvePreset("Triangle", new[] { Corner(0f, 0f), Corner(0.5f, 1f), Corner(1f, 0f) }),
+            new CurvePreset("Sine", new[] { Smooth(0f, 0.5f), Smooth(0.25f, 1f), Smooth(0.5f, 0.5f), Smooth(0.75f, 0f), Smooth(1f, 0.5f) }),
             new CurvePreset("Square", new[] { Hold(0f, 1f), Hold(0.5f, 0f), Smooth(1f, 1f) }),
             new CurvePreset("Steps", new[] { Hold(0f, 0.2f), Hold(0.25f, 0.8f), Hold(0.5f, 0.45f), Hold(0.75f, 1f), Smooth(1f, 0.2f) }),
         };
 
-        private static readonly IReadOnlyList<CurvePointShape> ToneShapes = new[] { CurvePointShape.Smooth, CurvePointShape.Corner };
-
-        private static readonly IReadOnlyList<CurvePointShape> TimeShapes = new[] { CurvePointShape.Smooth, CurvePointShape.Hold };
+        private static readonly IReadOnlyList<CurvePointShape> Shapes = new[] { CurvePointShape.Smooth, CurvePointShape.Corner, CurvePointShape.Hold };
 
         private static CurvePoint Smooth(float x, float y) => new(x, y, CurvePointShape.Smooth, 0f);
+
+        private static CurvePoint Corner(float x, float y) => new(x, y, CurvePointShape.Corner, 0f);
 
         private static CurvePoint Hold(float x, float y) => new(x, y, CurvePointShape.Hold, 0f);
 
@@ -77,7 +70,7 @@ namespace CMiX.UI.Gallery
             };
             var channels = names.Select(_ => CurveEdit.Identity()).ToArray();
             foreach (var channel in channels)
-                channel.PointShapes = ToneShapes;
+                channel.PointShapes = Shapes;
 
             var editor = new EditorCurve
             {
@@ -89,7 +82,7 @@ namespace CMiX.UI.Gallery
             };
             editor.ResetCommand = new RelayCommand(() => editor.Curve?.Load(CurveEdit.Identity().Points));
 
-            var shapeRow = TogglesShape(ToneShapes, () => editor.Curve);
+            var shapeRow = TogglesShape(Shapes, () => editor.Curve);
             var selected = Header(string.Empty);
             void ShowSelected()
             {
@@ -130,7 +123,7 @@ namespace CMiX.UI.Gallery
         private Control CurveEditorTime()
         {
             var curve = CurveEdit.Identity();
-            curve.PointShapes = TimeShapes;
+            curve.PointShapes = Shapes;
             curve.IsLooping = true;
             curve.Load(TimePresets[2].Points);
 
@@ -146,7 +139,7 @@ namespace CMiX.UI.Gallery
             };
             editor.ResetCommand = new RelayCommand(() => curve.Load(CurveEdit.Identity().Points));
 
-            var shapeRow = TogglesShape(TimeShapes, () => curve);
+            var shapeRow = TogglesShape(Shapes, () => curve);
             curve.Changed += (_, _) => ShowShape(shapeRow, curve);
 
             var loop = new ToggleButton { Content = "Loop", IsChecked = true };

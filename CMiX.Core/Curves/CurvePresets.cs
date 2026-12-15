@@ -27,20 +27,13 @@ namespace CMiX.Core.Curves
         {
             new CurvePreset("Ramp up", new Curve(new[]
             {
-                new CurvePoint(0f, 0f, CurvePointShape.Smooth, 0f),
+                new CurvePoint(0f, 0f, CurvePointShape.Corner, 0f),
                 new CurvePoint(0.999f, 1f, CurvePointShape.Hold, 0f),
                 new CurvePoint(1f, 0f, CurvePointShape.Smooth, 0f),
             })),
-            new CurvePreset("Ramp down", new Curve(new[] { Smooth(0f, 1f), Smooth(1f, 0f) })),
-            new CurvePreset("Triangle", new Curve(new[] { Smooth(0f, 0f), Smooth(0.5f, 1f), Smooth(1f, 0f) })),
-            new CurvePreset("Sine", new Curve(new[]
-            {
-                new CurvePoint(0f, 0.5f, CurvePointShape.Smooth, -0.6f),
-                new CurvePoint(0.25f, 1f, CurvePointShape.Smooth, 0.6f),
-                new CurvePoint(0.5f, 0.5f, CurvePointShape.Smooth, -0.6f),
-                new CurvePoint(0.75f, 0f, CurvePointShape.Smooth, 0.6f),
-                new CurvePoint(1f, 0.5f, CurvePointShape.Smooth, 0f),
-            })),
+            new CurvePreset("Ramp down", new Curve(new[] { Corner(0f, 1f), Corner(1f, 0f) })),
+            new CurvePreset("Triangle", new Curve(new[] { Corner(0f, 0f), Corner(0.5f, 1f), Corner(1f, 0f) })),
+            new CurvePreset("Sine", new Curve(new[] { Smooth(0f, 0.5f), Smooth(0.25f, 1f), Smooth(0.5f, 0.5f), Smooth(0.75f, 0f), Smooth(1f, 0.5f) })),
             new CurvePreset("Square", new Curve(new[]
             {
                 new CurvePoint(0f, 1f, CurvePointShape.Hold, 0f),
@@ -58,5 +51,7 @@ namespace CMiX.Core.Curves
         };
 
         private static CurvePoint Smooth(float x, float y) => new(x, y, CurvePointShape.Smooth, 0f);
+
+        private static CurvePoint Corner(float x, float y) => new(x, y, CurvePointShape.Corner, 0f);
     }
 }

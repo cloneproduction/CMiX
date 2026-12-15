@@ -41,9 +41,11 @@ namespace CMiX.UI.Controls.Curves
             return Math.Clamp(y, 0f, 1f);
         }
 
-        // The time curve: each segment bends on its own with the Bend of its first point. A Hold point keeps its Y to the next point.
+        // The time curve: a Smooth point follows the tone curve. A Corner point makes a straight line, bent by its Bend.
+        // A Hold point keeps its Y to the next point.
         public static float TimeAt(IReadOnlyList<CurvePoint> points, float x)
         {
+            x = Math.Clamp(x, 0f, 1f);
             var k = SegmentAt(points, x);
             var a = points[k];
             var b = points[k + 1];
@@ -52,6 +54,8 @@ namespace CMiX.UI.Controls.Curves
                 return b.Y;
             if (a.Shape == CurvePointShape.Hold)
                 return a.Y;
+            if (a.Shape != CurvePointShape.Corner)
+                return ToneAt(points, x);
 
             var t = Math.Clamp((x - a.X) / width, 0f, 1f);
             return a.Y + (b.Y - a.Y) * Bend(t, a.Bend);

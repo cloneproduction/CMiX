@@ -320,10 +320,21 @@ namespace CMiX.UI.Tests.Controls.Curves
             Dispatcher.UIThread.RunJobs();
         }
 
+        private static CurveEdit CornerLine()
+        {
+            var curve = CurveEdit.Identity();
+            curve.Load(new[]
+            {
+                new CurvePoint(0f, 0f, CurvePointShape.Corner, 0f),
+                new CurvePoint(1f, 1f, CurvePointShape.Corner, 0f),
+            });
+            return curve;
+        }
+
         [AvaloniaFact]
         public void AltDrag_OnASegment_ChangesTheBend()
         {
-            var curve = CurveEdit.Identity();
+            var curve = CornerLine();
             var shown = Show(curve, CurveAxis.Time);
 
             AltHold(shown, At(shown, 0.5, 0.25));
@@ -337,9 +348,28 @@ namespace CMiX.UI.Tests.Controls.Curves
         }
 
         [AvaloniaFact]
-        public void RightPress_DuringABend_PutsTheBendBack()
+        public void AltDrag_OnASmoothSegment_DoesNothing()
         {
             var curve = CurveEdit.Identity();
+            var shown = Show(curve, CurveAxis.Time);
+            var changes = 0;
+            curve.Changed += (_, _) => changes++;
+
+            AltHold(shown, At(shown, 0.5, 0.25));
+            MoveTo(shown, At(shown, 0.5, 0.2));
+            MoveTo(shown, At(shown, 0.5, 0.1));
+            Release(shown, At(shown, 0.5, 0.1));
+
+            Assert.Equal(0, changes);
+            Assert.Equal(2, curve.Points.Count);
+            Assert.Equal(0f, curve.Points[0].Bend);
+            Assert.Empty(curve.Selection);
+        }
+
+        [AvaloniaFact]
+        public void RightPress_DuringABend_PutsTheBendBack()
+        {
+            var curve = CornerLine();
             var shown = Show(curve, CurveAxis.Time);
 
             AltHold(shown, At(shown, 0.5, 0.25));

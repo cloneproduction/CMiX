@@ -26,5 +26,18 @@ namespace CMiX.Core.Tests.Curves
                     Assert.True(points[i].X - points[i - 1].X >= MinGap, $"{preset.Name}: point {i}");
             }
         }
+
+        [Fact]
+        public void TimeAt_SinePreset_StaysNearASine()
+        {
+            var sine = CurvePresets.Time.Single(preset => preset.Name == "Sine").Curve;
+
+            for (var i = 0; i <= 100; i++)
+            {
+                var x = i / 100f;
+                var expected = 0.5f + 0.5f * MathF.Sin(2f * MathF.PI * x);
+                Assert.Equal(expected, CurveMath.TimeAt(sine, x), 0.05f);
+            }
+        }
     }
 }
