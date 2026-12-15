@@ -1,0 +1,34 @@
+﻿<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Texturing.Sources.EditorSourceField"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation">
+
+    <ui:StackPanelSections>
+
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Scale}" />
+
+        <Modulation:Vector2Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Offset}" />
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Time}" />
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Seed}"
+                Maximum="65535"
+                Minimum="0" />
+
+        </ui:StackPanelPositioned>
+
+    </ui:StackPanelSections>
+
+</UserControl>

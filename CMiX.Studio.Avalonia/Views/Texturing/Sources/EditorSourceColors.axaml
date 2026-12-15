@@ -1,0 +1,19 @@
+﻿<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Texturing.Sources.EditorSourceColors"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <ui:StackPanelPositioned>
+
+        <ui:SelectorColor
+            Caption="{Binding Label}"
+            DataContext="{Binding ColorA}" />
+
+        <ui:SelectorColor
+            Caption="{Binding Label}"
+            DataContext="{Binding ColorB}" />
+
+    </ui:StackPanelPositioned>
+
+</UserControl>

@@ -1,0 +1,20 @@
+﻿<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Texturing.Sources.EditorSourceLevels"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation">
+
+    <ui:StackPanelPositioned>
+
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Contrast}" />
+
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Bias}" />
+
+    </ui:StackPanelPositioned>
+
+</UserControl>
