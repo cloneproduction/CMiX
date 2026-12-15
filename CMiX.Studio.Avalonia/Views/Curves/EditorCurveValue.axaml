@@ -67,9 +67,10 @@
                 <ui:AppIcon IconKey="Snap" />
             </ToggleButton>
 
-            <Grid
-                ColumnDefinitions="*,*"
-                ColumnSpacing="{DynamicResource SpacingSM}">
+            <ui:UniformGridPositioned
+                Rows="1"
+                ColumnSpacing="{DynamicResource SpacingStitched}"
+                ui:PositionedControl.Stitched="True">
 
                 <ui:DragValue
                     x:Name="dragValueX"
@@ -82,7 +83,6 @@
 
                 <ui:DragValue
                     x:Name="dragValueY"
-                    Grid.Column="1"
                     Caption="Y"
                     IsEnabled="{Binding HasActivePoint}"
                     Maximum="1"
@@ -90,7 +90,7 @@
                     Theme="{StaticResource DragValueInlineCaption}"
                     Value="{Binding ActiveY}" />
 
-            </Grid>
+            </ui:UniformGridPositioned>
 
         </DockPanel>
 

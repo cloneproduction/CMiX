@@ -344,7 +344,14 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Curves
             Assert.All(boxes, box => Assert.True(box.Y > BoundsIn(shown, shown.Editor).Bottom));
             Assert.All(boxes, box => Assert.Equal(boxes[0].Center.Y, box.Center.Y, 1));
             for (var i = 1; i < boxes.Count; i++)
+            {
+                if (parts[i].Name == "dragValueY")
+                    continue;
                 Assert.True(boxes[i].X >= boxes[i - 1].Right, $"{parts[i].Name ?? parts[i].GetType().Name} is not right of the part before it.");
+            }
+            // X and Y are one stitched pair: they share one line.
+            Assert.True(boxes[3].X < boxes[2].Right);
+            Assert.True(boxes[3].X > boxes[2].X);
             Assert.Equal(BoundsIn(shown, shown.Editor).Right, boxes[^1].Right, 1);
         }
 
