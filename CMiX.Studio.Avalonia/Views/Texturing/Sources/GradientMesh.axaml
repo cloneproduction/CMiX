@@ -18,35 +18,49 @@
 
             <Modulation:DragValueModulatable
                 Caption="{Binding Label}"
-                DataContext="{Binding RotationSpeed}" />
+                DataContext="{Binding TwistSpeed}" />
 
-        </ui:StackPanelPositioned>
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Twist}" />
 
-        <ui:StackPanelPositioned>
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Wave}" />
 
-            <ui:SelectorColor
-                Caption="Color 1"
-                DataContext="{Binding Color1}" />
-
-            <ui:SelectorColor
-                Caption="Color 2"
-                DataContext="{Binding Color2}" />
-
-            <ui:SelectorColor
-                Caption="Color 3"
-                DataContext="{Binding Color3}" />
-
-            <ui:SelectorColor
-                Caption="Color 4"
-                DataContext="{Binding Color4}" />
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Seed}"
+                Maximum="65535"
+                Minimum="0" />
 
         </ui:StackPanelPositioned>
 
         <ui:ListBoxCaptioned
-            Caption="Type"
-            ItemsSource="{x:Static Views:EnumValues.GradientMeshType}"
-            ResetCommand="{Binding GradientType.ResetCommand}"
-            SelectedItem="{Binding GradientType.Value}" />
+            Caption="{Binding Interpolation.Label}"
+            ItemsSource="{x:Static Views:EnumValues.GradientMeshInterpolation}"
+            ResetCommand="{Binding Interpolation.ResetCommand}"
+            SelectedItem="{Binding Interpolation.Value}" />
+
+        <ui:StackPanelPositioned>
+
+            <ui:SelectorColor
+                Caption="{Binding Label}"
+                DataContext="{Binding ColorA}" />
+
+            <ui:SelectorColor
+                Caption="{Binding Label}"
+                DataContext="{Binding ColorB}" />
+
+            <ui:SelectorColor
+                Caption="{Binding Label}"
+                DataContext="{Binding ColorC}" />
+
+            <ui:SelectorColor
+                Caption="{Binding Label}"
+                DataContext="{Binding ColorD}" />
+
+        </ui:StackPanelPositioned>
 
     </ui:StackPanelSections>
 

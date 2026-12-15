@@ -211,6 +211,17 @@ namespace CMiX.Core.Tests.Texturing.Sources
             Assert.Empty(source.Switches);
         }
 
+        [Fact]
+        public void PinLists_OfAGradientMesh_AreThePinsOfCMiXGradientMeshInOrder()
+        {
+            var source = Create<GradientMesh>();
+
+            Assert.Equal(new[] { source.Time, source.TwistSpeed, source.Twist, source.Wave, source.Seed }, source.Bindables);
+            Assert.Empty(source.BindableIntegers);
+            Assert.Equal(new[] { source.ColorA, source.ColorB, source.ColorC, source.ColorD }, source.Colors);
+            Assert.Empty(source.Switches);
+        }
+
         [Theory]
         [InlineData(typeof(GradientMesh))]
         [InlineData(typeof(Liquish))]

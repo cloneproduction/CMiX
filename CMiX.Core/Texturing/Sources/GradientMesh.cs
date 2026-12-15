@@ -4,6 +4,7 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
+using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Sources
 {
@@ -13,22 +14,30 @@ namespace CMiX.Core.Texturing.Sources
         public GradientMesh(PartFactory parts) : base(parts)
         {
             Time = parts.Modulatable<float>().Labeled(nameof(Time));
-            RotationSpeed = parts.Modulatable<float>().Labeled(nameof(RotationSpeed));
-            Color1 = parts.Value<string>();
-            Color2 = parts.Value<string>();
-            Color3 = parts.Value<string>();
-            Color4 = parts.Value<string>();
-            GradientType = parts.Value<GradientMeshType>();
+            TwistSpeed = parts.Modulatable<float>().Labeled(nameof(TwistSpeed));
+            Twist = parts.Modulatable<float>().Labeled(nameof(Twist));
+            Wave = parts.Modulatable<float>().Labeled(nameof(Wave));
+            Seed = parts.Modulatable<float>().Labeled(nameof(Seed));
+            Interpolation = parts.Value<GradientMeshInterpolation>().Labeled(nameof(Interpolation));
+            ColorA = parts.Value<string>().Labeled(nameof(ColorA));
+            ColorB = parts.Value<string>().Labeled(nameof(ColorB));
+            ColorC = parts.Value<string>().Labeled(nameof(ColorC));
+            ColorD = parts.Value<string>().Labeled(nameof(ColorD));
 
-            Bindables = new() { Time, RotationSpeed };
+            // The order of the shader pins.
+            Bindables = new() { Time, TwistSpeed, Twist, Wave, Seed };
+            Colors = new() { ColorA, ColorB, ColorC, ColorD };
         }
 
-        public ModulatableValue<float> Time { get; set; }
-        public ModulatableValue<float> RotationSpeed { get; set; }
-        public GenericValue<string> Color1 { get; set; }
-        public GenericValue<string> Color2 { get; set; }
-        public GenericValue<string> Color3 { get; set; }
-        public GenericValue<string> Color4 { get; set; }
-        public GenericValue<GradientMeshType> GradientType { get; set; }
+        public ModulatableValue<float> Time { get; }
+        public ModulatableValue<float> TwistSpeed { get; }
+        public ModulatableValue<float> Twist { get; }
+        public ModulatableValue<float> Wave { get; }
+        public ModulatableValue<float> Seed { get; }
+        public GenericValue<GradientMeshInterpolation> Interpolation { get; set; }
+        public GenericValue<string> ColorA { get; set; }
+        public GenericValue<string> ColorB { get; set; }
+        public GenericValue<string> ColorC { get; set; }
+        public GenericValue<string> ColorD { get; set; }
     }
 }

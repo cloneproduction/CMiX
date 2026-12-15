@@ -45,7 +45,7 @@ namespace CMiX.Core.Tests
             { typeof(InvertChannel), ["RGB", "LinearRGB", "Red", "Green", "Blue", "Value", "Luma", "Hue"] },
             { typeof(PulseChannel), ["Red", "Green", "Blue", "Hue", "Saturation", "Value", "Lightness", "Alpha"] },
             { typeof(TextureAddressMode), ["Clamp", "Mirror", "Wrap", "Border", "MirrorOnce"] },
-            { typeof(GradientMeshType), ["Linear", "Spectral"] },
+            { typeof(GradientMeshInterpolation), ["Perceptual", "Spectral"] },
             { typeof(TweenerTransition), ["Linear", "Sine", "Quad", "Cubic", "Quart", "Quint", "Expo", "Circular", "Elastic", "Back", "Bounce"] },
             { typeof(TweenerMode), ["In", "Out", "InOut", "OutIn"] },
             { typeof(CMiX.Shaders.Read), ["Luma", "Red", "Green", "Blue", "Alpha", "Hue", "Saturation", "Value", "Lightness", "Cyan", "Magenta", "Yellow", "Black", "OklabL", "Max", "Average", "Length"] },

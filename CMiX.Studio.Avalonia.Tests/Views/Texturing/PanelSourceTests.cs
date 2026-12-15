@@ -85,6 +85,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
         [AvaloniaTheory]
         [InlineData(typeof(BubbleNoise))]
         [InlineData(typeof(CheckerBoard))]
+        [InlineData(typeof(GradientMesh))]
         public void Show_AShaderSource_ShowsEveryPinInTheOrderOfTheShader(Type sourceType)
         {
             var panel = Show(sourceType);
@@ -95,12 +96,23 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
                 .ToList();
 
             var shown = ((Control)panel.Content!).GetVisualDescendants().OfType<Control>()
-                .Select(control => control.DataContext)
-                .Where(context => context != null && pins.Contains(context))
+                .Select(control => PinOf(control, pins))
+                .Where(pin => pin != null)
                 .Distinct()
                 .ToList();
 
             Assert.Equal(pins, shown);
+        }
+
+        // The pin that a control edits: its data context, or the value whose Reset it runs, as a list of an enum.
+        private static object? PinOf(Control control, List<object> pins)
+        {
+            if (control.DataContext != null && pins.Contains(control.DataContext))
+                return control.DataContext;
+            var reset = control.GetType().GetProperty("ResetCommand")?.GetValue(control);
+            if (reset == null)
+                return null;
+            return pins.FirstOrDefault(pin => ReferenceEquals(pin.GetType().GetProperty("ResetCommand")?.GetValue(pin), reset));
         }
 
         [AvaloniaFact]

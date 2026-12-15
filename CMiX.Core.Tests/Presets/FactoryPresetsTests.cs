@@ -1280,5 +1280,19 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal("#FF000000", model.ColorA.Value);
             Assert.Equal("#FFFFFFFF", model.ColorB.Value);
         }
+
+        [Fact]
+        public void For_GradientMeshModel_GivesOnePresetWithTheCornerColorsOfTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(GradientMeshModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("GradientMesh", preset.Name);
+            var model = Assert.IsType<GradientMeshModel>(preset.Model);
+            Assert.Equal(0.1f, model.TwistSpeed.Value.Value);
+            Assert.Equal(CMiX.Shaders.GradientMeshInterpolation.Perceptual, model.Interpolation.Value);
+            Assert.Equal(new[] { "#FF3162EE", "#FFF4CD9F", "#FF59B5F3", "#FFE882CC" },
+                new[] { model.ColorA.Value, model.ColorB.Value, model.ColorC.Value, model.ColorD.Value });
+        }
     }
 }

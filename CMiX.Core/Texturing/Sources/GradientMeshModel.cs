@@ -3,6 +3,7 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
+using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Sources
 {
@@ -14,11 +15,14 @@ namespace CMiX.Core.Texturing.Sources
         }
 
         public ModulatableValueModel<float> Time { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<float> RotationSpeed { get; set; } = ModulatableValueModel<float>.Of(0.1f);
-        public GenericValueModel<string> Color1 { get; set; } = new("#FFF4CD9F");
-        public GenericValueModel<string> Color2 { get; set; } = new("#FF3162EE");
-        public GenericValueModel<string> Color3 { get; set; } = new("#FFE882CC");
-        public GenericValueModel<string> Color4 { get; set; } = new("#FF59B5F3");
-        public GenericValueModel<GradientMeshType> GradientType { get; set; } = new(GradientMeshType.Linear);
+        public ModulatableValueModel<float> TwistSpeed { get; set; } = ModulatableValueModel<float>.Of(0.1f);
+        public ModulatableValueModel<float> Twist { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> Wave { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+        public ModulatableValueModel<float> Seed { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public GenericValueModel<GradientMeshInterpolation> Interpolation { get; set; } = new(GradientMeshInterpolation.Perceptual);
+        public GenericValueModel<string> ColorA { get; set; } = new("#FF3162EE");
+        public GenericValueModel<string> ColorB { get; set; } = new("#FFF4CD9F");
+        public GenericValueModel<string> ColorC { get; set; } = new("#FF59B5F3");
+        public GenericValueModel<string> ColorD { get; set; } = new("#FFE882CC");
     }
 }

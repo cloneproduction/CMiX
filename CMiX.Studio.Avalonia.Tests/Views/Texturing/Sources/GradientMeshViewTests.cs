@@ -12,12 +12,13 @@ using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Choices;
+using CMiX.Shaders;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources
 {
-    // GradientMesh view: the time and rotation rows, four colors, the type and the resolution.
+    // GradientMesh view: the time and twist rows, the interpolation, four colors and the resolution.
     public class GradientMeshViewTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -79,19 +80,19 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources
             var colors = view.GetVisualDescendants().OfType<SelectorColor>().ToList();
 
             Assert.Equal(4, colors.Count);
-            Assert.Equal(new object[] { source.Color1, source.Color2, source.Color3, source.Color4 }, colors.Select(c => c.DataContext));
+            Assert.Equal(new object[] { source.ColorA, source.ColorB, source.ColorC, source.ColorD }, colors.Select(c => c.DataContext));
             Assert.Single(view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Texturing.TextureResolution>());
         }
 
         [AvaloniaFact]
-        public void Show_TypeComboBox_ListsLinearAndSpectral()
+        public void Show_InterpolationList_ListsPerceptualAndSpectral()
         {
             var (_, view) = Show();
 
-            var combo = view.GetVisualDescendants().OfType<ListBoxCaptioned>().Single(c => c.Caption == "Type");
+            var list = view.GetVisualDescendants().OfType<ListBoxCaptioned>().Single(c => c.Caption == "Interpolation");
 
-            Assert.Equal(new object[] { GradientMeshType.Linear, GradientMeshType.Spectral }, combo.ItemsSource!.Cast<object>());
-            Assert.Equal(GradientMeshType.Linear, combo.SelectedItem);
+            Assert.Equal(new object[] { GradientMeshInterpolation.Perceptual, GradientMeshInterpolation.Spectral }, list.ItemsSource!.Cast<object>());
+            Assert.Equal(GradientMeshInterpolation.Perceptual, list.SelectedItem);
         }
     }
 }
