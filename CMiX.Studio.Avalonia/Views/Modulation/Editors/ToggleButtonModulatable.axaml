@@ -18,6 +18,8 @@
                 IsChecked="{Binding Value, Mode=TwoWay}"
                 IsHitTestVisible="{Binding !IsModulated}"
                 ResetCommand="{Binding ResetCommand}"
+                ui:ContentIconLead.IconKey="{Binding (ui:ContentIconLead.IconKey), ElementName=toggleButtonModulatable}"
+                ui:ContentIconLead.IconKeyChecked="{Binding (ui:ContentIconLead.IconKeyChecked), ElementName=toggleButtonModulatable}"
                 ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=toggleButtonModulatable}" />
 
         </DockPanel>

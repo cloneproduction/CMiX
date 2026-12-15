@@ -7,6 +7,8 @@ using CMiX.Core.Texturing.Sources;
 using PlayerTransport = CMiX.Studio.Avalonia.Views.Texturing.PlayerTransport;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
+using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Positioning;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -55,6 +57,32 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
                 new[] { ControlPosition.Top, ControlPosition.Bottom },
                 RowPositions(transport));
             Assert.DoesNotContain(transport.GetVisualDescendants().OfType<ToggleButtonModulatable>(), t => t.Caption == "Loop");
+        }
+
+        private static string? VisibleIconKey(PlayerTransport transport, string caption)
+        {
+            var row = transport.GetVisualDescendants().OfType<ToggleButtonModulatable>().Single(t => t.Caption == caption);
+            var toggle = row.GetVisualDescendants().OfType<ToggleButtonCMiX>().Single();
+            return toggle.GetVisualDescendants().OfType<AppIcon>().Single(i => i.IsVisible).IconKey;
+        }
+
+        [AvaloniaFact]
+        public void Show_PlayAndLoopRows_ShowTheirIconsAndPauseWhilePlaying()
+        {
+            var transport = Show(typeof(SequencePlayer), hasLoop: true);
+            var playToggle = transport.GetVisualDescendants().OfType<ToggleButtonModulatable>()
+                .Single(t => t.Caption == "Play").GetVisualDescendants().OfType<ToggleButtonCMiX>().Single();
+
+            playToggle.IsChecked = false;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal("Play", VisibleIconKey(transport, "Play"));
+            Assert.Equal("Loop", VisibleIconKey(transport, "Loop"));
+
+            playToggle.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal("Pause", VisibleIconKey(transport, "Play"));
         }
 
         [AvaloniaFact]

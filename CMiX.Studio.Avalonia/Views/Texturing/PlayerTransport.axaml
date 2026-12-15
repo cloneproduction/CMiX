@@ -10,12 +10,15 @@
 
         <Modulation:ToggleButtonModulatable
             Caption="Play"
-            DataContext="{Binding Playing}" />
+            DataContext="{Binding Playing}"
+            ui:ContentIconLead.IconKey="Play"
+            ui:ContentIconLead.IconKeyChecked="Pause" />
 
         <Modulation:ToggleButtonModulatable
             x:Name="loopRow"
             Caption="Loop"
-            DataContext="{Binding Looping}" />
+            DataContext="{Binding Looping}"
+            ui:ContentIconLead.IconKey="Loop" />
 
         <Modulation:ButtonMomentaryModulatable
             Caption="{Binding Label}"
