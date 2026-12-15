@@ -22,6 +22,7 @@ namespace CMiX.Core.Tests.Modulation.Modulators
             (typeof(BeatLFOModulator), ModulatorCategory.Internal, new[] { "Value" }, new[] { typeof(ModulatorOutput<float>) }),
             (typeof(BeatRandomModulator), ModulatorCategory.Internal, new[] { "Value" }, new[] { typeof(ModulatorOutput<float>) }),
             (typeof(BeatStepModulator), ModulatorCategory.Internal, new[] { "Value", "Gate" }, new[] { typeof(ModulatorOutput<float>), typeof(ModulatorOutput<bool>) }),
+            (typeof(CurveModulator), ModulatorCategory.Internal, new[] { "Value" }, new[] { typeof(ModulatorOutput<float>) }),
             (
                 typeof(FFTModulator), ModulatorCategory.Internal, new[] { "Bass", "LowerMid", "HigherMid", "High" },
                 new[] { typeof(ModulatorOutput<float>), typeof(ModulatorOutput<float>), typeof(ModulatorOutput<float>), typeof(ModulatorOutput<float>) }
