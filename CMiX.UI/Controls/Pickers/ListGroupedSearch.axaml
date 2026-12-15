@@ -13,7 +13,7 @@
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
         </Style>
         <Style Selector="ContentControl.entry.header.dimmed, ContentControl.entry.opens.dimmed">
-            <Setter Property="Opacity" Value="{DynamicResource OpacityHeaderDimmed}" />
+            <Setter Property="Opacity" Value="{DynamicResource OpacityDimmed}" />
         </Style>
         <!-- The icon of an entry has the color of its text. -->
         <Style Selector="ContentControl.entry ui|AppIcon">
