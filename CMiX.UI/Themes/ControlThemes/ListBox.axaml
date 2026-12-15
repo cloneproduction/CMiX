@@ -15,14 +15,16 @@
         <Setter Property="AutoScrollToSelectedItem" Value="False" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border
+                <!-- The frame paints the surface and the outline. The parts inside are transparent, so no square fill shows at a corner. -->
+                <ui:BorderPositioned
                     Name="outerBorder"
-                    CornerRadius="{DynamicResource CornerRadiusAll}">
+                    Theme="{StaticResource BorderOutlined}"
+                    Background="{DynamicResource SurfaceSubBandBrush}">
                     <DockPanel>
 
                         <Border
                             Name="resizeBorder"
-                            Background="{DynamicResource SurfaceSubBandBrush}"
+                            Background="Transparent"
                             DockPanel.Dock="Bottom"
                             Height="{DynamicResource IconSize}"
                             Theme="{StaticResource BorderListBoxResize}">
@@ -34,8 +36,7 @@
 
                         <Border
                             Name="Bd"
-                            Background="{DynamicResource SurfaceSubBandBrush}"
-                            CornerRadius="{DynamicResource CornerRadiusAll}"
+                            Background="Transparent"
                             MinHeight="{TemplateBinding MinHeight}">
                             <ScrollViewer
                                 Name="PART_ScrollViewer"
@@ -52,7 +53,7 @@
                         </Border>
 
                     </DockPanel>
-                </Border>
+                </ui:BorderPositioned>
             </ControlTemplate>
         </Setter>
     </ControlTheme>

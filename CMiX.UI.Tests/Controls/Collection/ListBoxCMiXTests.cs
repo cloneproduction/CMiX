@@ -8,9 +8,11 @@ using Avalonia.Controls.Templates;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Collection;
+using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -104,6 +106,21 @@ namespace CMiX.UI.Tests.Controls.Collection
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(scene.HeightAtPress, scene.Bd.Height);
+        }
+
+        [AvaloniaFact]
+        public void Show_AtRestAndUnderThePointer_HasTheOutlineOfAnInputField()
+        {
+            var scene = new Scene();
+            var frame = Support.Parts.Find<BorderPositioned>(scene.List, "outerBorder");
+
+            Assert.Same(Tokens.Theme("BorderOutlined"), frame.Theme);
+            Assert.Equal(Tokens.Color("OutlineInputBrush"), ((ISolidColorBrush)frame.BorderBrush!).Color);
+            Assert.Equal(Tokens.Color("SurfaceSubBandBrush"), ((ISolidColorBrush)frame.Background!).Color);
+
+            PseudoClassInput.Force(frame, ":pointerover");
+
+            Assert.Equal(Tokens.Color("OutlineInputHoverBrush"), ((ISolidColorBrush)frame.BorderBrush!).Color);
         }
     }
 }
