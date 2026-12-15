@@ -69,6 +69,7 @@
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Card.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ContentControlKeyCap.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ContentIconName.axaml" />
+                <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ContentIconLead.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Styles.Resources>
