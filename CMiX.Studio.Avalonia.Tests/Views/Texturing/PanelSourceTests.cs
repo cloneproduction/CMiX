@@ -68,6 +68,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
         [InlineData(typeof(Mandelbrot))]
         [InlineData(typeof(Neurons))]
         [InlineData(typeof(Pillow))]
+        [InlineData(typeof(SolidColor))]
         public void Show_AShaderSource_ShowsThePresetThePinsTheTransformTheResolutionAndTheModulatorsInThatOrder(Type sourceType)
         {
             var panel = Show(sourceType);
@@ -111,6 +112,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
         [InlineData(typeof(Mandelbrot))]
         [InlineData(typeof(Neurons))]
         [InlineData(typeof(Pillow))]
+        [InlineData(typeof(SolidColor))]
         public void Show_AShaderSource_ShowsEveryPinInTheOrderOfTheShader(Type sourceType)
         {
             var panel = Show(sourceType);

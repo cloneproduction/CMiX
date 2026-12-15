@@ -34,6 +34,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
             typeof(Mandelbrot),
             typeof(Neurons),
             typeof(Pillow),
+            typeof(SolidColor),
         }.Select(type => new object[] { type });
 
         // Runs over every concrete texture source, so a new source cannot skip ITextureSource.
@@ -126,6 +127,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(Mandelbrot), 512, 512)]
         [InlineData(typeof(Neurons), 512, 512)]
         [InlineData(typeof(Pillow), 512, 512)]
+        [InlineData(typeof(SolidColor), 512, 512)]
         [InlineData(typeof(TouchBlob), 1024, 1024)]
         [InlineData(typeof(TypeWriter), 1024, 1024)]
         public void TextureResolution_OfASourceThatDraws_ResetsToTheDefaultOfItsModel(Type type, int x, int y)
@@ -160,6 +162,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(Mandelbrot))]
         [InlineData(typeof(Neurons))]
         [InlineData(typeof(Pillow))]
+        [InlineData(typeof(SolidColor))]
         [InlineData(typeof(TouchBlob))]
         [InlineData(typeof(TypeWriter))]
         public void FromModel_OfASourceWithCompositionResolution_KeepsIt(Type type)
@@ -449,6 +452,17 @@ namespace CMiX.Core.Tests.Texturing.Sources
             Assert.Equal(new[] { source.Size.X, source.Size.Y, source.Falloff.X, source.Falloff.Y }, source.Bindables);
             Assert.Empty(source.BindableIntegers);
             Assert.Equal(new[] { source.ColorA, source.ColorB }, source.Colors);
+            Assert.Empty(source.Switches);
+        }
+
+        [Fact]
+        public void PinLists_OfASolidColor_AreThePinsOfCMiXSolidColorInOrder()
+        {
+            var source = Create<SolidColor>();
+
+            Assert.Empty(source.Bindables);
+            Assert.Empty(source.BindableIntegers);
+            Assert.Equal(new[] { source.Color }, source.Colors);
             Assert.Empty(source.Switches);
         }
 

@@ -48,6 +48,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(Gradient), SourceCategory.Shape)]
         [InlineData(typeof(GradientMesh), SourceCategory.Shape)]
         [InlineData(typeof(Pillow), SourceCategory.Shape)]
+        [InlineData(typeof(SolidColor), SourceCategory.Shape)]
         public void Of_ASource_GivesItsCategory(Type type, SourceCategory category) =>
             Assert.Equal(category, SourceCategoryAttribute.Of(type));
 

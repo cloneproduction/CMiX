@@ -113,6 +113,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(WhiteNoiseModel), 1)]
         [InlineData(typeof(ElectricityModel), 1)]
         [InlineData(typeof(MandelbrotModel), 1)]
+        [InlineData(typeof(SolidColorModel), 1)]
         public void For_ATypeWithAList_GivesItsCountOfPresets(Type modelType, int count)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
@@ -139,6 +140,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(WhiteNoiseModel), "MyNoise")]
         [InlineData(typeof(ElectricityModel), "AddonElectricity")]
         [InlineData(typeof(MandelbrotModel), "AddonMandelbrot")]
+        [InlineData(typeof(SolidColorModel), "AddonColor")]
         public void For_ATypeWithAList_GivesTheFirstPresetName(Type modelType, string name)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
@@ -1484,6 +1486,17 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal(1f, model.Falloff.Y.Value.Value);
             Assert.Equal("#FFFFFFFF", model.ColorA.Value);
             Assert.Equal("#FF000000", model.ColorB.Value);
+        }
+
+        [Fact]
+        public void For_SolidColorModel_GivesOnePresetNamedAfterTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(SolidColorModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("AddonColor", preset.Name);
+            var model = Assert.IsType<SolidColorModel>(preset.Model);
+            Assert.Equal("#FFFFFFFF", model.Color.Value);
         }
     }
 }

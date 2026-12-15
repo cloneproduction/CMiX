@@ -57,6 +57,7 @@ namespace CMiX.Core.Presets
             [typeof(WhiteNoiseModel)] = WhiteNoisePresets.All,
             [typeof(ElectricityModel)] = ElectricityPresets.All,
             [typeof(MandelbrotModel)] = MandelbrotPresets.All,
+            [typeof(SolidColorModel)] = SolidColorPresets.All,
         };
 
         // Each list is built on its first read.
