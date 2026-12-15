@@ -1369,5 +1369,19 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal(1f, Of("Voronoi_Inside").InsideFade.Value.Value);
             Assert.Equal(1f, Of("Voronoi_Inside").Contrast.Value.Value);
         }
+
+        [Fact]
+        public void For_VoronoiseModel_GivesOnePresetWithTheSizeAndTheColorsOfTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(VoronoiseModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Voronoise", preset.Name);
+            var model = Assert.IsType<VoronoiseModel>(preset.Model);
+            Assert.Equal(24f, model.Scale.Value.Value);
+            Assert.Equal(1f, model.Jitter.Value.Value);
+            Assert.Equal(0.5f, model.Blur.Value.Value);
+            Assert.Equal("#00000000", model.ColorA.Value);
+        }
     }
 }

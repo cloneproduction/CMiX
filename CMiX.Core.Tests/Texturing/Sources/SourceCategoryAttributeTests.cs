@@ -37,6 +37,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(Fbm), SourceCategory.Noise)]
         [InlineData(typeof(Lava), SourceCategory.Noise)]
         [InlineData(typeof(Voronoi), SourceCategory.Noise)]
+        [InlineData(typeof(Voronoise), SourceCategory.Noise)]
         [InlineData(typeof(CheckerBoard), SourceCategory.Pattern)]
         [InlineData(typeof(Gradient), SourceCategory.Shape)]
         [InlineData(typeof(GradientMesh), SourceCategory.Shape)]
