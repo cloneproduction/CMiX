@@ -92,9 +92,9 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
             control.GetVisualDescendants().OfType<ContentControlSlots>().First()
                 .GetVisualDescendants().OfType<Panel>().Single(cell => cell.Name == "cellTrailing").IsVisible;
 
-        // The content of a filter has modulator dots, so a value with no dot keeps an empty cell and the rows end at one line.
+        // A filter has modulator dots, so a value with no dot keeps an empty cell and the rows end at one line.
         [AvaloniaFact]
-        public void Inspect_Sharpen_TheCombineComboBoxKeepsATrailingCellAndTheBlendModeDoesNot()
+        public void Inspect_Sharpen_TheCombineAndTheBlendModeComboBoxesKeepATrailingCell()
         {
             var screen = PanelInspectorScreen.Show(windows);
             screen.Layer.TextureModifierManager.AddItem(typeof(SharpenFilter));
@@ -105,7 +105,27 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
             var comboBoxes = screen.Editor.GetVisualDescendants().OfType<ComboBoxCaptioned>().ToList();
 
             Assert.True(ShowsTrailingCell(comboBoxes.Single(comboBox => Equals(comboBox.Caption, "Combine"))));
-            Assert.False(ShowsTrailingCell(comboBoxes.Single(comboBox => Equals(comboBox.Caption, "Blend Mode"))));
+            Assert.True(ShowsTrailingCell(comboBoxes.Single(comboBox => Equals(comboBox.Caption, "Blend Mode"))));
+        }
+
+        // The Opacity and the Transform values are outside the content of the filter, and they reach its modulators too.
+        [AvaloniaTheory]
+        [InlineData("Blend")]
+        [InlineData("Transform")]
+        public void Inspect_Sharpen_ShowsTheAssignButtonsOfASection(string header)
+        {
+            var screen = PanelInspectorScreen.Show(windows);
+            screen.Layer.TextureModifierManager.AddItem(typeof(SharpenFilter));
+            TestServiceProviderFactory.Pump();
+            screen.Select(screen.Group<FiltersGroup>().Children.Single(node => node.Item is SharpenFilter));
+            var section = SectionOf(screen.Editor, header);
+            section.IsExpanded = true;
+            TestServiceProviderFactory.Pump();
+
+            var buttons = section.GetVisualDescendants().OfType<ButtonModulatorAssign>().ToList();
+
+            Assert.NotEmpty(buttons);
+            Assert.All(buttons, button => Assert.True(button.IsVisible));
         }
 
         // The preset, the content, the Blend, the Transform with the Sample Mode and the sampler, then the modulators.

@@ -14,12 +14,19 @@
     <ContentControl.Template>
         <ControlTemplate TargetType="ViewsTexturing:PanelShader">
 
-            <ui:StackPanelSections>
+            <ui:StackPanelSections Classes="shader">
 
-                <ViewsPresets:SelectorPreset ui:ContentControlSlots.ReservesTrailing="True" />
+                <!-- Every part except the modulators reaches the modulators of the shader, and its rows keep the cell of the dot. -->
+                <ui:StackPanelSections.Styles>
+                    <Style Selector="ui|StackPanelSections.shader > :is(Control):not(Modulation|ListModulators)">
+                        <Setter Property="ui:ContentControlSlots.ReservesTrailing" Value="True" />
+                        <Setter Property="Modulation:UserControlModulatable.ModulatorManager" Value="{Binding ModulatorManager}" />
+                    </Style>
+                </ui:StackPanelSections.Styles>
+
+                <ViewsPresets:SelectorPreset />
 
                 <ContentPresenter
-                    ui:ContentControlSlots.ReservesTrailing="True"
                     Content="{TemplateBinding Content}"
                     ContentTemplate="{TemplateBinding ContentTemplate}"
                     IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}" />
