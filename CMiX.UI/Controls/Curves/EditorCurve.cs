@@ -28,7 +28,8 @@ namespace CMiX.UI.Controls.Curves
         private const int BigStepColumns = 4;
         private static readonly int[] GridSteps = { 4, 8, 16 };
         private static readonly int[] CellsPerBeatSteps = { 1, 2, 3, 4, 6, 8 };
-        private const int DefaultBeats = 4;
+        private const double DefaultBeats = 4;
+        private const double MinimumBeats = 1d / 16;
         private const int DefaultCellsPerBeat = 4;
         private const int BeatsPerBar = 4;
         private const int TimeRows = 4;
@@ -99,13 +100,20 @@ namespace CMiX.UI.Controls.Curves
             set => SetValue(AxisProperty, value);
         }
 
-        // The number of beats of the Time axis, one at least.
-        public static readonly StyledProperty<int> BeatsProperty =
-            AvaloniaProperty.Register<EditorCurve, int>(nameof(Beats), DefaultBeats, coerce: (_, value) => Math.Max(1, value));
-        public int Beats
+        // The number of beats of the Time axis, 1/16 at least. A fraction is allowed.
+        public static readonly StyledProperty<double> BeatsProperty =
+            AvaloniaProperty.Register<EditorCurve, double>(nameof(Beats), DefaultBeats, coerce: (_, value) => CoerceBeats(value));
+        public double Beats
         {
             get => GetValue(BeatsProperty);
             set => SetValue(BeatsProperty, value);
+        }
+
+        private static double CoerceBeats(double value)
+        {
+            if (double.IsNaN(value))
+                return MinimumBeats;
+            return Math.Max(MinimumBeats, value);
         }
 
         // The number of grid cells in one beat of the Time axis, one at least.
@@ -324,14 +332,14 @@ namespace CMiX.UI.Controls.Curves
             InvalidateVisual();
         }
 
-        // In the Time axis the grid has one column for each cell of each beat.
+        // In the Time axis the grid has one column for each cell of each beat, one column at least.
         private void ApplyTimeGrid()
         {
             var curve = Curve;
             if (curve == null || Axis != CurveAxis.Time)
                 return;
 
-            curve.GridColumns = Beats * CellsPerBeat;
+            curve.GridColumns = Math.Max(1, (int)Math.Round(Beats * CellsPerBeat));
             curve.GridRows = TimeRows;
         }
 
@@ -405,6 +413,7 @@ namespace CMiX.UI.Controls.Curves
         }
 
         // A bar line every BeatsPerBar beats is the strongest, a beat line is middle and a cell line is faint.
+        // Below one beat the grid has only cell lines.
         private void DrawBeatGrid(DrawingContext context, CurveEdit curve, Rect box, double thickness)
         {
             var cellPen = new Pen(ThemeResource.Find<IBrush>(this, CellLineBrushKey), thickness);

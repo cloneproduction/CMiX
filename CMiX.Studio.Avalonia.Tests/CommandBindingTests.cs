@@ -234,6 +234,20 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void CurveModulator_PlayButton_HoldsTheClickCommandOfPlay()
+        {
+            var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
+            blur.ModulatorManager.AddItem(typeof(CurveModulator));
+            var modulator = (CurveModulator)blur.ModulatorManager.SelectedItem;
+            var view = new CMiX.Studio.Avalonia.Views.CurveModulator { DataContext = modulator };
+            Show(view);
+
+            var button = view.FindControl<Button>("playButton")!;
+
+            Assert.Same(modulator.Play.ClickCommand, button.Command);
+        }
+
+        [AvaloniaFact]
         public void SettingsSyncConnection_RevertButton_HoldsTheLoadConnectionCommand()
         {
             var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SyncSetup>();

@@ -406,6 +406,23 @@ namespace CMiX.UI.Tests.Controls.Curves
         }
 
         [AvaloniaFact]
+        public void Beats_AFraction_GivesOneColumnAtLeastAndKeepsTheMinimum()
+        {
+            var curve = CurveEdit.Identity();
+            var shown = Show(curve, CurveAxis.Time);
+
+            shown.Editor.Beats = 0.5;
+            Assert.Equal(0.5, shown.Editor.Beats);
+            Assert.Equal(2, curve.GridColumns);
+
+            shown.Editor.Beats = 1d / 16;
+            Assert.Equal(1, curve.GridColumns);
+
+            shown.Editor.Beats = 0;
+            Assert.Equal(1d / 16, shown.Editor.Beats);
+        }
+
+        [AvaloniaFact]
         public void Playhead_Set_IsDrawnAtItsPhase()
         {
             var curve = CurveEdit.Identity();

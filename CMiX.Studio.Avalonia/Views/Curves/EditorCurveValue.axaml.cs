@@ -77,9 +77,9 @@ namespace CMiX.Studio.Avalonia.Views.Curves
             set => SetValue(PresetsProperty, value);
         }
 
-        public static readonly StyledProperty<int> BeatsProperty =
+        public static readonly StyledProperty<double> BeatsProperty =
             EditorCurve.BeatsProperty.AddOwner<EditorCurveValue>();
-        public int Beats
+        public double Beats
         {
             get => GetValue(BeatsProperty);
             set => SetValue(BeatsProperty, value);
