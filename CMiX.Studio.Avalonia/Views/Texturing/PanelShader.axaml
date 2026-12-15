@@ -11,6 +11,13 @@
     d:DesignHeight="500"
     d:DesignWidth="400">
 
+    <!-- A modulator card that the user drags goes out of its box. -->
+    <ContentControl.Styles>
+        <Style Selector=":is(ContentControl)">
+            <Setter Property="ClipToBounds" Value="False" />
+        </Style>
+    </ContentControl.Styles>
+
     <ContentControl.Template>
         <ControlTemplate TargetType="ViewsTexturing:PanelShader">
 

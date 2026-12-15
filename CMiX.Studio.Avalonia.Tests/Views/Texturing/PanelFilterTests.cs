@@ -128,6 +128,21 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
             Assert.All(buttons, button => Assert.True(button.IsVisible));
         }
 
+        // A modulator card that the user drags to reorder goes out of its box, so no ContentControl of the panel clips it.
+        [AvaloniaFact]
+        public void Show_AFilterView_ClipsNoContentControl()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var blur = provider.GetRequiredService<ControlFactory>().Create(typeof(BlurFilter));
+            var view = new CMiX.Studio.Avalonia.Views.Blur { DataContext = blur };
+            windows.Add(new Window { Content = view, Width = 500, Height = 1600 }).Show();
+            Dispatcher.UIThread.RunJobs();
+
+            var clipping = view.GetVisualDescendants().OfType<ContentControl>().Prepend(view).Where(control => control.ClipToBounds);
+
+            Assert.Empty(clipping);
+        }
+
         // The preset, the content, the Blend, the Transform with the Sample Mode and the sampler, then the modulators.
         [AvaloniaFact]
         public void Show_AFilterView_ShowsThePartsOfPanelFilterInTheirOrder()

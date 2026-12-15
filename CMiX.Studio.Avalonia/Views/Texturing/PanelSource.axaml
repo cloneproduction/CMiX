@@ -7,12 +7,6 @@
     d:DesignHeight="500"
     d:DesignWidth="400">
 
-    <ViewsTexturing:PanelShader.Styles>
-        <Style Selector=":is(ContentControl)">
-            <Setter Property="ClipToBounds" Value="False" />
-        </Style>
-    </ViewsTexturing:PanelShader.Styles>
-
     <ViewsTexturing:PanelShader.SectionsAfterTransform>
 
         <ViewsTexturing:TextureResolution DataContext="{Binding TextureResolution}" />
