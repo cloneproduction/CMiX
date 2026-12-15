@@ -23,8 +23,8 @@ namespace CMiX.Core.Texturing.Sources
         public GenericValueModel<VoronoiOutput> Output { get; set; } = new(VoronoiOutput.Border);
         public ModulatableValueModel<float> Inside { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public ModulatableValueModel<float> InsideFade { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<float> Contrast { get; set; } = ModulatableValueModel<float>.Of(100.0f);
-        public ModulatableValueModel<float> Bias { get; set; } = ModulatableValueModel<float>.Of(49.5f);
+        public ModulatableValueModel<float> Contrast { get; set; } = ModulatableValueModel<float>.Of(50.0f);
+        public ModulatableValueModel<float> Bias { get; set; } = ModulatableValueModel<float>.Of(23.0f);
         public GenericValueModel<string> ColorA { get; set; } = new("#FFFFFFFF");
         public GenericValueModel<string> ColorB { get; set; } = new("#00000000");
     }
