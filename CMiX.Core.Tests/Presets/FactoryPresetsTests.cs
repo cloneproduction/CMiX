@@ -88,6 +88,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(WaveModel), 6)]
         [InlineData(typeof(LensModel), 3)]
         [InlineData(typeof(GradientMapModel), 13)]
+        [InlineData(typeof(ColorCurvesModel), 7)]
         [InlineData(typeof(DisplaceModel), 13)]
         [InlineData(typeof(KaleidoscopeModel), 5)]
         [InlineData(typeof(EdgeModel), 5)]
@@ -147,6 +148,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(RectangleModel), "Rectangle_Glow")]
         [InlineData(typeof(GradientModel), "Gradient")]
         [InlineData(typeof(GridPatternModel), "Square")]
+        [InlineData(typeof(ColorCurvesModel), "Default")]
         public void For_ATypeWithAList_GivesTheFirstPresetName(Type modelType, string name)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();

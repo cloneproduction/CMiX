@@ -1,0 +1,48 @@
+<ViewsTexturing:PanelFilter
+    x:Class="CMiX.Studio.Avalonia.Views.ColorCurves"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Curves="clr-namespace:CMiX.Core.Curves;assembly=CMiX.Core"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:ViewsCurves="clr-namespace:CMiX.Studio.Avalonia.Views.Curves"
+    xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400">
+
+  <ui:StackPanelSections>
+
+    <!-- The channel picks the curve that the editor shows. It is view state. -->
+    <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
+
+      <Button
+          x:Name="resetAllButton"
+          Command="{Binding ResetAllCommand}"
+          Content="Reset All"
+          DockPanel.Dock="Right" />
+
+      <ListBox
+          x:Name="channelList"
+          ItemsSource="{x:Static Views:EnumValues.ColorCurvesChannel}"
+          SelectedItem="{Binding Channel}"
+          Theme="{StaticResource ListBoxInline}" />
+
+    </DockPanel>
+
+    <ViewsCurves:EditorCurveValue
+        Axis="Value"
+        Caption="{Binding SelectedCurve.Label}"
+        CurveBrush="{Binding Channel, Converter={StaticResource ColorCurvesChannelToBrush}}"
+        Presets="{x:Static Curves:CurvePresets.Tone}"
+        Value="{Binding SelectedCurve}">
+      <ViewsCurves:EditorCurveValue.Ghosts>
+        <MultiBinding Converter="{StaticResource ColorCurvesGhosts}">
+          <Binding />
+          <Binding Path="Channel" />
+        </MultiBinding>
+      </ViewsCurves:EditorCurveValue.Ghosts>
+    </ViewsCurves:EditorCurveValue>
+
+  </ui:StackPanelSections>
+
+</ViewsTexturing:PanelFilter>

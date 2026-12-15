@@ -102,6 +102,10 @@
     <!-- The text of a shortcut, the words of a hint strip and quiet text on a popup, such as the title of a menu. -->
     <SolidColorBrush x:Key="TextMutedBrush" Color="{DynamicResource TextMuted}" />
     <SolidColorBrush x:Key="TextOnBrush" Color="{DynamicResource TextOn}" />
+    <!-- The red, green and blue channels of a color. -->
+    <SolidColorBrush x:Key="RedBrush" Color="{DynamicResource Red}" />
+    <SolidColorBrush x:Key="GreenBrush" Color="{DynamicResource Green}" />
+    <SolidColorBrush x:Key="BlueBrush" Color="{DynamicResource Blue}" />
     <SolidColorBrush x:Key="AccentMutedBrush" Color="{DynamicResource AccentMuted}" />
     <!-- The text of a menu entry that takes something away, such as Delete. -->
     <SolidColorBrush x:Key="StatusDangerBrush" Color="{DynamicResource StatusDanger}" />

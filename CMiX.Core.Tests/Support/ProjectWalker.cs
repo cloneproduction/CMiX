@@ -18,7 +18,7 @@ namespace CMiX.Core.Tests.Support
         private static readonly HashSet<string> References = new(StringComparer.Ordinal)
         {
             "Asset", "AssetRepository", "BoundModulator", "Collection", "ControlRepository", "Outputs", "Project",
-            "Registry", "SelectedAddress", "SelectedItem", "SelectedOutputMapping", "UndoManager",
+            "Registry", "SelectedAddress", "SelectedCurve", "SelectedItem", "SelectedOutputMapping", "UndoManager",
         };
 
         private readonly SortedDictionary<string, object> _found = new(StringComparer.Ordinal);

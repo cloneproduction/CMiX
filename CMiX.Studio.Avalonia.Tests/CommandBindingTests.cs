@@ -222,6 +222,18 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void ColorCurves_ResetAllButton_HoldsTheResetAllCommand()
+        {
+            var filter = (ColorCurves)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(ColorCurves));
+            var view = new CMiX.Studio.Avalonia.Views.ColorCurves { DataContext = filter };
+            Show(view);
+
+            var button = view.FindControl<Button>("resetAllButton")!;
+
+            Assert.Same(filter.ResetAllCommand, button.Command);
+        }
+
+        [AvaloniaFact]
         public void SettingsSyncConnection_RevertButton_HoldsTheLoadConnectionCommand()
         {
             var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SyncSetup>();

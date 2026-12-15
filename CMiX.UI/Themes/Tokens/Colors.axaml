@@ -34,6 +34,11 @@
     <Color x:Key="Text">#FFE6E6E6</Color>
     <Color x:Key="ActiveText">#FFFFFFFF</Color>
 
+    <!-- Plain colors with no role: the red, green and blue channels of a color, as the curves of ColorCurves. -->
+    <Color x:Key="Red">#FFE06C6C</Color>
+    <Color x:Key="Green">#FF6CC27A</Color>
+    <Color x:Key="Blue">#FF6C9CE0</Color>
+
     <!-- The entries of the tree, the lists, the menus and the cards. An entry is a white band with alpha over its surface. -->
     <Color x:Key="EntryRestBand">#0DFFFFFF</Color>
     <Color x:Key="EntryHover">#17FFFFFF</Color>
