@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.ComponentModel;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using CMiX.Core.Modulation.Modifiers;
@@ -11,6 +12,10 @@ namespace CMiX.Core.Factories
     {
         // The ModifierLabel of a type, or null when it has none.
         public static string LabelOf(Type type) => type.GetCustomAttribute<ModifierLabelAttribute>()?.Label;
+
+        // The DisplayName of a type, else its name with spaces: BubbleNoise gives Bubble Noise.
+        public static string Of(Type type) =>
+            type.GetCustomAttribute<DisplayNameAttribute>()?.DisplayName ?? PascalCaseToDisplay(type.Name);
 
         public static string PascalCaseToDisplay(string name) =>
             Regex.Replace(

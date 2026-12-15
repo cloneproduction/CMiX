@@ -194,7 +194,7 @@ namespace CMiX.Core.Factories
             if (control is not IPrefab prefab) return;
 
             var label = TypeDisplayName.LabelOf(control.GetType());
-            var typeName = label != null ? label + " Modifier" : TypeDisplayName.PascalCaseToDisplay(control.GetType().Name);
+            var typeName = label != null ? label + " Modifier" : TypeDisplayName.Of(control.GetType());
 
             _applyingName = true;
 

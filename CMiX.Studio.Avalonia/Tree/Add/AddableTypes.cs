@@ -80,16 +80,16 @@ namespace CMiX.Studio.Avalonia.Tree.Add
             if (TypeDisplayName.LabelOf(type) is { } label)
                 return label;
 
+            if (!IsModifierOrModulator(type))
+                return TypeDisplayName.Of(type);
+
             var name = type.Name;
-            if (IsModifierOrModulator(type))
+            foreach (var suffix in Suffixes)
             {
-                foreach (var suffix in Suffixes)
+                if (name.Length > suffix.Length && name.EndsWith(suffix, StringComparison.Ordinal))
                 {
-                    if (name.Length > suffix.Length && name.EndsWith(suffix, StringComparison.Ordinal))
-                    {
-                        name = name[..^suffix.Length];
-                        break;
-                    }
+                    name = name[..^suffix.Length];
+                    break;
                 }
             }
 
