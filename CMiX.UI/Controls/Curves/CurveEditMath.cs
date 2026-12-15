@@ -65,7 +65,7 @@ namespace CMiX.UI.Controls.Curves
             return 1f - MathF.Pow(1f - t, 1f / power);
         }
 
-        private static int SegmentAt(IReadOnlyList<CurvePoint> points, float x)
+        internal static int SegmentAt(IReadOnlyList<CurvePoint> points, float x)
         {
             var k = 0;
             while (k < points.Count - 2 && x > points[k + 1].X)

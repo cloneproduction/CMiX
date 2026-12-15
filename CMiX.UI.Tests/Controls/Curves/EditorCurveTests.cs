@@ -312,5 +312,140 @@ namespace CMiX.UI.Tests.Controls.Curves
 
             Assert.Equal(CurveGestureDefaults.All.Select(d => d.Gesture), gestures);
         }
+
+        private static void AltHold(Shown shown, Point at)
+        {
+            shown.Window.MouseMove(at, RawInputModifiers.Alt);
+            shown.Window.MouseDown(at, MouseButton.Left, RawInputModifiers.Alt);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        [AvaloniaFact]
+        public void AltDrag_OnASegment_ChangesTheBend()
+        {
+            var curve = CurveEdit.Identity();
+            var shown = Show(curve, CurveAxis.Time);
+
+            AltHold(shown, At(shown, 0.5, 0.25));
+            MoveTo(shown, At(shown, 0.5, 0.2));
+            MoveTo(shown, At(shown, 0.5, 0.1));
+            Release(shown, At(shown, 0.5, 0.1));
+
+            Assert.Equal(2, curve.Points.Count);
+            Assert.True(curve.Points[0].Bend > 0f);
+            Assert.True(CurveEditMath.TimeAt(curve.Points, 0.5f) < 0.5f);
+        }
+
+        [AvaloniaFact]
+        public void RightPress_DuringABend_PutsTheBendBack()
+        {
+            var curve = CurveEdit.Identity();
+            var shown = Show(curve, CurveAxis.Time);
+
+            AltHold(shown, At(shown, 0.5, 0.25));
+            MoveTo(shown, At(shown, 0.5, 0.2));
+            MoveTo(shown, At(shown, 0.5, 0.1));
+            Assert.True(curve.Points[0].Bend > 0f);
+            var at = At(shown, 0.5, 0.1);
+            shown.Window.MouseDown(at, MouseButton.Right);
+            shown.Window.MouseUp(at, MouseButton.Right);
+            Dispatcher.UIThread.RunJobs();
+            Release(shown, at);
+
+            Assert.Equal(0f, curve.Points[0].Bend);
+            Assert.NotEqual(true, shown.Editor.ContextMenu?.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void Press_WithTheRampUpTool_StampsOneCell()
+        {
+            var curve = CurveEdit.Identity();
+            var shown = Show(curve, CurveAxis.Time);
+            shown.Editor.Tool = CurveTool.RampUp;
+
+            PointerInput.Click(shown.Window, At(shown, 0.15, 0.8));
+
+            Assert.Equal(16, curve.GridColumns);
+            Assert.Equal(4, curve.Points.Count);
+            Assert.Equal(new CurvePoint(0.125f, 0f, CurvePointShape.Smooth, 0f), curve.Points[1]);
+            Assert.Equal(0.1875f - CurveEdit.MinimumGap, curve.Points[2].X, 0.0001f);
+            Assert.Equal(0.8f, curve.Points[2].Y, Near);
+        }
+
+        [AvaloniaFact]
+        public void Drag_WithAStampTool_StampsEachCell()
+        {
+            var curve = CurveEdit.Identity();
+            var shown = Show(curve, CurveAxis.Time);
+            shown.Editor.Tool = CurveTool.Hold;
+
+            Hold(shown, At(shown, 0.03, 0.5));
+            MoveTo(shown, At(shown, 0.1, 0.5));
+            MoveTo(shown, At(shown, 0.28, 0.5));
+            Release(shown, At(shown, 0.28, 0.5));
+
+            for (var column = 0; column <= 4; column++)
+            {
+                var start = column / 16f;
+                Assert.Contains(curve.Points, point => point.Shape == CurvePointShape.Hold && System.Math.Abs(point.X - start) < 0.0001f);
+            }
+
+            Assert.DoesNotContain(curve.Points, point => point.Shape == CurvePointShape.Hold && System.Math.Abs(point.X - 5 / 16f) < 0.0001f);
+        }
+
+        [AvaloniaFact]
+        public void Key_GridFinerInTheTimeAxis_StepsTheCellsPerBeat()
+        {
+            var curve = CurveEdit.Identity();
+            var shown = Show(curve, CurveAxis.Time);
+
+            Press(shown.Editor, Key.OemPeriod);
+            Assert.Equal(6, shown.Editor.CellsPerBeat);
+            Assert.Equal(24, curve.GridColumns);
+
+            Press(shown.Editor, Key.OemPeriod);
+            Press(shown.Editor, Key.OemPeriod);
+            Assert.Equal(8, shown.Editor.CellsPerBeat);
+
+            Press(shown.Editor, Key.OemComma);
+            Assert.Equal(6, shown.Editor.CellsPerBeat);
+            Assert.Equal(4, curve.GridRows);
+        }
+
+        [AvaloniaFact]
+        public void Playhead_Set_IsDrawnAtItsPhase()
+        {
+            var curve = CurveEdit.Identity();
+            var shown = Show(curve, CurveAxis.Time);
+            Assert.Null(shown.Editor.PlayheadPlace());
+
+            shown.Editor.Playhead = 0.25;
+
+            var place = shown.Editor.PlayheadPlace();
+            var size = shown.Editor.Bounds.Size;
+            Assert.NotNull(place);
+            Assert.Equal(size.Width * 0.25, place.Value.X, 3);
+            Assert.Equal(size.Height * 0.75, place.Value.Y, 3);
+        }
+
+        [AvaloniaFact]
+        public void Ghosts_Set_TakeNoInput()
+        {
+            var curve = CurveEdit.Identity();
+            var ghost = new[]
+            {
+                new CurvePoint(0f, 0f, CurvePointShape.Smooth, 0f),
+                new CurvePoint(0.5f, 0.25f, CurvePointShape.Smooth, 0f),
+                new CurvePoint(1f, 1f, CurvePointShape.Smooth, 0f),
+            };
+            var shown = Show(curve);
+            shown.Editor.Ghosts = new[] { ghost.ToArray() };
+
+            PointerInput.Click(shown.Window, At(shown, 0.5, 0.25));
+
+            Assert.Equal(3, curve.Points.Count);
+            Assert.Equal(new[] { 1 }, curve.Selection);
+            Assert.Equal(ghost, shown.Editor.Ghosts![0]);
+        }
     }
 }

@@ -20,34 +20,62 @@ namespace CMiX.UI.Controls.Curves
 {
     // Edits the points of a curve in a graph. A press on empty space adds a point, a press on a point selects it,
     // and a drag moves the selection. The control draws the graph, the curve and the points in Render, with Y up.
+    // In the Time axis an Alt press on a segment bends it, and a stamp tool stamps each grid cell that the drag enters.
     public class EditorCurve : TemplatedControl, IValueText, IValuePresets, ICaptioned, IDragTarget
     {
         private const float SmallStep = 0.01f;
         private const float BigStep = 0.05f;
         private const int BigStepColumns = 4;
         private static readonly int[] GridSteps = { 4, 8, 16 };
+        private static readonly int[] CellsPerBeatSteps = { 1, 2, 3, 4, 6, 8 };
+        private const int DefaultBeats = 4;
+        private const int DefaultCellsPerBeat = 4;
+        private const int BeatsPerBar = 4;
+        private const int TimeRows = 4;
+
+        // A drag over the height of the graph changes the bend by this amount.
+        private const float BendPerHeight = 2f;
 
         private const string PointSizeKey = "IndicatorSize";
         private const string ReachSizeKey = "ControlHeightXS";
         private const string LineThicknessKey = "OutlineStrokeThickness";
         private const string GridBrushKey = "SeparatorBrush";
         private const string DiagonalBrushKey = "OutlineWidgetBrush";
+        private const string BarLineBrushKey = "SeparatorBrush";
+        private const string BeatLineBrushKey = "OutlineInputBrush";
+        private const string CellLineBrushKey = "OutlinePanelBrush";
+        private const string GhostBrushKey = "OutlineHoverBrush";
+        private const string PlayheadBrushKey = "OutlineActiveBrush";
+        private const string PlayheadDotBrushKey = "ActiveForegroundBrush";
         private const double ValueAspect = 1;
         private const double TimeAspect = 0.5;
 
         private CurveEdit? _subscribed;
         private DragGesture? _gesture;
+        private DragKind _dragKind;
         private global::Avalonia.Vector _dragged;
+        private Point _pressPlace;
         private int _pressedIndex = -1;
+        private float _pressBend;
+        private CurveStamp _stamp;
+        private int _stampedColumn;
 
-        // The points and the selection after the press, for a cancel.
+        // The points and the selection at the press, for a cancel.
         private CurvePoint[] _pressPoints = Array.Empty<CurvePoint>();
         private int[] _pressSelection = Array.Empty<int>();
+
+        private enum DragKind
+        {
+            Move,
+            Bend,
+            Stamp,
+        }
 
         static EditorCurve()
         {
             AffectsMeasure<EditorCurve>(AxisProperty);
-            AffectsRender<EditorCurve>(AxisProperty, CurveBrushProperty, BackgroundProperty, BorderBrushProperty, CornerRadiusProperty);
+            AffectsRender<EditorCurve>(AxisProperty, CurveBrushProperty, BackgroundProperty, BorderBrushProperty, CornerRadiusProperty,
+                BeatsProperty, CellsPerBeatProperty, PlayheadProperty, GhostsProperty);
         }
 
         // The default curve is made per control, so two editors never share one.
@@ -72,6 +100,50 @@ namespace CMiX.UI.Controls.Curves
         {
             get => GetValue(AxisProperty);
             set => SetValue(AxisProperty, value);
+        }
+
+        // The number of beats of the Time axis, one at least.
+        public static readonly StyledProperty<int> BeatsProperty =
+            AvaloniaProperty.Register<EditorCurve, int>(nameof(Beats), DefaultBeats, coerce: (_, value) => Math.Max(1, value));
+        public int Beats
+        {
+            get => GetValue(BeatsProperty);
+            set => SetValue(BeatsProperty, value);
+        }
+
+        // The number of grid cells in one beat of the Time axis, one at least.
+        public static readonly StyledProperty<int> CellsPerBeatProperty =
+            AvaloniaProperty.Register<EditorCurve, int>(nameof(CellsPerBeat), DefaultCellsPerBeat, coerce: (_, value) => Math.Max(1, value));
+        public int CellsPerBeat
+        {
+            get => GetValue(CellsPerBeatProperty);
+            set => SetValue(CellsPerBeatProperty, value);
+        }
+
+        public static readonly StyledProperty<CurveTool> ToolProperty =
+            AvaloniaProperty.Register<EditorCurve, CurveTool>(nameof(Tool));
+        public CurveTool Tool
+        {
+            get => GetValue(ToolProperty);
+            set => SetValue(ToolProperty, value);
+        }
+
+        // The phase from 0 to 1 that the Time axis marks with a line and a dot on the curve. NaN or a negative value shows none.
+        public static readonly StyledProperty<double> PlayheadProperty =
+            AvaloniaProperty.Register<EditorCurve, double>(nameof(Playhead), double.NaN);
+        public double Playhead
+        {
+            get => GetValue(PlayheadProperty);
+            set => SetValue(PlayheadProperty, value);
+        }
+
+        // The points of other curves, drawn faint under the curve. They have no points to press.
+        public static readonly StyledProperty<IReadOnlyList<IReadOnlyList<CurvePoint>>?> GhostsProperty =
+            AvaloniaProperty.Register<EditorCurve, IReadOnlyList<IReadOnlyList<CurvePoint>>?>(nameof(Ghosts));
+        public IReadOnlyList<IReadOnlyList<CurvePoint>>? Ghosts
+        {
+            get => GetValue(GhostsProperty);
+            set => SetValue(GhostsProperty, value);
         }
 
         // The brush of the curve and of the points.
@@ -248,12 +320,30 @@ namespace CMiX.UI.Controls.Curves
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
             base.OnPropertyChanged(change);
+            if (change.Property == AxisProperty || change.Property == BeatsProperty || change.Property == CellsPerBeatProperty)
+            {
+                ApplyTimeGrid();
+                return;
+            }
+
             if (change.Property != CurveProperty)
                 return;
 
             if (VisualRoot != null)
                 Subscribe(Curve);
+            ApplyTimeGrid();
             InvalidateVisual();
+        }
+
+        // In the Time axis the grid has one column for each cell of each beat.
+        private void ApplyTimeGrid()
+        {
+            var curve = Curve;
+            if (curve == null || Axis != CurveAxis.Time)
+                return;
+
+            curve.GridColumns = Beats * CellsPerBeat;
+            curve.GridRows = TimeRows;
         }
 
         private void Subscribe(CurveEdit? curve)
@@ -308,12 +398,89 @@ namespace CMiX.UI.Controls.Curves
 
             var thickness = ThemeResource.Get(this, LineThicknessKey, 0d);
             context.DrawRectangle(Background, null, new RoundedRect(box, CornerRadius));
-            DrawGrid(context, curve, box, thickness);
-            if (Axis == CurveAxis.Value)
+            if (Axis == CurveAxis.Time)
+            {
+                DrawBeatGrid(context, curve, box, thickness);
+            }
+            else
+            {
+                DrawGrid(context, curve, box, thickness);
                 DrawDiagonal(context, box, thickness);
-            DrawCurve(context, curve, box, thickness);
+            }
+
+            DrawGhosts(context, box, thickness);
+            DrawCurve(context, curve.Points, box, new Pen(CurveBrush, thickness));
             DrawPoints(context, curve, box, thickness);
+            DrawPlayhead(context, box, thickness);
             context.DrawRectangle(null, new Pen(BorderBrush, thickness), new RoundedRect(box.Deflate(thickness / 2), CornerRadius));
+        }
+
+        // A bar line every BeatsPerBar beats is the strongest, a beat line is middle and a cell line is faint.
+        private void DrawBeatGrid(DrawingContext context, CurveEdit curve, Rect box, double thickness)
+        {
+            var cellPen = new Pen(ThemeResource.Find<IBrush>(this, CellLineBrushKey), thickness);
+            var beatPen = new Pen(ThemeResource.Find<IBrush>(this, BeatLineBrushKey), thickness);
+            var barPen = new Pen(ThemeResource.Find<IBrush>(this, BarLineBrushKey), thickness);
+            var cellsPerBeat = CellsPerBeat;
+            for (var i = 1; i < curve.GridColumns; i++)
+            {
+                var x = box.X + box.Width * i / curve.GridColumns;
+                context.DrawLine(ColumnPen(i, cellsPerBeat, cellPen, beatPen, barPen), new Point(x, box.Top), new Point(x, box.Bottom));
+            }
+
+            for (var i = 1; i < curve.GridRows; i++)
+            {
+                var y = box.Y + box.Height * i / curve.GridRows;
+                context.DrawLine(cellPen, new Point(box.Left, y), new Point(box.Right, y));
+            }
+        }
+
+        private static IPen ColumnPen(int column, int cellsPerBeat, IPen cellPen, IPen beatPen, IPen barPen)
+        {
+            if (column % (cellsPerBeat * BeatsPerBar) == 0)
+                return barPen;
+            if (column % cellsPerBeat == 0)
+                return beatPen;
+            return cellPen;
+        }
+
+        private void DrawGhosts(DrawingContext context, Rect box, double thickness)
+        {
+            var ghosts = Ghosts;
+            if (ghosts == null)
+                return;
+
+            var pen = new Pen(ThemeResource.Find<IBrush>(this, GhostBrushKey), thickness);
+            foreach (var ghost in ghosts)
+            {
+                if (ghost != null && ghost.Count >= CurveEdit.MinimumCount)
+                    DrawCurve(context, ghost, box, pen);
+            }
+        }
+
+        private void DrawPlayhead(DrawingContext context, Rect box, double thickness)
+        {
+            var place = PlayheadPlace();
+            if (place == null)
+                return;
+
+            var at = place.Value;
+            var half = ThemeResource.Get(this, PointSizeKey, 0d) / 2;
+            context.DrawLine(new Pen(ThemeResource.Find<IBrush>(this, PlayheadBrushKey), thickness), new Point(at.X, box.Top), new Point(at.X, box.Bottom));
+            context.DrawEllipse(ThemeResource.Find<IBrush>(this, PlayheadDotBrushKey), null, at, half, half);
+        }
+
+        // The place of the dot of the playhead on the curve, or null when the graph shows no playhead.
+        internal Point? PlayheadPlace()
+        {
+            var curve = Curve;
+            var box = GraphBox();
+            var phase = Playhead;
+            if (curve == null || Axis != CurveAxis.Time || double.IsNaN(phase) || phase < 0)
+                return null;
+
+            var x = (float)Math.Min(phase, 1d);
+            return ToPlace(box, x, CurveEditMath.TimeAt(curve.Points, x));
         }
 
         private void DrawGrid(DrawingContext context, CurveEdit curve, Rect box, double thickness)
@@ -339,23 +506,23 @@ namespace CMiX.UI.Controls.Curves
         }
 
         // One sample for each pixel of the width.
-        private void DrawCurve(DrawingContext context, CurveEdit curve, Rect box, double thickness)
+        private void DrawCurve(DrawingContext context, IReadOnlyList<CurvePoint> points, Rect box, IPen pen)
         {
             var count = Math.Max(2, (int)Math.Ceiling(box.Width) + 1);
             var geometry = new StreamGeometry();
             using (var figure = geometry.Open())
             {
-                figure.BeginFigure(ToPlace(box, 0f, ValueAt(curve.Points, 0f)), false);
+                figure.BeginFigure(ToPlace(box, 0f, ValueAt(points, 0f)), false);
                 for (var i = 1; i < count; i++)
                 {
                     var x = (float)i / (count - 1);
-                    figure.LineTo(ToPlace(box, x, ValueAt(curve.Points, x)));
+                    figure.LineTo(ToPlace(box, x, ValueAt(points, x)));
                 }
 
                 figure.EndFigure(false);
             }
 
-            context.DrawGeometry(null, new Pen(CurveBrush, thickness), geometry);
+            context.DrawGeometry(null, pen, geometry);
         }
 
         private float ValueAt(IReadOnlyList<CurvePoint> points, float x)
@@ -448,10 +615,22 @@ namespace CMiX.UI.Controls.Curves
             Focus();
             e.Handled = true;
             var place = e.GetPosition(this);
+            if (Axis == CurveAxis.Time && Tool != CurveTool.Point)
+            {
+                StartStamp(curve, place, e);
+                return;
+            }
+
             var index = PointAt(curve, place);
             if (index >= 0 && e.KeyModifiers.HasFlag(KeyModifiers.Shift))
             {
                 curve.SelectAlso(index);
+                return;
+            }
+
+            if (index < 0 && Axis == CurveAxis.Time && e.KeyModifiers.HasFlag(KeyModifiers.Alt))
+            {
+                StartBend(curve, place, e);
                 return;
             }
 
@@ -474,14 +653,59 @@ namespace CMiX.UI.Controls.Curves
 
         private void StartDrag(CurveEdit curve, int index, PointerPressedEventArgs e)
         {
-            _gesture?.CommitMode();
-            _pressedIndex = index;
-            _pressPoints = curve.Points.ToArray();
-            _pressSelection = curve.Selection.ToArray();
-            _dragged = default;
+            KeepPress(curve, DragKind.Move, index, e);
             curve.BeginMove();
             _gesture = DragGesture.Start(this, this, this, e);
         }
+
+        // The drag bends the segment that starts at the point on the left of the press.
+        private void StartBend(CurveEdit curve, Point place, PointerPressedEventArgs e)
+        {
+            var box = GraphBox();
+            var index = CurveEditMath.SegmentAt(curve.Points, (float)((place.X - box.X) / box.Width));
+            curve.Select(index);
+            KeepPress(curve, DragKind.Bend, index, e);
+            _pressBend = curve.Points[index].Bend;
+            _gesture = DragGesture.Start(this, this, this, e);
+        }
+
+        // The stamp of the press is inside the gesture, so the press and the drag are one undo step.
+        private void StartStamp(CurveEdit curve, Point place, PointerPressedEventArgs e)
+        {
+            KeepPress(curve, DragKind.Stamp, -1, e);
+            _stamp = StampOf(Tool);
+            _gesture = DragGesture.Start(this, this, this, e);
+            var box = GraphBox();
+            var x = (float)((place.X - box.X) / box.Width);
+            _stampedColumn = ColumnAt(curve, x);
+            curve.Stamp(_stamp, x, (float)((box.Bottom - place.Y) / box.Height));
+        }
+
+        // Ends a gesture that is still open and keeps the state of the press, for a cancel.
+        private void KeepPress(CurveEdit curve, DragKind kind, int index, PointerPressedEventArgs e)
+        {
+            _gesture?.CommitMode();
+            _dragKind = kind;
+            _pressedIndex = index;
+            _pressPlace = e.GetPosition(this);
+            _pressPoints = curve.Points.ToArray();
+            _pressSelection = curve.Selection.ToArray();
+            _dragged = default;
+        }
+
+        private static CurveStamp StampOf(CurveTool tool)
+        {
+            if (tool == CurveTool.Hold)
+                return CurveStamp.Hold;
+            if (tool == CurveTool.RampUp)
+                return CurveStamp.RampUp;
+            if (tool == CurveTool.RampDown)
+                return CurveStamp.RampDown;
+            return CurveStamp.Triangle;
+        }
+
+        private static int ColumnAt(CurveEdit curve, float x) =>
+            Math.Min((int)MathF.Floor(Math.Clamp(x, 0f, 1f) * curve.GridColumns), curve.GridColumns - 1);
 
         // The selection moves by the whole drag from the press. Shift moves it off the grid.
         void IDragTarget.DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers)
@@ -492,6 +716,18 @@ namespace CMiX.UI.Controls.Curves
                 return;
 
             _dragged += delta;
+            if (_dragKind == DragKind.Bend)
+            {
+                BendBy(curve, box);
+                return;
+            }
+
+            if (_dragKind == DragKind.Stamp)
+            {
+                StampTo(curve, box);
+                return;
+            }
+
             var dx = (float)(_dragged.X / box.Width);
             var dy = (float)(-_dragged.Y / box.Height);
             if (modifiers.HasFlag(KeyModifiers.Shift))
@@ -503,8 +739,46 @@ namespace CMiX.UI.Controls.Curves
             curve.MoveSelectionBy(dx, dy);
         }
 
+        // A drag down pulls the segment down and a drag up pulls it up, on a rising and on a falling segment.
+        private void BendBy(CurveEdit curve, Rect box)
+        {
+            var index = _pressedIndex;
+            if (index < 0 || index >= curve.Points.Count - 1)
+                return;
+
+            var direction = 1f;
+            if (curve.Points[index + 1].Y < curve.Points[index].Y)
+                direction = -1f;
+            curve.SetBend(index, _pressBend + direction * (float)(_dragged.Y / box.Height) * BendPerHeight);
+        }
+
+        // Stamps each cell from the last stamped cell to the cell under the pointer, at the Y of the pointer.
+        private void StampTo(CurveEdit curve, Rect box)
+        {
+            var place = StampPlace(box);
+            var column = ColumnAt(curve, (float)((place.X - box.X) / box.Width));
+            if (column == _stampedColumn)
+                return;
+
+            var y = (float)((box.Bottom - place.Y) / box.Height);
+            var step = Math.Sign(column - _stampedColumn);
+            for (var c = _stampedColumn + step; c != column + step; c += step)
+                curve.Stamp(_stamp, (c + 0.5f) / curve.GridColumns, y);
+            _stampedColumn = column;
+        }
+
+        private Point StampPlace(Rect box)
+        {
+            var place = _pressPlace + _dragged;
+            return new Point(Math.Clamp(place.X, box.Left, box.Right), Math.Clamp(place.Y, box.Top, box.Bottom));
+        }
+
         // A click on a point of a selection selects only that point.
-        void IDragTarget.Click() => Curve?.Select(_pressedIndex);
+        void IDragTarget.Click()
+        {
+            if (_dragKind == DragKind.Move)
+                Curve?.Select(_pressedIndex);
+        }
 
         void IDragTarget.Restore()
         {
@@ -517,11 +791,15 @@ namespace CMiX.UI.Controls.Curves
                 curve.SelectAlso(index);
         }
 
-        // The cursor goes back on the pressed point.
+        // The cursor goes back on the pressed point, on the place of a bend press, or on the last stamped place.
         Point IDragTarget.CursorHome()
         {
             var curve = Curve;
             var box = GraphBox();
+            if (_dragKind == DragKind.Bend)
+                return _pressPlace;
+            if (_dragKind == DragKind.Stamp)
+                return StampPlace(box);
             if (curve == null || _pressedIndex < 0 || _pressedIndex >= curve.Points.Count)
                 return box.Center;
 
@@ -596,23 +874,42 @@ namespace CMiX.UI.Controls.Curves
                 return true;
             }
 
-            // The grid of the Time axis follows the beats of step 2.4, so only the Value axis changes its grid here.
-            if (Axis != CurveAxis.Value)
-                return false;
-
             if (Matches(GridFinerGesture, e))
             {
-                SetGrid(curve, GridSteps.FirstOrDefault(step => step > curve.GridColumns, curve.GridColumns));
+                GridFiner(curve);
                 return true;
             }
 
             if (Matches(GridCoarserGesture, e))
             {
-                SetGrid(curve, GridSteps.LastOrDefault(step => step < curve.GridColumns, curve.GridColumns));
+                GridCoarser(curve);
                 return true;
             }
 
             return false;
+        }
+
+        // The Time axis steps the cells of a beat. The Value axis steps its square grid.
+        private void GridFiner(CurveEdit curve)
+        {
+            if (Axis == CurveAxis.Time)
+            {
+                SetCurrentValue(CellsPerBeatProperty, CellsPerBeatSteps.FirstOrDefault(step => step > CellsPerBeat, CellsPerBeat));
+                return;
+            }
+
+            SetGrid(curve, GridSteps.FirstOrDefault(step => step > curve.GridColumns, curve.GridColumns));
+        }
+
+        private void GridCoarser(CurveEdit curve)
+        {
+            if (Axis == CurveAxis.Time)
+            {
+                SetCurrentValue(CellsPerBeatProperty, CellsPerBeatSteps.LastOrDefault(step => step < CellsPerBeat, CellsPerBeat));
+                return;
+            }
+
+            SetGrid(curve, GridSteps.LastOrDefault(step => step < curve.GridColumns, curve.GridColumns));
         }
 
         private static bool Matches(KeyGesture? gesture, KeyEventArgs e) => gesture != null && gesture.Matches(e);
