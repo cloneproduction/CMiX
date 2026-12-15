@@ -1,19 +1,18 @@
 ﻿[Category("Filter.Blend")]
-[Summary("Lays the trail of CMiXFeedback_ComputeFX on the input with the Blend Mode of the filter")]
+[Summary("Draws the trail of CMiXFeedback_ComputeFX into a texture")]
 [Tags("feedback, trail, echo, buffer")]
-shader CMiXFeedback_TextureFX : CMiXFilterBase
+shader CMiXFeedback_TextureFX : TextureFX
 {
-    // The trail of CMiXFeedback_ComputeFX: one color for each cell, row by row.
+    // The trail of CMiXFeedback_ComputeFX: one color for each pixel of the input, row by row.
     StructuredBuffer<float4> Trail;
 
-    // The number of cells of the trail on x and y.
+    // The size of the input in pixels, the size of the trail.
     int2 Reso = int2(512, 512);
 
-    // The trail covers the whole composition, so a cell is the same on every machine.
-    float4 Core(float2 cuv, float4 src)
+    stage override float4 Shading()
     {
         int2 size = max(Reso, int2(1, 1));
-        int2 cell = clamp(int2(cuv * size), int2(0, 0), size - 1);
+        int2 cell = clamp(int2(streams.TexCoord * size), int2(0, 0), size - 1);
         return Trail[cell.x + cell.y * size.x];
     }
 };
