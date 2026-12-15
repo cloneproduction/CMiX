@@ -18,7 +18,7 @@
 
             <ui:StackPanelSections>
 
-                <Modulation:DragValueModulatable
+                <Modulation:SliderModulatable
                     Caption="{Binding Label}"
                     Maximum="1"
                     Minimum="0"
