@@ -13,7 +13,7 @@ using CMiX.UI.Menus;
 
 namespace CMiX.UI.Values
 {
-    // Builds the menu of a value editor: the title, Reset, Reset All when the owner has it, and Copy and Paste for an IValueText.
+    // Builds the menu of a value editor: the title, Reset, Reset All when the owner has it, Copy and Paste for an IValueText, and the presets of an IValuePresets.
     internal static class ValueMenu
     {
         // The ids of the entries (see MenuAnchor.Id). The labels can change without touching them.
@@ -21,6 +21,7 @@ namespace CMiX.UI.Values
         private const string PasteId = "value.paste";
         private const string ResetId = "value.reset";
         private const string ResetAllId = "value.reset-all";
+        private const string PresetId = "value.preset.";
         private const string MenuKey = "value";
 
         public static ContextMenu Create(Control owner)
@@ -38,6 +39,34 @@ namespace CMiX.UI.Values
             resetAllItem.Bind(MenuItem.CommandProperty, new Binding("ResetAllCommand") { Source = owner });
             AddCopyAndPaste(owner, builder);
             return Finish(owner, builder);
+        }
+
+        // The entries of Create, then a line and one entry for each preset of an IValuePresets. A preset replaces the value.
+        public static ContextMenu CreateWithPresets(Control owner)
+        {
+            var builder = StartWithReset(owner);
+            AddCopyAndPaste(owner, builder);
+            AddPresets(owner, builder);
+            return Finish(owner, builder);
+        }
+
+        private static void AddPresets(Control owner, ContextMenuTitled builder)
+        {
+            if (owner is not IValuePresets presets)
+                return;
+
+            var names = presets.PresetNames();
+            if (names.Count == 0)
+                return;
+
+            builder.Line();
+            for (var i = 0; i < names.Count; i++)
+            {
+                var index = i;
+                var presetItem = builder.Action(PresetId + index, new MenuItem { Header = names[i] });
+                MenuAnchor.SetReplacesData(presetItem, true);
+                presetItem.Click += (_, _) => presets.LoadPreset(index);
+            }
         }
 
         // The title and Reset. Copy stays the entry under the pointer on the first open, so a quick click resets nothing.
@@ -119,14 +148,14 @@ namespace CMiX.UI.Values
             public Task SetTextAsync(string text) => clipboard.SetTextAsync(text);
         }
 
-        private static async Task CopyAsync(Control owner, IValueText valueText)
+        public static async Task CopyAsync(Control owner, IValueText valueText)
         {
             var clipboard = ClipboardOf(owner);
             if (clipboard != null)
                 await clipboard.SetTextAsync(valueText.CopyValueText());
         }
 
-        private static async Task PasteAsync(Control owner, IValueText valueText)
+        public static async Task PasteAsync(Control owner, IValueText valueText)
         {
             var text = await ReadClipboardAsync(owner);
             if (valueText.CanPasteValueText(text))
@@ -142,13 +171,17 @@ namespace CMiX.UI.Values
         // Keeps the default menu of the owner in step with its reset commands, once the owner is in the visual tree.
         // Call it once in the constructor of the owner.
         public static void Follow(Control owner, AvaloniaProperty resetCommand) =>
-            FollowCommands(owner, resetCommand, null);
+            FollowCommands(owner, resetCommand, null, null);
 
         // The same for an owner that also has a reset all command.
         public static void FollowWithResetAll(Control owner, AvaloniaProperty resetCommand, AvaloniaProperty resetAllCommand) =>
-            FollowCommands(owner, resetCommand, resetAllCommand);
+            FollowCommands(owner, resetCommand, resetAllCommand, null);
 
-        private static void FollowCommands(Control owner, AvaloniaProperty resetCommand, AvaloniaProperty? resetAllCommand)
+        // The same for an IValuePresets. A change of the presets property builds the menu again.
+        public static void FollowWithPresets(Control owner, AvaloniaProperty resetCommand, AvaloniaProperty presets) =>
+            FollowCommands(owner, resetCommand, null, presets);
+
+        private static void FollowCommands(Control owner, AvaloniaProperty resetCommand, AvaloniaProperty? resetAllCommand, AvaloniaProperty? presets)
         {
             ContextMenu? ownMenu = null;
             var attached = false;
@@ -166,9 +199,26 @@ namespace CMiX.UI.Values
             };
             owner.PropertyChanged += (_, e) =>
             {
-                if (attached && (e.Property == resetCommand || e.Property == resetAllCommand))
+                if (!attached)
+                    return;
+
+                if (e.Property == presets)
+                {
+                    RemoveOwnMenu(owner, ref ownMenu);
+                    Refresh();
+                    return;
+                }
+
+                if (e.Property == resetCommand || e.Property == resetAllCommand)
                     Refresh();
             };
+        }
+
+        private static void RemoveOwnMenu(Control owner, ref ContextMenu? ownMenu)
+        {
+            if (ownMenu != null && owner.ContextMenu == ownMenu)
+                owner.ContextMenu = null;
+            ownMenu = null;
         }
 
         // The owner has the default menu only while it has a reset command. A menu set in XAML stays.
@@ -176,9 +226,7 @@ namespace CMiX.UI.Values
         {
             if (resetCommand == null)
             {
-                if (ownMenu != null && owner.ContextMenu == ownMenu)
-                    owner.ContextMenu = null;
-                ownMenu = null;
+                RemoveOwnMenu(owner, ref ownMenu);
                 return;
             }
 
@@ -191,6 +239,8 @@ namespace CMiX.UI.Values
 
             if (withResetAll)
                 ownMenu = CreateWithResetAll(owner);
+            else if (owner is IValuePresets)
+                ownMenu = CreateWithPresets(owner);
             else
                 ownMenu = Create(owner);
             owner.ContextMenu = ownMenu;

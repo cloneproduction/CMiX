@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -19,8 +20,13 @@ namespace CMiX.UI.Controls.Curves
 {
     // Edits the points of a curve in a graph. A press on empty space adds a point, a press on a point selects it,
     // and a drag moves the selection. The control draws the graph, the curve and the points in Render, with Y up.
-    public class EditorCurve : TemplatedControl, ICaptioned, IDragTarget
+    public class EditorCurve : TemplatedControl, IValueText, IValuePresets, ICaptioned, IDragTarget
     {
+        private const float SmallStep = 0.01f;
+        private const float BigStep = 0.05f;
+        private const int BigStepColumns = 4;
+        private static readonly int[] GridSteps = { 4, 8, 16 };
+
         private const string PointSizeKey = "IndicatorSize";
         private const string ReachSizeKey = "ControlHeightXS";
         private const string LineThicknessKey = "OutlineStrokeThickness";
@@ -49,6 +55,7 @@ namespace CMiX.UI.Controls.Curves
         {
             SetCurrentValue(CurveProperty, CurveEdit.Identity());
             ContextMenuGuard.Install(this);
+            ValueMenu.FollowWithPresets(this, ResetCommandProperty, PresetsProperty);
         }
 
         public static readonly StyledProperty<CurveEdit?> CurveProperty =
@@ -82,6 +89,147 @@ namespace CMiX.UI.Controls.Curves
         {
             get => GetValue(CaptionProperty);
             set => SetValue(CaptionProperty, value);
+        }
+
+        public static readonly StyledProperty<ICommand?> ResetCommandProperty =
+            AvaloniaProperty.Register<EditorCurve, ICommand?>(nameof(ResetCommand));
+        public ICommand? ResetCommand
+        {
+            get => GetValue(ResetCommandProperty);
+            set => SetValue(ResetCommandProperty, value);
+        }
+
+        // The preset curves of the menu, after Reset, Copy and Paste.
+        public static readonly StyledProperty<IReadOnlyList<CurvePreset>?> PresetsProperty =
+            AvaloniaProperty.Register<EditorCurve, IReadOnlyList<CurvePreset>?>(nameof(Presets));
+        public IReadOnlyList<CurvePreset>? Presets
+        {
+            get => GetValue(PresetsProperty);
+            set => SetValue(PresetsProperty, value);
+        }
+
+        public static readonly StyledProperty<KeyGesture?> RemoveGestureProperty =
+            AvaloniaProperty.Register<EditorCurve, KeyGesture?>(nameof(RemoveGesture), CurveGestureDefaults.Remove);
+        public KeyGesture? RemoveGesture
+        {
+            get => GetValue(RemoveGestureProperty);
+            set => SetValue(RemoveGestureProperty, value);
+        }
+
+        public static readonly StyledProperty<KeyGesture?> NudgeLeftGestureProperty =
+            AvaloniaProperty.Register<EditorCurve, KeyGesture?>(nameof(NudgeLeftGesture), CurveGestureDefaults.NudgeLeft);
+        public KeyGesture? NudgeLeftGesture
+        {
+            get => GetValue(NudgeLeftGestureProperty);
+            set => SetValue(NudgeLeftGestureProperty, value);
+        }
+
+        public static readonly StyledProperty<KeyGesture?> NudgeRightGestureProperty =
+            AvaloniaProperty.Register<EditorCurve, KeyGesture?>(nameof(NudgeRightGesture), CurveGestureDefaults.NudgeRight);
+        public KeyGesture? NudgeRightGesture
+        {
+            get => GetValue(NudgeRightGestureProperty);
+            set => SetValue(NudgeRightGestureProperty, value);
+        }
+
+        public static readonly StyledProperty<KeyGesture?> NudgeUpGestureProperty =
+            AvaloniaProperty.Register<EditorCurve, KeyGesture?>(nameof(NudgeUpGesture), CurveGestureDefaults.NudgeUp);
+        public KeyGesture? NudgeUpGesture
+        {
+            get => GetValue(NudgeUpGestureProperty);
+            set => SetValue(NudgeUpGestureProperty, value);
+        }
+
+        public static readonly StyledProperty<KeyGesture?> NudgeDownGestureProperty =
+            AvaloniaProperty.Register<EditorCurve, KeyGesture?>(nameof(NudgeDownGesture), CurveGestureDefaults.NudgeDown);
+        public KeyGesture? NudgeDownGesture
+        {
+            get => GetValue(NudgeDownGestureProperty);
+            set => SetValue(NudgeDownGestureProperty, value);
+        }
+
+        public static readonly StyledProperty<KeyGesture?> CopyGestureProperty =
+            AvaloniaProperty.Register<EditorCurve, KeyGesture?>(nameof(CopyGesture), CurveGestureDefaults.Copy);
+        public KeyGesture? CopyGesture
+        {
+            get => GetValue(CopyGestureProperty);
+            set => SetValue(CopyGestureProperty, value);
+        }
+
+        public static readonly StyledProperty<KeyGesture?> PasteGestureProperty =
+            AvaloniaProperty.Register<EditorCurve, KeyGesture?>(nameof(PasteGesture), CurveGestureDefaults.Paste);
+        public KeyGesture? PasteGesture
+        {
+            get => GetValue(PasteGestureProperty);
+            set => SetValue(PasteGestureProperty, value);
+        }
+
+        public static readonly StyledProperty<KeyGesture?> GridFinerGestureProperty =
+            AvaloniaProperty.Register<EditorCurve, KeyGesture?>(nameof(GridFinerGesture), CurveGestureDefaults.GridFiner);
+        public KeyGesture? GridFinerGesture
+        {
+            get => GetValue(GridFinerGestureProperty);
+            set => SetValue(GridFinerGestureProperty, value);
+        }
+
+        public static readonly StyledProperty<KeyGesture?> GridCoarserGestureProperty =
+            AvaloniaProperty.Register<EditorCurve, KeyGesture?>(nameof(GridCoarserGesture), CurveGestureDefaults.GridCoarser);
+        public KeyGesture? GridCoarserGesture
+        {
+            get => GetValue(GridCoarserGestureProperty);
+            set => SetValue(GridCoarserGestureProperty, value);
+        }
+
+        public static readonly StyledProperty<KeyGesture?> SnapGestureProperty =
+            AvaloniaProperty.Register<EditorCurve, KeyGesture?>(nameof(SnapGesture), CurveGestureDefaults.Snap);
+        public KeyGesture? SnapGesture
+        {
+            get => GetValue(SnapGestureProperty);
+            set => SetValue(SnapGestureProperty, value);
+        }
+
+        bool IValueText.CanCopyValueText() => Curve != null;
+
+        string IValueText.CopyValueText()
+        {
+            if (Curve == null)
+                return string.Empty;
+            return CurveText.Format(Curve);
+        }
+
+        bool IValueText.CanPasteValueText(string? text) => CurveText.TryParse(text, out _);
+
+        // A bound owner keeps its instance and sees the paste through Changed.
+        void IValueText.PasteValueText(string? text)
+        {
+            if (!CurveText.TryParse(text, out var parsed))
+                return;
+
+            LoadPoints(parsed);
+        }
+
+        IReadOnlyList<string> IValuePresets.PresetNames()
+        {
+            var presets = Presets;
+            if (presets == null)
+                return Array.Empty<string>();
+            return presets.Select(preset => preset.Name).ToArray();
+        }
+
+        void IValuePresets.LoadPreset(int index)
+        {
+            var presets = Presets;
+            if (presets == null || index < 0 || index >= presets.Count)
+                return;
+
+            LoadPoints(presets[index].Points);
+        }
+
+        private void LoadPoints(IReadOnlyList<CurvePoint> points)
+        {
+            if (Curve == null)
+                Curve = CurveEdit.Identity();
+            Curve.Load(points);
         }
 
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -385,6 +533,128 @@ namespace CMiX.UI.Controls.Curves
         {
             _gesture = null;
             Curve?.EndMove();
+        }
+
+        // A key in a part of the editor is for the part.
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            var curve = Curve;
+            if (e.Handled || e.Source != this || curve == null)
+                return;
+
+            e.Handled = HandleKey(curve, e);
+        }
+
+        private bool HandleKey(CurveEdit curve, KeyEventArgs e)
+        {
+            if (Matches(RemoveGesture, e))
+            {
+                curve.RemoveSelection();
+                return true;
+            }
+
+            if (MatchesWithoutShift(NudgeLeftGesture, e))
+            {
+                curve.Nudge(-StepX(curve, e), 0f);
+                return true;
+            }
+
+            if (MatchesWithoutShift(NudgeRightGesture, e))
+            {
+                curve.Nudge(StepX(curve, e), 0f);
+                return true;
+            }
+
+            if (MatchesWithoutShift(NudgeUpGesture, e))
+            {
+                curve.Nudge(0f, StepY(e));
+                return true;
+            }
+
+            if (MatchesWithoutShift(NudgeDownGesture, e))
+            {
+                curve.Nudge(0f, -StepY(e));
+                return true;
+            }
+
+            if (Matches(CopyGesture, e))
+            {
+                _ = ValueMenu.CopyAsync(this, this);
+                return true;
+            }
+
+            if (Matches(PasteGesture, e))
+            {
+                _ = ValueMenu.PasteAsync(this, this);
+                return true;
+            }
+
+            if (Matches(SnapGesture, e))
+            {
+                curve.IsSnapping = !curve.IsSnapping;
+                return true;
+            }
+
+            // The grid of the Time axis follows the beats of step 2.4, so only the Value axis changes its grid here.
+            if (Axis != CurveAxis.Value)
+                return false;
+
+            if (Matches(GridFinerGesture, e))
+            {
+                SetGrid(curve, GridSteps.FirstOrDefault(step => step > curve.GridColumns, curve.GridColumns));
+                return true;
+            }
+
+            if (Matches(GridCoarserGesture, e))
+            {
+                SetGrid(curve, GridSteps.LastOrDefault(step => step < curve.GridColumns, curve.GridColumns));
+                return true;
+            }
+
+            return false;
+        }
+
+        private static bool Matches(KeyGesture? gesture, KeyEventArgs e) => gesture != null && gesture.Matches(e);
+
+        // KeyGesture.Matches compares the modifiers exactly. A nudge leaves Shift out, because Shift gives the big step.
+        private static bool MatchesWithoutShift(KeyGesture? gesture, KeyEventArgs e)
+        {
+            if (gesture == null || gesture.Key != e.Key)
+                return false;
+
+            return (gesture.KeyModifiers & ~KeyModifiers.Shift) == (e.KeyModifiers & ~KeyModifiers.Shift);
+        }
+
+        private static bool IsBigStep(KeyEventArgs e) => e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+
+        // In the Time axis X moves by one grid column, or by BigStepColumns with Shift.
+        private float StepX(CurveEdit curve, KeyEventArgs e)
+        {
+            if (Axis == CurveAxis.Time)
+            {
+                var columns = 1;
+                if (IsBigStep(e))
+                    columns = BigStepColumns;
+                return (float)columns / curve.GridColumns;
+            }
+
+            return StepY(e);
+        }
+
+        private static float StepY(KeyEventArgs e)
+        {
+            if (IsBigStep(e))
+                return BigStep;
+            return SmallStep;
+        }
+
+        // The Value axis keeps its grid square.
+        private void SetGrid(CurveEdit curve, int cells)
+        {
+            curve.GridColumns = cells;
+            curve.GridRows = cells;
+            InvalidateVisual();
         }
     }
 }

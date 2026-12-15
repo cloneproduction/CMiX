@@ -3,6 +3,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -11,6 +12,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using CMiX.UI.Controls.Curves;
 using CMiX.UI.Tests.Support;
+using CMiX.UI.Values;
 using Xunit;
 
 namespace CMiX.UI.Tests.Controls.Curves
@@ -161,6 +163,154 @@ namespace CMiX.UI.Tests.Controls.Curves
         private static int[] Sorted(IReadOnlyList<int> selection)
         {
             return selection.OrderBy(i => i).ToArray();
+        }
+
+        // A clipboard in memory, so a test does not touch the clipboard of the system.
+        private sealed class MemoryClipboard : IValueClipboard
+        {
+            private string? text;
+
+            public Task<string?> GetTextAsync() => Task.FromResult(text);
+
+            public Task SetTextAsync(string value)
+            {
+                text = value;
+                return Task.CompletedTask;
+            }
+        }
+
+        private static KeyEventArgs Press(EditorCurve editor, Key key, KeyModifiers modifiers)
+        {
+            var args = new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key, KeyModifiers = modifiers };
+            editor.RaiseEvent(args);
+            Dispatcher.UIThread.RunJobs();
+            return args;
+        }
+
+        private static KeyEventArgs Press(EditorCurve editor, Key key) => Press(editor, key, KeyModifiers.None);
+
+        [AvaloniaFact]
+        public void Key_Remove_RemovesTheSelection()
+        {
+            var curve = WithMiddlePoint();
+            var shown = Show(curve);
+
+            var args = Press(shown.Editor, Key.Delete);
+
+            Assert.True(args.Handled);
+            Assert.Equal(2, curve.Points.Count);
+            Assert.Empty(curve.Selection);
+        }
+
+        [AvaloniaFact]
+        public void Key_NudgeRight_MovesTheSelection()
+        {
+            var curve = WithMiddlePoint();
+            var shown = Show(curve);
+
+            Press(shown.Editor, Key.Right);
+
+            Assert.Equal(0.51f, curve.Points[1].X, 0.0001f);
+            Assert.Equal(0.5f, curve.Points[1].Y);
+        }
+
+        [AvaloniaFact]
+        public void Key_ShiftNudgeRight_MovesByTheBigStep()
+        {
+            var curve = WithMiddlePoint();
+            var shown = Show(curve);
+
+            var args = Press(shown.Editor, Key.Right, KeyModifiers.Shift);
+
+            Assert.True(args.Handled);
+            Assert.Equal(0.55f, curve.Points[1].X, 0.0001f);
+        }
+
+        [AvaloniaFact]
+        public void Key_ShiftNudgeUpInTheTimeAxis_MovesYByTheBigStepAndXByColumns()
+        {
+            var curve = WithMiddlePoint();
+            var shown = Show(curve, CurveAxis.Time);
+
+            Press(shown.Editor, Key.Up, KeyModifiers.Shift);
+            Press(shown.Editor, Key.Left);
+
+            Assert.Equal(0.55f, curve.Points[1].Y, 0.0001f);
+            Assert.Equal(0.5f - 1f / curve.GridColumns, curve.Points[1].X, 0.0001f);
+        }
+
+        [AvaloniaFact]
+        public void Key_ChangedGesture_ReplacesTheDefault()
+        {
+            var curve = WithMiddlePoint();
+            var shown = Show(curve);
+            shown.Editor.RemoveGesture = new KeyGesture(Key.X);
+
+            Press(shown.Editor, Key.Delete);
+            Assert.Equal(3, curve.Points.Count);
+
+            Press(shown.Editor, Key.X);
+            Assert.Equal(2, curve.Points.Count);
+        }
+
+        [AvaloniaFact]
+        public void CopyPaste_ACurve_GivesTheSameCurve()
+        {
+            var source = WithMiddlePoint();
+            source.Add(0.25f, 0.75f);
+            var target = CurveEdit.Identity();
+            var from = Show(source);
+            var to = Show(target);
+            var clipboard = new MemoryClipboard();
+            ValueMenu.SetClipboard(TopLevel.GetTopLevel(from.Editor)!, clipboard);
+            ValueMenu.SetClipboard(TopLevel.GetTopLevel(to.Editor)!, clipboard);
+
+            Press(from.Editor, Key.C, KeyModifiers.Control);
+            Press(to.Editor, Key.V, KeyModifiers.Control);
+
+            Assert.Equal(source.Points, target.Points);
+        }
+
+        [AvaloniaFact]
+        public void Key_Snap_TogglesSnapping()
+        {
+            var curve = CurveEdit.Identity();
+            var shown = Show(curve);
+
+            Press(shown.Editor, Key.S);
+            Assert.True(curve.IsSnapping);
+
+            Press(shown.Editor, Key.S);
+            Assert.False(curve.IsSnapping);
+        }
+
+        [AvaloniaFact]
+        public void Key_GridFinerAndCoarser_ChangeTheGridOfTheValueAxis()
+        {
+            var curve = CurveEdit.Identity();
+            var shown = Show(curve);
+
+            Press(shown.Editor, Key.OemPeriod);
+            Assert.Equal(16, curve.GridColumns);
+            Assert.Equal(16, curve.GridRows);
+
+            Press(shown.Editor, Key.OemComma);
+            Press(shown.Editor, Key.OemComma);
+            Press(shown.Editor, Key.OemComma);
+            Assert.Equal(4, curve.GridColumns);
+        }
+
+        [AvaloniaFact]
+        public void Gestures_TheDefaults_AreTheTenOfCurveGestureDefaults()
+        {
+            var editor = new EditorCurve();
+            var gestures = new[]
+            {
+                editor.RemoveGesture, editor.NudgeLeftGesture, editor.NudgeRightGesture, editor.NudgeUpGesture, editor.NudgeDownGesture,
+                editor.CopyGesture, editor.PasteGesture, editor.GridFinerGesture, editor.GridCoarserGesture, editor.SnapGesture,
+            };
+
+            Assert.Equal(CurveGestureDefaults.All.Select(d => d.Gesture), gestures);
         }
     }
 }
