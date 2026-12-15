@@ -52,6 +52,7 @@ namespace CMiX.Core.Presets
             [typeof(SharpenModel)] = SharpenPresets.All,
             [typeof(NormalMapModel)] = NormalMapPresets.All,
             [typeof(NoiseModel)] = NoisePresets.All,
+            [typeof(FbmModel)] = FbmPresets.All,
         };
 
         // Each list is built on its first read.

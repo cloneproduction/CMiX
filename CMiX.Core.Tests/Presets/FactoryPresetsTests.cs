@@ -108,6 +108,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(SharpenModel), 2)]
         [InlineData(typeof(NormalMapModel), 2)]
         [InlineData(typeof(NoiseModel), 2)]
+        [InlineData(typeof(FbmModel), 2)]
         public void For_ATypeWithAList_GivesItsCountOfPresets(Type modelType, int count)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
@@ -129,6 +130,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(SharpenModel), "UnsharpMask")]
         [InlineData(typeof(NormalMapModel), "NormalMap")]
         [InlineData(typeof(NoiseModel), "Noise")]
+        [InlineData(typeof(FbmModel), "Fbm")]
         public void For_ATypeWithAList_GivesTheFirstPresetName(Type modelType, string name)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
@@ -1322,6 +1324,17 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal(CMiX.Shaders.NoiseKind.White, Of("Grain_Source").Kind.Value);
             Assert.Equal("#FF000000", Of("Grain_Source").ColorA.Value);
             Assert.Equal("#FF00FF00", Of("Grain_Source").ColorB.Value);
+        }
+
+        [Fact]
+        public void For_FbmModel_GivesThePlainSumAndTheRidgedSum()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(FbmModel));
+            FbmModel Of(string name) => (FbmModel)presets.Single(p => p.Name == name).Model;
+
+            Assert.Equal(0f, Of("Fbm").Ridged.Value.Value);
+            Assert.Equal(4, Of("Fbm").Octaves.Value.Value);
+            Assert.Equal(1f, Of("Ridged").Ridged.Value.Value);
         }
     }
 }
