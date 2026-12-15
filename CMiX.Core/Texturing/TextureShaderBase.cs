@@ -54,7 +54,7 @@ namespace CMiX.Core.Texturing
             // The subclass makes its own bindables after the base constructor runs.
             Modulators.Add(Bindables);
             Modulators.Add(BindableIntegers);
-            Modulators.AddReadByOwner(Transform2D.Modulatables);
+            Modulators.AddOutsidePins(Transform2D.Modulatables);
             base.FromModel(model);
         }
 

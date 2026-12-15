@@ -32,7 +32,7 @@ namespace CMiX.Core.Texturing.Filters
 
         public override void FromModel(IControlModel model)
         {
-            Modulators.AddReadByOwner(new[] { Blend.Opacity });
+            Modulators.AddOutsidePins(new[] { Blend.Opacity });
             base.FromModel(model);
         }
 

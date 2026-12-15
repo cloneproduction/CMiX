@@ -15,7 +15,6 @@ namespace CMiX.Core.Modulation
         private readonly List<ModulatableValue<float>> _floats = new();
         private readonly List<ModulatableValue<int>> _integers = new();
         private readonly List<ModulatableValue<bool>> _booleans = new();
-        private readonly List<IModulatorBindable> _readByOwner = new();
 
         public ModulatorHost(PrefabManager manager)
         {
@@ -43,14 +42,12 @@ namespace CMiX.Core.Modulation
                 if (Bind(bindable)) AddByType(bindable);
         }
 
-        // The values that the engine patch reads from their owner, as the Transform2D and the Blend Opacity of a shader.
-        // A modulator can move them, but they stay out of Floats, Integers and Booleans: those follow the shader pins.
-        public IReadOnlyList<IModulatorBindable> ReadByOwner => _readByOwner;
-
-        public void AddReadByOwner(IEnumerable<IModulatorBindable> bindables)
+        // Adds values that are not shader pins, as the Transform2D and the Blend Opacity of a shader. A modulator can move
+        // them, but they stay out of Floats, Integers and Booleans: those follow the shader pins.
+        public void AddOutsidePins(IEnumerable<IModulatorBindable> bindables)
         {
             foreach (var bindable in bindables)
-                if (Bind(bindable)) _readByOwner.Add(bindable);
+                Bind(bindable);
         }
 
         // Skips a bindable that the host holds already.

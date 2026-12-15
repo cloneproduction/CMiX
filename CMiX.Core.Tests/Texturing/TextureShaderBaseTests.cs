@@ -234,8 +234,8 @@ namespace CMiX.Core.Tests.Texturing
             if (shader is TextureFilterBase filter)
                 expected.Add(filter.Blend.Opacity);
 
-            Assert.All(expected, value => Assert.Contains(value, shader.Modulators.ReadByOwner));
             Assert.All(expected, value => Assert.Contains(value, shader.Modulators.Bindables));
+            Assert.All(expected, value => Assert.DoesNotContain(value, shader.Modulators.Floats.Cast<IModulatorBindable>()));
         }
 
         [Fact]
@@ -264,7 +264,7 @@ namespace CMiX.Core.Tests.Texturing
             var transforms = new[] { filter.Transform0, filter.Transform1, filter.Transform2, filter.Transform3 };
 
             Assert.All(transforms.SelectMany(transform => transform.Modulatables),
-                value => Assert.Contains((IModulatorBindable)value, filter.Modulators.ReadByOwner));
+                value => Assert.Contains((IModulatorBindable)value, filter.Modulators.Bindables));
         }
 
         [Theory]

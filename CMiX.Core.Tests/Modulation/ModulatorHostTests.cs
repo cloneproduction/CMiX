@@ -6,6 +6,7 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Networking.Messages;
+using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
@@ -47,17 +48,16 @@ namespace CMiX.Core.Tests.Modulation
         }
 
         [Fact]
-        public void AddReadByOwner_OfAFloat_BindsItAndKeepsItOutOfFloats()
+        public void AddOutsidePins_OfAFloat_BindsItAndKeepsItOutOfFloats()
         {
             var provider = TestServiceProviderFactory.Create();
             var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
             using var host = provider.GetRequiredService<ModulatorHost>();
 
-            host.AddReadByOwner(new IModulatorBindable[] { blur.Blend.Opacity });
+            host.AddOutsidePins(new IModulatorBindable[] { blur.Blend.Opacity });
             host.Add(blur.Blend.Opacity);
 
             Assert.Same(blur.Blend.Opacity, Assert.Single(host.Bindables));
-            Assert.Same(blur.Blend.Opacity, Assert.Single(host.ReadByOwner));
             Assert.Empty(host.Floats);
             Assert.NotNull(blur.Blend.Opacity.ModulatorLookup);
         }
@@ -126,15 +126,30 @@ namespace CMiX.Core.Tests.Modulation
         private static IControl Create(Type type) =>
             TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(type);
 
-        private static int CountByType(ModulatorHost host) => host.Floats.Count + host.Integers.Count + host.Booleans.Count + host.ReadByOwner.Count;
+        private static int CountByType(ModulatorHost host) => host.Floats.Count + host.Integers.Count + host.Booleans.Count;
+
+        // The values that a shader adds outside its pins: the Transform2D values, the Opacity of a filter and the four
+        // transforms of TransformColorChannel.
+        private static List<IModulatorBindable> OutsidePinsOf(IControl control)
+        {
+            var values = new List<IModulatorBindable>();
+            if (control is TextureShaderBase shader)
+                values.AddRange(shader.Transform2D.Modulatables);
+            if (control is TextureFilterBase filter)
+                values.Add(filter.Blend.Opacity);
+            if (control is TransformColorChannel channel)
+                values.AddRange(new[] { channel.Transform0, channel.Transform1, channel.Transform2, channel.Transform3 }.SelectMany(transform => transform.Modulatables));
+            return values;
+        }
 
         [Theory]
         [MemberData(nameof(ModulatableTypes))]
         public void Bindables_OfEveryModulatable_AreEachInAListByType(Type type)
         {
-            var host = ((IModulatable)Create(type)).Modulators;
+            var control = Create(type);
+            var host = ((IModulatable)control).Modulators;
 
-            Assert.Equal(host.Bindables.Count, CountByType(host));
+            Assert.Equal(host.Bindables.Count, CountByType(host) + OutsidePinsOf(control).Count);
         }
 
         [Theory]
@@ -148,7 +163,7 @@ namespace CMiX.Core.Tests.Modulation
             control.FromModel(control.ToModel());
 
             Assert.Equal(count, host.Bindables.Count);
-            Assert.Equal(count, CountByType(host));
+            Assert.Equal(count, CountByType(host) + OutsidePinsOf(control).Count);
         }
 
         // The values that a modulator can move, with the parts of the vectors.
