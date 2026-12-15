@@ -93,6 +93,23 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
         }
 
         [Fact]
+        public void GetAddGroups_TheTextureGroup_HoldsOneEntryPerCategoryThatOpensItsSources()
+        {
+            var scene = CreateScene();
+            var sources = AddableTypes.ForInterface(typeof(ITextureSource));
+
+            var texture = GroupOf(scene.Tree.GetAddGroups(scene.LayerNode), "Texture");
+
+            Assert.Equal(Enum.GetNames<SourceCategory>(), texture.Items.Select(item => item.Header));
+            Assert.All(texture.Items, item => Assert.Null(item.Execute));
+            Assert.All(texture.Items, item => Assert.Equal(TreeCategory.Texture, item.Group!.Category));
+            Assert.Equal(sources.Select(AddableTypes.LabelOf).OrderBy(label => label, StringComparer.Ordinal), texture.Leaves.Select(leaf => leaf.Header).OrderBy(label => label, StringComparer.Ordinal));
+            Assert.Equal(
+                new[] { "Bubble Noise", "Liquish" },
+                texture.Items.Single(item => item.Header == "Noise").Group!.Items.Select(item => item.Header));
+        }
+
+        [Fact]
         public void GetAddGroups_ANodeThatTakesNoFilter_DisablesEveryCategoryEntry()
         {
             var scene = CreateScene();

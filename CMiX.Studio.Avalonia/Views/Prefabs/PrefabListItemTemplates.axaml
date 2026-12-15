@@ -34,7 +34,7 @@
         <ui:EntryIcon Icon="Camera" Title="{Binding Name.Value, Mode=TwoWay}" IsChecked="{Binding Hidden.Value, Mode=TwoWay}" />
     </DataTemplate>
 
-    <DataTemplate DataType="{x:Type TextureSources:TextureSourceBase}">
+    <DataTemplate DataType="{x:Type TextureSources:ITextureSource}">
         <ui:EntryIcon Icon="Texture" Title="{Binding Name.Value, Mode=TwoWay}" IsChecked="{Binding Hidden.Value, Mode=TwoWay}" />
     </DataTemplate>
 

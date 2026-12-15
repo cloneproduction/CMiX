@@ -7,11 +7,11 @@ using CMiX.Core.Modulation;
 
 namespace CMiX.Core.Texturing.Sources
 {
-    public class GradientMesh : TextureSourceBase, ITextureSource
+    [SourceCategory(SourceCategory.Shape)]
+    public class GradientMesh : TextureSourceShaderBase
     {
         public GradientMesh(PartFactory parts) : base(parts)
         {
-            TextureResolution = parts.Make<TextureResolution>();
             Time = parts.Modulatable<float>().Labeled(nameof(Time));
             RotationSpeed = parts.Modulatable<float>().Labeled(nameof(RotationSpeed));
             Color1 = parts.Value<string>();
@@ -20,10 +20,9 @@ namespace CMiX.Core.Texturing.Sources
             Color4 = parts.Value<string>();
             GradientType = parts.Value<GradientMeshType>();
 
-            Modulators.Add(Time, RotationSpeed);
+            Bindables = new() { Time, RotationSpeed };
         }
 
-        public TextureResolution TextureResolution { get; set; }
         public ModulatableValue<float> Time { get; set; }
         public ModulatableValue<float> RotationSpeed { get; set; }
         public GenericValue<string> Color1 { get; set; }

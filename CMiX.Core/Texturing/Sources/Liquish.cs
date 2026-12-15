@@ -7,21 +7,20 @@ using CMiX.Core.Modulation;
 
 namespace CMiX.Core.Texturing.Sources
 {
-    public class Liquish : TextureSourceBase, ITextureSource
+    [SourceCategory(SourceCategory.Noise)]
+    public class Liquish : TextureSourceShaderBase
     {
         public Liquish(PartFactory parts) : base(parts)
         {
-            TextureResolution = parts.Make<TextureResolution>();
             Time = parts.Modulatable<float>().Labeled(nameof(Time));
             Scale = parts.Make<ModulatableVector2>();
             ColorA = parts.Value<string>();
             ColorB = parts.Value<string>();
             ColorC = parts.Value<string>();
 
-            Modulators.Add(Time, Scale.X, Scale.Y);
+            Bindables = new() { Time, Scale.X, Scale.Y };
         }
 
-        public TextureResolution TextureResolution { get; set; }
         public ModulatableValue<float> Time { get; set; }
         public ModulatableVector2 Scale { get; set; }
         public GenericValue<string> ColorA { get; set; }

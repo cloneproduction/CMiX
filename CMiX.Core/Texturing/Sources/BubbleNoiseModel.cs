@@ -3,16 +3,16 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
-using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
-    public record BubbleNoiseModel : ItemModel
+    public record BubbleNoiseModel : TextureSourceShaderModel
     {
-        public PrefabManagerModel TextureModifierManager { get; set; } = new();
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
-        public TextureResolutionModel TextureResolution { get; set; } = new() { Resolution = new(512, 512) };
+        public BubbleNoiseModel()
+        {
+            TextureResolution = new() { Resolution = new(512, 512) };
+        }
+
         public ModulatableValueModel<float> Time { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public ModulatableValueModel<float> Frequency { get; set; } = ModulatableValueModel<float>.Of(3.5f);
         public ModulatableValueModel<float> Contrast { get; set; } = ModulatableValueModel<float>.Of(0.15f);

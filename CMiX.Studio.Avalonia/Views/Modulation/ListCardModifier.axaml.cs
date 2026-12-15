@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
@@ -128,7 +129,7 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
             if (PanelAdd.Of(button) is not { } panel)
                 return;
 
-            var categories = TreeAddCatalogue.FilterCategoryEntries(AddableTypes.ForInterface(interfaceType), type => AddOf(manager, type));
+            var categories = TreeAddCatalogue.CategoryEntries(AddableTypes.ForInterface(interfaceType), FilterCategoryAttribute.Of, TreeCategory.Filter, type => AddOf(manager, type));
             var group = new TreeAddGroup("group.add-" + TreeCategories.Label(TreeCategory.Filter, 1).ToLowerInvariant(), string.Empty, TreeCategory.Filter, categories);
             panel.Open(PopupPlace.UnderCursor, PopupAnchor.Button(button), new[] { group }, new PanelAddOptions(Caption));
         }

@@ -31,17 +31,19 @@ namespace CMiX.Core.Tests.Texturing.Sources
 
         // Runs over every concrete texture source, so a new source cannot skip ITextureSource.
         public static IEnumerable<object[]> SourceTypeNames() =>
-            typeof(TextureSourceBase).Assembly.GetTypes()
-                .Where(t => !t.IsAbstract && typeof(TextureSourceBase).IsAssignableFrom(t))
+            typeof(ITextureSource).Assembly.GetTypes()
+                .Where(t => t.IsClass && !t.IsAbstract && typeof(ITextureSource).IsAssignableFrom(t))
                 .Select(t => new object[] { t.Name });
 
         private static Type SourceType(string name) =>
-            typeof(TextureSourceBase).Assembly.GetTypes().Single(t => t.Name == name && typeof(TextureSourceBase).IsAssignableFrom(t));
+            typeof(ITextureSource).Assembly.GetTypes().Single(t => t.Name == name && typeof(ITextureSource).IsAssignableFrom(t));
 
-        private static TextureSourceBase Create(Type type) =>
-            (TextureSourceBase)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(type);
+        private static ITextureSource Create(Type type) =>
+            (ITextureSource)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(type);
 
-        private static T Create<T>() where T : TextureSourceBase => (T)Create(typeof(T));
+        private static T Create<T>() where T : ITextureSource => (T)Create(typeof(T));
+
+        private static IModulatable Modulatable(ITextureSource source) => (IModulatable)source;
 
         private static IControlModel ThroughJson(IControlModel model) =>
             JsonSerializer.Deserialize<IControlModel>(JsonSerializer.Serialize(model, ProjectSerializer.Options), ProjectSerializer.Options)!;
@@ -52,8 +54,8 @@ namespace CMiX.Core.Tests.Texturing.Sources
         {
             var source = Create(type);
 
-            Assert.NotNull(source.ModulatorManager);
-            Assert.Same(source.ModulatorManager, source.Modulators.Manager);
+            Assert.NotNull(Modulatable(source).ModulatorManager);
+            Assert.Same(Modulatable(source).ModulatorManager, Modulatable(source).Modulators.Manager);
         }
 
         [Theory]
@@ -61,12 +63,12 @@ namespace CMiX.Core.Tests.Texturing.Sources
         public void FromModel_OfASourceWithAModulator_KeepsTheModulator(Type type)
         {
             var source = Create(type);
-            source.ModulatorManager.AddItem(typeof(LFOModulator));
+            Modulatable(source).ModulatorManager.AddItem(typeof(LFOModulator));
 
             var copy = Create(type);
             copy.FromModel(source.ToModel());
 
-            Assert.Single(copy.ModulatorManager.ManagerData.Items.OfType<LFOModulator>());
+            Assert.Single(Modulatable(copy).ModulatorManager.ManagerData.Items.OfType<LFOModulator>());
         }
 
         [Theory]
@@ -92,7 +94,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         public void Type_OfATextureSource_IsAnITextureSource(string name) =>
             Assert.True(typeof(ITextureSource).IsAssignableFrom(SourceType(name)));
 
-        private static TextureResolution TextureResolutionOf(TextureSourceBase source) =>
+        private static TextureResolution TextureResolutionOf(ITextureSource source) =>
             (TextureResolution)source.GetType().GetProperty(nameof(TouchBlob.TextureResolution))!.GetValue(source)!;
 
         [Theory]
@@ -155,7 +157,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(SequencePlayer), 4)]
         public void Bindables_OfAPlayer_HoldTheIntAndBoolValues(Type type, int count)
         {
-            var player = Create(type);
+            var player = Modulatable(Create(type));
 
             Assert.Equal(count, player.Modulators.Bindables.Count);
             Assert.Contains(player.Modulators.Bindables, b => b is ModulatableValue<int>);
@@ -205,7 +207,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(Liquish))]
         public void RemoveItem_OfTheModulatorOfTime_UnbindsTime(Type type)
         {
-            var source = Create(type);
+            var source = Modulatable(Create(type));
             source.ModulatorManager.AddItem(typeof(LFOModulator));
             var modulator = (LFOModulator)source.ModulatorManager.ManagerData.Items[0];
             var time = (ModulatableValue<float>)type.GetProperty("Time")!.GetValue(source)!;

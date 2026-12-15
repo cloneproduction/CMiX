@@ -7,21 +7,20 @@ using CMiX.Core.Modulation;
 
 namespace CMiX.Core.Texturing.Sources
 {
-    public class BubbleNoise : TextureSourceBase, ITextureSource
+    [SourceCategory(SourceCategory.Noise)]
+    public class BubbleNoise : TextureSourceShaderBase
     {
         public BubbleNoise(PartFactory parts) : base(parts)
         {
-            TextureResolution = parts.Make<TextureResolution>();
             Time = parts.Modulatable<float>().Labeled(nameof(Time));
             Frequency = parts.Modulatable<float>().Labeled(nameof(Frequency));
             Contrast = parts.Modulatable<float>().Labeled(nameof(Contrast));
             BackgroundColor = parts.Value<string>();
             BubbleColor = parts.Value<string>();
 
-            Modulators.Add(Time, Frequency, Contrast);
+            Bindables = new() { Time, Frequency, Contrast };
         }
 
-        public TextureResolution TextureResolution { get; set; }
         public ModulatableValue<float> Time { get; set; }
         public ModulatableValue<float> Frequency { get; set; }
         public ModulatableValue<float> Contrast { get; set; }

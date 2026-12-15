@@ -8,6 +8,7 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing.Sources;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Core.Tests.Support;
@@ -23,6 +24,10 @@ namespace CMiX.Core.Tests.Texturing
                 .OrderBy(t => t.Name, StringComparer.Ordinal)
                 .Select(t => new object[] { t });
 
+        // The shaders that list every pin. A shader source lists its pins when it moves to its uber shader.
+        public static IEnumerable<object[]> PinListTypes() =>
+            ShaderTypes().Where(row => !typeof(TextureSourceShaderBase).IsAssignableFrom((Type)row[0]));
+
         private static TextureShaderBase Create(Type type) =>
             (TextureShaderBase)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(type);
 
@@ -36,13 +41,15 @@ namespace CMiX.Core.Tests.Texturing
             value.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
 
         [Fact]
-        public void ShaderTypes_OfTheCoreAssembly_HoldEveryFilter()
+        public void ShaderTypes_OfTheCoreAssembly_HoldTheFiltersAndTheShaderSources()
         {
             var types = ShaderTypes().Select(row => (Type)row[0]).ToList();
 
-            Assert.True(types.Count >= 21, $"Only {types.Count} shader types were found.");
+            Assert.True(types.Count >= 26, $"Only {types.Count} shader types were found.");
             Assert.Contains(typeof(Blur), types);
             Assert.Contains(typeof(SetAlpha), types);
+            Assert.Contains(typeof(CheckerBoard), types);
+            Assert.Contains(typeof(Liquish), types);
         }
 
         [Theory]
@@ -137,7 +144,7 @@ namespace CMiX.Core.Tests.Texturing
         }
 
         [Theory]
-        [MemberData(nameof(ShaderTypes))]
+        [MemberData(nameof(PinListTypes))]
         public void Labels_OfEveryEnumMember_AreTheNamesOfTheProperties(Type type)
         {
             var shader = Create(type);
@@ -187,7 +194,7 @@ namespace CMiX.Core.Tests.Texturing
         }
 
         [Theory]
-        [MemberData(nameof(ShaderTypes))]
+        [MemberData(nameof(PinListTypes))]
         public void Bindables_OfEveryShader_CarryTheShaderPinNames(Type type)
         {
             var shader = Create(type);
@@ -223,7 +230,7 @@ namespace CMiX.Core.Tests.Texturing
         }
 
         [Theory]
-        [MemberData(nameof(ShaderTypes))]
+        [MemberData(nameof(PinListTypes))]
         public void Colors_OfEveryShader_HoldEveryStringMember(Type type)
         {
             var shader = Create(type);
@@ -235,7 +242,7 @@ namespace CMiX.Core.Tests.Texturing
         }
 
         [Theory]
-        [MemberData(nameof(ShaderTypes))]
+        [MemberData(nameof(PinListTypes))]
         public void Switches_OfEveryShader_HoldEveryBoolMember(Type type)
         {
             var shader = Create(type);

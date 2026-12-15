@@ -46,12 +46,13 @@ namespace CMiX.Studio.Avalonia.Tree.Add
                 return GroupOf("group.add-" + name.ToLowerInvariant(), name, category, types);
             }
 
-            TreeAddGroup Filters()
+            TreeAddGroup ByCategory<TCategory>(TreeCategory kind, Type interfaceType, Func<Type, TCategory> categoryOf)
+                where TCategory : struct, Enum
             {
-                var name = TreeCategories.Label(TreeCategory.Filter, 1);
-                var categories = FilterCategoryEntries(AddableTypes.ForInterface(typeof(ITextureFilter)),
-                    type => Entry(TreeAddIds.ForType(type), AddableTypes.LabelOf(type), TreeCategory.Filter));
-                return new TreeAddGroup("group.add-" + name.ToLowerInvariant(), name, TreeCategory.Filter, categories);
+                var name = TreeCategories.Label(kind, 1);
+                var categories = CategoryEntries(AddableTypes.ForInterface(interfaceType), categoryOf, kind,
+                    type => Entry(TreeAddIds.ForType(type), AddableTypes.LabelOf(type), kind));
+                return new TreeAddGroup("group.add-" + name.ToLowerInvariant(), name, kind, categories);
             }
 
             var content = ContentTypes.Select(type =>
@@ -68,27 +69,28 @@ namespace CMiX.Studio.Avalonia.Tree.Add
                     Entry(TreeAddIds.Layer, "Layer", TreeCategory.Composable),
                 }),
                 new TreeAddGroup("group.content", "Content", TreeCategory.Entity, content),
-                Held(TreeCategory.Texture, AddableTypes.ForInterface(typeof(ITextureSource))),
-                Filters(),
+                ByCategory(TreeCategory.Texture, typeof(ITextureSource), SourceCategoryAttribute.Of),
+                ByCategory(TreeCategory.Filter, typeof(ITextureFilter), FilterCategoryAttribute.Of),
                 Held(TreeCategory.Modifier, AddableTypes.AllModifiers()),
             };
         }
 
-        // One entry per category that has a filter, in the order of FilterCategory. An entry opens the filters of its category
-        // beside it. EntryOf gives the entry of one filter. The Add panel of the tree and the Add Filter button of a card share it.
-        public static IReadOnlyList<TreeAdd> FilterCategoryEntries(IReadOnlyList<Type> filters, Func<Type, TreeAdd> entryOf)
+        // One entry per category that has a type, in the order of the enum. An entry opens the types of its category
+        // beside it. EntryOf gives the entry of one type. The Add panel of the tree and the Add Filter button of a card share it.
+        public static IReadOnlyList<TreeAdd> CategoryEntries<TCategory>(IReadOnlyList<Type> types, Func<Type, TCategory> categoryOf, TreeCategory kind, Func<Type, TreeAdd> entryOf)
+            where TCategory : struct, Enum
         {
-            var prefix = TreeCategories.Label(TreeCategory.Filter, 1).ToLowerInvariant() + "-";
+            var prefix = TreeCategories.Label(kind, 1).ToLowerInvariant() + "-";
 
-            TreeAdd CategoryEntry(IGrouping<FilterCategory, Type> category)
+            TreeAdd CategoryEntry(IGrouping<TCategory, Type> category)
             {
                 var name = prefix + category.Key.ToString().ToLowerInvariant();
-                var group = new TreeAddGroup("group.add-" + name, category.Key.ToString(), TreeCategory.Filter, category.Select(entryOf).ToList());
-                return new TreeAdd(TreeAddIds.ForKindMenu(name), group.Header, Execute: null, TreeCategory.Filter, group.Items.Any(item => item.Enabled), group);
+                var group = new TreeAddGroup("group.add-" + name, category.Key.ToString(), kind, category.Select(entryOf).ToList());
+                return new TreeAdd(TreeAddIds.ForKindMenu(name), group.Header, Execute: null, kind, group.Items.Any(item => item.Enabled), group);
             }
 
-            return filters
-                .GroupBy(FilterCategoryAttribute.Of)
+            return types
+                .GroupBy(categoryOf)
                 .OrderBy(category => category.Key)
                 .Select(CategoryEntry)
                 .ToList();

@@ -10,6 +10,7 @@ using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.UI.Controls.Pickers;
@@ -40,8 +41,8 @@ namespace CMiX.Studio.Avalonia.Tree.Add
                 .Where(IsAddable)
                 .Where(interfaceType.IsAssignableFrom));
 
-        // The modulators give one group for each category, in the order of ModulatorCategory. The texture filters give one group
-        // for each category, in the order of FilterCategory. Other types give one group with no header.
+        // The modulators, the texture filters and the texture sources give one group for each category, in the order of their
+        // category enum. Other types give one group with no header.
         // The value of an entry is its type. The entries keep the order of the types.
         public static IReadOnlyList<PickerGroup> GroupsOf(IReadOnlyList<Type> types)
         {
@@ -53,6 +54,9 @@ namespace CMiX.Studio.Avalonia.Tree.Add
 
             if (types.All(typeof(ITextureFilter).IsAssignableFrom))
                 return GroupsByCategory(types, FilterCategoryAttribute.Of, TreeCategory.Filter);
+
+            if (types.All(typeof(ITextureSource).IsAssignableFrom))
+                return GroupsByCategory(types, SourceCategoryAttribute.Of, TreeCategory.Texture);
 
             return new[] { GroupOf(string.Empty, types, null) };
         }

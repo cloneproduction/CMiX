@@ -3,16 +3,16 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
-using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
-    public record GradientModel : ItemModel
+    public record GradientModel : TextureSourceShaderModel
     {
-        public PrefabManagerModel TextureModifierManager { get; set; } = new();
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
-        public TextureResolutionModel TextureResolution { get; set; } = new() { Resolution = new(512, 512) };
+        public GradientModel()
+        {
+            TextureResolution = new() { Resolution = new(512, 512) };
+        }
+
         public ModulatableValueModel<float> Gamma { get; set; } = ModulatableValueModel<float>.Of(2.2f);
         public GenericValueModel<string> From { get; set; } = new("#FFFFFFFF");
         public GenericValueModel<string> To { get; set; } = new("#FF000000");

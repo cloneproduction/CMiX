@@ -1,6 +1,7 @@
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using Xunit;
@@ -82,6 +83,19 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
                 var group = Assert.Single(groups, candidate => candidate.Items.Any(item => Equals(item.Value, type)));
                 Assert.Equal(FilterCategoryAttribute.Of(type).ToString(), group.Header);
             }
+        }
+
+        [Fact]
+        public void GroupsOf_TheSources_GivesOneGroupPerCategoryInTheOrderOfTheEnum()
+        {
+            var groups = AddableTypes.GroupsOf(AddableTypes.ForInterface(typeof(ITextureSource)));
+
+            Assert.Equal(Enum.GetNames<SourceCategory>(), groups.Select(group => group.Header));
+            Assert.All(groups, group => Assert.Equal(TreeCategory.Texture, group.Kind));
+            Assert.Equal(6, groups[0].Items.Count);
+            Assert.Equal(new[] { "Bubble Noise", "Liquish" }, groups[1].Items.Select(item => item.Text));
+            Assert.Equal(new[] { "Checker Board" }, groups[2].Items.Select(item => item.Text));
+            Assert.Equal(new[] { "Gradient", "Gradient Mesh" }, groups[3].Items.Select(item => item.Text));
         }
 
         private sealed class PlainModifier

@@ -7,20 +7,19 @@ using CMiX.Core.Modulation;
 
 namespace CMiX.Core.Texturing.Sources
 {
-    public class Gradient : TextureSourceBase, ITextureSource
+    [SourceCategory(SourceCategory.Shape)]
+    public class Gradient : TextureSourceShaderBase
     {
         public Gradient(PartFactory parts) : base(parts)
         {
-            TextureResolution = parts.Make<TextureResolution>();
             From = parts.Value<string>();
             To = parts.Value<string>();
             Gamma = parts.Modulatable<float>().Labeled(nameof(Gamma));
             Horizontal = parts.Value<bool>();
 
-            Modulators.Add(Gamma);
+            Bindables = new() { Gamma };
         }
 
-        public TextureResolution TextureResolution { get; set; }
         public GenericValue<string> From { get; set; }
         public GenericValue<string> To { get; set; }
         public ModulatableValue<float> Gamma { get; set; }
