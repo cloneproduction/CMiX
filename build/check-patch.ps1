@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 
 # Compiles the engine patch with the compiler of vvvv and prints only its errors.
-# Run it only when EnginePatchNamesTests fails, one time, at the end of the work, in a scratch copy.
+# Run it one time, at the end of the work, in a scratch copy.
 
 $ErrorActionPreference = 'Stop'
 

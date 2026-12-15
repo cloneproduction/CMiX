@@ -37,15 +37,14 @@ server, so composing and rendering can run on separate machines.
     - `CMiX.Core/Shaders`: see below.
   - When a Core type gets another namespace, vvvv finds the type again in most nodes. A slot whose type is pinned
     does not: choose its type again in the patch. Also raise `SyncProtocol.Version` and add the model to `LegacyTypeNames`.
-    `EnginePatchNamesTests` fails when a Core name of the patch stops resolving. Only then, and one time at the
-    end of the work, run `build/check-patch.ps1` in a scratch copy. It compiles the patch with the compiler of vvvv and
+    To check the patch, run `build/check-patch.ps1` one time at the end of the work, in a scratch copy. It compiles the patch with the compiler of vvvv and
     prints `OK` or the errors. It does not see a node whose pins changed, and it does not prove that the engine runs.
   - `CMiX.Engine/shaders`: the shaders of the engine. `shaders/TextureFX` holds the
     tile aware TextureFX shaders and the uber shaders.
   - `CMiX.Engine/csharp/CMiX_ENGINEUtils`: the C# nodes of the engine patch. The
     patch references the project with a project dependency.
   - The categories of the engine patch follow the namespaces of CMiX.Core: a definition in `CMiX.Engine.X` is the engine
-    side of `CMiX.Core.X`. The C# nodes of the patch follow the same rule. `EnginePatchCategoriesTests` keeps it so.
+    side of `CMiX.Core.X`. The C# nodes of the patch follow the same rule.
     - A helper is next to the definition that uses it. A definition with no class in CMiX.Core stays where it is.
     - Never rename an engine class that has a class in CMiX.Core: `Factory` finds it by that name.
       A move to another category is safe.
