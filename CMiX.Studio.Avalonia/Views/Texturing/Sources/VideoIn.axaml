@@ -2,13 +2,8 @@
     x:Class="CMiX.Studio.Avalonia.Views.VideoIn"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing">
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <ui:StackPanelSections>
-
-        <ViewsTexturing:TextureResolution />
-
-    </ui:StackPanelSections>
+    <ui:StackPanelSections />
 
 </UserControl>

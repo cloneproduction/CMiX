@@ -37,7 +37,7 @@
 
         </ui:StackPanelPositioned>
 
-        <ViewsTexturing:TextureResolution />
+        <ViewsTexturing:TextureResolution DataContext="{Binding TextureResolution}" />
 
     </ui:StackPanelSections>
 

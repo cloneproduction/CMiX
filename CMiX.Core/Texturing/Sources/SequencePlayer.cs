@@ -11,7 +11,6 @@ namespace CMiX.Core.Texturing.Sources
     {
         public SequencePlayer(PartFactory parts) : base(parts)
         {
-            Resolution = parts.Make<Integer2>();
             SeekTarget = parts.Modulatable<int>().Labeled(nameof(SeekTarget));
             Playing = parts.Modulatable<bool>().Labeled(nameof(Playing));
             FPS = parts.Value<float>();
@@ -29,6 +28,5 @@ namespace CMiX.Core.Texturing.Sources
         public GenericValue<float> FPS { get; set; }
         public ModulatableValue<bool> Looping { get; set; }
         public AssetSelector AssetSelector { get; set; }
-        public Integer2 Resolution { get; set; }
     }
 }

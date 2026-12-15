@@ -30,7 +30,7 @@
             IsChecked="{Binding Horizontal.Value}"
             ResetCommand="{Binding Horizontal.ResetCommand}" />
 
-        <ViewsTexturing:TextureResolution />
+        <ViewsTexturing:TextureResolution DataContext="{Binding TextureResolution}" />
 
     </ui:StackPanelSections>
 

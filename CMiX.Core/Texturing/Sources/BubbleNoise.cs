@@ -11,7 +11,7 @@ namespace CMiX.Core.Texturing.Sources
     {
         public BubbleNoise(PartFactory parts) : base(parts)
         {
-            Resolution = parts.Make<Integer2>();
+            TextureResolution = parts.Make<TextureResolution>();
             Time = parts.Modulatable<float>().Labeled(nameof(Time));
             Frequency = parts.Modulatable<float>().Labeled(nameof(Frequency));
             Contrast = parts.Modulatable<float>().Labeled(nameof(Contrast));
@@ -21,7 +21,7 @@ namespace CMiX.Core.Texturing.Sources
             Modulators.Add(Time, Frequency, Contrast);
         }
 
-        public Integer2 Resolution { get; set; }
+        public TextureResolution TextureResolution { get; set; }
         public ModulatableValue<float> Time { get; set; }
         public ModulatableValue<float> Frequency { get; set; }
         public ModulatableValue<float> Contrast { get; set; }

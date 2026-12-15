@@ -48,7 +48,7 @@
             ResetCommand="{Binding GradientType.ResetCommand}"
             SelectedItem="{Binding GradientType.Value}" />
 
-        <ViewsTexturing:TextureResolution />
+        <ViewsTexturing:TextureResolution DataContext="{Binding TextureResolution}" />
 
     </ui:StackPanelSections>
 

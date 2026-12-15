@@ -12,8 +12,7 @@ namespace CMiX.Core.Texturing.Sources
     {
         public PrefabManagerModel TextureModifierManager { get; set; } = new();
         public PrefabManagerModel ModulatorManager { get; set; } = new();
-        public Integer2Model Resolution { get; set; } = new(512, 512);
-        public GenericValueModel<bool> UseCompositionResolution { get; set; } = new(false);
+        public TextureResolutionModel TextureResolution { get; set; } = new() { Resolution = new(512, 512) };
         public ModulatableValueModel<float> Time { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public ModulatableVector2Model Scale { get; set; } = ModulatableVector2Model.Of(5f, 5f);
         public GenericValueModel<string> ColorA { get; set; } = new("#FF000000");

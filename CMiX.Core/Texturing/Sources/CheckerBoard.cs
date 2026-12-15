@@ -12,7 +12,7 @@ namespace CMiX.Core.Texturing.Sources
     {
         public CheckerBoard(PartFactory parts) : base(parts)
         {
-            Resolution = parts.Make<Integer2>();
+            TextureResolution = parts.Make<TextureResolution>();
             ColorA = parts.Value<string>();
             ColorB = parts.Value<string>();
             CellCount = parts.Make<ModulatableVector2>();
@@ -21,7 +21,7 @@ namespace CMiX.Core.Texturing.Sources
             Modulators.Add(CellCount.X, CellCount.Y);
         }
 
-        public Integer2 Resolution { get; set; }
+        public TextureResolution TextureResolution { get; set; }
         public Transform2D Transform2D { get; set; }
         public ModulatableVector2 CellCount { get; set; }
         public GenericValue<string> ColorA { get; set; }

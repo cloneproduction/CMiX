@@ -14,8 +14,6 @@ namespace CMiX.Core.Texturing.Sources
         public ModulatableValueModel<int> SeekTarget { get; set; } = ModulatableValueModel<int>.Of(0);
         public ModulatableValueModel<bool> Playing { get; set; } = ModulatableValueModel<bool>.Of(true);
         public AssetSelectorModel AssetSelector { get; set; } = new();
-        public Integer2Model Resolution { get; set; } = new(1920, 1080);
-        public GenericValueModel<bool> UseCompositionResolution { get; set; } = new(false);
         public PrefabManagerModel TextureModifierManager { get; set; } = new();
         public PrefabManagerModel ModulatorManager { get; set; } = new();
     }

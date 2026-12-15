@@ -11,7 +11,6 @@ namespace CMiX.Core.Texturing.Sources
     {
         public VideoPlayer(PartFactory parts) : base(parts)
         {
-            Resolution = parts.Make<Integer2>();
             SeekTarget = parts.Modulatable<int>().Labeled(nameof(SeekTarget));
             Playing = parts.Modulatable<bool>().Labeled(nameof(Playing));
             DoSeek = parts.Modulatable<bool>().Labeled(nameof(DoSeek));
@@ -25,6 +24,5 @@ namespace CMiX.Core.Texturing.Sources
         public ModulatableValue<int> SeekTarget { get; set; }
         public ModulatableValue<bool> Playing { get; set; }
         public AssetSelector AssetSelector { get; set; }
-        public Integer2 Resolution { get; set; }
     }
 }

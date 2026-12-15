@@ -11,8 +11,7 @@ namespace CMiX.Core.Texturing.Sources
 {
     public record CheckerBoardModel : ItemModel
     {
-        public Integer2Model Resolution { get; set; } = new(1024, 1024);
-        public GenericValueModel<bool> UseCompositionResolution { get; set; } = new(false);
+        public TextureResolutionModel TextureResolution { get; set; } = new() { Resolution = new(1024, 1024) };
         public Transform2DModel Transform2D { get; set; } = new();
         public ModulatableVector2Model CellCount { get; set; } = ModulatableVector2Model.Of(8.0f, 8.0f);
         public GenericValueModel<string> ColorA { get; set; } = new("#FFFFFF");

@@ -283,15 +283,15 @@ namespace CMiX.Core.Tests.Prefabs.Managers
             var textures = TexturesOf(filter);
 
             var copy = (TextureFilterBase)layers[0].TextureModifierManager.DuplicateItem(filter);
-            ((CheckerBoard)textures[0]).UseCompositionResolution.Value ^= true;
+            ((CheckerBoard)textures[0]).TextureResolution.UseCompositionResolution.Value ^= true;
 
             Assert.NotEqual(filter.ID, copy.ID);
             Assert.Equal(filter.TextureSelectors.Count(), textures.Count);
             Assert.Equal(textures, TexturesOf(copy));
             Assert.Equal(textures, repository.Textures);
             Assert.Equal(
-                ((CheckerBoard)textures[0]).UseCompositionResolution.Value,
-                ((CheckerBoard)TexturesOf(copy)[0]).UseCompositionResolution.Value);
+                ((CheckerBoard)textures[0]).TextureResolution.UseCompositionResolution.Value,
+                ((CheckerBoard)TexturesOf(copy)[0]).TextureResolution.UseCompositionResolution.Value);
         }
 
         [Fact]

@@ -10,13 +10,11 @@ namespace CMiX.Core.Texturing.Sources
     {
         public VideoIn(PartFactory parts) : base(parts)
         {
-            Resolution = parts.Make<Integer2>();
-            SizeX = Resolution.X;
-            SizeY = Resolution.Y;
+            SizeX = parts.Value<int>();
+            SizeY = parts.Value<int>();
         }
 
         public GenericValue<int> SizeX { get; set; }
         public GenericValue<int> SizeY { get; set; }
-        public Integer2 Resolution { get; set; }
     }
 }

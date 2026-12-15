@@ -17,7 +17,7 @@ namespace CMiX.Core.Texturing.Sources
             Style = parts.Value<TextStyle>();
             FontColor = parts.Value<string>();
             BackgroundColor = parts.Value<string>();
-            Resolution = parts.Make<Integer2>();
+            TextureResolution = parts.Make<TextureResolution>();
             Position = parts.Make<Vector2>();
         }
 
@@ -27,7 +27,7 @@ namespace CMiX.Core.Texturing.Sources
         public GenericValue<float> FontSize { get; set; }
         public GenericValue<string> FontColor { get; set; }
         public GenericValue<string> BackgroundColor { get; set; }
-        public Integer2 Resolution { get; set; }
+        public TextureResolution TextureResolution { get; set; }
         public Vector2 Position { get; set; }
     }
 }

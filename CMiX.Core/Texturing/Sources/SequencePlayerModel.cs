@@ -16,8 +16,6 @@ namespace CMiX.Core.Texturing.Sources
         public GenericValueModel<float> FPS { get; set; } = new(60f);
         public ModulatableValueModel<bool> Looping { get; set; } = ModulatableValueModel<bool>.Of(true);
         public AssetSelectorModel AssetSelector { get; set; } = new();
-        public Integer2Model Resolution { get; set; } = new(1920, 1080);
-        public GenericValueModel<bool> UseCompositionResolution { get; set; } = new(false);
         public PrefabManagerModel TextureModifierManager { get; set; } = new();
         public PrefabManagerModel ModulatorManager { get; set; } = new();
     }

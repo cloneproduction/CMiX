@@ -9,6 +9,7 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Core.Undo;
@@ -28,7 +29,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
             typeof(TypeWriter), typeof(VideoIn), typeof(VideoPlayer),
         }.Select(type => new object[] { type });
 
-        // Runs over every concrete texture source, so a new source cannot skip UseCompositionResolution.
+        // Runs over every concrete texture source, so a new source cannot skip ITextureSource.
         public static IEnumerable<object[]> SourceTypeNames() =>
             typeof(TextureSourceBase).Assembly.GetTypes()
                 .Where(t => !t.IsAbstract && typeof(TextureSourceBase).IsAssignableFrom(t))
@@ -91,22 +92,62 @@ namespace CMiX.Core.Tests.Texturing.Sources
         public void Type_OfATextureSource_IsAnITextureSource(string name) =>
             Assert.True(typeof(ITextureSource).IsAssignableFrom(SourceType(name)));
 
+        private static TextureResolution TextureResolutionOf(TextureSourceBase source) =>
+            (TextureResolution)source.GetType().GetProperty(nameof(TouchBlob.TextureResolution))!.GetValue(source)!;
+
         [Theory]
-        [MemberData(nameof(SourceTypeNames))]
-        public void FromModel_OfASourceWithCompositionResolution_KeepsIt(string name)
+        [InlineData(typeof(BubbleNoise), 512, 512)]
+        [InlineData(typeof(CheckerBoard), 1024, 1024)]
+        [InlineData(typeof(Gradient), 512, 512)]
+        [InlineData(typeof(GradientMesh), 512, 512)]
+        [InlineData(typeof(Liquish), 512, 512)]
+        [InlineData(typeof(TouchBlob), 1024, 1024)]
+        [InlineData(typeof(TypeWriter), 1024, 1024)]
+        public void TextureResolution_OfASourceThatDraws_ResetsToTheDefaultOfItsModel(Type type, int x, int y)
         {
-            var type = SourceType(name);
-            var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+            var resolution = TextureResolutionOf(Create(type));
+            resolution.Resolution.X.Value = 7;
+            resolution.Resolution.Y.Value = 9;
 
-            var source = (TextureSourceBase)factory.Create(type);
-            Assert.False(source.UseCompositionResolution.Value);
-            source.UseCompositionResolution.Value = true;
-            var model = source.ToModel();
+            resolution.Resolution.X.Reset();
+            resolution.Resolution.Y.Reset();
 
-            var loaded = (TextureSourceBase)factory.Create(type);
-            loaded.FromModel(model);
+            Assert.Equal(x, resolution.Resolution.X.Value);
+            Assert.Equal(y, resolution.Resolution.Y.Value);
+            Assert.False(resolution.UseCompositionResolution.Value);
+        }
 
-            Assert.True(loaded.UseCompositionResolution.Value);
+        [Theory]
+        [InlineData(typeof(BubbleNoise))]
+        [InlineData(typeof(CheckerBoard))]
+        [InlineData(typeof(Gradient))]
+        [InlineData(typeof(GradientMesh))]
+        [InlineData(typeof(Liquish))]
+        [InlineData(typeof(TouchBlob))]
+        [InlineData(typeof(TypeWriter))]
+        public void FromModel_OfASourceWithCompositionResolution_KeepsIt(Type type)
+        {
+            var source = Create(type);
+            TextureResolutionOf(source).UseCompositionResolution.Value = true;
+            TextureResolutionOf(source).Resolution.X.Value = 640;
+
+            var loaded = Create(type);
+            loaded.FromModel(ThroughJson(source.ToModel()));
+
+            Assert.True(TextureResolutionOf(loaded).UseCompositionResolution.Value);
+            Assert.Equal(640, TextureResolutionOf(loaded).Resolution.X.Value);
+        }
+
+        [Theory]
+        [InlineData(typeof(Image))]
+        [InlineData(typeof(VideoPlayer))]
+        [InlineData(typeof(SequencePlayer))]
+        [InlineData(typeof(VideoIn))]
+        public void Type_OfAMediaSource_HasNoResolution(Type type)
+        {
+            Assert.Null(type.GetProperty(nameof(TouchBlob.TextureResolution)));
+            Assert.Null(type.GetProperty("Resolution"));
+            Assert.Null(type.GetProperty("UseCompositionResolution"));
         }
 
         [Theory]

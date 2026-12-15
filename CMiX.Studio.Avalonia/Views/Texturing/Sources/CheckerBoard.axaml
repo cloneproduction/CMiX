@@ -29,7 +29,7 @@
         <Views:Transform2D
             DataContext="{Binding Transform2D}" />
 
-        <ViewsTexturing:TextureResolution />
+        <ViewsTexturing:TextureResolution DataContext="{Binding TextureResolution}" />
 
     </ui:StackPanelSections>
 

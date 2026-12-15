@@ -13,6 +13,5 @@ namespace CMiX.Core.Texturing.Sources
         public PrefabManagerModel ModulatorManager { get; set; } = new();
         public GenericValueModel<int> SizeX { get; set; } = new(1920);
         public GenericValueModel<int> SizeY { get; set; } = new(1080);
-        public GenericValueModel<bool> UseCompositionResolution { get; set; } = new(false);
     }
 }

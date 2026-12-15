@@ -15,7 +15,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
 {
-    // The Use Composition Resolution toggle and the Resolution that every texture source shows.
+    // The Use Composition Resolution toggle and the Resolution that a texture source that draws shows.
     public class TextureResolutionTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -25,22 +25,22 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
         [AvaloniaFact]
         public void Toggle_UseCompositionResolution_DisablesTheResolution()
         {
-            var source = (CMiX.Core.Texturing.Sources.Image)TestServiceProviderFactory.Create()
-                .GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Texturing.Sources.Image));
-            var view = new TextureResolution { DataContext = source };
+            var textureResolution = ((CMiX.Core.Texturing.Sources.TypeWriter)TestServiceProviderFactory.Create()
+                .GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Texturing.Sources.TypeWriter))).TextureResolution;
+            var view = new TextureResolution { DataContext = textureResolution };
             var window = windows.Add(new Window { Content = view, Width = 500, Height = 300 });
             window.Show();
             Dispatcher.UIThread.RunJobs();
 
             var toggle = view.GetVisualDescendants().OfType<ToggleButtonCMiX>().Single();
             var resolution = view.GetVisualDescendants().OfType<EditorInteger2>().Single();
-            Assert.False(source.UseCompositionResolution.Value);
+            Assert.False(textureResolution.UseCompositionResolution.Value);
             Assert.True(resolution.IsEffectivelyEnabled);
 
             PointerInput.Click(window, toggle, MouseButton.Left);
             TestServiceProviderFactory.Pump();
 
-            Assert.True(source.UseCompositionResolution.Value);
+            Assert.True(textureResolution.UseCompositionResolution.Value);
             Assert.False(resolution.IsEffectivelyEnabled);
         }
     }

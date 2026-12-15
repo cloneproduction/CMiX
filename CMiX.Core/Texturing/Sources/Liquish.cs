@@ -11,7 +11,7 @@ namespace CMiX.Core.Texturing.Sources
     {
         public Liquish(PartFactory parts) : base(parts)
         {
-            Resolution = parts.Make<Integer2>();
+            TextureResolution = parts.Make<TextureResolution>();
             Time = parts.Modulatable<float>().Labeled(nameof(Time));
             Scale = parts.Make<ModulatableVector2>();
             ColorA = parts.Value<string>();
@@ -21,7 +21,7 @@ namespace CMiX.Core.Texturing.Sources
             Modulators.Add(Time, Scale.X, Scale.Y);
         }
 
-        public Integer2 Resolution { get; set; }
+        public TextureResolution TextureResolution { get; set; }
         public ModulatableValue<float> Time { get; set; }
         public ModulatableVector2 Scale { get; set; }
         public GenericValue<string> ColorA { get; set; }

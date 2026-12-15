@@ -10,11 +10,9 @@ namespace CMiX.Core.Texturing.Sources
     {
         public Image(PartFactory parts) : base(parts)
         {
-            Resolution = parts.Make<Integer2>();
             AssetSelector = parts.Make<AssetSelector>();
         }
 
-        public Integer2 Resolution { get; set; }
         public AssetSelector AssetSelector { get; set; }
     }
 }

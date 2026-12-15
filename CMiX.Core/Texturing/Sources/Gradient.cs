@@ -11,7 +11,7 @@ namespace CMiX.Core.Texturing.Sources
     {
         public Gradient(PartFactory parts) : base(parts)
         {
-            Resolution = parts.Make<Integer2>();
+            TextureResolution = parts.Make<TextureResolution>();
             From = parts.Value<string>();
             To = parts.Value<string>();
             Gamma = parts.Modulatable<float>().Labeled(nameof(Gamma));
@@ -20,7 +20,7 @@ namespace CMiX.Core.Texturing.Sources
             Modulators.Add(Gamma);
         }
 
-        public Integer2 Resolution { get; set; }
+        public TextureResolution TextureResolution { get; set; }
         public GenericValue<string> From { get; set; }
         public GenericValue<string> To { get; set; }
         public ModulatableValue<float> Gamma { get; set; }

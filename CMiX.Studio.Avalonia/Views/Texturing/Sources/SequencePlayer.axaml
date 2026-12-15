@@ -34,8 +34,6 @@
             DataContext="{Binding FPS}"
             Value="{Binding Value}" />
 
-        <ViewsTexturing:TextureResolution />
-
     </ui:StackPanelSections>
 
 </Modulation:PanelModulatable>

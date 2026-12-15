@@ -22,8 +22,6 @@
             DataContext="{Binding SeekTarget}"
             Minimum="0" />
 
-        <ViewsTexturing:TextureResolution />
-
     </ui:StackPanelSections>
 
 </Modulation:PanelModulatable>

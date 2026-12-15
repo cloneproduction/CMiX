@@ -16,13 +16,11 @@ namespace CMiX.Core.Texturing.Sources
         {
             TextureModifierManager = parts.Make<PrefabManager>();
             Modulators = parts.MakeModulators();
-            UseCompositionResolution = parts.Value<bool>();
         }
 
         public PrefabManager TextureModifierManager { get; set; }
         public ModulatorHost Modulators { get; }
         public PrefabManager ModulatorManager => Modulators.Manager;
-        public GenericValue<bool> UseCompositionResolution { get; set; }
 
         [ObservableProperty]
         private bool isExpanded = true;
