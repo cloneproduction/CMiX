@@ -36,6 +36,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
             typeof(Pillow),
             typeof(SolidColor),
             typeof(TexCoord),
+            typeof(Rectangle),
         }.Select(type => new object[] { type });
 
         // Runs over every concrete texture source, so a new source cannot skip ITextureSource.
@@ -130,6 +131,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(Pillow), 512, 512)]
         [InlineData(typeof(SolidColor), 512, 512)]
         [InlineData(typeof(TexCoord), 512, 512)]
+        [InlineData(typeof(Rectangle), 512, 512)]
         [InlineData(typeof(TouchBlob), 1024, 1024)]
         [InlineData(typeof(TypeWriter), 1024, 1024)]
         public void TextureResolution_OfASourceThatDraws_ResetsToTheDefaultOfItsModel(Type type, int x, int y)
@@ -166,6 +168,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(Pillow))]
         [InlineData(typeof(SolidColor))]
         [InlineData(typeof(TexCoord))]
+        [InlineData(typeof(Rectangle))]
         [InlineData(typeof(TouchBlob))]
         [InlineData(typeof(TypeWriter))]
         public void FromModel_OfASourceWithCompositionResolution_KeepsIt(Type type)
@@ -477,6 +480,21 @@ namespace CMiX.Core.Tests.Texturing.Sources
             Assert.Empty(source.Bindables);
             Assert.Empty(source.BindableIntegers);
             Assert.Empty(source.Colors);
+            Assert.Empty(source.Switches);
+        }
+
+        [Fact]
+        public void PinLists_OfARectangle_AreThePinsOfCMiXRectangleInOrder()
+        {
+            var source = Create<Rectangle>();
+
+            Assert.Equal(new[]
+            {
+                source.Center.X, source.Center.Y, source.Size.X, source.Size.Y, source.Rotation, source.Sides,
+                source.Roundness, source.Softness, source.Falloff, source.Invert,
+            }, source.Bindables);
+            Assert.Empty(source.BindableIntegers);
+            Assert.Equal(new[] { source.ColorA, source.ColorB }, source.Colors);
             Assert.Empty(source.Switches);
         }
 

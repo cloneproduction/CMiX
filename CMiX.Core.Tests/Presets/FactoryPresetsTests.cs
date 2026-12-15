@@ -114,6 +114,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(ElectricityModel), 1)]
         [InlineData(typeof(MandelbrotModel), 1)]
         [InlineData(typeof(SolidColorModel), 1)]
+        [InlineData(typeof(RectangleModel), 1)]
         public void For_ATypeWithAList_GivesItsCountOfPresets(Type modelType, int count)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
@@ -141,6 +142,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(ElectricityModel), "AddonElectricity")]
         [InlineData(typeof(MandelbrotModel), "AddonMandelbrot")]
         [InlineData(typeof(SolidColorModel), "AddonColor")]
+        [InlineData(typeof(RectangleModel), "Rectangle_Glow")]
         public void For_ATypeWithAList_GivesTheFirstPresetName(Type modelType, string name)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
@@ -1507,6 +1509,24 @@ namespace CMiX.Core.Tests.Presets
             var preset = Assert.Single(presets);
             Assert.Equal("TexCoord", preset.Name);
             Assert.IsType<TexCoordModel>(preset.Model);
+        }
+
+        [Fact]
+        public void For_RectangleModel_GivesOnePresetWithTheValuesOfTheOldNodeOn16By9()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(RectangleModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Rectangle_Glow", preset.Name);
+            var model = Assert.IsType<RectangleModel>(preset.Model);
+            Assert.Equal(0.889f, model.Size.X.Value.Value);
+            Assert.Equal(0.5f, model.Size.Y.Value.Value);
+            Assert.Equal(4f, model.Sides.Value.Value);
+            Assert.Equal(0.4f, model.Roundness.Value.Value);
+            Assert.Equal(0.0625f, model.Softness.Value.Value);
+            Assert.Equal(1f, model.Falloff.Value.Value);
+            Assert.Equal("#FF000000", model.ColorA.Value);
+            Assert.Equal("#FFFFFFFF", model.ColorB.Value);
         }
     }
 }

@@ -58,6 +58,7 @@ namespace CMiX.Core.Presets
             [typeof(ElectricityModel)] = ElectricityPresets.All,
             [typeof(MandelbrotModel)] = MandelbrotPresets.All,
             [typeof(SolidColorModel)] = SolidColorPresets.All,
+            [typeof(RectangleModel)] = RectanglePresets.All,
         };
 
         // Each list is built on its first read.

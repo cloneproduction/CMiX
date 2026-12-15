@@ -50,6 +50,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(Pillow), SourceCategory.Shape)]
         [InlineData(typeof(SolidColor), SourceCategory.Shape)]
         [InlineData(typeof(TexCoord), SourceCategory.Shape)]
+        [InlineData(typeof(Rectangle), SourceCategory.Shape)]
         public void Of_ASource_GivesItsCategory(Type type, SourceCategory category) =>
             Assert.Equal(category, SourceCategoryAttribute.Of(type));
 
