@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.Concurrent;
+using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
 
 namespace CMiX.Core.Presets
@@ -54,7 +55,7 @@ namespace CMiX.Core.Presets
         // Each list is built on its first read.
         private readonly ConcurrentDictionary<Type, IReadOnlyList<Preset>> _presets = new();
 
-        // Every filter type has at least one preset.
+        // Every shader type has at least one preset.
         public IReadOnlyList<Preset> For(Type modelType) => _presets.GetOrAdd(modelType, Build);
 
         private static IReadOnlyList<Preset> Build(Type modelType)
@@ -65,13 +66,13 @@ namespace CMiX.Core.Presets
             return DefaultPresets(modelType);
         }
 
-        // One preset with the defaults of the filter, named after it.
+        // One preset with the defaults of the shader, named after it.
         private static IReadOnlyList<Preset> DefaultPresets(Type modelType)
         {
             var name = modelType.Name;
             if (name.EndsWith("Model", StringComparison.Ordinal))
                 name = name.Substring(0, name.Length - "Model".Length);
-            var model = (TextureFilterModel)Activator.CreateInstance(modelType);
+            var model = (TextureShaderModel)Activator.CreateInstance(modelType);
             return new[] { Preset.Named(name, model) };
         }
     }

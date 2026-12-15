@@ -2,19 +2,16 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
-using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
-using Avalonia.VisualTree;
 using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Presets;
-using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing;
 using CMiX.Studio.Avalonia.Presets;
-using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Pickers;
@@ -23,11 +20,12 @@ using CMiX.UI.Wheel;
 
 namespace CMiX.Studio.Avalonia.Views.Presets
 {
-    // Shows the preset of a filter. Its dropdown applies a preset, saves the filter as a user preset and removes a user preset. The DataContext is the filter.
-    // The filter preset lives while the control is in the visual tree. The control is hidden until it has a filter preset.
+    // Shows the preset of a shader. Its dropdown applies a preset, saves the shader as a user preset and removes a user preset. The DataContext is the shader.
+    // The shader preset lives while the control is in the visual tree. The control is hidden until it has a shader preset.
+    // The list of the shader comes from PresetList.Manager.
     public partial class SelectorPreset : UserControl
     {
-        private FilterPreset? filterPreset;
+        private ShaderPreset? shaderPreset;
 
         public SelectorPreset()
         {
@@ -41,7 +39,7 @@ namespace CMiX.Studio.Avalonia.Views.Presets
         }
 
         // For the tests.
-        internal FilterPreset? FilterPreset => filterPreset;
+        internal ShaderPreset? ShaderPreset => shaderPreset;
 
         internal ToggleButtonPopup Toggle => toggle;
 
@@ -71,19 +69,26 @@ namespace CMiX.Studio.Avalonia.Views.Presets
             Release();
         }
 
+        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+        {
+            base.OnPropertyChanged(change);
+            if (change.Property == PresetList.ManagerProperty)
+                Rebuild();
+        }
+
         private void Rebuild()
         {
             Release();
-            if (VisualRoot == null || DataContext is not TextureFilterBase filter)
+            if (VisualRoot == null || DataContext is not TextureShaderBase item)
                 return;
 
             var context = WindowContext.Of(this);
-            var manager = ManagerOf(filter);
+            var manager = ManagerOf(item);
             if (context == null || manager == null)
                 return;
 
-            filterPreset = new FilterPreset(filter, manager, context.Presets);
-            toggle.DataContext = filterPreset;
+            shaderPreset = new ShaderPreset(item, manager, context.Presets);
+            toggle.DataContext = shaderPreset;
             IsVisible = true;
         }
 
@@ -91,14 +96,14 @@ namespace CMiX.Studio.Avalonia.Views.Presets
         {
             IsVisible = false;
             toggle.DataContext = null;
-            filterPreset?.Dispose();
-            filterPreset = null;
+            shaderPreset?.Dispose();
+            shaderPreset = null;
         }
 
         // Opens the dropdown, puts the focus in the name field and selects its text.
         public void BeginSave()
         {
-            if (filterPreset == null)
+            if (shaderPreset == null)
                 return;
 
             toggle.Open();
@@ -106,45 +111,48 @@ namespace CMiX.Studio.Avalonia.Views.Presets
             Dispatcher.UIThread.Post(FocusNewName, DispatcherPriority.Background);
         }
 
-        // An open dropdown compares the filter with its preset again and puts the default name into the name field.
+        // An open dropdown compares the shader with its preset again and puts the default name into the name field.
         private void OnToggleCheckedChanged(object? sender, RoutedEventArgs e)
         {
-            if (filterPreset == null || toggle.IsChecked != true)
+            if (shaderPreset == null || toggle.IsChecked != true)
                 return;
 
-            filterPreset.Refresh();
-            filterPreset.ResetNewPresetName();
+            shaderPreset.Refresh();
+            shaderPreset.ResetNewPresetName();
         }
 
-        // The filter list above the selector: the first ListCardModifier whose manager holds the filter.
-        private PrefabManager? ManagerOf(IControl filter) =>
-            this.GetVisualAncestors()
-                .OfType<ListCardModifier>()
-                .Select(cards => cards.DataContext as PrefabManager)
-                .FirstOrDefault(manager => manager != null && manager.ManagerData.Items.Contains(filter));
+        // The list above the selector, when it holds the shader.
+        private PrefabManager? ManagerOf(IControl item)
+        {
+            var manager = PresetList.GetManager(this);
+            if (manager == null || !manager.ManagerData.Items.Contains(item))
+                return null;
+
+            return manager;
+        }
 
         // The button at the end of the entry of a user preset: a click removes the preset. A factory preset gets no button.
         private Control? RemoveButtonOf(PickerItem item)
         {
-            if (filterPreset == null || item.Value is not Preset preset || !filterPreset.CanRemove(preset))
+            if (shaderPreset == null || item.Value is not Preset preset || !shaderPreset.CanRemove(preset))
                 return null;
 
-            return new ButtonIcon { IconKey = "Sub", Command = filterPreset.RemovePresetCommand, CommandParameter = preset };
+            return new ButtonIcon { IconKey = "Sub", Command = shaderPreset.RemovePresetCommand, CommandParameter = preset };
         }
 
         private void OnPicked(object? sender, PickerPickedEventArgs e)
         {
-            if (filterPreset != null && e.Item.Value is Preset preset)
-                filterPreset.ApplyPreset(preset);
+            if (shaderPreset != null && e.Item.Value is Preset preset)
+                shaderPreset.ApplyPreset(preset);
         }
 
         // Ctrl and the wheel over the closed box apply the preset before or after. A plain wheel goes on to the panel around.
         private void OnWheel(object? sender, PointerWheelEventArgs e)
         {
-            if (filterPreset == null || toggle.IsChecked == true || !WheelStepRules.IsStepFor(toggle, e))
+            if (shaderPreset == null || toggle.IsChecked == true || !WheelStepRules.IsStepFor(toggle, e))
                 return;
 
-            filterPreset.StepPreset(e.Delta.Y);
+            shaderPreset.StepPreset(e.Delta.Y);
             e.Handled = true;
         }
 
@@ -163,10 +171,10 @@ namespace CMiX.Studio.Avalonia.Views.Presets
         // A saved preset closes the list. A refused name keeps the list open and selects the text of the field.
         private void Save()
         {
-            if (filterPreset == null)
+            if (shaderPreset == null)
                 return;
 
-            if (filterPreset.TrySavePreset(newName.Text ?? string.Empty))
+            if (shaderPreset.TrySavePreset(newName.Text ?? string.Empty))
             {
                 toggle.IsChecked = false;
                 return;

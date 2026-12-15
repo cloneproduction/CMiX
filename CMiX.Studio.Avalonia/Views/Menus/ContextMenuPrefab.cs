@@ -11,7 +11,7 @@ using Avalonia.VisualTree;
 using CMiX.Core;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing;
 using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Views.Presets;
@@ -182,8 +182,8 @@ namespace CMiX.Studio.Avalonia.Views.Menus
                 kind = EntryMenuKind.Slot;
 
             Duplicate();
-            // Only a filter card has presets. The menu is built once the card has its item.
-            if (_card is { DataContext: TextureFilterBase } && kind is EntryMenuKind.Slot or EntryMenuKind.Composable)
+            // Only a shader card has presets. The menu is built once the card has its item.
+            if (_card is { DataContext: TextureShaderBase } && kind is EntryMenuKind.Slot or EntryMenuKind.Composable)
                 SavePreset(_card);
             Rename();
             Line();
@@ -270,7 +270,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         }
         private void Duplicate() => ShowShortcut(Entry(DuplicateId, "Duplicate", "Duplicate", ListEdit.DuplicateItem), "List.Duplicate");
 
-        // The entry shows only on the card of a filter. It starts the save in the preset selector of the card.
+        // The entry shows only on the card of a shader. It starts the save in the preset selector of the card.
         private void SavePreset(Card card) => _savePresetEntry = Entry(SavePresetId, "Save preset", "Save", _ =>
             card.GetVisualDescendants().OfType<SelectorPreset>().FirstOrDefault()?.BeginSave());
 
@@ -377,7 +377,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         private void RefreshSavePresetEntry()
         {
             if (_savePresetEntry != null)
-                _savePresetEntry.IsVisible = _card?.DataContext is TextureFilterBase;
+                _savePresetEntry.IsVisible = _card?.DataContext is TextureShaderBase;
         }
 
         // The Rename entry is disabled when the name box of the entry is read only, as on a modifier card.

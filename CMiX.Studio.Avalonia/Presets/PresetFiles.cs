@@ -9,7 +9,7 @@ using System.Text.Json;
 using CMiX.Core;
 using CMiX.Core.Persistence;
 using CMiX.Core.Presets;
-using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing;
 
 namespace CMiX.Studio.Avalonia.Presets
 {
@@ -62,7 +62,7 @@ namespace CMiX.Studio.Avalonia.Presets
             try
             {
                 var model = JsonSerializer.Deserialize<IControlModel>(File.ReadAllText(path), ProjectSerializer.Options);
-                return Preset.Named(Path.GetFileNameWithoutExtension(path), (TextureFilterModel)model!);
+                return Preset.Named(Path.GetFileNameWithoutExtension(path), (TextureShaderModel)model!);
             }
             catch (Exception)
             {

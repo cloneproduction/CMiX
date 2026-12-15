@@ -8,7 +8,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Presets;
-using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing;
 using CMiX.Core.Undo;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -214,12 +214,12 @@ namespace CMiX.Core.Prefabs.Managers
             Run(new RemoveItemUndoCommand(_listFor(collectionManager), control));
         }
 
-        // A filter applies its first factory preset in place. Another control swaps in a fresh instance at the same position as one undoable remove and add.
+        // A shader applies its first factory preset in place. Another control swaps in a fresh instance at the same position as one undoable remove and add.
         public void ResetItem(IControl control)
         {
-            if (control is TextureFilterBase filter)
+            if (control is TextureShaderBase item)
             {
-                ApplyPreset(filter, _factoryPresets.For(filter.ToModel().GetType())[0]);
+                ApplyPreset(item, _factoryPresets.For(item.ToModel().GetType())[0]);
                 return;
             }
 
@@ -229,23 +229,23 @@ namespace CMiX.Core.Prefabs.Managers
             SwapAt(index, control, _controlFactory.Create(control.GetType()));
         }
 
-        // Changes the live filter to the preset as one undo step. The filter keeps its instance, its IDs, its name, its modulators and its textures.
-        public void ApplyPreset(TextureFilterBase filter, Preset preset)
+        // Changes the live shader to the preset as one undo step. The shader keeps its instance, its IDs, its name, its modulators and its textures.
+        public void ApplyPreset(TextureShaderBase item, Preset preset)
         {
-            if (IndexToReplace(filter) < 0) return;
+            if (IndexToReplace(item) < 0) return;
 
-            var model = ControlCloner.CloneForLive(preset.Model, filter.ToModel());
+            var model = ControlCloner.CloneForLive(preset.Model, item.ToModel());
             using (Transactions.Begin())
             {
                 // The name goes after the values, so a peer compares the preset with the new values.
-                filter.ApplyFrom(model);
-                if (filter.PresetName != preset.Name)
-                    Run(new SetPresetNameUndoCommand(_list, filter, preset.Name));
+                item.ApplyFrom(model);
+                if (item.PresetName != preset.Name)
+                    Run(new SetPresetNameUndoCommand(_list, item, preset.Name));
             }
         }
 
-        // Gives the filter a preset name with no undo step: its values are the values of the preset already.
-        public void SetPresetName(TextureFilterBase filter, string name) => _list.SetPresetName(filter, name);
+        // Gives the shader a preset name with no undo step: its values are the values of the preset already.
+        public void SetPresetName(TextureShaderBase item, string name) => _list.SetPresetName(item, name);
 
         // Gives -1 when the control is not in this list or when an undo or a redo runs.
         private int IndexToReplace(IControl control)

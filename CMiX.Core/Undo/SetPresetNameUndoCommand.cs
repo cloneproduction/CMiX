@@ -2,27 +2,27 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing;
 
 namespace CMiX.Core.Undo
 {
-    // Sets the preset name of a filter. The undo gives back the name that the filter had before.
+    // Sets the preset name of a shader. The undo gives back the name that the shader had before.
     public class SetPresetNameUndoCommand : IUndoCommand
     {
         private readonly IItemList _list;
-        private readonly TextureFilterBase _filter;
+        private readonly TextureShaderBase _item;
         private readonly string _before;
         private readonly string _after;
 
-        public SetPresetNameUndoCommand(IItemList list, TextureFilterBase filter, string after)
+        public SetPresetNameUndoCommand(IItemList list, TextureShaderBase item, string after)
         {
             _list = list;
-            _filter = filter;
-            _before = filter.PresetName;
+            _item = item;
+            _before = item.PresetName;
             _after = after;
         }
 
-        public void Execute() => _list.SetPresetName(_filter, _after);
-        public void Undo() => _list.SetPresetName(_filter, _before);
+        public void Execute() => _list.SetPresetName(_item, _after);
+        public void Undo() => _list.SetPresetName(_item, _before);
     }
 }

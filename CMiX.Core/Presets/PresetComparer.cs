@@ -8,7 +8,7 @@ using CMiX.Core.Factories;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing;
 
 namespace CMiX.Core.Presets
 {
@@ -29,8 +29,8 @@ namespace CMiX.Core.Presets
             root.Remove(nameof(ItemModel.Name));
             root.Remove(nameof(ItemModel.Hidden));
             root.Remove(nameof(ItemModel.Solo));
-            root.Remove(nameof(TextureFilterModel.PresetName));
-            root.Remove(nameof(TextureFilterModel.ModulatorManager));
+            root.Remove(nameof(TextureShaderModel.PresetName));
+            root.Remove(nameof(TextureShaderModel.ModulatorManager));
             RemoveState(root);
 
             return Guids.Replace(root.ToJsonString(), string.Empty);

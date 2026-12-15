@@ -10,7 +10,7 @@ using System.Text.RegularExpressions;
 using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Presets;
-using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Wheel;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -18,15 +18,15 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Presets
 {
-    // The preset of one filter in its list: the current preset, the modified state, the apply, the save and the remove.
-    public sealed partial class FilterPreset : ObservableObject, IDisposable
+    // The preset of one shader in its list: the current preset, the modified state, the apply, the save and the remove.
+    public sealed partial class ShaderPreset : ObservableObject, IDisposable
     {
         private const string NewPresetDefaultName = "New Preset";
 
         // Windows keeps these names for its devices, with or without an extension.
         private static readonly Regex WindowsNames = new(@"^(con|prn|aux|nul|com\d|lpt\d) *(\.|$)", RegexOptions.IgnoreCase);
 
-        private readonly TextureFilterBase filter;
+        private readonly TextureShaderBase item;
         private readonly PrefabManager manager;
         private readonly PresetRepository presets;
         private readonly Type modelType;
@@ -44,21 +44,21 @@ namespace CMiX.Studio.Avalonia.Presets
         [ObservableProperty]
         private string? nameWarning;
 
-        public FilterPreset(TextureFilterBase filter, PrefabManager manager, PresetRepository presets)
+        public ShaderPreset(TextureShaderBase item, PrefabManager manager, PresetRepository presets)
         {
-            this.filter = filter;
+            this.item = item;
             this.manager = manager;
             this.presets = presets;
-            modelType = filter.ToModel().GetType();
+            modelType = item.ToModel().GetType();
             groups = ReadGroups();
             presets.Changed += OnPresetsChanged;
             manager.UndoManager.Changed += Refresh;
-            filter.PropertyChanged += OnFilterPropertyChanged;
+            item.PropertyChanged += OnItemPropertyChanged;
         }
 
-        public string? PresetName => filter.PresetName;
+        public string? PresetName => item.PresetName;
 
-        // Null when the filter has no preset name or when its preset was removed.
+        // Null when the shader has no preset name or when its preset was removed.
         public Preset? CurrentPreset => presets.Find(modelType, PresetName);
 
         // True when a pin or the Blend differs from the preset with the current name.
@@ -70,11 +70,11 @@ namespace CMiX.Studio.Avalonia.Presets
                 if (preset == null)
                     return false;
 
-                return !PresetComparer.AreSame(preset.Model, filter.ToModel());
+                return !PresetComparer.AreSame(preset.Model, item.ToModel());
             }
         }
 
-        // The preset name, with an asterisk when the filter differs from the preset.
+        // The preset name, with an asterisk when the shader differs from the preset.
         public string DisplayName
         {
             get
@@ -95,7 +95,7 @@ namespace CMiX.Studio.Avalonia.Presets
         // A factory preset can not be removed.
         public bool CanRemove(Preset preset) => !presets.IsFactory(preset);
 
-        // Reads the name of the filter and compares the filter with its preset again.
+        // Reads the name of the shader and compares the shader with its preset again.
         public void Refresh()
         {
             OnPropertyChanged(nameof(CurrentPreset));
@@ -109,7 +109,7 @@ namespace CMiX.Studio.Avalonia.Presets
             NameWarning = null;
         }
 
-        // Writes the filter as a user preset with the name and makes it the current preset.
+        // Writes the shader as a user preset with the name and makes it the current preset.
         // False when the name is empty or has a warning, or when the file can not be written: nothing is saved.
         public bool TrySavePreset(string name)
         {
@@ -118,19 +118,19 @@ namespace CMiX.Studio.Avalonia.Presets
             if (trimmed.Length == 0 || NameWarning != null)
                 return false;
 
-            if (!presets.TrySave(filter.ToModel(), trimmed))
+            if (!presets.TrySave(item.ToModel(), trimmed))
             {
                 NameWarning = "The preset can not be saved.";
                 return false;
             }
 
-            manager.SetPresetName(filter, trimmed);
+            manager.SetPresetName(item, trimmed);
             return true;
         }
 
-        public void ApplyPreset(Preset preset) => manager.ApplyPreset(filter, preset);
+        public void ApplyPreset(Preset preset) => manager.ApplyPreset(item, preset);
 
-        // Removes the file of the user preset. When it is the current preset, the filter then has no preset.
+        // Removes the file of the user preset. When it is the current preset, the shader then has no preset.
         [RelayCommand]
         private void RemovePreset(Preset preset)
         {
@@ -143,7 +143,7 @@ namespace CMiX.Studio.Avalonia.Presets
             }
 
             if (isCurrent)
-                manager.SetPresetName(filter, null);
+                manager.SetPresetName(item, null);
         }
 
         // Applies the preset before or after the current preset in the list. At the first and the last preset a step changes nothing.
@@ -160,7 +160,7 @@ namespace CMiX.Studio.Avalonia.Presets
         {
             presets.Changed -= OnPresetsChanged;
             manager.UndoManager.Changed -= Refresh;
-            filter.PropertyChanged -= OnFilterPropertyChanged;
+            item.PropertyChanged -= OnItemPropertyChanged;
         }
 
         partial void OnNewPresetNameChanged(string value) => NameWarning = null;
@@ -193,9 +193,9 @@ namespace CMiX.Studio.Avalonia.Presets
             Refresh();
         }
 
-        private void OnFilterPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        private void OnItemPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == nameof(TextureFilterBase.PresetName))
+            if (e.PropertyName == nameof(TextureShaderBase.PresetName))
                 Refresh();
         }
     }

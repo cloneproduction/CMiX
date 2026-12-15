@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Networking.Messages;
-using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing;
 
 namespace CMiX.Core.Prefabs.Managers
 {
@@ -48,8 +48,8 @@ namespace CMiX.Core.Prefabs.Managers
                     return true;
 
                 case MessageSetPresetName messageSetPresetName:
-                    if (collection.ControlRepository.GetControl(messageSetPresetName.ControlID) is TextureFilterBase filter)
-                        filter.PresetName = messageSetPresetName.Name;
+                    if (collection.ControlRepository.GetControl(messageSetPresetName.ControlID) is TextureShaderBase item)
+                        item.PresetName = messageSetPresetName.Name;
                     return true;
 
                 default:

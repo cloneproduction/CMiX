@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using CMiX.Core;
 using CMiX.Core.Presets;
-using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing;
 using CMiX.Studio.Avalonia.Settings;
 
 namespace CMiX.Studio.Avalonia.Presets
@@ -49,7 +49,7 @@ namespace CMiX.Studio.Avalonia.Presets
         public bool TrySave(IControlModel model, string name)
         {
             var before = For(model.GetType());
-            var preset = Preset.Named(name, (TextureFilterModel)model);
+            var preset = Preset.Named(name, (TextureShaderModel)model);
             try
             {
                 files.Write(model, name);

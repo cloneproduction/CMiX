@@ -6,7 +6,7 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Presets;
-using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CMiX.Core.Factories
@@ -88,9 +88,9 @@ namespace CMiX.Core.Factories
                             ?? throw new InvalidOperationException($"No model type found for {viewModelType.Name}");
             var controlModel = (IControlModel)Activator.CreateInstance(modelType)!;
 
-            // A new filter shows its first factory preset, which holds the defaults of its model.
-            if (controlModel is TextureFilterModel filterModel)
-                filterModel.PresetName = _factoryPresets.For(modelType)[0].Name;
+            // A new shader shows its first factory preset, which holds the defaults of its model.
+            if (controlModel is TextureShaderModel shaderModel)
+                shaderModel.PresetName = _factoryPresets.For(modelType)[0].Name;
 
             return Create(controlModel);
         }

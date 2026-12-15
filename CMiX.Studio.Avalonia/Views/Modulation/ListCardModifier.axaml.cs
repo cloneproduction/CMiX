@@ -11,6 +11,7 @@ using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Menus;
+using CMiX.Studio.Avalonia.Views.Presets;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
@@ -97,6 +98,13 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
         {
             get => GetValue(AddPointerAwayDistanceProperty);
             set => SetValue(AddPointerAwayDistanceProperty, value);
+        }
+
+        // The preset selectors of the cards find their list through PresetList.Manager.
+        protected override void OnDataContextChanged(EventArgs e)
+        {
+            base.OnDataContextChanged(e);
+            PresetList.SetManager(this, DataContext as PrefabManager);
         }
 
         private void UpdateAddContent()
