@@ -70,6 +70,8 @@ namespace CMiX.UI.Gallery
             sections.Children.Add(KeyCaps());
             sections.Children.Add(HintStrips());
             sections.Children.Add(RampEditor());
+            sections.Children.Add(CurveEditorTone());
+            sections.Children.Add(CurveEditorTime());
         }
 
         // The switcher starts at the role itself, so the Gallery shows the theme as it is.
