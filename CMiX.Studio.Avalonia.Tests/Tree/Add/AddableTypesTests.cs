@@ -94,7 +94,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             Assert.All(groups, group => Assert.Equal(TreeCategory.Texture, group.Kind));
             Assert.Equal(6, groups[0].Items.Count);
             Assert.Equal(new[] { "Bubble Noise", "Fbm", "Lava", "Liquish", "Noise", "Voronoi", "Voronoise", "White Noise" }, groups[1].Items.Select(item => item.Text));
-            Assert.Equal(new[] { "Checker Board", "Plasma", "Quasi Crystal" }, groups[2].Items.Select(item => item.Text));
+            Assert.Equal(new[] { "Checker Board", "Electricity", "Plasma", "Quasi Crystal" }, groups[2].Items.Select(item => item.Text));
             Assert.Equal(new[] { "Gradient", "Gradient Mesh" }, groups[3].Items.Select(item => item.Text));
         }
 

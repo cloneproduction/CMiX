@@ -111,6 +111,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(FbmModel), 2)]
         [InlineData(typeof(VoronoiModel), 4)]
         [InlineData(typeof(WhiteNoiseModel), 1)]
+        [InlineData(typeof(ElectricityModel), 1)]
         public void For_ATypeWithAList_GivesItsCountOfPresets(Type modelType, int count)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
@@ -135,6 +136,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(FbmModel), "Fbm")]
         [InlineData(typeof(VoronoiModel), "Voronoi_Border")]
         [InlineData(typeof(WhiteNoiseModel), "MyNoise")]
+        [InlineData(typeof(ElectricityModel), "AddonElectricity")]
         public void For_ATypeWithAList_GivesTheFirstPresetName(Type modelType, string name)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
@@ -1425,6 +1427,20 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal(5, model.Waves.Value.Value);
             Assert.Equal("#FFFFFFFF", model.ColorA.Value);
             Assert.Equal("#FF000000", model.ColorB.Value);
+        }
+
+        [Fact]
+        public void For_ElectricityModel_GivesOnePresetNamedAfterTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ElectricityModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("AddonElectricity", preset.Name);
+            var model = Assert.IsType<ElectricityModel>(preset.Model);
+            Assert.Equal(128f, model.Scale.Value.Value);
+            Assert.Equal(0.25f, model.Height.Value.Value);
+            Assert.Equal(0.5f, model.GlowFalloff.Value.Value);
+            Assert.Equal("#FF000000", model.ColorA.Value);
         }
     }
 }
