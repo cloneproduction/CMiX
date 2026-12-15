@@ -80,7 +80,7 @@ A file follows these rules:
 
 ## Counts
 
-* `Filters` holds 61 `CMiX` files, `Sources` 21, `Mixer` 1 and `Common` 19 (the bases and the mixins). `Common` also holds `TileParams` and `ScreenTile`.
+* `Filters` holds 66 `CMiX` files, `Sources` 21, `Mixer` 1 and `Common` 19 (the bases and the mixins). `Common` also holds `TileParams` and `ScreenTile`.
 * The 31 files of the waves 1 to 3 each stand for several old nodes. The preset tables list them.
 * Wave 4 added 52 own files. The 16 mixers other than Blend were removed on 2026-12-08: the owner does not need them.
 * The old copies are the `_CMiX` files in the folders: 2 in `Filters` and 9 in `Sources`.
@@ -149,6 +149,10 @@ A source adds `ScreenTile` as the last entry of its inheritance list. `ScreenTil
 `Common/CMiXLevelColor.sdsl` holds `LevelContrast(n, contrast, bias)`: the contrast and the bias of a level from 0 to 1, as the noise sources apply them. BubbleNoise, Fbm, Lava, Mandelbrot, Neurons, Noise, Plasma, QuasiCrystal, Voronoi, Voronoise and WhiteNoise use it.
 
 `Common/CMiXToneMapSteps.sdsl` holds the steps that the tone mapping filters share: `ExposureScale(exposure, keyValue, averageLuminance)`, `ScaleByLuminance(c, luma, mappedLuma, saturation)` and `FinishToneMap(src, mapped, maxValue, amount)`. ToneMapping, ToneMappingChannel, ToneMappingDrago and ToneMappingFilmicU2 use it.
+
+`Common/CMiXGradientLookup.sdsl` reads a strip, a row of texels 1 pixel high. `LookupGradient(strip, sampler, t, cycles, phase, blur)`
+reads a color ramp: `Repeat` wraps a t above 1. Edge, Threshold, GradientMap and Gradient use it. `LookupCurve(strip, sampler, x)`
+reads a curve: texel i holds x = i / (width - 1), so x reads at the center of its texel, at mip 0, with no wrap. ColorCurves uses it.
 
 ## Decisions
 
@@ -265,6 +269,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Sources/CMiXTexCoord_TextureFX.sdsl` | G1 | New. The own file of TexCoord. Red and green hold x and y of the composition position after Transform, 0 to 1, y down; blue is 0 and alpha 1. The output is data, not a color, in a 32 bit float texture. The position is the composition position, so a sub rectangle equals the crop of the whole composition | 0 | Yes. The value is the float composition position of the pixel center, so two machines can differ by a bit |
 | `Sources/CMiXLava_TextureFX.sdsl` | G1, G9 | New. The own file of Lava. The sum of Octaves octaves of the absolute value of a gradient noise, between two colors. The noise is the classic noise of the old node, with its gradients near an octahedron, its scale `2.2` and the gradient scale `1.79 - 4.27 * Phi * g . g` that Phi changes; the integer hash of the cell corners of `CMiXNoiseHash` replaces its permutation polynomial. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
 | `Sources/CMiXPillow_TextureFX.sdsl` | G1 | New. The own file of Pillow. The product of two one axis smoothsteps of the distance to the composition edges, each with a flat middle of Size and a curve of Falloff, mixes two colors in linear light. The position is in parts of the composition, so a sub rectangle equals the crop of the whole composition | 0 | Yes. The shape is smooth, so a float position that differs by a bit gives the same color |
+| `Filters/CMiXColorCurves_TextureFX.sdsl` | G2, the curve strip on Input 2 | New. The file of ColorCurves. Each encoded channel reads its own curve in the strip on Input 2, and the alpha reads the alpha curve. Nothing on Input 2 gives the exact input | 0, plus the Transform reach | Yes. The strip is a shared static texture, not a tile. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1607,6 +1612,19 @@ alpha too. A row names only the pins that it sets. The other pins keep their def
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Pillow | Size: Amount of the old node. Falloff `2 ^ Gamma` of the old node. ColorA BackgroundColor, ColorB VignetteColor | The Transform of the base is the identity by default: the old tTex was all zeros by default, so the old default showed only VignetteColor. Size is clamped to 0 to 1, so the smoothstep never turns around. The Transform turns around the composition center with the composition aspect |
+
+### ColorCurves
+
+ColorCurves clips the color to 0 to 1 and encodes it. Each encoded channel reads its own curve in the strip on Input 2
+with `LookupCurve`: red reads the red of the strip, green the green, blue the blue. The result decodes at the end. The
+alpha of the input reads the alpha of the strip. The node "Curve strip" builds the strip from the five curves of the
+Studio, 256 by 1 float texels: red is Red(Master(x)), green and blue the same, alpha is Alpha(x). The identity curves
+give the exact input, except that a value above 1 clips. Nothing on Input 2 gives the exact input. The file has no pin
+of its own.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Default | Input 2: the node "Curve strip" | Nothing: no old node had curves. The other presets of the Studio change the curves, not the pins |
 
 ## Removed shaders
 

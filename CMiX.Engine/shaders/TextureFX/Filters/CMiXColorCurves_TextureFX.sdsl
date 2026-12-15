@@ -1,0 +1,20 @@
+﻿[Category("Filter.ColorManipulation")]
+[Summary("Maps each encoded channel and the alpha through the curves of the strip on Input 2")]
+[Tags("curves, tone, grading, color")]
+shader CMiXColorCurves_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXGradientLookup
+{
+    // The curves: a strip of 256 by 1 float texels. Texel i holds x = i / 255. Red is Red(Master(x)), green and blue the same, alpha is Alpha(x).
+    // Texture1 is the Curves input: VL.Stride shows a built-in texture first.
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        if (!IsConnected(Texture1))
+            return src;
+
+        // The curves act on the encoded color. A value above 1 clips.
+        float3 c = ToPerceptual(saturate(src.rgb));
+        c = float3(LookupCurve(Texture1, LinearSampler, c.r).r, LookupCurve(Texture1, LinearSampler, c.g).g, LookupCurve(Texture1, LinearSampler, c.b).b);
+        float alpha = LookupCurve(Texture1, LinearSampler, saturate(src.a)).a;
+        return float4(ToLinear(c), alpha);
+    }
+};

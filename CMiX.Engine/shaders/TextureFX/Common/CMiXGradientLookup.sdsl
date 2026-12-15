@@ -15,4 +15,14 @@ shader CMiXGradientLookup : Texturing
         float u = Repeat(t * cycles + phase);
         return strip.SampleLevel(linearSampler, float2(u, 0.5), blur * 8);
     }
+
+    // strip is a row of curve values, 1 pixel high. Texel i holds x = i / (width - 1), so x reads at the center of its texel.
+    float4 LookupCurve(Texture2D strip, SamplerState linearSampler, float x)
+    {
+        uint width, height;
+        strip.GetDimensions(width, height);
+        float w = width;
+        float u = x * (w - 1) / w + 0.5 / w;
+        return strip.SampleLevel(linearSampler, float2(u, 0.5), 0);
+    }
 };
