@@ -20,7 +20,7 @@ namespace CMiX.UI.Controls.Curves
 {
     // Edits the points of a curve in a graph. A press on empty space adds a point, a press on a point selects it,
     // and a drag moves the selection. The control draws the graph, the curve and the points in Render, with Y up.
-    // In the Time axis an Alt press on a segment bends it, and a stamp tool stamps each grid cell that the drag enters.
+    // In the Time axis an Alt press on a segment bends it.
     public class EditorCurve : TemplatedControl, IValueText, IValuePresets, ICaptioned, IDragTarget
     {
         private const float SmallStep = 0.01f;
@@ -57,8 +57,6 @@ namespace CMiX.UI.Controls.Curves
         private Point _pressPlace;
         private int _pressedIndex = -1;
         private float _pressBend;
-        private CurveStamp _stamp;
-        private int _stampedColumn;
 
         // The points and the selection at the press, for a cancel.
         private CurvePoint[] _pressPoints = Array.Empty<CurvePoint>();
@@ -68,7 +66,6 @@ namespace CMiX.UI.Controls.Curves
         {
             Move,
             Bend,
-            Stamp,
         }
 
         static EditorCurve()
@@ -118,14 +115,6 @@ namespace CMiX.UI.Controls.Curves
         {
             get => GetValue(CellsPerBeatProperty);
             set => SetValue(CellsPerBeatProperty, value);
-        }
-
-        public static readonly StyledProperty<CurveTool> ToolProperty =
-            AvaloniaProperty.Register<EditorCurve, CurveTool>(nameof(Tool));
-        public CurveTool Tool
-        {
-            get => GetValue(ToolProperty);
-            set => SetValue(ToolProperty, value);
         }
 
         // The phase from 0 to 1 that the Time axis marks with a line and a dot on the curve. NaN or a negative value shows none.
@@ -615,12 +604,6 @@ namespace CMiX.UI.Controls.Curves
             Focus();
             e.Handled = true;
             var place = e.GetPosition(this);
-            if (Axis == CurveAxis.Time && Tool != CurveTool.Point)
-            {
-                StartStamp(curve, place, e);
-                return;
-            }
-
             var index = PointAt(curve, place);
             if (index >= 0 && e.KeyModifiers.HasFlag(KeyModifiers.Shift))
             {
@@ -669,18 +652,6 @@ namespace CMiX.UI.Controls.Curves
             _gesture = DragGesture.Start(this, this, this, e);
         }
 
-        // The stamp of the press is inside the gesture, so the press and the drag are one undo step.
-        private void StartStamp(CurveEdit curve, Point place, PointerPressedEventArgs e)
-        {
-            KeepPress(curve, DragKind.Stamp, -1, e);
-            _stamp = StampOf(Tool);
-            _gesture = DragGesture.Start(this, this, this, e);
-            var box = GraphBox();
-            var x = (float)((place.X - box.X) / box.Width);
-            _stampedColumn = ColumnAt(curve, x);
-            curve.Stamp(_stamp, x, (float)((box.Bottom - place.Y) / box.Height));
-        }
-
         // Ends a gesture that is still open and keeps the state of the press, for a cancel.
         private void KeepPress(CurveEdit curve, DragKind kind, int index, PointerPressedEventArgs e)
         {
@@ -692,20 +663,6 @@ namespace CMiX.UI.Controls.Curves
             _pressSelection = curve.Selection.ToArray();
             _dragged = default;
         }
-
-        private static CurveStamp StampOf(CurveTool tool)
-        {
-            if (tool == CurveTool.Hold)
-                return CurveStamp.Hold;
-            if (tool == CurveTool.RampUp)
-                return CurveStamp.RampUp;
-            if (tool == CurveTool.RampDown)
-                return CurveStamp.RampDown;
-            return CurveStamp.Triangle;
-        }
-
-        private static int ColumnAt(CurveEdit curve, float x) =>
-            Math.Min((int)MathF.Floor(Math.Clamp(x, 0f, 1f) * curve.GridColumns), curve.GridColumns - 1);
 
         // The selection moves by the whole drag from the press. Shift moves it off the grid.
         void IDragTarget.DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers)
@@ -719,12 +676,6 @@ namespace CMiX.UI.Controls.Curves
             if (_dragKind == DragKind.Bend)
             {
                 BendBy(curve, box);
-                return;
-            }
-
-            if (_dragKind == DragKind.Stamp)
-            {
-                StampTo(curve, box);
                 return;
             }
 
@@ -752,27 +703,6 @@ namespace CMiX.UI.Controls.Curves
             curve.SetBend(index, _pressBend + direction * (float)(_dragged.Y / box.Height) * BendPerHeight);
         }
 
-        // Stamps each cell from the last stamped cell to the cell under the pointer, at the Y of the pointer.
-        private void StampTo(CurveEdit curve, Rect box)
-        {
-            var place = StampPlace(box);
-            var column = ColumnAt(curve, (float)((place.X - box.X) / box.Width));
-            if (column == _stampedColumn)
-                return;
-
-            var y = (float)((box.Bottom - place.Y) / box.Height);
-            var step = Math.Sign(column - _stampedColumn);
-            for (var c = _stampedColumn + step; c != column + step; c += step)
-                curve.Stamp(_stamp, (c + 0.5f) / curve.GridColumns, y);
-            _stampedColumn = column;
-        }
-
-        private Point StampPlace(Rect box)
-        {
-            var place = _pressPlace + _dragged;
-            return new Point(Math.Clamp(place.X, box.Left, box.Right), Math.Clamp(place.Y, box.Top, box.Bottom));
-        }
-
         // A click on a point of a selection selects only that point.
         void IDragTarget.Click()
         {
@@ -791,15 +721,13 @@ namespace CMiX.UI.Controls.Curves
                 curve.SelectAlso(index);
         }
 
-        // The cursor goes back on the pressed point, on the place of a bend press, or on the last stamped place.
+        // The cursor goes back on the pressed point, or on the place of a bend press.
         Point IDragTarget.CursorHome()
         {
             var curve = Curve;
             var box = GraphBox();
             if (_dragKind == DragKind.Bend)
                 return _pressPlace;
-            if (_dragKind == DragKind.Stamp)
-                return StampPlace(box);
             if (curve == null || _pressedIndex < 0 || _pressedIndex >= curve.Points.Count)
                 return box.Center;
 

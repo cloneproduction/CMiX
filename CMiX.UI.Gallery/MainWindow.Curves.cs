@@ -54,6 +54,10 @@ namespace CMiX.UI.Gallery
             new CurvePreset("Steps", new[] { Hold(0f, 0.2f), Hold(0.25f, 0.8f), Hold(0.5f, 0.45f), Hold(0.75f, 1f), Smooth(1f, 0.2f) }),
         };
 
+        private static readonly IReadOnlyList<CurvePointShape> ToneShapes = new[] { CurvePointShape.Smooth, CurvePointShape.Corner };
+
+        private static readonly IReadOnlyList<CurvePointShape> TimeShapes = new[] { CurvePointShape.Smooth, CurvePointShape.Hold };
+
         private static CurvePoint Smooth(float x, float y) => new(x, y, CurvePointShape.Smooth, 0f);
 
         private static CurvePoint Hold(float x, float y) => new(x, y, CurvePointShape.Hold, 0f);
@@ -72,6 +76,8 @@ namespace CMiX.UI.Gallery
                 Brush("TextMutedBrush"),
             };
             var channels = names.Select(_ => CurveEdit.Identity()).ToArray();
+            foreach (var channel in channels)
+                channel.PointShapes = ToneShapes;
 
             var editor = new EditorCurve
             {
@@ -83,10 +89,12 @@ namespace CMiX.UI.Gallery
             };
             editor.ResetCommand = new RelayCommand(() => editor.Curve?.Load(CurveEdit.Identity().Points));
 
+            var shapeRow = TogglesShape(ToneShapes, () => editor.Curve);
             var selected = Header(string.Empty);
             void ShowSelected()
             {
                 selected.Text = SelectedPointText(editor.Curve);
+                ShowShape(shapeRow, editor.Curve);
             }
 
             var snap = new ToggleButton { Content = "Snap" };
@@ -111,16 +119,18 @@ namespace CMiX.UI.Gallery
 
             var holder = new StackPanel { Spacing = 4, Margin = new Thickness(8) };
             holder.Children.Add(TogglesExclusive(names, 0, Pick));
+            holder.Children.Add(shapeRow);
             holder.Children.Add(editor);
             holder.Children.Add(selected);
             holder.Children.Add(options);
             return Frame("Curve editor: Tone", "curvetone", holder);
         }
 
-        // The Time axis with a loop, the stamp tools, the beats and a playhead that plays at 120 BPM.
+        // The Time axis with a loop, the shapes of the points, the beats and a playhead that plays at 120 BPM.
         private Control CurveEditorTime()
         {
             var curve = CurveEdit.Identity();
+            curve.PointShapes = TimeShapes;
             curve.IsLooping = true;
             curve.Load(TimePresets[2].Points);
 
@@ -136,8 +146,8 @@ namespace CMiX.UI.Gallery
             };
             editor.ResetCommand = new RelayCommand(() => curve.Load(CurveEdit.Identity().Points));
 
-            var tools = new[] { "Point", "Hold", "Ramp up", "Ramp down", "Triangle" };
-            var toolRow = TogglesExclusive(tools, 0, index => editor.Tool = (CurveTool)index);
+            var shapeRow = TogglesShape(TimeShapes, () => curve);
+            curve.Changed += (_, _) => ShowShape(shapeRow, curve);
 
             var loop = new ToggleButton { Content = "Loop", IsChecked = true };
             loop.IsCheckedChanged += (_, _) => curve.IsLooping = loop.IsChecked == true;
@@ -187,7 +197,7 @@ namespace CMiX.UI.Gallery
             options.Children.Add(value);
 
             var holder = new StackPanel { Spacing = 4, Margin = new Thickness(8) };
-            holder.Children.Add(toolRow);
+            holder.Children.Add(shapeRow);
             holder.Children.Add(editor);
             holder.Children.Add(options);
             return Frame("Curve editor: Time", "curvetime", holder);
@@ -206,6 +216,44 @@ namespace CMiX.UI.Gallery
 
             var point = curve.Points[curve.Selection[0]];
             return "In " + point.X.ToString("0.000", CultureInfo.InvariantCulture) + "   Out " + point.Y.ToString("0.000", CultureInfo.InvariantCulture);
+        }
+
+        // A row with one toggle for each shape. A click gives the shape to the selected points of the curve.
+        private static StackPanel TogglesShape(IReadOnlyList<CurvePointShape> shapes, Func<CurveEdit?> curve)
+        {
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
+            foreach (var shape in shapes)
+            {
+                var toggle = new ToggleButton { Content = shape.ToString(), Tag = shape };
+                toggle.Click += (_, _) =>
+                {
+                    var edit = curve();
+                    edit?.SetShape(shape);
+                    ShowShape(row, edit);
+                };
+                row.Children.Add(toggle);
+            }
+
+            return row;
+        }
+
+        // The toggle of the shape of the selected points is on. With no selection or with mixed shapes, no toggle is on.
+        private static void ShowShape(StackPanel row, CurveEdit? curve)
+        {
+            var shape = SelectedShape(curve);
+            foreach (var toggle in row.Children.OfType<ToggleButton>())
+                toggle.IsChecked = Equals(toggle.Tag, shape);
+        }
+
+        private static CurvePointShape? SelectedShape(CurveEdit? curve)
+        {
+            if (curve == null || curve.Selection.Count == 0)
+                return null;
+
+            var shape = curve.Points[curve.Selection[0]].Shape;
+            if (curve.Selection.Any(index => curve.Points[index].Shape != shape))
+                return null;
+            return shape;
         }
 
         // A row of toggles where one is on. A press on a toggle turns the others off and gives its index.

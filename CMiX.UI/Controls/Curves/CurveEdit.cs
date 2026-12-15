@@ -271,81 +271,9 @@ namespace CMiX.UI.Controls.Curves
             OnChanged();
         }
 
-        // Replaces the points of the grid cell that holds x with the shape of the stamp, at the level y.
-        // At X 0 or 1, the end point takes the value. The selection is cleared.
-        public void Stamp(CurveStamp stamp, float x, float y)
-        {
-            if (float.IsNaN(x) || float.IsNaN(y))
-                return;
-
-            var cell = 1f / _gridColumns;
-            if (cell < 4f * MinimumGap)
-                return;
-
-            var column = Math.Min((int)MathF.Floor(Math.Clamp(x, 0f, 1f) / cell), _gridColumns - 1);
-            var start = column * cell;
-            var end = 1f;
-            if (column < _gridColumns - 1)
-                end = (column + 1) * cell - MinimumGap;
-            var middle = start + cell / 2f;
-            var level = Math.Clamp(y, 0f, 1f);
-
-            for (var i = _points.Count - 2; i > 0; i--)
-            {
-                if (_points[i].X > start - MinimumGap && _points[i].X < start + cell)
-                    _points.RemoveAt(i);
-            }
-
-            foreach (var point in StampPoints(stamp, start, middle, end, level))
-                PutStampPoint(Offered(point));
-
-            _selection.Clear();
-            _moveStarts = null;
-            LinkEnds();
-            OnChanged();
-        }
-
-        private static CurvePoint[] StampPoints(CurveStamp stamp, float start, float middle, float end, float level)
-        {
-            if (stamp == CurveStamp.Hold)
-                return new[] { new CurvePoint(start, level, CurvePointShape.Hold, 0f), new CurvePoint(end, level, CurvePointShape.Smooth, 0f) };
-            if (stamp == CurveStamp.RampUp)
-                return new[] { new CurvePoint(start, 0f, CurvePointShape.Smooth, 0f), new CurvePoint(end, level, CurvePointShape.Smooth, 0f) };
-            if (stamp == CurveStamp.RampDown)
-                return new[] { new CurvePoint(start, level, CurvePointShape.Smooth, 0f), new CurvePoint(end, 0f, CurvePointShape.Smooth, 0f) };
-
-            return new[]
-            {
-                new CurvePoint(start, 0f, CurvePointShape.Smooth, 0f),
-                new CurvePoint(middle, level, CurvePointShape.Smooth, 0f),
-                new CurvePoint(end, 0f, CurvePointShape.Smooth, 0f),
-            };
-        }
-
         private static CurvePointShape[] AllShapes() => new[] { CurvePointShape.Smooth, CurvePointShape.Corner, CurvePointShape.Hold };
 
         private static float Unchanged(float value) => value;
-
-        // At X 0 the first point takes the stamp point, at X 1 the last point. Else the point goes in the order of X.
-        private void PutStampPoint(CurvePoint point)
-        {
-            if (point.X <= 0f)
-            {
-                _points[0] = point with { X = 0f };
-                return;
-            }
-
-            if (point.X >= 1f)
-            {
-                _points[^1] = point with { X = 1f };
-                return;
-            }
-
-            var index = 1;
-            while (index < _points.Count - 1 && _points[index].X < point.X)
-                index++;
-            _points.Insert(index, point);
-        }
 
         private void MoveFromStarts(float dx, float dy, Func<float, float> placeX, Func<float, float> placeY)
         {

@@ -357,43 +357,6 @@ namespace CMiX.UI.Tests.Controls.Curves
         }
 
         [AvaloniaFact]
-        public void Press_WithTheRampUpTool_StampsOneCell()
-        {
-            var curve = CurveEdit.Identity();
-            var shown = Show(curve, CurveAxis.Time);
-            shown.Editor.Tool = CurveTool.RampUp;
-
-            PointerInput.Click(shown.Window, At(shown, 0.15, 0.8));
-
-            Assert.Equal(16, curve.GridColumns);
-            Assert.Equal(4, curve.Points.Count);
-            Assert.Equal(new CurvePoint(0.125f, 0f, CurvePointShape.Smooth, 0f), curve.Points[1]);
-            Assert.Equal(0.1875f - CurveEdit.MinimumGap, curve.Points[2].X, 0.0001f);
-            Assert.Equal(0.8f, curve.Points[2].Y, Near);
-        }
-
-        [AvaloniaFact]
-        public void Drag_WithAStampTool_StampsEachCell()
-        {
-            var curve = CurveEdit.Identity();
-            var shown = Show(curve, CurveAxis.Time);
-            shown.Editor.Tool = CurveTool.Hold;
-
-            Hold(shown, At(shown, 0.03, 0.5));
-            MoveTo(shown, At(shown, 0.1, 0.5));
-            MoveTo(shown, At(shown, 0.28, 0.5));
-            Release(shown, At(shown, 0.28, 0.5));
-
-            for (var column = 0; column <= 4; column++)
-            {
-                var start = column / 16f;
-                Assert.Contains(curve.Points, point => point.Shape == CurvePointShape.Hold && System.Math.Abs(point.X - start) < 0.0001f);
-            }
-
-            Assert.DoesNotContain(curve.Points, point => point.Shape == CurvePointShape.Hold && System.Math.Abs(point.X - 5 / 16f) < 0.0001f);
-        }
-
-        [AvaloniaFact]
         public void Key_GridFinerInTheTimeAxis_StepsTheCellsPerBeat()
         {
             var curve = CurveEdit.Identity();

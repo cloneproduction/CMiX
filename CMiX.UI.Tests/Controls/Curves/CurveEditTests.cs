@@ -15,8 +15,6 @@ namespace CMiX.UI.Tests.Controls.Curves
 
         private static float[] Xs(CurveEdit curve) => curve.Points.Select(p => p.X).ToArray();
 
-        private static float[] Ys(CurveEdit curve) => curve.Points.Select(p => p.Y).ToArray();
-
         private static CurveEdit ThreePoints()
         {
             var curve = CurveEdit.Identity();
@@ -197,45 +195,6 @@ namespace CMiX.UI.Tests.Controls.Curves
         }
 
         [Fact]
-        public void Stamp_OneCell_ReplacesThePointsOfThatCellOnly()
-        {
-            var curve = CurveEdit.Identity();
-            curve.Load(new[] { Smooth(0f, 0f), Smooth(0.1f, 0.3f), Smooth(0.3f, 0.4f), Smooth(0.4f, 0.6f), Smooth(0.6f, 0.2f), Smooth(1f, 1f) });
-            curve.GridColumns = 4;
-
-            curve.Stamp(CurveStamp.Triangle, 0.3f, 0.8f);
-
-            var end = 0.5f - CurveEdit.MinimumGap;
-            Assert.Equal(new[] { 0f, 0.1f, 0.25f, 0.375f, end, 0.6f, 1f }, Xs(curve), new FloatComparer());
-            Assert.Equal(new[] { 0f, 0.3f, 0f, 0.8f, 0f, 0.2f, 1f }, Ys(curve), new FloatComparer());
-        }
-
-        [Fact]
-        public void Stamp_HoldInTheFirstCell_GivesTheValueToTheFirstPoint()
-        {
-            var curve = CurveEdit.Identity();
-            curve.GridColumns = 4;
-
-            curve.Stamp(CurveStamp.Hold, 0.1f, 0.7f);
-
-            Assert.Equal(new CurvePoint(0f, 0.7f, CurvePointShape.Hold, 0f), curve.Points[0]);
-            Assert.Equal(0.25f - CurveEdit.MinimumGap, curve.Points[1].X, Tolerance);
-            Assert.Equal(0.7f, curve.Points[1].Y);
-        }
-
-        [Fact]
-        public void Stamp_RampDownInTheLastCell_GivesTheValueToTheLastPoint()
-        {
-            var curve = CurveEdit.Identity();
-            curve.GridColumns = 4;
-
-            curve.Stamp(CurveStamp.RampDown, 0.9f, 0.6f);
-
-            Assert.Equal(new[] { 0f, 0.75f, 1f }, Xs(curve));
-            Assert.Equal(new[] { 0f, 0.6f, 0f }, Ys(curve));
-        }
-
-        [Fact]
         public void IsLooping_AnyChange_KeepsTheLastYOnTheFirst()
         {
             var curve = ThreePoints();
@@ -292,7 +251,6 @@ namespace CMiX.UI.Tests.Controls.Curves
             Once(() => curve.MoveSelectionBy(0.05f, 0.05f));
             curve.EndMove();
             Once(() => curve.RemoveSelection());
-            Once(() => curve.Stamp(CurveStamp.RampUp, 0.6f, 0.5f));
             Once(() => curve.Load(new[] { Smooth(0f, 1f), Smooth(1f, 0f) }));
             Once(() => curve.IsLooping = true);
         }
