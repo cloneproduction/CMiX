@@ -128,12 +128,7 @@ namespace CMiX.Studio.Avalonia.Tempo
                     continue;
 
                 anyObserved = true;
-
-                if (animatedDouble.Period <= 0)
-                    continue;
-
-                var frac = elapsedMs % animatedDouble.Period / animatedDouble.Period;
-                animatedDouble.AnimationPosition = (1 - frac) * (1 - frac);
+                animatedDouble.Tick(elapsedMs);
             }
 
             if (!anyObserved)

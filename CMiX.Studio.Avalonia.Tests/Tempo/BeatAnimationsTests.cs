@@ -167,6 +167,39 @@ namespace CMiX.Studio.Avalonia.Tests.Tempo
             Assert.Contains(masterBeat.AnimatedDouble, animations.AnimatedDoubles.Cast<IAnimatedDouble>());
         }
 
+        [Fact]
+        public void Phase_OneTick_IsTheFractionOfThePeriod()
+        {
+            var animatedDouble = new AnimatedDouble(1000);
+
+            animatedDouble.Tick(2250);
+
+            Assert.Equal(0.25, animatedDouble.Phase, 9);
+            Assert.Equal(0.75 * 0.75, animatedDouble.AnimationPosition, 9);
+        }
+
+        [Fact]
+        public void Phase_OverOnePeriod_RisesFromZeroToOne()
+        {
+            var animatedDouble = new AnimatedDouble(1000);
+            var phases = new List<double>();
+
+            for (var elapsedMs = 0; elapsedMs < 1000; elapsedMs += 100)
+            {
+                animatedDouble.Tick(elapsedMs);
+                phases.Add(animatedDouble.Phase);
+            }
+
+            Assert.Equal(0, phases[0], 9);
+            for (var i = 1; i < phases.Count; i++)
+                Assert.Equal(0.1, phases[i] - phases[i - 1], 9);
+            Assert.True(phases[^1] < 1);
+
+            animatedDouble.Tick(1000);
+
+            Assert.Equal(0, animatedDouble.Phase, 9);
+        }
+
         private static BeatAnimations NewBeatAnimations() =>
             TestServiceProviderFactory.Create().GetRequiredService<BeatAnimations>();
 

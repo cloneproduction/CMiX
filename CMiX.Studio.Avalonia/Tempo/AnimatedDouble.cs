@@ -10,6 +10,7 @@ namespace CMiX.Studio.Avalonia.Tempo
     public class AnimatedDouble : IAnimatedDouble, INotifyPropertyChanged
     {
         private static readonly PropertyChangedEventArgs AnimationPositionChangedArgs = new(nameof(AnimationPosition));
+        private static readonly PropertyChangedEventArgs PhaseChangedArgs = new(nameof(Phase));
 
         public AnimatedDouble(double period)
         {
@@ -31,6 +32,31 @@ namespace CMiX.Studio.Avalonia.Tempo
                 _positionChanged?.Invoke(this, EventArgs.Empty);
                 _propertyChanged?.Invoke(this, AnimationPositionChangedArgs);
             }
+        }
+
+        private double _phase;
+        public double Phase
+        {
+            get => _phase;
+            private set
+            {
+                if (_phase == value)
+                    return;
+
+                _phase = value;
+                _propertyChanged?.Invoke(this, PhaseChangedArgs);
+            }
+        }
+
+        // Sets the phase and the pulse from the time of the clock. A period of zero or less changes nothing.
+        public void Tick(double elapsedMs)
+        {
+            if (Period <= 0)
+                return;
+
+            var frac = elapsedMs % Period / Period;
+            Phase = frac;
+            AnimationPosition = (1 - frac) * (1 - frac);
         }
 
         private EventHandler? _positionChanged;

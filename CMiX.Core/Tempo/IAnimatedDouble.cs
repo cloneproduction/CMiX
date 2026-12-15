@@ -6,6 +6,9 @@ namespace CMiX.Core.Tempo
     public interface IAnimatedDouble
     {
         double AnimationPosition { get; }
+
+        // The fraction of the period, from 0 to 1. It rises steadily through one period.
+        double Phase { get; }
         event EventHandler PositionChanged;
     }
 }
