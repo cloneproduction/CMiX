@@ -5,6 +5,7 @@ using System;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Data.Converters;
+using Avalonia.Media;
 using CMiX.Core.Texturing.Filters;
 
 namespace CMiX.Studio.Avalonia.Views.Texturing.Filters
@@ -17,11 +18,21 @@ namespace CMiX.Studio.Avalonia.Views.Texturing.Filters
             if (value is not ColorCurvesChannel channel)
                 return AvaloniaProperty.UnsetValue;
 
+            var brush = BrushOf(channel);
+            if (brush == null)
+                return AvaloniaProperty.UnsetValue;
+
+            return brush;
+        }
+
+        // Finds the brush of the channel in the resources of the application. Gives null when it is not found.
+        public static IBrush? BrushOf(ColorCurvesChannel channel)
+        {
             var application = Application.Current;
             if (application != null && application.TryGetResource(KeyOf(channel), application.ActualThemeVariant, out var brush))
-                return brush;
+                return brush as IBrush;
 
-            return AvaloniaProperty.UnsetValue;
+            return null;
         }
 
         public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>

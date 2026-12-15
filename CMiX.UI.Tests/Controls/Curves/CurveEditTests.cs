@@ -131,6 +131,22 @@ namespace CMiX.UI.Tests.Controls.Curves
         }
 
         [Fact]
+        public void MoveSelectionSnappedBy_WithoutSnap_RoundsToTheGrid()
+        {
+            var curve = ThreePoints();
+            curve.GridColumns = 8;
+            curve.GridRows = 8;
+            curve.Select(1);
+
+            curve.BeginMove();
+            curve.MoveSelectionSnappedBy(0.07f, 0.07f);
+
+            Assert.False(curve.IsSnapping);
+            Assert.Equal(0.625f, curve.Points[1].X);
+            Assert.Equal(0.625f, curve.Points[1].Y);
+        }
+
+        [Fact]
         public void Nudge_TheSelection_MovesItByTheStepWithinTheLimits()
         {
             var curve = ThreePoints();

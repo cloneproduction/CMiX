@@ -9,6 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.Threading;
 using CMiX.UI.Controls.Curves;
 using CMiX.UI.Tests.Support;
@@ -117,6 +118,67 @@ namespace CMiX.UI.Tests.Controls.Curves
             Assert.Equal(3, curve.Points.Count);
             Assert.Equal(0.75f, curve.Points[1].X, Near);
             Assert.Equal(0.75f, curve.Points[1].Y, Near);
+        }
+
+        private static void MoveTo(Shown shown, Point to, RawInputModifiers modifiers)
+        {
+            shown.Window.MouseMove(to, RawInputModifiers.LeftMouseButton | modifiers);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        private static CurveEdit WithMiddlePointOnAGridOfEight()
+        {
+            var curve = WithMiddlePoint();
+            curve.GridColumns = 8;
+            curve.GridRows = 8;
+            return curve;
+        }
+
+        [AvaloniaFact]
+        public void Drag_WithoutModifiersAndSnapOff_MovesThePointOffTheGrid()
+        {
+            var curve = WithMiddlePointOnAGridOfEight();
+            var shown = Show(curve);
+
+            Hold(shown, At(shown, 0.5, 0.5));
+            MoveTo(shown, At(shown, 0.55, 0.55));
+            MoveTo(shown, At(shown, 0.57, 0.57));
+            Release(shown, At(shown, 0.57, 0.57));
+
+            Assert.False(curve.IsSnapping);
+            Assert.Equal(0.57f, curve.Points[1].X, Near);
+            Assert.Equal(0.57f, curve.Points[1].Y, Near);
+        }
+
+        [AvaloniaFact]
+        public void ShiftDrag_APoint_MovesItByATenthOfTheDrag()
+        {
+            var curve = WithMiddlePoint();
+            var shown = Show(curve);
+
+            Hold(shown, At(shown, 0.5, 0.5));
+            MoveTo(shown, At(shown, 0.6, 0.6), RawInputModifiers.Shift);
+            MoveTo(shown, At(shown, 0.7, 0.7), RawInputModifiers.Shift);
+            Release(shown, At(shown, 0.7, 0.7));
+
+            Assert.Equal(0.52f, curve.Points[1].X, Near);
+            Assert.Equal(0.52f, curve.Points[1].Y, Near);
+        }
+
+        [AvaloniaFact]
+        public void CtrlDrag_WithSnapOff_PutsThePointOnTheGrid()
+        {
+            var curve = WithMiddlePointOnAGridOfEight();
+            var shown = Show(curve);
+
+            Hold(shown, At(shown, 0.5, 0.5));
+            MoveTo(shown, At(shown, 0.55, 0.55), RawInputModifiers.Control);
+            MoveTo(shown, At(shown, 0.57, 0.57), RawInputModifiers.Control);
+            Release(shown, At(shown, 0.57, 0.57));
+
+            Assert.False(curve.IsSnapping);
+            Assert.Equal(0.625f, curve.Points[1].X, 0.0001f);
+            Assert.Equal(0.625f, curve.Points[1].Y, 0.0001f);
         }
 
         [AvaloniaFact]
@@ -456,6 +518,22 @@ namespace CMiX.UI.Tests.Controls.Curves
             Assert.Equal(3, curve.Points.Count);
             Assert.Equal(new[] { 1 }, curve.Selection);
             Assert.Equal(ghost, shown.Editor.Ghosts![0]);
+        }
+
+        [AvaloniaFact]
+        public void GhostBrushAt_ABrushOrNone_GivesTheDimmedColorOrTheGray()
+        {
+            var shown = Show(CurveEdit.Identity());
+            var red = new SolidColorBrush(Colors.Red);
+            shown.Editor.GhostBrushes = new IBrush?[] { red, null };
+            var dimmed = (double)shown.Editor.FindResource("OpacityDimmed")!;
+            var gray = (IBrush)shown.Editor.FindResource("OutlineHoverBrush")!;
+
+            var first = Assert.IsAssignableFrom<ISolidColorBrush>(shown.Editor.GhostBrushAt(0));
+            Assert.Equal(Colors.Red, first.Color);
+            Assert.Equal(dimmed, first.Opacity, 3);
+            Assert.Same(gray, shown.Editor.GhostBrushAt(1));
+            Assert.Same(gray, shown.Editor.GhostBrushAt(2));
         }
     }
 }

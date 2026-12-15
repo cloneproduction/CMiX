@@ -328,17 +328,17 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Curves
         }
 
         [AvaloniaFact]
-        public void Tools_Shown_AreTheShapesXYSnapAndRemoveOnOneLineUnderTheGraph()
+        public void Tools_Shown_AreSnapTheShapesXYAndRemoveOnOneLineUnderTheGraph()
         {
             var shown = Show(CreateActiveCurve(TestServiceProviderFactory.Create(), CoreCurve.Identity()));
 
             var parts = new Control[]
             {
+                SnapOf(shown),
                 ToggleOf(shown, CurvePointShape.Smooth),
                 ToggleOf(shown, CurvePointShape.Hold),
                 FieldOf(shown, "dragValueX"),
                 FieldOf(shown, "dragValueY"),
-                SnapOf(shown),
                 RemoveOf(shown),
             };
             var boxes = parts.Select(part => BoundsIn(shown, part)).ToList();
@@ -352,10 +352,11 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Curves
                 Assert.True(boxes[i].X >= boxes[i - 1].Right, $"{parts[i].Name ?? parts[i].GetType().Name} is not right of the part before it.");
             }
             // X and Y are one stitched pair: they share one line.
-            Assert.True(boxes[3].X < boxes[2].Right);
-            Assert.True(boxes[3].X > boxes[2].X);
+            Assert.True(boxes[4].X < boxes[3].Right);
+            Assert.True(boxes[4].X > boxes[3].X);
             Assert.All(new[] { "dragValueX", "dragValueY" }, name =>
                 Assert.False(FieldOf(shown, name).GetVisualDescendants().OfType<Control>().Single(part => part.Name == "cellTrailing").IsVisible));
+            Assert.Equal(BoundsIn(shown, shown.Editor).X, boxes[0].X, 1);
             Assert.Equal(BoundsIn(shown, shown.Editor).Right, boxes[^1].Right, 1);
         }
 

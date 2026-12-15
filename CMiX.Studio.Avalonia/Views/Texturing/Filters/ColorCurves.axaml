@@ -16,6 +16,7 @@
         Axis="Value"
         Caption="{Binding SelectedCurve.Label}"
         CurveBrush="{Binding Channel, Converter={StaticResource ColorCurvesChannelToBrush}}"
+        GhostBrushes="{Binding Channel, Converter={StaticResource ColorCurvesGhostBrushes}}"
         Presets="{x:Static Curves:CurvePresets.Tone}"
         Value="{Binding SelectedCurve}">
       <ViewsCurves:EditorCurveValue.Ghosts>

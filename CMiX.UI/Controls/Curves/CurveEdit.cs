@@ -241,6 +241,9 @@ namespace CMiX.UI.Controls.Curves
         // Moves the selection from the points at BeginMove, off the grid.
         public void MoveSelectionFreeBy(float dx, float dy) => MoveFromStarts(dx, dy, Unchanged, Unchanged);
 
+        // Moves the selection from the points at BeginMove and puts X and Y on the grid, also without IsSnapping.
+        public void MoveSelectionSnappedBy(float dx, float dy) => MoveFromStarts(dx, dy, SnapX, SnapY);
+
         public void EndMove() => _moveStarts = null;
 
         // Moves only the active point to the place, off the grid. The ends keep their X and the neighbors stay MinimumGap away.

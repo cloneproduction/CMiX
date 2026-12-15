@@ -20,6 +20,7 @@
     <StudioPrefabs:PrefabManagerToReorderTargetConverter x:Key="PrefabManagerToReorderTarget" />
     <ViewsFilters:ColorCurvesChannelToBrushConverter x:Key="ColorCurvesChannelToBrush" />
     <ViewsFilters:ColorCurvesGhostsConverter x:Key="ColorCurvesGhosts" />
+    <ViewsFilters:ColorCurvesGhostBrushesConverter x:Key="ColorCurvesGhostBrushes" />
 
     <!-- The tones of an entry of the tree by its kind (see CategoryPalette). -->
     <Kinds:CategoryToneConverter x:Key="CategoryTone" />

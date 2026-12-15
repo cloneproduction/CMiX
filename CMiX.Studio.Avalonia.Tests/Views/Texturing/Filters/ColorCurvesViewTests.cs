@@ -168,5 +168,50 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Filters
             Assert.NotNull(brush);
             Assert.Same(Application.Current!.FindResource(key), brush);
         }
+
+        [AvaloniaTheory]
+        [InlineData(ColorCurvesChannel.Master)]
+        [InlineData(ColorCurvesChannel.Red)]
+        [InlineData(ColorCurvesChannel.Green)]
+        [InlineData(ColorCurvesChannel.Blue)]
+        [InlineData(ColorCurvesChannel.Alpha)]
+        public void BrushesOf_EveryChannel_FollowTheOrderOfTheGhostsWithMasterAndAlphaGray(ColorCurvesChannel channel)
+        {
+            var ghosts = ColorCurvesGhostsConverter.GhostsOf(filter, channel);
+
+            var brushes = ColorCurvesGhostBrushesConverter.BrushesOf(channel);
+
+            Assert.Equal(ghosts.Count, brushes.Count);
+            for (var i = 0; i < ghosts.Count; i++)
+                Assert.Same(ExpectedGhostBrush(ghosts[i]), brushes[i]);
+        }
+
+        private object? ExpectedGhostBrush(object ghost)
+        {
+            if (ghost == filter.Red)
+                return Application.Current!.FindResource("RedBrush");
+            if (ghost == filter.Green)
+                return Application.Current!.FindResource("GreenBrush");
+            if (ghost == filter.Blue)
+                return Application.Current!.FindResource("BlueBrush");
+            return null;
+        }
+
+        [AvaloniaFact]
+        public void Show_ANewFilter_GivesTheEditorTheBrushesOfTheGhosts()
+        {
+            var view = Show();
+            var editor = EditorOf(view);
+            var expected = new[]
+            {
+                Application.Current!.FindResource("RedBrush"),
+                Application.Current!.FindResource("GreenBrush"),
+                Application.Current!.FindResource("BlueBrush"),
+                null,
+            };
+
+            Assert.Equal<object?>(expected, editor.GhostBrushes!);
+            Assert.Equal<object?>(expected, view.GetVisualDescendants().OfType<EditorCurve>().Single().GhostBrushes!);
+        }
     }
 }

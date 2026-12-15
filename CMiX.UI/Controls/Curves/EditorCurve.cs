@@ -11,7 +11,9 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Drag;
 using CMiX.UI.Menus;
 using CMiX.UI.Themes;
 using CMiX.UI.Values;
@@ -46,6 +48,7 @@ namespace CMiX.UI.Controls.Curves
         private const string BeatLineBrushKey = "OutlineInputBrush";
         private const string CellLineBrushKey = "OutlinePanelBrush";
         private const string GhostBrushKey = "OutlineHoverBrush";
+        private const string GhostOpacityKey = "OpacityDimmed";
         private const string PlayheadBrushKey = "OutlineActiveBrush";
         private const string PlayheadDotBrushKey = "ActiveForegroundBrush";
         private const double ValueAspect = 1;
@@ -73,7 +76,7 @@ namespace CMiX.UI.Controls.Curves
         {
             AffectsMeasure<EditorCurve>(AxisProperty);
             AffectsRender<EditorCurve>(AxisProperty, CurveBrushProperty, BackgroundProperty, BorderBrushProperty, CornerRadiusProperty,
-                BeatsProperty, CellsPerBeatProperty, PlayheadProperty, GhostsProperty);
+                BeatsProperty, CellsPerBeatProperty, PlayheadProperty, GhostsProperty, GhostBrushesProperty);
         }
 
         // The default curve is made per control, so two editors never share one.
@@ -141,6 +144,15 @@ namespace CMiX.UI.Controls.Curves
         {
             get => GetValue(GhostsProperty);
             set => SetValue(GhostsProperty, value);
+        }
+
+        // The brush of each ghost, in the order of Ghosts. A ghost with a brush is drawn dimmed in it. A ghost with no brush is drawn gray.
+        public static readonly StyledProperty<IReadOnlyList<IBrush?>?> GhostBrushesProperty =
+            AvaloniaProperty.Register<EditorCurve, IReadOnlyList<IBrush?>?>(nameof(GhostBrushes));
+        public IReadOnlyList<IBrush?>? GhostBrushes
+        {
+            get => GetValue(GhostBrushesProperty);
+            set => SetValue(GhostBrushesProperty, value);
         }
 
         // The brush of the curve and of the points.
@@ -448,12 +460,22 @@ namespace CMiX.UI.Controls.Curves
             if (ghosts == null)
                 return;
 
-            var pen = new Pen(ThemeResource.Find<IBrush>(this, GhostBrushKey), thickness);
-            foreach (var ghost in ghosts)
+            for (var index = 0; index < ghosts.Count; index++)
             {
+                var ghost = ghosts[index];
                 if (ghost != null && ghost.Count >= CurveEdit.MinimumCount)
-                    DrawCurve(context, ghost, box, pen);
+                    DrawCurve(context, ghost, box, new Pen(GhostBrushAt(index), thickness));
             }
+        }
+
+        // The brush of a ghost: its brush of GhostBrushes at the dimmed opacity, else the gray of a ghost.
+        internal IBrush? GhostBrushAt(int index)
+        {
+            var brushes = GhostBrushes;
+            if (brushes == null || index >= brushes.Count || brushes[index] is not ISolidColorBrush brush)
+                return ThemeResource.Find<IBrush>(this, GhostBrushKey);
+
+            return new ImmutableSolidColorBrush(brush.Color, brush.Opacity * ThemeResource.Get(this, GhostOpacityKey, 1d));
         }
 
         private void DrawPlayhead(DrawingContext context, Rect box, double thickness)
@@ -676,7 +698,7 @@ namespace CMiX.UI.Controls.Curves
             _dragged = default;
         }
 
-        // The selection moves by the whole drag from the press. Shift moves it off the grid.
+        // The selection moves by the whole drag from the press. Shift makes each move fine. Ctrl snaps the selection to the grid.
         void IDragTarget.DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers)
         {
             var curve = Curve;
@@ -684,7 +706,7 @@ namespace CMiX.UI.Controls.Curves
             if (curve == null || box.Width <= 0 || box.Height <= 0)
                 return;
 
-            _dragged += delta;
+            _dragged += delta * DragStepRules.FineFactorOf(modifiers);
             if (_dragKind == DragKind.Bend)
             {
                 BendBy(curve, box);
@@ -693,9 +715,9 @@ namespace CMiX.UI.Controls.Curves
 
             var dx = (float)(_dragged.X / box.Width);
             var dy = (float)(-_dragged.Y / box.Height);
-            if (modifiers.HasFlag(KeyModifiers.Shift))
+            if (modifiers.HasFlag(KeyModifiers.Control))
             {
-                curve.MoveSelectionFreeBy(dx, dy);
+                curve.MoveSelectionSnappedBy(dx, dy);
                 return;
             }
 

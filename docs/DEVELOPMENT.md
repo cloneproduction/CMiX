@@ -1395,6 +1395,7 @@ CMiX.UI cannot reference Core. So the control has its own [`CurvePoint`](../CMiX
 The input of the editor:
 
 - A click adds a point. A drag moves the selected points. Shift+click selects more points.
+- Shift+drag moves the points by a tenth of the drag, as on a DragValue. Ctrl+drag puts the points on the grid, also with the snap off.
 - Delete removes the selection. The arrows nudge it. Shift+arrow nudges by the big step.
 - Alt+drag bends a Corner segment, in the time axis.
 - Comma and period change the grid. S switches the snap.
@@ -1405,9 +1406,9 @@ The keys are in the shortcut scope `Curve`. [`CurveGestureDefaults`](../CMiX.UI/
 
 ### The bridge
 
-[`CurveEditSync`](../CMiX.Studio.Avalonia/Editing/CurveEditSync.cs) keeps the points of the editor and the Core value equal in both directions. [`EditorCurveValue`](../CMiX.Studio.Avalonia/Views/Curves/EditorCurveValue.axaml) takes the value in its `Value` property. It builds the sync, and it adds the row of shape toggles and the Snap toggle. The views [`ColorCurves`](../CMiX.Studio.Avalonia/Views/Texturing/Filters/ColorCurves.axaml) and [`CurveModulator`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Beat/CurveModulator.axaml) use it.
+[`CurveEditSync`](../CMiX.Studio.Avalonia/Editing/CurveEditSync.cs) keeps the points of the editor and the Core value equal in both directions. [`EditorCurveValue`](../CMiX.Studio.Avalonia/Views/Curves/EditorCurveValue.axaml) takes the value in its `Value` property. It builds the sync, and it adds the Snap toggle and the row of shape toggles. The views [`ColorCurves`](../CMiX.Studio.Avalonia/Views/Texturing/Filters/ColorCurves.axaml) and [`CurveModulator`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Beat/CurveModulator.axaml) use it.
 
-The `Channel` of the filter is view state. It writes no undo step and no message.
+The ghost curves of Red, Green and Blue have the dimmed color of their channel (`ColorCurvesGhostBrushesConverter`). The ghost curves of Master and Alpha are gray. The `Channel` of the filter is view state. It writes no undo step and no message.
 
 ### The strip and the shader
 

@@ -122,6 +122,14 @@ namespace CMiX.Studio.Avalonia.Views.Curves
             set => SetValue(CurveBrushProperty, value);
         }
 
+        public static readonly StyledProperty<IReadOnlyList<IBrush?>?> GhostBrushesProperty =
+            EditorCurve.GhostBrushesProperty.AddOwner<EditorCurveValue>();
+        public IReadOnlyList<IBrush?>? GhostBrushes
+        {
+            get => GetValue(GhostBrushesProperty);
+            set => SetValue(GhostBrushesProperty, value);
+        }
+
         public static readonly StyledProperty<string> CaptionProperty =
             EditorCurve.CaptionProperty.AddOwner<EditorCurveValue>();
         public string Caption
