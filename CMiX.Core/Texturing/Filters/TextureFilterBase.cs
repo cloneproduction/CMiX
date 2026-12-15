@@ -14,34 +14,25 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public abstract partial class TextureFilterBase : Item, ITextureFilter, IModulatable, IDisposable
+    public abstract partial class TextureFilterBase : TextureShaderBase, ITextureFilter
     {
-        protected TextureFilterBase(PartFactory parts)
+        protected TextureFilterBase(PartFactory parts) : base(parts)
         {
             Blend = parts.Make<Blend>();
-            Transform2D = parts.Make<Transform2D>();
             SampleMode = parts.Value<SampleMode>();
             SamplerState = parts.Make<SamplerState>();
-            Modulators = parts.MakeModulators();
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
-            Modulators.Dispose();
+            base.Dispose();
             foreach (var selector in TextureSelectors)
                 selector.Dispose();
         }
 
         public Blend Blend { get; set; }
-        public Transform2D Transform2D { get; set; }
         public GenericValue<SampleMode> SampleMode { get; set; }
         public SamplerState SamplerState { get; set; }
-
-        [ObservableProperty]
-        private string presetName;
-
-        public ModulatorHost Modulators { get; }
-        public PrefabManager ModulatorManager => Modulators.Manager;
 
         // The selectors that hold the textures this filter reads.
         public virtual IEnumerable<PrefabManager> TextureSelectors => Enumerable.Empty<PrefabManager>();
@@ -54,33 +45,6 @@ namespace CMiX.Core.Texturing.Filters
         }
 
         [ObservableProperty]
-        private bool isExpanded = true;
-
-        [ObservableProperty]
         private bool blendIsExpanded;
-
-        [ObservableProperty]
-        private bool transformIsExpanded;
-
-        public List<ModulatableValue<float>> Bindables { get; set; } = new();
-
-        // The whole numbers a modulator can move, in the order of the shader pins.
-        public List<ModulatableValue<int>> BindableIntegers { get; set; } = new();
-
-        // The colors and the switches, in the order of the shader pins. The engine patch reads each enum from its property: its type is the type of the shader pin.
-        public List<GenericValue<string>> Colors { get; set; } = new();
-        public List<GenericValue<bool>> Switches { get; set; } = new();
-
-        public override void FromModel(IControlModel model)
-        {
-            // The subclass makes its own bindables after the base constructor runs.
-            Modulators.Add(Bindables);
-            Modulators.Add(BindableIntegers);
-            base.FromModel(model);
-        }
-
-        // Changes the settings of a live filter. The ID, the name, the visibility, the solo, the modulators and the textures stay.
-        // The model comes from ControlCloner.CloneForLive, so each value keeps its modulator assignment.
-        public virtual void ApplyFrom(IControlModel model) => ModelMapper.LoadSettings(this, model);
     }
 }
