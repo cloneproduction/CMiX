@@ -201,15 +201,14 @@ namespace CMiX.Core.Tests.Texturing.Sources
         }
 
         [Fact]
-        public void Bindables_OfACheckerBoard_AreTheCellCountXAndY()
+        public void PinLists_OfACheckerBoard_AreThePinsOfCMiXCheckerboardInOrder()
         {
-            var checkerBoard = Create<CheckerBoard>();
+            var source = Create<CheckerBoard>();
 
-            var values = OwnValues(checkerBoard);
-
-            Assert.Equal(2, values.Count);
-            Assert.Contains(values, b => ReferenceEquals(b, checkerBoard.CellCount.X));
-            Assert.Contains(values, b => ReferenceEquals(b, checkerBoard.CellCount.Y));
+            Assert.Equal(new[] { source.Size, source.RowHeight, source.Softness }, source.Bindables);
+            Assert.Empty(source.BindableIntegers);
+            Assert.Equal(new[] { source.ColorA, source.ColorB }, source.Colors);
+            Assert.Empty(source.Switches);
         }
 
         [Theory]

@@ -25,7 +25,7 @@ namespace CMiX.Core.Tests.Texturing
                 .Select(t => new object[] { t });
 
         // The shader sources that do not list every pin yet. A shader source lists its pins when it moves to its uber shader.
-        private static readonly Type[] SourcesOnOldShaders = { typeof(CheckerBoard), typeof(Gradient), typeof(GradientMesh), typeof(Liquish) };
+        private static readonly Type[] SourcesOnOldShaders = { typeof(Gradient), typeof(GradientMesh), typeof(Liquish) };
 
         // The shaders that list every pin.
         public static IEnumerable<object[]> PinListTypes() =>

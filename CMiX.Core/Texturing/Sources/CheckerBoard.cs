@@ -12,14 +12,20 @@ namespace CMiX.Core.Texturing.Sources
     {
         public CheckerBoard(PartFactory parts) : base(parts)
         {
-            ColorA = parts.Value<string>();
-            ColorB = parts.Value<string>();
-            CellCount = parts.Make<ModulatableVector2>();
+            Size = parts.Modulatable<float>().Labeled(nameof(Size));
+            RowHeight = parts.Modulatable<float>().Labeled(nameof(RowHeight));
+            Softness = parts.Modulatable<float>().Labeled(nameof(Softness));
+            ColorA = parts.Value<string>().Labeled(nameof(ColorA));
+            ColorB = parts.Value<string>().Labeled(nameof(ColorB));
 
-            Bindables = new() { CellCount.X, CellCount.Y };
+            // The order of the shader pins.
+            Bindables = new() { Size, RowHeight, Softness };
+            Colors = new() { ColorA, ColorB };
         }
 
-        public ModulatableVector2 CellCount { get; set; }
+        public ModulatableValue<float> Size { get; }
+        public ModulatableValue<float> RowHeight { get; }
+        public ModulatableValue<float> Softness { get; }
         public GenericValue<string> ColorA { get; set; }
         public GenericValue<string> ColorB { get; set; }
     }

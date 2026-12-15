@@ -8,8 +8,10 @@ namespace CMiX.Core.Texturing.Sources
 {
     public record CheckerBoardModel : TextureSourceShaderModel
     {
-        public ModulatableVector2Model CellCount { get; set; } = ModulatableVector2Model.Of(8.0f, 8.0f);
-        public GenericValueModel<string> ColorA { get; set; } = new("#FFFFFF");
-        public GenericValueModel<string> ColorB { get; set; } = new("#000000");
+        public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(240.0f);
+        public ModulatableValueModel<float> RowHeight { get; set; } = ModulatableValueModel<float>.Of(0.5625f);
+        public ModulatableValueModel<float> Softness { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+        public GenericValueModel<string> ColorA { get; set; } = new("#FF000000");
+        public GenericValueModel<string> ColorB { get; set; } = new("#FFFFFFFF");
     }
 }

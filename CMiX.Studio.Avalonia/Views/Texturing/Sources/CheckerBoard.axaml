@@ -4,26 +4,32 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
+    xmlns:ViewsTexturingSources="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing.Sources"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
 
-        <Modulation:Vector2Modulatable
-            Caption="Cell Count"
-            DataContext="{Binding CellCount}" />
-
         <ui:StackPanelPositioned>
 
-            <ui:SelectorColor
-                Caption="Color A"
-                DataContext="{Binding ColorA}" />
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Size}"
+                Minimum="0" />
 
-            <ui:SelectorColor
-                Caption="Color B"
-                DataContext="{Binding ColorB}" />
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding RowHeight}"
+                Minimum="0" />
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Softness}"
+                Minimum="0" />
 
         </ui:StackPanelPositioned>
+
+        <ViewsTexturingSources:EditorSourceColors />
 
     </ui:StackPanelSections>
 

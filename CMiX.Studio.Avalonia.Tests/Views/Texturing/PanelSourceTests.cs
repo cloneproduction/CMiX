@@ -84,6 +84,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
         // The source types that are on their uber shader: they declare their pins in the order of the shader.
         [AvaloniaTheory]
         [InlineData(typeof(BubbleNoise))]
+        [InlineData(typeof(CheckerBoard))]
         public void Show_AShaderSource_ShowsEveryPinInTheOrderOfTheShader(Type sourceType)
         {
             var panel = Show(sourceType);

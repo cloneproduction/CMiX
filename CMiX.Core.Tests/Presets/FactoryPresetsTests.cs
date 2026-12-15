@@ -1265,5 +1265,20 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal("#FF000000", model.ColorA.Value);
             Assert.Equal("#FFFFFFFF", model.ColorB.Value);
         }
+
+        [Fact]
+        public void For_CheckerBoardModel_GivesOnePresetWithTheCellsOfTheOldNodeAt1080p()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(CheckerBoardModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("CheckerBoard", preset.Name);
+            var model = Assert.IsType<CheckerBoardModel>(preset.Model);
+            Assert.Equal(240f, model.Size.Value.Value);
+            Assert.Equal(0.5625f, model.RowHeight.Value.Value);
+            Assert.Equal(0f, model.Softness.Value.Value);
+            Assert.Equal("#FF000000", model.ColorA.Value);
+            Assert.Equal("#FFFFFFFF", model.ColorB.Value);
+        }
     }
 }
