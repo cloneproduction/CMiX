@@ -12,7 +12,8 @@
                     <ui:AppIcon
                         Name="PART_Icon"
                         DockPanel.Dock="Left"
-                        VerticalAlignment="Center" />
+                        VerticalAlignment="Center"
+                        Opacity="{TemplateBinding IconOpacity}" />
                     <ContentPresenter
                         Name="PART_ContentPresenter"
                         HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"

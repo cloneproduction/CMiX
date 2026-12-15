@@ -136,6 +136,28 @@ namespace CMiX.UI.Tests.Controls.Collection
         }
 
         [AvaloniaFact]
+        public void AddButton_Show_HasThePlusAtTheActionOpacity()
+        {
+            var (_, list) = Show(NewList());
+
+            var plus = AddToggleOf(list).GetVisualDescendants().OfType<AppIcon>().Single(icon => icon.IconKey == "Add");
+
+            Assert.Equal(Tokens.Get<double>("OpacityIconAction"), plus.Opacity);
+        }
+
+        [AvaloniaFact]
+        public void AddButton_PointerOver_ShowsThePlusAtFullOpacity()
+        {
+            var (window, list) = Show(NewList());
+            var toggle = AddToggleOf(list);
+            var plus = toggle.GetVisualDescendants().OfType<AppIcon>().Single(icon => icon.IconKey == "Add");
+
+            PointerInput.Move(window, PointerInput.CenterOf(window, toggle));
+
+            Assert.Equal(1, plus.Opacity);
+        }
+
+        [AvaloniaFact]
         public void AddButton_Click_OpensThePopupWithTheAddContent()
         {
             var panel = new Button { Content = "the panel" };

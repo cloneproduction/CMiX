@@ -45,6 +45,15 @@ namespace CMiX.UI.Controls.Parts
             set => SetValue(IsCheckedProperty, value);
         }
 
+        public static readonly StyledProperty<double> IconOpacityProperty =
+            AvaloniaProperty.Register<ContentIconLead, double>(nameof(IconOpacity), 1d);
+
+        public double IconOpacity
+        {
+            get => GetValue(IconOpacityProperty);
+            set => SetValue(IconOpacityProperty, value);
+        }
+
         private AppIcon? icon;
 
         protected override void OnApplyTemplate(TemplateAppliedEventArgs e)

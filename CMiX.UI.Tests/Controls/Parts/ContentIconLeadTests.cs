@@ -74,6 +74,16 @@ namespace CMiX.UI.Tests.Controls.Parts
             Assert.Equal("Add", Icon(content).IconKey);
         }
 
+        [AvaloniaFact]
+        public void IconOpacity_Set_ReachesTheIcon()
+        {
+            var content = new ContentIconLead { Content = "Add", Width = 200, Height = 24, IconOpacity = 0.5 };
+            ContentIconLead.SetIconKey(content, "Add");
+            TestWindow.Show(content, 300, 100);
+
+            Assert.Equal(0.5, Icon(content).Opacity);
+        }
+
         private static AppIcon Icon(ContentIconLead content) =>
             content.GetVisualDescendants().OfType<AppIcon>().Single(i => i.Name == "PART_Icon");
 
