@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Media;
+using CMiX.UI.Controls.Curves;
 using Material.Icons;
 
 namespace CMiX.UI.Themes
@@ -80,6 +81,10 @@ namespace CMiX.UI.Themes
             { "AnchorBottomRight", MaterialIconKind.ArrowBottomRight },
             { "Bold", MaterialIconKind.FormatBold },
             { "Italic", MaterialIconKind.FormatItalic },
+            { "CurveSmooth", MaterialIconKind.VectorCurve },
+            { "CurveCorner", MaterialIconKind.VectorPolyline },
+            { "CurveHold", MaterialIconKind.SquareWave },
+            { "Snap", MaterialIconKind.Magnet },
         };
 
         public static IReadOnlyDictionary<string, MaterialIconKind> Kinds => _kinds;
@@ -120,7 +125,12 @@ namespace CMiX.UI.Themes
         }
 
         // A value, for example an enum value, to the key of its icon.
-        private static readonly Dictionary<object, string> _valueKeys = new Dictionary<object, string>();
+        private static readonly Dictionary<object, string> _valueKeys = new Dictionary<object, string>
+        {
+            { CurvePointShape.Smooth, "CurveSmooth" },
+            { CurvePointShape.Corner, "CurveCorner" },
+            { CurvePointShape.Hold, "CurveHold" },
+        };
 
         // Registering the same value with the same key again does nothing. A different key or an unknown key throws.
         public static void RegisterValue(object value, string key)

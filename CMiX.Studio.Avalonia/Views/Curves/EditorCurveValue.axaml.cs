@@ -14,6 +14,8 @@ using Avalonia.Media;
 using CMiX.Core.BaseControls;
 using CMiX.Studio.Avalonia.Editing;
 using CMiX.UI.Controls.Curves;
+using CMiX.UI.Controls.Parts;
+using CMiX.UI.Themes;
 using CoreCurve = CMiX.Core.Curves.Curve;
 using CoreCurvePreset = CMiX.Core.Curves.CurvePreset;
 
@@ -220,7 +222,11 @@ namespace CMiX.Studio.Avalonia.Views.Curves
             togglesShape.Children.Clear();
             foreach (var shape in PointShapes)
             {
-                var toggle = new ToggleButton { Content = shape.ToString(), Tag = shape };
+                var toggle = new ToggleButton { Content = new AppIcon { IconKey = Icons.KeyOfValue(shape) }, Tag = shape };
+                toggle.Bind(ThemeProperty, toggle.GetResourceObservable("ToggleButtonIconBoxed"));
+                toggle.Bind(WidthProperty, toggle.GetResourceObservable("ControlHeightMD"));
+                toggle.Bind(HeightProperty, toggle.GetResourceObservable("ControlHeightMD"));
+                ToolTip.SetTip(toggle, shape.ToString());
                 toggle.Click += (_, _) => SetShape(shape);
                 togglesShape.Children.Add(toggle);
             }

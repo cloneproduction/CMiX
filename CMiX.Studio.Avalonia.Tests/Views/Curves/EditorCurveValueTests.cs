@@ -20,6 +20,7 @@ using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Curves;
 using CMiX.UI.Controls.Curves;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -88,6 +89,34 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Curves
 
         private static ToggleButton ToggleOf(Shown shown, CurvePointShape shape) =>
             shown.View.GetVisualDescendants().OfType<ToggleButton>().Single(toggle => Equals(toggle.Tag, shape));
+
+        private static ToggleButton SnapOf(Shown shown) =>
+            shown.View.GetVisualDescendants().OfType<ToggleButton>().Single(toggle => toggle.Name == "toggleSnap");
+
+        [AvaloniaTheory]
+        [InlineData(CurvePointShape.Smooth, "CurveSmooth", "Smooth")]
+        [InlineData(CurvePointShape.Corner, "CurveCorner", "Corner")]
+        [InlineData(CurvePointShape.Hold, "CurveHold", "Hold")]
+        public void ToggleOfAShape_Shown_IsItsIconWithItsNameAsTooltip(CurvePointShape shape, string iconKey, string tip)
+        {
+            var shown = Show(CreateActiveCurve(TestServiceProviderFactory.Create(), CoreCurve.Identity()));
+
+            var toggle = ToggleOf(shown, shape);
+
+            Assert.Equal(iconKey, Assert.IsType<AppIcon>(toggle.Content).IconKey);
+            Assert.Equal(tip, ToolTip.GetTip(toggle));
+        }
+
+        [AvaloniaFact]
+        public void ToggleSnap_Shown_IsTheMagnetWithTheKeyInItsTooltip()
+        {
+            var shown = Show(CreateActiveCurve(TestServiceProviderFactory.Create(), CoreCurve.Identity()));
+
+            var snap = SnapOf(shown);
+
+            Assert.Equal("Snap", Assert.IsType<AppIcon>(snap.Content).IconKey);
+            Assert.Equal("Snap (S)", ToolTip.GetTip(snap));
+        }
 
         [AvaloniaFact]
         public void Show_AValue_GivesTheEditorASyncOfThatValue()
@@ -197,7 +226,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Curves
         {
             var value = CreateActiveCurve(TestServiceProviderFactory.Create(), CoreCurve.Identity());
             var shown = Show(value);
-            var snap = shown.View.GetVisualDescendants().OfType<ToggleButton>().Single(toggle => Equals(toggle.Content, "Snap"));
+            var snap = SnapOf(shown);
             shown.Editor.Focus();
 
             shown.Window.KeyPressQwerty(PhysicalKey.S, RawInputModifiers.None);

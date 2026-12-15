@@ -25,7 +25,18 @@
           x:Name="channelList"
           ItemsSource="{x:Static Views:EnumValues.ColorCurvesChannel}"
           SelectedItem="{Binding Channel}"
-          Theme="{StaticResource ListBoxInline}" />
+          Theme="{StaticResource ListBoxInline}">
+        <ListBox.Styles>
+          <Style Selector="ListBoxItem">
+            <Setter Property="ToolTip.Tip" Value="{Binding}" />
+          </Style>
+        </ListBox.Styles>
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <TextBlock Text="{Binding Converter={StaticResource ColorCurvesChannelToLetter}}" />
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
 
     </DockPanel>
 

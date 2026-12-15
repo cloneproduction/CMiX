@@ -67,6 +67,19 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Filters
             Assert.Same(Application.Current!.FindResource("RedBrush"), editor.CurveBrush);
         }
 
+        [AvaloniaFact]
+        public void ChannelList_Shown_ShowsTheLettersWithTheNamesAsTooltips()
+        {
+            var view = Show();
+            var list = view.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "channelList");
+
+            var items = list.GetVisualDescendants().OfType<ListBoxItem>().ToArray();
+
+            Assert.Equal(new[] { "M", "R", "G", "B", "A" }, items.Select(item => item.GetVisualDescendants().OfType<TextBlock>().Single().Text));
+            Assert.Equal(new object[] { ColorCurvesChannel.Master, ColorCurvesChannel.Red, ColorCurvesChannel.Green, ColorCurvesChannel.Blue, ColorCurvesChannel.Alpha },
+                items.Select(item => ToolTip.GetTip(item)));
+        }
+
         [AvaloniaTheory]
         [InlineData(ColorCurvesChannel.Master, "TextBrush")]
         [InlineData(ColorCurvesChannel.Red, "RedBrush")]

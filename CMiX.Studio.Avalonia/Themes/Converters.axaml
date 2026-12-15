@@ -19,6 +19,7 @@
     <Areas:KeyToPanelChoiceConverter x:Key="KeyToPanelChoice" />
     <StudioPrefabs:PrefabManagerToReorderTargetConverter x:Key="PrefabManagerToReorderTarget" />
     <ViewsFilters:ColorCurvesChannelToBrushConverter x:Key="ColorCurvesChannelToBrush" />
+    <ViewsFilters:ColorCurvesChannelToLetterConverter x:Key="ColorCurvesChannelToLetter" />
     <ViewsFilters:ColorCurvesGhostsConverter x:Key="ColorCurvesGhosts" />
 
     <!-- The tones of an entry of the tree by its kind (see CategoryPalette). -->

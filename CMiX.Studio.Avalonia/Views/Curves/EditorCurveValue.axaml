@@ -32,13 +32,18 @@
 
             <ToggleButton
                 x:Name="toggleSnap"
-                Content="Snap"
+                Width="{DynamicResource ControlHeightMD}"
+                Height="{DynamicResource ControlHeightMD}"
                 DockPanel.Dock="Right"
-                ToolTip.Tip="Hold the points on the grid" />
+                Theme="{DynamicResource ToggleButtonIconBoxed}"
+                ToolTip.Tip="{Binding SnapGesture, ElementName=editor, Converter={StaticResource KeyGestureToText}, StringFormat='Snap ({0})'}">
+                <ui:AppIcon IconKey="Snap" />
+            </ToggleButton>
 
             <!-- One toggle for each shape of PointShapes. The code makes them. -->
             <ui:UniformGridPositioned
                 x:Name="togglesShape"
+                HorizontalAlignment="Left"
                 Rows="1"
                 ColumnSpacing="{DynamicResource SpacingStitched}"
                 ui:PositionedControl.Stitched="True" />

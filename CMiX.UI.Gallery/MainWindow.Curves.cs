@@ -14,6 +14,8 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using CMiX.UI.Controls.Curves;
 using CMiX.UI.Controls.Number;
+using CMiX.UI.Controls.Parts;
+using CMiX.UI.Themes;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.UI.Gallery
@@ -59,6 +61,7 @@ namespace CMiX.UI.Gallery
         private Control CurveEditorTone()
         {
             var names = new[] { "Master", "Red", "Green", "Blue", "Alpha" };
+            var letters = new[] { "M", "R", "G", "B", "A" };
             // The tokens Red, Green and Blue come with step 3.2 of the curve editor plan. Until then the Gallery parses the colors.
             var brushes = new IBrush[]
             {
@@ -90,7 +93,7 @@ namespace CMiX.UI.Gallery
                 ShowShape(shapeRow, editor.Curve);
             }
 
-            var snap = new ToggleButton { Content = "Snap" };
+            var snap = ToggleSnap();
             snap.IsCheckedChanged += (_, _) => SetSnapping(editor.Curve, snap.IsChecked == true);
 
             void Pick(int index)
@@ -111,7 +114,7 @@ namespace CMiX.UI.Gallery
             options.Children.Add(snap);
 
             var holder = new StackPanel { Spacing = 4, Margin = new Thickness(8) };
-            holder.Children.Add(TogglesExclusive(names, 0, Pick));
+            holder.Children.Add(TogglesExclusive(letters, names, 0, Pick));
             holder.Children.Add(shapeRow);
             holder.Children.Add(editor);
             holder.Children.Add(selected);
@@ -145,7 +148,7 @@ namespace CMiX.UI.Gallery
             var loop = new ToggleButton { Content = "Loop", IsChecked = true };
             loop.IsCheckedChanged += (_, _) => curve.IsLooping = loop.IsChecked == true;
 
-            var snap = new ToggleButton { Content = "Snap" };
+            var snap = ToggleSnap();
             snap.IsCheckedChanged += (_, _) => curve.IsSnapping = snap.IsChecked == true;
             editor.KeyUp += (_, _) => snap.IsChecked = curve.IsSnapping;
 
@@ -217,7 +220,8 @@ namespace CMiX.UI.Gallery
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
             foreach (var shape in shapes)
             {
-                var toggle = new ToggleButton { Content = shape.ToString(), Tag = shape };
+                var toggle = ToggleIcon(Icons.KeyOfValue(shape), shape.ToString());
+                toggle.Tag = shape;
                 toggle.Click += (_, _) =>
                 {
                     var edit = curve();
@@ -249,13 +253,30 @@ namespace CMiX.UI.Gallery
             return shape;
         }
 
-        // A row of toggles where one is on. A press on a toggle turns the others off and gives its index.
-        private static StackPanel TogglesExclusive(IReadOnlyList<string> names, int picked, Action<int> pick)
+        // A toggle with an icon in a box, and its tooltip.
+        private static ToggleButton ToggleIcon(string iconKey, string tip)
+        {
+            var toggle = new ToggleButton
+            {
+                Theme = Theme("ToggleButtonIconBoxed"),
+                Width = 24,
+                Height = 24,
+                Content = new AppIcon { IconKey = iconKey },
+            };
+            ToolTip.SetTip(toggle, tip);
+            return toggle;
+        }
+
+        private static ToggleButton ToggleSnap() => ToggleIcon("Snap", "Snap (" + CurveGestureDefaults.Snap + ")");
+
+        // A row of toggles where one is on. A press on a toggle turns the others off and gives its index. Each toggle shows its text and has its name as tooltip.
+        private static StackPanel TogglesExclusive(IReadOnlyList<string> texts, IReadOnlyList<string> names, int picked, Action<int> pick)
         {
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
-            var toggles = names.Select((name, index) => new ToggleButton { Content = name, IsChecked = index == picked }).ToArray();
+            var toggles = texts.Select((text, index) => new ToggleButton { Content = text, IsChecked = index == picked }).ToArray();
             for (var index = 0; index < toggles.Length; index++)
             {
+                ToolTip.SetTip(toggles[index], names[index]);
                 var chosen = index;
                 toggles[index].Click += (_, _) =>
                 {
