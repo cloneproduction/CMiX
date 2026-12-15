@@ -57,7 +57,6 @@ namespace CMiX.Studio.Avalonia.Settings.Shortcuts
             ["Curve.Paste"] = "Paste curve",
             ["Curve.GridFiner"] = "Finer grid",
             ["Curve.GridCoarser"] = "Coarser grid",
-            ["Curve.Snap"] = "Snap",
         };
 
         private readonly ShortcutMap map;

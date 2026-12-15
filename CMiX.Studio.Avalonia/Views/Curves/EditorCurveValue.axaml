@@ -32,25 +32,14 @@
             CopyGesture="{Binding $parent[Window].DataContext.Shortcuts[Curve.Copy]}"
             PasteGesture="{Binding $parent[Window].DataContext.Shortcuts[Curve.Paste]}"
             GridFinerGesture="{Binding $parent[Window].DataContext.Shortcuts[Curve.GridFiner]}"
-            GridCoarserGesture="{Binding $parent[Window].DataContext.Shortcuts[Curve.GridCoarser]}"
-            SnapGesture="{Binding $parent[Window].DataContext.Shortcuts[Curve.Snap]}" />
+            GridCoarserGesture="{Binding $parent[Window].DataContext.Shortcuts[Curve.GridCoarser]}" />
 
-        <!-- The tools under the graph: Snap, the shapes, the X and the Y of the active point and the button that removes the selection.
+        <!-- The tools under the graph: the shapes, the X and the Y of the active point and the button that removes the selection.
              The code gives the sync as the data. -->
         <DockPanel
             x:Name="panelPoint"
             HorizontalSpacing="{DynamicResource SpacingSM}"
             ui:ContentControlSlots.ReservesTrailing="False">
-
-            <ToggleButton
-                x:Name="toggleSnap"
-                Width="{DynamicResource ControlHeightMD}"
-                Height="{DynamicResource ControlHeightMD}"
-                DockPanel.Dock="Left"
-                Theme="{DynamicResource ToggleButtonIconBoxed}"
-                ToolTip.Tip="{Binding SnapGesture, ElementName=editor, Converter={StaticResource KeyGestureToText}, StringFormat='Snap ({0})'}">
-                <ui:AppIcon IconKey="Snap" />
-            </ToggleButton>
 
             <!-- One toggle for each shape of PointShapes. The code makes them. -->
             <ui:UniformGridPositioned

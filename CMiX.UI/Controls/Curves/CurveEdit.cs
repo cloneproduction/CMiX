@@ -112,9 +112,6 @@ namespace CMiX.UI.Controls.Curves
             set => _gridRows = Math.Max(1, value);
         }
 
-        // When true, Add and MoveSelectionBy put X and Y on the grid.
-        public bool IsSnapping { get; set; }
-
         public static CurveEdit Identity() => new CurveEdit(new List<CurvePoint>
         {
             new CurvePoint(0f, 0f, CurvePointShape.Smooth, 0f),
@@ -147,12 +144,6 @@ namespace CMiX.UI.Controls.Curves
             if (float.IsNaN(x) || float.IsNaN(y))
                 return -1;
 
-            if (IsSnapping)
-            {
-                x = SnapX(x);
-                y = SnapY(y);
-            }
-
             if (x <= 0f || x >= 1f)
                 return -1;
 
@@ -170,6 +161,9 @@ namespace CMiX.UI.Controls.Curves
             OnChanged();
             return index;
         }
+
+        // Puts X and Y on the grid and adds the point as Add does.
+        public int AddSnapped(float x, float y) => Add(SnapX(x), SnapY(y));
 
         // Selects only the point at the index.
         public void Select(int index)
@@ -226,22 +220,10 @@ namespace CMiX.UI.Controls.Curves
             _lastMoveX = 0f;
         }
 
-        // Moves the selection from the points at BeginMove. With IsSnapping, X and Y go on the grid.
-        public void MoveSelectionBy(float dx, float dy)
-        {
-            if (!IsSnapping)
-            {
-                MoveSelectionFreeBy(dx, dy);
-                return;
-            }
-
-            MoveFromStarts(dx, dy, SnapX, SnapY);
-        }
-
         // Moves the selection from the points at BeginMove, off the grid.
-        public void MoveSelectionFreeBy(float dx, float dy) => MoveFromStarts(dx, dy, Unchanged, Unchanged);
+        public void MoveSelectionBy(float dx, float dy) => MoveFromStarts(dx, dy, Unchanged, Unchanged);
 
-        // Moves the selection from the points at BeginMove and puts X and Y on the grid, also without IsSnapping.
+        // Moves the selection from the points at BeginMove and puts X and Y on the grid.
         public void MoveSelectionSnappedBy(float dx, float dy) => MoveFromStarts(dx, dy, SnapX, SnapY);
 
         public void EndMove() => _moveStarts = null;

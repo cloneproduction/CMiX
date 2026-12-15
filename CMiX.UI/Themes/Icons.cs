@@ -84,7 +84,6 @@ namespace CMiX.UI.Themes
             { "CurveSmooth", MaterialIconKind.VectorCurve },
             { "CurveCorner", MaterialIconKind.VectorPolyline },
             { "CurveHold", MaterialIconKind.SquareWave },
-            { "Snap", MaterialIconKind.Magnet },
         };
 
         public static IReadOnlyDictionary<string, MaterialIconKind> Kinds => _kinds;

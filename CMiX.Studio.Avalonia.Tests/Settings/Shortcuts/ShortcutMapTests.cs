@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Shortcuts
                     "Window.MaximizeArea", "Tree.Focus", "Tree.Inspect", "Tree.Menu", "Tree.Expand", "Tree.CollapseOthers", "Tree.ExpandBranch", "Tree.CloseLevel", "Tree.OpenLevel", "Tree.CollapseAll", "Tree.Search", "Tree.ClearSearch", "Tree.Open", "Tree.Reveal", "Tree.Hide", "Tree.ShowAll", "Tree.Grab",
                     "List.Add", "List.Rename", "List.Remove", "List.Duplicate", "List.MoveUp", "List.MoveDown",
                     "Curve.Remove", "Curve.NudgeLeft", "Curve.NudgeRight", "Curve.NudgeUp", "Curve.NudgeDown", "Curve.Copy", "Curve.Paste",
-                    "Curve.GridFiner", "Curve.GridCoarser", "Curve.Snap" },
+                    "Curve.GridFiner", "Curve.GridCoarser" },
                 map.Names);
             // Tree.Focus has no default gesture.
             foreach (var name in map.Names.Where(name => name != "Tree.Focus"))
@@ -88,12 +88,12 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Shortcuts
         [Fact]
         public void Load_ARemappedCurveKey_WinsOverTheDefault()
         {
-            WriteFile("{ \"Shortcuts\": { \"Curve.Snap\": \"Shift+S\", \"Curve.GridFiner\": \"OemPlus\" } }");
+            WriteFile("{ \"Shortcuts\": { \"Curve.Copy\": \"Ctrl+Shift+C\", \"Curve.GridFiner\": \"OemPlus\" } }");
             var map = new ShortcutMap(FilePath);
 
             map.Load();
 
-            Assert.Equal(new KeyGesture(Key.S, KeyModifiers.Shift), map["Curve.Snap"]);
+            Assert.Equal(new KeyGesture(Key.C, KeyModifiers.Control | KeyModifiers.Shift), map["Curve.Copy"]);
             Assert.Equal(new KeyGesture(Key.OemPlus), map["Curve.GridFiner"]);
             Assert.Equal(CurveGestureDefaults.Paste, map["Curve.Paste"]);
         }
@@ -282,6 +282,20 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Shortcuts
             Assert.Null(map["Window.FocusPanel1"]);
             Assert.Equal(new KeyGesture(Key.D1, KeyModifiers.Control), map["Tree.Focus"]);
             Assert.Empty(map.Conflicts);
+        }
+
+        // A file saved before the Snap key of the curve editor went away still loads. Its name is ignored, and the other names load.
+        [Fact]
+        public void Load_AFileWithTheRemovedCurveSnap_IgnoresItAndLoadsTheRest()
+        {
+            WriteFile("{ \"Shortcuts\": { \"Curve.Snap\": \"S\", \"Curve.GridFiner\": \"OemPlus\" } }");
+            var map = new ShortcutMap(FilePath);
+
+            map.Load();
+
+            Assert.DoesNotContain("Curve.Snap", map.Names);
+            Assert.Null(map["Curve.Snap"]);
+            Assert.Equal(new KeyGesture(Key.OemPlus), map["Curve.GridFiner"]);
         }
 
         [Fact]

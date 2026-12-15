@@ -8,7 +8,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
-using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
@@ -94,9 +93,6 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Curves
         private static ToggleButton ToggleOf(Shown shown, CurvePointShape shape) =>
             shown.View.GetVisualDescendants().OfType<ToggleButton>().Single(toggle => Equals(toggle.Tag, shape));
 
-        private static ToggleButton SnapOf(Shown shown) =>
-            shown.View.GetVisualDescendants().OfType<ToggleButton>().Single(toggle => toggle.Name == "toggleSnap");
-
         [AvaloniaTheory]
         [InlineData(CurvePointShape.Smooth, "CurveSmooth", "Smooth")]
         [InlineData(CurvePointShape.Corner, "CurveCorner", "Corner")]
@@ -109,17 +105,6 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Curves
 
             Assert.Equal(iconKey, Assert.IsType<AppIcon>(toggle.Content).IconKey);
             Assert.Equal(tip, ToolTip.GetTip(toggle));
-        }
-
-        [AvaloniaFact]
-        public void ToggleSnap_Shown_IsTheMagnetWithTheKeyInItsTooltip()
-        {
-            var shown = Show(CreateActiveCurve(TestServiceProviderFactory.Create(), CoreCurve.Identity()));
-
-            var snap = SnapOf(shown);
-
-            Assert.Equal("Snap", Assert.IsType<AppIcon>(snap.Content).IconKey);
-            Assert.Equal("Snap (S)", ToolTip.GetTip(snap));
         }
 
         [AvaloniaFact]
@@ -222,7 +207,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Curves
             var shown = Show(value, new WindowContextWithShortcuts(shortcuts));
 
             Assert.Equal(remapped, shown.Editor.RemoveGesture);
-            Assert.Equal(CurveGestureDefaults.Snap, shown.Editor.SnapGesture);
+            Assert.Equal(CurveGestureDefaults.Paste, shown.Editor.PasteGesture);
         }
 
         private static DragValue FieldOf(Shown shown, string name) => shown.View.FindControl<DragValue>(name)!;
@@ -328,13 +313,12 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Curves
         }
 
         [AvaloniaFact]
-        public void Tools_Shown_AreSnapTheShapesXYAndRemoveOnOneLineUnderTheGraph()
+        public void Tools_Shown_AreTheShapesXYAndRemoveOnOneLineUnderTheGraph()
         {
             var shown = Show(CreateActiveCurve(TestServiceProviderFactory.Create(), CoreCurve.Identity()));
 
             var parts = new Control[]
             {
-                SnapOf(shown),
                 ToggleOf(shown, CurvePointShape.Smooth),
                 ToggleOf(shown, CurvePointShape.Hold),
                 FieldOf(shown, "dragValueX"),
@@ -352,8 +336,8 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Curves
                 Assert.True(boxes[i].X >= boxes[i - 1].Right, $"{parts[i].Name ?? parts[i].GetType().Name} is not right of the part before it.");
             }
             // X and Y are one stitched pair: they share one line.
-            Assert.True(boxes[4].X < boxes[3].Right);
-            Assert.True(boxes[4].X > boxes[3].X);
+            Assert.True(boxes[3].X < boxes[2].Right);
+            Assert.True(boxes[3].X > boxes[2].X);
             Assert.All(new[] { "dragValueX", "dragValueY" }, name =>
                 Assert.False(FieldOf(shown, name).GetVisualDescendants().OfType<Control>().Single(part => part.Name == "cellTrailing").IsVisible));
             Assert.Equal(BoundsIn(shown, shown.Editor).X, boxes[0].X, 1);
@@ -368,22 +352,6 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Curves
             var shown = Show(CreateActiveCurve(TestServiceProviderFactory.Create(), CoreCurve.Identity()));
 
             Assert.Same(Application.Current!.FindResource("DragValueInlineCaption"), FieldOf(shown, name).Theme);
-        }
-
-        [AvaloniaFact]
-        public void SnapKey_InTheEditor_ChecksTheSnapToggle()
-        {
-            var value = CreateActiveCurve(TestServiceProviderFactory.Create(), CoreCurve.Identity());
-            var shown = Show(value);
-            var snap = SnapOf(shown);
-            shown.Editor.Focus();
-
-            shown.Window.KeyPressQwerty(PhysicalKey.S, RawInputModifiers.None);
-            shown.Window.KeyReleaseQwerty(PhysicalKey.S, RawInputModifiers.None);
-            Dispatcher.UIThread.RunJobs();
-
-            Assert.True(snap.IsChecked);
-            Assert.True(shown.Editor.Curve!.IsSnapping);
         }
     }
 }

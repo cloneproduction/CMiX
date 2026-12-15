@@ -261,14 +261,6 @@ namespace CMiX.UI.Controls.Curves
             set => SetValue(GridCoarserGestureProperty, value);
         }
 
-        public static readonly StyledProperty<KeyGesture?> SnapGestureProperty =
-            AvaloniaProperty.Register<EditorCurve, KeyGesture?>(nameof(SnapGesture), CurveGestureDefaults.Snap);
-        public KeyGesture? SnapGesture
-        {
-            get => GetValue(SnapGestureProperty);
-            set => SetValue(SnapGestureProperty, value);
-        }
-
         bool IValueText.CanCopyValueText() => Curve != null;
 
         string IValueText.CopyValueText()
@@ -622,7 +614,7 @@ namespace CMiX.UI.Controls.Curves
             return found;
         }
 
-        // A press on empty space adds a point. A press on a point selects it, and Shift adds it to the selection with no drag.
+        // A press on empty space adds a point, and Ctrl puts it on the grid. A press on a point selects it, and Shift adds it to the selection with no drag.
         // A drag follows the press and moves the selection.
         protected override void OnPointerPressed(PointerPressedEventArgs e)
         {
@@ -652,7 +644,10 @@ namespace CMiX.UI.Controls.Curves
             {
                 var x = (place.X - box.X) / box.Width;
                 var y = (box.Bottom - place.Y) / box.Height;
-                index = curve.Add((float)x, (float)y);
+                if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+                    index = curve.AddSnapped((float)x, (float)y);
+                else
+                    index = curve.Add((float)x, (float)y);
             }
             else if (!curve.Selection.Contains(index))
             {
@@ -827,12 +822,6 @@ namespace CMiX.UI.Controls.Curves
             if (Matches(PasteGesture, e))
             {
                 _ = ValueMenu.PasteAsync(this, this);
-                return true;
-            }
-
-            if (Matches(SnapGesture, e))
-            {
-                curve.IsSnapping = !curve.IsSnapping;
                 return true;
             }
 

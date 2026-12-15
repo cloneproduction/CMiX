@@ -93,32 +93,23 @@ namespace CMiX.UI.Gallery
                 ShowShape(shapeRow, editor.Curve);
             }
 
-            var snap = ToggleSnap();
-            snap.IsCheckedChanged += (_, _) => SetSnapping(editor.Curve, snap.IsChecked == true);
-
             void Pick(int index)
             {
                 editor.Curve = channels[index];
                 editor.CurveBrush = brushes[index];
                 editor.Ghosts = channels.Where((_, i) => i != index).Select(channel => channel.Points).ToArray();
-                snap.IsChecked = channels[index].IsSnapping;
                 ShowSelected();
             }
 
             foreach (var channel in channels)
                 channel.Changed += (_, _) => ShowSelected();
-            editor.KeyUp += (_, _) => snap.IsChecked = editor.Curve?.IsSnapping == true;
             Pick(0);
-
-            var options = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
-            options.Children.Add(snap);
 
             var holder = new StackPanel { Spacing = 4, Margin = new Thickness(8) };
             holder.Children.Add(TogglesExclusive(letters, names, 0, Pick));
             holder.Children.Add(shapeRow);
             holder.Children.Add(editor);
             holder.Children.Add(selected);
-            holder.Children.Add(options);
             return Frame("Curve editor: Tone", "curvetone", holder);
         }
 
@@ -147,10 +138,6 @@ namespace CMiX.UI.Gallery
 
             var loop = new ToggleButton { Content = "Loop", IsChecked = true };
             loop.IsCheckedChanged += (_, _) => curve.IsLooping = loop.IsChecked == true;
-
-            var snap = ToggleSnap();
-            snap.IsCheckedChanged += (_, _) => curve.IsSnapping = snap.IsChecked == true;
-            editor.KeyUp += (_, _) => snap.IsChecked = curve.IsSnapping;
 
             var beats = new DragValueInteger { Caption = "Beats", Minimum = 1, Maximum = 16, Value = editor.Beats, Width = 120 };
             beats.PropertyChanged += (_, e) =>
@@ -187,7 +174,6 @@ namespace CMiX.UI.Gallery
 
             var options = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
             options.Children.Add(loop);
-            options.Children.Add(snap);
             options.Children.Add(beats);
             options.Children.Add(play);
             options.Children.Add(value);
@@ -197,12 +183,6 @@ namespace CMiX.UI.Gallery
             holder.Children.Add(editor);
             holder.Children.Add(options);
             return Frame("Curve editor: Time", "curvetime", holder);
-        }
-
-        private static void SetSnapping(CurveEdit? curve, bool isSnapping)
-        {
-            if (curve != null)
-                curve.IsSnapping = isSnapping;
         }
 
         private static string SelectedPointText(CurveEdit? curve)
@@ -266,8 +246,6 @@ namespace CMiX.UI.Gallery
             ToolTip.SetTip(toggle, tip);
             return toggle;
         }
-
-        private static ToggleButton ToggleSnap() => ToggleIcon("Snap", "Snap (" + CurveGestureDefaults.Snap + ")");
 
         // A row of toggles where one is on. A press on a toggle turns the others off and gives its index. Each toggle shows its text and has its name as tooltip.
         private static StackPanel TogglesExclusive(IReadOnlyList<string> texts, IReadOnlyList<string> names, int picked, Action<int> pick)

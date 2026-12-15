@@ -48,17 +48,29 @@ namespace CMiX.UI.Tests.Controls.Curves
         }
 
         [Fact]
-        public void Add_WithSnap_RoundsXAndYToTheGrid()
+        public void AddSnapped_OffTheGrid_PutsXAndYOnTheGrid()
         {
             var curve = CurveEdit.Identity();
             curve.GridColumns = 4;
             curve.GridRows = 4;
-            curve.IsSnapping = true;
 
-            curve.Add(0.3f, 0.6f);
+            Assert.Equal(1, curve.AddSnapped(0.3f, 0.6f));
 
             Assert.Equal(0.25f, curve.Points[1].X);
             Assert.Equal(0.5f, curve.Points[1].Y);
+        }
+
+        [Fact]
+        public void Add_OffTheGrid_KeepsXAndY()
+        {
+            var curve = CurveEdit.Identity();
+            curve.GridColumns = 4;
+            curve.GridRows = 4;
+
+            curve.Add(0.3f, 0.6f);
+
+            Assert.Equal(0.3f, curve.Points[1].X);
+            Assert.Equal(0.6f, curve.Points[1].Y);
         }
 
         [Fact]
@@ -110,28 +122,22 @@ namespace CMiX.UI.Tests.Controls.Curves
         }
 
         [Fact]
-        public void MoveSelectionBy_WithSnap_RoundsToTheGridAndFreeMoveDoesNot()
+        public void MoveSelectionBy_OffTheGrid_MovesFree()
         {
             var curve = ThreePoints();
             curve.GridColumns = 8;
             curve.GridRows = 8;
-            curve.IsSnapping = true;
             curve.Select(1);
 
             curve.BeginMove();
             curve.MoveSelectionBy(0.07f, 0.07f);
-
-            Assert.Equal(0.625f, curve.Points[1].X);
-            Assert.Equal(0.625f, curve.Points[1].Y);
-
-            curve.MoveSelectionFreeBy(0.07f, 0.07f);
 
             Assert.Equal(0.57f, curve.Points[1].X, Tolerance);
             Assert.Equal(0.57f, curve.Points[1].Y, Tolerance);
         }
 
         [Fact]
-        public void MoveSelectionSnappedBy_WithoutSnap_RoundsToTheGrid()
+        public void MoveSelectionSnappedBy_OffTheGrid_RoundsToTheGrid()
         {
             var curve = ThreePoints();
             curve.GridColumns = 8;
@@ -141,7 +147,6 @@ namespace CMiX.UI.Tests.Controls.Curves
             curve.BeginMove();
             curve.MoveSelectionSnappedBy(0.07f, 0.07f);
 
-            Assert.False(curve.IsSnapping);
             Assert.Equal(0.625f, curve.Points[1].X);
             Assert.Equal(0.625f, curve.Points[1].Y);
         }

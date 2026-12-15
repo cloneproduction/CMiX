@@ -135,7 +135,7 @@ namespace CMiX.UI.Tests.Controls.Curves
         }
 
         [AvaloniaFact]
-        public void Drag_WithoutModifiersAndSnapOff_MovesThePointOffTheGrid()
+        public void Drag_WithoutModifiers_MovesThePointOffTheGrid()
         {
             var curve = WithMiddlePointOnAGridOfEight();
             var shown = Show(curve);
@@ -145,7 +145,6 @@ namespace CMiX.UI.Tests.Controls.Curves
             MoveTo(shown, At(shown, 0.57, 0.57));
             Release(shown, At(shown, 0.57, 0.57));
 
-            Assert.False(curve.IsSnapping);
             Assert.Equal(0.57f, curve.Points[1].X, Near);
             Assert.Equal(0.57f, curve.Points[1].Y, Near);
         }
@@ -166,7 +165,7 @@ namespace CMiX.UI.Tests.Controls.Curves
         }
 
         [AvaloniaFact]
-        public void CtrlDrag_WithSnapOff_PutsThePointOnTheGrid()
+        public void CtrlDrag_APoint_PutsThePointOnTheGrid()
         {
             var curve = WithMiddlePointOnAGridOfEight();
             var shown = Show(curve);
@@ -176,9 +175,28 @@ namespace CMiX.UI.Tests.Controls.Curves
             MoveTo(shown, At(shown, 0.57, 0.57), RawInputModifiers.Control);
             Release(shown, At(shown, 0.57, 0.57));
 
-            Assert.False(curve.IsSnapping);
             Assert.Equal(0.625f, curve.Points[1].X, 0.0001f);
             Assert.Equal(0.625f, curve.Points[1].Y, 0.0001f);
+        }
+
+        [AvaloniaFact]
+        public void CtrlPress_OnEmptySpace_AddsThePointOnTheGrid()
+        {
+            var curve = CurveEdit.Identity();
+            curve.GridColumns = 8;
+            curve.GridRows = 8;
+            var shown = Show(curve);
+            var at = At(shown, 0.57, 0.3);
+
+            shown.Window.MouseMove(at, RawInputModifiers.Control);
+            shown.Window.MouseDown(at, MouseButton.Left, RawInputModifiers.Control);
+            Dispatcher.UIThread.RunJobs();
+            shown.Window.MouseUp(at, MouseButton.Left, RawInputModifiers.Control);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(3, curve.Points.Count);
+            Assert.Equal(0.625f, curve.Points[1].X, 0.0001f);
+            Assert.Equal(0.25f, curve.Points[1].Y, 0.0001f);
         }
 
         [AvaloniaFact]
@@ -334,19 +352,6 @@ namespace CMiX.UI.Tests.Controls.Curves
         }
 
         [AvaloniaFact]
-        public void Key_Snap_TogglesSnapping()
-        {
-            var curve = CurveEdit.Identity();
-            var shown = Show(curve);
-
-            Press(shown.Editor, Key.S);
-            Assert.True(curve.IsSnapping);
-
-            Press(shown.Editor, Key.S);
-            Assert.False(curve.IsSnapping);
-        }
-
-        [AvaloniaFact]
         public void Key_GridFinerAndCoarser_ChangeTheGridOfTheValueAxis()
         {
             var curve = CurveEdit.Identity();
@@ -363,13 +368,13 @@ namespace CMiX.UI.Tests.Controls.Curves
         }
 
         [AvaloniaFact]
-        public void Gestures_TheDefaults_AreTheTenOfCurveGestureDefaults()
+        public void Gestures_TheDefaults_AreTheNineOfCurveGestureDefaults()
         {
             var editor = new EditorCurve();
             var gestures = new[]
             {
                 editor.RemoveGesture, editor.NudgeLeftGesture, editor.NudgeRightGesture, editor.NudgeUpGesture, editor.NudgeDownGesture,
-                editor.CopyGesture, editor.PasteGesture, editor.GridFinerGesture, editor.GridCoarserGesture, editor.SnapGesture,
+                editor.CopyGesture, editor.PasteGesture, editor.GridFinerGesture, editor.GridCoarserGesture,
             };
 
             Assert.Equal(CurveGestureDefaults.All.Select(d => d.Gesture), gestures);

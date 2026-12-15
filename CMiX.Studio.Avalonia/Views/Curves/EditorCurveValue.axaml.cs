@@ -8,8 +8,6 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Media;
 using CMiX.Core.BaseControls;
 using CMiX.Studio.Avalonia.Editing;
@@ -21,7 +19,7 @@ using CoreCurvePreset = CMiX.Core.Curves.CurvePreset;
 
 namespace CMiX.Studio.Avalonia.Views.Curves
 {
-    // Edits one curve value with an EditorCurve, the toggles of the point shapes, the Snap toggle and the fields of the active point.
+    // Edits one curve value with an EditorCurve, the toggles of the point shapes and the fields of the active point.
     // The sync of the value lives while the control is in the visual tree.
     public partial class EditorCurveValue : UserControl
     {
@@ -33,8 +31,6 @@ namespace CMiX.Studio.Avalonia.Views.Curves
             InitializeComponent();
             editor.DataContext = null;
             panelPoint.DataContext = null;
-            editor.KeyUp += Editor_KeyUp;
-            toggleSnap.IsCheckedChanged += ToggleSnap_IsCheckedChanged;
             BuildTogglesShape();
         }
 
@@ -195,7 +191,6 @@ namespace CMiX.Studio.Avalonia.Views.Curves
             curveEditSync = new CurveEditSync(value);
             curveEditSync.Editor.PointShapes = PointShapes;
             curveEditSync.Editor.IsLooping = IsLooping;
-            curveEditSync.Editor.IsSnapping = toggleSnap.IsChecked == true;
             curveEditSync.Editor.Changed += Editor_Changed;
             editor.DataContext = curveEditSync;
             panelPoint.DataContext = curveEditSync;
@@ -222,19 +217,6 @@ namespace CMiX.Studio.Avalonia.Views.Curves
         }
 
         private void Editor_Changed(object? sender, EventArgs e) => ShowShape();
-
-        // The editor toggles Snap with its key and gives no event, so the toggle reads it after each key.
-        private void Editor_KeyUp(object? sender, KeyEventArgs e)
-        {
-            if (curveEditSync != null)
-                toggleSnap.IsChecked = curveEditSync.Editor.IsSnapping;
-        }
-
-        private void ToggleSnap_IsCheckedChanged(object? sender, RoutedEventArgs e)
-        {
-            if (curveEditSync != null)
-                curveEditSync.Editor.IsSnapping = toggleSnap.IsChecked == true;
-        }
 
         // One toggle for each shape. A click gives the shape to the selected points.
         private void BuildTogglesShape()

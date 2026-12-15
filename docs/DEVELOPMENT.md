@@ -1086,7 +1086,6 @@ The file maps a command name to a gesture:
 | `Curve.Paste` | Ctrl+V | Paste a curve |
 | `Curve.GridFiner` | . | Make the grid finer |
 | `Curve.GridCoarser` | , | Make the grid coarser |
-| `Curve.Snap` | S | Snap the points to the grid, or stop the snap |
 
 The part of a name before the dot is its scope. Two names of one scope must not have the same gesture. The `Edit`, `File` and `Window` keys work in every scope, so their gestures must not be the gesture of any other name. The `List` keys also work in the tree, so a `List` name and a `Tree` name must not have the same gesture. The `Curve` keys work only while a curve editor has the focus, so a `Curve` name can have the gesture of a `List` or a `Tree` name. Their defaults come from `CurveGestureDefaults` in CMiX.UI, the defaults of `EditorCurve`. An entry with an unknown name, or with a gesture that does not parse, is ignored and the default stays. An empty gesture removes the shortcut. In the file, a digit key is `D1` to `D9` and `D0`, for example `"Ctrl+D1"`.
 
@@ -1394,11 +1393,11 @@ CMiX.UI cannot reference Core. So the control has its own [`CurvePoint`](../CMiX
 
 The input of the editor:
 
-- A click adds a point. A drag moves the selected points. Shift+click selects more points.
-- Shift+drag moves the points by a tenth of the drag, as on a DragValue. Ctrl+drag puts the points on the grid, also with the snap off.
+- A click adds a point. Ctrl+click adds it on the grid. A drag moves the selected points. Shift+click selects more points.
+- Shift+drag moves the points by a tenth of the drag, as on a DragValue. Ctrl+drag puts the points on the grid.
 - Delete removes the selection. The arrows nudge it. Shift+arrow nudges by the big step.
 - Alt+drag bends a Corner segment, in the time axis.
-- Comma and period change the grid. S switches the snap.
+- Comma and period change the grid.
 - Ctrl+C and Ctrl+V copy and paste the curve.
 - A right click opens the menu of the value: Reset, Copy, Paste, then the presets.
 
@@ -1406,7 +1405,7 @@ The keys are in the shortcut scope `Curve`. [`CurveGestureDefaults`](../CMiX.UI/
 
 ### The bridge
 
-[`CurveEditSync`](../CMiX.Studio.Avalonia/Editing/CurveEditSync.cs) keeps the points of the editor and the Core value equal in both directions. [`EditorCurveValue`](../CMiX.Studio.Avalonia/Views/Curves/EditorCurveValue.axaml) takes the value in its `Value` property. It builds the sync, and it adds the Snap toggle and the row of shape toggles. The views [`ColorCurves`](../CMiX.Studio.Avalonia/Views/Texturing/Filters/ColorCurves.axaml) and [`CurveModulator`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Beat/CurveModulator.axaml) use it.
+[`CurveEditSync`](../CMiX.Studio.Avalonia/Editing/CurveEditSync.cs) keeps the points of the editor and the Core value equal in both directions. [`EditorCurveValue`](../CMiX.Studio.Avalonia/Views/Curves/EditorCurveValue.axaml) takes the value in its `Value` property. It builds the sync, and it adds the row of shape toggles. The views [`ColorCurves`](../CMiX.Studio.Avalonia/Views/Texturing/Filters/ColorCurves.axaml) and [`CurveModulator`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Beat/CurveModulator.axaml) use it.
 
 The ghost curves of Red, Green and Blue have the dimmed color of their channel (`ColorCurvesGhostBrushesConverter`). The ghost curves of Master and Alpha are gray. The `Channel` of the filter is view state. It writes no undo step and no message.
 
