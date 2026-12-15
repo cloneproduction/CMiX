@@ -11,5 +11,9 @@
     <Style Selector="ui|DockPanelContent > TextBlock, ui|DockPanelContent > ContentPresenter > TextBlock">
         <Setter Property="Padding" Value="{DynamicResource PaddingText}" />
     </Style>
+    <!-- A ContentIconName that is the content of a button is centered: its name touches no edge, so it takes no edge inset. -->
+    <Style Selector=":is(Button) > ui|ContentIconName /template/ TextBlock#PART_Name">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
 
 </Styles>
