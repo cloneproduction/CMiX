@@ -59,6 +59,7 @@ namespace CMiX.Core.Tests
         private static readonly (string File, string Reason)[] AllowedOtherBase =
         {
             ("Filters/CMiXHeightShadowsMarch_TextureFX.sdsl", "The March output is data, with no Transform and no blend."),
+            ("Filters/CMiXFeedback_TextureFX.sdsl", "It draws the trail buffer only. CMiXBlendTexture blends it on the input."),
         };
 
         [Fact]
