@@ -3,6 +3,7 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Colors;
+using CMiX.Core.Curves;
 
 namespace CMiX.Core.Tests.Support
 {
@@ -33,6 +34,7 @@ namespace CMiX.Core.Tests.Support
                 Guid => new Guid(n + 1, 0, 0, new byte[8]),
                 Enum e => NextValue(e),
                 Ramp r => WithStopInTheMiddle(r),
+                Curve c => WithPointInTheMiddle(c),
                 null when ValueType == typeof(string) => "x",
                 null when ValueType == typeof(Guid?) => new Guid(n + 1, 0, 0, new byte[8]),
                 _ => throw new InvalidOperationException($"ValueWalker cannot change a value of type {ValueType.Name}.")
@@ -52,6 +54,16 @@ namespace CMiX.Core.Tests.Support
             var stops = ramp.Stops.ToList();
             stops.Insert(1, new RampStop((stops[0].Position + stops[1].Position) / 2f, "#FF808080"));
             return new Ramp(stops);
+        }
+
+        // A new curve with one more point between the first two points.
+        private static Curve WithPointInTheMiddle(Curve curve)
+        {
+            var points = curve.Points.ToList();
+            var x = (points[0].X + points[1].X) / 2f;
+            var y = (points[0].Y + points[1].Y) / 2f;
+            points.Insert(1, new CurvePoint(x, y, CurvePointShape.Smooth, 0f));
+            return new Curve(points);
         }
 
         private static object NextValue(Enum value)
