@@ -10,12 +10,14 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Core.Entities;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
+using CMiX.UI.Panels;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
@@ -334,6 +336,49 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Assignment
             Assert.Same(blur.ModulatorManager, UserControlModulatable.GetModulatorManager(view));
             Assert.Same(blur.ModulatorManager, dragValue.ModulatorManager);
             Assert.Same(blur.ModulatorManager, assign.ModulatorManager);
+        }
+
+        // A filter has a modulator list: the assign button shows on its Transform and on its Blend Opacity.
+        [AvaloniaFact]
+        public void IsVisible_InTheTransformAndTheBlendOfAFilter_IsTrue()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
+            blur.TransformIsExpanded = true;
+            blur.BlendIsExpanded = true;
+            var view = new CMiX.Studio.Avalonia.Views.Blur { DataContext = blur };
+            windows.Add(new Window { Content = new ScrollViewer { Content = view }, Width = 500, Height = 1600 }).Show();
+            Dispatcher.UIThread.RunJobs();
+
+            var transform = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Transform2D>().Single();
+            var transformButtons = transform.GetVisualDescendants().OfType<ButtonModulatorAssign>().ToList();
+            var opacity = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single(b => b.DataContext == blur.Blend.Opacity);
+
+            Assert.Equal(6, transformButtons.Count);
+            Assert.All(transformButtons, button => Assert.True(button.IsVisible));
+            Assert.True(opacity.IsVisible);
+        }
+
+        // The texture of an entity has no modulator list: the Transform shows no assign button.
+        [AvaloniaFact]
+        public void IsVisible_InTheTransformOfADiffuseTexture_IsFalse()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var quad = (FullscreenQuad)provider.GetRequiredService<ControlFactory>().Create(typeof(FullscreenQuad));
+            var view = new CMiX.Studio.Avalonia.Views.FullscreenQuad { DataContext = quad };
+            windows.Add(new Window { Content = new ScrollViewer { Content = view }, Width = 500, Height = 1600 }).Show();
+            Dispatcher.UIThread.RunJobs();
+            var expander = view.GetVisualDescendants().OfType<ExpanderIndented>()
+                .First(expander => Equals(expander.Header, "Transform Texture"));
+            expander.IsExpanded = true;
+            Dispatcher.UIThread.RunJobs();
+
+            var transform = expander.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Transform2D>().Single();
+            var buttons = transform.GetVisualDescendants().OfType<ButtonModulatorAssign>().ToList();
+
+            Assert.Same(quad.Texture.DiffuseTexture.Transform2D, transform.DataContext);
+            Assert.Equal(6, buttons.Count);
+            Assert.All(buttons, button => Assert.False(button.IsVisible));
         }
 
         // The assign button is flat, as the decorator of Blender: no fill and no outline, also under the pointer.

@@ -45,6 +45,10 @@ namespace CMiX.Core.Tests.Texturing.Sources
 
         private static IModulatable Modulatable(ITextureSource source) => (IModulatable)source;
 
+        // The values of the source itself, without the Transform2D values of the base.
+        private static List<IModulatorBindable> OwnValues(ITextureSource source) =>
+            Modulatable(source).Modulators.Bindables.Except(Modulatable(source).Modulators.ReadByOwner).ToList();
+
         private static IControlModel ThroughJson(IControlModel model) =>
             JsonSerializer.Deserialize<IControlModel>(JsonSerializer.Serialize(model, ProjectSerializer.Options), ProjectSerializer.Options)!;
 
@@ -178,7 +182,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         {
             var gradient = Create<Gradient>();
 
-            Assert.Same(gradient.Gamma, Assert.Single(gradient.Modulators.Bindables));
+            Assert.Same(gradient.Gamma, Assert.Single(OwnValues(gradient)));
         }
 
         [Fact]
@@ -186,10 +190,12 @@ namespace CMiX.Core.Tests.Texturing.Sources
         {
             var bubbleNoise = Create<BubbleNoise>();
 
-            Assert.Equal(3, bubbleNoise.Modulators.Bindables.Count);
-            Assert.Contains(bubbleNoise.Modulators.Bindables, b => ReferenceEquals(b, bubbleNoise.Time));
-            Assert.Contains(bubbleNoise.Modulators.Bindables, b => ReferenceEquals(b, bubbleNoise.Frequency));
-            Assert.Contains(bubbleNoise.Modulators.Bindables, b => ReferenceEquals(b, bubbleNoise.Contrast));
+            var values = OwnValues(bubbleNoise);
+
+            Assert.Equal(3, values.Count);
+            Assert.Contains(values, b => ReferenceEquals(b, bubbleNoise.Time));
+            Assert.Contains(values, b => ReferenceEquals(b, bubbleNoise.Frequency));
+            Assert.Contains(values, b => ReferenceEquals(b, bubbleNoise.Contrast));
         }
 
         [Fact]
@@ -197,9 +203,11 @@ namespace CMiX.Core.Tests.Texturing.Sources
         {
             var checkerBoard = Create<CheckerBoard>();
 
-            Assert.Equal(2, checkerBoard.Modulators.Bindables.Count);
-            Assert.Contains(checkerBoard.Modulators.Bindables, b => ReferenceEquals(b, checkerBoard.CellCount.X));
-            Assert.Contains(checkerBoard.Modulators.Bindables, b => ReferenceEquals(b, checkerBoard.CellCount.Y));
+            var values = OwnValues(checkerBoard);
+
+            Assert.Equal(2, values.Count);
+            Assert.Contains(values, b => ReferenceEquals(b, checkerBoard.CellCount.X));
+            Assert.Contains(values, b => ReferenceEquals(b, checkerBoard.CellCount.Y));
         }
 
         [Theory]

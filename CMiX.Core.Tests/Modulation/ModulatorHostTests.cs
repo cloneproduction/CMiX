@@ -46,6 +46,22 @@ namespace CMiX.Core.Tests.Modulation
             Assert.Same(visibility.Visible, Assert.Single(host.Booleans));
         }
 
+        [Fact]
+        public void AddReadByOwner_OfAFloat_BindsItAndKeepsItOutOfFloats()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
+            using var host = provider.GetRequiredService<ModulatorHost>();
+
+            host.AddReadByOwner(new IModulatorBindable[] { blur.Blend.Opacity });
+            host.Add(blur.Blend.Opacity);
+
+            Assert.Same(blur.Blend.Opacity, Assert.Single(host.Bindables));
+            Assert.Same(blur.Blend.Opacity, Assert.Single(host.ReadByOwner));
+            Assert.Empty(host.Floats);
+            Assert.NotNull(blur.Blend.Opacity.ModulatorLookup);
+        }
+
         private sealed record BoundScene(Blur Blur, LFOModulator LFO, List<ModulatableValue<float>> Values, TransactionManager Transactions, UndoManager Undo, RecordingMessageSender Sender);
 
         // A Blur with an LFO that drives three values. The undo stack and the sender are empty.
@@ -110,7 +126,7 @@ namespace CMiX.Core.Tests.Modulation
         private static IControl Create(Type type) =>
             TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(type);
 
-        private static int CountByType(ModulatorHost host) => host.Floats.Count + host.Integers.Count + host.Booleans.Count;
+        private static int CountByType(ModulatorHost host) => host.Floats.Count + host.Integers.Count + host.Booleans.Count + host.ReadByOwner.Count;
 
         [Theory]
         [MemberData(nameof(ModulatableTypes))]

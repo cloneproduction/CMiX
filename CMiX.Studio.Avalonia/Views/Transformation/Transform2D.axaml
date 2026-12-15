@@ -3,29 +3,26 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
     <ui:StackPanelSections>
 
-        <ui:DragValue
-            Caption="Uniform Scale"
-            DataContext="{Binding UniformScale}"
-            Value="{Binding Value}"
-            ResetCommand="{Binding ResetCommand}" />
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding UniformScale}" />
 
-        <ui:EditorVector2
-            Caption="Scale"
+        <Modulation:Vector2Modulatable
+            Caption="{Binding Label}"
             DataContext="{Binding Scale}" />
 
-        <ui:DragValue
-            Caption="Rotate"
-            DataContext="{Binding Rotate}"
-            Value="{Binding Value}"
-            ResetCommand="{Binding ResetCommand}" />
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Rotate}" />
 
-        <ui:EditorVector2
-            Caption="Translate"
+        <Modulation:Vector2Modulatable
+            Caption="{Binding Label}"
             DataContext="{Binding Translate}" />
 
     </ui:StackPanelSections>

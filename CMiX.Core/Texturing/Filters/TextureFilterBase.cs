@@ -30,6 +30,12 @@ namespace CMiX.Core.Texturing.Filters
                 selector.Dispose();
         }
 
+        public override void FromModel(IControlModel model)
+        {
+            Modulators.AddReadByOwner(new[] { Blend.Opacity });
+            base.FromModel(model);
+        }
+
         public Blend Blend { get; set; }
         public GenericValue<SampleMode> SampleMode { get; set; }
         public SamplerState SamplerState { get; set; }

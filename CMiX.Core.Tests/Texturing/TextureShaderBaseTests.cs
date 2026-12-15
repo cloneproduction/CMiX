@@ -230,6 +230,48 @@ namespace CMiX.Core.Tests.Texturing
         }
 
         [Theory]
+        [MemberData(nameof(ShaderTypes))]
+        public void Modulators_OfEveryShader_HoldTheTransformValuesAndTheOpacityOfAFilter(Type type)
+        {
+            var shader = Create(type);
+            var expected = shader.Transform2D.Modulatables.Cast<IModulatorBindable>().ToList();
+            if (shader is TextureFilterBase filter)
+                expected.Add(filter.Blend.Opacity);
+
+            Assert.All(expected, value => Assert.Contains(value, shader.Modulators.ReadByOwner));
+            Assert.All(expected, value => Assert.Contains(value, shader.Modulators.Bindables));
+        }
+
+        [Fact]
+        public void FromModel_OfABlurWithABoundTransformAndOpacity_BindsThemToTheLoadedModulator()
+        {
+            var blur = (Blur)Create(typeof(Blur));
+            var modulator = AddModulator<RandomModulator>(blur);
+            Bind(blur.Transform2D.Translate.X, modulator);
+            Bind(blur.Transform2D.Rotate, modulator);
+            Bind(blur.Blend.Opacity, modulator);
+
+            var loaded = (Blur)Create(typeof(Blur));
+            loaded.FromModel(blur.ToModel());
+
+            var loadedModulator = Assert.Single(loaded.ModulatorManager.ManagerData.Items);
+            Assert.Same(loadedModulator, loaded.Transform2D.Translate.X.BoundModulator);
+            Assert.Same(loadedModulator, loaded.Transform2D.Rotate.BoundModulator);
+            Assert.Same(loadedModulator, loaded.Blend.Opacity.BoundModulator);
+        }
+
+        [Fact]
+        public void Modulators_OfATransformColorChannel_HoldTheValuesOfItsFourTransforms()
+        {
+            var filter = (TransformColorChannel)Create(typeof(TransformColorChannel));
+
+            var transforms = new[] { filter.Transform0, filter.Transform1, filter.Transform2, filter.Transform3 };
+
+            Assert.All(transforms.SelectMany(transform => transform.Modulatables),
+                value => Assert.Contains((IModulatorBindable)value, filter.Modulators.ReadByOwner));
+        }
+
+        [Theory]
         [MemberData(nameof(PinListTypes))]
         public void Colors_OfEveryShader_HoldEveryStringMember(Type type)
         {

@@ -1,15 +1,15 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
+using CMiX.Core.Modulation;
 
 namespace CMiX.Core.Transformation
 {
     public record Transform2DModel : IControlModel
     {
-        public Vector2Model Translate { get; init; } = new Vector2Model(0.0f, 0.0f);
-        public Vector2Model Scale { get; init; } = new Vector2Model(1.0f, 1.0f);
-        public GenericValueModel<float> Rotate { get; init; } = new(0.0f);
-        public GenericValueModel<float> UniformScale { get; init; } = new(1.0f);
+        public ModulatableVector2Model Translate { get; init; } = ModulatableVector2Model.Of(0.0f, 0.0f);
+        public ModulatableVector2Model Scale { get; init; } = ModulatableVector2Model.Of(1.0f, 1.0f);
+        public ModulatableValueModel<float> Rotate { get; init; } = ModulatableValueModel<float>.Of(0.0f);
+        public ModulatableValueModel<float> UniformScale { get; init; } = ModulatableValueModel<float>.Of(1.0f);
     }
 }

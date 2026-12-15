@@ -3,6 +3,7 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
+using CMiX.Core.Modulation;
 
 namespace CMiX.Core.Transformation
 {
@@ -10,15 +11,19 @@ namespace CMiX.Core.Transformation
     {
         public Transform2D(PartFactory parts)
         {
-            UniformScale = parts.Value<float>();
-            Translate = parts.Make<Vector2>();
-            Scale = parts.Make<Vector2>();
-            Rotate = parts.Value<float>();
+            UniformScale = parts.Modulatable<float>().Labeled(nameof(UniformScale));
+            Translate = parts.Make<ModulatableVector2>().Labeled(nameof(Translate));
+            Scale = parts.Make<ModulatableVector2>().Labeled(nameof(Scale));
+            Rotate = parts.Modulatable<float>().Labeled(nameof(Rotate));
         }
 
-        public GenericValue<float> UniformScale { get; set; }
-        public Vector2 Translate { get; set; }
-        public Vector2 Scale { get; set; }
-        public GenericValue<float> Rotate { get; set; }
+        public ModulatableValue<float> UniformScale { get; }
+        public ModulatableVector2 Translate { get; }
+        public ModulatableVector2 Scale { get; }
+        public ModulatableValue<float> Rotate { get; }
+
+        // The values that an owner with modulators adds to them.
+        public IEnumerable<ModulatableValue<float>> Modulatables =>
+            new[] { Translate.X, Translate.Y, Scale.X, Scale.Y, Rotate, UniformScale };
     }
 }

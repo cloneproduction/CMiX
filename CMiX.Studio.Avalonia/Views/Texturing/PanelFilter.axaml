@@ -5,6 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignHeight="500"
     d:DesignWidth="400">
@@ -17,14 +18,11 @@
 
             <ui:StackPanelSections>
 
-                <ui:SliderCMiX
-                    ui:PositionedControl.Position="All"
-                    Caption="Opacity"
+                <Modulation:DragValueModulatable
+                    Caption="{Binding Label}"
                     Maximum="1"
                     Minimum="0"
-                    DataContext="{Binding Blend.Opacity}"
-                    Value="{Binding Value}"
-                    ResetCommand="{Binding ResetCommand}" />
+                    DataContext="{Binding Blend.Opacity}" />
 
                 <ui:ComboBoxCaptioned
                     Caption="Blend Mode"

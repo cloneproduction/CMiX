@@ -21,6 +21,13 @@ namespace CMiX.Core.Texturing.Filters
             Transform3 = parts.Make<Transform2D>();
         }
 
+        public override void FromModel(IControlModel model)
+        {
+            foreach (var transform in new[] { Transform0, Transform1, Transform2, Transform3 })
+                Modulators.AddReadByOwner(transform.Modulatables);
+            base.FromModel(model);
+        }
+
         public GenericValue<ColorSpace> Space { get; set; }
 
         // Each transform moves the read of one component of Space. Transform3 moves the alpha, or the black in CMYK.
