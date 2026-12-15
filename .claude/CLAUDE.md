@@ -239,8 +239,9 @@ A control never sets the space around itself. Its parent sets it.
   A type that asks the user a question is a `...Prompt`. A type that holds the rules of one
   action is `...Rules`. A live observable copy of a setting is `...State`. The shape of a
   file is `...Settings` or `...File`.
-- A type gets an interface only when a test replaces it or when it hides Avalonia or the
-  platform. Else inject the concrete class.
+- A type gets an interface only when a test replaces it, when it hides Avalonia or the
+  platform, or when it is a role that a shared part asks a control for: `ValueMenu` asks for
+  `IValueText` (Copy and Paste) and `IValuePresets` (the presets). Else inject the concrete class.
 - Every registration of the Studio is in `AddCMiXStudio`. `App.axaml.cs` and the tests call
   it. A test registers its fakes after the call.
 - A static class is allowed when it holds pure functions and no state, for example
