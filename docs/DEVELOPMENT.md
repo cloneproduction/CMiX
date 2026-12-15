@@ -1368,6 +1368,61 @@ The ID of the list comes from the ID of the project, so the Studio and the engin
 
 The FFT modulator reads one track of the FFT signal. The track index selects the track. It has four float outputs, `Bass`, `LowerMid`, `HigherMid` and `High`. Each band has one range with the start values 0 and 1. The vvvv side maps the band value of the track into the range of the band.
 
+## Curves
+
+A curve is one `GenericValue<Curve>`. The ColorCurves filter has one value per channel: `Master`, `Red`, `Green`, `Blue` and `Alpha`. The Curve modulator has one value, `Curve`. A curve syncs and undoes as every value. A drag of a point is one undo step.
+
+### The value
+
+[`Curve`](../CMiX.Core/Curves/Curve.cs) is a list of [`CurvePoint`](../CMiX.Core/Curves/CurvePoint.cs). Each point has `X`, `Y`, a `Shape` and a `Bend`. A curve has two points at least. X goes from 0 to 1.
+
+The shape of a point is a [`CurvePointShape`](../CMiX.Core/Curves/CurvePointShape.cs). It means the same in both axes of the editor:
+
+| Shape | Meaning |
+|---|---|
+| `Smooth` | A soft curve passes through the point. |
+| `Corner` | A straight line with a kink at the point. Alt+drag bends the segment that starts at the point. |
+| `Hold` | The value stays the same up to the next point. |
+
+[`CurveMath`](../CMiX.Core/Curves/CurveMath.cs) gives the value of a curve. `ToneAt` reads a tone curve. `TimeAt` reads a time curve. [`CurvePresets`](../CMiX.Core/Curves/CurvePresets.cs) holds the preset lists `Tone` and `Time`. Each entry is a [`CurvePreset`](../CMiX.Core/Curves/CurvePreset.cs).
+
+### The control
+
+[`EditorCurve`](../CMiX.UI/Controls/Curves/EditorCurve.cs) draws the graph and reads the input. [`CurveEdit`](../CMiX.UI/Controls/Curves/CurveEdit.cs) holds the points and the selection. [`CurveText`](../CMiX.UI/Controls/Curves/CurveText.cs) makes the text of copy and paste.
+
+CMiX.UI cannot reference Core. So the control has its own [`CurvePoint`](../CMiX.UI/Controls/Curves/CurvePoint.cs) and its own math in [`CurveEditMath`](../CMiX.UI/Controls/Curves/CurveEditMath.cs). [`CurveMathParityTests`](../CMiX.Studio.Avalonia.Tests/Editing/CurveMathParityTests.cs) keeps the two maths equal.
+
+The input of the editor:
+
+- A click adds a point. A drag moves the selected points. Shift+click selects more points.
+- Delete removes the selection. The arrows nudge it. Shift+arrow nudges by the big step.
+- Alt+drag bends a Corner segment, in the time axis.
+- Comma and period change the grid. S switches the snap.
+- Ctrl+C and Ctrl+V copy and paste the curve.
+- A right click opens the menu of the value: Reset, Copy, Paste, then the presets.
+
+The keys are in the shortcut scope `Curve`. [`CurveGestureDefaults`](../CMiX.UI/Controls/Curves/CurveGestureDefaults.cs) holds the default keys. The user remaps them in Preferences. The keys act only while the editor has the focus.
+
+### The bridge
+
+[`CurveEditSync`](../CMiX.Studio.Avalonia/Editing/CurveEditSync.cs) keeps the points of the editor and the Core value equal in both directions. [`EditorCurveValue`](../CMiX.Studio.Avalonia/Views/Curves/EditorCurveValue.axaml) takes the value in its `Value` property. It builds the sync, and it adds the row of shape toggles and the Snap toggle. The views [`ColorCurves`](../CMiX.Studio.Avalonia/Views/Texturing/Filters/ColorCurves.axaml) and [`CurveModulator`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Beat/CurveModulator.axaml) use it.
+
+The `Channel` of the filter is view state. It writes no undo step and no message.
+
+### The strip and the shader
+
+[`CurveStrip.Floats`](../CMiX.Core/Curves/CurveStrip.cs) bakes the five curves of [`ColorCurves`](../CMiX.Core/Texturing/Filters/ColorCurves.cs) into one strip of 256 texels. Each texel has four floats. Texel `i` holds `x = i / (W - 1)`. R is `red(master(x))`, G and B follow the same rule, and A is `alpha(x)`.
+
+The shader [`CMiXColorCurves_TextureFX.sdsl`](../CMiX.Engine/shaders/TextureFX/Filters/CMiXColorCurves_TextureFX.sdsl) reads the strip with `LookupCurve` in [`CMiXGradientLookup.sdsl`](../CMiX.Engine/shaders/TextureFX/Common/CMiXGradientLookup.sdsl). `LookupCurve` samples the center of the texel. The curve acts on the encoded color, so the shader encodes before the lookup and decodes after it.
+
+### The Curve modulator
+
+[`CurveModulator`](../CMiX.Core/Modulation/Modulators/Beat/CurveModulator.cs) plays the time curve on the beat. It has the modes Loop and Once. Loop plays the curve again and again. Once plays it one time when the user presses Play.
+
+The length of the curve in beats comes from `BeatIndex`: 2 to the power of the index. [`BeatIndexToBeatsConverter`](../CMiX.Studio.Avalonia/Tempo/BeatIndexToBeatsConverter.cs) gives it to the editor. `Center` and `Width` scale the output.
+
+The playhead of the editor shows in Loop only. It reads the steady `Phase` of `BeatAnimations` through the animated value of the master beat. The playhead follows the clock of the Studio, not the phase of the engine.
+
 ## Sync over Redis
 
 ### The three parts
