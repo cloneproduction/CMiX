@@ -12,7 +12,8 @@
                         Name="PART_Icon"
                         DockPanel.Dock="Left"
                         VerticalAlignment="Center"
-                        IconKey="{TemplateBinding IconKey}" />
+                        IconKey="{TemplateBinding IconKey}"
+                        CategoryBrush="{TemplateBinding IconBrush}" />
                     <TextBlock
                         Name="PART_Name"
                         TextTrimming="CharacterEllipsis"

@@ -5,6 +5,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Tests.Support;
@@ -31,6 +32,27 @@ namespace CMiX.UI.Tests.Controls.Parts
             Assert.Equal(Tokens.Get<Thickness>("PaddingText"), name.Padding);
             Assert.Equal(20, icon.TranslatePoint(new Point(0, icon.Bounds.Height / 2), content)!.Value.Y, 3);
             Assert.Equal(20, name.TranslatePoint(new Point(0, name.Bounds.Height / 2), content)!.Value.Y, 3);
+        }
+
+        [AvaloniaFact]
+        public void Show_AnIconBrush_GivesTheIconItsCategoryBrush()
+        {
+            var brush = new SolidColorBrush(Colors.Orange);
+            var content = new ContentIconName { IconKey = "Close", Text = "Close", IconBrush = brush };
+            TestWindow.Show(content, 300, 100);
+            var icon = content.GetVisualDescendants().OfType<AppIcon>().Single();
+
+            Assert.Same(brush, icon.CategoryBrush);
+        }
+
+        [AvaloniaFact]
+        public void Show_NoIconBrush_LeavesTheIconWithNoCategoryBrush()
+        {
+            var content = new ContentIconName { IconKey = "Close", Text = "Close" };
+            TestWindow.Show(content, 300, 100);
+            var icon = content.GetVisualDescendants().OfType<AppIcon>().Single();
+
+            Assert.Null(icon.CategoryBrush);
         }
     }
 }

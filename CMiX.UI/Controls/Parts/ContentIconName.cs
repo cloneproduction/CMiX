@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls.Primitives;
+using Avalonia.Media;
 
 namespace CMiX.UI.Controls.Parts
 {
@@ -16,6 +17,16 @@ namespace CMiX.UI.Controls.Parts
         {
             get => GetValue(IconKeyProperty);
             set => SetValue(IconKeyProperty, value);
+        }
+
+        public static readonly StyledProperty<IBrush?> IconBrushProperty =
+            AvaloniaProperty.Register<ContentIconName, IBrush?>(nameof(IconBrush));
+
+        // The category colour of the icon. Null keeps the icon in the Foreground.
+        public IBrush? IconBrush
+        {
+            get => GetValue(IconBrushProperty);
+            set => SetValue(IconBrushProperty, value);
         }
 
         public static readonly StyledProperty<string?> TextProperty =
