@@ -4,6 +4,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <ui:StackPanelSections />
+    <ui:StackPanelSections>
+
+        <ui:EditorInteger2
+            Caption="Resolution"
+            DataContext="{Binding Resolution}" />
+
+    </ui:StackPanelSections>
 
 </UserControl>

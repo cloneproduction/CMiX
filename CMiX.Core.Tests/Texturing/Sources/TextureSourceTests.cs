@@ -187,12 +187,23 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(Image))]
         [InlineData(typeof(VideoPlayer))]
         [InlineData(typeof(SequencePlayer))]
-        [InlineData(typeof(VideoIn))]
         public void Type_OfAMediaSource_HasNoResolution(Type type)
         {
             Assert.Null(type.GetProperty(nameof(TouchBlob.TextureResolution)));
             Assert.Null(type.GetProperty("Resolution"));
             Assert.Null(type.GetProperty("UseCompositionResolution"));
+        }
+
+        // A camera has no size of its own: the user sets the size that the engine asks it for.
+        [Fact]
+        public void Resolution_OfAVideoIn_IsSizeXAndSizeYAndStartsAt1920By1080()
+        {
+            var videoIn = Create<VideoIn>();
+
+            Assert.Same(videoIn.SizeX, videoIn.Resolution.X);
+            Assert.Same(videoIn.SizeY, videoIn.Resolution.Y);
+            Assert.Equal(1920, videoIn.SizeX.Value);
+            Assert.Equal(1080, videoIn.SizeY.Value);
         }
 
         [Theory]

@@ -44,6 +44,7 @@ namespace CMiX.Studio.Avalonia.Tests
             ("Texturing/Sources/TypeWriter.axaml", null, NoLabelYet),
             ("Texturing/Texture.axaml", null, NoLabelYet),
             ("Texturing/TextureResolution.axaml", null, NoLabelYet),
+            ("Texturing/Sources/VideoIn.axaml", null, NoLabelYet),
             ("Transformation/TransformSRT.axaml", null, NoLabelYet),
             ("Modulation/Modifiers/Color/ColorModifier.axaml", "Color Mode", NoLabelYet),
             ("Modulation/Modifiers/Layer/RenderRandomEntityModifier.axaml", "Entity Type", NoLabelYet),
