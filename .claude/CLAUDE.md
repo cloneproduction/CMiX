@@ -83,6 +83,8 @@ and they win over the first rule of Answers.
 ## Approval
 
 - A plan, an audit or a proposal is a report. No edit before the owner says go.
+- A reply that holds a yes and a question is not a go. Answer the question first, then ask
+  for the go again. The answer can change the decision.
 - For a UX decision, say first how Blender does it. For modulation, Bitwig.
   For a node graph, vvvv and TiXL. Then propose.
 - For an architecture decision, name the pattern and one reference. Say when
