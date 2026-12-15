@@ -27,7 +27,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
             typeof(BubbleNoise), typeof(CheckerBoard), typeof(Gradient), typeof(GradientMesh),
             typeof(Image), typeof(Liquish), typeof(SequencePlayer), typeof(TouchBlob),
             typeof(TypeWriter), typeof(VideoIn), typeof(VideoPlayer), typeof(Noise),
-            typeof(Fbm), typeof(Lava), typeof(Voronoi), typeof(Voronoise),
+            typeof(Fbm), typeof(Lava), typeof(Voronoi), typeof(Voronoise), typeof(WhiteNoise),
         }.Select(type => new object[] { type });
 
         // Runs over every concrete texture source, so a new source cannot skip ITextureSource.
@@ -113,6 +113,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(Lava), 512, 512)]
         [InlineData(typeof(Voronoi), 512, 512)]
         [InlineData(typeof(Voronoise), 512, 512)]
+        [InlineData(typeof(WhiteNoise), 512, 512)]
         [InlineData(typeof(TouchBlob), 1024, 1024)]
         [InlineData(typeof(TypeWriter), 1024, 1024)]
         public void TextureResolution_OfASourceThatDraws_ResetsToTheDefaultOfItsModel(Type type, int x, int y)
@@ -140,6 +141,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(Lava))]
         [InlineData(typeof(Voronoi))]
         [InlineData(typeof(Voronoise))]
+        [InlineData(typeof(WhiteNoise))]
         [InlineData(typeof(TouchBlob))]
         [InlineData(typeof(TypeWriter))]
         public void FromModel_OfASourceWithCompositionResolution_KeepsIt(Type type)
@@ -338,6 +340,17 @@ namespace CMiX.Core.Tests.Texturing.Sources
             {
                 source.Scale, source.Offset.X, source.Offset.Y, source.Time, source.Seed, source.Jitter, source.Blur, source.Contrast, source.Bias,
             }, source.Bindables);
+            Assert.Empty(source.BindableIntegers);
+            Assert.Equal(new[] { source.ColorA, source.ColorB }, source.Colors);
+            Assert.Empty(source.Switches);
+        }
+
+        [Fact]
+        public void PinLists_OfAWhiteNoise_AreThePinsOfCMiXWhiteNoiseInOrder()
+        {
+            var source = Create<WhiteNoise>();
+
+            Assert.Equal(new[] { source.Size, source.Time, source.Seed, source.Morph, source.Contrast, source.Bias }, source.Bindables);
             Assert.Empty(source.BindableIntegers);
             Assert.Equal(new[] { source.ColorA, source.ColorB }, source.Colors);
             Assert.Empty(source.Switches);

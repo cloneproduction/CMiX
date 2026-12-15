@@ -110,6 +110,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(NoiseModel), 2)]
         [InlineData(typeof(FbmModel), 2)]
         [InlineData(typeof(VoronoiModel), 4)]
+        [InlineData(typeof(WhiteNoiseModel), 1)]
         public void For_ATypeWithAList_GivesItsCountOfPresets(Type modelType, int count)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
@@ -133,6 +134,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(NoiseModel), "Noise")]
         [InlineData(typeof(FbmModel), "Fbm")]
         [InlineData(typeof(VoronoiModel), "Voronoi_Border")]
+        [InlineData(typeof(WhiteNoiseModel), "MyNoise")]
         public void For_ATypeWithAList_GivesTheFirstPresetName(Type modelType, string name)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
@@ -1382,6 +1384,19 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal(1f, model.Jitter.Value.Value);
             Assert.Equal(0.5f, model.Blur.Value.Value);
             Assert.Equal("#00000000", model.ColorA.Value);
+        }
+
+        [Fact]
+        public void For_WhiteNoiseModel_GivesOnePresetNamedAfterTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(WhiteNoiseModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("MyNoise", preset.Name);
+            var model = Assert.IsType<WhiteNoiseModel>(preset.Model);
+            Assert.Equal(1f, model.Size.Value.Value);
+            Assert.Equal(1f, model.Morph.Value.Value);
+            Assert.Equal(1f, model.Contrast.Value.Value);
         }
     }
 }

@@ -54,6 +54,7 @@ namespace CMiX.Core.Presets
             [typeof(NoiseModel)] = NoisePresets.All,
             [typeof(FbmModel)] = FbmPresets.All,
             [typeof(VoronoiModel)] = VoronoiPresets.All,
+            [typeof(WhiteNoiseModel)] = WhiteNoisePresets.All,
         };
 
         // Each list is built on its first read.
