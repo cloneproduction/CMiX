@@ -1336,5 +1336,18 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal(4, Of("Fbm").Octaves.Value.Value);
             Assert.Equal(1f, Of("Ridged").Ridged.Value.Value);
         }
+
+        [Fact]
+        public void For_LavaModel_GivesOnePresetWithTheScaleAndTheOctavesOfTheShader()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(LavaModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Lava", preset.Name);
+            var model = Assert.IsType<LavaModel>(preset.Model);
+            Assert.Equal(4f, model.Scale.Value.Value);
+            Assert.Equal(6, model.Octaves.Value.Value);
+            Assert.Equal(0f, model.Phi.Value.Value);
+        }
     }
 }

@@ -58,6 +58,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
         [InlineData(typeof(Liquish))]
         [InlineData(typeof(Noise))]
         [InlineData(typeof(Fbm))]
+        [InlineData(typeof(Lava))]
         public void Show_AShaderSource_ShowsThePresetThePinsTheTransformTheResolutionAndTheModulatorsInThatOrder(Type sourceType)
         {
             var panel = Show(sourceType);
@@ -91,6 +92,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
         [InlineData(typeof(Liquish))]
         [InlineData(typeof(Noise))]
         [InlineData(typeof(Fbm))]
+        [InlineData(typeof(Lava))]
         public void Show_AShaderSource_ShowsEveryPinInTheOrderOfTheShader(Type sourceType)
         {
             var panel = Show(sourceType);

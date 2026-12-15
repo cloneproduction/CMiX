@@ -1,0 +1,35 @@
+﻿<ViewsTexturing:PanelSource
+    x:Class="CMiX.Studio.Avalonia.Views.Lava"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
+    xmlns:ViewsTexturingSources="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing.Sources"
+    Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
+
+    <ui:StackPanelSections>
+
+        <ViewsTexturingSources:EditorSourceField />
+
+        <ui:StackPanelPositioned>
+
+            <Modulation:DragValueIntegerModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Octaves}"
+                Maximum="8"
+                Minimum="1" />
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Phi}" />
+
+        </ui:StackPanelPositioned>
+
+        <ViewsTexturingSources:EditorSourceLevels />
+
+        <ViewsTexturingSources:EditorSourceColors />
+
+    </ui:StackPanelSections>
+
+</ViewsTexturing:PanelSource>
