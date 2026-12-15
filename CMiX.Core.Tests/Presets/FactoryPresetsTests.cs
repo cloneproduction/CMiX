@@ -1471,5 +1471,19 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal(1f, model.Length.Value.Value);
             Assert.Equal(64, model.Iterations.Value.Value);
         }
+
+        [Fact]
+        public void For_PillowModel_GivesOnePresetWithTheDefaultsOfTheOldNode()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(PillowModel));
+
+            var preset = Assert.Single(presets);
+            Assert.Equal("Pillow", preset.Name);
+            var model = Assert.IsType<PillowModel>(preset.Model);
+            Assert.Equal(0f, model.Size.X.Value.Value);
+            Assert.Equal(1f, model.Falloff.Y.Value.Value);
+            Assert.Equal("#FFFFFFFF", model.ColorA.Value);
+            Assert.Equal("#FF000000", model.ColorB.Value);
+        }
     }
 }
