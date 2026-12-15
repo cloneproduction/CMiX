@@ -1,0 +1,16 @@
+﻿[Category("Filter.Blend")]
+[Summary("Lays Input 2 on the input with the Blend Mode of the filter")]
+[Tags("blend, layer, echo, feedback, trail")]
+shader CMiXBlendTexture_TextureFX : CMiXFilterBase
+{
+    // The texture to lay on the input, for example the output of Echo or of CMiXFeedback. The node shows it as Input 2.
+    // Texture1 is that input: VL.Stride shows a built-in texture first.
+
+    // Input 2 belongs to the same tile as the input, so the read is at the position of the input.
+    float4 Core(float2 cuv, float4 src)
+    {
+        if (!IsConnected(Texture1))
+            return src;
+        return SampleInSpace(Texture1, 0, cuv, 0);
+    }
+};
