@@ -38,7 +38,8 @@
              The code gives the sync as the data. -->
         <DockPanel
             x:Name="panelPoint"
-            HorizontalSpacing="{DynamicResource SpacingSM}">
+            HorizontalSpacing="{DynamicResource SpacingSM}"
+            ui:ContentControlSlots.ReservesTrailing="False">
 
             <!-- One toggle for each shape of PointShapes. The code makes them. -->
             <ui:UniformGridPositioned

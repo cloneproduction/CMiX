@@ -68,11 +68,13 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Curves
             new CoreCurvePoint(1f, 1f, CoreCurvePointShape.Smooth, 0f),
         });
 
-        // The view is in a stack, as in a card. The window has room around it, so the mouse reaches the points at the edges.
+        // The view is in a stack, as in a card. The card reserves the trailing cell of its fields, as PanelShader does.
+        // The window has room around it, so the mouse reaches the points at the edges.
         private Shown Show(GenericValue<CoreCurve> value, object? windowContext)
         {
             var view = new EditorCurveValue { Value = value, Width = EditorWidth };
             var card = new StackPanel();
+            ContentControlSlots.SetReservesTrailing(card, true);
             card.Children.Add(view);
             var window = windows.Add(new Window { Content = new Border { Padding = new Thickness(20), Child = card }, Width = 340, Height = 500, DataContext = windowContext });
             window.Show();
@@ -352,6 +354,8 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Curves
             // X and Y are one stitched pair: they share one line.
             Assert.True(boxes[3].X < boxes[2].Right);
             Assert.True(boxes[3].X > boxes[2].X);
+            Assert.All(new[] { "dragValueX", "dragValueY" }, name =>
+                Assert.False(FieldOf(shown, name).GetVisualDescendants().OfType<Control>().Single(part => part.Name == "cellTrailing").IsVisible));
             Assert.Equal(BoundsIn(shown, shown.Editor).Right, boxes[^1].Right, 1);
         }
 
