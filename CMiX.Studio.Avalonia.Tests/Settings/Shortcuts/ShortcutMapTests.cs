@@ -1,6 +1,7 @@
 using System.IO;
 using Avalonia.Input;
 using CMiX.Studio.Avalonia.Settings.Shortcuts;
+using CMiX.UI.Controls.Curves;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Xunit;
 using CMiX.Core.Tests.Support;
@@ -26,7 +27,9 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Shortcuts
             Assert.Equal(
                 new[] { "Edit.Undo", "Edit.Redo", "Edit.RedoAlt", "File.New", "File.Open", "File.Save", "File.SaveAs", "Window.NextPanel", "Window.PreviousPanel",
                     "Window.MaximizeArea", "Tree.Focus", "Tree.Inspect", "Tree.Menu", "Tree.Expand", "Tree.CollapseOthers", "Tree.ExpandBranch", "Tree.CloseLevel", "Tree.OpenLevel", "Tree.CollapseAll", "Tree.Search", "Tree.ClearSearch", "Tree.Open", "Tree.Reveal", "Tree.Hide", "Tree.ShowAll", "Tree.Grab",
-                    "List.Add", "List.Rename", "List.Remove", "List.Duplicate", "List.MoveUp", "List.MoveDown" },
+                    "List.Add", "List.Rename", "List.Remove", "List.Duplicate", "List.MoveUp", "List.MoveDown",
+                    "Curve.Remove", "Curve.NudgeLeft", "Curve.NudgeRight", "Curve.NudgeUp", "Curve.NudgeDown", "Curve.Copy", "Curve.Paste",
+                    "Curve.GridFiner", "Curve.GridCoarser", "Curve.Snap" },
                 map.Names);
             // Tree.Focus has no default gesture.
             foreach (var name in map.Names.Where(name => name != "Tree.Focus"))
@@ -61,6 +64,51 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Shortcuts
         public void Conflicts_ByDefault_IsEmpty()
         {
             Assert.Empty(new ShortcutMap(FilePath).Conflicts);
+        }
+
+        [Fact]
+        public void Curve_ByDefault_HasTheDefaultsOfTheCurveEditor()
+        {
+            var map = new ShortcutMap(FilePath);
+
+            Assert.False(ShortcutMap.IsGlobalScope("Curve"));
+            Assert.Equal(CurveGestureDefaults.All.Count, map.Names.Count(name => ShortcutMap.ScopeOf(name) == "Curve"));
+            foreach (var entry in CurveGestureDefaults.All)
+                Assert.Equal(entry.Gesture, map["Curve." + entry.Name]);
+        }
+
+        // The Curve keys work only in the curve editor, so Delete of List.Remove is no conflict.
+        [Fact]
+        public void Conflicts_ACurveNameAndAListName_MayShareAGesture()
+        {
+            Assert.False(ShortcutMap.CanConflict("Curve.Remove", "List.Remove"));
+            Assert.True(ShortcutMap.CanConflict("Curve.Copy", "Edit.Undo"));
+        }
+
+        [Fact]
+        public void Load_ARemappedCurveKey_WinsOverTheDefault()
+        {
+            WriteFile("{ \"Shortcuts\": { \"Curve.Snap\": \"Shift+S\", \"Curve.GridFiner\": \"OemPlus\" } }");
+            var map = new ShortcutMap(FilePath);
+
+            map.Load();
+
+            Assert.Equal(new KeyGesture(Key.S, KeyModifiers.Shift), map["Curve.Snap"]);
+            Assert.Equal(new KeyGesture(Key.OemPlus), map["Curve.GridFiner"]);
+            Assert.Equal(CurveGestureDefaults.Paste, map["Curve.Paste"]);
+        }
+
+        [Fact]
+        public void Save_TheCurveDefaults_WritesTextThatParsesBack()
+        {
+            var map = new ShortcutMap(FilePath);
+
+            map.Save();
+
+            using var json = System.Text.Json.JsonDocument.Parse(File.ReadAllText(FilePath));
+            var shortcuts = json.RootElement.GetProperty("Shortcuts");
+            foreach (var entry in CurveGestureDefaults.All)
+                Assert.Equal(entry.Gesture, CMiX.UI.Converters.KeyGestureToTextConverter.Parse(shortcuts.GetProperty("Curve." + entry.Name).GetString()!));
         }
 
         [Fact]

@@ -48,6 +48,16 @@ namespace CMiX.Studio.Avalonia.Settings.Shortcuts
             ["List.Duplicate"] = "Duplicate",
             ["List.MoveUp"] = "Move up",
             ["List.MoveDown"] = "Move down",
+            ["Curve.Remove"] = "Remove point",
+            ["Curve.NudgeLeft"] = "Nudge left",
+            ["Curve.NudgeRight"] = "Nudge right",
+            ["Curve.NudgeUp"] = "Nudge up",
+            ["Curve.NudgeDown"] = "Nudge down",
+            ["Curve.Copy"] = "Copy curve",
+            ["Curve.Paste"] = "Paste curve",
+            ["Curve.GridFiner"] = "Finer grid",
+            ["Curve.GridCoarser"] = "Coarser grid",
+            ["Curve.Snap"] = "Snap",
         };
 
         private readonly ShortcutMap map;

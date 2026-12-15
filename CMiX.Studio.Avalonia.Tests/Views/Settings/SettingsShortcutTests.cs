@@ -63,7 +63,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Settings
 
             var headers = view.GetVisualDescendants().OfType<ExpanderIndented>().Select(scope => scope.Header as string);
 
-            Assert.Equal(new[] { "Edit", "File", "Window", "Tree", "List" }, headers);
+            Assert.Equal(new[] { "Edit", "File", "Window", "Tree", "List", "Curve" }, headers);
         }
 
         [AvaloniaFact]

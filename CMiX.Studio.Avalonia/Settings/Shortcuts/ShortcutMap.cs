@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Avalonia.Input;
+using CMiX.UI.Controls.Curves;
 using CMiX.UI.Converters;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -89,8 +90,10 @@ namespace CMiX.Studio.Avalonia.Settings.Shortcuts
         public ShortcutMap(string filePath)
         {
             FilePath = filePath;
-            Names = defaults.Select(entry => entry.Name).ToList();
-            foreach (var (name, _) in defaults)
+            Names = defaults.Select(entry => entry.Name)
+                .Concat(CurveGestureDefaults.All.Select(entry => CurveNameOf(entry)))
+                .ToList();
+            foreach (var name in Names)
                 gestures[name] = DefaultOf(name);
         }
 
@@ -108,6 +111,7 @@ namespace CMiX.Studio.Avalonia.Settings.Shortcuts
 
         private const string TreeScope = "Tree";
         private const string ListScope = "List";
+        private const string CurveScope = "Curve";
 
         // The names whose gesture another name also has, in the same scope or in a global scope.
         public IReadOnlyCollection<string> Conflicts => ConflictsOf(gestures);
@@ -241,8 +245,15 @@ namespace CMiX.Studio.Avalonia.Settings.Shortcuts
                 if (entry == name)
                     return gesture.Length == 0 ? null : KeyGestureToTextConverter.Parse(gesture);
 
+            foreach (var entry in CurveGestureDefaults.All)
+                if (CurveNameOf(entry) == name)
+                    return entry.Gesture;
+
             return null;
         }
+
+        // The keys of the curve editor come from EditorCurve, so the editor and the map have one default.
+        private static string CurveNameOf(CurveGestureDefault entry) => CurveScope + "." + entry.Name;
 
         private static bool IsRetiredDefault(string name, string? text) =>
             text != null && TryParse(text, out var gesture) && gesture != null

@@ -30,7 +30,7 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Shortcuts
         {
             var (map, settings) = Create();
 
-            Assert.Equal(new[] { "Edit", "File", "Window", "Tree", "List" }, settings.Scopes.Select(scope => scope.Name));
+            Assert.Equal(new[] { "Edit", "File", "Window", "Tree", "List", "Curve" }, settings.Scopes.Select(scope => scope.Name));
             Assert.Equal(map.Names, settings.Scopes.SelectMany(scope => scope.Entries).Select(entry => entry.Name));
             Assert.Equal("Redo (alternative)", Entry(settings, "Edit.RedoAlt").Label);
             Assert.Equal("New project", Entry(settings, "File.New").Label);
@@ -42,6 +42,8 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Shortcuts
                 settings.Scopes.Single(scope => scope.Name == "List").Entries.Select(entry => entry.Name));
             Assert.Equal("Next panel", Entry(settings, "Window.NextPanel").Label);
             Assert.Equal("Focus the tree", Entry(settings, "Tree.Focus").Label);
+            Assert.Equal("Remove point", Entry(settings, "Curve.Remove").Label);
+            Assert.Equal("Finer grid", Entry(settings, "Curve.GridFiner").Label);
         }
 
         [Fact]
