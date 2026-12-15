@@ -88,7 +88,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(WaveModel), 6)]
         [InlineData(typeof(LensModel), 3)]
         [InlineData(typeof(GradientMapModel), 13)]
-        [InlineData(typeof(ColorCurvesModel), 7)]
+        [InlineData(typeof(ColorCurvesModel), 6)]
         [InlineData(typeof(DisplaceModel), 13)]
         [InlineData(typeof(KaleidoscopeModel), 5)]
         [InlineData(typeof(EdgeModel), 5)]
