@@ -47,6 +47,8 @@ namespace CMiX.Core.Tests
             { typeof(TextureAddressMode), ["Clamp", "Mirror", "Wrap", "Border", "MirrorOnce"] },
             { typeof(GradientMeshInterpolation), ["Perceptual", "Spectral"] },
             { typeof(NoiseKind), ["Value", "Gradient", "White"] },
+            { typeof(VoronoiMetric), ["Euclid", "Manhattan", "Chebyshev"] },
+            { typeof(VoronoiOutput), ["Distance", "Border", "CellId", "Inside"] },
             { typeof(TweenerTransition), ["Linear", "Sine", "Quad", "Cubic", "Quart", "Quint", "Expo", "Circular", "Elastic", "Back", "Bounce"] },
             { typeof(TweenerMode), ["In", "Out", "InOut", "OutIn"] },
             { typeof(CMiX.Shaders.Read), ["Luma", "Red", "Green", "Blue", "Alpha", "Hue", "Saturation", "Value", "Lightness", "Cyan", "Magenta", "Yellow", "Black", "OklabL", "Max", "Average", "Length"] },

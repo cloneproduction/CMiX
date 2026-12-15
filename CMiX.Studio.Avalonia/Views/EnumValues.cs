@@ -156,6 +156,12 @@ namespace CMiX.Studio.Avalonia.Views
         public static CMiX.Shaders.NoiseKind[] NoiseKind { get; } =
             Enum.GetValues<CMiX.Shaders.NoiseKind>();
 
+        public static CMiX.Shaders.VoronoiMetric[] VoronoiMetric { get; } =
+            Enum.GetValues<CMiX.Shaders.VoronoiMetric>();
+
+        public static CMiX.Shaders.VoronoiOutput[] VoronoiOutput { get; } =
+            Enum.GetValues<CMiX.Shaders.VoronoiOutput>();
+
         public static FontFamily[] SortedFontsCollection { get; } =
             FontManager.Current.SystemFonts.OrderBy(f => f.Name).ToArray();
     }

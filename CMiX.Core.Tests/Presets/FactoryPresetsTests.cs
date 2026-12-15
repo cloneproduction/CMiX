@@ -109,6 +109,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(NormalMapModel), 2)]
         [InlineData(typeof(NoiseModel), 2)]
         [InlineData(typeof(FbmModel), 2)]
+        [InlineData(typeof(VoronoiModel), 4)]
         public void For_ATypeWithAList_GivesItsCountOfPresets(Type modelType, int count)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
@@ -131,6 +132,7 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(NormalMapModel), "NormalMap")]
         [InlineData(typeof(NoiseModel), "Noise")]
         [InlineData(typeof(FbmModel), "Fbm")]
+        [InlineData(typeof(VoronoiModel), "Voronoi_Border")]
         public void For_ATypeWithAList_GivesTheFirstPresetName(Type modelType, string name)
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
@@ -1348,6 +1350,24 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal(4f, model.Scale.Value.Value);
             Assert.Equal(6, model.Octaves.Value.Value);
             Assert.Equal(0f, model.Phi.Value.Value);
+        }
+
+        [Fact]
+        public void For_VoronoiModel_GivesTheOutputsAndTheBandOfTheOldNodes()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(VoronoiModel));
+            VoronoiModel Of(string name) => (VoronoiModel)presets.Single(p => p.Name == name).Model;
+
+            Assert.Equal(CMiX.Shaders.VoronoiOutput.Border, Of("Voronoi_Border").Output.Value);
+            Assert.Equal(100f, Of("Voronoi_Border").Contrast.Value.Value);
+            Assert.Equal(49.5f, Of("Voronoi_Border").Bias.Value.Value);
+            Assert.Equal("#FFFFFFFF", Of("Voronoi_Border").ColorA.Value);
+            Assert.Equal("#00000000", Of("Voronoi_Border").ColorB.Value);
+            Assert.Equal(CMiX.Shaders.VoronoiMetric.Chebyshev, Of("Voronoi_Chebyshev").Metric.Value);
+            Assert.Equal(CMiX.Shaders.VoronoiOutput.Distance, Of("Voronoi_Dots").Output.Value);
+            Assert.Equal(CMiX.Shaders.VoronoiOutput.Inside, Of("Voronoi_Inside").Output.Value);
+            Assert.Equal(1f, Of("Voronoi_Inside").InsideFade.Value.Value);
+            Assert.Equal(1f, Of("Voronoi_Inside").Contrast.Value.Value);
         }
     }
 }

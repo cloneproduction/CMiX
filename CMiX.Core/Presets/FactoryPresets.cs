@@ -53,6 +53,7 @@ namespace CMiX.Core.Presets
             [typeof(NormalMapModel)] = NormalMapPresets.All,
             [typeof(NoiseModel)] = NoisePresets.All,
             [typeof(FbmModel)] = FbmPresets.All,
+            [typeof(VoronoiModel)] = VoronoiPresets.All,
         };
 
         // Each list is built on its first read.

@@ -105,7 +105,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             Assert.All(texture.Items, item => Assert.Equal(TreeCategory.Texture, item.Group!.Category));
             Assert.Equal(sources.Select(AddableTypes.LabelOf).OrderBy(label => label, StringComparer.Ordinal), texture.Leaves.Select(leaf => leaf.Header).OrderBy(label => label, StringComparer.Ordinal));
             Assert.Equal(
-                new[] { "Bubble Noise", "Fbm", "Lava", "Liquish", "Noise" },
+                new[] { "Bubble Noise", "Fbm", "Lava", "Liquish", "Noise", "Voronoi" },
                 texture.Items.Single(item => item.Header == "Noise").Group!.Items.Select(item => item.Header));
         }
 
