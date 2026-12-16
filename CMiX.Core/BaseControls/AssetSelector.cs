@@ -11,6 +11,7 @@ namespace CMiX.Core.BaseControls
                              AssetRepository assetRepository)
         {
             FilePath = filePath;
+            FilePath.Value = string.Empty;
             AssetRepository = assetRepository;
 
             FilePath.PropertyChanged += (s, e) =>
