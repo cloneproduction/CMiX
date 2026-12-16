@@ -134,6 +134,19 @@ namespace CMiX.Core.Tests.Assets
         }
 
         [Fact]
+        public void FindByPath_ALut_GivesTheAsset()
+        {
+            var path = WriteFile(Path.Combine(Folder, "look.cube"));
+            var assetManager = new AssetManager(new AssetRepository());
+
+            assetManager.CreateAssetFromPath(path);
+
+            var lut = Assert.Single(assetManager.AssetRepository.Luts);
+            Assert.Equal(AssetKind.Lut, lut.Kind);
+            Assert.Same(lut, assetManager.AssetRepository.FindByPath(path));
+        }
+
+        [Fact]
         public void Name_OfAFolderAsset_IsTheLastFolderName()
         {
             var path = Path.Combine(Path.GetTempPath(), "frames");

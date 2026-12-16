@@ -11,6 +11,7 @@ namespace CMiX.Core.Assets
         public SortableObservableCollection<FileAsset> Videos { get; } = new();
         public SortableObservableCollection<FileAsset> Images { get; } = new();
         public SortableObservableCollection<FileAsset> Geometries { get; } = new();
+        public SortableObservableCollection<FileAsset> Luts { get; } = new();
         public SortableObservableCollection<FolderAsset> ImageSequences { get; } = new();
 
         public void Add(IAsset asset)
@@ -30,6 +31,7 @@ namespace CMiX.Core.Assets
             AssetKind.Image => Images,
             AssetKind.Geometry => Geometries,
             AssetKind.Video => Videos,
+            AssetKind.Lut => Luts,
             _ => throw new ArgumentOutOfRangeException(nameof(kind))
         };
 
@@ -38,6 +40,7 @@ namespace CMiX.Core.Assets
             return Videos.FirstOrDefault(a => a.FilePath == path) as IAsset
                 ?? Images.FirstOrDefault(a => a.FilePath == path) as IAsset
                 ?? Geometries.FirstOrDefault(a => a.FilePath == path) as IAsset
+                ?? Luts.FirstOrDefault(a => a.FilePath == path) as IAsset
                 ?? ImageSequences.FirstOrDefault(a => a.FilePath == path) as IAsset;
         }
     }

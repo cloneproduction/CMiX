@@ -7,6 +7,7 @@ namespace CMiX.Core.Assets
     {
         Image,
         Geometry,
-        Video
+        Video,
+        Lut
     }
 }

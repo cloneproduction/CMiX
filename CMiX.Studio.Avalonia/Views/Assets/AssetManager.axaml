@@ -133,6 +133,36 @@
 
                 </ListBox>
             </ui:ExpanderIndented>
+            <ui:ExpanderIndented
+                Header="LUTs">
+                <ListBox
+                    x:Name="lutsListBox"
+                    Background="Transparent"
+                    ItemsSource="{Binding AssetRepository.Luts}"
+                    SelectionMode="Multiple">
+
+                    <i:Interaction.Behaviors>
+                        <FileDrop:AssetDropBehavior />
+                    </i:Interaction.Behaviors>
+
+                    <ListBox.Styles>
+                        <Style Selector="ListBoxItem">
+                            <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+                        </Style>
+                    </ListBox.Styles>
+
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border
+                                Height="{DynamicResource ControlHeightMD}"
+                                VerticalAlignment="Center">
+                                <ui:TextBlockTrimmed Text="{Binding Name}" ToolTipText="{Binding FilePath}" />
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+
+                </ListBox>
+            </ui:ExpanderIndented>
         </StackPanel>
     </Border>
 </UserControl>

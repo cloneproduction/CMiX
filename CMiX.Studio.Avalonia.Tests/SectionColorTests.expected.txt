@@ -194,6 +194,7 @@ Glyphs = SurfaceCardBrush
 Height = SurfaceCardBrush
 Image Sequences = SurfacePanelBrush
 Images = SurfacePanelBrush
+LUTs = SurfacePanelBrush
 Levels = SurfaceCardBrush
 List = SurfaceCardBrush
 Luminance = SurfaceCardBrush

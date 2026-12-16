@@ -54,7 +54,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var expanders = assets.GetVisualDescendants().OfType<Expander>().ToList();
 
-            Assert.Equal(new[] { "Images", "Videos", "Geometries", "Image Sequences" }, expanders.Select(expander => expander.Header));
+            Assert.Equal(new[] { "Images", "Videos", "Geometries", "Image Sequences", "LUTs" }, expanders.Select(expander => expander.Header));
             Assert.All(expanders, expander => Assert.IsType<ExpanderIndented>(expander));
             Assert.All(expanders, expander => Assert.True(expander.IsExpanded));
         }
