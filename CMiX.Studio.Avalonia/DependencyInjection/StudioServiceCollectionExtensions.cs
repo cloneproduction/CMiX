@@ -46,7 +46,6 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
             services.AddSingleton<StudioStartup>();
             services.AddSingleton<IUnsavedChangesPrompt, UnsavedChangesPrompt>();
             services.AddSingleton<IMoveBlockedNotice, MoveBlockedNotice>();
-            services.AddSingleton<IMessageNotice, MessageNotice>();
             services.AddSingleton<NoticeLog>();
             services.AddSingleton<Views.Windows.WindowContext>();
             services.AddSingleton<ProjectTree>();

@@ -33,23 +33,21 @@ namespace CMiX.Studio.Avalonia.Tests.Persistence
         }
 
         [AvaloniaFact]
-        public async Task OpenProjectFromPath_WhenTheLoadFails_PushesTheEmptyProjectBeforeTheDialog()
+        public async Task OpenProjectFromPath_WhenTheLoadFails_PushesTheEmptyProjectAndLogsTheError()
         {
             using var temp = TempFolder.Create("projectfile");
             var path = WriteProject(temp);
-            var notice = new StoreNotice(store);
-            var (provider, viewModel) = ShowStudio(services =>
-            {
-                services.AddSingleton<ISyncTarget, FailingLoadTarget>();
-                services.AddSingleton<IMessageNotice>(notice);
-            });
+            var (provider, viewModel) = ShowStudio(services => services.AddSingleton<ISyncTarget, FailingLoadTarget>());
             AddFourCompositions(viewModel);
             await StartAndJoinStudio(provider);
             Assert.Equal(4, await CompositionsIn(store));
 
             await viewModel.ProjectFile.OpenProjectFromPath(path);
 
-            Assert.Equal(0, notice.CompositionsInTheStore);
+            Assert.Equal(0, await CompositionsIn(store));
+            var notice = Assert.Single(provider.GetRequiredService<NoticeLog>().Notices);
+            Assert.Equal(NoticeLevel.Error, notice.Level);
+            Assert.EndsWith("The apply failed.", notice.Text);
             Assert.Null(viewModel.ProjectFile.ProjectPath);
             Assert.False(viewModel.ProjectFile.HasUnsavedChanges);
         }
@@ -178,18 +176,6 @@ namespace CMiX.Studio.Avalonia.Tests.Persistence
             public void Apply(IMessage message)
             {
             }
-        }
-
-        // Keeps what the store holds at the moment the dialog opens.
-        private sealed class StoreNotice : IMessageNotice
-        {
-            private readonly InMemorySyncStore _store;
-
-            public StoreNotice(InMemorySyncStore store) => _store = store;
-
-            public int? CompositionsInTheStore { get; private set; }
-
-            public async Task ShowErrorAsync(string text, string title) => CompositionsInTheStore = await CompositionsIn(_store);
         }
     }
 }

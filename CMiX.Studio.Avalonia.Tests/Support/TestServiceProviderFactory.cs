@@ -36,8 +36,6 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             serviceCollection.AddSingleton<IUnsavedChangesPrompt>(provider => provider.GetRequiredService<FakeUnsavedChangesPrompt>());
             serviceCollection.AddSingleton<FakeMoveBlockedNotice>();
             serviceCollection.AddSingleton<IMoveBlockedNotice>(provider => provider.GetRequiredService<FakeMoveBlockedNotice>());
-            serviceCollection.AddSingleton<FakeMessageNotice>();
-            serviceCollection.AddSingleton<IMessageNotice>(provider => provider.GetRequiredService<FakeMessageNotice>());
             // The defaults, with no file. A test never reads or writes the settings file of the Studio.
             serviceCollection.AddSingleton(_ => new InterfaceState());
             serviceCollection.AddSingleton<ICredentialStore, FakeCredentialStore>();

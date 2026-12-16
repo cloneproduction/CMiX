@@ -19,20 +19,20 @@ namespace CMiX.Studio.Avalonia.Persistence
     public sealed partial class ProjectFile : ObservableObject
     {
         public ProjectFile(ProjectSession session, UnsavedChanges unsavedChanges, IDialogService dialogService,
-                                    IUnsavedChangesPrompt unsavedChangesPrompt, IMessageNotice messageNotice)
+                                    IUnsavedChangesPrompt unsavedChangesPrompt, NoticeLog notices)
         {
             _session = session;
             _unsavedChanges = unsavedChanges;
             _dialogService = dialogService;
             _unsavedChangesPrompt = unsavedChangesPrompt;
-            _messageNotice = messageNotice;
+            _notices = notices;
         }
 
         private readonly ProjectSession _session;
         private readonly UnsavedChanges _unsavedChanges;
         private readonly IDialogService _dialogService;
         private readonly IUnsavedChangesPrompt _unsavedChangesPrompt;
-        private readonly IMessageNotice _messageNotice;
+        private readonly NoticeLog _notices;
         private static readonly List<FileFilter> ProjectFilters = new() { new FileFilter("CMiX Project", "cmix") };
 
         // One fingerprint of the whole project. A caller reads it once and then asks with AskToDiscardAsync.
@@ -87,7 +87,7 @@ namespace CMiX.Studio.Avalonia.Persistence
             }
             catch (Exception ex)
             {
-                await ShowOpenFailure(path, ex);
+                NoticeOpenFailure(path, ex);
                 return;
             }
 
@@ -111,13 +111,13 @@ namespace CMiX.Studio.Avalonia.Persistence
             // The load sends nothing, so a failed load pushes too. A push failure shows in the sync status.
             await _session.PushToPeersAsync();
 
-            // The dialog waits for the operator, so it comes last.
+            // The error goes to the notice log after the push.
             if (failure != null)
-                await ShowOpenFailure(path, failure);
+                NoticeOpenFailure(path, failure);
         }
 
-        private Task ShowOpenFailure(string path, Exception ex) =>
-            _messageNotice.ShowErrorAsync($"{Path.GetFileName(path)}: {ex.Message}", "Open Project");
+        private void NoticeOpenFailure(string path, Exception ex) =>
+            _notices.Error($"Open Project: {Path.GetFileName(path)}: {ex.Message}");
 
         [RelayCommand]
         private Task SaveProject() => WriteOrAskForPath();
@@ -145,7 +145,7 @@ namespace CMiX.Studio.Avalonia.Persistence
             return true;
         }
 
-        // True when the file was written. A failure shows the notice and returns false.
+        // True when the file was written. A failure adds an error to the notice log and returns false.
         private async Task<bool> WriteProjectGuarded(string path)
         {
             try
@@ -157,7 +157,7 @@ namespace CMiX.Studio.Avalonia.Persistence
             }
             catch (Exception ex)
             {
-                await _messageNotice.ShowErrorAsync($"{Path.GetFileName(path)}: {ex.Message}", "Save Project");
+                _notices.Error($"Save Project: {Path.GetFileName(path)}: {ex.Message}");
                 return false;
             }
         }

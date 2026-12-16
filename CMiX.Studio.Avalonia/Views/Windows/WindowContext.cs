@@ -17,18 +17,18 @@ namespace CMiX.Studio.Avalonia.Views.Windows
         public static readonly AttachedProperty<WindowContext?> ContextProperty =
             AvaloniaProperty.RegisterAttached<WindowContext, TopLevel, WindowContext?>("Context");
 
-        public WindowContext(PathDropRules pathDropRules, IMessageNotice messageNotice, ShortcutMap shortcuts,
+        public WindowContext(PathDropRules pathDropRules, NoticeLog notices, ShortcutMap shortcuts,
                              PresetRepository presets)
         {
             PathDropRules = pathDropRules;
-            MessageNotice = messageNotice;
+            Notices = notices;
             Shortcuts = shortcuts;
             Presets = presets;
         }
 
         public PathDropRules PathDropRules { get; }
 
-        public IMessageNotice MessageNotice { get; }
+        public NoticeLog Notices { get; }
 
         public ShortcutMap Shortcuts { get; }
 

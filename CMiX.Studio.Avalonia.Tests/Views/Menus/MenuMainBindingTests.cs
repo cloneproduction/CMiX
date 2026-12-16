@@ -7,6 +7,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
 using CMiX.Core.Networking;
 using CMiX.Core.Texturing.Sources;
+using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Tests.Integration;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Windows;
@@ -197,8 +198,9 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
             await ((IAsyncRelayCommand)viewModel.ProjectFile.SaveAsProjectCommand).ExecuteAsync(null);
             TestServiceProviderFactory.Pump();
 
-            var (_, title) = Assert.Single(provider.GetRequiredService<FakeMessageNotice>().Messages);
-            Assert.Equal("Save Project", title);
+            var notice = Assert.Single(provider.GetRequiredService<NoticeLog>().Notices);
+            Assert.Equal(NoticeLevel.Error, notice.Level);
+            Assert.StartsWith("Save Project: ", notice.Text);
             Assert.Equal(path, viewModel.ProjectFile.ProjectPath);
             Assert.Equal($"CMiX - {Path.GetFileName(path)}", TitleBarText(window).Text);
         }
@@ -215,9 +217,9 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
 
             await viewModel.ProjectFile.OpenProjectFromPath(path);
 
-            var (text, title) = Assert.Single(provider.GetRequiredService<FakeMessageNotice>().Messages);
-            Assert.Equal("Open Project", title);
-            Assert.Equal($"{Path.GetFileName(path)}: The apply failed.", text);
+            var notice = Assert.Single(provider.GetRequiredService<NoticeLog>().Notices);
+            Assert.Equal(NoticeLevel.Error, notice.Level);
+            Assert.Equal($"Open Project: {Path.GetFileName(path)}: The apply failed.", notice.Text);
             Assert.Null(viewModel.ProjectFile.ProjectPath);
             Assert.Empty(viewModel.Project.CompositionManager.ManagerData.Items);
             Assert.False(viewModel.ProjectFile.HasUnsavedChanges);

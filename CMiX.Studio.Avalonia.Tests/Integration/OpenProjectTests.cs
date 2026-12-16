@@ -89,11 +89,11 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             var afterFirstLoad = Counts(repository);
             var loadedControls = repository.Controls.ToList();
 
-            // The failure goes to the message notice. The fake keeps it without a window.
+            // The failure goes to the notice log.
             await viewModel.ProjectFile.OpenProjectFromPath(corruptPath);
             TestServiceProviderFactory.Pump();
 
-            Assert.Single(provider.GetRequiredService<FakeMessageNotice>().Messages);
+            Assert.Equal(NoticeLevel.Error, Assert.Single(provider.GetRequiredService<NoticeLog>().Notices).Level);
 
             Assert.Equal(afterFirstLoad, Counts(repository));
             foreach (var control in loadedControls)
@@ -467,7 +467,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
 
                 Assert.Equal(path, viewModel.ProjectFile.ProjectPath);
                 Assert.Equal("The push failed.", peer.ErrorMessage);
-                Assert.Empty(provider.GetRequiredService<FakeMessageNotice>().Messages);
+                Assert.Empty(provider.GetRequiredService<NoticeLog>().Notices);
             }
             finally
             {
@@ -486,9 +486,9 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
 
             await viewModel.ProjectFile.OpenProjectFromPath(path);
 
-            var (text, title) = Assert.Single(provider.GetRequiredService<FakeMessageNotice>().Messages);
-            Assert.Equal("Open Project", title);
-            Assert.StartsWith($"{Path.GetFileName(path)}: ", text);
+            var notice = Assert.Single(provider.GetRequiredService<NoticeLog>().Notices);
+            Assert.Equal(NoticeLevel.Error, notice.Level);
+            Assert.StartsWith($"Open Project: {Path.GetFileName(path)}: ", notice.Text);
             Assert.Null(viewModel.ProjectFile.ProjectPath);
         }
     }

@@ -5,7 +5,6 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Dialogs;
 using CMiX.UI.Controls.Parts;
@@ -72,7 +71,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Dialogs
         [AvaloniaFact]
         public void Show_WithATitle_ShowsTheTitleAboveTheText()
         {
-            var (dialog, _) = Show(MessageNotice.Options("cmix.cmix: The file is broken.", "Open Project"));
+            var (dialog, _) = Show(DialogMessageOptions.Notice("cmix.cmix: The file is broken.", "Error", "Open Project"));
 
             TextBlock Named(string name) => dialog.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == name);
             var title = Named("titleText");

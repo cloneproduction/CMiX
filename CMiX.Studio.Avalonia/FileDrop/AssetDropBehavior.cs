@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Views.Dialogs;
 using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.FileDrop;
 
@@ -23,7 +24,18 @@ namespace CMiX.Studio.Avalonia.FileDrop
             DragEffectsProperty.OverrideDefaultValue<AssetDropBehavior>(DragDropEffects.Copy | DragDropEffects.Move);
         }
 
-        private IMessageNotice? MessageNotice => WindowContext.Of(AssociatedObject)?.MessageNotice;
+        // The log of the window of the control. A control in a popup or in another window uses the log of the main window.
+        private NoticeLog? Notices
+        {
+            get
+            {
+                var context = WindowContext.Of(AssociatedObject);
+                if (context == null && MainWindowOwner.Find() is { } mainWindow)
+                    context = WindowContext.GetContext(mainWindow);
+
+                return context?.Notices;
+            }
+        }
 
         protected override void OnPathsDropped(IReadOnlyList<string> paths)
         {
@@ -48,9 +60,7 @@ namespace CMiX.Studio.Avalonia.FileDrop
             }
             catch (Exception ex)
             {
-                var messageNotice = MessageNotice;
-                if (messageNotice != null)
-                    await messageNotice.ShowErrorAsync(ex.Message, "Add Assets");
+                Notices?.Error($"Add Assets: {ex.Message}");
             }
         }
     }
