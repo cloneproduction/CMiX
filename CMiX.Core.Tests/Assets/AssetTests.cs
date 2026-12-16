@@ -9,7 +9,7 @@ using CMiX.Core.Tests.Support;
 
 namespace CMiX.Core.Tests.Assets
 {
-    // The file walks of the assets, the image test of a folder, and an image sequence from a path.
+    // The file walks of the assets, the image test of a folder, an image sequence from a path, and the kind that a selector takes.
     public class AssetTests : IDisposable
     {
         private readonly TempFolder _tempDir = TempFolder.Create("assets");
@@ -144,6 +144,57 @@ namespace CMiX.Core.Tests.Assets
             var lut = Assert.Single(assetManager.AssetRepository.Luts);
             Assert.Equal(AssetKind.Lut, lut.Kind);
             Assert.Same(lut, assetManager.AssetRepository.FindByPath(path));
+        }
+
+        [Fact]
+        public void SetAssetFromPath_AFileOfAnotherKind_AddsNothing()
+        {
+            var selector = CreateSelector().OfKind(AssetKind.Image);
+            var video = WriteFile(Path.Combine(Folder, "clip.mp4"));
+
+            selector.SetAssetFromPath(video);
+
+            Assert.Empty(selector.AssetRepository.Videos);
+            Assert.Null(selector.Asset);
+            Assert.True(string.IsNullOrEmpty(selector.FilePath.Value));
+        }
+
+        [Fact]
+        public void SetAssetFromPath_AKnownAssetOfAnotherKind_KeepsThePath()
+        {
+            var selector = CreateSelector().OfKind(AssetKind.Lut);
+            var image = WriteFile(Path.Combine(Folder, "one.png"));
+            selector.AssetRepository.Add(new FileAsset(image, AssetKind.Image));
+
+            selector.SetAssetFromPath(image);
+
+            Assert.Null(selector.Asset);
+            Assert.True(string.IsNullOrEmpty(selector.FilePath.Value));
+        }
+
+        [Fact]
+        public void FromModel_APathOfAnotherKind_KeepsThePathAndGivesNoAsset()
+        {
+            var selector = CreateSelector().OfKind(AssetKind.Geometry);
+            var image = WriteFile(Path.Combine(Folder, "one.png"));
+            var model = new AssetSelectorModel { FilePath = new GenericValueModel<string>(image) };
+
+            selector.FromModel(model);
+
+            Assert.Equal(image, selector.FilePath.Value);
+            Assert.Null(selector.Asset);
+            Assert.Empty(selector.AssetRepository.Images);
+        }
+
+        [Fact]
+        public void SetAssetFromPath_AFileOfItsKind_SelectsTheAsset()
+        {
+            var selector = CreateSelector().OfKind(AssetKind.Lut);
+            var lut = WriteFile(Path.Combine(Folder, "look.cube"));
+
+            selector.SetAssetFromPath(lut);
+
+            Assert.Same(Assert.Single(selector.AssetRepository.Luts), selector.Asset);
         }
 
         [Fact]

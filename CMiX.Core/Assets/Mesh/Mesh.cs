@@ -1,6 +1,7 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.Assets;
 using CMiX.Core.Assets.Mesh;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
@@ -23,7 +24,7 @@ namespace CMiX.Core
             TessellationXY = parts.Make<Integer2>();
             GenerateBackFace = parts.Value<bool>();
             Visibility = parts.Value<bool>();
-            Geometry = parts.Make<AssetSelector>();
+            Geometry = parts.Make<AssetSelector>().OfKind(AssetKind.Geometry);
             Text3DSettings = parts.Make<Text3DSettings>();
             ExplodeTriangleTextureManager = parts.Make<PrefabManager>();
             ExplodeStrength = parts.Value<float>();

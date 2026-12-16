@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using CMiX.Core.Assets;
@@ -15,8 +16,15 @@ namespace CMiX.Studio.Avalonia.Views.Assets
     {
         public ComboBoxAssetPath()
         {
-            Extensions = AssetTypes.AllExtensions;
             FileTypeName = "Assets";
+        }
+
+        protected override void OnDataContextChanged(EventArgs e)
+        {
+            base.OnDataContextChanged(e);
+
+            if (DataContext is AssetSelector assetSelector)
+                Extensions = AssetTypes.ExtensionsOf(assetSelector.Kind);
         }
 
         protected override void OnPathChosen(string path)

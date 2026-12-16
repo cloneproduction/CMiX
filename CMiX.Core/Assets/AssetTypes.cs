@@ -32,8 +32,6 @@ namespace CMiX.Core.Assets
             Directory.Exists(folder)
             && Directory.EnumerateFiles(folder).Any(file => TryResolve(file, out var kind) && kind == AssetKind.Image);
 
-        public static IReadOnlyList<string> AllExtensions => Extensions.Keys.ToArray();
-
         public static IReadOnlyList<string> ExtensionsOf(AssetKind kind) =>
             Extensions.Where(entry => entry.Value == kind).Select(entry => entry.Key).ToArray();
     }

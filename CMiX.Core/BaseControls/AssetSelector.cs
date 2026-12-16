@@ -23,16 +23,27 @@ namespace CMiX.Core.BaseControls
         public GenericValue<string> FilePath { get; set; }
         public AssetRepository AssetRepository { get; set; }
 
+        // The kind of file that the selector takes. A folder is always taken.
+        public AssetKind Kind { get; private set; }
+
+        public AssetSelector OfKind(AssetKind kind)
+        {
+            Kind = kind;
+            return this;
+        }
+
         public IAsset Asset
         {
             get
             {
                 var result = AssetRepository.FindByPath(FilePath.Value);
+                if (!Takes(result))
+                    return null;
                 return result;
             }
             set
             {
-                if (value != null)
+                if (value != null && Takes(value))
                     FilePath.Value = value.FilePath;
             }
         }
@@ -43,8 +54,16 @@ namespace CMiX.Core.BaseControls
             if (Directory.Exists(path)) return new FolderAsset(path);
             if (!File.Exists(path)) return null;
             if (!AssetTypes.TryResolve(path, out var kind)) return null;
+            if (kind != Kind) return null;
 
             return new FileAsset(path, kind);
+        }
+
+        private bool Takes(IAsset asset)
+        {
+            if (asset is FileAsset file)
+                return file.Kind == Kind;
+            return true;
         }
 
         public void SetAssetFromPath(string filePath)

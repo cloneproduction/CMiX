@@ -56,13 +56,41 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Assets
                 .GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Texturing.Sources.Image));
 
         [AvaloniaFact]
-        public void Browse_AnyAsset_AsksForTheAssetFileTypes()
+        public void Browse_TheAssetOfAnImage_AsksForTheImageFileTypes()
         {
+            var image = NewImage();
             var selector = new ComboBoxAssetPath();
 
+            selector.DataContext = image.AssetSelector;
+
             Assert.Equal("Assets", selector.FileTypeName);
-            Assert.Equal(AssetTypes.AllExtensions, selector.Extensions);
+            Assert.Equal(AssetTypes.ExtensionsOf(AssetKind.Image), selector.Extensions);
             Assert.Equal("Filename", selector.Caption);
+        }
+
+        [AvaloniaFact]
+        public void Browse_TheAssetOfAVideoPlayer_AsksForTheVideoFileTypes()
+        {
+            var player = (CMiX.Core.Texturing.Sources.VideoPlayer)TestServiceProviderFactory.Create()
+                .GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Texturing.Sources.VideoPlayer));
+            var selector = new ComboBoxAssetPath();
+
+            selector.DataContext = player.AssetSelector;
+
+            Assert.Equal(AssetTypes.ExtensionsOf(AssetKind.Video), selector.Extensions);
+        }
+
+        [AvaloniaFact]
+        public void Drop_AVideoOnTheBoxOfAnImage_AddsNothing()
+        {
+            var image = NewImage();
+            var video = temp.File("clip.mp4");
+            var selector = new Dropper { DataContext = image.AssetSelector };
+
+            selector.Drop(new[] { video });
+
+            Assert.Null(image.AssetSelector.AssetRepository.FindByPath(video));
+            Assert.Null(image.AssetSelector.Asset);
         }
 
         [AvaloniaFact]
