@@ -52,6 +52,7 @@ namespace CMiX.Studio.Avalonia.Tests
             ("Modulation/Modifiers/ModifierModeSelector.axaml", "Type", NoLabelYet),
             ("Modulation/Modifiers/Transform/TransformSRTModifier.axaml", "Flip", NoLabelYet),
             ("Texturing/Sources/SequencePlayer.axaml", "Image Folder", NoLabelYet),
+            ("Texturing/Filters/ColorEncoderLUTZ.axaml", "LUT", NoLabelYet),
             ("Texturing/Sources/SequencePlayer.axaml", "FPS", NoLabelYet),
             ("Texturing/Filters/TransformTexture.axaml", "Sample Mode", NoLabelYet),
             ("Modulation/Modulators/", null, NoLabelYet),

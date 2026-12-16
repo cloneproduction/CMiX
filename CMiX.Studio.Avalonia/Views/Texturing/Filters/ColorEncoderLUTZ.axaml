@@ -10,12 +10,11 @@
 
     <ui:StackPanelSections>
 
-        <ui:ContentCaptioned Caption="Lut">
-            <ViewsAssets:ComboBoxAssetPath
-                DataContext="{Binding LutFile}"
-                ItemsSource="{Binding AssetRepository.Luts}"
-                SelectedItem="{Binding Asset}" />
-        </ui:ContentCaptioned>
+        <ViewsAssets:ComboBoxAssetPath
+            Caption="LUT"
+            DataContext="{Binding LutFile}"
+            ItemsSource="{Binding AssetRepository.Luts}"
+            SelectedItem="{Binding Asset}" />
 
     </ui:StackPanelSections>
 
