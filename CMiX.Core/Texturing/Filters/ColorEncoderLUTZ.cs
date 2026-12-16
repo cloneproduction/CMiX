@@ -20,7 +20,7 @@ namespace CMiX.Core.Texturing.Filters
 
         private FileSystemWatcher fileWatcher;
         private SynchronizationContext fileContext;
-        private int changeVersion;
+        private CancellationTokenSource reloadDelay;
         private int readVersion;
 
         public ColorEncoderLUTZ(PartFactory parts) : base(parts)
@@ -45,6 +45,7 @@ namespace CMiX.Core.Texturing.Filters
         {
             base.Dispose();
             StopWatchingFile();
+            CancelReload();
         }
 
         private void OnLutPathChanged(object sender, PropertyChangedEventArgs e)
@@ -53,6 +54,7 @@ namespace CMiX.Core.Texturing.Filters
                 return;
 
             var path = LutFile.FilePath.Value;
+            CancelReload();
             WatchFile(path);
             _ = ReadLut(path);
         }
@@ -92,22 +94,42 @@ namespace CMiX.Core.Texturing.Filters
 
         private void OnFileChanged(object sender, FileSystemEventArgs e)
         {
-            var version = Interlocked.Increment(ref changeVersion);
-            _ = ReloadAfterDelay(version, LutFile.FilePath.Value);
+            var delay = new CancellationTokenSource();
+            CancelSource(Interlocked.Exchange(ref reloadDelay, delay));
+            _ = ReloadAfterDelay(delay.Token, LutFile.FilePath.Value);
+        }
+
+        private void CancelReload() => CancelSource(Interlocked.Exchange(ref reloadDelay, null));
+
+        private static void CancelSource(CancellationTokenSource source)
+        {
+            if (source == null)
+                return;
+
+            source.Cancel();
+            source.Dispose();
         }
 
         // Reads the file once the changes stop for ReloadDelay. The read runs on the context of the path change.
-        private async Task ReloadAfterDelay(int version, string path)
+        private async Task ReloadAfterDelay(CancellationToken cancel, string path)
         {
-            await Task.Delay(ReloadDelay).ConfigureAwait(false);
-            if (version != Volatile.Read(ref changeVersion) || path != LutFile.FilePath.Value)
+            try
+            {
+                await Task.Delay(ReloadDelay, cancel).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+
+            if (path != LutFile.FilePath.Value)
                 return;
 
             var context = fileContext;
             if (context == null)
-                _ = ReloadLut(path);
+                _ = ReadLut(path);
             else
-                context.Post(_ => ReloadLut(path), null);
+                context.Post(_ => _ = ReadLut(path), null);
         }
 
         // Reads the file on a background task. A result of a read that is not the last read is ignored.
@@ -120,20 +142,12 @@ namespace CMiX.Core.Texturing.Filters
                 return;
             }
 
-            var file = await Task.Run(() => CubeLutReader.Read(path));
-            if (version == Volatile.Read(ref readVersion))
-                Lut = file;
-        }
-
-        // Reads a changed file. A file that is still being written can be unreadable, so an unreadable file waits and reads once more.
-        private async Task ReloadLut(string path)
-        {
-            var version = Interlocked.Increment(ref readVersion);
             var file = await Task.Run(() => ReadWithRetry(path));
             if (version == Volatile.Read(ref readVersion))
                 Lut = file;
         }
 
+        // A file that is still being written can be unreadable, so an unreadable file waits and reads once more.
         private static async Task<CubeLutFile> ReadWithRetry(string path)
         {
             var file = CubeLutReader.Read(path);
