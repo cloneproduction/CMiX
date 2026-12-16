@@ -1109,7 +1109,7 @@ namespace CMiX.Core.Tests.Presets
         }
 
         [Fact]
-        public void All_Default_IsTheIdentityWithClip()
+        public void All_Default_IsTheIdentity()
         {
             var colorMatrix = (ColorMatrixModel)ColorMatrixPresets.All().Single(p => p.Name == "Default").Model;
 
@@ -1118,7 +1118,6 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal(1f, colorMatrix.Scale.W.Value.Value);
             Assert.Equal(0f, colorMatrix.Rotation.X.Value.Value);
             Assert.Equal(0f, colorMatrix.Translate.X.Value.Value);
-            Assert.Equal(1f, colorMatrix.Clip.Value.Value);
         }
 
         [Fact]
@@ -1130,7 +1129,6 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal(-1f, invertBlack.Scale.W.Value.Value);
             Assert.Equal(0f, invertBlack.Translate.W.Value.Value);
             Assert.Equal(1f, invertBlack.Scale.X.Value.Value);
-            Assert.Equal(0f, invertBlack.Clip.Value.Value);
         }
 
         [Fact]

@@ -23,10 +23,6 @@ shader CMiXSharpen_TextureFX : CMiXFilterBase
     [Default(0.0f)]
     compose ComputeFloat Radius;
 
-    // 1 clamps the result to 0 to 1. 0 clamps it at 0 only, so a float chain keeps its range.
-    [Default(0.0f)]
-    compose ComputeFloat Clip;
-
     static const int MaxLevels = 7;
 
     // The input less the weighted blurs at the mip levels. The mip chain belongs to the tile.
@@ -68,7 +64,7 @@ shader CMiXSharpen_TextureFX : CMiXFilterBase
             default: c = src.rgb + amount * detail; break;          // Add
         }
 
-        c = lerp(max(c, 0), saturate(c), saturate(Clip.Compute()));
-        return float4(c, src.a);
+        // A value below 0 is clamped. A value above 1 stays, so a float chain keeps its range.
+        return float4(max(c, 0), src.a);
     }
 };

@@ -18,14 +18,16 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValueModel<float> OutLow { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public ModulatableValueModel<float> OutHigh { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public GenericValueModel<string> Lift { get; set; } = new("#FF808080");
+        public ModulatableValueModel<float> LiftValue { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public GenericValueModel<string> Gamma { get; set; } = new("#FF808080");
+        public ModulatableValueModel<float> GammaValue { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public GenericValueModel<string> Gain { get; set; } = new("#FF808080");
+        public ModulatableValueModel<float> GainValue { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public ModulatableValueModel<float> Contrast { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public ModulatableValueModel<float> Pivot { get; set; } = ModulatableValueModel<float>.Of(0.5f);
         public ModulatableValueModel<float> Saturation { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public GenericValueModel<string> Vibrance { get; set; } = new("#FF808080");
         public ModulatableValueModel<float> Hue { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public ModulatableValueModel<float> Invert { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<float> Clip { get; set; } = ModulatableValueModel<float>.Of(0.0f);
     }
 }

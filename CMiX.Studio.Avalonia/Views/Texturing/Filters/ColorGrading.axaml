@@ -10,73 +10,92 @@
 
   <ui:StackPanelSections>
 
+    <Modulation:DragValueModulatable
+        Caption="{Binding Label}"
+        DataContext="{Binding Exposure}" />
+
     <ui:StackPanelPositioned>
 
       <Modulation:DragValueModulatable
           Caption="{Binding Label}"
-          DataContext="{Binding Exposure}" />
+          DataContext="{Binding Contrast}"
+          Maximum="1"
+          Minimum="-1" />
+
+      <Modulation:DragValueModulatable
+          Caption="{Binding Label}"
+          DataContext="{Binding Pivot}"
+          Maximum="1"
+          Minimum="0" />
 
     </ui:StackPanelPositioned>
 
-    <ui:ExpanderIndented
-        Header="Levels"
-        IsExpanded="{Binding LevelsIsExpanded}">
+    <Modulation:DragValueModulatable
+        Caption="{Binding Label}"
+        DataContext="{Binding Saturation}"
+        Minimum="0" />
 
-      <ui:StackPanelPositioned>
+    <ui:SelectorColor
+        Caption="{Binding Label}"
+        DataContext="{Binding Vibrance}" />
 
-        <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding InLow}"
-            Maximum="1"
-            Minimum="0" />
-
-        <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding InHigh}"
-            Maximum="1"
-            Minimum="0" />
-
-        <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding OutLow}"
-            Maximum="1"
-            Minimum="0" />
-
-        <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding OutHigh}"
-            Maximum="1"
-            Minimum="0" />
-
-      </ui:StackPanelPositioned>
-
-    </ui:ExpanderIndented>
+    <Modulation:DragValueModulatable
+        Caption="{Binding Label}"
+        DataContext="{Binding Hue}"
+        Maximum="1"
+        Minimum="0" />
 
     <ui:ExpanderIndented
         Header="Wheels"
         IsExpanded="{Binding WheelsIsExpanded}">
 
-      <ui:StackPanelPositioned>
+      <ui:StackPanelSections>
 
-        <ui:SelectorColor
-            Caption="{Binding Label}"
-            DataContext="{Binding Lift}" />
+        <ui:StackPanelPositioned>
 
-        <ui:SelectorColor
-            Caption="{Binding Label}"
-            DataContext="{Binding Gamma}" />
+          <ui:SelectorColor
+              Caption="{Binding Label}"
+              DataContext="{Binding Lift}" />
 
-        <ui:SelectorColor
-            Caption="{Binding Label}"
-            DataContext="{Binding Gain}" />
+          <Modulation:DragValueModulatable
+              Caption="{Binding Label}"
+              DataContext="{Binding LiftValue}" />
 
-      </ui:StackPanelPositioned>
+        </ui:StackPanelPositioned>
+
+        <ui:StackPanelPositioned>
+
+          <ui:SelectorColor
+              Caption="{Binding Label}"
+              DataContext="{Binding Gamma}" />
+
+          <Modulation:DragValueModulatable
+              Caption="{Binding Label}"
+              DataContext="{Binding GammaValue}"
+              Minimum="0" />
+
+        </ui:StackPanelPositioned>
+
+        <ui:StackPanelPositioned>
+
+          <ui:SelectorColor
+              Caption="{Binding Label}"
+              DataContext="{Binding Gain}" />
+
+          <Modulation:DragValueModulatable
+              Caption="{Binding Label}"
+              DataContext="{Binding GainValue}"
+              Minimum="0" />
+
+        </ui:StackPanelPositioned>
+
+      </ui:StackPanelSections>
 
     </ui:ExpanderIndented>
 
     <ui:ExpanderIndented
-        Header="Tone"
-        IsExpanded="{Binding ToneIsExpanded}">
+        Header="Levels"
+        IsExpanded="{Binding LevelsIsExpanded}">
 
       <ui:StackPanelSections>
 
@@ -84,52 +103,39 @@
 
           <Modulation:DragValueModulatable
               Caption="{Binding Label}"
-              DataContext="{Binding Contrast}"
-              Maximum="1"
-              Minimum="-1" />
-
-          <Modulation:DragValueModulatable
-              Caption="{Binding Label}"
-              DataContext="{Binding Pivot}"
+              DataContext="{Binding InLow}"
               Maximum="1"
               Minimum="0" />
 
           <Modulation:DragValueModulatable
               Caption="{Binding Label}"
-              DataContext="{Binding Saturation}"
+              DataContext="{Binding InHigh}"
+              Maximum="1"
+              Minimum="0" />
+
+          <Modulation:DragValueModulatable
+              Caption="{Binding Label}"
+              DataContext="{Binding OutLow}"
+              Maximum="1"
+              Minimum="0" />
+
+          <Modulation:DragValueModulatable
+              Caption="{Binding Label}"
+              DataContext="{Binding OutHigh}"
+              Maximum="1"
               Minimum="0" />
 
         </ui:StackPanelPositioned>
 
-        <ui:SelectorColor
-            Caption="{Binding Label}"
-            DataContext="{Binding Vibrance}" />
-
         <Modulation:DragValueModulatable
             Caption="{Binding Label}"
-            DataContext="{Binding Hue}"
+            DataContext="{Binding Invert}"
             Maximum="1"
             Minimum="0" />
 
       </ui:StackPanelSections>
 
     </ui:ExpanderIndented>
-
-    <ui:StackPanelPositioned>
-
-      <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
-          DataContext="{Binding Invert}"
-          Maximum="1"
-          Minimum="0" />
-
-      <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
-          DataContext="{Binding Clip}"
-          Maximum="1"
-          Minimum="0" />
-
-    </ui:StackPanelPositioned>
 
   </ui:StackPanelSections>
 

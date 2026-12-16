@@ -17,12 +17,10 @@ namespace CMiX.Core.Texturing.Filters
             Translate = parts.Make<ModulatableVector4>().Labeled(nameof(Translate));
             Rotation = parts.Make<ModulatableVector3>().Labeled(nameof(Rotation));
             Scale = parts.Make<ModulatableVector4>().Labeled(nameof(Scale));
-            Clip = parts.Modulatable<float>().Labeled(nameof(Clip));
 
             // The order of the shader pins.
             Bindables = new()
             {
-                Clip,
                 Translate.X, Translate.Y, Translate.Z, Translate.W,
                 Rotation.X, Rotation.Y, Rotation.Z,
                 Scale.X, Scale.Y, Scale.Z, Scale.W
@@ -33,6 +31,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableVector4 Translate { get; }
         public ModulatableVector3 Rotation { get; }
         public ModulatableVector4 Scale { get; }
-        public ModulatableValue<float> Clip { get; }
     }
 }

@@ -17,12 +17,6 @@
             ResetCommand="{Binding Space.ResetCommand}"
             SelectedItem="{Binding Space.Value}" />
 
-        <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding Clip}"
-            Maximum="1"
-            Minimum="0" />
-
         <Modulation:Vector4Modulatable
             Caption="{Binding Label}"
             DataContext="{Binding Translate}" />

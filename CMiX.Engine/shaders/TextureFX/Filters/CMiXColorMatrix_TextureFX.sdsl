@@ -17,10 +17,6 @@ shader CMiXColorMatrix_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     [Default(0.0f)]
     compose ComputeFloat TranslateW;
 
-    // 1 clips the color and the alpha of the result to 0 to 1, as the old ColorMatrix.
-    [Default(0.0f)]
-    compose ComputeFloat Clip;
-
     float4 Core(float2 cuv, float4 src)
     {
         float scaleW = ScaleW.Compute();
@@ -58,6 +54,7 @@ shader CMiXColorMatrix_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
             result.rgb = rgb;
         }
 
-        return lerp(result, saturate(result), Clip.Compute());
+        // A value below 0 is clamped. A value above 1 stays, so a float chain keeps its range.
+        return max(result, 0);
     }
 };

@@ -19,10 +19,9 @@ namespace CMiX.Core.Texturing.Filters
             Levels = parts.Modulatable<int>().Labeled(nameof(Levels));
             Shape = parts.Modulatable<float>().Labeled(nameof(Shape));
             Radius = parts.Modulatable<float>().Labeled(nameof(Radius));
-            Clip = parts.Modulatable<float>().Labeled(nameof(Clip));
 
             // The order of the shader pins.
-            Bindables = new() { Amount, Shape, Radius, Clip };
+            Bindables = new() { Amount, Shape, Radius };
             BindableIntegers = new() { Levels };
         }
 
@@ -31,6 +30,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<int> Levels { get; set; }
         public ModulatableValue<float> Shape { get; }
         public ModulatableValue<float> Radius { get; }
-        public ModulatableValue<float> Clip { get; }
     }
 }

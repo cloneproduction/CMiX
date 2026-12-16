@@ -17,6 +17,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValueModel<int> Levels { get; set; } = ModulatableValueModel<int>.Of(7);
         public ModulatableValueModel<float> Shape { get; set; } = ModulatableValueModel<float>.Of(0.5f);
         public ModulatableValueModel<float> Radius { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<float> Clip { get; set; } = ModulatableValueModel<float>.Of(0.0f);
     }
 }

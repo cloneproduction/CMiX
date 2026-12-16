@@ -42,12 +42,6 @@
                 DataContext="{Binding Radius}"
                 Minimum="0" />
 
-            <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Clip}"
-                Maximum="1"
-                Minimum="0" />
-
         </ui:StackPanelPositioned>
 
     </ui:StackPanelSections>

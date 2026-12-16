@@ -324,18 +324,20 @@ distance is about 0.6 times the YUV distance of the old node.
 ### ColorGrading
 
 The chain has a fixed order: Exposure on linear values, then on encoded values Levels, Lift and Gain, Gamma, Contrast,
-Saturation and Vibrance, Hue, Invert and Clip. Each pin is neutral at its default. Lift, Gamma, Gain and Vibrance are
-colors, and grey is neutral. A row names only the pins that it sets. The other pins keep their defaults, Blend Mode is
+Saturation and Vibrance, Hue, Invert and a clamp at 0. A value above 1 stays. Each pin is neutral at its default. Lift,
+Gamma, Gain and Vibrance are colors, and grey is neutral. Each wheel gives the tint, and its value gives the strength:
+Lift Value is added to the lift (0 is neutral), Gamma Value and Gain Value multiply the gamma and the gain (1 is
+neutral). A row names only the pins that it sets. The other pins keep their defaults, Blend Mode is
 Normal and Mix is (1, 1, 1, 1). The alpha of the input passes through. In the rows, s is the Strength and C is the
 Color of the old node.
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Vibrance | Vibrance ((the VibranceRGB of the old node) + 1) / 2 per channel: the old default (1, 1, 1) is white | The vibrance runs on encoded values around the Rec.709 luma in place of linear values. Grey is neutral, and the alpha passes through |
-| Clamp | Clip 1 | The same result as the old node at Min 0 and Max 1, and the alpha passes through. Other Min and Max values have no pin: Out Low and Out High remap, they do not clamp |
+| Clamp | The defaults | The chain clamps at 0 only: a value above 1 stays. The alpha passes through. Other Min and Max values have no pin: Out Low and Out High remap, they do not clamp |
 | ColorGrading | By the Grading Function of the old node. Brightness: Lift s * C + 0.5, Gain (1 + s * C) / 2. Contrast: Contrast (s + 1) * C.r - 1. Saturation: Vibrance grey (s + 1) / 2. Hue: Hue s. Gamma: Gamma (s * C + 1) / 2. Exposure: Exposure s. Gain: Gain (s * C + 1) / 2. Lift: Lift (s * C + 1) / 2 | One node holds every function in place of one function per node. Exposure drops the Color C of the old node. The hue wraps around: the old hue did not wrap. The Adjustment Weight goes: a Threshold file into Mix weights the grade per pixel. The levels run on encoded values and Exposure on linear values. Gain multiplies the encoded value: for the old linear gain, use Exposure log2(s + 1). The old operations changed the alpha, now it passes through |
 | HSCB | Hue: the Hue of the old node. Saturation: the Saturation of the old node. Contrast 2 ^ (the Contrast of the old node) - 1. Exposure: the Brightness of the old node | Brightness was a multiply by 2 ^ Brightness, which is Exposure. A linear contrast around Pivot replaces the power contrast on the length of the color vector. Saturation scales the distance from the Rec.709 luma in place of the HSV saturation. HueCycles and the saturation gamma (SaturationBalance) go: Vibrance boosts the dull colors. Exposure runs before the contrast, by the fixed order of the chain |
-| Levels | In Low, In High, Out Low and Out High: the grey value of FromBlack, FromWhite, ToBlack and ToWhite. Gamma grey 1 / (2 * the Gamma of the old node). Clip 1 for the Type Both or Top, 0 for None or Bottom | The old exponent was Gamma, so a Gamma above 1 made the image darker. The wheel uses 1 / (2 * Gamma), as Resolve. One level for the three channels replaces the levels per channel, and the alpha stays. The gamma runs after the output range in place of before it, and the clamp is at the end of the chain. A negative value decodes as 0, so None and Bottom give the same result |
+| Levels | In Low, In High, Out Low and Out High: the grey value of FromBlack, FromWhite, ToBlack and ToWhite. Gamma grey 1 / (2 * the Gamma of the old node) | The old exponent was Gamma, so a Gamma above 1 made the image darker. The wheel uses 1 / (2 * Gamma), as Resolve. One level for the three channels replaces the levels per channel, and the alpha stays. The gamma runs after the output range in place of before it, and the clamp at 0 is at the end of the chain. The Type of the old node has no pin: a value above 1 stays |
 | Bias | Gamma grey ln(0.5) / (2 * ln(Amount)) per channel, for an Amount from 0 to 0.7. Amount 0.5 gives grey | A gamma curve replaces the Schlick curve x / ((1 / Amount - 2) * (1 - x) + 1). Both curves map 0.5 to Amount, the shoulders differ. The old default Amount 1 gave white, now grey is neutral. A negative Amount inverted the result: use Invert 1 |
 | Invert | Invert 1, or the Factor of the old node | Replaces the RGB mode of Invert_CMiX. The invert runs on the encoded value and decodes after it. The old mode encoded with a 2.2 gamma and wrote the inverted value without a decode, so the result was too light. InvertAlpha has no pin: the alpha passes through |
 
@@ -362,8 +364,8 @@ the centre of the space: 0.5 on each component in RGB, HSV, HSL and CMYK, and L 
 changes the contrast around the centre, and in Oklab Rotation X turns the hue and keeps every grey. ScaleW scales the
 fourth component around 0.5, then TranslateW is added. In CMYK the fourth component is the black, and the alpha passes
 through. In the other spaces it is the alpha. The default is the exact input: ColorTransform the identity, ScaleW 1,
-TranslateW 0, Clip 0. A row names only the values that it sets. The other values keep their defaults, Space is RGB,
-Blend Mode is Normal and Mix is (1, 1, 1, 1). The test `All_ColorMatrixPreset_GivesTheColorOfItsOldRows` of
+TranslateW 0. The result is clamped at 0, and a value above 1 stays. A row names only the values that it sets. The
+other values keep their defaults, Space is RGB, Blend Mode is Normal and Mix is (1, 1, 1, 1). The test `All_ColorMatrixPreset_GivesTheColorOfItsOldRows` of
 `FactoryPresetsTests` proves that each preset gives the color of its old rows.
 
 For the Factor f of the old Invert, each Scale -1 becomes 1 - 2f. For Invert Hue, Translate X is 0.5 f. In HSV, HSL and
@@ -373,8 +375,8 @@ A transform cannot mix two components freely, as a row of the old matrix did: on
 
 | Preset | Values | What the preset corrects |
 |---|---|---|
-| ColorMatrix | Space: RGB for the RGBA type of the old node, HSL for HSLA, HSV for HSVA, CMYK for CMYK. Clip 1 | The transform runs on encoded values in place of linear values. The default is the identity in place of rows of 1. Clip is on the result color, not on the components, so a hue above 1 turns around in place of a stop at red |
-| TransformColor | Clip 0 | The old node multiplied the color as a row vector by its Transform, `mul(color, Transform)`, as this file does. The transform runs on encoded values |
+| ColorMatrix | Space: RGB for the RGBA type of the old node, HSL for HSLA, HSV for HSVA, CMYK for CMYK | The transform runs on encoded values in place of linear values. The default is the identity in place of rows of 1. The clamp at 0 is on the result color, not on the components, so a hue above 1 turns around in place of a stop at red. A value above 1 stays |
+| TransformColor | The defaults | The old node multiplied the color as a row vector by its Transform, `mul(color, Transform)`, as this file does. The transform runs on encoded values |
 | Invert RGB | Scale (-1, -1, -1, 1) | The invert runs on encoded values, as the Invert pin of ColorGrading |
 | Invert Red | Scale (-1, 1, 1, 1) | As Invert RGB |
 | Invert Green | Scale (1, -1, 1, 1) | As Invert RGB |
@@ -727,8 +729,8 @@ Contrast of the old HighPass node.
 Level i of Levels reads the input at the mip `i + 1 + Radius`, at the pixel. The detail is the input less the weighted
 mean of these blurs. The weight of level i is `2 ^ (-i * Shape)`: Shape 0 gives equal weights, a positive Shape favours
 the fine levels, a negative Shape the coarse levels. Combine Add gives `src + Amount * detail`, Combine Multiply gives
-`src * (1 + Amount * detail)`. A sharpen is light, so it runs on linear values. Clip 1 clamps the result to 0 to 1; Clip 0
-clamps it at 0 only. The alpha of the result is the alpha of the input: a sharpened alpha gives fringes. A row names
+`src * (1 + Amount * detail)`. A sharpen is light, so it runs on linear values. The result is clamped at 0, and a value
+above 1 stays. The alpha of the result is the alpha of the input: a sharpened alpha gives fringes. A row names
 only the pins that it sets. The other pins keep their defaults, Blend Mode is Normal and Mix is (1, 1, 1, 1). A is the
 Amount of the old node.
 
