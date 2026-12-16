@@ -113,7 +113,6 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(VoronoiModel), 4)]
         [InlineData(typeof(WhiteNoiseModel), 1)]
         [InlineData(typeof(ElectricityModel), 1)]
-        [InlineData(typeof(MandelbrotModel), 1)]
         [InlineData(typeof(SolidColorModel), 1)]
         [InlineData(typeof(RectangleModel), 1)]
         [InlineData(typeof(GradientModel), 3)]
@@ -143,7 +142,6 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(VoronoiModel), "Voronoi_Border")]
         [InlineData(typeof(WhiteNoiseModel), "MyNoise")]
         [InlineData(typeof(ElectricityModel), "AddonElectricity")]
-        [InlineData(typeof(MandelbrotModel), "AddonMandelbrot")]
         [InlineData(typeof(SolidColorModel), "AddonColor")]
         [InlineData(typeof(RectangleModel), "Rectangle_Glow")]
         [InlineData(typeof(GradientModel), "Gradient")]
@@ -1456,33 +1454,6 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal(0.25f, model.Height.Value.Value);
             Assert.Equal(0.5f, model.GlowFalloff.Value.Value);
             Assert.Equal("#FF000000", model.ColorA.Value);
-        }
-
-        [Fact]
-        public void For_MandelbrotModel_GivesOnePresetWithTheZoomOfTheOldNode()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(MandelbrotModel));
-
-            var preset = Assert.Single(presets);
-            Assert.Equal("AddonMandelbrot", preset.Name);
-            var model = Assert.IsType<MandelbrotModel>(preset.Model);
-            Assert.Equal(10f, model.Zoom.Value.Value);
-            Assert.Equal(16, model.Iterations.Value.Value);
-            Assert.Equal(0.35f, model.Control.X.Value.Value);
-            Assert.Equal(1f, model.Morph.Value.Value);
-        }
-
-        [Fact]
-        public void For_NeuronsModel_GivesOnePresetWithTheDefaultsOfTheShader()
-        {
-            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(NeuronsModel));
-
-            var preset = Assert.Single(presets);
-            Assert.Equal("Neurons", preset.Name);
-            var model = Assert.IsType<NeuronsModel>(preset.Model);
-            Assert.Equal(1f, model.Scale.X.Value.Value);
-            Assert.Equal(1f, model.Length.Value.Value);
-            Assert.Equal(64, model.Iterations.Value.Value);
         }
 
         [Fact]

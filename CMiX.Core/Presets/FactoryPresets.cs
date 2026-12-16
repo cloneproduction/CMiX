@@ -57,7 +57,6 @@ namespace CMiX.Core.Presets
             [typeof(VoronoiModel)] = VoronoiPresets.All,
             [typeof(WhiteNoiseModel)] = WhiteNoisePresets.All,
             [typeof(ElectricityModel)] = ElectricityPresets.All,
-            [typeof(MandelbrotModel)] = MandelbrotPresets.All,
             [typeof(SolidColorModel)] = SolidColorPresets.All,
             [typeof(RectangleModel)] = RectanglePresets.All,
             [typeof(GradientModel)] = GradientPresets.All,

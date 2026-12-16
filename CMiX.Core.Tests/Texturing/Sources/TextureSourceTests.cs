@@ -31,8 +31,6 @@ namespace CMiX.Core.Tests.Texturing.Sources
             typeof(Plasma),
             typeof(QuasiCrystal),
             typeof(Electricity),
-            typeof(Mandelbrot),
-            typeof(Neurons),
             typeof(Pillow),
             typeof(SolidColor),
             typeof(TexCoord),
@@ -123,8 +121,6 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(Plasma), 1024, 1024)]
         [InlineData(typeof(QuasiCrystal), 1024, 1024)]
         [InlineData(typeof(Electricity), 1024, 1024)]
-        [InlineData(typeof(Mandelbrot), 1024, 1024)]
-        [InlineData(typeof(Neurons), 1024, 1024)]
         [InlineData(typeof(Pillow), 1024, 1024)]
         [InlineData(typeof(SolidColor), 1024, 1024)]
         [InlineData(typeof(TexCoord), 1024, 1024)]
@@ -161,8 +157,6 @@ namespace CMiX.Core.Tests.Texturing.Sources
         [InlineData(typeof(Plasma))]
         [InlineData(typeof(QuasiCrystal))]
         [InlineData(typeof(Electricity))]
-        [InlineData(typeof(Mandelbrot))]
-        [InlineData(typeof(Neurons))]
         [InlineData(typeof(Pillow))]
         [InlineData(typeof(SolidColor))]
         [InlineData(typeof(TexCoord))]
@@ -437,32 +431,6 @@ namespace CMiX.Core.Tests.Texturing.Sources
                 source.GlowFalloff, source.AmbientGlow, source.AmbientGlowHeightScale,
             }, source.Bindables);
             Assert.Empty(source.BindableIntegers);
-            Assert.Equal(new[] { source.ColorA, source.ColorB }, source.Colors);
-            Assert.Empty(source.Switches);
-        }
-
-        [Fact]
-        public void PinLists_OfAMandelbrot_AreThePinsOfCMiXMandelbrotInOrder()
-        {
-            var source = Create<Mandelbrot>();
-
-            Assert.Equal(new[]
-            {
-                source.Center.X, source.Center.Y, source.Zoom, source.Control.X, source.Control.Y, source.Morph,
-                source.Contrast, source.Bias,
-            }, source.Bindables);
-            Assert.Equal(new[] { source.Iterations }, source.BindableIntegers);
-            Assert.Equal(new[] { source.ColorA, source.ColorB }, source.Colors);
-            Assert.Empty(source.Switches);
-        }
-
-        [Fact]
-        public void PinLists_OfANeurons_AreThePinsOfCMiXNeuronsInOrder()
-        {
-            var source = Create<Neurons>();
-
-            Assert.Equal(new[] { source.Time, source.Scale.X, source.Scale.Y, source.Length, source.Contrast, source.Bias }, source.Bindables);
-            Assert.Equal(new[] { source.Iterations }, source.BindableIntegers);
             Assert.Equal(new[] { source.ColorA, source.ColorB }, source.Colors);
             Assert.Empty(source.Switches);
         }

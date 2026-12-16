@@ -146,7 +146,7 @@ A source adds `ScreenTile` as the last entry of its inheritance list. `ScreenTil
 
 `Common/CMiXPolarCoords.sdsl` holds `ToPolar(p)` and `FromPolar(polar)`. p is a point in heights, y up, from the center of the polar frame. x of the polar value is the angle in cycles, 0 to 1, counterclockwise from +x. y is the distance in heights. Lens, PolarToCartesian and Motion use it.
 
-`Common/CMiXLevelColor.sdsl` holds `LevelContrast(n, contrast, bias)`: the contrast and the bias of a level from 0 to 1, as the noise sources apply them. BubbleNoise, Fbm, Lava, Mandelbrot, Neurons, Noise, Plasma, QuasiCrystal, Voronoi, Voronoise and WhiteNoise use it.
+`Common/CMiXLevelColor.sdsl` holds `LevelContrast(n, contrast, bias)`: the contrast and the bias of a level from 0 to 1, as the noise sources apply them. BubbleNoise, Fbm, Lava, Noise, Plasma, QuasiCrystal, Voronoi, Voronoise and WhiteNoise use it.
 
 `Common/CMiXToneMapSteps.sdsl` holds the steps that the tone mapping filters share: `ExposureScale(exposure, keyValue, averageLuminance)`, `ScaleByLuminance(c, luma, mappedLuma, saturation)` and `FinishToneMap(src, mapped, maxValue, amount)`. ToneMapping, ToneMappingChannel, ToneMappingDrago and ToneMappingFilmicU2 use it.
 
@@ -261,8 +261,6 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Sources/CMiXVoronoise_TextureFX.sdsl` | G1, G9 | New. The own file of Voronoise. Each cell has a point and a value from the integer hash of the cell and Seed, as in `CMiXVoronoi`. The value of a pixel is the mean of the values of the 5 by 5 cells around it, weighted by the distance to their points: Blur 0 gives flat cells, Blur 1 a smooth noise. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
 | `Sources/CMiXPlasma_TextureFX.sdsl` | G1, G9 | New. The own file of Plasma. The position in composition heights from the composition center goes through three sine warps and three ring steps, then a sine of the rings per channel; the luma of the three channels lerps two colors. The position is the composition position, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. The plasma is smooth, so a float position that differs by a bit gives the same color |
 | `Sources/CMiXQuasiCrystal_TextureFX.sdsl` | G1, G9 | New. The own file of QuasiCrystal. The sum of Waves plane waves at equal angles, Scale crests per composition height, around the composition center, folded into 0 to 1 by a triangle wave, lerps two colors. The position is the composition position, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. The waves are smooth, so a float position that differs by a bit gives the same color, except on the fold where the value is 0 or 1 |
-| `Sources/CMiXNeurons_TextureFX.sdsl` | G1, G9 | New. The own file of Neurons. A ray from the view through the pixel, with the composition center on the axis of the view, takes Iterations steps through a field of sine and cosine strands that turn along the ray; the luma of a shade of the end point lerps two colors. The view is the composition, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. The ray starts from the float composition position, so a pixel on the edge of a strand can differ between two machines |
-| `Sources/CMiXMandelbrot_TextureFX.sdsl` | G1 | New. The own file of AddonMandelbrot. The composition shows the complex plane around Center, with the composition aspect, zoomed by Zoom. z goes to `z * z + c` for Iterations steps, at most 2000, until it leaves the circle of radius 2; c is the position for the Mandelbrot set and Control for the Julia set, Morph lerps them. The mean of `1 - smoothstep(0, 2, abs(z))` over the steps lerps two colors. The position is the composition position, so a sub rectangle equals the crop of the whole composition | 0 | Yes. Near the edge of the set, a float position that differs by a bit can give another value |
 | `Sources/CMiXElectricity_TextureFX.sdsl` | G1, G9 | New. The own file of AddonElectricity. A flash along the horizontal center line moves up and down by a value noise of x and Time from `CMiXNoiseHash`, in place of the noise volume of the old node; a second flash along a diagonal widens the glow. The glow and an ambient glow mix the two colors in linear light, and a glow above 1 adds more light. The position is in parts of the composition, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge of the noise can move the flash by one pixel between two machines: the position of a cell is the floor of a float |
 | `Filters/CMiXGrain_TextureFX.sdsl` | G2, G9 (a hash of the grain and of Time) | New. The own file of Grain. A film grain: one value per grain of Size composition texels from the integer hash of the grain, the whole unit of Time and Seed, one per channel or one for the three channels by GreyScale, added to the encoded color by Amount. The old file returned a random pattern of four channels, warped by a read of the input at another place; its unused code meant a random threshold of the input. The read at another place and the random alpha are gone. Amount 0 gives the exact input | 0, plus the Transform reach | Yes. At Size 1 with no Transform, the grain is the integer composition texel, so it is exact. A larger Size or a Transform: a grain edge can move by one pixel between two machines. Transform rotation and scale are single machine |
 | `Sources/CMiXSolidColor_TextureFX.sdsl` | G1 | New. The own file of AddonColor. Every pixel takes Color, its alpha too | 0 | Yes |
@@ -1514,32 +1512,6 @@ it sets. The other pins keep their defaults.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | QuasiCrystal | Scale `Scale.y * 100 / 6.283` of the old node (56 at the old default). Time: Time / 6.283 of the old node. Waves: N of the old node. ColorA and ColorB of the old node, swapped when `N (N - 1) / 2` is odd | The waves are round in composition heights: the old Scale was per composition width in x, so the crystal stretched on a wide composition. The fold takes the floor, so a negative sum folds too: the old `%` kept the sign and gave negative values. The old `+ i` of each wave is gone: it inverted the picture when the sum of 0 to N - 1 was odd, for example at N 3, so the colors swap only then. Waves is a whole number, so the loop count is fixed. The old file wrote with `[DontConvertToSRgbOnWrite]`, and the new file does not: a live check shows whether this changed the old output |
-
-### Neurons
-
-Neurons sends a ray from 0 along `((0.5 - cuv) * aspect, 0.5)`, so the composition center is on the axis of the view.
-Each of Iterations steps, 1 to 128, moves the point by the field times the direction. The field is
-`0.1 - Length * length(cos(q.xy) + sin(q.yz))`, with q the point moved by Time along z, turned by a tenth of its z and
-multiplied by Scale in x and y. The value is the Rec.709 luma of `(sin(p) + (2, 5, 9)) / length(p)` at the end point p.
-Contrast, Bias and the colors are as in Noise. A row names only the pins that it sets. The other pins keep their
-defaults.
-
-| Preset | Pins | What the preset corrects |
-|---|---|---|
-| Neurons | Time, Scale, Length and Iterations (Iteration) of the old node | The view is centered on the composition center and has the composition aspect: the old view took `ViewSize`, so the center was at half the height from the left edge and each tile showed its own view. The ray starts at 0: the old start point was not set. The value is clamped to 0 to 1 and the colors lerp on encoded values: the old value had no limit, so the colors extrapolated. The old defaults Scale 0, Length 0 and Iteration 0 gave no strands or a division by 0; the new defaults show the strands |
-
-### Mandelbrot
-
-Mandelbrot puts the point Center of the complex plane at the composition center. The composition height shows
-`4 / 2 ^ Zoom` units, with the composition aspect, and the imaginary axis points up. z starts at the position and goes to
-`z * z + c` for Iterations steps, 1 to 2000, and stops when it leaves the circle of radius 2. c is
-`lerp(position, Control, Morph)`: Morph 0 gives the Mandelbrot set, Morph 1 the Julia set of Control. Each step adds
-`1 - smoothstep(0, 2, abs(z))`, and the value is the sum divided by Iterations. Contrast, Bias and the colors are as in
-Noise: ColorA outside the set, ColorB inside. A row names only the pins that it sets. The other pins keep their defaults.
-
-| Preset | Pins | What the preset corrects |
-|---|---|---|
-| AddonMandelbrot | Zoom `16 * Zoom + 2` of the old node (10 at the old default). Center: the point that the old Transform put at the composition center. Iterations, Control and Morph of the old node. ColorA BackgroundColor, ColorB Color | The plane has the composition aspect, so the set does not stretch on a wide composition: the old Aspect pin did nothing. The imaginary axis points up: the old one pointed down, so a Julia set shows mirrored. The escape test is `abs(z) > 2`: the old test `z > 2` stopped only on a positive real or imaginary part. The colors lerp on encoded values, and the alpha is the lerp of the two alphas in place of 1. The old Transform was all zeros by default, so the old default showed one flat color. The scale and the turn of the old Transform have no pin: Zoom and Center take its place |
 
 ### Electricity
 
