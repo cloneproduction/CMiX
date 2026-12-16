@@ -8,7 +8,7 @@
     d:DesignHeight="500"
     d:DesignWidth="400">
 
-    <ViewsTexturing:PanelShader.SectionsBeforeTransform>
+    <ViewsTexturing:PanelShader.SectionsAfterTransform>
 
         <ui:ExpanderIndented
             Header="Resolution"
@@ -18,6 +18,6 @@
 
         </ui:ExpanderIndented>
 
-    </ViewsTexturing:PanelShader.SectionsBeforeTransform>
+    </ViewsTexturing:PanelShader.SectionsAfterTransform>
 
 </ViewsTexturing:PanelShader>
