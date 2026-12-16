@@ -75,7 +75,7 @@ A file follows these rules:
 * A tile read has no wrapping sampler.
 * A mode pin is an `int` with named cases, until the enum decision.
 * A level encodes at the start and decodes at the end. Light stays linear.
-* At the default pins, a filter gives the exact input.
+* At the default pins, a filter gives the exact input. The exception: Color Grading, Color Matrix and Sharpen always clamp a value below 0 to 0. A value above 1 stays.
 * A filter with no natural zero adds Amount: a color lerp that keeps `src.a`.
 
 ## Counts
