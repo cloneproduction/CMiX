@@ -476,7 +476,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
             Assert.Equal(new[]
             {
                 source.Size.X, source.Size.Y,
-                source.Roundness, source.Softness, source.Falloff, source.Invert,
+                source.Roundness, source.Softness, source.Falloff,
             }, source.Bindables);
             Assert.Equal(new[] { source.Sides }, source.BindableIntegers);
             Assert.Equal(new[] { source.ColorA, source.ColorB }, source.Colors);

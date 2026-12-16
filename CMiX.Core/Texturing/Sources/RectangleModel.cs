@@ -6,15 +6,14 @@ using CMiX.Core.Modulation;
 
 namespace CMiX.Core.Texturing.Sources
 {
-    // The defaults are the old node Rectangle_Glow on a composition of 16:9.
+    // The defaults are the old node Rectangle_Glow, with a square Size of half the composition height.
     public record RectangleModel : TextureSourceShaderModel
     {
-        public ModulatableVector2Model Size { get; set; } = ModulatableVector2Model.Of(0.889f, 0.5f);
+        public ModulatableVector2Model Size { get; set; } = ModulatableVector2Model.Of(0.5f, 0.5f);
         public ModulatableValueModel<int> Sides { get; set; } = ModulatableValueModel<int>.Of(4);
         public ModulatableValueModel<float> Roundness { get; set; } = ModulatableValueModel<float>.Of(0.4f);
         public ModulatableValueModel<float> Softness { get; set; } = ModulatableValueModel<float>.Of(0.0625f);
         public ModulatableValueModel<float> Falloff { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public ModulatableValueModel<float> Invert { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public GenericValueModel<string> ColorA { get; set; } = new("#FF000000");
         public GenericValueModel<string> ColorB { get; set; } = new("#FFFFFFFF");
     }

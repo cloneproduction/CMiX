@@ -878,15 +878,15 @@ other pins keep their defaults. g is the Gamma of the old node.
 ### Rectangle
 
 Rectangle draws a shape around the composition center with the width and the height Size, in composition heights.
-The Transform moves and turns it. Sides is a whole number: 4 is a rectangle, and Roundness is its corner radius as a part of the half of the shorter side. Sides 3
-and more is a polygon, Roundness 1 makes it round. 2 is an ellipse. Softness is the width of the glow outside
+The Transform moves and turns it. Sides is a whole number, 3 and more: 4 is a rectangle, and Roundness is its corner radius as a part of the half of the shorter side. Sides 3
+and more is a polygon, Roundness 1 makes it round. Softness is the width of the glow outside
 the edge, and Falloff is the curve of the glow: a pow on the coverage. The coverage is light, so the glow mixes ColorA
-(outside) and ColorB (inside) in linear light, the alpha too. The glow of a polygon and of an ellipse is exact only when
+(outside) and ColorB (inside) in linear light, the alpha too. The glow of a polygon is exact only when
 Size is square. A row names only the pins that it sets. The other pins keep their defaults. a is the aspect `R.x / R.y`.
 
 | Preset | Pins | What differs |
 |---|---|---|
-| Rectangle_Glow | Size `(Size.x * a, Size.y)` of the old node. Roundness `2 * Round / min(Size.x, Size.y)`. Softness `EdgeWidth / 8`. Falloff `2 ^ Gamma`. ColorA BackgroundColor, ColorB RectangleColor | The shape and the glow are in composition heights in place of the UV of the texture, so the glow has the same width on every side on any composition. The coverage stays in 0 to 1: the old values outside it extrapolated the colors when ClipColor was off. No `fwidth`, so the tiles need no 2^L alignment. GradientType Spectral has no pin |
+| Rectangle_Glow | Size (0.5, 0.5), a square of half the composition height. Roundness `2 * Round / min(Size.x, Size.y)`. Softness `EdgeWidth / 8`. Falloff `2 ^ Gamma`. ColorA BackgroundColor, ColorB RectangleColor | The shape and the glow are in composition heights in place of the UV of the texture, so the glow has the same width on every side on any composition. The coverage stays in 0 to 1: the old values outside it extrapolated the colors when ClipColor was off. No `fwidth`, so the tiles need no 2^L alignment. GradientType Spectral has no pin |
 
 ### Blend
 

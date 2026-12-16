@@ -18,7 +18,7 @@
             <Modulation:DragValueIntegerModulatable
                 Caption="{Binding Label}"
                 DataContext="{Binding Sides}"
-                Minimum="2" />
+                Minimum="3" />
 
             <Modulation:DragValueModulatable
                 Caption="{Binding Label}"
@@ -41,12 +41,6 @@
                 Minimum="0" />
 
         </ui:StackPanelPositioned>
-
-        <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding Invert}"
-            Maximum="1"
-            Minimum="0" />
 
         <ViewsTexturingSources:EditorSourceColors />
 

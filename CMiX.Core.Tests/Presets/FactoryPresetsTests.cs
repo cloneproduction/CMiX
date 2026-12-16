@@ -1486,14 +1486,14 @@ namespace CMiX.Core.Tests.Presets
         }
 
         [Fact]
-        public void For_RectangleModel_GivesOnePresetWithTheValuesOfTheOldNodeOn16By9()
+        public void For_RectangleModel_GivesOnePresetWithTheValuesOfTheOldNodeAndASquareSize()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(RectangleModel));
 
             var preset = Assert.Single(presets);
             Assert.Equal("Rectangle_Glow", preset.Name);
             var model = Assert.IsType<RectangleModel>(preset.Model);
-            Assert.Equal(0.889f, model.Size.X.Value.Value);
+            Assert.Equal(0.5f, model.Size.X.Value.Value);
             Assert.Equal(0.5f, model.Size.Y.Value.Value);
             Assert.Equal(4f, model.Sides.Value.Value);
             Assert.Equal(0.4f, model.Roundness.Value.Value);
