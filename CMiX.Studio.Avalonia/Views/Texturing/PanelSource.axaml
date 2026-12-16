@@ -2,15 +2,22 @@
     x:Class="CMiX.Studio.Avalonia.Views.Texturing.PanelSource"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignHeight="500"
     d:DesignWidth="400">
 
-    <ViewsTexturing:PanelShader.SectionsAfterTransform>
+    <ViewsTexturing:PanelShader.SectionsBeforeTransform>
 
-        <ViewsTexturing:TextureResolution DataContext="{Binding TextureResolution}" />
+        <ui:ExpanderIndented
+            Header="Resolution"
+            IsExpanded="{Binding ResolutionIsExpanded}">
 
-    </ViewsTexturing:PanelShader.SectionsAfterTransform>
+            <ViewsTexturing:TextureResolution DataContext="{Binding TextureResolution}" />
+
+        </ui:ExpanderIndented>
+
+    </ViewsTexturing:PanelShader.SectionsBeforeTransform>
 
 </ViewsTexturing:PanelShader>

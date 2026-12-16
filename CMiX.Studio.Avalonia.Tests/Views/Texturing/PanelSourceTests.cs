@@ -22,7 +22,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
 {
-    // A shader source in the texture of a material: the preset, the pins, the Transform, the resolution and the modulators.
+    // A shader source in the texture of a material: the preset, the pins, the resolution, the Transform and the modulators.
     public class PanelSourceTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -50,6 +50,9 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
         private static ExpanderIndented TransformOf(PanelSource panel) =>
             panel.GetVisualDescendants().OfType<ExpanderIndented>().Single(expander => Equals(expander.Header, "Transform"));
 
+        private static ExpanderIndented ResolutionOf(PanelSource panel) =>
+            panel.GetVisualDescendants().OfType<ExpanderIndented>().Single(expander => Equals(expander.Header, "Resolution"));
+
         [AvaloniaTheory]
         [InlineData(typeof(BubbleNoise))]
         [InlineData(typeof(CheckerBoard))]
@@ -69,7 +72,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
         [InlineData(typeof(SolidColor))]
         [InlineData(typeof(Rectangle))]
         [InlineData(typeof(GridPattern))]
-        public void Show_AShaderSource_ShowsThePresetThePinsTheTransformTheResolutionAndTheModulatorsInThatOrder(Type sourceType)
+        public void Show_AShaderSource_ShowsThePresetThePinsTheResolutionTheTransformAndTheModulatorsInThatOrder(Type sourceType)
         {
             var panel = Show(sourceType);
 
@@ -78,13 +81,13 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
             Assert.Equal(5, parts.Count);
             Assert.IsType<SelectorPreset>(parts[0]);
             Assert.Same(panel.Content, ((ContentPresenter)parts[1]).Child);
-            Assert.Same(TransformOf(panel), parts[2]);
-            Assert.IsType<CMiX.Studio.Avalonia.Views.Texturing.TextureResolution>(((ContentPresenter)parts[3]).Child);
+            Assert.Same(ResolutionOf(panel), ((ContentPresenter)parts[2]).Child);
+            Assert.Same(TransformOf(panel), parts[3]);
             Assert.IsType<ListModulators>(parts[4]);
         }
 
         [AvaloniaFact]
-        public void Show_ATexCoord_ShowsThePresetTheTransformTheResolutionAndTheModulatorsWithNoPin()
+        public void Show_ATexCoord_ShowsThePresetTheResolutionTheTransformAndTheModulatorsWithNoPin()
         {
             var panel = Show(typeof(TexCoord));
 
@@ -93,8 +96,8 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
             Assert.Null(panel.Content);
             Assert.Equal(4, parts.Count);
             Assert.IsType<SelectorPreset>(parts[0]);
-            Assert.Same(TransformOf(panel), parts[1]);
-            Assert.IsType<CMiX.Studio.Avalonia.Views.Texturing.TextureResolution>(((ContentPresenter)parts[2]).Child);
+            Assert.Same(ResolutionOf(panel), ((ContentPresenter)parts[1]).Child);
+            Assert.Same(TransformOf(panel), parts[2]);
             Assert.IsType<ListModulators>(parts[3]);
         }
 

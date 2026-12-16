@@ -79,6 +79,8 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources
 
             Assert.Equal(3, colors.Count);
             Assert.Equal(new object[] { source.ColorA, source.ColorB, source.ColorC }, colors.Select(c => c.DataContext));
+            source.ResolutionIsExpanded = true;
+            Dispatcher.UIThread.RunJobs();
             Assert.Single(view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Texturing.TextureResolution>());
         }
     }

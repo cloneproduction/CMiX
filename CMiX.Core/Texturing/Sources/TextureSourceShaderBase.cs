@@ -3,11 +3,12 @@
 
 using CMiX.Core.Factories;
 using CMiX.Core.Prefabs.Managers;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Sources
 {
     // The base of a source that one shader draws.
-    public abstract class TextureSourceShaderBase : TextureShaderBase, ITextureSource
+    public abstract partial class TextureSourceShaderBase : TextureShaderBase, ITextureSource
     {
         protected TextureSourceShaderBase(PartFactory parts) : base(parts)
         {
@@ -23,5 +24,8 @@ namespace CMiX.Core.Texturing.Sources
 
         public PrefabManager TextureModifierManager { get; set; }
         public TextureResolution TextureResolution { get; set; }
+
+        [ObservableProperty]
+        private bool resolutionIsExpanded;
     }
 }
