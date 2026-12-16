@@ -1,0 +1,29 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using System;
+using CommunityToolkit.Mvvm.ComponentModel;
+
+namespace CMiX.Studio.Avalonia.Notices
+{
+    // One line of the notice log. A repeat of the same text adds to Count.
+    public sealed partial class Notice : ObservableObject
+    {
+        [ObservableProperty]
+        private DateTimeOffset time;
+
+        [ObservableProperty]
+        private int count = 1;
+
+        public Notice(NoticeLevel level, string text, DateTimeOffset time)
+        {
+            Level = level;
+            Text = text;
+            this.time = time;
+        }
+
+        public NoticeLevel Level { get; }
+
+        public string Text { get; }
+    }
+}

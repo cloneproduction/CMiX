@@ -354,7 +354,7 @@ The compiler does not check these names. Ask the owner before you change one.
 
 - Unit tests use xUnit, TestServiceProviderFactory.Create() for a real object
   graph, and the test doubles of the `Support` folder of each test project.
-  CMiX.Studio.Avalonia.Tests links `TempFolder`, `FakeCredentialStore` and `InMemorySyncStore` of
+  CMiX.Studio.Avalonia.Tests links `TempFolder`, `FakeCredentialStore`, `FakeTimeProvider` and `InMemorySyncStore` of
   CMiX.Core.Tests and `PointerInput` of CMiX.UI.Tests as linked files. `SourceTree` is in
   CMiX.Studio.Avalonia.Tests only.
 - Tests run in two tiers. Never a full suite before the end of a plan.
