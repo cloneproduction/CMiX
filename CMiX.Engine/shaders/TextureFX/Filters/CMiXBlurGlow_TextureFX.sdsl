@@ -51,6 +51,8 @@ shader CMiXBlurGlow_TextureFX : CMiXFilterBase
         float4 glow = sum / max(weights, 1e-5);
         glow.rgb *= Brightness.Compute();
         glow.a = lerp(src.a, glow.a, saturate(GlowAlpha.Compute()));
-        return lerp(src, glow * max(amount, 1), saturate(amount));
+        // Above 1, Amount makes the light stronger. The alpha stays in 0 to 1.
+        glow.rgb *= max(amount, 1);
+        return lerp(src, glow, saturate(amount));
     }
 };
