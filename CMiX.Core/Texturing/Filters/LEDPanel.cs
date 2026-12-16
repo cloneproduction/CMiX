@@ -3,12 +3,11 @@
 
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Stylize)]
-    public partial class LEDPanel : TextureFilterBase
+    public class LEDPanel : TextureFilterBase
     {
         public LEDPanel(PartFactory parts) : base(parts)
         {
@@ -25,8 +24,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Stagger { get; }
         public ModulatableValue<float> MaskBorder { get; }
         public ModulatableValue<float> MaskIntensity { get; }
-
-        [ObservableProperty]
-        private bool maskIsExpanded;
     }
 }

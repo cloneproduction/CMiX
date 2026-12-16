@@ -24,25 +24,19 @@
 
       </ui:StackPanelPositioned>
 
-      <ui:ExpanderIndented
-          Header="Mask"
-          IsExpanded="{Binding MaskIsExpanded}">
+      <ui:StackPanelPositioned>
 
-        <ui:StackPanelPositioned>
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding MaskBorder}"
+            Minimum="0" />
 
-          <Modulation:DragValueModulatable
-              Caption="{Binding Label}"
-              DataContext="{Binding MaskBorder}"
-              Minimum="0" />
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding MaskIntensity}"
+            Minimum="0" />
 
-          <Modulation:DragValueModulatable
-              Caption="{Binding Label}"
-              DataContext="{Binding MaskIntensity}"
-              Minimum="0" />
-
-        </ui:StackPanelPositioned>
-
-      </ui:ExpanderIndented>
+      </ui:StackPanelPositioned>
 
     </ui:StackPanelSections>
 
