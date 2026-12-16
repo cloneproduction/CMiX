@@ -60,5 +60,18 @@ namespace CMiX.Core.Tests.Texturing.Filters
 
             Assert.Equal(string.Empty, filter.LutError);
         }
+
+        [Fact]
+        public async Task Lut_AfterAGoodFile_HoldsItsSizeAndItsColors()
+        {
+            using var folder = TempFolder.Create("lut");
+            var filter = Create();
+
+            filter.LutFile.FilePath.Value = folder.File("good.cube", Identity2);
+            await WaitFor(() => filter.Lut.Size > 0);
+
+            Assert.Equal(2, filter.Lut.Size);
+            Assert.Equal(2 * 2 * 2 * 4, filter.Lut.Colors.Count);
+        }
     }
 }

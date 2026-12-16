@@ -19,25 +19,30 @@ namespace CMiX.Core.Texturing.Filters
             LutFile.FilePath.PropertyChanged += OnLutPathChanged;
         }
 
-        // The .cube file of the lookup table. The patch makes the texture of Input 2 from it.
+        // The .cube file of the lookup table. Only its path syncs.
         public AssetSelector LutFile { get; set; }
 
-        // The error of the .cube file, empty when the file is good or when no file is set.
+        // The table of the .cube file, read on each peer from its own disk. It does not sync and is not saved.
+        // The patch makes the texture of Input 2 from its Colors and its Size.
         [ObservableProperty]
-        private string lutError = string.Empty;
+        [NotifyPropertyChangedFor(nameof(LutError))]
+        private CubeLutFile lut = CubeLutFile.None;
+
+        // The error of the .cube file, empty when the file is good or when no file is set.
+        public string LutError => Lut.Error;
 
         private void OnLutPathChanged(object sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(GenericValue<string>.Value))
-                _ = ReadLutError(LutFile.FilePath.Value);
+                _ = ReadLut(LutFile.FilePath.Value);
         }
 
         // Reads the file on a background task. A result for a path that is not the current path is ignored.
-        private async Task ReadLutError(string path)
+        private async Task ReadLut(string path)
         {
             if (string.IsNullOrEmpty(path))
             {
-                LutError = string.Empty;
+                Lut = CubeLutFile.None;
                 return;
             }
 
@@ -45,7 +50,7 @@ namespace CMiX.Core.Texturing.Filters
             if (path != LutFile.FilePath.Value)
                 return;
 
-            LutError = file.Error;
+            Lut = file;
         }
     }
 }
