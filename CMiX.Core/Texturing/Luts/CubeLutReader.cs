@@ -22,7 +22,7 @@ namespace CMiX.Core.Texturing.Luts
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is ArgumentException || e is NotSupportedException)
             {
-                return CubeLutFile.Refused($"the file cannot be read: {e.Message}");
+                return CubeLutFile.Unreadable($"the file cannot be read: {e.Message}");
             }
         }
 

@@ -125,7 +125,7 @@ namespace CMiX.Core.Texturing.Filters
                 Lut = file;
         }
 
-        // Reads a changed file. A file that is still being written can fail to read, so a failed read waits and reads once more.
+        // Reads a changed file. A file that is still being written can be unreadable, so an unreadable file waits and reads once more.
         private async Task ReloadLut(string path)
         {
             var version = Interlocked.Increment(ref readVersion);
@@ -137,7 +137,7 @@ namespace CMiX.Core.Texturing.Filters
         private static async Task<CubeLutFile> ReadWithRetry(string path)
         {
             var file = CubeLutReader.Read(path);
-            if (string.IsNullOrEmpty(file.Error))
+            if (!file.IsUnreadable)
                 return file;
 
             await Task.Delay(ReloadDelay);
