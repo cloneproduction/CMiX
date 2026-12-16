@@ -12,7 +12,6 @@ using CMiX.Studio.Avalonia.Views.Notices;
 using CMiX.UI.Areas;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
-using CMiX.UI.Controls.Toggles;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -53,14 +52,12 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Notices
         }
 
         [AvaloniaFact]
-        public void Show_AnEmptyLog_HidesAndDisablesTheToggle()
+        public void Show_AnEmptyLog_ShowsNothing()
         {
             var (_, window, _) = windows.ShowMainWindow();
             window.Settle();
-            var toggle = Find<ToggleButtonPopup>(window, "toggleLatest");
 
-            Assert.False(toggle.IsVisible);
-            Assert.False(toggle.IsEnabled);
+            Assert.False(Find<Control>(window, "latestNotice").IsVisible);
         }
 
         [AvaloniaFact]
@@ -72,26 +69,11 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Notices
             viewModel.Notices.Warning("The file is missing.");
             window.Settle();
 
-            Assert.True(Find<ToggleButtonPopup>(window, "toggleLatest").IsEffectivelyEnabled);
+            Assert.True(Find<Control>(window, "latestNotice").IsVisible);
             Assert.Equal("The file is missing.", Find<TextBlockTrimmed>(window, "latestText").Text);
             var count = Find<TextBlock>(window, "countText");
             Assert.True(count.IsVisible);
             Assert.Equal("× 2", count.Text);
-        }
-
-        [AvaloniaFact]
-        public void ClearLatest_WithNoticesInTheLog_ShowsTheIconOnly()
-        {
-            var (_, window, viewModel) = windows.ShowMainWindow();
-
-            viewModel.Notices.Error("The project does not save.");
-            viewModel.Notices.ClearLatest();
-            window.Settle();
-
-            Assert.True(Find<ToggleButtonPopup>(window, "toggleLatest").IsVisible);
-            Assert.True(Find<AppIcon>(window, "levelIcon").IsVisible);
-            Assert.False(Find<TextBlockTrimmed>(window, "latestText").IsVisible);
-            Assert.False(Find<TextBlock>(window, "countText").IsVisible);
         }
 
         [AvaloniaTheory]
@@ -119,7 +101,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Notices
 
             var icon = Find<AppIcon>(window, "levelIcon");
             Assert.Equal("Info", icon.IconKey);
-            Assert.Equal(ColorOf(Find<ToggleButtonPopup>(window, "toggleLatest").Foreground), ColorOf(icon.Foreground));
+            Assert.Equal(ColorOf(Find<TextBlockTrimmed>(window, "latestText").Foreground), ColorOf(icon.Foreground));
             Assert.NotEqual(ColorOf(window.FindResource("StatusWarningBrush")), ColorOf(icon.Foreground));
             Assert.NotEqual(ColorOf(window.FindResource("StatusDangerBrush")), ColorOf(icon.Foreground));
         }

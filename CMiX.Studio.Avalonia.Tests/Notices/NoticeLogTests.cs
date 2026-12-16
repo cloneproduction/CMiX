@@ -133,31 +133,6 @@ namespace CMiX.Studio.Avalonia.Tests.Notices
         }
 
         [AvaloniaFact]
-        public void ClearLatest_AnError_ClearsTheFooterAndKeepsTheLog()
-        {
-            var log = new NoticeLog(time);
-
-            log.Error("failed");
-            log.ClearLatest();
-
-            Assert.Null(log.Latest);
-            Assert.Single(log.Notices);
-        }
-
-        [AvaloniaFact]
-        public void Clear_ANoticeOnTheFooter_EmptiesTheLogAndTheFooter()
-        {
-            var log = new NoticeLog(time);
-
-            log.Info("saved");
-            log.Error("failed");
-            log.Clear();
-
-            Assert.Empty(log.Notices);
-            Assert.Null(log.Latest);
-        }
-
-        [AvaloniaFact]
         public void Error_FromAWorkerThread_AddsOnTheUiThread()
         {
             var log = new NoticeLog(time);

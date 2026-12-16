@@ -6,7 +6,6 @@ using System.Collections.ObjectModel;
 using System.Threading;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Notices
 {
@@ -22,7 +21,7 @@ namespace CMiX.Studio.Avalonia.Notices
         private ITimer? latestTimer;
         private int latestVersion;
 
-        // The notice that the footer shows. An Info or a Warning goes away after LatestDuration. An Error stays.
+        // The notice that the footer shows. An Info or a Warning goes away after LatestDuration. An Error stays until the next notice.
         [ObservableProperty]
         private Notice? latest;
 
@@ -39,16 +38,6 @@ namespace CMiX.Studio.Avalonia.Notices
         public void Warning(string text) => Add(NoticeLevel.Warning, text);
 
         public void Error(string text) => Add(NoticeLevel.Error, text);
-
-        // The user opened the log: the footer shows nothing.
-        public void ClearLatest() => RunOnUiThread(ClearLatestOnUiThread);
-
-        [RelayCommand]
-        public void Clear() => RunOnUiThread(() =>
-        {
-            notices.Clear();
-            ClearLatestOnUiThread();
-        });
 
         private void Add(NoticeLevel level, string text) => RunOnUiThread(() => AddOnUiThread(level, text));
 
