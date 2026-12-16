@@ -8,7 +8,7 @@ shader CMiXQuasiCrystal_TextureFX : CMiXSourceBase, CMiXColorSpaceMath, CMiXLeve
     static const int MaxWaves = 16;
 
     // The number of crests of each wave per composition height. The waves are round on any composition.
-    static const float Crests = 56.0;
+    static const float Crests = 8.0;
 
     // The shared time pin: 1 moves each wave by one crest.
     [Default(0.0f)]
