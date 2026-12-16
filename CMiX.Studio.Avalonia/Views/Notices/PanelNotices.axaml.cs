@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia.Controls;
+using Avalonia.Interactivity;
+using CMiX.Studio.Avalonia.Notices;
 
 namespace CMiX.Studio.Avalonia.Views.Notices
 {
@@ -10,6 +12,14 @@ namespace CMiX.Studio.Avalonia.Views.Notices
         public PanelNotices()
         {
             InitializeComponent();
+            toggleLatest.IsCheckedChanged += OnLatestToggled;
+        }
+
+        // The user opened the log: the footer shows no latest notice.
+        private void OnLatestToggled(object? sender, RoutedEventArgs e)
+        {
+            if (toggleLatest.IsChecked == true && DataContext is NoticeLog log)
+                log.ClearLatest();
         }
     }
 }

@@ -6,6 +6,7 @@ using System.Collections.ObjectModel;
 using System.Threading;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Notices
 {
@@ -42,6 +43,7 @@ namespace CMiX.Studio.Avalonia.Notices
         // The user opened the log: the footer shows nothing.
         public void ClearLatest() => RunOnUiThread(ClearLatestOnUiThread);
 
+        [RelayCommand]
         public void Clear() => RunOnUiThread(() =>
         {
             notices.Clear();

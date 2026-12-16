@@ -4,31 +4,34 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:notices="clr-namespace:CMiX.Studio.Avalonia.Notices"
+    xmlns:ViewsNotices="clr-namespace:CMiX.Studio.Avalonia.Views.Notices"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="600"
     x:DataType="notices:NoticeLog"
     x:CompileBindings="True">
 
     <UserControl.Styles>
-        <!-- The icon has the color of the level. An Info keeps the color of the text. -->
-        <Style Selector="ui|AppIcon#levelIcon[IconKey=Warning]">
+        <!-- The icon of a notice, in the footer and in the log, has the color of the level. An Info keeps the color of the text. -->
+        <Style Selector="ui|AppIcon.level[IconKey=Warning]">
             <Setter Property="Foreground" Value="{DynamicResource StatusWarningBrush}" />
         </Style>
-        <Style Selector="ui|AppIcon#levelIcon[IconKey=Error]">
+        <Style Selector="ui|AppIcon.level[IconKey=Error]">
             <Setter Property="Foreground" Value="{DynamicResource StatusDangerBrush}" />
         </Style>
     </UserControl.Styles>
 
     <!-- The footer of the main window. The toggle in the middle shows the latest notice. Only the toggle takes the pointer.
-         The toggle shows only the icon when the latest notice went away, and nothing when the log is empty. -->
+         The toggle shows only the icon when the latest notice went away, and nothing when the log is empty. It opens the log above it. -->
     <Panel Height="{DynamicResource ControlHeightMD}">
         <ui:ToggleButtonPopup
             x:Name="toggleLatest"
             HorizontalAlignment="Center"
+            ui:PopupTitle.Text="Notices"
+            ui:PopupWidth.MatchesButton="False"
             IsEnabled="{Binding Notices.Count, Converter={StaticResource CountToBool}, ConverterParameter=0}"
             IsVisible="{Binding Notices.Count, Converter={StaticResource CountToBool}, ConverterParameter=0}">
             <ui:DockPanelContent>
-                <ui:AppIcon x:Name="levelIcon" IconKey="{Binding Latest.Level, FallbackValue=Info, TargetNullValue=Info}" />
+                <ui:AppIcon x:Name="levelIcon" Classes="level" IconKey="{Binding Latest.Level, FallbackValue=Info, TargetNullValue=Info}" />
                 <TextBlock
                     x:Name="countText"
                     DockPanel.Dock="Right"
@@ -39,6 +42,9 @@
                     IsVisible="{Binding Latest, Converter={x:Static ObjectConverters.IsNotNull}}"
                     Text="{Binding Latest.Text}" />
             </ui:DockPanelContent>
+            <ui:ToggleButtonPopup.PopupContent>
+                <ViewsNotices:ListNotices x:Name="listNotices" />
+            </ui:ToggleButtonPopup.PopupContent>
         </ui:ToggleButtonPopup>
     </Panel>
 

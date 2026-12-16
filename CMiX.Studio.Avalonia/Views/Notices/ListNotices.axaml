@@ -1,0 +1,59 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Notices.ListNotices"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:notices="clr-namespace:CMiX.Studio.Avalonia.Notices"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:DataType="notices:NoticeLog"
+    x:CompileBindings="True">
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.time">
+            <Setter Property="Foreground" Value="{DynamicResource TextQuietBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <!-- The log of the notices, the newest first. Clear empties the log, and its click closes the popup. -->
+    <StackPanel Spacing="{DynamicResource SpacingItem}">
+
+        <Button
+            x:Name="buttonClear"
+            Command="{Binding ClearCommand}"
+            Content="Clear"
+            Theme="{StaticResource ButtonItem}" />
+
+        <ScrollViewer
+            Theme="{DynamicResource ScrollViewerOverlayVertical}"
+            VerticalScrollBarVisibility="Auto"
+            ui:ScrollStep.ItemHeight="{DynamicResource ControlHeightMD}"
+            ui:ScrollStep.ItemSpacing="{DynamicResource SpacingItem}"
+            ui:ScrollStep.VisibleItemCount="{StaticResource ComboBoxVisibleItems}">
+            <ItemsControl x:Name="entries" ItemsSource="{Binding Notices}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="{DynamicResource SpacingItem}" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="notices:Notice">
+                        <ContentControl Theme="{StaticResource ContentControlEntry}">
+                            <ui:DockPanelContent>
+                                <TextBlock Classes="time" Text="{Binding Time, StringFormat='{}{0:HH:mm:ss}'}" />
+                                <ui:AppIcon Classes="level" IconKey="{Binding Level}" />
+                                <TextBlock
+                                    DockPanel.Dock="Right"
+                                    IsVisible="{Binding Count, Converter={StaticResource CountToBool}}"
+                                    Text="{Binding Count, StringFormat='× {0}'}" />
+                                <ui:TextBlockTrimmed Text="{Binding Text}" />
+                            </ui:DockPanelContent>
+                        </ContentControl>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+    </StackPanel>
+
+</UserControl>
