@@ -10,6 +10,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Editing;
 using CMiX.Studio.Avalonia.Networking;
+using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Persistence;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Settings.Shortcuts;
@@ -37,9 +38,11 @@ namespace CMiX.Studio.Avalonia.Windows
                              ShortcutMap shortcuts,
                              InterfaceState interfaceState,
                              ProjectTree projectTree,
-                             MasterBeatTempo tempo)
+                             MasterBeatTempo tempo,
+                             NoticeLog notices)
         {
             Tempo = tempo;
+            Notices = notices;
             _session = session;
             _undoManager = undoManager;
             Project = project;
@@ -71,6 +74,9 @@ namespace CMiX.Studio.Avalonia.Windows
 
         // The tempo strip under the menu.
         public MasterBeatTempo Tempo { get; }
+
+        // The footer shows the latest notice of this log.
+        public NoticeLog Notices { get; }
         public PrefabManager ColorPaletteManager => _session.ColorPalettes;
         public PrefabManager BeatManager => _session.Beats;
         public PrefabManager LightManager => _session.Lights;
