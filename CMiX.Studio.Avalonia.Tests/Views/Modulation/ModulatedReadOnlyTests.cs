@@ -133,13 +133,13 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation
             Assert.True(AssignButton(view, kaleidoscope.Rotation).IsEffectivelyEnabled);
         }
 
-        // Dither sets Minimum="1" on Levels.
+        // Dither sets Minimum="1" on Levels and Size.
         [AvaloniaFact]
         public void FloatValue_AMinimum_GoesToTheDragValue()
         {
             var (dither, view) = Show<Dither, CMiX.Studio.Avalonia.Views.Dither>();
 
-            foreach (var bindable in new[] { dither.Levels, dither.Bias, dither.DitherAmount, dither.DitherNoise, dither.Softness })
+            foreach (var bindable in new[] { dither.Levels, dither.Bias, dither.DitherAmount, dither.DitherNoise, dither.Size, dither.Softness })
             {
                 var floatValue = Find<DragValueModulatable>(view, bindable);
                 var dragValue = Find<DragValue>(floatValue, bindable);
@@ -148,6 +148,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation
             }
 
             Assert.Equal(1.0, Find<DragValue>(view, dither.Levels).Minimum);
+            Assert.Equal(1.0, Find<DragValue>(view, dither.Size).Minimum);
         }
     }
 }

@@ -22,6 +22,10 @@ shader CMiXQuantize_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXNoiseHas
     [Default(0.0f, 0.0f)]
     compose ComputeFloat2 Offset;
 
+    // One dot of the pattern covers Size by Size composition texels.
+    [Default(1.0f)]
+    compose ComputeFloat Size;
+
     // 0 is a hard step, 1 is the exact input.
     [Default(0.0f)]
     compose ComputeFloat Softness;
@@ -74,7 +78,7 @@ shader CMiXQuantize_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXNoiseHas
         float steps = max(levels - 1, 1);
         float3 q = ToPerceptual(src.rgb) * steps;
 
-        int2 texel = CompositionTexel() + int2(floor(Offset.Compute()));
+        int2 texel = int2(floor((float2(CompositionTexel()) + Offset.Compute()) / max(Size.Compute(), 1)));
         float3 level = QuantizeLevels(q + DitherPattern(texel, DitherNoise.Compute()) * dither, Bias.Compute(), Softness.Compute());
 
         // The dither never gives a level above the input range: a white pixel stays white.

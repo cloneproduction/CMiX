@@ -4,7 +4,7 @@
 [WantsMips("Texture0")]
 shader CMiXBlurGlow_TextureFX : CMiXFilterBase
 {
-    // 0 gives the exact input, 1 the full glow.
+    // 0 gives the exact input, 1 the full glow. A value above 1 gives a stronger glow.
     [Default(0.0f)]
     compose ComputeFloat Amount;
 
@@ -29,7 +29,7 @@ shader CMiXBlurGlow_TextureFX : CMiXFilterBase
     // A glow is light, so it runs on linear values. The mip chain belongs to the tile.
     float4 Core(float2 cuv, float4 src)
     {
-        float amount = saturate(Amount.Compute());
+        float amount = max(Amount.Compute(), 0);
         if (amount == 0)
             return src;
 
@@ -51,6 +51,6 @@ shader CMiXBlurGlow_TextureFX : CMiXFilterBase
         float4 glow = sum / max(weights, 1e-5);
         glow.rgb *= Brightness.Compute();
         glow.a = lerp(src.a, glow.a, saturate(GlowAlpha.Compute()));
-        return lerp(src, glow, amount);
+        return lerp(src, glow * max(amount, 1), saturate(amount));
     }
 };

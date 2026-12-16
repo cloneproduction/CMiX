@@ -178,7 +178,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXBlendTexture_TextureFX.sdsl` | G2 | New. Lays Input 2 on the input with Blend Mode, Opacity, Mix, Transform and the Tile Sampler of the filter. The output pass of Echo (Input 2 is the output of the Echo node) and of Feedback (Input 2 is the output of `CMiXFeedback`). Without Input 2, the node gives the input | 0, plus the Transform reach | Yes. Input 2 belongs to the same tile |
 | `Filters/CMiXKeying_TextureFX.sdsl` | G2 | New. The file of Keying_Chroma | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXColorGrading_TextureFX.sdsl` | G2 | New. The file of ColorGrading, HSCB, Vibrance, Levels, Bias and Clamp | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
-| `Filters/CMiXQuantize_TextureFX.sdsl` | G2, G4 (Bayer), G9 (noise) | New. The file of Quantize, Dither, Posterize and NoiseDithering. The Bayer pattern and the noise come from the integer composition texel, so they continue across the seam of two tiles | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
+| `Filters/CMiXQuantize_TextureFX.sdsl` | G2, G4 (Bayer), G9 (noise) | New. The file of Quantize, Dither, Posterize and NoiseDithering. The Bayer pattern and the noise come from the integer composition texel divided by Size, so they continue across the seam of two tiles | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXColorMatrix_TextureFX.sdsl` | G2 | New. The file of ColorMatrix, TransformColor and the 16 Invert modes | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXConvertColor_TextureFX.sdsl` | G2 | New. The file of ConvertColor. ConvertColorSpace keeps its own file, see the ConvertColor presets | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXToneMapping_TextureFX.sdsl` | G2, G7 (the Average Luminance is a pin, a global statistic the patch supplies) | New. The file of ToneMapping_Reinhard, Reinhard_Modified, Exponential, Logarithmic | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
@@ -341,8 +341,8 @@ Color of the old node.
 
 ### Quantize
 
-The steps run on encoded values. Each pin is neutral at its default: Levels 256 with Dither 0 gives the exact input. A
-row names only the pins that it sets. The other pins keep their defaults, Blend Mode is Normal and Mix is (1, 1, 1, 1).
+The steps run on encoded values. Each pin is neutral at its default: Levels 256 with Dither 0 gives the exact input. One
+dot of the dither pattern covers Size by Size composition texels. A row names only the pins that it sets. The other pins keep their defaults, Blend Mode is Normal and Mix is (1, 1, 1, 1).
 The alpha of the input passes through.
 
 | Preset | Pins | What the preset corrects |
@@ -1310,7 +1310,7 @@ it sets. The other pins keep their defaults. a is R.x / R.y.
 BlurGlow reads the input at the pixel on each mip level l from 1 to Mip, with the weight `2 ^ ((l - 1) * Shape)`. A
 fraction of Mip gives that part of the weight to the last level. The glow is the weighted mean of the levels times
 Brightness. GlowAlpha 0 keeps the alpha of the input, 1 takes the alpha of the glow. A glow is light, so it runs on
-linear values. Amount lerps from the input to the glow. At the default, Amount 0, the node gives the exact input. A glow
+linear values. Amount lerps from the input to the glow. Above 1, Amount multiplies the glow. At the default, Amount 0, the node gives the exact input. A glow
 over the input is Blend Mode Screen or Add. A row names only the pins that it sets. The other pins keep their defaults.
 L is `log2(max R)`.
 

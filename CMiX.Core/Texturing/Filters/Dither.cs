@@ -17,10 +17,11 @@ namespace CMiX.Core.Texturing.Filters
             DitherAmount = parts.Modulatable<float>().Labeled(nameof(DitherAmount));
             DitherNoise = parts.Modulatable<float>().Labeled(nameof(DitherNoise));
             Offset = parts.Make<ModulatableVector2>().Labeled(nameof(Offset));
+            Size = parts.Modulatable<float>().Labeled(nameof(Size));
             Softness = parts.Modulatable<float>().Labeled(nameof(Softness));
 
             // The order of the shader pins.
-            Bindables = new() { Levels, Bias, DitherAmount, DitherNoise, Softness, Offset.X, Offset.Y };
+            Bindables = new() { Levels, Bias, DitherAmount, DitherNoise, Size, Softness, Offset.X, Offset.Y };
         }
 
         public ModulatableValue<float> Levels { get; }
@@ -30,6 +31,7 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> DitherNoise { get; }
         public ModulatableValue<float> Softness { get; }
         public ModulatableVector2 Offset { get; }
+        public ModulatableValue<float> Size { get; }
 
         IEnumerable<ControlPart> IHasParts.Parts => new[] { new ControlPart(nameof(DitherModel.Dither), DitherAmount) };
 

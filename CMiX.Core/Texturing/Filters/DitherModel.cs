@@ -17,6 +17,7 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValueModel<float> Dither { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public ModulatableValueModel<float> DitherNoise { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public ModulatableVector2Model Offset { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
+        public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public ModulatableValueModel<float> Softness { get; set; } = ModulatableValueModel<float>.Of(0.0f);
     }
 }
