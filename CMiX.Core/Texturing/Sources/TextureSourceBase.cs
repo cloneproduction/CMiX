@@ -6,6 +6,7 @@ using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Sources
@@ -22,6 +23,9 @@ namespace CMiX.Core.Texturing.Sources
         public PrefabManager TextureModifierManager { get; set; }
         public ModulatorHost Modulators { get; }
         public PrefabManager ModulatorManager => Modulators.Manager;
+
+        // A media source draws the whole picture.
+        public TextureSpace TextureSpace => TextureSpace.Composition;
 
         [ObservableProperty]
         private bool isExpanded = true;

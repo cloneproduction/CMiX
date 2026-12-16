@@ -3,6 +3,7 @@
 
 using CMiX.Core.Factories;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Sources
@@ -24,6 +25,17 @@ namespace CMiX.Core.Texturing.Sources
 
         public PrefabManager TextureModifierManager { get; set; }
         public TextureResolution TextureResolution { get; set; }
+
+        // A source at the composition resolution draws the tile of this peer.
+        public TextureSpace TextureSpace
+        {
+            get
+            {
+                if (TextureResolution.UseCompositionResolution.Value)
+                    return TextureSpace.Tile;
+                return TextureSpace.Composition;
+            }
+        }
 
         [ObservableProperty]
         private bool resolutionIsExpanded;

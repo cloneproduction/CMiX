@@ -188,6 +188,34 @@ namespace CMiX.Core.Tests.Texturing.Sources
             Assert.Null(type.GetProperty("UseCompositionResolution"));
         }
 
+        [Fact]
+        public void TextureSpace_ShaderSourceAtTheCompositionResolution_IsTile()
+        {
+            var source = Create<Gradient>();
+            source.TextureResolution.UseCompositionResolution.Value = true;
+
+            Assert.Equal(CMiX.Shaders.TextureSpace.Tile, source.TextureSpace);
+        }
+
+        [Fact]
+        public void TextureSpace_ShaderSourceWithItsOwnResolution_IsComposition()
+        {
+            var source = Create<Gradient>();
+            source.TextureResolution.UseCompositionResolution.Value = false;
+
+            Assert.Equal(CMiX.Shaders.TextureSpace.Composition, source.TextureSpace);
+        }
+
+        [Theory]
+        [InlineData(typeof(Image))]
+        [InlineData(typeof(VideoPlayer))]
+        [InlineData(typeof(VideoIn))]
+        [InlineData(typeof(SequencePlayer))]
+        [InlineData(typeof(TypeWriter))]
+        [InlineData(typeof(TouchBlob))]
+        public void TextureSpace_EveryMediaSource_IsComposition(Type type) =>
+            Assert.Equal(CMiX.Shaders.TextureSpace.Composition, Create(type).TextureSpace);
+
         // A camera has no size of its own: the user sets the size that the engine asks it for.
         [Fact]
         public void Resolution_OfAVideoIn_IsSizeXAndSizeYAndStartsAt1920By1080()
