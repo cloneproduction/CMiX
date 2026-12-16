@@ -8,6 +8,7 @@ using CMiX.Core;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Credentials;
 using CMiX.Core.Networking.Messages;
+using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Persistence;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Settings.Theme;
@@ -45,9 +46,10 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
             return CreateMainWindow();
         }
 
-        // Gives the main window its view model and activates every control. The tests start here, with no sync.
+        // Gives the main window its view model, watches the LUT errors and activates every control. The tests start here, with no sync.
         internal MainWindow CreateMainWindow()
         {
+            Get<LutErrorNotice>().Attach();
             var mainWindow = Get<MainWindow>();
             mainWindow.DataContext = Get<Main>();
             Get<ControlRegistry>().ActivateAll();

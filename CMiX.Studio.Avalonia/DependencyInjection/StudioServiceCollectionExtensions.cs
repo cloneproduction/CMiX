@@ -46,6 +46,7 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
             services.AddSingleton<StudioStartup>();
             services.AddSingleton<IUnsavedChangesPrompt, UnsavedChangesPrompt>();
             services.AddSingleton<NoticeLog>();
+            services.AddSingleton<LutErrorNotice>();
             services.AddSingleton<Views.Windows.WindowContext>();
             services.AddSingleton<ProjectTree>();
             services.AddSingleton<PanelFocusCycle>();
