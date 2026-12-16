@@ -27,6 +27,7 @@
 
         <ui:ComboBoxCaptioned
             Caption="{Binding DepthRead.Label}"
+            IsSearchable="True"
             ItemsSource="{x:Static Views:EnumValues.Read}"
             ResetCommand="{Binding DepthRead.ResetCommand}"
             SelectedItem="{Binding DepthRead.Value}" />

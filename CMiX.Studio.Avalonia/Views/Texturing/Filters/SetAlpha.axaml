@@ -13,6 +13,7 @@
 
       <ui:ComboBoxCaptioned
           Caption="{Binding Read.Label}"
+          IsSearchable="True"
           ItemsSource="{x:Static Views:EnumValues.Read}"
           ResetCommand="{Binding Read.ResetCommand}"
           SelectedItem="{Binding Read.Value}" />

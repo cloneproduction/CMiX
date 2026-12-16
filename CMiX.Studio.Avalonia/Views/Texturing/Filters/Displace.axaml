@@ -45,6 +45,7 @@
 
           <ui:ComboBoxCaptioned
               Caption="{Binding MapRead.Label}"
+              IsSearchable="True"
               ItemsSource="{x:Static Views:EnumValues.Read}"
               ResetCommand="{Binding MapRead.ResetCommand}"
               SelectedItem="{Binding MapRead.Value}" />

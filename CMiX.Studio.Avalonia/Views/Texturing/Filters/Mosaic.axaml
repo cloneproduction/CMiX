@@ -77,6 +77,7 @@
 
     <ui:ComboBoxCaptioned
         Caption="{Binding SizeBy.Label}"
+        IsSearchable="True"
         ItemsSource="{x:Static Views:EnumValues.Read}"
         ResetCommand="{Binding SizeBy.ResetCommand}"
         SelectedItem="{Binding SizeBy.Value}" />
