@@ -14,7 +14,7 @@ namespace CMiX.Core.Tests
         private const string TexelIndexCall = "CompositionTexelIndex(";
         private const string CommonFolder = EngineFolder + "/Common";
         private const string ComputeCall = ".Compute()";
-        private static readonly string[] TileParamsFiles = { "TileParams.sdsl", "CMiXTileParams.sdsl" };
+        private static readonly string[] TileParamsFiles = { "CMiXTileParams.sdsl" };
         // The step from composition UV to heights and back, written by hand. CMiXCompositionSpace holds it.
         private static readonly string[] HandWrittenPositionSteps = { "* Aspect() * float2(1, -1)", "float2(1, -1) / Aspect()" };
 

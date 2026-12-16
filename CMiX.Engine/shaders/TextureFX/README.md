@@ -80,22 +80,22 @@ A file follows these rules:
 
 ## Counts
 
-* `Filters` holds 66 `CMiX` files, `Sources` 21, `Mixer` 1 and `Common` 19 (the bases and the mixins). `Common` also holds `TileParams` and `ScreenTile`.
+* `Filters` holds 66 `CMiX` files, `Sources` 19, `Mixer` 1 and `Common` 19 (the bases and the mixins).
 * The 31 files of the waves 1 to 3 each stand for several old nodes. The preset tables list them.
 * Wave 4 added 52 own files. The 16 mixers other than Blend were removed on 2026-12-08: the owner does not need them.
-* The old copies are the `_CMiX` files in the folders: 2 in `Filters` and 9 in `Sources`.
+* The old copies are the 2 `_CMiX` files in `Filters`.
 * The old nodes come from VL.Addons.Stride (221 `_TextureFX` files) and from the VL.Stride TextureFX pack.
 
 ## Naming
 
 * A tile aware shader carries `CMiX` as the vvvv version segment. The file name is `<Name>_CMiX_TextureFX.sdsl`, for example `Texturize_CMiX_TextureFX.sdsl`. vvvv reads this as the node "<Name> (CMiX)", for example "Texturize (CMiX)". The old prefix form gave the node "CMiX (Edge)". A hyphen is not allowed in an SDSL identifier, so `CMiX-Edge` is not possible.
-* The shader name equals the file name. `TileParams` and `ScreenTile` keep their names.
+* The shader name equals the file name.
 * The `_Internal` suffix is gone, so every node is visible in vvvv.
 * The wrapper patches for the three blur passes and the two HeightShadows passes must use the new node names. These patches are in the CMiX project, outside this repository.
 
 ## Shared mixins
 
-`Common/TileParams.sdsl` holds the tile pins and the conversions:
+`Common/CMiXTileParams.sdsl` holds the tile pins and the conversions:
 
 * Pins: `TileOffset`, `TileSize` (the tile rectangle in composition UV) and `CompositionResolution` (the composition size in texels).
 * `TileToCompositionUV(tileUV)`: tile UV to composition UV.
@@ -103,9 +103,9 @@ A file follows these rules:
 * `TileToCompositionTexel(tileUV)`: tile UV to a position in composition texels.
 * `CompositionTexelIndex(tileUV, viewSize)`: the integer composition texel of a tile pixel. The integer math gives the same bits on every machine.
 
-`Common/ScreenTile.sdsl` is the vertex stage remap for sources. It must be the last entry of the inheritance list.
+`Common/CMiXScreenTile.sdsl` is the vertex stage remap for sources. It must be the last entry of the inheritance list.
 
-A source adds `ScreenTile` as the last entry of its inheritance list. `ScreenTile` changes `streams.TexCoord` to composition UV in the vertex stage, so the body of the source stays the same. A filter adds `TileParams`, keeps `streams.TexCoord` in tile UV to sample its input, and uses the methods for its position math and its offsets.
+A source adds `CMiXScreenTile` as the last entry of its inheritance list. `CMiXScreenTile` changes `streams.TexCoord` to composition UV in the vertex stage, so the body of the source stays the same. A filter adds `CMiXTileParams`, keeps `streams.TexCoord` in tile UV to sample its input, and uses the methods for its position math and its offsets.
 
 `Common/CMiXColorSpaceMath.sdsl` holds the color space conversions of the uber files:
 
@@ -158,7 +158,7 @@ reads a curve: texel i holds x = i / (width - 1), so x reads at the center of it
 
 * **Pin meaning.** A pin that is a fraction of the texture stays a fraction of the composition. At the full tile, the output is identical to the original. A preview at a lower resolution with the same aspect keeps the same pin values.
 * **Mip maps.** The tile computation aligns the tiles to multiples of 2^L (64 or 128). The shaders take their LOD from `CompositionResolution`. The alignment step is patch work in the tile computation, outside this repository. Section 2.5 of the documentation specifies it.
-* **Integer texel helper.** `TileParams` has `CompositionTexelIndex`. Hashes and grid snapping use it. The HeightShadows jitter patterns are different from the original files.
+* **Integer texel helper.** `CMiXTileParams` has `CompositionTexelIndex`. Hashes and grid snapping use it. The HeightShadows jitter patterns are different from the original files.
 * **Unbounded gathers.** `Kaleidoscope` and `Transform` have own files now: `CMiXKaleidoscope` and `CMiXTransform`. A rotation or a scale reaches beyond the pad, so they are single machine beyond the pad, as the Shaders rows say. `Texturize_CMiX` is a CMiX original. It is kept and renamed, with no code change.
 * **Removal.** A shader that needs no change and exists in VL.Addons.Stride or VL.Stride is removed from this repository. The project uses the package originals. The external includes `BlurUtils`, `ThresholdOperations` and `TextureUtils` need no change, so this repository has no copies.
 * **Rename.** Every shader that stays has a new name: no `_Internal`, and `CMiX` as the vvvv version segment. The blur files also drop `Addon`.
@@ -169,17 +169,6 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 
 | File | Category | Change | Pad reach (composition texels, R = CompositionResolution) | Compliant |
 |---|---|---|---|---|
-| `Common/TileParams.sdsl` | Shared mixin | New. Pins and conversions. | n/a | n/a |
-| `Common/ScreenTile.sdsl` | Shared mixin | New. Vertex stage remap for sources. | n/a | n/a |
-| `Sources/BubbleNoise_CMiX_TextureFX.sdsl` | G1 | Adds `ScreenTile`. The neighbour step is one composition texel, `1 / CompositionResolution`. | 0 | Yes |
-| `Sources/Checkerboard_CMiX_TextureFX.sdsl` | G1 | Adds `ScreenTile`. | 0 | Yes |
-| `Sources/Gradient_CMiX_TextureFX.sdsl` | G1 | Adds `ScreenTile`. | 0 | Yes |
-| `Sources/Gradient_Mesh_CMiX_TextureFX.sdsl` | G1 | Adds `ScreenTile`. The aspect comes from `CompositionResolution`. | 0 | Yes |
-| `Sources/Liquish_CMiX_TextureFX.sdsl` | G1, G9 | Adds `ScreenTile`. Time comes from the shared pin. | 0 | Yes |
-| `Sources/MyNoise_CMiX_TextureFX.sdsl` | G1 | Moved from `Filters/`. Adds `ScreenTile`. | 0 | Yes |
-| `Sources/Noise_CMiX_TextureFX.sdsl` | G1 | Adds `ScreenTile`. | 0 | Yes |
-| `Sources/Voronoi_Border_CMiX_TextureFX.sdsl` | G1 | Adds `ScreenTile`. | 0 | Yes. A pixel on a cell edge can differ. |
-| `Sources/Voronoi_Dots_CMiX_TextureFX.sdsl` | G1 | Adds `ScreenTile`. | 0 | Yes. A pixel on a cell edge can differ. |
 | `Filters/TexArrayBlend_CMiX_TextureFX.sdsl` | G8, per pixel | Rename only. No code change. | 0 | Yes. All array slices must be the same tile. |
 | `Filters/Texturize_CMiX_TextureFX.sdsl` | G4, grid at the tile origin | Rename only. No code change. | n/a | No, unless its input `Texture0` is a shared static texture. |
 | `Filters/CMiXThreshold_TextureFX.sdsl` | G2 | New. The uber file of Threshold, Pulse, Shadows, Midtones, Highlights, Keying_Luma and Keying_Channel | `2 ^ Blur` texels, plus the Transform reach | Yes. Transform rotation and scale are single machine |

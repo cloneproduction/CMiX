@@ -18,7 +18,7 @@ Each machine runs two stages.
 
 The 2D stage produces the tile texture:
 
-1. A source TextureFX renders the tile. It inherits `ScreenTile`, which remaps the UV of the source to the composition.
+1. A source TextureFX renders the tile. It inherits `CMiXScreenTile`, which remaps the UV of the source to the composition.
 2. The effect chain processes the tile texture.
 
 The 3D stage projects the tile:
@@ -45,7 +45,7 @@ The 3D stage projects the tile:
 | Texel | A cell of the composition or of a tile texture. |
 
 
-File names follow one convention. Tile aware shaders in the CMiX repository carry `CMiX` as the vvvv version segment, so the file name is `<Name>_CMiX_TextureFX.sdsl`, for example `Texturize_CMiX_TextureFX.sdsl`. vvvv reads this as the node "<Name> (CMiX)", for example "Texturize (CMiX)". The shader name equals the file name, and the `_Internal` suffix is gone, so every node is visible. The shared shaders `TileParams` and `ScreenTile` keep their names. Shaders that need no change are not kept in the repository. The project uses the versions from VL.Addons.Stride and VL.Stride.
+File names follow one convention. Tile aware shaders in the CMiX repository carry `CMiX` as the vvvv version segment, so the file name is `<Name>_CMiX_TextureFX.sdsl`, for example `Texturize_CMiX_TextureFX.sdsl`. vvvv reads this as the node "<Name> (CMiX)", for example "Texturize (CMiX)". The shader name equals the file name, and the `_Internal` suffix is gone, so every node is visible. Shaders that need no change are not kept in the repository. The project uses the versions from VL.Addons.Stride and VL.Stride.
 
 ### 1.4 Rules that apply everywhere
 
@@ -55,7 +55,7 @@ File names follow one convention. Tile aware shaders in the CMiX repository carr
 
 **Texel density is 1:1.** Every tile is rendered at the same texel density as the whole composition (section 2.6). One tile texel is exactly one composition texel. A distance in texels is the same physical size on every machine. A distance given as a fraction of the texture is a different physical size on every machine.
 
-**All coordinates are texture UV.** Mesh UVs are texture coordinates. `ScreenTile` remaps texture coordinates. The wall material samples with texture coordinates. There is no world space conversion and no y flip.
+**All coordinates are texture UV.** Mesh UVs are texture coordinates. `CMiXScreenTile` remaps texture coordinates. The wall material samples with texture coordinates. There is no world space conversion and no y flip.
 
 **The unit square separates walls from floor.** Wall UVs are inside the unit square. Floor UVs are outside it. The test "is the UV inside the unit square" is the test "is this a wall". Section 2.1 uses it to exclude the floor from the tile computation. Section 4.1 uses it to give the floor a border colour.
 
@@ -236,7 +236,7 @@ The alignment is optional. Without it, only these two kinds of filter differ bet
 
 ### 2.6 Tile texture resolution
 
-`ScreenTile` remaps UV. It does not set the output resolution of the source node. Set the output resolution of the source node to `OutputSize`. Downstream filters and mixers take their size from their input. Leave them at default.
+`CMiXScreenTile` remaps UV. It does not set the output resolution of the source node. Set the output resolution of the source node to `OutputSize`. Downstream filters and mixers take their size from their input. Leave them at default.
 
 This keeps the texel density of the whole composition. Adjacent and overlapping projectors sample the composition at the same resolution. One texel of any tile is exactly one texel of the composition.
 
@@ -250,13 +250,13 @@ Padding increases the cost. An interior tile grows from `w · h` to `(w + 2·pad
 
 Two shaders are shared by all tile aware shaders. Both files are in the `Common/` folder of the CMiX repository. vvvv gamma compiles shaders in the project folders and in referenced folders and reloads them on save.
 
-`TileParams` holds the three tile pins and the conversions. It overrides no method. It can be at any position in an inheritance list. It never changes the meaning of `TexCoord`.
+`CMiXTileParams` holds the three tile pins and the conversions. It overrides no method. It can be at any position in an inheritance list. It never changes the meaning of `TexCoord`.
 
 ```hlsl
-// TileParams.sdsl
+// CMiXTileParams.sdsl
 // Pins and conversions for all tile aware shaders.
 // This shader overrides no method. It can be at any position in an inheritance list.
-shader TileParams
+shader CMiXTileParams
 {
     // The tile rectangle in composition UV (0..1 across the whole composition).
     float2 TileOffset = float2(0, 0);
@@ -297,13 +297,13 @@ shader TileParams
 
 `viewSize` is the vvvv `ViewSize` of the filter, the size of the tile texture. The tile origin is a whole texel because section 2.5 snaps it.
 
-`ScreenTile` is the vertex stage remap for sources.
+`CMiXScreenTile` is the vertex stage remap for sources.
 
 ```hlsl
-// ScreenTile.sdsl
+// CMiXScreenTile.sdsl
 // Remaps the fullscreen quad UV so that this machine renders one tile of the
 // composition. Add it to TextureFX SOURCE shaders only. List it last.
-shader ScreenTile : ImageEffectShader, TileParams
+shader CMiXScreenTile : ImageEffectShader, CMiXTileParams
 {
     stage override void VSMain()
     {
@@ -317,9 +317,9 @@ shader ScreenTile : ImageEffectShader, TileParams
 };
 ```
 
-With `TileOffset=(0,0)` and `TileSize=(1,1)`, the two UV conversions are the identity, so the `ScreenTile` remap changes nothing. `CompositionResolution` has no such default. Its value `(1,1)` is a placeholder. `TileToCompositionTexel` multiplies by it, so every texel unit calculation, in a source or in a tile aware filter, is wrong until it is set to the real composition size. A tile aware shader reproduces the unmodified shader only when all three pins are set: the two UV pins at their identity values and `CompositionResolution` at the real size, with the output resolution equal to it (verification item 1).
+With `TileOffset=(0,0)` and `TileSize=(1,1)`, the two UV conversions are the identity, so the `CMiXScreenTile` remap changes nothing. `CompositionResolution` has no such default. Its value `(1,1)` is a placeholder. `TileToCompositionTexel` multiplies by it, so every texel unit calculation, in a source or in a tile aware filter, is wrong until it is set to the real composition size. A tile aware shader reproduces the unmodified shader only when all three pins are set: the two UV pins at their identity values and `CompositionResolution` at the real size, with the output resolution equal to it (verification item 1).
 
-`ScreenTile` inherits `ImageEffectShader` for three reasons. They follow from the Stride base shader chain:
+`CMiXScreenTile` inherits `ImageEffectShader` for three reasons. They follow from the Stride base shader chain:
 
 ```
 ImageEffectShader : SpriteBase
@@ -332,20 +332,20 @@ Texturing                              // declares  stage stream float2 TexCoord
 * `SpriteBase` overrides `VSMain` and sets `streams.ShadingPosition`, the fullscreen quad. `ImageEffectShader` is above `SpriteBase` in the chain, so `base.VSMain()` reaches that quad positioning. `SpriteBase.VSMain` does not change `streams.TexCoord`.
 * `Texturing` declares `TexCoord` as a vertex input stream. A value written to a stream in the vertex stage goes to the pixel stage, interpolated. The source body reads it without change.
 
-The mixin listed last is the entry point. `ScreenTile` must therefore be last in the inheritance list of a source. `stage override void VSMain()` is the form that `SpriteBase` uses.
+The mixin listed last is the entry point. `CMiXScreenTile` must therefore be last in the inheritance list of a source. `stage override void VSMain()` is the form that `SpriteBase` uses.
 
-`TileParams` is separate from `ScreenTile` for one reason: filters need the pins and the conversions, but their `TexCoord` must stay tile UV. The input of a filter is the tile texture and must be sampled in tile UV. `FilterBase` also samples `tex0col` at `TexCoord` before `Filter()` runs. A filter that inherits `ScreenTile` gets a wrong `tex0col` and samples its input at the wrong place.
+`CMiXTileParams` is separate from `CMiXScreenTile` for one reason: filters need the pins and the conversions, but their `TexCoord` must stay tile UV. The input of a filter is the tile texture and must be sampled in tile UV. `FilterBase` also samples `tex0col` at `TexCoord` before `Filter()` runs. A filter that inherits `CMiXScreenTile` gets a wrong `tex0col` and samples its input at the wrong place.
 
 ### 3.2 Sources
 
-Add `, ScreenTile` at the end of the inheritance list. A source that reads `ViewSize` for content replaces it with `CompositionResolution` (rule G1). The source body reads `streams.TexCoord`, which is now composition UV. `TileParams` is included, so `CompositionResolution` and the conversions are available for texel unit math.
+Add `, CMiXScreenTile` at the end of the inheritance list. A source that reads `ViewSize` for content replaces it with `CompositionResolution` (rule G1). The source body reads `streams.TexCoord`, which is now composition UV. `CMiXTileParams` is included, so `CompositionResolution` and the conversions are available for texel unit math.
 
 ```hlsl
 // Before:
 shader MySomething_TextureFX : TextureFX { ... };
 
 // After:
-shader MySomething_TextureFX : TextureFX, ScreenTile { ... };
+shader MySomething_TextureFX : TextureFX, CMiXScreenTile { ... };
 ```
 
 A gather effect (kaleidoscope, swirl, warp, radial blur) maps a destination coordinate to a source coordinate. With a procedural source, the shader evaluates the source function at the gathered coordinate. No texture and no network are necessary. The source coordinate can be anywhere on the composition.
@@ -353,11 +353,11 @@ A gather effect (kaleidoscope, swirl, warp, radial blur) maps a destination coor
 ```hlsl
 // MyWarp_TextureFX.sdsl
 // Gather on a procedural source. Fully tiled, no texture, no network.
-shader MyWarp_TextureFX : TextureFX, ScreenTile
+shader MyWarp_TextureFX : TextureFX, CMiXScreenTile
 {
     stage override float4 Shading()
     {
-        // ScreenTile has set streams.TexCoord to the composition UV of this pixel.
+        // CMiXScreenTile has set streams.TexCoord to the composition UV of this pixel.
         float2 dstUV = streams.TexCoord;
 
         // The gather maps the destination to a source coordinate on the composition.
@@ -373,11 +373,11 @@ This requires that the source is a pure function of a composition coordinate.
 
 ### 3.3 Filters and mixers
 
-Per pixel filters (colour grade, LUT, tone map, blend) need no change. They sample their input at tile UV, which maps 1:1 onto the tile. Do not add `ScreenTile` to a filter.
+Per pixel filters (colour grade, LUT, tone map, blend) need no change. They sample their input at tile UV, which maps 1:1 onto the tile. Do not add `CMiXScreenTile` to a filter.
 
 Neighbourhood filters (blur, sharpen, edge detect) need no code change if their kernel is in texel units. They need a sufficient pad (section 2.5).
 
-Position dependent filters and gathers (pixelate, halftone, vignette, tiling, warps) inherit `TileParams` and do their position math in composition space.
+Position dependent filters and gathers (pixelate, halftone, vignette, tiling, warps) inherit `CMiXTileParams` and do their position math in composition space.
 
 Mixers need no change. Every input must be the same tile: identical `TileOffset` and `TileSize`, so identical size. A mixer samples all inputs at the same tile UV.
 
@@ -387,7 +387,7 @@ The rules for each category are in section 3.4.
 
 ### 3.4 Shader compliance guideline
 
-This section is self contained. Use it to check a TextureFX shader for this setup and to modify it if necessary. It assumes that `TileParams` and `ScreenTile` from section 3.1 exist.
+This section is self contained. Use it to check a TextureFX shader for this setup and to modify it if necessary. It assumes that `CMiXTileParams` and `CMiXScreenTile` from section 3.1 exist.
 
 #### 3.4.1 Basis
 
@@ -401,7 +401,7 @@ Coordinate spaces in a shader:
 | Space | Range | Meaning | Access |
 |-------|-------|---------|--------|
 | Tile UV | 0..1 | Position in the tile texture | `streams.TexCoord` in a filter |
-| Composition UV | 0..1 | Position on the composition | `streams.TexCoord` in a source with `ScreenTile`; `TileToCompositionUV(uv)` in a filter |
+| Composition UV | 0..1 | Position on the composition | `streams.TexCoord` in a source with `CMiXScreenTile`; `TileToCompositionUV(uv)` in a filter |
 | Composition texel | 0..`CompositionResolution` | Position on the composition in texels | `TileToCompositionTexel(uv)` |
 | Tile texel | 0..`ViewSize` | Position in the tile texture in texels | `uv * ViewSize` |
 
@@ -452,7 +452,7 @@ Each pattern below is a place where rule 1 or rule 2 is likely broken. A match i
 
 #### 3.4.4 Rules and recipes
 
-**G1 Sources.** Inherit `ScreenTile`, listed last. Compute the colour from `streams.TexCoord` (composition UV after the remap), shared parameters, and shared time. Do not use `ViewSize` for content. For a distance in texels, use `CompositionResolution`.
+**G1 Sources.** Inherit `CMiXScreenTile`, listed last. Compute the colour from `streams.TexCoord` (composition UV after the remap), shared parameters, and shared time. Do not use `ViewSize` for content. For a distance in texels, use `CompositionResolution`.
 
 Check: with `TileOffset=(0,0)` and `TileSize=(1,1)`, the output must be identical to the original. With a sub rectangle, the output must be that part of the original at 1:1 scale.
 
@@ -460,13 +460,13 @@ Check: with `TileOffset=(0,0)` and `TileSize=(1,1)`, the output must be identica
 
 **G3 Neighbourhood filters.** Express the kernel reach in texels: `k * Texture0TexelSize` with `k` a texel count. The pad (section 2.5) must be at least the reach. For several neighbourhood filters or gathers in sequence, the pad must be at least the sum of their reaches. A kernel in texels needs no inheritance change.
 
-Recipe: if a radius pin is a fraction of the texture, keep the pin and define it as a fraction of the composition (section 3.4.1). Inherit `TileParams`. The offset in tile UV is `offset / TileSize`. The reach is `fraction * CompositionResolution` texels.
+Recipe: if a radius pin is a fraction of the texture, keep the pin and define it as a fraction of the composition (section 3.4.1). Inherit `CMiXTileParams`. The offset in tile UV is `offset / TileSize`. The reach is `fraction * CompositionResolution` texels.
 
 Mip sampling. Take the LOD from `CompositionResolution`, never from `ViewSize`. With the alignment of section 2.5, the result is identical on every machine up to level Lmax. Above Lmax it differs per machine. At the highest levels the value is the tile average, which is a global statistic (G7). A blur with `lod = Strength * log2(max(CompositionResolution))` is exact up to `Strength = Lmax / log2(max(CompositionResolution))`.
 
 Check: run the compliance test (section 3.4.5). Then set the pad to zero. A seam must appear at the tile edge. Restore the pad. The seam must disappear. If it does not, the pad is smaller than the total reach.
 
-**G4 Position dependent filters.** Inherit `TileParams`. Do every position calculation in composition space. Start from the integer composition texel of the pixel, `CompositionTexelIndex(streams.TexCoord, ViewSize)`. Take centres and positions from pins in composition UV. Take the aspect from `CompositionResolution`. Keep `streams.TexCoord` in tile UV for sampling the input. If the calculation produces a sample location, convert it back with `CompositionToTileUV` before sampling. The shader is then also G5. Do not inherit `ScreenTile` in a filter.
+**G4 Position dependent filters.** Inherit `CMiXTileParams`. Do every position calculation in composition space. Start from the integer composition texel of the pixel, `CompositionTexelIndex(streams.TexCoord, ViewSize)`. Take centres and positions from pins in composition UV. Take the aspect from `CompositionResolution`. Keep `streams.TexCoord` in tile UV for sampling the input. If the calculation produces a sample location, convert it back with `CompositionToTileUV` before sampling. The shader is then also G5. Do not inherit `CMiXScreenTile` in a filter.
 
 Recipe, common:
 
@@ -499,14 +499,14 @@ shader Pixelate_TextureFX : FilterBase
 };
 
 // After
-shader Pixelate_TextureFX : FilterBase, TileParams
+shader Pixelate_TextureFX : FilterBase, CMiXTileParams
 {
     // A fraction of the COMPOSITION. The same pin values as the original.
     float2 FactorXY = 1.0;
 
     float4 Filter(float4 tex0col)
     {
-        // TexCoord is tile UV. TileParams does not override VSMain.
+        // TexCoord is tile UV. CMiXTileParams does not override VSMain.
         // Composition texel centre of this pixel, from the integer path.
         float2 R    = CompositionResolution;
         float2 ctex = float2(CompositionTexelIndex(streams.TexCoord, ViewSize)) + 0.5;
@@ -526,7 +526,7 @@ shader Pixelate_TextureFX : FilterBase, TileParams
 
 The pin keeps its meaning and its values. Only the reference changes from the tile to the composition. This shader also gathers. It samples up to one block away. The pad must be at least the block size, `FactorXY * 0.5 * CompositionResolution` texels.
 
-Recipe, vignette. The original has three errors: the centre is the tile centre, the aspect is the tile aspect, and the radius is a fraction of the tile. The shader samples only at `TexCoord` through `tex0col`. It needs `TileParams` but no extra pad.
+Recipe, vignette. The original has three errors: the centre is the tile centre, the aspect is the tile aspect, and the radius is a fraction of the tile. The shader samples only at `TexCoord` through `tex0col`. It needs `CMiXTileParams` but no extra pad.
 
 ```hlsl
 // Before
@@ -535,7 +535,7 @@ float2 aspect = float2(ViewSize.x / ViewSize.y, 1);
 float  d      = length((uv - 0.5) * aspect);
 return tex0col * smoothstep(Radius, Radius - Softness, d);
 
-// After (the shader inherits TileParams; Center, Radius, Softness are in composition UV)
+// After (the shader inherits CMiXTileParams; Center, Radius, Softness are in composition UV)
 float2 ctex   = float2(CompositionTexelIndex(streams.TexCoord, ViewSize)) + 0.5;
 float2 cuv    = ctex / CompositionResolution;
 float2 aspect = float2(CompositionResolution.x / CompositionResolution.y, 1);
@@ -547,7 +547,7 @@ Check: with two overlapping tiles, the pattern (grid lines, vignette falloff, ti
 
 An alternative for one fixed grid size exists: align tile origins to multiples of the grid size in section 2.5 instead of rewriting the shader. This holds only for one fixed grid size. It couples the tile layout to one effect parameter. It is not the general solution.
 
-**G5 Gathers.** Inherit `TileParams`. Compute the source location in composition space. Convert it to tile UV with `CompositionToTileUV`. Then sample. The pad must be at least the reach, which is the maximum distance between a pixel and the location it samples. Sum the reaches of all neighbourhood filters and gathers in the chain.
+**G5 Gathers.** Inherit `CMiXTileParams`. Compute the source location in composition space. Convert it to tile UV with `CompositionToTileUV`. Then sample. The pad must be at least the reach, which is the maximum distance between a pixel and the location it samples. Sum the reaches of all neighbourhood filters and gathers in the chain.
 
 If the reach is bounded (a displacement map with a known maximum, a radial blur with a known length), the maximum is the pad. If the reach is unbounded (a full composition kaleidoscope or swirl), the gather cannot run on the tile texture. The data is on other machines. Such a gather is possible only on a procedural source (section 3.2).
 
@@ -583,13 +583,13 @@ Run the test with the production pad. Repeat with the pad at zero. This confirms
 
 | Category | Inherit | Positions in | Pad | Supported |
 |----------|---------|--------------|-----|-----------|
-| Source | `ScreenTile`, last | Composition, through `TexCoord` | No | Yes |
+| Source | `CMiXScreenTile`, last | Composition, through `TexCoord` | No | Yes |
 | Per pixel | Nothing | Tile | No | Yes |
-| Neighbourhood | Nothing; `TileParams` for a fraction pin | Tile, offsets in texels | At least the reach, summed along the chain | Yes |
-| Mip sampling | `TileParams` | LOD from `CompositionResolution` | The alignment of section 2.5, plus the reach | Yes, exact up to Lmax |
-| Position dependent | `TileParams` | Composition, through conversions | No, unless it also gathers | Yes |
-| Gather, bounded reach | `TileParams` | Composition, converted to tile UV to sample | At least the reach, summed along the chain | Yes |
-| Gather, unbounded reach | `ScreenTile`, as a source | Composition | No | Only as a procedural source |
+| Neighbourhood | Nothing; `CMiXTileParams` for a fraction pin | Tile, offsets in texels | At least the reach, summed along the chain | Yes |
+| Mip sampling | `CMiXTileParams` | LOD from `CompositionResolution` | The alignment of section 2.5, plus the reach | Yes, exact up to Lmax |
+| Position dependent | `CMiXTileParams` | Composition, through conversions | No, unless it also gathers | Yes |
+| Gather, bounded reach | `CMiXTileParams` | Composition, converted to tile UV to sample | At least the reach, summed along the chain | Yes |
+| Gather, unbounded reach | `CMiXScreenTile`, as a source | Composition | No | Only as a procedural source |
 | Temporal | None | None | None | No, needs border exchange |
 | Global statistic | None | None | None | No, needs a low resolution global computation or a shared value |
 | Mixer | Nothing | Tile | No | Yes, all inputs the same tile |
@@ -598,7 +598,7 @@ Run the test with the production pad. Repeat with the pad at zero. This confirms
 
 ## 4 Verification
 
-1. **Defaults.** Set `CompositionResolution` to the composition size, `TileOffset=(0,0)`, `TileSize=(1,1)`, and the output resolution of the node to `CompositionResolution`. The tile is then the whole composition at 1:1. The output must be identical to the unmodified shader rendered at that resolution. This applies to sources with `ScreenTile` and to filters that inherit `TileParams`. A reduced `CompositionResolution` is acceptable for this test if the real size does not fit in one texture; the identity holds for any value as long as the output resolution equals it. With `CompositionResolution` left at its placeholder `(1,1)`, every texel unit calculation is wrong and the comparison fails for the wrong reason. Two exceptions exist. A shader whose hash seed changed from a float position to the texel index (the HeightShadows passes) gives a different noise pattern. A shader that changed a Wrap sampler to Clamp (Displace, Halftone) differs in a band along the composition border.
+1. **Defaults.** Set `CompositionResolution` to the composition size, `TileOffset=(0,0)`, `TileSize=(1,1)`, and the output resolution of the node to `CompositionResolution`. The tile is then the whole composition at 1:1. The output must be identical to the unmodified shader rendered at that resolution. This applies to sources with `CMiXScreenTile` and to filters that inherit `CMiXTileParams`. A reduced `CompositionResolution` is acceptable for this test if the real size does not fit in one texture; the identity holds for any value as long as the output resolution equals it. With `CompositionResolution` left at its placeholder `(1,1)`, every texel unit calculation is wrong and the comparison fails for the wrong reason. Two exceptions exist. A shader whose hash seed changed from a float position to the texel index (the HeightShadows passes) gives a different noise pattern. A shader that changed a Wrap sampler to Clamp (Displace, Halftone) differs in a band along the composition border.
 2. **UV pass.** Render the UV pass for one projector. Inspect the B channel. Walls are dark (B = 0). The floor and the background are blue (B = 1). The wall pixels form one connected cluster inside the strip. Two clusters at opposite ends mean that the projector straddles the unroll seam. A thin dark line along the floor edge means a shared vertex on the wall to floor boundary (section 2.4).
 3. **Reduction bounds.** Check the four values from section 2.3 against two references. A projector whose frustum covers the entire strip must return bounds that span the whole strip in texels. For any projector, convert the bounds back to UV, draw that rectangle over the UV pass render, and confirm that it encloses the dark cluster tightly. Wrong results have signatures: all zeros means integers read back as float; values near one billion mean float patterns read back as uint; bounds equal to their initial values mean the reset or the dispatch did not run; a rectangle smaller than the cluster means the dispatch count or the thread group size left pixels unvisited.
 4. **Tile placement.** Use an asymmetric test composition with readable coordinates or labelled features. Render the projector view with the computed tile. The labels on the wall must match the composition positions of those wall points.
@@ -606,12 +606,12 @@ Run the test with the production pad. Repeat with the pad at zero. This confirms
 6. **Border colour.** With a loud border colour, none appears on any wall inside the frustum. The floor shows the border colour. Border colour on a wall means that the tile is too small. Increase the pad or recompute the tile.
 7. **Overlap zone, per pixel chain.** Two adjacent projectors each compute their own tile. In the blend zone the content from both must be identical. A mismatch means per machine randomness, unsynchronised time, or a non deterministic node (G9).
 8. **Overlap zone, filters active.** Repeat item 7 with every neighbourhood, position dependent, and gather filter enabled. The two tiles must be aligned as section 2.5 specifies. Run the compliance test (section 3.4.5). Then set the pad to zero. A seam must appear at the tile edges. Restore the pad. The seam must disappear.
-9. **TileParams compile.** `ScreenTile` compiles with `TileParams` inherited. A filter that inherits `TileParams` can call the conversions from `Filter()`. This confirms that plain methods in a mixin are callable from both stages.
+9. **CMiXTileParams compile.** `CMiXScreenTile` compiles with `CMiXTileParams` inherited. A filter that inherits `CMiXTileParams` can call the conversions from `Filter()`. This confirms that plain methods in a mixin are callable from both stages.
 10. **Mip alignment.** Repeat item 8 for the mip sampling shaders with tile origins that are not multiples of `A`. A mismatch must appear. Align the tile origins as section 2.5 specifies. The mismatch must disappear.
 
 ## 5 Limits
 
-The method covers procedural sources, procedural gathers, per pixel filters, neighbourhood filters and bounded gathers with a sufficient pad, position dependent filters built on `TileParams`, and mixers. These cases are outside it:
+The method covers procedural sources, procedural gathers, per pixel filters, neighbourhood filters and bounded gathers with a sufficient pad, position dependent filters built on `CMiXTileParams`, and mixers. These cases are outside it:
 
 * **Unroll seam.** A projector that straddles the corner where the two ends of the strip meet needs two tiles. Place the unroll seam where no projector straddles it (section 2.4). The pad is clamped at the composition edge, so a neighbourhood filter cannot reach across that corner either. This matters only if the procedural content is continuous across the unroll seam.
 * **Unbounded gathers on textures** (full composition kaleidoscope, swirl) need data from other machines. They are supported only as procedural sources (G5).
@@ -627,12 +627,12 @@ The method covers procedural sources, procedural gathers, per pixel filters, nei
 
 Confirmed by test:
 
-* The `ScreenTile` mechanism: a mixin that inherits `ImageEffectShader`, overrides `VSMain`, and remaps `streams.TexCoord`. Confirmed under the earlier name `ScreenRegion`.
+* The `CMiXScreenTile` mechanism: a mixin that inherits `ImageEffectShader`, overrides `VSMain`, and remaps `streams.TexCoord`. Confirmed under the earlier name `ScreenRegion`.
 * The mixin order. The mixin listed last is the entry point. `base.VSMain()` reaches the quad positioning.
 
 Implemented, not yet tested in vvvv:
 
-* `TileParams` with `CompositionTexelIndex`, and `ScreenTile`, in `Common/`. Verification item 9 is still open: `ScreenTile` compiles with `TileParams` inherited, and the plain methods in `TileParams` are callable from the vertex stage and from the pixel stage.
+* `CMiXTileParams` with `CompositionTexelIndex`, and `CMiXScreenTile`, in `Common/`. Verification item 9 is still open: `CMiXScreenTile` compiles with `CMiXTileParams` inherited, and the plain methods in `CMiXTileParams` are callable from the vertex stage and from the pixel stage.
 * The nine tile aware sources: `BubbleNoise_CMiX`, `Checkerboard_CMiX`, `Gradient_CMiX`, `Gradient_Mesh_CMiX`, `Liquish_CMiX`, `MyNoise_CMiX`, `Noise_CMiX`, `Voronoi_Border_CMiX`, `Voronoi_Dots_CMiX`.
 * The tile aware filters: the `CMiX` filters on `CMiXFilterBase`, in `Filters/`.
 * The 2^L alignment rule of section 2.5, with the tile end not clamped at the composition edge. It is documented. The patch side in the tile computation is not yet implemented.
