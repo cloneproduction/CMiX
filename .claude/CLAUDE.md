@@ -361,6 +361,7 @@ The compiler does not check these names. Ask the owner before you change one.
   1. Step and phase: `--filter FullyQualifiedName~<Type>Tests` for every type that changed,
      plus SizeLiteralTests, ColorLiteralTests, TestNameTests, XmlnsPrefixTests and the tests the brief names.
      A step that changes a shared control (ExpanderIndented, Card, EntryContent) also runs the tests that name it.
+     A step that adds or removes an expander also runs SectionColorTests and ExpanderLookTests.
      Core: the Redis class the step touches.
   2. End of a plan, or before a push: the three suites once. Twice only when a
      test was flaky in this plan.
