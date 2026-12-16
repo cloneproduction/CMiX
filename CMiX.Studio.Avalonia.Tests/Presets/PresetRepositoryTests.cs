@@ -37,7 +37,7 @@ namespace CMiX.Studio.Avalonia.Tests.Presets
 
             var names = presets.For(typeof(MosaicModel)).Select(preset => preset.Name).ToList();
 
-            Assert.Equal(19, names.Count);
+            Assert.Equal(18, names.Count);
             Assert.Contains("Mine", names);
             Assert.Contains("Dots", names);
             Assert.Equal(names.OrderBy(name => name, StringComparer.OrdinalIgnoreCase), names);

@@ -13,7 +13,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("Gradient Map", new GradientMapModel()),
+            Preset.Named("Default", new GradientMapModel()),
             Preset.Named("Wave Display", new GradientMapModel
             {
                 Ramp = RampOf(new RampStop(0f, "#FF000000"), new RampStop(1f, "#FFFFFFFF")),

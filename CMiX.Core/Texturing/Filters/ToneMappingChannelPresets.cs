@@ -13,7 +13,7 @@ namespace CMiX.Core.Texturing.Filters
         public static IReadOnlyList<Preset> All() => new[]
         {
             Preset.Named("Linear", new ToneMappingChannelModel()),
-            Preset.Named("Filmic_ALU", new ToneMappingChannelModel
+            Preset.Named("Filmic ALU", new ToneMappingChannelModel
             {
                 Curve = new GenericValueModel<ToneMappingChannelCurve>(ToneMappingChannelCurve.FilmicAlu),
             }),

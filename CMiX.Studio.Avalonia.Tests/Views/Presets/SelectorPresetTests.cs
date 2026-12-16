@@ -215,7 +215,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             Assert.Equal("Tiles", screen.ShownName);
             var group = Assert.Single(screen.Selector.ShaderPreset!.Groups);
             Assert.False(group.HasHeader);
-            Assert.Equal(18, group.Items.Count);
+            Assert.Equal(17, group.Items.Count);
             var names = group.Items.Select(item => item.Text).ToList();
             Assert.Equal(names.OrderBy(name => name, StringComparer.OrdinalIgnoreCase), names);
             Assert.False(screen.Selector.ShaderPreset.IsModified);

@@ -14,9 +14,9 @@ namespace CMiX.Core.Texturing.Sources
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("Gradient", new GradientModel()),
+            Preset.Named("Default", new GradientModel()),
             // The smoothstep from HaloColor white to BackgroundColor black, in nine stops.
-            Preset.Named("AddonHalo", new GradientModel
+            Preset.Named("Addon Halo", new GradientModel
             {
                 Kind = new(GradientKind.Radial),
                 Gamma = Of(2.2f),
@@ -32,7 +32,7 @@ namespace CMiX.Core.Texturing.Sources
                     new RampStop(1f, "#FF000000")),
             }),
             // The straight curve from HaloColor white to the clear BackgroundColor. The curve texture of the old node has no default.
-            Preset.Named("AddonHalo_Gradient", new GradientModel
+            Preset.Named("Addon Halo White", new GradientModel
             {
                 Kind = new(GradientKind.Radial),
                 Gamma = Of(2.2f),

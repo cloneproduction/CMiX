@@ -458,7 +458,6 @@ A row names only the pins that it sets. The other pins keep their defaults, Blen
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Tiles | Cell Size x: FactorXY.x of the old node. Cell Size y: FactorXY.y. Shape Size `max(1, Cell Size y / Cell Size x)` | The read is the texel at the cell center, not a linear mix a quarter texel off. A cell center, not a cell corner, is at the composition center, so the cells move by half a cell. The old default 0.5 was the exact input: Cell Size x 1 gives it |
-| Mosaic | Cell Size x R.x / Cells.x. Cell Size y R.y / Cells.y. Shape Size `max(1, Cell Size y / Cell Size x)`. Flatten 0. Repeat Cells.x * Scaling.x. Mirror 1 for the Mirror of the old node | One Repeat replaces the Scaling per axis. The repeat does not turn: Rotation has no pin. Stripes has no pin. The old Mirror put a cell edge at the composition center, now a cell center is there |
 | OldGlass | Cell Size x R.x / (Steps.x + 1). Cell Size y R.y / (Steps.y + 1). Shape Size `max(1, Cell Size y / Cell Size x)`. Flatten (1 - 0.5 ^ BubblePow) * Fade.x | The read moves toward the cell center, not the cell corner. The grid is centered on the composition. One Flatten replaces the Fade per axis |
 | Dots | Cell Size x: PixelSize.x of the old node. Cell Size y `PixelSize.y`. Roundness 1. Shape Size `0.96 * Scale.y`. Size By Max. Size Response 1, or 0 for Point. Background (0, 0, 0, 1), or (0, 0, 0, 0) for Alpha. Shape Stretch `log16(Scale.x / Scale.y)` | The dot keeps the cell color: the old node divided the color by its max, and a black cell gave NaN. Edge replaces the `fwidth` edge, so the tiles need no 2^L alignment |
 | Halftone 0 | Cell Size x R.y / NumberOfTiles. Roundness 1. Shape Size DotSize * NumberOfTiles. Background (0, 0, 0, 1) | The cells are square in composition texels, so a dot is round on a 16:9 composition. The grid is centered. Brightness has no pin: add a ColorGrading after the node. Background keeps the alpha of the cell, as the old node |
@@ -659,9 +658,9 @@ that it sets. The other pins keep their defaults, Blend Mode is Normal and Mix i
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| CircleSpread | Curve 1. Width `Width.y / 2` of the old node. Angle `-Phase`. Count and Tap Blend: the Count and the type of the old node | The circle is round with the aspect of the composition: the old Width had two values in texture units. The copies run counterclockwise with y up: the old ones ran clockwise on the screen. Factor has no pin: the copies go around the whole circle, as Factor 1. Center has no pin: the Transform moves the read. The read clamps: the old sampler wrapped |
-| LinearSpread | Curve 0. Width `a * Width / 2` of the old node. Count and Tap Blend: the Count and the type of the old node | The length is in composition heights, so it is the same on every tile: the old Width was in tile texture units. Angle turns the line: the old line was horizontal only. Phase has no pin: Phase 0. Center has no pin: the Transform moves the read |
-| RandomSpread | Jitter 1. Width `Width.y` of the old node. Seed: the Seed of the old node. Count and Tap Blend: the Count and the type of the old node | Sharp copies at one place each for the whole picture, as the old node. The places are in a round disk, not in a box of two widths, and come from an integer hash in place of a sine hash. Center has no pin: the Transform moves the read |
+| Circle | Curve 1. Width `Width.y / 2` of the old node. Angle `-Phase`. Count and Tap Blend: the Count and the type of the old node | The circle is round with the aspect of the composition: the old Width had two values in texture units. The copies run counterclockwise with y up: the old ones ran clockwise on the screen. Factor has no pin: the copies go around the whole circle, as Factor 1. Center has no pin: the Transform moves the read. The read clamps: the old sampler wrapped |
+| Linear | Curve 0. Width `a * Width / 2` of the old node. Count and Tap Blend: the Count and the type of the old node | The length is in composition heights, so it is the same on every tile: the old Width was in tile texture units. Angle turns the line: the old line was horizontal only. Phase has no pin: Phase 0. Center has no pin: the Transform moves the read |
+| Random | Jitter 1. Width `Width.y` of the old node. Seed: the Seed of the old node. Count and Tap Blend: the Count and the type of the old node | Sharp copies at one place each for the whole picture, as the old node. The places are in a round disk, not in a box of two widths, and come from an integer hash in place of a sine hash. Center has no pin: the Transform moves the read |
 
 ### Edge
 
@@ -688,7 +687,7 @@ Ed in encoded space, as every ramp; the old lerp was linear.
 | Edge_Sobel | Method Sobel. Radius r. Mip `max(log2(r), 0)`. Gain `(B + 1) * (C + 1)` (4 at the old defaults). Threshold `C / 2` (0.5). Ramp Bg to Ed | The kernel has the Sobel weights: the old one had the weights 1, 1, 1, so a diagonal edge differs |
 | Edge_MotorSaw | Method MotorSaw. Radius, Mip, Gain, Threshold and Ramp as Edge_Sobel | The fifth neighbour is at (0, Radius): the old one was at 0.001 of the tile, so it changed with the size of the tile |
 | Edge_AieKick | Method AieKick. Radius, Mip, Gain, Threshold and Ramp as Edge_Sobel | The change to the taps at Radius replaces `fwidth`, so the tiles need no 2^L alignment and Radius sets the width |
-| Edge_Charcoal | Method CharcoalTinted. Radius 1. Mip `max(log2(r), 0)`. Gain, Threshold and Ramp as Edge_Sobel | The step is one composition texel in place of one tile texel, and the alpha is not the square of the input alpha times 10 |
+| Charcoal Tinted | Method CharcoalTinted. Radius 1. Mip `max(log2(r), 0)`. Gain, Threshold and Ramp as Edge_Sobel | The step is one composition texel in place of one tile texel, and the alpha is not the square of the input alpha times 10 |
 | Charcoal | Method Charcoal. Radius: the Strength of the old node. Threshold 0.2. Ramp Bg to Ed | The fixed 0.2 is the Threshold, and the step is in composition texels in place of tile texels |
 
 ### Convolution
@@ -717,7 +716,6 @@ Contrast of the old HighPass node.
 
 | Preset | Pins | What differs |
 |---|---|---|
-| Convolution | Kernel Custom. Row0 (0, 1, 0). Row1 (1, -3, 1). Row2 (0, 1, 0) | The fixed kernel of the old node is now three pins. The old Multiplier 0.1 made the result a tenth as bright: for that look, set Normalize 0 and multiply the rows by 0.1. The old alpha was convolved too. The taps are composition texels in place of tile texels |
 | HighPass | Kernel HighPass: C 0.5 of the old default. Bias 0.5. Blend Mode Overlay | The center less the mean of the eight neighbours, times 8 C. The Blend stage of the base does the Overlay step of the old node; the old Composite off is Blend Mode Normal. The lower right tap is at (Radius, Radius): the old one used the x step for y. Bias is encoded, so a flat area gives mid grey and the Overlay leaves it as it is |
 | Sharpen3x3 | Kernel Sharpen | New. The classic sharpen kernel: the sum is 1, so a flat area keeps its brightness |
 | Emboss | Kernel Emboss. Bias 0.5 | New. The classic emboss kernel with the center 0: the sum is 0, so a flat area is mid grey and an edge turns light where its lower right side is brighter. With the center 1 and Bias 0, the relief lies on the input |
@@ -737,7 +735,6 @@ Amount of the old node.
 | Preset | Pins | What differs |
 |---|---|---|
 | UnsharpMask | Combine Add. Levels 7. Shape: the Shape of the old node. Amount `2 * A`, 0.5 at the old default | The levels are whole mip levels from the composition in place of a fraction of the size of the tile, so every machine reads the same levels. The old Gamma curve and Saturation have no pin: the detail is linear and keeps its color. The old node divided the detail by `1 + c`, with c the input color: the division is gone. MinRadius and MaxRadius have no pin: Levels and Radius set the levels |
-| Sharpen | Combine Multiply. Levels 1. Amount `60 * A`, 6 at the old default | The detail of the first blur multiplies the input in place of a power of 2 of a grey detail. The factor 60 is close to the old `128 * ln 2 / (1 + src)` on a mid tone. Radius is a mip offset in place of a fraction of the size of the tile. The Gamma pin of the old node has no pin |
 
 ### NormalMap
 
@@ -796,7 +793,7 @@ their defaults. Z is the Z of the old node, s its Seed.
 | Preset | Pins | What differs |
 |---|---|---|
 | Noise | Cells 4. Time Z. ColorA (0, 0, 0, 0) | The old perlin went from -1 to 1, so the lower half clipped to ColorA; the new noise goes from 0 to 1. The cells are square in place of 4 by 4 per composition. The lerp of the colors is encoded. Type valueNoise is Kind Value; the other types of the old node have no Kind. The old Offset has no pin: the Transform moves the noise. The integer hash replaces the hash of the old node, so the random pattern is another one |
-| Grain_Source | Kind White. Seed s. ColorB (0, 1, 0, 1) | The integer hash of the composition texel replaces the sine hash of the UV, so the grain is the same on every machine and the same in every tile. One hash replaces the luma of three. Time steps the grain |
+| Grain | Kind White. Seed s. ColorB (0, 1, 0, 1) | The integer hash of the composition texel replaces the sine hash of the UV, so the grain is the same on every machine and the same in every tile. One hash replaces the luma of three. Time steps the grain |
 
 ### Fbm
 
@@ -859,8 +856,8 @@ other pins keep their defaults. g is the Gamma of the old node.
 | Preset | Pins | What differs |
 |---|---|---|
 | Gradient | Kind Linear. Orientation Horizontal when isHorizontal, else Vertical. Gamma `2.2 / g` (1 at the old default 2.2). ColorA From, ColorB To. GradientType Spectral: Ramp the strip baked with the spectral lerp from From to To | The lerp on encoded colors replaces the lerp on linear colors after a pow 2.2, so the ramp is even for every pair of colors. The position is clamped before the pow: the old pow of a negative position gave a black NaN band outside the ramp. The turn of Transform keeps the composition aspect: the old Transform turned with no aspect, so a turn sheared a wide picture |
-| AddonHalo | Kind Radial. Radius OuterRadius. Gamma `2.2 * (1 - g) / g` (2.2 at the old default 0.5). ColorA HaloColor, ColorB BackgroundColor. HaloType Smooth, InnerRadius above 0 or GradientType Spectral: Ramp the strip baked from HaloColor to BackgroundColor with the smoothstep, HaloColor up to InnerRadius / OuterRadius, or the spectral lerp | The aspect comes from `CompositionResolution` in place of `ViewSize`, so the halo is round and the same on every tile. Center and Transform move it. With a strip, Gamma acts before the smoothstep in place of after: the same at Gamma 1 |
-| AddonHalo_Gradient | Kind Radial. Radius OuterRadius. Gamma as AddonHalo. Ramp the strip baked from HaloColor to BackgroundColor along the curve of the red channel of GradientTexture at the row GradientY, with HaloColor up to InnerRadius / OuterRadius and the spectral lerp for GradientType Spectral, as AddonHalo | One read of the strip gives the color in place of a read of a curve and a lerp of two colors. Gamma acts before the curve in place of after: the same at Gamma 1. The old node had no Transform |
+| Addon Halo | Kind Radial. Radius OuterRadius. Gamma `2.2 * (1 - g) / g` (2.2 at the old default 0.5). ColorA HaloColor, ColorB BackgroundColor. HaloType Smooth, InnerRadius above 0 or GradientType Spectral: Ramp the strip baked from HaloColor to BackgroundColor with the smoothstep, HaloColor up to InnerRadius / OuterRadius, or the spectral lerp | The aspect comes from `CompositionResolution` in place of `ViewSize`, so the halo is round and the same on every tile. Center and Transform move it. With a strip, Gamma acts before the smoothstep in place of after: the same at Gamma 1 |
+| Addon Halo White | Kind Radial. Radius OuterRadius. Gamma as Addon Halo. Ramp the strip baked from HaloColor to BackgroundColor along the curve of the red channel of GradientTexture at the row GradientY, with HaloColor up to InnerRadius / OuterRadius and the spectral lerp for GradientType Spectral, as AddonHalo | One read of the strip gives the color in place of a read of a curve and a lerp of two colors. Gamma acts before the curve in place of after: the same at Gamma 1. The old node had no Transform |
 
 ### Rectangle
 
@@ -1098,7 +1095,7 @@ sets. The other pins keep their defaults.
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| ToneMapping_Logarithmic_Drago | Amount 1. White Level 1 and Bias 0.85, the defaults | The bias term is the power of Drago: the old code multiplied by `log10(b) / log10(0.5)` in place of the power. The luminance uses the Rec.709 weights of the linear color in place of the Rec.601 weights. The old defaults White Level 0 and Bias 0 divided by zero and took the log of 0, and Luminance Saturation 0 gave grey. The average luminance is a pin |
+| Default | Amount 1. White Level 1 and Bias 0.85, the defaults | The bias term is the power of Drago: the old code multiplied by `log10(b) / log10(0.5)` in place of the power. The luminance uses the Rec.709 weights of the linear color in place of the Rec.601 weights. The old defaults White Level 0 and Bias 0 divided by zero and took the log of 0, and Luminance Saturation 0 gave grey. The average luminance is a pin |
 
 ### ToneMappingFilmicU2
 
@@ -1430,7 +1427,7 @@ defaults. K is the KernelSize of the old node, 8 at its default.
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| Kuwahara | Radius K. Samples `K + 1`, at most 16 | The boxes share the row and the column of the pixel: the old boxes on the left and above the pixel left it out, so the window was half a texel off toward the top left. The taps are composition texels in place of tile texels. The alpha is reduced with the color: the old alpha was 1. The variance is the Rec.709 luma in place of Rec.601 |
+| Default | Radius K. Samples `K + 1`, at most 16 | The boxes share the row and the column of the pixel: the old boxes on the left and above the pixel left it out, so the window was half a texel off toward the top left. The taps are composition texels in place of tile texels. The alpha is reduced with the color: the old alpha was 1. The variance is the Rec.709 luma in place of Rec.601 |
 
 ### BarrelBlurChroma
 
@@ -1537,7 +1534,7 @@ SolidColor gives every pixel of the composition the linear value of Color, its a
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| AddonColor | Color of the old node | Nothing: the old node was already correct. The file is on the base, so it renders any tile of the composition |
+| Addon | Color of the old node | Nothing: the old node was already correct. The file is on the base, so it renders any tile of the composition |
 
 ### TexCoord
 

@@ -10,7 +10,7 @@ namespace CMiX.Core.Texturing.Sources
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("AddonColor", new SolidColorModel()),
+            Preset.Named("Addon", new SolidColorModel()),
         };
     }
 }

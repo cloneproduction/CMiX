@@ -14,8 +14,8 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("NormalMap", new NormalMapModel()),
-            Preset.Named("NormalGlow", new NormalMapModel
+            Preset.Named("Default", new NormalMapModel()),
+            Preset.Named("Normal Glow", new NormalMapModel
             {
                 Read = new GenericValueModel<Read>(Shaders.Read.Max), Strength = Of(1f), Mip = Of(1f),
                 Shape = Of(1f), Levels = ModulatableValueModel<int>.Of(7), FlipY = Of(0f),

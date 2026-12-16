@@ -11,7 +11,7 @@ namespace CMiX.Core.Texturing.Sources
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("Fbm", new FbmModel()),
+            Preset.Named("Default", new FbmModel()),
             Preset.Named("Ridged", new FbmModel { Ridged = Of(1f) }),
         };
     }

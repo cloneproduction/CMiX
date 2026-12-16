@@ -14,9 +14,8 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("Sharpen3x3", new ConvolutionModel()),
-            Preset.Named("Convolution", new ConvolutionModel { Kernel = new(ConvolutionKernel.Custom) }),
-            Preset.Named("HighPass", new ConvolutionModel
+            Preset.Named("Sharpen 3x3", new ConvolutionModel()),
+            Preset.Named("High Pass", new ConvolutionModel
             {
                 Kernel = new(ConvolutionKernel.HighPass), Bias = Of(0.5f), Blend = BlendModel.Of(BlendMode.Overlay),
             }),

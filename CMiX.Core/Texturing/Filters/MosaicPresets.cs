@@ -15,11 +15,6 @@ namespace CMiX.Core.Texturing.Filters
         public static IReadOnlyList<Preset> All() => new[]
         {
             Preset.Named("Tiles", new MosaicModel()),
-            Preset.Named("Mosaic", new MosaicModel
-            {
-                CellSize = ModulatableVector2Model.Of(120f, 120f),
-                Flatten = Of(0f), Repeat = Of(16f),
-            }),
             Preset.Named("Old Glass", new MosaicModel
             {
                 CellSize = ModulatableVector2Model.Of(213.3f, 120f),

@@ -13,23 +13,23 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("Wave Sine", new WaveModel()),
-            Preset.Named("Wave Triangle", new WaveModel
+            Preset.Named("Sine", new WaveModel()),
+            Preset.Named("Triangle", new WaveModel
             {
                 Angle = Of(-0.25f), Sharpness = Of(-1f),
                 Frequency = XOf(5.4f), Amplitude = XOf(0.0889f), Phase = XOf(-0.41f),
             }),
-            Preset.Named("Wave Square", new WaveModel
+            Preset.Named("Square", new WaveModel
             {
                 Angle = Of(-0.25f), Sharpness = Of(1f),
                 Frequency = XOf(5.4f), Amplitude = XOf(0.0889f), Phase = XOf(-0.66f),
             }),
-            Preset.Named("Wave Saw", new WaveModel
+            Preset.Named("Saw", new WaveModel
             {
                 Angle = Of(-0.25f), Sharpness = Of(-1f), Skew = Of(1f),
                 Frequency = XOf(5.4f), Amplitude = XOf(0.0889f), Phase = XOf(-0.66f),
             }),
-            Preset.Named("Wave Noise", new WaveModel
+            Preset.Named("Noise", new WaveModel
             {
                 Angle = Of(-0.25f), Sharpness = Of(-1f), Frequency = XOf(0f),
                 Noise = Of(0.25f), NoiseScale = Of(20f), Amplitude = XOf(0.0889f),

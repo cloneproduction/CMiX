@@ -10,7 +10,7 @@ namespace CMiX.Core.Texturing.Sources
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("Rectangle_Glow", new RectangleModel()),
+            Preset.Named("Glow", new RectangleModel()),
         };
     }
 }

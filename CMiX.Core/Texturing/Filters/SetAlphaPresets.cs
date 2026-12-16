@@ -14,8 +14,8 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("SetAlpha", new SetAlphaModel()),
-            Preset.Named("UnPremultiply", new SetAlphaModel
+            Preset.Named("Default", new SetAlphaModel()),
+            Preset.Named("Unpremultiply", new SetAlphaModel
             {
                 Read = ReadOf(Shaders.Read.Alpha), Premultiply = Of(-0.5f),
             }),

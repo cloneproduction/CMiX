@@ -12,7 +12,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("Kaleidoscope", new KaleidoscopeModel()),
+            Preset.Named("Default", new KaleidoscopeModel()),
             Preset.Named("Mandala", new KaleidoscopeModel
             {
                 Amount = Of(1f), Count = Of(8f), Zoom = Of(-1f), Iterations = Of(1f),

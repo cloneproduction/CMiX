@@ -14,20 +14,20 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("Blur", new BlurModel()),
-            Preset.Named("Addon Blur", new BlurModel
+            Preset.Named("Default", new BlurModel()),
+            Preset.Named("Addon", new BlurModel
             {
                 Amount = Of(0.25f), Mip = Of(0f), Samples = ModulatableValueModel<int>.Of(48),
             }),
-            Preset.Named("Blur No Mips", new BlurModel
+            Preset.Named("No Mips", new BlurModel
             {
                 Amount = Of(0f), Radius = Of(136f), Mip = Of(0f), Samples = ModulatableValueModel<int>.Of(64),
             }),
-            Preset.Named("Blur Mips", new BlurModel
+            Preset.Named("Mips", new BlurModel
             {
                 Amount = Of(0f), Mip = Of(2.73f), Samples = ModulatableValueModel<int>.Of(32),
             }),
-            Preset.Named("Blur Max", new BlurModel
+            Preset.Named("Max", new BlurModel
             {
                 Amount = Of(0f), Reduce = Of(1f), Radius = Of(97f), Mip = Of(3.45f), Samples = ModulatableValueModel<int>.Of(32),
             }),

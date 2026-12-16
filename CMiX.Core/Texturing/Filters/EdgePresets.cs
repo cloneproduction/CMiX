@@ -13,7 +13,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("Edge Sobel", new EdgeModel()),
+            Preset.Named("Sobel", new EdgeModel()),
             Preset.Named("Motor Saw", new EdgeModel
             {
                 Method = new(EdgeMethod.MotorSaw), Gain = Of(4f), Threshold = Of(0.5f),
@@ -22,7 +22,7 @@ namespace CMiX.Core.Texturing.Filters
             {
                 Method = new(EdgeMethod.AieKick), Gain = Of(4f), Threshold = Of(0.5f),
             }),
-            Preset.Named("Edge Charcoal", new EdgeModel
+            Preset.Named("Charcoal Tinted", new EdgeModel
             {
                 Method = new(EdgeMethod.CharcoalTinted), Gain = Of(4f), Threshold = Of(0.5f),
             }),

@@ -14,7 +14,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("Kuwahara", new KuwaharaModel()),
+            Preset.Named("Default", new KuwaharaModel()),
             Preset.Named("Papari", new KuwaharaModel
             {
                 Radius = Of(16f), Samples = ModulatableValueModel<int>.Of(32), Mip = Of(1f),

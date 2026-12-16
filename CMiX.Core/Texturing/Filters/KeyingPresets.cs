@@ -13,12 +13,12 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("Keying_Chroma", new KeyingModel()),
-            Preset.Named("Keying_Chroma_Blue", new KeyingModel
+            Preset.Named("Chroma", new KeyingModel()),
+            Preset.Named("Chroma Blue", new KeyingModel
             {
                 KeyColor = ColorOf("#FF6F97DB"),
             }),
-            Preset.Named("Keep_Color", new KeyingModel
+            Preset.Named("Keep Color", new KeyingModel
             {
                 KeyColor = ColorOf("#FF00FF00"), High = Of(0.2f), Softness = Of(0.05f), Invert = Of(1f),
             }),

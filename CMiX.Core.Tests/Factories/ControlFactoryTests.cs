@@ -24,13 +24,13 @@ namespace CMiX.Core.Tests.Factories
         }
 
         [Fact]
-        public void Create_Echo_HasThePresetNameEcho()
+        public void Create_Echo_HasThePresetNameDefault()
         {
             var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
 
             var echo = Assert.IsType<Echo>(factory.Create(typeof(Echo)));
 
-            Assert.Equal("Echo", echo.PresetName);
+            Assert.Equal("Default", echo.PresetName);
         }
 
         [Theory]

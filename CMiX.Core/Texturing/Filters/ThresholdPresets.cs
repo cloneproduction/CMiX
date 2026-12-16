@@ -15,7 +15,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("Threshold", new ThresholdModel()),
+            Preset.Named("Default", new ThresholdModel()),
             Preset.Named("Pulse", new ThresholdModel
             {
                 Read = ReadOf(Shaders.Read.Red), Low = Of(0.5f), High = Of(1.5f), Softness = Of(1f),

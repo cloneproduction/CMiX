@@ -17,8 +17,8 @@ namespace CMiX.Core.Texturing.Filters
 
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("ColorMatrix", new ColorMatrixModel()),
-            Preset.Named("TransformColor", new ColorMatrixModel { Clip = NoClip() }),
+            Preset.Named("Default", new ColorMatrixModel()),
+            Preset.Named("Transform Color", new ColorMatrixModel { Clip = NoClip() }),
             Preset.Named("Invert RGB", new ColorMatrixModel { Scale = Vector(-1f, -1f, -1f, 1f), Clip = NoClip() }),
             Preset.Named("Invert Red", new ColorMatrixModel { Scale = Vector(-1f, 1f, 1f, 1f), Clip = NoClip() }),
             Preset.Named("Invert Green", new ColorMatrixModel { Scale = Vector(1f, -1f, 1f, 1f), Clip = NoClip() }),

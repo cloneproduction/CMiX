@@ -26,7 +26,7 @@ namespace CMiX.Core.Tests.Presets
     // An apply changes the live filter to the preset as one undo step. The filter keeps its instance, its IDs, its name, its visibility, its solo and its modulators.
     public class ApplyPresetTests
     {
-        private static Preset Dots => MosaicPresets.All()[3];
+        private static Preset Dots => MosaicPresets.All().Single(preset => preset.Name == "Dots");
 
         private static Preset MosaicPreset => MosaicPresets.All()[1];
 

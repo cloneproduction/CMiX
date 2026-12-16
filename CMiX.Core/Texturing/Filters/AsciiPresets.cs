@@ -13,12 +13,12 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("ASCII", new AsciiModel()),
-            Preset.Named("ASCII_Gray", new AsciiModel
+            Preset.Named("Default", new AsciiModel()),
+            Preset.Named("Gray", new AsciiModel
             {
                 Colorize = Of(0f),
             }),
-            Preset.Named("Halftone_Textured", new AsciiModel
+            Preset.Named("Halftone Textured", new AsciiModel
             {
                 GlyphCount = ModulatableValueModel<int>.Of(1), Size = Of(54f), Response = Of(1f),
             }),

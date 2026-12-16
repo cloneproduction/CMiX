@@ -14,12 +14,12 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("Displace", new DisplaceModel()),
-            Preset.Named("Displace Normal", new DisplaceModel
+            Preset.Named("Default", new DisplaceModel()),
+            Preset.Named("Normal", new DisplaceModel
             {
                 Mode = new(DisplaceMode.Normal), Amount = Of(0.025f),
             }),
-            Preset.Named("Displace Height", new DisplaceModel
+            Preset.Named("Height", new DisplaceModel
             {
                 Mode = new(DisplaceMode.Radial), MapRead = new(Read.Luma),
                 Neutral = Of(0f), Amount = Of(0.5f),
@@ -29,19 +29,19 @@ namespace CMiX.Core.Texturing.Filters
                 Mode = new(DisplaceMode.Height), MapRead = new(Read.Max),
                 Angle = Of(-0.25f), Step = Of(8f), Amount = Of(0.1f),
             }),
-            Preset.Named("Displace Warp", new DisplaceModel
+            Preset.Named("Warp", new DisplaceModel
             {
                 Mode = new(DisplaceMode.Direction), MapRead = new(Read.Red),
                 Neutral = Of(0.5f), Angle = Of(-0.125f), Amount = Of(0.089f),
             }),
-            Preset.Named("Displace Hue", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Hue) }),
-            Preset.Named("Displace Saturation", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Saturation) }),
-            Preset.Named("Displace Value", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Value) }),
-            Preset.Named("Displace Lightness", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Lightness) }),
-            Preset.Named("Displace Cyan", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Cyan) }),
-            Preset.Named("Displace Magenta", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Magenta) }),
-            Preset.Named("Displace Yellow", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Yellow) }),
-            Preset.Named("Displace Black", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Black) }),
+            Preset.Named("Hue", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Hue) }),
+            Preset.Named("Saturation", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Saturation) }),
+            Preset.Named("Value", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Value) }),
+            Preset.Named("Lightness", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Lightness) }),
+            Preset.Named("Cyan", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Cyan) }),
+            Preset.Named("Magenta", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Magenta) }),
+            Preset.Named("Yellow", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Yellow) }),
+            Preset.Named("Black", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Black) }),
         };
     }
 }

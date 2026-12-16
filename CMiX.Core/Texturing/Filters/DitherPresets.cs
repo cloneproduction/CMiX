@@ -12,8 +12,8 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("Dither", new DitherModel()),
-            Preset.Named("Dither PS1", new DitherModel
+            Preset.Named("Default", new DitherModel()),
+            Preset.Named("PS1", new DitherModel
             {
                 Levels = Of(32f), Bias = Of(0f),
             }),
@@ -25,7 +25,7 @@ namespace CMiX.Core.Texturing.Filters
             {
                 Levels = Of(5f), Dither = Of(0f), Softness = Of(0.1f),
             }),
-            Preset.Named("NoiseDithering", new DitherModel
+            Preset.Named("Noise Dithering", new DitherModel
             {
                 Levels = Of(256f), DitherNoise = Of(1f),
             }),

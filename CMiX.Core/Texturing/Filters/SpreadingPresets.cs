@@ -13,9 +13,9 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("CircleSpread", new SpreadingModel()),
-            Preset.Named("LinearSpread", new SpreadingModel { Curve = Of(0f) }),
-            Preset.Named("RandomSpread", new SpreadingModel { Curve = Of(0f), Jitter = Of(1f) }),
+            Preset.Named("Circle", new SpreadingModel()),
+            Preset.Named("Linear", new SpreadingModel { Curve = Of(0f) }),
+            Preset.Named("Random", new SpreadingModel { Curve = Of(0f), Jitter = Of(1f) }),
         };
     }
 }

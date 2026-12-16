@@ -10,7 +10,7 @@ namespace CMiX.Core.Texturing.Sources
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("MyNoise", new WhiteNoiseModel()),
+            Preset.Named("My Noise", new WhiteNoiseModel()),
         };
     }
 }

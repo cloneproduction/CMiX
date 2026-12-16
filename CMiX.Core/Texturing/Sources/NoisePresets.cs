@@ -13,8 +13,8 @@ namespace CMiX.Core.Texturing.Sources
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("Noise", new NoiseModel()),
-            Preset.Named("Grain_Source", new NoiseModel
+            Preset.Named("Default", new NoiseModel()),
+            Preset.Named("Grain", new NoiseModel
             {
                 Kind = new(NoiseKind.White), ColorA = new("#FF000000"), ColorB = new("#FF00FF00"),
             }),

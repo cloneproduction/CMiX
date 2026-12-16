@@ -32,7 +32,6 @@ namespace CMiX.Core.Tests.Presets
         private static readonly HashSet<string> Expected = new()
         {
             // F1: TransformTexture has the one preset Default, the identity.
-            "Transform: Transform",
             "Transform: TransformSRT",
             "Transform: Translate",
             "Transform: Rotate",
@@ -47,7 +46,6 @@ namespace CMiX.Core.Tests.Presets
             "Displace: DisplaceChannel RedBlue",
             "Displace: DisplaceChannel GreenBlue",
             // F4: ColorGrading has the one preset Default.
-            "ColorGrading: ColorGrading",
             "ColorGrading: HSCB",
             "ColorGrading: Levels",
             "ColorGrading: Vibrance",
@@ -60,8 +58,6 @@ namespace CMiX.Core.Tests.Presets
             "Wave: Wave_Warp_Square",
             "Wave: Wave_Warp_Saw",
             "Wave: Wave_Warp_Noise",
-            "Edge: Edge_MotorSaw",
-            "Edge: Edge_AieKick",
             "Kuwahara: PolynomalWeighting",
         };
 
@@ -81,7 +77,7 @@ namespace CMiX.Core.Tests.Presets
                 var names = presets.For(type).Select(preset => preset.Name).ToList();
                 foreach (var name in RowPresetNames(row.RowName))
                 {
-                    if (!names.Any(presetName => Matches(name, presetName)))
+                    if (!names.Any(presetName => Matches(row.Section, name, presetName)))
                         misses.Add($"{row.Section}: {name}");
                 }
             }
@@ -134,15 +130,30 @@ namespace CMiX.Core.Tests.Presets
                 yield return prefix + " " + part.Trim();
         }
 
-        private static bool Matches(string rowName, string presetName)
+        private static bool Matches(string section, string rowName, string presetName)
         {
             if (Normalize(rowName) == Normalize(presetName))
                 return true;
+            if (WithoutFilterName(section, rowName) == Normalize(presetName))
+                return true;
             var rowTail = WithoutFirstWord(rowName);
+            if (rowTail.Length > 0 && Normalize(rowTail) == Normalize(presetName))
+                return true;
             var presetTail = WithoutFirstWord(presetName);
             if (rowTail.Length == 0 || presetTail.Length == 0)
                 return false;
             return Normalize(rowTail) == Normalize(presetTail);
+        }
+
+        // A preset name drops the name of its filter. A row with only the filter name is the preset Default.
+        private static string WithoutFilterName(string section, string rowName)
+        {
+            var name = Normalize(rowName);
+            name = name.Replace(Normalize(section), "");
+            name = name.Replace(Normalize(SectionModelName(section)), "");
+            if (name.Length == 0)
+                return "default";
+            return name;
         }
 
         private static string WithoutFirstWord(string name)

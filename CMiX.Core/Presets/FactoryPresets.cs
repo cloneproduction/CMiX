@@ -17,8 +17,6 @@ namespace CMiX.Core.Presets
             [typeof(MosaicModel)] = MosaicPresets.All,
             [typeof(WaveModel)] = WavePresets.All,
             [typeof(LensModel)] = LensPresets.All,
-            [typeof(PolarToCartesianModel)] = PolarToCartesianPresets.All,
-            [typeof(CartesianToPolarModel)] = CartesianToPolarPresets.All,
             [typeof(GradientMapModel)] = GradientMapPresets.All,
             [typeof(ColorCurvesModel)] = ColorCurvesPresets.All,
             [typeof(ColorGradingModel)] = ColorGradingPresets.All,
@@ -30,26 +28,16 @@ namespace CMiX.Core.Presets
             [typeof(BlurModel)] = BlurPresets.All,
             [typeof(KuwaharaModel)] = KuwaharaPresets.All,
             [typeof(SetAlphaModel)] = SetAlphaPresets.All,
-            [typeof(ShadowModel)] = ShadowPresets.All,
-            [typeof(HeightShadowsModel)] = HeightShadowsPresets.All,
             [typeof(DitherModel)] = DitherPresets.All,
             [typeof(AsciiModel)] = AsciiPresets.All,
             [typeof(KeyingModel)] = KeyingPresets.All,
             [typeof(ConvertColorModel)] = ConvertColorPresets.All,
             [typeof(ToneMappingModel)] = ToneMappingPresets.All,
             [typeof(ToneMappingChannelModel)] = ToneMappingChannelPresets.All,
-            [typeof(ToneMappingDragoModel)] = ToneMappingDragoPresets.All,
-            [typeof(ToneMappingFilmicU2Model)] = ToneMappingFilmicU2Presets.All,
             [typeof(ColorMatrixModel)] = ColorMatrixPresets.All,
-            [typeof(MapColor2DModel)] = MapColor2DPresets.All,
-            [typeof(ColorEncoderLUTZModel)] = ColorEncoderLUTZPresets.All,
-            [typeof(HatchFromTextureModel)] = HatchFromTexturePresets.All,
-            [typeof(UndistortOpenCVModel)] = UndistortOpenCVPresets.All,
             [typeof(SpreadingModel)] = SpreadingPresets.All,
-            [typeof(BlurNoiseModel)] = BlurNoisePresets.All,
             [typeof(MotionModel)] = MotionPresets.All,
             [typeof(MirrorModel)] = MirrorPresets.All,
-            [typeof(KuwaharaSquareModel)] = KuwaharaSquarePresets.All,
             [typeof(ConvolutionModel)] = ConvolutionPresets.All,
             [typeof(SharpenModel)] = SharpenPresets.All,
             [typeof(NormalMapModel)] = NormalMapPresets.All,
@@ -78,14 +66,11 @@ namespace CMiX.Core.Presets
             return DefaultPresets(modelType);
         }
 
-        // One preset with the defaults of the shader, named after it.
+        // One preset with the defaults of the shader, named Default.
         private static IReadOnlyList<Preset> DefaultPresets(Type modelType)
         {
-            var name = modelType.Name;
-            if (name.EndsWith("Model", StringComparison.Ordinal))
-                name = name.Substring(0, name.Length - "Model".Length);
             var model = (TextureShaderModel)Activator.CreateInstance(modelType);
-            return new[] { Preset.Named(name, model) };
+            return new[] { Preset.Named("Default", model) };
         }
     }
 }

@@ -15,7 +15,7 @@ namespace CMiX.Core.Texturing.Filters
         public static IReadOnlyList<Preset> All() => new[]
         {
             Preset.Named("Reinhard", new ToneMappingModel()),
-            Preset.Named("Reinhard_Modified", new ToneMappingModel
+            Preset.Named("Reinhard Modified", new ToneMappingModel
             {
                 Curve = CurveOf(ToneMappingCurve.ReinhardModified), WhiteLevel = Of(4f),
             }),

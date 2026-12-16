@@ -12,12 +12,12 @@ namespace CMiX.Core.Texturing.Filters
     {
         public static IReadOnlyList<Preset> All() => new[]
         {
-            Preset.Named("BlurDirectional", new MotionModel()),
-            Preset.Named("BlurRadialPass", new MotionModel
+            Preset.Named("Blur Directional", new MotionModel()),
+            Preset.Named("Blur Radial Pass", new MotionModel
             {
                 Length = Of(0f), Zoom = Of(-0.69f), Spread = Of(0.71875f),
             }),
-            Preset.Named("Blur_Radial_3D", new MotionModel
+            Preset.Named("Blur Radial 3D", new MotionModel
             {
                 Length = Of(0f), Spread = Of(0.015625f), Samples = ModulatableValueModel<int>.Of(32),
             }),
