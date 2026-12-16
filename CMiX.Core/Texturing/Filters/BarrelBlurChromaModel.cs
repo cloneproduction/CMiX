@@ -12,7 +12,7 @@ namespace CMiX.Core.Texturing.Filters
 {
     public record BarrelBlurChromaModel : TextureFilterModel
     {
-        public ModulatableValueModel<float> Distort { get; set; } = ModulatableValueModel<float>.Of(0.15f);
+        public ModulatableValueModel<float> Distort { get; set; } = ModulatableValueModel<float>.Of(3.0f);
         public ModulatableValueModel<int> Samples { get; set; } = ModulatableValueModel<int>.Of(12);
     }
 }

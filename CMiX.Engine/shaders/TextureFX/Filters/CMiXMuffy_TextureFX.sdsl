@@ -8,7 +8,7 @@ shader CMiXMuffy_TextureFX : CMiXFilterBase
     compose ComputeFloat Amount;
 
     // The number of waves per composition height, along x and along y.
-    [Default(3.0f, 3.0f)]
+    [Default(2.0f, 3.0f)]
     compose ComputeFloat2 Frequency;
 
     // Moves the waves along x and along y, in cycles. At 0 a wave starts at the composition center.

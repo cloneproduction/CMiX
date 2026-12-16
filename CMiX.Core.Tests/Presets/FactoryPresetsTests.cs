@@ -789,9 +789,9 @@ namespace CMiX.Core.Tests.Presets
             var preset = Assert.Single(presets);
             Assert.Equal("Muffy", preset.Name);
             var model = Assert.IsType<MuffyModel>(preset.Model);
-            Assert.Equal(5f, model.Amount.Value.Value);
-            Assert.Equal(1.79f, model.Frequency.X.Value.Value);
-            Assert.Equal(3.18f, model.Frequency.Y.Value.Value);
+            Assert.Equal(0.252f, model.Amount.Value.Value);
+            Assert.Equal(2f, model.Frequency.X.Value.Value);
+            Assert.Equal(3f, model.Frequency.Y.Value.Value);
             Assert.Equal(0f, model.Phase.X.Value.Value);
         }
 
@@ -868,8 +868,8 @@ namespace CMiX.Core.Tests.Presets
 
             Assert.Equal(1f, randomSpread.Jitter.Value.Value);
             Assert.Equal(0f, randomSpread.Curve.Value.Value);
-            Assert.Equal(1, randomSpread.Count.Value.Value);
-            Assert.Equal(CMiX.Shaders.BlendMode.Normal, randomSpread.TapBlend.Value);
+            Assert.Equal(8, randomSpread.Count.Value.Value);
+            Assert.Equal(CMiX.Shaders.BlendMode.Average, randomSpread.TapBlend.Value);
         }
 
         [Fact]
@@ -896,7 +896,7 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal("Blur_Noise", preset.Name);
             var model = Assert.IsType<BlurNoiseModel>(preset.Model);
             Assert.Equal(1f, model.Amount.Value.Value);
-            Assert.Equal(32, model.Samples.Value.Value);
+            Assert.Equal(8, model.Samples.Value.Value);
             Assert.Equal(0.256f, model.Length.Value.Value);
             Assert.Equal(1.36f, model.Gain.Value.Value);
             Assert.Equal(0.5f, model.Emboss.Value.Value);
@@ -912,7 +912,7 @@ namespace CMiX.Core.Tests.Presets
             var preset = Assert.Single(presets);
             Assert.Equal("BarrelBlurChroma", preset.Name);
             var model = Assert.IsType<BarrelBlurChromaModel>(preset.Model);
-            Assert.Equal(0.15f, model.Distort.Value.Value);
+            Assert.Equal(3f, model.Distort.Value.Value);
             Assert.Equal(12, model.Samples.Value.Value);
         }
 

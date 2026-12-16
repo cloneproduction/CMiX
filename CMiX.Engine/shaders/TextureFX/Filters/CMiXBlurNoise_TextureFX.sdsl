@@ -12,7 +12,7 @@ shader CMiXBlurNoise_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXColorSpaceMa
     compose ComputeFloat Length;
 
     // The number of taps along the path, 1 to 64.
-    int Samples = 32;
+    int Samples = 8;
 
     // The number of noise cells per composition height.
     [Default(1.0f)]

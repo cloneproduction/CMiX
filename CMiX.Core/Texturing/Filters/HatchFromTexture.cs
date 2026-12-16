@@ -8,7 +8,7 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    [FilterCategory(FilterCategory.Blend)]
+    [FilterCategory(FilterCategory.Stylize)]
     public class HatchFromTexture : TextureFilterBase
     {
         public HatchFromTexture(PartFactory parts) : base(parts)
