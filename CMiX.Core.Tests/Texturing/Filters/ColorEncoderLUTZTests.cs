@@ -73,5 +73,48 @@ namespace CMiX.Core.Tests.Texturing.Filters
             Assert.Equal(2, filter.Lut.Size);
             Assert.Equal(2 * 2 * 2 * 4, filter.Lut.Colors.Count);
         }
+
+        [Fact]
+        public async Task Lut_AfterTheFileIsOverwritten_FollowsTheNewSize()
+        {
+            using var folder = TempFolder.Create("lut");
+            var filter = Create();
+            var path = folder.File("grade.cube", Identity2);
+            filter.LutFile.FilePath.Value = path;
+            await WaitFor(() => filter.Lut.Size == 2);
+
+            File.WriteAllText(path, Identity(3));
+            await WaitFor(() => filter.Lut.Size == 3);
+
+            Assert.Equal(3, filter.Lut.Size);
+            Assert.Equal(string.Empty, filter.LutError);
+        }
+
+        [Fact]
+        public async Task Dispose_AWatchedFile_StopsTheReload()
+        {
+            using var folder = TempFolder.Create("lut");
+            var filter = Create();
+            var path = folder.File("grade.cube", Identity2);
+            filter.LutFile.FilePath.Value = path;
+            await WaitFor(() => filter.Lut.Size == 2);
+
+            filter.Dispose();
+            File.WriteAllText(path, Identity(3));
+            await Task.Delay(1000);
+
+            Assert.Equal(2, filter.Lut.Size);
+        }
+
+        // A table of the given size that gives back the input color.
+        private static string Identity(int size)
+        {
+            var text = new System.Text.StringBuilder($"LUT_3D_SIZE {size}\n");
+            for (var b = 0; b < size; b++)
+                for (var g = 0; g < size; g++)
+                    for (var r = 0; r < size; r++)
+                        text.Append(FormattableString.Invariant($"{r / (size - 1f)} {g / (size - 1f)} {b / (size - 1f)}\n"));
+            return text.ToString();
+        }
     }
 }
