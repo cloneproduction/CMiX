@@ -1,10 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
-using CMiX.Shaders;
 using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
 namespace CMiX.Core.Texturing.Filters
@@ -19,18 +17,9 @@ namespace CMiX.Core.Texturing.Filters
             {
                 Length = Of(0f), Zoom = Of(-0.69f), Spread = Of(0.71875f),
             }),
-            Preset.Named("BlurFlow", new MotionModel
-            {
-                Length = Of(0f), Flow = Of(0.5f), Spread = Of(0.96875f),
-            }),
             Preset.Named("Blur_Radial_3D", new MotionModel
             {
                 Length = Of(0f), Spread = Of(0.015625f), Samples = ModulatableValueModel<int>.Of(32),
-            }),
-            Preset.Named("Glow_Radial", new MotionModel
-            {
-                Length = Of(0f), Center = ModulatableVector2Model.Of(0.8889f, -0.5f), Zoom = Of(0.35f),
-                Spread = Of(0f), Samples = ModulatableValueModel<int>.Of(32), Blend = BlendModel.Of(BlendMode.Add),
             }),
         };
     }

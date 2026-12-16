@@ -48,6 +48,7 @@ namespace CMiX.Core.Presets
             [typeof(SpreadingModel)] = SpreadingPresets.All,
             [typeof(BlurNoiseModel)] = BlurNoisePresets.All,
             [typeof(MotionModel)] = MotionPresets.All,
+            [typeof(MirrorModel)] = MirrorPresets.All,
             [typeof(KuwaharaSquareModel)] = KuwaharaSquarePresets.All,
             [typeof(ConvolutionModel)] = ConvolutionPresets.All,
             [typeof(SharpenModel)] = SharpenPresets.All,

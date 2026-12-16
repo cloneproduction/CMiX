@@ -641,9 +641,7 @@ keeps the default, 16 taps. The Aspect pin of the old nodes has no pin: the path
 |---|---|---|
 | BlurDirectional | Length `a * Strength * length(Direction)` (0.125 a at the old defaults). Angle `atan2(Direction.y, Direction.x) / (2 pi)`. Spread `0.46875 - SampleCenter.x / 2` (0.22 at the old default). Softness 0 | The taps of the old 16 at the same places. One Spread replaces the SampleCenter of two values, which bent the path when x and y differed. Pass0 and Pass1 were the same node: BlurPass was never called. The read clamps at the edge of the tile |
 | BlurRadialPass | Center `(0.5 * a * Center.x, 0.5 * Center.y)` of the old node. Zoom `-0.69 * Zoom` of the old node. Spin `Rotate / (2 pi)`. Spread `0.75 - 0.5 / Samples` (0.71875 at 16 taps). Softness 0 | The spin taps at the same places as the old 16. The zoom is linear in the distance in place of a power of 2: close up to a Zoom of 1 of the old node |
-| BlurFlow | Flow: set by eye. Spread 0.96875. Softness 0. A vector map on Input 2 | The flow is the vector of the map in red and green, in place of the turned slope of the green of a height map: make the vector map in the patch. The path keeps the aspect: the old node measured it in texture units. MapSmooth and Direction have no pin: put a Blur on the map. Flow replaces Width. Strength had no effect |
 | Blur_Radial_3D | Center `(a * x / 2, y / 2)` from the point that the patch projects, x and y divided by w. Zoom: the Zoom of the old node. Spread `0.5 / Samples`. Samples `min(Iteration, 64)`. Softness 0 | The patch projects the point and divides by w: the old node divided by z. The taps keep an equal weight: Fade has no pin. 64 taps in place of 80 at most |
-| Glow_Radial | Center `(a * Direction.x, -Direction.y)` of the old node. Zoom: the Density of the old node. Spread 0. Samples 32. Softness 0. Blend Mode Add. Mix `(0.4 * Weight * (1 - Decay ^ 32) / (1 - Decay) * Color.rgb, 0)` | The 32 taps run: the old loop ran its body once. The taps keep an equal weight in place of the decay per tap. Exposure has no pin: put a ColorGrading after the node. Mix alpha 0 keeps the alpha of the input |
 
 ### Spreading
 
@@ -1185,7 +1183,10 @@ only the pins that it sets. The other pins keep their defaults. a is R.x / R.y.
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| Mirror | Amount 1. Horizontal: Center `((Border - 0.5) * a, 0)` of the old node, Angle 0 with SwitchSides on, 0.5 with SwitchSides off. Vertical: Center `(0, 0.5 - Border)`, Angle 0.75 with SwitchSides on, 0.25 with SwitchSides off | The line is on the composition: the old node mirrored each tile on its own. The line can turn to any Angle. The read clamps: the old sampler could wrap a mirror image that reached past the edge |
+| Right | Amount 1. Angle 0. The old node, Horizontal with SwitchSides on: Center `((Border - 0.5) * a, 0)` | The line is on the composition: the old node mirrored each tile on its own. The line can turn to any Angle. The read clamps: the old sampler could wrap a mirror image that reached past the edge |
+| Left | Amount 1. Angle 0.5. The old node, Horizontal with SwitchSides off: Center `((Border - 0.5) * a, 0)` | As Right |
+| Top | Amount 1. Angle 0.25. The old node, Vertical with SwitchSides off: Center `(0, 0.5 - Border)` | As Right |
+| Bottom | Amount 1. Angle 0.75. The old node, Vertical with SwitchSides on: Center `(0, 0.5 - Border)` | As Right |
 
 ### Kaleidoscope
 

@@ -104,7 +104,8 @@ namespace CMiX.Core.Tests.Presets
         [InlineData(typeof(ToneMappingChannelModel), 2)]
         [InlineData(typeof(ColorMatrixModel), 18)]
         [InlineData(typeof(SpreadingModel), 3)]
-        [InlineData(typeof(MotionModel), 5)]
+        [InlineData(typeof(MotionModel), 3)]
+        [InlineData(typeof(MirrorModel), 4)]
         [InlineData(typeof(ConvolutionModel), 6)]
         [InlineData(typeof(SharpenModel), 2)]
         [InlineData(typeof(NormalMapModel), 2)]
@@ -752,17 +753,15 @@ namespace CMiX.Core.Tests.Presets
         }
 
         [Fact]
-        public void For_MirrorModel_GivesOnePresetThatKeepsTheRightSideOfTheCenterLine()
+        public void For_MirrorModel_GivesFourPresetsThatKeepOneSideEach()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(MirrorModel));
 
-            var preset = Assert.Single(presets);
-            Assert.Equal("Mirror", preset.Name);
-            var model = Assert.IsType<MirrorModel>(preset.Model);
-            Assert.Equal(0f, model.Center.X.Value.Value);
-            Assert.Equal(0f, model.Center.Y.Value.Value);
-            Assert.Equal(0f, model.Angle.Value.Value);
-            Assert.Equal(1f, model.Amount.Value.Value);
+            Assert.Equal(new[] { "Right", "Left", "Top", "Bottom" }, presets.Select(p => p.Name));
+            var angles = presets.Select(p => Assert.IsType<MirrorModel>(p.Model).Angle.Value.Value);
+            Assert.Equal(new[] { 0f, 0.5f, 0.25f, 0.75f }, angles);
+            Assert.All(presets, p => Assert.Equal(1f, ((MirrorModel)p.Model).Amount.Value.Value));
+            Assert.All(presets, p => Assert.Equal(0f, ((MirrorModel)p.Model).Center.X.Value.Value));
         }
 
         [Fact]
@@ -929,10 +928,9 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal(-0.69f, radial.Zoom.Value.Value);
             Assert.Equal(0.71875f, radial.Spread.Value.Value);
 
-            var glow = Assert.IsType<MotionModel>(presets[4].Model);
-            Assert.Equal(32, glow.Samples.Value.Value);
-            Assert.Equal(0.35f, glow.Zoom.Value.Value);
-            Assert.Equal(CMiX.Shaders.BlendMode.Add, glow.Blend.BlendMode.Value);
+            var radial3D = Assert.IsType<MotionModel>(presets[2].Model);
+            Assert.Equal(32, radial3D.Samples.Value.Value);
+            Assert.Equal(0.015625f, radial3D.Spread.Value.Value);
         }
 
         [Fact]
