@@ -5,12 +5,7 @@
 shader CMiXLiquish_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
 {
     // The number of cells of the first octave per composition height. The cells are square on any composition.
-    [Default(5.0f)]
-    compose ComputeFloat Scale;
-
-    // Moves the pattern, in cells of the first octave.
-    [Default(0.0f, 0.0f)]
-    compose ComputeFloat2 Offset;
+    static const float Cells = 5.0;
 
     // The shared time pin. The warp moves 0.15 and 0.126 cells per unit.
     [Default(0.0f)]
@@ -60,7 +55,7 @@ shader CMiXLiquish_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
     {
         float seed = Seed.Compute();
         float time = Time.Compute();
-        float2 p = cuv * Aspect() * Scale.Compute() + Offset.Compute();
+        float2 p = (cuv - 0.5) * Aspect() * Cells;
 
         float2 q = float2(LiquidFbm(p, seed), LiquidFbm(p + 1, seed));
         float2 r = float2(LiquidFbm(p + q + float2(1.7, 9.2) + 0.15 * time, seed), LiquidFbm(p + q + float2(8.3, 2.8) + 0.126 * time, seed));

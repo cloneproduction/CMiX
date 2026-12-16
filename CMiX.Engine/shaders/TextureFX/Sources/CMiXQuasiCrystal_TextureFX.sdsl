@@ -8,12 +8,7 @@ shader CMiXQuasiCrystal_TextureFX : CMiXSourceBase, CMiXColorSpaceMath, CMiXLeve
     static const int MaxWaves = 16;
 
     // The number of crests of each wave per composition height. The waves are round on any composition.
-    [Default(56.0f)]
-    compose ComputeFloat Scale;
-
-    // Moves the pattern, in crests.
-    [Default(0.0f, 0.0f)]
-    compose ComputeFloat2 Offset;
+    static const float Crests = 56.0;
 
     // The shared time pin: 1 moves each wave by one crest.
     [Default(0.0f)]
@@ -68,7 +63,7 @@ shader CMiXQuasiCrystal_TextureFX : CMiXSourceBase, CMiXColorSpaceMath, CMiXLeve
     // The value is a level: 0.5 shows as mid grey. The lerp of the two colors runs on encoded values, then decodes.
     float4 Core(float2 cuv)
     {
-        float2 p = (cuv - 0.5) * Aspect() * Scale.Compute() + Offset.Compute();
+        float2 p = (cuv - 0.5) * Aspect() * Crests;
         float n = CrystalValue(p, Time.Compute());
         n = LevelContrast(n, Contrast.Compute(), Bias.Compute());
         return LerpPerceptual(ColorA.Compute(), ColorB.Compute(), n);

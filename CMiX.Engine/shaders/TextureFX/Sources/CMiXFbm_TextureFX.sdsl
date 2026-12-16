@@ -5,12 +5,7 @@
 shader CMiXFbm_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath, CMiXLevelColor
 {
     // The number of cells of the first octave per composition height. The cells are square on any composition.
-    [Default(8.0f)]
-    compose ComputeFloat Scale;
-
-    // Moves the noise, in cells of the first octave.
-    [Default(0.0f, 0.0f)]
-    compose ComputeFloat2 Offset;
+    static const float Cells = 8.0;
 
     // The shared time pin, the third axis of the noise: 1 is one cell of the first octave.
     [Default(0.0f)]
@@ -61,7 +56,7 @@ shader CMiXFbm_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath, CM
     float4 Core(float2 cuv)
     {
         float seed = Seed.Compute();
-        float3 p = float3(cuv * Aspect() * Scale.Compute() + Offset.Compute(), Time.Compute());
+        float3 p = float3((cuv - 0.5) * Aspect() * Cells, Time.Compute());
         float n = Fbm(p, seed, Kind, clamp(Octaves, 1, MaxOctaves), Lacunarity.Compute(), max(Gain.Compute(), 0), saturate(Ridged.Compute()));
         n = LevelContrast(n, Contrast.Compute(), Bias.Compute());
         return LerpPerceptual(ColorA.Compute(), ColorB.Compute(), n);

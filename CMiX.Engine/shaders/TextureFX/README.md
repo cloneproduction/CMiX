@@ -260,7 +260,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXBlurNoise_TextureFX.sdsl` | G5 bounded, G9 (Time and a value noise) | New. The own file of Blur_Noise. Samples taps follow the flow of a value noise field in composition heights for Length composition heights; each tap is tinted by its direction. The same path from the next composition texel on x and on y gives the relief in place of `ddx` and `ddy`. A shade by the flow at the end of the path and a vignette of the composition follow. `3 * Samples` reads, 96 at the default. Amount 0 gives the exact input | `abs(Length) * R.y + 1`, plus the Transform reach | Yes, while the reach is inside the pad. The noise takes a float position, so a pixel on a cell edge can differ by one pixel: the documented limit of G9. Transform rotation and scale are single machine |
 | `Sources/CMiXVoronoise_TextureFX.sdsl` | G1, G9 | New. The own file of Voronoise. Each cell has a point and a value from the integer hash of the cell and Seed, as in `CMiXVoronoi`. The value of a pixel is the mean of the values of the 5 by 5 cells around it, weighted by the distance to their points: Blur 0 gives flat cells, Blur 1 a smooth noise. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
 | `Sources/CMiXPlasma_TextureFX.sdsl` | G1, G9 | New. The own file of Plasma. The position in composition heights from the composition center goes through three sine warps and three ring steps, then a sine of the rings per channel; the luma of the three channels lerps two colors. The position is the composition position, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. The plasma is smooth, so a float position that differs by a bit gives the same color |
-| `Sources/CMiXQuasiCrystal_TextureFX.sdsl` | G1, G9 | New. The own file of QuasiCrystal. The sum of Waves plane waves at equal angles, Scale crests per composition height, around the composition center, folded into 0 to 1 by a triangle wave, lerps two colors. The position is the composition position, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. The waves are smooth, so a float position that differs by a bit gives the same color, except on the fold where the value is 0 or 1 |
+| `Sources/CMiXQuasiCrystal_TextureFX.sdsl` | G1, G9 | New. The own file of QuasiCrystal. The sum of Waves plane waves at equal angles, 56 crests per composition height, around the composition center, folded into 0 to 1 by a triangle wave, lerps two colors. The position is the composition position, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. The waves are smooth, so a float position that differs by a bit gives the same color, except on the fold where the value is 0 or 1 |
 | `Sources/CMiXElectricity_TextureFX.sdsl` | G1, G9 | New. The own file of AddonElectricity. A flash along the horizontal center line moves up and down by a value noise of x and Time from `CMiXNoiseHash`, in place of the noise volume of the old node; a second flash along a diagonal widens the glow. The glow and an ambient glow mix the two colors in linear light, and a glow above 1 adds more light. The position is in parts of the composition, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge of the noise can move the flash by one pixel between two machines: the position of a cell is the floor of a float |
 | `Filters/CMiXGrain_TextureFX.sdsl` | G2, G9 (a hash of the grain and of Time) | New. The own file of Grain. A film grain: one value per grain of Size composition texels from the integer hash of the grain, the whole unit of Time and Seed, one per channel or one for the three channels by GreyScale, added to the encoded color by Amount. The old file returned a random pattern of four channels, warped by a read of the input at another place; its unused code meant a random threshold of the input. The read at another place and the random alpha are gone. Amount 0 gives the exact input | 0, plus the Transform reach | Yes. At Size 1 with no Transform, the grain is the integer composition texel, so it is exact. A larger Size or a Transform: a grain edge can move by one pixel between two machines. Transform rotation and scale are single machine |
 | `Sources/CMiXSolidColor_TextureFX.sdsl` | G1 | New. The own file of AddonColor. Every pixel takes Color, its alpha too | 0 | Yes |
@@ -798,17 +798,17 @@ reduced with the color: the old alpha was 1. The variance is the Rec.709 luma of
 
 ### Noise
 
-The noise reads the position `(cuv * aspect * Scale + Offset, Time)`: Scale cells per composition height, square cells
+The noise reads the position `((cuv - 0.5) * aspect * Cells, Time)`: Cells is the number of cells per composition height, from the composition center, square cells
 on any composition, and Time as the third axis, so the noise changes smoothly in time. Kind Value is a value noise,
 Kind Gradient (the default) a Perlin style gradient noise, both from 0 to 1. Kind White is one hash per integer composition texel and
-per whole unit of Time, so a frame counter on Time gives new grain each frame: Scale, Offset and Transform do not apply to it. Contrast scales the noise around 0.5, then Bias
+per whole unit of Time, so a frame counter on Time gives new grain each frame: the Transform does not apply to it. Contrast scales the noise around 0.5, then Bias
 adds to it. The noise is a level: 0.5 shows as mid grey, so the lerp from ColorA to ColorB runs on encoded colors and
 decodes at the end. The alpha is the lerp of the two alphas. A row names only the pins that it sets. The other pins keep
 their defaults. Z is the Z of the old node, s its Seed.
 
 | Preset | Pins | What differs |
 |---|---|---|
-| Noise | Scale 4. Offset: the Offset of the old node times Scale. Time Z. ColorA (0, 0, 0, 0) | The old perlin went from -1 to 1, so the lower half clipped to ColorA; the new noise goes from 0 to 1. The cells are square in place of 4 by 4 per composition. The lerp of the colors is encoded. Type valueNoise is Kind Value; the other types of the old node have no Kind. The old Offset was in UV before Scale. The integer hash replaces the hash of the old node, so the random pattern is another one |
+| Noise | Cells 4. Time Z. ColorA (0, 0, 0, 0) | The old perlin went from -1 to 1, so the lower half clipped to ColorA; the new noise goes from 0 to 1. The cells are square in place of 4 by 4 per composition. The lerp of the colors is encoded. Type valueNoise is Kind Value; the other types of the old node have no Kind. The old Offset has no pin: the Transform moves the noise. The integer hash replaces the hash of the old node, so the random pattern is another one |
 | Grain_Source | Kind White. Seed s. ColorB (0, 1, 0, 1) | The integer hash of the composition texel replaces the sine hash of the UV, so the grain is the same on every machine and the same in every tile. One hash replaces the luma of three. Time steps the grain |
 
 ### Fbm
@@ -825,7 +825,7 @@ Noise. A row names only the pins that it sets. The other pins keep their default
 
 ### Voronoi
 
-Voronoi reads the position `cuv * aspect * Scale + Offset`: Scale cells per composition height, square cells on any
+Voronoi reads the position `(cuv - 0.5) * aspect * Cells`: Cells is the number of cells per composition height, from the composition center, square cells on any
 composition. Each cell has one point from the integer hash of the cell and Seed. The point turns on a circle of radius
 0.25 cell around a hashed center, and Time 1 is one turn, so the points move smoothly with the shared time pin. Jitter
 0 puts every point on its cell center. Metric is Euclid, Manhattan or Chebyshev. Kind Distance is the distance to the
@@ -833,7 +833,7 @@ nearest point, Border the second distance less the first, CellId a flat hash per
 cell border to the point. InsideFade 1 fades the rings out toward the border. Contrast, Bias and the colors are as in
 Noise. A row names only the pins that it sets. The other pins keep their defaults. For a band of width w that fades
 over f (f at least 0.01): Contrast `1 / f`, Bias `(0.5 - w) / f - 0.5`, so the value is 0 below w and 1 above w + f.
-The old Size is cells per composition, so Scale is Size.y. The old Time was in radians, so Time is the old Time / 6.283.
+The old Size is cells per composition, so Cells is Size.y. The old Time was in radians, so Time is the old Time / 6.283.
 
 | Preset | Pins | What differs |
 |---|---|---|
@@ -924,11 +924,11 @@ defaults. c is the Contrast of the old node.
 
 | Preset | Pins | What differs |
 |---|---|---|
-| BubbleNoise | Scale: Frequency of the old node (3.5). Time `0.35 * Time` of the old node. Contrast 3.33. Bias `c / 2 + (3.33 - 1) / 2` (1.24 at the old default). ColorA BackgroundColor, ColorB BubbleColor | The cells are square in composition heights: the old node had Frequency cells per composition width and per composition height. The value is clamped to 0 to 1 and the lerp runs on encoded colors: the old lerp ran on linear colors with a value up to about 2, so the bubbles extrapolated past BubbleColor. The integer hash replaces the permutation of the old noise. Softness sets the tap distance, and 0 makes the node five times cheaper. The old octave amplitude was 2.2, the new one 1.155: Contrast 3.33 gives the old range, and Bias `c / 2 + (Contrast - 1) / 2` keeps the old level at any Contrast. The old file wrote with `[DontConvertToSRgbOnWrite]`, and the new file does not: a live check shows whether this changed the old output |
+| BubbleNoise | Cells: Frequency of the old node (3.5). Time `0.35 * Time` of the old node. Contrast 3.33. Bias `c / 2 + (3.33 - 1) / 2` (1.24 at the old default). ColorA BackgroundColor, ColorB BubbleColor | The cells are square in composition heights: the old node had Frequency cells per composition width and per composition height. The value is clamped to 0 to 1 and the lerp runs on encoded colors: the old lerp ran on linear colors with a value up to about 2, so the bubbles extrapolated past BubbleColor. The integer hash replaces the permutation of the old noise. Softness sets the tap distance, and 0 makes the node five times cheaper. The old octave amplitude was 2.2, the new one 1.155: Contrast 3.33 gives the old range, and Bias `c / 2 + (Contrast - 1) / 2` keeps the old level at any Contrast. The old file wrote with `[DontConvertToSRgbOnWrite]`, and the new file does not: a live check shows whether this changed the old output |
 
 ### Liquish
 
-Liquish reads the position `cuv * aspect * Scale + Offset`: Scale cells per composition height, square cells on any
+Liquish reads the position `(cuv - 0.5) * aspect * Cells`: Cells is the number of cells per composition height, from the composition center, square cells on any
 composition. A fractal noise f is four octaves of the square of a value noise. Two fractal noises q warp the position of
 two more, r, and r warps the position of f, so the pattern flows; Time moves r by 0.15 and 0.126 cells per unit. The
 colors are levels: ColorA goes to ColorB where f is high, to ColorB where q is long and to ColorC where r.x is high,
@@ -938,7 +938,7 @@ defaults.
 
 | Preset | Pins | What differs |
 |---|---|---|
-| Liquish | Scale: Scale.y of the old node (5). Time, ColorA, ColorB and ColorC of the old node | The cells are square in composition heights: the old node had Scale cells per composition width in x, so the pattern stretched on a wide composition. The integer hash replaces the sine hash, so the pattern is the same on every machine. The colors lerp on encoded values. The old `atan` of the color is gone: it dimmed white to 0.785, so set a darker color for the old look. The shade is clamped to 1 |
+| Liquish | Cells: Scale.y of the old node (5). Time, ColorA, ColorB and ColorC of the old node | The cells are square in composition heights: the old node had Scale cells per composition width in x, so the pattern stretched on a wide composition. The integer hash replaces the sine hash, so the pattern is the same on every machine. The colors lerp on encoded values. The old `atan` of the color is gone: it dimmed white to 0.785, so set a darker color for the old look. The shade is clamped to 1 |
 
 ### Checkerboard
 
@@ -1477,7 +1477,7 @@ defaults.
 
 ### Voronoise
 
-Voronoise reads the position `cuv * aspect * Scale + Offset`: Scale cells per composition height, square cells on any
+Voronoise reads the position `(cuv - 0.5) * aspect * Cells`: Cells is the number of cells per composition height, from the composition center, square cells on any
 composition. Each cell has a point and a value from the integer hash of the cell and Seed. The points are the points of
 Voronoi: Jitter 0 puts each point on its cell center, and Time 1 turns each point once on a circle of radius 0.25 cell.
 The value of a pixel is the mean of the values of the 5 by 5 cells around it. The weight of a cell is
@@ -1487,11 +1487,11 @@ the pins that it sets. The other pins keep their defaults.
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| Voronoise | Scale: Size.y of the old node (24). Jitter: Voronoi of the old node. Blur: Blur of the old node. ColorA (0, 0, 0, 0) | The cells are square in composition heights, and the integer hash replaces the sine hash, so the cells are the same on every machine: the old Size gave Size.x cells per composition width, so the cells stretched on a wide composition. The colors lerp on encoded values. Jitter 0 puts a point on the cell center in place of the cell corner, so the cells move by half a cell. Time moves the points: the old node had no Time. The turn of Transform keeps the composition aspect: the old Transform turned with no aspect, so a turn sheared a wide picture |
+| Voronoise | Cells: Size.y of the old node (24). Jitter: Voronoi of the old node. Blur: Blur of the old node. ColorA (0, 0, 0, 0) | The cells are square in composition heights, and the integer hash replaces the sine hash, so the cells are the same on every machine: the old Size gave Size.x cells per composition width, so the cells stretched on a wide composition. The colors lerp on encoded values. Jitter 0 puts a point on the cell center in place of the cell corner, so the cells move by half a cell. Time moves the points: the old node had no Time. The turn of Transform keeps the composition aspect: the old Transform turned with no aspect, so a turn sheared a wide picture |
 
 ### Plasma
 
-Plasma reads the position `(cuv - 0.5) * aspect * Scale + Offset`, in composition heights from the composition center.
+Plasma reads the position `(cuv - 0.5) * aspect`, in composition heights from the composition center.
 Three sine warps move the position, and after each warp the distances to three points give the rings of the next step.
 The last rings take Frequency, and a sine of the rings gives three channels from 0 to 1. Time moves the phase of every
 sine by one radian per unit. The Rec.709 luma of the three channels is the value. Contrast, Bias and the colors are as in
@@ -1503,7 +1503,7 @@ Noise. A row names only the pins that it sets. The other pins keep their default
 
 ### QuasiCrystal
 
-QuasiCrystal reads the position `(cuv - 0.5) * aspect * Scale + Offset`: Scale crests per composition height, from the
+QuasiCrystal reads the position `(cuv - 0.5) * aspect * Crests`: Crests is the number of crests per composition height, from the
 composition center. Waves plane waves, 1 to 16, run at the angles `i / Waves` of a turn; each one is `cos(2 pi (d + Time)) / 2`,
 with d the position along its angle. The sum goes through a triangle wave of period 2, so the value goes from 0 to 1 and
 back. Time 1 moves each wave by one crest. Contrast, Bias and the colors are as in Noise. A row names only the pins that
@@ -1511,7 +1511,7 @@ it sets. The other pins keep their defaults.
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| QuasiCrystal | Scale `Scale.y * 100 / 6.283` of the old node (56 at the old default). Time: Time / 6.283 of the old node. Waves: N of the old node. ColorA and ColorB of the old node, swapped when `N (N - 1) / 2` is odd | The waves are round in composition heights: the old Scale was per composition width in x, so the crystal stretched on a wide composition. The fold takes the floor, so a negative sum folds too: the old `%` kept the sign and gave negative values. The old `+ i` of each wave is gone: it inverted the picture when the sum of 0 to N - 1 was odd, for example at N 3, so the colors swap only then. Waves is a whole number, so the loop count is fixed. The old file wrote with `[DontConvertToSRgbOnWrite]`, and the new file does not: a live check shows whether this changed the old output |
+| QuasiCrystal | Crests `Scale.y * 100 / 6.283` of the old node (56 at the old default). Time: Time / 6.283 of the old node. Waves: N of the old node. ColorA and ColorB of the old node, swapped when `N (N - 1) / 2` is odd | The waves are round in composition heights: the old Scale was per composition width in x, so the crystal stretched on a wide composition. The fold takes the floor, so a negative sum folds too: the old `%` kept the sign and gave negative values. The old `+ i` of each wave is gone: it inverted the picture when the sum of 0 to N - 1 was odd, for example at N 3, so the colors swap only then. Waves is a whole number, so the loop count is fixed. The old file wrote with `[DontConvertToSRgbOnWrite]`, and the new file does not: a live check shows whether this changed the old output |
 
 ### Electricity
 
@@ -1562,7 +1562,7 @@ position of a texel at 4K. The file has no pin of its own.
 
 ### Lava
 
-Lava reads the position `(cuv * aspect * Scale + Offset, Time)`, as Fbm. Each cell corner takes a gradient from the
+Lava reads the position `((cuv - 0.5) * aspect * Cells, Time)`, as Fbm. Each cell corner takes a gradient from the
 integer hash of the corner and Seed, mapped as the permutation of the old classic noise maps its value: a point near an
 octahedron. Each gradient is scaled by `1.79 - 4.27 * Phi * g . g`, so Phi 0 keeps the lengths and a higher Phi weakens
 the long gradients. The noise is `2.2` times the quintic lerp of the corner dots. Octaves octaves, 1 to 8, each at twice

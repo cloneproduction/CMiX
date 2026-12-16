@@ -11,14 +11,6 @@
 
         <Modulation:DragValueModulatable
             Caption="{Binding Label}"
-            DataContext="{Binding Scale}" />
-
-        <Modulation:Vector2Modulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding Offset}" />
-
-        <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Time}" />
 
         <Modulation:Vector2Modulatable

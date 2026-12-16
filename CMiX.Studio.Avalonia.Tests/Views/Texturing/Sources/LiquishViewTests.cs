@@ -71,18 +71,6 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources
         }
 
         [AvaloniaFact]
-        public void Show_OffsetRow_BindsXAndYOfTheOffset()
-        {
-            var (source, view) = Show();
-
-            var offset = view.GetVisualDescendants().OfType<Vector2Modulatable>().Single();
-
-            Assert.Same(source.Offset, offset.DataContext);
-            Assert.Contains(view.GetVisualDescendants().OfType<Control>(), c => c.DataContext == source.Offset.X);
-            Assert.Contains(view.GetVisualDescendants().OfType<Control>(), c => c.DataContext == source.Offset.Y);
-        }
-
-        [AvaloniaFact]
         public void Show_View_HasThreeSelectorColorsAndTheResolution()
         {
             var (source, view) = Show();

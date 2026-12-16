@@ -12,8 +12,6 @@ namespace CMiX.Core.Texturing.Sources
     {
         public QuasiCrystal(PartFactory parts) : base(parts)
         {
-            Scale = parts.Modulatable<float>().Labeled(nameof(Scale));
-            Offset = parts.Make<ModulatableVector2>().Labeled(nameof(Offset));
             Time = parts.Modulatable<float>().Labeled(nameof(Time));
             Waves = parts.Modulatable<int>().Labeled(nameof(Waves));
             Contrast = parts.Modulatable<float>().Labeled(nameof(Contrast));
@@ -22,13 +20,11 @@ namespace CMiX.Core.Texturing.Sources
             ColorB = parts.Value<string>().Labeled(nameof(ColorB));
 
             // The order of the shader pins.
-            Bindables = new() { Scale, Offset.X, Offset.Y, Time, Contrast, Bias };
+            Bindables = new() { Time, Contrast, Bias };
             BindableIntegers = new() { Waves };
             Colors = new() { ColorA, ColorB };
         }
 
-        public ModulatableValue<float> Scale { get; }
-        public ModulatableVector2 Offset { get; }
         public ModulatableValue<float> Time { get; }
         public ModulatableValue<int> Waves { get; }
         public ModulatableValue<float> Contrast { get; }

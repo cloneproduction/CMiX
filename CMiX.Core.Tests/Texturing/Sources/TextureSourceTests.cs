@@ -243,7 +243,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
 
             Assert.Equal(new[]
             {
-                source.Scale, source.Offset.X, source.Offset.Y, source.Time, source.Seed,
+                source.Time, source.Seed,
                 source.Lacunarity, source.Gain, source.Contrast, source.Bias, source.Softness,
             }, source.Bindables);
             Assert.Equal(new[] { source.Octaves }, source.BindableIntegers);
@@ -291,16 +291,16 @@ namespace CMiX.Core.Tests.Texturing.Sources
         }
 
         [Fact]
-        public void FromModel_OfALiquishWithABoundOffset_KeepsTheBinding()
+        public void FromModel_OfALiquishWithABoundShade_KeepsTheBinding()
         {
             var liquish = Create<Liquish>();
             liquish.ModulatorManager.AddItem(typeof(LFOModulator));
             var modulator = (LFOModulator)liquish.ModulatorManager.ManagerData.Items[0];
-            liquish.Offset.X.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
+            liquish.Shade.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
 
             liquish.FromModel(liquish.ToModel());
 
-            Assert.Equal(modulator.ID, liquish.Offset.X.ModulatorID);
+            Assert.Equal(modulator.ID, liquish.Shade.ModulatorID);
         }
 
         [Fact]
@@ -308,7 +308,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         {
             var source = Create<Liquish>();
 
-            Assert.Equal(new[] { source.Scale, source.Offset.X, source.Offset.Y, source.Time, source.Seed, source.Shade }, source.Bindables);
+            Assert.Equal(new[] { source.Time, source.Seed, source.Shade }, source.Bindables);
             Assert.Empty(source.BindableIntegers);
             Assert.Equal(new[] { source.ColorA, source.ColorB, source.ColorC }, source.Colors);
             Assert.Empty(source.Switches);
@@ -319,7 +319,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         {
             var source = Create<Noise>();
 
-            Assert.Equal(new[] { source.Scale, source.Offset.X, source.Offset.Y, source.Time, source.Seed, source.Contrast, source.Bias }, source.Bindables);
+            Assert.Equal(new[] { source.Time, source.Seed, source.Contrast, source.Bias }, source.Bindables);
             Assert.Empty(source.BindableIntegers);
             Assert.Equal(new[] { source.ColorA, source.ColorB }, source.Colors);
             Assert.Empty(source.Switches);
@@ -332,7 +332,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
 
             Assert.Equal(new[]
             {
-                source.Scale, source.Offset.X, source.Offset.Y, source.Time, source.Seed,
+                source.Time, source.Seed,
                 source.Contrast, source.Bias, source.Lacunarity, source.Gain, source.Ridged,
             }, source.Bindables);
             Assert.Equal(new[] { source.Octaves }, source.BindableIntegers);
@@ -347,7 +347,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
 
             Assert.Equal(new[]
             {
-                source.Scale, source.Offset.X, source.Offset.Y, source.Time, source.Seed, source.Phi, source.Contrast, source.Bias,
+                source.Time, source.Seed, source.Phi, source.Contrast, source.Bias,
             }, source.Bindables);
             Assert.Equal(new[] { source.Octaves }, source.BindableIntegers);
             Assert.Equal(new[] { source.ColorA, source.ColorB }, source.Colors);
@@ -361,7 +361,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
 
             Assert.Equal(new[]
             {
-                source.Scale, source.Offset.X, source.Offset.Y, source.Time, source.Seed,
+                source.Time, source.Seed,
                 source.Jitter, source.Inside, source.InsideFade, source.Contrast, source.Bias,
             }, source.Bindables);
             Assert.Empty(source.BindableIntegers);
@@ -376,7 +376,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
 
             Assert.Equal(new[]
             {
-                source.Scale, source.Offset.X, source.Offset.Y, source.Time, source.Seed, source.Jitter, source.Blur, source.Contrast, source.Bias,
+                source.Time, source.Seed, source.Jitter, source.Blur, source.Contrast, source.Bias,
             }, source.Bindables);
             Assert.Empty(source.BindableIntegers);
             Assert.Equal(new[] { source.ColorA, source.ColorB }, source.Colors);
@@ -401,7 +401,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
 
             Assert.Equal(new[]
             {
-                source.Scale, source.Offset.X, source.Offset.Y, source.Time, source.Frequency.X, source.Frequency.Y,
+                source.Time, source.Frequency.X, source.Frequency.Y,
                 source.Contrast, source.Bias,
             }, source.Bindables);
             Assert.Empty(source.BindableIntegers);
@@ -414,7 +414,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         {
             var source = Create<QuasiCrystal>();
 
-            Assert.Equal(new[] { source.Scale, source.Offset.X, source.Offset.Y, source.Time, source.Contrast, source.Bias }, source.Bindables);
+            Assert.Equal(new[] { source.Time, source.Contrast, source.Bias }, source.Bindables);
             Assert.Equal(new[] { source.Waves }, source.BindableIntegers);
             Assert.Equal(new[] { source.ColorA, source.ColorB }, source.Colors);
             Assert.Empty(source.Switches);

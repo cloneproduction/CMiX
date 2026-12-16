@@ -16,7 +16,7 @@ namespace CMiX.Core.Texturing.Sources
             Preset.Named("Noise", new NoiseModel()),
             Preset.Named("Grain_Source", new NoiseModel
             {
-                Scale = Of(8f), Kind = new(NoiseKind.White), ColorA = new("#FF000000"), ColorB = new("#FF00FF00"),
+                Kind = new(NoiseKind.White), ColorA = new("#FF000000"), ColorB = new("#FF00FF00"),
             }),
         };
     }

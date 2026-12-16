@@ -1279,7 +1279,6 @@ namespace CMiX.Core.Tests.Presets
             var preset = Assert.Single(presets);
             Assert.Equal("BubbleNoise", preset.Name);
             var model = Assert.IsType<BubbleNoiseModel>(preset.Model);
-            Assert.Equal(3.5f, model.Scale.Value.Value);
             Assert.Equal(3.33f, model.Contrast.Value.Value);
             Assert.Equal(1.24f, model.Bias.Value.Value);
             Assert.Equal("#FF000000", model.ColorA.Value);
@@ -1316,14 +1315,13 @@ namespace CMiX.Core.Tests.Presets
         }
 
         [Fact]
-        public void For_LiquishModel_GivesOnePresetWithTheScaleAndTheColorsOfTheOldNode()
+        public void For_LiquishModel_GivesOnePresetWithTheColorsOfTheOldNode()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(LiquishModel));
 
             var preset = Assert.Single(presets);
             Assert.Equal("Liquish", preset.Name);
             var model = Assert.IsType<LiquishModel>(preset.Model);
-            Assert.Equal(5f, model.Scale.Value.Value);
             Assert.Equal(new[] { "#FF000000", "#FFFFFFFF", "#FF800026" },
                 new[] { model.ColorA.Value, model.ColorB.Value, model.ColorC.Value });
         }
@@ -1334,7 +1332,6 @@ namespace CMiX.Core.Tests.Presets
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(NoiseModel));
             NoiseModel Of(string name) => (NoiseModel)presets.Single(p => p.Name == name).Model;
 
-            Assert.Equal(4f, Of("Noise").Scale.Value.Value);
             Assert.Equal(CMiX.Shaders.NoiseKind.Gradient, Of("Noise").Kind.Value);
             Assert.Equal("#00000000", Of("Noise").ColorA.Value);
             Assert.Equal(CMiX.Shaders.NoiseKind.White, Of("Grain_Source").Kind.Value);
@@ -1354,14 +1351,13 @@ namespace CMiX.Core.Tests.Presets
         }
 
         [Fact]
-        public void For_LavaModel_GivesOnePresetWithTheScaleAndTheOctavesOfTheShader()
+        public void For_LavaModel_GivesOnePresetWithTheOctavesOfTheShader()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(LavaModel));
 
             var preset = Assert.Single(presets);
             Assert.Equal("Lava", preset.Name);
             var model = Assert.IsType<LavaModel>(preset.Model);
-            Assert.Equal(4f, model.Scale.Value.Value);
             Assert.Equal(6, model.Octaves.Value.Value);
             Assert.Equal(0f, model.Phi.Value.Value);
         }
@@ -1395,7 +1391,6 @@ namespace CMiX.Core.Tests.Presets
             var preset = Assert.Single(presets);
             Assert.Equal("Voronoise", preset.Name);
             var model = Assert.IsType<VoronoiseModel>(preset.Model);
-            Assert.Equal(24f, model.Scale.Value.Value);
             Assert.Equal(1f, model.Jitter.Value.Value);
             Assert.Equal(0.5f, model.Blur.Value.Value);
             Assert.Equal("#00000000", model.ColorA.Value);
@@ -1436,7 +1431,6 @@ namespace CMiX.Core.Tests.Presets
             var preset = Assert.Single(presets);
             Assert.Equal("QuasiCrystal", preset.Name);
             var model = Assert.IsType<QuasiCrystalModel>(preset.Model);
-            Assert.Equal(56f, model.Scale.Value.Value);
             Assert.Equal(5, model.Waves.Value.Value);
             Assert.Equal("#FFFFFFFF", model.ColorA.Value);
             Assert.Equal("#FF000000", model.ColorB.Value);

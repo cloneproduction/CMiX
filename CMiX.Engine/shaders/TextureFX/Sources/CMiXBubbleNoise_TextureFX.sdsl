@@ -5,12 +5,7 @@
 shader CMiXBubbleNoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath, CMiXLevelColor
 {
     // The number of cells of the first octave per composition height. The cells are square on any composition.
-    [Default(3.5f)]
-    compose ComputeFloat Scale;
-
-    // Moves the noise, in cells of the first octave.
-    [Default(0.0f, 0.0f)]
-    compose ComputeFloat2 Offset;
+    static const float Cells = 3.5;
 
     // The shared time pin, the third axis of the noise: 1 is one cell of the first octave.
     [Default(0.0f)]
@@ -56,7 +51,7 @@ shader CMiXBubbleNoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpace
     // The sum of the octaves of abs(2n - 1), from 0 to 1: 0 on the creases, where the noise crosses 0.5.
     float Bubbles(float2 cuv, float seed, int octaves, float lacunarity, float gain)
     {
-        float3 p = float3(cuv * Aspect() * Scale.Compute() + Offset.Compute(), Time.Compute());
+        float3 p = float3((cuv - 0.5) * Aspect() * Cells, Time.Compute());
         return 1 - Fbm(p, seed, 1, octaves, lacunarity, gain, 1);
     }
 

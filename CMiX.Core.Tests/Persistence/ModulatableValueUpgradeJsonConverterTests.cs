@@ -152,33 +152,31 @@ namespace CMiX.Core.Tests.Persistence
         }
 
         [Fact]
-        public void Read_BubbleNoiseWithFlatSpeedScaleAndContrast_KeepsScaleAndContrastAndDropsSpeed()
+        public void Read_BubbleNoiseWithFlatSpeedAndContrast_KeepsContrastAndDropsSpeed()
         {
             var node = JsonSerializer.SerializeToNode(new BubbleNoiseModel(), ProjectSerializer.Options).AsObject();
             node.Remove("Time");
             node["Speed"] = JsonNode.Parse("{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Value\":9}");
-            node["Scale"] = JsonNode.Parse("{\"ID\":\"22222222-2222-2222-2222-222222222222\",\"Value\":5}");
             node["Contrast"] = JsonNode.Parse("{\"ID\":\"33333333-3333-3333-3333-333333333333\",\"Value\":0.4}");
 
             var model = node.Deserialize<BubbleNoiseModel>(ProjectSerializer.Options);
 
-            Assert.Equal(5f, model.Scale.Value.Value);
             Assert.Equal(0.4f, model.Contrast.Value.Value);
             Assert.Equal(0f, model.Time.Value.Value);
         }
 
         [Fact]
-        public void Read_BubbleNoiseWithFlatOffset_KeepsBothParts()
+        public void Read_PlasmaWithFlatFrequency_KeepsBothParts()
         {
-            var node = JsonSerializer.SerializeToNode(new BubbleNoiseModel(), ProjectSerializer.Options);
-            node["Offset"] = JsonNode.Parse("{\"ID\":\"11111111-1111-1111-1111-111111111111\","
+            var node = JsonSerializer.SerializeToNode(new PlasmaModel(), ProjectSerializer.Options);
+            node["Frequency"] = JsonNode.Parse("{\"ID\":\"11111111-1111-1111-1111-111111111111\","
                 + "\"X\":{\"ID\":\"22222222-2222-2222-2222-222222222222\",\"Value\":6},"
                 + "\"Y\":{\"ID\":\"33333333-3333-3333-3333-333333333333\",\"Value\":3}}");
 
-            var model = node.Deserialize<BubbleNoiseModel>(ProjectSerializer.Options);
+            var model = node.Deserialize<PlasmaModel>(ProjectSerializer.Options);
 
-            Assert.Equal(6f, model.Offset.X.Value.Value);
-            Assert.Equal(3f, model.Offset.Y.Value.Value);
+            Assert.Equal(6f, model.Frequency.X.Value.Value);
+            Assert.Equal(3f, model.Frequency.Y.Value.Value);
         }
 
         [Fact]

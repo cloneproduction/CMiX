@@ -5,12 +5,7 @@
 shader CMiXVoronoi_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath, CMiXLevelColor
 {
     // The number of cells per composition height. The cells are square on any composition.
-    [Default(8.0f)]
-    compose ComputeFloat Scale;
-
-    // Moves the cells, in cells.
-    [Default(0.0f, 0.0f)]
-    compose ComputeFloat2 Offset;
+    static const float Cells = 8.0;
 
     // The shared time pin: each point turns on a circle in its cell, 1 is one turn.
     [Default(0.0f)]
@@ -114,7 +109,7 @@ shader CMiXVoronoi_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
     float4 Core(float2 cuv)
     {
         float seed = Seed.Compute();
-        float2 p = cuv * Aspect() * Scale.Compute() + Offset.Compute();
+        float2 p = (cuv - 0.5) * Aspect() * Cells;
         float n = VoronoiValue(p, seed);
         n = LevelContrast(n, Contrast.Compute(), Bias.Compute());
         return LerpPerceptual(ColorA.Compute(), ColorB.Compute(), n);

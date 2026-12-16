@@ -7,14 +7,6 @@
 
     <ui:StackPanelSections>
 
-        <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding Scale}" />
-
-        <Modulation:Vector2Modulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding Offset}" />
-
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable

@@ -8,8 +8,6 @@ namespace CMiX.Core.Texturing.Sources
 {
     public record BubbleNoiseModel : TextureSourceShaderModel
     {
-        public ModulatableValueModel<float> Scale { get; set; } = ModulatableValueModel<float>.Of(3.5f);
-        public ModulatableVector2Model Offset { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
         public ModulatableValueModel<float> Time { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public ModulatableValueModel<float> Seed { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public ModulatableValueModel<int> Octaves { get; set; } = ModulatableValueModel<int>.Of(3);

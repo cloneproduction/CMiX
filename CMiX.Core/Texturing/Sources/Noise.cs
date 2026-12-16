@@ -13,8 +13,6 @@ namespace CMiX.Core.Texturing.Sources
     {
         public Noise(PartFactory parts) : base(parts)
         {
-            Scale = parts.Modulatable<float>().Labeled(nameof(Scale));
-            Offset = parts.Make<ModulatableVector2>().Labeled(nameof(Offset));
             Time = parts.Modulatable<float>().Labeled(nameof(Time));
             Seed = parts.Modulatable<float>().Labeled(nameof(Seed));
             Kind = parts.Value<NoiseKind>().Labeled(nameof(Kind));
@@ -24,12 +22,10 @@ namespace CMiX.Core.Texturing.Sources
             ColorB = parts.Value<string>().Labeled(nameof(ColorB));
 
             // The order of the shader pins.
-            Bindables = new() { Scale, Offset.X, Offset.Y, Time, Seed, Contrast, Bias };
+            Bindables = new() { Time, Seed, Contrast, Bias };
             Colors = new() { ColorA, ColorB };
         }
 
-        public ModulatableValue<float> Scale { get; }
-        public ModulatableVector2 Offset { get; }
         public ModulatableValue<float> Time { get; }
         public ModulatableValue<float> Seed { get; }
         public GenericValue<NoiseKind> Kind { get; set; }

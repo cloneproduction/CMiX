@@ -16,7 +16,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources
 {
-    // EditorSourceField: Scale, Offset, Time and Seed of a source, each with its label. Only Seed has a range.
+    // EditorSourceField: Time and Seed of a source, each with its label. Only Seed has a range.
     public class EditorSourceFieldTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -28,14 +28,10 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources
         {
             public SourceWithField(PartFactory parts)
             {
-                Scale = parts.Modulatable<float>().Labeled(nameof(Scale));
-                Offset = parts.Make<ModulatableVector2>().Labeled(nameof(Offset));
                 Time = parts.Modulatable<float>().Labeled(nameof(Time));
                 Seed = parts.Modulatable<float>().Labeled(nameof(Seed));
             }
 
-            public ModulatableValue<float> Scale { get; }
-            public ModulatableVector2 Offset { get; }
             public ModulatableValue<float> Time { get; }
             public ModulatableValue<float> Seed { get; }
         }
@@ -50,23 +46,18 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources
             return (source, view);
         }
 
-        // The DragValueModulatable children of the view, not the ones inside the editor of Offset.
         private static List<DragValueModulatable> ValuesOf(EditorSourceField view) =>
-            view.GetVisualDescendants().OfType<DragValueModulatable>()
-                .Where(value => value.FindAncestorOfType<Vector2Modulatable>() == null).ToList();
+            view.GetVisualDescendants().OfType<DragValueModulatable>().ToList();
 
         [AvaloniaFact]
-        public void Show_ASourceWithAField_BindsScaleOffsetTimeAndSeedWithTheirLabels()
+        public void Show_ASourceWithAField_BindsTimeAndSeedWithTheirLabels()
         {
             var (source, view) = Show();
 
             var values = ValuesOf(view);
-            var offset = Assert.Single(view.GetVisualDescendants().OfType<Vector2Modulatable>());
 
-            Assert.Equal(new object[] { source.Scale, source.Time, source.Seed }, values.Select(value => value.DataContext));
-            Assert.Equal(new[] { "Scale", "Time", "Seed" }, values.Select(value => value.Caption));
-            Assert.Same(source.Offset, offset.DataContext);
-            Assert.Equal("Offset", offset.Caption);
+            Assert.Equal(new object[] { source.Time, source.Seed }, values.Select(value => value.DataContext));
+            Assert.Equal(new[] { "Time", "Seed" }, values.Select(value => value.Caption));
         }
 
         [AvaloniaFact]
@@ -75,12 +66,12 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources
             var (source, view) = Show();
 
             var seed = ValuesOf(view).Single(value => ReferenceEquals(value.DataContext, source.Seed));
-            var scale = ValuesOf(view).Single(value => ReferenceEquals(value.DataContext, source.Scale));
+            var time = ValuesOf(view).Single(value => ReferenceEquals(value.DataContext, source.Time));
 
             Assert.Equal(0, seed.Minimum);
             Assert.Equal(65535, seed.Maximum);
-            Assert.Equal(DragValueModulatable.MinimumProperty.GetDefaultValue(typeof(DragValueModulatable)), scale.Minimum);
-            Assert.Equal(DragValueModulatable.MaximumProperty.GetDefaultValue(typeof(DragValueModulatable)), scale.Maximum);
+            Assert.Equal(DragValueModulatable.MinimumProperty.GetDefaultValue(typeof(DragValueModulatable)), time.Minimum);
+            Assert.Equal(DragValueModulatable.MaximumProperty.GetDefaultValue(typeof(DragValueModulatable)), time.Maximum);
         }
     }
 }

@@ -12,8 +12,6 @@ namespace CMiX.Core.Texturing.Sources
     {
         public Liquish(PartFactory parts) : base(parts)
         {
-            Scale = parts.Modulatable<float>().Labeled(nameof(Scale));
-            Offset = parts.Make<ModulatableVector2>().Labeled(nameof(Offset));
             Time = parts.Modulatable<float>().Labeled(nameof(Time));
             Seed = parts.Modulatable<float>().Labeled(nameof(Seed));
             Shade = parts.Modulatable<float>().Labeled(nameof(Shade));
@@ -22,12 +20,10 @@ namespace CMiX.Core.Texturing.Sources
             ColorC = parts.Value<string>().Labeled(nameof(ColorC));
 
             // The order of the shader pins.
-            Bindables = new() { Scale, Offset.X, Offset.Y, Time, Seed, Shade };
+            Bindables = new() { Time, Seed, Shade };
             Colors = new() { ColorA, ColorB, ColorC };
         }
 
-        public ModulatableValue<float> Scale { get; }
-        public ModulatableVector2 Offset { get; }
         public ModulatableValue<float> Time { get; }
         public ModulatableValue<float> Seed { get; }
         public ModulatableValue<float> Shade { get; }

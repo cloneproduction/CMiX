@@ -5,12 +5,7 @@
 shader CMiXNoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath, CMiXLevelColor
 {
     // The number of cells per composition height. The cells are square on any composition.
-    [Default(8.0f)]
-    compose ComputeFloat Scale;
-
-    // Moves the noise, in cells.
-    [Default(0.0f, 0.0f)]
-    compose ComputeFloat2 Offset;
+    static const float Cells = 4.0;
 
     // The shared time pin, the third axis of the noise: 1 is one cell. White steps once per unit.
     [Default(0.0f)]
@@ -20,7 +15,7 @@ shader CMiXNoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath, 
     [Default(0.0f)]
     compose ComputeFloat Seed;
 
-    // White: one value per composition texel, new at each whole unit of Time, so a frame counter gives new grain each frame. Scale, Offset and Transform do not apply to White.
+    // White: one value per composition texel, new at each whole unit of Time, so a frame counter gives new grain each frame. The Transform does not apply to White.
     [EnumType("CMiX.Shaders.NoiseKind, CMiX.Core")]
     int Kind = 1;
 
@@ -48,7 +43,7 @@ shader CMiXNoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath, 
         if (Kind == 2)
             return Hash3(int3(CompositionTexel(), int(floor(time))), seed);
 
-        float3 p = float3(cuv * Aspect() * Scale.Compute() + Offset.Compute(), time);
+        float3 p = float3((cuv - 0.5) * Aspect() * Cells, time);
         return SmoothNoise(p, seed, Kind);
     }
 

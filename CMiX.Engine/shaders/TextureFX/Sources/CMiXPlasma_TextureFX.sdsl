@@ -4,14 +4,6 @@
 [Tags("plasma, sine, waves, rings, psychedelic")]
 shader CMiXPlasma_TextureFX : CMiXSourceBase, CMiXColorSpaceMath, CMiXLevelColor
 {
-    // Multiplies the position, in composition heights from the composition center. 1 gives the size of the old node on the composition height.
-    [Default(1.0f)]
-    compose ComputeFloat Scale;
-
-    // Moves the plasma, in composition heights after Scale.
-    [Default(0.0f, 0.0f)]
-    compose ComputeFloat2 Offset;
-
     // The shared time pin: 1 moves the phase of each wave by one radian.
     [Default(0.0f)]
     compose ComputeFloat Time;
@@ -60,7 +52,7 @@ shader CMiXPlasma_TextureFX : CMiXSourceBase, CMiXColorSpaceMath, CMiXLevelColor
     // The value is a level: 0.5 shows as mid grey. The lerp of the two colors runs on encoded values, then decodes.
     float4 Core(float2 cuv)
     {
-        float2 x = (cuv - 0.5) * Aspect() * Scale.Compute() + Offset.Compute();
+        float2 x = (cuv - 0.5) * Aspect();
         float n = PlasmaValue(x, Time.Compute());
         n = LevelContrast(n, Contrast.Compute(), Bias.Compute());
         return LerpPerceptual(ColorA.Compute(), ColorB.Compute(), n);

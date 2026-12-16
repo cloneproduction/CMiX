@@ -5,7 +5,7 @@ using Avalonia.Controls;
 
 namespace CMiX.Studio.Avalonia.Views.Texturing.Sources
 {
-    // The field of a texture source: Scale, Offset, Time and Seed.
+    // The field of a texture source: Time and Seed.
     public partial class EditorSourceField : UserControl
     {
         public EditorSourceField()
