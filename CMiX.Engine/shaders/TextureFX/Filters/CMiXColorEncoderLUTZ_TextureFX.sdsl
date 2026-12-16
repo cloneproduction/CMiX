@@ -1,26 +1,22 @@
 ﻿[Category("Filter.ColorManipulation")]
-[Summary("Maps each color through the 3D color lookup table on Input 2, a strip of Size slices of Size by Size texels")]
+[Summary("Maps each color through the 3D color lookup table of a .cube file on Input 2, a strip of Size slices of Size by Size texels")]
 [Tags("lut, lookup, grading, color")]
 shader CMiXColorEncoderLUTZ_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 {
     // The lookup table: Size slices of blue side by side, red along x and green along y in each slice. The node shows it as Input 2.
-    // The table starts at the top left corner of the texture. A picture texture: an sRGB or a float texture gives the colors it stores.
+    // The patch makes the table from a .cube file: a float texture of Size * Size by Size texels with the sRGB values of the file.
     // Texture1 is the Lut input: VL.Stride shows a built-in texture first.
-
-    // The number of steps of each channel in the table, a whole number.
-    [Default(32.0f)]
-    compose ComputeFloat Size;
 
     float4 Core(float2 cuv, float4 src)
     {
         if (!IsConnected(Texture1))
             return src;
 
-        // The texel step needs the size of the table.
+        // The texel step needs the size of the table. The height of the strip is the size.
         uint width, height;
         Texture1.GetDimensions(width, height);
 
-        float size = max(round(Size.Compute()), 2);
+        float size = max(height, 2);
 
         // A lookup table is a level: its index is the encoded color.
         float3 index = saturate(ToPerceptual(src.rgb)) * (size - 1);
@@ -32,6 +28,7 @@ shader CMiXColorEncoderLUTZ_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         float2 toUV = 1 / float2(width, height);
         float3 lower = Texture1.SampleLevel(TileSampler, texel * toUV, 0).rgb;
         float3 upper = Texture1.SampleLevel(TileSampler, (texel + float2(size, 0)) * toUV, 0).rgb;
-        return float4(lerp(lower, upper, index.b - slice), src.a);
+        // The table holds sRGB values, so the lerp runs on them and the result decodes.
+        return float4(ToLinear(lerp(lower, upper, index.b - slice)), src.a);
     }
 };
