@@ -4,7 +4,7 @@
 [WantsMips("Texture0")]
 shader CMiXSharpen_TextureFX : CMiXFilterBase
 {
-    // The strength of the sharpen. 0 gives the exact input.
+    // The strength of the sharpen. 0 gives the input, with values below 0 clamped to 0.
     [Default(0.0f)]
     compose ComputeFloat Amount;
 
