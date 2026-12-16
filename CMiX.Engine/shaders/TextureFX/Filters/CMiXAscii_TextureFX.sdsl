@@ -1,6 +1,6 @@
 ﻿[Category("Filter.Pattern")]
 [Summary("Cuts the image into cells in the shape of a glyph and draws in each cell the glyph that the cell value selects, in the color of the cell")]
-shader CMiXGlyph_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXValueRead
+shader CMiXAscii_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXValueRead
 {
     // The glyph atlas: one row of glyphs from dark to light. The node shows it as Input 2.
     // Texture1 is the Glyphs input: VL.Stride shows a built-in texture first.

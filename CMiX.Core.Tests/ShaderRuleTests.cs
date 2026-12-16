@@ -52,7 +52,7 @@ namespace CMiX.Core.Tests
         {
             ("Filters/CMiXColorEncoderLUTZ_TextureFX.sdsl", "The texel step of the table needs the size of the table."),
             ("Filters/CMiXDisplace_TextureFX.sdsl", "The step of Height is one map texel, so it needs the size of the map."),
-            ("Filters/CMiXGlyph_TextureFX.sdsl", "The cell shape needs the size of the atlas."),
+            ("Filters/CMiXAscii_TextureFX.sdsl", "The cell shape needs the size of the atlas."),
             ("Filters/CMiXMapColor2D_TextureFX.sdsl", "Soften needs the mip count of the map."),
         };
 
