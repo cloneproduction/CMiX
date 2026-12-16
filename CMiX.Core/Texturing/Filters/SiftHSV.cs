@@ -5,7 +5,6 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
@@ -23,8 +22,6 @@ namespace CMiX.Core.Texturing.Filters
             ValueRange = parts.Modulatable<float>().Labeled(nameof(ValueRange));
             MatchColor = parts.Value<string>().Labeled(nameof(MatchColor));
             OtherColor = parts.Value<string>().Labeled(nameof(OtherColor));
-            MatchSpace = parts.Value<TextureSpace>().Labeled(nameof(MatchSpace));
-            OtherSpace = parts.Value<TextureSpace>().Labeled(nameof(OtherSpace));
             MatchAmount = parts.Modulatable<float>().Labeled(nameof(MatchAmount));
             OtherAmount = parts.Modulatable<float>().Labeled(nameof(OtherAmount));
 
@@ -45,8 +42,6 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValue<string> KeyColor { get; set; }
         public GenericValue<string> MatchColor { get; set; }
         public GenericValue<string> OtherColor { get; set; }
-        public GenericValue<TextureSpace> MatchSpace { get; set; }
-        public GenericValue<TextureSpace> OtherSpace { get; set; }
         public ModulatableValue<float> HueRange { get; }
         public ModulatableValue<float> SaturationRange { get; }
         public ModulatableValue<float> ValueRange { get; }

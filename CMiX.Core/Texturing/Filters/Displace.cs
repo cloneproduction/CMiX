@@ -16,7 +16,6 @@ namespace CMiX.Core.Texturing.Filters
         public Displace(PartFactory parts) : base(parts)
         {
             TextureSelector = parts.Make<PrefabManager>();
-            MapSpace = parts.Value<TextureSpace>().Labeled(nameof(MapSpace));
             MapRead = parts.Value<Read>().Labeled(nameof(MapRead));
             Mode = parts.Value<DisplaceMode>().Labeled(nameof(Mode));
             Neutral = parts.Modulatable<float>().Labeled(nameof(Neutral));
@@ -34,7 +33,6 @@ namespace CMiX.Core.Texturing.Filters
         public PrefabManager TextureSelector { get; set; }
         public override IEnumerable<PrefabManager> TextureSelectors => new[] { TextureSelector };
 
-        public GenericValue<TextureSpace> MapSpace { get; set; }
         public GenericValue<Read> MapRead { get; set; }
         public GenericValue<DisplaceMode> Mode { get; set; }
         public ModulatableValue<float> Neutral { get; }

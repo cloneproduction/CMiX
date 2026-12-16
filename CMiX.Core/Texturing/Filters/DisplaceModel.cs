@@ -13,7 +13,6 @@ namespace CMiX.Core.Texturing.Filters
     public record DisplaceModel : TextureFilterModel
     {
         public PrefabManagerModel TextureSelector { get; set; } = new();
-        public GenericValueModel<TextureSpace> MapSpace { get; set; } = new(TextureSpace.Tile);
         public GenericValueModel<Read> MapRead { get; set; } = new(Read.Luma);
         public GenericValueModel<DisplaceMode> Mode { get; set; } = new(DisplaceMode.Vector);
         public ModulatableValueModel<float> Neutral { get; set; } = ModulatableValueModel<float>.Of(0.50196f);

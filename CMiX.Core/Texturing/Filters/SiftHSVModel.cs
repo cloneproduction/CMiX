@@ -6,7 +6,6 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
-using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -20,8 +19,6 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValueModel<float> ValueRange { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public GenericValueModel<string> MatchColor { get; set; } = new("#FF000000");
         public GenericValueModel<string> OtherColor { get; set; } = new("#FF000000");
-        public GenericValueModel<TextureSpace> MatchSpace { get; set; } = new(TextureSpace.Tile);
-        public GenericValueModel<TextureSpace> OtherSpace { get; set; } = new(TextureSpace.Tile);
         public ModulatableValueModel<float> MatchAmount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public ModulatableValueModel<float> OtherAmount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
     }

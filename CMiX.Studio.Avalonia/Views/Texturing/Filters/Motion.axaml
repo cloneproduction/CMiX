@@ -5,7 +5,6 @@
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
@@ -71,12 +70,6 @@
                 <ui:ContentCaptioned Caption="Flow Map">
                     <ViewsTexturing:SelectorTexture DataContext="{Binding FlowMapSelector}" />
                 </ui:ContentCaptioned>
-
-                <ui:ComboBoxCaptioned
-                    Caption="{Binding FlowSpace.Label}"
-                    ItemsSource="{x:Static Views:EnumValues.TextureSpace}"
-                    ResetCommand="{Binding FlowSpace.ResetCommand}"
-                    SelectedItem="{Binding FlowSpace.Value}" />
 
                 <ui:StackPanelPositioned>
 

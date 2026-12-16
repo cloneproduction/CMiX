@@ -5,7 +5,6 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
@@ -21,7 +20,6 @@ namespace CMiX.Core.Texturing.Filters
             Spin = parts.Modulatable<float>().Labeled(nameof(Spin));
             Flow = parts.Modulatable<float>().Labeled(nameof(Flow));
             FlowMapSelector = parts.Make<PrefabManager>();
-            FlowSpace = parts.Value<TextureSpace>().Labeled(nameof(FlowSpace));
             FlowNeutral = parts.Modulatable<float>().Labeled(nameof(FlowNeutral));
             Center = parts.Make<ModulatableVector2>().Labeled(nameof(Center));
             Samples = parts.Modulatable<int>().Labeled(nameof(Samples));
@@ -46,7 +44,6 @@ namespace CMiX.Core.Texturing.Filters
         public PrefabManager FlowMapSelector { get; set; }
         public override IEnumerable<PrefabManager> TextureSelectors => new[] { FlowMapSelector };
 
-        public GenericValue<TextureSpace> FlowSpace { get; set; }
         public ModulatableValue<float> FlowNeutral { get; }
         public ModulatableVector2 Center { get; }
         public ModulatableValue<int> Samples { get; set; }

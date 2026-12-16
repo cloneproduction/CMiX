@@ -5,7 +5,6 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -15,7 +14,6 @@ namespace CMiX.Core.Texturing.Filters
         public BackgroundSubtraction(PartFactory parts) : base(parts)
         {
             BackgroundSelector = parts.Make<PrefabManager>();
-            BackgroundSpace = parts.Value<TextureSpace>().Labeled(nameof(BackgroundSpace));
             Threshold = parts.Modulatable<float>().Labeled(nameof(Threshold));
             Softness = parts.Modulatable<float>().Labeled(nameof(Softness));
             Invert = parts.Modulatable<float>().Labeled(nameof(Invert));
@@ -30,7 +28,6 @@ namespace CMiX.Core.Texturing.Filters
         public PrefabManager BackgroundSelector { get; set; }
         public override IEnumerable<PrefabManager> TextureSelectors => new[] { BackgroundSelector };
 
-        public GenericValue<TextureSpace> BackgroundSpace { get; set; }
         public ModulatableValue<float> Threshold { get; }
         public ModulatableValue<float> Softness { get; }
         public ModulatableValue<float> Invert { get; }

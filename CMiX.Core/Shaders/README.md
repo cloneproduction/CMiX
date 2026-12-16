@@ -5,7 +5,7 @@ The namespace CMiX.Shaders in CMiX.Core holds the enums of the uber TextureFX sh
 `AlphaBlend` binds the 8 modes that combine two alpha values.
 `SampleMode` binds how a tile read samples.
 `Orientation` binds horizontal or vertical.
-`TextureSpace` binds where a second input is read: the tile or the composition.
+`TextureSpace` binds where a second input is read: the tile or the composition. The selected source gives the space: Tile for a shader source with Use Composition Resolution on, else Composition.
 `BlendMode` binds the 45 blend modes.
 `ColorSpace` binds the five color spaces: RGB, HSV, HSL, CMYK and Oklab.
 `NoiseKind` binds the noise of Noise and Fbm: Value, Gradient and White. Fbm renders Value for White.

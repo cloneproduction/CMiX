@@ -16,7 +16,6 @@ namespace CMiX.Core.Texturing.Filters
         public SetAlpha(PartFactory parts) : base(parts)
         {
             TextureSelector = parts.Make<PrefabManager>();
-            AlphaFromSpace = parts.Value<TextureSpace>().Labeled(nameof(AlphaFromSpace));
             Read = parts.Value<Read>().Labeled(nameof(Read));
             Invert = parts.Modulatable<float>().Labeled(nameof(Invert));
             Opacity = parts.Modulatable<float>().Labeled(nameof(Opacity));
@@ -33,7 +32,6 @@ namespace CMiX.Core.Texturing.Filters
         public PrefabManager TextureSelector { get; set; }
         public override IEnumerable<PrefabManager> TextureSelectors => new[] { TextureSelector };
 
-        public GenericValue<TextureSpace> AlphaFromSpace { get; set; }
         public GenericValue<Read> Read { get; set; }
         public ModulatableValue<float> Invert { get; }
         public ModulatableValue<float> Opacity { get; }

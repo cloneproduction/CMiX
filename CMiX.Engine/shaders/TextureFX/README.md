@@ -23,7 +23,7 @@ The uber shaders have three layers: the enum package, the bases and the mixins.
 | `AlphaBlend` | The 8 modes that combine two alpha values. |
 | `SampleMode` | How a tile read samples: NearestNeighbor, Linear, CubicBSpline and CubicCatmullRom. |
 | `Orientation` | Horizontal or Vertical. |
-| `TextureSpace` | Where a second input is read: Tile (as Input) or Composition (a whole picture). |
+| `TextureSpace` | Where a second input is read: Tile (as Input) or Composition (a whole picture). The selected source gives the space: Tile for a shader source with Use Composition Resolution on, else Composition. |
 | `BlendMode` | The 45 blend modes of `CMiX.Shaders.BlendMode`, in the order of the switch of `CMiXBlendModes`. The ink modes Cyan, Magenta, Yellow and Black are new: VL.Addons had no ink modes. |
 | `ColorSpace` | The five spaces: RGB, HSV, HSL, CMYK and Oklab. |
 | `NoiseKind` | The noise of Noise and Fbm: Value, Gradient and White. Fbm renders Value for White. |
@@ -1351,7 +1351,7 @@ the pins that it sets. The other pins keep their defaults. L is `log2(max R)`.
 ### Emboss
 
 Emboss reads the height HeightRead on the encoded color of four taps at Radius composition texels left, right, above and
-below the pixel, at the mip level Mip. The height comes from the map on Input 2, read in the space HeightSpace, or from
+below the pixel, at the mip level Mip. The height comes from the map on Input 2, read in the space that the selected source gives, or from
 the input itself when Input 2 is not connected. The slope `(left - right, below - above)` points down the height, with y
 up; its z is minus the larger of the two. The slope keeps its direction and its length goes to the power `2 ^ Sharpness`.
 The light is the dot of the slope with Direction times Amount. It is a level, so it is added to the encoded color: to

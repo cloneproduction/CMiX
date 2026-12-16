@@ -6,14 +6,12 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
-using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
     public record KaleidoscopeModel : TextureFilterModel
     {
         public PrefabManagerModel MapSelector { get; set; } = new();
-        public GenericValueModel<TextureSpace> MapSpace { get; set; } = new(TextureSpace.Tile);
         public ModulatableVector4Model MapFactors { get; set; } = ModulatableVector4Model.Of(-3.0f, 0.0f, 0.0f, 0.0f);
         public ModulatableVector2Model Center { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
         public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(1.0f);

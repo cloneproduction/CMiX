@@ -13,7 +13,6 @@ namespace CMiX.Core.Texturing.Filters
     public record EmbossModel : TextureFilterModel
     {
         public PrefabManagerModel HeightMapSelector { get; set; } = new();
-        public GenericValueModel<TextureSpace> HeightSpace { get; set; } = new(TextureSpace.Tile);
         public GenericValueModel<Read> HeightRead { get; set; } = new(Shaders.Read.Length);
         public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public ModulatableValueModel<float> Colored { get; set; } = ModulatableValueModel<float>.Of(0.0f);

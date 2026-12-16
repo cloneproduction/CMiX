@@ -99,9 +99,6 @@ namespace CMiX.Studio.Avalonia.Views
         public static CMiX.Shaders.SampleMode[] SampleMode { get; } =
             Enum.GetValues<CMiX.Shaders.SampleMode>();
 
-        public static CMiX.Shaders.TextureSpace[] TextureSpace { get; } =
-            Enum.GetValues<CMiX.Shaders.TextureSpace>();
-
         public static CMiX.Shaders.DisplaceMode[] DisplaceMode { get; } =
             Enum.GetValues<CMiX.Shaders.DisplaceMode>();
 

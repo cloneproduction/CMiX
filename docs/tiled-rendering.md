@@ -450,6 +450,8 @@ Each pattern below is a place where rule 1 or rule 2 is likely broken. A match i
 | A `compose` pin (ShaderFX graph) that reads `TexCoord` or samples a texture | The same rules apply to that graph. | All |
 | `Texture1` or another second input texture | If it is a tile, it must be the same tile as `Texture0`. If it is a shared static texture (glyph atlas, pattern), sample it at any coordinate. | G8 |
 
+A filter reads its second input in the space that the selected source gives. A shader source with Use Composition Resolution on gives Tile: it draws the tile of this peer, as `Texture0`. Every other source gives Composition: it draws the whole picture. The user does not choose the space.
+
 #### 3.4.4 Rules and recipes
 
 **G1 Sources.** Inherit `CMiXScreenTile`, listed last. Compute the colour from `streams.TexCoord` (composition UV after the remap), shared parameters, and shared time. Do not use `ViewSize` for content. For a distance in texels, use `CompositionResolution`.

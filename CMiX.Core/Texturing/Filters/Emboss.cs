@@ -16,7 +16,6 @@ namespace CMiX.Core.Texturing.Filters
         public Emboss(PartFactory parts) : base(parts)
         {
             HeightMapSelector = parts.Make<PrefabManager>();
-            HeightSpace = parts.Value<TextureSpace>().Labeled(nameof(HeightSpace));
             HeightRead = parts.Value<Read>().Labeled(nameof(HeightRead));
             Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
             Colored = parts.Modulatable<float>().Labeled(nameof(Colored));
@@ -35,7 +34,6 @@ namespace CMiX.Core.Texturing.Filters
         public PrefabManager HeightMapSelector { get; set; }
         public override IEnumerable<PrefabManager> TextureSelectors => new[] { HeightMapSelector };
 
-        public GenericValue<TextureSpace> HeightSpace { get; set; }
         public GenericValue<Read> HeightRead { get; set; }
         public ModulatableValue<float> Amount { get; }
         public ModulatableValue<float> Colored { get; }

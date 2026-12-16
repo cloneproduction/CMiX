@@ -43,21 +43,11 @@
 
             <ui:StackPanelSections>
 
-                <ui:StackPanelPositioned>
-
-                    <ui:ComboBoxCaptioned
-                        Caption="{Binding HeightRead.Label}"
-                        ItemsSource="{x:Static Views:EnumValues.Read}"
-                        ResetCommand="{Binding HeightRead.ResetCommand}"
-                        SelectedItem="{Binding HeightRead.Value}" />
-
-                    <ui:ComboBoxCaptioned
-                        Caption="{Binding HeightSpace.Label}"
-                        ItemsSource="{x:Static Views:EnumValues.TextureSpace}"
-                        ResetCommand="{Binding HeightSpace.ResetCommand}"
-                        SelectedItem="{Binding HeightSpace.Value}" />
-
-                </ui:StackPanelPositioned>
+                <ui:ComboBoxCaptioned
+                    Caption="{Binding HeightRead.Label}"
+                    ItemsSource="{x:Static Views:EnumValues.Read}"
+                    ResetCommand="{Binding HeightRead.ResetCommand}"
+                    SelectedItem="{Binding HeightRead.Value}" />
 
                 <ui:StackPanelPositioned>
 

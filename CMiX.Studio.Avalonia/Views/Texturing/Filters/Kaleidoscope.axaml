@@ -5,7 +5,6 @@
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
@@ -94,12 +93,6 @@
                 <ui:ContentCaptioned Caption="Map">
                     <ViewsTexturing:SelectorTexture DataContext="{Binding MapSelector}" />
                 </ui:ContentCaptioned>
-
-                <ui:ComboBoxCaptioned
-                    Caption="{Binding MapSpace.Label}"
-                    ItemsSource="{x:Static Views:EnumValues.TextureSpace}"
-                    ResetCommand="{Binding MapSpace.ResetCommand}"
-                    SelectedItem="{Binding MapSpace.Value}" />
 
                 <Modulation:Vector4Modulatable
                     Caption="{Binding Label}"

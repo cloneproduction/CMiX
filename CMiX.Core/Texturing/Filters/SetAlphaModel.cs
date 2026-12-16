@@ -13,7 +13,6 @@ namespace CMiX.Core.Texturing.Filters
     public record SetAlphaModel : TextureFilterModel
     {
         public PrefabManagerModel TextureSelector { get; set; } = new();
-        public GenericValueModel<TextureSpace> AlphaFromSpace { get; set; } = new(TextureSpace.Tile);
         public GenericValueModel<Read> Read { get; set; } = new(Shaders.Read.Red);
         public ModulatableValueModel<float> Invert { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public ModulatableValueModel<float> Opacity { get; set; } = ModulatableValueModel<float>.Of(1.0f);

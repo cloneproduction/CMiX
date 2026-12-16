@@ -5,7 +5,6 @@
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
@@ -47,12 +46,6 @@
                     <ViewsTexturing:SelectorTexture DataContext="{Binding MatchTextureSelector}" />
                 </ui:ContentCaptioned>
 
-                <ui:ComboBoxCaptioned
-                    Caption="{Binding MatchSpace.Label}"
-                    ItemsSource="{x:Static Views:EnumValues.TextureSpace}"
-                    ResetCommand="{Binding MatchSpace.ResetCommand}"
-                    SelectedItem="{Binding MatchSpace.Value}" />
-
                 <ui:SelectorColor
                     Caption="{Binding Label}"
                     DataContext="{Binding MatchColor}" />
@@ -66,12 +59,6 @@
                 <ui:ContentCaptioned Caption="Other Texture">
                     <ViewsTexturing:SelectorTexture DataContext="{Binding OtherTextureSelector}" />
                 </ui:ContentCaptioned>
-
-                <ui:ComboBoxCaptioned
-                    Caption="{Binding OtherSpace.Label}"
-                    ItemsSource="{x:Static Views:EnumValues.TextureSpace}"
-                    ResetCommand="{Binding OtherSpace.ResetCommand}"
-                    SelectedItem="{Binding OtherSpace.Value}" />
 
                 <ui:SelectorColor
                     Caption="{Binding Label}"

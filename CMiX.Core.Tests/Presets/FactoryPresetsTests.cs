@@ -638,8 +638,6 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal(1f, model.ValueRange.Value.Value);
             Assert.Equal("#FF000000", model.MatchColor.Value);
             Assert.Equal("#FF000000", model.OtherColor.Value);
-            Assert.Equal(CMiX.Shaders.TextureSpace.Tile, model.MatchSpace.Value);
-            Assert.Equal(CMiX.Shaders.TextureSpace.Tile, model.OtherSpace.Value);
             Assert.Equal(1f, model.MatchAmount.Value.Value);
             Assert.Equal(1f, model.OtherAmount.Value.Value);
         }
@@ -734,7 +732,6 @@ namespace CMiX.Core.Tests.Presets
             var preset = Assert.Single(presets);
             Assert.Equal("BackgroundSubtraction", preset.Name);
             var model = Assert.IsType<BackgroundSubtractionModel>(preset.Model);
-            Assert.Equal(CMiX.Shaders.TextureSpace.Tile, model.BackgroundSpace.Value);
             Assert.Equal(0.05f, model.Threshold.Value.Value);
             Assert.Equal(0.05f, model.Softness.Value.Value);
             Assert.Equal(0f, model.Invert.Value.Value);
@@ -1053,7 +1050,6 @@ namespace CMiX.Core.Tests.Presets
             Assert.Equal("Emboss", preset.Name);
             var model = Assert.IsType<EmbossModel>(preset.Model);
             Assert.Equal(CMiX.Shaders.Read.Length, model.HeightRead.Value);
-            Assert.Equal(CMiX.Shaders.TextureSpace.Tile, model.HeightSpace.Value);
             Assert.Equal(1f, model.Amount.Value.Value);
             Assert.Equal(0f, model.Colored.Value.Value);
             Assert.Equal(-1f, model.Direction.Y.Value.Value);

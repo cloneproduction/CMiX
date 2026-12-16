@@ -5,7 +5,6 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
@@ -16,7 +15,6 @@ namespace CMiX.Core.Texturing.Filters
         public Kaleidoscope(PartFactory parts) : base(parts)
         {
             MapSelector = parts.Make<PrefabManager>();
-            MapSpace = parts.Value<TextureSpace>().Labeled(nameof(MapSpace));
             MapFactors = parts.Make<ModulatableVector4>().Labeled(nameof(MapFactors));
             Center = parts.Make<ModulatableVector2>().Labeled(nameof(Center));
             Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
@@ -47,7 +45,6 @@ namespace CMiX.Core.Texturing.Filters
         public PrefabManager MapSelector { get; set; }
         public override IEnumerable<PrefabManager> TextureSelectors => new[] { MapSelector };
 
-        public GenericValue<TextureSpace> MapSpace { get; set; }
         public ModulatableVector4 MapFactors { get; }
         public ModulatableVector2 Center { get; }
         public ModulatableValue<float> Amount { get; }
