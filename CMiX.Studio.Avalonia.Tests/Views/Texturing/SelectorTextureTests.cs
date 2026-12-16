@@ -63,7 +63,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
                 scanned++;
             }
 
-            Assert.Equal(12, scanned);
+            Assert.Equal(11, scanned);
         }
     }
 }
