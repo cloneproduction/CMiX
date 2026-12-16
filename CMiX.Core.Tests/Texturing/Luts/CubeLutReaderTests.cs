@@ -142,6 +142,15 @@ namespace CMiX.Core.Tests.Texturing.Luts
         }
 
         [Fact]
+        public void Read_ATableLineBeforeTheSize_NamesTheLineAndTheSize()
+        {
+            var file = ReadText("0 0 0\n" + Identity2);
+
+            Assert.Equal("line 1: a line of the table comes before LUT_3D_SIZE", file.Error);
+            Assert.Equal(0, file.Colors.Count);
+        }
+
+        [Fact]
         public void Read_AMissingFile_GivesAnError()
         {
             using var folder = TempFolder.PathOnly("cube");
