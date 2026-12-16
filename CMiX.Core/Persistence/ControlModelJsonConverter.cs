@@ -31,6 +31,7 @@ namespace CMiX.Core.Persistence
             ["CMiX.Core.Modulation.Modulators.RedisAddressModulatorModel"] = "CMiX.Core.Modulation.Modulators.RedisFloatModulatorModel",
             ["CMiX.Core.Texturing.Filters.HSCBModel"] = "CMiX.Core.Texturing.Filters.ColorGradingModel",
             ["CMiX.Core.Texturing.Filters.HalftoneModel"] = "CMiX.Core.Texturing.Filters.MosaicModel",
+            ["CMiX.Core.Texturing.Filters.PixelateModel"] = "CMiX.Core.Texturing.Filters.MosaicModel",
             ["CMiX.Core.Texturing.Filters.TriColorModel"] = "CMiX.Core.Texturing.Filters.GradientMapModel",
             ["CMiX.Core.Animations.RedisAddressModel"] = "CMiX.Core.Modulation.RedisAddressModel",
             ["CMiX.Core.Colors.Modifiers.ColorPaletteModifierModel"] = "CMiX.Core.Modulation.Modifiers.ColorPaletteModifierModel",

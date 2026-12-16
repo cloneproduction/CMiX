@@ -916,21 +916,20 @@ namespace CMiX.Core.Tests.Presets
         }
 
         [Fact]
-        public void For_MotionModel_GivesTheTapsOfTheOldNodesOnA1080Composition()
+        public void For_MotionModel_GivesThePathsOfTheOldNodesOnA1080Composition()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(MotionModel));
 
             var directional = Assert.IsType<MotionModel>(presets[0].Model);
-            Assert.Equal(0.21875f, directional.Spread.Value.Value);
+            Assert.Equal(0.2222f, directional.Length.Value.Value);
 
             var radial = Assert.IsType<MotionModel>(presets[1].Model);
             Assert.Equal(0f, radial.Length.Value.Value);
             Assert.Equal(-0.69f, radial.Zoom.Value.Value);
-            Assert.Equal(0.71875f, radial.Spread.Value.Value);
 
             var radial3D = Assert.IsType<MotionModel>(presets[2].Model);
+            Assert.Equal(0f, radial3D.Length.Value.Value);
             Assert.Equal(32, radial3D.Samples.Value.Value);
-            Assert.Equal(0.015625f, radial3D.Spread.Value.Value);
         }
 
         [Fact]

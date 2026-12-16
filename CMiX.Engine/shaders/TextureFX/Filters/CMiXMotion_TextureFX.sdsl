@@ -46,10 +46,6 @@ shader CMiXMotion_TextureFX : CMiXFilterBase, CMiXPolarCoords, CMiXColorSpaceMat
     [Default(0.0f)]
     compose ComputeFloat Mip;
 
-    // Where the taps lie along the path: 0 all behind the pixel, 0.5 centered on it, 1 all ahead.
-    [Default(0.5f)]
-    compose ComputeFloat Spread;
-
     // The weight from the middle to the ends of the path. 0 is flat, 1 falls smoothly to 0 at the ends.
     [Default(1.0f)]
     compose ComputeFloat Softness;
@@ -94,15 +90,14 @@ shader CMiXMotion_TextureFX : CMiXFilterBase, CMiXPolarCoords, CMiXColorSpaceMat
             polar = 0;
 
         bool around = zoom != 0 || spin != 0;
-        float spread = saturate(Spread.Compute());
         float softness = saturate(Softness.Compute());
         float4 sum = 0;
         float weights = 0;
         for (int i = 0; i < samples; i++)
         {
-            // t is the place of the tap from 0 to 1. s is its place on the path, from Spread - 1 to Spread.
+            // t is the place of the tap from 0 to 1. s is its place on the path, from -0.5 to 0.5: the taps are centered on the pixel.
             float t = (float(i) + 0.5) / float(samples);
-            float s = t + spread - 1;
+            float s = t - 0.5;
 
             float2 position = cuv;
             if (around)

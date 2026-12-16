@@ -228,7 +228,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXMirror_TextureFX.sdsl` | G5 unbounded | New. The own file of Mirror. A line through Center, in composition heights, at Angle. A pixel on the other side reads its mirror image across the line, one read. Amount 0 gives the exact input | the distance of the pixel to the line, up to the whole composition | Single machine: the mirror image reads across the composition |
 | `Filters/CMiXKaleidoscope_TextureFX.sdsl` | G5 unbounded, the map on Input 2 reads the same tile or a whole picture | New. The own file of Kaleidoscope. The position around Center, in composition heights, folds into Count mirrored pairs of wedges, then Iterations folds mirror it back into the wedge, and the result reads the input at CellOffset, one read. Past the edge of the input the Tile Sampler pin decides: Linear Clamp stretches the edge, Mirror or Wrap repeats the input, on one machine. The map changes the turn, the zoom and the offset per pixel. Amount 0 gives the exact input | the whole composition | Single machine: the fold reads across the composition |
 | `Filters/CMiXDroste_TextureFX.sdsl` | G5 unbounded | New. The own file of Droste. The log polar position around Center, in composition heights, turns into a spiral, and the input repeats inside itself, Scale times smaller each copy, one read. Past the edge of the input the Tile Sampler pin decides: Linear Clamp stretches the edge, Mirror or Wrap repeats the input, on one machine. Amount 0 gives the exact input | the whole composition | Single machine: the spiral reads across the composition |
-| `Filters/CMiXTunnels_TextureFX.sdsl` | G5 unbounded | New. The own file of Tunnels. Kind Square, Cylinder or Fly maps the position around Center, in composition heights, to a place along and around a tunnel, one read, with a fog toward the far end. Along and around the tunnel the Tile Sampler pin decides: Linear Clamp stretches the edge of the input, Wrap repeats it, on one machine. Amount 0 gives the exact input | the whole composition | Single machine: the tunnel reads across the composition |
+| `Filters/CMiXTunnels_TextureFX.sdsl` | G5 unbounded | New. The own file of Tunnels. Kind Square, Cylinder or Fly maps the position around the composition center, in composition heights, to a place along and around a tunnel, one read, with a fog toward the far end. Along and around the tunnel the Tile Sampler pin decides: Linear Clamp stretches the edge of the input, Wrap repeats it, on one machine. Amount 0 gives the exact input | the whole composition | Single machine: the tunnel reads across the composition |
 | `Filters/CMiXUndistortOpenCV_TextureFX.sdsl` | G5 bounded | New. The own file of Undistort_OpenCV. The camera model of OpenCV in composition texels: the position goes into the normalized camera plane with FocalLength and OpticalCenter, takes the radial and the tangential distortion, and comes back, one read. The coefficients 0 give the exact input | the largest distance between a pixel and its read position, in composition texels: it follows from the calibration. Plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes, while the reach is inside the pad. Transform rotation and scale are single machine |
 | `Filters/CMiXCartesianToPolar_TextureFX.sdsl` | G5 unbounded | New. The own file of CartesianToPolar. The angle around Center, in composition heights, reads x of the input and the distance reads y, with Squeeze, Zoom, Lens and Twirl on the distance, one read. The input repeats in the position math, so the read clamps. Amount 0 gives the exact input | the whole composition | Single machine: the polar read reads across the composition |
 | `Filters/CMiXPolarToCartesian_TextureFX.sdsl` | G5 unbounded | New. The own file of PolarToCartesian, the unwrap. The angle around Center, in composition heights, reads x of the output and the distance reads y, one read. The read clamps to the edge of the input: the repeat sampler of the old node is gone. Amount 0 gives the exact input | the whole composition | Single machine: the polar read reads across the composition |
@@ -622,8 +622,7 @@ exact input. A row names only the pins that it sets. The other pins keep their d
 ### Motion
 
 Samples taps lie on one path from each pixel. Tap i has the place `t = (i + 0.5) / Samples` and the place
-`s = t + Spread - 1` on the path, so Spread 0 puts all taps behind the pixel, 0.5 centers them on it and 1 puts them
-all ahead. The path is the sum of four motions, each 0 at its default. Length: a straight line of Length composition
+`s = t - 0.5` on the path, so the taps are centered on the pixel. The path is the sum of four motions, each 0 at its default. Length: a straight line of Length composition
 heights along Angle, in cycles counterclockwise with y up, as the Transform. Zoom: toward or away from Center, the tap
 at `distance * (1 + Zoom * s)`, so a positive Zoom points away. Spin: an arc around Center of `Spin * s` cycles,
 counterclockwise. Flow: `Flow * s` times the vector of the FlowMap on Input 2, in composition heights. The map is read
@@ -639,9 +638,9 @@ keeps the default, 16 taps. The Aspect pin of the old nodes has no pin: the path
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| BlurDirectional | Length `a * Strength * length(Direction)` (0.125 a at the old defaults). Angle `atan2(Direction.y, Direction.x) / (2 pi)`. Spread `0.46875 - SampleCenter.x / 2` (0.22 at the old default). Softness 0 | The taps of the old 16 at the same places. One Spread replaces the SampleCenter of two values, which bent the path when x and y differed. Pass0 and Pass1 were the same node: BlurPass was never called. The read clamps at the edge of the tile |
-| BlurRadialPass | Center `(0.5 * a * Center.x, 0.5 * Center.y)` of the old node. Zoom `-0.69 * Zoom` of the old node. Spin `Rotate / (2 pi)`. Spread `0.75 - 0.5 / Samples` (0.71875 at 16 taps). Softness 0 | The spin taps at the same places as the old 16. The zoom is linear in the distance in place of a power of 2: close up to a Zoom of 1 of the old node |
-| Blur_Radial_3D | Center `(a * x / 2, y / 2)` from the point that the patch projects, x and y divided by w. Zoom: the Zoom of the old node. Spread `0.5 / Samples`. Samples `min(Iteration, 64)`. Softness 0 | The patch projects the point and divides by w: the old node divided by z. The taps keep an equal weight: Fade has no pin. 64 taps in place of 80 at most |
+| BlurDirectional | Length `a * Strength * length(Direction)` (0.125 a at the old defaults). Angle `atan2(Direction.y, Direction.x) / (2 pi)`. Softness 0 | The taps are centered on the pixel: SampleCenter has no pin. The old SampleCenter of two values bent the path when x and y differed. Pass0 and Pass1 were the same node: BlurPass was never called. The read clamps at the edge of the tile |
+| BlurRadialPass | Center `(0.5 * a * Center.x, 0.5 * Center.y)` of the old node. Zoom `-0.69 * Zoom` of the old node. Spin `Rotate / (2 pi)`. Softness 0 | The taps are centered on the pixel, in place of the taps of the old 16. The zoom is linear in the distance in place of a power of 2: close up to a Zoom of 1 of the old node |
+| Blur_Radial_3D | Center `(a * x / 2, y / 2)` from the point that the patch projects, x and y divided by w. Zoom: the Zoom of the old node. Samples `min(Iteration, 64)`. Softness 0 | The patch projects the point and divides by w: the old node divided by z. The taps keep an equal weight: Fade has no pin. 64 taps in place of 80 at most |
 
 ### Spreading
 
@@ -1206,8 +1205,8 @@ the pins that it sets. The other pins keep their defaults. a is R.x / R.y.
 
 ### Tunnels
 
-Tunnels takes the position p of the pixel from Center, with 1 at half a composition height: 0 is the composition center
-and y points up, as the Transform. Angle turns the tunnel counterclockwise, in cycles. Kind Square reads along the
+Tunnels takes the position p of the pixel from the composition center, with 1 at half a composition height, and y points
+up. The Transform moves and turns the tunnel. Kind Square reads along the
 tunnel at `Phase + 0.5 / r`, with `r = (p.x ^ 6 + p.y ^ 6) ^ (1 / (8 * Distance))`, and around it at
 `atan2(-p.y, p.x) / pi + Offset`: the input wraps clockwise, as on the old node. Kind Cylinder does the same with `r = length(p) * (1 - Distance)`. Kind Fly reads a
 floor and a ceiling: x at `0.25 * p.x / abs(p.y) * Distance + Offset + 0.5`, y at `Phase + 0.25 / abs(p.y) * Distance`.
@@ -1219,7 +1218,7 @@ input. A row names only the pins that it sets. The other pins keep their default
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| Tunnels | Amount 1. Kind: Type of the old node. Square: Angle `-Rotation` of the old node, Offset: Offset of the old node, Phase `0.5 * Time`. Cylinder: Offset: Rotation of the old node, Phase `0.5 * Time`. Fly: Angle `Rotation / (2 pi)` of the old node, Offset: Offset of the old node, Phase `0.25 * Time`. Distance, FogDistance and FogColor as the old node | The tunnel is round in composition heights: the old node measured in texture units, so it was an ellipse on a wide composition. Center moves the far end. The input repeats in the position math: the old sampler had no set address mode. The far end and the horizon of Fly read a near point in place of a division by zero |
+| Tunnels | Amount 1. Kind: Type of the old node. Square: Offset: Offset of the old node, Phase `0.5 * Time`. Cylinder: Offset: Rotation of the old node, Phase `0.5 * Time`. Fly: Offset: Offset of the old node, Phase `0.25 * Time`. Distance, FogDistance and FogColor as the old node | The tunnel is round in composition heights: the old node measured in texture units, so it was an ellipse on a wide composition. The Rotation of the old node has no pin: the Transform turns the tunnel. The input repeats in the position math: the old sampler had no set address mode. The far end and the horizon of Fly read a near point in place of a division by zero |
 
 ### UndistortOpenCV
 

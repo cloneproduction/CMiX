@@ -24,11 +24,10 @@ namespace CMiX.Core.Texturing.Filters
             Center = parts.Make<ModulatableVector2>().Labeled(nameof(Center));
             Samples = parts.Modulatable<int>().Labeled(nameof(Samples));
             Mip = parts.Modulatable<float>().Labeled(nameof(Mip));
-            Spread = parts.Modulatable<float>().Labeled(nameof(Spread));
             Softness = parts.Modulatable<float>().Labeled(nameof(Softness));
 
             // The order of the shader pins.
-            Bindables = new() { Length, Angle, Zoom, Spin, Flow, FlowNeutral, Mip, Spread, Softness, Center.X, Center.Y };
+            Bindables = new() { Length, Angle, Zoom, Spin, Flow, FlowNeutral, Mip, Softness, Center.X, Center.Y };
             BindableIntegers = new() { Samples };
 
             RefuseLoops();
@@ -48,7 +47,6 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableVector2 Center { get; }
         public ModulatableValue<int> Samples { get; set; }
         public ModulatableValue<float> Mip { get; }
-        public ModulatableValue<float> Spread { get; }
         public ModulatableValue<float> Softness { get; }
 
         [ObservableProperty]

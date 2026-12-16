@@ -1,23 +1,15 @@
 ﻿[Category("Filter.Distortion")]
-[Summary("Maps the input onto the wall of a square or round tunnel, or onto a floor and a ceiling, around Center, with a fog toward the far end")]
+[Summary("Maps the input onto the wall of a square or round tunnel, or onto a floor and a ceiling, with a fog toward the far end. The Transform moves and turns the tunnel")]
 [Tags("tunnel, cylinder, fly, depth, fog")]
-shader CMiXTunnels_TextureFX : CMiXFilterBase, CMiXTurn
+shader CMiXTunnels_TextureFX : CMiXFilterBase
 {
     // 0 Square, 1 Cylinder, 2 Fly. The cases of TunnelPosition say what each kind reads.
     [EnumType("CMiX.Shaders.TunnelKind, CMiX.Core")]
     int Kind = 0;
 
-    // The far end of the tunnel in composition heights. 0 is the composition center, and y points up, as the Transform.
-    [Default(0.0f, 0.0f)]
-    compose ComputeFloat2 Center;
-
     // Moves the read from the pixel (0) to the tunnel position (1). The fog fades in with it. 0 gives the exact input.
     [Default(0.0f)]
     compose ComputeFloat Amount;
-
-    // Turns the tunnel counterclockwise, in cycles.
-    [Default(0.0f)]
-    compose ComputeFloat Angle;
 
     // The shape of the tunnel. Square: the power of the distance. Cylinder: the width, 1 is the narrowest. Fly: the height of the floor and the ceiling.
     [Default(0.5f)]
@@ -40,7 +32,7 @@ shader CMiXTunnels_TextureFX : CMiXFilterBase, CMiXTurn
     [Default(0.0f, 0.0f, 0.0f, 0.0f)]
     compose ComputeColor FogColor;
 
-    // xy is the read position before the repeat, z is the depth that the fog reads. p is the position from Center, 1 is half a composition height.
+    // xy is the read position before the repeat, z is the depth that the fog reads. p is the position from the composition center, 1 is half a composition height.
     float3 TunnelPosition(float2 p, float distance)
     {
         float offset = Offset.Compute();
@@ -74,7 +66,7 @@ shader CMiXTunnels_TextureFX : CMiXFilterBase, CMiXTurn
         if (amount == 0)
             return src;
 
-        float2 p = Turn((UVToPosition(cuv) - Center.Compute()) * 2, -Angle.Compute());
+        float2 p = UVToPosition(cuv) * 2;
         float distance = max(Distance.Compute(), 1e-3);
         float3 tunnel = TunnelPosition(p, distance);
 

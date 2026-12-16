@@ -38,15 +38,7 @@
                 Caption="{Binding Label}"
                 DataContext="{Binding Offset}" />
 
-            <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Angle}" />
-
         </ui:StackPanelPositioned>
-
-        <Modulation:Vector2Modulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding Center}" />
 
         <ui:ExpanderIndented
             Header="Fog"

@@ -15,11 +15,11 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("Blur Directional", new MotionModel()),
             Preset.Named("Blur Radial Pass", new MotionModel
             {
-                Length = Of(0f), Zoom = Of(-0.69f), Spread = Of(0.71875f),
+                Length = Of(0f), Zoom = Of(-0.69f),
             }),
             Preset.Named("Blur Radial 3D", new MotionModel
             {
-                Length = Of(0f), Spread = Of(0.015625f), Samples = ModulatableValueModel<int>.Of(32),
+                Length = Of(0f), Samples = ModulatableValueModel<int>.Of(32),
             }),
         };
     }

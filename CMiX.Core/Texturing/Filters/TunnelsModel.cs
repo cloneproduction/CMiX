@@ -13,9 +13,7 @@ namespace CMiX.Core.Texturing.Filters
     public record TunnelsModel : TextureFilterModel
     {
         public GenericValueModel<TunnelKind> Kind { get; set; } = new(TunnelKind.Square);
-        public ModulatableVector2Model Center { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
         public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public ModulatableValueModel<float> Angle { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public ModulatableValueModel<float> Distance { get; set; } = ModulatableValueModel<float>.Of(0.5f);
         public ModulatableValueModel<float> Phase { get; set; } = ModulatableValueModel<float>.Of(0.5f);
         public ModulatableValueModel<float> Offset { get; set; } = ModulatableValueModel<float>.Of(0.0f);
