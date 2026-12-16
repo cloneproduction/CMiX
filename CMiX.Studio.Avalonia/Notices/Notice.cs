@@ -19,11 +19,18 @@ namespace CMiX.Studio.Avalonia.Notices
         {
             Level = level;
             Text = text;
+            Line = OneLine(text);
             this.time = time;
         }
 
         public NoticeLevel Level { get; }
 
         public string Text { get; }
+
+        // The text on one line: each line break becomes one space.
+        public string Line { get; }
+
+        private static string OneLine(string text) =>
+            text.Replace("\r\n", " ").Replace('\r', ' ').Replace('\n', ' ').Trim();
     }
 }

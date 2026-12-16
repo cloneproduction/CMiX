@@ -76,6 +76,20 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Notices
             Assert.Equal("× 2", count.Text);
         }
 
+        [AvaloniaFact]
+        public void Add_ANoticeOfThreeLines_ShowsOneLineAndTheFullTextOnHover()
+        {
+            var (_, window, viewModel) = windows.ShowMainWindow();
+            const string text = "The item cannot move.\nThe target is a child.\r\nPick another target.";
+
+            viewModel.Notices.Warning(text);
+            window.Settle();
+
+            var latestText = Find<TextBlockTrimmed>(window, "latestText");
+            Assert.Equal("The item cannot move. The target is a child. Pick another target.", latestText.Text);
+            Assert.Equal(text, ToolTip.GetTip(latestText));
+        }
+
         [AvaloniaTheory]
         [InlineData(NoticeLevel.Warning, "StatusWarningBrush")]
         [InlineData(NoticeLevel.Error, "StatusDangerBrush")]

@@ -31,7 +31,7 @@
                 DockPanel.Dock="Right"
                 IsVisible="{Binding Latest.Count, Converter={StaticResource CountToBool}, FallbackValue=False}"
                 Text="{Binding Latest.Count, StringFormat='× {0}'}" />
-            <ui:TextBlockTrimmed x:Name="latestText" Text="{Binding Latest.Text}" />
+            <ui:TextBlockTrimmed x:Name="latestText" Text="{Binding Latest.Line}" ToolTipText="{Binding Latest.Text}" />
         </ui:DockPanelContent>
     </Panel>
 
