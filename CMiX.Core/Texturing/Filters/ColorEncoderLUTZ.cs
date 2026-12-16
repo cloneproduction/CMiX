@@ -1,30 +1,51 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.ComponentModel;
+using CMiX.Core.Assets;
+using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
-using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Texturing.Luts;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Color)]
-    public class ColorEncoderLUTZ : TextureFilterBase
+    public partial class ColorEncoderLUTZ : TextureFilterBase
     {
         public ColorEncoderLUTZ(PartFactory parts) : base(parts)
         {
-            LutSelector = parts.Make<PrefabManager>();
-            Size = parts.Modulatable<float>().Labeled(nameof(Size));
-
-            // The order of the shader pins.
-            Bindables = new() { Size };
-
-            RefuseLoops();
+            LutFile = parts.Make<AssetSelector>().OfKind(AssetKind.Lut);
+            LutFile.FilePath.PropertyChanged += OnLutPathChanged;
         }
 
-        // The lookup table, Input 2 of the node.
-        public PrefabManager LutSelector { get; set; }
-        public override IEnumerable<PrefabManager> TextureSelectors => new[] { LutSelector };
+        // The .cube file of the lookup table. The patch makes the texture of Input 2 from it.
+        public AssetSelector LutFile { get; set; }
 
-        public ModulatableValue<float> Size { get; }
+        // The error of the .cube file, empty when the file is good or when no file is set.
+        [ObservableProperty]
+        private string lutError = string.Empty;
+
+        private void OnLutPathChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(GenericValue<string>.Value))
+                _ = ReadLutError(LutFile.FilePath.Value);
+        }
+
+        // Reads the file on a background task. A result for a path that is not the current path is ignored.
+        private async Task ReadLutError(string path)
+        {
+            if (string.IsNullOrEmpty(path))
+            {
+                LutError = string.Empty;
+                return;
+            }
+
+            var file = await Task.Run(() => CubeLutReader.Read(path));
+            if (path != LutFile.FilePath.Value)
+                return;
+
+            LutError = file.Error;
+        }
     }
 }

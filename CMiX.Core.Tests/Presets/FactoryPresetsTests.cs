@@ -715,14 +715,14 @@ namespace CMiX.Core.Tests.Presets
         }
 
         [Fact]
-        public void For_ColorEncoderLUTZModel_GivesOnePresetWithTheSizeOfTheOldNode()
+        public void For_ColorEncoderLUTZModel_GivesOnePresetWithNoFile()
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ColorEncoderLUTZModel));
 
             var preset = Assert.Single(presets);
             Assert.Equal("Default", preset.Name);
             var model = Assert.IsType<ColorEncoderLUTZModel>(preset.Model);
-            Assert.Equal(32f, model.Size.Value.Value);
+            Assert.Equal(string.Empty, model.LutFile.FilePath.Value);
         }
 
         [Fact]

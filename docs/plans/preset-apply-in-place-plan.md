@@ -30,8 +30,8 @@ preset or a reset changes the values of the live filter, and the engine never lo
   presets plan) by a new `PrefabServiceModel`.
 - `FactoryPresets` gives every filter model at least one preset, and the first one holds the defaults of
   the model. `ControlFactory.Create(Type)` names a new filter after it.
-- 66 filter classes, all in `CMiX.Core/Texturing/Filters`. 12 have texture selectors: Ascii,
-  BackgroundSubtraction, ColorEncoderLUTZ, Displace, Emboss, Frost, HatchFromTexture, Kaleidoscope,
+- 66 filter classes, all in `CMiX.Core/Texturing/Filters`. 11 have texture selectors: Ascii,
+  BackgroundSubtraction, Displace, Emboss, Frost, HatchFromTexture, Kaleidoscope,
   MapColor2D, Motion, SetAlpha, SiftHSV (two selectors). Presets exist only for filters.
 - `ControlFactory.Create(model)` calls `FromModel` twice on a new instance: the defaults, then the model.
 - `docs/DEVELOPMENT.md` has no section on presets.

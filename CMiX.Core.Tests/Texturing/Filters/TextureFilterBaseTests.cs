@@ -41,7 +41,7 @@ namespace CMiX.Core.Tests.Texturing.Filters
         {
             var types = FilterTypesWithSelectors().Select(row => (Type)row[0]).ToList();
 
-            Assert.Equal(12, types.Count);
+            Assert.Equal(11, types.Count);
             Assert.Contains(typeof(SetAlpha), types);
             Assert.Contains(typeof(SiftHSV), types);
         }

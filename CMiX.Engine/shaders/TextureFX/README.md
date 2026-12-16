@@ -1056,7 +1056,7 @@ defaults.
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| ColorEncoder_LUTZ | The table on Input 2. Size: the Size of the old node (32) | The texel positions come from the size of the table texture in place of the size of the output, so the table works at any output size and on a tile. The index is the encoded color: the old index was the linear color on a float input. Blue 1 reads the last slice at the full weight in place of a lerp toward a slice outside the table |
+| ColorEncoder_LUTZ | No file. The patch makes the table on Input 2 from the .cube file of the filter | The texel positions come from the size of the table texture in place of the size of the output, so the table works at any output size and on a tile. The index is the encoded color: the old index was the linear color on a float input. Blue 1 reads the last slice at the full weight in place of a lerp toward a slice outside the table |
 
 ### Scanline
 
