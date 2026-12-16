@@ -1187,7 +1187,7 @@ The hub, `ProjectTree`, in six partial files:
 | `ProjectTree.Cursor.cs` | `CursorNode`, `TargetNode`, `InspectedNode`, the cursor moves, and the order rule: the selection raises first, then the cursor moves. |
 | `ProjectTree.Selection.cs` | `SelectedNode`, `Origin`, `Select`, `SelectByClick`, `SelectChain`, and the entries that Ctrl and Shift clicks add (`SelectedNodes`). |
 | `ProjectTree.Search.cs` | `SearchText`, `IsSearchActive`, `SearchMatches`, the calls into `TreeSearch`. |
-| `ProjectTree.Drag.cs` | `IsDragging`, `BeginDrag`, `EndDrag`, `CanDrag`, `CanDrop`, `DropAsync`. |
+| `ProjectTree.Drag.cs` | `IsDragging`, `BeginDrag`, `EndDrag`, `CanDrag`, `CanDrop`, `Drop`, `DropBlock`. |
 
 The parts of the hub, by what the user does:
 
@@ -1227,7 +1227,7 @@ The core has no Avalonia type. Most of it is records and static classes of pure 
 - `TreeDrag` holds one drag: the candidates and the one that the pointer picks. `TreeDragLook` is the tree during the drag: the entries, the layout of the candidate, the light of each entry (`TreeEntryLight`) and the drop target.
 - The entries slide to their places in the moved layout. The dragged entry snaps into its landing place. The entries where the drop can land, and their direct children, stay bright (`TreeBrightEntries`, `TreeLight`). The other entries dim to a fixed grey, never to an opacity. The line under the entries says where the entry goes (`TreeDragNote`).
 - A rest of 500 ms next to a closed card, or the key `Tree.Expand`, opens the card (`TreeNearCard`, `TreeDragRest`). The key closes again a card that this drag opened (`TreeDragSession.ToggleNearCard`). The card stays open after the drop and after a cancel. The mouse wheel scrolls the tree during a drag, and the tree scrolls at its edges.
-- A block: a drag of several selected entries moves them as one block (`TreeBlock`, `TreeDragNodes`). A slot is a candidate only when the drop takes every entry of the block. `TreeDrop.MoveBlock` reads every entry against the target before an entry moves, so a refused entry refuses the whole block. `ProjectTree.DropBlockAsync` is one undo step.
+- A block: a drag of several selected entries moves them as one block (`TreeBlock`, `TreeDragNodes`). A slot is a candidate only when the drop takes every entry of the block. `TreeDrop.MoveBlock` reads every entry against the target before an entry moves, so a refused entry refuses the whole block. `ProjectTree.DropBlock` is one undo step.
 - The drop selects the moved entries. A dropped card gets back the open state that it had before the drag, and the cards under it too (`TreeCardOpenState`). Escape cancels, and every entry slides back.
 - The keyboard grab (`Tree.Grab`) steps through the same candidates with the keys (`TreeGrabSteps`). A pointer move past a distance gives the mark to the pointer (`TreeGrab.MouseTakeOver`).
 - The tree has no Alt copy. A copy is Shift+D, then a drag.

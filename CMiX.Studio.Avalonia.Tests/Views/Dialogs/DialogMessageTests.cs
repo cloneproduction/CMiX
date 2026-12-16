@@ -55,33 +55,15 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Dialogs
         }
 
         [AvaloniaFact]
-        public void Show_WithOneButton_HasTheTextAndTheButton()
+        public void Show_ThreeButtons_HasTheTextTheIconAndTheButtons()
         {
-            var (dialog, _) = Show(DialogMessageOptions.Notice("The file is broken.", "Warning"));
+            var (dialog, _) = Show(ThreeButtons);
 
             var texts = dialog.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsVisible).Select(text => text.Text);
-            var button = Assert.Single(Buttons(dialog));
 
-            Assert.Contains("The file is broken.", texts);
-            Assert.Equal("OK", button.Content);
-            Assert.Equal("OkButton", button.Name);
-            Assert.Equal("Warning", dialog.GetVisualDescendants().OfType<AppIcon>().Single(icon => icon.IsVisible).IconKey);
-        }
-
-        [AvaloniaFact]
-        public void Show_WithATitle_ShowsTheTitleAboveTheText()
-        {
-            var (dialog, _) = Show(DialogMessageOptions.Notice("cmix.cmix: The file is broken.", "Error", "Open Project"));
-
-            TextBlock Named(string name) => dialog.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == name);
-            var title = Named("titleText");
-            var message = Named("messageText");
-
-            Assert.True(title.IsVisible);
-            Assert.Equal("Open Project", title.Text);
-            Assert.Equal("cmix.cmix: The file is broken.", message.Text);
-            Assert.True(title.TranslatePoint(default, dialog)!.Value.Y < message.TranslatePoint(default, dialog)!.Value.Y);
-            Assert.Equal("Error", dialog.GetVisualDescendants().OfType<AppIcon>().Single(icon => icon.IsVisible).IconKey);
+            Assert.Contains("Three buttons.", texts);
+            Assert.Equal(new[] { "SaveButton", "DontSaveButton", "CancelButton" }, Buttons(dialog).Select(button => button.Name));
+            Assert.Equal("Info", dialog.GetVisualDescendants().OfType<AppIcon>().Single(icon => icon.IsVisible).IconKey);
         }
 
         [AvaloniaFact]
@@ -97,11 +79,11 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Dialogs
         [AvaloniaFact]
         public async Task Press_Escape_RunsTheCancelButton()
         {
-            var (dialog, result) = Show(DialogMessageOptions.Notice("Text.", "Warning"));
+            var (dialog, result) = Show(ThreeButtons);
 
             Press(dialog, Key.Escape);
 
-            Assert.Equal(DialogMessageResult.Ok, await result);
+            Assert.Equal(DialogMessageResult.Cancel, await result);
         }
 
         [AvaloniaTheory]

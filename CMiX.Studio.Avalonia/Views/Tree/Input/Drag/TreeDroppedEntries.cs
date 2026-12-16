@@ -5,7 +5,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using System.Threading.Tasks;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Layout;
@@ -20,13 +19,11 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
         public TreeDropping Start(ProjectTree project, TreeDragNodes nodes, TreeSlot slot, IReadOnlyList<TreeCardOpenState> openBefore)
         {
             var items = nodes.Nodes.Select(node => node.Item).ToArray();
-            var drop = nodes.IsBlock
-                ? project.DropBlockAsync(nodes.Nodes, nodes.Pressed, slot.Target, slot.Position)
-                : project.DropAsync(nodes.Pressed, slot.Target, slot.Position);
+            Drop(project, nodes, slot);
             var dropped = project.SelectedNodesOf(items);
             foreach (var node in dropped)
                 OpenStateOf(openBefore, node)?.RestoreOn(node);
-            return new TreeDropping(drop, dropped);
+            return new TreeDropping(dropped);
         }
 
         // The session ends between the start and the show, so the flash shows on the entries of the live tree. The selection reveals the entry.
@@ -35,17 +32,19 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
             Context.Entries.ApplyTreeChanges();
             foreach (var dropped in dropping.Dropped)
                 Context.Entries.EntryOf(dropped)?.Flash();
-            _ = ObserveAsync(dropping.Drop);
         }
 
         private static TreeCardOpenState? OpenStateOf(IReadOnlyList<TreeCardOpenState> states, TreeNode node) =>
             states.FirstOrDefault(state => ReferenceEquals(state.Model, TreeEntryKey.ModelOf(node)));
 
-        private static async Task ObserveAsync(Task drop)
+        private static void Drop(ProjectTree project, TreeDragNodes nodes, TreeSlot slot)
         {
             try
             {
-                await drop;
+                if (nodes.IsBlock)
+                    project.DropBlock(nodes.Nodes, nodes.Pressed, slot.Target, slot.Position);
+                else
+                    project.Drop(nodes.Pressed, slot.Target, slot.Position);
             }
             catch (Exception exception)
             {

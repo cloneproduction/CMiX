@@ -7,7 +7,6 @@ using CMiX.Core.Networking.Credentials;
 using CMiX.Core.Tests;
 using CMiX.Studio.Avalonia.Areas;
 using CMiX.Studio.Avalonia.DependencyInjection;
-using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Prompts;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Settings.Shortcuts;
@@ -34,8 +33,6 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             serviceCollection.AddCMiXStudio(settingsPath, shortcutsPath);
             serviceCollection.AddSingleton<FakeUnsavedChangesPrompt>();
             serviceCollection.AddSingleton<IUnsavedChangesPrompt>(provider => provider.GetRequiredService<FakeUnsavedChangesPrompt>());
-            serviceCollection.AddSingleton<FakeMoveBlockedNotice>();
-            serviceCollection.AddSingleton<IMoveBlockedNotice>(provider => provider.GetRequiredService<FakeMoveBlockedNotice>());
             // The defaults, with no file. A test never reads or writes the settings file of the Studio.
             serviceCollection.AddSingleton(_ => new InterfaceState());
             serviceCollection.AddSingleton<ICredentialStore, FakeCredentialStore>();

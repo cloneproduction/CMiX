@@ -3,7 +3,6 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
@@ -50,7 +49,7 @@ namespace CMiX.Studio.Avalonia.Tree
         }
 
         // The move and the selection of the moved item are one undo step.
-        public async Task DropAsync(TreeNode source, TreeNode target, DropPosition position)
+        public void Drop(TreeNode source, TreeNode target, DropPosition position)
         {
             DropMove move;
             using (transactions.Begin())
@@ -66,11 +65,11 @@ namespace CMiX.Studio.Avalonia.Tree
                 }
             }
 
-            await drop.NoticeBlockAsync(source, target, move.Outcome);
+            drop.NoticeBlock(source, target, move.Outcome);
         }
 
         // The moves of the entries of a block and the selection of the moved entries are one undo step. The pressed entry stays the selected node.
-        public async Task DropBlockAsync(IReadOnlyList<TreeNode> nodes, TreeNode pressed, TreeNode target, DropPosition position)
+        public void DropBlock(IReadOnlyList<TreeNode> nodes, TreeNode pressed, TreeNode target, DropPosition position)
         {
             DropBlockMove move;
             var pressedItem = pressed.Item;
@@ -93,7 +92,7 @@ namespace CMiX.Studio.Avalonia.Tree
             }
 
             if (move.Refusal is { } refusal)
-                await drop.NoticeBlockAsync(refusal.Source, refusal.Target, refusal.Outcome);
+                drop.NoticeBlock(refusal.Source, refusal.Target, refusal.Outcome);
         }
 
         private static TreeNode? MovedNodeOf(DropBlockMove move, object? item) =>

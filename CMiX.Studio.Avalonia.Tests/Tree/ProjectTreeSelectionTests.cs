@@ -59,14 +59,14 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         }
 
         [Fact]
-        public async Task DropAsync_AfterAMove_SelectsWithTheProgramOrigin()
+        public void Drop_AfterAMove_SelectsWithTheProgramOrigin()
         {
             var tree = CreateTree();
             var layer = tree.CompositionNodes()[0].Children[0].Children[0];
             tree.SelectedNode = layer;
             Assert.Equal(SelectionOrigin.Pointer, tree.Origin);
 
-            await tree.DropAsync(layer, tree.CompositionNodes()[1], DropPosition.Inside);
+            tree.Drop(layer, tree.CompositionNodes()[1], DropPosition.Inside);
 
             Assert.Same(layer.Item, tree.SelectedNode?.Item);
             Assert.Equal(SelectionOrigin.Program, tree.Origin);

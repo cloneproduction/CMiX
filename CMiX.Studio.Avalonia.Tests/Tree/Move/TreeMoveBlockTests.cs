@@ -1,12 +1,14 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia.Headless.XUnit;
 using CMiX.Core;
 using CMiX.Core.Entities;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Tests.Support;
+using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Layout;
@@ -95,7 +97,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
         [Theory]
         [MemberData(nameof(BlockNames))]
-        public async Task Of_EverySlotOfABlock_GivesTheEntriesOfTheRealBlockDrop(string name)
+        public void Of_EverySlotOfABlock_GivesTheEntriesOfTheRealBlockDrop(string name)
         {
             var first = CreateScene();
             var firstSnapshot = TreeSnapshot.Of(first.Tree.Roots);
@@ -110,7 +112,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
                 var items = nodes.Nodes.Select(node => node.Item!).ToArray();
 
                 var expected = ShownEntriesOutsideTheBlock(TreeMove.Of(snapshot, block, slot), items);
-                await scene.Tree.DropBlockAsync(nodes.Nodes, nodes.Nodes[nodes.PressedIndex], slot.Target, slot.Position);
+                scene.Tree.DropBlock(nodes.Nodes, nodes.Nodes[nodes.PressedIndex], slot.Target, slot.Position);
 
                 Assert.Equal(expected, ShownEntriesOutsideTheBlock(TreeSnapshot.Of(scene.Tree.Roots), items));
             }
@@ -121,21 +123,23 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         private static IReadOnlyList<IControl> EntitiesOf(Layer layer) => layer.ModelEntityManager.ManagerData.Items;
 
         // The second entity is shared with layer 2 of A, so it cannot go to B.
-        [Fact]
-        public async Task DropBlockAsync_ABlockWithASharedEntity_MovesNoEntryAndShowsTheNotice()
+        [AvaloniaFact]
+        public void DropBlock_ABlockWithASharedEntity_MovesNoEntryAndAddsAWarning()
         {
             var scene = CreateSharedScene();
-            var notice = scene.Provider.GetRequiredService<FakeMoveBlockedNotice>();
+            var notices = scene.Provider.GetRequiredService<NoticeLog>();
             var nodes = new[] { Entity(scene, 0), Entity(scene, 1) };
             var items = nodes.Select(node => node.Item!).ToArray();
             var header = nodes[1].Header;
             var other = EntityOfB(scene).Item!;
 
-            await scene.Tree.DropBlockAsync(nodes, nodes[0], EntityOfB(scene), DropPosition.Before);
+            scene.Tree.DropBlock(nodes, nodes[0], EntityOfB(scene), DropPosition.Before);
 
             Assert.Equal(items, EntitiesOf(scene.LayerOfA(0)));
             Assert.Equal(new[] { other }, EntitiesOf(LayerOfB(scene, 1)));
-            Assert.Contains(header, Assert.Single(notice.Messages));
+            var notice = Assert.Single(notices.Notices);
+            Assert.Equal(NoticeLevel.Warning, notice.Level);
+            Assert.Contains(header, notice.Text);
         }
 
         [Fact]
@@ -160,7 +164,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         [Fact]
-        public async Task DropBlockAsync_ABlockWithAnEntryThatTheListRefuses_MovesNoEntry()
+        public void DropBlock_ABlockWithAnEntryThatTheListRefuses_MovesNoEntry()
         {
             var scene = CreateScene();
             var modifiers = ModifiersOfALightOfB(scene);
@@ -168,28 +172,28 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             var items = nodes.Select(node => node.Item!).ToArray();
             var entity = (Entity)EntitiesOf(scene.LayerOfA(0))[0];
 
-            await scene.Tree.DropBlockAsync(nodes, nodes[0], modifiers, DropPosition.Inside);
+            scene.Tree.DropBlock(nodes, nodes[0], modifiers, DropPosition.Inside);
 
             Assert.Equal(items, entity.ModifierManager.ManagerData.Items);
             Assert.Empty(modifiers.ChildManager!.ManagerData.Items);
         }
 
         [Fact]
-        public async Task DropBlockAsync_ABlockWithAnEntryThatTheListRefuses_LeavesTheStackEmpty()
+        public void DropBlock_ABlockWithAnEntryThatTheListRefuses_LeavesTheStackEmpty()
         {
             var scene = CreateScene();
             var modifiers = ModifiersOfALightOfB(scene);
             var nodes = new[] { Modifier(scene, 0, 0), Modifier(scene, 0, 1) };
             scene.ClearUndo();
 
-            await scene.Tree.DropBlockAsync(nodes, nodes[0], modifiers, DropPosition.Inside);
+            scene.Tree.DropBlock(nodes, nodes[0], modifiers, DropPosition.Inside);
 
             Assert.Equal(0, UndoCounts.StepsOf(scene.Undo));
             Assert.False(scene.Undo.CanRedo);
         }
 
         [Fact]
-        public async Task DropBlockAsync_ABlockWithAnEntryThatTheListRefuses_SendsNothing()
+        public void DropBlock_ABlockWithAnEntryThatTheListRefuses_SendsNothing()
         {
             var scene = CreateScene();
             var modifiers = ModifiersOfALightOfB(scene);
@@ -197,20 +201,20 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             var recorder = new RecordingMessageSender();
             scene.Provider.GetRequiredService<ControlMessenger>().Register(recorder);
 
-            await scene.Tree.DropBlockAsync(nodes, nodes[0], modifiers, DropPosition.Inside);
+            scene.Tree.DropBlock(nodes, nodes[0], modifiers, DropPosition.Inside);
 
             Assert.Empty(recorder.Outgoing);
         }
 
         [Fact]
-        public async Task DropBlockAsync_TwoModifiersToAnotherEntity_SendsOneMessage()
+        public void DropBlock_TwoModifiersToAnotherEntity_SendsOneMessage()
         {
             var scene = CreateScene();
             var nodes = new[] { Modifier(scene, 0, 0), Modifier(scene, 0, 1) };
             var recorder = new RecordingMessageSender();
             scene.Provider.GetRequiredService<ControlMessenger>().Register(recorder);
 
-            await scene.Tree.DropBlockAsync(nodes, nodes[0], Modifier(scene, 1, 0), DropPosition.Before);
+            scene.Tree.DropBlock(nodes, nodes[0], Modifier(scene, 1, 0), DropPosition.Before);
 
             Assert.Equal(3, ((Entity)EntitiesOf(scene.LayerOfA(0))[1]).ModifierManager.ManagerData.Items.Count);
             Assert.IsType<MessageTransaction>(Assert.Single(recorder.Outgoing));

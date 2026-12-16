@@ -87,7 +87,7 @@ Classes that are several shapes at once, or none:
 |---|---|
 | View | Everything in `Views/`: one view for each Core control with the same name (`Blur`, `Layer`, `Camera`, ...), `MainWindow`, `PanelProjectTree`, `PanelInspector`, `PanelSync`, `AssetManager`, `MainMenu` (the view), `PanelFocusCycle` (moves the focus between the panels), `WindowCommands` (the window buttons), the tree parts (`PanelAdd`, `ContextMenuPrefab`, `TogglesRow`, ...), the converters and the behaviors, among them the behaviors of the tree in `Views/Tree/Input`. |
 | ViewModel | `Main`, `MainMenu`, `ProjectFile`, `ShortcutTable`, `PanelChoice`, and the tree: `ProjectTree`, `TreeNode`, `TreeGroup`, `TreeAdd`, `TreeViewHooks`. |
-| Service | `ShortcutMap`, `InterfaceState`, `StudioSettings`, `StudioSettingsFile`, `JsonSettingsFile`, `UnsavedChanges`, `UnsavedChangesPrompt`, `NoticeLog`, `MoveBlockedNotice`, `MainWindowDialogManager`, `MainWindowOwner`, `TreeDropRules`. They live in the folders `Notices`, `Prompts`, `Settings`, `Persistence`, `FileDrop`, `Tree/Drop` and `Views/Dialogs`, named for their job. |
+| Service | `ShortcutMap`, `InterfaceState`, `StudioSettings`, `StudioSettingsFile`, `JsonSettingsFile`, `UnsavedChanges`, `UnsavedChangesPrompt`, `NoticeLog`, `MainWindowDialogManager`, `MainWindowOwner`, `TreeDropRules`. They live in the folders `Notices`, `Prompts`, `Settings`, `Persistence`, `FileDrop`, `Tree/Drop` and `Views/Dialogs`, named for their job. |
 | Model, Message | None. |
 
 Several at once, or none:
@@ -217,7 +217,7 @@ Names that collide:
 | `WindowCommands` | Takes an Avalonia `Window` as the command parameter and changes its state. |
 | `ShortcutTable`, `ShortcutMap` | Avalonia input types. |
 | `PanelFocusCycle` | Uses `CMiX.Studio.Avalonia.Views` and Avalonia. |
-| `MoveBlockedNotice`, `UnsavedChangesPrompt` | Open windows from `Views.Dialogs`. They sit behind interfaces, so their users stay clean. |
+| `UnsavedChangesPrompt` | Opens a window from `Views.Dialogs`. It sits behind an interface, so its users stay clean. |
 | `ProjectTree`, `TreeNode` | No Avalonia type. The tree reaches the view through `TreeViewHooks` (one set per view) and 8 request events. Since 2026-11-19 the tree is a hub with parts, see `docs/DEVELOPMENT.md`, section The project tree. |
 
 Core has no Avalonia reference.

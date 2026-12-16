@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
@@ -15,7 +16,7 @@ namespace CMiX.Studio.Avalonia.Views.Dialogs
     {
         private readonly DialogMessageOptions options;
 
-        public DialogMessage() : this(DialogMessageOptions.Notice(string.Empty, "Warning"))
+        public DialogMessage() : this(new DialogMessageOptions(string.Empty, "Warning", Array.Empty<DialogMessageButton>()))
         {
         }
 
@@ -25,8 +26,6 @@ namespace CMiX.Studio.Avalonia.Views.Dialogs
             InitializeComponent();
 
             frame.IconKey = options.IconKey;
-            titleText.Text = options.Title;
-            titleText.IsVisible = !string.IsNullOrEmpty(options.Title);
             messageText.Text = options.Text;
 
             foreach (var item in options.Buttons)

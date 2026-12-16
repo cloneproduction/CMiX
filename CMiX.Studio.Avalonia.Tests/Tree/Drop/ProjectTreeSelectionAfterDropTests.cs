@@ -21,14 +21,14 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
         });
 
         [Fact]
-        public async Task Drop_AnEntityOnAnotherLayer_SelectsItInTheTreeAndTheNewList()
+        public void Drop_AnEntityOnAnotherLayer_SelectsItInTheTreeAndTheNewList()
         {
             var scene = CreateScene();
             var entity = scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[1];
             var node = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[1];
             scene.Tree.SelectedNode = node;
 
-            await scene.Tree.DropAsync(node, Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(1)), DropPosition.Inside);
+            scene.Tree.Drop(node, Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(1)), DropPosition.Inside);
 
             var selected = scene.Tree.SelectedNode;
             Assert.NotNull(selected);
@@ -39,7 +39,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
         }
 
         [Fact]
-        public async Task Drop_AnItem_OpensTheEntriesThatHoldIt()
+        public void Drop_AnItem_OpensTheEntriesThatHoldIt()
         {
             var scene = CreateScene();
             var node = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0];
@@ -49,7 +49,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
             scene.LayerNodeOfA(1).IsExpanded = false;
             scene.Tree.CompositionNodes()[0].IsExpanded = false;
 
-            await scene.Tree.DropAsync(node, target, DropPosition.Inside);
+            scene.Tree.Drop(node, target, DropPosition.Inside);
 
             Assert.True(target.IsExpanded);
             Assert.True(scene.LayerNodeOfA(1).IsExpanded);
@@ -58,26 +58,26 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
         }
 
         [Fact]
-        public async Task Drop_AnEntityThatIsNotSelected_SelectsIt()
+        public void Drop_AnEntityThatIsNotSelected_SelectsIt()
         {
             var scene = CreateScene();
             var entity = scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
             var node = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0];
 
-            await scene.Tree.DropAsync(node, Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(1)), DropPosition.Inside);
+            scene.Tree.Drop(node, Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(1)), DropPosition.Inside);
 
             Assert.Same(entity, scene.Tree.SelectedNode!.Item);
         }
 
         [Fact]
-        public async Task Drop_ALayerOnAnotherComposition_SelectsIt()
+        public void Drop_ALayerOnAnotherComposition_SelectsIt()
         {
             var scene = CreateScene();
             var layer = scene.LayerOfA(1);
             var node = scene.LayerNodeOfA(1);
             scene.Tree.SelectedNode = node;
 
-            await scene.Tree.DropAsync(node, scene.Tree.CompositionNodes()[1], DropPosition.Inside);
+            scene.Tree.Drop(node, scene.Tree.CompositionNodes()[1], DropPosition.Inside);
 
             Assert.Same(layer, scene.Tree.SelectedNode!.Item);
             Assert.Same(scene.Tree.CompositionNodes()[1].Children[0], scene.Tree.SelectedNode.Parent);
@@ -85,14 +85,14 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
         }
 
         [Fact]
-        public async Task Drop_AnItem_MovesAndSelectsInOneUndoStep()
+        public void Drop_AnItem_MovesAndSelectsInOneUndoStep()
         {
             var scene = CreateScene();
             var entity = scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[1];
             var node = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[1];
             scene.Undo.Clear();
 
-            await scene.Tree.DropAsync(node, Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(1)), DropPosition.Inside);
+            scene.Tree.Drop(node, Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(1)), DropPosition.Inside);
             scene.Undo.Undo();
 
             Assert.Contains(entity, scene.LayerOfA(0).ModelEntityManager.ManagerData.Items);
@@ -100,20 +100,20 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
         }
 
         [Fact]
-        public async Task Drop_InTheSameList_KeepsTheSelection()
+        public void Drop_InTheSameList_KeepsTheSelection()
         {
             var scene = CreateScene();
             var entity = scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
             var group = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0));
             scene.Tree.SelectedNode = group.Children[0];
 
-            await scene.Tree.DropAsync(group.Children[0], group.Children[1], DropPosition.After);
+            scene.Tree.Drop(group.Children[0], group.Children[1], DropPosition.After);
 
             Assert.Same(entity, scene.Tree.SelectedNode!.Item);
         }
 
         [Fact]
-        public async Task Drop_AnEntityThatTwoLayersShare_SelectsTheNodeInTheTargetLayer()
+        public void Drop_AnEntityThatTwoLayersShare_SelectsTheNodeInTheTargetLayer()
         {
             var scene = CreateScene();
             scene.A.LayerManager.AddItem(typeof(Layer));
@@ -121,7 +121,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
             scene.LayerOfA(2).ModelEntityManager.AddExistingItem(entity);
             var node = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(2)).Children[0];
 
-            await scene.Tree.DropAsync(node, Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(1)), DropPosition.Inside);
+            scene.Tree.Drop(node, Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(1)), DropPosition.Inside);
 
             var selected = scene.Tree.SelectedNode;
             Assert.Same(entity, selected!.Item);
@@ -129,7 +129,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
         }
 
         [Fact]
-        public async Task Drop_ABlockedMove_KeepsTheSelection()
+        public void Drop_ABlockedMove_KeepsTheSelection()
         {
             var scene = CreateScene();
             var node = scene.LayerNodeOfA(0);
@@ -137,7 +137,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
             scene.LayerOfA(1).ModelEntityManager.AddExistingItem((Core.Prefabs.IPrefab)layer.ModelEntityManager.ManagerData.Items[0]);
             scene.Tree.SelectedNode = scene.LayerNodeOfA(1);
 
-            await scene.Tree.DropAsync(node, scene.Tree.CompositionNodes()[1], DropPosition.Inside);
+            scene.Tree.Drop(node, scene.Tree.CompositionNodes()[1], DropPosition.Inside);
 
             Assert.Same(scene.LayerOfA(1), scene.Tree.SelectedNode!.Item);
         }

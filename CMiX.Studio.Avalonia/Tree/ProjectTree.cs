@@ -43,7 +43,7 @@ namespace CMiX.Studio.Avalonia.Tree
         private IReadOnlyList<TreeAdd> targetAdds;
         private bool isAnySoloOn;
 
-        public ProjectTree(Project project, TransactionManager transactions, IMoveBlockedNotice notice,
+        public ProjectTree(Project project, TransactionManager transactions, NoticeLog notices,
             ShortcutMap shortcuts, PathDropRules pathDrop, InterfaceState interfaceState, VisibilityProcessor visibility,
             SoloRules soloRules)
         {
@@ -59,7 +59,7 @@ namespace CMiX.Studio.Avalonia.Tree
             fileDrop = new TreeFileDropRules(pathDrop, compositions, transactions);
             edit = new TreeEdit(transactions);
             dragState = new TreeDragState(dropRules);
-            drop = new TreeDrop(dropRules, notice);
+            drop = new TreeDrop(dropRules, notices);
             search = new TreeSearch();
             openState = new TreeOpenState(Views);
             // The one entry under the root is the group of the compositions.

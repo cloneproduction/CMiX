@@ -90,7 +90,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         public static ProjectTree CreateTree(IServiceProvider provider) =>
             new(provider.GetRequiredService<Project>(),
                 provider.GetRequiredService<TransactionManager>(),
-                provider.GetRequiredService<IMoveBlockedNotice>(),
+                provider.GetRequiredService<NoticeLog>(),
                 provider.GetRequiredService<ShortcutMap>(),
                 provider.GetRequiredService<PathDropRules>(),
                 provider.GetRequiredService<InterfaceState>(),

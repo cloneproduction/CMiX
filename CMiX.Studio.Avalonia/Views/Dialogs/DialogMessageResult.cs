@@ -7,7 +7,6 @@ namespace CMiX.Studio.Avalonia.Views.Dialogs
     public enum DialogMessageResult
     {
         Cancel,
-        Ok,
         Save,
         DontSave
     }

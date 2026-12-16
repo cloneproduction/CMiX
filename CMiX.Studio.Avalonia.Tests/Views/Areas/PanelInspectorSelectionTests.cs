@@ -421,7 +421,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Areas
         }
 
         [AvaloniaFact]
-        public async Task Move_AnEntityToAnotherLayer_KeepsItInTheInspector()
+        public void Move_AnEntityToAnotherLayer_KeepsItInTheInspector()
         {
             var screen = PanelInspectorScreen.Show(windows);
             var composition = (Composition)screen.CompositionNode.Item!;
@@ -432,7 +432,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Areas
             screen.Select(entity);
             var otherEntities = screen.CompositionNode.Children[0].Children[1].Children.Single(group => group.Group is EntitiesGroup);
 
-            await screen.Tree.DropAsync(entity, otherEntities, DropPosition.Inside);
+            screen.Tree.Drop(entity, otherEntities, DropPosition.Inside);
             TestServiceProviderFactory.Pump();
 
             Assert.Same(item, screen.Editor.Content);

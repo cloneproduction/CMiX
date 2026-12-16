@@ -96,7 +96,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
                 var moved = source.Item!;
 
                 var expected = ShownEntries(MoveOf(scene, source, slot), moved);
-                await scene.Tree.DropAsync(source, slot.Target, slot.Position);
+                scene.Tree.Drop(source, slot.Target, slot.Position);
 
                 Assert.Equal(expected, ShownEntries(TreeSnapshot.Of(scene.Tree.Roots), moved));
             }
@@ -295,7 +295,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         [Fact]
-        public async Task Of_ADropIntoTheHiddenListOfASharedCard_ShowsTheListUnderBothCardsAsTheRealDrop()
+        public void Of_ADropIntoTheHiddenListOfASharedCard_ShowsTheListUnderBothCardsAsTheRealDrop()
         {
             var scene = CreateSharedCardScene();
             var source = Modifier(scene, 0, 0);
@@ -304,7 +304,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             var item = source.Item!;
 
             var moved = MoveOf(scene, source, slot);
-            await scene.Tree.DropAsync(source, slot.Target, slot.Position);
+            scene.Tree.Drop(source, slot.Target, slot.Position);
 
             var lists = AllEntries(moved.Roots).Where(entry => ReferenceEquals(entry.Key.Model, modifiers)).ToArray();
             Assert.Equal(2, lists.Length);
