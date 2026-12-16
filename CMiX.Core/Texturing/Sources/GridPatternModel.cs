@@ -10,7 +10,7 @@ namespace CMiX.Core.Texturing.Sources
     // The defaults are the preset Square: the old node at its defaults on 1920 by 1080.
     public record GridPatternModel : TextureSourceShaderModel
     {
-        public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(1080.0f / 3.5f);
+        public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(108.0f / 3.5f);
         public ModulatableValueModel<float> Stagger { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public ModulatableValueModel<float> RowHeight { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public ModulatableValueModel<float> GridRotation { get; set; } = ModulatableValueModel<float>.Of(0.0f);

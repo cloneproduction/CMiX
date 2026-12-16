@@ -12,7 +12,7 @@ namespace CMiX.Core.Texturing.Filters
 {
     public record MosaicModel : TextureFilterModel
     {
-        public ModulatableVector2Model CellSize { get; set; } = ModulatableVector2Model.Of(32f, 32f);
+        public ModulatableVector2Model CellSize { get; set; } = ModulatableVector2Model.Of(3.2f, 3.2f);
         public ModulatableValueModel<float> Stagger { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public ModulatableValueModel<float> GridAngle { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public ModulatableValueModel<float> Sides { get; set; } = ModulatableValueModel<float>.Of(4.0f);

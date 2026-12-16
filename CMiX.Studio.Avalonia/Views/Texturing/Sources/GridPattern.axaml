@@ -13,7 +13,7 @@
         <Modulation:DragValueModulatable
             Caption="{Binding Label}"
             DataContext="{Binding Size}"
-            Minimum="1" />
+            Minimum="0.1" />
 
         <ui:StackPanelPositioned>
 

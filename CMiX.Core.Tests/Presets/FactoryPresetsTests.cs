@@ -207,18 +207,18 @@ namespace CMiX.Core.Tests.Presets
             var presets = MosaicPresets.All();
             MosaicModel Of(string name) => (MosaicModel)presets.Single(p => p.Name == name).Model;
 
-            Assert.Equal(32f, Of("Dots").CellSize.X.Value.Value);
-            Assert.Equal(8f, Of("Luma Dots").CellSize.X.Value.Value);
+            Assert.Equal(3.2f, Of("Dots").CellSize.X.Value.Value);
+            Assert.Equal(0.8f, Of("Luma Dots").CellSize.X.Value.Value);
             Assert.Equal("#FFFFFFFF", Of("Luma Dots").Background.Value);
-            Assert.Equal(10f, Of("Cross Stitch").CellSize.X.Value.Value);
-            Assert.Equal(8f, Of("Crochet").CellSize.X.Value.Value);
+            Assert.Equal(1f, Of("Cross Stitch").CellSize.X.Value.Value);
+            Assert.Equal(0.8f, Of("Crochet").CellSize.X.Value.Value);
             Assert.Equal(2f, Of("Crochet").Edge.Value.Value);
-            Assert.Equal(4f, Of("Hatch Line").CellSize.X.Value.Value);
+            Assert.Equal(0.4f, Of("Hatch Line").CellSize.X.Value.Value);
             Assert.Equal(0.36f, Of("Hatch Line").GridAngle.Value.Value);
             Assert.Equal(1.25f, Of("Hatch Line").ShapeSize.Value.Value);
-            Assert.Equal(12f, Of("Hatch Dot").CellSize.X.Value.Value);
+            Assert.Equal(1.2f, Of("Hatch Dot").CellSize.X.Value.Value);
             Assert.Equal(0.08f, Of("Hatch Square").ShapeAngle.Value.Value);
-            Assert.Equal(12f, Of("Hatch Cross").CellSize.X.Value.Value);
+            Assert.Equal(1.2f, Of("Hatch Cross").CellSize.X.Value.Value);
         }
 
         [Fact]
@@ -486,12 +486,12 @@ namespace CMiX.Core.Tests.Presets
         }
 
         [Fact]
-        public void All_HalftoneTextured_HasOneGlyphAndSize54()
+        public void All_HalftoneTextured_HasOneGlyphAndCellsOf54Texels()
         {
             var halftone = (AsciiModel)AsciiPresets.All().Single(p => p.Name == "Halftone Textured").Model;
 
             Assert.Equal(1, halftone.GlyphCount.Value.Value);
-            Assert.Equal(54f, halftone.Size.Value.Value);
+            Assert.Equal(5.4f, halftone.Size.Value.Value);
             Assert.Equal(1f, halftone.Response.Value.Value);
         }
 
@@ -835,7 +835,7 @@ namespace CMiX.Core.Tests.Presets
             var preset = Assert.Single(presets);
             Assert.Equal("Default", preset.Name);
             var model = Assert.IsType<LegoModel>(preset.Model);
-            Assert.Equal(24f, model.Size.Value.Value);
+            Assert.Equal(2.4f, model.Size.Value.Value);
             Assert.Equal(16f, model.Levels.Value.Value);
             Assert.Equal(0f, model.Light.X.Value.Value);
             Assert.Equal(-0.8f, model.Light.Y.Value.Value);
@@ -851,7 +851,7 @@ namespace CMiX.Core.Tests.Presets
             var preset = Assert.Single(presets);
             Assert.Equal("Default", preset.Name);
             var model = Assert.IsType<CRTModel>(preset.Model);
-            Assert.Equal(21.6f, model.Size.Value.Value);
+            Assert.Equal(2.16f, model.Size.Value.Value);
             Assert.Equal(3f, model.PixelSharpness.Value.Value);
             Assert.Equal(8f, model.LineSharpness.Value.Value);
             Assert.Equal(0.5f, model.MaskDark.Value.Value);
@@ -1073,8 +1073,8 @@ namespace CMiX.Core.Tests.Presets
             var preset = Assert.Single(presets);
             Assert.Equal("Default", preset.Name);
             var model = Assert.IsType<FrostModel>(preset.Model);
-            Assert.Equal(10f, model.Radius.X.Value.Value);
-            Assert.Equal(10f, model.Radius.Y.Value.Value);
+            Assert.Equal(1f, model.Radius.X.Value.Value);
+            Assert.Equal(1f, model.Radius.Y.Value.Value);
             Assert.Equal(0, model.Seed.Value.Value);
             Assert.Equal(3f, model.Frequency.Value.Value);
         }
@@ -1276,7 +1276,7 @@ namespace CMiX.Core.Tests.Presets
             var preset = Assert.Single(presets);
             Assert.Equal("Default", preset.Name);
             var model = Assert.IsType<CheckerBoardModel>(preset.Model);
-            Assert.Equal(240f, model.Size.Value.Value);
+            Assert.Equal(24f, model.Size.Value.Value);
             Assert.Equal(0.5625f, model.RowHeight.Value.Value);
             Assert.Equal(0f, model.Softness.Value.Value);
             Assert.Equal("#FF000000", model.ColorA.Value);
@@ -1511,7 +1511,7 @@ namespace CMiX.Core.Tests.Presets
 
             Assert.Equal(new[] { "Square", "Hex" }, presets.Select(preset => preset.Name));
             var square = Assert.IsType<GridPatternModel>(presets[0].Model);
-            Assert.Equal(1080f / 3.5f, square.Size.Value.Value);
+            Assert.Equal(108f / 3.5f, square.Size.Value.Value);
             Assert.Equal(CMiX.Shaders.GridShape.Lines, square.Shape.Value);
             var hex = Assert.IsType<GridPatternModel>(presets[1].Model);
             Assert.Equal(0.5f, hex.Stagger.Value.Value);

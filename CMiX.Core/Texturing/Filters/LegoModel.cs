@@ -12,7 +12,7 @@ namespace CMiX.Core.Texturing.Filters
 {
     public record LegoModel : TextureFilterModel
     {
-        public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(24.0f);
+        public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(2.4f);
         public ModulatableValueModel<float> Levels { get; set; } = ModulatableValueModel<float>.Of(16.0f);
         public ModulatableVector2Model Light { get; set; } = ModulatableVector2Model.Of(0.0f, -0.8f);
         public ModulatableValueModel<float> MaskBorder { get; set; } = ModulatableValueModel<float>.Of(1.5f);

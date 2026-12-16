@@ -4,8 +4,8 @@
 [Tags("grid, square, hex, lines, dots, cells, lattice")]
 shader CMiXGrid_TextureFX : CMiXSourceBase, CMiXLatticeCells, CMiXNoiseHash, CMiXColorSpaceMath, CMiXTurn
 {
-    // The distance between two cell centers, in composition texels.
-    [Default(64.0f)]
+    // The distance between two cell centers. One unit is 10 composition texels.
+    [Default(6.4f)]
     compose ComputeFloat Size;
 
     // Moves each row by this part of a cell. 0.5 with Row Height 0.866 gives hex.
@@ -104,7 +104,7 @@ shader CMiXGrid_TextureFX : CMiXSourceBase, CMiXLatticeCells, CMiXNoiseHash, CMi
 
     float4 Core(float2 cuv)
     {
-        float size = max(Size.Compute(), 1);
+        float size = max(Size.Compute() * 10, 1);
         float stagger = Stagger.Compute();
         float rowHeight = max(RowHeight.Compute(), 0.01);
         float gridRotation = GridRotation.Compute();

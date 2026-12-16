@@ -20,7 +20,7 @@ namespace CMiX.Core.Texturing.Filters
             }),
             Preset.Named("Halftone Textured", new AsciiModel
             {
-                GlyphCount = ModulatableValueModel<int>.Of(1), Size = Of(54f), Response = Of(1f),
+                GlyphCount = ModulatableValueModel<int>.Of(1), Size = Of(5.4f), Response = Of(1f),
             }),
         };
     }

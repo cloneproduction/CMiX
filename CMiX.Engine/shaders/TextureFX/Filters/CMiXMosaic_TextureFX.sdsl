@@ -2,8 +2,8 @@
 [Summary("Cuts the image into the cells of a grid and draws one shape in each cell, in the color of the cell")]
 shader CMiXMosaic_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXShapeDistance, CMiXValueRead, CMiXNoiseHash
 {
-    // The size of a cell in composition texels. (1, 1) gives the exact input.
-    [Default(32.0f, 32.0f)]
+    // The size of a cell. One unit is 10 composition texels. (0.1, 0.1) gives the exact input.
+    [Default(3.2f, 3.2f)]
     compose ComputeFloat2 CellSize;
 
     // Moves every second row by this fraction of a cell. Stagger 0.5 and a Cell Size y of 0.866 times x give hex.
@@ -80,7 +80,7 @@ shader CMiXMosaic_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXShapeDistanc
 
     float4 Core(float2 cuv, float4 src)
     {
-        float2 cell = max(CellSize.Compute(), 1e-3);
+        float2 cell = max(CellSize.Compute() * 10, 1e-3);
         float size = cell.x;
         float rowHeight = cell.y / size;
         LatticeHit hit = Cell(cuv * CompositionResolution, CompositionResolution, size, Stagger.Compute(), rowHeight, GridAngle.Compute());

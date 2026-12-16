@@ -14,7 +14,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         public PrefabManagerModel TextureSelector { get; set; } = new();
         public ModulatableValueModel<int> GlyphCount { get; set; } = ModulatableValueModel<int>.Of(176);
-        public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(12.0f);
+        public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(1.2f);
         public GenericValueModel<Read> Read { get; set; } = new(Shaders.Read.Max);
         public ModulatableValueModel<float> Response { get; set; } = ModulatableValueModel<float>.Of(5.0f);
         public ModulatableValueModel<float> Colorize { get; set; } = ModulatableValueModel<float>.Of(1.0f);

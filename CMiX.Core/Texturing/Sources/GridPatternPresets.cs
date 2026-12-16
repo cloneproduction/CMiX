@@ -14,7 +14,7 @@ namespace CMiX.Core.Texturing.Sources
             Preset.Named("Square", new GridPatternModel()),
             Preset.Named("Hex", new GridPatternModel
             {
-                Size = Of(1.732f * 1080f / 3.5f), Stagger = Of(0.5f), RowHeight = Of(0.866f), Line = Of(2f), Softness = Of(0f),
+                Size = Of(1.732f * 108f / 3.5f), Stagger = Of(0.5f), RowHeight = Of(0.866f), Line = Of(2f), Softness = Of(0f),
             }),
         };
     }

@@ -17,32 +17,32 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("Tiles", new MosaicModel()),
             Preset.Named("Old Glass", new MosaicModel
             {
-                CellSize = ModulatableVector2Model.Of(213.3f, 120f),
+                CellSize = ModulatableVector2Model.Of(21.33f, 12f),
                 Flatten = Of(0.5f),
             }),
             Preset.Named("Dots", new MosaicModel
             {
-                CellSize = ModulatableVector2Model.Of(32f, 32f),
+                CellSize = ModulatableVector2Model.Of(3.2f, 3.2f),
                 Roundness = Of(1f), ShapeSize = Of(0.96f),
                 SizeBy = new GenericValueModel<Read>(Read.Max), SizeResponse = Of(1f),
                 Background = new GenericValueModel<string>("#FF000000"),
             }),
             Preset.Named("Halftone 0", new MosaicModel
             {
-                CellSize = ModulatableVector2Model.Of(18f, 18f),
+                CellSize = ModulatableVector2Model.Of(1.8f, 1.8f),
                 Roundness = Of(1f),
                 Background = new GenericValueModel<string>("#FF000000"),
             }),
             Preset.Named("Halftone 1", new MosaicModel
             {
-                CellSize = ModulatableVector2Model.Of(18f, 18f),
+                CellSize = ModulatableVector2Model.Of(1.8f, 1.8f),
                 Roundness = Of(1f), ShapeSize = Of(1.155f),
                 SizeBy = new GenericValueModel<Read>(Read.Length), SizeResponse = Of(1f),
                 Background = new GenericValueModel<string>("#FF000000"),
             }),
             Preset.Named("Halftone 2", new MosaicModel
             {
-                CellSize = ModulatableVector2Model.Of(18f, 18f),
+                CellSize = ModulatableVector2Model.Of(1.8f, 1.8f),
                 Roundness = Of(1f), ShapeSize = Of(1.155f),
                 SizeBy = new GenericValueModel<Read>(Read.Length), SizeResponse = Of(1f),
                 Edge = Of(0f), EdgeGlow = Of(1.35f),
@@ -50,14 +50,14 @@ namespace CMiX.Core.Texturing.Filters
             }),
             Preset.Named("Halftone 3", new MosaicModel
             {
-                CellSize = ModulatableVector2Model.Of(18f, 18f),
+                CellSize = ModulatableVector2Model.Of(1.8f, 1.8f),
                 Roundness = Of(1f), ShapeSize = Of(2f),
                 SizeBy = new GenericValueModel<Read>(Read.Red), SizeResponse = Of(1f),
                 Background = new GenericValueModel<string>("#FF000000"),
             }),
             Preset.Named("Halftone 4", new MosaicModel
             {
-                CellSize = ModulatableVector2Model.Of(18f, 18f),
+                CellSize = ModulatableVector2Model.Of(1.8f, 1.8f),
                 ShapeStretch = Of(1f), ShapeAngle = Of(0.25f),
                 ShapeSize = Of(0.577f),
                 SizeBy = new GenericValueModel<Read>(Read.Length), SizeResponse = Of(1f),
@@ -65,14 +65,14 @@ namespace CMiX.Core.Texturing.Filters
             }),
             Preset.Named("Luma Dots", new MosaicModel
             {
-                CellSize = ModulatableVector2Model.Of(8f, 8f),
+                CellSize = ModulatableVector2Model.Of(0.8f, 0.8f),
                 Roundness = Of(1f), ShapeSize = Of(1.2f),
                 SizeBy = new GenericValueModel<Read>(Read.Luma), SizeResponse = Of(1f),
                 Background = new GenericValueModel<string>("#FFFFFFFF"),
             }),
             Preset.Named("Thermal Printer", new MosaicModel
             {
-                CellSize = ModulatableVector2Model.Of(8f, 8f),
+                CellSize = ModulatableVector2Model.Of(0.8f, 0.8f),
                 ShapeStretch = Of(1f), ShapeAngle = Of(0.25f),
                 SizeBy = new GenericValueModel<Read>(Read.Luma), SizeResponse = Of(1f),
                 Edge = Of(0f),
@@ -80,25 +80,25 @@ namespace CMiX.Core.Texturing.Filters
             }),
             Preset.Named("Cross Stitch", new MosaicModel
             {
-                CellSize = ModulatableVector2Model.Of(10f, 10f),
+                CellSize = ModulatableVector2Model.Of(1f, 1f),
                 Star = Of(0.85f), ShapeSize = Of(0.95f),
                 Background = new GenericValueModel<string>("#FF000000"),
             }),
             Preset.Named("Crochet", new MosaicModel
             {
-                CellSize = ModulatableVector2Model.Of(8f, 8f),
+                CellSize = ModulatableVector2Model.Of(0.8f, 0.8f),
                 Roundness = Of(1f), ShapeStretch = Of(0.16f),
                 ShapeAngle = Of(0.18f), Mirror = Of(1f), Edge = Of(2f),
                 Background = new GenericValueModel<string>("#FF000000"),
             }),
             Preset.Named("Hexagonize", new MosaicModel
             {
-                CellSize = ModulatableVector2Model.Of(32f, 27.7f),
+                CellSize = ModulatableVector2Model.Of(3.2f, 2.77f),
                 Stagger = Of(0.5f), Sides = Of(6f),
             }),
             Preset.Named("Hatch Line", new MosaicModel
             {
-                CellSize = ModulatableVector2Model.Of(4f, 4f),
+                CellSize = ModulatableVector2Model.Of(0.4f, 0.4f),
                 GridAngle = Of(0.36f), ShapeAngle = Of(0.36f),
                 ShapeStretch = Of(1f), ShapeSize = Of(1.25f),
                 SizeBy = new GenericValueModel<Read>(Read.Max), SizeResponse = Of(-1f),
@@ -107,7 +107,7 @@ namespace CMiX.Core.Texturing.Filters
             }),
             Preset.Named("Hatch Dot", new MosaicModel
             {
-                CellSize = ModulatableVector2Model.Of(12f, 12f),
+                CellSize = ModulatableVector2Model.Of(1.2f, 1.2f),
                 Roundness = Of(1f),
                 SizeBy = new GenericValueModel<Read>(Read.Max), SizeResponse = Of(-1f),
                 Flatten = Of(0f),
@@ -115,7 +115,7 @@ namespace CMiX.Core.Texturing.Filters
             }),
             Preset.Named("Hatch Square", new MosaicModel
             {
-                CellSize = ModulatableVector2Model.Of(8f, 8f),
+                CellSize = ModulatableVector2Model.Of(0.8f, 0.8f),
                 GridAngle = Of(0.08f), ShapeAngle = Of(0.08f),
                 SizeBy = new GenericValueModel<Read>(Read.Luma), SizeResponse = Of(1f),
                 Flatten = Of(0f),
@@ -123,7 +123,7 @@ namespace CMiX.Core.Texturing.Filters
             }),
             Preset.Named("Hatch Cross", new MosaicModel
             {
-                CellSize = ModulatableVector2Model.Of(12f, 12f),
+                CellSize = ModulatableVector2Model.Of(1.2f, 1.2f),
                 GridAngle = Of(0.125f), ShapeAngle = Of(0.125f),
                 SizeBy = new GenericValueModel<Read>(Read.Luma), SizeResponse = Of(1f),
                 Flatten = Of(0f),

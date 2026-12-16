@@ -3,8 +3,8 @@
 [Tags("lego, brick, stud, pixelate, mosaic")]
 shader CMiXLego_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXNoiseHash
 {
-    // The width and the height of a brick in composition texels. 1 gives the exact input.
-    [Default(1.0f)]
+    // The width and the height of a brick. One unit is 10 composition texels. 0.1 gives the exact input.
+    [Default(0.1f)]
     compose ComputeFloat Size;
 
     // The number of levels per channel of the encoded color. 256 and above gives no quantize.
@@ -25,7 +25,7 @@ shader CMiXLego_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXNoiseHash
 
     float4 Core(float2 cuv, float4 src)
     {
-        float size = max(Size.Compute(), 1e-3);
+        float size = max(Size.Compute() * 10, 1e-3);
 
         // The position in bricks. The grid starts at a composition texel corner next to the composition center.
         float2 middle = floor(CompositionResolution * 0.5);

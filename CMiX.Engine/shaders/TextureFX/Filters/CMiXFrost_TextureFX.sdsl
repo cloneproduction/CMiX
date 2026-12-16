@@ -3,7 +3,7 @@
 [Tags("frost, frosted glass, scatter, noise, stylize")]
 shader CMiXFrost_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXColorSpaceMath
 {
-    // The distance of the taps on x and on y in composition texels. 0 gives the exact input.
+    // The distance of the taps on x and on y. One unit is 10 composition texels. 0 gives the exact input.
     [Default(0.0f, 0.0f)]
     compose ComputeFloat2 Radius;
 
@@ -39,7 +39,7 @@ shader CMiXFrost_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXColorSpaceMath
     // The lerp of two taps next to each other on the path is light, so it runs on linear values. The alpha is lerped with the color.
     float4 Core(float2 cuv, float4 src)
     {
-        float2 radius = Radius.Compute();
+        float2 radius = Radius.Compute() * 10;
         if (all(radius == 0))
             return src;
 

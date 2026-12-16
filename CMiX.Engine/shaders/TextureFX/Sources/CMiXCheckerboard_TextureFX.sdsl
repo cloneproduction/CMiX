@@ -4,8 +4,8 @@
 [Tags("checkerboard, chessboard, checker, cells")]
 shader CMiXCheckerboard_TextureFX : CMiXSourceBase, CMiXColorSpaceMath
 {
-    // The width of a cell, in composition texels.
-    [Default(64.0f)]
+    // The width of a cell. One unit is 10 composition texels.
+    [Default(6.4f)]
     compose ComputeFloat Size;
 
     // The height of a cell, as a part of Size. 1 gives square cells.
@@ -29,7 +29,7 @@ shader CMiXCheckerboard_TextureFX : CMiXSourceBase, CMiXColorSpaceMath
     // The coverage is a level: the soft edge mixes the two colors encoded, as the noise sources do.
     float4 Core(float2 cuv)
     {
-        float size = max(Size.Compute(), 1e-3);
+        float size = max(Size.Compute() * 10, 1e-3);
         float2 cell = float2(size, size * max(RowHeight.Compute(), 1e-3));
 
         // The position in cells. A cell corner is at the composition center.

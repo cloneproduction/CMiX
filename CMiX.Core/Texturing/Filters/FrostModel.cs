@@ -13,7 +13,7 @@ namespace CMiX.Core.Texturing.Filters
     public record FrostModel : TextureFilterModel
     {
         public PrefabManagerModel NoiseMapSelector { get; set; } = new();
-        public ModulatableVector2Model Radius { get; set; } = ModulatableVector2Model.Of(10.0f, 10.0f);
+        public ModulatableVector2Model Radius { get; set; } = ModulatableVector2Model.Of(1.0f, 1.0f);
         public ModulatableValueModel<int> Seed { get; set; } = ModulatableValueModel<int>.Of(0);
         public ModulatableValueModel<float> Frequency { get; set; } = ModulatableValueModel<float>.Of(3.0f);
     }

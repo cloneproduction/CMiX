@@ -8,8 +8,8 @@ shader CMiXAscii_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXValueRead
     // The number of glyphs in the row of the atlas.
     int GlyphCount = 176;
 
-    // The height of a cell in composition texels. The width of a cell follows the glyph shape of the atlas.
-    [Default(12.0f)]
+    // The height of a cell. One unit is 10 composition texels. The width of a cell follows the glyph shape of the atlas.
+    [Default(1.2f)]
     compose ComputeFloat Size;
 
     // The value of the cell color that selects the glyph.
@@ -44,7 +44,7 @@ shader CMiXAscii_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXValueRead
         float2 atlasSize = max(float2(atlasWidth, atlasHeight), 1);
         float2 glyphSize = float2(atlasSize.x / count, atlasSize.y);
 
-        float size = max(Size.Compute(), 1);
+        float size = max(Size.Compute() * 10, 1);
         float cellWidth = size;
         if (hasAtlas)
             cellWidth = max(size * glyphSize.x / glyphSize.y, 1e-3);

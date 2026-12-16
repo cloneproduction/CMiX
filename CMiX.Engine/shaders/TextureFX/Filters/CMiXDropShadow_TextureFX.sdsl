@@ -16,8 +16,8 @@ shader CMiXDropShadow_TextureFX : CMiXFilterBase, CMiXKernelReduce, CMiXTurn
     [Default(0.875f)]
     compose ComputeFloat Angle;
 
-    // The radius of the blur disk in composition texels.
-    [Default(8.0f)]
+    // The radius of the blur disk. One unit is 10 composition texels.
+    [Default(0.8f)]
     compose ComputeFloat Radius;
 
     // The number of taps on the disk, 1 to 64. The first tap is at the center.
@@ -54,7 +54,7 @@ shader CMiXDropShadow_TextureFX : CMiXFilterBase, CMiXKernelReduce, CMiXTurn
         if (opacity == 0)
             return src;
 
-        float radius = max(Radius.Compute(), 0);
+        float radius = max(Radius.Compute() * 10, 0);
         int samples = clamp(Samples, 1, 64);
         if (radius == 0)
             samples = 1;

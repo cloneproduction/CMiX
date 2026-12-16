@@ -3,8 +3,8 @@
 [Tags("crt, scanline, shadow mask, retro, screen")]
 shader CMiXCRT_TextureFX : CMiXFilterBase
 {
-    // The width and the height of an emulated pixel in composition texels. 1 and below reads the input once, with no spread and no scan lines.
-    [Default(1.0f)]
+    // The width and the height of an emulated pixel. One unit is 10 composition texels. 0.1 and below reads the input once, with no spread and no scan lines.
+    [Default(0.1f)]
     compose ComputeFloat Size;
 
     // The spread of a pixel along x: a tap at the distance d, in emulated pixels, weighs exp2(-PixelSharpness * d * d). 0 averages the taps.
@@ -69,7 +69,7 @@ shader CMiXCRT_TextureFX : CMiXFilterBase
         }
 
         float4 color;
-        float size = Size.Compute();
+        float size = Size.Compute() * 10;
         if (size <= 1)
         {
             color = SampleComposition(Texture0, position);
