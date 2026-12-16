@@ -30,7 +30,7 @@ shader CMiXVoronoi_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
 
     // 0 Distance, 1 Border, 2 CellId, 3 Inside. The cases of VoronoiValue say what each output gives.
     [EnumType("CMiX.Shaders.VoronoiOutput, CMiX.Core")]
-    int Output = 0;
+    int Kind = 0;
 
     // The number of rings of Inside from the cell border to the point.
     [Default(1.0f)]
@@ -101,7 +101,7 @@ shader CMiXVoronoi_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
             }
         }
 
-        switch (Output)
+        switch (Kind)
         {
             case 1:  return second - first;                      // Border
             case 2:  return Hash3(int3(nearest, 3), seed);       // CellId

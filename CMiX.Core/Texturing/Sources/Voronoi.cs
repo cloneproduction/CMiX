@@ -19,7 +19,7 @@ namespace CMiX.Core.Texturing.Sources
             Seed = parts.Modulatable<float>().Labeled(nameof(Seed));
             Jitter = parts.Modulatable<float>().Labeled(nameof(Jitter));
             Metric = parts.Value<VoronoiMetric>().Labeled(nameof(Metric));
-            Output = parts.Value<VoronoiOutput>().Labeled(nameof(Output));
+            Kind = parts.Value<VoronoiOutput>().Labeled(nameof(Kind));
             Inside = parts.Modulatable<float>().Labeled(nameof(Inside));
             InsideFade = parts.Modulatable<float>().Labeled(nameof(InsideFade));
             Contrast = parts.Modulatable<float>().Labeled(nameof(Contrast));
@@ -38,7 +38,7 @@ namespace CMiX.Core.Texturing.Sources
         public ModulatableValue<float> Seed { get; }
         public ModulatableValue<float> Jitter { get; }
         public GenericValue<VoronoiMetric> Metric { get; set; }
-        public GenericValue<VoronoiOutput> Output { get; set; }
+        public GenericValue<VoronoiOutput> Kind { get; set; }
         public ModulatableValue<float> Inside { get; }
         public ModulatableValue<float> InsideFade { get; }
         public ModulatableValue<float> Contrast { get; }

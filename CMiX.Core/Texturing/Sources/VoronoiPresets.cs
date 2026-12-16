@@ -14,10 +14,10 @@ namespace CMiX.Core.Texturing.Sources
         {
             Preset.Named("Voronoi_Border", new VoronoiModel()),
             Preset.Named("Voronoi_Chebyshev", new VoronoiModel { Metric = new(VoronoiMetric.Chebyshev) }),
-            Preset.Named("Voronoi_Dots", new VoronoiModel { Output = new(VoronoiOutput.Distance), Contrast = Of(20f), Bias = Of(6.5f) }),
+            Preset.Named("Voronoi_Dots", new VoronoiModel { Kind = new(VoronoiOutput.Distance), Contrast = Of(20f), Bias = Of(6.5f) }),
             Preset.Named("Voronoi_Inside", new VoronoiModel
             {
-                Output = new(VoronoiOutput.Inside), Inside = Of(4f), InsideFade = Of(1f), Contrast = Of(1f), Bias = Of(0f),
+                Kind = new(VoronoiOutput.Inside), Inside = Of(4f), InsideFade = Of(1f), Contrast = Of(1f), Bias = Of(0f),
             }),
         };
     }

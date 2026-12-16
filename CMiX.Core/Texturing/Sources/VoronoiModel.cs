@@ -15,7 +15,7 @@ namespace CMiX.Core.Texturing.Sources
         public ModulatableValueModel<float> Seed { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public ModulatableValueModel<float> Jitter { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public GenericValueModel<VoronoiMetric> Metric { get; set; } = new(VoronoiMetric.Euclid);
-        public GenericValueModel<VoronoiOutput> Output { get; set; } = new(VoronoiOutput.Border);
+        public GenericValueModel<VoronoiOutput> Kind { get; set; } = new(VoronoiOutput.Border);
         public ModulatableValueModel<float> Inside { get; set; } = ModulatableValueModel<float>.Of(1.0f);
         public ModulatableValueModel<float> InsideFade { get; set; } = ModulatableValueModel<float>.Of(0.0f);
         public ModulatableValueModel<float> Contrast { get; set; } = ModulatableValueModel<float>.Of(50.0f);

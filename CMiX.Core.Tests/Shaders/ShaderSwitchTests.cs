@@ -34,7 +34,7 @@ namespace CMiX.Core.Tests.Shaders
             { typeof(TransferCurve), "TextureFX/Filters/CMiXConvertColorSpace_TextureFX.sdsl", "Curve" },
             { typeof(TunnelKind), "TextureFX/Filters/CMiXTunnels_TextureFX.sdsl", "Kind" },
             { typeof(VoronoiMetric), "TextureFX/Sources/CMiXVoronoi_TextureFX.sdsl", "Metric" },
-            { typeof(VoronoiOutput), "TextureFX/Sources/CMiXVoronoi_TextureFX.sdsl", "Output" },
+            { typeof(VoronoiOutput), "TextureFX/Sources/CMiXVoronoi_TextureFX.sdsl", "Kind" },
             { typeof(WaveShaperCurve), "TextureFX/Filters/CMiXColorWaveShaper_TextureFX.sdsl", null },
         };
 

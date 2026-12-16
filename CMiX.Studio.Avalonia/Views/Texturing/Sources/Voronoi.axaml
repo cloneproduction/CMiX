@@ -25,10 +25,10 @@
             SelectedItem="{Binding Metric.Value}" />
 
         <ui:ListBoxCaptioned
-            Caption="{Binding Output.Label}"
+            Caption="{Binding Kind.Label}"
             ItemsSource="{x:Static Views:EnumValues.VoronoiOutput}"
-            ResetCommand="{Binding Output.ResetCommand}"
-            SelectedItem="{Binding Output.Value}" />
+            ResetCommand="{Binding Kind.ResetCommand}"
+            SelectedItem="{Binding Kind.Value}" />
 
         <ui:StackPanelPositioned>
 

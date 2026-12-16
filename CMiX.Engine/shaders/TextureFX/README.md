@@ -830,7 +830,7 @@ Noise. A row names only the pins that it sets. The other pins keep their default
 Voronoi reads the position `cuv * aspect * Scale + Offset`: Scale cells per composition height, square cells on any
 composition. Each cell has one point from the integer hash of the cell and Seed. The point turns on a circle of radius
 0.25 cell around a hashed center, and Time 1 is one turn, so the points move smoothly with the shared time pin. Jitter
-0 puts every point on its cell center. Metric is Euclid, Manhattan or Chebyshev. Output Distance is the distance to the
+0 puts every point on its cell center. Metric is Euclid, Manhattan or Chebyshev. Kind Distance is the distance to the
 nearest point, Border the second distance less the first, CellId a flat hash per cell, Inside `Inside` rings from the
 cell border to the point. InsideFade 1 fades the rings out toward the border. Contrast, Bias and the colors are as in
 Noise. A row names only the pins that it sets. The other pins keep their defaults. For a band of width w that fades
@@ -839,10 +839,10 @@ The old Size is cells per composition, so Scale is Size.y. The old Time was in r
 
 | Preset | Pins | What differs |
 |---|---|---|
-| Voronoi_Border | Output Border. w 2 LineWidth, f 2 LineFade. ColorA the old ColorB, ColorB the old ColorA | The line is where the two nearest points are at the same distance: the second distance less the first is about twice the old distance to the border, so it works with every Metric. The integer hash replaces the sine hash, so the points are the same on every machine. The edge is a linear ramp in place of the old smoothstep. The old points moved over the whole cell on ellipses: the new points turn on a circle of 0.25 cell |
-| Voronoi_Chebyshev | Metric Chebyshev. Output Border. w, f, ColorA and ColorB as Voronoi_Border | The Chebyshev mode of the old node, with the corrections of Voronoi_Border |
-| Voronoi_Dots | Output Distance. w PointSize, f PointFade. ColorA the old ColorB, ColorB the old ColorA | The dot is round on any composition: the cells are square. The integer hash replaces the sine hash. The edge is a linear ramp in place of the old smoothstep. The old points moved over the whole cell on ellipses: the new points turn on a circle of 0.25 cell |
-| Voronoi_Inside | Output Inside. Inside: the old Inside / 12.57. InsideFade 1. ColorA the old ColorB, ColorB the old ColorA | The rings go from 0 to 1. The old value grew without a limit with InsideFade and went below 0, and the old defaults gave a flat ColorB |
+| Voronoi_Border | Kind Border. w 2 LineWidth, f 2 LineFade. ColorA the old ColorB, ColorB the old ColorA | The line is where the two nearest points are at the same distance: the second distance less the first is about twice the old distance to the border, so it works with every Metric. The integer hash replaces the sine hash, so the points are the same on every machine. The edge is a linear ramp in place of the old smoothstep. The old points moved over the whole cell on ellipses: the new points turn on a circle of 0.25 cell |
+| Voronoi_Chebyshev | Metric Chebyshev. Kind Border. w, f, ColorA and ColorB as Voronoi_Border | The Chebyshev mode of the old node, with the corrections of Voronoi_Border |
+| Voronoi_Dots | Kind Distance. w PointSize, f PointFade. ColorA the old ColorB, ColorB the old ColorA | The dot is round on any composition: the cells are square. The integer hash replaces the sine hash. The edge is a linear ramp in place of the old smoothstep. The old points moved over the whole cell on ellipses: the new points turn on a circle of 0.25 cell |
+| Voronoi_Inside | Kind Inside. Inside: the old Inside / 12.57. InsideFade 1. ColorA the old ColorB, ColorB the old ColorA | The rings go from 0 to 1. The old value grew without a limit with InsideFade and went below 0, and the old defaults gave a flat ColorB |
 
 ### Grid
 
