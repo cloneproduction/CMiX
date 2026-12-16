@@ -16,11 +16,7 @@ shader CMiXHeightShadows_TextureFX : CMiXFilterBase, CMiXNoiseHash
     [Default(0.0f)]
     compose ComputeFloat Sharpness;
 
-    // The darkness of the shadow. 0 gives the exact input.
-    [Default(1.0f)]
-    compose ComputeFloat Opacity;
-
-    // The color of the shadow. Its alpha multiplies Opacity.
+    // The color of the shadow. Its alpha sets the darkness of the shadow: 0 gives the exact input.
     [Color]
     [Default(0.0f, 0.0f, 0.0f, 1.0f)]
     compose ComputeColor Color;
@@ -43,8 +39,7 @@ shader CMiXHeightShadows_TextureFX : CMiXFilterBase, CMiXNoiseHash
     // The input times the color of the shadow. The alpha of the result is the alpha of the input.
     float4 Core(float2 cuv, float4 src)
     {
-        float opacity = saturate(Opacity.Compute());
-        if (opacity == 0 || !IsConnected(Texture1))
+        if (!IsConnected(Texture1))
             return src;
 
         int2 texel = CompositionTexel();
@@ -77,7 +72,7 @@ shader CMiXHeightShadows_TextureFX : CMiXFilterBase, CMiXNoiseHash
             light += tap.x / BlurTaps;
         }
 
-        float shade = (1 - saturate(light)) * opacity;
+        float shade = 1 - saturate(light);
         float4 color = Color.Compute();
         return float4(src.rgb * lerp(float3(1, 1, 1), color.rgb, shade * color.a), src.a);
     }

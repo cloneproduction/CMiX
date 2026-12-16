@@ -459,7 +459,7 @@ namespace CMiX.Core.Tests.Presets
             var model = Assert.IsType<HeightShadowsModel>(preset.Model);
             Assert.Equal(CMiX.Shaders.Read.Red, model.Read.Value);
             Assert.Equal(0.85f, model.Height.Value.Value);
-            Assert.Equal(1.0f, model.Opacity.Value.Value);
+            Assert.Equal(0.073f, model.RayLength.Value.Value);
             Assert.Equal("#FF000000", model.Color.Value);
         }
 

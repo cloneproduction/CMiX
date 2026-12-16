@@ -25,13 +25,12 @@ namespace CMiX.Core.Texturing.Filters
             Blur = parts.Modulatable<float>().Labeled(nameof(Blur));
             BlurPower = parts.Modulatable<float>().Labeled(nameof(BlurPower));
             Sharpness = parts.Modulatable<float>().Labeled(nameof(Sharpness));
-            Opacity = parts.Modulatable<float>().Labeled(nameof(Opacity));
             Color = parts.Value<string>().Labeled(nameof(Color));
 
             // The order of the shader pins.
             Bindables = new()
             {
-                Height, DotTolerance, RayJitter, RayLength, Fade, Falloff, Blur, BlurPower, Sharpness, Opacity,
+                Height, DotTolerance, RayJitter, RayLength, Fade, Falloff, Blur, BlurPower, Sharpness,
                 Direction.X, Direction.Y, Direction.Z,
             };
             Colors = new() { Color };
@@ -48,7 +47,6 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Blur { get; }
         public ModulatableValue<float> BlurPower { get; }
         public ModulatableValue<float> Sharpness { get; }
-        public ModulatableValue<float> Opacity { get; }
         public GenericValue<string> Color { get; set; }
 
         [ObservableProperty]

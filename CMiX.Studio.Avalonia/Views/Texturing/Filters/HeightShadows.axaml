@@ -11,12 +11,6 @@
 
     <ui:StackPanelSections>
 
-        <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding Opacity}"
-            Maximum="1"
-            Minimum="0" />
-
         <ui:SelectorColor
             Caption="{Binding Label}"
             DataContext="{Binding Color}" />

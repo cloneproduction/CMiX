@@ -11,7 +11,7 @@ shader CMiXHeightShadowsMarch_TextureFX : TextureFX, CMiXCompositionSpace, CMiXV
     [Default(0.85f)]
     compose ComputeFloat Height;
 
-    // The direction of the light in composition UV: x right, y down, z up. The ray goes against it.
+    // The direction toward the light in composition UV: x right, y down, z up. The ray goes along it.
     [Default(0.5f, 0.5f, 0.5f)]
     compose ComputeFloat3 Direction;
 
@@ -19,7 +19,7 @@ shader CMiXHeightShadowsMarch_TextureFX : TextureFX, CMiXCompositionSpace, CMiXV
     [Default(0.361f)]
     compose ComputeFloat DotTolerance;
 
-    // The random part of each ray step.
+    // The random part of each ray step. One unit is 1 % of the composition.
     [Default(0.0f)]
     compose ComputeFloat RayJitter;
 
@@ -63,9 +63,9 @@ shader CMiXHeightShadowsMarch_TextureFX : TextureFX, CMiXCompositionSpace, CMiXV
         float2 cuv = (float2(texel) + 0.5) / CompositionResolution;
 
         float height = Height.Compute();
-        float jitterScale = RayJitter.Compute();
+        float jitterScale = RayJitter.Compute() * 0.01;
         float stepLength = RayLength.Compute() / SampleCount;
-        float3 ray = -normalize(Direction.Compute());
+        float3 ray = normalize(Direction.Compute());
 
         // A normal points away from the higher side. A flat area gives (0, 0, 1).
         float3 normal = normalize(float3(-Slope(cuv), 1));
