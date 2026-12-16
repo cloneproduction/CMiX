@@ -33,23 +33,17 @@
             Caption="{Binding Label}"
             DataContext="{Binding Phase}" />
 
-        <ui:ExpanderIndented
-            Header="Spiral"
-            IsExpanded="{Binding SpiralIsExpanded}">
+        <ui:StackPanelPositioned>
 
-            <ui:StackPanelPositioned>
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Strands}" />
 
-                <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding Strands}" />
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
+                DataContext="{Binding Periodicity}" />
 
-                <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
-                    DataContext="{Binding Periodicity}" />
-
-            </ui:StackPanelPositioned>
-
-        </ui:ExpanderIndented>
+        </ui:StackPanelPositioned>
 
     </ui:StackPanelSections>
 

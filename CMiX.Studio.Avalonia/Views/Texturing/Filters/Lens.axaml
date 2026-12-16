@@ -29,47 +29,31 @@
 
     </ui:StackPanelPositioned>
 
-    <ui:ExpanderIndented
-        Header="Twirl"
-        IsExpanded="{Binding TwirlIsExpanded}">
+    <Modulation:DragValueModulatable
+        Caption="{Binding Label}"
+        DataContext="{Binding Twirl}" />
 
-      <ui:StackPanelSections>
+    <Modulation:Vector2Modulatable
+        Caption="{Binding Label}"
+        DataContext="{Binding Magnify}" />
 
-        <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding Twirl}" />
+    <ui:StackPanelPositioned>
 
-        <Modulation:Vector2Modulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding Magnify}" />
+      <Modulation:DragValueModulatable
+          Caption="{Binding Label}"
+          DataContext="{Binding Rings}"
+          Minimum="0" />
 
-      </ui:StackPanelSections>
+      <Modulation:DragValueModulatable
+          Caption="{Binding Label}"
+          DataContext="{Binding RingCount}"
+          Minimum="0" />
 
-    </ui:ExpanderIndented>
+      <Modulation:DragValueModulatable
+          Caption="{Binding Label}"
+          DataContext="{Binding RingPhase}" />
 
-    <ui:ExpanderIndented
-        Header="Rings"
-        IsExpanded="{Binding RingsIsExpanded}">
-
-      <ui:StackPanelPositioned>
-
-        <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding Rings}"
-            Minimum="0" />
-
-        <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding RingCount}"
-            Minimum="0" />
-
-        <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding RingPhase}" />
-
-      </ui:StackPanelPositioned>
-
-    </ui:ExpanderIndented>
+    </ui:StackPanelPositioned>
 
   </ui:StackPanelSections>
 

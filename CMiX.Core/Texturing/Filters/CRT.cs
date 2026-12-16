@@ -3,12 +3,11 @@
 
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Stylize)]
-    public partial class CRT : TextureFilterBase
+    public class CRT : TextureFilterBase
     {
         public CRT(PartFactory parts) : base(parts)
         {
@@ -29,8 +28,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> MaskDark { get; }
         public ModulatableValue<float> MaskLight { get; }
         public ModulatableVector2 Warp { get; }
-
-        [ObservableProperty]
-        private bool maskIsExpanded;
     }
 }

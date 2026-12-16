@@ -202,11 +202,11 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_EveryFilterView_FindsAtLeastTheThirtyTwoViewsWithASection()
+        public void Show_EveryFilterView_FindsAtLeastTheTwentyNineViewsWithASection()
         {
             var count = EveryFilterView().Cast<object[]>().Count(row => Sections(ShowFilterView((string)row[0], 800)).Count > 0);
 
-            Assert.True(count >= 32, $"Only {count} filter views have a section.");
+            Assert.True(count >= 29, $"Only {count} filter views have a section.");
         }
 
         [AvaloniaFact]

@@ -14,15 +14,15 @@
 
             <Modulation:DragValueModulatable
                 Caption="{Binding Label}"
+                DataContext="{Binding Zoom}" />
+
+            <Modulation:DragValueModulatable
+                Caption="{Binding Label}"
                 DataContext="{Binding Length}" />
 
             <Modulation:DragValueModulatable
                 Caption="{Binding Label}"
                 DataContext="{Binding Angle}" />
-
-            <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
-                DataContext="{Binding Zoom}" />
 
             <Modulation:DragValueModulatable
                 Caption="{Binding Label}"

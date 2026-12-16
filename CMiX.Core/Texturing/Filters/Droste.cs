@@ -3,12 +3,11 @@
 
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Stylize)]
-    public partial class Droste : TextureFilterBase
+    public class Droste : TextureFilterBase
     {
         public Droste(PartFactory parts) : base(parts)
         {
@@ -29,8 +28,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Strands { get; }
         public ModulatableValue<float> Periodicity { get; }
         public ModulatableVector2 Phase { get; }
-
-        [ObservableProperty]
-        private bool spiralIsExpanded;
     }
 }

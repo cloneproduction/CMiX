@@ -36,69 +36,47 @@
 
     </ui:StackPanelPositioned>
 
-    <ui:ExpanderIndented
-        Header="Shape"
-        IsExpanded="{Binding ShapeIsExpanded}">
+    <ui:StackPanelPositioned>
 
-      <ui:StackPanelPositioned>
+      <Modulation:DragValueModulatable
+          Caption="{Binding Label}"
+          DataContext="{Binding Sharpness}"
+          Maximum="1"
+          Minimum="-1" />
 
-        <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding Sharpness}"
-            Maximum="1"
-            Minimum="-1" />
+      <Modulation:DragValueModulatable
+          Caption="{Binding Label}"
+          DataContext="{Binding Skew}"
+          Maximum="1"
+          Minimum="0" />
 
-        <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding Skew}"
-            Maximum="1"
-            Minimum="0" />
+    </ui:StackPanelPositioned>
 
-      </ui:StackPanelPositioned>
+    <Modulation:DragValueIntegerModulatable
+        Caption="{Binding Label}"
+        Maximum="8"
+        Minimum="0"
+        DataContext="{Binding Octaves}" />
 
-    </ui:ExpanderIndented>
+    <Modulation:DragValueModulatable
+        Caption="{Binding Label}"
+        DataContext="{Binding OctaveScale}"
+        Maximum="1"
+        Minimum="0" />
 
-    <ui:ExpanderIndented
-        Header="Octaves"
-        IsExpanded="{Binding OctavesIsExpanded}">
+    <ui:StackPanelPositioned>
 
-      <ui:StackPanelSections>
+      <Modulation:DragValueModulatable
+          Caption="{Binding Label}"
+          DataContext="{Binding Noise}"
+          Minimum="0" />
 
-        <Modulation:DragValueIntegerModulatable
-            Caption="{Binding Label}"
-            Maximum="8"
-            Minimum="0"
-            DataContext="{Binding Octaves}" />
+      <Modulation:DragValueModulatable
+          Caption="{Binding Label}"
+          DataContext="{Binding NoiseScale}"
+          Minimum="0" />
 
-        <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding OctaveScale}"
-            Maximum="1"
-            Minimum="0" />
-
-      </ui:StackPanelSections>
-
-    </ui:ExpanderIndented>
-
-    <ui:ExpanderIndented
-        Header="Noise"
-        IsExpanded="{Binding NoiseIsExpanded}">
-
-      <ui:StackPanelPositioned>
-
-        <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding Noise}"
-            Minimum="0" />
-
-        <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding NoiseScale}"
-            Minimum="0" />
-
-      </ui:StackPanelPositioned>
-
-    </ui:ExpanderIndented>
+    </ui:StackPanelPositioned>
 
   </ui:StackPanelSections>
 

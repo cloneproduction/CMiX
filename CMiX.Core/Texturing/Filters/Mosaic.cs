@@ -5,12 +5,11 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Shaders;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Stylize)]
-    public partial class Mosaic : TextureFilterBase
+    public class Mosaic : TextureFilterBase
     {
         public Mosaic(PartFactory parts) : base(parts)
         {
@@ -60,11 +59,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Jitter { get; }
         public ModulatableValue<float> Repeat { get; }
         public ModulatableValue<float> Mirror { get; }
-
-        [ObservableProperty]
-        private bool shapeIsExpanded;
-
-        [ObservableProperty]
-        private bool pictureIsExpanded;
     }
 }

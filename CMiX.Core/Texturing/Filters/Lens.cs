@@ -3,12 +3,11 @@
 
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Distortion)]
-    public partial class Lens : TextureFilterBase
+    public class Lens : TextureFilterBase
     {
         public Lens(PartFactory parts) : base(parts)
         {
@@ -37,11 +36,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> Rings { get; }
         public ModulatableValue<float> RingCount { get; }
         public ModulatableValue<float> RingPhase { get; }
-
-        [ObservableProperty]
-        private bool twirlIsExpanded;
-
-        [ObservableProperty]
-        private bool ringsIsExpanded;
     }
 }

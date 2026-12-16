@@ -3,12 +3,11 @@
 
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     [FilterCategory(FilterCategory.Distortion)]
-    public partial class Wave : TextureFilterBase
+    public class Wave : TextureFilterBase
     {
         public Wave(PartFactory parts) : base(parts)
         {
@@ -44,14 +43,5 @@ namespace CMiX.Core.Texturing.Filters
         public ModulatableValue<float> OctaveScale { get; }
         public ModulatableValue<float> Noise { get; }
         public ModulatableValue<float> NoiseScale { get; }
-
-        [ObservableProperty]
-        private bool shapeIsExpanded;
-
-        [ObservableProperty]
-        private bool octavesIsExpanded;
-
-        [ObservableProperty]
-        private bool noiseIsExpanded;
     }
 }
