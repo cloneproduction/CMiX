@@ -2,22 +2,18 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
-using System.Collections.ObjectModel;
 using System.Threading;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.Notices
 {
-    // Keeps the notices of the session, the newest first. A caller on any thread can add; the add runs on the UI thread.
+    // Keeps the latest notice of the session. A caller on any thread can add; the add runs on the UI thread.
     public sealed partial class NoticeLog : ObservableObject
     {
-        public const int Limit = 200;
-
         public static readonly TimeSpan LatestDuration = TimeSpan.FromSeconds(5);
 
         private readonly TimeProvider time;
-        private readonly ObservableCollection<Notice> notices = new();
         private ITimer? latestTimer;
         private int latestVersion;
 
@@ -28,10 +24,7 @@ namespace CMiX.Studio.Avalonia.Notices
         public NoticeLog(TimeProvider time)
         {
             this.time = time;
-            Notices = new ReadOnlyObservableCollection<Notice>(notices);
         }
-
-        public ReadOnlyObservableCollection<Notice> Notices { get; }
 
         public void Info(string text) => Add(NoticeLevel.Info, text);
 
@@ -43,36 +36,27 @@ namespace CMiX.Studio.Avalonia.Notices
 
         private void AddOnUiThread(NoticeLevel level, string text)
         {
-            var notice = RepeatOfNewest(level, text);
-            if (notice is not null)
+            if (IsRepeatOfLatest(level, text))
             {
-                notice.Count++;
-                notice.Time = time.GetLocalNow();
+                Latest!.Count++;
+                Latest.Time = time.GetLocalNow();
             }
             else
             {
-                notice = new Notice(level, text, time.GetLocalNow());
-                notices.Insert(0, notice);
-                while (notices.Count > Limit)
-                    notices.RemoveAt(notices.Count - 1);
+                Latest = new Notice(level, text, time.GetLocalNow());
             }
 
-            Latest = notice;
             StopLatestTimer();
             if (level != NoticeLevel.Error)
                 StartLatestTimer();
         }
 
-        private Notice? RepeatOfNewest(NoticeLevel level, string text)
+        private bool IsRepeatOfLatest(NoticeLevel level, string text)
         {
-            if (notices.Count == 0)
-                return null;
+            if (Latest is null)
+                return false;
 
-            var newest = notices[0];
-            if (newest.Level == level && newest.Text == text)
-                return newest;
-
-            return null;
+            return Latest.Level == level && Latest.Text == text;
         }
 
         private void StartLatestTimer()
@@ -90,12 +74,9 @@ namespace CMiX.Studio.Avalonia.Notices
 
         private void EndLatest(int version)
         {
-            if (version == latestVersion)
-                ClearLatestOnUiThread();
-        }
+            if (version != latestVersion)
+                return;
 
-        private void ClearLatestOnUiThread()
-        {
             StopLatestTimer();
             Latest = null;
         }

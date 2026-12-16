@@ -6,7 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.Notices
 {
-    // One line of the notice log. A repeat of the same text adds to Count.
+    // One notice of the footer. A repeat of the same level and text adds to Count.
     public sealed partial class Notice : ObservableObject
     {
         [ObservableProperty]

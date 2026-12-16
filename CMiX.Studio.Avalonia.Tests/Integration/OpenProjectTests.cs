@@ -93,7 +93,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             await viewModel.ProjectFile.OpenProjectFromPath(corruptPath);
             TestServiceProviderFactory.Pump();
 
-            Assert.Equal(NoticeLevel.Error, Assert.Single(provider.GetRequiredService<NoticeLog>().Notices).Level);
+            Assert.Equal(NoticeLevel.Error, provider.GetRequiredService<NoticeLog>().Latest?.Level);
 
             Assert.Equal(afterFirstLoad, Counts(repository));
             foreach (var control in loadedControls)
@@ -467,7 +467,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
 
                 Assert.Equal(path, viewModel.ProjectFile.ProjectPath);
                 Assert.Equal("The push failed.", peer.ErrorMessage);
-                Assert.Empty(provider.GetRequiredService<NoticeLog>().Notices);
+                Assert.Null(provider.GetRequiredService<NoticeLog>().Latest);
             }
             finally
             {
@@ -486,7 +486,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
 
             await viewModel.ProjectFile.OpenProjectFromPath(path);
 
-            var notice = Assert.Single(provider.GetRequiredService<NoticeLog>().Notices);
+            var notice = Assert.IsType<Notice>(provider.GetRequiredService<NoticeLog>().Latest);
             Assert.Equal(NoticeLevel.Error, notice.Level);
             Assert.StartsWith($"Open Project: {Path.GetFileName(path)}: ", notice.Text);
             Assert.Null(viewModel.ProjectFile.ProjectPath);

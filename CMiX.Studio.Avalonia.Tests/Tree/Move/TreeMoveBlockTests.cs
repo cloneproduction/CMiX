@@ -137,7 +137,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
             Assert.Equal(items, EntitiesOf(scene.LayerOfA(0)));
             Assert.Equal(new[] { other }, EntitiesOf(LayerOfB(scene, 1)));
-            var notice = Assert.Single(notices.Notices);
+            var notice = Assert.IsType<Notice>(notices.Latest);
             Assert.Equal(NoticeLevel.Warning, notice.Level);
             Assert.Contains(header, notice.Text);
         }

@@ -45,7 +45,7 @@ namespace CMiX.Studio.Avalonia.Tests.Persistence
             await viewModel.ProjectFile.OpenProjectFromPath(path);
 
             Assert.Equal(0, await CompositionsIn(store));
-            var notice = Assert.Single(provider.GetRequiredService<NoticeLog>().Notices);
+            var notice = Assert.IsType<Notice>(provider.GetRequiredService<NoticeLog>().Latest);
             Assert.Equal(NoticeLevel.Error, notice.Level);
             Assert.EndsWith("The apply failed.", notice.Text);
             Assert.Null(viewModel.ProjectFile.ProjectPath);

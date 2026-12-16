@@ -198,7 +198,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
             await ((IAsyncRelayCommand)viewModel.ProjectFile.SaveAsProjectCommand).ExecuteAsync(null);
             TestServiceProviderFactory.Pump();
 
-            var notice = Assert.Single(provider.GetRequiredService<NoticeLog>().Notices);
+            var notice = Assert.IsType<Notice>(provider.GetRequiredService<NoticeLog>().Latest);
             Assert.Equal(NoticeLevel.Error, notice.Level);
             Assert.StartsWith("Save Project: ", notice.Text);
             Assert.Equal(path, viewModel.ProjectFile.ProjectPath);
@@ -217,7 +217,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
 
             await viewModel.ProjectFile.OpenProjectFromPath(path);
 
-            var notice = Assert.Single(provider.GetRequiredService<NoticeLog>().Notices);
+            var notice = Assert.IsType<Notice>(provider.GetRequiredService<NoticeLog>().Latest);
             Assert.Equal(NoticeLevel.Error, notice.Level);
             Assert.Equal($"Open Project: {Path.GetFileName(path)}: The apply failed.", notice.Text);
             Assert.Null(viewModel.ProjectFile.ProjectPath);

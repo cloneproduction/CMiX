@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
 
             tree.Drop(tree.CompositionNodes()[0].Children[0].Children[0], tree.CompositionNodes()[1], DropPosition.Inside);
 
-            var notice = Assert.Single(notices.Notices);
+            var notice = Assert.IsType<Notice>(notices.Latest);
             Assert.Equal(NoticeLevel.Warning, notice.Level);
             Assert.Contains(a.Name.Value, notice.Text);
             Assert.Equal(2, a.LayerManager.ManagerData.Items.Count);
@@ -51,7 +51,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
 
             tree.Drop(tree.CompositionNodes()[0].Children[0].Children[0], tree.CompositionNodes()[1], DropPosition.Inside);
 
-            Assert.Empty(notices.Notices);
+            Assert.Null(notices.Latest);
             Assert.Single(a.LayerManager.ManagerData.Items);
             Assert.Equal(2, b.LayerManager.ManagerData.Items.Count);
         }

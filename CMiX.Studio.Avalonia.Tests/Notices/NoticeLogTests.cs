@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.Tests.Notices
         }
 
         [AvaloniaFact]
-        public void Add_ThreeNotices_PutsTheNewestFirst()
+        public void Add_ThreeNotices_ShowsTheNewest()
         {
             var log = new NoticeLog(time);
 
@@ -32,22 +32,8 @@ namespace CMiX.Studio.Avalonia.Tests.Notices
             log.Warning("two");
             log.Error("three");
 
-            Assert.Equal(new[] { "three", "two", "one" }, log.Notices.Select(notice => notice.Text));
-            Assert.Equal(new[] { NoticeLevel.Error, NoticeLevel.Warning, NoticeLevel.Info }, log.Notices.Select(notice => notice.Level));
             Assert.Equal("three", log.Latest?.Text);
-        }
-
-        [AvaloniaFact]
-        public void Add_MoreThanTheLimit_KeepsTheNewest()
-        {
-            var log = new NoticeLog(time);
-
-            for (var i = 0; i < NoticeLog.Limit + 5; i++)
-                log.Info($"notice {i}");
-
-            Assert.Equal(NoticeLog.Limit, log.Notices.Count);
-            Assert.Equal($"notice {NoticeLog.Limit + 4}", log.Notices[0].Text);
-            Assert.Equal("notice 5", log.Notices[^1].Text);
+            Assert.Equal(NoticeLevel.Error, log.Latest?.Level);
         }
 
         [AvaloniaFact]
@@ -56,28 +42,28 @@ namespace CMiX.Studio.Avalonia.Tests.Notices
             var log = new NoticeLog(time);
 
             log.Error("failed");
+            var notice = log.Latest;
             log.Error("failed");
             log.Error("failed");
 
-            var notice = Assert.Single(log.Notices);
-            Assert.Equal(3, notice.Count);
             Assert.Same(notice, log.Latest);
+            Assert.Equal(3, notice?.Count);
         }
 
         [AvaloniaFact]
-        public void Add_TheSameTextAtAnotherLevel_AddsALine()
+        public void Add_TheSameTextAtAnotherLevel_ReplacesTheLatest()
         {
             var log = new NoticeLog(time);
 
             log.Warning("failed");
             log.Error("failed");
 
-            Assert.Equal(2, log.Notices.Count);
-            Assert.All(log.Notices, notice => Assert.Equal(1, notice.Count));
+            Assert.Equal(NoticeLevel.Error, log.Latest?.Level);
+            Assert.Equal(1, log.Latest?.Count);
         }
 
         [AvaloniaFact]
-        public void Info_AfterTheDuration_LeavesTheFooterAndStaysInTheLog()
+        public void Info_AfterTheDuration_LeavesTheFooter()
         {
             var log = new NoticeLog(time);
 
@@ -88,7 +74,6 @@ namespace CMiX.Studio.Avalonia.Tests.Notices
             Pass(1);
 
             Assert.Null(log.Latest);
-            Assert.Single(log.Notices);
         }
 
         [AvaloniaFact]
@@ -137,12 +122,14 @@ namespace CMiX.Studio.Avalonia.Tests.Notices
         {
             var log = new NoticeLog(time);
 
-            Task.Run(() => log.Error("failed")).Wait();
-            Assert.Empty(log.Notices);
+            // A thread of its own: Task.Wait can run the task inline on the UI thread.
+            var worker = new Thread(() => log.Error("failed"));
+            worker.Start();
+            worker.Join();
+            Assert.Null(log.Latest);
 
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal("failed", Assert.Single(log.Notices).Text);
             Assert.Equal("failed", log.Latest?.Text);
         }
 
