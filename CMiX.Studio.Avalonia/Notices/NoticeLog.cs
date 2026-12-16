@@ -36,27 +36,14 @@ namespace CMiX.Studio.Avalonia.Notices
 
         private void AddOnUiThread(NoticeLevel level, string text)
         {
-            if (IsRepeatOfLatest(level, text))
-            {
-                Latest!.Count++;
-                Latest.Time = time.GetLocalNow();
-            }
+            if (Latest is { } last && last.Level == level && last.Text == text)
+                last.Count++;
             else
-            {
-                Latest = new Notice(level, text, time.GetLocalNow());
-            }
+                Latest = new Notice(level, text);
 
             StopLatestTimer();
             if (level != NoticeLevel.Error)
                 StartLatestTimer();
-        }
-
-        private bool IsRepeatOfLatest(NoticeLevel level, string text)
-        {
-            if (Latest is null)
-                return false;
-
-            return Latest.Level == level && Latest.Text == text;
         }
 
         private void StartLatestTimer()
