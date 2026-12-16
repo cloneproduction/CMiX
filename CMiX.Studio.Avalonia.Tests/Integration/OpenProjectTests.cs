@@ -445,7 +445,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         }
 
         // The push after the open is a sync step. The file is open, so a push failure must not
-        // show the "Open Project" message. The fake notice shows that no message came.
+        // show the "Open Project" message. The footer shows that the file is open.
         [AvaloniaFact]
         public async Task OpenProjectFromPath_WhenThePushFails_KeepsTheOpenAndReportsTheSyncError()
         {
@@ -467,7 +467,9 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
 
                 Assert.Equal(path, viewModel.ProjectFile.ProjectPath);
                 Assert.Equal("The push failed.", peer.ErrorMessage);
-                Assert.Null(provider.GetRequiredService<NoticeLog>().Latest);
+                var notice = Assert.IsType<Notice>(provider.GetRequiredService<NoticeLog>().Latest);
+                Assert.Equal(NoticeLevel.Info, notice.Level);
+                Assert.Equal("Opened project.cmix", notice.Text);
             }
             finally
             {
@@ -490,6 +492,26 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             Assert.Equal(NoticeLevel.Error, notice.Level);
             Assert.StartsWith($"Open Project: {Path.GetFileName(path)}: ", notice.Text);
             Assert.Null(viewModel.ProjectFile.ProjectPath);
+        }
+
+        [AvaloniaFact]
+        public async Task OpenProjectFromPath_AfterAFailedOpen_ReplacesTheErrorWithTheInfo()
+        {
+            using var temp = TempFolder.Create("openproject");
+            var brokenPath = temp.PathOf("broken.cmix");
+            var path = temp.PathOf("project.cmix");
+            File.WriteAllText(brokenPath, "{ this is not a project");
+            ProjectFixtures.WriteProjectWithTextures(path);
+            var (provider, _, viewModel) = windows.ShowMainWindow();
+            var notices = provider.GetRequiredService<NoticeLog>();
+            await viewModel.ProjectFile.OpenProjectFromPath(brokenPath);
+            Assert.Equal(NoticeLevel.Error, notices.Latest?.Level);
+
+            await viewModel.ProjectFile.OpenProjectFromPath(path);
+
+            var notice = Assert.IsType<Notice>(notices.Latest);
+            Assert.Equal(NoticeLevel.Info, notice.Level);
+            Assert.Equal("Opened project.cmix", notice.Text);
         }
     }
 }

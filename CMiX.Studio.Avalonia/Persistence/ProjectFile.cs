@@ -111,9 +111,11 @@ namespace CMiX.Studio.Avalonia.Persistence
             // The load sends nothing, so a failed load pushes too. A push failure shows in the sync status.
             await _session.PushToPeersAsync();
 
-            // The error goes to the notice log after the push.
+            // The notice goes to the footer after the push.
             if (failure != null)
                 NoticeOpenFailure(path, failure);
+            else
+                _notices.Info($"Opened {Path.GetFileName(path)}");
         }
 
         private void NoticeOpenFailure(string path, Exception ex) =>
@@ -145,7 +147,7 @@ namespace CMiX.Studio.Avalonia.Persistence
             return true;
         }
 
-        // True when the file was written. A failure adds an error to the notice log and returns false.
+        // True when the file was written. A success adds an info to the notice log, a failure adds an error and returns false.
         private async Task<bool> WriteProjectGuarded(string path)
         {
             try
@@ -153,6 +155,7 @@ namespace CMiX.Studio.Avalonia.Persistence
                 var model = _session.CaptureProject();
                 await _session.WriteAsync(model, path);
                 _unsavedChanges.MarkSaved(model);
+                _notices.Info($"Saved {Path.GetFileName(path)}");
                 return true;
             }
             catch (Exception ex)

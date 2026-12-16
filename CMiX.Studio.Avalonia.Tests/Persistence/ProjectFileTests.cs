@@ -12,6 +12,9 @@ using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Windows;
+using CommunityToolkit.Mvvm.Input;
+using HanumanInstitute.MvvmDialogs;
+using HanumanInstitute.MvvmDialogs.Avalonia;
 using Microsoft.Extensions.DependencyInjection;
 using VL.Serialization.MessagePack;
 using Xunit;
@@ -92,6 +95,26 @@ namespace CMiX.Studio.Avalonia.Tests.Persistence
             Assert.False(peer.IsJoined);
             Assert.Equal(0, peer.PendingMessages);
             Assert.Single(store.Entries);
+        }
+
+        [AvaloniaFact]
+        public async Task SaveProject_AfterAFailedSave_ReplacesTheErrorWithTheInfo()
+        {
+            using var temp = TempFolder.Create("projectfile");
+            var path = WriteProject(temp);
+            var badPath = temp.PathOf(Path.Combine("missing", "project.cmix"));
+            var (provider, _, viewModel) = windows.ShowMainWindow(services =>
+                services.AddSingleton<IDialogService>(_ => new DialogService(new FakeFileDialogManager(badPath))));
+            var notices = provider.GetRequiredService<NoticeLog>();
+            await viewModel.ProjectFile.OpenProjectFromPath(path);
+            await ((IAsyncRelayCommand)viewModel.ProjectFile.SaveAsProjectCommand).ExecuteAsync(null);
+            Assert.Equal(NoticeLevel.Error, notices.Latest?.Level);
+
+            await ((IAsyncRelayCommand)viewModel.ProjectFile.SaveProjectCommand).ExecuteAsync(null);
+
+            var notice = Assert.IsType<Notice>(notices.Latest);
+            Assert.Equal(NoticeLevel.Info, notice.Level);
+            Assert.Equal("Saved project.cmix", notice.Text);
         }
 
         private static string WriteProject(TempFolder temp)
