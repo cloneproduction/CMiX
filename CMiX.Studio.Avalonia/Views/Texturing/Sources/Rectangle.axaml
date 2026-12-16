@@ -11,22 +11,14 @@
 
         <Modulation:Vector2Modulatable
             Caption="{Binding Label}"
-            DataContext="{Binding Center}" />
-
-        <Modulation:Vector2Modulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Size}" />
-
-        <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding Rotation}" />
 
         <ui:StackPanelPositioned>
 
-            <Modulation:DragValueModulatable
+            <Modulation:DragValueIntegerModulatable
                 Caption="{Binding Label}"
                 DataContext="{Binding Sides}"
-                Minimum="0" />
+                Minimum="2" />
 
             <Modulation:DragValueModulatable
                 Caption="{Binding Label}"

@@ -2,23 +2,14 @@
 [Category("Source")]
 [Summary("Generates a soft rectangle, polygon or ellipse with a glow between two colors")]
 [Tags("rectangle, glow, shape, polygon, circle, ellipse, rounded")]
-shader CMiXRectangle_TextureFX : CMiXSourceBase, CMiXShapeDistance, CMiXColorSpaceMath, CMiXTurn
+shader CMiXRectangle_TextureFX : CMiXSourceBase, CMiXShapeDistance, CMiXColorSpaceMath
 {
-    // The center of the shape in composition heights. 0 is the composition center, and y points up.
-    [Default(0.0f, 0.0f)]
-    compose ComputeFloat2 Center;
-
     // The width and the height of the shape, in composition heights.
     [Default(1.0f, 1.0f)]
     compose ComputeFloat2 Size;
 
-    // Turns the shape counterclockwise around Center, in cycles.
-    [Default(0.0f)]
-    compose ComputeFloat Rotation;
-
-    // 4 is a rectangle. 3 and more is a polygon. Below 3 is an ellipse.
-    [Default(4.0f)]
-    compose ComputeFloat Sides;
+    // 4 is a rectangle. 3 and more is a polygon. 2 is an ellipse.
+    int Sides = 4;
 
     // 0 is sharp corners, 1 is round. On a rectangle it is the corner radius, as a part of the half of the shorter side.
     [Default(0.0f)]
@@ -54,7 +45,7 @@ shader CMiXRectangle_TextureFX : CMiXSourceBase, CMiXShapeDistance, CMiXColorSpa
 
     // The signed distance of p to the shape, in composition heights. Below 0 is inside.
     // A polygon and an ellipse give the distance along the half height, so it is exact only when Size is square.
-    float EdgeDistance(float2 p, float2 halfSize, float sides, float roundness)
+    float EdgeDistance(float2 p, float2 halfSize, int sides, float roundness)
     {
         if (sides == 4)
             return BoxDistance(p, halfSize, roundness * min(halfSize.x, halfSize.y));
@@ -69,11 +60,10 @@ shader CMiXRectangle_TextureFX : CMiXSourceBase, CMiXShapeDistance, CMiXColorSpa
     // The coverage is a level: the glow mixes the two colors encoded, as the noise sources do.
     float4 Core(float2 cuv)
     {
-        float2 p = UVToPosition(cuv) - Center.Compute();
-        p = Turn(p, -Rotation.Compute());
+        float2 p = UVToPosition(cuv);
 
         float2 halfSize = max(Size.Compute(), 1e-3) * 0.5;
-        float d = EdgeDistance(p, halfSize, round(Sides.Compute()), saturate(Roundness.Compute()));
+        float d = EdgeDistance(p, halfSize, Sides, saturate(Roundness.Compute()));
         float m = saturate(1 - d / max(Softness.Compute(), 1e-5));
         m = pow(m, max(Falloff.Compute(), 1e-3));
         m = lerp(m, 1 - m, Invert.Compute());

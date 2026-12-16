@@ -12,10 +12,8 @@ namespace CMiX.Core.Texturing.Sources
     {
         public Rectangle(PartFactory parts) : base(parts)
         {
-            Center = parts.Make<ModulatableVector2>().Labeled(nameof(Center));
             Size = parts.Make<ModulatableVector2>().Labeled(nameof(Size));
-            Rotation = parts.Modulatable<float>().Labeled(nameof(Rotation));
-            Sides = parts.Modulatable<float>().Labeled(nameof(Sides));
+            Sides = parts.Modulatable<int>().Labeled(nameof(Sides));
             Roundness = parts.Modulatable<float>().Labeled(nameof(Roundness));
             Softness = parts.Modulatable<float>().Labeled(nameof(Softness));
             Falloff = parts.Modulatable<float>().Labeled(nameof(Falloff));
@@ -24,14 +22,13 @@ namespace CMiX.Core.Texturing.Sources
             ColorB = parts.Value<string>().Labeled(nameof(ColorB));
 
             // The order of the shader pins.
-            Bindables = new() { Center.X, Center.Y, Size.X, Size.Y, Rotation, Sides, Roundness, Softness, Falloff, Invert };
+            Bindables = new() { Size.X, Size.Y, Roundness, Softness, Falloff, Invert };
+            BindableIntegers = new() { Sides };
             Colors = new() { ColorA, ColorB };
         }
 
-        public ModulatableVector2 Center { get; }
         public ModulatableVector2 Size { get; }
-        public ModulatableValue<float> Rotation { get; }
-        public ModulatableValue<float> Sides { get; }
+        public ModulatableValue<int> Sides { get; }
         public ModulatableValue<float> Roundness { get; }
         public ModulatableValue<float> Softness { get; }
         public ModulatableValue<float> Falloff { get; }

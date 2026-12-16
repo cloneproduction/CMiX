@@ -877,9 +877,9 @@ other pins keep their defaults. g is the Gamma of the old node.
 
 ### Rectangle
 
-Rectangle draws a shape around Center with the width and the height Size, turned by Rotation, all in composition
-heights. Sides 4 is a rectangle, and Roundness is its corner radius as a part of the half of the shorter side. Sides 3
-and more is a polygon, Roundness 1 makes it round. Below 3 it is an ellipse. Softness is the width of the glow outside
+Rectangle draws a shape around the composition center with the width and the height Size, in composition heights.
+The Transform moves and turns it. Sides is a whole number: 4 is a rectangle, and Roundness is its corner radius as a part of the half of the shorter side. Sides 3
+and more is a polygon, Roundness 1 makes it round. 2 is an ellipse. Softness is the width of the glow outside
 the edge, and Falloff is the curve of the glow: a pow on the coverage. The coverage is light, so the glow mixes ColorA
 (outside) and ColorB (inside) in linear light, the alpha too. The glow of a polygon and of an ellipse is exact only when
 Size is square. A row names only the pins that it sets. The other pins keep their defaults. a is the aspect `R.x / R.y`.
