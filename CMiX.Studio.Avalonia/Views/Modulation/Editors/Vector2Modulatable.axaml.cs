@@ -3,7 +3,7 @@
 
 namespace CMiX.Studio.Avalonia.Views.Modulation
 {
-    public partial class Vector2Modulatable : UserControlModulatable
+    public partial class Vector2Modulatable : UserControlLimitedModulatable
     {
         public Vector2Modulatable()
         {

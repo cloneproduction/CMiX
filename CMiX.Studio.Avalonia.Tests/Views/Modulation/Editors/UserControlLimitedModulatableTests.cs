@@ -51,5 +51,20 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Editors
             Assert.Equal(0.0, Inner<SliderCMiX>(slider).Minimum);
             Assert.Equal(1.0, Inner<SliderCMiX>(slider).Maximum);
         }
+
+        [AvaloniaFact]
+        public void Limits_OfAVector2_ReachTheDragValuesOfXAndY()
+        {
+            var vector = Show<Vector2Modulatable>();
+
+            vector.Minimum = 0;
+            vector.Maximum = 5;
+            Dispatcher.UIThread.RunJobs();
+
+            var dragValues = vector.GetVisualDescendants().OfType<DragValueModulatable>().ToList();
+            Assert.Equal(2, dragValues.Count);
+            Assert.All(dragValues, dragValue => Assert.Equal(0.0, dragValue.Minimum));
+            Assert.All(dragValues, dragValue => Assert.Equal(5.0, dragValue.Maximum));
+        }
     }
 }

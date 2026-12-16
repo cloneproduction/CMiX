@@ -15,7 +15,8 @@
 
         <Modulation:Vector2Modulatable
             Caption="{Binding Label}"
-            DataContext="{Binding Frequency}" />
+            DataContext="{Binding Frequency}"
+            Minimum="0" />
 
         <ViewsTexturingSources:EditorSourceLevels />
 
