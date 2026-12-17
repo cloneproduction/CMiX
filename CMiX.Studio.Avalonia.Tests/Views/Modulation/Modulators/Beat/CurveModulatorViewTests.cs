@@ -80,39 +80,39 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
         }
 
         [AvaloniaFact]
-        public void OnceToggle_OnAndOff_SetsTheModeAndTurnsPlayOnInOnceOnly()
+        public void OnceToggle_OnAndOff_SetsTheModeAndTurnsTriggerOnInOnceOnly()
         {
             var modulator = NewModulator();
             var editor = ShowEditor(modulator);
             var view = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single();
             var once = view.FindControl<ToggleButton>("onceToggle")!;
-            var play = view.FindControl<Control>("playButton")!;
+            var trigger = view.FindControl<Control>("triggerButton")!;
             Assert.False(once.IsChecked);
-            Assert.False(play.IsEnabled);
+            Assert.False(trigger.IsEnabled);
 
             once.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
             Assert.Equal(CurvePlayMode.Once, modulator.Mode.Value);
-            Assert.True(play.IsEnabled);
+            Assert.True(trigger.IsEnabled);
 
             once.IsChecked = false;
             Dispatcher.UIThread.RunJobs();
             Assert.Equal(CurvePlayMode.Loop, modulator.Mode.Value);
-            Assert.False(play.IsEnabled);
+            Assert.False(trigger.IsEnabled);
         }
 
         [AvaloniaFact]
-        public void OnceToggle_InTheRowOfPlay_IsASquareBeforePlay()
+        public void OnceToggle_InTheRowOfTrigger_IsASquareBeforeTrigger()
         {
             var modulator = NewModulator();
             var editor = ShowEditor(modulator);
             var view = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single();
             var once = view.FindControl<ToggleButton>("onceToggle")!;
-            var play = view.FindControl<Control>("playButton")!;
+            var trigger = view.FindControl<Control>("triggerButton")!;
 
             Assert.Equal(once.Bounds.Height, once.Bounds.Width);
-            Assert.Equal(play.Bounds.Height, once.Bounds.Height);
-            Assert.True(once.TranslatePoint(new Point(), view)!.Value.X < play.TranslatePoint(new Point(), view)!.Value.X);
+            Assert.Equal(trigger.Bounds.Height, once.Bounds.Height);
+            Assert.True(once.TranslatePoint(new Point(), view)!.Value.X < trigger.TranslatePoint(new Point(), view)!.Value.X);
             var icon = once.GetVisualDescendants().OfType<CMiX.UI.Controls.Parts.AppIcon>().First(i => i.IsVisible);
             var iconCenter = icon.TranslatePoint(new Point(icon.Bounds.Width / 2, icon.Bounds.Height / 2), once)!.Value;
             Assert.Equal(once.Bounds.Width / 2, iconCenter.X, 1);
@@ -120,14 +120,14 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
         }
 
         [AvaloniaFact]
-        public void Show_ACurveModulator_PutsTheRowOfPlayFirstThenTheGraphThenCenterWidth()
+        public void Show_ACurveModulator_PutsTheRowOfTriggerFirstThenTheGraphThenCenterWidth()
         {
             var modulator = NewModulator();
             var editor = ShowEditor(modulator);
             var view = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single();
             var sections = view.GetVisualDescendants().OfType<StackPanelSections>().First().Children;
 
-            Assert.Same(view.FindControl<Control>("playButton")!.Parent, sections[0]);
+            Assert.Same(view.FindControl<Control>("triggerButton")!.Parent, sections[0]);
             Assert.IsType<EditorCurveValue>(sections[1]);
             Assert.IsType<RangeValue>(sections[2]);
         }

@@ -13,7 +13,7 @@
 
     <ui:StackPanelSections>
 
-        <!-- The curve loops on the beat by default. The toggle turns Once on, and Play then runs the curve one time. -->
+        <!-- The curve loops on the beat by default. The toggle turns Once on, and Trigger then runs the curve one time. -->
         <ui:DockPanelPositioned>
             <ToggleButton
                 x:Name="onceToggle"
@@ -24,11 +24,11 @@
                 ui:ContentIconLead.IconKey="Loop"
                 ui:ContentIconLead.IconKeyChecked="Once" />
             <ui:ButtonCaptioned
-                x:Name="playButton"
-                Caption="Play"
+                x:Name="triggerButton"
+                Caption="Trigger"
                 Command="{Binding Play.ClickCommand}"
                 IsEnabled="{Binding IsChecked, ElementName=onceToggle}"
-                ui:ContentIconLead.IconKey="Play" />
+                ui:ContentIconLead.IconKey="Trigger" />
         </ui:DockPanelPositioned>
 
         <!-- The playhead runs on the clock of the Studio. Mode, Timebase, Seconds and the beat clock make it read again when they change. -->
