@@ -189,6 +189,22 @@ namespace CMiX.Studio.Avalonia.Tests.Tempo
             Assert.Equal(0.25, animatedDouble.Phase, 9);
         }
 
+        [Fact]
+        public void Tick_AReaderOfTheTime_ReadsThePhaseOfTheSameTick()
+        {
+            var animatedDouble = new AnimatedDouble(1000);
+            var phaseAtTheTime = double.NaN;
+            ((System.ComponentModel.INotifyPropertyChanged)animatedDouble).PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(AnimatedDouble.ElapsedMilliseconds))
+                    phaseAtTheTime = animatedDouble.Phase;
+            };
+
+            animatedDouble.Tick(250, 0);
+
+            Assert.Equal(0.25, phaseAtTheTime, 9);
+        }
+
         [AvaloniaFact]
         public void MakeStoryBoard_OnAChangedPeriodTable_KeepsTheClockGoingForward()
         {
