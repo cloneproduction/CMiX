@@ -5,6 +5,7 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
+using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
@@ -12,6 +13,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
+using VL.Serialization.MessagePack;
 using Xunit;
 using CMiX.Core.Tests.Support;
 
@@ -135,6 +137,32 @@ namespace CMiX.Core.Tests.Networking
             target.Apply(ValueMessage(Guid.NewGuid(), 3f));
 
             Assert.Equal(0f, value.Value);
+        }
+
+        [Fact]
+        public void Apply_OfAModulatorAssignmentOverTheWire_SetsTheModulatorAndTheOutputOnThePeer()
+        {
+            var studio = TestServiceProviderFactory.Create();
+            var studioScale = (ScaleModifier)studio.GetRequiredService<ControlFactory>().Create(typeof(ScaleModifier));
+            studio.GetRequiredService<ControlRegistry>().ActivateAll();
+            studioScale.ModulatorManager.AddItem(typeof(BeatRandomModulator));
+            var modulator = (IModulator)studioScale.ModulatorManager.SelectedItem;
+
+            var (engine, target) = NewGraph();
+            var engineScale = (ScaleModifier)engine.GetRequiredService<ControlFactory>().Create(studioScale.ToModel());
+            engine.GetRequiredService<ControlRegistry>().ActivateAll();
+
+            var sender = new RecordingMessageSender();
+            studio.GetRequiredService<ControlMessenger>().Register(sender);
+            studioScale.Uniform.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
+            var envelope = MessageEnvelope.Of("studio", Assert.Single(sender.Outgoing));
+            var read = MessagePackSerialization.Deserialize<MessageEnvelope>(
+                new ReadOnlyMemory<byte>(MessagePackSerialization.Serialize(envelope)));
+
+            target.Apply(read.Payload);
+
+            Assert.Equal(modulator.ID, engineScale.Uniform.ModulatorID);
+            Assert.Equal("Value", engineScale.Uniform.BoundOutputName);
         }
 
         [Fact]
