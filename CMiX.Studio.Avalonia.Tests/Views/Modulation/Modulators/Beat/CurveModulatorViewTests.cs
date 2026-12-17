@@ -102,21 +102,21 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
         }
 
         [AvaloniaFact]
-        public void OnceToggle_InTheRowOfTrigger_IsASquareBeforeTrigger()
+        public void OnceToggle_InTheLeadingCellOfTrigger_IsACheckBoxCenteredBeforeTrigger()
         {
             var modulator = NewModulator();
             var editor = ShowEditor(modulator);
             var view = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single();
             var once = view.FindControl<ToggleButton>("onceToggle")!;
             var trigger = view.FindControl<Control>("triggerButton")!;
+            var slots = trigger.GetVisualAncestors().OfType<CMiX.UI.Controls.Parts.ContentControlSlots>().First();
 
-            Assert.Equal(once.Bounds.Height, once.Bounds.Width);
-            Assert.Equal(trigger.Bounds.Height, once.Bounds.Height);
-            Assert.True(once.TranslatePoint(new Point(), view)!.Value.X < trigger.TranslatePoint(new Point(), view)!.Value.X);
-            var icon = once.GetVisualDescendants().OfType<CMiX.UI.Controls.Parts.AppIcon>().First(i => i.IsVisible);
-            var iconCenter = icon.TranslatePoint(new Point(icon.Bounds.Width / 2, icon.Bounds.Height / 2), once)!.Value;
-            Assert.Equal(once.Bounds.Width / 2, iconCenter.X, 1);
-            Assert.Equal(once.Bounds.Height / 2, iconCenter.Y, 1);
+            Assert.Same(view.FindResource("ToggleButtonBox"), once.Theme);
+            var triggerLeft = trigger.TranslatePoint(new Point(), slots)!.Value.X;
+            var onceCenter = once.TranslatePoint(new Point(once.Bounds.Width / 2, once.Bounds.Height / 2), slots)!.Value;
+            var triggerMiddle = trigger.TranslatePoint(new Point(0, trigger.Bounds.Height / 2), slots)!.Value.Y;
+            Assert.Equal(triggerLeft / 2, onceCenter.X, 1);
+            Assert.Equal(triggerMiddle, onceCenter.Y, 1);
         }
 
         [AvaloniaFact]

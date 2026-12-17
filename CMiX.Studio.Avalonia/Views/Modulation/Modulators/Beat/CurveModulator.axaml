@@ -66,15 +66,15 @@
             ResetCommand="{Binding Seconds.ResetCommand}"
             Value="{Binding Seconds.Value}" />
 
-        <!-- The curve loops on the beat by default. The toggle turns Once on, and Trigger then runs the curve one time. -->
-        <ui:DockPanelPositioned>
-            <ToggleButton
-                x:Name="onceToggle"
-                Width="{DynamicResource ControlHeightMD}"
-                DockPanel.Dock="Left"
-                IsChecked="{Binding Mode.Value, Converter={StaticResource CurvePlayModeToBool}}"
-                ToolTip.Tip="Once"
-                ui:ContentIconLead.IconKey="Loop" />
+        <!-- The curve loops on the beat by default. The check box turns Once on, as the check box of Quantize, and Trigger then runs the curve one time. -->
+        <ui:ContentControlSlots>
+            <ui:ContentControlSlots.LeadingContent>
+                <ToggleButton
+                    x:Name="onceToggle"
+                    IsChecked="{Binding Mode.Value, Converter={StaticResource CurvePlayModeToBool}}"
+                    Theme="{StaticResource ToggleButtonBox}"
+                    ToolTip.Tip="Once" />
+            </ui:ContentControlSlots.LeadingContent>
             <!-- A full width button, as Add Modifier: the icon is beside the caption. -->
             <Button
                 x:Name="triggerButton"
@@ -82,7 +82,7 @@
                 IsEnabled="{Binding IsChecked, ElementName=onceToggle}">
                 <ui:ContentIconName IconKey="Trigger" Text="Trigger" />
             </Button>
-        </ui:DockPanelPositioned>
+        </ui:ContentControlSlots>
 
     </ui:StackPanelSections>
 
