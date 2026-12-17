@@ -3,8 +3,8 @@
 
 namespace CMiX.Core.Modulation.Modulators
 {
-    // The unit of the length of a Curve modulator: beats of the master beat, or seconds.
-    public enum CurveTimebase
+    // The unit of time of a modulator: beats of the master beat, or seconds.
+    public enum Timebase
     {
         Beats,
         Seconds

@@ -50,18 +50,18 @@
 
         <ui:ListBoxCaptioned
             Caption="Timebase"
-            ItemsSource="{x:Static Views:EnumValues.CurveTimebase}"
+            ItemsSource="{x:Static Views:EnumValues.Timebase}"
             ResetCommand="{Binding Timebase.ResetCommand}"
             SelectedItem="{Binding Timebase.Value}" />
 
         <Modulation:PanelBeat
-            IsVisible="{Binding Timebase.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modulators:CurveTimebase.Beats}}" />
+            IsVisible="{Binding Timebase.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modulators:Timebase.Beats}}" />
 
         <ui:DragValue
             x:Name="dragValueSeconds"
             Caption="Seconds"
             DataContext="{Binding Seconds}"
-            IsVisible="{Binding $parent[UserControl].DataContext.Timebase.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modulators:CurveTimebase.Seconds}}"
+            IsVisible="{Binding $parent[UserControl].DataContext.Timebase.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modulators:Timebase.Seconds}}"
             Maximum="60"
             Minimum="0.1"
             ResetCommand="{Binding ResetCommand}"

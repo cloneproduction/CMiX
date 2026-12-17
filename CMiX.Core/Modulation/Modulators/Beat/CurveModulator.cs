@@ -18,7 +18,7 @@ namespace CMiX.Core.Modulation.Modulators
         {
             Curve = parts.Value<Curve>().Labeled(nameof(Curve));
             Mode = parts.Value<CurvePlayMode>().Labeled(nameof(Mode));
-            Timebase = parts.Value<CurveTimebase>().Labeled(nameof(Timebase));
+            Timebase = parts.Value<Timebase>().Labeled(nameof(Timebase));
             Seconds = parts.Value<float>().Labeled(nameof(Seconds));
             Play = parts.Make<CMiXButton>();
             Play.Click += OnPlayClick;
@@ -56,7 +56,7 @@ namespace CMiX.Core.Modulation.Modulators
             if (double.IsNaN(length) || length <= 0)
                 return double.NaN;
 
-            if (Mode.Value == CurvePlayMode.Loop && Timebase.Value == CurveTimebase.Beats)
+            if (Mode.Value == CurvePlayMode.Loop && Timebase.Value == Modulators.Timebase.Beats)
                 return AnimatedDouble.Phase;
             if (Mode.Value == CurvePlayMode.Loop)
                 return elapsedMilliseconds % length / length;
@@ -72,7 +72,7 @@ namespace CMiX.Core.Modulation.Modulators
 
         private double LengthMilliseconds()
         {
-            if (Timebase.Value == CurveTimebase.Seconds)
+            if (Timebase.Value == Modulators.Timebase.Seconds)
                 return Seconds.Value * 1000.0;
             if (AnimatedDouble == null)
                 return double.NaN;
@@ -81,7 +81,7 @@ namespace CMiX.Core.Modulation.Modulators
 
         public GenericValue<Curve> Curve { get; set; }
         public GenericValue<CurvePlayMode> Mode { get; set; }
-        public GenericValue<CurveTimebase> Timebase { get; set; }
+        public GenericValue<Timebase> Timebase { get; set; }
         public GenericValue<float> Seconds { get; set; }
         public CMiXButton Play { get; set; }
 

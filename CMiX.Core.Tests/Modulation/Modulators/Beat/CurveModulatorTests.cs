@@ -26,7 +26,7 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Beat
             Assert.Equal(0, modulator.BeatIndex.Value);
             Assert.Equal(0.0f, modulator.Center.Value);
             Assert.Equal(1.0f, modulator.Width.Value);
-            Assert.Equal(CurveTimebase.Beats, modulator.Timebase.Value);
+            Assert.Equal(Timebase.Beats, modulator.Timebase.Value);
             Assert.Equal(1.0f, modulator.Seconds.Value);
         }
 
@@ -59,7 +59,7 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Beat
         public void PlayheadAt_LoopOnSeconds_WrapsTheTimeOnTheSeconds()
         {
             var modulator = CreateOn(new FakeAnimatedDouble());
-            modulator.Timebase.Value = CurveTimebase.Seconds;
+            modulator.Timebase.Value = Timebase.Seconds;
             modulator.Seconds.Value = 2;
 
             Assert.Equal(0.5, modulator.PlayheadAt(3000), 6);

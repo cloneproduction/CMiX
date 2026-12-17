@@ -17,10 +17,10 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
     {
         public object? Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture)
         {
-            if (values.Count < 3 || values[0] is not CurveTimebase timebase || values[1] is not int beatIndex || values[2] is not float seconds)
+            if (values.Count < 3 || values[0] is not Timebase timebase || values[1] is not int beatIndex || values[2] is not float seconds)
                 return AvaloniaProperty.UnsetValue;
 
-            if (timebase == CurveTimebase.Seconds)
+            if (timebase == Timebase.Seconds)
                 return TimeGrid.Seconds(seconds);
             return TimeGrid.Beats(Math.Pow(2, beatIndex));
         }
