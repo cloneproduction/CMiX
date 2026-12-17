@@ -84,7 +84,7 @@ namespace CMiX.UI.Controls.Curves
         public EditorCurve()
         {
             SetCurrentValue(CurveProperty, CurveEdit.Identity());
-            ContextMenuGuard.Install(this);
+            ContextMenuGuard.InstallWithEditMode(this, () => IsReadOnly);
             ValueMenu.FollowWithPresets(this, ResetCommandProperty, PresetsProperty);
         }
 
@@ -120,6 +120,15 @@ namespace CMiX.UI.Controls.Curves
         {
             get => GetValue(PlayheadProperty);
             set => SetValue(PlayheadProperty, value);
+        }
+
+        // A read-only graph draws the curve, the grid and the playhead, and takes no press, no key, no menu and no focus.
+        public static readonly StyledProperty<bool> IsReadOnlyProperty =
+            AvaloniaProperty.Register<EditorCurve, bool>(nameof(IsReadOnly));
+        public bool IsReadOnly
+        {
+            get => GetValue(IsReadOnlyProperty);
+            set => SetValue(IsReadOnlyProperty, value);
         }
 
         // The points of other curves, drawn faint under the curve. They have no points to press.
@@ -647,7 +656,7 @@ namespace CMiX.UI.Controls.Curves
             base.OnPointerPressed(e);
             var curve = Curve;
             var box = GraphBox();
-            if (e.Handled || curve == null || box.Width <= 0 || box.Height <= 0 || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            if (e.Handled || IsReadOnly || curve == null || box.Width <= 0 || box.Height <= 0 || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
                 return;
 
             Focus();
@@ -801,7 +810,7 @@ namespace CMiX.UI.Controls.Curves
         {
             base.OnKeyDown(e);
             var curve = Curve;
-            if (e.Handled || e.Source != this || curve == null)
+            if (e.Handled || IsReadOnly || e.Source != this || curve == null)
                 return;
 
             e.Handled = HandleKey(curve, e);

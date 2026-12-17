@@ -10,6 +10,10 @@
         <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputBrush}" />
         <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
         <Setter Property="CurveBrush" Value="{DynamicResource TextBrush}" />
+
+        <Style Selector="^[IsReadOnly=True]">
+            <Setter Property="Focusable" Value="False" />
+        </Style>
     </ControlTheme>
 
 </ResourceDictionary>
