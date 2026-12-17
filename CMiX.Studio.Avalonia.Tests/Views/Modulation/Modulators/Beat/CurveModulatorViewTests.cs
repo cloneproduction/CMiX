@@ -80,43 +80,43 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
         }
 
         [AvaloniaFact]
-        public void OnceToggle_OnAndOff_SetsTheModeAndTurnsTriggerOnInOnceOnly()
+        public void LoopToggle_OffAndOn_SetsTheModeAndTurnsTriggerOnInOnceOnly()
         {
             var modulator = NewModulator();
             var editor = ShowEditor(modulator);
             var view = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single();
-            var once = view.FindControl<ToggleButton>("onceToggle")!;
+            var loop = view.FindControl<ToggleButton>("loopToggle")!;
             var trigger = view.FindControl<Control>("triggerButton")!;
-            Assert.False(once.IsChecked);
+            Assert.True(loop.IsChecked);
             Assert.False(trigger.IsEnabled);
 
-            once.IsChecked = true;
+            loop.IsChecked = false;
             Dispatcher.UIThread.RunJobs();
             Assert.Equal(CurvePlayMode.Once, modulator.Mode.Value);
             Assert.True(trigger.IsEnabled);
 
-            once.IsChecked = false;
+            loop.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
             Assert.Equal(CurvePlayMode.Loop, modulator.Mode.Value);
             Assert.False(trigger.IsEnabled);
         }
 
         [AvaloniaFact]
-        public void OnceToggle_InTheRowOfTrigger_IsASquareBeforeTrigger()
+        public void LoopToggle_InTheRowOfTrigger_IsASquareBeforeTrigger()
         {
             var modulator = NewModulator();
             var editor = ShowEditor(modulator);
             var view = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single();
-            var once = view.FindControl<ToggleButton>("onceToggle")!;
+            var loop = view.FindControl<ToggleButton>("loopToggle")!;
             var trigger = view.FindControl<Control>("triggerButton")!;
 
-            Assert.Equal(once.Bounds.Height, once.Bounds.Width);
-            Assert.Equal(trigger.Bounds.Height, once.Bounds.Height);
-            Assert.True(once.TranslatePoint(new Point(), view)!.Value.X < trigger.TranslatePoint(new Point(), view)!.Value.X);
-            var icon = once.GetVisualDescendants().OfType<CMiX.UI.Controls.Parts.AppIcon>().First(i => i.IsVisible);
-            var iconCenter = icon.TranslatePoint(new Point(icon.Bounds.Width / 2, icon.Bounds.Height / 2), once)!.Value;
-            Assert.Equal(once.Bounds.Width / 2, iconCenter.X, 1);
-            Assert.Equal(once.Bounds.Height / 2, iconCenter.Y, 1);
+            Assert.Equal(loop.Bounds.Height, loop.Bounds.Width);
+            Assert.Equal(trigger.Bounds.Height, loop.Bounds.Height);
+            Assert.True(loop.TranslatePoint(new Point(), view)!.Value.X < trigger.TranslatePoint(new Point(), view)!.Value.X);
+            var icon = loop.GetVisualDescendants().OfType<CMiX.UI.Controls.Parts.AppIcon>().First(i => i.IsVisible);
+            var iconCenter = icon.TranslatePoint(new Point(icon.Bounds.Width / 2, icon.Bounds.Height / 2), loop)!.Value;
+            Assert.Equal(loop.Bounds.Width / 2, iconCenter.X, 1);
+            Assert.Equal(loop.Bounds.Height / 2, iconCenter.Y, 1);
         }
 
         [AvaloniaFact]

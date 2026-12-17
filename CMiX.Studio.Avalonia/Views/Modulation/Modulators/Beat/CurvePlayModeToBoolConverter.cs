@@ -9,23 +9,23 @@ using CMiX.Core.Modulation.Modulators;
 
 namespace CMiX.Studio.Avalonia.Views.Modulation
 {
-    // Turns the play mode of a Curve modulator into the state of the Once toggle: Once is on, Loop is off.
+    // Turns the play mode of a Curve modulator into the state of the Loop toggle: Loop is on, Once is off.
     public class CurvePlayModeToBoolConverter : IValueConverter
     {
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             if (value is not CurvePlayMode mode)
                 return BindingOperations.DoNothing;
-            return mode == CurvePlayMode.Once;
+            return mode == CurvePlayMode.Loop;
         }
 
         public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
-            if (value is not bool isOnce)
+            if (value is not bool isLoop)
                 return BindingOperations.DoNothing;
-            if (isOnce)
-                return CurvePlayMode.Once;
-            return CurvePlayMode.Loop;
+            if (isLoop)
+                return CurvePlayMode.Loop;
+            return CurvePlayMode.Once;
         }
     }
 }

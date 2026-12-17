@@ -53,7 +53,6 @@ namespace CMiX.UI.Themes
             { "Play", MaterialIconKind.Play },
             { "Stop", MaterialIconKind.Stop },
             { "Loop", MaterialIconKind.Infinity },
-            { "Once", MaterialIconKind.ArrowCollapseRight },
             { "Trigger", MaterialIconKind.Flash },
             { "Visible", MaterialIconKind.Eye },
             { "NotVisible", MaterialIconKind.EyeOff },
