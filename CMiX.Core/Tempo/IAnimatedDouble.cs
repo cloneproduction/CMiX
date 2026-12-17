@@ -13,7 +13,7 @@ namespace CMiX.Core.Tempo
         // The length of one period, in milliseconds.
         double Period { get; }
 
-        // The time of the clock at the last tick, in milliseconds. It does not wrap.
+        // The time of the clock at the last tick, in milliseconds. It does not wrap and never goes back, also when the tempo changes.
         double ElapsedMilliseconds { get; }
         event EventHandler PositionChanged;
     }

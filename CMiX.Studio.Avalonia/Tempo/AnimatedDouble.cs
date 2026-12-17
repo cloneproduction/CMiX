@@ -63,14 +63,15 @@ namespace CMiX.Studio.Avalonia.Tempo
             }
         }
 
-        // Sets the time, the phase and the pulse from the time of the clock. A period of zero or less sets only the time.
-        public void Tick(double elapsedMs)
+        // Sets the time, the phase and the pulse from the time of the clock. The phase counts from the start of the storyboard.
+        // A period of zero or less sets only the time.
+        public void Tick(double clockMilliseconds, double storyBoardStartMilliseconds)
         {
-            ElapsedMilliseconds = elapsedMs;
+            ElapsedMilliseconds = clockMilliseconds;
             if (Period <= 0)
                 return;
 
-            var frac = elapsedMs % Period / Period;
+            var frac = (clockMilliseconds - storyBoardStartMilliseconds) % Period / Period;
             Phase = frac;
             AnimationPosition = (1 - frac) * (1 - frac);
         }

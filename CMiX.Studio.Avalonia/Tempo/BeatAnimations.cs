@@ -14,6 +14,7 @@ namespace CMiX.Studio.Avalonia.Tempo
     public class BeatAnimations : ObservableObject
     {
         private readonly Stopwatch _stopwatch = new();
+        private double _storyBoardStartMilliseconds;
         private readonly DispatcherTimer _timer;
         private readonly MasterBeat _masterBeat;
 
@@ -81,7 +82,9 @@ namespace CMiX.Studio.Avalonia.Tempo
                 AnimatedDoubles.Add(animatedDouble);
             }
 
-            _stopwatch.Restart();
+            // The clock never goes back: a new storyboard only starts its phases again.
+            _stopwatch.Start();
+            _storyBoardStartMilliseconds = ClockMilliseconds;
             StartIfObserved();
         }
 
@@ -101,6 +104,9 @@ namespace CMiX.Studio.Avalonia.Tempo
 
         public bool IsRunning => _timer.IsEnabled;
 
+        // The time of the clock in milliseconds since the first storyboard. It never goes back.
+        public double ClockMilliseconds => _stopwatch.Elapsed.TotalMilliseconds;
+
         private void OnObservationStarted(object? sender, EventArgs e)
         {
             if (!_timer.IsEnabled)
@@ -119,7 +125,7 @@ namespace CMiX.Studio.Avalonia.Tempo
 
         private void OnTick(object? sender, EventArgs e)
         {
-            var elapsedMs = _stopwatch.Elapsed.TotalMilliseconds;
+            var clockMilliseconds = ClockMilliseconds;
             var anyObserved = false;
 
             foreach (var animatedDouble in AnimatedDoubles)
@@ -128,7 +134,7 @@ namespace CMiX.Studio.Avalonia.Tempo
                     continue;
 
                 anyObserved = true;
-                animatedDouble.Tick(elapsedMs);
+                animatedDouble.Tick(clockMilliseconds, _storyBoardStartMilliseconds);
             }
 
             if (!anyObserved)

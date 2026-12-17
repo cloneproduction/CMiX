@@ -52,20 +52,16 @@ namespace CMiX.Core.Modulation.Modulators
                 return double.NaN;
 
             if (Mode.Value == CurvePlayMode.Loop)
-                return LoopTime(elapsedMilliseconds) % length / length;
+                return TimeSince(_loopStartMilliseconds, elapsedMilliseconds) % length / length;
 
-            if (double.IsNaN(_playStartMilliseconds) || elapsedMilliseconds < _playStartMilliseconds)
+            if (double.IsNaN(_playStartMilliseconds))
                 return 1;
-            return Math.Min(1, (elapsedMilliseconds - _playStartMilliseconds) / length);
+            return Math.Min(1, TimeSince(_playStartMilliseconds, elapsedMilliseconds) / length);
         }
 
-        // The clock of the Studio starts again when the master beat changes its periods. A time before the last Resync or Play then counts from 0.
-        private double LoopTime(double elapsedMilliseconds)
-        {
-            if (elapsedMilliseconds < _loopStartMilliseconds)
-                return elapsedMilliseconds;
-            return elapsedMilliseconds - _loopStartMilliseconds;
-        }
+        // The clock of the Studio never goes back, but a new clock of a new tempo holds 0 until its first tick. A time before the start counts as the start.
+        private static double TimeSince(double startMilliseconds, double elapsedMilliseconds) =>
+            Math.Max(0, elapsedMilliseconds - startMilliseconds);
 
         private double LengthMilliseconds()
         {

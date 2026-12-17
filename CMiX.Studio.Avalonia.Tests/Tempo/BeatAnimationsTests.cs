@@ -172,10 +172,34 @@ namespace CMiX.Studio.Avalonia.Tests.Tempo
         {
             var animatedDouble = new AnimatedDouble(1000);
 
-            animatedDouble.Tick(2250);
+            animatedDouble.Tick(2250, 0);
 
             Assert.Equal(0.25, animatedDouble.Phase, 9);
             Assert.Equal(0.75 * 0.75, animatedDouble.AnimationPosition, 9);
+        }
+
+        [Fact]
+        public void Tick_AfterAStoryBoardStart_KeepsTheClockTimeAndCountsThePhaseFromTheStart()
+        {
+            var animatedDouble = new AnimatedDouble(1000);
+
+            animatedDouble.Tick(10250, 10000);
+
+            Assert.Equal(10250, animatedDouble.ElapsedMilliseconds);
+            Assert.Equal(0.25, animatedDouble.Phase, 9);
+        }
+
+        [AvaloniaFact]
+        public void MakeStoryBoard_OnAChangedPeriodTable_KeepsTheClockGoingForward()
+        {
+            var animations = NewBeatAnimations();
+            animations.MakeStoryBoard(new[] { 500f, 1000f, 2000f });
+            System.Threading.Thread.Sleep(20);
+            var before = animations.ClockMilliseconds;
+
+            animations.MakeStoryBoard(new[] { 250f, 500f, 1000f });
+
+            Assert.True(animations.ClockMilliseconds >= before);
         }
 
         [Fact]
@@ -186,7 +210,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tempo
 
             for (var elapsedMs = 0; elapsedMs < 1000; elapsedMs += 100)
             {
-                animatedDouble.Tick(elapsedMs);
+                animatedDouble.Tick(elapsedMs, 0);
                 phases.Add(animatedDouble.Phase);
             }
 
@@ -195,7 +219,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tempo
                 Assert.Equal(0.1, phases[i] - phases[i - 1], 9);
             Assert.True(phases[^1] < 1);
 
-            animatedDouble.Tick(1000);
+            animatedDouble.Tick(1000, 0);
 
             Assert.Equal(0, animatedDouble.Phase, 9);
         }
