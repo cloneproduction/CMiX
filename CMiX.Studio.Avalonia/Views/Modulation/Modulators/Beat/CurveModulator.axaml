@@ -66,20 +66,20 @@
             ResetCommand="{Binding Seconds.ResetCommand}"
             Value="{Binding Seconds.Value}" />
 
-        <!-- The curve loops on the beat by default. The toggle turns Loop off: Once is on, and Trigger then runs the curve one time. -->
+        <!-- The curve loops on the beat by default. The toggle turns Once on, and Trigger then runs the curve one time. -->
         <ui:DockPanelPositioned>
             <ToggleButton
-                x:Name="loopToggle"
+                x:Name="onceToggle"
                 Width="{DynamicResource ControlHeightMD}"
                 DockPanel.Dock="Left"
                 IsChecked="{Binding Mode.Value, Converter={StaticResource CurvePlayModeToBool}}"
-                ToolTip.Tip="Loop"
+                ToolTip.Tip="Once"
                 ui:ContentIconLead.IconKey="Loop" />
             <!-- A full width button, as Add Modifier: the icon is beside the caption. -->
             <Button
                 x:Name="triggerButton"
                 Command="{Binding Play.ClickCommand}"
-                IsEnabled="{Binding !IsChecked, ElementName=loopToggle}">
+                IsEnabled="{Binding IsChecked, ElementName=onceToggle}">
                 <ui:ContentIconName IconKey="Trigger" Text="Trigger" />
             </Button>
         </ui:DockPanelPositioned>
