@@ -30,29 +30,21 @@ namespace CMiX.Core.Modulation.Modulators
             if (AnimatedDouble == null)
                 return;
             _playStartMilliseconds = AnimatedDouble.ElapsedMilliseconds;
-            _loopStartMilliseconds = AnimatedDouble.ElapsedMilliseconds;
-        }
-
-        private double _loopStartMilliseconds;
-
-        protected override void OnResync(object sender, EventArgs e)
-        {
-            base.OnResync(sender, e);
-            if (AnimatedDouble == null)
-                return;
-            _loopStartMilliseconds = AnimatedDouble.ElapsedMilliseconds;
         }
 
         // The place of the playhead on the curve, from 0 to 1, at a time of the clock of the Studio.
-        // Loop wraps the time since the last Resync or Play on the length. Once runs from the last Play to the end and holds there; before the first Play it is at the end.
+        // Loop in Beats is the phase of the beat. Loop in Seconds wraps the clock on the length.
+        // Once runs from the last Play to the end and holds there; before the first Play it is at the end.
         public double PlayheadAt(double elapsedMilliseconds)
         {
             var length = LengthMilliseconds();
             if (double.IsNaN(length) || length <= 0)
                 return double.NaN;
 
+            if (Mode.Value == CurvePlayMode.Loop && Timebase.Value == CurveTimebase.Beats)
+                return AnimatedDouble.Phase;
             if (Mode.Value == CurvePlayMode.Loop)
-                return TimeSince(_loopStartMilliseconds, elapsedMilliseconds) % length / length;
+                return elapsedMilliseconds % length / length;
 
             if (double.IsNaN(_playStartMilliseconds))
                 return 1;

@@ -30,11 +30,11 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Beat
             Assert.Equal(1.0f, modulator.Seconds.Value);
         }
 
-        // A clock of 500 ms per period, at a time that the test sets.
+        // A clock of 500 ms per period, at a time and a phase that the test sets.
         private sealed class FakeAnimatedDouble : IAnimatedDouble
         {
             public double AnimationPosition => 0;
-            public double Phase => 0;
+            public double Phase { get; set; }
             public double Period => 500;
             public double ElapsedMilliseconds { get; set; }
             public event EventHandler PositionChanged { add { } remove { } }
@@ -48,11 +48,11 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Beat
         }
 
         [Fact]
-        public void PlayheadAt_LoopOnBeats_WrapsTheTimeOnThePeriod()
+        public void PlayheadAt_LoopOnBeats_IsThePhaseOfTheBeat()
         {
-            var modulator = CreateOn(new FakeAnimatedDouble());
+            var modulator = CreateOn(new FakeAnimatedDouble { Phase = 0.25 });
 
-            Assert.Equal(0.5, modulator.PlayheadAt(1250), 6);
+            Assert.Equal(0.25, modulator.PlayheadAt(1250), 6);
         }
 
         [Fact]
@@ -66,29 +66,15 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Beat
         }
 
         [Fact]
-        public void PlayheadAt_LoopAfterResync_StartsAgainFromTheResync()
+        public void PlayheadAt_LoopAfterPlayAndResync_StaysOnTheBeat()
         {
-            var clock = new FakeAnimatedDouble();
+            var clock = new FakeAnimatedDouble { Phase = 0.25, ElapsedMilliseconds = 1100 };
             var modulator = CreateOn(clock);
-            clock.ElapsedMilliseconds = 1100;
-
-            modulator.MasterBeat.Resync.ClickCommand.Execute(null);
-
-            Assert.Equal(0, modulator.PlayheadAt(1100), 6);
-            Assert.Equal(0.5, modulator.PlayheadAt(1350), 6);
-        }
-
-        [Fact]
-        public void PlayheadAt_LoopAfterPlay_StartsAgainFromThePlay()
-        {
-            var clock = new FakeAnimatedDouble();
-            var modulator = CreateOn(clock);
-            clock.ElapsedMilliseconds = 1100;
 
             modulator.Play.ClickCommand.Execute(null);
+            modulator.MasterBeat.Resync.ClickCommand.Execute(null);
 
-            Assert.Equal(0, modulator.PlayheadAt(1100), 6);
-            Assert.Equal(0.5, modulator.PlayheadAt(1350), 6);
+            Assert.Equal(0.25, modulator.PlayheadAt(1100), 6);
         }
 
         [Fact]
@@ -116,15 +102,14 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Beat
         }
 
         [Fact]
-        public void PlayheadAt_ATimeBeforeThePlay_IsAtTheStartInOnceAndInLoop()
+        public void PlayheadAt_OnceAtATimeBeforeThePlay_IsAtTheStart()
         {
             var clock = new FakeAnimatedDouble();
             var modulator = CreateOn(clock);
+            modulator.Mode.Value = CurvePlayMode.Once;
             clock.ElapsedMilliseconds = 1000;
             modulator.Play.ClickCommand.Execute(null);
 
-            Assert.Equal(0, modulator.PlayheadAt(0), 6);
-            modulator.Mode.Value = CurvePlayMode.Once;
             Assert.Equal(0, modulator.PlayheadAt(0), 6);
         }
 
