@@ -60,11 +60,12 @@
         <ui:DragValue
             x:Name="dragValueSeconds"
             Caption="Seconds"
-            IsVisible="{Binding Timebase.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modulators:CurveTimebase.Seconds}}"
+            DataContext="{Binding Seconds}"
+            IsVisible="{Binding $parent[UserControl].DataContext.Timebase.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modulators:CurveTimebase.Seconds}}"
             Maximum="60"
             Minimum="0.1"
-            ResetCommand="{Binding Seconds.ResetCommand}"
-            Value="{Binding Seconds.Value}" />
+            ResetCommand="{Binding ResetCommand}"
+            Value="{Binding Value}" />
 
         <!-- The curve loops on the beat by default. The check box turns Once on, as the check box of Quantize, and Trigger then runs the curve one time. -->
         <ui:ContentControlSlots>
