@@ -73,7 +73,7 @@
                     x:Name="onceToggle"
                     IsChecked="{Binding Mode.Value, Converter={StaticResource CurvePlayModeToBool}}"
                     Theme="{StaticResource ToggleButtonBox}"
-                    ToolTip.Tip="Once" />
+                    ToolTip.Tip="Manual trigger" />
             </ui:ContentControlSlots.LeadingContent>
             <!-- A full width button, as Add Modifier: the icon is beside the caption. -->
             <Button
