@@ -158,7 +158,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
             var editor = ShowEditor(modulator);
             var view = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single();
             var panelBeat = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Modulation.PanelBeat>().Single();
-            var seconds = view.FindControl<CMiX.UI.Controls.Number.DragValue>("dragValueSeconds")!;
+            var seconds = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Modulation.PanelTiming>().Single().FindControl<CMiX.UI.Controls.Number.DragValue>("dragValueSeconds")!;
             Assert.True(panelBeat.IsVisible);
             Assert.False(seconds.IsVisible);
 
