@@ -296,8 +296,8 @@ Every other type has the namespace of its folder, so the locator does not see it
 The folders of `Views` are:
 
 - `Views/Modulation`: the settings of an item with its modulators (`PanelModulatable`), the card of a modifier and the Redis addresses.
-  `Modulators` holds the modulator views (`LFOModulator`, ...) and three parts that only they use (`PanelBeat`,
-  `EditorFloatRange`, `SelectorRedisAddress`). `Modifiers` holds the modifier views, in the subfolders `Camera`, `Color`,
+  `Modulators` holds the modulator views (`LFOModulator`, ...) and four parts that only they use (`PanelBeat`,
+  `PanelTiming`, `EditorFloatRange`, `SelectorRedisAddress`). `Modifiers` holds the modifier views, in the subfolders `Camera`, `Color`,
   `Compositing`, `Layer`, `Text` and `Transform`. `Editors` holds the modulatable value editors (`DragValueModulatable`, ...).
   `Assignment` holds the button that assigns a modulator (`ButtonModulatorAssign`). The controls of `Editors`,
   `Assignment` and `Modulators` that are not views keep the one namespace `CMiX.Studio.Avalonia.Views.Modulation`.
@@ -1422,6 +1422,14 @@ The shader [`CMiXColorCurves_TextureFX.sdsl`](../CMiX.Engine/shaders/TextureFX/F
 The length of the curve in beats comes from `BeatIndex`: 2 to the power of the index. In Seconds it is the `Seconds` value. [`CurveTimeGridConverter`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Beat/CurveTimeGridConverter.cs) gives the editor a [`TimeGrid`](../CMiX.UI/Controls/Curves/TimeGrid.cs): the length, the band steps, the most bands and the cells of a unit. The graph draws every other band darker, with the start of each band as a label. `Center` and `Width` scale the output.
 
 The playhead of the editor shows in Loop only. It reads the steady `Phase` of `BeatAnimations` through the animated value of the master beat. The playhead follows the clock of the Studio, not the phase of the engine.
+
+### Timing, the LFO and the Random
+
+[`Timing`](../CMiX.Core/Tempo/Timing.cs) is the part that holds the `Timebase` (Beats or Seconds) and the `Seconds` of a modulator. `LoopPhaseAt` gives the place in the loop: the phase of the beat in Beats, the clock wrapped on `Seconds` in Seconds. The Curve modulator, the LFO and the Random have one. [`PanelTiming`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Beat/PanelTiming.axaml) shows it: the Timebase list, then the beat panel or the Seconds field. Its DataContext is the modulator, because the beat panel binds to the modulator.
+
+[`LFOModulator`](../CMiX.Core/Modulation/Modulators/Signal/LFOModulator.cs) and [`RandomModulator`](../CMiX.Core/Modulation/Modulators/Signal/RandomModulator.cs) follow the beat or the seconds. There is no Beat LFO and no Beat Random. `LegacyTypeNames` opens their old models as an LFO and a Random. The output of the LFO is `Value`, then `Cycles` and `Gate`. `Phase` moves the LFO along its wave, from 0 to 1.
+
+The LFO card shows the wave in a read-only `EditorCurve` (`IsReadOnly`): no press, no key, no menu, no focus and no point marks. [`WaveCurve`](../CMiX.Core/Modulation/Modulators/Signal/WaveCurve.cs) gives the curve of the `WaveType`, bent by the Easing through `TweenerFloat32` of VL.CoreLib, the easing that the engine uses. The graph clips Back and Elastic easings to its box. The output does not clip.
 
 ## Sync over Redis
 
