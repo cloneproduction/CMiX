@@ -120,16 +120,16 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
         }
 
         [AvaloniaFact]
-        public void Show_ACurveModulator_PutsTheGraphFirstThenCenterWidthAndTheRowOfPlayLast()
+        public void Show_ACurveModulator_PutsTheRowOfPlayFirstThenTheGraphThenCenterWidth()
         {
             var modulator = NewModulator();
             var editor = ShowEditor(modulator);
             var view = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single();
             var sections = view.GetVisualDescendants().OfType<StackPanelSections>().First().Children;
 
-            Assert.IsType<EditorCurveValue>(sections[0]);
-            Assert.IsType<RangeValue>(sections[1]);
-            Assert.Same(view.FindControl<Control>("playButton")!.Parent, sections[^1]);
+            Assert.Same(view.FindControl<Control>("playButton")!.Parent, sections[0]);
+            Assert.IsType<EditorCurveValue>(sections[1]);
+            Assert.IsType<RangeValue>(sections[2]);
         }
 
         [AvaloniaFact]

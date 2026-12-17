@@ -13,6 +13,24 @@
 
     <ui:StackPanelSections>
 
+        <!-- The curve loops on the beat by default. The toggle turns Once on, and Play then runs the curve one time. -->
+        <ui:DockPanelPositioned>
+            <ToggleButton
+                x:Name="onceToggle"
+                Width="{DynamicResource ControlHeightMD}"
+                DockPanel.Dock="Left"
+                IsChecked="{Binding Mode.Value, Converter={StaticResource CurvePlayModeToBool}}"
+                ToolTip.Tip="Once"
+                ui:ContentIconLead.IconKey="Loop"
+                ui:ContentIconLead.IconKeyChecked="Once" />
+            <ui:ButtonCaptioned
+                x:Name="playButton"
+                Caption="Play"
+                Command="{Binding Play.ClickCommand}"
+                IsEnabled="{Binding IsChecked, ElementName=onceToggle}"
+                ui:ContentIconLead.IconKey="Play" />
+        </ui:DockPanelPositioned>
+
         <!-- The playhead runs on the clock of the Studio. Mode, Timebase, Seconds and the beat clock make it read again when they change. -->
         <ViewsCurves:EditorCurveValue
             Axis="Time"
@@ -65,24 +83,6 @@
             Minimum="0.1"
             ResetCommand="{Binding Seconds.ResetCommand}"
             Value="{Binding Seconds.Value}" />
-
-        <!-- The curve loops on the beat by default. The toggle turns Once on, and Play then runs the curve one time. -->
-        <ui:DockPanelPositioned>
-            <ToggleButton
-                x:Name="onceToggle"
-                Width="{DynamicResource ControlHeightMD}"
-                DockPanel.Dock="Left"
-                IsChecked="{Binding Mode.Value, Converter={StaticResource CurvePlayModeToBool}}"
-                ToolTip.Tip="Once"
-                ui:ContentIconLead.IconKey="Loop"
-                ui:ContentIconLead.IconKeyChecked="Once" />
-            <ui:ButtonCaptioned
-                x:Name="playButton"
-                Caption="Play"
-                Command="{Binding Play.ClickCommand}"
-                IsEnabled="{Binding IsChecked, ElementName=onceToggle}"
-                ui:ContentIconLead.IconKey="Play" />
-        </ui:DockPanelPositioned>
 
     </ui:StackPanelSections>
 
