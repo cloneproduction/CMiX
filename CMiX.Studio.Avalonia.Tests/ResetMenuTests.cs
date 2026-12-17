@@ -25,6 +25,10 @@ namespace CMiX.Studio.Avalonia.Tests
         private static readonly HashSet<(string View, string Caption)> NoReset = new()
         {
             ("Composition", "Output Mapping"),      // picks an item, not a value
+            ("ColorCurves", "X"),                   // the X of the active point of the curve editor, not a value
+            ("ColorCurves", "Y"),                   // the Y of the active point of the curve editor, not a value
+            ("CurveModulator", "X"),                // the X of the active point of the curve editor, not a value
+            ("CurveModulator", "Y"),                // the Y of the active point of the curve editor, not a value
         };
 
         // Models that share the name of a view without being what the view shows. The Texture view shows one
