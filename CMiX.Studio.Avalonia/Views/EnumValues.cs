@@ -12,9 +12,6 @@ namespace CMiX.Studio.Avalonia.Views
         public static CMiX.Core.Modulation.Modulators.WaveType[] WaveType { get; } =
             Enum.GetValues<CMiX.Core.Modulation.Modulators.WaveType>();
 
-        public static CMiX.Core.Modulation.Modulators.CurvePlayMode[] CurvePlayMode { get; } =
-            Enum.GetValues<CMiX.Core.Modulation.Modulators.CurvePlayMode>();
-
         public static CMiX.Core.Modulation.Modulators.CurveTimebase[] CurveTimebase { get; } =
             Enum.GetValues<CMiX.Core.Modulation.Modulators.CurveTimebase>();
 

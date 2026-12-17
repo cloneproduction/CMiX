@@ -53,6 +53,7 @@ namespace CMiX.UI.Themes
             { "Play", MaterialIconKind.Play },
             { "Stop", MaterialIconKind.Stop },
             { "Loop", MaterialIconKind.Repeat },
+            { "Once", MaterialIconKind.RepeatOnce },
             { "Visible", MaterialIconKind.Eye },
             { "NotVisible", MaterialIconKind.EyeOff },
             { "Power", MaterialIconKind.Power },

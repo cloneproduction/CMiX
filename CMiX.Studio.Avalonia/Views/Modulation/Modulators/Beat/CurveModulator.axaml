@@ -66,17 +66,23 @@
             ResetCommand="{Binding Seconds.ResetCommand}"
             Value="{Binding Seconds.Value}" />
 
-        <ui:ListBoxCaptioned
-            Caption="Mode"
-            ItemsSource="{x:Static Views:EnumValues.CurvePlayMode}"
-            ResetCommand="{Binding Mode.ResetCommand}"
-            SelectedItem="{Binding Mode.Value}" />
-
-        <!-- Play runs Once one time, and starts Loop again from 0. -->
-        <ui:ButtonCaptioned
-            x:Name="playButton"
-            Caption="Play"
-            Command="{Binding Play.ClickCommand}" />
+        <!-- The curve loops on the beat by default. The toggle turns Once on, and Play then runs the curve one time. -->
+        <ui:DockPanelPositioned>
+            <ToggleButton
+                x:Name="onceToggle"
+                Width="{DynamicResource ControlHeightMD}"
+                DockPanel.Dock="Left"
+                IsChecked="{Binding Mode.Value, Converter={StaticResource CurvePlayModeToBool}}"
+                ToolTip.Tip="Once"
+                ui:ContentIconLead.IconKey="Loop"
+                ui:ContentIconLead.IconKeyChecked="Once" />
+            <ui:ButtonCaptioned
+                x:Name="playButton"
+                Caption="Play"
+                Command="{Binding Play.ClickCommand}"
+                IsEnabled="{Binding IsChecked, ElementName=onceToggle}"
+                ui:ContentIconLead.IconKey="Play" />
+        </ui:DockPanelPositioned>
 
     </ui:StackPanelSections>
 

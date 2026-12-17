@@ -12,6 +12,7 @@
     <tempo:MultiPeriodToBeatAnimationConverter x:Key="MultiPeriodToBeatAnimation" />
     <Modulation:CurvePlayheadConverter x:Key="CurvePlayhead" />
     <Modulation:CurveTimeGridConverter x:Key="CurveTimeGrid" />
+    <Modulation:CurvePlayModeToBoolConverter x:Key="CurvePlayModeToBool" />
     <Modulation:ModulatorStateToBrushConverter x:Key="ModulatorStateToBrush" />
     <Modulation:ModulatorToToolTipConverter x:Key="ModulatorToToolTip" />
     <ViewsNetworking:SyncPhaseToIsConnectingConverter x:Key="SyncPhaseToIsConnecting" />

@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -78,20 +80,47 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
         }
 
         [AvaloniaFact]
-        public void Mode_LoopAndOnce_KeepsPlayOn()
+        public void OnceToggle_OnAndOff_SetsTheModeAndTurnsPlayOnInOnceOnly()
         {
             var modulator = NewModulator();
             var editor = ShowEditor(modulator);
-            var play = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single().FindControl<Control>("playButton")!;
+            var view = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single();
+            var once = view.FindControl<ToggleButton>("onceToggle")!;
+            var play = view.FindControl<Control>("playButton")!;
+            Assert.False(once.IsChecked);
+            Assert.False(play.IsEnabled);
+
+            once.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(CurvePlayMode.Once, modulator.Mode.Value);
             Assert.True(play.IsEnabled);
 
-            modulator.Mode.Value = CurvePlayMode.Once;
+            once.IsChecked = false;
             Dispatcher.UIThread.RunJobs();
-            Assert.True(play.IsEnabled);
+            Assert.Equal(CurvePlayMode.Loop, modulator.Mode.Value);
+            Assert.False(play.IsEnabled);
         }
 
         [AvaloniaFact]
-        public void Show_ACurveModulator_PutsTheGraphFirstThenCenterWidthAndPlayLast()
+        public void OnceToggle_InTheRowOfPlay_IsASquareBeforePlay()
+        {
+            var modulator = NewModulator();
+            var editor = ShowEditor(modulator);
+            var view = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single();
+            var once = view.FindControl<ToggleButton>("onceToggle")!;
+            var play = view.FindControl<Control>("playButton")!;
+
+            Assert.Equal(once.Bounds.Height, once.Bounds.Width);
+            Assert.Equal(play.Bounds.Height, once.Bounds.Height);
+            Assert.True(once.TranslatePoint(new Point(), view)!.Value.X < play.TranslatePoint(new Point(), view)!.Value.X);
+            var icon = once.GetVisualDescendants().OfType<CMiX.UI.Controls.Parts.AppIcon>().First(i => i.IsVisible);
+            var iconCenter = icon.TranslatePoint(new Point(icon.Bounds.Width / 2, icon.Bounds.Height / 2), once)!.Value;
+            Assert.Equal(once.Bounds.Width / 2, iconCenter.X, 1);
+            Assert.Equal(once.Bounds.Height / 2, iconCenter.Y, 1);
+        }
+
+        [AvaloniaFact]
+        public void Show_ACurveModulator_PutsTheGraphFirstThenCenterWidthAndTheRowOfPlayLast()
         {
             var modulator = NewModulator();
             var editor = ShowEditor(modulator);
@@ -100,7 +129,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
 
             Assert.IsType<EditorCurveValue>(sections[0]);
             Assert.IsType<RangeValue>(sections[1]);
-            Assert.Same(view.FindControl<Control>("playButton"), sections[^1]);
+            Assert.Same(view.FindControl<Control>("playButton")!.Parent, sections[^1]);
         }
 
         [AvaloniaFact]
