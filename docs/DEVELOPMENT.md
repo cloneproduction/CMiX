@@ -1419,7 +1419,7 @@ The shader [`CMiXColorCurves_TextureFX.sdsl`](../CMiX.Engine/shaders/TextureFX/F
 
 [`CurveModulator`](../CMiX.Core/Modulation/Modulators/Beat/CurveModulator.cs) plays the time curve on the beat. It has the modes Loop and Once. Loop plays the curve again and again. Once plays it one time when the user presses Play.
 
-The length of the curve in beats comes from `BeatIndex`: 2 to the power of the index. [`BeatIndexToBeatsConverter`](../CMiX.Studio.Avalonia/Tempo/BeatIndexToBeatsConverter.cs) gives it to the editor. `Center` and `Width` scale the output.
+The length of the curve in beats comes from `BeatIndex`: 2 to the power of the index. In Seconds it is the `Seconds` value. [`CurveTimeGridConverter`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Beat/CurveTimeGridConverter.cs) gives the editor a [`TimeGrid`](../CMiX.UI/Controls/Curves/TimeGrid.cs): the length, the band steps, the most bands and the cells of a unit. The graph draws every other band darker, with the start of each band as a label. `Center` and `Width` scale the output.
 
 The playhead of the editor shows in Loop only. It reads the steady `Phase` of `BeatAnimations` through the animated value of the master beat. The playhead follows the clock of the Studio, not the phase of the engine.
 

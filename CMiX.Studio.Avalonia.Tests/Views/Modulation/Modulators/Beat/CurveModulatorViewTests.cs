@@ -119,16 +119,14 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
             Dispatcher.UIThread.RunJobs();
             Assert.False(panelBeat.IsVisible);
             Assert.True(seconds.IsVisible);
-            Assert.Equal(3d, editor.Beats);
-            Assert.Equal(3d, editor.GetVisualDescendants().OfType<CMiX.UI.Controls.Curves.EditorCurve>().Single().Seconds);
+            Assert.Equal(CMiX.UI.Controls.Curves.TimeGrid.Seconds(3), editor.GetVisualDescendants().OfType<CMiX.UI.Controls.Curves.EditorCurve>().Single().Grid);
             Assert.Equal(modulator.PlayheadAt(modulator.AnimatedDouble.ElapsedMilliseconds), editor.Playhead);
 
             modulator.Timebase.Value = CurveTimebase.Beats;
             Dispatcher.UIThread.RunJobs();
             Assert.True(panelBeat.IsVisible);
             Assert.False(seconds.IsVisible);
-            Assert.Equal(1d, editor.Beats);
-            Assert.True(double.IsNaN(editor.Seconds));
+            Assert.Equal(CMiX.UI.Controls.Curves.TimeGrid.Beats(1), editor.Grid);
         }
 
         [AvaloniaFact]
@@ -136,17 +134,17 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
         {
             var modulator = NewModulator();
             var editor = ShowEditor(modulator);
-            Assert.Equal(1d, editor.Beats);
+            Assert.Equal(1d, editor.Grid.Length);
 
             modulator.Divide();
             modulator.Divide();
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(4d, editor.Beats);
+            Assert.Equal(4d, editor.Grid.Length);
 
             modulator.Reset();
             modulator.Multiply();
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(0.5, editor.Beats);
+            Assert.Equal(0.5, editor.Grid.Length);
         }
     }
 }

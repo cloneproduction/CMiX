@@ -85,20 +85,12 @@ namespace CMiX.Studio.Avalonia.Views.Curves
             set => SetValue(PresetsProperty, value);
         }
 
-        public static readonly StyledProperty<double> BeatsProperty =
-            EditorCurve.BeatsProperty.AddOwner<EditorCurveValue>();
-        public double Beats
+        public static readonly StyledProperty<TimeGrid> GridProperty =
+            EditorCurve.GridProperty.AddOwner<EditorCurveValue>();
+        public TimeGrid Grid
         {
-            get => GetValue(BeatsProperty);
-            set => SetValue(BeatsProperty, value);
-        }
-
-        public static readonly StyledProperty<double> SecondsProperty =
-            EditorCurve.SecondsProperty.AddOwner<EditorCurveValue>();
-        public double Seconds
-        {
-            get => GetValue(SecondsProperty);
-            set => SetValue(SecondsProperty, value);
+            get => GetValue(GridProperty);
+            set => SetValue(GridProperty, value);
         }
 
         public static readonly StyledProperty<double> PlayheadProperty =

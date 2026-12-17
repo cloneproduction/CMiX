@@ -10,8 +10,8 @@
     xmlns:ViewsFilters="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing.Filters">
 
     <tempo:MultiPeriodToBeatAnimationConverter x:Key="MultiPeriodToBeatAnimation" />
-    <tempo:BeatIndexToBeatsConverter x:Key="BeatIndexToBeats" />
     <Modulation:CurvePlayheadConverter x:Key="CurvePlayhead" />
+    <Modulation:CurveTimeGridConverter x:Key="CurveTimeGrid" />
     <Modulation:ModulatorStateToBrushConverter x:Key="ModulatorStateToBrush" />
     <Modulation:ModulatorToToolTipConverter x:Key="ModulatorToToolTip" />
     <ViewsNetworking:SyncPhaseToIsConnectingConverter x:Key="SyncPhaseToIsConnecting" />

@@ -454,80 +454,73 @@ namespace CMiX.UI.Tests.Controls.Curves
         }
 
         [AvaloniaFact]
-        public void Key_GridFinerInTheTimeAxis_StepsTheCellsPerBeat()
+        public void Key_GridFinerInTheTimeAxis_StepsTheCellsPerUnit()
         {
             var curve = CurveEdit.Identity();
             var shown = Show(curve, CurveAxis.Time);
 
             Press(shown.Editor, Key.OemPeriod);
-            Assert.Equal(6, shown.Editor.CellsPerBeat);
+            Assert.Equal(6, shown.Editor.Grid.CellsPerUnit);
             Assert.Equal(24, curve.GridColumns);
 
             Press(shown.Editor, Key.OemPeriod);
             Press(shown.Editor, Key.OemPeriod);
-            Assert.Equal(8, shown.Editor.CellsPerBeat);
+            Assert.Equal(8, shown.Editor.Grid.CellsPerUnit);
 
             Press(shown.Editor, Key.OemComma);
-            Assert.Equal(6, shown.Editor.CellsPerBeat);
+            Assert.Equal(6, shown.Editor.Grid.CellsPerUnit);
             Assert.Equal(4, curve.GridRows);
         }
 
         [AvaloniaFact]
-        public void Beats_AFraction_GivesOneColumnAtLeastAndKeepsTheMinimum()
+        public void Grid_AFraction_GivesOneColumnAtLeast()
         {
             var curve = CurveEdit.Identity();
             var shown = Show(curve, CurveAxis.Time);
 
-            shown.Editor.Beats = 0.5;
-            Assert.Equal(0.5, shown.Editor.Beats);
+            shown.Editor.Grid = TimeGrid.Beats(0.5);
             Assert.Equal(2, curve.GridColumns);
 
-            shown.Editor.Beats = 1d / 16;
+            shown.Editor.Grid = TimeGrid.Beats(1d / 16);
             Assert.Equal(1, curve.GridColumns);
-
-            shown.Editor.Beats = 0;
-            Assert.Equal(1d / 16, shown.Editor.Beats);
         }
 
         [AvaloniaFact]
-        public void Seconds_Eight_GivesOneBandPerSecondWithItsStartAsLabel()
+        public void Grid_EightSeconds_GivesOneBandPerSecondWithItsStartAsLabel()
         {
             var shown = Show(CurveEdit.Identity(), CurveAxis.Time);
-            Assert.Empty(shown.Editor.SecondsBands());
 
-            shown.Editor.Seconds = 8;
+            shown.Editor.Grid = TimeGrid.Seconds(8);
 
-            var bands = shown.Editor.SecondsBands();
+            var bands = shown.Editor.Bands();
             var width = shown.Editor.Bounds.Width;
             Assert.Equal(8, bands.Count);
             Assert.Equal(0, bands[0].Left, 3);
             Assert.Equal(width * 3 / 8, bands[3].Left, 3);
             Assert.Equal(width, bands[^1].Right, 3);
-            Assert.Equal("0", shown.Editor.SecondsLabel(0));
-            Assert.Equal("7", shown.Editor.SecondsLabel(7));
+            Assert.Equal("0", shown.Editor.BandLabel(0));
+            Assert.Equal("7", shown.Editor.BandLabel(7));
         }
 
         [AvaloniaFact]
-        public void Seconds_AboveSixteen_GivesOneBandPerFiveSeconds()
+        public void Grid_ThirtyTwoBeats_GivesOneBandPerBar()
         {
             var shown = Show(CurveEdit.Identity(), CurveAxis.Time);
 
-            shown.Editor.Seconds = 60;
+            shown.Editor.Grid = TimeGrid.Beats(32);
 
-            Assert.Equal(12, shown.Editor.SecondsBands().Count);
-            Assert.Equal("55", shown.Editor.SecondsLabel(11));
-            Assert.Equal(1, EditorCurve.SecondsPerBand(16));
-            Assert.Equal(5, EditorCurve.SecondsPerBand(17));
+            Assert.Equal(8, shown.Editor.Bands().Count);
+            Assert.Equal("28", shown.Editor.BandLabel(7));
         }
 
         [AvaloniaFact]
-        public void Seconds_NotAWholeNumber_EndsWithAPartOfABand()
+        public void Grid_NotAWholeNumber_EndsWithAPartOfABand()
         {
             var shown = Show(CurveEdit.Identity(), CurveAxis.Time);
 
-            shown.Editor.Seconds = 2.5;
+            shown.Editor.Grid = TimeGrid.Seconds(2.5);
 
-            var bands = shown.Editor.SecondsBands();
+            var bands = shown.Editor.Bands();
             var width = shown.Editor.Bounds.Width;
             Assert.Equal(3, bands.Count);
             Assert.Equal(width * 0.2, bands[2].Width, 3);
@@ -535,15 +528,15 @@ namespace CMiX.UI.Tests.Controls.Curves
         }
 
         [AvaloniaFact]
-        public void Seconds_InTheValueAxisOrNaN_GivesNoBands()
+        public void Grid_InTheValueAxisOrWithNoLength_GivesNoBands()
         {
             var shown = Show(CurveEdit.Identity());
-            shown.Editor.Seconds = 8;
-            Assert.Empty(shown.Editor.SecondsBands());
+            shown.Editor.Grid = TimeGrid.Seconds(8);
+            Assert.Empty(shown.Editor.Bands());
 
             shown.Editor.Axis = CurveAxis.Time;
-            shown.Editor.Seconds = double.NaN;
-            Assert.Empty(shown.Editor.SecondsBands());
+            shown.Editor.Grid = TimeGrid.Seconds(0);
+            Assert.Empty(shown.Editor.Bands());
         }
 
         [AvaloniaFact]

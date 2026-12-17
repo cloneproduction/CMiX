@@ -30,14 +30,9 @@ namespace CMiX.UI.Controls.Curves
         private const float BigStep = 0.05f;
         private const int BigStepColumns = 4;
         private static readonly int[] GridSteps = { 4, 8, 16 };
-        private static readonly int[] CellsPerBeatSteps = { 1, 2, 3, 4, 6, 8 };
-        private const double DefaultBeats = 4;
-        private const double MinimumBeats = 1d / 16;
-        private const int DefaultCellsPerBeat = 4;
-        private const int BeatsPerBar = 4;
+        private static readonly int[] CellsPerUnitSteps = { 1, 2, 3, 4, 6, 8 };
+        private static readonly TimeGrid DefaultGrid = TimeGrid.Beats(4);
         private const int TimeRows = 4;
-        private const double OneSecondBandsUpTo = 16;
-        private const double LongBandSeconds = 5;
 
         // A drag over the height of the graph changes the bend by this amount.
         private const float BendPerHeight = 2f;
@@ -47,14 +42,12 @@ namespace CMiX.UI.Controls.Curves
         private const string LineThicknessKey = "OutlineStrokeThickness";
         private const string GridBrushKey = "SeparatorBrush";
         private const string DiagonalBrushKey = "OutlineWidgetBrush";
-        private const string BarLineBrushKey = "SeparatorBrush";
-        private const string BeatLineBrushKey = "OutlineInputBrush";
         private const string CellLineBrushKey = "OutlinePanelBrush";
         private const string BandBrushKey = "SurfaceSubBandBrush";
-        private const string SecondLineBrushKey = "OutlineInputBrush";
-        private const string SecondLabelBrushKey = "TextMutedBrush";
-        private const string SecondLabelFontSizeKey = "FontSizeXS";
-        private const string SecondLabelInsetKey = "SpacingSM";
+        private const string BandLineBrushKey = "OutlineInputBrush";
+        private const string BandLabelBrushKey = "TextMutedBrush";
+        private const string BandLabelFontSizeKey = "FontSizeXS";
+        private const string BandLabelInsetKey = "SpacingSM";
         private const string GhostBrushKey = "OutlineHoverBrush";
         private const string GhostOpacityKey = "OpacityDimmed";
         private const string PlayheadBrushKey = "OutlineActiveBrush";
@@ -84,7 +77,7 @@ namespace CMiX.UI.Controls.Curves
         {
             AffectsMeasure<EditorCurve>(AxisProperty);
             AffectsRender<EditorCurve>(AxisProperty, CurveBrushProperty, BackgroundProperty, BorderBrushProperty, CornerRadiusProperty,
-                BeatsProperty, SecondsProperty, CellsPerBeatProperty, PlayheadProperty, GhostsProperty, GhostBrushesProperty);
+                GridProperty, PlayheadProperty, GhostsProperty, GhostBrushesProperty);
         }
 
         // The default curve is made per control, so two editors never share one.
@@ -111,38 +104,13 @@ namespace CMiX.UI.Controls.Curves
             set => SetValue(AxisProperty, value);
         }
 
-        // The number of beats of the Time axis, 1/16 at least. A fraction is allowed.
-        public static readonly StyledProperty<double> BeatsProperty =
-            AvaloniaProperty.Register<EditorCurve, double>(nameof(Beats), DefaultBeats, coerce: (_, value) => CoerceBeats(value));
-        public double Beats
+        // The grid of the Time axis: its length, its bands and its cells. Null gives 4 beats.
+        public static readonly StyledProperty<TimeGrid> GridProperty =
+            AvaloniaProperty.Register<EditorCurve, TimeGrid>(nameof(Grid), DefaultGrid, coerce: (_, value) => value ?? DefaultGrid);
+        public TimeGrid Grid
         {
-            get => GetValue(BeatsProperty);
-            set => SetValue(BeatsProperty, value);
-        }
-
-        private static double CoerceBeats(double value)
-        {
-            if (double.IsNaN(value))
-                return MinimumBeats;
-            return Math.Max(MinimumBeats, value);
-        }
-
-        // The length of the Time axis in seconds. A number above 0 draws the seconds grid, NaN draws the beat grid.
-        public static readonly StyledProperty<double> SecondsProperty =
-            AvaloniaProperty.Register<EditorCurve, double>(nameof(Seconds), double.NaN);
-        public double Seconds
-        {
-            get => GetValue(SecondsProperty);
-            set => SetValue(SecondsProperty, value);
-        }
-
-        // The number of grid cells in one beat of the Time axis, one at least.
-        public static readonly StyledProperty<int> CellsPerBeatProperty =
-            AvaloniaProperty.Register<EditorCurve, int>(nameof(CellsPerBeat), DefaultCellsPerBeat, coerce: (_, value) => Math.Max(1, value));
-        public int CellsPerBeat
-        {
-            get => GetValue(CellsPerBeatProperty);
-            set => SetValue(CellsPerBeatProperty, value);
+            get => GetValue(GridProperty);
+            set => SetValue(GridProperty, value);
         }
 
         // The phase from 0 to 1 that the Time axis marks with a line and a dot on the curve. NaN or a negative value shows none.
@@ -338,7 +306,7 @@ namespace CMiX.UI.Controls.Curves
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
             base.OnPropertyChanged(change);
-            if (change.Property == AxisProperty || change.Property == BeatsProperty || change.Property == CellsPerBeatProperty)
+            if (change.Property == AxisProperty || change.Property == GridProperty)
             {
                 ApplyTimeGrid();
                 return;
@@ -353,14 +321,14 @@ namespace CMiX.UI.Controls.Curves
             InvalidateVisual();
         }
 
-        // In the Time axis the grid has one column for each cell of each beat, one column at least.
+        // In the Time axis the snap has one column for each cell of the grid.
         private void ApplyTimeGrid()
         {
             var curve = Curve;
             if (curve == null || Axis != CurveAxis.Time)
                 return;
 
-            curve.GridColumns = Math.Max(1, (int)Math.Round(Beats * CellsPerBeat));
+            curve.GridColumns = Grid.Columns;
             curve.GridRows = TimeRows;
         }
 
@@ -418,11 +386,7 @@ namespace CMiX.UI.Controls.Curves
             context.DrawRectangle(Background, null, new RoundedRect(box, CornerRadius));
             if (Axis == CurveAxis.Time)
             {
-                if (ShowsSeconds())
-                    DrawSecondsGrid(context, box, thickness);
-                else
-                    DrawBeatGrid(context, curve, box, thickness);
-                DrawTimeRows(context, curve, box, thickness);
+                DrawBandGrid(context, curve, box, thickness);
             }
             else
             {
@@ -437,48 +401,33 @@ namespace CMiX.UI.Controls.Curves
             context.DrawRectangle(null, new Pen(BorderBrush, thickness), new RoundedRect(box.Deflate(thickness / 2), CornerRadius));
         }
 
-        // A bar line every BeatsPerBar beats is the strongest, a beat line is middle and a cell line is faint.
-        // Below one beat the grid has only cell lines.
-        private void DrawBeatGrid(DrawingContext context, CurveEdit curve, Rect box, double thickness)
+        // Every other band is darker. A faint line marks each cell, and a stronger line starts each band after the first.
+        // Each band shows its start unit at its bottom left.
+        private void DrawBandGrid(DrawingContext context, CurveEdit curve, Rect box, double thickness)
         {
+            var bands = Bands();
+            for (var index = 1; index < bands.Count; index += 2)
+                context.DrawRectangle(ThemeResource.Find<IBrush>(this, BandBrushKey), null, BandShape(bands[index], index == bands.Count - 1));
+
             var cellPen = new Pen(ThemeResource.Find<IBrush>(this, CellLineBrushKey), thickness);
-            var beatPen = new Pen(ThemeResource.Find<IBrush>(this, BeatLineBrushKey), thickness);
-            var barPen = new Pen(ThemeResource.Find<IBrush>(this, BarLineBrushKey), thickness);
-            var cellsPerBeat = CellsPerBeat;
             for (var i = 1; i < curve.GridColumns; i++)
             {
                 var x = box.X + box.Width * i / curve.GridColumns;
-                context.DrawLine(ColumnPen(i, cellsPerBeat, cellPen, beatPen, barPen), new Point(x, box.Top), new Point(x, box.Bottom));
+                context.DrawLine(cellPen, new Point(x, box.Top), new Point(x, box.Bottom));
             }
-        }
 
-        private void DrawTimeRows(DrawingContext context, CurveEdit curve, Rect box, double thickness)
-        {
-            var cellPen = new Pen(ThemeResource.Find<IBrush>(this, CellLineBrushKey), thickness);
             for (var i = 1; i < curve.GridRows; i++)
             {
                 var y = box.Y + box.Height * i / curve.GridRows;
                 context.DrawLine(cellPen, new Point(box.Left, y), new Point(box.Right, y));
             }
-        }
 
-        private bool ShowsSeconds() => Axis == CurveAxis.Time && Seconds > 0;
-
-        // Every other band is darker, and a line starts each band after the first.
-        // Each band shows its start second at its bottom left.
-        private void DrawSecondsGrid(DrawingContext context, Rect box, double thickness)
-        {
-            var bandBrush = ThemeResource.Find<IBrush>(this, BandBrushKey);
-            var linePen = new Pen(ThemeResource.Find<IBrush>(this, SecondLineBrushKey), thickness);
-            var bands = SecondsBands();
+            var bandPen = new Pen(ThemeResource.Find<IBrush>(this, BandLineBrushKey), thickness);
             for (var index = 0; index < bands.Count; index++)
             {
-                var band = bands[index];
-                if (index % 2 == 1)
-                    context.DrawRectangle(bandBrush, null, BandShape(band, index == bands.Count - 1));
                 if (index > 0)
-                    context.DrawLine(linePen, band.TopLeft, band.BottomLeft);
-                DrawSecondLabel(context, band, SecondsLabel(index));
+                    context.DrawLine(bandPen, bands[index].TopLeft, bands[index].BottomLeft);
+                DrawBandLabel(context, bands[index], BandLabel(index));
             }
         }
 
@@ -492,53 +441,36 @@ namespace CMiX.UI.Controls.Curves
             return new RoundedRect(band, new CornerRadius(0, corners.TopRight, corners.BottomRight, 0));
         }
 
-        private void DrawSecondLabel(DrawingContext context, Rect band, string text)
+        private void DrawBandLabel(DrawingContext context, Rect band, string text)
         {
-            var inset = ThemeResource.Get(this, SecondLabelInsetKey, 0d);
+            var inset = ThemeResource.Get(this, BandLabelInsetKey, 0d);
             var label = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(FontFamily),
-                ThemeResource.Get(this, SecondLabelFontSizeKey, 0d), ThemeResource.Find<IBrush>(this, SecondLabelBrushKey));
+                ThemeResource.Get(this, BandLabelFontSizeKey, 0d), ThemeResource.Find<IBrush>(this, BandLabelBrushKey));
             context.DrawText(label, new Point(band.Left + inset, band.Bottom - inset - label.Height));
         }
 
-        // The seconds in one band: one up to 16 seconds, five above, so a long length keeps a light grid.
-        internal static double SecondsPerBand(double seconds)
-        {
-            if (seconds > OneSecondBandsUpTo)
-                return LongBandSeconds;
-            return 1;
-        }
-
-        // The box of each band of the seconds grid, from the left. The last band ends at the length, so it can be a part of a band.
-        internal IReadOnlyList<Rect> SecondsBands()
+        // The box of each band of the Time axis, from the left. The last band ends at the length, so it can be a part of a band.
+        internal IReadOnlyList<Rect> Bands()
         {
             var bands = new List<Rect>();
-            if (!ShowsSeconds())
+            var grid = Grid;
+            if (Axis != CurveAxis.Time || !grid.HasLength)
                 return bands;
 
             var box = GraphBox();
-            var seconds = Seconds;
-            var perBand = SecondsPerBand(seconds);
-            for (var index = 0; index * perBand < seconds; index++)
+            var perBand = grid.UnitsPerBand;
+            for (var index = 0; index * perBand < grid.Length; index++)
             {
-                var left = box.X + box.Width * index * perBand / seconds;
-                var right = box.X + box.Width * Math.Min(1, (index + 1) * perBand / seconds);
+                var left = box.X + box.Width * index * perBand / grid.Length;
+                var right = box.X + box.Width * Math.Min(1, (index + 1) * perBand / grid.Length);
                 bands.Add(new Rect(left, box.Top, right - left, box.Height));
             }
             return bands;
         }
 
-        // The start second of a band, the text of its label.
-        internal string SecondsLabel(int index) =>
-            (index * SecondsPerBand(Seconds)).ToString(CultureInfo.InvariantCulture);
-
-        private static IPen ColumnPen(int column, int cellsPerBeat, IPen cellPen, IPen beatPen, IPen barPen)
-        {
-            if (column % (cellsPerBeat * BeatsPerBar) == 0)
-                return barPen;
-            if (column % cellsPerBeat == 0)
-                return beatPen;
-            return cellPen;
-        }
+        // The start unit of a band, the text of its label.
+        internal string BandLabel(int index) =>
+            (index * Grid.UnitsPerBand).ToString(CultureInfo.InvariantCulture);
 
         private void DrawGhosts(DrawingContext context, Rect box, double thickness)
         {
@@ -934,12 +866,12 @@ namespace CMiX.UI.Controls.Curves
             return false;
         }
 
-        // The Time axis steps the cells of a beat. The Value axis steps its square grid.
+        // The Time axis steps the cells of a unit. The Value axis steps its square grid.
         private void GridFiner(CurveEdit curve)
         {
             if (Axis == CurveAxis.Time)
             {
-                SetCurrentValue(CellsPerBeatProperty, CellsPerBeatSteps.FirstOrDefault(step => step > CellsPerBeat, CellsPerBeat));
+                StepCellsPerUnit(CellsPerUnitSteps.FirstOrDefault(step => step > Grid.CellsPerUnit, Grid.CellsPerUnit));
                 return;
             }
 
@@ -950,12 +882,16 @@ namespace CMiX.UI.Controls.Curves
         {
             if (Axis == CurveAxis.Time)
             {
-                SetCurrentValue(CellsPerBeatProperty, CellsPerBeatSteps.LastOrDefault(step => step < CellsPerBeat, CellsPerBeat));
+                StepCellsPerUnit(CellsPerUnitSteps.LastOrDefault(step => step < Grid.CellsPerUnit, Grid.CellsPerUnit));
                 return;
             }
 
             SetGrid(curve, GridSteps.LastOrDefault(step => step < curve.GridColumns, curve.GridColumns));
         }
+
+        // A new length from the owner of the grid sets its own cells again.
+        private void StepCellsPerUnit(int cellsPerUnit) =>
+            SetCurrentValue(GridProperty, Grid with { CellsPerUnit = cellsPerUnit });
 
         private static bool Matches(KeyGesture? gesture, KeyEventArgs e) => gesture != null && gesture.Matches(e);
 

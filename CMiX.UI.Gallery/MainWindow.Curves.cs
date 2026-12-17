@@ -123,11 +123,11 @@ namespace CMiX.UI.Gallery
             var loop = new ToggleButton { Content = "Loop", IsChecked = true };
             loop.IsCheckedChanged += (_, _) => curve.IsLooping = loop.IsChecked == true;
 
-            var beats = new DragValueInteger { Caption = "Beats", Minimum = 1, Maximum = 16, Value = editor.Beats, Width = 120 };
+            var beats = new DragValueInteger { Caption = "Beats", Minimum = 1, Maximum = 16, Value = editor.Grid.Length, Width = 120 };
             beats.PropertyChanged += (_, e) =>
             {
                 if (e.Property == DragValue.ValueProperty)
-                    editor.Beats = (int)Math.Round(beats.Value);
+                    editor.Grid = TimeGrid.Beats(Math.Round(beats.Value));
             };
 
             var value = Header(string.Empty);
@@ -135,7 +135,7 @@ namespace CMiX.UI.Gallery
             var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
             timer.Tick += (_, _) =>
             {
-                var loopSeconds = editor.Beats * 60 / TempoBpm;
+                var loopSeconds = editor.Grid.Length * 60 / TempoBpm;
                 var phase = clock.Elapsed.TotalSeconds / loopSeconds % 1;
                 editor.Playhead = phase;
                 value.Text = "Value " + CurveEditMath.TimeAt(curve.Points, (float)phase).ToString("0.000", CultureInfo.InvariantCulture);
