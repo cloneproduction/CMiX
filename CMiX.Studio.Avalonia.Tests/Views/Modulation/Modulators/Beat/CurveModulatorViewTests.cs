@@ -120,6 +120,25 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
         }
 
         [AvaloniaFact]
+        public void TriggerButton_IconAndCaption_SitTogetherInTheCenter()
+        {
+            var modulator = NewModulator();
+            var editor = ShowEditor(modulator);
+            var view = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single();
+            var trigger = view.FindControl<Control>("triggerButton")!;
+            var icon = trigger.GetVisualDescendants().OfType<CMiX.UI.Controls.Parts.AppIcon>().Single(i => i.IsVisible);
+            var text = trigger.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "Trigger");
+
+            var iconLeft = icon.TranslatePoint(new Point(), trigger)!.Value.X;
+            var iconRight = iconLeft + icon.Bounds.Width;
+            var textLeft = text.TranslatePoint(new Point(), trigger)!.Value.X;
+            var textRight = textLeft + text.Bounds.Width;
+
+            Assert.True(iconRight <= textLeft);
+            Assert.Equal(trigger.Bounds.Width / 2, (iconLeft + textRight) / 2, 0);
+        }
+
+        [AvaloniaFact]
         public void Show_ACurveModulator_PutsTheGraphFirstThenCenterWidthAndTheRowOfTriggerLast()
         {
             var modulator = NewModulator();

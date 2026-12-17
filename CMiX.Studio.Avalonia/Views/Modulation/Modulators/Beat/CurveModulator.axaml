@@ -75,12 +75,13 @@
                 IsChecked="{Binding Mode.Value, Converter={StaticResource CurvePlayModeToBool}}"
                 ToolTip.Tip="Loop"
                 ui:ContentIconLead.IconKey="Loop" />
-            <ui:ButtonCaptioned
+            <!-- A full width button, as Add Modifier: the icon is beside the caption. -->
+            <Button
                 x:Name="triggerButton"
-                Caption="Trigger"
                 Command="{Binding Play.ClickCommand}"
-                IsEnabled="{Binding !IsChecked, ElementName=loopToggle}"
-                ui:ContentIconLead.IconKey="Trigger" />
+                IsEnabled="{Binding !IsChecked, ElementName=loopToggle}">
+                <ui:ContentIconName IconKey="Trigger" Text="Trigger" />
+            </Button>
         </ui:DockPanelPositioned>
 
     </ui:StackPanelSections>
