@@ -23,6 +23,34 @@
 
     <ui:StackPanelSections>
 
+        <!-- The playhead runs on the clock of the Studio. Mode, Timebase, Seconds and the beat clock make it read again when they change. -->
+        <ViewsCurves:EditorCurveValue
+            Axis="Time"
+            Caption="{Binding Curve.Label}"
+            Classes.seconds="{Binding Timebase.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modulators:CurveTimebase.Seconds}}"
+            IsLooping="{Binding Mode.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modulators:CurvePlayMode.Loop}}"
+            Presets="{x:Static Curves:CurvePresets.Time}"
+            Value="{Binding Curve}">
+            <ViewsCurves:EditorCurveValue.Playhead>
+                <MultiBinding Converter="{StaticResource CurvePlayhead}">
+                    <Binding Path="AnimatedDouble.ElapsedMilliseconds" />
+                    <Binding Path="." />
+                    <Binding Path="Mode.Value" />
+                    <Binding Path="Timebase.Value" />
+                    <Binding Path="Seconds.Value" />
+                    <Binding Path="AnimatedDouble" />
+                </MultiBinding>
+            </ViewsCurves:EditorCurveValue.Playhead>
+        </ViewsCurves:EditorCurveValue>
+
+        <ui:RangeValue
+            LeftValue="{Binding Center.Value}"
+            LeftCaption="Center"
+            LeftResetCommand="{Binding Center.ResetCommand}"
+            RightCaption="Width"
+            RightResetCommand="{Binding Width.ResetCommand}"
+            RightValue="{Binding Width.Value}" />
+
         <ui:ListBoxCaptioned
             Caption="Timebase"
             ItemsSource="{x:Static Views:EnumValues.CurveTimebase}"
@@ -47,40 +75,11 @@
             ResetCommand="{Binding Mode.ResetCommand}"
             SelectedItem="{Binding Mode.Value}" />
 
-        <!-- The playhead runs on the clock of the Studio. Mode, Timebase, Seconds and the beat clock make it read again when they change. -->
-        <ViewsCurves:EditorCurveValue
-            Axis="Time"
-            Caption="{Binding Curve.Label}"
-            Classes.seconds="{Binding Timebase.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modulators:CurveTimebase.Seconds}}"
-            IsLooping="{Binding Mode.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modulators:CurvePlayMode.Loop}}"
-            Presets="{x:Static Curves:CurvePresets.Time}"
-            Value="{Binding Curve}">
-            <ViewsCurves:EditorCurveValue.Playhead>
-                <MultiBinding Converter="{StaticResource CurvePlayhead}">
-                    <Binding Path="AnimatedDouble.ElapsedMilliseconds" />
-                    <Binding Path="." />
-                    <Binding Path="Mode.Value" />
-                    <Binding Path="Timebase.Value" />
-                    <Binding Path="Seconds.Value" />
-                    <Binding Path="AnimatedDouble" />
-                </MultiBinding>
-            </ViewsCurves:EditorCurveValue.Playhead>
-        </ViewsCurves:EditorCurveValue>
-
-        <!-- Play starts Once. Loop plays by itself, so Play is off there. -->
+        <!-- Play runs Once one time, and starts Loop again from 0. -->
         <ui:ButtonCaptioned
             x:Name="playButton"
             Caption="Play"
-            Command="{Binding Play.ClickCommand}"
-            IsEnabled="{Binding Mode.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modulators:CurvePlayMode.Once}}" />
-
-        <ui:RangeValue
-            LeftValue="{Binding Center.Value}"
-            LeftCaption="Center"
-            LeftResetCommand="{Binding Center.ResetCommand}"
-            RightCaption="Width"
-            RightResetCommand="{Binding Width.ResetCommand}"
-            RightValue="{Binding Width.Value}" />
+            Command="{Binding Play.ClickCommand}" />
 
     </ui:StackPanelSections>
 

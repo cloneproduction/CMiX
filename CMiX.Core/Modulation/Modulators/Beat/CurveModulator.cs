@@ -30,6 +30,7 @@ namespace CMiX.Core.Modulation.Modulators
             if (AnimatedDouble == null)
                 return;
             _playStartMilliseconds = AnimatedDouble.ElapsedMilliseconds;
+            _loopStartMilliseconds = AnimatedDouble.ElapsedMilliseconds;
         }
 
         private double _loopStartMilliseconds;
@@ -43,7 +44,7 @@ namespace CMiX.Core.Modulation.Modulators
         }
 
         // The place of the playhead on the curve, from 0 to 1, at a time of the clock of the Studio.
-        // Loop wraps the time since the last Resync on the length. Once runs from the last Play to the end and holds there; before the first Play it is at the end.
+        // Loop wraps the time since the last Resync or Play on the length. Once runs from the last Play to the end and holds there; before the first Play it is at the end.
         public double PlayheadAt(double elapsedMilliseconds)
         {
             var length = LengthMilliseconds();
@@ -58,7 +59,7 @@ namespace CMiX.Core.Modulation.Modulators
             return Math.Min(1, (elapsedMilliseconds - _playStartMilliseconds) / length);
         }
 
-        // The clock of the Studio starts again when the master beat changes its periods. A time before the last Resync then counts from 0.
+        // The clock of the Studio starts again when the master beat changes its periods. A time before the last Resync or Play then counts from 0.
         private double LoopTime(double elapsedMilliseconds)
         {
             if (elapsedMilliseconds < _loopStartMilliseconds)

@@ -13,6 +13,8 @@ using CMiX.Studio.Avalonia.Tempo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Curves;
 using CMiX.UI.Controls.Curves;
+using CMiX.UI.Controls.Number;
+using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using ViewCurveModulator = CMiX.Studio.Avalonia.Views.CurveModulator;
@@ -76,16 +78,29 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
         }
 
         [AvaloniaFact]
-        public void Mode_LoopAndOnce_TurnsPlayOffInLoopAndOnInOnce()
+        public void Mode_LoopAndOnce_KeepsPlayOn()
         {
             var modulator = NewModulator();
             var editor = ShowEditor(modulator);
             var play = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single().FindControl<Control>("playButton")!;
-            Assert.False(play.IsEnabled);
+            Assert.True(play.IsEnabled);
 
             modulator.Mode.Value = CurvePlayMode.Once;
             Dispatcher.UIThread.RunJobs();
             Assert.True(play.IsEnabled);
+        }
+
+        [AvaloniaFact]
+        public void Show_ACurveModulator_PutsTheGraphFirstThenCenterWidthAndPlayLast()
+        {
+            var modulator = NewModulator();
+            var editor = ShowEditor(modulator);
+            var view = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single();
+            var sections = view.GetVisualDescendants().OfType<StackPanelSections>().First().Children;
+
+            Assert.IsType<EditorCurveValue>(sections[0]);
+            Assert.IsType<RangeValue>(sections[1]);
+            Assert.Same(view.FindControl<Control>("playButton"), sections[^1]);
         }
 
         [AvaloniaFact]
