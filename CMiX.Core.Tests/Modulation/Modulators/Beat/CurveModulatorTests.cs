@@ -25,6 +25,8 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Beat
             Assert.Equal(0, modulator.BeatIndex.Value);
             Assert.Equal(0.0f, modulator.Center.Value);
             Assert.Equal(1.0f, modulator.Width.Value);
+            Assert.Equal(CurveTimebase.Beats, modulator.Timebase.Value);
+            Assert.Equal(1.0f, modulator.Seconds.Value);
         }
 
         [Fact]
@@ -39,12 +41,14 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Beat
         }
 
         [Fact]
-        public void ValueWalker_OfACurveModulator_FindsTheCurveAndTheModeOnce()
+        public void ValueWalker_OfACurveModulator_FindsTheCurveTheModeTheTimebaseAndTheSecondsOnce()
         {
             var paths = ValueWalker.Collect(Create()).Keys.ToList();
 
             Assert.Single(paths, path => path == $"{nameof(CurveModulator)}.{nameof(CurveModulator.Curve)}");
             Assert.Single(paths, path => path == $"{nameof(CurveModulator)}.{nameof(CurveModulator.Mode)}");
+            Assert.Single(paths, path => path == $"{nameof(CurveModulator)}.{nameof(CurveModulator.Timebase)}");
+            Assert.Single(paths, path => path == $"{nameof(CurveModulator)}.{nameof(CurveModulator.Seconds)}");
         }
 
         [Fact]

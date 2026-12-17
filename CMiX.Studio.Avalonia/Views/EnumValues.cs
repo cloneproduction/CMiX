@@ -15,6 +15,9 @@ namespace CMiX.Studio.Avalonia.Views
         public static CMiX.Core.Modulation.Modulators.CurvePlayMode[] CurvePlayMode { get; } =
             Enum.GetValues<CMiX.Core.Modulation.Modulators.CurvePlayMode>();
 
+        public static CMiX.Core.Modulation.Modulators.CurveTimebase[] CurveTimebase { get; } =
+            Enum.GetValues<CMiX.Core.Modulation.Modulators.CurveTimebase>();
+
         public static CMiX.Core.Modulation.Modifiers.ResamplingMethod[] ResamplingMethod { get; } =
             Enum.GetValues<CMiX.Core.Modulation.Modifiers.ResamplingMethod>();
 

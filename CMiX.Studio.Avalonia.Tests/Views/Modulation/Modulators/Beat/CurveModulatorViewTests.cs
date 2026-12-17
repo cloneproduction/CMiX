@@ -76,6 +76,30 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
         }
 
         [AvaloniaFact]
+        public void Timebase_SetToSecondsAndBack_SwapsTheBeatPanelAndTheSecondsFieldAndHidesThePlayhead()
+        {
+            var modulator = NewModulator();
+            var editor = ShowEditor(modulator);
+            var view = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single();
+            var panelBeat = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Modulation.PanelBeat>().Single();
+            var seconds = view.FindControl<CMiX.UI.Controls.Number.DragValue>("dragValueSeconds")!;
+            Assert.True(panelBeat.IsVisible);
+            Assert.False(seconds.IsVisible);
+
+            modulator.Timebase.Value = CurveTimebase.Seconds;
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(panelBeat.IsVisible);
+            Assert.True(seconds.IsVisible);
+            Assert.True(double.IsNaN(editor.Playhead));
+
+            modulator.Timebase.Value = CurveTimebase.Beats;
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(panelBeat.IsVisible);
+            Assert.False(seconds.IsVisible);
+            Assert.False(double.IsNaN(editor.Playhead));
+        }
+
+        [AvaloniaFact]
         public void BeatIndex_Changed_GivesTheLengthInBeats()
         {
             var modulator = NewModulator();

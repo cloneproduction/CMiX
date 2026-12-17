@@ -40,6 +40,7 @@ namespace CMiX.Core.Tests
             { typeof(EntityType), ["Entity", "Camera", "Light"] },
             { typeof(WaveType), ["Cosine", "Sine", "Sawtooth", "Triangle", "Rectangle"] },
             { typeof(CurvePlayMode), ["Loop", "Once"] },
+            { typeof(CurveTimebase), ["Beats", "Seconds"] },
             { typeof(LightType), ["SpotLight", "PointLight", "AmbientLight", "DirectionalLight"] },
             { typeof(TexcoordSemantic), ["Texcoord0", "Texcoord1", "Texcoord2", "Texcoord3", "Texcoord4", "Texcoord5", "Texcoord6", "Texcoord7", "Texcoord8", "Texcoord9"] },
             { typeof(SplitType), ["Character", "Words", "Separator"] },

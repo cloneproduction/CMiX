@@ -19,6 +19,8 @@ namespace CMiX.Core.Modulation.Modulators
 
         public GenericValueModel<Curve> Curve { get; set; } = new(CurvePresets.Time.Single(preset => preset.Name == "Triangle").Curve);
         public GenericValueModel<CurvePlayMode> Mode { get; set; } = new(CurvePlayMode.Loop);
+        public GenericValueModel<CurveTimebase> Timebase { get; set; } = new(CurveTimebase.Beats);
+        public GenericValueModel<float> Seconds { get; set; } = new(1.0f);
         public ButtonModel Play { get; set; } = new();
     }
 }

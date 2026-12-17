@@ -17,11 +17,15 @@ namespace CMiX.Core.Modulation.Modulators
         {
             Curve = parts.Value<Curve>().Labeled(nameof(Curve));
             Mode = parts.Value<CurvePlayMode>().Labeled(nameof(Mode));
+            Timebase = parts.Value<CurveTimebase>().Labeled(nameof(Timebase));
+            Seconds = parts.Value<float>().Labeled(nameof(Seconds));
             Play = parts.Make<CMiXButton>();
         }
 
         public GenericValue<Curve> Curve { get; set; }
         public GenericValue<CurvePlayMode> Mode { get; set; }
+        public GenericValue<CurveTimebase> Timebase { get; set; }
+        public GenericValue<float> Seconds { get; set; }
         public CMiXButton Play { get; set; }
 
         public override IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[] { new ModulatorOutput<float>("Value") };
