@@ -114,6 +114,20 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Beat
         }
 
         [Fact]
+        public void PlayheadAt_OncePlayedBeforeTheClockIsSet_RunsFromTheFirstTimeOfTheClock()
+        {
+            var modulator = Create();
+            modulator.Mode.Value = CurvePlayMode.Once;
+            Assert.Null(modulator.AnimatedDouble);
+
+            modulator.Play.ClickCommand.Execute(null);
+            modulator.AnimatedDouble = new FakeAnimatedDouble { ElapsedMilliseconds = 1000 };
+
+            Assert.Equal(0, modulator.PlayheadAt(1000), 6);
+            Assert.Equal(0.5, modulator.PlayheadAt(1250), 6);
+        }
+
+        [Fact]
         public void Reset_OfAChangedCurve_GivesTheTrianglePresetBack()
         {
             var modulator = Create();

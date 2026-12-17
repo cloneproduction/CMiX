@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.ComponentModel;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Curves;
 using CMiX.Core.Factories;
@@ -24,11 +25,25 @@ namespace CMiX.Core.Modulation.Modulators
         }
 
         private double _playStartMilliseconds = double.NaN;
+        private bool _playWaitsForClock;
 
+        // A Play before the clock is set starts at the first time of that clock.
         private void OnPlayClick(object source, EventArgs args)
         {
             if (AnimatedDouble == null)
+            {
+                _playWaitsForClock = true;
                 return;
+            }
+            _playStartMilliseconds = AnimatedDouble.ElapsedMilliseconds;
+        }
+
+        protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+        {
+            base.OnPropertyChanged(e);
+            if (e.PropertyName != nameof(AnimatedDouble) || AnimatedDouble == null || !_playWaitsForClock)
+                return;
+            _playWaitsForClock = false;
             _playStartMilliseconds = AnimatedDouble.ElapsedMilliseconds;
         }
 
