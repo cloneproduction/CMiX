@@ -95,6 +95,8 @@ namespace CMiX.Studio.Avalonia.Tests
             ("Modulation/Editors/Vector4Modulatable.axaml", "Y", VectorPart),
             ("Modulation/Editors/Vector4Modulatable.axaml", "Z", VectorPart),
             ("Modulation/Editors/Vector4Modulatable.axaml", "W", VectorPart),
+            ("Curves/EditorCurveValue.axaml", "X", NotACoreValue),
+            ("Curves/EditorCurveValue.axaml", "Y", NotACoreValue),
         };
 
         private static IEnumerable<(string File, string Element, string Caption)> WrittenCaptions()
