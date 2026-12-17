@@ -66,6 +66,19 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Beat
         }
 
         [Fact]
+        public void PlayheadAt_LoopAfterResync_StartsAgainFromTheResync()
+        {
+            var clock = new FakeAnimatedDouble();
+            var modulator = CreateOn(clock);
+            clock.ElapsedMilliseconds = 1100;
+
+            modulator.MasterBeat.Resync.ClickCommand.Execute(null);
+
+            Assert.Equal(0, modulator.PlayheadAt(1100), 6);
+            Assert.Equal(0.5, modulator.PlayheadAt(1350), 6);
+        }
+
+        [Fact]
         public void PlayheadAt_OnceBeforePlay_IsAtTheEnd()
         {
             var modulator = CreateOn(new FakeAnimatedDouble());

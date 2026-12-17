@@ -55,7 +55,7 @@ namespace CMiX.Core.Modulation.Modulators
 
         public BeatSteps BeatSteps { get; set; }
 
-        private void OnResync(object sender, EventArgs e)
+        protected virtual void OnResync(object sender, EventArgs e)
         {
             BeatSteps.CurrentStepIndex = 0;
             _stepAdvanced = true;
