@@ -19,7 +19,6 @@ namespace CMiX.Core.Tests.Modulation.Modulators
     {
         private static readonly (Type Type, ModulatorCategory Category, string[] Names, Type[] OutputTypes)[] Table =
         {
-            (typeof(BeatRandomModulator), ModulatorCategory.Internal, new[] { "Value" }, new[] { typeof(ModulatorOutput<float>) }),
             (typeof(BeatStepModulator), ModulatorCategory.Internal, new[] { "Value", "Gate" }, new[] { typeof(ModulatorOutput<float>), typeof(ModulatorOutput<bool>) }),
             (typeof(CurveModulator), ModulatorCategory.Internal, new[] { "Value" }, new[] { typeof(ModulatorOutput<float>) }),
             (
@@ -82,7 +81,7 @@ namespace CMiX.Core.Tests.Modulation.Modulators
             var inTable = Table.Select(row => row.Type).ToHashSet();
             var types = ConcreteModulatorTypes().ToList();
 
-            Assert.True(types.Count >= 13, $"Only {types.Count} modulator types were found.");
+            Assert.True(types.Count >= 12, $"Only {types.Count} modulator types were found.");
             Assert.Empty(types.Where(type => !inTable.Contains(type)).Select(type => type.Name));
         }
 

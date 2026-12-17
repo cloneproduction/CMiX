@@ -105,8 +105,8 @@ namespace CMiX.Core.Tests.Texturing
         public void Move_OfTwoBoundModulators_KeepsEveryBinding(Type type)
         {
             var shader = Create(type);
-            var first = AddModulator<BeatRandomModulator>(shader);
-            var second = AddModulator<BeatRandomModulator>(shader);
+            var first = AddModulator<RandomModulator>(shader);
+            var second = AddModulator<RandomModulator>(shader);
             for (var i = 0; i < shader.Bindables.Count; i++)
                 Bind(shader.Bindables[i], i % 2 == 0 ? first : second);
 

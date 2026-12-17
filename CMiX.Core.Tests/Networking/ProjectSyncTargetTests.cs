@@ -145,7 +145,7 @@ namespace CMiX.Core.Tests.Networking
             var studio = TestServiceProviderFactory.Create();
             var studioScale = (ScaleModifier)studio.GetRequiredService<ControlFactory>().Create(typeof(ScaleModifier));
             studio.GetRequiredService<ControlRegistry>().ActivateAll();
-            studioScale.ModulatorManager.AddItem(typeof(BeatRandomModulator));
+            studioScale.ModulatorManager.AddItem(typeof(RandomModulator));
             var modulator = (IModulator)studioScale.ModulatorManager.SelectedItem;
 
             var (engine, target) = NewGraph();

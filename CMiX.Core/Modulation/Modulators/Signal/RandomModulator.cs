@@ -3,24 +3,26 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
+using CMiX.Core.Tempo;
+using CMiX.Core.Undo;
 
 namespace CMiX.Core.Modulation.Modulators
 {
-    public class RandomModulator : ModulatorBase
+    // Picks a new random value of a Seed on each loop, over a length in beats of the master beat or in seconds, bent by the Easing.
+    public class RandomModulator : BeatTimedModulatorBase
     {
-        public RandomModulator(PartFactory parts)
+        public RandomModulator(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions)
+            : base(parts, masterBeat, transactions)
         {
-            Center = parts.Value<float>();
-            Width = parts.Value<float>();
-            Seed = parts.Value<int>();
+            Timing = parts.Make<Timing>();
+            Seed = parts.Value<int>().Labeled(nameof(Seed));
         }
+
+        public Timing Timing { get; set; }
+        public GenericValue<int> Seed { get; set; }
 
         public override IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[] {
             new ModulatorOutput<float>("Value"),
         };
-
-        public GenericValue<float> Center { get; set; }
-        public GenericValue<float> Width { get; set; }
-        public GenericValue<int> Seed { get; set; }
     }
 }

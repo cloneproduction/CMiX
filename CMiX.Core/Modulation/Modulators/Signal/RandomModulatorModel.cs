@@ -3,13 +3,20 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
+using CMiX.Core.Tempo;
 
 namespace CMiX.Core.Modulation.Modulators
 {
     public record RandomModulatorModel : ItemModel
     {
+        public EasingModel Easing { get; set; } = new();
+        public GenericValueModel<int> BeatIndex { get; set; } = new(0);
+        public BeatStepsModel BeatSteps { get; set; } = new();
+
         public GenericValueModel<float> Center { get; set; } = new(0.0f);
         public GenericValueModel<float> Width { get; set; } = new(1.0f);
+
+        public TimingModel Timing { get; set; } = new();
         public GenericValueModel<int> Seed { get; set; } = new(0);
     }
 }

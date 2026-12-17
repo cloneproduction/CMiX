@@ -342,8 +342,8 @@ namespace CMiX.Core.Tests.Modulation
         public void Move_OfTwoBoundModulators_KeepsEveryBinding(Type type)
         {
             var modifier = Create(type);
-            var first = AddModulator<BeatRandomModulator>(modifier);
-            var second = AddModulator<BeatRandomModulator>(modifier);
+            var first = AddModulator<RandomModulator>(modifier);
+            var second = AddModulator<RandomModulator>(modifier);
             for (var i = 0; i < modifier.Bindables.Count; i++)
                 Bind(modifier.Bindables[i], i % 2 == 0 ? first : second);
 
