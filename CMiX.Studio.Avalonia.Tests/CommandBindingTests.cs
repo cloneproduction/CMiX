@@ -248,7 +248,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void CurveModulator_PlayButton_HoldsTheClickCommandOfPlay()
+        public void CurveModulator_TriggerButton_HoldsTheClickCommandOfPlay()
         {
             var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
             blur.ModulatorManager.AddItem(typeof(CurveModulator));
@@ -256,7 +256,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var view = new CMiX.Studio.Avalonia.Views.CurveModulator { DataContext = modulator };
             Show(view);
 
-            var button = view.FindControl<Button>("playButton")!;
+            var button = view.FindControl<Button>("triggerButton")!;
 
             Assert.Same(modulator.Play.ClickCommand, button.Command);
         }
