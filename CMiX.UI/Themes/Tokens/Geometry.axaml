@@ -20,8 +20,8 @@
     <x:Double x:Key="ScrollBarSize">8</x:Double>
     <!-- The width of the vertical bar itself. -->
     <x:Double x:Key="ScrollBarThickness">4</x:Double>
-    <!-- The space at the two sides of a bar. -->
-    <Thickness x:Key="ScrollBarMargin">2,0,2,0</Thickness>
+    <!-- The space at the two sides of a bar, and at its two ends: the bar stays off the outline of a list. -->
+    <Thickness x:Key="ScrollBarMargin">2,4,2,4</Thickness>
     <!-- The room that the content of an overlay scroll viewer leaves on the right for the bar: ScrollBarSize.
          The bar lies in this room, so the content has one width with a bar and without one. -->
     <Thickness x:Key="ScrollBarGutter">0,0,8,0</Thickness>

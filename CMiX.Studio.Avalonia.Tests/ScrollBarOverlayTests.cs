@@ -67,16 +67,40 @@ namespace CMiX.Studio.Avalonia.Tests
             window.UpdateLayout();
 
             var bar = VerticalBarOf(list);
-            var presenter = list.GetVisualDescendants().OfType<ScrollContentPresenter>().First();
+            var entry = list.GetVisualDescendants().OfType<ListBoxItem>().First();
             var viewer = list.GetVisualDescendants().OfType<ScrollViewer>().First();
             var barBox = new Rect(bar.TranslatePoint(new Point(0, 0), window)!.Value, bar.Bounds.Size);
-            var presenterBox = new Rect(presenter.TranslatePoint(new Point(0, 0), window)!.Value, presenter.Bounds.Size);
+            var entryBox = new Rect(entry.TranslatePoint(new Point(0, 0), window)!.Value, entry.Bounds.Size);
             var viewerBox = new Rect(viewer.TranslatePoint(new Point(0, 0), window)!.Value, viewer.Bounds.Size);
 
             Assert.True(bar.IsVisible);
             Assert.True(bar.Bounds.Width > 0);
-            Assert.True(barBox.Left >= presenterBox.Right - 0.5, "The bar is over the entries.");
+            Assert.True(barBox.Left >= entryBox.Right - 0.5, "The bar is over the entries.");
             Assert.True(barBox.Right <= viewerBox.Right + 0.5, "The bar is outside the scroll viewer.");
+            window.Close();
+        }
+
+        // The bar keeps the space of ScrollBarMargin from the top and the bottom of the list, so it does not touch the outline.
+        [AvaloniaFact]
+        public void Show_TheBarOfAList_KeepsItsMarginFromTheTopAndTheBottom()
+        {
+            var list = new ListBox { Width = 200, Height = 96 };
+            for (var i = 0; i < 20; i++)
+                list.Items.Add(new Border { Height = 24 });
+            var window = new Window { Content = list, Width = 300, Height = 200 };
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+
+            var bar = VerticalBarOf(list);
+            var viewer = list.GetVisualDescendants().OfType<ScrollViewer>().First();
+            var margin = Assert.IsType<Thickness>(Application.Current!.FindResource("ScrollBarMargin"));
+            var barTop = bar.TranslatePoint(new Point(0, 0), viewer)!.Value.Y;
+            var barBottom = barTop + bar.Bounds.Height;
+
+            Assert.True(margin.Top > 0);
+            Assert.Equal(margin.Top, barTop, 1);
+            Assert.Equal(viewer.Bounds.Height - margin.Bottom, barBottom, 1);
             window.Close();
         }
 
