@@ -12,9 +12,12 @@
     d:DesignWidth="400">
 
     <UserControl.Styles>
-        <!-- Loop on beats shows the playhead at the phase of the beat length. Once and a length in seconds show no playhead. -->
-        <Style Selector="ViewsCurves|EditorCurveValue[IsLooping=True]:not(.seconds)">
-            <Setter Property="Playhead" Value="{Binding AnimatedDouble.Phase}" />
+        <!-- The grid of the graph shows the beats of the length, or the seconds of the length. -->
+        <Style Selector="ViewsCurves|EditorCurveValue">
+            <Setter Property="Beats" Value="{Binding BeatIndex.Value, Converter={StaticResource BeatIndexToBeats}}" />
+        </Style>
+        <Style Selector="ViewsCurves|EditorCurveValue.seconds">
+            <Setter Property="Beats" Value="{Binding Seconds.Value}" />
         </Style>
     </UserControl.Styles>
 
@@ -38,6 +41,39 @@
             ResetCommand="{Binding Seconds.ResetCommand}"
             Value="{Binding Seconds.Value}" />
 
+        <ui:ListBoxCaptioned
+            Caption="Mode"
+            ItemsSource="{x:Static Views:EnumValues.CurvePlayMode}"
+            ResetCommand="{Binding Mode.ResetCommand}"
+            SelectedItem="{Binding Mode.Value}" />
+
+        <!-- The playhead runs on the clock of the Studio. Mode, Timebase, Seconds and the beat clock make it read again when they change. -->
+        <ViewsCurves:EditorCurveValue
+            Axis="Time"
+            Caption="{Binding Curve.Label}"
+            Classes.seconds="{Binding Timebase.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modulators:CurveTimebase.Seconds}}"
+            IsLooping="{Binding Mode.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modulators:CurvePlayMode.Loop}}"
+            Presets="{x:Static Curves:CurvePresets.Time}"
+            Value="{Binding Curve}">
+            <ViewsCurves:EditorCurveValue.Playhead>
+                <MultiBinding Converter="{StaticResource CurvePlayhead}">
+                    <Binding Path="AnimatedDouble.ElapsedMilliseconds" />
+                    <Binding Path="." />
+                    <Binding Path="Mode.Value" />
+                    <Binding Path="Timebase.Value" />
+                    <Binding Path="Seconds.Value" />
+                    <Binding Path="AnimatedDouble" />
+                </MultiBinding>
+            </ViewsCurves:EditorCurveValue.Playhead>
+        </ViewsCurves:EditorCurveValue>
+
+        <!-- Play starts Once. Loop plays by itself, so Play is off there. -->
+        <ui:ButtonCaptioned
+            x:Name="playButton"
+            Caption="Play"
+            Command="{Binding Play.ClickCommand}"
+            IsEnabled="{Binding Mode.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modulators:CurvePlayMode.Once}}" />
+
         <ui:RangeValue
             LeftValue="{Binding Center.Value}"
             LeftCaption="Center"
@@ -45,26 +81,6 @@
             RightCaption="Width"
             RightResetCommand="{Binding Width.ResetCommand}"
             RightValue="{Binding Width.Value}" />
-
-        <ui:ListBoxCaptioned
-            Caption="Mode"
-            ItemsSource="{x:Static Views:EnumValues.CurvePlayMode}"
-            ResetCommand="{Binding Mode.ResetCommand}"
-            SelectedItem="{Binding Mode.Value}" />
-
-        <ui:ButtonCaptioned
-            x:Name="playButton"
-            Caption="Play"
-            Command="{Binding Play.ClickCommand}" />
-
-        <ViewsCurves:EditorCurveValue
-            Axis="Time"
-            Beats="{Binding BeatIndex.Value, Converter={StaticResource BeatIndexToBeats}}"
-            Caption="{Binding Curve.Label}"
-            Classes.seconds="{Binding Timebase.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modulators:CurveTimebase.Seconds}}"
-            IsLooping="{Binding Mode.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modulators:CurvePlayMode.Loop}}"
-            Presets="{x:Static Curves:CurvePresets.Time}"
-            Value="{Binding Curve}" />
 
     </ui:StackPanelSections>
 

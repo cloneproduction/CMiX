@@ -11,6 +11,7 @@ namespace CMiX.Studio.Avalonia.Tempo
     {
         private static readonly PropertyChangedEventArgs AnimationPositionChangedArgs = new(nameof(AnimationPosition));
         private static readonly PropertyChangedEventArgs PhaseChangedArgs = new(nameof(Phase));
+        private static readonly PropertyChangedEventArgs ElapsedMillisecondsChangedArgs = new(nameof(ElapsedMilliseconds));
 
         public AnimatedDouble(double period)
         {
@@ -48,9 +49,24 @@ namespace CMiX.Studio.Avalonia.Tempo
             }
         }
 
-        // Sets the phase and the pulse from the time of the clock. A period of zero or less changes nothing.
+        private double _elapsedMilliseconds;
+        public double ElapsedMilliseconds
+        {
+            get => _elapsedMilliseconds;
+            private set
+            {
+                if (_elapsedMilliseconds == value)
+                    return;
+
+                _elapsedMilliseconds = value;
+                _propertyChanged?.Invoke(this, ElapsedMillisecondsChangedArgs);
+            }
+        }
+
+        // Sets the time, the phase and the pulse from the time of the clock. A period of zero or less sets only the time.
         public void Tick(double elapsedMs)
         {
+            ElapsedMilliseconds = elapsedMs;
             if (Period <= 0)
                 return;
 

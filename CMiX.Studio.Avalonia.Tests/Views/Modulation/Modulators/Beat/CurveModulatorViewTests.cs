@@ -57,26 +57,39 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
         }
 
         [AvaloniaFact]
-        public void Mode_SetToOnceAndBack_IsLoopingFollowsAndThePlayheadShowsOnlyInLoop()
+        public void Mode_SetToOnceAndBack_IsLoopingFollowsAndThePlayheadWaitsAtTheEndInOnce()
         {
             var modulator = NewModulator();
             var editor = ShowEditor(modulator);
             Assert.True(editor.IsLooping);
-            Assert.False(double.IsNaN(editor.Playhead));
+            Assert.Equal(modulator.PlayheadAt(modulator.AnimatedDouble.ElapsedMilliseconds), editor.Playhead);
 
             modulator.Mode.Value = CurvePlayMode.Once;
             Dispatcher.UIThread.RunJobs();
             Assert.False(editor.IsLooping);
-            Assert.True(double.IsNaN(editor.Playhead));
+            Assert.Equal(1d, editor.Playhead);
 
             modulator.Mode.Value = CurvePlayMode.Loop;
             Dispatcher.UIThread.RunJobs();
             Assert.True(editor.IsLooping);
-            Assert.False(double.IsNaN(editor.Playhead));
+            Assert.Equal(modulator.PlayheadAt(modulator.AnimatedDouble.ElapsedMilliseconds), editor.Playhead);
         }
 
         [AvaloniaFact]
-        public void Timebase_SetToSecondsAndBack_SwapsTheBeatPanelAndTheSecondsFieldAndHidesThePlayhead()
+        public void Mode_LoopAndOnce_TurnsPlayOffInLoopAndOnInOnce()
+        {
+            var modulator = NewModulator();
+            var editor = ShowEditor(modulator);
+            var play = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single().FindControl<Control>("playButton")!;
+            Assert.False(play.IsEnabled);
+
+            modulator.Mode.Value = CurvePlayMode.Once;
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(play.IsEnabled);
+        }
+
+        [AvaloniaFact]
+        public void Timebase_SetToSecondsAndBack_SwapsTheBeatPanelAndTheSecondsFieldAndTheGrid()
         {
             var modulator = NewModulator();
             var editor = ShowEditor(modulator);
@@ -86,17 +99,19 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
             Assert.True(panelBeat.IsVisible);
             Assert.False(seconds.IsVisible);
 
+            modulator.Seconds.Value = 3;
             modulator.Timebase.Value = CurveTimebase.Seconds;
             Dispatcher.UIThread.RunJobs();
             Assert.False(panelBeat.IsVisible);
             Assert.True(seconds.IsVisible);
-            Assert.True(double.IsNaN(editor.Playhead));
+            Assert.Equal(3d, editor.Beats);
+            Assert.Equal(modulator.PlayheadAt(modulator.AnimatedDouble.ElapsedMilliseconds), editor.Playhead);
 
             modulator.Timebase.Value = CurveTimebase.Beats;
             Dispatcher.UIThread.RunJobs();
             Assert.True(panelBeat.IsVisible);
             Assert.False(seconds.IsVisible);
-            Assert.False(double.IsNaN(editor.Playhead));
+            Assert.Equal(1d, editor.Beats);
         }
 
         [AvaloniaFact]

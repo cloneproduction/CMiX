@@ -9,6 +9,12 @@ namespace CMiX.Core.Tempo
 
         // The fraction of the period, from 0 to 1. It rises steadily through one period.
         double Phase { get; }
+
+        // The length of one period, in milliseconds.
+        double Period { get; }
+
+        // The time of the clock at the last tick, in milliseconds. It does not wrap.
+        double ElapsedMilliseconds { get; }
         event EventHandler PositionChanged;
     }
 }

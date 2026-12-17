@@ -4,6 +4,7 @@
 using CMiX.Core.Curves;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modulators;
+using CMiX.Core.Tempo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Core.Tests.Support;
@@ -27,6 +28,65 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Beat
             Assert.Equal(1.0f, modulator.Width.Value);
             Assert.Equal(CurveTimebase.Beats, modulator.Timebase.Value);
             Assert.Equal(1.0f, modulator.Seconds.Value);
+        }
+
+        // A clock of 500 ms per period, at a time that the test sets.
+        private sealed class FakeAnimatedDouble : IAnimatedDouble
+        {
+            public double AnimationPosition => 0;
+            public double Phase => 0;
+            public double Period => 500;
+            public double ElapsedMilliseconds { get; set; }
+            public event EventHandler PositionChanged { add { } remove { } }
+        }
+
+        private static CurveModulator CreateOn(FakeAnimatedDouble clock)
+        {
+            var modulator = Create();
+            modulator.AnimatedDouble = clock;
+            return modulator;
+        }
+
+        [Fact]
+        public void PlayheadAt_LoopOnBeats_WrapsTheTimeOnThePeriod()
+        {
+            var modulator = CreateOn(new FakeAnimatedDouble());
+
+            Assert.Equal(0.5, modulator.PlayheadAt(1250), 6);
+        }
+
+        [Fact]
+        public void PlayheadAt_LoopOnSeconds_WrapsTheTimeOnTheSeconds()
+        {
+            var modulator = CreateOn(new FakeAnimatedDouble());
+            modulator.Timebase.Value = CurveTimebase.Seconds;
+            modulator.Seconds.Value = 2;
+
+            Assert.Equal(0.5, modulator.PlayheadAt(3000), 6);
+        }
+
+        [Fact]
+        public void PlayheadAt_OnceBeforePlay_IsAtTheEnd()
+        {
+            var modulator = CreateOn(new FakeAnimatedDouble());
+            modulator.Mode.Value = CurvePlayMode.Once;
+
+            Assert.Equal(1, modulator.PlayheadAt(1000));
+        }
+
+        [Fact]
+        public void PlayheadAt_OnceAfterPlay_RunsOneLengthThenHoldsAtTheEnd()
+        {
+            var clock = new FakeAnimatedDouble();
+            var modulator = CreateOn(clock);
+            modulator.Mode.Value = CurvePlayMode.Once;
+            clock.ElapsedMilliseconds = 1000;
+
+            modulator.Play.ClickCommand.Execute(null);
+
+            Assert.Equal(0, modulator.PlayheadAt(1000), 6);
+            Assert.Equal(0.5, modulator.PlayheadAt(1250), 6);
+            Assert.Equal(1, modulator.PlayheadAt(5000));
         }
 
         [Fact]
