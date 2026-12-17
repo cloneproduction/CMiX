@@ -18,8 +18,7 @@ namespace CMiX.Core.Modulation.Modulators
         {
             Curve = parts.Value<Curve>().Labeled(nameof(Curve));
             Mode = parts.Value<CurvePlayMode>().Labeled(nameof(Mode));
-            Timebase = parts.Value<Timebase>().Labeled(nameof(Timebase));
-            Seconds = parts.Value<float>().Labeled(nameof(Seconds));
+            Timing = parts.Make<Timing>();
             Play = parts.Make<CMiXButton>();
             Play.Click += OnPlayClick;
         }
@@ -52,14 +51,12 @@ namespace CMiX.Core.Modulation.Modulators
         // Once runs from the last Play to the end and holds there; before the first Play it is at the end.
         public double PlayheadAt(double elapsedMilliseconds)
         {
-            var length = LengthMilliseconds();
+            var length = Timing.LengthMilliseconds(AnimatedDouble);
             if (double.IsNaN(length) || length <= 0)
                 return double.NaN;
 
-            if (Mode.Value == CurvePlayMode.Loop && Timebase.Value == Modulators.Timebase.Beats)
-                return AnimatedDouble.Phase;
             if (Mode.Value == CurvePlayMode.Loop)
-                return elapsedMilliseconds % length / length;
+                return Timing.LoopPhaseAt(AnimatedDouble, elapsedMilliseconds);
 
             if (double.IsNaN(_playStartMilliseconds))
                 return 1;
@@ -70,19 +67,9 @@ namespace CMiX.Core.Modulation.Modulators
         private static double TimeSince(double startMilliseconds, double elapsedMilliseconds) =>
             Math.Max(0, elapsedMilliseconds - startMilliseconds);
 
-        private double LengthMilliseconds()
-        {
-            if (Timebase.Value == Modulators.Timebase.Seconds)
-                return Seconds.Value * 1000.0;
-            if (AnimatedDouble == null)
-                return double.NaN;
-            return AnimatedDouble.Period;
-        }
-
         public GenericValue<Curve> Curve { get; set; }
         public GenericValue<CurvePlayMode> Mode { get; set; }
-        public GenericValue<Timebase> Timebase { get; set; }
-        public GenericValue<float> Seconds { get; set; }
+        public Timing Timing { get; set; }
         public CMiXButton Play { get; set; }
 
         public override IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[] { new ModulatorOutput<float>("Value") };

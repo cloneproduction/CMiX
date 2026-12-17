@@ -162,15 +162,15 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
             Assert.True(panelBeat.IsVisible);
             Assert.False(seconds.IsVisible);
 
-            modulator.Seconds.Value = 3;
-            modulator.Timebase.Value = Timebase.Seconds;
+            modulator.Timing.Seconds.Value = 3;
+            modulator.Timing.Timebase.Value = Timebase.Seconds;
             Dispatcher.UIThread.RunJobs();
             Assert.False(panelBeat.IsVisible);
             Assert.True(seconds.IsVisible);
             Assert.Equal(CMiX.UI.Controls.Curves.TimeGrid.Seconds(3), editor.GetVisualDescendants().OfType<CMiX.UI.Controls.Curves.EditorCurve>().Single().Grid);
             Assert.Equal(modulator.PlayheadAt(modulator.AnimatedDouble.ElapsedMilliseconds), editor.Playhead);
 
-            modulator.Timebase.Value = Timebase.Beats;
+            modulator.Timing.Timebase.Value = Timebase.Beats;
             Dispatcher.UIThread.RunJobs();
             Assert.True(panelBeat.IsVisible);
             Assert.False(seconds.IsVisible);

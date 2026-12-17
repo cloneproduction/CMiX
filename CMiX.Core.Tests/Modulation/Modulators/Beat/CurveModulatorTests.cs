@@ -26,8 +26,8 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Beat
             Assert.Equal(0, modulator.BeatIndex.Value);
             Assert.Equal(0.0f, modulator.Center.Value);
             Assert.Equal(1.0f, modulator.Width.Value);
-            Assert.Equal(Timebase.Beats, modulator.Timebase.Value);
-            Assert.Equal(1.0f, modulator.Seconds.Value);
+            Assert.Equal(Timebase.Beats, modulator.Timing.Timebase.Value);
+            Assert.Equal(1.0f, modulator.Timing.Seconds.Value);
         }
 
         // A clock of 500 ms per period, at a time and a phase that the test sets.
@@ -59,8 +59,8 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Beat
         public void PlayheadAt_LoopOnSeconds_WrapsTheTimeOnTheSeconds()
         {
             var modulator = CreateOn(new FakeAnimatedDouble());
-            modulator.Timebase.Value = Timebase.Seconds;
-            modulator.Seconds.Value = 2;
+            modulator.Timing.Timebase.Value = Timebase.Seconds;
+            modulator.Timing.Seconds.Value = 2;
 
             Assert.Equal(0.5, modulator.PlayheadAt(3000), 6);
         }
@@ -145,8 +145,8 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Beat
 
             Assert.Single(paths, path => path == $"{nameof(CurveModulator)}.{nameof(CurveModulator.Curve)}");
             Assert.Single(paths, path => path == $"{nameof(CurveModulator)}.{nameof(CurveModulator.Mode)}");
-            Assert.Single(paths, path => path == $"{nameof(CurveModulator)}.{nameof(CurveModulator.Timebase)}");
-            Assert.Single(paths, path => path == $"{nameof(CurveModulator)}.{nameof(CurveModulator.Seconds)}");
+            Assert.Single(paths, path => path == $"{nameof(CurveModulator)}.{nameof(CurveModulator.Timing)}.{nameof(Timing.Timebase)}");
+            Assert.Single(paths, path => path == $"{nameof(CurveModulator)}.{nameof(CurveModulator.Timing)}.{nameof(Timing.Seconds)}");
         }
 
         [Fact]

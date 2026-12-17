@@ -23,9 +23,9 @@
             <!-- The grid of the graph shows the beats of the length, or the seconds of the length. -->
             <ViewsCurves:EditorCurveValue.Grid>
                 <MultiBinding Converter="{StaticResource CurveTimeGrid}">
-                    <Binding Path="Timebase.Value" />
+                    <Binding Path="Timing.Timebase.Value" />
                     <Binding Path="BeatIndex.Value" />
-                    <Binding Path="Seconds.Value" />
+                    <Binding Path="Timing.Seconds.Value" />
                 </MultiBinding>
             </ViewsCurves:EditorCurveValue.Grid>
             <ViewsCurves:EditorCurveValue.Playhead>
@@ -33,8 +33,8 @@
                     <Binding Path="AnimatedDouble.ElapsedMilliseconds" />
                     <Binding Path="." />
                     <Binding Path="Mode.Value" />
-                    <Binding Path="Timebase.Value" />
-                    <Binding Path="Seconds.Value" />
+                    <Binding Path="Timing.Timebase.Value" />
+                    <Binding Path="Timing.Seconds.Value" />
                     <Binding Path="AnimatedDouble" />
                 </MultiBinding>
             </ViewsCurves:EditorCurveValue.Playhead>
@@ -51,17 +51,17 @@
         <ui:ListBoxCaptioned
             Caption="Timebase"
             ItemsSource="{x:Static Views:EnumValues.Timebase}"
-            ResetCommand="{Binding Timebase.ResetCommand}"
-            SelectedItem="{Binding Timebase.Value}" />
+            ResetCommand="{Binding Timing.Timebase.ResetCommand}"
+            SelectedItem="{Binding Timing.Timebase.Value}" />
 
         <Modulation:PanelBeat
-            IsVisible="{Binding Timebase.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modulators:Timebase.Beats}}" />
+            IsVisible="{Binding Timing.Timebase.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modulators:Timebase.Beats}}" />
 
         <ui:DragValue
             x:Name="dragValueSeconds"
             Caption="Seconds"
-            DataContext="{Binding Seconds}"
-            IsVisible="{Binding $parent[UserControl].DataContext.Timebase.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modulators:Timebase.Seconds}}"
+            DataContext="{Binding Timing.Seconds}"
+            IsVisible="{Binding $parent[UserControl].DataContext.Timing.Timebase.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modulators:Timebase.Seconds}}"
             Maximum="60"
             Minimum="0.1"
             ResetCommand="{Binding ResetCommand}"
