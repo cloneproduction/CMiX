@@ -77,7 +77,7 @@ namespace CMiX.UI.Controls.Curves
         {
             AffectsMeasure<EditorCurve>(AxisProperty);
             AffectsRender<EditorCurve>(AxisProperty, CurveBrushProperty, BackgroundProperty, BorderBrushProperty, CornerRadiusProperty,
-                GridProperty, PlayheadProperty, GhostsProperty, GhostBrushesProperty);
+                GridProperty, PlayheadProperty, GhostsProperty, GhostBrushesProperty, IsReadOnlyProperty);
         }
 
         // The default curve is made per control, so two editors never share one.
@@ -405,7 +405,8 @@ namespace CMiX.UI.Controls.Curves
 
             DrawGhosts(context, box, thickness);
             DrawCurve(context, curve.Points, box, new Pen(CurveBrush, thickness));
-            DrawPoints(context, curve, box, thickness);
+            if (!IsReadOnly)
+                DrawPoints(context, curve, box, thickness);
             DrawPlayhead(context, box, thickness);
             context.DrawRectangle(null, new Pen(BorderBrush, thickness), new RoundedRect(box.Deflate(thickness / 2), CornerRadius));
         }

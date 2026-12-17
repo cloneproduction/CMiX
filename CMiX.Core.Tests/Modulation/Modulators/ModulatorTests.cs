@@ -19,7 +19,6 @@ namespace CMiX.Core.Tests.Modulation.Modulators
     {
         private static readonly (Type Type, ModulatorCategory Category, string[] Names, Type[] OutputTypes)[] Table =
         {
-            (typeof(BeatLFOModulator), ModulatorCategory.Internal, new[] { "Value" }, new[] { typeof(ModulatorOutput<float>) }),
             (typeof(BeatRandomModulator), ModulatorCategory.Internal, new[] { "Value" }, new[] { typeof(ModulatorOutput<float>) }),
             (typeof(BeatStepModulator), ModulatorCategory.Internal, new[] { "Value", "Gate" }, new[] { typeof(ModulatorOutput<float>), typeof(ModulatorOutput<bool>) }),
             (typeof(CurveModulator), ModulatorCategory.Internal, new[] { "Value" }, new[] { typeof(ModulatorOutput<float>) }),
@@ -29,7 +28,7 @@ namespace CMiX.Core.Tests.Modulation.Modulators
             ),
             (typeof(IntegratorModulator), ModulatorCategory.Internal, new[] { "Value" }, new[] { typeof(ModulatorOutput<float>) }),
             (
-                typeof(LFOModulator), ModulatorCategory.Internal, new[] { "Phase", "Cycles", "Gate" },
+                typeof(LFOModulator), ModulatorCategory.Internal, new[] { "Value", "Cycles", "Gate" },
                 new[] { typeof(ModulatorOutput<float>), typeof(ModulatorOutput<int>), typeof(ModulatorOutput<bool>) }
             ),
             (

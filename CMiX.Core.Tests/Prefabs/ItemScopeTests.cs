@@ -67,7 +67,7 @@ namespace CMiX.Core.Tests.Prefabs
         {
             var provider = TestServiceProviderFactory.Create();
             var masterBeat = provider.GetRequiredService<MasterBeat>();
-            var modulator = (BeatLFOModulator)provider.GetRequiredService<ControlFactory>().Create(typeof(BeatLFOModulator));
+            var modulator = (LFOModulator)provider.GetRequiredService<ControlFactory>().Create(typeof(LFOModulator));
             var changes = 0;
             modulator.PropertyChanged += (_, _) => changes++;
             masterBeat.BPM = 90f;

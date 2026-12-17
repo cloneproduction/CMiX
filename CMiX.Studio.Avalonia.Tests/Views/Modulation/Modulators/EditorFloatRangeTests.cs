@@ -23,14 +23,14 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators
 
         public void Dispose() => windows.Dispose();
 
-        private LFOModulator NewModulator()
+        private RedisFloatModulator NewModulator()
         {
             var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-            blur.ModulatorManager.AddItem(typeof(LFOModulator));
-            return (LFOModulator)blur.ModulatorManager.SelectedItem;
+            blur.ModulatorManager.AddItem(typeof(RedisFloatModulator));
+            return (RedisFloatModulator)blur.ModulatorManager.SelectedItem;
         }
 
-        private EditorFloatRange Show(LFOModulator modulator, string caption)
+        private EditorFloatRange Show(RedisFloatModulator modulator, string caption)
         {
             var editor = new EditorFloatRange { DataContext = modulator.Range, Caption = caption };
             windows.Add(new Window { Content = editor, Width = 400, Height = 200 }).Show();

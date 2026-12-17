@@ -10,20 +10,65 @@
 
     <ui:StackPanelSections>
 
-        <ui:DragValue
-            Caption="Period"
-            Minimum="0.0"
-            ResetCommand="{Binding ResetCommand}"
-            DataContext="{Binding Period}"
-            Value="{Binding Value}" />
+        <!-- The wave of Wave Type bent by the Easing. The graph takes no input. The values of the Easing make the curve read again when they change. -->
+        <ui:EditorCurve
+            x:Name="graphWave"
+            Axis="Time"
+            IsReadOnly="True">
+            <ui:EditorCurve.Curve>
+                <MultiBinding Converter="{StaticResource WaveCurve}">
+                    <Binding Path="WaveType.Value" />
+                    <Binding Path="Easing" />
+                    <Binding Path="Easing.IsEnabled.Value" />
+                    <Binding Path="Easing.Transition.Value" />
+                    <Binding Path="Easing.Mode.Value" />
+                </MultiBinding>
+            </ui:EditorCurve.Curve>
+            <ui:EditorCurve.Grid>
+                <MultiBinding Converter="{StaticResource CurveTimeGrid}">
+                    <Binding Path="Timing.Timebase.Value" />
+                    <Binding Path="BeatIndex.Value" />
+                    <Binding Path="Timing.Seconds.Value" />
+                </MultiBinding>
+            </ui:EditorCurve.Grid>
+            <!-- The playhead runs on the clock of the Studio. Phase, Timebase, Seconds and the beat clock make it read again when they change. -->
+            <ui:EditorCurve.Playhead>
+                <MultiBinding Converter="{StaticResource CurvePlayhead}">
+                    <Binding Path="AnimatedDouble.ElapsedMilliseconds" />
+                    <Binding Path="." />
+                    <Binding Path="Phase.Value" />
+                    <Binding Path="Timing.Timebase.Value" />
+                    <Binding Path="Timing.Seconds.Value" />
+                    <Binding Path="AnimatedDouble" />
+                </MultiBinding>
+            </ui:EditorCurve.Playhead>
+        </ui:EditorCurve>
 
-        <Modulation:EditorFloatRange DataContext="{Binding Range}" />
+        <Modulation:PanelTiming />
+
+        <ui:RangeValue
+            LeftValue="{Binding Center.Value}"
+            LeftCaption="Center"
+            LeftResetCommand="{Binding Center.ResetCommand}"
+            RightCaption="Width"
+            RightResetCommand="{Binding Width.ResetCommand}"
+            RightValue="{Binding Width.Value}" />
 
         <ui:ComboBoxCaptioned
             Caption="Wave Type"
             ItemsSource="{x:Static Views:EnumValues.WaveType}"
             ResetCommand="{Binding WaveType.ResetCommand}"
             SelectedItem="{Binding WaveType.Value, Mode=TwoWay}" />
+
+        <Views:Easing DataContext="{Binding Easing}" />
+
+        <ui:DragValue
+            Caption="Phase"
+            DataContext="{Binding Phase}"
+            Maximum="1"
+            Minimum="0"
+            ResetCommand="{Binding ResetCommand}"
+            Value="{Binding Value}" />
 
         <Views:Quantize DataContext="{Binding Quantize}" />
 
