@@ -291,6 +291,14 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Curves
             new(control.TranslatePoint(new Point(), shown.View)!.Value, control.Bounds.Size);
 
         [AvaloniaFact]
+        public void CurveBrush_NotSet_GivesTheEditorTheTextBrush()
+        {
+            var shown = Show(CreateActiveCurve(TestServiceProviderFactory.Create(), CoreCurve.Identity()));
+
+            Assert.Same(Application.Current!.FindResource("TextBrush"), shown.Editor.CurveBrush);
+        }
+
+        [AvaloniaFact]
         public void Lead_Empty_HidesTheTopLineWithItsGap()
         {
             var shown = Show(CreateActiveCurve(TestServiceProviderFactory.Create(), CoreCurve.Identity()));

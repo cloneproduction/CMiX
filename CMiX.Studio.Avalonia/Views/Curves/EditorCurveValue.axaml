@@ -3,7 +3,15 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:ViewsCurves="clr-namespace:CMiX.Studio.Avalonia.Views.Curves"
     x:Name="editorCurveValue">
+
+    <!-- The default brush of the curve, as the theme of EditorCurve. The binding below would else give it no brush. -->
+    <UserControl.Styles>
+        <Style Selector="ViewsCurves|EditorCurveValue">
+            <Setter Property="CurveBrush" Value="{DynamicResource TextBrush}" />
+        </Style>
+    </UserControl.Styles>
 
     <StackPanel Spacing="{DynamicResource SpacingSM}">
 
