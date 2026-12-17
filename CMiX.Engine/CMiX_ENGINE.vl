@@ -15,7 +15,7 @@
       </p:NodeReference>
       <Patch Id="BjnNngzXQuqQR82LV9HIT9">
         <Canvas Id="JfmXxCYustaPonif9cOSKH" CanvasType="Group">
-          <Node Bounds="93,1597,412,399" Id="JKutNzeJ7m2MHlBlFzCGca">
+          <Node Bounds="93,1597,412,429" Id="JKutNzeJ7m2MHlBlFzCGca">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="Builtin">
               <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
               <CategoryReference Kind="Category" Name="Primitive" />
@@ -294,7 +294,7 @@
                 <Pin Id="SJLtnjVK9BzOYGnU56j9wO" Name="ViewModel" Kind="InputPin" />
                 <Pin Id="GUi4UUXjaIeOzoBe8hoKKj" Name="Output" Kind="StateOutputPin" />
               </Node>
-              <Node Bounds="368,1852,114,26" Id="As8BgC1MP9TPm5lWYKjUOC">
+              <Node Bounds="368,1852,114,19" Id="As8BgC1MP9TPm5lWYKjUOC">
                 <p:NodeReference LastCategoryFullName="CMiX.Core.Texturing.DiffuseTextureModel" LastDependency="CMiX.Core.csproj">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <Choice Kind="OperationCallFlag" Name="TextureFilterManager" />
@@ -334,6 +334,17 @@
                 <Pin Id="SMml2hvOMXtPhlKo6GFvQL" Name="ICMiXServiceBeatSource" Kind="InputPin" />
                 <Pin Id="Qv643szbiyPQbJLWkHdBfj" Name="Output" Kind="StateOutputPin" />
                 <Pin Id="IN625iKGgNrLVYqvSUJwhk" Name="ICMiXServiceMachineRole" Kind="InputPin" />
+              </Node>
+              <Node Bounds="105,1980,73,26" Id="EdLjnSAZMUENITcvLqMCnn">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators.CurveModulator" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="CurveModulator" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="UWkthGYDsI9LyS8mkQHEOW" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="NOi0Q86MVdwPdFjwblma3B" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="N6QoJpIkytUNYmQnhL9PuJ" Name="ICMiXServiceBeatSource" Kind="InputPin" />
+                <Pin Id="RTEx8nlAmb5MgWPTyPHVE1" Name="Output" Kind="StateOutputPin" />
               </Node>
             </Patch>
           </Node>
@@ -854,17 +865,9 @@
             </Patch>
           </Node>
           <ControlPoint Id="AzzWDSyaAjFLsdoZjtVt6u" Bounds="550,301" />
-          <ControlPoint Id="FfCsybbsPGgQDva01ZxEQF" Bounds="838,601" />
-          <Pad Id="PttQmRjJtBNP2PM3IV6fqM" Comment="IsPrimary" Bounds="916,620,35,35" ShowValueBox="true" isIOBox="true" Value="False">
-            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
-              <Choice Kind="ImmutableTypeFlag" Name="Boolean" />
-            </p:TypeAnnotation>
-            <p:ValueBoxSettings>
-              <p:buttonmode p:Assembly="VL.UI.Forms" p:Type="VL.HDE.PatchEditor.Editors.ButtonModeEnum">Toggle</p:buttonmode>
-            </p:ValueBoxSettings>
-          </Pad>
+          <ControlPoint Id="FfCsybbsPGgQDva01ZxEQF" Bounds="821,601" />
         </Canvas>
-        <Patch Id="EsviGUM4AunOLDWofKZCgG" Name="Create" ParticipatingElements="N7D7JUEzOM5P3dDczoHMtl">
+        <Patch Id="EsviGUM4AunOLDWofKZCgG" Name="Create">
           <Pin Id="CymfyR1qWlfQKN3Q1tZZ5z" Name="SyncOptions" Kind="InputPin" />
           <Pin Id="Ktd12fzyMBVLk7duxT7pqw" Name="AssetResolver" Kind="InputPin" />
           <Pin Id="FpAKLeWSEq2LugcorugoCI" Name="TilingInfo" Kind="InputPin" />
@@ -950,7 +953,7 @@
         <Link Id="CVpaRuYOfyiPR7dMyZRQaW" Ids="TKhauF6644jOYQNj6HynQt,Oeowr7XwTwHOQjpYYgQsOf" />
         <Link Id="RzGDriMuSfzNcGFyFZsH2f" Ids="MdbmbtpIypcNqZ9AX0DYlJ,CdOhB1hx8bpQQryKH8e0xO" />
         <Link Id="LrmcPhcqN1rNd7qKJseMH9" Ids="DXySWbJFDwRQHNdloPllxU,FfCsybbsPGgQDva01ZxEQF" IsHidden="true" />
-        <Link Id="N7D7JUEzOM5P3dDczoHMtl" Ids="PttQmRjJtBNP2PM3IV6fqM,TiQOtTdaOVhOeJoklqudPe" />
+        <Link Id="DLJ8plwqHgaOQCSqjV6XIG" Ids="FfCsybbsPGgQDva01ZxEQF,TiQOtTdaOVhOeJoklqudPe" />
       </Patch>
     </Node>
   </Patch>
