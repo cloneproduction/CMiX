@@ -12,12 +12,13 @@
     d:DesignWidth="400">
 
     <UserControl.Styles>
-        <!-- The grid of the graph shows the beats of the length, or the seconds of the length. -->
+        <!-- The grid of the graph shows the beats of the length, or the seconds of the length. In Seconds, Beats keeps the snap columns. -->
         <Style Selector="ViewsCurves|EditorCurveValue">
             <Setter Property="Beats" Value="{Binding BeatIndex.Value, Converter={StaticResource BeatIndexToBeats}}" />
         </Style>
         <Style Selector="ViewsCurves|EditorCurveValue.seconds">
             <Setter Property="Beats" Value="{Binding Seconds.Value}" />
+            <Setter Property="Seconds" Value="{Binding Seconds.Value}" />
         </Style>
     </UserControl.Styles>
 

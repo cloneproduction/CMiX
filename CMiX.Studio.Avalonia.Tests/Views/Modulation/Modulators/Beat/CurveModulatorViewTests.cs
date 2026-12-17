@@ -120,6 +120,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
             Assert.False(panelBeat.IsVisible);
             Assert.True(seconds.IsVisible);
             Assert.Equal(3d, editor.Beats);
+            Assert.Equal(3d, editor.GetVisualDescendants().OfType<CMiX.UI.Controls.Curves.EditorCurve>().Single().Seconds);
             Assert.Equal(modulator.PlayheadAt(modulator.AnimatedDouble.ElapsedMilliseconds), editor.Playhead);
 
             modulator.Timebase.Value = CurveTimebase.Beats;
@@ -127,6 +128,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
             Assert.True(panelBeat.IsVisible);
             Assert.False(seconds.IsVisible);
             Assert.Equal(1d, editor.Beats);
+            Assert.True(double.IsNaN(editor.Seconds));
         }
 
         [AvaloniaFact]

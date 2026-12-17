@@ -490,6 +490,63 @@ namespace CMiX.UI.Tests.Controls.Curves
         }
 
         [AvaloniaFact]
+        public void Seconds_Eight_GivesOneBandPerSecondWithItsStartAsLabel()
+        {
+            var shown = Show(CurveEdit.Identity(), CurveAxis.Time);
+            Assert.Empty(shown.Editor.SecondsBands());
+
+            shown.Editor.Seconds = 8;
+
+            var bands = shown.Editor.SecondsBands();
+            var width = shown.Editor.Bounds.Width;
+            Assert.Equal(8, bands.Count);
+            Assert.Equal(0, bands[0].Left, 3);
+            Assert.Equal(width * 3 / 8, bands[3].Left, 3);
+            Assert.Equal(width, bands[^1].Right, 3);
+            Assert.Equal("0", shown.Editor.SecondsLabel(0));
+            Assert.Equal("7", shown.Editor.SecondsLabel(7));
+        }
+
+        [AvaloniaFact]
+        public void Seconds_AboveSixteen_GivesOneBandPerFiveSeconds()
+        {
+            var shown = Show(CurveEdit.Identity(), CurveAxis.Time);
+
+            shown.Editor.Seconds = 60;
+
+            Assert.Equal(12, shown.Editor.SecondsBands().Count);
+            Assert.Equal("55", shown.Editor.SecondsLabel(11));
+            Assert.Equal(1, EditorCurve.SecondsPerBand(16));
+            Assert.Equal(5, EditorCurve.SecondsPerBand(17));
+        }
+
+        [AvaloniaFact]
+        public void Seconds_NotAWholeNumber_EndsWithAPartOfABand()
+        {
+            var shown = Show(CurveEdit.Identity(), CurveAxis.Time);
+
+            shown.Editor.Seconds = 2.5;
+
+            var bands = shown.Editor.SecondsBands();
+            var width = shown.Editor.Bounds.Width;
+            Assert.Equal(3, bands.Count);
+            Assert.Equal(width * 0.2, bands[2].Width, 3);
+            Assert.Equal(width, bands[2].Right, 3);
+        }
+
+        [AvaloniaFact]
+        public void Seconds_InTheValueAxisOrNaN_GivesNoBands()
+        {
+            var shown = Show(CurveEdit.Identity());
+            shown.Editor.Seconds = 8;
+            Assert.Empty(shown.Editor.SecondsBands());
+
+            shown.Editor.Axis = CurveAxis.Time;
+            shown.Editor.Seconds = double.NaN;
+            Assert.Empty(shown.Editor.SecondsBands());
+        }
+
+        [AvaloniaFact]
         public void Playhead_Set_IsDrawnAtItsPhase()
         {
             var curve = CurveEdit.Identity();

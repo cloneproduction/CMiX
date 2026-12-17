@@ -93,6 +93,14 @@ namespace CMiX.Studio.Avalonia.Views.Curves
             set => SetValue(BeatsProperty, value);
         }
 
+        public static readonly StyledProperty<double> SecondsProperty =
+            EditorCurve.SecondsProperty.AddOwner<EditorCurveValue>();
+        public double Seconds
+        {
+            get => GetValue(SecondsProperty);
+            set => SetValue(SecondsProperty, value);
+        }
+
         public static readonly StyledProperty<double> PlayheadProperty =
             EditorCurve.PlayheadProperty.AddOwner<EditorCurveValue>();
         public double Playhead
