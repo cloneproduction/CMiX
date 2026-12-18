@@ -29,18 +29,22 @@ namespace CMiX.Studio.Avalonia.Settings
 
         public static AreaSettings From(AreaNode node)
         {
-            if (node is AreaSplit split)
-            {
-                return new AreaSettings
-                {
-                    Direction = split.Direction.ToString(),
-                    Ratio = split.Ratio,
-                    First = From(split.First),
-                    Second = From(split.Second),
-                };
-            }
+            return node.Match(FromSplit, FromLeaf);
+        }
 
-            var leaf = (AreaLeaf)node;
+        private static AreaSettings FromSplit(AreaSplit split)
+        {
+            return new AreaSettings
+            {
+                Direction = split.Direction.ToString(),
+                Ratio = split.Ratio,
+                First = From(split.First),
+                Second = From(split.Second),
+            };
+        }
+
+        private static AreaSettings FromLeaf(AreaLeaf leaf)
+        {
             return new AreaSettings { Choice = leaf.Key };
         }
 
