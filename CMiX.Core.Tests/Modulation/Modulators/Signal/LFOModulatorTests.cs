@@ -15,17 +15,6 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Signal
         private static LFOModulator Create() =>
             (LFOModulator)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(LFOModulator));
 
-        // A clock of 500 ms per period, at a phase that the test sets.
-        private sealed class FakeAnimatedDouble : IAnimatedDouble
-        {
-            public double AnimationPosition => 0;
-            public double Phase { get; set; }
-            public double Period => 500;
-            public double ElapsedMilliseconds { get; set; }
-            public double ResyncMilliseconds { get; set; }
-            public event EventHandler PositionChanged { add { } remove { } }
-        }
-
         private static LFOModulator CreateOn(FakeAnimatedDouble clock)
         {
             var modulator = Create();

@@ -30,17 +30,6 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Beat
             Assert.Equal(1.0f, modulator.Timing.Seconds.Value);
         }
 
-        // A clock of 500 ms per period, at a time and a phase that the test sets.
-        private sealed class FakeAnimatedDouble : IAnimatedDouble
-        {
-            public double AnimationPosition => 0;
-            public double Phase { get; set; }
-            public double Period => 500;
-            public double ElapsedMilliseconds { get; set; }
-            public double ResyncMilliseconds { get; set; }
-            public event EventHandler PositionChanged { add { } remove { } }
-        }
-
         private static CurveModulator CreateOn(FakeAnimatedDouble clock)
         {
             var modulator = Create();

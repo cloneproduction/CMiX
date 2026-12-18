@@ -15,17 +15,6 @@ namespace CMiX.Core.Tests.Tempo
         private static Timing Create() =>
             (Timing)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Timing));
 
-        // A clock of 500 ms per period, at a phase that the test sets.
-        private sealed class FakeAnimatedDouble : IAnimatedDouble
-        {
-            public double AnimationPosition => 0;
-            public double Phase { get; set; }
-            public double Period => 500;
-            public double ElapsedMilliseconds { get; set; }
-            public double ResyncMilliseconds { get; set; }
-            public event EventHandler PositionChanged { add { } remove { } }
-        }
-
         [Fact]
         public void LoopPhaseAt_SecondsAfterAResync_CountsFromTheResync()
         {
