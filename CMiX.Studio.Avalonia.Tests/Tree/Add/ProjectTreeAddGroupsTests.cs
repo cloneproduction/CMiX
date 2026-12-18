@@ -437,6 +437,91 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             Assert.Equal(new[] { "Add Texture", "Add Modifier", "Add Composition" }, Headers(scene.Group<EntitiesGroup>(0).Children[0]));
         }
 
+        // The ids of the types of a group, in order, then the composition that every node offers last.
+        private static string[] IdsThenComposition(IEnumerable<System.Type> types) =>
+            types.Select(TreeAddIds.ForType).Append(TreeAddIds.Composition).ToArray();
+
+        private static string[] LabelsThenComposition(IEnumerable<System.Type> types) =>
+            types.Select(AddableTypes.LabelOf).Append("Add Composition").ToArray();
+
+        [Fact]
+        public void GetAdds_TheCompositionsEntry_OffersTheCompositionTwice()
+        {
+            var scene = CreateScene();
+            var group = scene.Tree.Roots[0];
+
+            var choices = scene.Tree.GetAddChoices(group);
+
+            Assert.IsType<CompositionsGroup>(group.Group);
+            Assert.Equal(new[] { "entry.add-composition", "entry.add-composition" }, choices.Select(choice => choice.Id));
+            Assert.Equal(new[] { "Add Composition", "Add Composition" }, choices.Select(choice => choice.Header));
+        }
+
+        [Fact]
+        public void GetAdds_TheLayersEntry_OffersALayerThenTheComposition()
+        {
+            var scene = CreateScene();
+
+            var choices = scene.Tree.GetAddChoices(Scene.LayersOf(scene.NodeA));
+
+            Assert.Equal(new[] { "entry.add-layer", "entry.add-composition" }, choices.Select(choice => choice.Id));
+            Assert.Equal(new[] { "Add Layer", "Add Composition" }, choices.Select(choice => choice.Header));
+        }
+
+        [Fact]
+        public void GetAdds_TheTexturesEntry_OffersEveryTextureSourceThenTheComposition()
+        {
+            var scene = CreateScene();
+            scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
+            var types = AddableTypes.ForInterface(typeof(ITextureSource));
+
+            var choices = scene.Tree.GetAddChoices(Scene.Group<TexturesGroup>(scene.Group<EntitiesGroup>(0).Children[0]));
+
+            Assert.Equal(IdsThenComposition(types), choices.Select(choice => choice.Id));
+            Assert.Equal(LabelsThenComposition(types), choices.Select(choice => choice.Header));
+            Assert.Equal(new[] { "Bubble Noise", "Checker Board", "Electricity" }, choices.Take(3).Select(choice => choice.Header));
+        }
+
+        [Fact]
+        public void GetAdds_TheFiltersEntry_OffersEveryFilterThenTheComposition()
+        {
+            var scene = CreateScene();
+            var types = AddableTypes.ForInterface(typeof(ITextureFilter));
+
+            var choices = scene.Tree.GetAddChoices(scene.Group<FiltersGroup>(0));
+
+            Assert.Equal(IdsThenComposition(types), choices.Select(choice => choice.Id));
+            Assert.Equal(LabelsThenComposition(types), choices.Select(choice => choice.Header));
+            Assert.Equal(new[] { "Anaglyph", "Ascii", "Background Subtraction" }, choices.Take(3).Select(choice => choice.Header));
+        }
+
+        [Fact]
+        public void GetAdds_TheModifiersEntryOfALayer_OffersItsModifiersThenTheComposition()
+        {
+            var scene = CreateScene();
+
+            var choices = scene.Tree.GetAddChoices(scene.Group<ModifiersGroup>(0));
+
+            Assert.Equal(new[] { "entry.add-AlphaModifier", "entry.add-ComposableVisibilityModifier", "entry.add-composition" }, choices.Select(choice => choice.Id));
+            Assert.Equal(new[] { "Alpha", "Visibility", "Add Composition" }, choices.Select(choice => choice.Header));
+        }
+
+        [Fact]
+        public void GetAdds_TheModifiersEntryOfAnEntity_OffersItsModifiersThenTheComposition()
+        {
+            var scene = CreateScene();
+            scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
+
+            var choices = scene.Tree.GetAddChoices(Scene.Group<ModifiersGroup>(scene.Group<EntitiesGroup>(0).Children[0]));
+
+            Assert.Equal(new[]
+            {
+                "Circular Spread", "Color", "Color Palette", "Flip", "Grid", "Linear", "Random", "Rotation", "Scale", "Tex Coord",
+                "Transform SRT", "Translate", "Visibility", "Add Composition",
+            }, choices.Select(choice => choice.Header));
+            Assert.Equal(IdsThenComposition(AddableTypes.ForOwner(typeof(Entity))), choices.Select(choice => choice.Id));
+        }
+
         [Fact]
         public void Add_WithTheCamerasOrLightsGroupSelected_AddsACameraOrALight()
         {
