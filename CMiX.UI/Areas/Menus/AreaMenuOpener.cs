@@ -7,7 +7,6 @@ using Avalonia;
 using Avalonia.Controls;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups.Placement;
-using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Areas.Menus
 {
@@ -35,10 +34,10 @@ namespace CMiX.UI.Areas.Menus
         public void AttachToMenusIn(Control host, Func<List<MenuItem>> entries) =>
             host.AddHandler(ContextMenuTitled.EntriesRequestedEvent, (_, e) => AddAreaEntry(host, entries, e));
 
-        // Only a right click that no content handles comes here. A text box and a popup keep their right click.
+        // Only a right click that no content handles comes here. A popup and the parts of RightClickRules keep their right click.
         private void Open(Control control, Func<List<MenuItem>> entries, ContextRequestedEventArgs e)
         {
-            if (ContextMenuGuard.FromPopup(control, e) || (e.Source is Visual source && TextBoxAncestor.IsInside(source, control)))
+            if (ContextMenuGuard.FromPopup(control, e) || (e.Source is Visual source && RightClickRules.IsKeptBelow(source, control)))
             {
                 return;
             }

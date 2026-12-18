@@ -359,7 +359,7 @@ namespace CMiX.UI.Areas
             var host = new Border { DataContext = leaf, Child = BuildContent(leaf) };
             host.PointerEntered += (_, _) => AreaUnderPointer = leaf;
             KeyHintSource.SetHints(host, hints);
-            KeyHintSource.SetSkipsTextBoxes(host, true);
+            KeyHintSource.SetSkipsOwnRightClicks(host, true);
             menus.Attach(host, () => MenuArea.AreaEntries(this, leaf));
             menus.AttachToMenusIn(host, () => MenuArea.AreaEntries(this, leaf));
             return host;

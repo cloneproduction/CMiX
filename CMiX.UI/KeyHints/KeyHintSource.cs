@@ -7,7 +7,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.VisualTree;
-using CMiX.UI.VisualTree;
+using CMiX.UI.Menus;
 
 namespace CMiX.UI.KeyHints
 {
@@ -20,19 +20,19 @@ namespace CMiX.UI.KeyHints
         public static void SetHints(Control control, IReadOnlyList<KeyHint>? value) => control.SetValue(HintsProperty, value);
         public static IReadOnlyList<KeyHint>? GetHints(Control control) => control.GetValue(HintsProperty);
 
-        // True when the hints of the control do not show over a text box inside it. A text box keeps its own right click.
-        public static readonly AttachedProperty<bool> SkipsTextBoxesProperty =
-            AvaloniaProperty.RegisterAttached<Control, bool>("SkipsTextBoxes", typeof(KeyHintSource));
+        // True when the hints of the control do not show over a part that keeps its own right click (see RightClickRules).
+        public static readonly AttachedProperty<bool> SkipsOwnRightClicksProperty =
+            AvaloniaProperty.RegisterAttached<Control, bool>("SkipsOwnRightClicks", typeof(KeyHintSource));
 
-        public static void SetSkipsTextBoxes(Control control, bool value) => control.SetValue(SkipsTextBoxesProperty, value);
-        public static bool GetSkipsTextBoxes(Control control) => control.GetValue(SkipsTextBoxesProperty);
+        public static void SetSkipsOwnRightClicks(Control control, bool value) => control.SetValue(SkipsOwnRightClicksProperty, value);
+        public static bool GetSkipsOwnRightClicks(Control control) => control.GetValue(SkipsOwnRightClicksProperty);
 
         // The first control with hints from a part up. Gives null when no control on the way has hints, and when the first one
-        // skips text boxes and a text box below it holds the part.
+        // skips own right clicks and a control below it keeps the right click of the part.
         public static Control? Nearest(Visual? from)
         {
             var source = Walk(from).OfType<Control>().FirstOrDefault(control => GetHints(control) != null);
-            if (source != null && from != null && GetSkipsTextBoxes(source) && TextBoxAncestor.IsInside(from, source))
+            if (source != null && from != null && GetSkipsOwnRightClicks(source) && RightClickRules.IsKeptBelow(from, source))
                 return null;
 
             return source;

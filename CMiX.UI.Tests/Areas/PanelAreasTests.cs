@@ -549,6 +549,26 @@ namespace CMiX.UI.Tests.Areas
         }
 
         [AvaloniaFact]
+        public void Move_OverAControlWithItsOwnMenuInAnArea_ShowsNoHints()
+        {
+            using var shown = ShowWithContent(() => new Border
+            {
+                Background = Brushes.Transparent,
+                Child = new Border { Background = Brushes.Transparent, ContextMenu = new ContextMenu { ItemsSource = new[] { new MenuItem { Header = "own" } } } },
+            });
+            var own = Assert.IsType<Border>(ContentOf(shown, shown.Inspector).Child);
+
+            MoveOver(shown, own);
+
+            Assert.Null(KeyHintPointer.GetContent(shown.Window));
+            shown.RightClick(own);
+            Assert.Null(shown.Panel.OpenMenuOf(shown.HostOf(shown.Inspector)));
+            Assert.True(own.ContextMenu!.IsOpen);
+            own.ContextMenu.Close();
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        [AvaloniaFact]
         public void Move_OverADragValueInEditInAnArea_ShowsItsEditingHints()
         {
             using var shown = ShowWithContent(() => new Border { Background = Brushes.Transparent, Child = new DragValue { Width = 200, Height = 30 } });
