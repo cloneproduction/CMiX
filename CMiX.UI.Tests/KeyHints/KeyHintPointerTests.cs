@@ -300,7 +300,7 @@ namespace CMiX.UI.Tests.KeyHints
 
             var content = KeyHintPointer.GetContent(window);
             Assert.NotNull(content);
-            Assert.Equal("Layer", content!.Caption);
+            Assert.Equal("Layer", content!.Title);
             Assert.Same(GrabHints, content.Hints);
         }
 
@@ -375,7 +375,7 @@ namespace CMiX.UI.Tests.KeyHints
             MoveOver(window, child);
 
             var content = KeyHintPointer.GetContent(window);
-            Assert.Equal("Layer 1", content?.Caption);
+            Assert.Equal("Layer 1", content?.Title);
             Assert.Same(TreeHints, content?.Hints);
         }
 

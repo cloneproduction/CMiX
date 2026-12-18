@@ -13,15 +13,15 @@ using Xunit;
 
 namespace CMiX.UI.Tests.KeyHints
 {
-    // The hint strip: one quiet line of a caption, keys and words. The caption and the keys are in capitals, the words are muted.
+    // The hint strip: one quiet line of a title, keys and words. The title and the keys are in capitals, the words are muted.
     // No click and no focus.
     public class KeyHintStripTests
     {
         private static (KeyHintStrip Strip, Border Behind, Window Window) Show(params KeyHint[] hints) => Show(string.Empty, hints);
 
-        private static (KeyHintStrip Strip, Border Behind, Window Window) Show(string caption, params KeyHint[] hints)
+        private static (KeyHintStrip Strip, Border Behind, Window Window) Show(string title, params KeyHint[] hints)
         {
-            var strip = new KeyHintStrip { Content = new KeyHintContent(caption, hints), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom };
+            var strip = new KeyHintStrip { Content = new KeyHintContent(title, hints), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom };
             // A focusable area with a fill under the strip. A fill makes it hit by the pointer.
             var behind = new Border { Background = Brushes.Gray, Focusable = true };
             var area = new Grid();
@@ -67,7 +67,7 @@ namespace CMiX.UI.Tests.KeyHints
         }
 
         [AvaloniaFact]
-        public void Show_ACaption_ShowsItInCapitalsBeforeTheHints()
+        public void Show_ATitle_ShowsItInCapitalsBeforeTheHints()
         {
             var (strip, _, _) = Show("Position Y", new KeyHint("Drag", "adjust"));
 

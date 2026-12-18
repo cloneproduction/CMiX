@@ -10,7 +10,7 @@ using Avalonia.Layout;
 
 namespace CMiX.UI.KeyHints
 {
-    // One quiet line: the caption in capitals, then a short list of keys and what they do. Each key is in capitals, followed by its words
+    // One quiet line: the title in capitals, then a short list of keys and what they do. Each key is in capitals, followed by its words
     // in the muted brush. The keys of one hint are apart by a slash. The text is static: the owner sets new content when its mode changes.
     // The parent sets the height, the padding and the background of the strip.
     // The strip has no hit test and takes no focus, so a click goes through it. A hint that does not fit at the right is cut.
@@ -66,8 +66,8 @@ namespace CMiX.UI.KeyHints
         private void ShowHints()
         {
             line.Children.Clear();
-            if (!string.IsNullOrEmpty(Content?.Caption))
-                line.Children.Add(new TextBlock { Text = Content.Caption.ToUpperInvariant() });
+            if (!string.IsNullOrEmpty(Content?.Title))
+                line.Children.Add(new TextBlock { Text = Content.Title.ToUpperInvariant() });
 
             foreach (var hint in Content?.Hints ?? Array.Empty<KeyHint>())
             {

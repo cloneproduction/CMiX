@@ -163,10 +163,10 @@ namespace CMiX.UI.KeyHints
             if (KeyHintSource.Nearest(from) is not { } source)
                 return null;
 
-            return new KeyHintContent(CaptionOf(from, source), KeyHintSource.GetHints(source)!);
+            return new KeyHintContent(TitleOf(from, source), KeyHintSource.GetHints(source)!);
         }
 
-        private static string CaptionOf(Visual? from, Control source)
+        private static string TitleOf(Visual? from, Control source)
         {
             foreach (var at in KeyHintSource.Walk(from))
             {

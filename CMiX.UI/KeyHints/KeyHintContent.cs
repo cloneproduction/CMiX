@@ -5,6 +5,6 @@ using System.Collections.Generic;
 
 namespace CMiX.UI.KeyHints
 {
-    // What a KeyHintStrip shows: the name of the control and its hints. An empty caption shows no name.
-    public sealed record KeyHintContent(string Caption, IReadOnlyList<KeyHint> Hints);
+    // What a KeyHintStrip shows: the name of the control and its hints. An empty title shows no name.
+    public sealed record KeyHintContent(string Title, IReadOnlyList<KeyHint> Hints);
 }

@@ -14,7 +14,7 @@
     Focusable="True"
     ui:ControlTitle.Text="{Binding Header}">
 
-    <!-- The name of the entry is the caption of the key hints of the tree in the footer. -->
+    <!-- The name of the entry is the title of the key hints of the tree in the footer. -->
     <!-- One entry of the tree, on the tree node. The band spans the full width, its content starts at the indent, the toggles stay at the right edge.
          The Background is the surface of the entry, full width, for an item and for a card header. -->
     <!-- The parent sets the Padding: half of the gap above and below the box. The strips are transparent and take the press. -->

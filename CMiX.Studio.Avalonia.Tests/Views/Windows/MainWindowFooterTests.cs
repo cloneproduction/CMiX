@@ -93,7 +93,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
             shown.Window.Hover(entry);
 
             Assert.False(string.IsNullOrEmpty(node.Header));
-            Assert.Equal(node.Header, StripOf(shown).Content!.Caption);
+            Assert.Equal(node.Header, StripOf(shown).Content!.Title);
             Assert.Equal(new[] { "move", "select", "open", "menu", "add", "inspect", "undo" }, Words(shown));
             Assert.Equal(node.Header.ToUpperInvariant(), Texts(StripOf(shown))[0]);
         }
