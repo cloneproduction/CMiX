@@ -149,6 +149,17 @@ namespace CMiX.UI.Themes
             _valueKeys.Add(value, key);
         }
 
+        // Gives each enum value its own key, the enum name and the value name, for example MeshType.Plane.
+        public static void RegisterValues<TEnum>(IReadOnlyDictionary<TEnum, MaterialIconKind> kinds) where TEnum : struct, Enum
+        {
+            foreach (var pair in kinds)
+            {
+                var key = $"{typeof(TEnum).Name}.{pair.Key}";
+                Register(key, pair.Value);
+                RegisterValue(pair.Key, key);
+            }
+        }
+
         public static bool HasValueIcon(object value) => _valueKeys.ContainsKey(value);
 
         // The icon key of a value. An unknown value throws.

@@ -73,6 +73,21 @@ namespace CMiX.UI.Tests.Themes
             Assert.False(Icons.HasValueIcon(Align.UnknownKey));
         }
 
+        private enum Shape { Square, Round }
+
+        [AvaloniaFact]
+        public void RegisterValues_AnEnum_GivesEachValueItsOwnKeyAndIcon()
+        {
+            Icons.RegisterValues(new Dictionary<Shape, Material.Icons.MaterialIconKind>
+            {
+                [Shape.Square] = Material.Icons.MaterialIconKind.Square,
+                [Shape.Round] = Material.Icons.MaterialIconKind.Circle,
+            });
+
+            Assert.Equal("Shape.Square", Icons.KeyOfValue(Shape.Square));
+            Assert.Equal(Material.Icons.MaterialIconKind.Circle, Icons.Kinds[Icons.KeyOfValue(Shape.Round)]);
+        }
+
         [AvaloniaFact]
         public void KeyOfValue_AnUnknownValue_Throws()
         {
