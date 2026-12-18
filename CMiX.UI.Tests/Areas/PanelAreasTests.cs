@@ -272,6 +272,19 @@ namespace CMiX.UI.Tests.Areas
         }
 
         [AvaloniaFact]
+        public void Show_ThreeAreas_PutsTheHostsThenTheEdgesInReadingOrder()
+        {
+            using var areas = Show(0.3);
+            var expected = new Control[]
+            {
+                areas.HostOf(areas.Tree), areas.HostOf(areas.Inspector), areas.HostOf(areas.Tabs),
+                areas.EdgeOf(areas.Root), areas.EdgeOf(areas.Inner),
+            };
+
+            Assert.Equal(expected, areas.Panel.Children.Take(expected.Length));
+        }
+
+        [AvaloniaFact]
         public void Show_ThreeAreas_TheAreasAreSpacingMDApart()
         {
             using var areas = Show(0.3);

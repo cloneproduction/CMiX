@@ -275,7 +275,7 @@ namespace CMiX.UI.Areas
                 return new List<AreaNode>();
             }
 
-            return Tree.Nodes().OrderBy(node => node is AreaSplit).ToList();
+            return Tree.Leaves().Concat<AreaNode>(Tree.Edges()).ToList();
         }
 
         private void ShowNode(AreaNode node, int index)
@@ -291,10 +291,7 @@ namespace CMiX.UI.Areas
                 Children.Move(Children.IndexOf(view), index);
             }
 
-            if (node is AreaSplit split)
-            {
-                EdgeOf(split)?.Turn(split.Direction);
-            }
+            node.Match(split => EdgeOf(split)?.Turn(split.Direction), _ => { });
 
             view.IsVisible = IsShown(node);
         }
@@ -315,15 +312,7 @@ namespace CMiX.UI.Areas
 
         private bool IsShown(AreaNode node) => Tree?.Maximized == null || node == Tree.Maximized;
 
-        private Control CreateView(AreaNode node)
-        {
-            if (node is AreaSplit split)
-            {
-                return CreateEdge(split);
-            }
-
-            return CreateHost((AreaLeaf)node);
-        }
+        private Control CreateView(AreaNode node) => node.Match<Control>(CreateEdge, CreateHost);
 
         private GridSplitterEdge CreateEdge(AreaSplit split)
         {

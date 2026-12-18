@@ -194,6 +194,15 @@ namespace CMiX.UI.Tests.Areas.Tree
         }
 
         [Fact]
+        public void Edges_NestedSplits_ListTheSplitsInReadingOrder()
+        {
+            var inner = new AreaSplit(SplitDirection.Vertical, 0.5, new AreaLeaf("Inspector"), new AreaLeaf("Assets"));
+            var root = new AreaSplit(SplitDirection.Horizontal, 0.5, new AreaLeaf("Tree"), inner);
+
+            Assert.Equal(new[] { root, inner }, new AreaTree(root).Edges());
+        }
+
+        [Fact]
         public void Nodes_NestedSplits_ListEachSplitBeforeItsChildrenAndFirstBeforeSecond()
         {
             var left = new AreaLeaf("Tree");

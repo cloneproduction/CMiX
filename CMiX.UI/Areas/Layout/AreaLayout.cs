@@ -30,11 +30,11 @@ namespace CMiX.UI.Areas.Layout
         public void Place(AreaNode node, Rect room)
         {
             bounds[node] = room;
-            if (node is not AreaSplit split)
-            {
-                return;
-            }
+            node.Match(split => PlaceSplit(split, room), _ => { });
+        }
 
+        private void PlaceSplit(AreaSplit split, Rect room)
+        {
             rooms[split] = room;
             var line = split.Direction.Turn(room);
             var free = Math.Max(0, line.Width - edgeSize);
@@ -56,14 +56,11 @@ namespace CMiX.UI.Areas.Layout
             return FirstLength(split, wanted, free) / free;
         }
 
-        // A stacked split needs its two areas and its edge. A split side by side needs its higher area.
-        public double LeastHeightOf(AreaNode node)
-        {
-            if (node is not AreaSplit split)
-            {
-                return leastHeightOf((AreaLeaf)node);
-            }
+        public double LeastHeightOf(AreaNode node) => node.Match(LeastHeightOfSplit, leastHeightOf);
 
+        // A stacked split needs its two areas and its edge. A split side by side needs its higher area.
+        private double LeastHeightOfSplit(AreaSplit split)
+        {
             var first = LeastHeightOf(split.First);
             var second = LeastHeightOf(split.Second);
             if (split.Direction == SplitDirection.Horizontal)

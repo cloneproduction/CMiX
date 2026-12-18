@@ -37,6 +37,8 @@ namespace CMiX.UI.Areas.Tree
 
         public IReadOnlyList<AreaLeaf> Leaves() => Root.Nodes().OfType<AreaLeaf>().ToList();
 
+        public IReadOnlyList<AreaSplit> Edges() => Root.Nodes().OfType<AreaSplit>().ToList();
+
         public AreaSplit SplitArea(AreaLeaf area, SplitDirection direction) => SplitAreaAt(area, direction, HalfRatio);
 
         // Puts a new area with the same key after the area. The ratio is the share of the old area.
