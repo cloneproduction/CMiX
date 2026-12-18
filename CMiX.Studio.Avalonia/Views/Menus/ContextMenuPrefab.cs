@@ -124,7 +124,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             if (e.Handled || _menu == null || !card.IsInHeader(e.Source) || TreeFocus.IsInTextBox(e.Source) || IsInMode(card))
                 return;
 
-            if (_gestureOf?.Invoke("List.Add")?.Matches(e) == true && card.FindAncestorOfType<ListCard>() is { } list)
+            if (_gestureOf?.Invoke(ShortcutCommands.ListAdd)?.Matches(e) == true && card.FindAncestorOfType<ListCard>() is { } list)
             {
                 list.PressAddButton();
                 e.Handled = true;
@@ -216,7 +216,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         {
             _addItem = Iconed(_builder.Action(AddId, new MenuItem { Header = "Add", StaysOpenOnClick = true }), "Add");
             _addItem.Classes.Add("opens");
-            ShowShortcut(_addItem, "List.Add");
+            ShowShortcut(_addItem, ShortcutCommands.ListAdd);
             _hover = new PanelAddHover(_addPanel!.Panel, _addItem, PopupSubmenu.OpenDelay, OpenAddPanel);
             _addItem.Click += (_, _) => OpenAddPanel();
             _addItem.PointerEntered += (_, _) => _hover?.Schedule();
@@ -268,7 +268,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             foreach (var (entry, command) in _shortcutEntries)
                 entry.InputGesture = _gestureOf(command);
         }
-        private void Duplicate() => ShowShortcut(Entry(DuplicateId, "Duplicate", "Duplicate", ListEdit.DuplicateItem), "List.Duplicate");
+        private void Duplicate() => ShowShortcut(Entry(DuplicateId, "Duplicate", "Duplicate", ListEdit.DuplicateItem), ShortcutCommands.ListDuplicate);
 
         // The entry shows only on the card of a shader. It starts the save in the preset selector of the card.
         private void SavePreset(Card card) => _savePresetEntry = Entry(SavePresetId, "Save preset", "Save", _ =>
@@ -278,18 +278,18 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         {
             if (_nameBox() is { } nameBox)
                 nameBox.IsEditing = true;
-        }), "List.Rename");
+        }), ShortcutCommands.ListRename);
 
         private void Moves()
         {
-            _towardsTheStart.Add(ShowShortcut(Entry(MoveUpId, "Move Up", "ArrowUp", ListEdit.MoveItemUp), "List.MoveUp"));
-            _towardsTheEnd.Add(ShowShortcut(Entry(MoveDownId, "Move Down", "ArrowDown", ListEdit.MoveItemDown), "List.MoveDown"));
+            _towardsTheStart.Add(ShowShortcut(Entry(MoveUpId, "Move Up", "ArrowUp", ListEdit.MoveItemUp), ShortcutCommands.ListMoveUp));
+            _towardsTheEnd.Add(ShowShortcut(Entry(MoveDownId, "Move Down", "ArrowDown", ListEdit.MoveItemDown), ShortcutCommands.ListMoveDown));
             _towardsTheStart.Add(Entry(MoveToTopId, "Move To Top", "MoveToTop", ListEdit.MoveItemToTop));
             _towardsTheEnd.Add(Entry(MoveToBottomId, "Move To Bottom", "MoveToBottom", ListEdit.MoveItemToBottom));
         }
 
         private void Remove(string header) =>
-            MenuAnchor.SetReplacesData(ShowShortcut(Entry(RemoveId, header, "Remove", ListEdit.RemoveItem), "List.Remove"), true);
+            MenuAnchor.SetReplacesData(ShowShortcut(Entry(RemoveId, header, "Remove", ListEdit.RemoveItem), ShortcutCommands.ListRemove), true);
 
         private void RemoveEverywhere(string header) =>
             MenuAnchor.SetReplacesData(Entry(RemoveEverywhereId, header, "Remove", place => place.List.RemoveEverywhere(place.Item)), true);

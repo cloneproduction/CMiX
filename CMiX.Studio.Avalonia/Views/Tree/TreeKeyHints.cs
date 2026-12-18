@@ -38,27 +38,27 @@ namespace CMiX.Studio.Avalonia.Views.Tree
                 TreeHintMode.Filter => new[]
                 {
                     new KeyHint(Escape, "clear search"),
-                    KeyHint.Of("edit search", shortcuts["Tree.Search"]),
+                    KeyHint.Of("edit search", shortcuts[ShortcutCommands.TreeSearch]),
                     new KeyHint(Arrows, "move"),
-                    KeyHint.Of("select", shortcuts["Tree.Open"]),
-                    KeyHint.Of("menu", shortcuts["Tree.Menu"])
+                    KeyHint.Of("select", shortcuts[ShortcutCommands.TreeOpen]),
+                    KeyHint.Of("menu", shortcuts[ShortcutCommands.TreeMenu])
                 },
                 TreeHintMode.Grab => new[]
                 {
                     new KeyHint(new[] { ValueKeyHints.Click, Enter }, "place"),
                     ValueKeyHints.Cancel,
                     new KeyHint(Arrows, "valid places"),
-                    KeyHint.Of("open entry", shortcuts["Tree.Expand"])
+                    KeyHint.Of("open entry", shortcuts[ShortcutCommands.TreeExpand])
                 },
                 _ => new[]
                 {
                     new KeyHint(Arrows, "move"),
-                    KeyHint.Of("select", shortcuts["Tree.Open"]),
-                    KeyHint.Of("open", shortcuts["Tree.Expand"]),
-                    KeyHint.Of("menu", shortcuts["Tree.Menu"]),
-                    KeyHint.Of("add", shortcuts["List.Add"]),
-                    KeyHint.Of("inspect", shortcuts["Tree.Inspect"]),
-                    KeyHint.Of("undo", shortcuts["Edit.Undo"])
+                    KeyHint.Of("select", shortcuts[ShortcutCommands.TreeOpen]),
+                    KeyHint.Of("open", shortcuts[ShortcutCommands.TreeExpand]),
+                    KeyHint.Of("menu", shortcuts[ShortcutCommands.TreeMenu]),
+                    KeyHint.Of("add", shortcuts[ShortcutCommands.ListAdd]),
+                    KeyHint.Of("inspect", shortcuts[ShortcutCommands.TreeInspect]),
+                    KeyHint.Of("undo", shortcuts[ShortcutCommands.EditUndo])
                 }
             };
 

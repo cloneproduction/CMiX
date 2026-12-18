@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Move;
 
@@ -44,7 +45,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Focus
                 return;
             }
 
-            if (tree.Shortcuts["Tree.Inspect"] is { } inspectGesture && inspectGesture.Matches(e))
+            if (tree.Shortcuts[ShortcutCommands.TreeInspect] is { } inspectGesture && inspectGesture.Matches(e))
             {
                 if (tree.InspectCursorCommand.CanExecute(null))
                     tree.InspectCursorCommand.Execute(null);

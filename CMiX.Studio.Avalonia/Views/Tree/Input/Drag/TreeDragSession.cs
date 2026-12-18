@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
 using Avalonia.Input;
+using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Layout;
@@ -126,7 +127,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
             keyedSlot != null && drag is { Look: { } look } keyed ? TreeNearCard.OfKey(look, keyed.Press) : null;
 
         private string NoteOf(TreeDragLook look, TreeNode? near) =>
-            TreeDragNote.WithNearCard(look, near, tree?.Shortcuts["Tree.Expand"]?.ToString());
+            TreeDragNote.WithNearCard(look, near, tree?.Shortcuts[ShortcutCommands.TreeExpand]?.ToString());
 
         private void OnRested(object? sender, EventArgs e) => OpenNearCard();
 
