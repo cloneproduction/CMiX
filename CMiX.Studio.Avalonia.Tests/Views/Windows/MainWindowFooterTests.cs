@@ -84,6 +84,21 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
         }
 
         [AvaloniaFact]
+        public void Move_OverAnEntry_ShowsItsNameWithTheTreeHints()
+        {
+            var shown = Show();
+            var node = shown.LayerNode(0);
+            var entry = shown.View.Entries.EntryOf(node)!;
+
+            shown.Window.Hover(entry);
+
+            Assert.False(string.IsNullOrEmpty(node.Header));
+            Assert.Equal(node.Header, StripOf(shown).Content!.Caption);
+            Assert.Equal(new[] { "move", "select", "open", "menu", "add", "inspect", "undo" }, Words(shown));
+            Assert.Equal(node.Header.ToUpperInvariant(), Texts(StripOf(shown))[0]);
+        }
+
+        [AvaloniaFact]
         public void Focus_TheSearchFieldThenMoveAway_KeepsTheSearchHintsInTheFooter()
         {
             var shown = Show();
