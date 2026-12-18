@@ -4,7 +4,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace CMiX.UI.Controls.Curves
+namespace CMiX.UI.Controls.Graphs
 {
     // The grid of the Time axis of a curve graph. Length counts units: beats or seconds.
     // A band holds the first step of BandSteps that gives MaxBands bands at most. A unit has CellsPerUnit cells, the snap of the points.

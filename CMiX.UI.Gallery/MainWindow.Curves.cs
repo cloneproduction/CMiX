@@ -13,6 +13,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using CMiX.UI.Controls.Curves;
+using CMiX.UI.Controls.Graphs;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
 using CommunityToolkit.Mvvm.Input;

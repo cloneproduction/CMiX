@@ -7,6 +7,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Controls.Curves;
+using CMiX.UI.Controls.Graphs;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests

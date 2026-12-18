@@ -12,6 +12,7 @@ using Avalonia.Media;
 using CMiX.Core.BaseControls;
 using CMiX.Studio.Avalonia.Editing;
 using CMiX.UI.Controls.Curves;
+using CMiX.UI.Controls.Graphs;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Themes;
 using CoreCurve = CMiX.Core.Curves.Curve;

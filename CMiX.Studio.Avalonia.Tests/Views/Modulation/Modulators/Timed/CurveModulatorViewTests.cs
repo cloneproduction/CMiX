@@ -168,14 +168,14 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Timed
             Dispatcher.UIThread.RunJobs();
             Assert.False(panelBeat.IsVisible);
             Assert.True(seconds.IsVisible);
-            Assert.Equal(CMiX.UI.Controls.Curves.TimeGrid.Seconds(3), editor.GetVisualDescendants().OfType<CMiX.UI.Controls.Curves.EditorCurve>().Single().Grid);
+            Assert.Equal(CMiX.UI.Controls.Graphs.TimeGrid.Seconds(3), editor.GetVisualDescendants().OfType<CMiX.UI.Controls.Curves.EditorCurve>().Single().Grid);
             Assert.Equal(modulator.PlayheadAt(modulator.AnimatedDouble.ElapsedMilliseconds), editor.Playhead);
 
             modulator.Timing.Timebase.Value = Timebase.Beats;
             Dispatcher.UIThread.RunJobs();
             Assert.True(panelBeat.IsVisible);
             Assert.False(seconds.IsVisible);
-            Assert.Equal(CMiX.UI.Controls.Curves.TimeGrid.Beats(1), editor.Grid);
+            Assert.Equal(CMiX.UI.Controls.Graphs.TimeGrid.Beats(1), editor.Grid);
         }
 
         [AvaloniaFact]

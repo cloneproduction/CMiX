@@ -13,6 +13,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
+using CMiX.UI.Controls.Graphs;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Drag;
 using CMiX.UI.KeyHints;

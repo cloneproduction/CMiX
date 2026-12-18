@@ -12,6 +12,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
 using CMiX.UI.Controls.Curves;
+using CMiX.UI.Controls.Graphs;
 using CMiX.UI.Converters;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Tests.Support;

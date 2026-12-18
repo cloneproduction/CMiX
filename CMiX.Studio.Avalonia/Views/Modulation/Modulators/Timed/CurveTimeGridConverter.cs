@@ -8,6 +8,7 @@ using Avalonia;
 using Avalonia.Data.Converters;
 using CMiX.Core.Tempo;
 using CMiX.UI.Controls.Curves;
+using CMiX.UI.Controls.Graphs;
 
 namespace CMiX.Studio.Avalonia.Views.Modulation
 {

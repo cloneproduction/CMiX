@@ -15,6 +15,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Curves;
+using CMiX.UI.Controls.Graphs;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
