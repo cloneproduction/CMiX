@@ -25,7 +25,8 @@ namespace CMiX.Core.Networking.Messages
 
         public void SendMessage(IMessage message)
         {
-            if (IsSendingBlocked) return;
+            if (IsSendingBlocked)
+                return;
 
             if (_holds > 0)
             {
@@ -55,7 +56,8 @@ namespace CMiX.Core.Networking.Messages
             var messages = _held.ToArray();
             _held.Clear();
 
-            if (IsPeerGateClosed || messages.Length == 0) return;
+            if (IsPeerGateClosed || messages.Length == 0)
+                return;
 
             if (messages.Length == 1)
                 SendNow(messages[0]);
@@ -74,7 +76,8 @@ namespace CMiX.Core.Networking.Messages
 
             public void Dispose()
             {
-                if (_isDisposed) return;
+                if (_isDisposed)
+                    return;
                 _isDisposed = true;
                 _messenger.Release();
             }

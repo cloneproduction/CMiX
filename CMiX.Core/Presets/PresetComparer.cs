@@ -47,12 +47,14 @@ namespace CMiX.Core.Presets
                 foreach (var key in ControlCloner.KeptFromLive)
                     obj.Remove(key);
                 foreach (var property in obj)
-                    if (property.Value != null) RemoveState(property.Value);
+                    if (property.Value != null)
+                        RemoveState(property.Value);
             }
             else if (node is JsonArray array)
             {
                 foreach (var child in array)
-                    if (child != null) RemoveState(child);
+                    if (child != null)
+                        RemoveState(child);
             }
         }
     }

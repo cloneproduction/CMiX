@@ -85,7 +85,8 @@ namespace CMiX.Core.Persistence
             }
 
             // An old file can miss a part. The part keeps its default.
-            if (saved == null) return;
+            if (saved == null)
+                return;
 
             switch (property.Control.GetValue(control))
             {

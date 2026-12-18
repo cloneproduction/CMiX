@@ -89,9 +89,7 @@ namespace CMiX.UI.Tests.Themes
         {
             var key = KeyOf(element);
             if (element.Name.LocalName == "Double")
-            {
                 return new[] { Size(key) };
-            }
             var space = Space(key);
             return new[] { space.Left, space.Top, space.Right, space.Bottom };
         }

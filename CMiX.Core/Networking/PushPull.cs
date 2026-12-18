@@ -57,7 +57,8 @@ namespace CMiX.Core.Networking
                     // The store check watches a store of another version.
                     if (!_state.IsStoreOlder && !_state.IsUpdateNeeded)
                         await run.Step(AutoJoinAsync(run)).ConfigureAwait(false);
-                    if (_state.IsJoined) return;
+                    if (_state.IsJoined)
+                        return;
 
                     await backoff.WaitAsync(ct).ConfigureAwait(false);
                 }
@@ -71,7 +72,8 @@ namespace CMiX.Core.Networking
         // The engine joins when the store holds a snapshot of this version. The Studio checks the start.
         public Task JoinOrCheckAsync(SyncRun run)
         {
-            if (run.AutoJoin) return AutoJoinAsync(run);
+            if (run.AutoJoin)
+                return AutoJoinAsync(run);
 
             return RunStartCheckAsync(run);
         }
@@ -89,7 +91,8 @@ namespace CMiX.Core.Networking
                 return;
             }
 
-            if (run == null) return;
+            if (run == null)
+                return;
 
             await RunUnderJoinLockAsync(run, () => PushLockedAsync(run)).ConfigureAwait(false);
         }
@@ -146,13 +149,16 @@ namespace CMiX.Core.Networking
 
         private async Task LeaveJoinedLockedAsync(SyncRun run)
         {
-            if (!_state.IsJoined) return;
+            if (!_state.IsJoined)
+                return;
 
             // The retry of the push replaces the store.
-            if (run.IsPushPending) return;
+            if (run.IsPushPending)
+                return;
 
             // A push can have ended since the store check.
-            if (!await IsStoreDifferentAsync(run).ConfigureAwait(false)) return;
+            if (!await IsStoreDifferentAsync(run).ConfigureAwait(false))
+                return;
 
             // The reads come before the stop, so a read that fails leaves the follower running.
             var protocol = await run.Step(run.Store.ReadSnapshotProtocolAsync()).ConfigureAwait(false);
@@ -248,7 +254,8 @@ namespace CMiX.Core.Networking
             // The store is empty: a writer pushes its state.
             else if (_state.IsWriter)
             {
-                if (_state.IsUpdateNeeded) return;
+                if (_state.IsUpdateNeeded)
+                    return;
 
                 await SetActivityAsync(SyncPhase.Pushing).ConfigureAwait(false);
                 await run.Step(PushCoreAsync(run)).ConfigureAwait(false);
@@ -302,7 +309,8 @@ namespace CMiX.Core.Networking
         // The caller holds the join lock.
         private async Task PushLockedAsync(SyncRun run)
         {
-            if (_state.IsUpdateNeeded) return;
+            if (_state.IsUpdateNeeded)
+                return;
 
             run.IsPushPending = true;
             await run.Follower.StopAsync().ConfigureAwait(false);
@@ -362,7 +370,8 @@ namespace CMiX.Core.Networking
         private async Task CheckStartLockedAsync(SyncRun run)
         {
             // A check queued after a join does nothing.
-            if (_state.IsJoined) return;
+            if (_state.IsJoined)
+                return;
 
             await SetActivityAsync(SyncPhase.Checking).ConfigureAwait(false);
             var result = await run.Step(EvaluateStartAsync(run.Store)).ConfigureAwait(false);
@@ -417,7 +426,8 @@ namespace CMiX.Core.Networking
 
         private async Task RunUnderJoinLockAsync(SyncRun run, Func<Task> body)
         {
-            if (!await WaitJoinLockAsync(run.Cts.Token).ConfigureAwait(false)) return;
+            if (!await WaitJoinLockAsync(run.Cts.Token).ConfigureAwait(false))
+                return;
             try
             {
                 run.ThrowIfEnded();
@@ -451,7 +461,8 @@ namespace CMiX.Core.Networking
         // A join or a push that failed stopped the reading of a joined peer.
         private void ResumeFollower(SyncRun run)
         {
-            if (_state.IsJoined) run.Follower.Resume();
+            if (_state.IsJoined)
+                run.Follower.Resume();
         }
 
         // Returns false when the peer stopped while the caller waited for the lock.

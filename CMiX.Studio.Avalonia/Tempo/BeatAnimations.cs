@@ -62,9 +62,7 @@ namespace CMiX.Studio.Avalonia.Tempo
         {
             int midIndex = _masterBeat.Index.Value + (_masterBeat.Periods.Length - 1) / 2;
             if (AnimatedDoubles.Count > midIndex)
-            {
                 _masterBeat.AnimatedDouble = AnimatedDoubles[midIndex];
-            }
         }
 
         public void MakeStoryBoard(float[] periods)
@@ -119,8 +117,10 @@ namespace CMiX.Studio.Avalonia.Tempo
         {
             foreach (var animatedDouble in AnimatedDoubles)
             {
-                if (!animatedDouble.IsObserved) continue;
-                if (!_timer.IsEnabled) _timer.Start();
+                if (!animatedDouble.IsObserved)
+                    continue;
+                if (!_timer.IsEnabled)
+                    _timer.Start();
                 return;
             }
         }

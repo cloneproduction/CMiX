@@ -25,7 +25,8 @@ namespace CMiX.Core.Persistence
         public override AssetSelectorModel Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             var model = JsonSerializer.Deserialize<AssetSelectorModel>(ref reader, _plain);
-            if (model?.FilePath == null) return model;
+            if (model?.FilePath == null)
+                return model;
             return model with { FilePath = model.FilePath with { Value = ToAbsolute(model.FilePath.Value) } };
         }
 

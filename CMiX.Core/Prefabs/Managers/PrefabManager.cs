@@ -121,7 +121,8 @@ namespace CMiX.Core.Prefabs.Managers
             get => ManagerData.SelectedItem;
             set
             {
-                if (ReferenceEquals(value, ManagerData.SelectedItem)) return;
+                if (ReferenceEquals(value, ManagerData.SelectedItem))
+                    return;
                 if (value == null) { ManagerData.ClearSelection(); return; }
                 EnsureItemInCollection(value);
                 if (Collection.ManagerData.Items.Contains(value))
@@ -134,8 +135,10 @@ namespace CMiX.Core.Prefabs.Managers
 
         private void EnsureItemInCollection(IControl control)
         {
-            if (Collection.ManagerData.Items.Contains(control)) return;
-            if (CanAddExistingItem?.Invoke(control) == false) return;
+            if (Collection.ManagerData.Items.Contains(control))
+                return;
+            if (CanAddExistingItem?.Invoke(control) == false)
+                return;
 
             Run(new AddItemUndoCommand(_list, control, ManagerData.Items.Count));
         }
@@ -145,7 +148,8 @@ namespace CMiX.Core.Prefabs.Managers
         public void AddItem(Type type)
         {
             var item = _controlFactory.Create(type);
-            if (item == null) return;
+            if (item == null)
+                return;
             Run(new AddItemUndoCommand(_list, item, ManagerData.Items.Count));
         }
 
@@ -156,7 +160,8 @@ namespace CMiX.Core.Prefabs.Managers
         // A source that is not in this list gives a copy at the end of the list.
         public IControl DuplicateItem(IControl source)
         {
-            if (source == null || UndoManager.IsApplying) return null;
+            if (source == null || UndoManager.IsApplying)
+                return null;
 
             var index = ManagerData.Items.IndexOf(source);
             var insertAt = index < 0 ? ManagerData.Items.Count : index + 1;
@@ -192,7 +197,8 @@ namespace CMiX.Core.Prefabs.Managers
             using (Transactions.Begin())
             {
                 var item = _controlFactory.Create(type);
-                if (item == null) return;
+                if (item == null)
+                    return;
                 Run(new AddItemUndoCommand(_list, item, ManagerData.Items.Count));
                 afterAdd(item);
             }
@@ -210,7 +216,8 @@ namespace CMiX.Core.Prefabs.Managers
 
         private void RemoveFrom(CollectionManager collectionManager, IControl control)
         {
-            if (!collectionManager.ManagerData.Items.Contains(control)) return;
+            if (!collectionManager.ManagerData.Items.Contains(control))
+                return;
             Run(new RemoveItemUndoCommand(_listFor(collectionManager), control));
         }
 
@@ -224,7 +231,8 @@ namespace CMiX.Core.Prefabs.Managers
             }
 
             var index = IndexToReplace(control);
-            if (index < 0) return;
+            if (index < 0)
+                return;
 
             SwapAt(index, control, _controlFactory.Create(control.GetType()));
         }
@@ -232,7 +240,8 @@ namespace CMiX.Core.Prefabs.Managers
         // Changes the live shader to the preset as one undo step. The shader keeps its instance, its IDs, its name, its modulators and its textures.
         public void ApplyPreset(TextureShaderBase item, Preset preset)
         {
-            if (IndexToReplace(item) < 0) return;
+            if (IndexToReplace(item) < 0)
+                return;
 
             var model = ControlCloner.CloneForLive(preset.Model, item.ToModel());
             using (Transactions.Begin())
@@ -250,15 +259,18 @@ namespace CMiX.Core.Prefabs.Managers
         // Gives -1 when the control is not in this list or when an undo or a redo runs.
         private int IndexToReplace(IControl control)
         {
-            if (control == null) return -1;
-            if (UndoManager.IsApplying) return -1;
+            if (control == null)
+                return -1;
+            if (UndoManager.IsApplying)
+                return -1;
 
             return Collection.ManagerData.Items.IndexOf(control);
         }
 
         private void SwapAt(int index, IControl control, IControl replacement)
         {
-            if (replacement == null) return;
+            if (replacement == null)
+                return;
 
             Run(new ReplaceItemUndoCommand(_list, control, replacement, index));
         }
@@ -300,7 +312,8 @@ namespace CMiX.Core.Prefabs.Managers
         public void MoveItem(int oldIndex, int newIndex)
         {
             var count = ManagerData.Items.Count;
-            if (oldIndex < 0 || oldIndex == newIndex || newIndex < 0 || newIndex >= count) return;
+            if (oldIndex < 0 || oldIndex == newIndex || newIndex < 0 || newIndex >= count)
+                return;
 
             Run(new MoveItemUndoCommand(_list, oldIndex, newIndex));
         }
@@ -350,7 +363,8 @@ namespace CMiX.Core.Prefabs.Managers
         {
             var previousItem = ManagerData.SelectedItem;
             var target = ManagerData.ItemAt(index);
-            if (ReferenceEquals(previousItem, target)) return;
+            if (ReferenceEquals(previousItem, target))
+                return;
             if (previousItem == null) { _list.SelectAt(index); return; }
             Run(new SelectItemUndoCommand(_list, index));
         }

@@ -48,14 +48,16 @@ namespace CMiX.Core.Networking.Workers
         // Starts the reading again when no loop runs.
         public void Resume()
         {
-            if (_task is { IsCompleted: false }) return;
+            if (_task is { IsCompleted: false })
+                return;
 
             Start(new Reading(CancellationTokenSource.CreateLinkedTokenSource(_run.Cts.Token)) { IsResumed = true });
         }
 
         private void Start(Reading reading)
         {
-            if (_run.Cts.IsCancellationRequested) return;
+            if (_run.Cts.IsCancellationRequested)
+                return;
 
             _reading = reading;
             _task = Task.Run(() => ReadAsync(reading), reading.Cts.Token);
@@ -67,7 +69,8 @@ namespace CMiX.Core.Networking.Workers
             var task = _task;
             _reading = null;
             _task = null;
-            if (reading == null) return;
+            if (reading == null)
+                return;
 
             // The source is not disposed: Stop can still hold it, and a cancelled source costs nearly nothing.
             reading.Cts.Cancel();
@@ -86,7 +89,8 @@ namespace CMiX.Core.Networking.Workers
             var ct = reading.Cts.Token;
             var timings = _run.Timings;
 
-            if (reading.IsResumed && !await RecoverAsync(reading).ConfigureAwait(false)) return;
+            if (reading.IsResumed && !await RecoverAsync(reading).ConfigureAwait(false))
+                return;
 
             while (!ct.IsCancellationRequested)
             {
@@ -172,13 +176,16 @@ namespace CMiX.Core.Networking.Workers
                 })).ConfigureAwait(false);
 
                 var snapshotId = await run.Step(store.ReadSnapshotIdAsync()).ConfigureAwait(false);
-                if (snapshotId <= _state.LastAppliedId) return;
+                if (snapshotId <= _state.LastAppliedId)
+                    return;
 
                 var oldest = await run.Step(store.ReadOldestAsync()).ConfigureAwait(false);
-                if (!SyncRules.HasGap(snapshotId, oldest?.Id, _state.LastAppliedId)) return;
+                if (!SyncRules.HasGap(snapshotId, oldest?.Id, _state.LastAppliedId))
+                    return;
 
                 var snapshot = await run.Step(store.ReadSnapshotAsync()).ConfigureAwait(false);
-                if (snapshot == null || snapshot.StreamId <= _state.LastAppliedId) return;
+                if (snapshot == null || snapshot.StreamId <= _state.LastAppliedId)
+                    return;
 
                 switch (SyncRules.DataOf(snapshot.Protocol))
                 {
@@ -193,7 +200,8 @@ namespace CMiX.Core.Networking.Workers
                 if (_state.IsWriter)
                 {
                     // The retry of the push replaces the store.
-                    if (run.IsPushPending) return;
+                    if (run.IsPushPending)
+                        return;
 
                     await LeaveAsync(reading, _state.MarkNotInSync).ConfigureAwait(false);
                     return;

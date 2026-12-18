@@ -104,7 +104,8 @@ namespace CMiX.Core.Prefabs
 
         public bool HasCollectionManagers(IControl control)
         {
-            if (!_collectionManagers.ContainsKey(control.ID)) return false;
+            if (!_collectionManagers.ContainsKey(control.ID))
+                return false;
             return _collectionManagers[control.ID].Count > 0;
         }
 

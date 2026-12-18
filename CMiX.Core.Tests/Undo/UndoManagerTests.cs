@@ -557,7 +557,8 @@ namespace CMiX.Core.Tests.Undo
 
             public void Undo()
             {
-                if (_throwOnUndo) throw new InvalidOperationException("Undo failed");
+                if (_throwOnUndo)
+                    throw new InvalidOperationException("Undo failed");
             }
         }
 

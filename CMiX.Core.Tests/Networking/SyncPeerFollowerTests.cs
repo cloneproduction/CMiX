@@ -306,7 +306,8 @@ namespace CMiX.Core.Tests.Networking
 
                 var before = progress();
                 queue.Drain();
-                if (progress() > before) drains++;
+                if (progress() > before)
+                    drains++;
                 await Task.Delay(10);
             }
 

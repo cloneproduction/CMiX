@@ -35,7 +35,8 @@ namespace CMiX.Core.Tests.Support
         {
             Calls.Add("Remove");
             var index = Items.IndexOf(item);
-            if (index < 0) return -1;
+            if (index < 0)
+                return -1;
 
             if (ReferenceEquals(item, SelectedItem))
                 SelectedItem = Items.Count == 1 ? null : Items[index == 0 ? 1 : index - 1];
@@ -46,8 +47,10 @@ namespace CMiX.Core.Tests.Support
         public void Move(int oldIndex, int newIndex)
         {
             Calls.Add($"Move {oldIndex} {newIndex}");
-            if (oldIndex < 0 || oldIndex >= Items.Count) return;
-            if (newIndex < 0 || newIndex >= Items.Count) return;
+            if (oldIndex < 0 || oldIndex >= Items.Count)
+                return;
+            if (newIndex < 0 || newIndex >= Items.Count)
+                return;
 
             var item = Items[oldIndex];
             Items.RemoveAt(oldIndex);

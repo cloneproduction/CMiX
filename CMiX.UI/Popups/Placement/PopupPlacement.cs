@@ -94,13 +94,9 @@ namespace CMiX.UI.Popups.Placement
         {
             var side = PopupSide.Bottom;
             if (request.LockedSide is { } locked && locked.IsVertical())
-            {
                 side = locked;
-            }
             else if (Room(request, PopupSide.Bottom) < request.Card.Height && Room(request, PopupSide.Top) > Room(request, PopupSide.Bottom))
-            {
                 side = PopupSide.Top;
-            }
 
             var anchor = request.Anchor;
             var card = request.Card;
@@ -125,13 +121,9 @@ namespace CMiX.UI.Popups.Placement
         {
             var side = PopupSide.Right;
             if (request.LockedSide is { } locked && !locked.IsVertical())
-            {
                 side = locked;
-            }
             else if (Room(request, PopupSide.Right) < request.Card.Width && Room(request, PopupSide.Left) > Room(request, PopupSide.Right))
-            {
                 side = PopupSide.Left;
-            }
 
             var anchor = request.Anchor;
             var card = request.Card;

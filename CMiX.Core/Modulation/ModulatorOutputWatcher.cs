@@ -23,7 +23,8 @@ namespace CMiX.Core.Modulation
 
         private void Watch(IModulator modulator)
         {
-            if (modulator is not RedisModulatorBase source || _handlers.ContainsKey(modulator)) return;
+            if (modulator is not RedisModulatorBase source || _handlers.ContainsKey(modulator))
+                return;
 
             Action<string> handler = outputName => Unbind(modulator, outputName);
             _handlers[modulator] = handler;
@@ -32,7 +33,8 @@ namespace CMiX.Core.Modulation
 
         private void Unwatch(IModulator modulator)
         {
-            if (!_handlers.Remove(modulator, out var handler)) return;
+            if (!_handlers.Remove(modulator, out var handler))
+                return;
             ((RedisModulatorBase)modulator).OutputRemoved -= handler;
         }
 

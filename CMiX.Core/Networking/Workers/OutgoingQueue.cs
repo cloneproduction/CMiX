@@ -85,7 +85,8 @@ namespace CMiX.Core.Networking.Workers
                         }
 
                         await OpenTask().WaitAsync(ct).ConfigureAwait(false);
-                        if (!TryBeginAppend(item.Sequence)) continue;
+                        if (!TryBeginAppend(item.Sequence))
+                            continue;
 
                         try
                         {
@@ -105,7 +106,8 @@ namespace CMiX.Core.Networking.Workers
                                 continue;
                             }
 
-                            if (!await onSent(id).ConfigureAwait(false)) return;
+                            if (!await onSent(id).ConfigureAwait(false))
+                                return;
 
                             reader.TryRead(out _);
                             await onDrained().ConfigureAwait(false);
@@ -140,8 +142,10 @@ namespace CMiX.Core.Networking.Workers
         {
             lock (_gate)
             {
-                if (sequence < _discardBelow) return false;
-                if (!_open.Task.IsCompleted) return false;
+                if (sequence < _discardBelow)
+                    return false;
+                if (!_open.Task.IsCompleted)
+                    return false;
 
                 if (_idle.Task.IsCompleted)
                     _idle = NewSource();

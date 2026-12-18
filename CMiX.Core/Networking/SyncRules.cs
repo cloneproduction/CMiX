@@ -12,9 +12,12 @@ namespace CMiX.Core.Networking
         // The protocol of the snapshot in the store, or null when the store has no snapshot.
         public static StoreData DataOf(int? protocol)
         {
-            if (!protocol.HasValue) return StoreData.Empty;
-            if (SyncProtocol.IsNewer(protocol.Value)) return StoreData.Newer;
-            if (SyncProtocol.IsOlder(protocol.Value)) return StoreData.Older;
+            if (!protocol.HasValue)
+                return StoreData.Empty;
+            if (SyncProtocol.IsNewer(protocol.Value))
+                return StoreData.Newer;
+            if (SyncProtocol.IsOlder(protocol.Value))
+                return StoreData.Older;
 
             return StoreData.Same;
         }

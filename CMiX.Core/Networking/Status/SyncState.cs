@@ -119,7 +119,8 @@ namespace CMiX.Core.Networking.Status
         {
             get
             {
-                if (IsWriter) return OlderStoreTextOfWriter;
+                if (IsWriter)
+                    return OlderStoreTextOfWriter;
 
                 return OlderStoreTextOfReader;
             }
@@ -164,7 +165,8 @@ namespace CMiX.Core.Networking.Status
         public void AdvanceTo(StreamPosition position)
         {
             LastAppliedId = position;
-            if (position > TailId) TailId = position;
+            if (position > TailId)
+                TailId = position;
         }
 
         public void ReplacePeers(IReadOnlyList<PeerInfo> peers)
@@ -194,7 +196,8 @@ namespace CMiX.Core.Networking.Status
         // Runs on the dispatcher thread.
         public void ClearUpdateNeeded()
         {
-            if (!IsUpdateNeeded) return;
+            if (!IsUpdateNeeded)
+                return;
 
             _isUpdateNeeded = false;
             NotifyPhase();
@@ -213,7 +216,8 @@ namespace CMiX.Core.Networking.Status
         // Runs on the dispatcher thread. It clears ErrorMessage only when it still shows the older store.
         public void ClearStoreOlder()
         {
-            if (!IsStoreOlder) return;
+            if (!IsStoreOlder)
+                return;
 
             _isStoreOlder = false;
             if (ErrorMessage == OlderStoreText)

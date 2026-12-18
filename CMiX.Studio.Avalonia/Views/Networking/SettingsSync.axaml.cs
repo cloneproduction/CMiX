@@ -26,7 +26,8 @@ namespace CMiX.Studio.Avalonia.Views.Networking
                 Unhook(_viewModel);
             _viewModel = DataContext as SyncSetup;
 
-            if (_viewModel == null) return;
+            if (_viewModel == null)
+                return;
 
             Hook(_viewModel);
             _viewModel.ShowEndpointCommand.Execute(null);
@@ -44,7 +45,8 @@ namespace CMiX.Studio.Avalonia.Views.Networking
 
         private void Peer_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (sender is not SyncPeer peer) return;
+            if (sender is not SyncPeer peer)
+                return;
 
             // The menu Resolve Sync acts on the store, so it must not outlive the connection.
             if (e.PropertyName == nameof(SyncPeer.IsConnected) && !peer.IsConnected)

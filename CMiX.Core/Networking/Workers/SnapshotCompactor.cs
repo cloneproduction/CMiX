@@ -56,7 +56,8 @@ namespace CMiX.Core.Networking.Workers
         {
             lock (_gate)
             {
-                if (_disposed) return;
+                if (_disposed)
+                    return;
 
                 _disposed = true;
                 _pending = false;
@@ -78,7 +79,8 @@ namespace CMiX.Core.Networking.Workers
             // A plain dispatch, because the last compaction ends after the stop of its run.
             await _dispatcher.DispatchAsync(() =>
             {
-                if (!_state.IsJoined) return;
+                if (!_state.IsJoined)
+                    return;
 
                 // The model already holds the own edits. The snapshot must not take a position
                 // below the entries of those edits, or a late peer replays them on top.
@@ -95,7 +97,8 @@ namespace CMiX.Core.Networking.Workers
                 tailId = _state.TailId;
             }).ConfigureAwait(false);
 
-            if (model == null) return;
+            if (model == null)
+                return;
 
             await _writer.WriteAsync(model, lastAppliedId).ConfigureAwait(false);
             var minId = TrimPosition(lastAppliedId, tailId, _timings.Retention);
@@ -122,7 +125,8 @@ namespace CMiX.Core.Networking.Workers
 
             lock (_gate)
             {
-                if (_disposed || !_deferred || !IsCaughtUp()) return;
+                if (_disposed || !_deferred || !IsCaughtUp())
+                    return;
 
                 _deferred = false;
             }
@@ -133,7 +137,8 @@ namespace CMiX.Core.Networking.Workers
         // The peer calls it for each message that it sent or applied.
         public void OnMessage(IMessage message)
         {
-            if (message == null) return;
+            if (message == null)
+                return;
 
             if (IsStructural(message))
             {
@@ -158,7 +163,8 @@ namespace CMiX.Core.Networking.Workers
         {
             lock (_gate)
             {
-                if (_disposed || _pending) return;
+                if (_disposed || _pending)
+                    return;
 
                 _pending = true;
                 _timer.Change(_timings.CompactionDelay, Timeout.InfiniteTimeSpan);
@@ -169,7 +175,8 @@ namespace CMiX.Core.Networking.Workers
         {
             lock (_gate)
             {
-                if (_disposed || !_pending) return;
+                if (_disposed || !_pending)
+                    return;
 
                 _pending = false;
                 _timer.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
@@ -189,7 +196,8 @@ namespace CMiX.Core.Networking.Workers
         {
             lock (_gate)
             {
-                if (_disposed) return;
+                if (_disposed)
+                    return;
 
                 if (_running)
                 {
@@ -207,7 +215,8 @@ namespace CMiX.Core.Networking.Workers
         {
             lock (_gate)
             {
-                if (!_failed) return;
+                if (!_failed)
+                    return;
             }
 
             Request();

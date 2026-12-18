@@ -314,7 +314,8 @@ namespace CMiX.Core.Tests.Networking
             var appends = 0;
             store.BeforeAppend = () =>
             {
-                if (Interlocked.Increment(ref appends) == 1) return gate.Hold();
+                if (Interlocked.Increment(ref appends) == 1)
+                    return gate.Hold();
 
                 return Task.CompletedTask;
             };

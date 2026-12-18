@@ -33,9 +33,7 @@ namespace CMiX.UI.Areas
         public void MoveTo(double ratio)
         {
             if (IsInMode && AreaSplit.IsShare(ratio))
-            {
                 split.Ratio = ratio;
-            }
         }
 
         public void CommitMode()

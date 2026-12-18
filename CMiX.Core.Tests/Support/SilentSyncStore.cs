@@ -28,7 +28,8 @@ namespace CMiX.Core.Tests.Support
         public override Task ConnectAsync(CancellationToken ct)
         {
             Interlocked.Increment(ref _connectCalls);
-            if (ConnectError != null) throw ConnectError;
+            if (ConnectError != null)
+                throw ConnectError;
 
             return Task.CompletedTask;
         }

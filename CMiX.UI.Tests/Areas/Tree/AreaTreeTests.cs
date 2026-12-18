@@ -94,9 +94,7 @@ namespace CMiX.UI.Tests.Areas.Tree
 
             AreaNode expected = second;
             if (keep == AreaSide.First)
-            {
                 expected = first;
-            }
 
             Assert.Same(expected, tree.Root);
         }
@@ -117,9 +115,7 @@ namespace CMiX.UI.Tests.Areas.Tree
 
             AreaNode expected = bottom;
             if (keep == AreaSide.First)
-            {
                 expected = top;
-            }
 
             Assert.Same(root, tree.Root);
             Assert.Same(left, root.First);
@@ -225,9 +221,7 @@ namespace CMiX.UI.Tests.Areas.Tree
 
             AreaNode expected = second;
             if (side == AreaSide.First)
-            {
                 expected = first;
-            }
 
             Assert.Same(expected, split.ChildAt(side));
         }
@@ -489,13 +483,9 @@ namespace CMiX.UI.Tests.Areas.Tree
             {
                 var before = Count;
                 if (node is AreaLeaf leaf)
-                {
                     leaf.Key += "!";
-                }
                 else
-                {
                     ((AreaSplit)node).Ratio = 0.8;
-                }
 
                 return Count - before;
             }
@@ -544,9 +534,7 @@ namespace CMiX.UI.Tests.Areas.Tree
             {
                 var expected = 0;
                 if (live.Contains(node))
-                {
                     expected = 1;
-                }
 
                 Assert.Equal(expected, scene.Touch(node));
             }

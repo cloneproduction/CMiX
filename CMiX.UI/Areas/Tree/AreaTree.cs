@@ -45,9 +45,7 @@ namespace CMiX.UI.Areas.Tree
         public AreaSplit SplitAreaAt(AreaLeaf area, SplitDirection direction, double ratio)
         {
             if (!AreaSplit.IsShare(ratio))
-            {
                 throw new ArgumentOutOfRangeException(nameof(ratio), ratio, "The ratio is not a share.");
-            }
 
             EnsureInTree(area);
             var parent = area.Parent;
@@ -62,9 +60,7 @@ namespace CMiX.UI.Areas.Tree
             EnsureInTree(split);
             Replace(split.Parent, split, split.ChildAt(keep));
             if (Maximized != null && !IsInTree(Maximized))
-            {
                 RestoreAreas();
-            }
         }
 
         public void SwapAreas(AreaSplit split)
@@ -77,15 +73,11 @@ namespace CMiX.UI.Areas.Tree
         public void CloseArea(AreaLeaf area)
         {
             if (!CanClose(area))
-            {
                 return;
-            }
 
             var keep = AreaSide.First;
             if (area == area.Parent!.First)
-            {
                 keep = AreaSide.Second;
-            }
 
             JoinArea(area.Parent, keep);
         }
@@ -105,13 +97,9 @@ namespace CMiX.UI.Areas.Tree
         public void ToggleMaximizeArea(AreaLeaf area)
         {
             if (Maximized != null)
-            {
                 RestoreAreas();
-            }
             else
-            {
                 MaximizeArea(area);
-            }
         }
 
         private void OnRootChanged(object? sender, EventArgs e) => Changed?.Invoke(this, EventArgs.Empty);
@@ -121,9 +109,7 @@ namespace CMiX.UI.Areas.Tree
         private void EnsureInTree(AreaNode node)
         {
             if (!IsInTree(node))
-            {
                 throw new ArgumentException("The area is not in the tree.", nameof(node));
-            }
         }
 
         private void Replace(AreaSplit? parent, AreaNode node, AreaNode replacement)

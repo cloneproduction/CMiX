@@ -87,12 +87,14 @@ namespace CMiX.Studio.Avalonia.Tempo
             add
             {
                 _positionChanged += value;
-                if (CountsAsObserver(value)) AddObserver();
+                if (CountsAsObserver(value))
+                    AddObserver();
             }
             remove
             {
                 _positionChanged -= value;
-                if (CountsAsObserver(value)) RemoveObserver();
+                if (CountsAsObserver(value))
+                    RemoveObserver();
             }
         }
 

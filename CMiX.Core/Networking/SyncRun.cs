@@ -68,13 +68,15 @@ namespace CMiX.Core.Networking
 
         public void ThrowIfEnded()
         {
-            if (_ended) throw new OperationCanceledException(Cts.Token);
+            if (_ended)
+                throw new OperationCanceledException(Cts.Token);
         }
 
         // Checks the run inside the dispatched action, on the dispatcher thread. Returns false when it did nothing.
         public Task<bool> DispatchAsync(Action action) => _dispatcher.DispatchAsync(() =>
         {
-            if (_ended) return false;
+            if (_ended)
+                return false;
 
             action();
             return true;
@@ -99,7 +101,8 @@ namespace CMiX.Core.Networking
         {
             foreach (var task in tasks)
             {
-                if (task == null) continue;
+                if (task == null)
+                    continue;
 
                 try
                 {

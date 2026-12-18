@@ -93,7 +93,10 @@ namespace CMiX.UI.Tests.Controls.Number
         {
             var side = Content(leading ? Colors.Blue : Colors.Red);
             var drag = new DragValue { Minimum = 0, Maximum = 10, Value = 5 };
-            if (leading) drag.LeadingContent = side; else drag.TrailingContent = side;
+            if (leading)
+                drag.LeadingContent = side;
+            else
+                drag.TrailingContent = side;
             var window = Host(drag);
             var valueArea = Parts.Find<Border>(drag, "borderValueDisplay");
             var resting = (valueArea.Background as ISolidColorBrush)?.Color;

@@ -83,7 +83,8 @@ namespace CMiX.Core.Prefabs.Managers
 
         public void ReleaseItem(IControl item)
         {
-            if (item is not Item held) return;
+            if (item is not Item held)
+                return;
             held.EndHold();
             if (!held.IsHeld)
                 Collection.ReleaseIfOrphaned(held);

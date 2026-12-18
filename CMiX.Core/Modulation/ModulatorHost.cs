@@ -39,7 +39,8 @@ namespace CMiX.Core.Modulation
         public void Add(IEnumerable<IModulatorBindable> bindables)
         {
             foreach (var bindable in bindables)
-                if (Bind(bindable)) AddByType(bindable);
+                if (Bind(bindable))
+                    AddByType(bindable);
         }
 
         // Adds values that are not shader pins, as the Transform2D and the Blend Opacity of a shader. A modulator can move
@@ -53,7 +54,8 @@ namespace CMiX.Core.Modulation
         // Skips a bindable that the host holds already.
         private bool Bind(IModulatorBindable bindable)
         {
-            if (_bindables.Contains(bindable)) return false;
+            if (_bindables.Contains(bindable))
+                return false;
             bindable.ModulatorLookup = Find;
             _bindables.Add(bindable);
             return true;
@@ -74,7 +76,8 @@ namespace CMiX.Core.Modulation
         private void OnItemsChanged(object sender, NotifyCollectionChangedEventArgs e)
         {
             // A reorder is a Move that also fills OldItems. Only a real removal unbinds.
-            if (e.Action != NotifyCollectionChangedAction.Remove || e.OldItems == null) return;
+            if (e.Action != NotifyCollectionChangedAction.Remove || e.OldItems == null)
+                return;
 
             foreach (IControl removed in e.OldItems)
                 foreach (var bindable in _bindables.Where(b => b.ModulatorID == removed.ID))

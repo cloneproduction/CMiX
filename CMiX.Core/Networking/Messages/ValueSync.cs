@@ -32,7 +32,8 @@ namespace CMiX.Core.Networking.Messages
 
         public IValueDrag BeginDrag()
         {
-            if (_drag != null) EndDrag();
+            if (_drag != null)
+                EndDrag();
             _drag = new DragHandle(this);
             _lastSendTicks = _time.GetTimestamp() - _sendIntervalTicks;
             _sendPending = false;
@@ -52,7 +53,8 @@ namespace CMiX.Core.Networking.Messages
             // With no context there is no tail: the last value goes out with the next write or at the end.
             public void StartTail(TimeSpan due)
             {
-                if (_context == null) return;
+                if (_context == null)
+                    return;
 
                 if (_tail == null)
                     _tail = _owner._time.CreateTimer(static drag => ((DragHandle)drag).PostTail(), this, due, Timeout.InfiniteTimeSpan);
@@ -67,23 +69,27 @@ namespace CMiX.Core.Networking.Messages
 
             private void SendTail()
             {
-                if (_owner._drag == this) _owner.SendPending();
+                if (_owner._drag == this)
+                    _owner.SendPending();
             }
 
             public void Dispose()
             {
-                if (_owner._drag == this) _owner.EndDrag();
+                if (_owner._drag == this)
+                    _owner.EndDrag();
             }
 
             public void Cancel()
             {
-                if (_owner._drag == this) _owner.CancelDrag();
+                if (_owner._drag == this)
+                    _owner.CancelDrag();
             }
         }
 
         public void Changing(IControl value)
         {
-            if (!_origins.SendsMessages) return;
+            if (!_origins.SendsMessages)
+                return;
             _value = value;
             // In a drag the model before the first write is the before of the undo step.
             if (_drag == null || _before == null)
@@ -92,7 +98,8 @@ namespace CMiX.Core.Networking.Messages
 
         public void Changed(IControl value)
         {
-            if (!_origins.SendsMessages) return;
+            if (!_origins.SendsMessages)
+                return;
             _value = value;
             if (_drag != null)
             {
@@ -107,7 +114,8 @@ namespace CMiX.Core.Networking.Messages
 
         public void Send(IControl value)
         {
-            if (!_origins.SendsMessages) return;
+            if (!_origins.SendsMessages)
+                return;
             _value = value;
             if (_drag != null)
             {
@@ -122,7 +130,8 @@ namespace CMiX.Core.Networking.Messages
         // A write during a drag rate limits the messages. The handle records the undo step at the end.
         private void WriteInDrag()
         {
-            if (_cancelling) return;
+            if (_cancelling)
+                return;
 
             var now = _time.GetTimestamp();
             if (now - _lastSendTicks >= _sendIntervalTicks)
@@ -148,7 +157,8 @@ namespace CMiX.Core.Networking.Messages
         // A tail can come in a later interval: then it starts again.
         private void SendPending()
         {
-            if (_cancelling || !_sendPending) return;
+            if (_cancelling || !_sendPending)
+                return;
             _sendPending = false;
             WriteInDrag();
         }
@@ -156,7 +166,8 @@ namespace CMiX.Core.Networking.Messages
         // Always sends the value the gesture ended on, so a throttled write is never the last one.
         private void EndDrag()
         {
-            if (_drag == null) return;
+            if (_drag == null)
+                return;
             _drag.StopTail();
             _drag = null;
 

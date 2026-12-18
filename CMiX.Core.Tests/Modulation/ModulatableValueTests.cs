@@ -110,7 +110,8 @@ namespace CMiX.Core.Tests.Modulation
             var raised = 0;
             ((System.ComponentModel.INotifyPropertyChanged)value).PropertyChanged += (s, e) =>
             {
-                if (e.PropertyName == nameof(IModulatorBindable.IsModulated)) raised++;
+                if (e.PropertyName == nameof(IModulatorBindable.IsModulated))
+                    raised++;
             };
 
             bindable.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));

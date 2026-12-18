@@ -100,7 +100,8 @@ namespace CMiX.Core.Tests.Networking
 
             void Record(GenericValue<float> value, string? property)
             {
-                if (property == nameof(value.Value)) applied.Add(value.Value);
+                if (property == nameof(value.Value))
+                    applied.Add(value.Value);
             }
 
             target.Apply(new MessageTransaction(ManagerIDs.Project,

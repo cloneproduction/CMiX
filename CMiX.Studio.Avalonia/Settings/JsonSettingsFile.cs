@@ -17,10 +17,12 @@ namespace CMiX.Studio.Avalonia.Settings
         {
             try
             {
-                if (!File.Exists(path)) return new T();
+                if (!File.Exists(path))
+                    return new T();
 
                 var json = File.ReadAllText(path);
-                if (string.IsNullOrWhiteSpace(json)) return new T();
+                if (string.IsNullOrWhiteSpace(json))
+                    return new T();
 
                 return JsonSerializer.Deserialize<T>(json, Options) ?? new T();
             }

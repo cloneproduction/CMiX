@@ -26,13 +26,15 @@ namespace CMiX.Studio.Avalonia.Tests
                 foreach (Match tag in Editor.Matches(text))
                 {
                     var binding = ValueBinding.Match(tag.Value);
-                    if (!binding.Success) continue;
+                    if (!binding.Success)
+                        continue;
 
                     editorCount++;
                     var path = binding.Groups[1].Value;
 
                     // The BPM of the master beat is a number that the MasterBeat computes from its period.
-                    if (file.EndsWith("PanelTempo.axaml") && path.EndsWith(".BPM")) continue;
+                    if (file.EndsWith("PanelTempo.axaml") && path.EndsWith(".BPM"))
+                        continue;
 
                     if (path.Contains('.') || path.StartsWith("$"))
                         violations.Add($"{SourceTree.Relative(file)}: Value binds {path}");

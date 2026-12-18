@@ -52,7 +52,8 @@ namespace CMiX.Core.Tests.Support
 
             public void FireWhenDue()
             {
-                if (_time.Now < _dueAt) return;
+                if (_time.Now < _dueAt)
+                    return;
                 _dueAt = long.MaxValue;
                 _fire();
             }

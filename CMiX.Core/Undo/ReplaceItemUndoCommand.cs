@@ -32,7 +32,8 @@ namespace CMiX.Core.Undo
         private void Replace(IControl outgoing, IControl incoming)
         {
             var index = List.IndexOf(outgoing);
-            if (index < 0) index = _index;
+            if (index < 0)
+                index = _index;
 
             List.RemoveItem(outgoing);
 

@@ -29,7 +29,8 @@ namespace CMiX.Core.Persistence
 
         private static int LoadOrder(MappedProperty property)
         {
-            if (property.Name == nameof(IModulatable.ModulatorManager)) return 0;
+            if (property.Name == nameof(IModulatable.ModulatorManager))
+                return 0;
             return property.IsList ? 2 : 1;
         }
     }

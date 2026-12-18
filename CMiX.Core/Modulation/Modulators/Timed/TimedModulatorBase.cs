@@ -72,11 +72,13 @@ namespace CMiX.Core.Modulation.Modulators
 
         private void UpdateAnimatedDouble()
         {
-            if (_masterBeat?.AnimatedDoubleProvider == null) return;
+            if (_masterBeat?.AnimatedDoubleProvider == null)
+                return;
             int index = BeatIndex.Value + _masterBeat.BeatIndex.Value;
             var resolved = _masterBeat.AnimatedDoubleProvider(index);
 
-            if (ReferenceEquals(resolved, _animatedDouble)) return;
+            if (ReferenceEquals(resolved, _animatedDouble))
+                return;
             AnimatedDouble = resolved;
         }
 

@@ -146,7 +146,8 @@ namespace CMiX.UI.Controls.Number
             // grid cell, so toggling IsVisible causes no layout shift.
             IsVisible = true;
             ApplyTemplate();
-            if (_textBox == null) return;
+            if (_textBox == null)
+                return;
 
             if (IsInteger)
                 SetCurrentValue(TextProperty, ValueText.FormatDisplayInteger(Value));
@@ -215,7 +216,8 @@ namespace CMiX.UI.Controls.Number
             else
                 next = EditCycle.FindNext(this);
             Commit();
-            if (next == null) return;
+            if (next == null)
+                return;
 
             next.IsEditing = true;
             (next as Control)?.BringIntoView();

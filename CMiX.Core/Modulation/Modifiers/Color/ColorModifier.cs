@@ -28,7 +28,8 @@ namespace CMiX.Core.Modulation.Modifiers
             // A mode switch updates the captions of the three channels.
             ColorMode.PropertyChanged += (s, e) =>
             {
-                if (e.PropertyName != nameof(GenericValue<ColorMode>.Value)) return;
+                if (e.PropertyName != nameof(GenericValue<ColorMode>.Value))
+                    return;
 
                 // TODO: convert Hue/Saturation/Value's current numbers into the new
                 // mode's channels here, before the UI re-reads them.

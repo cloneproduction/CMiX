@@ -41,7 +41,8 @@ namespace CMiX.Core.BaseControls
 
         public override void Receive(IMessage message)
         {
-            if (message is not MessageValueChanged) return;
+            if (message is not MessageValueChanged)
+                return;
             Click?.Invoke(this, null);
         }
 

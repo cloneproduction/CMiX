@@ -76,14 +76,16 @@ namespace CMiX.Engine.Assets
             for (int i = 0; i < rootsFull.Length; i++)
             {
                 var rootFull = rootsFull[i];
-                if (rootFull == null) continue;
+                if (rootFull == null)
+                    continue;
 
                 // Anchor is the last folder name of this root, e.g. "VJAssets".
                 var anchor = new DirectoryInfo(rootFull).Name;
 
                 int anchorIndex = Array.FindLastIndex(segments,
                     s => s.Equals(anchor, StringComparison.OrdinalIgnoreCase));
-                if (anchorIndex < 0) continue;
+                if (anchorIndex < 0)
+                    continue;
 
                 var relative = Path.Combine(segments[(anchorIndex + 1)..]);
                 var candidate = SafeCombine(rootFull, relative);
@@ -106,7 +108,8 @@ namespace CMiX.Engine.Assets
                 for (int i = 0; i < rootsFull.Length; i++)
                 {
                     var rootFull = rootsFull[i];
-                    if (rootFull == null) continue;
+                    if (rootFull == null)
+                        continue;
 
                     var candidate = SafeCombine(rootFull, tail);
                     if (candidate != null && Exists(candidate))
@@ -123,7 +126,8 @@ namespace CMiX.Engine.Assets
         // Returns the full path of a root, or null if the string is empty or not a valid path.
         private static string? NormalizeRoot(string? root)
         {
-            if (string.IsNullOrWhiteSpace(root)) return null;
+            if (string.IsNullOrWhiteSpace(root))
+                return null;
             try { return Path.GetFullPath(root.Trim()); }
             catch (Exception) { return null; }
         }

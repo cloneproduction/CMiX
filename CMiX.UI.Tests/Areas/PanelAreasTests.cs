@@ -197,9 +197,7 @@ namespace CMiX.UI.Tests.Areas
             using var areas = Show(0.3);
             var detached = 0;
             foreach (var leaf in new[] { areas.Tree, areas.Inspector, areas.Tabs })
-            {
                 areas.HostOf(leaf).DetachedFromVisualTree += (s, e) => detached++;
-            }
 
             var split = areas.Areas.SplitArea(areas.Inspector, SplitDirection.Horizontal);
             Dispatcher.UIThread.RunJobs();
@@ -608,9 +606,7 @@ namespace CMiX.UI.Tests.Areas
 
             edge.RaiseEvent(new VectorEventArgs { RoutedEvent = Thumb.DragStartedEvent });
             for (var step = 1; step <= 10; step++)
-            {
                 edge.RaiseEvent(new VectorEventArgs { RoutedEvent = Thumb.DragDeltaEvent, Vector = new Vector(step * 4, 0) });
-            }
 
             Assert.Equal(start, edge.Bounds.X);
             Dispatcher.UIThread.RunJobs();

@@ -104,7 +104,8 @@ namespace CMiX.Core.Tests.Prefabs
             var count = 0;
             if (node is JsonObject obj)
             {
-                if (obj.Remove("Solo")) count++;
+                if (obj.Remove("Solo"))
+                    count++;
                 foreach (var (_, child) in obj)
                     count += RemoveSolo(child);
             }

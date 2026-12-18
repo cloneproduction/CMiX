@@ -26,7 +26,8 @@ namespace CMiX.Core.Modulation
             ValueSource.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(GenericValue<T>.Value)) OnPropertyChanged(nameof(Value)); };
             ModulatorIDSource.PropertyChanged += (s, e) =>
             {
-                if (e.PropertyName != nameof(GenericValue<Guid?>.Value)) return;
+                if (e.PropertyName != nameof(GenericValue<Guid?>.Value))
+                    return;
                 OnPropertyChanged(nameof(ModulatorID));
 
                 // BoundModulator comes from ModulatorID, so each change of ModulatorID notifies it.
@@ -36,7 +37,8 @@ namespace CMiX.Core.Modulation
             };
             BoundOutputNameSource.PropertyChanged += (s, e) =>
             {
-                if (e.PropertyName != nameof(GenericValue<string>.Value)) return;
+                if (e.PropertyName != nameof(GenericValue<string>.Value))
+                    return;
                 OnPropertyChanged(nameof(BoundOutputName));
                 OnPropertyChanged(nameof(IsModulated));
             };

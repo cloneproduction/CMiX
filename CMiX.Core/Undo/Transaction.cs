@@ -19,14 +19,16 @@ namespace CMiX.Core.Undo
         // Takes the changes back and records no step.
         public void Revert()
         {
-            if (_isDisposed) return;
+            if (_isDisposed)
+                return;
             _capture.Revert();
         }
 
         // The hold ends last: a change that the end of the capture causes joins the same message.
         public void Dispose()
         {
-            if (_isDisposed) return;
+            if (_isDisposed)
+                return;
             _isDisposed = true;
 
             try

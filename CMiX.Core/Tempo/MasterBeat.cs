@@ -97,7 +97,8 @@ namespace CMiX.Core.Tempo
             get => BpmOf(Period.Value);
             set
             {
-                if (value <= 0) return;
+                if (value <= 0)
+                    return;
                 _transactions.RecordAsOneStep(this, () =>
                 {
                     Period.Value = PeriodOf(value);
@@ -186,7 +187,8 @@ namespace CMiX.Core.Tempo
 
         private void UpdatePeriods(float basePeriod)
         {
-            if (basePeriod <= 0) return;
+            if (basePeriod <= 0)
+                return;
             Period.Value = basePeriod;
             ApplyPeriod(basePeriod);
         }

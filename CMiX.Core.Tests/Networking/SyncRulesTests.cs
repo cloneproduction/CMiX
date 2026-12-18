@@ -53,7 +53,8 @@ namespace CMiX.Core.Tests.Networking
 
         private static StreamPosition? AtOrNull(int? milliseconds)
         {
-            if (!milliseconds.HasValue) return null;
+            if (!milliseconds.HasValue)
+                return null;
 
             return At(milliseconds.Value);
         }

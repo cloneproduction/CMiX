@@ -29,7 +29,8 @@ namespace CMiX.Core.Tests.Support
         private static void Walk(object o, string path, HashSet<object> seen, int depth,
                                  SortedDictionary<string, WalkedValue> found, SortedDictionary<string, string> labels)
         {
-            if (o == null || depth > 7 || !seen.Add(o)) return;
+            if (o == null || depth > 7 || !seen.Add(o))
+                return;
             var t = o.GetType();
 
             if (t.IsGenericType && t.GetGenericTypeDefinition() == typeof(GenericValue<>))
@@ -55,18 +56,24 @@ namespace CMiX.Core.Tests.Support
                 return;
             }
 
-            if (t.Namespace == null || !t.Namespace.StartsWith("CMiX.Core")) return;
-            if (SkippedSuffixes.Any(s => t.Name.EndsWith(s))) return;
+            if (t.Namespace == null || !t.Namespace.StartsWith("CMiX.Core"))
+                return;
+            if (SkippedSuffixes.Any(s => t.Name.EndsWith(s)))
+                return;
 
             foreach (var p in t.GetProperties(BindingFlags.Public | BindingFlags.Instance))
             {
-                if (p.GetIndexParameters().Length > 0 || !p.CanRead) continue;
-                if (p.Name is "ControlRepository" or "UndoManager" or "ControlMessenger") continue;
+                if (p.GetIndexParameters().Length > 0 || !p.CanRead)
+                    continue;
+                if (p.Name is "ControlRepository" or "UndoManager" or "ControlMessenger")
+                    continue;
                 // A control points to these objects of the project, but does not own their values.
-                if (p.Name is "Project" or "MasterBeat" or "SelectedOutputMapping" or "SelectedCurve") continue;
+                if (p.Name is "Project" or "MasterBeat" or "SelectedOutputMapping" or "SelectedCurve")
+                    continue;
                 object value;
                 try { value = p.GetValue(o); } catch { continue; }
-                if (value == null || value is string || value.GetType().IsPrimitive || value.GetType().IsEnum || value is Guid) continue;
+                if (value == null || value is string || value.GetType().IsPrimitive || value.GetType().IsEnum || value is Guid)
+                    continue;
                 Walk(value, $"{path}.{p.Name}", seen, depth + 1, found, labels);
             }
         }

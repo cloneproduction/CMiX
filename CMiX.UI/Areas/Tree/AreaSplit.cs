@@ -40,9 +40,7 @@ namespace CMiX.UI.Areas.Tree
         public AreaNode ChildAt(AreaSide side)
         {
             if (side == AreaSide.First)
-            {
                 return First;
-            }
 
             return Second;
         }
@@ -64,9 +62,7 @@ namespace CMiX.UI.Areas.Tree
 
             // A child that left the tree tells it nothing. A child that moved into the replacement has a new parent already.
             if (child.Parent == this)
-            {
                 child.Parent = null;
-            }
 
             replacement.Parent = this;
             OnPropertyChanged(side);

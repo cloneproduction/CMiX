@@ -31,7 +31,8 @@ namespace CMiX.Core.Tests.Support
 
         private void Enter()
         {
-            if (!_fail && _connected) return;
+            if (!_fail && _connected)
+                return;
 
             Interlocked.Increment(ref _failedCalls);
             throw new InvalidOperationException("The store is failing.");

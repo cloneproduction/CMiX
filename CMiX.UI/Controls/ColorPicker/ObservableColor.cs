@@ -21,7 +21,8 @@ namespace CMiX.UI.Controls.ColorPicker
 
         public void UpdateEverything()
         {
-            if (isUpdating) return;
+            if (isUpdating)
+                return;
             isUpdating = true;
 
             OnPropertyChanged(nameof(Alpha));
@@ -44,7 +45,8 @@ namespace CMiX.UI.Controls.ColorPicker
             get => storage.ColorState.Alpha;
             set
             {
-                if (isUpdating) return;
+                if (isUpdating)
+                    return;
                 var state = storage.ColorState;
                 state.Alpha = value;
                 storage.ColorState = state;
@@ -56,7 +58,8 @@ namespace CMiX.UI.Controls.ColorPicker
             get => storage.ColorState.Red;
             set
             {
-                if (isUpdating) return;
+                if (isUpdating)
+                    return;
                 var state = storage.ColorState;
                 state.Red = value;
                 storage.ColorState = state;
@@ -68,7 +71,8 @@ namespace CMiX.UI.Controls.ColorPicker
             get => storage.ColorState.Green;
             set
             {
-                if (isUpdating) return;
+                if (isUpdating)
+                    return;
                 var state = storage.ColorState;
                 state.Green = value;
                 storage.ColorState = state;
@@ -80,7 +84,8 @@ namespace CMiX.UI.Controls.ColorPicker
             get => storage.ColorState.Blue;
             set
             {
-                if (isUpdating) return;
+                if (isUpdating)
+                    return;
                 var state = storage.ColorState;
                 state.Blue = value;
                 storage.ColorState = state;
@@ -92,7 +97,8 @@ namespace CMiX.UI.Controls.ColorPicker
             get => storage.ColorState.HsvHue;
             set
             {
-                if (isUpdating) return;
+                if (isUpdating)
+                    return;
                 var state = storage.ColorState;
                 state.HsvHue = value;
                 storage.ColorState = state;
@@ -104,7 +110,8 @@ namespace CMiX.UI.Controls.ColorPicker
             get => storage.ColorState.HsvSaturation;
             set
             {
-                if (isUpdating) return;
+                if (isUpdating)
+                    return;
                 var state = storage.ColorState;
                 state.HsvSaturation = value;
                 storage.ColorState = state;
@@ -116,7 +123,8 @@ namespace CMiX.UI.Controls.ColorPicker
             get => storage.ColorState.HsvValue;
             set
             {
-                if (isUpdating) return;
+                if (isUpdating)
+                    return;
                 var state = storage.ColorState;
                 state.HsvValue = value;
                 storage.ColorState = state;
@@ -127,7 +135,8 @@ namespace CMiX.UI.Controls.ColorPicker
             get => storage.ColorState.HslHue;
             set
             {
-                if (isUpdating) return;
+                if (isUpdating)
+                    return;
                 var state = storage.ColorState;
                 state.HslHue = value;
                 storage.ColorState = state;
@@ -139,7 +148,8 @@ namespace CMiX.UI.Controls.ColorPicker
             get => storage.ColorState.HslSaturation;
             set
             {
-                if (isUpdating) return;
+                if (isUpdating)
+                    return;
                 var state = storage.ColorState;
                 state.HslSaturation = value;
                 storage.ColorState = state;
@@ -151,7 +161,8 @@ namespace CMiX.UI.Controls.ColorPicker
             get => storage.ColorState.HslLightness;
             set
             {
-                if (isUpdating) return;
+                if (isUpdating)
+                    return;
                 var state = storage.ColorState;
                 state.HslLightness = value;
                 storage.ColorState = state;

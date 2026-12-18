@@ -103,7 +103,8 @@ namespace CMiX.Core.Tests.Support
         private void Enter([CallerMemberName] string call = "")
         {
             CallThreads.Add(Environment.CurrentManagedThreadId);
-            if (!Fail) return;
+            if (!Fail)
+                return;
 
             Interlocked.Increment(ref _failedCalls);
             _failedByCall.AddOrUpdate(call, 1, (_, count) => count + 1);

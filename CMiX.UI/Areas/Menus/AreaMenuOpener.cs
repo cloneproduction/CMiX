@@ -20,9 +20,7 @@ namespace CMiX.UI.Areas.Menus
         public ContextMenu? OpenMenuOf(Control control)
         {
             if (control == owner && menu?.IsOpen == true)
-            {
                 return menu;
-            }
 
             return null;
         }
@@ -38,9 +36,7 @@ namespace CMiX.UI.Areas.Menus
         private void Open(Control control, Func<List<MenuAction?>> entries, ContextRequestedEventArgs e)
         {
             if (ContextMenuGuard.FromPopup(control, e) || (e.Source is Visual source && RightClickRules.IsKeptBelow(source, control)))
-            {
                 return;
-            }
 
             menu?.Close();
             owner = control;
@@ -52,9 +48,7 @@ namespace CMiX.UI.Areas.Menus
         private static void AddAreaEntry(Control host, Func<List<MenuAction?>> entries, MenuEntriesRequestedEventArgs e)
         {
             if (e.Source == host)
-            {
                 return;
-            }
 
             var submenu = new List<MenuItem>();
             foreach (var action in entries())

@@ -87,7 +87,8 @@ namespace CMiX.Core.BaseControls
 
         public override void Receive(IMessage message)
         {
-            if (message is not MessageValueChanged change) return;
+            if (message is not MessageValueChanged change)
+                return;
             Value = ((GenericValueModel<T>)change.Value).Value;
         }
 

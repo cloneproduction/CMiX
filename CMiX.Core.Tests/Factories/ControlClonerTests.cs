@@ -39,7 +39,8 @@ namespace CMiX.Core.Tests.Factories
                     }
                     break;
                 case JsonArray array:
-                    foreach (var item in array) Collect(item, found);
+                    foreach (var item in array)
+                        Collect(item, found);
                     break;
             }
         }

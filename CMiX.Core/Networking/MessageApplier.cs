@@ -51,7 +51,8 @@ namespace CMiX.Core.Networking
             {
                 ct.ThrowIfCancellationRequested();
                 var entries = await run.Step(run.Store.ReadRangeAsync(position, run.Timings.ReadBatch)).ConfigureAwait(false);
-                if (entries.Count == 0) return;
+                if (entries.Count == 0)
+                    return;
 
                 await run.Step(applyEntries(run, entries)).ConfigureAwait(false);
 
@@ -69,7 +70,8 @@ namespace CMiX.Core.Networking
         // One action per batch. The run check inside it covers the whole batch.
         private async Task ApplyBatchAsync(SyncRun run, IReadOnlyList<StreamEntry> entries, Func<MessageEnvelope, bool> isIgnored)
         {
-            if (entries.Count == 0) return;
+            if (entries.Count == 0)
+                return;
 
             var batch = new List<DecodedEntry>(entries.Count);
             foreach (var entry in entries)
@@ -133,7 +135,8 @@ namespace CMiX.Core.Networking
             _state.AdvanceTo(entry.Id);
 
             // MessageApplied comes after the position.
-            if (apply) MessageApplied?.Invoke(this, new MessageAppliedEventArgs(entry, payload));
+            if (apply)
+                MessageApplied?.Invoke(this, new MessageAppliedEventArgs(entry, payload));
         }
 
         private void ForgetAppliedAndRaise()

@@ -242,7 +242,8 @@ namespace CMiX.Core.Tests.Networking
             var joins = 0;
             peer.PropertyChanged += (_, e) =>
             {
-                if (e.PropertyName == nameof(SyncPeer.Phase) && peer.Phase == SyncPhase.Joining) Interlocked.Increment(ref joins);
+                if (e.PropertyName == nameof(SyncPeer.Phase) && peer.Phase == SyncPhase.Joining)
+                    Interlocked.Increment(ref joins);
             };
 
             var recovery = new StoreGate();

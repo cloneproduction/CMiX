@@ -84,16 +84,20 @@ namespace CMiX.Core.Networking.Workers
             var isPeerAhead = false;
             await _run.DispatchAsync(() =>
             {
-                if (!_state.IsJoined) _pushedFor = StreamPosition.Zero;
+                if (!_state.IsJoined)
+                    _pushedFor = StreamPosition.Zero;
 
                 behindTail = _state.IsJoined && positions.IsBehindTail(_state.LastAppliedId);
                 // The tail of another store is the true one. Every other result only moves it up.
-                if (positions.Tail > _state.TailId || behindTail) _state.TailId = positions.Tail;
-                if (peers != null) _state.ReplacePeers(peers);
+                if (positions.Tail > _state.TailId || behindTail)
+                    _state.TailId = positions.Tail;
+                if (peers != null)
+                    _state.ReplacePeers(peers);
                 var isDifferent = _state.IsJoined && positions.IsDifferentFrom(_state.LastAppliedId);
                 // The recovery sees the same gap, so the check skips while it runs.
                 gap = isDifferent && !_run.IsRecovering;
-                if (!isDifferent) ShowConnection();
+                if (!isDifferent)
+                    ShowConnection();
 
                 isWaitingOver = IsWaitingOver(positions);
                 isPeerAhead = !isDifferent && IsPeerAhead(positions.Tail, peers);
@@ -120,12 +124,14 @@ namespace CMiX.Core.Networking.Workers
             {
                 await _pushPull.PushWhenJoinedAsync(_run).ConfigureAwait(false);
                 // A push that failed left the joined state.
-                if (_state.IsJoined) _pushedFor = HighestPositionOf(peers);
+                if (_state.IsJoined)
+                    _pushedFor = HighestPositionOf(peers);
                 return;
             }
 
             // On older data every peer keeps its project and leaves. After a gap only a writer leaves.
-            if (!gap) return;
+            if (!gap)
+                return;
 
             if (_state.IsWriter || behindTail)
                 await LeaveJoinedAsync().ConfigureAwait(false);
@@ -136,9 +142,12 @@ namespace CMiX.Core.Networking.Workers
         // An engine that keeps its project on older data joins when the tail is above its position again: the user pushed or pulled.
         private bool IsWaitingOver(StorePositions positions)
         {
-            if (!_run.AutoJoin || _state.IsWriter || _state.IsJoined) return false;
-            if (_state.LastAppliedId == StreamPosition.Zero) return false;
-            if (positions.Tail == StreamPosition.Zero) return false;
+            if (!_run.AutoJoin || _state.IsWriter || _state.IsJoined)
+                return false;
+            if (_state.LastAppliedId == StreamPosition.Zero)
+                return false;
+            if (positions.Tail == StreamPosition.Zero)
+                return false;
 
             return !positions.IsBehindTail(_state.LastAppliedId);
         }
@@ -146,8 +155,10 @@ namespace CMiX.Core.Networking.Workers
         // An engine keeps a project that the store no longer holds. A pull of the Studio must reach it.
         private bool IsPeerAhead(StreamPosition tail, IReadOnlyList<PeerInfo> peers)
         {
-            if (!_state.IsJoined || !_state.IsWriter) return false;
-            if (peers == null || tail == StreamPosition.Zero) return false;
+            if (!_state.IsJoined || !_state.IsWriter)
+                return false;
+            if (peers == null || tail == StreamPosition.Zero)
+                return false;
 
             var highest = HighestPositionOf(peers);
             // A push since the read can have given a position above the engine.
@@ -160,8 +171,10 @@ namespace CMiX.Core.Networking.Workers
             var highest = StreamPosition.Zero;
             foreach (var peer in peers)
             {
-                if (peer.PeerID == _peerId) continue;
-                if (peer.LastAppliedId > highest) highest = peer.LastAppliedId;
+                if (peer.PeerID == _peerId)
+                    continue;
+                if (peer.LastAppliedId > highest)
+                    highest = peer.LastAppliedId;
             }
 
             return highest;
@@ -172,14 +185,16 @@ namespace CMiX.Core.Networking.Workers
             await _pushPull.LeaveJoinedAsync(_run).ConfigureAwait(false);
             await _run.DispatchAsync(() =>
             {
-                if (!_state.IsJoined) ShowConnection();
+                if (!_state.IsJoined)
+                    ShowConnection();
             }).ConfigureAwait(false);
         }
 
         // Runs on the dispatcher thread.
         private void ShowConnection()
         {
-            if (_state.IsConnected || !_run.Store.IsConnected) return;
+            if (_state.IsConnected || !_run.Store.IsConnected)
+                return;
 
             _state.ShowConnected();
             _run.Compactor?.RetryIfFailed();
@@ -191,14 +206,17 @@ namespace CMiX.Core.Networking.Workers
             var protocol = await _run.Step(_run.Store.ReadSnapshotProtocolAsync()).ConfigureAwait(false);
             var data = SyncRules.DataOf(protocol);
 
-            if (_state.IsStoreOlder && data == StoreData.Older) return;
+            if (_state.IsStoreOlder && data == StoreData.Older)
+                return;
 
             if (_state.IsUpdateNeeded)
             {
-                if (data == StoreData.Newer) return;
+                if (data == StoreData.Newer)
+                    return;
 
                 // A writer that needs an update never fills an empty store.
-                if (data == StoreData.Empty && _state.IsWriter) return;
+                if (data == StoreData.Empty && _state.IsWriter)
+                    return;
 
                 // A reader keeps the flag until it joins, so the next check tries again.
                 if (_state.IsWriter)

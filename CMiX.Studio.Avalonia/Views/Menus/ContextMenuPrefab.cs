@@ -34,7 +34,8 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         // Gives an entry of a list the menu of the kind of the list. The name box is the box that Rename edits.
         public static void AttachTo(Control entry, EntryMenuKind kind, Func<TextBoxEditable?> nameBox)
         {
-            if (kind == EntryMenuKind.None || ContextMenuOpener.HasMenu(entry)) return;
+            if (kind == EntryMenuKind.None || ContextMenuOpener.HasMenu(entry))
+                return;
 
             ContextMenuOpener.Attach(entry, () => Build(entry, kind.ToString().ToLowerInvariant(), kind,
                 new EntryMenuContext(ListTarget(entry), nameBox(), null), NameOf(entry), null, null));
@@ -44,7 +45,8 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         // CardMenuKeys gives the header of the card the keys of the menu.
         public static void AttachToCard(Card card, EntryMenuKind kind)
         {
-            if (kind == EntryMenuKind.None || ContextMenuOpener.HasMenu(card)) return;
+            if (kind == EntryMenuKind.None || ContextMenuOpener.HasMenu(card))
+                return;
 
             ContextMenuOpener.Attach(card, () => Build(card, CardMenuKey, kind, new EntryMenuContext(ListTarget(card), FirstNameBox(card), card),
                 NameOf(card), null, command => WindowContext.Of(card)?.Shortcuts[command]));

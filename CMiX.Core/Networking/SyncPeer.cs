@@ -192,7 +192,8 @@ namespace CMiX.Core.Networking
         private void StopRun()
         {
             var run = _run;
-            if (run == null) return;
+            if (run == null)
+                return;
 
             var compactor = run.Compactor;
             DisposeCompactor();
@@ -243,7 +244,8 @@ namespace CMiX.Core.Networking
         public Task JoinAsync()
         {
             var run = _run;
-            if (run == null) return Task.CompletedTask;
+            if (run == null)
+                return Task.CompletedTask;
 
             return _pushPull.PullAsync(run);
         }
@@ -255,7 +257,8 @@ namespace CMiX.Core.Networking
         public Task PushWhenJoinedAsync()
         {
             var run = _run;
-            if (run == null) return Task.CompletedTask;
+            if (run == null)
+                return Task.CompletedTask;
 
             return _pushPull.PushWhenJoinedAsync(run);
         }
@@ -264,7 +267,8 @@ namespace CMiX.Core.Networking
         public async Task<StartCheck> CheckStartAsync()
         {
             var run = _run;
-            if (run == null) return StartCheck.NotInSync;
+            if (run == null)
+                return StartCheck.NotInSync;
 
             var result = await _pushPull.EvaluateStartAsync(run.Store).ConfigureAwait(false);
             return result.Check;
@@ -306,7 +310,8 @@ namespace CMiX.Core.Networking
         private void CreateCompactor()
         {
             var run = _run;
-            if (run == null || !_compactionEnabled || run.Compactor != null) return;
+            if (run == null || !_compactionEnabled || run.Compactor != null)
+                return;
 
             run.Compactor = new SnapshotCompactor(_target, _state, new SnapshotWriter(run.Store, _peerId), _dispatcher, run.Timings);
         }
@@ -314,7 +319,8 @@ namespace CMiX.Core.Networking
         private void DisposeCompactor()
         {
             var run = _run;
-            if (run == null) return;
+            if (run == null)
+                return;
 
             var compactor = run.Compactor;
             run.Compactor = null;
@@ -330,7 +336,8 @@ namespace CMiX.Core.Networking
         public void SendMessage(IMessage message)
         {
             // A peer that is not the writer drops the message.
-            if (message == null || !_state.IsWriter) return;
+            if (message == null || !_state.IsWriter)
+                return;
 
             _outgoing.Enqueue(MessagePackSerialization.Serialize(MessageEnvelope.Of(_peerId, message)));
             // Through the dispatcher, so this notification and the one after the append keep their order.

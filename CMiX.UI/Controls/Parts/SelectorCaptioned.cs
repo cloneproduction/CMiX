@@ -115,7 +115,8 @@ namespace CMiX.UI.Controls.Parts
         private void ReassertSelection()
         {
             var selected = SelectedItem;
-            if (selected == null || _inner == null) return;
+            if (selected == null || _inner == null)
+                return;
             // A pending selection has the item but no index: it must be set again.
             if (_inner.SelectedIndex >= 0 && Equals(_inner.SelectedItem, selected))
                 return;

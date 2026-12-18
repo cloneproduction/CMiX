@@ -67,23 +67,17 @@ namespace CMiX.UI.Controls.Parts
         {
             base.OnPropertyChanged(change);
             if (change.Property == IconKeyProperty || change.Property == IconKeyCheckedProperty || change.Property == IsCheckedProperty)
-            {
                 ShowIcon();
-            }
         }
 
         // Sets the shown key on the icon. The icon hides when the key is empty, so it takes no space and no gap.
         private void ShowIcon()
         {
             if (icon == null)
-            {
                 return;
-            }
             var key = IconKey;
             if (IsChecked && !string.IsNullOrEmpty(IconKeyChecked))
-            {
                 key = IconKeyChecked;
-            }
             icon.IconKey = key;
             icon.IsVisible = !string.IsNullOrEmpty(key);
         }

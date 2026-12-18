@@ -15,16 +15,12 @@ namespace CMiX.UI.Menus
         public static bool IsKeptBelow(Visual part, Control host)
         {
             if (!VisualContainment.Contains(host, part))
-            {
                 return false;
-            }
 
             for (var at = part; at != null && at != host; at = at.GetVisualParent())
             {
                 if (at is TextBox || HasMenu(at))
-                {
                     return true;
-                }
             }
 
             return false;
@@ -33,9 +29,7 @@ namespace CMiX.UI.Menus
         private static bool HasMenu(Visual visual)
         {
             if (visual is not Control control)
-            {
                 return false;
-            }
 
             return ContextMenuOpener.HasMenu(control);
         }

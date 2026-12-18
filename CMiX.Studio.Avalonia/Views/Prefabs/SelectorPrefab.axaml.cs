@@ -18,9 +18,11 @@ namespace CMiX.Studio.Avalonia.Views.Prefabs
 
         private void ComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (DataContext is not PrefabManager selector) return;
+            if (DataContext is not PrefabManager selector)
+                return;
             var newItem = (sender as SelectingItemsControl)?.SelectedItem as IControl;
-            if (newItem == null || ReferenceEquals(newItem, selector.SelectedItem)) return;
+            if (newItem == null || ReferenceEquals(newItem, selector.SelectedItem))
+                return;
             Dispatcher.UIThread.Post(() =>
             {
                 selector.SelectedItem = newItem;

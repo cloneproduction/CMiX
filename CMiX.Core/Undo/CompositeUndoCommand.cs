@@ -29,7 +29,8 @@ namespace CMiX.Core.Undo
         public void Dispose()
         {
             foreach (var cmd in _commands)
-                if (cmd is IDisposable disposable) disposable.Dispose();
+                if (cmd is IDisposable disposable)
+                    disposable.Dispose();
         }
     }
 }

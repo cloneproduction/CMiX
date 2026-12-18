@@ -60,7 +60,8 @@ namespace CMiX.Studio.Avalonia.Persistence
         [RelayCommand]
         private async Task NewProject()
         {
-            if (!await ConfirmDiscardAsync()) return;
+            if (!await ConfirmDiscardAsync())
+                return;
             _session.ClearAll();
             ProjectPath = null;
             _unsavedChanges.MarkSaved();
@@ -69,11 +70,13 @@ namespace CMiX.Studio.Avalonia.Persistence
         [RelayCommand]
         private async Task OpenProject()
         {
-            if (!await ConfirmDiscardAsync()) return;
+            if (!await ConfirmDiscardAsync())
+                return;
             var file = await _dialogService.ShowOpenFileDialogAsync(this, new OpenFileDialogSettings { Filters = ProjectFilters });
 
             var path = file?.LocalPath;
-            if (string.IsNullOrWhiteSpace(path)) return;
+            if (string.IsNullOrWhiteSpace(path))
+                return;
 
             await OpenProjectFromPath(path);
         }
@@ -140,9 +143,11 @@ namespace CMiX.Studio.Avalonia.Persistence
             });
 
             var path = file?.LocalPath;
-            if (string.IsNullOrWhiteSpace(path)) return false;
+            if (string.IsNullOrWhiteSpace(path))
+                return false;
 
-            if (!await WriteProjectGuarded(path)) return false;
+            if (!await WriteProjectGuarded(path))
+                return false;
             ProjectPath = path;
             return true;
         }

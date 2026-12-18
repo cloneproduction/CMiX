@@ -48,18 +48,21 @@ namespace CMiX.Core.Networking.Workers
             {
                 ct.ThrowIfCancellationRequested();
                 await store.ConnectAsync(ct).ConfigureAwait(false);
-                if (store.IsConnected) return;
+                if (store.IsConnected)
+                    return;
 
                 // A store can miss the connect event, so the wait is a short poll.
                 await ConnectionEvent.WaitAsync(store, wake => wake.WaitAsync(_run.Timings.StoreCheckInterval, ct)).ConfigureAwait(false);
-                if (store.IsConnected) return;
+                if (store.IsConnected)
+                    return;
             }
         }
 
         // The handler of an ended run can stay on its store. It does nothing.
         private void OnConnectionChanged(ISyncStore sender, bool connected)
         {
-            if (_run.HasEnded) return;
+            if (_run.HasEnded)
+                return;
 
             if (connected)
                 OnConnected();
@@ -81,7 +84,8 @@ namespace CMiX.Core.Networking.Workers
 
             _ = _run.DispatchAsync(_state.ShowConnected);
 
-            if (!_isAfterFirstConnect) return;
+            if (!_isAfterFirstConnect)
+                return;
 
             // An engine that shows a project joins or waits after the store check.
             if (IsReaderWithProject())

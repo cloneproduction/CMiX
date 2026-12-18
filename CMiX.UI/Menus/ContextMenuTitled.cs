@@ -151,9 +151,7 @@ namespace CMiX.UI.Menus
         private void RequestEntries()
         {
             foreach (var entry in requestedEntries)
-            {
                 items.Remove(entry);
-            }
 
             requestedEntries.Clear();
             var args = new MenuEntriesRequestedEventArgs(EntriesRequestedEvent);

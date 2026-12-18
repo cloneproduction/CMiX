@@ -44,7 +44,8 @@ namespace CMiX.Core.Modulation.Modulators
 
         public void OnAddressRemoved(Guid id)
         {
-            if (SelectedAddressID.Value != id) return;
+            if (SelectedAddressID.Value != id)
+                return;
 
             // The bound values go back to normal before the selection clears.
             OutputRemoved?.Invoke(OutputName);

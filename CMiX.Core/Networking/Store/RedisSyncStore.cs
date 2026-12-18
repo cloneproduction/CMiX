@@ -59,7 +59,8 @@ namespace CMiX.Core.Networking.Store
         {
             var fields = new RedisValue[] { SnapshotFields.StreamId, SyncProtocol.Field };
             var values = await Database().HashGetAsync(_snapshotKey, fields).ConfigureAwait(false);
-            if (values[0].IsNull) return null;
+            if (values[0].IsNull)
+                return null;
 
             return SyncProtocol.Parse(values[1]);
         }
@@ -91,7 +92,8 @@ namespace CMiX.Core.Networking.Store
         private async Task<RedisResult> RunAsync(string script, RedisKey[] keys, RedisValue[] values)
         {
             var result = await Database().ScriptEvaluateAsync(script, keys, values).ConfigureAwait(false);
-            if (result.IsNull) throw new StoreBehindException();
+            if (result.IsNull)
+                throw new StoreBehindException();
 
             return result;
         }

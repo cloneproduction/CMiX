@@ -13,7 +13,8 @@ namespace CMiX.Core.Networking.Workers
             var wake = new WakeSignal();
             void OnChanged(ISyncStore sender, bool value)
             {
-                if (value && ReferenceEquals(sender, store)) wake.Set();
+                if (value && ReferenceEquals(sender, store))
+                    wake.Set();
             }
 
             store.ConnectionChanged += OnChanged;

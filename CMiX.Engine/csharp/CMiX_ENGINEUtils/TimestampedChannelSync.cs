@@ -184,7 +184,8 @@ namespace CMiX.Engine.Networking
                 {
                     _head = (_head + 1) & (RingSize - 1);
                     _ring[_head] = new Sample { TimeStamp = message.Item1, Value = message.Item2 };
-                    if (_count < RingSize) _count++;
+                    if (_count < RingSize)
+                        _count++;
                 }
             }
 

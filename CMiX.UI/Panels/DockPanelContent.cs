@@ -32,9 +32,7 @@ namespace CMiX.UI.Panels
                 {
                     var slot = LayoutInformation.GetPreviousArrangeBounds(child);
                     if (child.IsVisible && slot.HasValue)
-                    {
                         child.Arrange(slot.Value.Translate(new Vector(inset.Left, 0)));
-                    }
                 }
             }
             return finalSize;
@@ -45,13 +43,9 @@ namespace CMiX.UI.Panels
             var left = 0.0;
             var right = 0.0;
             if (TextSpaceOf(PartAt(Dock.Left)) is Thickness start)
-            {
                 left = Math.Max(0, HorizontalSpacing - start.Left);
-            }
             if (TextSpaceOf(PartAt(Dock.Right)) is Thickness end)
-            {
                 right = Math.Max(0, HorizontalSpacing - end.Right);
-            }
             return new Thickness(left, 0, right, 0);
         }
 
@@ -63,13 +57,9 @@ namespace CMiX.UI.Panels
             {
                 var child = Children[i];
                 if (!child.IsVisible)
-                {
                     continue;
-                }
                 if (i >= fill || GetDock(child) == edge)
-                {
                     return child;
-                }
             }
             return null;
         }
@@ -78,29 +68,19 @@ namespace CMiX.UI.Panels
         private static Thickness? TextSpaceOf(Control? part)
         {
             if (part is TextBlock block && block.HorizontalAlignment != HorizontalAlignment.Center)
-            {
                 return block.Padding;
-            }
             if (part is ContentPresenter presenter && presenter.HorizontalContentAlignment != HorizontalAlignment.Center)
             {
                 presenter.ApplyTemplate();
                 if (presenter.Child is TextBlock shown)
-                {
                     return shown.Padding;
-                }
             }
             if (part is TextBox box && box.TextAlignment != TextAlignment.Center)
-            {
                 return box.BorderThickness + box.Padding;
-            }
             if (part is ScrollViewer viewer && HoldsTextPresenter(viewer.Content))
-            {
                 return viewer.Margin + viewer.Padding;
-            }
             if (part is Border border && border.HorizontalAlignment != HorizontalAlignment.Center && HoldsText(border.Child))
-            {
                 return border.Padding;
-            }
             return null;
         }
 
@@ -108,9 +88,7 @@ namespace CMiX.UI.Panels
         private static bool HoldsText(Control? child)
         {
             if (child is TextBlock)
-            {
                 return true;
-            }
             if (child is ContentPresenter presenter)
             {
                 presenter.ApplyTemplate();
@@ -123,9 +101,7 @@ namespace CMiX.UI.Panels
         private static bool HoldsTextPresenter(object? content)
         {
             if (content is TextPresenter)
-            {
                 return true;
-            }
             return content is Panel panel && panel.Children.Any(child => child is TextPresenter);
         }
     }

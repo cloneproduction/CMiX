@@ -119,7 +119,8 @@ namespace CMiX.Core.Tests.Support
 
         private void RequireTailAt(StreamPosition position)
         {
-            if (_tail != StreamPosition.Zero && _tail < position) throw new StoreBehindException();
+            if (_tail != StreamPosition.Zero && _tail < position)
+                throw new StoreBehindException();
         }
 
         public Task<StreamPosition> AppendAsync(byte[] envelope) => AppendAfterAsync(envelope, StreamPosition.Zero);

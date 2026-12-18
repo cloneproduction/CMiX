@@ -50,7 +50,8 @@ namespace CMiX.Studio.Avalonia
 
         private static CMiX.UI.Values.IValueDrag? BeginDragOf(object? value)
         {
-            if (value is not IDraggable draggable) return null;
+            if (value is not IDraggable draggable)
+                return null;
 
             return new ValueDragOfEditor(draggable.BeginDrag());
         }

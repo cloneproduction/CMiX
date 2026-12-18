@@ -52,10 +52,14 @@ namespace CMiX.Core.BaseControls
         public IAsset CreateAssetFromPath(string path)
         {
             // A folder is an image sequence.
-            if (Directory.Exists(path)) return new FolderAsset(path);
-            if (!File.Exists(path)) return null;
-            if (!AssetTypes.TryResolve(path, out var kind)) return null;
-            if (kind != Kind) return null;
+            if (Directory.Exists(path))
+                return new FolderAsset(path);
+            if (!File.Exists(path))
+                return null;
+            if (!AssetTypes.TryResolve(path, out var kind))
+                return null;
+            if (kind != Kind)
+                return null;
 
             return new FileAsset(path, kind);
         }
@@ -72,7 +76,8 @@ namespace CMiX.Core.BaseControls
             var existing = AssetRepository.FindByPath(filePath);
             if (existing != null) { Asset = existing; return; }
             var asset = CreateAssetFromPath(filePath);
-            if (asset == null) return;
+            if (asset == null)
+                return;
             AssetRepository.Add(asset);
             Asset = asset;
         }
@@ -83,13 +88,15 @@ namespace CMiX.Core.BaseControls
             if (!string.IsNullOrEmpty(m.FilePath.Value))
                 FilePath.FromModel(m.FilePath);
 
-            if (string.IsNullOrEmpty(FilePath.Value)) return;
+            if (string.IsNullOrEmpty(FilePath.Value))
+                return;
 
             var existing = AssetRepository.FindByPath(FilePath.Value);
             if (existing != null) { Asset = existing; return; }
 
             var asset = CreateAssetFromPath(FilePath.Value);
-            if (asset == null) return;
+            if (asset == null)
+                return;
             AssetRepository.Add(asset);
             Asset = asset;
         }

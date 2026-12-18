@@ -56,7 +56,8 @@ namespace CMiX.Core.Undo
         {
             if (!IsRecording) { DropCommand(command); return; }
             if (_captureStarts.Count > 0) { _captured.Add(command); return; }
-            if (command is ValueChangedUndoCommand step) MergeIntoTop(step);
+            if (command is ValueChangedUndoCommand step)
+                MergeIntoTop(step);
             AddStep(command);
         }
 
@@ -87,11 +88,14 @@ namespace CMiX.Core.Undo
 
         internal void EndCaptureAt(int depth)
         {
-            if (!TryCloseScope(depth, out _)) return;
-            if (_captureStarts.Count > 0) return;
+            if (!TryCloseScope(depth, out _))
+                return;
+            if (_captureStarts.Count > 0)
+                return;
             var commands = _captured.ToList();
             _captured.Clear();
-            if (commands.Count == 0) return;
+            if (commands.Count == 0)
+                return;
             Push(commands.Count == 1 ? commands[0] : new CompositeUndoCommand(commands));
         }
 
@@ -99,7 +103,8 @@ namespace CMiX.Core.Undo
         private bool TryCloseScope(int depth, out int start)
         {
             start = 0;
-            if (_captureStarts.Count == 0 || _captureStarts.Count < depth) return false;
+            if (_captureStarts.Count == 0 || _captureStarts.Count < depth)
+                return false;
             while (_captureStarts.Count >= depth)
                 start = _captureStarts.Pop();
             return true;
@@ -107,7 +112,8 @@ namespace CMiX.Core.Undo
 
         internal void RevertCaptureAt(int depth)
         {
-            if (!TryCloseScope(depth, out var start)) return;
+            if (!TryCloseScope(depth, out var start))
+                return;
             var reverted = _captured.GetRange(start, _captured.Count - start);
             _captured.RemoveRange(start, reverted.Count);
 
@@ -123,8 +129,10 @@ namespace CMiX.Core.Undo
 
         public void Undo()
         {
-            if (_captureStarts.Count > 0) return;
-            if (!CanUndo) return;
+            if (_captureStarts.Count > 0)
+                return;
+            if (!CanUndo)
+                return;
             var command = _undoStack.Last.Value;
             _undoStack.RemoveLast();
 
@@ -137,8 +145,10 @@ namespace CMiX.Core.Undo
 
         public void Redo()
         {
-            if (_captureStarts.Count > 0) return;
-            if (!CanRedo) return;
+            if (_captureStarts.Count > 0)
+                return;
+            if (!CanRedo)
+                return;
             var command = _redoStack.Pop();
 
             using (_origins.Enter(ChangeOrigin.History))
@@ -178,7 +188,8 @@ namespace CMiX.Core.Undo
         // A dropped step is permanent: it releases the control it owns, and the teardown records nothing.
         private void DropCommand(IUndoCommand command)
         {
-            if (command is not IDisposable disposable) return;
+            if (command is not IDisposable disposable)
+                return;
             using (Suspend())
                 disposable.Dispose();
         }

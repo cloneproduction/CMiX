@@ -16,9 +16,7 @@ namespace CMiX.UI.Tests.Support
         public static string TextOf(TextBlock block)
         {
             if (block.Inlines is { Count: > 0 } inlines)
-            {
                 return inlines.Text ?? string.Empty;
-            }
             return block.Text ?? string.Empty;
         }
     }

@@ -36,9 +36,7 @@ namespace CMiX.UI.Areas
         protected override void OnPointerPressed(PointerPressedEventArgs e)
         {
             if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-            {
                 base.OnPointerPressed(e);
-            }
         }
 
         // The bar follows the direction of the split.

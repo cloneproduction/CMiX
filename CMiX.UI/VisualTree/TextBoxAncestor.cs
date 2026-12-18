@@ -14,16 +14,12 @@ namespace CMiX.UI.VisualTree
         public static bool IsInside(Visual source, Visual stop)
         {
             if (!VisualContainment.Contains(stop, source))
-            {
                 return false;
-            }
 
             for (var part = source; part != null && part != stop; part = part.GetVisualParent())
             {
                 if (part is TextBox)
-                {
                     return true;
-                }
             }
 
             return false;

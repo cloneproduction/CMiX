@@ -20,7 +20,8 @@ namespace CMiX.Core.Prefabs.Managers
             get => _id;
             set
             {
-                if (_id == value) return;
+                if (_id == value)
+                    return;
                 _id = value;
                 IdChanged?.Invoke();
             }
@@ -36,7 +37,8 @@ namespace CMiX.Core.Prefabs.Managers
             get => _selectedItem;
             private set
             {
-                if (!SetProperty(ref _selectedItem, value)) return;
+                if (!SetProperty(ref _selectedItem, value))
+                    return;
                 OnPropertyChanged(nameof(SelectedIndex));
             }
         }
@@ -64,7 +66,8 @@ namespace CMiX.Core.Prefabs.Managers
         public int Remove(IControl control)
         {
             var index = Items.IndexOf(control);
-            if (index < 0) return -1;
+            if (index < 0)
+                return -1;
 
             if (ReferenceEquals(control, SelectedItem))
                 SelectedItem = Items.Count == 1 ? null : Items[index == 0 ? 1 : index - 1];
@@ -75,8 +78,10 @@ namespace CMiX.Core.Prefabs.Managers
         // The selection stays on the moved item, also when a listener clears it during the move.
         public bool Move(int oldIndex, int newIndex)
         {
-            if (oldIndex < 0 || oldIndex >= Items.Count) return false;
-            if (newIndex < 0 || newIndex >= Items.Count) return false;
+            if (oldIndex < 0 || oldIndex >= Items.Count)
+                return false;
+            if (newIndex < 0 || newIndex >= Items.Count)
+                return false;
 
             var selected = SelectedItem;
             Items.Move(oldIndex, newIndex);

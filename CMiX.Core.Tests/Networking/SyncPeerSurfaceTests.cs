@@ -162,7 +162,8 @@ namespace CMiX.Core.Tests.Networking
             var senders = new ConcurrentQueue<object>();
             ((INotifyPropertyChanged)peer).PropertyChanged += (sender, e) =>
             {
-                if (e.PropertyName == property) senders.Enqueue(sender);
+                if (e.PropertyName == property)
+                    senders.Enqueue(sender);
             };
 
             peer.StartAndJoin(Options("A"));
@@ -186,7 +187,8 @@ namespace CMiX.Core.Tests.Networking
 
         private static string NameOf(Type type)
         {
-            if (!type.IsGenericType) return type.Name;
+            if (!type.IsGenericType)
+                return type.Name;
 
             var arguments = type.GetGenericArguments().Select(NameOf);
             return $"{type.Name.Split('`')[0]}<{string.Join(", ", arguments)}>";

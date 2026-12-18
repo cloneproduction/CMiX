@@ -33,7 +33,8 @@ namespace CMiX.Core.Undo
 
         public void Undo()
         {
-            if (!_executedOnce) throw new InvalidOperationException("Execute the step before an undo.");
+            if (!_executedOnce)
+                throw new InvalidOperationException("Execute the step before an undo.");
             ChangeBack();
             RestoreSelection(_selectedBefore);
         }
@@ -47,10 +48,12 @@ namespace CMiX.Core.Undo
         // Selects the item, or nothing, only when the list does not show it already.
         private void RestoreSelection(IControl item)
         {
-            if (ReferenceEquals(List.SelectedItem, item)) return;
+            if (ReferenceEquals(List.SelectedItem, item))
+                return;
             if (item == null) { List.ClearSelection(); return; }
             var index = List.IndexOf(item);
-            if (index >= 0) List.SelectAt(index);
+            if (index >= 0)
+                List.SelectAt(index);
         }
     }
 }

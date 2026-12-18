@@ -13,7 +13,8 @@ namespace CMiX.Core.Networking
 
         public bool IsDuplicate(Guid messageId)
         {
-            if (!_ids.Add(messageId)) return true;
+            if (!_ids.Add(messageId))
+                return true;
 
             _order.Enqueue(messageId);
             if (_order.Count > Limit)

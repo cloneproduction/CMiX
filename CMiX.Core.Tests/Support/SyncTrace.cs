@@ -53,7 +53,8 @@ namespace CMiX.Core.Tests.Support
 
         private void AddChange(SyncPeer peer, ControlMessenger messenger, string property)
         {
-            if (Derived.Contains(property)) return;
+            if (Derived.Contains(property))
+                return;
 
             var value = typeof(SyncPeer).GetProperty(property)?.GetValue(peer);
             var line = $"{property}={value}";
@@ -71,7 +72,8 @@ namespace CMiX.Core.Tests.Support
         {
             lock (_gate)
             {
-                if (line == _lastPhase) return;
+                if (line == _lastPhase)
+                    return;
 
                 _lastPhase = line;
                 _lines.Add(line);

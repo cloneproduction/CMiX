@@ -51,7 +51,8 @@ namespace CMiX.Core.Factories
         // A list is an array, so its items take nothing.
         private static void TakeFromLive(JsonNode clone, JsonNode live)
         {
-            if (clone is not JsonObject cloneObject || live is not JsonObject liveObject) return;
+            if (clone is not JsonObject cloneObject || live is not JsonObject liveObject)
+                return;
 
             foreach (var pair in cloneObject.ToList())
             {

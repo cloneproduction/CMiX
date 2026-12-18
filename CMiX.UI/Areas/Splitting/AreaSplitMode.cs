@@ -44,9 +44,7 @@ namespace CMiX.UI.Areas.Splitting
         public void MoveTo(Point point)
         {
             if (!IsInMode || panel.AreaAt(point) is not { } area)
-            {
                 return;
-            }
 
             Area = area;
             PlaceLine(point);
@@ -55,23 +53,17 @@ namespace CMiX.UI.Areas.Splitting
         public void CommitMode()
         {
             if (!IsInMode)
-            {
                 return;
-            }
 
             CancelMode();
             if (AreaSplit.IsShare(Ratio))
-            {
                 panel.Tree?.SplitAreaAt(Area, direction, Ratio);
-            }
         }
 
         public void CancelMode()
         {
             if (!IsInMode)
-            {
                 return;
-            }
 
             press!.Dispose();
             press = null;
@@ -93,9 +85,7 @@ namespace CMiX.UI.Areas.Splitting
             var least = SplitDirectionAxis.Of(direction).LeastLength(() => panel.LeastHeightOf(Area));
 
             if (line.X + least > line.Right - least)
-            {
                 return line.Center.X;
-            }
 
             return Math.Clamp(wanted, line.X + least, line.Right - least);
         }

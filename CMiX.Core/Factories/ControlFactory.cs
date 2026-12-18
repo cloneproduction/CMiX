@@ -43,7 +43,8 @@ namespace CMiX.Core.Factories
         {
             prefab.Name.PropertyChanged += OnTrackedNameChanged;
             var name = prefab.Name.Value;
-            if (name != null) _names.Add(name);
+            if (name != null)
+                _names.Add(name);
         }
 
         private void Untrack(IPrefab prefab)
@@ -54,7 +55,8 @@ namespace CMiX.Core.Factories
 
         private void OnTrackedNameChanged(object sender, PropertyChangedEventArgs e)
         {
-            if (_applyingName) return;
+            if (_applyingName)
+                return;
             if (e.PropertyName == nameof(GenericValue<string>.Value))
                 _namesAreStale = true;
         }
@@ -64,9 +66,11 @@ namespace CMiX.Core.Factories
             _names.Clear();
             foreach (var control in _controlRepository.Controls)
             {
-                if (control is not IPrefab prefab) continue;
+                if (control is not IPrefab prefab)
+                    continue;
                 var name = prefab.Name.Value;
-                if (name != null) _names.Add(name);
+                if (name != null)
+                    _names.Add(name);
             }
             _namesAreStale = false;
         }
@@ -76,13 +80,15 @@ namespace CMiX.Core.Factories
         public string UniqueName(string name)
         {
             var baseName = System.Text.RegularExpressions.Regex.Replace(name ?? string.Empty, @"\.\d{3,}$", "");
-            if (_namesAreStale) RebuildNames();
+            if (_namesAreStale)
+                RebuildNames();
             return UniqueNameRules.FirstFree(baseName, _names.Contains);
         }
 
         public IControl Create(Type viewModelType)
         {
-            if (viewModelType == null) throw new ArgumentNullException(nameof(viewModelType));
+            if (viewModelType == null)
+                throw new ArgumentNullException(nameof(viewModelType));
             var modelTypeName = viewModelType.FullName + "Model";
             var modelType = viewModelType.Assembly.GetType(modelTypeName)
                             ?? throw new InvalidOperationException($"No model type found for {viewModelType.Name}");
@@ -191,7 +197,8 @@ namespace CMiX.Core.Factories
 
         private void NameControl(IControl control)
         {
-            if (control is not IPrefab prefab) return;
+            if (control is not IPrefab prefab)
+                return;
 
             var label = TypeDisplayName.LabelOf(control.GetType());
             var typeName = label != null ? label + " Modifier" : TypeDisplayName.Of(control.GetType());
@@ -208,7 +215,8 @@ namespace CMiX.Core.Factories
                 }
                 else
                 {
-                    if (_namesAreStale) RebuildNames();
+                    if (_namesAreStale)
+                        RebuildNames();
 
                     // The search restarts at the bare type name on every call so a name freed by a
                     // deletion is reused exactly as it was before the set was cached.

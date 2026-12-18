@@ -78,7 +78,8 @@ namespace CMiX.Studio.Avalonia.Tests
             for (var pass = 0; pass < 5; pass++)
             {
                 var closed = view.GetVisualDescendants().OfType<Expander>().Where(e => !e.IsExpanded).ToList();
-                if (closed.Count == 0) return;
+                if (closed.Count == 0)
+                    return;
 
                 foreach (var expander in closed)
                     expander.IsExpanded = true;
@@ -108,7 +109,8 @@ namespace CMiX.Studio.Avalonia.Tests
             foreach (var (viewName, type) in pairs)
             {
                 var viewType = viewsAssembly.GetType($"CMiX.Studio.Avalonia.Views.{viewName}");
-                if (viewType == null || viewType.GetConstructor(Type.EmptyTypes) == null) continue;
+                if (viewType == null || viewType.GetConstructor(Type.EmptyTypes) == null)
+                    continue;
 
                 var control = type == typeof(MasterBeat)
                     ? provider.GetRequiredService<MasterBeat>()

@@ -287,9 +287,7 @@ namespace CMiX.UI.Tests.Areas.Splitting
             var mode = Start(areas, areas.Inspector, SplitDirection.Horizontal);
             var area = areas.Tabs;
             if (theAreaOfTheMode)
-            {
                 area = areas.Inspector;
-            }
 
             areas.Areas.MaximizeArea(area);
 

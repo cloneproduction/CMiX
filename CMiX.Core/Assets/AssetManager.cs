@@ -37,8 +37,10 @@ namespace CMiX.Core.Assets
 
         public void CreateAssetFromPath(string path)
         {
-            if (!File.Exists(path)) return;
-            if (!AssetTypes.TryResolve(path, out var kind)) return;
+            if (!File.Exists(path))
+                return;
+            if (!AssetTypes.TryResolve(path, out var kind))
+                return;
 
             AssetRepository.Add(new FileAsset(path, kind));
         }

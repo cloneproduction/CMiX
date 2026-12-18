@@ -28,7 +28,8 @@ namespace CMiX.Engine.IO
                 var dict = new Dictionary<string, object>(objects.Count);
                 foreach (var obj in objects)
                 {
-                    if (obj is null) continue;
+                    if (obj is null)
+                        continue;
                     foreach (var t in obj.GetType().GetInterfaces())
                     {
                         if (!t.Name.StartsWith(prefix, StringComparison.Ordinal))

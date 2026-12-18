@@ -446,8 +446,10 @@ namespace CMiX.Core.Tests.Networking
             var restarted = 0;
             peer.PropertyChanged += (_, e) =>
             {
-                if (e.PropertyName != nameof(SyncPeer.TailId) || peer.TailId != tailA) return;
-                if (Interlocked.Exchange(ref restarted, 1) == 1) return;
+                if (e.PropertyName != nameof(SyncPeer.TailId) || peer.TailId != tailA)
+                    return;
+                if (Interlocked.Exchange(ref restarted, 1) == 1)
+                    return;
 
                 peer.Stop();
                 peer.Start(Options("Studio"));
@@ -533,7 +535,8 @@ namespace CMiX.Core.Tests.Networking
             using var hold = new ManualResetEventSlim();
             ISyncStore CreateStore(SyncOptions options)
             {
-                if (options.PeerName == "Second") return storeB;
+                if (options.PeerName == "Second")
+                    return storeB;
 
                 entered.Set();
                 hold.Wait();
@@ -648,7 +651,8 @@ namespace CMiX.Core.Tests.Networking
             var joins = 0;
             peer.PropertyChanged += (_, e) =>
             {
-                if (e.PropertyName == nameof(SyncPeer.Phase) && peer.Phase == SyncPhase.Joining) Interlocked.Increment(ref joins);
+                if (e.PropertyName == nameof(SyncPeer.Phase) && peer.Phase == SyncPhase.Joining)
+                    Interlocked.Increment(ref joins);
             };
             var repairB = new StoreGate();
             var storeCheckB = new StoreGate();
