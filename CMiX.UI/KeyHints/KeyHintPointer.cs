@@ -182,10 +182,7 @@ namespace CMiX.UI.KeyHints
                 return null;
 
             var last = held[^1];
-            if (last.Kind == HoldKind.Popup)
-                return last;
-
-            if (KeyHintSource.Nearest(last.Owner) != null)
+            if (last.Kind == HoldKind.Popup || KeyHintSource.Nearest(last.Owner) != null)
                 return last;
 
             return held.LastOrDefault(hold => hold.Kind == HoldKind.Popup);
