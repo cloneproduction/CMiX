@@ -8,6 +8,7 @@ using Avalonia.Headless.XUnit;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Entries;
 using CMiX.UI.KeyHints;
+using CMiX.UI.Menus;
 using Xunit;
 
 namespace CMiX.UI.Tests.Entries
@@ -42,6 +43,17 @@ namespace CMiX.UI.Tests.Entries
         public void OfCard_AMenu_AddsTheMenuToEveryPart()
         {
             var hints = EntryKeyHints.OfCard(new Card { ContextMenu = new ContextMenu() });
+
+            Assert.All(new[] { hints.Disclosure, hints.KindIcon, hints.Name, hints.Empty }, part => Assert.Equal("menu", part[^1].Words));
+        }
+
+        [AvaloniaFact]
+        public void OfCard_AnOpenerMenu_AddsTheMenuToEveryPart()
+        {
+            var card = new Card();
+            ContextMenuOpener.Attach(card, () => new ContextMenu());
+
+            var hints = EntryKeyHints.OfCard(card);
 
             Assert.All(new[] { hints.Disclosure, hints.KindIcon, hints.Name, hints.Empty }, part => Assert.Equal("menu", part[^1].Words));
         }

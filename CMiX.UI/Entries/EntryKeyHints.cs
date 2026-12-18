@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Drag;
 using CMiX.UI.KeyHints;
+using CMiX.UI.Menus;
 using CMiX.UI.Values;
 
 namespace CMiX.UI.Entries
@@ -62,10 +63,10 @@ namespace CMiX.UI.Entries
             return null;
         }
 
-        // The menu is the context menu of the item.
+        // The item has a menu when it has a context menu or a menu of the ContextMenuOpener.
         private static KeyHint? MenuOf(Control item)
         {
-            if (item.ContextMenu != null)
+            if (item.ContextMenu != null || ContextMenuOpener.HasMenu(item))
                 return ValueKeyHints.Menu;
 
             return null;

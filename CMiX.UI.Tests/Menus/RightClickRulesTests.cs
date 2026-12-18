@@ -29,6 +29,17 @@ namespace CMiX.UI.Tests.Menus
         }
 
         [AvaloniaFact]
+        public void IsKeptBelow_APartInAControlWithAnOpenerMenuBelowTheHost_IsTrue()
+        {
+            var part = new Border();
+            var inner = new Border { Child = part };
+            ContextMenuOpener.Attach(inner, () => new ContextMenu());
+            var host = new Border { Child = inner };
+
+            Assert.True(RightClickRules.IsKeptBelow(part, host));
+        }
+
+        [AvaloniaFact]
         public void IsKeptBelow_AHostWithAMenuAndAPlainPart_IsFalse()
         {
             var part = new Border();
