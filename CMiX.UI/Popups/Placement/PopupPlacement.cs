@@ -56,22 +56,16 @@ namespace CMiX.UI.Popups.Placement
         }
 
         // Places the card of a popup at one of the places. The tooltips use the rule above.
-        public static PlacementResult Place(PopupPlace place, PlacementRequest request) => place switch
-        {
-            PopupPlace.UnderButton => PlaceUnderButton(request),
-            PopupPlace.BesideEntry => PlaceBesideEntry(request),
-            PopupPlace.CenterOfWindow => PlaceCenterOfWindow(request),
-            _ => PlaceUnderCursor(request),
-        };
+        public static PlacementResult Place(PopupPlace place, PlacementRequest request) => PopupPlaceRules.Of(place).Place(request);
 
         // The anchor is the window. The middle of the card goes on the middle of the window, as UnderCursor with the middle of the card
         // as the anchor entry.
-        private static PlacementResult PlaceCenterOfWindow(PlacementRequest request) =>
+        internal static PlacementResult PlaceCenterOfWindow(PlacementRequest request) =>
             PlaceUnderCursor(request with { AnchorEntryOffset = Math.Min(request.Card.Height, InnerHeight(request)) / 2 });
 
         // The middle of the anchor entry goes on the point, the card is centered on it, then slides into the bounds. It never flips.
         // A point in the margin keeps the card on the point, so the cursor stays inside the card.
-        private static PlacementResult PlaceUnderCursor(PlacementRequest request)
+        internal static PlacementResult PlaceUnderCursor(PlacementRequest request)
         {
             var point = request.Anchor.Center;
             var card = request.Card;
@@ -102,7 +96,7 @@ namespace CMiX.UI.Popups.Placement
 
         // Below the button, or above it when there is no room below and more room above. The card slides sideways only.
         // The tip points at the middle of the button.
-        private static PlacementResult PlaceUnderButton(PlacementRequest request)
+        internal static PlacementResult PlaceUnderButton(PlacementRequest request)
         {
             var side = PopupSide.Bottom;
             if (request.LockedSide is PopupSide.Top or PopupSide.Bottom)
@@ -135,7 +129,7 @@ namespace CMiX.UI.Popups.Placement
 
         // On the right of the entry, or on the left when there is no room on the right and more on the left. The card slides vertically.
         // The top of the first entry of the card lines up with the top of the entry. The tip points at the middle of the entry.
-        private static PlacementResult PlaceBesideEntry(PlacementRequest request)
+        internal static PlacementResult PlaceBesideEntry(PlacementRequest request)
         {
             var side = PopupSide.Right;
             if (request.LockedSide is PopupSide.Left or PopupSide.Right)
