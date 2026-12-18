@@ -3,7 +3,6 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
-using CMiX.Core.Modulation.Modulators;
 
 namespace CMiX.Core.Tempo
 {
@@ -22,7 +21,7 @@ namespace CMiX.Core.Tempo
         // The length of one loop in milliseconds. NaN in Beats when there is no beat.
         public double LengthMilliseconds(IAnimatedDouble beat)
         {
-            if (Timebase.Value == Modulation.Modulators.Timebase.Seconds)
+            if (Timebase.Value == Tempo.Timebase.Seconds)
                 return Seconds.Value * 1000.0;
             if (beat == null)
                 return double.NaN;
@@ -36,7 +35,7 @@ namespace CMiX.Core.Tempo
             var length = LengthMilliseconds(beat);
             if (double.IsNaN(length) || length <= 0)
                 return double.NaN;
-            if (Timebase.Value == Modulation.Modulators.Timebase.Beats)
+            if (Timebase.Value == Tempo.Timebase.Beats)
                 return beat.Phase;
 
             var resyncMilliseconds = 0.0;

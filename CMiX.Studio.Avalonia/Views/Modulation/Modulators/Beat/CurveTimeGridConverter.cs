@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Data.Converters;
-using CMiX.Core.Modulation.Modulators;
+using CMiX.Core.Tempo;
 using CMiX.UI.Controls.Curves;
 
 namespace CMiX.Studio.Avalonia.Views.Modulation

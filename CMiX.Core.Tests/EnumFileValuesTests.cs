@@ -7,6 +7,7 @@ using CMiX.Core.Materials;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Rendering;
 using CMiX.Core.Rendering.Lights;
+using CMiX.Core.Tempo;
 using CMiX.Core.Text;
 using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;

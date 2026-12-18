@@ -10,6 +10,7 @@ using Avalonia.VisualTree;
 using CMiX.Core.Curves;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modulators;
+using CMiX.Core.Tempo;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tempo;
 using CMiX.Studio.Avalonia.Tests.Support;
