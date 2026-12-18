@@ -2,8 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
-using System.Linq;
-using Avalonia.Media;
 
 namespace CMiX.Studio.Avalonia.Views
 {
@@ -26,24 +24,6 @@ namespace CMiX.Studio.Avalonia.Views
 
         public static CMiX.Core.Modulation.Modifiers.SplitType[] SplitType { get; } =
             Enum.GetValues<CMiX.Core.Modulation.Modifiers.SplitType>();
-
-        public static CMiX.Core.Assets.Mesh.Text3DHorizontalAlignment[] HorizontalAlignment { get; } =
-            new[]
-            {
-                CMiX.Core.Assets.Mesh.Text3DHorizontalAlignment.Leading,
-                CMiX.Core.Assets.Mesh.Text3DHorizontalAlignment.Center,
-                CMiX.Core.Assets.Mesh.Text3DHorizontalAlignment.Trailing,
-                CMiX.Core.Assets.Mesh.Text3DHorizontalAlignment.Justified,
-            };
-
-        public static CMiX.Core.Assets.Mesh.ParagraphAlignment[] ParagraphAlignment { get; } =
-            new[]
-            {
-                CMiX.Core.Assets.Mesh.ParagraphAlignment.Leading,
-                CMiX.Core.Assets.Mesh.ParagraphAlignment.Center,
-                CMiX.Core.Assets.Mesh.ParagraphAlignment.Trailing,
-                CMiX.Core.Assets.Mesh.ParagraphAlignment.Justified,
-            };
 
         public static CMiX.Core.Modulation.Modifiers.EntityType[] EntityType { get; } =
             Enum.GetValues<CMiX.Core.Modulation.Modifiers.EntityType>();
@@ -170,8 +150,5 @@ namespace CMiX.Studio.Avalonia.Views
 
         public static CMiX.Shaders.GridShape[] GridShape { get; } =
             Enum.GetValues<CMiX.Shaders.GridShape>();
-
-        public static FontFamily[] SortedFontsCollection { get; } =
-            FontManager.Current.SystemFonts.OrderBy(f => f.Name).ToArray();
     }
 }

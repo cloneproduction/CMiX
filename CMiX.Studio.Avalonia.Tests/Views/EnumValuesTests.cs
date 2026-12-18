@@ -3,7 +3,6 @@
 
 using System.Reflection;
 using Avalonia.Headless.XUnit;
-using CMiX.Core.Assets.Mesh;
 using CMiX.Studio.Avalonia.Views;
 using Xunit;
 
@@ -11,18 +10,6 @@ namespace CMiX.Studio.Avalonia.Tests.Views
 {
     public class EnumValuesTests
     {
-        [AvaloniaFact]
-        public void HorizontalAlignment_Values_HoldEveryValueOnce()
-        {
-            Assert.Equal(Enum.GetValues<Text3DHorizontalAlignment>().OrderBy(v => v), EnumValues.HorizontalAlignment.OrderBy(v => v));
-        }
-
-        [AvaloniaFact]
-        public void ParagraphAlignment_Values_HoldEveryValueOnce()
-        {
-            Assert.Equal(Enum.GetValues<ParagraphAlignment>().OrderBy(v => v), EnumValues.ParagraphAlignment.OrderBy(v => v));
-        }
-
         [AvaloniaFact]
         public void EnumArrays_EveryProperty_HoldsEveryValueOfItsEnum()
         {

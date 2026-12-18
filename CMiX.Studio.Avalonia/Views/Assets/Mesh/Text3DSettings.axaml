@@ -3,7 +3,8 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views">
+    xmlns:ViewsAssetsMesh="clr-namespace:CMiX.Studio.Avalonia.Views.Assets.Mesh"
+    xmlns:ViewsText="clr-namespace:CMiX.Studio.Avalonia.Views.Text">
 
     <ui:StackPanelSections>
 
@@ -14,7 +15,7 @@
 
         <ui:ComboBoxCaptioned
             Caption="Font Family"
-            ItemsSource="{x:Static Views:EnumValues.SortedFontsCollection}"
+            ItemsSource="{x:Static ViewsText:FontFamilies.SortedByName}"
             ResetCommand="{Binding FontFamily.ResetCommand}"
             SelectedItem="{Binding FontFamily.Value, Converter={StaticResource FontFamilyToString}}" />
 
@@ -34,14 +35,14 @@
             <ui:ListBoxCaptioned
                 Caption="Text Alignment"
                 ItemTemplate="{StaticResource DataTemplateValueIcon}"
-                ItemsSource="{x:Static Views:EnumValues.HorizontalAlignment}"
+                ItemsSource="{x:Static ViewsAssetsMesh:Text3DAlignments.Horizontal}"
                 ResetCommand="{Binding HorizontalAlignment.ResetCommand}"
                 SelectedItem="{Binding HorizontalAlignment.Value}" />
 
             <ui:ListBoxCaptioned
                 Caption="Paragraph Alignment"
                 ItemTemplate="{StaticResource DataTemplateValueIcon}"
-                ItemsSource="{x:Static Views:EnumValues.ParagraphAlignment}"
+                ItemsSource="{x:Static ViewsAssetsMesh:Text3DAlignments.Paragraph}"
                 ResetCommand="{Binding ParagraphAlignment.ResetCommand}"
                 SelectedItem="{Binding ParagraphAlignment.Value}" />
         </ui:StackPanelPositioned>
