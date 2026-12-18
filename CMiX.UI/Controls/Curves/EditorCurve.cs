@@ -67,7 +67,7 @@ namespace CMiX.UI.Controls.Curves
         static EditorCurve()
         {
             AffectsMeasure<EditorCurve>(AxisProperty, IsReadOnlyProperty);
-            AffectsRender<EditorCurve>(AxisProperty, CurveBrushProperty, BackgroundProperty, BorderBrushProperty, CornerRadiusProperty,
+            AffectsRender<EditorCurve>(AxisProperty, CurveBrushProperty, BackgroundProperty, CornerRadiusProperty,
                 GridProperty, PlayheadProperty, GhostsProperty, GhostBrushesProperty, IsReadOnlyProperty);
         }
 
@@ -428,7 +428,6 @@ namespace CMiX.UI.Controls.Curves
             if (!IsReadOnly)
                 DrawPoints(context, curve, box, thickness);
             DrawPlayhead(context, box, thickness);
-            context.DrawRectangle(null, new Pen(BorderBrush, thickness), new RoundedRect(box.Deflate(thickness / 2), CornerRadius));
         }
 
         internal void DrawBandGrid(DrawingContext context, CurveEdit curve, Rect box, double thickness)

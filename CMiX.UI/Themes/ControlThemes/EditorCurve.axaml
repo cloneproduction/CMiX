@@ -3,13 +3,28 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- The graph of a curve, with the look of an input box. EditorCurve draws the grid, the curve and the points in Render. -->
+    <!-- The graph of a curve, with the look of an input box. EditorCurve draws the grid, the curve and the points in Render.
+         The outline is drawn over them and takes no input. Only an editable graph lights it under the pointer. -->
     <ControlTheme x:Key="{x:Type ui:EditorCurve}" TargetType="ui:EditorCurve">
         <Setter Property="Focusable" Value="True" />
         <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputBrush}" />
         <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
         <Setter Property="CurveBrush" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ui:BorderPositioned Name="borderOutline" Theme="{StaticResource BorderOutlined}" IsHitTestVisible="False">
+                    <Classes.pointerover>
+                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                            <Binding Path="IsPointerOver" RelativeSource="{RelativeSource TemplatedParent}" />
+                            <Binding
+                                Converter="{x:Static BoolConverters.Not}"
+                                Path="IsReadOnly"
+                                RelativeSource="{RelativeSource TemplatedParent}" />
+                        </MultiBinding>
+                    </Classes.pointerover>
+                </ui:BorderPositioned>
+            </ControlTemplate>
+        </Setter>
 
         <Style Selector="^[IsReadOnly=True]">
             <Setter Property="Focusable" Value="False" />

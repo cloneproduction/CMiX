@@ -22,7 +22,7 @@ using CMiX.UI.Wheel;
 namespace CMiX.UI.Controls.Steps
 {
     // Shows the values of the steps as bars in a graph, with the look of a slider for each bar.
-    // The control draws the bands, the bars and the outline in Render, with Y up.
+    // The control draws the bands and the bars in Render, with Y up. The template draws the outline over them.
     public class EditorSteps : TemplatedControl, IValueText, IValuePresets, IDragPositionTarget
     {
         private const double Minimum = 0;
@@ -64,8 +64,7 @@ namespace CMiX.UI.Controls.Steps
 
         static EditorSteps()
         {
-            AffectsRender<EditorSteps>(StepsProperty, PlayheadProperty, IsBipolarProperty, BackgroundProperty, BorderBrushProperty,
-                CornerRadiusProperty);
+            AffectsRender<EditorSteps>(StepsProperty, PlayheadProperty, IsBipolarProperty, BackgroundProperty, CornerRadiusProperty);
         }
 
         // The default steps are made per control, so two editors never share them.
@@ -493,7 +492,6 @@ namespace CMiX.UI.Controls.Steps
             }
             DrawBars(context, box, thickness);
             DrawActiveOutline(context, box, thickness);
-            context.DrawRectangle(null, new Pen(BorderBrush, thickness), new RoundedRect(box.Deflate(thickness / 2), CornerRadius));
         }
 
         private void DrawColumns(DrawingContext context, Rect box)

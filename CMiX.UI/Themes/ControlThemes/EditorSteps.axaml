@@ -3,16 +3,21 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- The graph of the steps, with the look of an input box. EditorSteps draws the bands and the bars in Render. -->
+    <!-- The graph of the steps, with the look of an input box. EditorSteps draws the bands and the bars in Render.
+         The outline is drawn over them, takes no input and lights under the pointer. -->
     <ControlTheme x:Key="{x:Type ui:EditorSteps}" TargetType="ui:EditorSteps">
         <Setter Property="Focusable" Value="True" />
         <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputBrush}" />
         <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
-
-        <Style Selector="^:pointerover">
-            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
-        </Style>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ui:BorderPositioned
+                    Name="borderOutline"
+                    Theme="{StaticResource BorderOutlined}"
+                    IsHitTestVisible="False"
+                    Classes.pointerover="{Binding IsPointerOver, RelativeSource={RelativeSource TemplatedParent}}" />
+            </ControlTemplate>
+        </Setter>
     </ControlTheme>
 
 </ResourceDictionary>
