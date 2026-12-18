@@ -157,7 +157,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
             var owner = source.Owner!;
             if (ReferenceEquals(list, owner))
             {
-                list.MoveItem(list.ManagerData.Items.IndexOf(item), NewIndex(source, index));
+                list.MoveItemTo(item, NewIndex(source, index));
                 return new DropOutcome(true, new List<IPrefab>());
             }
 
