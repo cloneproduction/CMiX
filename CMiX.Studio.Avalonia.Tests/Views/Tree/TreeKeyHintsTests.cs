@@ -20,7 +20,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Tree
 {
-    // The key hints of the tree view: the keys of the mode of the tree (idle, search, menu), with the gestures of the shortcut map.
+    // The key hints of the tree view: the keys of the mode of the tree (idle, search, filter, grab), with the gestures of the shortcut map.
     // The footer of the main window shows them (MainWindowFooterTests).
     public class TreeKeyHintsTests : IDisposable
     {
@@ -106,26 +106,35 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
         }
 
         [AvaloniaFact]
-        public void OpenMenu_TheMenuOfAnEntry_ShowsEscCloseThenTheIdleHintsAgain()
+        public void OpenMenu_TheMenuOfAnEntry_ShowsNoHintsThenTheIdleHintsAgain()
         {
             var (screen, scene) = Show();
             scene.Tree.SelectedNode = scene.NodeA;
             Pump(screen);
             FocusEntry(screen, scene.NodeA);
+            PointAt(screen, scene.NodeA);
 
             scene.Tree.OpenMenuAtTargetCommand.Execute(null);
             Pump(screen);
 
             var menu = screen.View.Menu!;
             Assert.True(menu.IsOpen);
-            Assert.Equal(TreeHintMode.Menu, screen.View.HintMode);
-            Assert.Equal(new[] { "close" }, Words(screen));
-            Assert.Equal(new[] { TreeKeyHints.Escape }, Keys(screen));
+            Assert.Null(KeyHintPointer.GetContent(screen.Window));
 
             menu.Close();
             Pump(screen);
 
+            Assert.Equal(TreeHintMode.Idle, screen.View.HintMode);
             Assert.Equal(new[] { "move", "select", "open", "menu", "add", "inspect", "undo" }, Words(screen));
+            Assert.Same(Hints(screen), KeyHintPointer.GetContent(screen.Window)?.Hints);
+        }
+
+        // The headless platform does not give the moves near a popup to the window, so the test points at the entry.
+        private static void PointAt(Shown screen, CMiX.Studio.Avalonia.Tree.Nodes.TreeNode node)
+        {
+            KeyHintPointer.Of(screen.Window)!.Point(screen.View.Entries.EntryOf(node));
+            Pump(screen);
+            Assert.Same(Hints(screen), KeyHintPointer.GetContent(screen.Window)?.Hints);
         }
 
         [AvaloniaFact]
@@ -145,21 +154,23 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
         }
 
         [AvaloniaFact]
-        public void OpenAddPanel_ByTheAddKey_ShowsEscCloseThenTheIdleHintsAgain()
+        public void OpenAddPanel_ByTheAddKey_ShowsNoHintsThenTheIdleHintsAgain()
         {
             var (screen, scene) = Show();
             FocusEntry(screen, scene.NodeA);
+            PointAt(screen, scene.NodeA);
 
             scene.Tree.AddAtTargetCommand.Execute(null);
             Pump(screen);
 
             Assert.True(screen.View.MenuAddPanel.IsOpen);
-            Assert.Equal(new[] { "close" }, Words(screen));
+            Assert.Null(KeyHintPointer.GetContent(screen.Window));
 
             screen.View.MenuAddPanel.Close();
             Pump(screen);
 
             Assert.Equal("move", Words(screen)[0]);
+            Assert.Same(Hints(screen), KeyHintPointer.GetContent(screen.Window)?.Hints);
         }
 
         [AvaloniaFact]

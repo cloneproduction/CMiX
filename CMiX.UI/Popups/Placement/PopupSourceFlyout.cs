@@ -31,8 +31,6 @@ namespace CMiX.UI.Popups.Placement
 
         public override bool IsOpen => flyout.IsOpen;
 
-        public override bool IsMenu => flyout is MenuFlyout;
-
         public override event EventHandler? Opened
         {
             add => flyout.Opened += value;

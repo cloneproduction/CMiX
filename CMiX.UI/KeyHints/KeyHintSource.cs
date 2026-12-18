@@ -7,7 +7,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.VisualTree;
-using CMiX.UI.Popups.Placement;
 
 namespace CMiX.UI.KeyHints
 {
@@ -23,7 +22,7 @@ namespace CMiX.UI.KeyHints
         // The first control with hints from a part up. Gives null when no control on the way has hints.
         public static Control? Nearest(Visual? from) => Walk(from).OfType<Control>().FirstOrDefault(control => GetHints(control) != null);
 
-        // The part and its visual parents. At the host of a popup, the walk goes on at the control that opened the popup.
+        // The part and its visual parents. The walk stops at the host of a popup: a popup never gives the hints of its opener.
         internal static IEnumerable<Visual> Walk(Visual? from)
         {
             var at = from;
@@ -31,10 +30,7 @@ namespace CMiX.UI.KeyHints
             {
                 yield return at;
                 if (at is IPopupHost)
-                {
-                    at = PopupOpener.Of(at);
-                    continue;
-                }
+                    yield break;
 
                 at = at.GetVisualParent();
             }

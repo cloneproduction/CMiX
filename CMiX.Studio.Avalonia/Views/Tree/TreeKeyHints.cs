@@ -43,7 +43,6 @@ namespace CMiX.Studio.Avalonia.Views.Tree
                     KeyHint.Of("select", shortcuts["Tree.Open"]),
                     KeyHint.Of("menu", shortcuts["Tree.Menu"])
                 },
-                TreeHintMode.Menu => new[] { ValueKeyHints.Close },
                 TreeHintMode.Grab => new[]
                 {
                     new KeyHint(new[] { ValueKeyHints.Click, Enter }, "place"),

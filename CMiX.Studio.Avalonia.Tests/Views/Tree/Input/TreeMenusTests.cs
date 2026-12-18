@@ -433,13 +433,13 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Input
         private static string[] Words(Scene screen) => KeyHintSource.GetHints(screen.View)!.Select(hint => hint.Words).ToArray();
 
         [AvaloniaFact]
-        public void W_TheMenuOpens_ShowsEscCloseThenTheIdleHintsAgain()
+        public void W_TheMenuOpens_ShowsNoHintsThenTheIdleHintsAgain()
         {
             var screen = Show();
 
             screen.Window.Press(PhysicalKey.W);
-            Assert.Equal(TreeHintMode.Menu, screen.View.HintMode);
-            Assert.Equal(new[] { "close" }, Words(screen));
+            Assert.True(screen.Menu!.IsOpen);
+            Assert.Null(KeyHintPointer.GetContent(screen.Window));
 
             screen.Menu!.Close();
             Settle(screen.Window);

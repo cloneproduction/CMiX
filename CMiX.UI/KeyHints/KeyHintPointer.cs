@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.Generic;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -13,8 +14,8 @@ using CMiX.UI.Values;
 namespace CMiX.UI.KeyHints
 {
     // The key hints of one window: the hints of the control under the pointer. While a temporary mode runs, a pointer outside its owner
-    // gives the hints of the owner. A mode that takes every left press gives the hints of its owner everywhere.
-    // It sets Content on the window. A popup gives its hints to the window that opened it.
+    // gives the hints of the owner. A mode that takes every left press gives the hints of its owner everywhere. While a popup is open,
+    // only the hints inside the popup show. It sets Content on the window. A popup gives its hints to the window that opened it.
     public sealed class KeyHintPointer
     {
         // What the footer of the window shows, on the window. Null when the shown control has no hints.
@@ -70,7 +71,7 @@ namespace CMiX.UI.KeyHints
             return pointer;
         }
 
-        // The owner of a running temporary mode or of an open popup. The last hold whose walk finds hints wins over a pointer outside its owner.
+        // The owner of a running temporary mode or the content of an open popup. The last hold wins over a pointer outside its owner.
         public HintHold Hold(Control owner, HoldKind kind)
         {
             var hold = new HintHold(this, owner, kind);
@@ -154,7 +155,8 @@ namespace CMiX.UI.KeyHints
         }
 
         // The control that the footer shows. The owner of the last hold is the scope. With no scope, or with the pointer inside the scope, the
-        // pointed control answers. Outside the scope, the scope answers. The owner of a hold that takes the click answers everywhere.
+        // pointed control answers. Outside the scope, the scope answers, and an open popup gives nothing. The owner of a hold that takes the
+        // click answers everywhere.
         private Visual? Shown()
         {
             if (LastHeld() is not { } scope)
@@ -166,20 +168,27 @@ namespace CMiX.UI.KeyHints
             if (PressEndsMode.Holds(scope.Owner, pointed))
                 return pointed;
 
+            if (scope.Kind == HoldKind.Popup)
+                return null;
+
             return scope.Owner;
         }
 
-        // The last hold. A hold whose walk from its owner finds no hints is no scope.
+        // The last hold. An open popup is always a scope. The last mode is no scope when the walk from its owner finds no hints: then the
+        // last open popup is the scope, else there is none.
         private HintHold? LastHeld()
         {
             if (held.Count == 0)
                 return null;
 
             var last = held[^1];
-            if (KeyHintSource.Nearest(last.Owner) == null)
-                return null;
+            if (last.Kind == HoldKind.Popup)
+                return last;
 
-            return last;
+            if (KeyHintSource.Nearest(last.Owner) != null)
+                return last;
+
+            return held.LastOrDefault(hold => hold.Kind == HoldKind.Popup);
         }
 
         private void Show() => window.SetValue(ContentProperty, ContentOf(Shown()));

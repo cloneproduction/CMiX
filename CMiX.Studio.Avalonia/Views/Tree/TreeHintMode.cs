@@ -8,7 +8,6 @@ namespace CMiX.Studio.Avalonia.Views.Tree
         Idle,
         Search,
         Filter,
-        Menu,
         Grab
     }
 }

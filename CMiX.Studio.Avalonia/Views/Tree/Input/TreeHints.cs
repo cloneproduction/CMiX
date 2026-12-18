@@ -32,9 +32,6 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
                 if (Part<TreeGrab>().IsGrabbing)
                     return TreeHintMode.Grab;
 
-                if (Context.IsMenuOpen)
-                    return TreeHintMode.Menu;
-
                 if (Context.Focus.IsSearchFocused())
                     return TreeHintMode.Search;
 
@@ -59,8 +56,6 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
             watched.PropertyChanged += OnTreeChanged;
             watched.Shortcuts.PropertyChanged += OnShortcutsChanged;
             Part<TreeGrab>().GrabbingChanged += OnModeSourceChanged;
-            Context.PanelAdd.Opened += OnModeSourceChanged;
-            Context.PanelAdd.Closed += OnModeSourceChanged;
             AttachWindow(TopLevel.GetTopLevel(Context.Owner));
             Show(watched, Mode);
             Context.Lifetime.Post(ShowSearchHints, DispatcherPriority.Loaded);
@@ -79,8 +74,6 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
             tree.PropertyChanged -= OnTreeChanged;
             tree.Shortcuts.PropertyChanged -= OnShortcutsChanged;
             Part<TreeGrab>().GrabbingChanged -= OnModeSourceChanged;
-            Context.PanelAdd.Opened -= OnModeSourceChanged;
-            Context.PanelAdd.Closed -= OnModeSourceChanged;
             tree = null;
         }
 
@@ -114,7 +107,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
         // The focus moves before the next control is known, so the check runs after the event.
         private void OnWindowFocusChanged(object? sender, RoutedEventArgs e) => Context.Lifetime.Post(Update, DispatcherPriority.Input);
 
-        // The grab and the Add panel end while the view leaves the visual tree. The view then takes no new hints.
+        // The grab ends while the view leaves the visual tree. The view then takes no new hints.
         private void OnModeSourceChanged(object? sender, EventArgs e)
         {
             if (Context.Lifetime.IsAttached)

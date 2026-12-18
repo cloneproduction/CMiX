@@ -26,7 +26,6 @@ namespace CMiX.UI.Values
         public static readonly KeyHint Snap = new(Ctrl, "snap") { Modifiers = KeyModifiers.Control };
         public static readonly KeyHint Menu = new(RightClick, "menu");
         public static readonly KeyHint Move = new(Drag, "move");
-        public static readonly KeyHint Close = new(Escape, "close");
 
         private static readonly KeyHint Change = new(Drag, "change");
         private static readonly KeyHint TypeValue = new(Click, "type");

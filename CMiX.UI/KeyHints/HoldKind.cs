@@ -11,5 +11,8 @@ namespace CMiX.UI.KeyHints
 
         // The owner takes every left press, so it gives its hints everywhere.
         TakesClick,
+
+        // The owner is the content of an open popup. A pointer inside gives the hints under it. A pointer outside gives no hints.
+        Popup,
     }
 }

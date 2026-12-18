@@ -17,7 +17,6 @@ using Avalonia.VisualTree;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Input;
-using CMiX.UI.Values;
 
 namespace CMiX.UI.Popups.Placement
 {
@@ -51,13 +50,6 @@ namespace CMiX.UI.Popups.Placement
 
         // The key hints of the window hold the content of the open popup. A close releases this hold.
         private HintHold? hintHold;
-
-        // The hints of a menu whose content has no hints of its own.
-        internal static readonly IReadOnlyList<KeyHint> MenuHints = new[]
-        {
-            new KeyHint(ValueKeyHints.Click, "pick"),
-            ValueKeyHints.Close,
-        };
 
         private PopupSession(PopupSource source, PopupPlaceStrategy strategy, PopupAnchor anchor, Control target, Rect anchorRect,
             Rect bounds, double gap, double margin, Thickness shadow)
@@ -174,17 +166,14 @@ namespace CMiX.UI.Popups.Placement
             Unlink(hosted);
         }
 
-        // The footer of the window shows the hints of the open popup until it closes. A menu with no hints of its own gets MenuHints.
+        // The footer of the window shows only the hints inside the open popup until it closes.
         private void HoldHints()
         {
             ReleaseHints();
             if (source.Content is not { } content)
                 return;
 
-            if (source.IsMenu && KeyHintSource.GetHints(content) == null)
-                KeyHintSource.SetHints(content, MenuHints);
-
-            hintHold = KeyHintPointer.Of(TopLevel.GetTopLevel(target))?.Hold(content, HoldKind.Scope);
+            hintHold = KeyHintPointer.Of(TopLevel.GetTopLevel(target))?.Hold(content, HoldKind.Popup);
         }
 
         private void ReleaseHints()

@@ -335,7 +335,7 @@ namespace CMiX.UI.Tests.KeyHints
         }
 
         [AvaloniaFact]
-        public void Move_OverAnOpenMenu_GivesTheHintsOfItsOpener()
+        public void Move_OverAnOpenMenu_ShowsNoHints()
         {
             // A context menu. The headless platform does not give the moves over a context menu to the window, so the test points at it.
             var owner = Part(GrabHints);
@@ -350,16 +350,16 @@ namespace CMiX.UI.Tests.KeyHints
 
             owner.ContextMenu.Open(owner);
             Dispatcher.UIThread.RunJobs();
-            Assert.Same(owner, KeyHintSource.Nearest(entry));
+            Assert.Null(KeyHintSource.Nearest(entry));
             KeyHintPointer.Of(window)!.Point(entry);
-            Assert.Same(GrabHints, KeyHintPointer.GetContent(window)?.Hints);
+            Assert.Null(KeyHintPointer.GetContent(window));
             owner.ContextMenu.Close();
             Dispatcher.UIThread.RunJobs();
 
             toggle.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
             MoveOverPart(window, popupContent);
-            Assert.Same(TreeHints, KeyHintPointer.GetContent(window)?.Hints);
+            Assert.Null(KeyHintPointer.GetContent(window));
             toggle.IsChecked = false;
             Dispatcher.UIThread.RunJobs();
         }
@@ -630,7 +630,7 @@ namespace CMiX.UI.Tests.KeyHints
         }
 
         [AvaloniaFact]
-        public void Open_APopup_HoldsItsHintsWhileThePointerIsElsewhere()
+        public void Open_APopup_ShowsNoHintsWhileThePointerIsElsewhere()
         {
             var toggle = Toggle(Part(null));
             var pointed = Part(TreeHints);
@@ -644,7 +644,7 @@ namespace CMiX.UI.Tests.KeyHints
             toggle.IsChecked = false;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Same(GrabHints, held?.Hints);
+            Assert.Null(held);
         }
 
         [AvaloniaFact]
@@ -656,7 +656,7 @@ namespace CMiX.UI.Tests.KeyHints
             toggle.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
             MoveOver(window, pointed);
-            Assert.Same(GrabHints, KeyHintPointer.GetContent(window)?.Hints);
+            Assert.Null(KeyHintPointer.GetContent(window));
 
             toggle.IsChecked = false;
             Dispatcher.UIThread.RunJobs();
@@ -682,11 +682,32 @@ namespace CMiX.UI.Tests.KeyHints
             Dispatcher.UIThread.RunJobs();
 
             Assert.Same(PickHints, inside?.Hints);
-            Assert.Same(GrabHints, outside?.Hints);
+            Assert.Null(outside);
         }
 
         [AvaloniaFact]
-        public void Open_AMenu_ShowsTheMenuHintsWhileThePointerIsElsewhere()
+        public void Start_AModeWithNoHintsInAPopup_ShowsNoHintsWhileThePointerIsElsewhere()
+        {
+            var owner = Part(null);
+            var toggle = Toggle(owner);
+            var pointed = Part(TreeHints);
+            var window = ShowAll(pointed, toggle);
+            toggle.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+
+            var mode = PressEndsMode.Start(owner, new FakeMode())!;
+            MoveOver(window, pointed);
+            var held = KeyHintPointer.GetContent(window);
+            mode.Dispose();
+            toggle.IsChecked = false;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Null(held);
+            Assert.Same(TreeHints, KeyHintPointer.GetContent(window)?.Hints);
+        }
+
+        [AvaloniaFact]
+        public void Open_AMenu_ShowsNoHints()
         {
             var owner = Part(GrabHints);
             var menu = new ContextMenu { ItemsSource = new[] { new MenuItem { Header = "Reset" } } };
@@ -703,7 +724,7 @@ namespace CMiX.UI.Tests.KeyHints
             menu.Close();
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(new[] { "pick", "close" }, held?.Hints.Select(hint => hint.Words));
+            Assert.Null(held);
             Assert.Same(TreeHints, KeyHintPointer.GetContent(window)?.Hints);
         }
 
