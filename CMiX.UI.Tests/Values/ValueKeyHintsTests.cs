@@ -55,8 +55,8 @@ namespace CMiX.UI.Tests.Values
         {
             Assert.Equal(new[]
             {
-                ValueKeyHints.Drag, ValueKeyHints.ShiftDrag, ValueKeyHints.CtrlDrag, ValueKeyHints.Click,
-                ValueKeyHints.CtrlWheel, ValueKeyHints.CtrlShiftWheel, ValueKeyHints.RightClick,
+                ValueKeyHints.Drag, ValueKeyHints.Shift, ValueKeyHints.Ctrl, ValueKeyHints.Click,
+                ValueKeyHints.CtrlWheel, ValueKeyHints.RightClick,
             }, KeysOf(ValueKeyHints.For(ValueKeyHintKind.Decimal, ValueKeyHintState.Idle)));
             Assert.Equal(new[] { ValueKeyHints.Shift, ValueKeyHints.Ctrl, ValueKeyHints.RightClick, ValueKeyHints.Escape },
                 KeysOf(ValueKeyHints.For(ValueKeyHintKind.Decimal, ValueKeyHintState.Dragging)));
@@ -68,8 +68,8 @@ namespace CMiX.UI.Tests.Values
             var idle = KeysOf(ValueKeyHints.For(ValueKeyHintKind.Integer, ValueKeyHintState.Idle));
             var dragging = KeysOf(ValueKeyHints.For(ValueKeyHintKind.Integer, ValueKeyHintState.Dragging));
 
-            Assert.DoesNotContain(ValueKeyHints.ShiftDrag, idle);
-            Assert.DoesNotContain(ValueKeyHints.CtrlShiftWheel, idle);
+            Assert.DoesNotContain(ValueKeyHints.Shift, idle);
+            Assert.Contains(ValueKeyHints.Ctrl, idle);
             Assert.Contains(ValueKeyHints.Click, idle);
             Assert.DoesNotContain(ValueKeyHints.Shift, dragging);
             Assert.Contains(ValueKeyHints.Ctrl, dragging);
@@ -81,7 +81,23 @@ namespace CMiX.UI.Tests.Values
             var idle = KeysOf(ValueKeyHints.For(ValueKeyHintKind.DecimalNotEditable, ValueKeyHintState.Idle));
 
             Assert.DoesNotContain(ValueKeyHints.Click, idle);
-            Assert.Contains(ValueKeyHints.ShiftDrag, idle);
+            Assert.Contains(ValueKeyHints.Shift, idle);
+        }
+
+        [AvaloniaFact]
+        public void Of_EachStateOfAControl_GivesItsList()
+        {
+            var drag = new DragValue();
+            var press = ValuePress.Of(drag, (IPseudoClasses)drag.Classes);
+            IReadOnlyList<KeyHint> Of() => ValueKeyHints.Of(ValueKeyHintKind.Decimal, drag, press);
+
+            Assert.Same(ValueKeyHints.For(ValueKeyHintKind.Decimal, ValueKeyHintState.Idle), Of());
+
+            drag.IsReadOnly = true;
+            Assert.Same(ValueKeyHints.For(ValueKeyHintKind.Decimal, ValueKeyHintState.ReadOnly), Of());
+
+            drag.IsEditing = true;
+            Assert.Same(ValueKeyHints.For(ValueKeyHintKind.Decimal, ValueKeyHintState.Editing), Of());
         }
 
         [Fact]

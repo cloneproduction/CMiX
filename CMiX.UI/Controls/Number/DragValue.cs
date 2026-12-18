@@ -55,15 +55,7 @@ namespace CMiX.UI.Controls.Number
             if (IsInteger)
                 kind = ValueKeyHintKind.Integer;
 
-            var state = ValueKeyHintState.Idle;
-            if (IsReadOnly)
-                state = ValueKeyHintState.ReadOnly;
-            if (_press.IsPressed)
-                state = ValueKeyHintState.Dragging;
-            if (IsEditing)
-                state = ValueKeyHintState.Editing;
-
-            KeyHintSource.SetHints(this, ValueKeyHints.For(kind, state));
+            KeyHintSource.SetHints(this, ValueKeyHints.Of(kind, this, _press));
         }
 
         protected override void OnApplyTemplate(TemplateAppliedEventArgs e)

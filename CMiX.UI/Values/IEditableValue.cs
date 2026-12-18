@@ -10,5 +10,8 @@ namespace CMiX.UI.Values
 
         // False for a value that the user cannot change, for example a modulated one.
         bool CanEdit { get; }
+
+        // True for a value that the user cannot change. ValueKeyHints.Of reads it to pick the hints.
+        bool IsReadOnly { get; }
     }
 }

@@ -154,15 +154,7 @@ namespace CMiX.UI.Controls.Number
             if (!IsEditable)
                 kind = ValueKeyHintKind.DecimalNotEditable;
 
-            var state = ValueKeyHintState.Idle;
-            if (IsReadOnly)
-                state = ValueKeyHintState.ReadOnly;
-            if (_press.IsPressed)
-                state = ValueKeyHintState.Dragging;
-            if (IsEditing)
-                state = ValueKeyHintState.Editing;
-
-            KeyHintSource.SetHints(this, ValueKeyHints.For(kind, state));
+            KeyHintSource.SetHints(this, ValueKeyHints.Of(kind, this, _press));
         }
 
         private void OnIncreaseButtonSizeChanged(object? sender, SizeChangedEventArgs e) => UpdateFillCorners();
