@@ -43,6 +43,17 @@ namespace CMiX.UI.Tests.Controls.Graphs
         public void Bands_ThirtyTwoBeats_GiveOneBandPerBar() =>
             Assert.Equal(8, GraphBands.Bands(TimeGrid.Beats(32), Box).Count);
 
+        [Fact]
+        public void Bands_SixteenSteps_GiveFourBandsOfFourSteps()
+        {
+            var bands = GraphBands.Bands(TimeGrid.Steps(16), Box);
+
+            Assert.Equal(4, bands.Count);
+            Assert.All(bands, band => Assert.Equal(Box.Width / 4, band.Width, 3));
+            Assert.Equal(Box.Left + Box.Width / 2, bands[2].Left, 3);
+            Assert.Equal(Box.Right, bands[^1].Right, 3);
+        }
+
         [Theory]
         [InlineData(0, "0")]
         [InlineData(7, "7")]
