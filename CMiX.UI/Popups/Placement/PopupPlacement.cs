@@ -18,7 +18,7 @@ namespace CMiX.UI.Popups.Placement
             var flipped = false;
             if (Room(request, side) < CrossSize(request, side))
             {
-                var opposite = Opposite(side);
+                var opposite = side.Opposite();
                 if (Room(request, opposite) >= CrossSize(request, opposite) || Room(request, opposite) > Room(request, side))
                 {
                     side = opposite;
@@ -26,7 +26,7 @@ namespace CMiX.UI.Popups.Placement
                 }
             }
 
-            var vertical = side is PopupSide.Top or PopupSide.Bottom;
+            var vertical = side.IsVertical();
             var anchor = request.Anchor;
             var card = request.Card;
             var bounds = request.Bounds;
@@ -99,9 +99,9 @@ namespace CMiX.UI.Popups.Placement
         internal static PlacementResult PlaceUnderButton(PlacementRequest request)
         {
             var side = PopupSide.Bottom;
-            if (request.LockedSide is PopupSide.Top or PopupSide.Bottom)
+            if (request.LockedSide is { } locked && locked.IsVertical())
             {
-                side = request.LockedSide.Value;
+                side = locked;
             }
             else if (Room(request, PopupSide.Bottom) < request.Card.Height && Room(request, PopupSide.Top) > Room(request, PopupSide.Bottom))
             {
@@ -132,9 +132,9 @@ namespace CMiX.UI.Popups.Placement
         internal static PlacementResult PlaceBesideEntry(PlacementRequest request)
         {
             var side = PopupSide.Right;
-            if (request.LockedSide is PopupSide.Left or PopupSide.Right)
+            if (request.LockedSide is { } locked && !locked.IsVertical())
             {
-                side = request.LockedSide.Value;
+                side = locked;
             }
             else if (Room(request, PopupSide.Right) < request.Card.Width && Room(request, PopupSide.Left) > Room(request, PopupSide.Right))
             {
@@ -179,15 +179,7 @@ namespace CMiX.UI.Popups.Placement
 
         // The size of the card across the anchor: its height above or below, its width at the side.
         private static double CrossSize(PlacementRequest request, PopupSide side) =>
-            side is PopupSide.Top or PopupSide.Bottom ? request.Card.Height : request.Card.Width;
-
-        private static PopupSide Opposite(PopupSide side) => side switch
-        {
-            PopupSide.Top => PopupSide.Bottom,
-            PopupSide.Bottom => PopupSide.Top,
-            PopupSide.Left => PopupSide.Right,
-            _ => PopupSide.Left,
-        };
+            side.IsVertical() ? request.Card.Height : request.Card.Width;
 
         // A value between the least and the greatest. When the room is too small, the least wins.
         private static double Limit(double value, double least, double greatest) =>

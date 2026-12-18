@@ -71,7 +71,7 @@ namespace CMiX.UI.Popups.Frames
 
         // The size of the tip for an edge: wide on the top and the bottom edge, high on the left and the right edge.
         public static Size SizeOf(PopupSide edge) =>
-            edge is PopupSide.Top or PopupSide.Bottom
+            edge.IsVertical()
                 ? new Size(Base, Depth + Overlap)
                 : new Size(Depth + Overlap, Base);
 

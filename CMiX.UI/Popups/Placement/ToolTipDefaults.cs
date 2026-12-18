@@ -98,7 +98,7 @@ namespace CMiX.UI.Popups.Placement
 
             public void Refresh() => anchoring.Side = GetSide(control);
 
-            private bool Vertical => anchoring.Side is PopupSide.Top or PopupSide.Bottom;
+            private bool Vertical => anchoring.Side.IsVertical();
 
             // The point that the tooltip follows is the pointer as the tooltip opens. It follows the pointer until it opens, then it stays
             // where it opened, so it never moves under the pointer while the user reads it.

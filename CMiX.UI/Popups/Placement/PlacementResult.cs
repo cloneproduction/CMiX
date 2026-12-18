@@ -11,12 +11,6 @@ namespace CMiX.UI.Popups.Placement
     public readonly record struct PlacementResult(Point Position, PopupSide Side, double TipOffset, bool Flipped, double MaxHeight = double.PositiveInfinity)
     {
         // The edge of the card where the tip is. It faces the anchor.
-        public PopupSide TipEdge => Side switch
-        {
-            PopupSide.Bottom => PopupSide.Top,
-            PopupSide.Top => PopupSide.Bottom,
-            PopupSide.Right => PopupSide.Left,
-            _ => PopupSide.Right,
-        };
+        public PopupSide TipEdge => Side.Opposite();
     }
 }
