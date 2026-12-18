@@ -6,19 +6,20 @@
     xmlns:ViewsColors="clr-namespace:CMiX.Studio.Avalonia.Views.Colors"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views">
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:Shaders="clr-namespace:CMiX.Shaders;assembly=CMiX.Core">
 
     <ui:StackPanelSections>
 
         <ui:ListBoxCaptioned
             Caption="{Binding Kind.Label}"
-            ItemsSource="{x:Static Views:EnumValues.GradientKind}"
+            ItemsSource="{Views:EnumValues {x:Type Shaders:GradientKind}}"
             ResetCommand="{Binding Kind.ResetCommand}"
             SelectedItem="{Binding Kind.Value}" />
 
         <ui:ListBoxCaptioned
             Caption="{Binding Orientation.Label}"
-            ItemsSource="{x:Static Views:EnumValues.Orientation}"
+            ItemsSource="{Views:EnumValues {x:Type Shaders:Orientation}}"
             ResetCommand="{Binding Orientation.ResetCommand}"
             SelectedItem="{Binding Orientation.Value}" />
 

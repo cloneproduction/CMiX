@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:Shaders="clr-namespace:CMiX.Shaders;assembly=CMiX.Core"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:ViewsTexturingSources="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing.Sources">
 
@@ -13,7 +14,7 @@
 
         <ui:ListBoxCaptioned
             Caption="{Binding Kind.Label}"
-            ItemsSource="{x:Static Views:EnumValues.NoiseKind}"
+            ItemsSource="{Views:EnumValues {x:Type Shaders:NoiseKind}}"
             ResetCommand="{Binding Kind.ResetCommand}"
             SelectedItem="{Binding Kind.Value}" />
 
