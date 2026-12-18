@@ -11,7 +11,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace CMiX.Core.Modulation.Modulators
 {
     // A modulator that follows the master beat: a beat index, an easing, a center and a width.
-    public abstract class TimedModulatorBase : ModulatorBase, IDisposable, IBeatTimedModulator
+    public abstract class TimedModulatorBase : ModulatorBase, IDisposable, IBeatModulator
     {
         protected TimedModulatorBase(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions)
         {

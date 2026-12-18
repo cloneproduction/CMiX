@@ -8,7 +8,7 @@ using CMiX.Core.Tempo;
 namespace CMiX.Core.Modulation.Modulators
 {
     // What PanelBeat binds to.
-    public interface IBeatTimedModulator
+    public interface IBeatModulator
     {
         GenericValue<int> BeatIndex { get; }
 
