@@ -10,6 +10,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Placement;
@@ -449,6 +450,62 @@ namespace CMiX.UI.Tests.Menus
             Assert.Equal(1, shown.Runs);
             Assert.Equal("command.one", MenuAnchor.GetLastUsed(shown.Window, "command"));
             shown.Close();
+        }
+
+        [AvaloniaFact]
+        public void Add_AnAction_GivesTheEntryTheIdTheLabelTheIconAndTheGesture()
+        {
+            var builder = new ContextMenuTitled(new Border(), "test", () => "Owner");
+            var gesture = new KeyGesture(Key.D, KeyModifiers.Control);
+
+            var entry = builder.Add(new MenuAction("test.one", "One", "Copy", () => { }) { Gesture = gesture });
+
+            Assert.Equal("test.one", MenuAnchor.GetId(entry));
+            Assert.Equal("One", entry.Header);
+            Assert.Equal("Copy", Assert.IsType<AppIcon>(entry.Icon).IconKey);
+            Assert.Equal(gesture, entry.InputGesture);
+            Assert.True(entry.IsEnabled);
+            Assert.False(MenuAnchor.GetReplacesData(entry));
+        }
+
+        [AvaloniaFact]
+        public void Add_AnActionThatCannotRun_GreysTheEntry()
+        {
+            var builder = new ContextMenuTitled(new Border(), "test", () => "Owner");
+
+            var entry = builder.Add(new MenuAction("test.one", "One", "Copy", () => { }) { CanRun = false });
+
+            Assert.False(entry.IsEnabled);
+        }
+
+        [AvaloniaFact]
+        public void Add_AnActionThatReplacesData_MarksTheEntry()
+        {
+            var builder = new ContextMenuTitled(new Border(), "test", () => "Owner");
+
+            var entry = builder.Add(new MenuAction("test.one", "One", "Copy", () => { }) { ReplacesData = true });
+
+            Assert.True(MenuAnchor.GetReplacesData(entry));
+        }
+
+        [AvaloniaFact]
+        public void Click_AnAddedAction_RunsItAfterTheClickAndRemembersTheEntry()
+        {
+            var owner = new Border();
+            var window = TestWindow.Show(owner);
+            var builder = new ContextMenuTitled(owner, "test", () => "Owner");
+            var runs = 0;
+            var entry = builder.Add(new MenuAction("test.one", "One", "Copy", () => runs++));
+            builder.Build();
+
+            entry.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            var runsDuringTheClick = runs;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(0, runsDuringTheClick);
+            Assert.Equal(1, runs);
+            Assert.Equal("test.one", MenuAnchor.GetLastUsed(window, "test"));
+            window.Close();
         }
     }
 }

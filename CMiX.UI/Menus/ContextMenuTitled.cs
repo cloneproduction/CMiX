@@ -8,6 +8,7 @@ using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Placement;
 
@@ -75,6 +76,18 @@ namespace CMiX.UI.Menus
         {
             var entry = Action(id, new MenuItem { Header = header });
             entry.Click += (_, _) => onClick();
+            return entry;
+        }
+
+        // The click posts the run, so the menu closes first.
+        public MenuItem Add(MenuAction action)
+        {
+            var entry = Action(action.Id, new MenuItem { Header = action.Label, InputGesture = action.Gesture, IsEnabled = action.CanRun });
+            MenuItemIcon.Set(entry, action.Icon);
+            if (action.ReplacesData)
+                MenuAnchor.SetReplacesData(entry, true);
+
+            entry.Click += (_, _) => Dispatcher.UIThread.Post(action.Run);
             return entry;
         }
 
