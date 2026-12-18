@@ -28,11 +28,7 @@ namespace CMiX.UI.Controls.Curves
     {
         private const float SmallStep = 0.01f;
         private const float BigStep = 0.05f;
-        private const int BigStepColumns = 4;
-        private static readonly int[] GridSteps = { 4, 8, 16 };
-        private static readonly int[] CellsPerUnitSteps = { 1, 2, 3, 4, 6, 8 };
         private static readonly TimeGrid DefaultGrid = TimeGrid.Beats(4);
-        private const int TimeRows = 4;
 
         // A drag over the height of the graph changes the bend by this amount.
         private const float BendPerHeight = 2f;
@@ -52,9 +48,6 @@ namespace CMiX.UI.Controls.Curves
         private const string GhostOpacityKey = "OpacityDimmed";
         private const string PlayheadBrushKey = "OutlineActiveBrush";
         private const string PlayheadDotBrushKey = "ActiveForegroundBrush";
-        private const double ValueAspect = 1;
-        private const double TimeAspect = 0.5;
-        private const double TimeAspectReadOnly = 0.25;
 
         private CurveEdit? _subscribed;
         private StreamGeometry? _curveGeometry;
@@ -324,7 +317,7 @@ namespace CMiX.UI.Controls.Curves
 
             if (change.Property == AxisProperty || change.Property == GridProperty)
             {
-                ApplyTimeGrid();
+                ApplyGrid();
                 return;
             }
 
@@ -333,19 +326,17 @@ namespace CMiX.UI.Controls.Curves
 
             if (VisualRoot != null)
                 Subscribe(Curve);
-            ApplyTimeGrid();
+            ApplyGrid();
             InvalidateVisual();
         }
 
-        // In the Time axis the snap has one column for each cell of the grid.
-        private void ApplyTimeGrid()
+        private void ApplyGrid()
         {
             var curve = Curve;
-            if (curve == null || Axis != CurveAxis.Time)
+            if (curve == null)
                 return;
 
-            curve.GridColumns = Grid.Columns;
-            curve.GridRows = TimeRows;
+            CurveAxisBehavior.Of(Axis).ApplyGrid(this, curve);
         }
 
         private void Subscribe(CurveEdit? curve)
@@ -369,7 +360,7 @@ namespace CMiX.UI.Controls.Curves
         // The graph takes the width it gets and the height of its aspect.
         protected override Size MeasureOverride(Size availableSize)
         {
-            var aspect = Aspect();
+            var aspect = CurveAxisBehavior.Of(Axis).Aspect(IsReadOnly);
             var width = availableSize.Width;
             if (double.IsInfinity(width))
                 width = availableSize.Height / aspect;
@@ -379,16 +370,6 @@ namespace CMiX.UI.Controls.Curves
             var size = new Size(width, width * aspect);
             base.MeasureOverride(size);
             return size;
-        }
-
-        // A read-only graph takes no input, so it is flatter on the time axis.
-        private double Aspect()
-        {
-            if (Axis == CurveAxis.Time && IsReadOnly)
-                return TimeAspectReadOnly;
-            if (Axis == CurveAxis.Time)
-                return TimeAspect;
-            return ValueAspect;
         }
 
         private Rect GraphBox() => new Rect(Bounds.Size);
@@ -407,15 +388,7 @@ namespace CMiX.UI.Controls.Curves
 
             var thickness = ThemeResource.Get(this, LineThicknessKey, 0d);
             context.DrawRectangle(Background, null, new RoundedRect(box, CornerRadius));
-            if (Axis == CurveAxis.Time)
-            {
-                DrawBandGrid(context, curve, box, thickness);
-            }
-            else
-            {
-                DrawGrid(context, curve, box, thickness);
-                DrawDiagonal(context, box, thickness);
-            }
+            CurveAxisBehavior.Of(Axis).DrawGrid(this, context, curve, box, thickness);
 
             DrawGhosts(context, box, thickness);
             context.DrawGeometry(null, new Pen(CurveBrush, thickness), CurveGeometry(curve.Points, box));
@@ -427,7 +400,7 @@ namespace CMiX.UI.Controls.Curves
 
         // Every other band is darker. A faint line marks each cell, and a stronger line starts each band after the first.
         // Each band shows its start unit at its bottom left.
-        private void DrawBandGrid(DrawingContext context, CurveEdit curve, Rect box, double thickness)
+        internal void DrawBandGrid(DrawingContext context, CurveEdit curve, Rect box, double thickness)
         {
             var bands = Bands();
             for (var index = 1; index < bands.Count; index += 2)
@@ -478,7 +451,7 @@ namespace CMiX.UI.Controls.Curves
         {
             var bands = new List<Rect>();
             var grid = Grid;
-            if (Axis != CurveAxis.Time || !grid.HasLength)
+            if (!CurveAxisBehavior.Of(Axis).HasBands || !grid.HasLength)
                 return bands;
 
             var box = GraphBox();
@@ -538,14 +511,14 @@ namespace CMiX.UI.Controls.Curves
             var curve = Curve;
             var box = GraphBox();
             var phase = Playhead;
-            if (curve == null || Axis != CurveAxis.Time || double.IsNaN(phase) || phase < 0)
+            if (curve == null || !CurveAxisBehavior.Of(Axis).ShowsPlayhead || double.IsNaN(phase) || phase < 0)
                 return null;
 
             var x = (float)Math.Min(phase, 1d);
             return ToPlace(box, x, CurveEditMath.TimeAt(curve.Points, x));
         }
 
-        private void DrawGrid(DrawingContext context, CurveEdit curve, Rect box, double thickness)
+        internal void DrawGrid(DrawingContext context, CurveEdit curve, Rect box, double thickness)
         {
             var pen = new Pen(ThemeResource.Find<IBrush>(this, GridBrushKey), thickness);
             for (var i = 1; i < curve.GridColumns; i++)
@@ -561,7 +534,7 @@ namespace CMiX.UI.Controls.Curves
             }
         }
 
-        private void DrawDiagonal(DrawingContext context, Rect box, double thickness)
+        internal void DrawDiagonal(DrawingContext context, Rect box, double thickness)
         {
             var pen = new Pen(ThemeResource.Find<IBrush>(this, DiagonalBrushKey), thickness, DashStyle.Dash);
             context.DrawLine(pen, box.BottomLeft, box.TopRight);
@@ -585,24 +558,18 @@ namespace CMiX.UI.Controls.Curves
             var geometry = new StreamGeometry();
             using (var figure = geometry.Open())
             {
-                figure.BeginFigure(ToPlace(box, 0f, ValueAt(points, 0f)), false);
+                var axis = CurveAxisBehavior.Of(Axis);
+                figure.BeginFigure(ToPlace(box, 0f, axis.ValueAt(points, 0f)), false);
                 for (var i = 1; i < count; i++)
                 {
                     var x = (float)i / (count - 1);
-                    figure.LineTo(ToPlace(box, x, ValueAt(points, x)));
+                    figure.LineTo(ToPlace(box, x, axis.ValueAt(points, x)));
                 }
 
                 figure.EndFigure(false);
             }
 
             return geometry;
-        }
-
-        private float ValueAt(IReadOnlyList<CurvePoint> points, float x)
-        {
-            if (Axis == CurveAxis.Time)
-                return CurveEditMath.TimeAt(points, x);
-            return CurveEditMath.ToneAt(points, x);
         }
 
         // A selected point is filled with the brush of the curve. Another point is filled with the background.
@@ -695,7 +662,7 @@ namespace CMiX.UI.Controls.Curves
                 return;
             }
 
-            if (index < 0 && Axis == CurveAxis.Time && e.KeyModifiers.HasFlag(KeyModifiers.Alt))
+            if (index < 0 && CurveAxisBehavior.Of(Axis).BendsOnAlt && e.KeyModifiers.HasFlag(KeyModifiers.Alt))
             {
                 StartBend(curve, place, e);
                 return;
@@ -902,30 +869,12 @@ namespace CMiX.UI.Controls.Curves
         }
 
         // The Time axis steps the cells of a unit. The Value axis steps its square grid.
-        private void GridFiner(CurveEdit curve)
-        {
-            if (Axis == CurveAxis.Time)
-            {
-                StepCellsPerUnit(CellsPerUnitSteps.FirstOrDefault(step => step > Grid.CellsPerUnit, Grid.CellsPerUnit));
-                return;
-            }
+        private void GridFiner(CurveEdit curve) => CurveAxisBehavior.Of(Axis).GridFiner(this, curve);
 
-            SetGrid(curve, GridSteps.FirstOrDefault(step => step > curve.GridColumns, curve.GridColumns));
-        }
-
-        private void GridCoarser(CurveEdit curve)
-        {
-            if (Axis == CurveAxis.Time)
-            {
-                StepCellsPerUnit(CellsPerUnitSteps.LastOrDefault(step => step < Grid.CellsPerUnit, Grid.CellsPerUnit));
-                return;
-            }
-
-            SetGrid(curve, GridSteps.LastOrDefault(step => step < curve.GridColumns, curve.GridColumns));
-        }
+        private void GridCoarser(CurveEdit curve) => CurveAxisBehavior.Of(Axis).GridCoarser(this, curve);
 
         // A new length from the owner of the grid sets its own cells again.
-        private void StepCellsPerUnit(int cellsPerUnit) =>
+        internal void StepCellsPerUnit(int cellsPerUnit) =>
             SetCurrentValue(GridProperty, Grid with { CellsPerUnit = cellsPerUnit });
 
         private static bool Matches(KeyGesture? gesture, KeyEventArgs e) => gesture != null && gesture.Matches(e);
@@ -939,23 +888,11 @@ namespace CMiX.UI.Controls.Curves
             return (gesture.KeyModifiers & ~KeyModifiers.Shift) == (e.KeyModifiers & ~KeyModifiers.Shift);
         }
 
-        private static bool IsBigStep(KeyEventArgs e) => e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+        internal static bool IsBigStep(KeyEventArgs e) => e.KeyModifiers.HasFlag(KeyModifiers.Shift);
 
-        // In the Time axis X moves by one grid column, or by BigStepColumns with Shift.
-        private float StepX(CurveEdit curve, KeyEventArgs e)
-        {
-            if (Axis == CurveAxis.Time)
-            {
-                var columns = 1;
-                if (IsBigStep(e))
-                    columns = BigStepColumns;
-                return (float)columns / curve.GridColumns;
-            }
+        private float StepX(CurveEdit curve, KeyEventArgs e) => CurveAxisBehavior.Of(Axis).StepX(curve, e);
 
-            return StepY(e);
-        }
-
-        private static float StepY(KeyEventArgs e)
+        internal static float StepY(KeyEventArgs e)
         {
             if (IsBigStep(e))
                 return BigStep;
@@ -963,7 +900,7 @@ namespace CMiX.UI.Controls.Curves
         }
 
         // The Value axis keeps its grid square.
-        private void SetGrid(CurveEdit curve, int cells)
+        internal void SetGrid(CurveEdit curve, int cells)
         {
             curve.GridColumns = cells;
             curve.GridRows = cells;
