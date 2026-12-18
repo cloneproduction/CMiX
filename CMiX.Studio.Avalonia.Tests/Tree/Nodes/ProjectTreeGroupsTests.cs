@@ -214,6 +214,18 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
         }
 
         [Fact]
+        public void GetAddGroups_TheGroupOfModifiersOfALayer_EnablesTheModifiersOfALayer()
+        {
+            var scene = CreateScene();
+            var group = Scene.Group<ModifiersGroup>(scene.LayerNode);
+
+            var headers = OwnAddsOf(scene.Tree, group).Select(add => add.Header).ToList();
+
+            Assert.Equal(Sorted(AddableTypes.ForOwner(typeof(Layer)).Select(AddableTypes.LabelOf)), Sorted(headers));
+            Assert.Equal(new[] { "Alpha", "Visibility" }, Sorted(headers));
+        }
+
+        [Fact]
         public void GetAddGroups_TheGroupOfFilters_OffersAndAddsTheFilters()
         {
             var scene = CreateScene();
