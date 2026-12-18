@@ -45,5 +45,19 @@ namespace CMiX.Core.Tempo
             var sinceResync = Math.Max(0, elapsedMilliseconds - resyncMilliseconds);
             return sinceResync % length / length;
         }
+
+        // The number of whole loops since the last Resync, from the clock of the Studio. 0 when the length is not known or not positive.
+        public int LoopsAt(IAnimatedDouble beat, double elapsedMilliseconds)
+        {
+            var length = LengthMilliseconds(beat);
+            if (double.IsNaN(length) || length <= 0)
+                return 0;
+
+            var resyncMilliseconds = 0.0;
+            if (beat != null)
+                resyncMilliseconds = beat.ResyncMilliseconds;
+            var sinceResync = Math.Max(0, elapsedMilliseconds - resyncMilliseconds);
+            return (int)Math.Floor(sinceResync / length);
+        }
     }
 }
