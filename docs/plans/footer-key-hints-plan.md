@@ -73,8 +73,14 @@ var source = KeyHintSource.Nearest(LastHeld) ?? KeyHintSource.Nearest(pointed);
 ```
 
 The walk (`KeyHintSource.Nearest`) goes up the visual parents. The first control with `KeyHintSource.Hints` wins. At the top of a popup the
-walk continues at the opener of the popup (`FindLogicalAncestorOfType<Popup>()?.PlacementTarget`, the logic of
-`ToolTipDefaults.ControlOf`, moved to one shared place).
+walk continues at the opener of the popup: from the popup host (`PopupRoot`, or `OverlayPopupHost` in the headless tests), its `Parent`
+is the `Popup`, and the opener is `popup.PlacementTarget ?? popup.Parent`. Probe P2 proves this form for a context menu, a flyout and a
+`ToggleButtonPopup`. The logic of `ToolTipDefaults.ControlOf` (`FindLogicalAncestorOfType<Popup>()`) fails for a `ToggleButtonPopup`, whose
+content is a logical child of the toggle.
+
+On Win32 a move over a popup reaches the class handler with the `PopupRoot` as sender, and `KeyHintPointer.Of` gives the window. The
+headless platform puts popups in the overlay layer, and a move over a context menu or a flyout does not reach the window there. So the
+tests of popups call the walk and the pointer class directly. The move from a popup back to the window is checked live in the Studio.
 
 `KeyHintPointer` follows `KeyHintSource.HintsProperty.Changed` with a class handler: a new list on the shown control shows at once.
 
@@ -186,6 +192,7 @@ public static Control? Nearest(Visual? from)
             return control;
     }
 
+    // The opener: the host of the popup has the Popup as Parent; the opener is its PlacementTarget, else its Parent.
     return PopupOpener.Of(from) is { } opener ? Nearest(opener) : null;
 }
 ```
@@ -271,7 +278,7 @@ private void ShowKeyHints()
 | # | Claim | Proof | Step it changes when it fails |
 |---|---|---|---|
 | P1 | A class handler on `TopLevel` gets the moves of a `DragValue` drag with capture, and `e.Pointer.Captured` is inside the `DragValue`. | Probe `Move_DuringADragValueDrag_ReachesTheTopLevelWithTheCapturedPart`. | 1.3 |
-| P2 | From a part of a context menu, a flyout and a `ToggleButtonPopup`, the walk finds the opener. | Probe `Move_OverAnOpenMenu_FindsItsOpener`. Fallback: `PopupSessions.WindowOf`. | 1.3 |
+| P2 | From a part of a context menu, a flyout and a `ToggleButtonPopup`, the walk finds the opener. | Probe `Move_OverAnOpenMenu_FindsItsOpener`: true with `popup.PlacementTarget ?? popup.Parent` from the host, false with `FindLogicalAncestorOfType<Popup>()` for a `ToggleButtonPopup`. | 1.3 (done: the design uses the form that holds) |
 | P3 | Content that scrolls under a still pointer changes the hovered control with no move. | Probe `Scroll_UnderAStillPointer_ChangesThePointerOverElement`. Fallback: the footer changes at the next move. | 1.3 |
 | P4 | `PointerExited` reaches the `TopLevel` when the pointer leaves the window, and from a popup to its window. | Probe `Leave_TheWindow_RaisesPointerExitedOnTheTopLevel`. Fallback: `WindowBase.Deactivated`. | 1.3 |
 | P5 | KeyDown of Ctrl or Shift alone reaches the TopLevel that has the keys. | Probe `KeyDown_AModifierAlone_ReachesTheTopLevel`. | 4.1 |
