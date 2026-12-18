@@ -32,6 +32,7 @@ namespace CMiX.Studio.Avalonia.Tempo
         public void Attach()
         {
             _masterBeat.PropertyChanged += OnMasterBeatChanged;
+            _masterBeat.Resync.Click += OnResync;
 
             MakeStoryBoard(_masterBeat.Periods);
             _masterBeat.AnimatedDoubleProvider = AnimatedDoubleAt;
@@ -123,7 +124,14 @@ namespace CMiX.Studio.Avalonia.Tempo
             }
         }
 
-        private void OnTick(object? sender, EventArgs e)
+        // A resync starts the phases of every beat again from now, as the engine does.
+        private void OnResync(object source, EventArgs args) =>
+            _storyBoardStartMilliseconds = ClockMilliseconds;
+
+        private void OnTick(object? sender, EventArgs e) => Tick();
+
+        // Gives the time of the clock to every observed beat.
+        public void Tick()
         {
             var clockMilliseconds = ClockMilliseconds;
             var anyObserved = false;

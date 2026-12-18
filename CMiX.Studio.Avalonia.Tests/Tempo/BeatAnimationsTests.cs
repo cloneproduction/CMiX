@@ -167,6 +167,28 @@ namespace CMiX.Studio.Avalonia.Tests.Tempo
             Assert.Contains(masterBeat.AnimatedDouble, animations.AnimatedDoubles.Cast<IAnimatedDouble>());
         }
 
+        [AvaloniaFact]
+        public void Resync_OfTheMasterBeat_StartsThePhaseAgainFromZero()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var masterBeat = provider.GetRequiredService<MasterBeat>();
+            var animations = provider.GetRequiredService<BeatAnimations>();
+            animations.Attach();
+            var beat = (AnimatedDouble)masterBeat.AnimatedDouble;
+            PropertyChangedEventHandler handler = (s, e) => { };
+            beat.PropertyChanged += handler;
+            System.Threading.Thread.Sleep(100);
+            animations.Tick();
+            var before = beat.Phase;
+
+            masterBeat.Resync.ClickCommand.Execute(null);
+            animations.Tick();
+
+            Assert.True(beat.Phase < before);
+            Assert.True(beat.Phase < 0.05);
+            beat.PropertyChanged -= handler;
+        }
+
         [Fact]
         public void Phase_OneTick_IsTheFractionOfThePeriod()
         {
