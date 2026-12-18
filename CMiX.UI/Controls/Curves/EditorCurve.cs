@@ -336,7 +336,7 @@ namespace CMiX.UI.Controls.Curves
             if (curve == null)
                 return;
 
-            CurveAxisBehavior.Of(Axis).ApplyGrid(this, curve);
+            CurveAxisStrategy.Of(Axis).ApplyGrid(this, curve);
         }
 
         private void Subscribe(CurveEdit? curve)
@@ -360,7 +360,7 @@ namespace CMiX.UI.Controls.Curves
         // The graph takes the width it gets and the height of its aspect.
         protected override Size MeasureOverride(Size availableSize)
         {
-            var aspect = CurveAxisBehavior.Of(Axis).Aspect(IsReadOnly);
+            var aspect = CurveAxisStrategy.Of(Axis).Aspect(IsReadOnly);
             var width = availableSize.Width;
             if (double.IsInfinity(width))
                 width = availableSize.Height / aspect;
@@ -388,7 +388,7 @@ namespace CMiX.UI.Controls.Curves
 
             var thickness = ThemeResource.Get(this, LineThicknessKey, 0d);
             context.DrawRectangle(Background, null, new RoundedRect(box, CornerRadius));
-            CurveAxisBehavior.Of(Axis).DrawGrid(this, context, curve, box, thickness);
+            CurveAxisStrategy.Of(Axis).DrawGrid(this, context, curve, box, thickness);
 
             DrawGhosts(context, box, thickness);
             context.DrawGeometry(null, new Pen(CurveBrush, thickness), CurveGeometry(curve.Points, box));
@@ -451,7 +451,7 @@ namespace CMiX.UI.Controls.Curves
         {
             var bands = new List<Rect>();
             var grid = Grid;
-            if (!CurveAxisBehavior.Of(Axis).HasBands || !grid.HasLength)
+            if (!CurveAxisStrategy.Of(Axis).HasBands || !grid.HasLength)
                 return bands;
 
             var box = GraphBox();
@@ -511,7 +511,7 @@ namespace CMiX.UI.Controls.Curves
             var curve = Curve;
             var box = GraphBox();
             var phase = Playhead;
-            if (curve == null || !CurveAxisBehavior.Of(Axis).ShowsPlayhead || double.IsNaN(phase) || phase < 0)
+            if (curve == null || !CurveAxisStrategy.Of(Axis).ShowsPlayhead || double.IsNaN(phase) || phase < 0)
                 return null;
 
             var x = (float)Math.Min(phase, 1d);
@@ -558,7 +558,7 @@ namespace CMiX.UI.Controls.Curves
             var geometry = new StreamGeometry();
             using (var figure = geometry.Open())
             {
-                var axis = CurveAxisBehavior.Of(Axis);
+                var axis = CurveAxisStrategy.Of(Axis);
                 figure.BeginFigure(ToPlace(box, 0f, axis.ValueAt(points, 0f)), false);
                 for (var i = 1; i < count; i++)
                 {
@@ -662,7 +662,7 @@ namespace CMiX.UI.Controls.Curves
                 return;
             }
 
-            if (index < 0 && CurveAxisBehavior.Of(Axis).BendsOnAlt && e.KeyModifiers.HasFlag(KeyModifiers.Alt))
+            if (index < 0 && CurveAxisStrategy.Of(Axis).BendsOnAlt && e.KeyModifiers.HasFlag(KeyModifiers.Alt))
             {
                 StartBend(curve, place, e);
                 return;
@@ -869,9 +869,9 @@ namespace CMiX.UI.Controls.Curves
         }
 
         // The Time axis steps the cells of a unit. The Value axis steps its square grid.
-        private void GridFiner(CurveEdit curve) => CurveAxisBehavior.Of(Axis).GridFiner(this, curve);
+        private void GridFiner(CurveEdit curve) => CurveAxisStrategy.Of(Axis).GridFiner(this, curve);
 
-        private void GridCoarser(CurveEdit curve) => CurveAxisBehavior.Of(Axis).GridCoarser(this, curve);
+        private void GridCoarser(CurveEdit curve) => CurveAxisStrategy.Of(Axis).GridCoarser(this, curve);
 
         // A new length from the owner of the grid sets its own cells again.
         internal void StepCellsPerUnit(int cellsPerUnit) =>
@@ -890,7 +890,7 @@ namespace CMiX.UI.Controls.Curves
 
         internal static bool IsBigStep(KeyEventArgs e) => e.KeyModifiers.HasFlag(KeyModifiers.Shift);
 
-        private float StepX(CurveEdit curve, KeyEventArgs e) => CurveAxisBehavior.Of(Axis).StepX(curve, e);
+        private float StepX(CurveEdit curve, KeyEventArgs e) => CurveAxisStrategy.Of(Axis).StepX(curve, e);
 
         internal static float StepY(KeyEventArgs e)
         {

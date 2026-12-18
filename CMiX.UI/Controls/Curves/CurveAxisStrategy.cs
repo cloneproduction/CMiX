@@ -10,12 +10,12 @@ using Avalonia.Media;
 namespace CMiX.UI.Controls.Curves
 {
     // What the axis of a curve gives to its editor: the grid, the aspect, the playhead, the bend and the steps.
-    internal abstract class CurveAxisBehavior
+    internal abstract class CurveAxisStrategy
     {
-        private static readonly CurveAxisBehavior Time = new CurveAxisBehaviorTime();
-        private static readonly CurveAxisBehavior Value = new CurveAxisBehaviorValue();
+        private static readonly CurveAxisStrategy Time = new CurveAxisStrategyTime();
+        private static readonly CurveAxisStrategy Value = new CurveAxisStrategyValue();
 
-        public static CurveAxisBehavior Of(CurveAxis axis) => axis switch
+        public static CurveAxisStrategy Of(CurveAxis axis) => axis switch
         {
             CurveAxis.Time => Time,
             _ => Value,
@@ -45,7 +45,7 @@ namespace CMiX.UI.Controls.Curves
         // The step of a point along X for an arrow key.
         public abstract float StepX(CurveEdit curve, KeyEventArgs e);
 
-        private sealed class CurveAxisBehaviorTime : CurveAxisBehavior
+        private sealed class CurveAxisStrategyTime : CurveAxisStrategy
         {
             private const int Rows = 4;
             private const int BigStepColumns = 4;
@@ -101,7 +101,7 @@ namespace CMiX.UI.Controls.Curves
             }
         }
 
-        private sealed class CurveAxisBehaviorValue : CurveAxisBehavior
+        private sealed class CurveAxisStrategyValue : CurveAxisStrategy
         {
             private const double AspectSquare = 1;
             private static readonly int[] GridSteps = { 4, 8, 16 };

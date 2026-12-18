@@ -6,7 +6,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests.Controls.Curves
 {
-    public class CurveAxisBehaviorTests
+    public class CurveAxisStrategyTests
     {
         private static readonly CurvePoint[] Points =
         {
@@ -18,7 +18,7 @@ namespace CMiX.UI.Tests.Controls.Curves
         [Fact]
         public void Aspect_TimeAxis_IsHalfAndAQuarterWhenReadOnly()
         {
-            var time = CurveAxisBehavior.Of(CurveAxis.Time);
+            var time = CurveAxisStrategy.Of(CurveAxis.Time);
 
             Assert.Equal(0.5, time.Aspect(false));
             Assert.Equal(0.25, time.Aspect(true));
@@ -27,7 +27,7 @@ namespace CMiX.UI.Tests.Controls.Curves
         [Fact]
         public void Aspect_ValueAxis_IsSquareInBothModes()
         {
-            var value = CurveAxisBehavior.Of(CurveAxis.Value);
+            var value = CurveAxisStrategy.Of(CurveAxis.Value);
 
             Assert.Equal(1, value.Aspect(false));
             Assert.Equal(1, value.Aspect(true));
@@ -36,15 +36,15 @@ namespace CMiX.UI.Tests.Controls.Curves
         [Fact]
         public void ShowsPlayhead_EachAxis_OnlyTheTimeAxisShowsIt()
         {
-            Assert.True(CurveAxisBehavior.Of(CurveAxis.Time).ShowsPlayhead);
-            Assert.False(CurveAxisBehavior.Of(CurveAxis.Value).ShowsPlayhead);
+            Assert.True(CurveAxisStrategy.Of(CurveAxis.Time).ShowsPlayhead);
+            Assert.False(CurveAxisStrategy.Of(CurveAxis.Value).ShowsPlayhead);
         }
 
         [Fact]
         public void BendsOnAlt_EachAxis_OnlyTheTimeAxisBends()
         {
-            Assert.True(CurveAxisBehavior.Of(CurveAxis.Time).BendsOnAlt);
-            Assert.False(CurveAxisBehavior.Of(CurveAxis.Value).BendsOnAlt);
+            Assert.True(CurveAxisStrategy.Of(CurveAxis.Time).BendsOnAlt);
+            Assert.False(CurveAxisStrategy.Of(CurveAxis.Value).BendsOnAlt);
         }
 
         [Theory]
@@ -54,8 +54,8 @@ namespace CMiX.UI.Tests.Controls.Curves
         [InlineData(1f)]
         public void ValueAt_EachAxis_GivesTheMathOfItsAxis(float x)
         {
-            Assert.Equal(CurveEditMath.TimeAt(Points, x), CurveAxisBehavior.Of(CurveAxis.Time).ValueAt(Points, x));
-            Assert.Equal(CurveEditMath.ToneAt(Points, x), CurveAxisBehavior.Of(CurveAxis.Value).ValueAt(Points, x));
+            Assert.Equal(CurveEditMath.TimeAt(Points, x), CurveAxisStrategy.Of(CurveAxis.Time).ValueAt(Points, x));
+            Assert.Equal(CurveEditMath.ToneAt(Points, x), CurveAxisStrategy.Of(CurveAxis.Value).ValueAt(Points, x));
         }
     }
 }
