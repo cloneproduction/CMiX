@@ -51,8 +51,6 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
 
         public TreeInputOwner InputOwner { get; set; }
 
-        public bool IsMenuOpen => Scroller.ContextMenu?.IsOpen == true || PanelAdd.IsOpen;
-
         // The offset of the scroller is read now, so the point is right also in a scroll that the layout has not shown yet.
         public TreePoint ToEntries(Point inScroller) => new(inScroller.X - Entries.Bounds.X, inScroller.Y + Scroller.Offset.Y - Entries.Bounds.Y);
 

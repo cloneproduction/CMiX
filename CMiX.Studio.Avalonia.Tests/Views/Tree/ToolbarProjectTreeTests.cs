@@ -246,7 +246,6 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
             var box = screen.CardBox();
             Assert.Same(screen.View.Context.PanelAdd, screen.Toolbar.Panel);
             Assert.True(screen.Panel.IsOpen);
-            Assert.True(screen.View.Context.IsMenuOpen);
             Assert.Equal(PanelAdd.Title, screen.Panel.ShownTitle);
             Assert.Equal(origin.X, box.X, 0.51);
             Assert.Equal(origin.Y + button.Bounds.Height + Stitched, box.Y, 0.51);
