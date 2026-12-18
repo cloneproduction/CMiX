@@ -1459,7 +1459,7 @@
                 <Pin Id="NsOjMki9KUSLr5b4RiqcAs" Name="Output" Kind="StateOutputPin" />
                 <Pin Id="COHYHXtcMywLDyVi2W7hzJ" Name="Value" Kind="OutputPin" />
               </Node>
-              <ControlPoint Id="M7OSvi0gWmCPot2zmUSl7h" Bounds="87,40" />
+              <ControlPoint Id="M7OSvi0gWmCPot2zmUSl7h" Bounds="25,31" />
               <Pad Id="Bhq2Be70mhpQJMSqHxfaXf" SlotId="P9Ztl1CpBytMZUlGIaEiK8" Bounds="157,250" />
               <Pad Id="NBEt39hwb4aMyhaMcvwBg9" SlotId="P9Ztl1CpBytMZUlGIaEiK8" Bounds="189,788" />
               <Pad Id="FnPfqVQnjOtNtMvhXf11Qo" SlotId="P9Ztl1CpBytMZUlGIaEiK8" Bounds="366,788" />
@@ -1526,16 +1526,6 @@
                 <Pin Id="PscSR1Oe7TuLPHic6xNzfS" Name="Output" Kind="OutputPin" />
               </Node>
               <ControlPoint Id="HpbNdmJ13vlPuDItUbKeP0" Bounds="330,340" />
-              <Node Bounds="85,80,92,26" Id="AIkdMiT1LFjMrYOZtKLoGx">
-                <p:NodeReference LastCategoryFullName="CMiX.Core.Modulation.Modulators.IBeatTimedModulator" LastDependency="CMiX.Core.csproj">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="AssemblyCategory" Name="IBeatTimedModulator" />
-                  <Choice Kind="OperationCallFlag" Name="BeatIndex" />
-                </p:NodeReference>
-                <Pin Id="IMvln87y7OZOKMQtApE09a" Name="Input" Kind="StateInputPin" />
-                <Pin Id="MGwbcZycNnCNvnjxaXxb0j" Name="Output" Kind="StateOutputPin" />
-                <Pin Id="D93twC3PCIUN9QfOXuhMMX" Name="Beat Index" Kind="OutputPin" />
-              </Node>
               <Node Bounds="983,829,72,26" Id="ShtwA4KHxZRQGCGUlM4XNM">
                 <p:NodeReference LastCategoryFullName="CMiX.Engine.IO.MasterBeatData" LastDependency="CMiX_ENGINE.Definitions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
@@ -1547,6 +1537,16 @@
                 <Pin Id="MpxkAsGUaO8MiZWrj0ZF2b" Name="OnResync" Kind="OutputPin" />
               </Node>
               <ControlPoint Id="RJyReaQQT4wPfSAMqOqDNt" Bounds="1052,920" />
+              <Node Bounds="23,80,70,26" Id="VHFVkgtQlgkPuvwvOUc4rg">
+                <p:NodeReference LastCategoryFullName="CMiX.Core.Modulation.Modulators.IBeatModulator" LastDependency="CMiX.Core.csproj">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="AssemblyCategory" Name="IBeatModulator" />
+                  <Choice Kind="OperationCallFlag" Name="BeatIndex" />
+                </p:NodeReference>
+                <Pin Id="LDpqltaUfE3NE1FVxgLwH0" Name="Input" Kind="StateInputPin" />
+                <Pin Id="B57i6bjOEu2NDTE5yPzPQZ" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="O1z9JBvXwwLMhQaA60pwgM" Name="Beat Index" Kind="OutputPin" />
+              </Node>
             </Canvas>
             <Patch Id="DXRzNQQLrqNLgHPyABQJpH" Name="Create" />
             <Patch Id="J7y9BboYIxxLYlDWf8DPw0" Name="Update" ParticipatingElements="Eub0zLKaX4nQcNUtbWnloy,BpFcevXTHC0QTZu8QLwhmC,GLW3kDJJPjvPQRgjjuanX2,Ko6BuEh1VMdPVzzCoKlNN4" ManuallySortedPins="true">
@@ -1594,13 +1594,13 @@
             <Link Id="SplNmWzeYFvNYiT4FxD4dk" Ids="VYCQD2O3MtMO9mXPGH8N7T,HpbNdmJ13vlPuDItUbKeP0" IsHidden="true" />
             <Link Id="Fq96nnSzA1KQHPpm1ikFae" Ids="HpbNdmJ13vlPuDItUbKeP0,RNLqSyVeGStObPP7TX17Ei" />
             <Link Id="M2fs11CG5PrL9INeRkDKxL" Ids="PscSR1Oe7TuLPHic6xNzfS,OGQ2JZ9CdxSOwhHv9xtuEe" />
-            <Link Id="UbrD2tuJGiBOmxSPVJGN2Z" Ids="M7OSvi0gWmCPot2zmUSl7h,IMvln87y7OZOKMQtApE09a" />
-            <Link Id="EoN4vMgjTwuM8oa2gtDbo8" Ids="D93twC3PCIUN9QfOXuhMMX,DIkMZLmAeXENcB1M6N776A" />
             <Link Id="GBoRVXbzIh0PLwSj3BmuKj" Ids="PscSR1Oe7TuLPHic6xNzfS,NFsamMbSxWONZYHuOA1qlW" />
             <Link Id="QcirV1f6IYRO4dOPYXfprB" Ids="MpxkAsGUaO8MiZWrj0ZF2b,RJyReaQQT4wPfSAMqOqDNt" />
             <Link Id="MT4erly0uxSPCtAwbU2Jfh" Ids="RJyReaQQT4wPfSAMqOqDNt,UaUkbOKE6QDLzCyb4A3LPv" IsHidden="true" />
             <Link Id="UteYVNauHimQMvl3e010FF" Ids="FnvYpuf5Ga1NWjcjXav0Do,SjJwNiHGlexLR3zngGe3de" />
             <Link Id="CCEyZs77Su8NfRVyFCnTqT" Ids="HmoAr9nGqmLOjJhFby9Y7T,S6o4K7KynWiN9CT9Sukn5L" />
+            <Link Id="GFc15sx9U35MCfexO1wBp2" Ids="M7OSvi0gWmCPot2zmUSl7h,LDpqltaUfE3NE1FVxgLwH0" />
+            <Link Id="FZjW7OBvcVoOjmC0oycQ0s" Ids="O1z9JBvXwwLMhQaA60pwgM,DIkMZLmAeXENcB1M6N776A" />
           </Patch>
         </Node>
         <!--
@@ -43366,10 +43366,10 @@
                         <Choice Kind="TypeFlag" Name="Float32" />
                       </p:TypeAnnotation>
                     </Pad>
-                    <Node Bounds="169,1420,106,26" Id="C97eUv7rWasOlFrXwMsOGE">
-                      <p:NodeReference LastCategoryFullName="CMiX.Core.Modulation.Modulators.BeatTimedModulatorBase" LastDependency="CMiX.Core.csproj">
+                    <Node Bounds="169,1420,106,19" Id="C97eUv7rWasOlFrXwMsOGE">
+                      <p:NodeReference LastCategoryFullName="CMiX.Core.Modulation.Modulators.TimedModulatorBase" LastDependency="CMiX.Core.csproj">
                         <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                        <CategoryReference Kind="AssemblyCategory" Name="BeatTimedModulatorBase" />
+                        <CategoryReference Kind="AssemblyCategory" Name="TimedModulatorBase" />
                         <Choice Kind="OperationCallFlag" Name="Easing" />
                       </p:NodeReference>
                       <Pin Id="MA8gjPQkaIuPE876YGPyQ6" Name="Input" Kind="StateInputPin" />
@@ -43420,20 +43420,20 @@
                         <Choice Kind="TypeFlag" Name="Float32" />
                       </p:TypeAnnotation>
                     </Pad>
-                    <Node Bounds="575,1150,165,26" Id="B0WagfcOEcDOoaavcwuDTP">
-                      <p:NodeReference LastCategoryFullName="CMiX.Core.Modulation.Modulators.BeatTimedModulatorBase" LastDependency="CMiX.Core.csproj">
+                    <Node Bounds="575,1150,165,19" Id="B0WagfcOEcDOoaavcwuDTP">
+                      <p:NodeReference LastCategoryFullName="CMiX.Core.Modulation.Modulators.TimedModulatorBase" LastDependency="CMiX.Core.csproj">
                         <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                        <FullNameCategoryReference ID="CMiX.Core.Modulation.Modulators.BeatTimedModulatorBase" />
+                        <CategoryReference Kind="AssemblyCategory" Name="TimedModulatorBase" />
                         <Choice Kind="OperationCallFlag" Name="Width" />
                       </p:NodeReference>
                       <Pin Id="LA43jHCN6RkO7EwnEaiuZk" Name="Input" Kind="StateInputPin" />
                       <Pin Id="HlVumsJS8SBM3pnx9SskTv" Name="Output" Kind="StateOutputPin" />
                       <Pin Id="SnmSLp5HMEqL2iRacYYkcQ" Name="Width" Kind="OutputPin" />
                     </Node>
-                    <Node Bounds="575,1200,126,26" Id="TmtT3k09KlSLtGfL3wmykh">
-                      <p:NodeReference LastCategoryFullName="CMiX.Core.Modulation.Modulators.BeatTimedModulatorBase" LastDependency="CMiX.Core.csproj">
+                    <Node Bounds="575,1200,126,19" Id="TmtT3k09KlSLtGfL3wmykh">
+                      <p:NodeReference LastCategoryFullName="CMiX.Core.Modulation.Modulators.TimedModulatorBase" LastDependency="CMiX.Core.csproj">
                         <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                        <FullNameCategoryReference ID="CMiX.Core.Modulation.Modulators.BeatTimedModulatorBase" />
+                        <CategoryReference Kind="AssemblyCategory" Name="TimedModulatorBase" />
                         <Choice Kind="OperationCallFlag" Name="Center" />
                       </p:NodeReference>
                       <Pin Id="Q4WdnemC2r6M4xOeBxbuEv" Name="Input" Kind="StateInputPin" />
@@ -43923,10 +43923,10 @@
                       <ControlPoint Id="PpE2WwsCDUtPORxMdcNPAy" Bounds="403,713" Alignment="Top" />
                       <ControlPoint Id="LCrYuvn2wAhQSYa3o1J3hA" Bounds="383,763" Alignment="Bottom" />
                     </Node>
-                    <Node Bounds="280,646,106,26" Id="J8jO9duLxJsNz1QKNzRdiF">
-                      <p:NodeReference LastCategoryFullName="CMiX.Core.Modulation.Modulators.BeatTimedModulatorBase" LastDependency="CMiX.Core.csproj">
+                    <Node Bounds="280,646,106,19" Id="J8jO9duLxJsNz1QKNzRdiF">
+                      <p:NodeReference LastCategoryFullName="CMiX.Core.Modulation.Modulators.TimedModulatorBase" LastDependency="CMiX.Core.csproj">
                         <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                        <FullNameCategoryReference ID="CMiX.Core.Modulation.Modulators.BeatTimedModulatorBase" />
+                        <CategoryReference Kind="AssemblyCategory" Name="TimedModulatorBase" />
                         <Choice Kind="OperationCallFlag" Name="Easing" />
                       </p:NodeReference>
                       <Pin Id="PR7sRK7dKeYPXpwLHIQi1q" Name="Input" Kind="StateInputPin" />
@@ -43942,20 +43942,20 @@
                       <Pin Id="NhKzS7BdJ3QOY957FcvPrO" Name="Input 2" Kind="InputPin" />
                       <Pin Id="IRJFmpmpLdlNdU6BpcaCKn" Name="Output" Kind="OutputPin" />
                     </Node>
-                    <Node Bounds="157,539,106,26" Id="BhiZZmvtZqqLSjPsj8Zu8Q">
-                      <p:NodeReference LastCategoryFullName="CMiX.Core.Modulation.Modulators.BeatTimedModulatorBase" LastDependency="CMiX.Core.csproj">
+                    <Node Bounds="157,539,106,19" Id="BhiZZmvtZqqLSjPsj8Zu8Q">
+                      <p:NodeReference LastCategoryFullName="CMiX.Core.Modulation.Modulators.TimedModulatorBase" LastDependency="CMiX.Core.csproj">
                         <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                        <CategoryReference Kind="AssemblyCategory" Name="BeatTimedModulatorBase" />
+                        <CategoryReference Kind="AssemblyCategory" Name="TimedModulatorBase" />
                         <Choice Kind="OperationCallFlag" Name="Center" />
                       </p:NodeReference>
                       <Pin Id="SFw6RgmtovPPqbwPVPR2rV" Name="Input" Kind="StateInputPin" />
                       <Pin Id="PPGwWKz2F3gNdjZw3r9bHf" Name="Output" Kind="StateOutputPin" />
                       <Pin Id="QAE403w4arUMDUS0o2sDsj" Name="Center" Kind="OutputPin" />
                     </Node>
-                    <Node Bounds="157,489,209,26" Id="V7trPP31jfRM7wXizgYAlC">
-                      <p:NodeReference LastCategoryFullName="CMiX.Core.Modulation.Modulators.BeatTimedModulatorBase" LastDependency="CMiX.Core.csproj">
+                    <Node Bounds="157,489,209,19" Id="V7trPP31jfRM7wXizgYAlC">
+                      <p:NodeReference LastCategoryFullName="CMiX.Core.Modulation.Modulators.TimedModulatorBase" LastDependency="CMiX.Core.csproj">
                         <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                        <CategoryReference Kind="AssemblyCategory" Name="BeatTimedModulatorBase" NeedsToBeDirectParent="true" />
+                        <CategoryReference Kind="AssemblyCategory" Name="TimedModulatorBase" />
                         <Choice Kind="OperationCallFlag" Name="Width" />
                       </p:NodeReference>
                       <Pin Id="MLbXNYm1hiMM0o4tyQZqNk" Name="Input" Kind="StateInputPin" />
@@ -45462,10 +45462,10 @@
                       <Pin Id="E8hu6KcWuiGPFS7jWnn7Y8" Name="Items" Kind="OutputPin" />
                       <Pin Id="OmShpM3RqOXPs8APz1xxqU" Name="ID" Kind="OutputPin" />
                     </Node>
-                    <Node Bounds="172,881,163,26" Id="NIxGRPuzwoxOmVSDfDurXC">
-                      <p:NodeReference LastCategoryFullName="CMiX.Core.Modulation.Modulators.BeatTimedModulatorBase" LastDependency="CMiX.Core.csproj">
+                    <Node Bounds="172,881,163,19" Id="NIxGRPuzwoxOmVSDfDurXC">
+                      <p:NodeReference LastCategoryFullName="CMiX.Core.Modulation.Modulators.TimedModulatorBase" LastDependency="CMiX.Core.csproj">
                         <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                        <CategoryReference Kind="AssemblyCategory" Name="BeatTimedModulatorBase" />
+                        <CategoryReference Kind="AssemblyCategory" Name="TimedModulatorBase" />
                         <Choice Kind="OperationCallFlag" Name="Easing" />
                       </p:NodeReference>
                       <Pin Id="IrsiDqmhPZiNyaWO3OitCg" Name="Input" Kind="StateInputPin" />
@@ -47556,20 +47556,20 @@
                       </Patch>
                       <ControlPoint Id="ETYr8zqH6PyOeTVOML3W54" Bounds="283,1125" Alignment="Bottom" />
                     </Node>
-                    <Node Bounds="143,738,231,26" Id="SwRTf4TUIBTMCrT5EfHQe1">
-                      <p:NodeReference LastCategoryFullName="CMiX.Core.Modulation.Modulators.BeatTimedModulatorBase" LastDependency="CMiX.Core.csproj">
+                    <Node Bounds="143,738,231,19" Id="SwRTf4TUIBTMCrT5EfHQe1">
+                      <p:NodeReference LastCategoryFullName="CMiX.Core.Modulation.Modulators.TimedModulatorBase" LastDependency="CMiX.Core.csproj">
                         <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                        <FullNameCategoryReference ID="CMiX.Core.Modulation.Modulators.BeatTimedModulatorBase" />
+                        <CategoryReference Kind="AssemblyCategory" Name="TimedModulatorBase" />
                         <Choice Kind="OperationCallFlag" Name="Width" />
                       </p:NodeReference>
                       <Pin Id="OR3EBI46ZlDLxle7mf03vK" Name="Input" Kind="StateInputPin" />
                       <Pin Id="EOFtdStu6OWLBcwBrx1xNP" Name="Output" Kind="StateOutputPin" />
                       <Pin Id="M3ChgZpdiLILVRLJk1NCYj" Name="Width" Kind="OutputPin" />
                     </Node>
-                    <Node Bounds="143,788,126,26" Id="HDWLwbXNo3qMOxkqIIqJ0i">
-                      <p:NodeReference LastCategoryFullName="CMiX.Core.Modulation.Modulators.BeatTimedModulatorBase" LastDependency="CMiX.Core.csproj">
+                    <Node Bounds="143,788,126,19" Id="HDWLwbXNo3qMOxkqIIqJ0i">
+                      <p:NodeReference LastCategoryFullName="CMiX.Core.Modulation.Modulators.TimedModulatorBase" LastDependency="CMiX.Core.csproj">
                         <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                        <FullNameCategoryReference ID="CMiX.Core.Modulation.Modulators.BeatTimedModulatorBase" />
+                        <CategoryReference Kind="AssemblyCategory" Name="TimedModulatorBase" />
                         <Choice Kind="OperationCallFlag" Name="Center" />
                       </p:NodeReference>
                       <Pin Id="Jiq0hNIWYOZQVLmgMwM3Qk" Name="Input" Kind="StateInputPin" />
