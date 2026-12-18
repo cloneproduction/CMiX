@@ -10,6 +10,9 @@ namespace CMiX.UI.Wheel
     // Ctrl and the wheel move a selection or a value by one step per wheel event. A plain wheel never changes them.
     public static class WheelStepRules
     {
+        // Ctrl and the wheel step a slider by this part of its range.
+        public const double WheelStepsPerRange = 100;
+
         public static bool IsStep(PointerWheelEventArgs e) =>
             e.KeyModifiers.HasFlag(KeyModifiers.Control) && e.Delta.Y != 0;
 

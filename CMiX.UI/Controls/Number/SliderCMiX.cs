@@ -173,8 +173,6 @@ namespace CMiX.UI.Controls.Number
 
         // The thumb follows the cursor: one pixel of mouse move is one pixel of the track. Shift makes the drag fine (DragStepRules).
         // The running value keeps every move. Ctrl shows it snapped to a tenth of the range, so a small move still reaches the next step.
-        private const double SnapStepsPerRange = 10;
-
         private void OnTunnelPointerPressed(object? sender, PointerPressedEventArgs e)
         {
             _contextMenuGuard.PointerPressed(e.GetCurrentPoint(this).Properties.IsRightButtonPressed);
@@ -215,7 +213,7 @@ namespace CMiX.UI.Controls.Number
                 return;
             }
 
-            SetCurrentValue(ValueProperty, _press.Snap(range / SnapStepsPerRange, Minimum, Maximum));
+            SetCurrentValue(ValueProperty, _press.Snap(range / DragStepRules.SnapStepsPerRange, Minimum, Maximum));
         }
 
         void IDragTarget.Click() => _edit.EnterEditMode();
@@ -241,16 +239,13 @@ namespace CMiX.UI.Controls.Number
             ShowKeyHints();
         }
 
-        // Ctrl and the wheel step the value by this part of the range. Ctrl and Shift give a tenth of the step.
-        private const double WheelStepsPerRange = 100;
-
         // Ctrl and the wheel step the value once per wheel event. A plain wheel goes on to the panel around.
         private void OnTunnelPointerWheelChanged(object? sender, PointerWheelEventArgs e)
         {
             if (!WheelStepRules.IsStepFor(this, e) || IsEditing || IsReadOnly)
                 return;
 
-            SetCurrentValue(ValueProperty, Math.Clamp(Value + WheelStepRules.SignedStep(e, (Maximum - Minimum) / WheelStepsPerRange), Minimum, Maximum));
+            SetCurrentValue(ValueProperty, Math.Clamp(Value + WheelStepRules.SignedStep(e, (Maximum - Minimum) / WheelStepRules.WheelStepsPerRange), Minimum, Maximum));
             e.Handled = true;
         }
 

@@ -18,6 +18,9 @@ namespace CMiX.UI.Drag
         // Ctrl snaps the value of an integer DragValue to this step.
         public const double SnapStepInteger = 10;
 
+        // Ctrl snaps the value of a slider to this part of its range.
+        public const double SnapStepsPerRange = 10;
+
         public static double FineFactorOf(KeyModifiers modifiers)
         {
             if (modifiers.HasFlag(KeyModifiers.Shift))
