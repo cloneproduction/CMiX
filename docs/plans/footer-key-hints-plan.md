@@ -160,6 +160,46 @@ and `TestNameTests` (CMiX.Core.Tests, linked). A step in CMiX.UI also runs `OneT
 
 Then the three suites once, and the retrospective.
 
+### Phase 6: decisions of the discussion after phase 5
+
+Decisions of the owner (2026-12-18), after the review of phase 6:
+
+| Point | Decision |
+|---|---|
+| Name in the content | `KeyHintContent.Caption` becomes `Title`. |
+| `ValueKeyHintKind` | Kept. |
+| Typing | Typing still wins. A rename field gives ENTER confirm, RIGHT CLICK / ESC cancel. |
+| Rule of the hints | (1) A control that reacts to a press has hints. (2) A part that acts on the same thing as its control shows the hints of the control: the + and - buttons, the text and the `LeadingContent` of a value get no hints of their own. A button with an action of its own gets its own hints: the eye and the cross of a card. (3) Where no control above the pointer has hints, the footer is empty. |
+| Which gestures | Every gesture of a control shows, the common ones too (Blender and Bitwig show them). Related keys form one hint (Blender: "XYZ Axis"). A test checks that the line of each control fits the footer of the default window. |
+| Card header | The hints say what the card does today. The card does not change. |
+| Tree entries | No part hints. The name of the entry, then the keys of the tree. |
+| State of a value control | `ValueKeyHints.Of(kind, IEditableValue value, ValuePress press)`. No boolean parameter. `IEditableValue` gets `IsReadOnly`. |
+| Curve editor | Idle: the actions of a point. A drag: its modifiers and the cancel. The keys are the keys of the Keymap. The four nudge keys form one hint, "move point". Plain words, no "nudge". |
+| Held modifier | Brightens every hint that uses it, the shortcuts too. Kept. |
+| Open popup | An open popup holds the footer until it closes (`PopupSession` holds and releases), as a temporary mode does. Every menu gives its own hints. No scheduled clear. The leave rule of the main window stays as it is. |
+| `PopupOpener` | Kept. It uses the rule of Avalonia `Popup`: `PlacementTarget ?? FindLogicalAncestorOfType<Control>()`. A test keeps the tooltip on it. |
+| Eye | Follows the state: CLICK hide when the item shows, CLICK show when it is hidden. |
+
+Facts read for this phase (review of phase 6):
+- A card header does not use `ClickOpensAndCloses` or `DoubleClickOpensAndCloses` (Card.cs uses `ClickSelects` and `DragMoves`). The header is the toggle of the Expander. One click on the kind icon opens and closes. One click on the empty area selects and opens and closes (`CardTests` `Click_TheEmptyArea_RaisesHeaderClickedAndOpensAndClosesTheCard`). One click on the name selects only.
+- The parts of an entry are private parts of `EntryContent` (`_disclosure`, `_kindIcon`, `_name`). `EntryContent` is the one writer of the hints of its parts.
+- The rename of a tree entry and of a card is `TextBoxEditable`. While it edits, the held owner is its inner box (`TextEdit`: `PressEndsMode.Start(_box, this)`).
+- `EditorCurve`: Alt is read at the press on empty space and starts a bend. A bend drag takes Shift fine, not Ctrl snap.
+- Avalonia 11.3 `ToolTipService` has no scheduled close. The class handler on the TopLevel is good enough; raw input is not public in 11.3.
+
+| Step | cx | Work | Files | Tests | Owner checks |
+|---|---|---|---|---|---|
+| 6.1 | 2 | Renames `KeyHintContent.Caption` to `Title`, `CaptionOf` to `TitleOf`, and the tests and comments that mean this name. | KeyHintContent.cs, KeyHintPointer.cs, KeyHintStrip.cs, EntryTree.axaml (comment), KeyHintStripTests.cs, KeyHintPointerTests.cs, MainWindowFooterTests.cs | `~KeyHintStripTests`, `~KeyHintPointerTests`, `~MainWindowFooterTests` | No visible change. |
+| 6.2 | 2 | `IEditableValue.IsReadOnly`. `ValueKeyHints.Of(kind, value, press)` picks the state; `For` becomes private. `DragValue` and `SliderCMiX` call it in one line. The idle lists group the modifiers: SHIFT fine (drag and wheel), CTRL snap. | IEditableValue.cs, ValueKeyHints.cs, DragValue.cs, SliderCMiX.cs | `~ValueKeyHintsTests` (`Of_EachStateOfAControl_GivesItsList`), `~DragValueTests`, `~SliderCMiXTests`, `~KeyHintPointerTests` | Hover a value: DRAG change, SHIFT fine, CTRL snap, CLICK type, CTRL+WHEEL step, RIGHT CLICK menu. |
+| 6.3 | 3 | `PopupSession` holds the content of its popup in the `KeyHintPointer` of the window when it opens, and releases it when it closes. A menu gives its own hints: CLICK pick, ESC close. `PopupOpener` uses `FindLogicalAncestorOfType<Control>()`. A test keeps the tooltip on `PopupOpener`. | PopupSession.cs, PopupOpener.cs, the menu theme or `MenuItemContext`, ToolTipTests.cs | `~PopupSessionTests`, `~KeyHintPointerTests` (`Open_APopup_HoldsItsHintsWhileThePointerIsElsewhere`, `Close_ThePopup_GivesTheHintsOfThePointerBack`), `~ToolTipTests` (`Show_ATooltip_FindsItsButtonThroughThePopupOpener`), `~MainWindowFooterTests`, `~PopupSessionsTests` | Open a context menu of the tree: CLICK pick, ESC close, wherever the pointer is. Move back to the tree and stop: no blink. Close the menu: the tree hints. |
+| 6.4 | 3 | `EntryContent` writes the hints of its parts from named sources (`EntryKeyHints.OfCard`, `EntryKeyHints.OfEntry`), cached. Card: kind icon CLICK open; empty area CLICK select and open, DRAG move; name CLICK select, DRAG move. RIGHT CLICK menu when the item has a menu. Only DRAG move depends on the list (`ListBoxReorder.CanMove(item)`). The eye (CLICK hide or CLICK show, from the state) and the cross (CLICK remove) give their own hints. Tree entries get no part hints. | EntryKeyHints.cs (new, CMiX.UI/Entries), EntryContent.cs, Card.cs, Card.axaml, EntryComposable.axaml.cs, TogglesComposable.axaml, ListBoxReorder.cs, the eye and the cross | `~EntryKeyHintsTests`, `~CardTests` (the hint tests of 5.2 change), `~EntryComposableTests`, `~EntryContentTests`, `~ListCardTests`, `~ListBoxReorderTests`, `~EntryIconTests` | On a card header: the title CLICK select, DRAG move; the icon CLICK open; the eye CLICK hide, then CLICK show after the click; the cross CLICK remove. |
+| 6.5 | 2 | The rename field: the inner box of `TextBoxEditable` gets ENTER confirm, RIGHT CLICK / ESC cancel, once, in the constructor. | TextBoxEditable.axaml.cs | `~TextBoxEditableTests`, `~TreeKeyHintsTests` (`Rename_AnEntry_ShowsTheConfirmAndCancelHints`), `~CardTests` (`Rename_TheTitleOfACard_ShowsTheConfirmAndCancelHints`) | F2 on a tree entry, then pointer away: ENTER confirm, ESC cancel. The same in the rename of a card. |
+| 6.6 | 3 | `EditorCurve`. Idle: CLICK add, DRAG move, ALT+DRAG bend (when the axis bends), the remove key, the four nudge keys as one hint "move point", the copy and paste keys as one hint, RIGHT CLICK menu. Drag of a point: SHIFT fine, CTRL snap, RIGHT CLICK / ESC cancel. Drag of a bend: SHIFT fine, RIGHT CLICK / ESC cancel. The keys come from the gesture properties. | EditorCurve.cs | `~EditorCurveTests` (`Move_OverTheCurve_ShowsTheIdleHints`, `Drag_APoint_ShowsTheDragHintsUntilTheRelease`, `Drag_ABend_ShowsNoSnap`, `Hints_AChangedNudgeKey_ShowsTheNewKey`), `~MainWindowFooterTests` (`Show_TheIdleHintsOfTheCurve_FitTheFooterOfTheDefaultWindow`) | Hover the curve: one line that fits. Drag a point: SHIFT fine, CTRL snap, cancel. Change a nudge key in the Keymap: the footer shows it. |
+| 6.7 | 2 | The plan file: the Names table and the samples match the built code. | docs/plans/footer-key-hints-plan.md | none | No visible change. |
+| 6.8 | 1 | CLAUDE.md, Tests, after the line on expanders: "A step that renames the header of an expander also runs SectionColorTests." Written only after the owner says yes to this line. | .claude/CLAUDE.md | none | No visible change. |
+
+Then the three suites once, and the retrospective.
+
 ## Names
 
 | Name | State | Reason |
