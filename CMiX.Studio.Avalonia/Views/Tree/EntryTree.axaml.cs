@@ -34,34 +34,14 @@ namespace CMiX.Studio.Avalonia.Views.Tree
         public static readonly StyledProperty<TreePlace?> PlaceProperty =
             AvaloniaProperty.Register<EntryTree, TreePlace?>(nameof(Place));
 
-        public static readonly StyledProperty<string?> IconKeyProperty =
-            AvaloniaProperty.Register<EntryTree, string?>(nameof(IconKey));
-
-        // TreeEntryBrush reads IsSelected and ItemCount.
-        public static readonly StyledProperty<bool> IsSelectedProperty =
-            AvaloniaProperty.Register<EntryTree, bool>(nameof(IsSelected));
-
-        public static readonly StyledProperty<int> ItemCountProperty =
-            AvaloniaProperty.Register<EntryTree, int>(nameof(ItemCount));
-
-        public static readonly StyledProperty<Thickness> IndentPaddingProperty =
-            AvaloniaProperty.Register<EntryTree, Thickness>(nameof(IndentPadding));
-
-        public static readonly StyledProperty<IBrush?> IconForegroundProperty =
-            AvaloniaProperty.Register<EntryTree, IBrush?>(nameof(IconForeground));
-
-        public EntryTree()
-        {
-            InitializeComponent();
-            Tapped += OnEntryTapped;
-            DoubleTapped += OnEntryDoubleTapped;
-        }
-
         public TreePlace? Place
         {
             get => GetValue(PlaceProperty);
             set => SetValue(PlaceProperty, value);
         }
+
+        public static readonly StyledProperty<string?> IconKeyProperty =
+            AvaloniaProperty.Register<EntryTree, string?>(nameof(IconKey));
 
         public string? IconKey
         {
@@ -69,11 +49,18 @@ namespace CMiX.Studio.Avalonia.Views.Tree
             set => SetValue(IconKeyProperty, value);
         }
 
+        // TreeEntryBrush reads IsSelected and ItemCount.
+        public static readonly StyledProperty<bool> IsSelectedProperty =
+            AvaloniaProperty.Register<EntryTree, bool>(nameof(IsSelected));
+
         public bool IsSelected
         {
             get => GetValue(IsSelectedProperty);
             set => SetValue(IsSelectedProperty, value);
         }
+
+        public static readonly StyledProperty<int> ItemCountProperty =
+            AvaloniaProperty.Register<EntryTree, int>(nameof(ItemCount));
 
         public int ItemCount
         {
@@ -81,16 +68,29 @@ namespace CMiX.Studio.Avalonia.Views.Tree
             set => SetValue(ItemCountProperty, value);
         }
 
+        public static readonly StyledProperty<Thickness> IndentPaddingProperty =
+            AvaloniaProperty.Register<EntryTree, Thickness>(nameof(IndentPadding));
+
         public Thickness IndentPadding
         {
             get => GetValue(IndentPaddingProperty);
             private set => SetValue(IndentPaddingProperty, value);
         }
 
+        public static readonly StyledProperty<IBrush?> IconForegroundProperty =
+            AvaloniaProperty.Register<EntryTree, IBrush?>(nameof(IconForeground));
+
         public IBrush? IconForeground
         {
             get => GetValue(IconForegroundProperty);
             set => SetValue(IconForegroundProperty, value);
+        }
+
+        public EntryTree()
+        {
+            InitializeComponent();
+            Tapped += OnEntryTapped;
+            DoubleTapped += OnEntryDoubleTapped;
         }
 
         // The parts of the content exist after the first layout.

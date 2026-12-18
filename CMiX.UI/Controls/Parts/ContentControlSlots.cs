@@ -13,8 +13,20 @@ namespace CMiX.UI.Controls.Parts
         public static readonly StyledProperty<object?> LeadingContentProperty =
             AvaloniaProperty.Register<ContentControlSlots, object?>(nameof(LeadingContent));
 
+        public object? LeadingContent
+        {
+            get => GetValue(LeadingContentProperty);
+            set => SetValue(LeadingContentProperty, value);
+        }
+
         public static readonly StyledProperty<object?> TrailingContentProperty =
             AvaloniaProperty.Register<ContentControlSlots, object?>(nameof(TrailingContent));
+
+        public object? TrailingContent
+        {
+            get => GetValue(TrailingContentProperty);
+            set => SetValue(TrailingContentProperty, value);
+        }
 
         // Set on a panel: each ContentControlSlots below it keeps its trailing cell, also when the cell is empty.
         public static readonly AttachedProperty<bool> ReservesTrailingProperty =
@@ -29,18 +41,6 @@ namespace CMiX.UI.Controls.Parts
         {
             LeadingContentProperty.Changed.AddClassHandler<ContentControlSlots>((slots, e) => slots.ReplaceLogicalChild(e));
             TrailingContentProperty.Changed.AddClassHandler<ContentControlSlots>((slots, e) => slots.ReplaceLogicalChild(e));
-        }
-
-        public object? LeadingContent
-        {
-            get => GetValue(LeadingContentProperty);
-            set => SetValue(LeadingContentProperty, value);
-        }
-
-        public object? TrailingContent
-        {
-            get => GetValue(TrailingContentProperty);
-            set => SetValue(TrailingContentProperty, value);
         }
 
         private void ReplaceLogicalChild(AvaloniaPropertyChangedEventArgs e)

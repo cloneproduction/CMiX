@@ -16,20 +16,14 @@ namespace CMiX.Studio.Avalonia.Views.Text
         public static readonly StyledProperty<TextStyle> ValueProperty =
             AvaloniaProperty.Register<TogglesTextStyle, TextStyle>(nameof(Value), defaultBindingMode: BindingMode.TwoWay);
 
-        public static readonly StyledProperty<ICommand?> ResetCommandProperty =
-            AvaloniaProperty.Register<TogglesTextStyle, ICommand?>(nameof(ResetCommand));
-
-        public static readonly DirectProperty<TogglesTextStyle, bool> IsBoldProperty =
-            AvaloniaProperty.RegisterDirect<TogglesTextStyle, bool>(nameof(IsBold), toggles => toggles.IsBold, (toggles, value) => toggles.IsBold = value);
-
-        public static readonly DirectProperty<TogglesTextStyle, bool> IsItalicProperty =
-            AvaloniaProperty.RegisterDirect<TogglesTextStyle, bool>(nameof(IsItalic), toggles => toggles.IsItalic, (toggles, value) => toggles.IsItalic = value);
-
         public TextStyle Value
         {
             get => GetValue(ValueProperty);
             set => SetValue(ValueProperty, value);
         }
+
+        public static readonly StyledProperty<ICommand?> ResetCommandProperty =
+            AvaloniaProperty.Register<TogglesTextStyle, ICommand?>(nameof(ResetCommand));
 
         public ICommand? ResetCommand
         {
@@ -37,11 +31,17 @@ namespace CMiX.Studio.Avalonia.Views.Text
             set => SetValue(ResetCommandProperty, value);
         }
 
+        public static readonly DirectProperty<TogglesTextStyle, bool> IsBoldProperty =
+            AvaloniaProperty.RegisterDirect<TogglesTextStyle, bool>(nameof(IsBold), toggles => toggles.IsBold, (toggles, value) => toggles.IsBold = value);
+
         public bool IsBold
         {
             get => TextStyleRules.IsBold(Value);
             set => Value = TextStyleRules.Combine(value, IsItalic);
         }
+
+        public static readonly DirectProperty<TogglesTextStyle, bool> IsItalicProperty =
+            AvaloniaProperty.RegisterDirect<TogglesTextStyle, bool>(nameof(IsItalic), toggles => toggles.IsItalic, (toggles, value) => toggles.IsItalic = value);
 
         public bool IsItalic
         {

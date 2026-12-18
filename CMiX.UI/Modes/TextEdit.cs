@@ -19,8 +19,16 @@ namespace CMiX.UI.Modes
         public static readonly AttachedProperty<string?> TextProperty =
             AvaloniaProperty.RegisterAttached<TextEdit, TextBox, string?>("Text", defaultBindingMode: BindingMode.TwoWay);
 
+        public static string? GetText(TextBox box) => box.GetValue(TextProperty);
+
+        public static void SetText(TextBox box, string? value) => box.SetValue(TextProperty, value);
+
         public static readonly AttachedProperty<IValueConverter?> ConverterProperty =
             AvaloniaProperty.RegisterAttached<TextEdit, TextBox, IValueConverter?>("Converter");
+
+        public static IValueConverter? GetConverter(TextBox box) => box.GetValue(ConverterProperty);
+
+        public static void SetConverter(TextBox box, IValueConverter? value) => box.SetValue(ConverterProperty, value);
 
         public static readonly RoutedEvent<RoutedEventArgs> EndedEvent =
             RoutedEvent.Register<TextEdit, RoutedEventArgs>("Ended", RoutingStrategies.Bubble);
@@ -41,14 +49,6 @@ namespace CMiX.UI.Modes
         {
             _box = box;
         }
-
-        public static string? GetText(TextBox box) => box.GetValue(TextProperty);
-
-        public static void SetText(TextBox box, string? value) => box.SetValue(TextProperty, value);
-
-        public static IValueConverter? GetConverter(TextBox box) => box.GetValue(ConverterProperty);
-
-        public static void SetConverter(TextBox box, IValueConverter? value) => box.SetValue(ConverterProperty, value);
 
         // True when TextEdit holds the text of the box.
         internal static bool IsSetOn(TextBox box) => box.GetValue(EditProperty) is not null;

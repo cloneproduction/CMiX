@@ -11,14 +11,14 @@ namespace CMiX.Studio.Avalonia.Views.Badges
         public static readonly StyledProperty<bool> IsSelectedProperty =
             AvaloniaProperty.Register<BadgesKindCount, bool>(nameof(IsSelected));
 
-        public static readonly StyledProperty<bool> IsHoveredProperty =
-            AvaloniaProperty.Register<BadgesKindCount, bool>(nameof(IsHovered));
-
         public bool IsSelected
         {
             get => GetValue(IsSelectedProperty);
             set => SetValue(IsSelectedProperty, value);
         }
+
+        public static readonly StyledProperty<bool> IsHoveredProperty =
+            AvaloniaProperty.Register<BadgesKindCount, bool>(nameof(IsHovered));
 
         public bool IsHovered
         {

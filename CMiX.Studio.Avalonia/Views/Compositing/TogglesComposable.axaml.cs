@@ -18,8 +18,22 @@ namespace CMiX.Studio.Avalonia.Views.Compositing
         public static readonly DirectProperty<TogglesComposable, IComposable?> ComposableProperty =
             AvaloniaProperty.RegisterDirect<TogglesComposable, IComposable?>(nameof(Composable), toggles => toggles.Composable);
 
+        // The item that has a mask, or null.
+        public IComposable? Composable
+        {
+            get => composable;
+            private set => SetAndRaise(ComposableProperty, ref composable, value);
+        }
+
         public static readonly DirectProperty<TogglesComposable, ITextureModifiable?> TextureModifiableProperty =
             AvaloniaProperty.RegisterDirect<TogglesComposable, ITextureModifiable?>(nameof(TextureModifiable), toggles => toggles.TextureModifiable);
+
+        // The item that has filters, or null.
+        public ITextureModifiable? TextureModifiable
+        {
+            get => textureModifiable;
+            private set => SetAndRaise(TextureModifiableProperty, ref textureModifiable, value);
+        }
 
         // A click switches the toggle. The words are the words of its tooltip.
         public static readonly IReadOnlyList<KeyHint> FiltersHints = [new KeyHint(ValueKeyHints.Click, "filters")];
@@ -34,20 +48,6 @@ namespace CMiX.Studio.Avalonia.Views.Compositing
         public TogglesComposable()
         {
             InitializeComponent();
-        }
-
-        // The item that has a mask, or null.
-        public IComposable? Composable
-        {
-            get => composable;
-            private set => SetAndRaise(ComposableProperty, ref composable, value);
-        }
-
-        // The item that has filters, or null.
-        public ITextureModifiable? TextureModifiable
-        {
-            get => textureModifiable;
-            private set => SetAndRaise(TextureModifiableProperty, ref textureModifiable, value);
         }
 
         protected override void OnDataContextChanged(EventArgs e)

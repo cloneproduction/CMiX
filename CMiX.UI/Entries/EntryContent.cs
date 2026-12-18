@@ -27,46 +27,14 @@ namespace CMiX.UI.Entries
         public static readonly StyledProperty<string?> IconKeyProperty =
             AvaloniaProperty.Register<EntryContent, string?>(nameof(IconKey));
 
-        public static readonly StyledProperty<IBrush?> IconBrushProperty =
-            AvaloniaProperty.Register<EntryContent, IBrush?>(nameof(IconBrush));
-
-        public static readonly StyledProperty<string?> TextProperty =
-            AvaloniaProperty.Register<EntryContent, string?>(nameof(Text), defaultBindingMode: BindingMode.TwoWay);
-
-        public static readonly StyledProperty<bool> IsReadOnlyProperty =
-            AvaloniaProperty.Register<EntryContent, bool>(nameof(IsReadOnly));
-
-        public static readonly StyledProperty<string?> HighlightTextProperty =
-            AvaloniaProperty.Register<EntryContent, string?>(nameof(HighlightText));
-
-        // An entry of a tree has the cell also when it can not open, so the icons of all entries line up.
-        public static readonly StyledProperty<bool> HasDisclosureCellProperty =
-            AvaloniaProperty.Register<EntryContent, bool>(nameof(HasDisclosureCell));
-
-        public static readonly StyledProperty<bool> CanOpenProperty =
-            AvaloniaProperty.Register<EntryContent, bool>(nameof(CanOpen));
-
-        public static readonly StyledProperty<bool> IsOpenProperty =
-            AvaloniaProperty.Register<EntryContent, bool>(nameof(IsOpen), defaultBindingMode: BindingMode.TwoWay);
-
-        public static readonly StyledProperty<object?> SuffixProperty =
-            AvaloniaProperty.Register<EntryContent, object?>(nameof(Suffix));
-
-        public static readonly StyledProperty<object?> TogglesProperty =
-            AvaloniaProperty.Register<EntryContent, object?>(nameof(Toggles));
-
-        // A suffix or toggles control is a logical child of the entry, so the presenter that shows it leaves its template parent alone.
-        static EntryContent()
-        {
-            SuffixProperty.Changed.AddClassHandler<EntryContent>((entry, e) => entry.ReplaceLogicalChild(e));
-            TogglesProperty.Changed.AddClassHandler<EntryContent>((entry, e) => entry.ReplaceLogicalChild(e));
-        }
-
         public string? IconKey
         {
             get => GetValue(IconKeyProperty);
             set => SetValue(IconKeyProperty, value);
         }
+
+        public static readonly StyledProperty<IBrush?> IconBrushProperty =
+            AvaloniaProperty.Register<EntryContent, IBrush?>(nameof(IconBrush));
 
         public IBrush? IconBrush
         {
@@ -74,11 +42,17 @@ namespace CMiX.UI.Entries
             set => SetValue(IconBrushProperty, value);
         }
 
+        public static readonly StyledProperty<string?> TextProperty =
+            AvaloniaProperty.Register<EntryContent, string?>(nameof(Text), defaultBindingMode: BindingMode.TwoWay);
+
         public string? Text
         {
             get => GetValue(TextProperty);
             set => SetValue(TextProperty, value);
         }
+
+        public static readonly StyledProperty<bool> IsReadOnlyProperty =
+            AvaloniaProperty.Register<EntryContent, bool>(nameof(IsReadOnly));
 
         public bool IsReadOnly
         {
@@ -86,11 +60,18 @@ namespace CMiX.UI.Entries
             set => SetValue(IsReadOnlyProperty, value);
         }
 
+        public static readonly StyledProperty<string?> HighlightTextProperty =
+            AvaloniaProperty.Register<EntryContent, string?>(nameof(HighlightText));
+
         public string? HighlightText
         {
             get => GetValue(HighlightTextProperty);
             set => SetValue(HighlightTextProperty, value);
         }
+
+        // An entry of a tree has the cell also when it can not open, so the icons of all entries line up.
+        public static readonly StyledProperty<bool> HasDisclosureCellProperty =
+            AvaloniaProperty.Register<EntryContent, bool>(nameof(HasDisclosureCell));
 
         public bool HasDisclosureCell
         {
@@ -98,17 +79,26 @@ namespace CMiX.UI.Entries
             set => SetValue(HasDisclosureCellProperty, value);
         }
 
+        public static readonly StyledProperty<bool> CanOpenProperty =
+            AvaloniaProperty.Register<EntryContent, bool>(nameof(CanOpen));
+
         public bool CanOpen
         {
             get => GetValue(CanOpenProperty);
             set => SetValue(CanOpenProperty, value);
         }
 
+        public static readonly StyledProperty<bool> IsOpenProperty =
+            AvaloniaProperty.Register<EntryContent, bool>(nameof(IsOpen), defaultBindingMode: BindingMode.TwoWay);
+
         public bool IsOpen
         {
             get => GetValue(IsOpenProperty);
             set => SetValue(IsOpenProperty, value);
         }
+
+        public static readonly StyledProperty<object?> SuffixProperty =
+            AvaloniaProperty.Register<EntryContent, object?>(nameof(Suffix));
 
         // What follows the name, such as the badges of an entry of the tree.
         public object? Suffix
@@ -117,11 +107,21 @@ namespace CMiX.UI.Entries
             set => SetValue(SuffixProperty, value);
         }
 
+        public static readonly StyledProperty<object?> TogglesProperty =
+            AvaloniaProperty.Register<EntryContent, object?>(nameof(Toggles));
+
         // The controls at the right end of the entry.
         public object? Toggles
         {
             get => GetValue(TogglesProperty);
             set => SetValue(TogglesProperty, value);
+        }
+
+        // A suffix or toggles control is a logical child of the entry, so the presenter that shows it leaves its template parent alone.
+        static EntryContent()
+        {
+            SuffixProperty.Changed.AddClassHandler<EntryContent>((entry, e) => entry.ReplaceLogicalChild(e));
+            TogglesProperty.Changed.AddClassHandler<EntryContent>((entry, e) => entry.ReplaceLogicalChild(e));
         }
 
         // The parts exist after the template is applied.

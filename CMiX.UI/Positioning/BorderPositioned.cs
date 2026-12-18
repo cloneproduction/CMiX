@@ -14,9 +14,21 @@ namespace CMiX.UI.Positioning
         public static readonly StyledProperty<bool> ClipsContentProperty =
             AvaloniaProperty.Register<BorderPositioned, bool>(nameof(ClipsContent));
 
+        public bool ClipsContent
+        {
+            get => GetValue(ClipsContentProperty);
+            set => SetValue(ClipsContentProperty, value);
+        }
+
         // Start keeps only the left corners of the place, End only the right ones, Top only the top ones and Bottom only the bottom ones.
         public static readonly StyledProperty<CornerSide> CornersProperty =
             AvaloniaProperty.Register<BorderPositioned, CornerSide>(nameof(Corners));
+
+        public CornerSide Corners
+        {
+            get => GetValue(CornersProperty);
+            set => SetValue(CornersProperty, value);
+        }
 
         private static readonly StyledProperty<CornerRadius> RadiusTokenProperty =
             AvaloniaProperty.Register<BorderPositioned, CornerRadius>("RadiusToken");
@@ -32,18 +44,6 @@ namespace CMiX.UI.Positioning
             this.Bind(BorderThicknessProperty, this.GetResourceObservable("OutlineThickness"), BindingPriority.Style);
             this.Bind(ClipToBoundsProperty, this.GetObservable(ClipsContentProperty), BindingPriority.Style);
             UpdateShape();
-        }
-
-        public bool ClipsContent
-        {
-            get => GetValue(ClipsContentProperty);
-            set => SetValue(ClipsContentProperty, value);
-        }
-
-        public CornerSide Corners
-        {
-            get => GetValue(CornersProperty);
-            set => SetValue(CornersProperty, value);
         }
 
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

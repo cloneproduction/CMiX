@@ -15,12 +15,30 @@ namespace CMiX.UI.Controls.ColorPicker
             AvaloniaProperty.Register<ColorPickerBase, ColorState>(nameof(ColorState),
                 new ColorState(0, 0, 0, 1, 0, 0, 0, 0, 0));
 
+        public ColorState ColorState
+        {
+            get => GetValue(ColorStateProperty);
+            set => SetValue(ColorStateProperty, value);
+        }
+
         public static readonly StyledProperty<global::Avalonia.Media.Color> SelectedColorProperty =
             AvaloniaProperty.Register<ColorPickerBase, global::Avalonia.Media.Color>(nameof(SelectedColor),
                 global::Avalonia.Media.Colors.Black);
 
+        public global::Avalonia.Media.Color SelectedColor
+        {
+            get => GetValue(SelectedColorProperty);
+            set => SetValue(SelectedColorProperty, value);
+        }
+
         public static readonly RoutedEvent<ColorRoutedEventArgs> ColorChangedEvent =
             RoutedEvent.Register<ColorPickerBase, ColorRoutedEventArgs>(nameof(ColorChanged), RoutingStrategies.Bubble);
+
+        public event EventHandler<ColorRoutedEventArgs> ColorChanged
+        {
+            add => AddHandler(ColorChangedEvent, value);
+            remove => RemoveHandler(ColorChangedEvent, value);
+        }
 
         private bool ignoreColorChange;
 
@@ -60,25 +78,7 @@ namespace CMiX.UI.Controls.ColorPicker
             };
         }
 
-        public global::Avalonia.Media.Color SelectedColor
-        {
-            get => GetValue(SelectedColorProperty);
-            set => SetValue(SelectedColorProperty, value);
-        }
-
         public ObservableColor Color { get; set; }
-
-        public ColorState ColorState
-        {
-            get => GetValue(ColorStateProperty);
-            set => SetValue(ColorStateProperty, value);
-        }
-
-        public event EventHandler<ColorRoutedEventArgs> ColorChanged
-        {
-            add => AddHandler(ColorChangedEvent, value);
-            remove => RemoveHandler(ColorChangedEvent, value);
-        }
 
         private static void OnColorStatePropertyChange(ColorPickerBase sender, AvaloniaPropertyChangedEventArgs args)
         {

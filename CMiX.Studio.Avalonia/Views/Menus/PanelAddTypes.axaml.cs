@@ -17,14 +17,14 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         public static readonly StyledProperty<Type> PanelOwnerProperty =
             AvaloniaProperty.Register<PanelAddTypes, Type>(nameof(PanelOwner));
 
-        public static readonly StyledProperty<Type> InterfaceProperty =
-            AvaloniaProperty.Register<PanelAddTypes, Type>(nameof(Interface));
-
         public Type PanelOwner
         {
             get => GetValue(PanelOwnerProperty);
             set => SetValue(PanelOwnerProperty, value);
         }
+
+        public static readonly StyledProperty<Type> InterfaceProperty =
+            AvaloniaProperty.Register<PanelAddTypes, Type>(nameof(Interface));
 
         public Type Interface
         {

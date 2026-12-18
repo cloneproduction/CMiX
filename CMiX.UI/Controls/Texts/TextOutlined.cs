@@ -16,23 +16,65 @@ namespace CMiX.UI.Controls.Texts
         public static readonly StyledProperty<string?> TextProperty =
             AvaloniaProperty.Register<TextOutlined, string?>(nameof(Text));
 
+        public string? Text
+        {
+            get => GetValue(TextProperty);
+            set => SetValue(TextProperty, value);
+        }
+
         public static readonly StyledProperty<FontFamily> FontFamilyProperty =
             TextElement.FontFamilyProperty.AddOwner<TextOutlined>();
+
+        public FontFamily FontFamily
+        {
+            get => GetValue(FontFamilyProperty);
+            set => SetValue(FontFamilyProperty, value);
+        }
 
         public static readonly StyledProperty<double> FontSizeProperty =
             TextElement.FontSizeProperty.AddOwner<TextOutlined>();
 
+        public double FontSize
+        {
+            get => GetValue(FontSizeProperty);
+            set => SetValue(FontSizeProperty, value);
+        }
+
         public static readonly StyledProperty<FontWeight> FontWeightProperty =
             TextElement.FontWeightProperty.AddOwner<TextOutlined>();
+
+        public FontWeight FontWeight
+        {
+            get => GetValue(FontWeightProperty);
+            set => SetValue(FontWeightProperty, value);
+        }
 
         public static readonly StyledProperty<IBrush?> ForegroundProperty =
             TextElement.ForegroundProperty.AddOwner<TextOutlined>();
 
+        public IBrush? Foreground
+        {
+            get => GetValue(ForegroundProperty);
+            set => SetValue(ForegroundProperty, value);
+        }
+
         public static readonly StyledProperty<IBrush?> OutlineBrushProperty =
             AvaloniaProperty.Register<TextOutlined, IBrush?>(nameof(OutlineBrush));
 
+        public IBrush? OutlineBrush
+        {
+            get => GetValue(OutlineBrushProperty);
+            set => SetValue(OutlineBrushProperty, value);
+        }
+
         public static readonly StyledProperty<double> OutlineThicknessProperty =
             AvaloniaProperty.Register<TextOutlined, double>(nameof(OutlineThickness));
+
+        public double OutlineThickness
+        {
+            get => GetValue(OutlineThicknessProperty);
+            set => SetValue(OutlineThicknessProperty, value);
+        }
 
         private static readonly AvaloniaProperty[] MeasureProperties =
             [TextProperty, FontFamilyProperty, FontSizeProperty, FontWeightProperty, OutlineThicknessProperty];
@@ -45,48 +87,6 @@ namespace CMiX.UI.Controls.Texts
         {
             AffectsMeasure<TextOutlined>(MeasureProperties);
             AffectsRender<TextOutlined>(ForegroundProperty, OutlineBrushProperty);
-        }
-
-        public string? Text
-        {
-            get => GetValue(TextProperty);
-            set => SetValue(TextProperty, value);
-        }
-
-        public FontFamily FontFamily
-        {
-            get => GetValue(FontFamilyProperty);
-            set => SetValue(FontFamilyProperty, value);
-        }
-
-        public double FontSize
-        {
-            get => GetValue(FontSizeProperty);
-            set => SetValue(FontSizeProperty, value);
-        }
-
-        public FontWeight FontWeight
-        {
-            get => GetValue(FontWeightProperty);
-            set => SetValue(FontWeightProperty, value);
-        }
-
-        public IBrush? Foreground
-        {
-            get => GetValue(ForegroundProperty);
-            set => SetValue(ForegroundProperty, value);
-        }
-
-        public IBrush? OutlineBrush
-        {
-            get => GetValue(OutlineBrushProperty);
-            set => SetValue(OutlineBrushProperty, value);
-        }
-
-        public double OutlineThickness
-        {
-            get => GetValue(OutlineThicknessProperty);
-            set => SetValue(OutlineThicknessProperty, value);
         }
 
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
