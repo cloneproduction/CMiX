@@ -561,8 +561,8 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   `ItemTemplate`, so an item can be a `DragValue`, a `SelectorColor` or any other editor. A button
   shows only when its command (`AddCommand`, `RemoveCommand`, `MoveUpCommand`, `MoveDownCommand`)
   is set. `AddCommandParameter` is the parameter of the add command, and the other commands get the
-  selected item. When `ReorderTarget` is set, each entry has a drag handle. The `BeatStepModulator`
-  uses it for its list of steps.
+  selected item. When `ReorderTarget` is set, each entry has a drag handle. The `PanelRedisAddresses`
+  view uses it for its list of addresses.
 - A control that shows content of the application, such as `AddContent`, is a composed
   `UserControl` and not a templated control. A templated control takes over the template
   parent of the content that it shows in its template. Then a `TemplateBinding` inside that
@@ -1424,15 +1424,39 @@ The shader [`CMiXColorCurves_TextureFX.sdsl`](../CMiX.Engine/shaders/TextureFX/F
 
 [`CurveModulator`](../CMiX.Core/Modulation/Modulators/Timed/CurveModulator.cs) plays the time curve on the beat. It has the modes Loop and Once. Loop plays the curve again and again. Once plays it one time when the user presses Play.
 
-The length of the curve in beats comes from `BeatIndex`: 2 to the power of the index. In Seconds it is the `Seconds` value. [`CurveTimeGridConverter`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Timed/CurveTimeGridConverter.cs) gives the editor a [`TimeGrid`](../CMiX.UI/Controls/Curves/TimeGrid.cs): the length, the band steps, the most bands and the cells of a unit. The graph draws every other band darker, with the start of each band as a label. `Center` and `Width` scale the output.
+The length of the curve in beats comes from `BeatIndex`: 2 to the power of the index. In Seconds it is the `Seconds` value. [`CurveTimeGridConverter`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Timed/CurveTimeGridConverter.cs) gives the editor a [`TimeGrid`](../CMiX.UI/Controls/Graphs/TimeGrid.cs): the length, the band steps, the most bands and the cells of a unit. The graph draws every other band darker, with the start of each band as a label. [`GraphBands`](../CMiX.UI/Controls/Graphs/GraphBands.cs) draws the bands, the cell lines and the labels. The step editor uses it too, with `TimeGrid.Steps(count)`: a band is 4 steps, and it has no labels. `Center` and `Width` scale the output.
 
 The playhead of the editor shows in Loop only. It reads the steady `Phase` of `BeatAnimations` through the animated value of the master beat. The playhead follows the clock of the Studio, not the phase of the engine.
 
+### The Step modulator
+
+[`StepModulator`](../CMiX.Core/Modulation/Modulators/Timed/StepModulator.cs) plays a pattern of 2 to 64 steps. It plays one step for each loop of its `Timing`. `Steps` is a `GenericValue<StepPattern>` that always holds 64 values from 0 to 1. `StepCount` shows the first values only. A smaller count keeps the other values. `Direction` is a `StepDirection`. `Bipolar` is a look only.
+
+The chain is the chain of the Curve:
+
+| Layer | Type | Job |
+|---|---|---|
+| Core | [`StepPattern`](../CMiX.Core/Modulation/Modulators/Timed/StepPattern.cs), [`StepPatternMath`](../CMiX.Core/Modulation/Modulators/Timed/StepPatternMath.cs) | The value, and the math that the engine and the Studio both call. |
+| CMiX.UI | [`StepsEdit`](../CMiX.UI/Controls/Steps/StepsEdit.cs), [`EditorSteps`](../CMiX.UI/Controls/Steps/EditorSteps.cs) | The values, the count and the active bar. The control draws the bars and reads the input. |
+| Studio | [`StepsEditSync`](../CMiX.Studio.Avalonia/Editing/StepsEditSync.cs), [`EditorStepsValue`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Timed/EditorStepsValue.axaml) | The sync of both directions, and the view with the tools under the graph. |
+
+The input of the editor:
+
+- A drag moves only the pressed bar, as a `SliderCMiX` does. Shift makes it fine. Ctrl snaps it to a tenth. A right press puts the value back. [`DragRun`](../CMiX.UI/Values/DragRun.cs) holds the running value.
+- Alt and a drag paints. Each bar under the pointer takes the height of the pointer. The cursor stays shown ([`DragGesture.StartWithCursor`](../CMiX.UI/Values/DragGesture.cs)). One paint is one undo step.
+- A click makes the bar active. The value of the active bar is the field under the graph, next to `StepCount`.
+
+The four directions are Forward, Backward, PingPong and Random. `StepPatternMath.IndexAt(count, direction, cycle)` gives the step of a cycle. It clamps the count from 1 to 64. Random is a fixed hash of the cycle, so every peer plays the same step.
+
+`Bipolar` changes the look only: the bars grow from the middle line. The stored value stays from 0 to 1. The output is `Center + (v - 0.5) * Width`, made in the engine.
+
+The light bar is the step of `PlayheadAt`. It follows the clock of the Studio through `Timing.LoopsAt`, so it can differ from the step that the engine plays, as the playhead of the Curve.
+
 ### Timing, the LFO and the Random
 
-[`Timing`](../CMiX.Core/Tempo/Timing.cs) is the part that holds the `Timebase` (Beats or Seconds) and the `Seconds` of a modulator. `LoopPhaseAt` gives the place in the loop: the phase of the beat in Beats, the clock wrapped on `Seconds` in Seconds. The Curve modulator, the LFO and the Random have one. [`PanelTiming`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Timed/PanelTiming.axaml) shows it: the Timebase list, then the beat panel or the Seconds field. Its DataContext is the modulator, because the beat panel binds to the modulator.
+[`Timing`](../CMiX.Core/Tempo/Timing.cs) is the part that holds the `Timebase` (Beats or Seconds) and the `Seconds` of a modulator. `LoopPhaseAt` gives the place in the loop: the phase of the beat in Beats, the clock wrapped on `Seconds` in Seconds. `LoopsAt` gives the number of whole loops since the last Resync, from the clock of the Studio. The Curve modulator, the Step modulator, the LFO and the Random have one. [`PanelTiming`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Timed/PanelTiming.axaml) shows it: the Timebase list, then the beat panel or the Seconds field. Its DataContext is the modulator, because the beat panel binds to the modulator.
 
-[`LFOModulator`](../CMiX.Core/Modulation/Modulators/Timed/LFOModulator.cs) and [`RandomModulator`](../CMiX.Core/Modulation/Modulators/Timed/RandomModulator.cs) follow the beat or the seconds. They are in the `Timed` folder with the Curve and the Beat Step, the modulators of `TimedModulatorBase`. `Signal` holds the FFT and the Integrator. There is no Beat LFO and no Beat Random. `LegacyTypeNames` opens their old models as an LFO and a Random. The output of the LFO is `Value`, then `Cycles` and `Gate`. `Phase` moves the LFO along its wave, from 0 to 1.
+[`LFOModulator`](../CMiX.Core/Modulation/Modulators/Timed/LFOModulator.cs) and [`RandomModulator`](../CMiX.Core/Modulation/Modulators/Timed/RandomModulator.cs) follow the beat or the seconds. They are in the `Timed` folder with the Curve and the Step, the modulators of `TimedModulatorBase`. `Signal` holds the FFT and the Integrator. There is no Beat LFO and no Beat Random. `LegacyTypeNames` opens their old models as an LFO and a Random. The output of the LFO is `Value`, then `Cycles` and `Gate`. `Phase` moves the LFO along its wave, from 0 to 1.
 
 The LFO card shows the wave in a read-only `EditorCurve` (`IsReadOnly`): no press, no key, no menu, no focus and no point marks. [`WaveCurve`](../CMiX.Core/Modulation/Modulators/Timed/WaveCurve.cs) gives the curve of the `WaveType`, bent by the Easing through `TweenerFloat32` of VL.CoreLib, the easing that the engine uses. The graph clips Back and Elastic easings to its box. The output does not clip.
 
