@@ -162,6 +162,20 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
         }
 
         [AvaloniaFact]
+        public void Show_AVoronoi_ListsEveryValueOfItsEnums()
+        {
+            var panel = Show(typeof(Voronoi));
+            var source = (Voronoi)panel.DataContext!;
+            var lists = panel.GetVisualDescendants().OfType<CMiX.UI.Controls.Choices.ListBoxCaptioned>().ToList();
+
+            var metric = lists.Single(list => ReferenceEquals(list.ResetCommand, source.Metric.ResetCommand));
+            var kind = lists.Single(list => ReferenceEquals(list.ResetCommand, source.Kind.ResetCommand));
+
+            Assert.Equal(Enum.GetValues<CMiX.Shaders.VoronoiMetric>(), metric.ItemsSource!.Cast<CMiX.Shaders.VoronoiMetric>());
+            Assert.Equal(Enum.GetValues<CMiX.Shaders.VoronoiOutput>(), kind.ItemsSource!.Cast<CMiX.Shaders.VoronoiOutput>());
+        }
+
+        [AvaloniaFact]
         public void Show_ABubbleNoiseInASelectedTexture_FindsItsListForThePresetSelector()
         {
             var panel = Show(typeof(BubbleNoise));
