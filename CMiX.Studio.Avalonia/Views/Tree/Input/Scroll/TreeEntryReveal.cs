@@ -25,7 +25,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Scroll
 
         protected override void OnUnwatch()
         {
-            if (tree != null)
+            if (tree is not null)
                 tree.PropertyChanged -= OnTreeChanged;
             tree = null;
         }

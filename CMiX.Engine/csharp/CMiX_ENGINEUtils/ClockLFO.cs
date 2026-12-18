@@ -19,11 +19,11 @@ namespace CMiX.Engine.Tempo
                 _lastCycle = 0;
             }
 
-            if (pause && _pausedAt == null)
+            if (pause && _pausedAt is null)
             {
                 _pausedAt = DateTime.UtcNow;
             }
-            else if (!pause && _pausedAt != null)
+            else if (!pause && _pausedAt is not null)
             {
                 _referenceTime += DateTime.UtcNow - _pausedAt.Value;
                 _pausedAt = null;

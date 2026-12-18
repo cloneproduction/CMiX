@@ -48,7 +48,7 @@ namespace CMiX.Studio.Avalonia.Tree.Move
 
         // The real drop refuses a move that shared items block, and a list can refuse an item.
         private bool IsTakenByTheDrop(TreeNode source, TreeSlot slot) =>
-            dropRules.RefusalOf(source, slot.Target, slot.Position) == null && IsFreeFor(source, slot);
+            dropRules.RefusalOf(source, slot.Target, slot.Position) is null && IsFreeFor(source, slot);
 
         // A list that has the item already does not take it again, and an entry does not land under itself.
         private static bool IsFreeFor(TreeNode source, TreeSlot slot)

@@ -64,11 +64,11 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
         protected override void OnUnwatch()
         {
             AttachWindow(null);
-            if (searchField != null)
+            if (searchField is not null)
                 KeyHintSource.SetHints(searchField, null);
 
             searchField = null;
-            if (tree == null)
+            if (tree is null)
                 return;
 
             tree.PropertyChanged -= OnTreeChanged;
@@ -100,7 +100,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
                 return;
 
             searchField ??= Context.Owner.FindAncestorOfType<PanelSide>()?.GetVisualDescendants().OfType<TextBoxSearchTree>().FirstOrDefault();
-            if (searchField != null)
+            if (searchField is not null)
                 KeyHintSource.SetHints(searchField, TreeKeyHints.For(TreeHintMode.Search, shown.Shortcuts));
         }
 

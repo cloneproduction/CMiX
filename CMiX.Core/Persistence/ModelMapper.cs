@@ -20,7 +20,7 @@ namespace CMiX.Core.Persistence
             foreach (var type in assembly.GetTypes().Where(t => !t.IsAbstract && !t.IsGenericType && typeof(IControl).IsAssignableFrom(t)))
             {
                 var modelType = assembly.GetType(type.FullName + ModelSuffix);
-                if (modelType != null)
+                if (modelType is not null)
                     maps.Add(type, new ModelMap(type, modelType));
             }
             return maps;
@@ -74,7 +74,7 @@ namespace CMiX.Core.Persistence
         }
 
         private static bool IsSetting(MappedProperty property) =>
-            property.IsPart && !property.IsList && typeof(IPrefab).GetProperty(property.Name) == null;
+            property.IsPart && !property.IsList && typeof(IPrefab).GetProperty(property.Name) is null;
 
         private static void LoadProperty(MappedProperty property, IControl control, object saved)
         {
@@ -85,7 +85,7 @@ namespace CMiX.Core.Persistence
             }
 
             // An old file can miss a part. The part keeps its default.
-            if (saved == null)
+            if (saved is null)
                 return;
 
             switch (property.Control.GetValue(control))

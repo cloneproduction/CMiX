@@ -19,7 +19,7 @@ namespace CMiX.UI.Tests.Support
         public static Window ShowWithoutClips(Control content, double width = 400, double height = 300)
         {
             var window = Show(content, width, height);
-            foreach (var visual in window.GetVisualDescendants().Where(v => v.Clip != null))
+            foreach (var visual in window.GetVisualDescendants().Where(v => v.Clip is not null))
                 visual.Clip = null;
             Dispatcher.UIThread.RunJobs();
             return window;

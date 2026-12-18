@@ -44,7 +44,7 @@ namespace CMiX.Core.BaseControls
             }
             set
             {
-                if (value != null && Takes(value))
+                if (value is not null && Takes(value))
                     FilePath.Value = value.FilePath;
             }
         }
@@ -74,9 +74,9 @@ namespace CMiX.Core.BaseControls
         public void SetAssetFromPath(string filePath)
         {
             var existing = AssetRepository.FindByPath(filePath);
-            if (existing != null) { Asset = existing; return; }
+            if (existing is not null) { Asset = existing; return; }
             var asset = CreateAssetFromPath(filePath);
-            if (asset == null)
+            if (asset is null)
                 return;
             AssetRepository.Add(asset);
             Asset = asset;
@@ -92,10 +92,10 @@ namespace CMiX.Core.BaseControls
                 return;
 
             var existing = AssetRepository.FindByPath(FilePath.Value);
-            if (existing != null) { Asset = existing; return; }
+            if (existing is not null) { Asset = existing; return; }
 
             var asset = CreateAssetFromPath(FilePath.Value);
-            if (asset == null)
+            if (asset is null)
                 return;
             AssetRepository.Add(asset);
             Asset = asset;

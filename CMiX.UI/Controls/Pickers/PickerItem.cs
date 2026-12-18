@@ -9,6 +9,6 @@ namespace CMiX.UI.Controls.Pickers
     public sealed record PickerItem(string Text, object? Value = null, bool IsEnabled = true, PickerGroup? Group = null)
     {
         // True when the entry opens a group beside it instead of a pick.
-        public bool OpensGroup => Group != null;
+        public bool OpensGroup => Group is not null;
     }
 }

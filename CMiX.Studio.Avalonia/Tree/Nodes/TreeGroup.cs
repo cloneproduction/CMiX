@@ -75,6 +75,6 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
         }
 
         public static TreeGroup? For(IControl? owner, PrefabManager? list) =>
-            list == null ? null : GroupsOf(owner).FirstOrDefault(group => ReferenceEquals(group.Manager, list));
+            list is null ? null : GroupsOf(owner).FirstOrDefault(group => ReferenceEquals(group.Manager, list));
     }
 }

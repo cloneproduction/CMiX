@@ -20,7 +20,7 @@ namespace CMiX.UI.Popups.Frames
             get
             {
                 var application = Application.Current;
-                if (application != null && application.TryGetResource("ShadowMargin", application.ActualThemeVariant, out var value) && value is Thickness margin)
+                if (application is not null && application.TryGetResource("ShadowMargin", application.ActualThemeVariant, out var value) && value is Thickness margin)
                     return margin;
                 return default;
             }
@@ -50,7 +50,7 @@ namespace CMiX.UI.Popups.Frames
         public void HideTip()
         {
             tipPlace = null;
-            if (tip != null)
+            if (tip is not null)
                 tip.IsVisible = false;
         }
 
@@ -63,7 +63,7 @@ namespace CMiX.UI.Popups.Frames
 
         private void UpdateTip()
         {
-            if (tip == null || tipPlace is not { } result)
+            if (tip is null || tipPlace is not { } result)
                 return;
 
             tip.Place(result.TipEdge, result.TipOffset);

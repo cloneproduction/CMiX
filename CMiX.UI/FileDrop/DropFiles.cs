@@ -28,7 +28,7 @@ namespace CMiX.UI.FileDrop
         public static IReadOnlyList<string> LocalPaths(IDataObject data, FileDropMode mode) =>
             (data.GetFiles() ?? Enumerable.Empty<IStorageItem>())
                 .Select(item => item.TryGetLocalPath())
-                .Where(path => path != null && FitsMode(mode, path))
+                .Where(path => path is not null && FitsMode(mode, path))
                 .Select(path => path!)
                 .ToList();
 

@@ -119,7 +119,7 @@ namespace CMiX.UI.Tests.Themes
         public void TextBox_Disabled_HasTheDisabledOpacity(string? themeKey)
         {
             var box = new TextBox { IsEnabled = false };
-            if (themeKey != null)
+            if (themeKey is not null)
                 box.Theme = Tokens.Theme(themeKey);
             Show(box);
 

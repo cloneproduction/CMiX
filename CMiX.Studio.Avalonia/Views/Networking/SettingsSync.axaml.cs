@@ -22,11 +22,11 @@ namespace CMiX.Studio.Avalonia.Views.Networking
         {
             base.OnDataContextChanged(e);
 
-            if (_viewModel != null)
+            if (_viewModel is not null)
                 Unhook(_viewModel);
             _viewModel = DataContext as SyncSetup;
 
-            if (_viewModel == null)
+            if (_viewModel is null)
                 return;
 
             Hook(_viewModel);

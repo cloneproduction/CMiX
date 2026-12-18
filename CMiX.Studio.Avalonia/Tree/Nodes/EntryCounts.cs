@@ -27,7 +27,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
         // A path with no asset counts as missing too.
         private bool IsMissingAsset =>
             entry.Item is IAssetTextureSource { AssetSelector: { } selector }
-            && (selector.Asset is { FileExists: false } || (selector.Asset == null && !string.IsNullOrEmpty(selector.FilePath?.Value)));
+            && (selector.Asset is { FileExists: false } || (selector.Asset is null && !string.IsNullOrEmpty(selector.FilePath?.Value)));
 
         public int HiddenCount => hiddenCount;
         public bool HasHiddenEntries => hiddenCount > 0;
@@ -70,7 +70,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
                 if (child.Category is not { } category)
                     continue;
 
-                var number = child.Item != null ? 1 : child.Children.Count;
+                var number = child.Item is not null ? 1 : child.Children.Count;
                 if (number > 0)
                     counts[category] = counts.GetValueOrDefault(category) + number;
             }
@@ -86,7 +86,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
         private void RecountKinds()
         {
             entry.Badges.SetKindCounts(ComputeKindCounts());
-            if (entry.Item == null)
+            if (entry.Item is null)
                 parentCounts?.RecountKinds();
         }
 

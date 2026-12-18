@@ -55,7 +55,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Focus
 
         private void CheckTheLostFocus()
         {
-            if (!focusIsInTree || focusCheckPosted || FocusedElement() != null)
+            if (!focusIsInTree || focusCheckPosted || FocusedElement() is not null)
                 return;
 
             focusCheckPosted = true;

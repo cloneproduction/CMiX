@@ -64,8 +64,8 @@ namespace CMiX.Studio.Avalonia.Tree.Move
             nodes.Where(filter.Shows).Select(node => EntryOf(node, depth, TreeEntryKey.Of(node, parent), filter)).Where(entry => entry.IsShown).ToArray();
 
         private static TreeEntry EntryOf(TreeNode node, int depth, TreeEntryKey key, TreeSearchFilter filter) =>
-            new(key, node, depth, IsCard(node), node.Group != null, filter.ShowsOpen(node), EntriesOf(node.Children, depth + 1, key, filter));
+            new(key, node, depth, IsCard(node), node.Group is not null, filter.ShowsOpen(node), EntriesOf(node.Children, depth + 1, key, filter));
 
-        private static bool IsCard(TreeNode node) => node.ChildManager != null || node.Children.Count > 0;
+        private static bool IsCard(TreeNode node) => node.ChildManager is not null || node.Children.Count > 0;
     }
 }

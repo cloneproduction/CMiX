@@ -17,7 +17,7 @@ namespace CMiX.Core.Prefabs.Managers
         // A modifier goes to an owner that its ModifierPanel names, a filter, a texture or a modulator to an owner with that list.
         public static bool CanHold(Type ownerType, Type itemType)
         {
-            if (ownerType == null || itemType == null)
+            if (ownerType is null || itemType is null)
                 return false;
 
             var panels = itemType.GetCustomAttributes<ModifierPanelAttribute>().ToList();

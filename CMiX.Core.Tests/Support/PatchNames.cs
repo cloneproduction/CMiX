@@ -49,7 +49,7 @@ namespace CMiX.Core.Tests.Support
         private static IEnumerable<string> PinnedTypesOf(XElement reference)
         {
             var category = (string)reference.Attribute("ID");
-            if (category == null || !category.StartsWith("CMiX.Core", StringComparison.Ordinal))
+            if (category is null || !category.StartsWith("CMiX.Core", StringComparison.Ordinal))
                 return Enumerable.Empty<string>();
 
             return reference.Parent.Elements()
@@ -60,7 +60,7 @@ namespace CMiX.Core.Tests.Support
         private static IEnumerable<PatchMember> MembersOf(XElement node)
         {
             var category = (string)node.Attribute("LastCategoryFullName");
-            if (category == null || !category.StartsWith("CMiX.Core", StringComparison.Ordinal))
+            if (category is null || !category.StartsWith("CMiX.Core", StringComparison.Ordinal))
                 return Enumerable.Empty<PatchMember>();
 
             return node.Elements()

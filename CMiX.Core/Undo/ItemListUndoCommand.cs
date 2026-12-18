@@ -50,7 +50,7 @@ namespace CMiX.Core.Undo
         {
             if (ReferenceEquals(List.SelectedItem, item))
                 return;
-            if (item == null) { List.ClearSelection(); return; }
+            if (item is null) { List.ClearSelection(); return; }
             var index = List.IndexOf(item);
             if (index >= 0)
                 List.SelectAt(index);

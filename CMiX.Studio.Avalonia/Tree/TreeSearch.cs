@@ -49,7 +49,7 @@ namespace CMiX.Studio.Avalonia.Tree
                 node.HasSearchMatchBelow = ShowLooksOf(text, node.Children, found);
 
                 // A group entry with no match below does not show, so it is no match.
-                if (node.Group != null && !node.HasSearchMatchBelow)
+                if (node.Group is not null && !node.HasSearchMatchBelow)
                     node.ClearSearchLook();
                 else
                     node.ShowSearchLook(text);
@@ -70,7 +70,7 @@ namespace CMiX.Studio.Avalonia.Tree
             if (count == 0 || step == 0)
                 return null;
 
-            var index = cursor == null ? -1 : TreeWalk.IndexOf(matches, cursor);
+            var index = cursor is null ? -1 : TreeWalk.IndexOf(matches, cursor);
             var next = index < 0 ? (step > 0 ? 0 : count - 1) : ((index + step) % count + count) % count;
             return matches[next];
         }

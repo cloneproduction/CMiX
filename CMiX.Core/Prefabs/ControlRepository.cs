@@ -51,7 +51,7 @@ namespace CMiX.Core.Prefabs
 
         public void AddControl(IControl control, CollectionManager collectionManager)
         {
-            if (control == null)
+            if (control is null)
                 return;
 
             if (!_collectionManagers.ContainsKey(control.ID))
@@ -73,7 +73,7 @@ namespace CMiX.Core.Prefabs
         // Adds a control that sits in no list, like the project.
         public void AddRoot(IControl control)
         {
-            if (control == null || _controlsById.ContainsKey(control.ID))
+            if (control is null || _controlsById.ContainsKey(control.ID))
                 return;
 
             _collectionManagers[control.ID] = new HashSet<CollectionManager>();
@@ -83,7 +83,7 @@ namespace CMiX.Core.Prefabs
 
         public void RemoveControl(IControl control, CollectionManager collectionManager)
         {
-            if (control == null || !_collectionManagers.ContainsKey(control.ID))
+            if (control is null || !_collectionManagers.ContainsKey(control.ID))
                 return;
 
             _collectionManagers[control.ID].Remove(collectionManager);
@@ -114,7 +114,7 @@ namespace CMiX.Core.Prefabs
             _collectionManagers.TryGetValue(control.ID, out var collectionManagers) ? collectionManagers : _noLists;
 
         public IReadOnlyList<CollectionManager> GetCollectionManagers(IControl control) =>
-            control != null && _collectionManagers.TryGetValue(control.ID, out var collectionManagers)
+            control is not null && _collectionManagers.TryGetValue(control.ID, out var collectionManagers)
                 ? collectionManagers.ToList()
                 : new List<CollectionManager>();
     }

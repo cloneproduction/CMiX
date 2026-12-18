@@ -134,7 +134,7 @@ namespace CMiX.UI.Tests.Areas.Menus
         }
 
         private static string?[] IconKeysOf(System.Collections.IEnumerable entries) =>
-            entries.OfType<MenuItem>().Where(entry => MenuAnchor.GetId(entry) != null).Select(entry => (entry.Icon as AppIcon)?.IconKey).ToArray();
+            entries.OfType<MenuItem>().Where(entry => MenuAnchor.GetId(entry) is not null).Select(entry => (entry.Icon as AppIcon)?.IconKey).ToArray();
 
         [AvaloniaFact]
         public void Open_AHorizontalSplit_GivesEveryEntryItsIcon()

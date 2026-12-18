@@ -64,7 +64,7 @@ namespace CMiX.Core.Tests.Support
 
         public async Task DisposeAsync()
         {
-            if (Multiplexer == null)
+            if (Multiplexer is null)
                 return;
 
             await Multiplexer.CloseAsync();

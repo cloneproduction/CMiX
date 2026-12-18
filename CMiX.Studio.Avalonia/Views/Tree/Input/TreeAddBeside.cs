@@ -35,7 +35,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
         public void Open()
         {
             var addPanel = Context.PanelAdd;
-            if (tree?.CursorNode is not { } node || Context.Entries.EntryOf(node) is not { } entry || TopLevel.GetTopLevel(entry) == null)
+            if (tree?.CursorNode is not { } node || Context.Entries.EntryOf(node) is not { } entry || TopLevel.GetTopLevel(entry) is null)
                 return;
 
             var options = new PanelAddOptions(PanelAdd.Title) { ShowsTip = true };

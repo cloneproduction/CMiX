@@ -32,12 +32,12 @@ namespace CMiX.UI.Positioning
             {
                 if (child is Popup)
                     continue;
-                if (candidate != null)
+                if (candidate is not null)
                     AddToSide(candidate, left, right);
                 candidate = child;
             }
 
-            if (candidate != null)
+            if (candidate is not null)
             {
                 if (LastChildFill)
                     left.Add(candidate);

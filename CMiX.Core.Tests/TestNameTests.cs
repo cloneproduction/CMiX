@@ -22,7 +22,7 @@ namespace CMiX.Tests
 
         private static bool IsTestAttribute(Type type)
         {
-            for (var t = type; t != null; t = t.BaseType)
+            for (var t = type; t is not null; t = t.BaseType)
             {
                 if (TestAttributeNames.Contains(t.Name))
                     return true;

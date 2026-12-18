@@ -209,7 +209,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Areas
         {
             var screen = ShowAKaleidoscope(windows);
 
-            var sections = screen.Editor.GetVisualDescendants().OfType<ExpanderIndented>().Where(section => section.FindAncestorOfType<ExpanderIndented>() == null).ToList();
+            var sections = screen.Editor.GetVisualDescendants().OfType<ExpanderIndented>().Where(section => section.FindAncestorOfType<ExpanderIndented>() is null).ToList();
 
             Assert.NotEmpty(sections);
             Assert.All(sections, section => Assert.Equal(1, PanelSectionBody.GetDepth(section)));

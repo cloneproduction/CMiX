@@ -49,20 +49,20 @@ namespace CMiX.UI.Search
 
         private void UpdateClear()
         {
-            if (PART_Search == null)
+            if (PART_Search is null)
                 return;
 
-            if (ShowsClear && clear == null)
+            if (ShowsClear && clear is null)
                 clear = CreateClear();
 
-            if (clear != null)
+            if (clear is not null)
             {
                 clear.IsVisible = ShowsClear && !string.IsNullOrEmpty(Text);
                 clear.IsEnabled = !IsReadOnly;
             }
 
             // The clear button is a part of the field only while it shows, so a hidden button takes its gap with it.
-            if (clear != null && clear.IsVisible)
+            if (clear is not null && clear.IsVisible)
                 PART_Search.InnerRightContent = clear;
             else
                 PART_Search.InnerRightContent = null;

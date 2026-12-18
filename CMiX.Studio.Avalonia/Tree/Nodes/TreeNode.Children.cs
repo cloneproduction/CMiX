@@ -33,7 +33,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
                     InsertFreshChildren(e.NewStartingIndex, e.NewItems!.Cast<IControl>());
 
                     // A new item shows at once. A loaded item opens nothing.
-                    for (var holder = this; holder != null; holder = holder.Parent)
+                    for (var holder = this; holder is not null; holder = holder.Parent)
                         holder.IsExpanded = true;
                     break;
                 case NotifyCollectionChangedAction.Remove:
@@ -48,7 +48,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
                     break;
                 default:
                     // The groups after the items stay.
-                    RemoveChildren(0, Children.Count(child => child.Item != null));
+                    RemoveChildren(0, Children.Count(child => child.Item is not null));
                     InsertChildren(0, ChildManager!.ManagerData.Items);
                     break;
             }
@@ -90,7 +90,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
 
             var selected = ChildManager!.ManagerData.SelectedItem;
             var node = Children.FirstOrDefault(child => ReferenceEquals(child.Item, selected));
-            if (node != null)
+            if (node is not null)
                 host.SelectFromModel(node);
         }
     }

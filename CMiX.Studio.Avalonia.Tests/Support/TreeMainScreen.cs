@@ -30,7 +30,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         public static TreeMainScreen Show(TestWindows windows, int layers = 3, Action<Composition>? fill = null, PanelChoice? panel = null)
         {
             var (provider, window, viewModel) = windows.ShowMainWindow();
-            if (panel != null)
+            if (panel is not null)
                 TestServiceProviderFactory.ShowChoice(viewModel, panel, PanelSidePosition.Left);
             viewModel.Project.CompositionManager.AddItem(typeof(Composition));
             var composition = (Composition)viewModel.Project.CompositionManager.ManagerData.Items[0];

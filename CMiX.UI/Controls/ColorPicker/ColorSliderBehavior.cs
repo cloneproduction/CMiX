@@ -64,7 +64,7 @@ namespace CMiX.UI.Controls.ColorPicker
 
         private static void OnSelectedColorPropertyChange(ColorSliderBehavior sender, AvaloniaPropertyChangedEventArgs args)
         {
-            if (sender.ignoreColorPropertyChange || sender.Color == null)
+            if (sender.ignoreColorPropertyChange || sender.Color is null)
                 return;
 
             var newValue = args.GetNewValue<Color>();
@@ -82,22 +82,22 @@ namespace CMiX.UI.Controls.ColorPicker
             base.OnAttached();
             Color = new ObservableColor(this);
             Color.PropertyChanged += Color_PropertyChanged;
-            if (AssociatedObject != null)
+            if (AssociatedObject is not null)
                 AddColorChangedHandler(AssociatedObject, OnColorChanged);
         }
 
         protected override void OnDetaching()
         {
             base.OnDetaching();
-            if (Color != null)
+            if (Color is not null)
                 Color.PropertyChanged -= Color_PropertyChanged;
-            if (AssociatedObject != null)
+            if (AssociatedObject is not null)
                 RemoveColorChangedHandler(AssociatedObject, OnColorChanged);
         }
 
         private void Color_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
-            if (Color == null)
+            if (Color is null)
                 return;
 
             var newColor = global::Avalonia.Media.Color.FromArgb(

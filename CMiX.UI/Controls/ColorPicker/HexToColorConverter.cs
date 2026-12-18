@@ -15,7 +15,7 @@ namespace CMiX.UI.Controls.ColorPicker
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             var hexCode = System.Convert.ToString(value);
-            if (hexCode == null)
+            if (hexCode is null)
                 return null;
 
             try

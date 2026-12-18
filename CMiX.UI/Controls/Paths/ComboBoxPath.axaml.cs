@@ -62,7 +62,7 @@ namespace CMiX.UI.Controls.Paths
         protected virtual async Task<string?> BrowseAsync()
         {
             var storage = TopLevel.GetTopLevel(this)?.StorageProvider;
-            if (storage == null)
+            if (storage is null)
                 return null;
 
             if (SelectsFolder)
@@ -89,7 +89,7 @@ namespace CMiX.UI.Controls.Paths
 
         private void UpdateDropMode()
         {
-            if (_drop != null)
+            if (_drop is not null)
                 _drop.Mode = SelectsFolder ? FileDropMode.Folders : FileDropMode.Files;
         }
 

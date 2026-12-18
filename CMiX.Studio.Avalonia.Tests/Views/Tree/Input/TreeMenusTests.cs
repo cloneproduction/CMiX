@@ -42,7 +42,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Input
 
         public void Dispose()
         {
-            if (screen == null)
+            if (screen is null)
                 return;
 
             screen.Menu?.Close();

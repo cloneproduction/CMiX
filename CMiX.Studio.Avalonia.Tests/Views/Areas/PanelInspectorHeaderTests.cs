@@ -193,7 +193,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Areas
 
             screen.Select(entity);
             Assert.True(screen.VisibilityToggle!.IsEffectivelyVisible);
-            Assert.True(screen.MaskToggle == null || !screen.MaskToggle.IsEffectivelyVisible);
+            Assert.True(screen.MaskToggle is null || !screen.MaskToggle.IsEffectivelyVisible);
 
             screen.Select(screen.Group<EntitiesGroup>());
             Assert.False(screen.VisibilityToggle!.IsEffectivelyVisible);

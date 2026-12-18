@@ -193,7 +193,7 @@ namespace CMiX.UI.Controls.Pickers
         public Control? EntryOf(PickerItem item) => allEntries.FirstOrDefault(entry => ReferenceEquals(entry.Item, item))?.Visual;
 
         // The header of a group or the entry that opens it beside, or null when the group has no header.
-        public Control? EntryOf(PickerGroup group) => allEntries.FirstOrDefault(entry => entry.Item == null && ReferenceEquals(entry.Group, group))?.Visual;
+        public Control? EntryOf(PickerGroup group) => allEntries.FirstOrDefault(entry => entry.Item is null && ReferenceEquals(entry.Group, group))?.Visual;
 
         // The state of a group: open or closed, as the user sees it.
         public bool IsOpen(PickerGroup group) => !Collapsible || !group.HasHeader || Searching || StartsOpen(group) != flipped.Contains(group);
@@ -208,7 +208,7 @@ namespace CMiX.UI.Controls.Pickers
         {
             get
             {
-                if (highlighted >= 0 && highlighted < entries.Count && entries[highlighted].Item == null)
+                if (highlighted >= 0 && highlighted < entries.Count && entries[highlighted].Item is null)
                     return entries[highlighted].Group;
 
                 return null;
@@ -219,7 +219,7 @@ namespace CMiX.UI.Controls.Pickers
         internal bool OpensBeside(PickerGroup group) => GroupsOpenBeside && group.HasHeader;
 
         // True when the highlighted entry opens a group beside it.
-        internal bool HighlightedOpensBeside => highlighted >= 0 && highlighted < entries.Count && entries[highlighted].Opens != null;
+        internal bool HighlightedOpensBeside => highlighted >= 0 && highlighted < entries.Count && entries[highlighted].Opens is not null;
 
         internal void RaiseCancelled() => Cancelled?.Invoke(this, EventArgs.Empty);
 
@@ -283,7 +283,7 @@ namespace CMiX.UI.Controls.Pickers
         private void RefilterKeepingHeader(PickerGroup group)
         {
             ShowEntries();
-            var start = entries.FindIndex(entry => entry.Item == null && entry.Group == group);
+            var start = entries.FindIndex(entry => entry.Item is null && entry.Group == group);
             keys.Reset(start < 0 ? FirstStart() : start);
         }
 
@@ -332,7 +332,7 @@ namespace CMiX.UI.Controls.Pickers
                 Add(new EntryRef(group, item, build.EntryOfItem(item), null, null, InCard: true));
         }
 
-        private bool IsSelected(EntryRef entry) => entry.Item != null && SelectedValue != null && Equals(entry.Item.Value, SelectedValue);
+        private bool IsSelected(EntryRef entry) => entry.Item is not null && SelectedValue is not null && Equals(entry.Item.Value, SelectedValue);
 
         private void MarkSelected()
         {
@@ -362,9 +362,9 @@ namespace CMiX.UI.Controls.Pickers
                     bool isVisible;
                     if (entry.InCard)
                         isVisible = Searching && Matches(entry.Item!);
-                    else if (entry.Item == null && beside)
+                    else if (entry.Item is null && beside)
                         isVisible = !Searching;
-                    else if (entry.Item == null)
+                    else if (entry.Item is null)
                         isVisible = headerShows;
                     else if (entry.Item.OpensGroup)
                         isVisible = !Searching && isOpen;
@@ -372,7 +372,7 @@ namespace CMiX.UI.Controls.Pickers
                         isVisible = headerShows && isOpen && Matches(entry.Item);
 
                     entry.Visual.IsVisible = isVisible;
-                    if (entry.Chevron != null)
+                    if (entry.Chevron is not null)
                         entry.Chevron.IsOpen = isOpen;
                     if (isVisible)
                         entries.Add(entry);
@@ -406,7 +406,7 @@ namespace CMiX.UI.Controls.Pickers
 
         private static bool CanStart(EntryRef entry)
         {
-            if (entry.Opens != null)
+            if (entry.Opens is not null)
                 return entry.Opens.HasEnabledItems;
 
             return entry.Item is { IsEnabled: true };
@@ -430,7 +430,7 @@ namespace CMiX.UI.Controls.Pickers
             // A press opens the card at once, so a drag to an entry of the card and the release pick it (see PopupPressDrag).
             entry.Visual.PointerPressed += (_, e) =>
             {
-                if (entry.Opens != null && e.GetCurrentPoint(entry.Visual).Properties.IsLeftButtonPressed)
+                if (entry.Opens is not null && e.GetCurrentPoint(entry.Visual).Properties.IsLeftButtonPressed)
                     OpenCard(entry);
             };
             entry.Visual.PointerReleased += (_, e) =>
@@ -462,7 +462,7 @@ namespace CMiX.UI.Controls.Pickers
         // A hover on an entry that opens a group opens its card after the delay. A hover on another entry closes the open card after the delay.
         private void ScheduleCard(EntryRef entry)
         {
-            if (entry.Opens != null)
+            if (entry.Opens is not null)
                 card.ScheduleOpen(entry.Opens, entry.Visual);
             else
                 card.ScheduleClose();
@@ -471,7 +471,7 @@ namespace CMiX.UI.Controls.Pickers
         private void OpenCard(EntryRef entry)
         {
             var index = entries.IndexOf(entry);
-            if (index < 0 || entry.Opens == null)
+            if (index < 0 || entry.Opens is null)
                 return;
 
             Highlight(index);
@@ -503,10 +503,10 @@ namespace CMiX.UI.Controls.Pickers
                 return false;
 
             var entry = entries[index];
-            if (entry.Opens != null)
+            if (entry.Opens is not null)
                 return true;
 
-            if (entry.Item != null)
+            if (entry.Item is not null)
                 return entry.Item.IsEnabled;
 
             return Collapsible;
@@ -537,7 +537,7 @@ namespace CMiX.UI.Controls.Pickers
                 return;
 
             var entry = entries[index];
-            if (entry.Opens != null)
+            if (entry.Opens is not null)
             {
                 OpenCard(entry);
                 return;
@@ -546,7 +546,7 @@ namespace CMiX.UI.Controls.Pickers
             if (entry.Item is { IsEnabled: false })
                 return;
 
-            if (entry.Item == null)
+            if (entry.Item is null)
             {
                 Toggle(entry.Group);
                 return;

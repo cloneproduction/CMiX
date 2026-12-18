@@ -27,7 +27,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
         private Point lastInScroller;
         private PressEndsMode? pressEnds;
 
-        public bool IsDragging => pointer != null;
+        public bool IsDragging => pointer is not null;
 
         public bool IsInMode => IsDragging;
 
@@ -154,7 +154,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
             pointer = null;
             pressEnds?.Dispose();
             pressEnds = null;
-            if (captured != null)
+            if (captured is not null)
                 Context.InputOwner = TreeInputOwner.None;
             if (ReferenceEquals(captured?.Captured, Scroller))
                 captured.Capture(null);

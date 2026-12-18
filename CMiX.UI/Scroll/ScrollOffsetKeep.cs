@@ -16,7 +16,7 @@ namespace CMiX.UI.Scroll
         protected override void OnAttached()
         {
             base.OnAttached();
-            if (AssociatedObject == null)
+            if (AssociatedObject is null)
                 return;
 
             AssociatedObject.ScrollChanged += AssociatedObject_ScrollChanged;
@@ -25,7 +25,7 @@ namespace CMiX.UI.Scroll
         protected override void OnDetaching()
         {
             base.OnDetaching();
-            if (AssociatedObject == null)
+            if (AssociatedObject is null)
                 return;
 
             AssociatedObject.ScrollChanged -= AssociatedObject_ScrollChanged;
@@ -33,7 +33,7 @@ namespace CMiX.UI.Scroll
 
         private void AssociatedObject_ScrollChanged(object? sender, ScrollChangedEventArgs e)
         {
-            if (AssociatedObject == null)
+            if (AssociatedObject is null)
                 return;
 
             if (e.ExtentDelta.Y > 0 && e.OffsetDelta.Y != 0)

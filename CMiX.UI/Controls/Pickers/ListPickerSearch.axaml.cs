@@ -52,7 +52,7 @@ namespace CMiX.UI.Controls.Pickers
 
             // Each time the list appears it starts without a filter, with the cursor in the field.
             SearchText = string.Empty;
-            if (_watched != null)
+            if (_watched is not null)
                 _watched.CollectionChanged += OnItemsChanged;
 
             Filter();
@@ -62,7 +62,7 @@ namespace CMiX.UI.Controls.Pickers
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
         {
             // The source list can outlive the control, so it must not keep the handler.
-            if (_watched != null)
+            if (_watched is not null)
                 _watched.CollectionChanged -= OnItemsChanged;
 
             base.OnDetachedFromVisualTree(e);
@@ -71,12 +71,12 @@ namespace CMiX.UI.Controls.Pickers
         // The control listens to the source only while it is attached.
         private void WatchItems(INotifyCollectionChanged? items)
         {
-            if (_watched != null)
+            if (_watched is not null)
                 _watched.CollectionChanged -= OnItemsChanged;
 
             _watched = items;
 
-            if (this.IsAttachedToVisualTree() && _watched != null)
+            if (this.IsAttachedToVisualTree() && _watched is not null)
                 _watched.CollectionChanged += OnItemsChanged;
 
             Filter();
@@ -89,7 +89,7 @@ namespace CMiX.UI.Controls.Pickers
             Matches.Clear();
 
             var any = false;
-            if (ItemsSource != null)
+            if (ItemsSource is not null)
             {
                 foreach (var item in ItemsSource)
                 {
@@ -100,7 +100,7 @@ namespace CMiX.UI.Controls.Pickers
             }
 
             // The field and the line exist after the XAML is loaded.
-            if (PART_NoMatch != null)
+            if (PART_NoMatch is not null)
                 PART_NoMatch.IsVisible = any && Matches.Count == 0;
 
             // A new filter starts on the first entry.
@@ -119,7 +119,7 @@ namespace CMiX.UI.Controls.Pickers
             object? value = item;
             foreach (var part in TextPath.Split('.'))
             {
-                if (value == null)
+                if (value is null)
                     break;
                 value = value.GetType().GetProperty(part)?.GetValue(value);
             }
@@ -127,7 +127,7 @@ namespace CMiX.UI.Controls.Pickers
         }
 
         // The index of the entry that Enter picks, in the entries that match. It is -1 when no entry matches.
-        public int HighlightedIndex => HighlightedItem == null ? -1 : Matches.IndexOf(HighlightedItem);
+        public int HighlightedIndex => HighlightedItem is null ? -1 : Matches.IndexOf(HighlightedItem);
 
         // The inner list holds the highlight, so the mouse and the keys move the same entry.
         private object? HighlightedItem => PART_List?.HighlightedItem;
@@ -135,7 +135,7 @@ namespace CMiX.UI.Controls.Pickers
         // The list scrolls to the entry.
         private void Highlight(int index)
         {
-            if (PART_List != null)
+            if (PART_List is not null)
                 PART_List.HighlightedItem = index < 0 || index >= Matches.Count ? null : Matches[index];
         }
 

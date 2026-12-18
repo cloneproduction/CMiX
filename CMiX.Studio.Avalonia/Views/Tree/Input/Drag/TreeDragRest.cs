@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
 
             timer.Stop();
             resting = near;
-            if (near != null)
+            if (near is not null)
                 timer.Start();
         }
 

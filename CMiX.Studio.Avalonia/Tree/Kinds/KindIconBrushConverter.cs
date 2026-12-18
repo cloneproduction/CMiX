@@ -35,6 +35,6 @@ namespace CMiX.Studio.Avalonia.Tree.Kinds
         }
 
         private static object? Resource(string key) =>
-            Application.Current != null && Application.Current.TryFindResource(key, out var value) ? value : Brushes.Transparent;
+            Application.Current is not null && Application.Current.TryFindResource(key, out var value) ? value : Brushes.Transparent;
     }
 }

@@ -35,7 +35,7 @@ namespace CMiX.UI.Menus
             owner.ContextMenu = null;
         }
 
-        public static bool HasMenu(Control owner) => owner.GetValue(BuildProperty) != null;
+        public static bool HasMenu(Control owner) => owner.GetValue(BuildProperty) is not null;
 
         private static void OnContextRequested(Control owner, ContextRequestedEventArgs e)
         {

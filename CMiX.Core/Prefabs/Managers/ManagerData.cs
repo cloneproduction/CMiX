@@ -43,7 +43,7 @@ namespace CMiX.Core.Prefabs.Managers
             }
         }
 
-        public int SelectedIndex => SelectedItem == null ? -1 : Items.IndexOf(SelectedItem);
+        public int SelectedIndex => SelectedItem is null ? -1 : Items.IndexOf(SelectedItem);
 
         public IControl FindById(Guid id) => Items.FirstOrDefault(item => item.ID == id);
 
@@ -90,7 +90,7 @@ namespace CMiX.Core.Prefabs.Managers
         }
 
         // A control that is not in the list leaves nothing selected.
-        public void Select(IControl control) => SelectedItem = control != null && Items.Contains(control) ? control : null;
+        public void Select(IControl control) => SelectedItem = control is not null && Items.Contains(control) ? control : null;
 
         public void SelectAt(int index) => Select(ItemAt(index));
 

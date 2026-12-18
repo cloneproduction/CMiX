@@ -23,7 +23,7 @@ namespace CMiX.Core.Tempo
         {
             if (Timebase.Value == Tempo.Timebase.Seconds)
                 return Seconds.Value * 1000.0;
-            if (beat == null)
+            if (beat is null)
                 return double.NaN;
             return beat.Period;
         }
@@ -39,7 +39,7 @@ namespace CMiX.Core.Tempo
                 return beat.Phase;
 
             var resyncMilliseconds = 0.0;
-            if (beat != null)
+            if (beat is not null)
                 resyncMilliseconds = beat.ResyncMilliseconds;
             // The last tick can come just before the Resync. That time counts as the Resync.
             var sinceResync = Math.Max(0, elapsedMilliseconds - resyncMilliseconds);
@@ -54,7 +54,7 @@ namespace CMiX.Core.Tempo
                 return 0;
 
             var resyncMilliseconds = 0.0;
-            if (beat != null)
+            if (beat is not null)
                 resyncMilliseconds = beat.ResyncMilliseconds;
             var sinceResync = Math.Max(0, elapsedMilliseconds - resyncMilliseconds);
             return (int)Math.Floor(sinceResync / length);

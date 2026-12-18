@@ -43,12 +43,12 @@ namespace CMiX.UI.Controls.Pickers
                     e.Handled = true;
                     break;
 
-                case Key.Right when header != null && !list.Searching:
+                case Key.Right when header is not null && !list.Searching:
                     list.Open(header);
                     e.Handled = true;
                     break;
 
-                case Key.Left when header != null && !list.HighlightedOpensBeside && !list.Searching:
+                case Key.Left when header is not null && !list.HighlightedOpensBeside && !list.Searching:
                     list.Close(header);
                     e.Handled = true;
                     break;

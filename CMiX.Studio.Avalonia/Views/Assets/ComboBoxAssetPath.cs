@@ -44,14 +44,14 @@ namespace CMiX.Studio.Avalonia.Views.Assets
 
             var assets = paths
                 .Select(assetSelector.CreateAssetFromPath)
-                .Where(asset => asset != null)
+                .Where(asset => asset is not null)
                 .ToList();
 
             foreach (var asset in assets)
                 assetSelector.AssetRepository.Add(asset);
 
             var first = assets.FirstOrDefault();
-            if (first == null)
+            if (first is null)
                 return;
 
             assetSelector.Asset = first;

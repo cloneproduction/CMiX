@@ -156,13 +156,13 @@ namespace CMiX.UI.Entries
             if (source is not Visual visual)
                 return EntryPart.Empty;
 
-            if (_toggles != null && VisualContainment.Contains(_toggles, visual))
+            if (_toggles is not null && VisualContainment.Contains(_toggles, visual))
                 return EntryPart.Toggle;
 
             if (IsInIcons(visual))
                 return IconPartOf(visual);
 
-            if (_name != null && _name.IsOnText(visual))
+            if (_name is not null && _name.IsOnText(visual))
                 return EntryPart.Name;
 
             return EntryPart.Empty;
@@ -171,16 +171,16 @@ namespace CMiX.UI.Entries
         // The icons are the chevron box and the kind icon.
         private bool IsInIcons(Visual visual)
         {
-            if (_disclosure != null && VisualContainment.Contains(_disclosure, visual))
+            if (_disclosure is not null && VisualContainment.Contains(_disclosure, visual))
                 return true;
 
-            return _kindIcon != null && VisualContainment.Contains(_kindIcon, visual);
+            return _kindIcon is not null && VisualContainment.Contains(_kindIcon, visual);
         }
 
         // The press is on an icon. The chevron box is the disclosure, the other icon is the kind icon.
         private EntryPart IconPartOf(Visual visual)
         {
-            if (_disclosure != null && VisualContainment.Contains(_disclosure, visual))
+            if (_disclosure is not null && VisualContainment.Contains(_disclosure, visual))
                 return OpenablePart(EntryPart.Disclosure);
 
             return OpenablePart(EntryPart.KindIcon);
@@ -198,24 +198,24 @@ namespace CMiX.UI.Entries
         public void ShowHints(EntryPartHints hints)
         {
             KeyHintSource.SetHints(this, hints.Empty);
-            if (_disclosure != null)
+            if (_disclosure is not null)
                 KeyHintSource.SetHints(_disclosure, hints.Of(OpenablePart(EntryPart.Disclosure)));
-            if (_kindIcon != null)
+            if (_kindIcon is not null)
                 KeyHintSource.SetHints(_kindIcon, hints.Of(OpenablePart(EntryPart.KindIcon)));
-            if (_name != null)
+            if (_name is not null)
                 KeyHintSource.SetHints(_name.TextPart, hints.Name);
         }
 
         public void StartRename()
         {
-            if (_name != null)
+            if (_name is not null)
                 _name.IsEditing = true;
         }
 
         // A control that takes another entry does not turn its chevron from the state of the entry before.
         public void ShowOpenStateAtOnce()
         {
-            if (_chevron == null)
+            if (_chevron is null)
                 return;
 
             var turn = _chevron.Transitions;

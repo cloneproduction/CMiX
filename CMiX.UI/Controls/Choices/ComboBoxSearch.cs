@@ -78,7 +78,7 @@ namespace CMiX.UI.Controls.Choices
             {
                 Detach();
                 box = e.NameScope.Find<TextBoxSearch>(PartName);
-                if (box == null)
+                if (box is null)
                     return;
 
                 box.PropertyChanged += OnBoxChanged;
@@ -87,7 +87,7 @@ namespace CMiX.UI.Controls.Choices
 
             private void Detach()
             {
-                if (box == null)
+                if (box is null)
                     return;
 
                 box.PropertyChanged -= OnBoxChanged;
@@ -97,7 +97,7 @@ namespace CMiX.UI.Controls.Choices
 
             private void OnOpened(object? sender, EventArgs e)
             {
-                if (box == null)
+                if (box is null)
                     return;
 
                 box.Text = string.Empty;
@@ -160,7 +160,7 @@ namespace CMiX.UI.Controls.Choices
 
             void IPickerEntries.ClearSearch()
             {
-                if (box != null)
+                if (box is not null)
                     box.Text = string.Empty;
             }
 

@@ -43,7 +43,7 @@ namespace CMiX.Core.Processors
 
         private void Add(IPrefab prefab)
         {
-            if (prefab.Hidden == null || prefab.Solo == null || !prefabs.TryAdd(prefab.ID, prefab))
+            if (prefab.Hidden is null || prefab.Solo is null || !prefabs.TryAdd(prefab.ID, prefab))
                 return;
 
             prefab.Hidden.PropertyChanged += OnVisibleChanged;

@@ -59,7 +59,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree
         public TreePlace? ShownPlaceOf(TreeNode node) => entryControls.PlaceOf(node);
 
         // With no scroller, every entry has a control.
-        public TreeEntryWindow EntryWindow => scroller == null ? TreeEntryWindow.All : TreeEntryWindow.Around(ViewTop, ViewHeight);
+        public TreeEntryWindow EntryWindow => scroller is null ? TreeEntryWindow.All : TreeEntryWindow.Around(ViewTop, ViewHeight);
 
         private double ViewTop => (scroller?.Offset.Y ?? 0) - Bounds.Y;
 
@@ -92,7 +92,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree
 
             isAttached = true;
             scroller = this.FindAncestorOfType<ScrollViewer>();
-            if (scroller != null)
+            if (scroller is not null)
                 scroller.ScrollChanged += OnScrollChanged;
             watch.Changed += OnTreeChanged;
             watch.HiddenChanged += OnHiddenChanged;
@@ -102,7 +102,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
         {
             isAttached = false;
-            if (scroller != null)
+            if (scroller is not null)
                 scroller.ScrollChanged -= OnScrollChanged;
             scroller = null;
             watch.Changed -= OnTreeChanged;

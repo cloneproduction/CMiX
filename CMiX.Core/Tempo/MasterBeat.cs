@@ -65,10 +65,10 @@ namespace CMiX.Core.Tempo
             get => _animatedDouble;
             set
             {
-                if (_animatedDouble != null)
+                if (_animatedDouble is not null)
                     _animatedDouble.PositionChanged -= OnAnimatedDoublePositionChanged;
                 _animatedDouble = value;
-                if (_animatedDouble != null)
+                if (_animatedDouble is not null)
                     _animatedDouble.PositionChanged += OnAnimatedDoublePositionChanged;
                 OnPropertyChanged();
             }
@@ -223,7 +223,7 @@ namespace CMiX.Core.Tempo
             Period.FromModel(m.Period);
 
             // Keeps the saved table: a table made again from the period moves when the index is not zero.
-            if (m.Periods != null && m.Periods.Length == Periods.Length)
+            if (m.Periods is not null && m.Periods.Length == Periods.Length)
             {
                 Periods = m.Periods.ToArray();
                 OnPropertyChanged(nameof(BPM));

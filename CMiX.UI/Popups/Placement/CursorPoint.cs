@@ -37,7 +37,7 @@ namespace CMiX.UI.Popups.Placement
             if (window.FocusManager?.GetFocusedElement() is Visual focused && focused != window && MiddleOf(focused, window) is { } atFocus)
                 return atFocus;
 
-            if (fallback != null && MiddleOf(fallback, window) is { } atFallback)
+            if (fallback is not null && MiddleOf(fallback, window) is { } atFallback)
                 return atFallback;
 
             return MiddleOf(reference, window) ?? default;

@@ -40,7 +40,7 @@ namespace CMiX.UI.Modes
 
         private static bool HasModeAncestor(Visual field)
         {
-            for (var parent = field.GetVisualParent(); parent != null; parent = parent.GetVisualParent())
+            for (var parent = field.GetVisualParent(); parent is not null; parent = parent.GetVisualParent())
             {
                 if (parent is IModeTemporary)
                     return true;

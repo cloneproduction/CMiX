@@ -67,7 +67,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
             // The Add entry opens the Add panel beside the menu (see PanelAddHover.WireTo). It does not close the menu itself.
             MenuItem? addItem = null;
-            if (addPanel != null)
+            if (addPanel is not null)
             {
                 addItem = MenuItemIcon.Set(builder.Action(ShortcutCommands.ListAdd, new MenuItem
                 {
@@ -81,14 +81,14 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
             foreach (var action in EntryMenuActions.Of(kind, context))
             {
-                if (action == null)
+                if (action is null)
                     builder.Line();
                 else
                     builder.Add(action with { Gesture = gestureOf?.Invoke(action.Id) });
             }
 
             var menu = builder.Build();
-            if (addPanel != null && addItem != null)
+            if (addPanel is not null && addItem is not null)
                 PanelAddHover.WireTo(menu, addItem, addPanel);
 
             return menu;

@@ -45,7 +45,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
         // The hidden root of the tree has no parent. It is not one of the parents.
         public static IEnumerable<TreeNode> ParentsOf(TreeNode node)
         {
-            for (var parent = node.Parent; parent?.Parent != null; parent = parent.Parent)
+            for (var parent = node.Parent; parent?.Parent is not null; parent = parent.Parent)
                 yield return parent;
         }
 

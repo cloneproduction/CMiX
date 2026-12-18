@@ -236,7 +236,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 TestServiceProviderFactory.Pump();
 
                 var sections = inspector.GetVisualDescendants().OfType<Expander>()
-                    .Where(expander => expander.IsEffectivelyVisible && expander.FindAncestorOfType<CMiX.Studio.Avalonia.Views.Texturing.PanelFilter>() == null)
+                    .Where(expander => expander.IsEffectivelyVisible && expander.FindAncestorOfType<CMiX.Studio.Avalonia.Views.Texturing.PanelFilter>() is null)
                     .ToList();
                 if (sections.Count > 0)
                     nodesWithSections++;

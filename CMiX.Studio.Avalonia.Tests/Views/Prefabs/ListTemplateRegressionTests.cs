@@ -50,7 +50,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs
             foreach (var item in items)
             {
                 var container = listBox.ContainerFromItem(item);
-                Assert.True(container != null, $"{item.GetType().Name} did not realize a list container.");
+                Assert.True(container is not null, $"{item.GetType().Name} did not realize a list container.");
 
                 var realizedAsListItem = container.GetVisualDescendants().OfType<EntryIcon>().Any();
                 Assert.True(

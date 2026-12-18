@@ -107,7 +107,7 @@ namespace CMiX.Studio.Avalonia.Tree.Move
         {
             var opened = new HashSet<TreeEntryKey>();
             foreach (var holder in holders)
-                for (var key = holder; key != null; key = key.Parent)
+                for (var key = holder; key is not null; key = key.Parent)
                     opened.Add(key);
 
             return opened;

@@ -125,7 +125,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static bool Covers((string Path, string? Caption, string Reason) skip, (string File, string Element, string Caption) written)
         {
-            if (skip.Caption != null && skip.Caption != written.Caption)
+            if (skip.Caption is not null && skip.Caption != written.Caption)
                 return false;
 
             if (skip.Path.EndsWith('/'))

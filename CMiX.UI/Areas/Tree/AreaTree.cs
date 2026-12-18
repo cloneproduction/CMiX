@@ -59,7 +59,7 @@ namespace CMiX.UI.Areas.Tree
         {
             EnsureInTree(split);
             Replace(split.Parent, split, split.ChildAt(keep));
-            if (Maximized != null && !IsInTree(Maximized))
+            if (Maximized is not null && !IsInTree(Maximized))
                 RestoreAreas();
         }
 
@@ -83,7 +83,7 @@ namespace CMiX.UI.Areas.Tree
         }
 
         // Only an area in a split can close. An area that left the tree can still have its old parent.
-        public bool CanClose(AreaLeaf area) => area.Parent != null && IsInTree(area);
+        public bool CanClose(AreaLeaf area) => area.Parent is not null && IsInTree(area);
 
         public void MaximizeArea(AreaLeaf area)
         {
@@ -96,7 +96,7 @@ namespace CMiX.UI.Areas.Tree
         // Restores the tree when an area is maximized. Else maximizes the area.
         public void ToggleMaximizeArea(AreaLeaf area)
         {
-            if (Maximized != null)
+            if (Maximized is not null)
                 RestoreAreas();
             else
                 MaximizeArea(area);
@@ -114,7 +114,7 @@ namespace CMiX.UI.Areas.Tree
 
         private void Replace(AreaSplit? parent, AreaNode node, AreaNode replacement)
         {
-            if (parent != null)
+            if (parent is not null)
             {
                 parent.Replace(node, replacement);
                 return;

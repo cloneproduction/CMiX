@@ -57,8 +57,8 @@ namespace CMiX.UI.Controls.Collection
 
         private void UpdateButtons()
         {
-            SetGroup(editGroup, addButton, AddCommand != null, removeButton, RemoveCommand != null);
-            SetGroup(moveGroup, moveUpButton, MoveUpCommand != null, moveDownButton, MoveDownCommand != null);
+            SetGroup(editGroup, addButton, AddCommand is not null, removeButton, RemoveCommand is not null);
+            SetGroup(moveGroup, moveUpButton, MoveUpCommand is not null, moveDownButton, MoveDownCommand is not null);
         }
 
         // Two buttons in a group are rounded at the two ends of the group. One button is rounded all

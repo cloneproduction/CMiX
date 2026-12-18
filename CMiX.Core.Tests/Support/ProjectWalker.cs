@@ -51,7 +51,7 @@ namespace CMiX.Core.Tests.Support
         // A color and a Redis address derive from GenericValue.
         private static bool IsValue(Type type)
         {
-            for (var t = type; t != null; t = t.BaseType)
+            for (var t = type; t is not null; t = t.BaseType)
             {
                 if (t.IsGenericType && t.GetGenericTypeDefinition() == typeof(GenericValue<>))
                     return true;
@@ -68,7 +68,7 @@ namespace CMiX.Core.Tests.Support
 
         private void Walk(string path, object o)
         {
-            if (o == null || o is string || o.GetType().IsValueType || _seen.Contains(o))
+            if (o is null || o is string || o.GetType().IsValueType || _seen.Contains(o))
                 return;
 
             if (o is ManagerData list)
@@ -113,7 +113,7 @@ namespace CMiX.Core.Tests.Support
         private void WalkProperties(string path, object o)
         {
             var type = o.GetType();
-            if (type.Namespace == null || !type.Namespace.StartsWith("CMiX.Core", StringComparison.Ordinal) || IsValue(type) && o is not IPrefab)
+            if (type.Namespace is null || !type.Namespace.StartsWith("CMiX.Core", StringComparison.Ordinal) || IsValue(type) && o is not IPrefab)
                 return;
 
             foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance).OrderBy(p => p.Name, StringComparer.Ordinal))

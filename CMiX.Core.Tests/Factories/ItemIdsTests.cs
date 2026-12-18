@@ -50,7 +50,7 @@ namespace CMiX.Core.Tests.Factories
             var lists = repository.Textures.SelectMany(repository.GetCollectionManagers).Distinct().ToList();
 
             Assert.True(lists.Count > 10, $"Only {lists.Count} texture lists were found.");
-            Assert.DoesNotContain(lists, list => list.Owner == null);
+            Assert.DoesNotContain(lists, list => list.Owner is null);
         }
     }
 }

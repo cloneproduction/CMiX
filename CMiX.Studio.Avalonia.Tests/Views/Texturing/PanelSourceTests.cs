@@ -143,7 +143,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
 
             var shown = ((Control)panel.Content!).GetVisualDescendants().OfType<Control>()
                 .Select(control => PinOf(control, pins))
-                .Where(pin => pin != null)
+                .Where(pin => pin is not null)
                 .Distinct()
                 .ToList();
 
@@ -153,10 +153,10 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
         // The pin that a control edits: its data context, or the value whose Reset it runs, as a list of an enum.
         private static object? PinOf(Control control, List<object> pins)
         {
-            if (control.DataContext != null && pins.Contains(control.DataContext))
+            if (control.DataContext is not null && pins.Contains(control.DataContext))
                 return control.DataContext;
             var reset = control.GetType().GetProperty("ResetCommand")?.GetValue(control);
-            if (reset == null)
+            if (reset is null)
                 return null;
             return pins.FirstOrDefault(pin => ReferenceEquals(pin.GetType().GetProperty("ResetCommand")?.GetValue(pin), reset));
         }

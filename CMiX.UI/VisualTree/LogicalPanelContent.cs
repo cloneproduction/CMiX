@@ -25,7 +25,7 @@ namespace CMiX.UI.VisualTree
                 if (e.OldValue is ILogical oldChild && oldChild.LogicalParent == owner)
                     ((ISetLogicalParent)oldChild).SetParent(null);
 
-                if (e.NewValue is ILogical newChild && newChild.LogicalParent == null)
+                if (e.NewValue is ILogical newChild && newChild.LogicalParent is null)
                     ((ISetLogicalParent)newChild).SetParent(owner);
             });
         }

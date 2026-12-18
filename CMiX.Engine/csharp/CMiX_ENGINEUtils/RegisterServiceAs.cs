@@ -25,8 +25,8 @@ namespace CMiX.Engine.IO
             if (!register || _done)
                 return false;
 
-            if (registry == null) { error = "registry is null"; return false; }
-            if (interfaceType == null) { error = "interfaceType is null"; return false; }
+            if (registry is null) { error = "registry is null"; return false; }
+            if (interfaceType is null) { error = "interfaceType is null"; return false; }
 
             RegisterExisting.MakeGenericMethod(interfaceType).Invoke(registry, new object[] { obj });
 

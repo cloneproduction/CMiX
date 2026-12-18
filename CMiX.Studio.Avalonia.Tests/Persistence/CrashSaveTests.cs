@@ -21,7 +21,7 @@ namespace CMiX.Studio.Avalonia.Tests.Persistence
 
         public void Dispose()
         {
-            if (settingsFile != null)
+            if (settingsFile is not null)
                 TestServiceProviderFactory.RemoveSettingsFolderOf(settingsFile);
             temp.Dispose();
         }

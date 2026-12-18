@@ -188,7 +188,7 @@ namespace CMiX.UI.Tests.Controls.Toggles
 
             Assert.Equal(Tokens.Get<Thickness>("OutlineThickness"), PanelOf(shown.Popup).BorderThickness);
             Assert.Equal(Tokens.Color("OutlinePopupBrush"), ((ISolidColorBrush)PanelOf(shown.Popup).BorderBrush!).Color);
-            Assert.DoesNotContain(shown.Popup.Child!.GetVisualDescendants().OfType<Border>(), border => border.Effect != null);
+            Assert.DoesNotContain(shown.Popup.Child!.GetVisualDescendants().OfType<Border>(), border => border.Effect is not null);
         }
 
         [AvaloniaFact]

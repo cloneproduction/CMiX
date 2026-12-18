@@ -31,7 +31,7 @@ namespace CMiX.UI.Modes
         private static WindowPress? HookOnTopLevel(Visual owner, RoutingStrategies phase, EventHandler<PointerPressedEventArgs> handler, bool handledEventsToo)
         {
             var topLevel = TopLevel.GetTopLevel(owner);
-            if (topLevel == null)
+            if (topLevel is null)
                 return null;
 
             topLevel.AddHandler(InputElement.PointerPressedEvent, handler, phase, handledEventsToo);

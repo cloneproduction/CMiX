@@ -27,7 +27,7 @@ namespace CMiX.Core.Networking.Store
         // Null when the hash is empty or has no model.
         public static Snapshot Read(HashEntry[] entries)
         {
-            if (entries == null || entries.Length == 0)
+            if (entries is null || entries.Length == 0)
                 return null;
 
             var model = default(byte[]);
@@ -58,7 +58,7 @@ namespace CMiX.Core.Networking.Store
                 }
             }
 
-            if (model == null)
+            if (model is null)
                 return null;
 
             return new Snapshot(model, streamId, writtenBy, writtenAt, protocol);

@@ -185,7 +185,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Areas
 
             var view = screen.Find<TabLayerPostFX>()!;
 
-            Assert.DoesNotContain(view.GetVisualDescendants().OfType<ScrollViewer>(), v => v.TemplatedParent == null);
+            Assert.DoesNotContain(view.GetVisualDescendants().OfType<ScrollViewer>(), v => v.TemplatedParent is null);
             Assert.Same(screen.Scroller, view.FindAncestorOfType<ScrollViewer>());
 
             Assert.True(screen.Scroller.Extent.Height > screen.Scroller.Viewport.Height, "The inspector has nothing to scroll, so the test proves nothing.");

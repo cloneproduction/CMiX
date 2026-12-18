@@ -20,7 +20,7 @@ namespace CMiX.UI.Converters
         // A toggle that turns on gives its value. A toggle that turns off changes nothing, so a group of toggles keeps one value.
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
-            if (value is true && parameter != null)
+            if (value is true && parameter is not null)
                 return parameter;
             return BindingOperations.DoNothing;
         }

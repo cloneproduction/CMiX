@@ -47,7 +47,7 @@ namespace CMiX.UI.Popups.Placement
                 return new Rect(at, default(Size));
 
             var rect = PopupAnchoring.RectOf(control!);
-            if (card == null)
+            if (card is null)
                 return rect;
 
             var cardRect = PopupAnchoring.RectOf(card);
@@ -57,7 +57,7 @@ namespace CMiX.UI.Popups.Placement
         // The control whose screen gives the bounds of the popup.
         internal Visual ScreenOf(Visual target)
         {
-            if (control != null)
+            if (control is not null)
                 return control;
 
             return target;

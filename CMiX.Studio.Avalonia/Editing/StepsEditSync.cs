@@ -82,7 +82,7 @@ namespace CMiX.Studio.Avalonia.Editing
         // The edit clamps and pads the values, so a load must not write its own result back as a new value.
         private void LoadEditor()
         {
-            if (value.Value == null)
+            if (value.Value is null)
                 return;
 
             loading = true;

@@ -45,7 +45,7 @@ namespace CMiX.UI.Wheel
         // True when the source is in an item container of this control. The content of a tab is not in a container.
         private static bool IsOverContainer(SelectingItemsControl control, Visual? source)
         {
-            for (var visual = source; visual != null && visual != control; visual = visual.GetVisualParent())
+            for (var visual = source; visual is not null && visual != control; visual = visual.GetVisualParent())
             {
                 if (visual is Control candidate && control.IndexFromContainer(candidate) >= 0)
                     return true;

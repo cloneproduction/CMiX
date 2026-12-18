@@ -110,7 +110,7 @@ namespace CMiX.Core.Tests.Networking
         [Fact]
         public void Properties_OfThePeer_KeepTheirNamesAndTypes()
         {
-            var actual = typeof(SyncPeer).GetProperties(Declared).Where(property => property.GetGetMethod() != null)
+            var actual = typeof(SyncPeer).GetProperties(Declared).Where(property => property.GetGetMethod() is not null)
                 .ToDictionary(property => property.Name, property => property.PropertyType);
 
             Assert.Equal(Lines(Properties), Lines(actual));
@@ -119,7 +119,7 @@ namespace CMiX.Core.Tests.Networking
         [Fact]
         public void Setters_OfThePeer_AreTheOnesThatOthersUse()
         {
-            var actual = typeof(SyncPeer).GetProperties(Declared).Where(property => property.GetSetMethod() != null)
+            var actual = typeof(SyncPeer).GetProperties(Declared).Where(property => property.GetSetMethod() is not null)
                 .Select(property => property.Name).Except(SettableByThePeerOnly).Order(StringComparer.Ordinal);
 
             Assert.Equal(Settable, actual);

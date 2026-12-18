@@ -14,7 +14,7 @@ namespace CMiX.Studio.Avalonia.Tree.Kinds
     {
         public static TreeCategory? Of(IControl item)
         {
-            if (item != null && TreeKinds.Of(item.GetType()) is { } kind)
+            if (item is not null && TreeKinds.Of(item.GetType()) is { } kind)
                 return kind.Category;
 
             return item switch

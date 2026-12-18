@@ -76,7 +76,7 @@ namespace CMiX.UI.Drag
         internal static Func<Visual, PixelRect?> WindowBoundsAt { get; set; } = visual =>
         {
             var topLevel = TopLevel.GetTopLevel(visual);
-            if (topLevel == null)
+            if (topLevel is null)
                 return null;
 
             return ScreenOf.ClientArea(topLevel);

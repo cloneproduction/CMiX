@@ -30,13 +30,13 @@ namespace CMiX.Core.Processors
 
         // What one layer draws: its visible entities, then its lights.
         public IReadOnlyList<Guid> GetItemIds(Layer layer) =>
-            layer == null
+            layer is null
                 ? Array.Empty<Guid>()
                 : items.GetVisibleIds(layer.ModelEntityManager).Concat(items.GetVisibleIds(layer.LightManager)).ToArray();
 
         // The visible cameras of one layer. A camera is rendered apart from the items.
         public IReadOnlyList<Guid> GetCameraIds(Layer layer) =>
-            layer == null ? Array.Empty<Guid>() : items.GetVisibleIds(layer.CameraManager);
+            layer is null ? Array.Empty<Guid>() : items.GetVisibleIds(layer.CameraManager);
 
         public IReadOnlyList<Guid> GetVisibleIds(PrefabManager manager) => items.GetVisibleIds(manager);
 

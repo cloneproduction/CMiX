@@ -81,14 +81,14 @@ namespace CMiX.UI.Controls.Pickers
 
             foreach (var entry in PART_Items.GetVisualDescendants().OfType<Button>())
             {
-                var isHighlighted = HighlightedItem != null && ReferenceEquals(entry.CommandParameter, HighlightedItem);
+                var isHighlighted = HighlightedItem is not null && ReferenceEquals(entry.CommandParameter, HighlightedItem);
                 entry.Classes.Set("highlighted", isHighlighted);
                 if (isHighlighted)
                     highlighted = entry;
             }
 
             // The scroll moves after the layout, so an entry that was just made has its place.
-            if (highlighted != null)
+            if (highlighted is not null)
                 Dispatcher.UIThread.Post(() => highlighted.BringIntoView(), DispatcherPriority.Loaded);
         }
     }

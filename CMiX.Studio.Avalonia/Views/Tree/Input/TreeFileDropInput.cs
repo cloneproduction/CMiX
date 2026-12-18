@@ -49,7 +49,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
             if (tree is not { } shown)
                 return null;
 
-            if (dropFiles == null || !ReferenceEquals(dropFiles.Data, e.Data))
+            if (dropFiles is null || !ReferenceEquals(dropFiles.Data, e.Data))
                 dropFiles = DropFiles.Classify(e.Data, FileDropMode.FilesAndFolders, shown.AcceptsPath);
             return dropFiles;
         }
@@ -102,7 +102,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
             Part<TreeAutoScroll>().Stop();
             var files = FilesOf(e);
             dropFiles = null;
-            if (tree is { } shown && files != null)
+            if (tree is { } shown && files is not null)
                 shown.DropPaths(EntryTree.Of(e.Source)?.DataContext as TreeNode, files.Accepted);
         }
     }

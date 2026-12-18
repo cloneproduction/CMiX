@@ -53,7 +53,7 @@ namespace CMiX.Studio.Avalonia.Settings
         // A node that is not valid gives a leaf with the fallback choice.
         public AreaNode ToNode(string fallbackChoice)
         {
-            if (Direction == null)
+            if (Direction is null)
                 return ToLeaf(fallbackChoice);
 
             return ToSplit(fallbackChoice);
@@ -69,7 +69,7 @@ namespace CMiX.Studio.Avalonia.Settings
 
         private AreaNode ToSplit(string fallbackChoice)
         {
-            if (First == null || Second == null || !AreaSplit.IsShare(Ratio))
+            if (First is null || Second is null || !AreaSplit.IsShare(Ratio))
                 return new AreaLeaf(fallbackChoice);
 
             if (!Enum.GetNames<SplitDirection>().Contains(Direction!))

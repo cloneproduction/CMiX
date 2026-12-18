@@ -109,9 +109,9 @@ namespace CMiX.UI.Controls.ColorRamp
             set => SetValue(ResetCommandProperty, value);
         }
 
-        bool IValueText.CanCopyValueText() => Ramp != null;
+        bool IValueText.CanCopyValueText() => Ramp is not null;
 
-        string IValueText.CopyValueText() => Ramp == null ? string.Empty : RampText.Format(Ramp);
+        string IValueText.CopyValueText() => Ramp is null ? string.Empty : RampText.Format(Ramp);
 
         bool IValueText.CanPasteValueText(string? text) => RampText.TryParse(text, out _);
 
@@ -121,7 +121,7 @@ namespace CMiX.UI.Controls.ColorRamp
                 return;
 
             // A bound owner keeps its instance and sees the paste through Changed. The last stop is active.
-            if (Ramp == null)
+            if (Ramp is null)
                 Ramp = RampEdit.Default();
             Ramp.Load(parsed);
             Ramp.Select(parsed.Count - 1);
@@ -176,14 +176,14 @@ namespace CMiX.UI.Controls.ColorRamp
             if (change.Property != RampProperty)
                 return;
 
-            if (VisualRoot != null)
+            if (VisualRoot is not null)
                 Subscribe(Ramp);
             Refresh();
         }
 
         private void SelectActiveIndex()
         {
-            if (_refreshing || Ramp == null)
+            if (_refreshing || Ramp is null)
                 return;
 
             Ramp.Select((int)Math.Round(ActiveIndex));
@@ -191,7 +191,7 @@ namespace CMiX.UI.Controls.ColorRamp
 
         private void MoveToActivePosition()
         {
-            if (_refreshing || Ramp == null)
+            if (_refreshing || Ramp is null)
                 return;
 
             Ramp.Move(Ramp.ActiveIndex, (float)ActivePosition);
@@ -202,10 +202,10 @@ namespace CMiX.UI.Controls.ColorRamp
             if (ReferenceEquals(_subscribed, ramp))
                 return;
 
-            if (_subscribed != null)
+            if (_subscribed is not null)
                 _subscribed.Changed -= Stops_Changed;
             _subscribed = ramp;
-            if (_subscribed != null)
+            if (_subscribed is not null)
                 _subscribed.Changed += Stops_Changed;
         }
 
@@ -213,25 +213,25 @@ namespace CMiX.UI.Controls.ColorRamp
 
         private void AttachParts()
         {
-            if (_add != null)
+            if (_add is not null)
                 _add.Click += Add_Click;
-            if (_remove != null)
+            if (_remove is not null)
                 _remove.Click += Remove_Click;
-            if (_handles != null)
+            if (_handles is not null)
                 _handles.SizeChanged += Handles_SizeChanged;
-            if (_picker != null)
+            if (_picker is not null)
                 _picker.PropertyChanged += Picker_PropertyChanged;
         }
 
         private void DetachParts()
         {
-            if (_add != null)
+            if (_add is not null)
                 _add.Click -= Add_Click;
-            if (_remove != null)
+            if (_remove is not null)
                 _remove.Click -= Remove_Click;
-            if (_handles != null)
+            if (_handles is not null)
                 _handles.SizeChanged -= Handles_SizeChanged;
-            if (_picker != null)
+            if (_picker is not null)
                 _picker.PropertyChanged -= Picker_PropertyChanged;
         }
 
@@ -243,7 +243,7 @@ namespace CMiX.UI.Controls.ColorRamp
 
         private void Picker_PropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
-            if (_refreshing || Ramp == null || e.Property != ColorPickerBase.SelectedColorProperty)
+            if (_refreshing || Ramp is null || e.Property != ColorPickerBase.SelectedColorProperty)
                 return;
 
             Ramp.SetColor(ValueText.Format(_picker!.SelectedColor));
@@ -252,16 +252,16 @@ namespace CMiX.UI.Controls.ColorRamp
         // The bar, the fields, the color button and the handles show the stops.
         private void Refresh()
         {
-            if (Ramp == null)
+            if (Ramp is null)
                 return;
 
             _refreshing = true;
             try
             {
-                if (_fill != null)
+                if (_fill is not null)
                     BindingOperations.GetBindingExpressionBase(_fill, Border.BackgroundProperty)?.UpdateTarget();
 
-                if (_index != null)
+                if (_index is not null)
                     _index.Maximum = Ramp.Stops.Count - 1;
                 SetCurrentValue(ActiveIndexProperty, (double)Ramp.ActiveIndex);
                 SetCurrentValue(ActivePositionProperty, (double)Ramp.Active.Position);
@@ -278,14 +278,14 @@ namespace CMiX.UI.Controls.ColorRamp
         // The color button and the picker take the color of the active stop when it is another one: a move keeps them.
         private void ShowActiveColor()
         {
-            if (Ramp == null || Ramp.Active.Color == _shownColor)
+            if (Ramp is null || Ramp.Active.Color == _shownColor)
                 return;
 
             _shownColor = Ramp.Active.Color;
             var color = Color.Parse(_shownColor);
-            if (_color != null)
+            if (_color is not null)
                 _color.Background = new SolidColorBrush(color);
-            if (_picker != null)
+            if (_picker is not null)
                 _picker.SelectedColor = color;
         }
 
@@ -297,7 +297,7 @@ namespace CMiX.UI.Controls.ColorRamp
         // One handle per stop. The handles are made again only when the count changes; else each one takes its stop.
         private void RebuildHandles()
         {
-            if (_handles == null || Ramp == null)
+            if (_handles is null || Ramp is null)
                 return;
 
             if (_handles.Children.Count != Ramp.Stops.Count)
@@ -333,7 +333,7 @@ namespace CMiX.UI.Controls.ColorRamp
         // A press on a handle selects its stop and starts the drag of it.
         private void Handle_PointerPressed(int index, PointerPressedEventArgs e)
         {
-            if (Ramp == null || _handles == null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            if (Ramp is null || _handles is null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
                 return;
 
             Ramp.Select(index);
@@ -348,7 +348,7 @@ namespace CMiX.UI.Controls.ColorRamp
         // The handles get the pointer, because they are made again on each change. A stop at 0 has its handle at the left edge, at 1 at the right edge.
         void IDragTarget.DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers)
         {
-            if (Ramp == null || _handles == null)
+            if (Ramp is null || _handles is null)
                 return;
 
             var size = HandleSize();
@@ -372,7 +372,7 @@ namespace CMiX.UI.Controls.ColorRamp
         // The cursor goes back on the center of the handle of the active stop.
         Point IDragTarget.CursorHome()
         {
-            if (Ramp == null || _handles == null || Ramp.ActiveIndex >= _handles.Children.Count)
+            if (Ramp is null || _handles is null || Ramp.ActiveIndex >= _handles.Children.Count)
                 return _point;
 
             var size = HandleSize();
@@ -387,7 +387,7 @@ namespace CMiX.UI.Controls.ColorRamp
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);
-            if (e.Handled || e.Key != Key.Delete || e.Source != this || Ramp == null)
+            if (e.Handled || e.Key != Key.Delete || e.Source != this || Ramp is null)
                 return;
 
             Ramp.Remove();

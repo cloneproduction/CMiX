@@ -82,7 +82,7 @@ namespace CMiX.Core.Texturing.Filters
 
         private void StopWatchingFile()
         {
-            if (fileWatcher == null)
+            if (fileWatcher is null)
                 return;
 
             fileWatcher.EnableRaisingEvents = false;
@@ -103,7 +103,7 @@ namespace CMiX.Core.Texturing.Filters
 
         private static void CancelSource(CancellationTokenSource source)
         {
-            if (source == null)
+            if (source is null)
                 return;
 
             source.Cancel();
@@ -126,7 +126,7 @@ namespace CMiX.Core.Texturing.Filters
                 return;
 
             var context = fileContext;
-            if (context == null)
+            if (context is null)
                 _ = ReadLut(path);
             else
                 context.Post(_ => _ = ReadLut(path), null);

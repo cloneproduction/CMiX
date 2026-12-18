@@ -77,7 +77,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
         internal static bool IsUnder(TreeEntryKey? key, IControl moved)
         {
-            for (; key != null; key = key.Parent)
+            for (; key is not null; key = key.Parent)
                 if (ReferenceEquals(key.Model, moved))
                     return true;
 

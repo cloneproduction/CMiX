@@ -61,7 +61,7 @@ namespace CMiX.UI.Controls.Parts
 
         private void UpdateRolePseudoClasses()
         {
-            PseudoClasses.Set(":category", CategoryBrush != null);
+            PseudoClasses.Set(":category", CategoryBrush is not null);
             PseudoClasses.Set(":muted", IconState.GetIsMuted(this));
         }
 
@@ -84,7 +84,7 @@ namespace CMiX.UI.Controls.Parts
 
         private void ShowGeometry(string key)
         {
-            if (_geometryBox == null)
+            if (_geometryBox is null)
                 MakeGeometryBox();
 
             _geometryPath!.Data = Icons.GeometryOf(key);

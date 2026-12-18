@@ -42,7 +42,7 @@ namespace CMiX.Core.Texturing.Luts
 
                 if (char.IsLetter(tokens[0][0]))
                 {
-                    if (colors != null && tokens[0] == "LUT_3D_SIZE")
+                    if (colors is not null && tokens[0] == "LUT_3D_SIZE")
                         return CubeLutFile.Refused($"line {number}: LUT_3D_SIZE comes after the table");
 
                     var error = ReadKeyword(tokens, number, ref size);

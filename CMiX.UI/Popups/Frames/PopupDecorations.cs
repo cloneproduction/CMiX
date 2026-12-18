@@ -17,7 +17,7 @@ namespace CMiX.UI.Popups.Frames
         // The content of a flyout is a card inside the presenter of the flyout. It reads the side itself, as a PopupCard does.
         internal static Control? CardOf(Control child) => (child as FlyoutPresenter)?.Content as Control;
 
-        internal static bool ShowsTip(AvaloniaObject? options) => options != null && PopupTip.GetShows(options);
+        internal static bool ShowsTip(AvaloniaObject? options) => options is not null && PopupTip.GetShows(options);
 
         // Gives the card the width of its place (see PopupWidth). The child holds the room of the shadow around the card.
         internal static void ApplyWidth(Control child, PopupPlaceStrategy strategy, Rect? anchor, AvaloniaObject? options, Thickness shadow)
@@ -54,7 +54,7 @@ namespace CMiX.UI.Popups.Frames
             }
 
             var frame = child as PopupFrame ?? child.GetVisualDescendants().OfType<PopupFrame>().FirstOrDefault();
-            if (frame == null)
+            if (frame is null)
                 return;
 
             if (ShowsTip(options))

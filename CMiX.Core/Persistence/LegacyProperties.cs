@@ -59,7 +59,7 @@ namespace CMiX.Core.Persistence
         // An ID that is not an output gives the first output.
         private static int OutputNumberOf(string id)
         {
-            if (id == null || !id.StartsWith(OutputIdStart, StringComparison.OrdinalIgnoreCase))
+            if (id is null || !id.StartsWith(OutputIdStart, StringComparison.OrdinalIgnoreCase))
                 return 1;
 
             var number = Convert.ToInt32(id[OutputIdStart.Length..], 16) - FirstOutputId + 1;

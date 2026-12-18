@@ -27,11 +27,11 @@ namespace CMiX.UI.Values
         // Finds the edit box in the template that the owner applied.
         public void FindInput(INameScope nameScope)
         {
-            if (_input != null)
+            if (_input is not null)
                 _input.PropertyChanged -= Input_PropertyChanged;
 
             _input = nameScope.Find<NumericInput>("numericInput");
-            if (_input != null)
+            if (_input is not null)
                 _input.PropertyChanged += Input_PropertyChanged;
         }
 
@@ -43,7 +43,7 @@ namespace CMiX.UI.Values
 
         private void Input_PropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
-            if (e.Property != NumericInput.ValueProperty || _input == null)
+            if (e.Property != NumericInput.ValueProperty || _input is null)
                 return;
 
             _owner.SetCurrentValue(_valueProperty, _input.Value);

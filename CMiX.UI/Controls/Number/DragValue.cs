@@ -62,11 +62,11 @@ namespace CMiX.UI.Controls.Number
         {
             base.OnApplyTemplate(e);
 
-            if (_borderValueDisplay != null)
+            if (_borderValueDisplay is not null)
                 _borderValueDisplay.RemoveHandler(PointerPressedEvent, Border_PointerPressed);
-            if (_addButton != null)
+            if (_addButton is not null)
                 _addButton.Click -= AddButton_Click;
-            if (_subButton != null)
+            if (_subButton is not null)
                 _subButton.Click -= SubButton_Click;
 
             _borderValueDisplay = e.NameScope.Find<Border>("borderValueDisplay");
@@ -74,13 +74,13 @@ namespace CMiX.UI.Controls.Number
             _subButton = e.NameScope.Find<Button>("SubButton");
             _edit.FindInput(e.NameScope);
 
-            if (_borderValueDisplay != null)
+            if (_borderValueDisplay is not null)
                 _borderValueDisplay.AddHandler(PointerPressedEvent, Border_PointerPressed, RoutingStrategies.Tunnel);
 
-            if (_addButton != null)
+            if (_addButton is not null)
                 _addButton.Click += AddButton_Click;
 
-            if (_subButton != null)
+            if (_subButton is not null)
                 _subButton.Click += SubButton_Click;
         }
 
@@ -106,7 +106,7 @@ namespace CMiX.UI.Controls.Number
         private void Border_PointerPressed(object? sender, PointerPressedEventArgs e)
         {
             // The sub and add buttons lie over the frame. A press on a button goes to the button and starts no drag.
-            if (_borderValueDisplay == null || IsInSideButton(e.Source))
+            if (_borderValueDisplay is null || IsInSideButton(e.Source))
                 return;
 
             if (!_press.TryStart(_borderValueDisplay, _borderValueDisplay, e))
@@ -123,7 +123,7 @@ namespace CMiX.UI.Controls.Number
                 return false;
 
             var button = visual.FindAncestorOfType<Button>(includeSelf: true);
-            if (button == null)
+            if (button is null)
                 return false;
 
             return button == _addButton || button == _subButton;

@@ -61,7 +61,7 @@ namespace CMiX.Studio.Avalonia.Views.Keyboard
             mainWindow.AddHandler(InputElement.KeyDownEvent, OnKeyDownBubble, RoutingStrategies.Bubble);
 
             Panels();
-            if (active == null)
+            if (active is null)
                 ActivateTheFirstPanelAfterLayout();
         }
 
@@ -71,7 +71,7 @@ namespace CMiX.Studio.Avalonia.Views.Keyboard
             if (ReferenceEquals(active, panel))
                 return;
 
-            if (active != null)
+            if (active is not null)
             {
                 active.Classes.Set(ActiveClass, false);
                 active.DetachedFromVisualTree -= OnActiveDetached;
@@ -87,7 +87,7 @@ namespace CMiX.Studio.Avalonia.Views.Keyboard
 
         private void ActivateTheFirstPanelAfterLayout()
         {
-            if (window == null)
+            if (window is null)
                 return;
 
             window.LayoutUpdated -= OnLayoutUpdated;
@@ -98,7 +98,7 @@ namespace CMiX.Studio.Avalonia.Views.Keyboard
         private void OnLayoutUpdated(object? sender, EventArgs e)
         {
             Panels();
-            if (active?.GetVisualRoot() != null && window != null)
+            if (active?.GetVisualRoot() is not null && window is not null)
                 window.LayoutUpdated -= OnLayoutUpdated;
         }
 
@@ -135,15 +135,15 @@ namespace CMiX.Studio.Avalonia.Views.Keyboard
 
         private bool CanGoBackToTree()
         {
-            if (lastPointer?.Captured != null)
+            if (lastPointer?.Captured is not null)
                 return false;
 
             if (window?.FocusManager?.GetFocusedElement() is not Visual focused || ReferenceEquals(focused, window))
                 return true;
 
             return ReferenceEquals(focused.GetVisualRoot(), window)
-                && focused is not TextBox && focused.FindAncestorOfType<TextBox>() == null
-                && focused is not PanelProjectTree && focused.FindAncestorOfType<PanelProjectTree>() == null;
+                && focused is not TextBox && focused.FindAncestorOfType<TextBox>() is null
+                && focused is not PanelProjectTree && focused.FindAncestorOfType<PanelProjectTree>() is null;
         }
 
         // The visible side panels, in the reading order of the area tree (AreaTree.Leaves). A Tempo panel is not in the cycle.
@@ -159,7 +159,7 @@ namespace CMiX.Studio.Avalonia.Views.Keyboard
                 .Where(panel => panel.IsEffectivelyVisible && panel.Choice != PanelChoice.Tempo)
                 .ToList();
 
-            if (panels.Count > 0 && (active == null || IndexOf(panels, active) < 0))
+            if (panels.Count > 0 && (active is null || IndexOf(panels, active) < 0))
                 Activate(panels[0]);
 
             return panels;
@@ -193,7 +193,7 @@ namespace CMiX.Studio.Avalonia.Views.Keyboard
         private void MoveBy(int step)
         {
             var panels = Panels();
-            if (panels.Count == 0 || active == null)
+            if (panels.Count == 0 || active is null)
                 return;
 
             var next = (IndexOf(panels, active) + step + panels.Count) % panels.Count;
@@ -224,7 +224,7 @@ namespace CMiX.Studio.Avalonia.Views.Keyboard
         {
             Visual content = panel.FindControl<ContentControl>("content") is { } found ? found : panel;
             var first = FirstFocusable(content) ?? FirstFocusable(panel);
-            if (first == null || !first.Focus(NavigationMethod.Tab))
+            if (first is null || !first.Focus(NavigationMethod.Tab))
                 return;
 
             if (panel.GetVisualDescendants().OfType<PanelProjectTree>().Any())
@@ -235,6 +235,6 @@ namespace CMiX.Studio.Avalonia.Views.Keyboard
             root.GetVisualDescendants().OfType<InputElement>().FirstOrDefault(CanFocus);
 
         private static bool CanFocus(InputElement element) =>
-            element.Focusable && element.IsEffectivelyEnabled && element.IsEffectivelyVisible && element.GetVisualRoot() != null;
+            element.Focusable && element.IsEffectivelyEnabled && element.IsEffectivelyVisible && element.GetVisualRoot() is not null;
     }
 }

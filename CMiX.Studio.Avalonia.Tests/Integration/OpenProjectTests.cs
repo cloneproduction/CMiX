@@ -141,7 +141,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             await viewModel.ProjectFile.OpenProjectFromPath(path);
             TestServiceProviderFactory.Pump();
 
-            if (discarded != null)
+            if (discarded is not null)
                 Assert.DoesNotContain(viewModel.ControlRepository.Compositions,
                     item => ReferenceEquals(item, discarded));
 

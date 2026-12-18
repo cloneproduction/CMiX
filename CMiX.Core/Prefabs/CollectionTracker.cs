@@ -52,11 +52,11 @@ namespace CMiX.Core.Prefabs
             }
             else if (e.Action != NotifyCollectionChangedAction.Move)
             {
-                if (e.OldItems != null)
+                if (e.OldItems is not null)
                     foreach (var item in e.OldItems.OfType<T>())
                         Remove(item);
 
-                if (e.NewItems != null)
+                if (e.NewItems is not null)
                     AddAll(e.NewItems);
             }
 

@@ -72,7 +72,7 @@ namespace CMiX.Core.Compositing
 
         private void LoadAddresses(PrefabManagerModel model)
         {
-            if (model != null)
+            if (model is not null)
                 RedisAddressRegistry.AddressManager.LoadFrom(model);
         }
 

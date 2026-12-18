@@ -92,7 +92,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources
             var play = PlayToggle(view);
             var doSeek = DoSeekButton(view);
             var seekFrame = view.GetVisualDescendants().OfType<Border>()
-                .First(b => b.Name == "mainBorder" && b.FindAncestorOfType<DragValue>() != null);
+                .First(b => b.Name == "mainBorder" && b.FindAncestorOfType<DragValue>() is not null);
 
             double Left(Control c) => c.TranslatePoint(new Point(0, 0), view)!.Value.X;
 

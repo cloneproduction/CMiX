@@ -142,12 +142,12 @@ namespace CMiX.Studio.Avalonia.Tempo
             if (ReferenceEquals(pulse, masterBeat.AnimatedDouble))
                 return;
 
-            if (pulse != null)
+            if (pulse is not null)
                 pulse.PositionChanged -= OnPulse;
 
             pulse = masterBeat.AnimatedDouble;
 
-            if (pulse != null)
+            if (pulse is not null)
                 pulse.PositionChanged += OnPulse;
         }
 

@@ -232,7 +232,7 @@ namespace CMiX.UI.Controls.Collection
         private void OnPointerPressedTunnel(PointerPressedEventArgs e)
         {
             _pressedPart = null;
-            if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || HeaderToggleOf(e.Source) == null)
+            if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || HeaderToggleOf(e.Source) is null)
                 return;
 
             var part = HeaderPartOf((Visual)e.Source!, e);
@@ -262,7 +262,7 @@ namespace CMiX.UI.Controls.Collection
         // The triangle is the toggle of the Expander, before the content of the header. The content names the other parts.
         private EntryPart HeaderPartOf(Visual source, PointerEventArgs e)
         {
-            if (_header == null)
+            if (_header is null)
                 return EntryPart.Empty;
 
             if (e.GetPosition(_header).X < 0)
@@ -272,15 +272,15 @@ namespace CMiX.UI.Controls.Collection
         }
 
         // True when the source is in the header of this item, and not in its body or in an item of its body.
-        public bool IsInHeader(object? source) => HeaderToggleOf(source) != null;
+        public bool IsInHeader(object? source) => HeaderToggleOf(source) is not null;
 
         private bool IsHeaderToggle(object? source) =>
-            _expander != null && source is ToggleButton toggle && ReferenceEquals(toggle.TemplatedParent, _expander);
+            _expander is not null && source is ToggleButton toggle && ReferenceEquals(toggle.TemplatedParent, _expander);
 
         // The header toggle of this item, and not of an item in the body.
         private ToggleButton? HeaderToggleOf(object? source)
         {
-            for (var visual = source as Visual; visual != null && !ReferenceEquals(visual, this); visual = visual.GetVisualParent())
+            for (var visual = source as Visual; visual is not null && !ReferenceEquals(visual, this); visual = visual.GetVisualParent())
             {
                 if (IsHeaderToggle(visual))
                     return (ToggleButton)visual;
@@ -292,7 +292,7 @@ namespace CMiX.UI.Controls.Collection
         // A TemplateBinding would reset the theme background to null when no PanelBackground is set.
         private void UpdatePanelBackground()
         {
-            if (_expander != null && PanelBackground != null)
+            if (_expander is not null && PanelBackground is not null)
                 _expander.Background = PanelBackground;
         }
     }

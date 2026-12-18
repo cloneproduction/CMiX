@@ -62,7 +62,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // A part of the template of another control is not an editor of the view: the Reset menu of that control resets its whole value.
-        private static bool IsAnEditorOfTheView(Control c) => c.TemplatedParent == null;
+        private static bool IsAnEditorOfTheView(Control c) => c.TemplatedParent is null;
 
         private static Window Host(Control content)
         {
@@ -97,7 +97,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var pairs = coreAssembly.GetTypes()
                 .Where(t => t.IsClass && !t.IsAbstract && typeof(IControl).IsAssignableFrom(t))
-                .Where(t => t.Assembly.GetType(t.FullName + "Model") != null)
+                .Where(t => t.Assembly.GetType(t.FullName + "Model") is not null)
                 .Where(t => !NotShownByTheViewOfTheSameName.Contains(t.Name))
                 .Select(t => (View: t.Name, Type: t))
                 .ToList();
@@ -109,7 +109,7 @@ namespace CMiX.Studio.Avalonia.Tests
             foreach (var (viewName, type) in pairs)
             {
                 var viewType = viewsAssembly.GetType($"CMiX.Studio.Avalonia.Views.{viewName}");
-                if (viewType == null || viewType.GetConstructor(Type.EmptyTypes) == null)
+                if (viewType is null || viewType.GetConstructor(Type.EmptyTypes) is null)
                     continue;
 
                 var control = type == typeof(MasterBeat)

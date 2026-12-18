@@ -49,7 +49,7 @@ namespace CMiX.UI.Tests.Panels
             var body = BodyOf(ShowSection(kind, new Border { Height = 40 }));
 
             var expected = new Thickness();
-            if (paddingKey != null)
+            if (paddingKey is not null)
                 expected = Tokens.Get<Thickness>(paddingKey);
             Assert.Equal(expected, body.Padding);
         }

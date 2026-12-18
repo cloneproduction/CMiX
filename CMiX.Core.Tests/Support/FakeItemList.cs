@@ -20,7 +20,7 @@ namespace CMiX.Core.Tests.Support
 
         public int Count => Items.Count;
 
-        public int SelectedIndex => SelectedItem == null ? -1 : Items.IndexOf(SelectedItem);
+        public int SelectedIndex => SelectedItem is null ? -1 : Items.IndexOf(SelectedItem);
 
         public int IndexOf(IControl item) => Items.IndexOf(item);
 

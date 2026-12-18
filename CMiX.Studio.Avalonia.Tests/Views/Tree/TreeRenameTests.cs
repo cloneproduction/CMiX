@@ -53,7 +53,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
 
         private static TextBox? InputOf(EntryTree entry) => NameBoxOf(entry).GetVisualDescendants().OfType<TextBox>().FirstOrDefault(input => input.IsVisible);
 
-        private static bool IsRenaming(EntryTree entry) => InputOf(entry) != null;
+        private static bool IsRenaming(EntryTree entry) => InputOf(entry) is not null;
 
         private IInputElement? Focused() => window.FocusManager!.GetFocusedElement();
 

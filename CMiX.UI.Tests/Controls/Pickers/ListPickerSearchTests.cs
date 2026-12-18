@@ -30,7 +30,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
             {
                 ItemsSource = items,
                 TextPath = nameof(Item.Name),
-                ItemCommand = onPick == null ? null : new RelayCommand<object>(item => onPick(item)),
+                ItemCommand = onPick is null ? null : new RelayCommand<object>(item => onPick(item)),
                 Width = 200
             };
             var window = TestWindow.Show(list, 400, 600);

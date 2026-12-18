@@ -169,14 +169,14 @@ namespace CMiX.UI.Controls.Collection
         // Does what a click on the add button does: runs AddCommand, else opens the add popup, else raises AddRequested.
         public void PressAddButton()
         {
-            if (AddCommand != null)
+            if (AddCommand is not null)
             {
                 if (AddCommand.CanExecute(AddCommandParameter))
                     AddCommand.Execute(AddCommandParameter);
                 return;
             }
 
-            if (AddContent != null)
+            if (AddContent is not null)
             {
                 addToggle.Open();
                 return;
@@ -193,9 +193,9 @@ namespace CMiX.UI.Controls.Collection
         // One add control shows: the button of AddCommand, else the toggle of AddContent, else the button of AddRequested.
         private void UpdateAddControls()
         {
-            addButton.IsVisible = AddCommand != null;
-            addToggle.IsVisible = AddCommand == null && AddContent != null;
-            addRequestButton.IsVisible = AddCommand == null && AddContent == null && !string.IsNullOrEmpty(AddCaption);
+            addButton.IsVisible = AddCommand is not null;
+            addToggle.IsVisible = AddCommand is null && AddContent is not null;
+            addRequestButton.IsVisible = AddCommand is null && AddContent is null && !string.IsNullOrEmpty(AddCaption);
         }
 
         // True while a card of this list is dragged to a new place.
@@ -233,7 +233,7 @@ namespace CMiX.UI.Controls.Collection
         private void UpdateSelectedCard(Control container)
         {
             if (container is ContentPresenter { Child: Card card })
-                card.IsSelected = SelectedItem != null && ReferenceEquals(items.ItemFromContainer(container), SelectedItem);
+                card.IsSelected = SelectedItem is not null && ReferenceEquals(items.ItemFromContainer(container), SelectedItem);
         }
     }
 }

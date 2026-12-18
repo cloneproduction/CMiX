@@ -23,7 +23,7 @@ namespace CMiX.Studio.Avalonia.Tree.Layout
 
         public IReadOnlyList<TreeSlot> Of(TreeSnapshot snapshot, TreeNode source)
         {
-            if (source.Item == null || source.Owner == null)
+            if (source.Item is null || source.Owner is null)
                 return Array.Empty<TreeSlot>();
 
             var slots = new List<SlotAtDepth>();
@@ -79,7 +79,7 @@ namespace CMiX.Studio.Avalonia.Tree.Layout
                     slots.Add(new SlotAtDepth(new TreeSlot(group, DropPosition.Inside, listPlace, entry.Key), entry.Depth + 1));
         }
 
-        private static bool IsHiddenGroup(TreeNode node) => node.Group != null && node.Children.Count == 0;
+        private static bool IsHiddenGroup(TreeNode node) => node.Group is not null && node.Children.Count == 0;
 
         // The drag opens a closed card with entries first, then the slots are made again.
         private static bool OffersInside(TreeEntry entry) =>

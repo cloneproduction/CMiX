@@ -48,7 +48,7 @@ namespace CMiX.Core.Tests.Support
         private static bool IsNamed(Type type, string name)
         {
             var fullName = type.FullName?.Replace('+', '.');
-            return fullName != null && (fullName == name || WithoutArity(fullName) == name);
+            return fullName is not null && (fullName == name || WithoutArity(fullName) == name);
         }
 
         private static IEnumerable<Type> CoreTypes() => typeof(IControl).Assembly.GetTypes();
@@ -58,7 +58,7 @@ namespace CMiX.Core.Tests.Support
             var names = new HashSet<string>(StringComparer.Ordinal);
             foreach (var type in CoreTypes())
             {
-                if (type.FullName == null)
+                if (type.FullName is null)
                     continue;
 
                 var name = type.FullName.Replace('+', '.');
@@ -74,7 +74,7 @@ namespace CMiX.Core.Tests.Support
             var names = new HashSet<string>(StringComparer.Ordinal);
             foreach (var type in CoreTypes())
             {
-                if (type.Namespace != null)
+                if (type.Namespace is not null)
                     names.Add(type.Namespace);
             }
 

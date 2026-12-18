@@ -28,12 +28,12 @@ namespace CMiX.UI.Areas.Splitting
 
         public double Ratio { get; private set; }
 
-        public bool IsInMode => press != null;
+        public bool IsInMode => press is not null;
 
         public void Start(Point point)
         {
             press = PressEndsMode.StartTakingClick(panel, this);
-            if (press != null)
+            if (press is not null)
             {
                 panel.Preview.Start(direction);
                 PlaceLine(point);

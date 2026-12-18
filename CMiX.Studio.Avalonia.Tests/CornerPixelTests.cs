@@ -493,7 +493,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 {
                     TestServiceProviderFactory.Pump();
                     var scroller = LongestScrollerOf(panel);
-                    if (scroller == null)
+                    if (scroller is null)
                         return;
                     scrolls = true;
                     var middle = Math.Floor((scroller.Extent.Height - scroller.Viewport.Height) / 2);

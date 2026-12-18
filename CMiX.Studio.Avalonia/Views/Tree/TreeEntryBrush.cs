@@ -35,7 +35,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree
         // A role set in XAML changes before the element is in the logical tree, where no resource is found.
         private static void BindWhenConverterIsFound(Control element, TreeEntryBrushRole role, BindingPriority priority)
         {
-            if (element.Parent != null && TryBindBrush(element, role, priority))
+            if (element.Parent is not null && TryBindBrush(element, role, priority))
                 return;
 
             void OnAttached(object? sender, LogicalTreeAttachmentEventArgs args)

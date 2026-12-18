@@ -35,7 +35,7 @@ namespace CMiX.Core.Tests.Support
         public void ApplySnapshot(ProjectModel model)
         {
             Threads.Enqueue(Environment.CurrentManagedThreadId);
-            if (ApplySnapshotError != null)
+            if (ApplySnapshotError is not null)
                 throw ApplySnapshotError;
 
             Inner.ApplySnapshot(model);
@@ -45,7 +45,7 @@ namespace CMiX.Core.Tests.Support
         {
             Threads.Enqueue(Environment.CurrentManagedThreadId);
             var error = ApplyError?.Invoke(message);
-            if (error != null)
+            if (error is not null)
                 throw error;
 
             Inner.Apply(message);

@@ -243,7 +243,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
 
                 Assert.Contains("Composition", Enabled(groups, "Composable"));
                 foreach (var item in groups.SelectMany(group => group.Leaves))
-                    Assert.Equal(item.Enabled, item.Execute != null);
+                    Assert.Equal(item.Enabled, item.Execute is not null);
             }
         }
 

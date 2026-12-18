@@ -39,7 +39,7 @@ namespace CMiX.UI.Popups.Placement
             applied = true;
             ToolTip.TipProperty.Changed.AddClassHandler<Control>((control, e) =>
             {
-                if (e.NewValue != null)
+                if (e.NewValue is not null)
                     Place(control);
             });
             SideProperty.Changed.AddClassHandler<Control>((control, _) =>
@@ -68,7 +68,7 @@ namespace CMiX.UI.Popups.Placement
         // Makes the tooltip of a control follow the rule, once. A control with its own placement keeps it.
         public static void Place(Control control)
         {
-            if (control.GetValue(FollowerProperty) != null || control.IsSet(ToolTip.PlacementProperty))
+            if (control.GetValue(FollowerProperty) is not null || control.IsSet(ToolTip.PlacementProperty))
                 return;
 
             control.SetValue(FollowerProperty, new Follower(control));

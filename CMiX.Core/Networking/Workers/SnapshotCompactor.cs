@@ -97,7 +97,7 @@ namespace CMiX.Core.Networking.Workers
                 tailId = _state.TailId;
             }).ConfigureAwait(false);
 
-            if (model == null)
+            if (model is null)
                 return;
 
             await _writer.WriteAsync(model, lastAppliedId).ConfigureAwait(false);
@@ -137,7 +137,7 @@ namespace CMiX.Core.Networking.Workers
         // The peer calls it for each message that it sent or applied.
         public void OnMessage(IMessage message)
         {
-            if (message == null)
+            if (message is null)
                 return;
 
             if (IsStructural(message))

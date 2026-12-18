@@ -537,7 +537,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             Assert.Empty(screen.Files.Read(typeof(MosaicModel)));
             Assert.Equal("Tiles", screen.ShownName);
             var menus = box.GetVisualAncestors().Concat(screen.Selector.GetVisualAncestors())
-                .OfType<Control>().Select(control => control.ContextMenu).Where(menu => menu != null);
+                .OfType<Control>().Select(control => control.ContextMenu).Where(menu => menu is not null);
             Assert.DoesNotContain(menus, menu => menu!.IsOpen);
         }
 

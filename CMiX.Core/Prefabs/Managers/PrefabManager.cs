@@ -123,7 +123,7 @@ namespace CMiX.Core.Prefabs.Managers
             {
                 if (ReferenceEquals(value, ManagerData.SelectedItem))
                     return;
-                if (value == null) { ManagerData.ClearSelection(); return; }
+                if (value is null) { ManagerData.ClearSelection(); return; }
                 EnsureItemInCollection(value);
                 if (Collection.ManagerData.Items.Contains(value))
                     SelectAt(Collection.ManagerData.Items.IndexOf(value));
@@ -148,7 +148,7 @@ namespace CMiX.Core.Prefabs.Managers
         public void AddItem(Type type)
         {
             var item = _controlFactory.Create(type);
-            if (item == null)
+            if (item is null)
                 return;
             Run(new AddItemUndoCommand(_list, item, ManagerData.Items.Count));
         }
@@ -160,7 +160,7 @@ namespace CMiX.Core.Prefabs.Managers
         // A source that is not in this list gives a copy at the end of the list.
         public IControl DuplicateItem(IControl source)
         {
-            if (source == null || UndoManager.IsApplying)
+            if (source is null || UndoManager.IsApplying)
                 return null;
 
             var index = ManagerData.Items.IndexOf(source);
@@ -197,7 +197,7 @@ namespace CMiX.Core.Prefabs.Managers
             using (Transactions.Begin())
             {
                 var item = _controlFactory.Create(type);
-                if (item == null)
+                if (item is null)
                     return;
                 Run(new AddItemUndoCommand(_list, item, ManagerData.Items.Count));
                 afterAdd(item);
@@ -259,7 +259,7 @@ namespace CMiX.Core.Prefabs.Managers
         // Gives -1 when the control is not in this list or when an undo or a redo runs.
         private int IndexToReplace(IControl control)
         {
-            if (control == null)
+            if (control is null)
                 return -1;
             if (UndoManager.IsApplying)
                 return -1;
@@ -269,7 +269,7 @@ namespace CMiX.Core.Prefabs.Managers
 
         private void SwapAt(int index, IControl control, IControl replacement)
         {
-            if (replacement == null)
+            if (replacement is null)
                 return;
 
             Run(new ReplaceItemUndoCommand(_list, control, replacement, index));
@@ -321,7 +321,7 @@ namespace CMiX.Core.Prefabs.Managers
         // Moves an item from the source list into this list as one undo step. The result gives the items that block it.
         public MoveResult MoveItemToManager(IControl item, PrefabManager source, int index)
         {
-            if (item == null || source == null || ReferenceEquals(source, this) || UndoManager.IsApplying
+            if (item is null || source is null || ReferenceEquals(source, this) || UndoManager.IsApplying
                 || !source.ManagerData.Items.Contains(item)
                 || CanAddExistingItem?.Invoke(item) == false)
                 return MoveResult.None;
@@ -365,7 +365,7 @@ namespace CMiX.Core.Prefabs.Managers
             var target = ManagerData.ItemAt(index);
             if (ReferenceEquals(previousItem, target))
                 return;
-            if (previousItem == null) { _list.SelectAt(index); return; }
+            if (previousItem is null) { _list.SelectAt(index); return; }
             Run(new SelectItemUndoCommand(_list, index));
         }
 
@@ -404,7 +404,7 @@ namespace CMiX.Core.Prefabs.Managers
         public void FromModel(IControlModel model)
         {
             var m = (PrefabManagerModel)model;
-            if (m.Hidden != null)
+            if (m.Hidden is not null)
                 Hidden.FromModel(m.Hidden);
         }
     }

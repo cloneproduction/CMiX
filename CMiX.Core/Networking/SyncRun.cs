@@ -101,7 +101,7 @@ namespace CMiX.Core.Networking
         {
             foreach (var task in tasks)
             {
-                if (task == null)
+                if (task is null)
                     continue;
 
                 try

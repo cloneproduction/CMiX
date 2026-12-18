@@ -32,7 +32,7 @@ namespace CMiX.Core.Networking.Messages
 
         public IValueDrag BeginDrag()
         {
-            if (_drag != null)
+            if (_drag is not null)
                 EndDrag();
             _drag = new DragHandle(this);
             _lastSendTicks = _time.GetTimestamp() - _sendIntervalTicks;
@@ -53,10 +53,10 @@ namespace CMiX.Core.Networking.Messages
             // With no context there is no tail: the last value goes out with the next write or at the end.
             public void StartTail(TimeSpan due)
             {
-                if (_context == null)
+                if (_context is null)
                     return;
 
-                if (_tail == null)
+                if (_tail is null)
                     _tail = _owner._time.CreateTimer(static drag => ((DragHandle)drag).PostTail(), this, due, Timeout.InfiniteTimeSpan);
                 else
                     _tail.Change(due, Timeout.InfiniteTimeSpan);
@@ -92,7 +92,7 @@ namespace CMiX.Core.Networking.Messages
                 return;
             _value = value;
             // In a drag the model before the first write is the before of the undo step.
-            if (_drag == null || _before == null)
+            if (_drag is null || _before is null)
                 _before = _value.ToModel();
         }
 
@@ -101,7 +101,7 @@ namespace CMiX.Core.Networking.Messages
             if (!_origins.SendsMessages)
                 return;
             _value = value;
-            if (_drag != null)
+            if (_drag is not null)
             {
                 WriteInDrag();
                 return;
@@ -117,7 +117,7 @@ namespace CMiX.Core.Networking.Messages
             if (!_origins.SendsMessages)
                 return;
             _value = value;
-            if (_drag != null)
+            if (_drag is not null)
             {
                 _before = null;
                 WriteInDrag();
@@ -166,7 +166,7 @@ namespace CMiX.Core.Networking.Messages
         // Always sends the value the gesture ended on, so a throttled write is never the last one.
         private void EndDrag()
         {
-            if (_drag == null)
+            if (_drag is null)
                 return;
             _drag.StopTail();
             _drag = null;
@@ -177,7 +177,7 @@ namespace CMiX.Core.Networking.Messages
                 SendNow();
             }
 
-            if (_before != null)
+            if (_before is not null)
             {
                 var before = _before;
                 _before = null;
@@ -189,7 +189,7 @@ namespace CMiX.Core.Networking.Messages
         private void CancelDrag()
         {
             var before = _before;
-            if (before == null)
+            if (before is null)
             {
                 EndDrag();
                 return;

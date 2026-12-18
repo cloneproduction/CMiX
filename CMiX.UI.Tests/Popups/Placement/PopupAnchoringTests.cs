@@ -32,7 +32,7 @@ namespace CMiX.UI.Tests.Popups.Placement
                 Margin = new Thickness(40, top, 0, 0),
             };
             var panel = new Panel { Children = { button } };
-            if (extra != null)
+            if (extra is not null)
                 panel.Children.Add(extra);
 
             return (TestWindow.Show(panel, 300, height), button);

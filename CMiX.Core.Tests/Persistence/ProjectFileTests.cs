@@ -158,12 +158,12 @@ namespace CMiX.Core.Tests.Persistence
                     if (obj["AssetSelector"]?["FilePath"] is JsonObject filePath)
                         return filePath;
                     foreach (var pair in obj)
-                        if (pair.Value != null && FindFilePath(pair.Value) is { } found)
+                        if (pair.Value is not null && FindFilePath(pair.Value) is { } found)
                             return found;
                     break;
                 case JsonArray array:
                     foreach (var item in array)
-                        if (item != null && FindFilePath(item) is { } foundInItem)
+                        if (item is not null && FindFilePath(item) is { } foundInItem)
                             return foundInItem;
                     break;
             }
@@ -175,7 +175,7 @@ namespace CMiX.Core.Tests.Persistence
         {
             if (model is ImageModel image)
                 return image.AssetSelector.FilePath.Value;
-            if (model is string || model == null)
+            if (model is string || model is null)
                 return null;
 
             if (model is System.Collections.IEnumerable items)

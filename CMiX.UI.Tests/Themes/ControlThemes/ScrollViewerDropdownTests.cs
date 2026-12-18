@@ -25,7 +25,7 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
                 SelectedIndex = 0,
                 Width = 200,
             };
-            if (theme != null)
+            if (theme is not null)
                 combo.Theme = theme;
             TestWindow.Show(combo, 400, 600);
 

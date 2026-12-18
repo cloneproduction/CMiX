@@ -29,10 +29,10 @@ namespace CMiX.UI.Tests.Themes.Styles
         private static Color BorderColor(Border border) => ((ISolidColorBrush)border.BorderBrush!).Color;
 
         private static bool HasNoShadow(Visual root) =>
-            root.GetVisualDescendants().OfType<Border>().All(border => border.Effect == null);
+            root.GetVisualDescendants().OfType<Border>().All(border => border.Effect is null);
 
         private static int OutlinedBorders(Visual root) =>
-            root.GetVisualDescendants().OfType<Border>().Count(border => border.BorderThickness != default && border.BorderBrush != null);
+            root.GetVisualDescendants().OfType<Border>().Count(border => border.BorderThickness != default && border.BorderBrush is not null);
 
         [AvaloniaFact]
         public void Show_APopupSurface_HasThePopupOutlineAndNoShadow()

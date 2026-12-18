@@ -20,7 +20,7 @@ namespace CMiX.Core.Texturing.Sources
             Cache.GetOrAdd(sourceType, type =>
             {
                 var attribute = type.GetCustomAttribute<SourceCategoryAttribute>();
-                if (attribute == null)
+                if (attribute is null)
                     throw new InvalidOperationException($"{type.Name} has no SourceCategoryAttribute.");
                 return attribute.Category;
             });

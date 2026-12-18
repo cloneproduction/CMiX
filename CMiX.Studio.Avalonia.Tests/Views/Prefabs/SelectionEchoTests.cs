@@ -64,7 +64,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs
                 switch (kind)
                 {
                     case ListKind.Composable:
-                        if (sender == null)
+                        if (sender is null)
                             compositions.AddItem(typeof(Composition));
                         else
                             compositions.Receive(new MessageAddItem(compositions.ManagerData.ID, sender.Compositions.SelectedItem.ToModel(), 0));

@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.Views.Windows
 
         public void MaximizeWindow(Window? window)
         {
-            if (window == null)
+            if (window is null)
                 return;
 
             window.WindowState = window.WindowState == WindowState.Normal
@@ -36,7 +36,7 @@ namespace CMiX.Studio.Avalonia.Views.Windows
 
         public void MinimizeWindow(Window? window)
         {
-            if (window != null)
+            if (window is not null)
                 window.WindowState = WindowState.Minimized;
         }
     }

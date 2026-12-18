@@ -30,7 +30,7 @@ namespace CMiX.Core.Engine
 
         public void Start(SyncOptions options, int readBatch = 256)
         {
-            if (_running != null)
+            if (_running is not null)
                 throw new InvalidOperationException("The engine host is already started.");
 
             var services = new ServiceCollection().AddCMiXCore();
@@ -48,7 +48,7 @@ namespace CMiX.Core.Engine
         {
             var running = _running;
             _running = null;
-            if (running == null)
+            if (running is null)
                 return;
 
             running.Provider.GetRequiredService<SyncPeer>().Stop();

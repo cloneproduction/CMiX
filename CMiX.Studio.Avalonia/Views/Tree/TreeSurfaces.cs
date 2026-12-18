@@ -117,7 +117,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree
                 entry.ShowMarks(marks);
             foreach (var area in areas)
                 area.ShowMarks(marks);
-            outline.Show(dropTarget, dropTarget == null ? null : panel.ShownPlaceOf(dropTarget));
+            outline.Show(dropTarget, dropTarget is null ? null : panel.ShownPlaceOf(dropTarget));
         }
 
         // An area that stays in the window keeps its control. A card that comes into the window takes a spare control first.

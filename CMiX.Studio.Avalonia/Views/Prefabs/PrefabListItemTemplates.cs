@@ -16,7 +16,7 @@ namespace CMiX.Studio.Avalonia.Views.Prefabs
 
         public bool Match(object? data)
         {
-            return data != null && Templates.Value.Any(template => template.Match(data));
+            return data is not null && Templates.Value.Any(template => template.Match(data));
         }
 
         public Control? Build(object? data)

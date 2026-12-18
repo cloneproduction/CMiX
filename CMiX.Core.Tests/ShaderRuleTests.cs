@@ -437,7 +437,7 @@ namespace CMiX.Core.Tests
 
         private static string RepositoryRoot()
         {
-            for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+            for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
             {
                 if (Directory.Exists(Path.Combine(dir.FullName, EngineFolder)))
                     return dir.FullName;

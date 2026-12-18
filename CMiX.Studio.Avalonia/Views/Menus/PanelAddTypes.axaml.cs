@@ -51,9 +51,9 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
         private void Discover()
         {
-            if (PanelOwner != null)
+            if (PanelOwner is not null)
                 list.Groups = AddableTypes.GroupsOf(AddableTypes.ForOwner(PanelOwner));
-            else if (Interface != null)
+            else if (Interface is not null)
                 list.Groups = AddableTypes.GroupsOf(AddableTypes.ForInterface(Interface));
         }
 

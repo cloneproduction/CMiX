@@ -115,7 +115,7 @@ namespace CMiX.Studio.Avalonia.Persistence
             await _session.PushToPeersAsync();
 
             // The notice goes to the footer after the push.
-            if (failure != null)
+            if (failure is not null)
                 NoticeOpenFailure(path, failure);
             else
                 _notices.Info($"Opened {Path.GetFileName(path)}");

@@ -14,7 +14,7 @@ namespace CMiX.Studio.Avalonia.Tree
         [RelayCommand(CanExecute = nameof(CanAddItem))]
         private void AddItem(TreeAdd? add) => add?.Execute?.Invoke();
 
-        private bool CanAddItem(TreeAdd? add) => add == null || add.Execute != null;
+        private bool CanAddItem(TreeAdd? add) => add is null || add.Execute is not null;
 
         [RelayCommand(CanExecute = nameof(HasTargetPlace))]
         private void DuplicateItem()
@@ -48,7 +48,7 @@ namespace CMiX.Studio.Avalonia.Tree
                 ListEdit.RemoveItem(place);
         }
 
-        private bool HasTargetPlace() => PlaceOfTarget() != null;
+        private bool HasTargetPlace() => PlaceOfTarget() is not null;
 
         [RelayCommand]
         private void ClearSolo()
@@ -64,7 +64,7 @@ namespace CMiX.Studio.Avalonia.Tree
                 Views.ActiveView()?.StartRename(node);
         }
 
-        private bool CanRenameSelected() => TargetNode?.Item != null;
+        private bool CanRenameSelected() => TargetNode?.Item is not null;
 
         [RelayCommand(CanExecute = nameof(CanRenameSelectedByKey))]
         private void RenameSelectedByKey() => RenameSelected();
@@ -119,7 +119,7 @@ namespace CMiX.Studio.Avalonia.Tree
         [RelayCommand(CanExecute = nameof(CanCollapseOthers))]
         private void CollapseOthers() => Views.ActiveView()?.CollapseOthers();
 
-        private bool CanCollapseOthers() => CanRunTreeKey() && TargetNode != null;
+        private bool CanCollapseOthers() => CanRunTreeKey() && TargetNode is not null;
 
         [RelayCommand(CanExecute = nameof(CanGrabTarget))]
         private void GrabTarget()
@@ -141,18 +141,18 @@ namespace CMiX.Studio.Avalonia.Tree
             Views.ActiveView()?.RevealEntry(node);
         }
 
-        private bool CanRevealSelected() => CanRunTreeKey() && selectedNode != null;
+        private bool CanRevealSelected() => CanRunTreeKey() && selectedNode is not null;
 
         [RelayCommand(CanExecute = nameof(CanInspectCursor))]
         private void InspectCursor() => Inspect(CursorNode);
 
-        private bool CanInspectCursor() => CursorNode != null && CanRunTreeKey();
+        private bool CanInspectCursor() => CursorNode is not null && CanRunTreeKey();
 
         // Enter during a drag or a grab places the entry, so it selects nothing then.
         [RelayCommand(CanExecute = nameof(CanOpenSelected))]
         private void OpenSelected() => Select(CursorNode, SelectionOrigin.Keyboard);
 
-        private bool CanOpenSelected() => CursorNode != null && !IsDragging;
+        private bool CanOpenSelected() => CursorNode is not null && !IsDragging;
 
         [RelayCommand(CanExecute = nameof(CanToggleExpandTarget))]
         private void ToggleExpandTarget()
@@ -213,7 +213,7 @@ namespace CMiX.Studio.Avalonia.Tree
             edit.ToggleHide(node);
         }
 
-        private bool CanToggleHideTarget() => CanRunTreeKey() && TargetNode?.HiddenValue != null;
+        private bool CanToggleHideTarget() => CanRunTreeKey() && TargetNode?.HiddenValue is not null;
 
         [RelayCommand(CanExecute = nameof(CanRunTreeKey))]
         public void ShowAll()

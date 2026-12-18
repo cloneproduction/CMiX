@@ -192,7 +192,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
             var scene = CreateOpenSharedScene();
             var source = Modifier(scene, 0, 0);
             var moved = MovedIntoTheSharedEntity(scene, source);
-            var noNode = AllEntries(moved.Roots).Single(entry => entry.Node == null);
+            var noNode = AllEntries(moved.Roots).Single(entry => entry.Node is null);
 
             var slots = new TreeSlots(service).Of(moved, source);
 

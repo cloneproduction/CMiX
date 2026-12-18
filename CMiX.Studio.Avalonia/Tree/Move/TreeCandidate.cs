@@ -37,7 +37,7 @@ namespace CMiX.Studio.Avalonia.Tree.Move
         public TreeEntryKey? LiveHolderIn(IReadOnlyDictionary<TreeEntryKey, TreeEntry> liveEntries)
         {
             var parent = Place.Key.Parent;
-            return parent == null || liveEntries.ContainsKey(parent) ? parent : Slot.ShownTarget;
+            return parent is null || liveEntries.ContainsKey(parent) ? parent : Slot.ShownTarget;
         }
     }
 }

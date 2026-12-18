@@ -11,7 +11,7 @@ namespace CMiX.Core.Tests.Persistence
         private static bool IsModelOfToday(string name)
         {
             var type = typeof(IControlModel).Assembly.GetType(name);
-            return type != null && !type.IsAbstract && typeof(IControlModel).IsAssignableFrom(type);
+            return type is not null && !type.IsAbstract && typeof(IControlModel).IsAssignableFrom(type);
         }
 
         [Fact]

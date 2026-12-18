@@ -137,11 +137,11 @@ namespace CMiX.Studio.Avalonia.Settings.Shortcuts
 
         private static IReadOnlyList<string> PartnersOf(string name, KeyGesture? gesture, IEnumerable<KeyValuePair<string, KeyGesture?>> entries)
         {
-            if (gesture == null)
+            if (gesture is null)
                 return Array.Empty<string>();
 
             return entries
-                .Where(other => other.Key != name && other.Value != null && other.Value.Equals(gesture) && CanConflict(name, other.Key))
+                .Where(other => other.Key != name && other.Value is not null && other.Value.Equals(gesture) && CanConflict(name, other.Key))
                 .Select(other => other.Key)
                 .OrderBy(other => other, StringComparer.Ordinal)
                 .ToList();
@@ -260,13 +260,13 @@ namespace CMiX.Studio.Avalonia.Settings.Shortcuts
         private static string CurveNameOf(CurveGestureDefault entry) => CurveScope + "." + entry.Name;
 
         private static bool IsRetiredDefault(string name, string? text) =>
-            text != null && TryParse(text, out var gesture) && gesture != null
+            text is not null && TryParse(text, out var gesture) && gesture is not null
             && retiredDefaults.Any(retired => retired.Name == name && KeyGestureToTextConverter.Parse(retired.Gesture).Equals(gesture));
 
         private static bool TryParse(string? text, out KeyGesture? gesture)
         {
             gesture = null;
-            if (text == null)
+            if (text is null)
                 return false;
 
             if (text.Trim().Length == 0)

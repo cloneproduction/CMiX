@@ -21,7 +21,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drag
         }
 
         // A group has a fixed place in its layer.
-        public bool CanDrag(TreeNode node) => node.Item != null && node.Owner != null;
+        public bool CanDrag(TreeNode node) => node.Item is not null && node.Owner is not null;
 
         // The marker shows nothing over a blocked entry.
         public bool CanDrop(TreeNode source, TreeNode target, DropPosition position) =>
@@ -57,7 +57,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drag
 
             node.ShowDragLook(new DragLook(below, reason));
             marked.Add(node);
-            return below || (isTarget && reason == null);
+            return below || (isTarget && reason is null);
         }
 
         private string? ReasonOf(TreeNode node, IReadOnlyList<TreeNode> sources, bool isTarget)

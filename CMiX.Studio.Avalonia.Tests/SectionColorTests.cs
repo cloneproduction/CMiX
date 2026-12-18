@@ -93,7 +93,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var filters = typeof(CMiX.Studio.Avalonia.Views.Texturing.PanelFilter).Assembly.GetTypes()
                 .Where(type => type.IsSubclassOf(typeof(CMiX.Studio.Avalonia.Views.Texturing.PanelFilter)))
                 .Select(type => typeof(CMiX.Core.Texturing.Filters.Blur).Assembly.GetType("CMiX.Core.Texturing.Filters." + type.Name))
-                .Where(type => type != null)
+                .Where(type => type is not null)
                 .OrderBy(type => type!.Name);
             foreach (var filter in filters)
                 layer.TextureModifierManager.AddItem(filter!);

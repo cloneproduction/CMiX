@@ -35,7 +35,7 @@ namespace CMiX.Core.Assets
         public bool AcceptsItem(string path) => Classify(path) != Kind.None;
 
         // True when AddTexture makes a texture from this path.
-        public bool AcceptsTexture(string path) => TextureTypeOf(path) != null;
+        public bool AcceptsTexture(string path) => TextureTypeOf(path) is not null;
 
         // The texture source type of the path, or null when the path gives no texture.
         public Type TextureTypeOf(string path) => Classify(path) switch
@@ -73,7 +73,7 @@ namespace CMiX.Core.Assets
         public void AddTexture(PrefabManager textures, string path)
         {
             var textureType = TextureTypeOf(path);
-            if (textureType == null)
+            if (textureType is null)
                 return;
 
             textures.AddItem(textureType, item => SetPath(item, path));

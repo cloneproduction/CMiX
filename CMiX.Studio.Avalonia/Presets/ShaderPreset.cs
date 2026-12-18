@@ -67,7 +67,7 @@ namespace CMiX.Studio.Avalonia.Presets
             get
             {
                 var preset = CurrentPreset;
-                if (preset == null)
+                if (preset is null)
                     return false;
 
                 return !PresetComparer.AreSame(preset.Model, item.ToModel());
@@ -115,7 +115,7 @@ namespace CMiX.Studio.Avalonia.Presets
         {
             var trimmed = name.Trim();
             NameWarning = WarningOf(trimmed);
-            if (trimmed.Length == 0 || NameWarning != null)
+            if (trimmed.Length == 0 || NameWarning is not null)
                 return false;
 
             if (!presets.TrySave(item.ToModel(), trimmed))

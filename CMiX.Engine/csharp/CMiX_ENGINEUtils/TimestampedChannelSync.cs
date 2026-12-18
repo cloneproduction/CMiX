@@ -58,7 +58,7 @@ namespace CMiX.Engine.Networking
                 _sync?.Dispose();
                 _sync = null;
 
-                if (channel != null)
+                if (channel is not null)
                 {
                     var implType = typeof(Sync<>).MakeGenericType(channel.ClrTypeOfValues);
                     _sync = (ISync)Activator.CreateInstance(implType, _nodeContext, channel)!;
@@ -70,7 +70,7 @@ namespace CMiX.Engine.Networking
                 ? redisKey.Value
                 : channel?.Path;
 
-            if (_sync == null || !enabled || client == null || string.IsNullOrEmpty(key))
+            if (_sync is null || !enabled || client is null || string.IsNullOrEmpty(key))
             {
                 _sync?.Update(null, false, timeStamp, delay, default, null, out _);
                 return;
@@ -147,7 +147,7 @@ namespace CMiX.Engine.Networking
                 _publish.Update(isPrimary ? client : null, redisChannel, _outgoing, format);
                 var observable = _subscribe.Update(isPrimary ? null : client, redisChannel, format);
 
-                if (client == null || redisChannel == null)
+                if (client is null || redisChannel is null)
                 {
                     _incoming.Disposable = null;
                     return;
@@ -161,7 +161,7 @@ namespace CMiX.Engine.Networking
                     return;
                 }
 
-                if (_incoming.Disposable == null)
+                if (_incoming.Disposable is null)
                     _incoming.Disposable = observable.Subscribe(OnMessage);
 
                 if (!TrySelect(timeStamp - delay, out var sample))

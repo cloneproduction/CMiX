@@ -47,7 +47,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
                 return exact;
 
             var key = KeyOf(new DropSlot(target, position, IsStart: false));
-            if (key == null)
+            if (key is null)
                 return -1;
 
             if (StartIndex >= 0 && IsStartKey(key.Value))
@@ -71,14 +71,14 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
                 Add(tree, source, entry, DropPosition.Inside, candidates);
             }
 
-            for (var block = entry; block != null && ReferenceEquals(TreeEntryOrder.LastVisible(block), entry); block = block.Parent)
+            for (var block = entry; block is not null && ReferenceEquals(TreeEntryOrder.LastVisible(block), entry); block = block.Parent)
                 if (!block.IsOrIsUnder(source))
                     Add(tree, source, block, DropPosition.After, candidates);
         }
 
         private static void Add(ProjectTree tree, TreeNode source, TreeNode target, DropPosition position, List<DropSlot> candidates)
         {
-            if (target.Parent != null && tree.CanDrop(source, target, position))
+            if (target.Parent is not null && tree.CanDrop(source, target, position))
                 candidates.Add(new DropSlot(target, position, IsStart: false));
         }
 
@@ -101,7 +101,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
                     ? new SlotKey(inside, inside.ManagerData.Items.Count)
                     : null;
 
-            if (slot.Target.Owner is not { } owner || slot.Target.Item == null)
+            if (slot.Target.Owner is not { } owner || slot.Target.Item is null)
                 return null;
 
             return new SlotKey(owner, TreeDropRules.DropIndexAt(slot.Target, slot.Position));
@@ -109,7 +109,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
 
         private bool IsStartKey(SlotKey key)
         {
-            if (!ReferenceEquals(key.List, Source.Owner) || Source.Item == null)
+            if (!ReferenceEquals(key.List, Source.Owner) || Source.Item is null)
                 return false;
 
             var index = Source.IndexInOwner;

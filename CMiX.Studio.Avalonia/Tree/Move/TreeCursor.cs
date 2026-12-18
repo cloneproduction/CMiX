@@ -34,7 +34,7 @@ namespace CMiX.Studio.Avalonia.Tree.Move
             if (nodes.Count == 0)
                 return;
 
-            var index = tree.CursorNode == null ? -1 : TreeWalk.IndexOf(nodes, tree.CursorNode);
+            var index = tree.CursorNode is null ? -1 : TreeWalk.IndexOf(nodes, tree.CursorNode);
             var next = index < 0 ? (entries >= 0 ? 0 : nodes.Count - 1) : Math.Clamp(index + entries, 0, nodes.Count - 1);
             tree.CursorNode = nodes[next];
         }

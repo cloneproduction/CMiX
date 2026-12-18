@@ -25,14 +25,14 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
             Unwatch();
             _manager = manager;
             _watchedItems = manager?.ManagerData?.Items;
-            if (_watchedItems != null)
+            if (_watchedItems is not null)
                 _watchedItems.CollectionChanged += OnItemsChanged;
             Rebuild();
         }
 
         public void Unwatch()
         {
-            if (_watchedItems != null)
+            if (_watchedItems is not null)
                 _watchedItems.CollectionChanged -= OnItemsChanged;
             _watchedItems = null;
         }
@@ -50,7 +50,7 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
             Items.Clear();
 
             var items = _manager?.ManagerData?.Items;
-            if (items == null)
+            if (items is null)
                 return;
 
             foreach (var choice in ModulatorOutputChoice.ForBindable(items, _bindable))

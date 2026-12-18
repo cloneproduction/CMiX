@@ -21,10 +21,10 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         protected override void OnDataContextChanged(EventArgs e)
         {
             base.OnDataContextChanged(e);
-            if (menu != null)
+            if (menu is not null)
                 menu.AboutRequested -= OnAboutRequested;
             menu = DataContext as MainMenu;
-            if (menu != null)
+            if (menu is not null)
                 menu.AboutRequested += OnAboutRequested;
         }
 

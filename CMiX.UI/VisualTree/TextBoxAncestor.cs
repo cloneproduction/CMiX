@@ -16,7 +16,7 @@ namespace CMiX.UI.VisualTree
             if (!VisualContainment.Contains(stop, source))
                 return false;
 
-            for (var part = source; part != null && part != stop; part = part.GetVisualParent())
+            for (var part = source; part is not null && part != stop; part = part.GetVisualParent())
             {
                 if (part is TextBox)
                     return true;

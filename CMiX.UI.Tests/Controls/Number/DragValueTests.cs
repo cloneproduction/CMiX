@@ -246,7 +246,7 @@ namespace CMiX.UI.Tests.Controls.Number
             var drag = new DragValue { Minimum = 0, Maximum = 1, Value = 0.5, SmallChange = 0.1, Width = 160, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
             if (theme == "DragValueInlineCaption")
                 drag.Caption = "Speed";
-            if (theme != null)
+            if (theme is not null)
                 drag.Theme = Tokens.Theme(theme);
             var window = TestWindow.ShowWithoutClips(drag, 300, 100);
             return (window, drag);

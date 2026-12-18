@@ -15,7 +15,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drag
 
         // With no near card or no key, the note is the plain note.
         public static string WithNearCard(TreeDragLook look, TreeNode? card, string? key) =>
-            card != null && key != null ? OfNearCard(look, card, key) : Of(look);
+            card is not null && key is not null ? OfNearCard(look, card, key) : Of(look);
 
         private static string NameOf(TreeDragLook look) => look.HolderNode?.Header ?? "the project";
     }

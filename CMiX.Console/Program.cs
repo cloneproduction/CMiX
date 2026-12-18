@@ -24,7 +24,7 @@ namespace CMiX.Console
             }
 
             var options = ConsoleArguments.Parse(args, new WindowsCredentialStore());
-            if (options == null)
+            if (options is null)
                 return 2;
 
             System.Console.WriteLine(
@@ -78,7 +78,7 @@ namespace CMiX.Console
         static void PrintPending(PendingLine pending)
         {
             var line = pending.Take();
-            if (line != null)
+            if (line is not null)
                 System.Console.WriteLine(line);
         }
 

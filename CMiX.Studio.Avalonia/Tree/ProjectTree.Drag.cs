@@ -78,7 +78,7 @@ namespace CMiX.Studio.Avalonia.Tree
                 // Read before the drop: the drop removes the source nodes, and NodeRemoved passes the inspector up.
                 var inspected = nodes.FirstOrDefault(source => ReferenceEquals(inspectedNode, source))?.Item;
                 move = drop.MoveBlock(root, nodes, target, position);
-                if (move.Refusal != null && move.MovedNodes.Count > 0)
+                if (move.Refusal is not null && move.MovedNodes.Count > 0)
                 {
                     // A block moves whole or not at all: the entries that moved before the refusal go back.
                     transaction.Revert();
@@ -86,7 +86,7 @@ namespace CMiX.Studio.Avalonia.Tree
                 else if (move.MovedNodes.Count > 0)
                 {
                     SelectBlock(MovedNodeOf(move, pressedItem) ?? move.MovedNodes[^1], move.MovedNodes);
-                    if (inspected != null && MovedNodeOf(move, inspected) is { } moved)
+                    if (inspected is not null && MovedNodeOf(move, inspected) is { } moved)
                         Inspect(moved);
                 }
             }

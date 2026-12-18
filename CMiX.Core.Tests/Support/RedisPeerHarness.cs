@@ -39,7 +39,7 @@ namespace CMiX.Core.Tests.Support
             var peer = NewPeer(target);
             peer.ListPeersEnabled = true;
             peer.CompactionEnabled = true;
-            if (compactionDelay != null)
+            if (compactionDelay is not null)
                 peer.CompactionDelay = compactionDelay.Value;
 
             return peer;

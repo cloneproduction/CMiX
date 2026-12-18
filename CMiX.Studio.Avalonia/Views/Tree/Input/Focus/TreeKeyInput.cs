@@ -35,7 +35,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Focus
 
         private void OnKeyDownTunnel(object? sender, KeyEventArgs e)
         {
-            if (tree == null || cursor == null || TreeFocus.IsInTextBox(e.Source))
+            if (tree is null || cursor is null || TreeFocus.IsInTextBox(e.Source))
                 return;
 
             if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None && tree.IsSearchActive && !tree.IsDragging)

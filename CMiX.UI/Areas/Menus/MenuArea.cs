@@ -60,7 +60,7 @@ namespace CMiX.UI.Areas.Menus
             var menu = new ContextMenuTitled(owner, "area", () => Title, SplitVerticalId);
             foreach (var entry in entries)
             {
-                if (entry == null)
+                if (entry is null)
                     menu.Line();
                 else
                     menu.Add(entry);
@@ -71,6 +71,6 @@ namespace CMiX.UI.Areas.Menus
 
         // A Vertical Split makes a vertical edge. The entry starts the split mode, and a left press places the split.
         private static MenuAction SplitEntry(PanelAreas panel, AreaLeaf? area, string id, string word, SplitDirection direction) =>
-            new(id, word + " Split", "Split" + word, () => panel.StartSplit(area!, direction)) { CanRun = area != null };
+            new(id, word + " Split", "Split" + word, () => panel.StartSplit(area!, direction)) { CanRun = area is not null };
     }
 }

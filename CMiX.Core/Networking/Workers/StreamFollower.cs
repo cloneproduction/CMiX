@@ -69,7 +69,7 @@ namespace CMiX.Core.Networking.Workers
             var task = _task;
             _reading = null;
             _task = null;
-            if (reading == null)
+            if (reading is null)
                 return;
 
             // The source is not disposed: Stop can still hold it, and a cancelled source costs nearly nothing.
@@ -184,7 +184,7 @@ namespace CMiX.Core.Networking.Workers
                     return;
 
                 var snapshot = await run.Step(store.ReadSnapshotAsync()).ConfigureAwait(false);
-                if (snapshot == null || snapshot.StreamId <= _state.LastAppliedId)
+                if (snapshot is null || snapshot.StreamId <= _state.LastAppliedId)
                     return;
 
                 switch (SyncRules.DataOf(snapshot.Protocol))

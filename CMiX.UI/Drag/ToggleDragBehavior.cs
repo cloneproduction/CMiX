@@ -29,12 +29,12 @@ namespace CMiX.UI.Drag
         // Opens one scope before the first toggle changes. A right press or Escape cancels the stroke.
         public Func<IStrokeScope?>? BeginStroke { get; set; }
 
-        public bool IsStroking => stroke != null;
+        public bool IsStroking => stroke is not null;
 
         protected override void OnAttached()
         {
             base.OnAttached();
-            if (AssociatedObject == null)
+            if (AssociatedObject is null)
                 return;
 
             AssociatedObject.AddHandler(InputElement.PointerPressedEvent, OnPressed, RoutingStrategies.Tunnel);
@@ -45,7 +45,7 @@ namespace CMiX.UI.Drag
         protected override void OnDetaching()
         {
             stroke?.CommitMode();
-            if (AssociatedObject != null)
+            if (AssociatedObject is not null)
             {
                 AssociatedObject.RemoveHandler(InputElement.PointerPressedEvent, OnPressed);
                 AssociatedObject.RemoveHandler(InputElement.PointerMovedEvent, OnMoved);
@@ -59,7 +59,7 @@ namespace CMiX.UI.Drag
         // A right press is left to the PressEndsMode of the stroke, which cancels it.
         private void OnPressed(object? sender, PointerPressedEventArgs e)
         {
-            if (AssociatedObject == null || e.GetCurrentPoint(AssociatedObject).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed)
+            if (AssociatedObject is null || e.GetCurrentPoint(AssociatedObject).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed)
                 return;
 
             stroke?.CommitMode();
@@ -78,7 +78,7 @@ namespace CMiX.UI.Drag
 
         private void OnMoved(object? sender, PointerEventArgs e)
         {
-            if (stroke == null || AssociatedObject == null)
+            if (stroke is null || AssociatedObject is null)
                 return;
 
             if (!e.GetCurrentPoint(AssociatedObject).Properties.IsLeftButtonPressed)
@@ -107,7 +107,7 @@ namespace CMiX.UI.Drag
         // Sets the button at the point to the painted state. The first button is not touched: the press did it.
         private void Paint(Point point)
         {
-            if (AssociatedObject is not IInputElement root || stroke == null)
+            if (AssociatedObject is not IInputElement root || stroke is null)
                 return;
 
             if (GroupButtonAt(root.InputHitTest(point) as Visual, group) is { } button
@@ -122,7 +122,7 @@ namespace CMiX.UI.Drag
         // The toggle button with a group that holds the visual. With a group name, only a button of that group counts.
         private static ToggleButton? GroupButtonAt(Visual? visual, string? onlyGroup)
         {
-            for (var current = visual; current != null; current = current.GetVisualParent())
+            for (var current = visual; current is not null; current = current.GetVisualParent())
             {
                 if (current is not ToggleButton button)
                     continue;
@@ -131,7 +131,7 @@ namespace CMiX.UI.Drag
                 if (string.IsNullOrEmpty(buttonGroup) || !button.IsEffectivelyEnabled)
                     return null;
 
-                return onlyGroup == null || buttonGroup == onlyGroup ? button : null;
+                return onlyGroup is null || buttonGroup == onlyGroup ? button : null;
             }
 
             return null;
@@ -139,7 +139,7 @@ namespace CMiX.UI.Drag
 
         private void ClearStroke()
         {
-            if (first != null)
+            if (first is not null)
                 first.PointerCaptureLost -= OnFirstCaptureLost;
             first = null;
             group = null;

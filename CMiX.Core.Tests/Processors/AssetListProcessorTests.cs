@@ -20,7 +20,7 @@ namespace CMiX.Core.Tests.Processors
         {
             textures.AddItem(typeof(T));
             var source = (T)textures.SelectedItem;
-            if (path != null)
+            if (path is not null)
                 ((IAssetTextureSource)source).AssetSelector.FilePath.Value = path;
 
             return source;

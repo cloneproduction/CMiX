@@ -302,7 +302,7 @@ namespace CMiX.UI.Controls.Curves
 
         private void MoveFromStarts(float dx, float dy, Func<float, float> placeX, Func<float, float> placeY)
         {
-            if (_moveStarts == null || _moveStarts.Length != _points.Count || _selection.Count == 0 || float.IsNaN(dx) || float.IsNaN(dy))
+            if (_moveStarts is null || _moveStarts.Length != _points.Count || _selection.Count == 0 || float.IsNaN(dx) || float.IsNaN(dy))
                 return;
 
             var before = _points.ToArray();

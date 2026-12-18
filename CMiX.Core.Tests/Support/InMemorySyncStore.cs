@@ -262,7 +262,7 @@ namespace CMiX.Core.Tests.Support
         }
 
         private static string Field(Dictionary<string, string> fields, string name)
-            => fields.TryGetValue(name, out var value) && value != null ? value : string.Empty;
+            => fields.TryGetValue(name, out var value) && value is not null ? value : string.Empty;
 
         public ValueTask DisposeAsync()
         {

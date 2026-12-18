@@ -87,7 +87,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
 
         private TreeNode Entities => Shown.Group<EntitiesGroup>(0);
 
-        private TreeNode TextureModifiers => Shown.LayerNode.Children.First(child => child.Group != null && child.Group is not EntitiesGroup);
+        private TreeNode TextureModifiers => Shown.LayerNode.Children.First(child => child.Group is not null && child.Group is not EntitiesGroup);
 
         private Composition CompositionAt(int index) => (Composition)Shown.Project.CompositionManager.ManagerData.Items[index];
 

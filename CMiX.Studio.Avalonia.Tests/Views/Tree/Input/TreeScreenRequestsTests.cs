@@ -67,7 +67,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Input
 
         private void CloseTheParentsUnderTheComposition(TreeNode node)
         {
-            for (var parent = node.Parent; parent != null && parent.Parent?.Parent != null; parent = parent.Parent)
+            for (var parent = node.Parent; parent is not null && parent.Parent?.Parent is not null; parent = parent.Parent)
                 parent.IsExpanded = false;
             Settle();
         }

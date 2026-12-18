@@ -17,7 +17,7 @@ namespace CMiX.UI.Menus
             if (!VisualContainment.Contains(host, part))
                 return false;
 
-            for (var at = part; at != null && at != host; at = at.GetVisualParent())
+            for (var at = part; at is not null && at != host; at = at.GetVisualParent())
             {
                 if (at is TextBox || HasMenu(at))
                     return true;

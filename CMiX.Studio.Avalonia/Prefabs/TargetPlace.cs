@@ -11,7 +11,7 @@ namespace CMiX.Studio.Avalonia.Prefabs
         // The place of the item in the list, or null when the list does not hold the item.
         public static TargetPlace? Of(PrefabManager? list, IControl? item)
         {
-            if (list == null || item == null)
+            if (list is null || item is null)
                 return null;
 
             var index = list.ManagerData.Items.IndexOf(item);
@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.Prefabs
         // The item and the list that acts on it. The list can reach the item in another list, as the Repository does.
         public static TargetPlace? Reached(PrefabManager? list, IControl? item)
         {
-            if (list == null || item == null)
+            if (list is null || item is null)
                 return null;
 
             return new TargetPlace(list, item);

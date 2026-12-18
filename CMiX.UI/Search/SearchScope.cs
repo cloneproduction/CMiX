@@ -19,7 +19,7 @@ namespace CMiX.UI.Search
         // True when the source is inside the control that the owner, or the nearest ancestor that names one, filters.
         public static bool Holds(Visual owner, Visual source)
         {
-            for (var at = owner; at != null; at = at.GetVisualParent())
+            for (var at = owner; at is not null; at = at.GetVisualParent())
             {
                 if (at is Control control && GetOf(control) is { } scope)
                     return scope == source || scope.IsVisualAncestorOf(source);

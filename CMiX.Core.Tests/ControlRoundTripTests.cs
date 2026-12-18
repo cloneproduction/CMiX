@@ -20,7 +20,7 @@ namespace CMiX.Core.Tests
             typeof(ControlFactory).Assembly.GetTypes()
                 .Where(t => t.IsClass && !t.IsAbstract && !t.IsGenericTypeDefinition)
                 .Where(t => typeof(IControl).IsAssignableFrom(t))
-                .Where(t => t.Assembly.GetType(t.FullName + "Model") != null)
+                .Where(t => t.Assembly.GetType(t.FullName + "Model") is not null)
                 .OrderBy(t => t.Name, StringComparer.Ordinal)
                 .Select(t => new object[] { t });
 

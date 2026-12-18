@@ -51,13 +51,13 @@ namespace CMiX.UI.Modes
         public static void SetConverter(TextBox box, IValueConverter? value) => box.SetValue(ConverterProperty, value);
 
         // True when TextEdit holds the text of the box.
-        internal static bool IsSetOn(TextBox box) => box.GetValue(EditProperty) != null;
+        internal static bool IsSetOn(TextBox box) => box.GetValue(EditProperty) is not null;
 
         // The edit of the box. Makes it when the box has none yet.
         internal static TextEdit Of(TextBox box)
         {
             var edit = box.GetValue(EditProperty);
-            if (edit == null)
+            if (edit is null)
             {
                 edit = new TextEdit(box);
                 box.SetValue(EditProperty, edit);

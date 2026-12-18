@@ -94,17 +94,17 @@ namespace CMiX.Core.Prefabs.Managers
         // Releases a removed item only when no list holds it.
         internal void ReleaseIfOrphaned(IControl control)
         {
-            if (control is Item item && ControlRepository.GetControl(item.ID) == null)
+            if (control is Item item && ControlRepository.GetControl(item.ID) is null)
                 item.Release();
         }
 
         // Not released on the undoable delete path: the RemoveItemUndoCommand owns the removed control until it is dropped.
-        public int RemoveItem(IControl control) => control == null ? -1 : RemoveFromList(control);
+        public int RemoveItem(IControl control) => control is null ? -1 : RemoveFromList(control);
 
         public void RemoveItem(Guid id)
         {
             var control = ManagerData.FindById(id);
-            if (control != null)
+            if (control is not null)
                 RemoveAndRelease(control);
         }
     }

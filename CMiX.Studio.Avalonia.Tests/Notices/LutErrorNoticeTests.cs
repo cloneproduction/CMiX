@@ -41,7 +41,7 @@ namespace CMiX.Studio.Avalonia.Tests.Notices
             };
 
             layer.TextureModifierManager.AddItemFromModel(model);
-            await WaitUntil(() => notices.Latest != null);
+            await WaitUntil(() => notices.Latest is not null);
 
             var notice = Assert.IsType<Notice>(notices.Latest);
             Assert.Equal(NoticeLevel.Error, notice.Level);

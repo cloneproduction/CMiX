@@ -107,12 +107,12 @@ namespace CMiX.Studio.Avalonia.Tests
             var key = opener + ": " + scenario;
             if (Known.TryGetValue(key, out var reason))
             {
-                if (failure == null)
+                if (failure is null)
                     failures.Add($"{key} passes now. Remove it from Known ({reason}).");
                 return;
             }
 
-            if (failure != null)
+            if (failure is not null)
                 failures.Add($"{key}: {failure}");
         }
 
@@ -123,14 +123,14 @@ namespace CMiX.Studio.Avalonia.Tests
             if (!shown.IsOpen())
                 return "the press does not open the popup";
 
-            if (shown.Entries == null)
+            if (shown.Entries is null)
             {
                 PopupMouse.Release(shown.Window, shown.Opener, shown.Button);
                 return null;
             }
 
             var entry = EntryAwayFromThePress(shown);
-            if (entry == null)
+            if (entry is null)
                 return "the popup has no entry away from the press";
 
             PopupMouse.MoveTo(shown.Window, entry, shown.Button);
@@ -149,11 +149,11 @@ namespace CMiX.Studio.Avalonia.Tests
             if (!shown.IsOpen())
                 return "the click does not keep the popup open";
 
-            if (shown.Entries == null)
+            if (shown.Entries is null)
                 return null;
 
             var entry = EntryAwayFromThePress(shown);
-            if (entry == null)
+            if (entry is null)
                 return "the popup has no entry away from the press";
 
             PopupMouse.ClickEntry(entry);
@@ -445,7 +445,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 Opener = edit,
                 IsOpen = () => edit.IsSubMenuOpen,
                 Entries = () => new Control[] { preferences },
-                Picked = () => TestWindows.PreferencesOf(window) != null,
+                Picked = () => TestWindows.PreferencesOf(window) is not null,
             };
         }
 

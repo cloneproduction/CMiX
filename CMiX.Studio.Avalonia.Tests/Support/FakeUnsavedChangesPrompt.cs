@@ -16,7 +16,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         public Task<UnsavedChangesChoice> AskAsync()
         {
             TimesAsked++;
-            if (HeldAnswer != null)
+            if (HeldAnswer is not null)
                 return HeldAnswer.Task;
             return Task.FromResult(Answer);
         }

@@ -45,7 +45,7 @@ namespace CMiX.UI.Tests.Controls.Choices
         {
             var combo = new ComboBoxCaptioned { Width = 300, Height = 30 };
             combo.Bind(ComboBoxCaptioned.SelectedItemProperty, new Binding("Selected", BindingMode.TwoWay) { Source = model });
-            if (items != null)
+            if (items is not null)
                 combo.ItemsSource = items;
             TestWindow.Show(combo, 400, 100);
             return combo;

@@ -115,7 +115,7 @@ namespace CMiX.UI.Values
                 _started = true;
             }
 
-            if (_positions != null)
+            if (_positions is not null)
                 _positions.DragTo(position, e.KeyModifiers);
             else
                 _target.DragBy(position - _last, e.KeyModifiers);
@@ -124,7 +124,7 @@ namespace CMiX.UI.Values
 
         private Point PositionOf(PointerEventArgs e)
         {
-            if (_wrap == null)
+            if (_wrap is null)
                 return e.GetPosition(_area);
             return _wrap.Position(e);
         }
@@ -163,7 +163,7 @@ namespace CMiX.UI.Values
 
         private void PlaceCursorAtHome()
         {
-            if (_started && _wrap != null)
+            if (_started && _wrap is not null)
                 CursorWin32.PlaceCursorAt(_area, _target.CursorHome());
         }
 

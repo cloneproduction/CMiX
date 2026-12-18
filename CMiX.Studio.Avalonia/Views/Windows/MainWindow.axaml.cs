@@ -90,7 +90,7 @@ namespace CMiX.Studio.Avalonia.Views.Windows
         // put off until the user has answered (see WindowCloseRules).
         private async void OnClosing(object? sender, WindowClosingEventArgs e)
         {
-            if (closeRules == null || closeRules.ClosesNow())
+            if (closeRules is null || closeRules.ClosesNow())
                 return;
 
             e.Cancel = true;
@@ -108,15 +108,15 @@ namespace CMiX.Studio.Avalonia.Views.Windows
         protected override void OnDataContextChanged(EventArgs e)
         {
             base.OnDataContextChanged(e);
-            if (_menu != null)
+            if (_menu is not null)
                 _menu.QuitRequested -= OnQuitRequested;
-            if (_preferences != null)
+            if (_preferences is not null)
                 _preferences.OpenRequested -= OnPreferencesOpenRequested;
             _menu = (DataContext as Main)?.MainMenu;
             _preferences = (DataContext as Main)?.Preferences;
-            if (_menu != null)
+            if (_menu is not null)
                 _menu.QuitRequested += OnQuitRequested;
-            if (_preferences != null)
+            if (_preferences is not null)
                 _preferences.OpenRequested += OnPreferencesOpenRequested;
         }
 
@@ -129,13 +129,13 @@ namespace CMiX.Studio.Avalonia.Views.Windows
         // One Preferences window, owned by this window. When it is open, it comes to the front.
         private void ShowPreferences()
         {
-            if (preferencesWindow != null)
+            if (preferencesWindow is not null)
             {
                 preferencesWindow.Activate();
                 return;
             }
 
-            if (_preferences == null)
+            if (_preferences is null)
                 return;
 
             preferencesWindow = new WindowPreferences { DataContext = _preferences };
@@ -145,7 +145,7 @@ namespace CMiX.Studio.Avalonia.Views.Windows
 
         private void OnPreferencesClosed(object? sender, EventArgs e)
         {
-            if (preferencesWindow != null)
+            if (preferencesWindow is not null)
                 preferencesWindow.Closed -= OnPreferencesClosed;
             preferencesWindow = null;
         }
@@ -153,7 +153,7 @@ namespace CMiX.Studio.Avalonia.Views.Windows
         private void TitleBar_PointerPressed(object? sender, PointerPressedEventArgs e)
         {
             if (e.Source is ILogical source &&
-                source.FindLogicalAncestorOfType<Windows.ToolbarWindow>(true) != null)
+                source.FindLogicalAncestorOfType<Windows.ToolbarWindow>(true) is not null)
                 return;
 
             if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)

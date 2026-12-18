@@ -50,7 +50,7 @@ namespace CMiX.Studio.Avalonia.FileDrop
         {
             base.OnPathsDropped(paths);
 
-            if (PrefabManager == null || Rules == null)
+            if (PrefabManager is null || Rules is null)
                 return;
 
             using (PrefabManager.Transactions.Begin())

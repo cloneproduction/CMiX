@@ -21,9 +21,9 @@ namespace CMiX.Studio.Avalonia.Tree
 
         partial void OnCursorNodeChanged(TreeNode? oldValue, TreeNode? newValue)
         {
-            if (oldValue != null)
+            if (oldValue is not null)
                 oldValue.IsCursor = false;
-            if (newValue != null)
+            if (newValue is not null)
                 newValue.IsCursor = true;
             TreeNode.ClearCursorBranch(oldValue);
             TreeNode.MarkCursorBranch(newValue);
@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Tree
             if (nodes.Count == 0)
                 return;
 
-            var index = CursorNode == null ? -1 : TreeWalk.IndexOf(nodes, CursorNode);
+            var index = CursorNode is null ? -1 : TreeWalk.IndexOf(nodes, CursorNode);
             var next = index < 0 ? (entries >= 0 ? 0 : nodes.Count - 1) : Math.Clamp(index + entries, 0, nodes.Count - 1);
             CursorNode = nodes[next];
         }
@@ -114,9 +114,9 @@ namespace CMiX.Studio.Avalonia.Tree
                 if (!SetProperty(ref inspectedNode, value))
                     return;
 
-                if (old != null)
+                if (old is not null)
                     old.IsInspected = false;
-                if (value != null)
+                if (value is not null)
                     value.IsInspected = true;
             }
         }
@@ -125,17 +125,17 @@ namespace CMiX.Studio.Avalonia.Tree
 
         public void Inspect(TreeNode? node) => InspectedNode = node;
 
-        private bool IsTop(TreeNode? node) => node == null || ReferenceEquals(node, root) || ReferenceEquals(node.Parent, root);
+        private bool IsTop(TreeNode? node) => node is null || ReferenceEquals(node, root) || ReferenceEquals(node.Parent, root);
 
         void ITreeNodeOwner.NodeRemoved(TreeNode node)
         {
             ForgetSelectedUnder(node);
-            if (inspectedNode != null && inspectedNode.IsOrIsUnder(node))
+            if (inspectedNode is not null && inspectedNode.IsOrIsUnder(node))
                 Inspect(IsTop(node.Parent) ? null : node.Parent);
-            if (CursorNode != null && CursorNode.IsOrIsUnder(node))
-                CursorNode = selectedNode != null && !selectedNode.IsOrIsUnder(node) ? selectedNode : null;
+            if (CursorNode is not null && CursorNode.IsOrIsUnder(node))
+                CursorNode = selectedNode is not null && !selectedNode.IsOrIsUnder(node) ? selectedNode : null;
 
-            if (selectedNode == null || !selectedNode.IsOrIsUnder(node))
+            if (selectedNode is null || !selectedNode.IsOrIsUnder(node))
                 return;
 
             Origin = SelectionOrigin.Program;

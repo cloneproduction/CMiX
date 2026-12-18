@@ -150,7 +150,7 @@ namespace CMiX.UI.Popups.Input
         // The card holds the point. The room around the card is outside: under a dropdown it covers the edge of the toggle.
         private static bool Holds(Popup popup, PixelPoint point)
         {
-            if (popup.Child is not Control child || TopLevel.GetTopLevel(child) == null)
+            if (popup.Child is not Control child || TopLevel.GetTopLevel(child) is null)
                 return false;
 
             var card = PopupSurface.CardOf(child) ?? child;
@@ -170,7 +170,7 @@ namespace CMiX.UI.Popups.Input
 
         private static void TurnOffLightDismiss(Popup popup)
         {
-            if (EntryOf(popup) == null || !popup.IsLightDismissEnabled)
+            if (EntryOf(popup) is null || !popup.IsLightDismissEnabled)
                 return;
 
             popup.IsLightDismissEnabled = false;

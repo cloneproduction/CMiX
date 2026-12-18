@@ -48,13 +48,13 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
         private void Watch()
         {
             watched = AssociatedObject!.DataContext as ProjectTree;
-            if (watched != null)
+            if (watched is not null)
                 OnWatch(watched);
         }
 
         private void Unwatch()
         {
-            if (watched == null)
+            if (watched is null)
                 return;
 
             watched = null;

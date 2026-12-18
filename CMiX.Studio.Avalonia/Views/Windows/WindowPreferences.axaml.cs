@@ -30,7 +30,7 @@ namespace CMiX.Studio.Avalonia.Views.Windows
 
         private void TitleBar_PointerPressed(object? sender, PointerPressedEventArgs e)
         {
-            if (e.Source is ILogical source && source.FindLogicalAncestorOfType<Button>(true) != null)
+            if (e.Source is ILogical source && source.FindLogicalAncestorOfType<Button>(true) is not null)
                 return;
 
             if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)

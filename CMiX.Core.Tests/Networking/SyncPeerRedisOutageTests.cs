@@ -210,7 +210,7 @@ namespace CMiX.Core.Tests.Networking
                     $"lastApplied={a.LastAppliedId} tail={a.TailId} sent={a.SentMessages} applied={a.AppliedMessages} error='{a.ErrorMessage}'");
                 _output.WriteLine($"Engine: status={b.Status} joined={b.IsJoined} pending={b.PendingMessages} " +
                     $"lastApplied={b.LastAppliedId} tail={b.TailId} sent={b.SentMessages} applied={b.AppliedMessages} error='{b.ErrorMessage}'");
-                _output.WriteLine($"Store: snapshot={(snapshot == null ? "none" : snapshot.StreamId.ToString())} tail={tail} entries={entries.Count}");
+                _output.WriteLine($"Store: snapshot={(snapshot is null ? "none" : snapshot.StreamId.ToString())} tail={tail} entries={entries.Count}");
                 _output.WriteLine($"Studio applied {Clicks(studioTarget).Count} clicks. Engine applied {Clicks(engineTarget).Count} clicks.");
 
                 Assert.True(a.IsConnected, "The studio did not reconnect.");

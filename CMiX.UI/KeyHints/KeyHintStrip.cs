@@ -98,7 +98,7 @@ namespace CMiX.UI.KeyHints
         private static TextBlock Text(string text, string? brush)
         {
             var block = new TextBlock { Text = text };
-            if (brush != null)
+            if (brush is not null)
                 block.Bind(TextBlock.ForegroundProperty, block.GetResourceObservable(brush));
             return block;
         }

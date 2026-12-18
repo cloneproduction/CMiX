@@ -45,7 +45,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Assignment
             modulators.SelectMany(m => m.Outputs.Select(o => new ModulatorOutputSelection(m, o))).ToList();
 
         private static ModulatorOutputChoice Entry(IReadOnlyList<ModulatorOutputChoice> entries, IModulator modulator, string outputName) =>
-            entries.Single(r => r.Selection != null && r.Selection.Modulator == modulator && r.Selection.Output.Name == outputName);
+            entries.Single(r => r.Selection is not null && r.Selection.Modulator == modulator && r.Selection.Output.Name == outputName);
 
         private static void Bind(IModulatorBindable bindable, IModulator modulator, string outputName) =>
             bindable.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs.Single(o => o.Name == outputName)));
@@ -77,7 +77,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Assignment
             Assert.Equal(
                 new[] { "Random Value", "FFT Bass", "FFT LowerMid", "FFT HigherMid", "FFT High", "Unassign" },
                 entries.Select(r => r.Label).ToArray());
-            Assert.DoesNotContain(entries, r => r.Selection != null && r.Selection.Modulator == refused);
+            Assert.DoesNotContain(entries, r => r.Selection is not null && r.Selection.Modulator == refused);
         }
 
         [AvaloniaFact]
@@ -214,7 +214,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Assignment
             var entries = ModulatorOutputChoice.Build(Selections(random, fft), null);
 
             Assert.DoesNotContain(entries, r => r.IsAssigned);
-            Assert.All(entries.Where(r => r.Selection != null), r => Assert.Null(r.Command));
+            Assert.All(entries.Where(r => r.Selection is not null), r => Assert.Null(r.Command));
             Assert.False(entries[^1].Command!.CanExecute(null));
             entries[^1].Command!.Execute(null);
         }

@@ -101,7 +101,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             get
             {
                 var group = (list.Groups ?? Enumerable.Empty<PickerGroup>()).FirstOrDefault(candidate => candidate.Leaves.Any(IsPickedLast));
-                if (group == null)
+                if (group is null)
                     return SearchField;
 
                 Control? entry;
@@ -119,7 +119,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         // True for the add picked last, or for the entry whose group holds it.
         private bool HoldsPickedLast(PickerItem item)
         {
-            if (item.Group != null)
+            if (item.Group is not null)
                 return item.Group.Leaves.Any(IsPickedLast);
 
             return IsPickedLast(item);
@@ -205,7 +205,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         // An entry with a group opens its group beside it, at any depth.
         private static PickerItem ToPicker(TreeAdd item)
         {
-            if (item.Group == null)
+            if (item.Group is null)
                 return new PickerItem(item.Header, item, item.Enabled);
 
             return new PickerItem(item.Header, item, item.Enabled, ToPicker(item.Group));

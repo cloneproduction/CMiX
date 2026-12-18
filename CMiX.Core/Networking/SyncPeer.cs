@@ -192,7 +192,7 @@ namespace CMiX.Core.Networking
         private void StopRun()
         {
             var run = _run;
-            if (run == null)
+            if (run is null)
                 return;
 
             var compactor = run.Compactor;
@@ -244,7 +244,7 @@ namespace CMiX.Core.Networking
         public Task JoinAsync()
         {
             var run = _run;
-            if (run == null)
+            if (run is null)
                 return Task.CompletedTask;
 
             return _pushPull.PullAsync(run);
@@ -257,7 +257,7 @@ namespace CMiX.Core.Networking
         public Task PushWhenJoinedAsync()
         {
             var run = _run;
-            if (run == null)
+            if (run is null)
                 return Task.CompletedTask;
 
             return _pushPull.PushWhenJoinedAsync(run);
@@ -267,7 +267,7 @@ namespace CMiX.Core.Networking
         public async Task<StartCheck> CheckStartAsync()
         {
             var run = _run;
-            if (run == null)
+            if (run is null)
                 return StartCheck.NotInSync;
 
             var result = await _pushPull.EvaluateStartAsync(run.Store).ConfigureAwait(false);
@@ -310,7 +310,7 @@ namespace CMiX.Core.Networking
         private void CreateCompactor()
         {
             var run = _run;
-            if (run == null || !_compactionEnabled || run.Compactor != null)
+            if (run is null || !_compactionEnabled || run.Compactor is not null)
                 return;
 
             run.Compactor = new SnapshotCompactor(_target, _state, new SnapshotWriter(run.Store, _peerId), _dispatcher, run.Timings);
@@ -319,7 +319,7 @@ namespace CMiX.Core.Networking
         private void DisposeCompactor()
         {
             var run = _run;
-            if (run == null)
+            if (run is null)
                 return;
 
             var compactor = run.Compactor;
@@ -336,7 +336,7 @@ namespace CMiX.Core.Networking
         public void SendMessage(IMessage message)
         {
             // A peer that is not the writer drops the message.
-            if (message == null || !_state.IsWriter)
+            if (message is null || !_state.IsWriter)
                 return;
 
             _outgoing.Enqueue(MessagePackSerialization.Serialize(MessageEnvelope.Of(_peerId, message)));

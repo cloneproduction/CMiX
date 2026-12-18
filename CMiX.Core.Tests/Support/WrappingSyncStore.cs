@@ -117,7 +117,7 @@ namespace CMiX.Core.Tests.Support
             Enter();
             Interlocked.Increment(ref _snapshotReadCalls);
             var gate = BeforeReadSnapshot;
-            if (gate != null)
+            if (gate is not null)
                 await gate();
 
             return await _inner.ReadSnapshotAsync();
@@ -129,7 +129,7 @@ namespace CMiX.Core.Tests.Support
             Enter();
             Interlocked.Increment(ref _writeSnapshotCalls);
             var gate = BeforeWriteSnapshot;
-            if (gate != null)
+            if (gate is not null)
                 await gate();
 
             await _inner.WriteSnapshotAsync(snapshot);
@@ -138,12 +138,12 @@ namespace CMiX.Core.Tests.Support
         {
             Enter();
             var gate = BeforeAppend;
-            if (gate != null)
+            if (gate is not null)
                 await gate();
 
             var id = await _inner.AppendAsync(envelope);
             var after = AfterAppend;
-            if (after != null)
+            if (after is not null)
                 await after();
 
             return id;
@@ -152,7 +152,7 @@ namespace CMiX.Core.Tests.Support
         {
             Enter();
             var gate = BeforeAppend;
-            if (gate != null)
+            if (gate is not null)
                 await gate();
 
             return await _inner.AppendAfterAsync(envelope, position);
@@ -161,7 +161,7 @@ namespace CMiX.Core.Tests.Support
         {
             Enter();
             var gate = BeforeReadRange;
-            if (gate != null)
+            if (gate is not null)
                 await gate();
 
             return await _inner.ReadRangeAsync(afterExclusive, count);
@@ -176,12 +176,12 @@ namespace CMiX.Core.Tests.Support
         {
             Enter();
             var before = BeforeReadBlocking;
-            if (before != null)
+            if (before is not null)
                 await before();
 
             var entries = await _inner.ReadBlockingAsync(afterExclusive, count, timeout, ct);
             var gate = AfterReadBlocking;
-            if (entries.Count > 0 && gate != null)
+            if (entries.Count > 0 && gate is not null)
                 await gate();
 
             return entries;
@@ -190,12 +190,12 @@ namespace CMiX.Core.Tests.Support
         {
             Enter();
             var gate = BeforeReadTail;
-            if (gate != null)
+            if (gate is not null)
                 await gate();
 
             var tail = await _inner.ReadTailAsync();
             var after = AfterReadTail;
-            if (after != null)
+            if (after is not null)
                 await after();
 
             return tail;

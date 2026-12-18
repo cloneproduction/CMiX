@@ -20,7 +20,7 @@ namespace CMiX.UI.Popups.Placement
         public override PopupWidthLimits WidthLimitsOf(Control child, Rect? anchor, AvaloniaObject? options)
         {
             var limits = base.WidthLimitsOf(child, anchor, options);
-            if (anchor is not { } button || options == null)
+            if (anchor is not { } button || options is null)
                 return limits;
 
             var least = limits.Least;

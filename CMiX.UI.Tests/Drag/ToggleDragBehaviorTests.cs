@@ -66,7 +66,7 @@ namespace CMiX.UI.Tests.Drag
         private static ToggleButton Button(string text, string? group)
         {
             var button = new ToggleButton { Content = text, Width = 40, Height = 24 };
-            if (group != null)
+            if (group is not null)
                 ToggleDrag.SetGroup(button, group);
             return button;
         }

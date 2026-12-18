@@ -18,7 +18,7 @@ namespace CMiX.Core.Networking
         // Returns at once. This is the delegate for SyncPeer.SetDispatcher.
         public void Post(Action action)
         {
-            if (action == null)
+            if (action is null)
                 return;
 
             if (_closed)

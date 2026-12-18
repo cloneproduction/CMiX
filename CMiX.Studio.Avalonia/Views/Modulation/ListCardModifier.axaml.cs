@@ -110,7 +110,7 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
 
         private void UpdateAddContent()
         {
-            if (AddPanelInterface != null)
+            if (AddPanelInterface is not null)
             {
                 cards.AddContent = null;
                 return;

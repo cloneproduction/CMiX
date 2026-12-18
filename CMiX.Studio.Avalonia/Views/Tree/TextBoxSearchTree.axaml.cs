@@ -50,11 +50,11 @@ namespace CMiX.Studio.Avalonia.Views.Tree
 
         private void Watch(ProjectTree? tree)
         {
-            if (watched != null)
+            if (watched is not null)
                 watched.SearchFocusRequested -= OnSearchFocusRequested;
 
             watched = tree;
-            if (watched != null)
+            if (watched is not null)
                 watched.SearchFocusRequested += OnSearchFocusRequested;
         }
 

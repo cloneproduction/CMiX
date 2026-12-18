@@ -79,7 +79,7 @@ namespace CMiX.Studio.Avalonia.Tree
         private void CloseEntries(IReadOnlyList<TreeNode> entries, TreeNode? target)
         {
             var closing = new HashSet<TreeNode>(entries);
-            var anchor = target != null ? TreeWalk.ParentsOf(target).LastOrDefault(closing.Contains) ?? target : null;
+            var anchor = target is not null ? TreeWalk.ParentsOf(target).LastOrDefault(closing.Contains) ?? target : null;
             entryCloser.CloseEntriesInView(anchor, () =>
             {
                 foreach (var node in entries)

@@ -121,7 +121,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
         {
             var first = MaskOf(Composition);
             var second = EntryOf(Composition.Children[0]).GetVisualDescendants().OfType<ToggleButton>()
-                .First(toggle => toggle != first && ToolTip.GetTip(toggle) != null && toggle.IsEffectivelyVisible);
+                .First(toggle => toggle != first && ToolTip.GetTip(toggle) is not null && toggle.IsEffectivelyVisible);
             ToolTip.SetShowDelay(first, 0);
             ToolTip.SetShowDelay(second, 0);
             view.Tooltips.Hover(first);

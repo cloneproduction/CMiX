@@ -73,7 +73,7 @@ namespace CMiX.UI.Popups.Input
         private void OnPointerMoved(object? sender, PointerEventArgs e)
         {
             var popupContent = content();
-            if (popupContent == null)
+            if (popupContent is null)
                 return;
 
             if (IsHeldByContent(e, popupContent))
@@ -91,7 +91,7 @@ namespace CMiX.UI.Popups.Input
 
         private bool IsNear(Control? control, PointerEventArgs e)
         {
-            if (control == null)
+            if (control is null)
                 return false;
 
             var size = control.Bounds.Size;
@@ -123,7 +123,7 @@ namespace CMiX.UI.Popups.Input
         // The controls in a mode and the edits of the TextEdit boxes in the content.
         private static List<IModeTemporary> ModesOf(Control? content)
         {
-            if (content == null)
+            if (content is null)
                 return new List<IModeTemporary>();
 
             var descendants = content.GetVisualDescendants().ToList();

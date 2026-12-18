@@ -49,7 +49,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             return entry with { Children = children };
         }
 
-        private static TreeEntry CopyEntryOf(TreeSnapshot snapshot) => snapshot.VisibleEntries().Single(entry => entry.Node == null);
+        private static TreeEntry CopyEntryOf(TreeSnapshot snapshot) => snapshot.VisibleEntries().Single(entry => entry.Node is null);
 
         private TreeCandidates Candidates() => new(new TreeSlots(service), service, TreeSizes.Default);
 

@@ -34,7 +34,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         private static TreeNode LayerNode(Scene scene, int index) => scene.Tree.CompositionNodes()[0].Children[0].Children[index];
 
         // The layers of a composition: the entries under its Layers group, which is the first entry under the composition.
-        private static IEnumerable<TreeNode> LayersOf(TreeNode composition) => composition.Children[0].Children.Where(child => child.Item != null);
+        private static IEnumerable<TreeNode> LayersOf(TreeNode composition) => composition.Children[0].Children.Where(child => child.Item is not null);
 
         private static TreeNode GroupNode<T>(TreeNode layerNode) where T : TreeGroup =>
             layerNode.Children.Single(group => group.Group is T);

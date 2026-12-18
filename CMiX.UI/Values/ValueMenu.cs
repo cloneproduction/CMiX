@@ -26,7 +26,7 @@ namespace CMiX.UI.Values
         {
             var builder = new ContextMenuTitled(owner, MenuKey, () => ControlTitle.Of(owner), CopyId);
             builder.Add(new MenuAction(ResetId, "Reset", "Reset", () => resetCommand.Execute(null)) { CanRun = resetCommand.CanExecute(null) });
-            if (resetAllCommand != null)
+            if (resetAllCommand is not null)
             {
                 builder.Add(new MenuAction(ResetAllId, "Reset All", null, () => resetAllCommand.Execute(null))
                 {
@@ -36,7 +36,7 @@ namespace CMiX.UI.Values
             }
 
             AddCopyAndPaste(owner, builder);
-            if (resetAllCommand == null)
+            if (resetAllCommand is null)
                 AddPresets(owner, builder);
             return builder.Build();
         }
@@ -101,7 +101,7 @@ namespace CMiX.UI.Values
         public static async Task CopyAsync(Control owner, IValueText valueText)
         {
             var clipboard = ClipboardOf(owner);
-            if (clipboard != null)
+            if (clipboard is not null)
                 await clipboard.SetTextAsync(valueText.CopyValueText());
         }
 
@@ -115,7 +115,7 @@ namespace CMiX.UI.Values
         private static async Task<string?> ReadClipboardAsync(Control owner)
         {
             var clipboard = ClipboardOf(owner);
-            return clipboard == null ? null : await clipboard.GetTextAsync();
+            return clipboard is null ? null : await clipboard.GetTextAsync();
         }
 
         // The owner has the menu while it has a reset command, once the owner is in the visual tree.
@@ -137,7 +137,7 @@ namespace CMiX.UI.Values
                     return null;
 
                 ICommand? resetAll = null;
-                if (resetAllCommand != null)
+                if (resetAllCommand is not null)
                     resetAll = owner.GetValue(resetAllCommand) as ICommand;
                 return ValueMenu.Build(owner, reset, resetAll);
             }

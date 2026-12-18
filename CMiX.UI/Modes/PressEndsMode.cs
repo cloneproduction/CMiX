@@ -54,7 +54,7 @@ namespace CMiX.UI.Modes
         {
             var ends = new PressEndsMode(owner, mode, leftPress);
             var press = WindowPress.HookHandledToo(owner, RoutingStrategies.Tunnel, ends.OnPressed);
-            if (press == null)
+            if (press is null)
                 return null;
 
             ends._press = press;
@@ -140,7 +140,7 @@ namespace CMiX.UI.Modes
         // True when the visual is the owner, a part of the owner, or a part of the SearchScope of the owner. A press there does not commit.
         internal static bool Holds(Control owner, Visual? visual)
         {
-            if (visual == null)
+            if (visual is null)
                 return false;
 
             return VisualContainment.Contains(owner, visual) || SearchScope.Holds(owner, visual);

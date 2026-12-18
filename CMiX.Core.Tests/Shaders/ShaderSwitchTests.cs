@@ -66,7 +66,7 @@ namespace CMiX.Core.Tests.Shaders
         private static Dictionary<string, int> ReadShaderCases(string shaderPath, string pin)
         {
             var text = File.ReadAllText(Path.Combine(RepositoryRoot.Find(), ShaderFolder, shaderPath));
-            if (pin != null)
+            if (pin is not null)
             {
                 var body = Regex.Match(text, @"(?m)^([ \t]*)switch\s*\(" + pin + @"\)\s*\r?\n\1\{(.*?)\r?\n\1\}", RegexOptions.Singleline);
                 Assert.True(body.Success, $"{pin} has no switch in {shaderPath}");

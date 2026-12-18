@@ -14,7 +14,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
         // Its space below is the place of a drop before the node. Null for the first entry of the tree.
         public static TreeNode? EntryAbove(TreeNode node)
         {
-            if (node.Parent == null)
+            if (node.Parent is null)
                 return null;
 
             var siblings = node.Parent.Children;

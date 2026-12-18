@@ -27,7 +27,7 @@ namespace CMiX.UI.Controls.Buttons
 
         private void OnCaptionChanged(string? oldCaption, string? newCaption)
         {
-            if (Content == null || Equals(Content, oldCaption))
+            if (Content is null || Equals(Content, oldCaption))
                 Content = newCaption;
         }
     }

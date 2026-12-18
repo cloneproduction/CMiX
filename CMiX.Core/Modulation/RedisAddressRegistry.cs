@@ -60,7 +60,7 @@ namespace CMiX.Core.Modulation
 
         private void OnItemsChanged(object sender, NotifyCollectionChangedEventArgs e)
         {
-            if (e.Action != NotifyCollectionChangedAction.Remove || e.OldItems == null)
+            if (e.Action != NotifyCollectionChangedAction.Remove || e.OldItems is null)
                 return;
 
             foreach (var address in e.OldItems.OfType<RedisAddress>())

@@ -25,14 +25,14 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
         {
             Context.Owner.AddHandler(InputElement.PointerMovedEvent, OnPointerMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
             window = TopLevel.GetTopLevel(Context.Owner) as WindowBase;
-            if (window != null)
+            if (window is not null)
                 window.Deactivated += OnDeactivated;
         }
 
         protected override void OnUnwatch()
         {
             Context.Owner.RemoveHandler(InputElement.PointerMovedEvent, OnPointerMoved);
-            if (window != null)
+            if (window is not null)
                 window.Deactivated -= OnDeactivated;
             window = null;
         }

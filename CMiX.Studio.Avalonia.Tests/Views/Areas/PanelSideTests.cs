@@ -115,7 +115,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Areas
             Assert.True(menu.IsOpen);
             var entries = menu.ItemsSource!.OfType<MenuItem>().ToList();
             Assert.Equal(MenuArea.Title, PopupTitle.GetText(menu));
-            Assert.Equal("Vertical Split", entries.First(entry => MenuAnchor.GetId(entry) != null).Header);
+            Assert.Equal("Vertical Split", entries.First(entry => MenuAnchor.GetId(entry) is not null).Header);
             menu.Close();
         }
 

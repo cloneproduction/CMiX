@@ -89,7 +89,7 @@ namespace CMiX.Core.Modulation
         public IModulator BoundModulator =>
             ModulatorID is { } id ? ModulatorLookup?.Invoke(id) : null;
 
-        public bool IsModulated => BoundModulator != null && !string.IsNullOrEmpty(BoundOutputName);
+        public bool IsModulated => BoundModulator is not null && !string.IsNullOrEmpty(BoundOutputName);
 
         public Func<Guid, IModulator> ModulatorLookup { get; set; }
 
@@ -110,7 +110,7 @@ namespace CMiX.Core.Modulation
         [RelayCommand(CanExecute = nameof(CanReset))]
         private void Reset() => ValueSource.Reset();
 
-        private bool CanReset() => ModulatorID == null;
+        private bool CanReset() => ModulatorID is null;
 
         IEnumerable<ControlPart> IHasParts.Parts => new ControlPart[]
         {

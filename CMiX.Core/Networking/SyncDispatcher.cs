@@ -12,7 +12,7 @@ namespace CMiX.Core.Networking
 
         public void Dispatch(Action action)
         {
-            if (_dispatcher != null)
+            if (_dispatcher is not null)
                 _dispatcher(action);
             else
                 action();
@@ -27,7 +27,7 @@ namespace CMiX.Core.Networking
         // With no dispatcher, the error of the action is thrown at once and not in the task.
         public Task<T> DispatchAsync<T>(Func<T> func)
         {
-            if (_dispatcher == null)
+            if (_dispatcher is null)
                 return Task.FromResult(func());
 
             var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);

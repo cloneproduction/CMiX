@@ -89,7 +89,7 @@ namespace CMiX.UI.Popups.Input
 
         private static void OnFlyoutChanged(Button button, AvaloniaPropertyChangedEventArgs e)
         {
-            if (e.NewValue != null)
+            if (e.NewValue is not null)
                 button.SetCurrentValue(OpensProperty, true);
         }
 
@@ -276,14 +276,14 @@ namespace CMiX.UI.Popups.Input
             private bool raisingWheel;
             private bool contextRequestedOnPress;
 
-            public bool IsRunning => pointerId != null;
+            public bool IsRunning => pointerId is not null;
 
             public void AddOpened(Popup popup) => opened.Add(popup);
 
             public void RemoveClosed(Popup popup)
             {
                 opened.Remove(popup);
-                if (lit != null && popup.Child is Visual child && (child == lit || child.IsVisualAncestorOf(lit)))
+                if (lit is not null && popup.Child is Visual child && (child == lit || child.IsVisualAncestorOf(lit)))
                     Light(null);
             }
 
@@ -391,7 +391,7 @@ namespace CMiX.UI.Popups.Input
                 End();
                 Dispatcher.UIThread.Post(() => contextRequestedOnPress = false);
 
-                if (entry == null)
+                if (entry is null)
                     return;
 
                 e.Handled = true;

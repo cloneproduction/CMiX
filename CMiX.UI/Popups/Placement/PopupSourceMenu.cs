@@ -62,7 +62,7 @@ namespace CMiX.UI.Popups.Placement
         // Two calls with one handler give two equal delegates, so a remove finds the delegate of the add.
         private static EventHandler<RoutedEventArgs>? Routed(EventHandler? handler)
         {
-            if (handler == null)
+            if (handler is null)
                 return null;
 
             return handler.Invoke;

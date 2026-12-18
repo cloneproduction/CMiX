@@ -83,7 +83,7 @@ namespace CMiX.Studio.Avalonia.Networking
         private void ShowEndpoint()
         {
             var options = Peer.Options;
-            EndpointText = options == null
+            EndpointText = options is null
                 ? string.Empty
                 : $"{options.Ip}:{options.Port} db {options.Database}, user {options.User} {_file.Current.Resolve(_store).UserSource}";
         }

@@ -89,7 +89,7 @@ namespace CMiX.Studio.Avalonia.Tree.Move
 
         private static void OpenKey(TreeCountedTree tree, TreeEntryKey? key, HashSet<TreeCountedEntry> openedEntries, HashSet<TreeEntryKey> openedKeys)
         {
-            for (; key != null; key = key.Parent)
+            for (; key is not null; key = key.Parent)
             {
                 if (tree.EntryOf(key) is { } entry)
                 {
@@ -104,7 +104,7 @@ namespace CMiX.Studio.Avalonia.Tree.Move
         private static void AddWithParents(TreeCountedTree tree, TreeCountedEntry entry, HashSet<TreeCountedEntry> entries)
         {
             TreeCountedEntry? next = entry;
-            while (next != null && entries.Add(next))
+            while (next is not null && entries.Add(next))
                 next = tree.ParentOf(next);
         }
 
@@ -113,10 +113,10 @@ namespace CMiX.Studio.Avalonia.Tree.Move
             Dictionary<TreeCountedEntry, List<TreeCountedEntry>> changedChildren)
         {
             TreeCountedEntry? next = entry;
-            while (next != null && changed.Add(next))
+            while (next is not null && changed.Add(next))
             {
                 var parent = tree.ParentOf(next);
-                if (parent != null)
+                if (parent is not null)
                     AddTo(changedChildren, parent, next);
 
                 next = parent;

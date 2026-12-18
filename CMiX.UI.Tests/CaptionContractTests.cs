@@ -14,7 +14,7 @@ namespace CMiX.UI.Tests
         {
             var violations = typeof(DragValue).Assembly.GetExportedTypes()
                 .Where(type => typeof(Control).IsAssignableFrom(type))
-                .Where(type => type.GetProperty("Caption", typeof(string)) != null)
+                .Where(type => type.GetProperty("Caption", typeof(string)) is not null)
                 .Where(type => !typeof(ICaptioned).IsAssignableFrom(type))
                 .Select(type => type.FullName)
                 .ToList();
@@ -27,7 +27,7 @@ namespace CMiX.UI.Tests
         {
             var captioned = typeof(DragValue).Assembly.GetExportedTypes()
                 .Where(type => typeof(Control).IsAssignableFrom(type))
-                .Where(type => type.GetProperty("Caption", typeof(string)) != null)
+                .Where(type => type.GetProperty("Caption", typeof(string)) is not null)
                 .ToList();
 
             Assert.Contains(typeof(DragValue), captioned);

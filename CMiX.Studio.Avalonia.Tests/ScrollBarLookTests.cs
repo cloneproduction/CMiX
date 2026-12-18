@@ -100,7 +100,7 @@ namespace CMiX.Studio.Avalonia.Tests
             windows.Add(new Window { Content = view, Width = 400, Height = 800 }).Show();
             TestServiceProviderFactory.Pump();
 
-            Assert.DoesNotContain(view.GetVisualDescendants().OfType<ScrollViewer>(), v => v.TemplatedParent == null);
+            Assert.DoesNotContain(view.GetVisualDescendants().OfType<ScrollViewer>(), v => v.TemplatedParent is null);
         }
 
         [AvaloniaTheory]

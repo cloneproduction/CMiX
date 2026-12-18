@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Tree.Kinds
 
         public static string OfItem(IControl? item)
         {
-            if (item != null && OfType(item.GetType()) is { } key)
+            if (item is not null && OfType(item.GetType()) is { } key)
                 return key;
 
             return item switch

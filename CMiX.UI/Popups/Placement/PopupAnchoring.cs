@@ -35,7 +35,7 @@ namespace CMiX.UI.Popups.Placement
         public static Rect RectOf(Visual visual)
         {
             var top = TopLevel.GetTopLevel(visual);
-            var origin = top == null ? null : visual.TranslatePoint(default, top);
+            var origin = top is null ? null : visual.TranslatePoint(default, top);
             return origin is { } point ? new Rect(point, visual.Bounds.Size) : default;
         }
 
@@ -44,7 +44,7 @@ namespace CMiX.UI.Popups.Placement
         public static Rect WorkingAreaOf(Visual visual)
         {
             var top = TopLevel.GetTopLevel(visual);
-            if (top == null)
+            if (top is null)
                 return default;
 
             if (top.Screens?.ScreenFromVisual(visual) is { } screen)
@@ -170,11 +170,11 @@ namespace CMiX.UI.Popups.Placement
         // Moves the count of this rule from its old button to a new button, or to no button.
         private void CountUnderCursorOn(Button? button)
         {
-            if (opensUnderCursor != null)
+            if (opensUnderCursor is not null)
                 opensUnderCursor.SetValue(PopupsUnderCursorProperty, opensUnderCursor.GetValue(PopupsUnderCursorProperty) - 1);
 
             opensUnderCursor = button;
-            if (button != null)
+            if (button is not null)
                 button.SetValue(PopupsUnderCursorProperty, button.GetValue(PopupsUnderCursorProperty) + 1);
         }
 
@@ -194,7 +194,7 @@ namespace CMiX.UI.Popups.Placement
             if (Release(flyout) is { } old)
                 old.ClearCustomPlacement();
 
-            if (GetPlace(flyout) != null)
+            if (GetPlace(flyout) is not null)
                 flyout.Opening += OnPlacedFlyoutOpening;
         }
 
@@ -220,7 +220,7 @@ namespace CMiX.UI.Popups.Placement
                 button.SetValue(PressPointProperty, CursorPoint.OfPointer(e.GetPosition(button), button));
         }
 
-        private static bool HasAPlacedFlyout(Button button) => button.Flyout is PopupFlyoutBase flyout && GetPlace(flyout) != null;
+        private static bool HasAPlacedFlyout(Button button) => button.Flyout is PopupFlyoutBase flyout && GetPlace(flyout) is not null;
 
         // Takes the rule of a place off a host: its handlers, its close rule and its state. It returns the source of the rule, or null when
         // the host has no such rule.

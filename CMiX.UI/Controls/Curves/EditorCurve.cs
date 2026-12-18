@@ -93,7 +93,7 @@ namespace CMiX.UI.Controls.Curves
                 return;
             }
 
-            if (_gesture != null)
+            if (_gesture is not null)
             {
                 var dragHints = ValueKeyHints.Dragging;
                 if (_dragKind == DragKind.Bend)
@@ -289,11 +289,11 @@ namespace CMiX.UI.Controls.Curves
             set => SetValue(GridCoarserGestureProperty, value);
         }
 
-        bool IValueText.CanCopyValueText() => Curve != null;
+        bool IValueText.CanCopyValueText() => Curve is not null;
 
         string IValueText.CopyValueText()
         {
-            if (Curve == null)
+            if (Curve is null)
                 return string.Empty;
             return CurveText.Format(Curve);
         }
@@ -312,7 +312,7 @@ namespace CMiX.UI.Controls.Curves
         IReadOnlyList<string> IValuePresets.PresetNames()
         {
             var presets = Presets;
-            if (presets == null)
+            if (presets is null)
                 return Array.Empty<string>();
             return presets.Select(preset => preset.Name).ToArray();
         }
@@ -320,7 +320,7 @@ namespace CMiX.UI.Controls.Curves
         void IValuePresets.LoadPreset(int index)
         {
             var presets = Presets;
-            if (presets == null || index < 0 || index >= presets.Count)
+            if (presets is null || index < 0 || index >= presets.Count)
                 return;
 
             LoadPoints(presets[index].Points);
@@ -328,7 +328,7 @@ namespace CMiX.UI.Controls.Curves
 
         private void LoadPoints(IReadOnlyList<CurvePoint> points)
         {
-            if (Curve == null)
+            if (Curve is null)
                 Curve = CurveEdit.Identity();
             Curve.Load(points);
         }
@@ -365,7 +365,7 @@ namespace CMiX.UI.Controls.Curves
             if (change.Property != CurveProperty)
                 return;
 
-            if (VisualRoot != null)
+            if (VisualRoot is not null)
                 Subscribe(Curve);
             ApplyGrid();
             InvalidateVisual();
@@ -374,7 +374,7 @@ namespace CMiX.UI.Controls.Curves
         private void ApplyGrid()
         {
             var curve = Curve;
-            if (curve == null)
+            if (curve is null)
                 return;
 
             CurveAxisStrategy.Of(Axis).ApplyGrid(this, curve);
@@ -385,10 +385,10 @@ namespace CMiX.UI.Controls.Curves
             if (ReferenceEquals(_subscribed, curve))
                 return;
 
-            if (_subscribed != null)
+            if (_subscribed is not null)
                 _subscribed.Changed -= Curve_Changed;
             _subscribed = curve;
-            if (_subscribed != null)
+            if (_subscribed is not null)
                 _subscribed.Changed += Curve_Changed;
         }
 
@@ -416,7 +416,7 @@ namespace CMiX.UI.Controls.Curves
             base.Render(context);
             var curve = Curve;
             var box = GraphBox();
-            if (curve == null || box.Width <= 0 || box.Height <= 0)
+            if (curve is null || box.Width <= 0 || box.Height <= 0)
                 return;
 
             var thickness = ThemeResource.Get(this, LineThicknessKey, 0d);
@@ -449,13 +449,13 @@ namespace CMiX.UI.Controls.Curves
         private void DrawGhosts(DrawingContext context, Rect box, double thickness)
         {
             var ghosts = Ghosts;
-            if (ghosts == null)
+            if (ghosts is null)
                 return;
 
             for (var index = 0; index < ghosts.Count; index++)
             {
                 var ghost = ghosts[index];
-                if (ghost != null && ghost.Count >= CurveEdit.MinimumCount)
+                if (ghost is not null && ghost.Count >= CurveEdit.MinimumCount)
                     context.DrawGeometry(null, new Pen(GhostBrushAt(index), thickness), BuildCurveGeometry(ghost, box));
             }
         }
@@ -464,7 +464,7 @@ namespace CMiX.UI.Controls.Curves
         internal IBrush? GhostBrushAt(int index)
         {
             var brushes = GhostBrushes;
-            if (brushes == null || index >= brushes.Count || brushes[index] is not ISolidColorBrush brush)
+            if (brushes is null || index >= brushes.Count || brushes[index] is not ISolidColorBrush brush)
                 return ThemeResource.Find<IBrush>(this, GhostBrushKey);
 
             return new ImmutableSolidColorBrush(brush.Color, brush.Opacity * ThemeResource.Get(this, GhostOpacityKey, 1d));
@@ -473,7 +473,7 @@ namespace CMiX.UI.Controls.Curves
         private void DrawPlayhead(DrawingContext context, Rect box, double thickness)
         {
             var place = PlayheadPlace();
-            if (place == null)
+            if (place is null)
                 return;
 
             var at = place.Value;
@@ -488,7 +488,7 @@ namespace CMiX.UI.Controls.Curves
             var curve = Curve;
             var box = GraphBox();
             var phase = Playhead;
-            if (curve == null || !CurveAxisStrategy.Of(Axis).ShowsPlayhead || double.IsNaN(phase) || phase < 0)
+            if (curve is null || !CurveAxisStrategy.Of(Axis).ShowsPlayhead || double.IsNaN(phase) || phase < 0)
                 return null;
 
             var x = (float)Math.Min(phase, 1d);
@@ -520,7 +520,7 @@ namespace CMiX.UI.Controls.Curves
         // The line of the curve, built again only when the curve, the axis or the size changes. A move of the playhead keeps it.
         internal StreamGeometry CurveGeometry(IReadOnlyList<CurvePoint> points, Rect box)
         {
-            if (_curveGeometry == null || _curveGeometrySize != box.Size)
+            if (_curveGeometry is null || _curveGeometrySize != box.Size)
             {
                 _curveGeometry = BuildCurveGeometry(points, box);
                 _curveGeometrySize = box.Size;
@@ -626,7 +626,7 @@ namespace CMiX.UI.Controls.Curves
             base.OnPointerPressed(e);
             var curve = Curve;
             var box = GraphBox();
-            if (e.Handled || IsReadOnly || curve == null || box.Width <= 0 || box.Height <= 0 || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            if (e.Handled || IsReadOnly || curve is null || box.Width <= 0 || box.Height <= 0 || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
                 return;
 
             Focus();
@@ -705,7 +705,7 @@ namespace CMiX.UI.Controls.Curves
         {
             var curve = Curve;
             var box = GraphBox();
-            if (curve == null || box.Width <= 0 || box.Height <= 0)
+            if (curve is null || box.Width <= 0 || box.Height <= 0)
                 return;
 
             _dragged += delta * DragStepRules.FineFactorOf(modifiers);
@@ -749,7 +749,7 @@ namespace CMiX.UI.Controls.Curves
         void IDragTarget.Restore()
         {
             var curve = Curve;
-            if (curve == null || _pressPoints.Length == 0)
+            if (curve is null || _pressPoints.Length == 0)
                 return;
 
             curve.Load(_pressPoints);
@@ -764,7 +764,7 @@ namespace CMiX.UI.Controls.Curves
             var box = GraphBox();
             if (_dragKind == DragKind.Bend)
                 return _pressPlace;
-            if (curve == null || _pressedIndex < 0 || _pressedIndex >= curve.Points.Count)
+            if (curve is null || _pressedIndex < 0 || _pressedIndex >= curve.Points.Count)
                 return box.Center;
 
             var point = curve.Points[_pressedIndex];
@@ -783,7 +783,7 @@ namespace CMiX.UI.Controls.Curves
         {
             base.OnKeyDown(e);
             var curve = Curve;
-            if (e.Handled || IsReadOnly || e.Source != this || curve == null)
+            if (e.Handled || IsReadOnly || e.Source != this || curve is null)
                 return;
 
             e.Handled = HandleKey(curve, e);
@@ -857,12 +857,12 @@ namespace CMiX.UI.Controls.Curves
         internal void StepCellsPerUnit(int cellsPerUnit) =>
             SetCurrentValue(GridProperty, Grid with { CellsPerUnit = cellsPerUnit });
 
-        private static bool Matches(KeyGesture? gesture, KeyEventArgs e) => gesture != null && gesture.Matches(e);
+        private static bool Matches(KeyGesture? gesture, KeyEventArgs e) => gesture is not null && gesture.Matches(e);
 
         // KeyGesture.Matches compares the modifiers exactly. A nudge leaves Shift out, because Shift gives the big step.
         private static bool MatchesWithoutShift(KeyGesture? gesture, KeyEventArgs e)
         {
-            if (gesture == null || gesture.Key != e.Key)
+            if (gesture is null || gesture.Key != e.Key)
                 return false;
 
             return (gesture.KeyModifiers & ~KeyModifiers.Shift) == (e.KeyModifiers & ~KeyModifiers.Shift);

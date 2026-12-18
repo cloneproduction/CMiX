@@ -47,7 +47,7 @@ namespace CMiX.Core.Tests.Persistence
             var assembly = typeof(IItemModel).Assembly;
             var withId = assembly.GetTypes()
                 .Where(type => type.IsClass && !type.IsAbstract && typeof(IControlModel).IsAssignableFrom(type))
-                .Where(type => type.GetProperty(nameof(IItemModel.ID)) != null);
+                .Where(type => type.GetProperty(nameof(IItemModel.ID)) is not null);
             var ofItems = ProjectWithEveryItem.ItemTypes.Append(typeof(Project))
                 .Select(type => assembly.GetType(type.FullName + "Model"));
 

@@ -75,12 +75,12 @@ namespace CMiX.Core.Assets
 
         public void CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
         {
-            if (e.OldItems != null)
+            if (e.OldItems is not null)
             {
                 foreach (var item in e.OldItems.OfType<INotifyPropertyChanged>())
                     item.PropertyChanged -= item_PropertyChanged;
             }
-            if (e.NewItems != null)
+            if (e.NewItems is not null)
             {
                 foreach (var item in e.NewItems.OfType<INotifyPropertyChanged>())
                     item.PropertyChanged += item_PropertyChanged;

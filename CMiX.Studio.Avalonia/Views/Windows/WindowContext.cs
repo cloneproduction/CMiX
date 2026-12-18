@@ -42,7 +42,7 @@ namespace CMiX.Studio.Avalonia.Views.Windows
         public static WindowContext? Of(Control? control)
         {
             var window = TopLevel.GetTopLevel(control);
-            if (window == null)
+            if (window is null)
                 return null;
 
             return GetContext(window);

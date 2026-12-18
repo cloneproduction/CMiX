@@ -84,7 +84,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
 
             if (e.TryGetPosition(Host, out _))
             {
-                if (EntryTree.Of(e.Source)?.DataContext is TreeNode node && tree != null)
+                if (EntryTree.Of(e.Source)?.DataContext is TreeNode node && tree is not null)
                     tree.CursorNode = node;
 
                 if (OpenMenu(EntryTree.Of(e.Source), CursorPoint.Of(e, Host, null)))
@@ -110,7 +110,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
         // A key opens the menu on the middle of the entry, else on the focused control.
         private Point PointWithoutPointer(EntryTree? entry)
         {
-            if (entry != null && TopLevel.GetTopLevel(Host) is { } window && TreeEntryAnchor.CenterOf(entry, window) is { } middle)
+            if (entry is not null && TopLevel.GetTopLevel(Host) is { } window && TreeEntryAnchor.CenterOf(entry, window) is { } middle)
                 return middle;
 
             return CursorPoint.OfFocus(Host, null);
@@ -120,11 +120,11 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
         {
             Host.ContextMenu?.Close();
 
-            var menu = entry?.DataContext is TreeNode node && tree != null ? CreateMenu(entry, node, tree)
-                : entry == null && tree != null ? CreateSpaceMenu(tree)
+            var menu = entry?.DataContext is TreeNode node && tree is not null ? CreateMenu(entry, node, tree)
+                : entry is null && tree is not null ? CreateSpaceMenu(tree)
                 : null;
             Host.ContextMenu = menu;
-            if (menu == null)
+            if (menu is null)
                 return null;
 
             menu.Opened += OnMenuOpenedOrClosed;

@@ -108,7 +108,7 @@ namespace CMiX.Studio.Avalonia.Tree.Add
             || type.IsDefined(typeof(ModifierPanelAttribute), true);
 
         private static bool IsAddable(Type type) =>
-            !type.IsAbstract && !type.IsInterface && type.GetCustomAttribute<HiddenInMenuAttribute>() == null;
+            !type.IsAbstract && !type.IsInterface && type.GetCustomAttribute<HiddenInMenuAttribute>() is null;
 
         private static IReadOnlyList<Type> Cached(Type key, Func<IEnumerable<Type>> discover)
         {

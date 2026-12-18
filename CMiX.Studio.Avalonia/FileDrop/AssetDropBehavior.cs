@@ -30,7 +30,7 @@ namespace CMiX.Studio.Avalonia.FileDrop
             get
             {
                 var context = WindowContext.Of(AssociatedObject);
-                if (context == null && MainWindowOwner.Find() is { } mainWindow)
+                if (context is null && MainWindowOwner.Find() is { } mainWindow)
                     context = WindowContext.GetContext(mainWindow);
 
                 return context?.Notices;

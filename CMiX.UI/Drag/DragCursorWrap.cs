@@ -77,7 +77,7 @@ namespace CMiX.UI.Drag
 
             last = raw - shift;
 
-            if (arrival == null && TryFindWrap(screen, out var destination))
+            if (arrival is null && TryFindWrap(screen, out var destination))
             {
                 var scale = TopLevel.GetTopLevel(visual)?.RenderScaling ?? 1;
                 pendingJump = new global::Avalonia.Vector((destination.X - screen.X) / scale, (destination.Y - screen.Y) / scale);

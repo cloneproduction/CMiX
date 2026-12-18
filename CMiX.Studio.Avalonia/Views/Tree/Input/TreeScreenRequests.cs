@@ -27,7 +27,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
 
         protected override void OnUnwatch()
         {
-            if (tree == null)
+            if (tree is null)
                 return;
 
             ScrollAnchor.EndHold();
@@ -58,7 +58,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
                 return;
 
             var node = active.TargetNode ?? active.VisibleNodes().FirstOrDefault();
-            if (node != null && Entries.EntryOf(node) is { } entry && entry.Focus(NavigationMethod.Tab))
+            if (node is not null && Entries.EntryOf(node) is { } entry && entry.Focus(NavigationMethod.Tab))
                 return;
 
             Entries.RealizedEntries.FirstOrDefault()?.Focus(NavigationMethod.Tab);
@@ -83,7 +83,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
         // The hook CloseEntriesInView of the view: the entry of the node stays still when it is in view, else the first entry in view.
         public void CloseEntriesInView(TreeNode? node, Func<IReadOnlyList<TreeNode>> close)
         {
-            var anchor = (node != null ? ScrollAnchor.CaptureEntry(node) : null) ?? ScrollAnchor.CaptureFirstEntryInView();
+            var anchor = (node is not null ? ScrollAnchor.CaptureEntry(node) : null) ?? ScrollAnchor.CaptureFirstEntryInView();
             ScrollAnchor.KeepStill(anchor, close);
         }
     }

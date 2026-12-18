@@ -43,9 +43,9 @@ namespace CMiX.Engine.Assets
 
                 var result = Resolve(incomingPath, localRoots, useSuffixProbing, out _rootIndex);
 
-                _found = result != null;
+                _found = result is not null;
                 _localPath = result ?? "";
-                _isDirectory = result != null && Directory.Exists(result);
+                _isDirectory = result is not null && Directory.Exists(result);
             }
 
             found = _found;
@@ -60,7 +60,7 @@ namespace CMiX.Engine.Assets
         {
             rootIndex = -1;
 
-            if (string.IsNullOrWhiteSpace(incomingPath) || localRoots == null || localRoots.Count == 0)
+            if (string.IsNullOrWhiteSpace(incomingPath) || localRoots is null || localRoots.Count == 0)
                 return null;
 
             var segments = incomingPath.Trim()
@@ -76,7 +76,7 @@ namespace CMiX.Engine.Assets
             for (int i = 0; i < rootsFull.Length; i++)
             {
                 var rootFull = rootsFull[i];
-                if (rootFull == null)
+                if (rootFull is null)
                     continue;
 
                 // Anchor is the last folder name of this root, e.g. "VJAssets".
@@ -89,7 +89,7 @@ namespace CMiX.Engine.Assets
 
                 var relative = Path.Combine(segments[(anchorIndex + 1)..]);
                 var candidate = SafeCombine(rootFull, relative);
-                if (candidate != null && Exists(candidate))
+                if (candidate is not null && Exists(candidate))
                 {
                     rootIndex = i;
                     return candidate;
@@ -108,11 +108,11 @@ namespace CMiX.Engine.Assets
                 for (int i = 0; i < rootsFull.Length; i++)
                 {
                     var rootFull = rootsFull[i];
-                    if (rootFull == null)
+                    if (rootFull is null)
                         continue;
 
                     var candidate = SafeCombine(rootFull, tail);
-                    if (candidate != null && Exists(candidate))
+                    if (candidate is not null && Exists(candidate))
                     {
                         rootIndex = i;
                         return candidate;

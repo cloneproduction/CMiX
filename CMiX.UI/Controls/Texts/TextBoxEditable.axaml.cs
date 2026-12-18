@@ -126,7 +126,7 @@ namespace CMiX.UI.Controls.Texts
                 return;
 
             var item = this.FindAncestorOfType<ListBoxItem>();
-            if (item != null)
+            if (item is not null)
                 item.IsSelected = true;
         }
 
@@ -170,7 +170,7 @@ namespace CMiX.UI.Controls.Texts
         }
 
         // True while a handler of the top level is hooked. For the tests.
-        internal bool HasTopLevelHandlers => _topLevel != null;
+        internal bool HasTopLevelHandlers => _topLevel is not null;
 
         bool IModeTemporary.IsInMode => IsEditing;
 
@@ -205,7 +205,7 @@ namespace CMiX.UI.Controls.Texts
         {
             UnhookTopLevelEvents();
             _topLevel = TopLevel.GetTopLevel(this);
-            if (_topLevel == null)
+            if (_topLevel is null)
                 return;
 
             _topLevel.AddHandler(PointerWheelChangedEvent, ParentTopLevel_PointerWheelChanged, RoutingStrategies.Bubble, true);
@@ -214,7 +214,7 @@ namespace CMiX.UI.Controls.Texts
 
         private void UnhookTopLevelEvents()
         {
-            if (_topLevel != null)
+            if (_topLevel is not null)
             {
                 _topLevel.RemoveHandler(PointerWheelChangedEvent, ParentTopLevel_PointerWheelChanged);
                 _topLevel.SizeChanged -= ParentTopLevel_SizeChanged;

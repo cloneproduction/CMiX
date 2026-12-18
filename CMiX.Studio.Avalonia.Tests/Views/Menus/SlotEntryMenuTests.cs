@@ -81,7 +81,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
         }
 
         private static ContextMenu? MenuOf(Control entry) =>
-            entry.GetSelfAndVisualAncestors().OfType<Control>().Select(control => control.ContextMenu).FirstOrDefault(menu => menu != null);
+            entry.GetSelfAndVisualAncestors().OfType<Control>().Select(control => control.ContextMenu).FirstOrDefault(menu => menu is not null);
 
         private static MenuItem Entry(Control entry, string header) =>
             MenuOf(entry)!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, header));

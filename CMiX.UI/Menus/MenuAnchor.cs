@@ -49,7 +49,7 @@ namespace CMiX.UI.Menus
         private static Dictionary<string, string?> MemoryOf(Control window)
         {
             var memory = window.GetValue(MemoryProperty);
-            if (memory == null)
+            if (memory is null)
             {
                 memory = new Dictionary<string, string?>();
                 window.SetValue(MemoryProperty, memory);

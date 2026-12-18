@@ -142,7 +142,7 @@ namespace CMiX.Core.Networking.Store
                 return tail;
 
             var entries = await database.StreamRangeAsync(_streamKey, "-", "+", 1, Order.Descending).ConfigureAwait(false);
-            if (entries == null || entries.Length == 0)
+            if (entries is null || entries.Length == 0)
                 return StreamPosition.Zero;
 
             if (!StreamPosition.TryParse(entries[0].Id, out var id))
@@ -183,7 +183,7 @@ namespace CMiX.Core.Networking.Store
                 var name = key.ToString();
                 var peerId = name.Substring(_peerKeyPrefix.Length);
                 var entries = await database.HashGetAllAsync(key).ConfigureAwait(false);
-                if (entries == null || entries.Length == 0)
+                if (entries is null || entries.Length == 0)
                     continue;
 
                 peers.Add(PeerInfoFields.Read(peerId, entries));
@@ -194,7 +194,7 @@ namespace CMiX.Core.Networking.Store
 
         private static IReadOnlyList<StreamEntry> Convert(RedisStreamEntry[] entries)
         {
-            if (entries == null || entries.Length == 0)
+            if (entries is null || entries.Length == 0)
                 return Array.Empty<StreamEntry>();
 
             var result = new List<StreamEntry>(entries.Length);
@@ -213,7 +213,7 @@ namespace CMiX.Core.Networking.Store
                     }
                 }
 
-                if (envelope != null)
+                if (envelope is not null)
                     result.Add(new StreamEntry(id, envelope));
             }
 

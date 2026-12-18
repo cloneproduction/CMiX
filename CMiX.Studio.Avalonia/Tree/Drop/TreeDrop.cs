@@ -64,7 +64,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
         private DropRefusal? RefusalOf(IReadOnlyList<TreeNode> nodes, TreeNode target, DropPosition position) =>
             nodes
                 .Select(source => dropRules.RefusalOf(source, target, position) is { } outcome ? new DropRefusal(source, target, outcome) : null)
-                .FirstOrDefault(refusal => refusal != null);
+                .FirstOrDefault(refusal => refusal is not null);
 
         // A drop in the list of the entry that moves nothing and has no reason leaves the entry in its place.
         private static TreeNode? StayingNodeOf(TreeNode source, TreeNode anchor, DropPosition position, DropOutcome outcome)
@@ -83,7 +83,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
 
         private static void OpenHolders(TreeNode? owner)
         {
-            for (var holder = owner; holder != null; holder = holder.Parent)
+            for (var holder = owner; holder is not null; holder = holder.Parent)
                 holder.IsExpanded = true;
         }
     }

@@ -31,7 +31,7 @@ namespace CMiX.UI.Drag
             TargetProperty.Changed.AddClassHandler<ItemsControl>(OnTargetChanged);
         }
 
-        public static bool IsDragging(ItemsControl element) => element.GetValue(DragProperty) != null;
+        public static bool IsDragging(ItemsControl element) => element.GetValue(DragProperty) is not null;
 
         public static readonly IReadOnlyList<KeyHint> DraggingHints = new[] { ValueKeyHints.Cancel };
 
@@ -42,12 +42,12 @@ namespace CMiX.UI.Drag
             if (item.Parent is not Control container || item.FindAncestorOfType<ItemsControl>() is not { } list)
                 return false;
 
-            return GetTarget(list) != null && list.IndexFromContainer(container) >= 0;
+            return GetTarget(list) is not null && list.IndexFromContainer(container) >= 0;
         }
 
         private static void OnTargetChanged(ItemsControl listBox, AvaloniaPropertyChangedEventArgs e)
         {
-            if (e.NewValue != null)
+            if (e.NewValue is not null)
             {
                 listBox.AddHandler(InputElement.PointerPressedEvent, OnPointerPressed, global::Avalonia.Interactivity.RoutingStrategies.Tunnel);
                 listBox.AddHandler(InputElement.PointerMovedEvent, OnPointerMoved, global::Avalonia.Interactivity.RoutingStrategies.Tunnel);
@@ -91,7 +91,7 @@ namespace CMiX.UI.Drag
 
             // Walk up until an ancestor is recognized as an item container of this items control.
             var index = -1;
-            for (var visual = e.Source as Visual; visual != null; visual = visual.GetVisualParent())
+            for (var visual = e.Source as Visual; visual is not null; visual = visual.GetVisualParent())
             {
                 if (visual is Control candidate)
                 {
@@ -115,7 +115,7 @@ namespace CMiX.UI.Drag
         {
             var listBox = (ItemsControl)sender!;
             var target = GetTarget(listBox);
-            if (target == null)
+            if (target is null)
                 return;
 
             if (listBox.GetValue(DragProperty) is { } drag)
@@ -130,7 +130,7 @@ namespace CMiX.UI.Drag
             var pressPoint = listBox.GetValue(PressPointProperty);
             var pressIndex = listBox.GetValue(PressIndexProperty);
 
-            if (pressPoint == null || pressIndex < 0)
+            if (pressPoint is null || pressIndex < 0)
                 return;
 
             if (!e.GetCurrentPoint(listBox).Properties.IsLeftButtonPressed)
@@ -223,10 +223,10 @@ namespace CMiX.UI.Drag
         private static void ShowIndicator(ItemsControl listBox, double y)
         {
             var indicator = listBox.GetValue(IndicatorProperty);
-            if (indicator == null)
+            if (indicator is null)
             {
                 var layer = AdornerLayer.GetAdornerLayer(listBox);
-                if (layer == null)
+                if (layer is null)
                     return;
 
                 indicator = new InsertionIndicator();
@@ -243,7 +243,7 @@ namespace CMiX.UI.Drag
         private static void HideIndicator(ItemsControl listBox)
         {
             var indicator = listBox.GetValue(IndicatorProperty);
-            if (indicator != null)
+            if (indicator is not null)
                 indicator.IsVisible = false;
         }
 
@@ -253,7 +253,7 @@ namespace CMiX.UI.Drag
         private static void RemoveIndicator(ItemsControl listBox)
         {
             var indicator = listBox.GetValue(IndicatorProperty);
-            if (indicator == null)
+            if (indicator is null)
                 return;
 
             if (indicator.Parent is Panel layer)

@@ -72,7 +72,7 @@ namespace CMiX.Core.Tests.Presets
                 if (SkippedSections.Contains(row.Section))
                     continue;
                 var type = ModelType(SectionModelName(row.Section));
-                if (type == null)
+                if (type is null)
                     continue;
                 var names = presets.For(type).Select(preset => preset.Name).ToList();
                 foreach (var name in RowPresetNames(row.RowName))
@@ -177,6 +177,6 @@ namespace CMiX.Core.Tests.Presets
         private static Type ModelType(string modelName) =>
             ModelNamespaces
                 .Select(ns => typeof(FactoryPresets).Assembly.GetType(ns + modelName + "Model"))
-                .FirstOrDefault(type => type != null);
+                .FirstOrDefault(type => type is not null);
     }
 }

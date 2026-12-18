@@ -49,7 +49,7 @@ namespace CMiX.Studio.Avalonia.Views.Colors
         private void Rebuild()
         {
             Release();
-            if (VisualRoot == null || DataContext is not GenericValue<Ramp> value)
+            if (VisualRoot is null || DataContext is not GenericValue<Ramp> value)
                 return;
 
             rampEditSync = new RampEditSync(value);

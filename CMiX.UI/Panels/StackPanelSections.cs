@@ -56,7 +56,7 @@ namespace CMiX.UI.Panels
                 if (!child.IsVisible)
                     continue;
 
-                if (previous != null)
+                if (previous is not null)
                     height += GapBetween(previous, child);
                 width = Math.Max(width, child.DesiredSize.Width);
                 height += child.DesiredSize.Height;
@@ -77,7 +77,7 @@ namespace CMiX.UI.Panels
                 if (!child.IsVisible)
                     continue;
 
-                if (previous != null)
+                if (previous is not null)
                     y += GapBetween(previous, child);
                 var width = Math.Max(finalSize.Width, child.DesiredSize.Width);
                 child.Arrange(new Rect(0, y, width, child.DesiredSize.Height));
@@ -110,7 +110,7 @@ namespace CMiX.UI.Panels
             if (control is StackPanelSections { Orientation: Orientation.Vertical } sections)
             {
                 var first = sections.Children.FirstOrDefault(candidate => candidate.IsVisible);
-                return first != null && StartsWithSection(first);
+                return first is not null && StartsWithSection(first);
             }
 
             return false;
@@ -128,7 +128,7 @@ namespace CMiX.UI.Panels
             if (control is StackPanelSections { Orientation: Orientation.Vertical } sections)
             {
                 var last = sections.Children.LastOrDefault(candidate => candidate.IsVisible);
-                return last != null && EndsWithSection(last);
+                return last is not null && EndsWithSection(last);
             }
 
             return false;

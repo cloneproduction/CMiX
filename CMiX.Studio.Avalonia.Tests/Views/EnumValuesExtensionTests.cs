@@ -50,7 +50,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views
                     var prefix = use.Groups["prefix"].Value;
                     var name = use.Groups["name"].Value;
                     var type = FindType(text, prefix, name);
-                    if (type == null || !type.IsEnum)
+                    if (type is null || !type.IsEnum)
                         failures.Add(SourceTree.Relative(file) + ": " + prefix + ":" + name + " is not an enum");
                 }
             }

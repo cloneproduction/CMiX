@@ -36,7 +36,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
         public void ShowNote(string? text)
         {
             note.Text = text;
-            note.IsVisible = text != null;
+            note.IsVisible = text is not null;
         }
     }
 }

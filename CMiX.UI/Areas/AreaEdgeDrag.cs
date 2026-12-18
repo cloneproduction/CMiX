@@ -20,7 +20,7 @@ namespace CMiX.UI.Areas
             this.split = split;
         }
 
-        public bool IsInMode => press != null;
+        public bool IsInMode => press is not null;
 
         public void Start()
         {

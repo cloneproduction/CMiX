@@ -150,7 +150,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
             var shown = TreeSnapshot.Of(scene.Tree.Roots).VisibleEntries();
             Assert.Equal(shown.Select(entry => entry.Key), arrangement.Entries.Select(entry => entry.Key));
             Assert.Equal(arrangement.Entries.Select(entry => entry.Key), arrangement.Layout.Places.Select(place => place.Key));
-            Assert.DoesNotContain(arrangement.Entries, entry => entry.Node != null && entry.Node.Parent == scene.LayerNodeOfA(0));
+            Assert.DoesNotContain(arrangement.Entries, entry => entry.Node is not null && entry.Node.Parent == scene.LayerNodeOfA(0));
         }
 
         [Fact]

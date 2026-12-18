@@ -25,14 +25,14 @@ namespace CMiX.Core.Persistence
         public override AssetSelectorModel Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             var model = JsonSerializer.Deserialize<AssetSelectorModel>(ref reader, _plain);
-            if (model?.FilePath == null)
+            if (model?.FilePath is null)
                 return model;
             return model with { FilePath = model.FilePath with { Value = ToAbsolute(model.FilePath.Value) } };
         }
 
         public override void Write(Utf8JsonWriter writer, AssetSelectorModel value, JsonSerializerOptions options)
         {
-            var model = value.FilePath == null
+            var model = value.FilePath is null
                 ? value
                 : value with { FilePath = value.FilePath with { Value = ToRelative(value.FilePath.Value) } };
             JsonSerializer.Serialize(writer, model, _plain);

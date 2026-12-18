@@ -40,13 +40,13 @@ namespace CMiX.Studio.Avalonia.Notices
                 return;
             }
 
-            if (e.OldItems != null)
+            if (e.OldItems is not null)
             {
                 foreach (var item in e.OldItems)
                     Release(item);
             }
 
-            if (e.NewItems != null)
+            if (e.NewItems is not null)
             {
                 foreach (var item in e.NewItems)
                     Watch(item);

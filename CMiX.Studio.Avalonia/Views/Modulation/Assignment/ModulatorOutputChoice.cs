@@ -32,16 +32,16 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
 
         public static ModulatorOutputChoice For(ModulatorOutputSelection selection, IModulatorBindable? bindable)
         {
-            var isAssigned = bindable != null
+            var isAssigned = bindable is not null
                 && Equals(selection.Modulator, bindable.BoundModulator)
                 && selection.Output?.Name == bindable.BoundOutputName;
-            var command = bindable == null ? null : new RelayCommand(() => bindable.SetModulatorCommand.Execute(selection));
+            var command = bindable is null ? null : new RelayCommand(() => bindable.SetModulatorCommand.Execute(selection));
             return new ModulatorOutputChoice(LabelOf(selection), isAssigned, command, selection);
         }
 
         public static ModulatorOutputChoice Unassign(IModulatorBindable? bindable) =>
             new("Unassign", false,
-                new RelayCommand(() => bindable?.SetModulatorCommand.Execute(null), () => bindable?.BoundModulator != null),
+                new RelayCommand(() => bindable?.SetModulatorCommand.Execute(null), () => bindable?.BoundModulator is not null),
                 null);
 
         // The menu shows its title itself (see PopupTitle in ButtonModulatorAssign.axaml).
@@ -67,7 +67,7 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
         public static string LabelOf(IModulator? modulator, IModulatorOutput? output)
         {
             var modulatorName = modulator?.Name?.Value;
-            if (modulatorName != null && modulatorName.EndsWith(ModulatorSuffix, StringComparison.Ordinal))
+            if (modulatorName is not null && modulatorName.EndsWith(ModulatorSuffix, StringComparison.Ordinal))
                 modulatorName = modulatorName[..^ModulatorSuffix.Length];
 
             var outputName = output is IAddressedOutput addressed ? addressed.Address : output?.Name;

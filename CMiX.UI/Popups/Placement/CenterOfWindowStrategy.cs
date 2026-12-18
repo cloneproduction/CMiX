@@ -25,7 +25,7 @@ namespace CMiX.UI.Popups.Placement
         {
             var top = TopLevel.GetTopLevel(visual);
             var window = PopupSessions.WindowOf(top);
-            if (top == null || window == null)
+            if (top is null || window is null)
                 return default;
 
             if (window == top)

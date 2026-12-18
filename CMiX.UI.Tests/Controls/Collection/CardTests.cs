@@ -582,7 +582,7 @@ namespace CMiX.UI.Tests.Controls.Collection
                         IsExpanded = true,
                         Content = new Border { Height = 40, Background = Brushes.Gray },
                     };
-                    if (menu != null)
+                    if (menu is not null)
                         ContextMenuOpener.Attach(card, () => menu);
                     return card;
                 }),

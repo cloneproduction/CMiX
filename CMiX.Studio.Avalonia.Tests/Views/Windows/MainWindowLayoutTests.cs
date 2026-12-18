@@ -379,7 +379,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
 
             Assert.True(Brightness(window.Background) < cards, "The window is not darker than the cards.");
 
-            var mainPanel = window.GetVisualDescendants().OfType<DockPanel>().First(d => d.Background != null);
+            var mainPanel = window.GetVisualDescendants().OfType<DockPanel>().First(d => d.Background is not null);
             Assert.True(Brightness(mainPanel.Background) < cards, "The main panel is not darker than the cards.");
         }
 
@@ -412,7 +412,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
                     _ => null,
                 } as ISolidColorBrush;
 
-                if (brush != null && brush.Color.A > 0)
+                if (brush is not null && brush.Color.A > 0)
                     Assert.True(Brightness(brush) <= sidePanel, $"{ancestor.GetType().Name} {(ancestor as Control)?.Name} paints a color lighter than the side panel behind the cards.");
             }
         }

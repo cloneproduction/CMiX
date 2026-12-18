@@ -60,7 +60,7 @@ namespace CMiX.Studio.Avalonia.Tests
             foreach (var scale in new[] { 1.0, 1.75 })
             {
                 var drag = new DragValue { Width = 200, Minimum = 0, Maximum = 10, Value = 4, Caption = "Speed" };
-                if (theme != null)
+                if (theme is not null)
                     drag.Theme = (ControlTheme)global::Avalonia.Application.Current!.FindResource(theme)!;
 
                 AssertSamePixel(TextOriginsInPixels(drag, () => drag.IsEditing = true, scale), scale);

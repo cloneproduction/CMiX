@@ -173,7 +173,7 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         public void Show_ADragValueUnderThePointer_FillsAButtonUnderThePointerInsideTheOutline(string? theme)
         {
             var drag = new DragValue { Minimum = 0, Maximum = 1, Value = 0.5, Width = 160 };
-            if (theme != null)
+            if (theme is not null)
                 drag.Theme = Tokens.Theme(theme);
             var border = Show(drag, "borderValueDisplay");
 
@@ -316,7 +316,7 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         }
 
         private static bool HasNoOutline(Visual root) =>
-            root.GetVisualDescendants().OfType<Border>().All(border => border.BorderThickness == default || border.BorderBrush == null);
+            root.GetVisualDescendants().OfType<Border>().All(border => border.BorderThickness == default || border.BorderBrush is null);
 
         [AvaloniaFact]
         public void Show_AnEntryAndATab_HaveNoOutline()

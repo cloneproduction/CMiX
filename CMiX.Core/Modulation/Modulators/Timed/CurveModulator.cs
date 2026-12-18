@@ -29,7 +29,7 @@ namespace CMiX.Core.Modulation.Modulators
         // A Play before the clock is set starts at the first time of that clock.
         private void OnPlayClick(object source, EventArgs args)
         {
-            if (AnimatedDouble == null)
+            if (AnimatedDouble is null)
             {
                 _playWaitsForClock = true;
                 return;
@@ -40,7 +40,7 @@ namespace CMiX.Core.Modulation.Modulators
         protected override void OnPropertyChanged(PropertyChangedEventArgs e)
         {
             base.OnPropertyChanged(e);
-            if (e.PropertyName != nameof(AnimatedDouble) || AnimatedDouble == null || !_playWaitsForClock)
+            if (e.PropertyName != nameof(AnimatedDouble) || AnimatedDouble is null || !_playWaitsForClock)
                 return;
             _playWaitsForClock = false;
             _playStartMilliseconds = AnimatedDouble.ElapsedMilliseconds;

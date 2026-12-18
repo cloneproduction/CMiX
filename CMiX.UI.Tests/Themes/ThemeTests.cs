@@ -13,7 +13,7 @@ namespace CMiX.UI.Tests.Themes
         private static IEnumerable<Type> ControlTypes() =>
             typeof(CMiXTheme).Assembly.GetExportedTypes()
                 .Where(t => t.IsClass && !t.IsAbstract && typeof(Control).IsAssignableFrom(t)
-                         && t.GetConstructor(Type.EmptyTypes) != null);
+                         && t.GetConstructor(Type.EmptyTypes) is not null);
 
         [AvaloniaFact]
         public void Load_EveryControl_NeedsOnlyTheCMiXTheme()
@@ -47,7 +47,7 @@ namespace CMiX.UI.Tests.Themes
             var app = Avalonia.Application.Current!;
 
             foreach (var key in new object[] { "ForegroundBrush", "SurfaceWindowBrush", "AccentBrush", "SpacingXS", "ControlHeightMD", typeof(ContextMenu), typeof(Menu), typeof(MenuFlyoutPresenter), typeof(ListBoxItem), typeof(ComboBoxItem), typeof(TabItem), typeof(GridSplitter) })
-                Assert.True(app.TryFindResource(key, app.ActualThemeVariant, out var value) && value != null, $"The resource '{key}' was not found.");
+                Assert.True(app.TryFindResource(key, app.ActualThemeVariant, out var value) && value is not null, $"The resource '{key}' was not found.");
         }
     }
 }

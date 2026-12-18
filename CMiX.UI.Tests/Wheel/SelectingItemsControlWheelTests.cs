@@ -175,7 +175,7 @@ namespace CMiX.UI.Tests.Wheel
         public void Wheel_CtrlDownOnATabHeaderOfATheme_MovesOneTab(string? themeKey)
         {
             var tabs = new TabControl { Items = { new TabItem { Header = "One" }, new TabItem { Header = "Two" } } };
-            if (themeKey != null)
+            if (themeKey is not null)
                 tabs.Theme = Tokens.Theme(themeKey);
             TestWindow.Show(tabs, 400, 300);
             tabs.SelectedIndex = 0;

@@ -32,13 +32,13 @@ namespace CMiX.Studio.Avalonia.Views
 
         public bool Match(object? data)
         {
-            return data != null && ResolveViewType(data.GetType()) != null;
+            return data is not null && ResolveViewType(data.GetType()) is not null;
         }
 
         public Control Build(object? data)
         {
             var viewType = ResolveViewType(data!.GetType());
-            if (viewType == null)
+            if (viewType is null)
                 throw new InvalidOperationException($"No view found for view model type '{data.GetType().Name}'.");
 
             return (Control)Activator.CreateInstance(viewType)!;

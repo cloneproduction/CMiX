@@ -42,12 +42,12 @@ namespace CMiX.Studio.Avalonia.Settings
         // A missing or broken file gives the defaults.
         public void Load()
         {
-            if (file == null)
+            if (file is null)
                 return;
 
             var settings = file.Load().Interface ?? new InterfaceSettings();
             ShowKeyHints = settings.ShowKeyHints;
-            if (settings.Areas != null)
+            if (settings.Areas is not null)
                 Areas = new AreaTree(settings.Areas.ToNode(PanelChoice.Tree.Key));
             else
                 Areas = DefaultTree();
@@ -65,7 +65,7 @@ namespace CMiX.Studio.Avalonia.Settings
 
         partial void OnAreasChanged(AreaTree? oldValue, AreaTree newValue)
         {
-            if (oldValue != null)
+            if (oldValue is not null)
                 oldValue.Changed -= OnAreasTreeChanged;
 
             newValue.Changed += OnAreasTreeChanged;
@@ -78,7 +78,7 @@ namespace CMiX.Studio.Avalonia.Settings
         // Changes one key of the current interface settings. The other keys keep their values.
         private void Change(Action<InterfaceSettings> change)
         {
-            if (file == null)
+            if (file is null)
                 return;
 
             file.Current.Interface ??= new InterfaceSettings();

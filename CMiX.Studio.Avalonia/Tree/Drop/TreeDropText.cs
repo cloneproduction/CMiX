@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
         {
             if (source.Item is not Layer)
             {
-                var toLayer = (target.Item is Layer ? target : target.Item == null ? target.Parent : target.Parent?.Parent)?.Header ?? string.Empty;
+                var toLayer = (target.Item is Layer ? target : target.Item is null ? target.Parent : target.Parent?.Parent)?.Header ?? string.Empty;
                 var fromComposition = TreeEntryOrder.CompositionOf(source)?.Header ?? string.Empty;
                 var layers = string.Join(", ", blocking.Select(layer => $"\"{layer.Name.Value}\""));
 
@@ -55,8 +55,8 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
 
         private static string NameOfList(TreeNode inside)
         {
-            var holder = inside.Item == null ? inside : inside.Parent;
-            return (holder?.Item == null ? holder?.Parent : holder)?.Header ?? string.Empty;
+            var holder = inside.Item is null ? inside : inside.Parent;
+            return (holder?.Item is null ? holder?.Parent : holder)?.Header ?? string.Empty;
         }
 
         // TranslateModifier is Translate.

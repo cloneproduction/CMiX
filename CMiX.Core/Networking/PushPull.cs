@@ -91,7 +91,7 @@ namespace CMiX.Core.Networking
                 return;
             }
 
-            if (run == null)
+            if (run is null)
                 return;
 
             await RunUnderJoinLockAsync(run, () => PushLockedAsync(run)).ConfigureAwait(false);
@@ -238,11 +238,11 @@ namespace CMiX.Core.Networking
 
             var isOlderData = IsOlderData(tail);
 
-            if (snapshot != null && isOlderData)
+            if (snapshot is not null && isOlderData)
             {
                 await LoadAndPushAsync(run, snapshot).ConfigureAwait(false);
             }
-            else if (snapshot != null)
+            else if (snapshot is not null)
             {
                 await LoadAsync(run, snapshot).ConfigureAwait(false);
             }

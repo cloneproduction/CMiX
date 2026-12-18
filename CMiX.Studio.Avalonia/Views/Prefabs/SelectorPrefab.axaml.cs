@@ -21,7 +21,7 @@ namespace CMiX.Studio.Avalonia.Views.Prefabs
             if (DataContext is not PrefabManager selector)
                 return;
             var newItem = (sender as SelectingItemsControl)?.SelectedItem as IControl;
-            if (newItem == null || ReferenceEquals(newItem, selector.SelectedItem))
+            if (newItem is null || ReferenceEquals(newItem, selector.SelectedItem))
                 return;
             Dispatcher.UIThread.Post(() =>
             {

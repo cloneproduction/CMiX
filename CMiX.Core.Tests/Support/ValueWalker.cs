@@ -29,7 +29,7 @@ namespace CMiX.Core.Tests.Support
         private static void Walk(object o, string path, HashSet<object> seen, int depth,
                                  SortedDictionary<string, WalkedValue> found, SortedDictionary<string, string> labels)
         {
-            if (o == null || depth > 7 || !seen.Add(o))
+            if (o is null || depth > 7 || !seen.Add(o))
                 return;
             var t = o.GetType();
 
@@ -56,7 +56,7 @@ namespace CMiX.Core.Tests.Support
                 return;
             }
 
-            if (t.Namespace == null || !t.Namespace.StartsWith("CMiX.Core"))
+            if (t.Namespace is null || !t.Namespace.StartsWith("CMiX.Core"))
                 return;
             if (SkippedSuffixes.Any(s => t.Name.EndsWith(s)))
                 return;
@@ -72,7 +72,7 @@ namespace CMiX.Core.Tests.Support
                     continue;
                 object value;
                 try { value = p.GetValue(o); } catch { continue; }
-                if (value == null || value is string || value.GetType().IsPrimitive || value.GetType().IsEnum || value is Guid)
+                if (value is null || value is string || value.GetType().IsPrimitive || value.GetType().IsEnum || value is Guid)
                     continue;
                 Walk(value, $"{path}.{p.Name}", seen, depth + 1, found, labels);
             }

@@ -78,7 +78,7 @@ namespace CMiX.UI.Controls.Collection
 
             MinHeight = HeightOfEntries(MinItemCount, entryHeight, spacing, verticalMargin);
 
-            if (Bd != null)
+            if (Bd is not null)
                 Bd.Height = MinHeight;
         }
 
@@ -103,7 +103,7 @@ namespace CMiX.UI.Controls.Collection
         {
             base.OnApplyTemplate(e);
 
-            if (Border != null)
+            if (Border is not null)
             {
                 Border.PointerMoved -= Border_PointerMoved;
                 Border.PointerCaptureLost -= Border_PointerCaptureLost;
@@ -111,13 +111,13 @@ namespace CMiX.UI.Controls.Collection
                 Border.RemoveHandler(PointerReleasedEvent, Border_PointerReleased);
             }
 
-            if (Bd != null)
+            if (Bd is not null)
                 Bd.RemoveHandler(PointerWheelChangedEvent, Bd_PointerWheelChanged);
 
             Border = e.NameScope.Find<Border>("resizeBorder");
             Bd = e.NameScope.Find<Border>("Bd");
 
-            if (Border != null)
+            if (Border is not null)
             {
                 Border.PointerMoved += Border_PointerMoved;
                 Border.PointerCaptureLost += Border_PointerCaptureLost;
@@ -125,7 +125,7 @@ namespace CMiX.UI.Controls.Collection
                 Border.AddHandler(PointerReleasedEvent, Border_PointerReleased, RoutingStrategies.Tunnel);
             }
 
-            if (Bd != null)
+            if (Bd is not null)
             {
                 UpdateHeight();
                 Bd.Height = Bd.MinHeight;
@@ -141,7 +141,7 @@ namespace CMiX.UI.Controls.Collection
 
             var scrollViewer = Bd?.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
 
-            if (scrollViewer == null)
+            if (scrollViewer is null)
                 return;
 
             var scrollPos = scrollViewer.Offset.Y;
@@ -152,7 +152,7 @@ namespace CMiX.UI.Controls.Collection
             {
                 e.Handled = true;
                 var parentScrollViewer = this.FindAncestorOfType<ScrollViewer>();
-                if (parentScrollViewer != null)
+                if (parentScrollViewer is not null)
                 {
                     var offset = parentScrollViewer.Offset;
                     parentScrollViewer.Offset = offset.WithY(offset.Y - e.Delta.Y * 50);
@@ -162,7 +162,7 @@ namespace CMiX.UI.Controls.Collection
 
         private void Border_PointerPressed(object? sender, PointerPressedEventArgs e)
         {
-            if (Bd == null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            if (Bd is null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
                 return;
 
             e.Pointer.Capture(Border);

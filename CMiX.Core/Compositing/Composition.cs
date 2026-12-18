@@ -43,7 +43,7 @@ namespace CMiX.Core.Compositing
             base.FromModel(model);
 
             // A number that is not an output gives the first output.
-            if (SelectedOutputMapping == null)
+            if (SelectedOutputMapping is null)
                 SelectedOutput.Value = 1;
         }
 

@@ -71,7 +71,7 @@ namespace CMiX.UI.Panels
         // A closed content takes no focus and no pointer. It shows before an opening, because a hidden control has no size.
         private void UpdateChildVisibility()
         {
-            if (Child != null)
+            if (Child is not null)
                 Child.IsVisible = IsExpanded || Progress > 0;
         }
 
@@ -87,7 +87,7 @@ namespace CMiX.UI.Panels
         // The content is measured once at full size, so the animation does not lay it out again.
         protected override Size MeasureOverride(Size availableSize)
         {
-            if (Child == null)
+            if (Child is null)
                 return default;
 
             Child.Measure(new Size(availableSize.Width, double.PositiveInfinity));

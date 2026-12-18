@@ -43,7 +43,7 @@ namespace CMiX.Studio.Avalonia.Tree.Move
         // A list that already has the item gives the pressed entry no entry.
         private TreePlace? PlaceInHolder()
         {
-            if (tree.EntryOf(plan.Holder) is not { } holder || !changes.Holders.Contains(holder) || tree.EntryOfItemIn(holder, plan.Pressed.Item) != null)
+            if (tree.EntryOf(plan.Holder) is not { } holder || !changes.Holders.Contains(holder) || tree.EntryOfItemIn(holder, plan.Pressed.Item) is not null)
                 return null;
 
             return IndexAt(holder, InsertOf(holder)!.Index) is { } index
@@ -64,7 +64,7 @@ namespace CMiX.Studio.Avalonia.Tree.Move
         private TreePlace? PlaceInHiddenList()
         {
             var owner = changes.HiddenListOwners.FirstOrDefault(candidate => changes.GroupKeyOf(candidate).Equals(plan.Holder));
-            if (owner == null || !IsGroupOpen(owner) || IndexAt(owner, GroupIndexIn(owner)) is not { } groupIndex)
+            if (owner is null || !IsGroupOpen(owner) || IndexAt(owner, GroupIndexIn(owner)) is not { } groupIndex)
                 return null;
 
             return PlaceAt(new TreeEntryKey(Pressed.Key.Model, changes.GroupKeyOf(owner)), groupIndex + 1 + plan.PressedIndex, owner.Entry.Depth + 2);
@@ -151,7 +151,7 @@ namespace CMiX.Studio.Avalonia.Tree.Move
             if (IsLeaving(parent, child))
                 return false;
 
-            return !changes.IsChanged(child) || !child.Entry.IsGroup || KeptCountOf(child) + (InsertOf(child) != null ? 1 : 0) > 0;
+            return !changes.IsChanged(child) || !child.Entry.IsGroup || KeptCountOf(child) + (InsertOf(child) is not null ? 1 : 0) > 0;
         }
 
         private bool IsLeaving(TreeCountedEntry parent, TreeCountedEntry child) => plan.IsLeaving(parent.Model, child.Model);

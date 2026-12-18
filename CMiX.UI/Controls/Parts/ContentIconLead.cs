@@ -73,7 +73,7 @@ namespace CMiX.UI.Controls.Parts
         // Sets the shown key on the icon. The icon hides when the key is empty, so it takes no space and no gap.
         private void ShowIcon()
         {
-            if (icon == null)
+            if (icon is null)
                 return;
             var key = IconKey;
             if (IsChecked && !string.IsNullOrEmpty(IconKeyChecked))

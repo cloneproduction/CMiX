@@ -20,7 +20,7 @@ namespace CMiX.Core.Texturing.Filters
             Cache.GetOrAdd(filterType, type =>
             {
                 var attribute = type.GetCustomAttribute<FilterCategoryAttribute>();
-                if (attribute == null)
+                if (attribute is null)
                     throw new InvalidOperationException($"{type.Name} has no FilterCategoryAttribute.");
                 return attribute.Category;
             });

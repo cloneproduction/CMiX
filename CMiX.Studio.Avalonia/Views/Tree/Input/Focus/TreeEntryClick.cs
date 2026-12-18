@@ -49,7 +49,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Focus
         {
             pressedInSelection = null;
             PressFocus.BeginPress();
-            if (tree == null)
+            if (tree is null)
                 return;
 
             var properties = e.GetCurrentPoint(Context.Entries).Properties;
@@ -112,7 +112,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Focus
         {
             var pressed = pressedInSelection;
             pressedInSelection = null;
-            if (pressed != null && tree != null && !Part<TreeDragSession>().IsRunning)
+            if (pressed is not null && tree is not null && !Part<TreeDragSession>().IsRunning)
                 tree.SelectByClick(pressed);
         }
 
@@ -120,7 +120,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Focus
         private void PressBesideEntries(ProjectTree clicked)
         {
             clicked.EnsureCursor();
-            if (clicked.CursorNode != null)
+            if (clicked.CursorNode is not null)
                 PressFocus.FocusCursorEntryAfterPress();
         }
 
@@ -128,6 +128,6 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Focus
 
         // The source itself counts.
         internal static bool HasAncestor<T>(object? source) where T : Visual =>
-            (source as Visual)?.FindAncestorOfType<T>(includeSelf: true) != null;
+            (source as Visual)?.FindAncestorOfType<T>(includeSelf: true) is not null;
     }
 }

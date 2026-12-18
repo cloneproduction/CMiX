@@ -69,7 +69,7 @@ namespace CMiX.Studio.Avalonia.Tree
 
         private void MoveCursorTo(TreeNode? match)
         {
-            if (match == null)
+            if (match is null)
                 return;
 
             CursorNode = match;
@@ -113,7 +113,7 @@ namespace CMiX.Studio.Avalonia.Tree
         // The own open state shows again: the parents of the selected entry and of the cursor entry open, and the view shows the cursor entry.
         private void KeepTargetsInView()
         {
-            if (selectedNode != null)
+            if (selectedNode is not null)
                 openState.OpenParents(selectedNode);
             if (CursorNode is not { } cursor)
                 return;

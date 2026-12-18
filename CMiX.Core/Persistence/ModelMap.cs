@@ -18,7 +18,7 @@ namespace CMiX.Core.Persistence
             var pairs = modelType.GetProperties(BindingFlags.Public | BindingFlags.Instance)
                 .Where(model => model.Name != nameof(IItemModel.ID))
                 .Select(model => new MappedProperty(controlType.GetProperty(model.Name), model))
-                .Where(pair => pair.Control != null);
+                .Where(pair => pair.Control is not null);
 
             // A value finds its modulator during the load, so the modulators load first.
             Properties = pairs.OrderBy(LoadOrder).ToArray();

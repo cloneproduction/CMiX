@@ -55,7 +55,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
         private double OpacityOf(Visual visual)
         {
             var opacity = 1.0;
-            for (Visual? current = visual; current != null && !ReferenceEquals(current, window); current = current.GetVisualParent())
+            for (Visual? current = visual; current is not null && !ReferenceEquals(current, window); current = current.GetVisualParent())
                 opacity *= current.Opacity;
             return opacity;
         }

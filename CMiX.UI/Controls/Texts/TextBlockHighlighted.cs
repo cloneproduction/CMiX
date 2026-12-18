@@ -69,7 +69,7 @@ namespace CMiX.UI.Controls.Texts
 
         private void ClearHighlight()
         {
-            if (HighlightRun == null)
+            if (HighlightRun is null)
                 return;
 
             HighlightRun = null;
@@ -79,7 +79,7 @@ namespace CMiX.UI.Controls.Texts
         private Run CreateHighlightRun(string letters)
         {
             var run = new Run(letters);
-            if (HighlightForeground != null)
+            if (HighlightForeground is not null)
                 run.Foreground = HighlightForeground;
             else
                 run.Bind(TextElement.ForegroundProperty, run.GetResourceObservable(HighlightBrushKey));

@@ -99,12 +99,12 @@ namespace CMiX.UI.Popups.Placement
                 AnchorEntryOffset: settledOffset ?? EntryOffset(popup?.Child, card), LockedSide: lockedSide,
                 Alignment: PopupAnchoring.GetAlignment(source.Options));
             var result = strategy.Place(request);
-            if (lockedSide == null && card.Height > 0)
+            if (lockedSide is null && card.Height > 0)
                 lockedSide = result.Side;
 
             if (keptAt is { } at)
                 result = result with { Position = KeepInside(at, card, result) };
-            else if (settledOffset != null)
+            else if (settledOffset is not null)
                 keptAt = strategy.PositionToKeep(result.Position);
 
             used = request;
@@ -153,7 +153,7 @@ namespace CMiX.UI.Popups.Placement
 
             SettleAsShown();
             keptAt = KeepInside(last.Position + distance, request.Card, last);
-            if (followed != null)
+            if (followed is not null)
                 PlaceAgain(followed);
         }
 
@@ -184,19 +184,19 @@ namespace CMiX.UI.Popups.Placement
 
         private void Unlink(Popup? hosted)
         {
-            if (hosted != null)
+            if (hosted is not null)
                 PopupSessions.Unlink(hosted, this);
         }
 
         private void ClearPlacement()
         {
-            if (followed != null)
+            if (followed is not null)
             {
                 followed.ClearValue(PopupAnchoring.SideProperty);
                 followed.ClearValue(PopupAnchoring.JoinedSideProperty);
             }
 
-            if (followedChild != null)
+            if (followedChild is not null)
             {
                 followedChild.ClearValue(PopupAnchoring.SideProperty);
                 followedChild.ClearValue(PopupAnchoring.JoinedSideProperty);
@@ -210,7 +210,7 @@ namespace CMiX.UI.Popups.Placement
                 }
             }
 
-            if (joinedButton != null)
+            if (joinedButton is not null)
             {
                 joinedButton.ClearValue(PopupAnchoring.JoinedSideProperty);
                 joinedButton.Classes.Remove(TogglePopup.DropdownUpClass);
@@ -236,7 +236,7 @@ namespace CMiX.UI.Popups.Placement
             if (shownSide != result.Side)
                 ShowSide(result.Side);
 
-            if (followedChild == null)
+            if (followedChild is null)
                 return;
 
             // The most height goes to the child, so a ScrollViewer inside can scroll.
@@ -272,7 +272,7 @@ namespace CMiX.UI.Popups.Placement
             else
                 target.Classes.Remove(TogglePopup.DropdownUpClass);
 
-            if (followed == null || followedChild == null)
+            if (followed is null || followedChild is null)
                 return;
 
             PopupAnchoring.SetSide(followed, side);
@@ -288,7 +288,7 @@ namespace CMiX.UI.Popups.Placement
 
         private void Unfollow()
         {
-            if (followedChild != null)
+            if (followedChild is not null)
             {
                 StopFollowing(followedChild);
                 followedChild.RemoveHandler(InputElement.PointerWheelChangedEvent, StopWheel);
@@ -326,7 +326,7 @@ namespace CMiX.UI.Popups.Placement
         // A popup UnderCursor then keeps its position, so a card that gets shorter does not move to the pointer.
         private void SettleTheEntryOffset()
         {
-            if (settledOffset != null || used is not { } request || followed == null || followedChild is not { } child)
+            if (settledOffset is not null || used is not { } request || followed is null || followedChild is not { } child)
                 return;
 
             if (!IsOpenComplete(child, request))
@@ -348,11 +348,11 @@ namespace CMiX.UI.Popups.Placement
         // A press, a scroll, a key or a move of the user ends the open: the card keeps the offset and the position that it shows.
         private void SettleAsShown()
         {
-            if (settledOffset != null || used is not { } request)
+            if (settledOffset is not null || used is not { } request)
                 return;
 
             settledOffset = request.AnchorEntryOffset;
-            if (followedChild != null)
+            if (followedChild is not null)
                 StopFollowing(followedChild);
 
             if (Last is { } last)
@@ -381,7 +381,7 @@ namespace CMiX.UI.Popups.Placement
         // The distance from the top of the card to the anchor entry. With no content, the distance is 0.
         private double EntryOffset(Control? content, Size card)
         {
-            if (content == null)
+            if (content is null)
                 return 0;
 
             return strategy.EntryOffset(AnchorEntryOf(content), content, card, shadow);
@@ -411,7 +411,7 @@ namespace CMiX.UI.Popups.Placement
         private static void PlaceAgain(Popup popup)
         {
             var rect = popup.PlacementRect;
-            if (rect == null)
+            if (rect is null)
                 popup.PlacementRect = default(Rect);
             else
                 popup.PlacementRect = null;
@@ -487,7 +487,7 @@ namespace CMiX.UI.Popups.Placement
                     return;
 
                 var source = openedBy ?? host as Visual;
-                closer.Start(source == null ? null : TopLevel.GetTopLevel(source));
+                closer.Start(source is null ? null : TopLevel.GetTopLevel(source));
             }
 
             public void StopPointerAway() => closer.Stop();
@@ -506,7 +506,7 @@ namespace CMiX.UI.Popups.Placement
             private void PostCloseChain()
             {
                 var root = this;
-                while (root.parent != null)
+                while (root.parent is not null)
                     root = root.parent;
 
                 Dispatcher.UIThread.Post(root.Close);
@@ -515,7 +515,7 @@ namespace CMiX.UI.Popups.Placement
             // The rules of the nearest open popup that holds the opener.
             private CloseRules? ParentOf(Control? control)
             {
-                if (control == null)
+                if (control is null)
                     return null;
 
                 foreach (var popup in control.GetSelfAndLogicalAncestors().OfType<Popup>())
@@ -551,7 +551,7 @@ namespace CMiX.UI.Popups.Placement
             {
                 UnwatchContent();
                 watchedContent = source.Content;
-                if (watchedContent == null)
+                if (watchedContent is null)
                     return;
 
                 watchedContent.AddHandler(Button.ClickEvent, OnClick);
@@ -563,7 +563,7 @@ namespace CMiX.UI.Popups.Placement
 
             private void UnwatchContent()
             {
-                if (watchedContent == null)
+                if (watchedContent is null)
                     return;
 
                 watchedContent.RemoveHandler(Button.ClickEvent, OnClick);
@@ -591,10 +591,10 @@ namespace CMiX.UI.Popups.Placement
             private void PostCloseOnClick()
             {
                 CloseRules? last = null;
-                for (var rules = this; rules != null && PopupClose.GetClosesOnClick(rules.host); rules = rules.parent)
+                for (var rules = this; rules is not null && PopupClose.GetClosesOnClick(rules.host); rules = rules.parent)
                     last = rules;
 
-                if (last != null)
+                if (last is not null)
                     Dispatcher.UIThread.Post(last.Close);
             }
 
@@ -617,18 +617,18 @@ namespace CMiX.UI.Popups.Placement
             {
                 UnwatchWindow();
                 var source = openedBy ?? host as Visual;
-                var topLevel = source == null ? null : TopLevel.GetTopLevel(source);
+                var topLevel = source is null ? null : TopLevel.GetTopLevel(source);
                 while (topLevel is PopupRoot { ParentTopLevel: { } below })
                     topLevel = below;
 
                 watchedWindow = topLevel as Window;
-                if (watchedWindow != null)
+                if (watchedWindow is not null)
                     watchedWindow.Deactivated += OnWindowDeactivated;
             }
 
             private void UnwatchWindow()
             {
-                if (watchedWindow != null)
+                if (watchedWindow is not null)
                     watchedWindow.Deactivated -= OnWindowDeactivated;
 
                 watchedWindow = null;
@@ -638,7 +638,7 @@ namespace CMiX.UI.Popups.Placement
 
             private void FocusOpener()
             {
-                if (openedBy is { IsEffectivelyVisible: true } control && TopLevel.GetTopLevel(control) != null && control.Focus())
+                if (openedBy is { IsEffectivelyVisible: true } control && TopLevel.GetTopLevel(control) is not null && control.Focus())
                     return;
 
                 var mainWindow = (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow;

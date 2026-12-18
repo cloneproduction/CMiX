@@ -27,7 +27,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
                 return;
 
             var shortcuts = WindowContext.Of(card)?.Shortcuts;
-            if (shortcuts == null)
+            if (shortcuts is null)
                 return;
 
             if (shortcuts[ShortcutCommands.ListAdd]?.Matches(e) == true && card.FindAncestorOfType<ListCard>() is { } list)
@@ -38,8 +38,8 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             }
 
             var context = new EntryMenuContext(ContextMenuPrefab.ListTarget(card), card.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault(), card);
-            var action = EntryMenuActions.Of(kind, context).FirstOrDefault(entry => entry != null && shortcuts[entry.Id]?.Matches(e) == true);
-            if (action == null || !action.CanRun)
+            var action = EntryMenuActions.Of(kind, context).FirstOrDefault(entry => entry is not null && shortcuts[entry.Id]?.Matches(e) == true);
+            if (action is null || !action.CanRun)
                 return;
 
             Dispatcher.UIThread.Post(action.Run);

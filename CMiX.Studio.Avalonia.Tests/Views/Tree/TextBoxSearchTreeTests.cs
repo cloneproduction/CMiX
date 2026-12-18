@@ -455,7 +455,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
         private static (PanelSide Host, TextBoxSearchTree Box) TreeHostOf(Window window) =>
             window.GetVisualDescendants().OfType<PanelSide>()
                 .Select(host => (Host: host, Box: host.GetVisualDescendants().OfType<TextBoxSearchTree>().FirstOrDefault()))
-                .First(pair => pair.Box != null)!;
+                .First(pair => pair.Box is not null)!;
 
         // The field is in the bar of the panel that shows the tree, at the right end, on the same line as the button of the panel choice.
         [AvaloniaFact]

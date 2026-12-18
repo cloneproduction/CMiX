@@ -119,7 +119,7 @@ namespace CMiX.UI.Popups.Input
 
             public void OnMoved(PopupSurface surface, PointerEventArgs e)
             {
-                if (title == null || session == null || !ReferenceEquals(e.Pointer, pointer) || TitleUnder(surface, title) == null)
+                if (title is null || session is null || !ReferenceEquals(e.Pointer, pointer) || TitleUnder(surface, title) is null)
                     return;
 
                 var at = ScreenOf.Pointer(e, title);

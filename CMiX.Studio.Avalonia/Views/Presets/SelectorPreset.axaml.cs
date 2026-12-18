@@ -79,12 +79,12 @@ namespace CMiX.Studio.Avalonia.Views.Presets
         private void Rebuild()
         {
             Release();
-            if (VisualRoot == null || DataContext is not TextureShaderBase item)
+            if (VisualRoot is null || DataContext is not TextureShaderBase item)
                 return;
 
             var context = WindowContext.Of(this);
             var manager = ManagerOf(item);
-            if (context == null || manager == null)
+            if (context is null || manager is null)
                 return;
 
             shaderPreset = new ShaderPreset(item, manager, context.Presets);
@@ -103,7 +103,7 @@ namespace CMiX.Studio.Avalonia.Views.Presets
         // Opens the dropdown, puts the focus in the name field and selects its text.
         public void BeginSave()
         {
-            if (shaderPreset == null)
+            if (shaderPreset is null)
                 return;
 
             toggle.Open();
@@ -114,7 +114,7 @@ namespace CMiX.Studio.Avalonia.Views.Presets
         // An open dropdown compares the shader with its preset again and puts the default name into the name field.
         private void OnToggleCheckedChanged(object? sender, RoutedEventArgs e)
         {
-            if (shaderPreset == null || toggle.IsChecked != true)
+            if (shaderPreset is null || toggle.IsChecked != true)
                 return;
 
             shaderPreset.Refresh();
@@ -125,7 +125,7 @@ namespace CMiX.Studio.Avalonia.Views.Presets
         private PrefabManager? ManagerOf(IControl item)
         {
             var manager = PresetList.GetManager(this);
-            if (manager == null || !manager.ManagerData.Items.Contains(item))
+            if (manager is null || !manager.ManagerData.Items.Contains(item))
                 return null;
 
             return manager;
@@ -134,7 +134,7 @@ namespace CMiX.Studio.Avalonia.Views.Presets
         // The button at the end of the entry of a user preset: a click removes the preset. A factory preset gets no button.
         private Control? RemoveButtonOf(PickerItem item)
         {
-            if (shaderPreset == null || item.Value is not Preset preset || !shaderPreset.CanRemove(preset))
+            if (shaderPreset is null || item.Value is not Preset preset || !shaderPreset.CanRemove(preset))
                 return null;
 
             return new ButtonIcon { IconKey = "Sub", Command = shaderPreset.RemovePresetCommand, CommandParameter = preset };
@@ -142,14 +142,14 @@ namespace CMiX.Studio.Avalonia.Views.Presets
 
         private void OnPicked(object? sender, PickerPickedEventArgs e)
         {
-            if (shaderPreset != null && e.Item.Value is Preset preset)
+            if (shaderPreset is not null && e.Item.Value is Preset preset)
                 shaderPreset.ApplyPreset(preset);
         }
 
         // Ctrl and the wheel over the closed box apply the preset before or after. A plain wheel goes on to the panel around.
         private void OnWheel(object? sender, PointerWheelEventArgs e)
         {
-            if (shaderPreset == null || toggle.IsChecked == true || !WheelStepRules.IsStepFor(toggle, e))
+            if (shaderPreset is null || toggle.IsChecked == true || !WheelStepRules.IsStepFor(toggle, e))
                 return;
 
             shaderPreset.StepPreset(e.Delta.Y);
@@ -171,7 +171,7 @@ namespace CMiX.Studio.Avalonia.Views.Presets
         // A saved preset closes the list. A refused name keeps the list open and selects the text of the field.
         private void Save()
         {
-            if (shaderPreset == null)
+            if (shaderPreset is null)
                 return;
 
             if (shaderPreset.TrySavePreset(newName.Text ?? string.Empty))

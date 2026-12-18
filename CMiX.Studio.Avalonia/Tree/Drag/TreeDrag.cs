@@ -58,14 +58,14 @@ namespace CMiX.Studio.Avalonia.Tree.Drag
             liveEntries = TreeLiveEntries.Of(snapshot);
             block = Nodes.BlockIn(liveEntries);
             source = block?.Pressed;
-            made = block != null ? candidates.Of(snapshot, block) : Array.Empty<TreeCandidate>();
-            light = source != null ? TreeBrightEntries.Of(liveEntries, source, made) : null;
+            made = block is not null ? candidates.Of(snapshot, block) : Array.Empty<TreeCandidate>();
+            light = source is not null ? TreeBrightEntries.Of(liveEntries, source, made) : null;
         }
 
         // The look stays the same object while the pick does not change.
         public TreeDragLook? PickAt(TreePoint pointer)
         {
-            if (block == null || light == null || made.Count == 0)
+            if (block is null || light is null || made.Count == 0)
                 return Look = null;
 
             var picked = Look is { } shown ? pick.NearestOrCurrent(made, shown.Candidate, Press, pointer) : pick.Nearest(made, Press, pointer);
@@ -78,7 +78,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drag
         // A key of the grab picks the candidate itself, with no pointer.
         public TreeDragLook? PickCandidate(TreeCandidate candidate)
         {
-            if (block == null || light == null)
+            if (block is null || light is null)
                 return Look = null;
 
             if (!ReferenceEquals(candidate, Look?.Candidate))

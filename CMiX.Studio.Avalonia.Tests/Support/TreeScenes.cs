@@ -44,7 +44,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         public static Scene Opened(Scene scene)
         {
             foreach (var node in scene.All())
-                node.IsExpanded = node.Group == null || node.Children.Count > 0;
+                node.IsExpanded = node.Group is null || node.Children.Count > 0;
 
             return scene;
         }

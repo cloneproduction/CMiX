@@ -54,7 +54,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
         private static ToggleLook LookOf(ToggleButton toggle, Visual top)
         {
             var icon = toggle.GetVisualDescendants().OfType<AppIcon>().FirstOrDefault();
-            if (icon == null)
+            if (icon is null)
             {
                 var glyph = toggle.GetVisualDescendants().OfType<TextBlock>().First();
                 return new ToggleLook(toggle.Name, toggle.IsChecked, glyph.Text, ColorOf(glyph.Foreground), OpacityOf(glyph, top));
@@ -65,7 +65,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
         private static double OpacityOf(Visual visual, Visual top)
         {
             var opacity = 1.0;
-            for (var current = visual; current != null && !ReferenceEquals(current, top.GetVisualParent()); current = current.GetVisualParent())
+            for (var current = visual; current is not null && !ReferenceEquals(current, top.GetVisualParent()); current = current.GetVisualParent())
                 opacity *= current.Opacity;
             return opacity;
         }

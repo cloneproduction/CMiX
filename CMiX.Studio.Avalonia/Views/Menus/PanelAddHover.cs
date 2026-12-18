@@ -78,7 +78,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
         public void Schedule()
         {
-            if (_timer == null)
+            if (_timer is null)
             {
                 _timer = new DispatcherTimer { Interval = _delay };
                 _timer.Tick += OnTick;
@@ -119,7 +119,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
         public void Dispose()
         {
-            if (_timer == null)
+            if (_timer is null)
                 return;
 
             _timer.Stop();

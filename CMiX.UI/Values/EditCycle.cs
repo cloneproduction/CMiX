@@ -34,7 +34,7 @@ namespace CMiX.UI.Values
                 return null;
 
             var loop = Loop(currentVisual);
-            if (loop == null)
+            if (loop is null)
                 return null;
 
             var editors = Editors(loop).ToList();

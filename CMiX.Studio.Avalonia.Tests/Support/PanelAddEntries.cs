@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             while (true)
             {
                 var items = card.Group!.Items.ToList();
-                var index = items.FindIndex(item => item.Text == text && item.Group == null);
+                var index = items.FindIndex(item => item.Text == text && item.Group is null);
                 if (index >= 0)
                     return card.EntryVisuals[index];
 

@@ -90,7 +90,7 @@ namespace CMiX.UI.Panels
         // The header is in the template of the toggle, so the toggle gets the class too.
         private void UpdateBleeds()
         {
-            var bleeds = this.FindAncestorOfType<PanelSectionBody>() != null;
+            var bleeds = this.FindAncestorOfType<PanelSectionBody>() is not null;
             PseudoClasses.Set(":bleeds", bleeds);
             _toggle?.Classes.Set("bleeds", bleeds);
         }

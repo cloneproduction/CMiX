@@ -43,7 +43,7 @@ namespace CMiX.Core.Factories
         {
             prefab.Name.PropertyChanged += OnTrackedNameChanged;
             var name = prefab.Name.Value;
-            if (name != null)
+            if (name is not null)
                 _names.Add(name);
         }
 
@@ -69,7 +69,7 @@ namespace CMiX.Core.Factories
                 if (control is not IPrefab prefab)
                     continue;
                 var name = prefab.Name.Value;
-                if (name != null)
+                if (name is not null)
                     _names.Add(name);
             }
             _namesAreStale = false;
@@ -87,7 +87,7 @@ namespace CMiX.Core.Factories
 
         public IControl Create(Type viewModelType)
         {
-            if (viewModelType == null)
+            if (viewModelType is null)
                 throw new ArgumentNullException(nameof(viewModelType));
             var modelTypeName = viewModelType.FullName + "Model";
             var modelType = viewModelType.Assembly.GetType(modelTypeName)
@@ -112,7 +112,7 @@ namespace CMiX.Core.Factories
 
                 // The default model gives each new value the default that Reset restores.
                 var defaults = CreateDefaultModel(model.GetType());
-                if (defaults != null)
+                if (defaults is not null)
                 {
                     control.FromModel(defaults);
                     SetNewDefaults(first);
@@ -149,7 +149,7 @@ namespace CMiX.Core.Factories
         private int _depth;
 
         private static IControlModel CreateDefaultModel(Type modelType) =>
-            modelType.GetConstructor(Type.EmptyTypes) != null
+            modelType.GetConstructor(Type.EmptyTypes) is not null
                 ? (IControlModel)Activator.CreateInstance(modelType)
                 : null;
 
@@ -201,7 +201,7 @@ namespace CMiX.Core.Factories
                 return;
 
             var label = TypeDisplayName.LabelOf(control.GetType());
-            var typeName = label != null ? label + " Modifier" : TypeDisplayName.Of(control.GetType());
+            var typeName = label is not null ? label + " Modifier" : TypeDisplayName.Of(control.GetType());
 
             _applyingName = true;
 

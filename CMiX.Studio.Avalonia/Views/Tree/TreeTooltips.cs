@@ -94,8 +94,8 @@ namespace CMiX.Studio.Avalonia.Views.Tree
 
         internal static Control? HostOf(Visual? visual)
         {
-            for (var current = visual; current != null; current = current.GetVisualParent())
-                if (current is Control control && ToolTip.GetTip(control) != null && (control.IsEffectivelyEnabled || ToolTip.GetShowOnDisabled(control)))
+            for (var current = visual; current is not null; current = current.GetVisualParent())
+                if (current is Control control && ToolTip.GetTip(control) is not null && (control.IsEffectivelyEnabled || ToolTip.GetShowOnDisabled(control)))
                     return control;
 
             return null;
@@ -109,7 +109,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree
             timer.Stop();
             Close();
             hovered = host;
-            if (host == null)
+            if (host is null)
                 return;
 
             var delay = ToolTip.GetShowDelay(host);
@@ -135,7 +135,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree
 
         private void Close()
         {
-            if (open == null)
+            if (open is null)
                 return;
 
             ToolTip.SetIsOpen(open, false);

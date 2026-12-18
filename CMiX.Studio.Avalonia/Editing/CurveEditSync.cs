@@ -111,7 +111,7 @@ namespace CMiX.Studio.Avalonia.Editing
         // A value that the editor already shows keeps the selection: Load clears it.
         private void LoadEditor()
         {
-            if (value.Value == null)
+            if (value.Value is null)
                 return;
             if (value.Value.Equals(CurveOf(Editor.Points)))
                 return;

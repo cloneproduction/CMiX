@@ -56,7 +56,7 @@ namespace CMiX.Core.Factories
 
             foreach (var pair in cloneObject.ToList())
             {
-                if (pair.Value == null || !liveObject.TryGetPropertyValue(pair.Key, out var liveValue) || liveValue == null)
+                if (pair.Value is null || !liveObject.TryGetPropertyValue(pair.Key, out var liveValue) || liveValue is null)
                     continue;
 
                 if (KeptFromLive.Contains(pair.Key))
@@ -87,13 +87,13 @@ namespace CMiX.Core.Factories
                     {
                         if (pair.Key == nameof(IItemModel.ID) && TryReadGuid(pair.Value, out var id))
                             own.Add(id.ToString());
-                        else if (pair.Value != null)
+                        else if (pair.Value is not null)
                             CollectOwnGuids(pair.Value, kept, own);
                     }
                     break;
                 case JsonArray array:
                     foreach (var item in array)
-                        if (item != null)
+                        if (item is not null)
                             CollectOwnGuids(item, kept, own);
                     break;
             }

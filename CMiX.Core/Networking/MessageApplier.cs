@@ -101,7 +101,7 @@ namespace CMiX.Core.Networking
 
         // No message, or the message of another protocol.
         private static bool IsUnknown(MessageEnvelope envelope)
-            => envelope?.Payload == null || envelope.Protocol != SyncProtocol.Version;
+            => envelope?.Payload is null || envelope.Protocol != SyncProtocol.Version;
 
         private bool IsOwn(MessageEnvelope envelope) => envelope.SenderID == _peerId;
 

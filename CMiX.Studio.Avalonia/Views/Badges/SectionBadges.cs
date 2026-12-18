@@ -75,7 +75,7 @@ namespace CMiX.Studio.Avalonia.Views.Badges
         private static void OnIsExpandedChanged(Control host)
         {
             var badged = host.GetValue(BadgedProperty);
-            if (badged != null)
+            if (badged is not null)
                 badged.State.IsOpen = IsOpenOf(host);
         }
 
@@ -91,7 +91,7 @@ namespace CMiX.Studio.Avalonia.Views.Badges
         private static Badged? BadgedOf(Control host)
         {
             var badged = host.GetValue(BadgedProperty);
-            if (badged != null)
+            if (badged is not null)
                 return badged;
 
             if (host is not (Card or ExpanderIndented))
@@ -131,7 +131,7 @@ namespace CMiX.Studio.Avalonia.Views.Badges
 
             public BadgesState State { get; }
 
-            private bool IsInVisualTree => host.GetVisualRoot() != null;
+            private bool IsInVisualTree => host.GetVisualRoot() is not null;
 
             public void FollowItems()
             {
@@ -180,7 +180,7 @@ namespace CMiX.Studio.Avalonia.Views.Badges
             private IEnumerable<KindCount> ItemsCounts()
             {
                 var items = GetItems(host);
-                if (items == null)
+                if (items is null)
                     yield break;
 
                 yield return new KindCount(GetCategory(host), CountOf(items));
@@ -200,13 +200,13 @@ namespace CMiX.Studio.Avalonia.Views.Badges
             private void SubscribeItems()
             {
                 followedItems = GetItems(host) as INotifyCollectionChanged;
-                if (followedItems != null)
+                if (followedItems is not null)
                     followedItems.CollectionChanged += OnItemsChanged;
             }
 
             private void ReleaseItems()
             {
-                if (followedItems != null)
+                if (followedItems is not null)
                     followedItems.CollectionChanged -= OnItemsChanged;
 
                 followedItems = null;

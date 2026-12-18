@@ -19,7 +19,7 @@ namespace CMiX.Studio.Avalonia.Views.Texturing.Filters
                 return AvaloniaProperty.UnsetValue;
 
             var brush = BrushOf(channel);
-            if (brush == null)
+            if (brush is null)
                 return AvaloniaProperty.UnsetValue;
 
             return brush;
@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Views.Texturing.Filters
         public static IBrush? BrushOf(ColorCurvesChannel channel)
         {
             var application = Application.Current;
-            if (application != null && application.TryGetResource(KeyOf(channel), application.ActualThemeVariant, out var brush))
+            if (application is not null && application.TryGetResource(KeyOf(channel), application.ActualThemeVariant, out var brush))
                 return brush as IBrush;
 
             return null;

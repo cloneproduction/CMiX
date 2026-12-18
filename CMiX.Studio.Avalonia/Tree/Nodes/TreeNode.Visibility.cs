@@ -16,7 +16,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
         private readonly INotifyPropertyChanged? hiddenSource;
 
         private static INotifyPropertyChanged? HiddenSourceOf(TreeGroup? group, IControl? item) =>
-            group != null ? group.Manager.Hidden : (item as IPrefab)?.Hidden;
+            group is not null ? group.Manager.Hidden : (item as IPrefab)?.Hidden;
 
         public bool IsHidden => hiddenSource switch
         {

@@ -107,7 +107,7 @@ namespace CMiX.UI.Controls.Number
         protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
         {
             base.OnApplyTemplate(e);
-            if (_textBox != null)
+            if (_textBox is not null)
             {
                 _textBox.KeyDown -= TextBox_KeyDown;
                 _textBox.DoubleTapped -= TextBox_DoubleTapped;
@@ -115,7 +115,7 @@ namespace CMiX.UI.Controls.Number
 
             _textBox = e.NameScope.Find<TextBox>("PART_TextBox");
             _edit = null;
-            if (_textBox != null)
+            if (_textBox is not null)
             {
                 _edit = TextEdit.Of(_textBox);
                 _textBox.KeyDown += TextBox_KeyDown;
@@ -146,7 +146,7 @@ namespace CMiX.UI.Controls.Number
             // grid cell, so toggling IsVisible causes no layout shift.
             IsVisible = true;
             ApplyTemplate();
-            if (_textBox == null)
+            if (_textBox is null)
                 return;
 
             if (IsInteger)
@@ -216,7 +216,7 @@ namespace CMiX.UI.Controls.Number
             else
                 next = EditCycle.FindNext(this);
             Commit();
-            if (next == null)
+            if (next is null)
                 return;
 
             next.IsEditing = true;

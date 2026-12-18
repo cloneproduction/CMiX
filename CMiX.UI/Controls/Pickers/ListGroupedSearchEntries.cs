@@ -79,7 +79,7 @@ namespace CMiX.UI.Controls.Pickers
         internal ContentControl HeaderEntry(PickerGroup group, Chevron? chevron)
         {
             var panel = new DockPanel { HorizontalSpacing = look.IconSpacing };
-            if (chevron != null)
+            if (chevron is not null)
                 panel.Children.Add(chevron);
 
             AddKindAndText(panel, group, group.Header);
@@ -119,7 +119,7 @@ namespace CMiX.UI.Controls.Pickers
         private void AddKindAndText(DockPanel panel, PickerGroup group, string text)
         {
             var icon = KindIconOf(list, group);
-            if (icon != null)
+            if (icon is not null)
                 panel.Children.Add(icon);
             else if (hasKindIcons)
                 panel.Children.Add(new Control { Width = look.IconSize });
@@ -127,7 +127,7 @@ namespace CMiX.UI.Controls.Pickers
             panel.Children.Add(new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
         }
 
-        private static bool HasKindIcon(ListGroupedSearch list, PickerGroup group) => list.KindIconKey?.Invoke(group.Kind) != null;
+        private static bool HasKindIcon(ListGroupedSearch list, PickerGroup group) => list.KindIconKey?.Invoke(group.Kind) is not null;
 
         // The icon takes the foreground of its entry, as the text does.
         private static AppIcon? KindIconOf(ListGroupedSearch list, PickerGroup group)
@@ -150,7 +150,7 @@ namespace CMiX.UI.Controls.Pickers
         {
             var panel = new DockPanel { Margin = new Thickness(indent, 0, 0, 0), HorizontalSpacing = look.IconSpacing };
             var trailing = list.TrailingContent?.Invoke(item);
-            if (trailing != null)
+            if (trailing is not null)
             {
                 DockPanel.SetDock(trailing, Dock.Right);
                 trailing.Classes.Add(PopupPressDrag.TrailingClass);
@@ -160,7 +160,7 @@ namespace CMiX.UI.Controls.Pickers
             panel.Children.Add(new TextBlock { Text = item.Text, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
 
             var entry = Entry(panel);
-            if (trailing != null)
+            if (trailing is not null)
                 entry.Padding = look.TrailingPadding;
             if (!item.IsEnabled)
                 entry.Classes.Add("disabled");
@@ -172,7 +172,7 @@ namespace CMiX.UI.Controls.Pickers
         private ContentControl Entry(Control content)
         {
             var entry = new ContentControl { Content = content, Padding = look.Padding };
-            if (look.Theme != null)
+            if (look.Theme is not null)
                 entry.Theme = look.Theme;
             entry.Classes.Add("entry");
             return entry;

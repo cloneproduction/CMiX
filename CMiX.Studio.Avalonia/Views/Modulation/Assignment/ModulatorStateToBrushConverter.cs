@@ -28,7 +28,7 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
             }
 
             var application = Application.Current;
-            if (application != null && application.TryGetResource(key, application.ActualThemeVariant, out var brush))
+            if (application is not null && application.TryGetResource(key, application.ActualThemeVariant, out var brush))
                 return brush;
 
             return AvaloniaProperty.UnsetValue;

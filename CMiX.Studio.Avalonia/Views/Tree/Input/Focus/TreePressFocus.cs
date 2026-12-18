@@ -54,7 +54,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Focus
             if (ReferenceEquals(focus.FocusedControl(), before.Control))
                 return;
 
-            if (before.Control is InputElement { IsEffectivelyVisible: true } control && focus.IsInPanel(control) && control.GetVisualRoot() != null)
+            if (before.Control is InputElement { IsEffectivelyVisible: true } control && focus.IsInPanel(control) && control.GetVisualRoot() is not null)
                 control.Focus(control is EntryTree ? NavigationMethod.Tab : NavigationMethod.Unspecified);
             else if (tree?.CursorNode is { } cursor)
                 Context.Entries.EntryOf(cursor)?.Focus(NavigationMethod.Tab);

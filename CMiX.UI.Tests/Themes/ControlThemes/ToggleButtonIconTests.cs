@@ -120,7 +120,7 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         public void Show_AnIconToggleOfAJoinedRow_HasTheBoxOfAToggleAndTheIconOfAButton(string theme, string key)
         {
             var (window, toggle) = Show(theme);
-            if (toggle.Content == null)
+            if (toggle.Content is null)
             {
                 toggle.Content = new AppIcon { IconKey = key };
                 Dispatcher.UIThread.RunJobs();

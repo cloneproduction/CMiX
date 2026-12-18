@@ -31,7 +31,7 @@ namespace CMiX.UI.Controls.Texts
 
         private static void OnIPAddressChanged(TextBoxIP userControl, AvaloniaPropertyChangedEventArgs args)
         {
-            if (userControl.textBoxAddress != null)
+            if (userControl.textBoxAddress is not null)
                 userControl.textBoxAddress.Text = args.NewValue as string;
         }
 

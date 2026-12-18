@@ -47,7 +47,7 @@ namespace CMiX.Studio.Avalonia.Editing
 
         private void LoadEditor()
         {
-            if (value.Value != null)
+            if (value.Value is not null)
                 Editor.Load(value.Value.Stops.Select(stop => new RampStop(stop.Position, stop.Color)).ToList());
         }
 

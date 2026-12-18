@@ -28,7 +28,7 @@ namespace CMiX.Studio.Avalonia.Tree
         public void Select(TreeNode? node, SelectionOrigin origin)
         {
             Origin = origin;
-            if (!SetProperty(ref selectedNode, node, nameof(SelectedNode)) || node == null || selecting)
+            if (!SetProperty(ref selectedNode, node, nameof(SelectedNode)) || node is null || selecting)
                 return;
 
             SelectChain(node);
@@ -44,7 +44,7 @@ namespace CMiX.Studio.Avalonia.Tree
         private void SelectChain(TreeNode node)
         {
             var chain = new List<TreeNode>();
-            for (var current = node; current != null; current = current.Parent)
+            for (var current = node; current is not null; current = current.Parent)
                 chain.Insert(0, current);
 
             selecting = true;
@@ -53,7 +53,7 @@ namespace CMiX.Studio.Avalonia.Tree
                 using (transactions.Begin())
                 {
                     foreach (var step in chain)
-                        if (step.Owner != null && step.Item != null)
+                        if (step.Owner is not null && step.Item is not null)
                             step.Owner.SelectedItem = step.Item;
                 }
             }
@@ -120,7 +120,7 @@ namespace CMiX.Studio.Avalonia.Tree
         public void SelectRange(TreeNode node, IReadOnlyList<TreeNode> shownEntries)
         {
             var anchor = selectionAnchor ?? selectedNode;
-            var from = anchor == null ? -1 : TreeWalk.IndexOf(shownEntries, anchor);
+            var from = anchor is null ? -1 : TreeWalk.IndexOf(shownEntries, anchor);
             var to = TreeWalk.IndexOf(shownEntries, node);
             if (from < 0 || to < 0)
             {
@@ -162,14 +162,14 @@ namespace CMiX.Studio.Avalonia.Tree
         {
             selectionAnchor = selectedNode;
             if (!isSelectingWithSet)
-                ShowSelectedNodes(selectedNode == null ? Array.Empty<TreeNode>() : new[] { selectedNode });
+                ShowSelectedNodes(selectedNode is null ? Array.Empty<TreeNode>() : new[] { selectedNode });
         }
 
         private void ForgetSelectedUnder(TreeNode removed)
         {
             if (selectedNodes.Any(node => node.IsOrIsUnder(removed)))
                 ShowSelectedNodes(selectedNodes.Where(node => !node.IsOrIsUnder(removed)).ToArray());
-            if (selectionAnchor != null && selectionAnchor.IsOrIsUnder(removed))
+            if (selectionAnchor is not null && selectionAnchor.IsOrIsUnder(removed))
                 selectionAnchor = null;
         }
 

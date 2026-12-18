@@ -90,7 +90,7 @@ namespace CMiX.Studio.Avalonia.Tempo
 
         private bool MatchesCurrentStoryBoard(float[] periods)
         {
-            if (periods == null || periods.Length != AnimatedDoubles.Count)
+            if (periods is null || periods.Length != AnimatedDoubles.Count)
                 return false;
 
             for (var i = 0; i < periods.Length; i++)

@@ -119,11 +119,11 @@ namespace CMiX.UI.Controls.Steps
             set => SetValue(PresetsProperty, value);
         }
 
-        bool IValueText.CanCopyValueText() => Steps != null;
+        bool IValueText.CanCopyValueText() => Steps is not null;
 
         string IValueText.CopyValueText()
         {
-            if (Steps == null)
+            if (Steps is null)
                 return string.Empty;
             return StepsText.Format(Steps);
         }
@@ -142,7 +142,7 @@ namespace CMiX.UI.Controls.Steps
         IReadOnlyList<string> IValuePresets.PresetNames()
         {
             var presets = Presets;
-            if (presets == null)
+            if (presets is null)
                 return Array.Empty<string>();
             return presets.Select(preset => preset.Name).ToArray();
         }
@@ -150,7 +150,7 @@ namespace CMiX.UI.Controls.Steps
         void IValuePresets.LoadPreset(int index)
         {
             var presets = Presets;
-            if (presets == null || index < 0 || index >= presets.Count)
+            if (presets is null || index < 0 || index >= presets.Count)
                 return;
 
             LoadValues(presets[index].Values);
@@ -158,7 +158,7 @@ namespace CMiX.UI.Controls.Steps
 
         private void LoadValues(IReadOnlyList<float> values)
         {
-            if (Steps == null)
+            if (Steps is null)
                 Steps = new StepsEdit();
             Steps.Load(values);
         }
@@ -205,7 +205,7 @@ namespace CMiX.UI.Controls.Steps
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
             base.OnPropertyChanged(change);
-            if (change.Property == StepsProperty && VisualRoot != null)
+            if (change.Property == StepsProperty && VisualRoot is not null)
                 Subscribe(Steps);
         }
 
@@ -214,10 +214,10 @@ namespace CMiX.UI.Controls.Steps
             if (ReferenceEquals(_subscribed, steps))
                 return;
 
-            if (_subscribed != null)
+            if (_subscribed is not null)
                 _subscribed.Changed -= Steps_Changed;
             _subscribed = steps;
-            if (_subscribed != null)
+            if (_subscribed is not null)
                 _subscribed.Changed += Steps_Changed;
         }
 
@@ -237,13 +237,13 @@ namespace CMiX.UI.Controls.Steps
 
         private void ShowKeyHints()
         {
-            if (_gesture != null && _paintStart != null)
+            if (_gesture is not null && _paintStart is not null)
             {
                 KeyHintSource.SetHints(this, PaintHints);
                 return;
             }
 
-            if (_gesture != null)
+            if (_gesture is not null)
             {
                 KeyHintSource.SetHints(this, ValueKeyHints.Dragging);
                 return;
@@ -258,7 +258,7 @@ namespace CMiX.UI.Controls.Steps
         {
             base.OnPointerPressed(e);
             var steps = Steps;
-            if (e.Handled || steps == null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            if (e.Handled || steps is null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
                 return;
 
             var index = ColumnAt(e.GetPosition(this).X);
@@ -297,7 +297,7 @@ namespace CMiX.UI.Controls.Steps
         {
             var steps = Steps;
             var index = ColumnNearest(position.X);
-            if (steps == null || index < 0)
+            if (steps is null || index < 0)
                 return;
 
             steps.SetValuesBetween(_paintIndex, index, HeightAt(position.Y));
@@ -319,7 +319,7 @@ namespace CMiX.UI.Controls.Steps
         {
             var steps = Steps;
             var height = GraphBox().Height;
-            if (steps == null || height <= 0)
+            if (steps is null || height <= 0)
                 return;
 
             steps.SetValue(_dragIndex, (float)_run.MoveAlong(-delta.Y, height, Minimum, Maximum, modifiers));
@@ -330,10 +330,10 @@ namespace CMiX.UI.Controls.Steps
         void IDragTarget.Restore()
         {
             var steps = Steps;
-            if (steps == null)
+            if (steps is null)
                 return;
 
-            if (_paintStart != null)
+            if (_paintStart is not null)
             {
                 steps.Load(_paintStart);
                 return;
@@ -347,7 +347,7 @@ namespace CMiX.UI.Controls.Steps
         {
             var steps = Steps;
             var box = GraphBox();
-            if (steps == null || _dragIndex < 0 || _dragIndex >= Count)
+            if (steps is null || _dragIndex < 0 || _dragIndex >= Count)
                 return box.Center;
 
             var top = new Point(ColumnBox(_dragIndex).Center.X, box.Bottom - steps.Values[_dragIndex] * box.Height);
@@ -366,7 +366,7 @@ namespace CMiX.UI.Controls.Steps
         {
             base.OnPointerWheelChanged(e);
             var steps = Steps;
-            if (steps == null || !WheelStepRules.IsStepFor(this, e))
+            if (steps is null || !WheelStepRules.IsStepFor(this, e))
                 return;
 
             var index = ColumnAt(e.GetPosition(this).X);
@@ -420,7 +420,7 @@ namespace CMiX.UI.Controls.Steps
         internal Rect BarBox(int index)
         {
             var steps = Steps;
-            if (steps == null)
+            if (steps is null)
                 return default;
 
             var box = GraphBox();
@@ -459,7 +459,7 @@ namespace CMiX.UI.Controls.Steps
         // The pen of the outline of the column at the index. Only the active bar has an outline.
         internal IPen? ColumnOutlinePen(int index)
         {
-            if (Steps == null || index != Steps.ActiveIndex)
+            if (Steps is null || index != Steps.ActiveIndex)
                 return null;
             return new Pen(ThemeResource.Find<IBrush>(this, ActiveOutlineBrushKey), ThemeResource.Get(this, LineThicknessKey, 0d));
         }
@@ -467,7 +467,7 @@ namespace CMiX.UI.Controls.Steps
         private int LitIndex()
         {
             var steps = Steps;
-            if (steps == null)
+            if (steps is null)
                 return -1;
             return steps.PlayheadIndexAt(Playhead);
         }
@@ -476,7 +476,7 @@ namespace CMiX.UI.Controls.Steps
         {
             base.Render(context);
             var box = GraphBox();
-            if (Steps == null || box.Width <= 0 || box.Height <= 0)
+            if (Steps is null || box.Width <= 0 || box.Height <= 0)
                 return;
 
             var thickness = ThemeResource.Get(this, LineThicknessKey, 0d);
@@ -499,7 +499,7 @@ namespace CMiX.UI.Controls.Steps
             for (var index = 0; index < Count; index++)
             {
                 var brush = ColumnBrush(index);
-                if (brush == null)
+                if (brush is null)
                     continue;
                 var column = ColumnBox(index);
                 context.DrawRectangle(brush, null, new RoundedRect(column, GraphFrame.CornersAt(CornerRadius, index, Count, column, box, 0)));
@@ -522,7 +522,7 @@ namespace CMiX.UI.Controls.Steps
         {
             var index = Steps!.ActiveIndex;
             var pen = ColumnOutlinePen(index);
-            if (pen == null || index < 0 || index >= Count)
+            if (pen is null || index < 0 || index >= Count)
                 return;
 
             var column = ColumnBox(index);

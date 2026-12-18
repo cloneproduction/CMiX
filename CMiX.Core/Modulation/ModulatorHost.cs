@@ -76,7 +76,7 @@ namespace CMiX.Core.Modulation
         private void OnItemsChanged(object sender, NotifyCollectionChangedEventArgs e)
         {
             // A reorder is a Move that also fills OldItems. Only a real removal unbinds.
-            if (e.Action != NotifyCollectionChangedAction.Remove || e.OldItems == null)
+            if (e.Action != NotifyCollectionChangedAction.Remove || e.OldItems is null)
                 return;
 
             foreach (IControl removed in e.OldItems)

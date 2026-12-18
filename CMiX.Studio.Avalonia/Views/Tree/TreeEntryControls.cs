@@ -69,7 +69,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree
             {
                 var place = shown.PlaceOf(entry.Key)!;
                 var control = entriesByKey.GetValueOrDefault(entry.Key);
-                if (control == null && !Window.Overlaps(place.Y, place.EntryHeight))
+                if (control is null && !Window.Overlaps(place.Y, place.EntryHeight))
                     continue;
 
                 ShowEntry(control ?? TakeEntry(entry.Key, before.PlaceOf(entry.Key) ?? place), entry, place);
@@ -113,7 +113,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree
             foreach (var entry in entries)
             {
                 shownEntries[entry.Key] = entry;
-                if (entry.Node != null)
+                if (entry.Node is not null)
                     keyByNode.TryAdd(entry.Node, entry.Key);
             }
         }

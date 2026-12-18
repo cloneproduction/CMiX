@@ -266,13 +266,13 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
             var center = strip.TranslatePoint(new Point(strip.Bounds.Width / 2, strip.Bounds.Height / 2), window)!.Value;
             var hit = window.InputHitTest(center) as Visual;
-            Assert.False(hit != null && (ReferenceEquals(hit, strip) || strip.IsVisualAncestorOf(hit)));
+            Assert.False(hit is not null && (ReferenceEquals(hit, strip) || strip.IsVisualAncestorOf(hit)));
             window.MouseDown(center, MouseButton.Left);
             window.MouseUp(center, MouseButton.Left);
             window.Settle();
 
             var focused = window.FocusManager!.GetFocusedElement() as Visual;
-            Assert.False(focused != null && (ReferenceEquals(focused, strip) || strip.IsVisualAncestorOf(focused)));
+            Assert.False(focused is not null && (ReferenceEquals(focused, strip) || strip.IsVisualAncestorOf(focused)));
         }
 
         // The bottom of the inspector is empty: no entry is inspected and the content is short.

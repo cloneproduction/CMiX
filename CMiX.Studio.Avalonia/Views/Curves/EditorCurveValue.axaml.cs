@@ -159,7 +159,7 @@ namespace CMiX.Studio.Avalonia.Views.Curves
                 return;
             }
 
-            if (change.Property == IsLoopingProperty && curveEditSync != null)
+            if (change.Property == IsLoopingProperty && curveEditSync is not null)
                 curveEditSync.Editor.IsLooping = IsLooping;
         }
 
@@ -182,7 +182,7 @@ namespace CMiX.Studio.Avalonia.Views.Curves
         {
             Release();
             var value = Value;
-            if (VisualRoot == null || value == null)
+            if (VisualRoot is null || value is null)
                 return;
 
             curveEditSync = new CurveEditSync(value);
@@ -198,7 +198,7 @@ namespace CMiX.Studio.Avalonia.Views.Curves
         {
             editor.DataContext = null;
             panelPoint.DataContext = null;
-            if (curveEditSync != null)
+            if (curveEditSync is not null)
             {
                 curveEditSync.Editor.Changed -= Editor_Changed;
                 curveEditSync.Dispose();
@@ -209,7 +209,7 @@ namespace CMiX.Studio.Avalonia.Views.Curves
 
         private void ApplyPointShapes()
         {
-            if (curveEditSync != null)
+            if (curveEditSync is not null)
                 curveEditSync.Editor.PointShapes = PointShapes;
         }
 
@@ -232,7 +232,7 @@ namespace CMiX.Studio.Avalonia.Views.Curves
         private CurvePointShape? SelectedShape()
         {
             var curve = curveEditSync?.Editor;
-            if (curve == null || curve.Selection.Count == 0)
+            if (curve is null || curve.Selection.Count == 0)
                 return null;
 
             var shape = curve.Points[curve.Selection[0]].Shape;
@@ -244,7 +244,7 @@ namespace CMiX.Studio.Avalonia.Views.Curves
         private void ShowPresets()
         {
             var presets = Presets;
-            if (presets == null)
+            if (presets is null)
             {
                 editor.Presets = null;
                 return;
@@ -257,7 +257,7 @@ namespace CMiX.Studio.Avalonia.Views.Curves
         private void WatchGhosts()
         {
             UnwatchGhosts();
-            if (VisualRoot == null)
+            if (VisualRoot is null)
                 return;
 
             watchedGhosts = Ghosts ?? Array.Empty<GenericValue<CoreCurve>>();
@@ -282,7 +282,7 @@ namespace CMiX.Studio.Avalonia.Views.Curves
         private void ShowGhosts()
         {
             editor.Ghosts = watchedGhosts
-                .Where(ghost => ghost.Value != null)
+                .Where(ghost => ghost.Value is not null)
                 .Select(ghost => CurveEditSync.PointsOf(ghost.Value))
                 .ToList();
         }

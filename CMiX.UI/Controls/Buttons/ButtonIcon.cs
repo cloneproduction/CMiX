@@ -77,7 +77,7 @@ namespace CMiX.UI.Controls.Buttons
             }
 
             var reason = IsEffectivelyEnabled || string.IsNullOrEmpty(DisabledReason) ? null : DisabledReason;
-            ToolTip.SetTip(this, TipShortcut == null && TipDescription == null && reason == null ? Tip : new TipContent(Tip, TipShortcut, TipDescription, reason));
+            ToolTip.SetTip(this, TipShortcut is null && TipDescription is null && reason is null ? Tip : new TipContent(Tip, TipShortcut, TipDescription, reason));
             ToolTip.SetShowOnDisabled(this, !string.IsNullOrEmpty(DisabledReason));
         }
     }

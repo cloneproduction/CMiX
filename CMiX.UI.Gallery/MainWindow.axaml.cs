@@ -194,7 +194,7 @@ namespace CMiX.UI.Gallery
             void OnLayout(object? sender, EventArgs e)
             {
                 var second = strip.GetVisualDescendants().OfType<TabItem>().ElementAtOrDefault(1);
-                if (second != null)
+                if (second is not null)
                     foreach (var part in second.GetSelfAndVisualDescendants().OfType<Control>())
                         ((IPseudoClasses)part.Classes).Set(":pointerover", true);
                 if (++passes >= 8)

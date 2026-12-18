@@ -53,7 +53,7 @@ namespace CMiX.UI.Controls.ColorPicker
             if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
                 return;
 
-            if (_gesture != null)
+            if (_gesture is not null)
                 return;
 
             _pressHue = Color.HsvHue;
@@ -99,11 +99,11 @@ namespace CMiX.UI.Controls.ColorPicker
 
         private void SetCursor()
         {
-            if (_cursorEllipse == null)
+            if (_cursorEllipse is null)
                 return;
 
             Point? location = GetColorLocation();
-            if (location == null)
+            if (location is null)
                 return;
 
             Canvas.SetLeft(_cursorEllipse, location.Value.X - _cursorEllipse.Width / 2);
@@ -113,7 +113,7 @@ namespace CMiX.UI.Controls.ColorPicker
 
         private void SetColor(Point mousePosition)
         {
-            if (_cursorEllipse == null)
+            if (_cursorEllipse is null)
                 return;
 
             var centerPoint = new Point(Width / 2, Height / 2);
@@ -153,7 +153,7 @@ namespace CMiX.UI.Controls.ColorPicker
         // The point with the same direction from the center, and a distance of at most the radius of the indicator.
         private Point ClampToDisc(Point point)
         {
-            if (_cursorEllipse == null)
+            if (_cursorEllipse is null)
                 return point;
 
             var center = new Point(Width / 2, Height / 2);
@@ -168,7 +168,7 @@ namespace CMiX.UI.Controls.ColorPicker
 
         private Point? GetColorLocation()
         {
-            if (_cursorEllipse == null)
+            if (_cursorEllipse is null)
                 return null;
 
             var angle = Color.HsvHue * Math.PI / 180;

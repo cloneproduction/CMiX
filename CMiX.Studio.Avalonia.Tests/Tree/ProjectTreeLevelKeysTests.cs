@@ -39,7 +39,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         private static int DepthOf(Scene scene, TreeNode node)
         {
             var depth = 0;
-            for (var parent = node.Parent; parent != null && scene.All().Contains(parent); parent = parent.Parent)
+            for (var parent = node.Parent; parent is not null && scene.All().Contains(parent); parent = parent.Parent)
                 depth++;
             return depth;
         }

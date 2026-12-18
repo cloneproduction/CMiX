@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Tree.Kinds
                 _ => ((TreeCategory?)null, 0, 0)
             };
 
-            if (category == null || parameter is not string name || !Enum.TryParse<ToneRole>(name, out var role))
+            if (category is null || parameter is not string name || !Enum.TryParse<ToneRole>(name, out var role))
                 return Brushes.Transparent;
 
             var key = (category.Value, composableDepth, kindDepth, role);

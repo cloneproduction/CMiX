@@ -30,9 +30,9 @@ namespace CMiX.Studio.Avalonia.Views.Tree
 
         public void Show(TreeNode? target, TreePlace? place)
         {
-            Place = target != null ? place : null;
-            IsVisible = Place != null;
-            BorderBrush = target != null ? kindBrush.Convert(target, typeof(IBrush), TreeKindBrushConverter.DropOutline, CultureInfo.InvariantCulture) as IBrush : null;
+            Place = target is not null ? place : null;
+            IsVisible = Place is not null;
+            BorderBrush = target is not null ? kindBrush.Convert(target, typeof(IBrush), TreeKindBrushConverter.DropOutline, CultureInfo.InvariantCulture) as IBrush : null;
         }
 
         // A card is framed with its entries. The frame is full width and inside the area, so no parent clips it.

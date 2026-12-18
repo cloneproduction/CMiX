@@ -231,7 +231,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
                 var text = LineComment.Replace(File.ReadAllText(file), "");
                 var axaml = file.EndsWith(".axaml.cs", StringComparison.Ordinal) ? file[..^".cs".Length] : null;
-                var view = axaml != null && File.Exists(axaml) ? WithoutComments(File.ReadAllText(axaml)) : "";
+                var view = axaml is not null && File.Exists(axaml) ? WithoutComments(File.ReadAllText(axaml)) : "";
 
                 foreach (Match match in ButtonAnchor.Matches(text))
                 {
@@ -240,7 +240,7 @@ namespace CMiX.Studio.Avalonia.Tests
                     var tag = ElementTag.Matches(view)
                         .FirstOrDefault(t => NameAttribute.Match(t.Groups[1].Value) is { Success: true } n && n.Groups[1].Value == name);
 
-                    if (tag != null && OpensAttribute.IsMatch(tag.Groups[1].Value))
+                    if (tag is not null && OpensAttribute.IsMatch(tag.Groups[1].Value))
                         continue;
 
                     scan.Findings.Add((relative, Normalized(match.Value)));

@@ -28,7 +28,7 @@ namespace CMiX.Core.Networking.Store
             _changed = changed;
         }
 
-        public bool IsConnected => _multiplexer != null && _multiplexer.IsConnected;
+        public bool IsConnected => _multiplexer is not null && _multiplexer.IsConnected;
 
         public string LastError => _lastError;
 
@@ -57,7 +57,7 @@ namespace CMiX.Core.Networking.Store
 
         public async Task ConnectAsync(CancellationToken ct)
         {
-            if (_multiplexer != null)
+            if (_multiplexer is not null)
             {
                 await EnsureSubscribedAsync().ConfigureAwait(false);
                 return;
@@ -77,7 +77,7 @@ namespace CMiX.Core.Networking.Store
                 }
             }).ConfigureAwait(false);
 
-            if (multiplexer == null)
+            if (multiplexer is null)
                 return;
 
             // A cancel while the connect ran. The multiplexer is not stored, so it is closed here.
@@ -128,7 +128,7 @@ namespace CMiX.Core.Networking.Store
         private async Task EnsureSubscribedAsync()
         {
             var multiplexer = _multiplexer;
-            if (multiplexer == null || _subscriber != null)
+            if (multiplexer is null || _subscriber is not null)
                 return;
 
             if (Interlocked.CompareExchange(ref _subscribing, 1, 0) != 0)
@@ -136,7 +136,7 @@ namespace CMiX.Core.Networking.Store
 
             try
             {
-                if (_subscriber == null)
+                if (_subscriber is null)
                 {
                     var subscriber = multiplexer.GetSubscriber();
                     await subscriber.SubscribeAsync(_wakeChannel, OnWake).ConfigureAwait(false);
@@ -156,7 +156,7 @@ namespace CMiX.Core.Networking.Store
 
         public IDatabase Database()
         {
-            if (_multiplexer == null)
+            if (_multiplexer is null)
                 throw new InvalidOperationException("The Redis store is not connected. Call ConnectAsync first.");
 
             // No database argument, so DefaultDatabase from the configuration applies.
@@ -165,7 +165,7 @@ namespace CMiX.Core.Networking.Store
 
         public IServer Server()
         {
-            if (_multiplexer == null)
+            if (_multiplexer is null)
                 throw new InvalidOperationException("The Redis store is not connected. Call ConnectAsync first.");
 
             var endPoints = _multiplexer.GetEndPoints();
@@ -186,7 +186,7 @@ namespace CMiX.Core.Networking.Store
         {
             var multiplexer = _multiplexer;
             _multiplexer = null;
-            if (multiplexer == null)
+            if (multiplexer is null)
                 return;
 
             multiplexer.ConnectionFailed -= OnConnectionFailed;
@@ -222,7 +222,7 @@ namespace CMiX.Core.Networking.Store
 
             try
             {
-                if (subscriber != null)
+                if (subscriber is not null)
                     await subscriber.UnsubscribeAsync(_wakeChannel, OnWake).ConfigureAwait(false);
             }
             catch (Exception)

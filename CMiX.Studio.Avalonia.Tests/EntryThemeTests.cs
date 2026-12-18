@@ -52,7 +52,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static string? BasedOnname(string? value)
         {
-            if (value == null)
+            if (value is null)
                 return null;
 
             var resource = ResourceKey.Match(value.Trim());
@@ -97,13 +97,13 @@ namespace CMiX.Studio.Avalonia.Tests
             var reachesRoot = false;
             var current = theme;
             var seen = new HashSet<string>();
-            while (current != null && seen.Add(current.Key))
+            while (current is not null && seen.Add(current.Key))
             {
                 setsIsEntry |= current.SetsIsEntry;
                 if (EntryRoots.Contains(current.Key))
                     reachesRoot = true;
 
-                current = current.BasedOn != null && byKey.TryGetValue(current.BasedOn, out var next) ? next : null;
+                current = current.BasedOn is not null && byKey.TryGetValue(current.BasedOn, out var next) ? next : null;
             }
 
             return reachesRoot && setsIsEntry;

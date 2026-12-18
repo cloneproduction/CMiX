@@ -130,10 +130,10 @@ namespace CMiX.UI.Controls.Number
             Border = e.NameScope.Find<Border>("sliderBorder");
             _edit.FindInput(e.NameScope);
 
-            if (increaseButton != null)
+            if (increaseButton is not null)
                 increaseButton.SizeChanged -= OnIncreaseButtonSizeChanged;
             increaseButton = e.NameScope.Find<RepeatButton>("PART_IncreaseButton");
-            if (increaseButton != null)
+            if (increaseButton is not null)
                 increaseButton.SizeChanged += OnIncreaseButtonSizeChanged;
             UpdateFillCorners();
         }
@@ -177,7 +177,7 @@ namespace CMiX.UI.Controls.Number
         {
             _contextMenuGuard.PointerPressed(e.GetCurrentPoint(this).Properties.IsRightButtonPressed);
 
-            if (Border == null)
+            if (Border is null)
                 return;
 
             // A press on TrailingContent (the modulator assign button) is not a drag. Only a press on the track starts a drag.
@@ -190,7 +190,7 @@ namespace CMiX.UI.Controls.Number
 
         void IDragTarget.DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers)
         {
-            if (Border == null)
+            if (Border is null)
                 return;
 
             var length = Border.Bounds.Width;
@@ -214,7 +214,7 @@ namespace CMiX.UI.Controls.Number
         // After a drag the cursor goes on the thumb of the value.
         Point IDragTarget.CursorHome()
         {
-            if (Border == null)
+            if (Border is null)
                 return default;
 
             var thumb = new Point(NumberRemap.Map(Value, Minimum, Maximum, 0, Border.Bounds.Width), Border.Bounds.Height / 2);

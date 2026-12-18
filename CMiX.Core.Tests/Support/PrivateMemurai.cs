@@ -27,7 +27,7 @@ namespace CMiX.Core.Tests.Support
 
         public void Start()
         {
-            if (_process != null)
+            if (_process is not null)
                 throw new InvalidOperationException("The server already runs.");
 
             var info = new ProcessStartInfo(_exePath)
@@ -59,7 +59,7 @@ namespace CMiX.Core.Tests.Support
         {
             var process = _process;
             _process = null;
-            if (process == null)
+            if (process is null)
                 return;
 
             try

@@ -51,7 +51,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             public TreeNode Group(int layerIndex, Type kind) => LayerNodeOfA(layerIndex).Children.Single(group => kind.IsInstanceOfType(group.Group));
 
             // The headers of the groups under a node.
-            public static string[] Headers(TreeNode node) => node.Children.Where(child => child.Item == null).Select(child => child.Header).ToArray();
+            public static string[] Headers(TreeNode node) => node.Children.Where(child => child.Item is null).Select(child => child.Header).ToArray();
 
             // Every node of the tree, in tree order.
             public IEnumerable<TreeNode> All() => TreeTestScreen.All(Tree.Roots);

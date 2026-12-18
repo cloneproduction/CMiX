@@ -24,7 +24,7 @@ namespace CMiX.UI.Search
         public static SearchMatch MatchIn(string? query, string? text)
         {
             var letters = RemoveWhiteSpace(query);
-            if (letters.Length == 0 || text == null)
+            if (letters.Length == 0 || text is null)
                 return SearchMatch.None;
 
             var compact = new StringBuilder(text.Length);

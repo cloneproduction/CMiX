@@ -20,7 +20,7 @@ namespace CMiX.Core.Processors
         }
 
         public IReadOnlyList<Guid> GetVisibleIds(PrefabManager manager) =>
-            manager == null || manager.Hidden.Value
+            manager is null || manager.Hidden.Value
                 ? Array.Empty<Guid>()
                 : entries.GetValue(manager.ManagerData, data => new Entry(data)).GetIds(visibility, visibilityVersion);
 
@@ -38,7 +38,7 @@ namespace CMiX.Core.Processors
 
             public IReadOnlyList<Guid> GetIds(VisibilityProcessor visibility, int visibilityVersion)
             {
-                if (ids == null || version != visibilityVersion)
+                if (ids is null || version != visibilityVersion)
                 {
                     ids = data.Items.Where(item => !visibility.IsHidden(item.ID)).Select(item => item.ID).ToArray();
                     version = visibilityVersion;

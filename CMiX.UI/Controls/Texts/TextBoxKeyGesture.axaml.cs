@@ -147,7 +147,7 @@ namespace CMiX.UI.Controls.Texts
             gestureText.Text = IsFocused ? RecordingText : Gesture is { } gesture ? KeyGestureToTextConverter.TextOf(gesture) : NoneText;
         }
 
-        bool IValueText.CanCopyValueText() => Gesture != null;
+        bool IValueText.CanCopyValueText() => Gesture is not null;
 
         string IValueText.CopyValueText() => Gesture is { } gesture ? KeyGestureToTextConverter.TextOf(gesture) : string.Empty;
 

@@ -53,18 +53,18 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
                 host.Visibility.Changed += OnVisibilityChanged;
             }
 
-            Category = item != null ? TreeCategories.Of(item) : group?.Category;
-            kindLabel = item != null ? AddableTypes.LabelOf(item.GetType()) : null;
+            Category = item is not null ? TreeCategories.Of(item) : group?.Category;
+            kindLabel = item is not null ? AddableTypes.LabelOf(item.GetType()) : null;
 
             hiddenSource = HiddenSourceOf(group, item);
-            if (hiddenSource != null)
+            if (hiddenSource is not null)
                 hiddenSource.PropertyChanged += OnHiddenChanged;
             // A group of composables takes no level of its own, so the colors do not change.
-            ComposableDepth = parent == null ? 0 : parent.ComposableDepth + (parent.Category == TreeCategory.Composable && parent.Item != null ? 1 : 0);
-            KindDepth = parent == null ? 0 : parent.KindDepth + (parent.Category != null && Category != null && parent.Category != Category ? 1 : 0);
+            ComposableDepth = parent is null ? 0 : parent.ComposableDepth + (parent.Category == TreeCategory.Composable && parent.Item is not null ? 1 : 0);
+            KindDepth = parent is null ? 0 : parent.KindDepth + (parent.Category is not null && Category is not null && parent.Category != Category ? 1 : 0);
 
             ChildManager = childManager ?? (group?.Manager);
-            if (ChildManager != null)
+            if (ChildManager is not null)
             {
                 foreach (var child in ChildManager.ManagerData.Items)
                     Children.Add(CreateItemNode(child));
@@ -74,7 +74,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
             }
 
             // The groups come after the items, so the index of an item in its list is its index in the children.
-            if (item != null)
+            if (item is not null)
                 AddGroups(item);
 
             counts.Count();
@@ -92,7 +92,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
         {
             get
             {
-                if (Group != null)
+                if (Group is not null)
                     return TreeEntryIcons.GroupKey;
 
                 return IconKey;
@@ -105,10 +105,10 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
         // The groups of the item for an item entry, the group itself for a group entry.
         public IReadOnlyList<TreeGroup> GroupsToAddTo()
         {
-            if (Item != null)
+            if (Item is not null)
                 return TreeGroup.GroupsOf(Item);
 
-            if (Group != null)
+            if (Group is not null)
                 return new[] { Group };
 
             return Array.Empty<TreeGroup>();
@@ -128,7 +128,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
         {
             get
             {
-                if (Owner == null || Item == null)
+                if (Owner is null || Item is null)
                     return -1;
                 return Owner.ManagerData.Items.IndexOf(Item);
             }
@@ -173,7 +173,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
 
         public bool IsOrIsUnder(TreeNode node)
         {
-            for (var current = this; current != null; current = current.Parent)
+            for (var current = this; current is not null; current = current.Parent)
                 if (ReferenceEquals(current, node))
                     return true;
             return false;
@@ -193,12 +193,12 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
                 host.Visibility.Changed -= OnVisibilityChanged;
             }
 
-            if (hiddenSource != null)
+            if (hiddenSource is not null)
                 hiddenSource.PropertyChanged -= OnHiddenChanged;
 
             counts.UnwatchAsset();
 
-            if (ChildManager != null)
+            if (ChildManager is not null)
             {
                 ChildManager.ManagerData.Items.CollectionChanged -= OnItemsChanged;
                 ChildManager.ManagerData.PropertyChanged -= OnManagerDataChanged;

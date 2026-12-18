@@ -104,10 +104,10 @@ namespace CMiX.Studio.Avalonia.Tests
                 return false;
 
             var host = element.Parent;
-            if (host == null || !ViewHosts.Contains(host.Name.LocalName))
+            if (host is null || !ViewHosts.Contains(host.Name.LocalName))
                 return false;
 
-            return host.Parent == null || host.Parent.Parent == null;
+            return host.Parent is null || host.Parent.Parent is null;
         }
 
         // A ScrollViewer with the theme ScrollViewerOverlay that turns off its horizontal bar.

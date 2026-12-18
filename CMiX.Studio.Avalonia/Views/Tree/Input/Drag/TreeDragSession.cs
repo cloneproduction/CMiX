@@ -34,7 +34,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
 
         public event EventHandler? Ended;
 
-        public bool IsRunning => drag != null;
+        public bool IsRunning => drag is not null;
 
         public TreePick Pick => pick;
 
@@ -64,7 +64,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
 
         public void Begin(TreeNode node, TreePress press)
         {
-            if (drag != null || tree is not { } dragged)
+            if (drag is not null || tree is not { } dragged)
                 return;
 
             drag = TreeDrag.Start(dragged, node, press, pick, Entries.Sizes);
@@ -124,7 +124,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
         }
 
         private TreeNode? KeyNearCard() =>
-            keyedSlot != null && drag is { Look: { } look } keyed ? TreeNearCard.OfKey(look, keyed.Press) : null;
+            keyedSlot is not null && drag is { Look: { } look } keyed ? TreeNearCard.OfKey(look, keyed.Press) : null;
 
         private string NoteOf(TreeDragLook look, TreeNode? near) =>
             TreeDragNote.WithNearCard(look, near, tree?.Shortcuts[ShortcutCommands.TreeExpand]?.ToString());
@@ -135,7 +135,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
         public void OpenNearCard()
         {
             var card = Rest.TakeResting() ?? KeyNearCard();
-            if (drag == null || card == null)
+            if (drag is null || card is null)
                 return;
 
             openedByDrag.Add(card);
@@ -145,7 +145,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
         // The key Tree.Expand: it opens the near card, else it closes the card of the landing place when this drag opened it.
         public void ToggleNearCard()
         {
-            if (Rest.RestingNode != null || KeyNearCard() != null)
+            if (Rest.RestingNode is not null || KeyNearCard() is not null)
             {
                 OpenNearCard();
                 return;
@@ -161,7 +161,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
         // The innermost card on the path of the holder that this drag opened. A card open before the drag stays open.
         private TreeNode? OpenedCardOfTheLandingPlace()
         {
-            for (var node = drag?.Look?.HolderNode; node != null; node = node.Parent)
+            for (var node = drag?.Look?.HolderNode; node is not null; node = node.Parent)
                 if (openedByDrag.Contains(node))
                     return node;
             return null;
@@ -207,7 +207,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
         // Every entry goes back to its place, and nothing moves.
         public void Cancel()
         {
-            if (drag != null)
+            if (drag is not null)
                 Finish();
         }
 

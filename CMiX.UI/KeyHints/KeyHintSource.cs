@@ -31,8 +31,8 @@ namespace CMiX.UI.KeyHints
         // of the first one do not apply to the part.
         public static Control? Nearest(Visual? from)
         {
-            var source = Walk(from).OfType<Control>().FirstOrDefault(control => GetHints(control) != null);
-            if (source != null && from != null && GetAppliesTo(source) is { } applies && !applies(from))
+            var source = Walk(from).OfType<Control>().FirstOrDefault(control => GetHints(control) is not null);
+            if (source is not null && from is not null && GetAppliesTo(source) is { } applies && !applies(from))
                 return null;
 
             return source;
@@ -42,7 +42,7 @@ namespace CMiX.UI.KeyHints
         internal static IEnumerable<Visual> Walk(Visual? from)
         {
             var at = from;
-            while (at != null)
+            while (at is not null)
             {
                 yield return at;
                 if (at is IPopupHost)

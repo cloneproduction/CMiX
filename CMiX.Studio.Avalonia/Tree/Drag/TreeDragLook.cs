@@ -65,7 +65,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drag
 
         public static TreeDragLook Of(TreeLiveEntries live, TreeBlock block, TreeCandidate candidate, TreeLight light)
         {
-            var entries = candidate.Snapshot.VisibleEntries().Select(entry => entry.Node != null ? entry : entry with { Node = live.NodeOf(entry.Key.Model) }).ToArray();
+            var entries = candidate.Snapshot.VisibleEntries().Select(entry => entry.Node is not null ? entry : entry with { Node = live.NodeOf(entry.Key.Model) }).ToArray();
             return new TreeDragLook(candidate, entries, live.ByKey, light, block);
         }
 

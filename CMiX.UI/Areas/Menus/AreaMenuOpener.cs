@@ -53,7 +53,7 @@ namespace CMiX.UI.Areas.Menus
             var submenu = new List<MenuItem>();
             foreach (var action in entries())
             {
-                if (action == null)
+                if (action is null)
                     submenu.Add(new MenuItem { Header = ContextMenuTitled.LineHeader });
                 else
                     submenu.Add(ContextMenuTitled.EntryOf(action));

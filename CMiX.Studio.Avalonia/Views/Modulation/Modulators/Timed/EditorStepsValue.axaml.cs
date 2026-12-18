@@ -98,7 +98,7 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
         {
             Release();
             var value = Value;
-            if (VisualRoot == null || value == null)
+            if (VisualRoot is null || value is null)
                 return;
 
             stepsEditSync = new StepsEditSync(value);
@@ -118,18 +118,18 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
         private void WatchCount()
         {
             UnwatchCount();
-            if (VisualRoot == null)
+            if (VisualRoot is null)
                 return;
 
             watchedCount = Count;
-            if (watchedCount != null)
+            if (watchedCount is not null)
                 watchedCount.PropertyChanged += Count_PropertyChanged;
             ApplyCount();
         }
 
         private void UnwatchCount()
         {
-            if (watchedCount != null)
+            if (watchedCount is not null)
                 watchedCount.PropertyChanged -= Count_PropertyChanged;
             watchedCount = null;
         }
@@ -143,7 +143,7 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
         private void ApplyCount()
         {
             var count = Count;
-            if (stepsEditSync == null || count == null)
+            if (stepsEditSync is null || count is null)
                 return;
 
             stepsEditSync.Editor.SetCount(count.Value);

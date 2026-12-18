@@ -91,7 +91,7 @@ namespace CMiX.Core.Networking.Workers
                 // The tail of another store is the true one. Every other result only moves it up.
                 if (positions.Tail > _state.TailId || behindTail)
                     _state.TailId = positions.Tail;
-                if (peers != null)
+                if (peers is not null)
                     _state.ReplacePeers(peers);
                 var isDifferent = _state.IsJoined && positions.IsDifferentFrom(_state.LastAppliedId);
                 // The recovery sees the same gap, so the check skips while it runs.
@@ -157,7 +157,7 @@ namespace CMiX.Core.Networking.Workers
         {
             if (!_state.IsJoined || !_state.IsWriter)
                 return false;
-            if (peers == null || tail == StreamPosition.Zero)
+            if (peers is null || tail == StreamPosition.Zero)
                 return false;
 
             var highest = HighestPositionOf(peers);

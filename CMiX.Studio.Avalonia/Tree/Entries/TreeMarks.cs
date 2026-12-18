@@ -13,11 +13,11 @@ namespace CMiX.Studio.Avalonia.Tree.Entries
         // The other selected entries, which look the same as the selected node.
         public IReadOnlySet<TreeNode> AlsoSelected { get; init; } = ImmutableHashSet<TreeNode>.Empty;
 
-        public bool IsSelected(TreeNode? node) => node != null && (ReferenceEquals(node, Selected) || AlsoSelected.Contains(node));
+        public bool IsSelected(TreeNode? node) => node is not null && (ReferenceEquals(node, Selected) || AlsoSelected.Contains(node));
 
-        public bool IsDropTarget(TreeNode? node) => node != null && ReferenceEquals(node, DropTarget);
+        public bool IsDropTarget(TreeNode? node) => node is not null && ReferenceEquals(node, DropTarget);
 
         // An entry that a solo mutes and an entry under a hidden entry look hidden too.
-        public bool IsHidden(TreeNode? node) => node != null && (node.IsHidden || node.IsMutedBySolo || node.IsUnderHiddenParent);
+        public bool IsHidden(TreeNode? node) => node is not null && (node.IsHidden || node.IsMutedBySolo || node.IsUnderHiddenParent);
     }
 }

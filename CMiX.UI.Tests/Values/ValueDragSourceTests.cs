@@ -66,7 +66,7 @@ namespace CMiX.UI.Tests.Values
             {
                 var counter = Install();
                 var drag = new DragValue { Minimum = 0, Maximum = 10 };
-                if (dataContext != null)
+                if (dataContext is not null)
                     drag.DataContext = dataContext;
                 var window = TestWindow.ShowWithoutClips(drag, 300, 100);
                 var border = drag.GetVisualDescendants().OfType<Border>()

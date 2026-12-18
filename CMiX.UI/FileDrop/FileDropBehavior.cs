@@ -42,7 +42,7 @@ namespace CMiX.UI.FileDrop
         protected override void OnAttached()
         {
             base.OnAttached();
-            if (AssociatedObject == null)
+            if (AssociatedObject is null)
                 return;
 
             DragDrop.SetAllowDrop(AssociatedObject, true);
@@ -56,7 +56,7 @@ namespace CMiX.UI.FileDrop
         {
             base.OnDetaching();
             current = null;
-            if (AssociatedObject == null)
+            if (AssociatedObject is null)
                 return;
 
             AssociatedObject.RemoveHandler(DragDrop.DragEnterEvent, OnDragEnter);
@@ -76,7 +76,7 @@ namespace CMiX.UI.FileDrop
         // The record of the drag. A drag with other data is classified again.
         private DropFiles FilesOf(DragEventArgs e)
         {
-            if (current == null || !ReferenceEquals(current.Data, e.Data))
+            if (current is null || !ReferenceEquals(current.Data, e.Data))
                 current = DropFiles.Classify(e.Data, Mode, Accepts);
             return current;
         }
@@ -96,7 +96,7 @@ namespace CMiX.UI.FileDrop
         // A leave of a child of the control keeps the record.
         private void OnDragLeave(object? sender, DragEventArgs e)
         {
-            if (AssociatedObject == null || DropFiles.LeavesControl(AssociatedObject, e))
+            if (AssociatedObject is null || DropFiles.LeavesControl(AssociatedObject, e))
                 current = null;
         }
 

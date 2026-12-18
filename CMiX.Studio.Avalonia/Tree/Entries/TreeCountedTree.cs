@@ -39,7 +39,7 @@ namespace CMiX.Studio.Avalonia.Tree.Entries
 
         public TreeCountedEntry? ParentOf(TreeCountedEntry entry) => built.Parents.GetValueOrDefault(entry);
 
-        public TreeCountedEntry? EntryOf(TreeEntryKey? key) => key != null ? built.EntriesByKey.GetValueOrDefault(key) : null;
+        public TreeCountedEntry? EntryOf(TreeEntryKey? key) => key is not null ? built.EntriesByKey.GetValueOrDefault(key) : null;
 
         // Only the entries that the move keeps: the entry of the source in the list that it leaves goes out, with its entries.
         public IEnumerable<TreeCountedEntry> EntriesOf(object model) => built.EntriesByModel.GetValueOrDefault(model) ?? Enumerable.Empty<TreeCountedEntry>();

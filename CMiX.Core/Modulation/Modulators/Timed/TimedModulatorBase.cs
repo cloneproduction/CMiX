@@ -72,7 +72,7 @@ namespace CMiX.Core.Modulation.Modulators
 
         private void UpdateAnimatedDouble()
         {
-            if (_masterBeat?.AnimatedDoubleProvider == null)
+            if (_masterBeat?.AnimatedDoubleProvider is null)
                 return;
             int index = BeatIndex.Value + _masterBeat.BeatIndex.Value;
             var resolved = _masterBeat.AnimatedDoubleProvider(index);
@@ -88,13 +88,13 @@ namespace CMiX.Core.Modulation.Modulators
             get => _masterBeat;
             set
             {
-                if (_masterBeat != null)
+                if (_masterBeat is not null)
                 {
                     _masterBeat.BeatIndex.PropertyChanged -= _onBPMChanged;
                     _masterBeat.PropertyChanged -= _onBPMChanged;
                 }
                 _masterBeat = value;
-                if (_masterBeat != null)
+                if (_masterBeat is not null)
                 {
                     _masterBeat.BeatIndex.PropertyChanged += _onBPMChanged;
                     _masterBeat.PropertyChanged += _onBPMChanged;
@@ -134,7 +134,7 @@ namespace CMiX.Core.Modulation.Modulators
         public virtual void Dispose()
         {
             BeatIndex.PropertyChanged -= _onBPMChanged;
-            if (_masterBeat != null)
+            if (_masterBeat is not null)
             {
                 _masterBeat.BeatIndex.PropertyChanged -= _onBPMChanged;
                 _masterBeat.PropertyChanged -= _onBPMChanged;

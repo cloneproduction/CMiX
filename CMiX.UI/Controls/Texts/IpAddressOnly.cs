@@ -44,7 +44,7 @@ namespace CMiX.UI.Controls.Texts
         private static void OnTextInput(object? sender, TextInputEventArgs e)
         {
             var textBox = (TextBox)sender!;
-            if (e.Text != null && !IpAddressRules.IsValidWhileTyping(TextAfter(textBox, e.Text)))
+            if (e.Text is not null && !IpAddressRules.IsValidWhileTyping(TextAfter(textBox, e.Text)))
                 e.Handled = true;
         }
 
@@ -54,7 +54,7 @@ namespace CMiX.UI.Controls.Texts
             var textBox = (TextBox)sender!;
             e.Handled = true;
             var clipboard = TopLevel.GetTopLevel(textBox)?.Clipboard;
-            if (clipboard == null)
+            if (clipboard is null)
                 return;
 
             var input = (await clipboard.GetTextAsync())?.Trim();

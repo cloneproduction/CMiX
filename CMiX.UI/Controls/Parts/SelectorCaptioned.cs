@@ -31,7 +31,7 @@ namespace CMiX.UI.Controls.Parts
             ContextMenuGuard.InstallWithSideContent(this, () => new[] { TrailingContent });
             ValueMenu.Follow(this, ResetCommandProperty);
 
-            if (_inner != null)
+            if (_inner is not null)
             {
                 _inner.AddHandler(PointerPressedEvent, BlockOtherThanLeftPress, RoutingStrategies.Tunnel);
                 _inner.PropertyChanged += OnInnerPropertyChanged;
@@ -50,7 +50,7 @@ namespace CMiX.UI.Controls.Parts
         private static bool HasText(object? item) => item is Enum or string || item?.GetType().IsPrimitive == true;
 
         private object? ItemWithText(string? text) =>
-            string.IsNullOrWhiteSpace(text) || ItemsSource == null
+            string.IsNullOrWhiteSpace(text) || ItemsSource is null
                 ? null
                 : ItemsSource.Cast<object?>().FirstOrDefault(item => HasText(item) && string.Equals(item!.ToString(), text.Trim(), System.StringComparison.OrdinalIgnoreCase));
 
@@ -58,12 +58,12 @@ namespace CMiX.UI.Controls.Parts
 
         string IValueText.CopyValueText() => SelectedItem?.ToString() ?? string.Empty;
 
-        bool IValueText.CanPasteValueText(string? text) => ItemWithText(text) != null;
+        bool IValueText.CanPasteValueText(string? text) => ItemWithText(text) is not null;
 
         void IValueText.PasteValueText(string? text)
         {
             var item = ItemWithText(text);
-            if (item != null)
+            if (item is not null)
                 SelectedItem = item;
         }
 
@@ -83,11 +83,11 @@ namespace CMiX.UI.Controls.Parts
         // path below also needs this, reading the current ItemsSource value directly.
         private void ResubscribeItemsSource()
         {
-            if (_observedItemsSource != null)
+            if (_observedItemsSource is not null)
                 _observedItemsSource.CollectionChanged -= OnItemsCollectionChanged;
 
             _observedItemsSource = ItemsSource as INotifyCollectionChanged;
-            if (_observedItemsSource != null)
+            if (_observedItemsSource is not null)
                 _observedItemsSource.CollectionChanged += OnItemsCollectionChanged;
 
             ReassertSelection();
@@ -105,7 +105,7 @@ namespace CMiX.UI.Controls.Parts
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
         {
             base.OnDetachedFromVisualTree(e);
-            if (_observedItemsSource != null)
+            if (_observedItemsSource is not null)
             {
                 _observedItemsSource.CollectionChanged -= OnItemsCollectionChanged;
                 _observedItemsSource = null;
@@ -115,7 +115,7 @@ namespace CMiX.UI.Controls.Parts
         private void ReassertSelection()
         {
             var selected = SelectedItem;
-            if (selected == null || _inner == null)
+            if (selected is null || _inner is null)
                 return;
             // A pending selection has the item but no index: it must be set again.
             if (_inner.SelectedIndex >= 0 && Equals(_inner.SelectedItem, selected))

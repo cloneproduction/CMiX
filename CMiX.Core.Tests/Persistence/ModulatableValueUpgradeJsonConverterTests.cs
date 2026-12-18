@@ -219,13 +219,13 @@ namespace CMiX.Core.Tests.Persistence
                 if (obj.ContainsKey(key))
                     return obj;
                 foreach (var child in obj)
-                    if (child.Value != null && FindObjectWithKey(child.Value, key) is { } found)
+                    if (child.Value is not null && FindObjectWithKey(child.Value, key) is { } found)
                         return found;
             }
             else if (node is JsonArray array)
             {
                 foreach (var child in array)
-                    if (child != null && FindObjectWithKey(child, key) is { } found)
+                    if (child is not null && FindObjectWithKey(child, key) is { } found)
                         return found;
             }
             return null;

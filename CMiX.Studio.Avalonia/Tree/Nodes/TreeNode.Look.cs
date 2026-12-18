@@ -25,13 +25,13 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
 
         internal static void MarkCursorBranch(TreeNode? cursor)
         {
-            for (var parent = cursor?.Parent; parent != null; parent = parent.Parent)
+            for (var parent = cursor?.Parent; parent is not null; parent = parent.Parent)
                 parent.IsOnCursorBranch = true;
         }
 
         internal static void ClearCursorBranch(TreeNode? cursor)
         {
-            for (var parent = cursor?.Parent; parent != null; parent = parent.Parent)
+            for (var parent = cursor?.Parent; parent is not null; parent = parent.Parent)
                 parent.IsOnCursorBranch = false;
         }
 
@@ -42,7 +42,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
         public bool HasDropTargetBelow { get => hasDropTargetBelow; private set => SetProperty(ref hasDropTargetBelow, value); }
 
         public string? DropBlockReason { get => dropBlockReason; private set => SetProperty(ref dropBlockReason, value); }
-        public bool IsDropBlocked => DropBlockReason != null;
+        public bool IsDropBlocked => DropBlockReason is not null;
 
         internal void ShowDragLook(DragLook look)
         {

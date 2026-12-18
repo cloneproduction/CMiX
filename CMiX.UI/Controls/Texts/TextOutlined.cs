@@ -111,10 +111,10 @@ namespace CMiX.UI.Controls.Texts
         public override void Render(DrawingContext context)
         {
             glyphs ??= Formatted().BuildGeometry(new Point(OutlineThickness / 2, OutlineThickness / 2));
-            if (glyphs == null)
+            if (glyphs is null)
                 return;
 
-            if (OutlineBrush != null && OutlineThickness > 0)
+            if (OutlineBrush is not null && OutlineThickness > 0)
             {
                 outline ??= new Pen(OutlineBrush, OutlineThickness, lineJoin: PenLineJoin.Round);
                 context.DrawGeometry(null, outline, glyphs);

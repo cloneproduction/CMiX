@@ -65,7 +65,7 @@ namespace CMiX.UI.Tests.Drag
         private static (Window Window, Popup Popup) ShowColorPickerPopup()
         {
             var (window, _, _, popup) = SelectorColorHost.ShowOpen(300, 1000, 1280);
-            foreach (var visual in window.GetVisualDescendants().Where(v => v.Clip != null))
+            foreach (var visual in window.GetVisualDescendants().Where(v => v.Clip is not null))
                 visual.Clip = null;
             Dispatcher.UIThread.RunJobs();
             return (window, popup);

@@ -22,7 +22,7 @@ namespace CMiX.UI.Controls.Choices
             _innerComboBox?.AddHandler(PointerPressedEvent, FocusInnerComboBox, RoutingStrategies.Tunnel);
             Follow(_innerComboBox);
 
-            if (_innerComboBox != null)
+            if (_innerComboBox is not null)
                 _innerComboBox.PropertyChanged += OnInnerComboBoxPropertyChanged;
         }
 
@@ -54,10 +54,10 @@ namespace CMiX.UI.Controls.Choices
         // A null template sets nothing on the inner box, so the item template of its theme stays.
         private void SendItemTemplate()
         {
-            if (_innerComboBox == null)
+            if (_innerComboBox is null)
                 return;
 
-            if (ItemTemplate == null)
+            if (ItemTemplate is null)
             {
                 _innerComboBox.ClearValue(ItemsControl.ItemTemplateProperty);
                 return;

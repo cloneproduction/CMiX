@@ -20,13 +20,13 @@ namespace CMiX.Core.Tests
             typeof(IControl).Assembly.GetTypes()
                 .Where(type => !type.IsAbstract && !type.IsGenericType && typeof(IControl).IsAssignableFrom(type))
                 .Select(type => (type, type.Assembly.GetType(type.FullName + "Model")))
-                .Where(pair => pair.Item2 != null);
+                .Where(pair => pair.Item2 is not null);
 
         [Fact]
         public void Names_OfEveryModel_AreOnItsControl()
         {
             var missing = Pairs().SelectMany(pair => pair.Model.GetProperties()
-                .Where(property => pair.Control.GetProperty(property.Name) == null)
+                .Where(property => pair.Control.GetProperty(property.Name) is null)
                 .Select(property => $"{pair.Model.Name}.{property.Name}"));
 
             Assert.Equal(SavedByTheirClass.Order(), missing.Order());
