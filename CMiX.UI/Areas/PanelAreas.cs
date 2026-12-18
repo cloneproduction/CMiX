@@ -18,6 +18,7 @@ using CMiX.UI.Areas.Menus;
 using CMiX.UI.Areas.Splitting;
 using CMiX.UI.Areas.Tree;
 using CMiX.UI.KeyHints;
+using CMiX.UI.Menus;
 using CMiX.UI.Values;
 using CommunityToolkit.Mvvm.Input;
 
@@ -351,7 +352,7 @@ namespace CMiX.UI.Areas
             var host = new Border { DataContext = leaf, Child = BuildContent(leaf) };
             host.PointerEntered += (_, _) => AreaUnderPointer = leaf;
             KeyHintSource.SetHints(host, hints);
-            KeyHintSource.SetSkipsOwnRightClicks(host, true);
+            KeyHintSource.SetAppliesTo(host, part => !RightClickRules.IsKeptBelow(part, host));
             menus.Attach(host, () => MenuArea.AreaEntries(this, leaf));
             menus.AttachToMenusIn(host, () => MenuArea.AreaEntries(this, leaf));
             return host;

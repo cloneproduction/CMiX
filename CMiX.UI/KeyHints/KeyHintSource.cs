@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.VisualTree;
-using CMiX.UI.Menus;
 
 namespace CMiX.UI.KeyHints
 {
@@ -20,19 +20,19 @@ namespace CMiX.UI.KeyHints
         public static void SetHints(Control control, IReadOnlyList<KeyHint>? value) => control.SetValue(HintsProperty, value);
         public static IReadOnlyList<KeyHint>? GetHints(Control control) => control.GetValue(HintsProperty);
 
-        // True when the hints of the control do not show over a part that keeps its own right click (see RightClickRules).
-        public static readonly AttachedProperty<bool> SkipsOwnRightClicksProperty =
-            AvaloniaProperty.RegisterAttached<Control, bool>("SkipsOwnRightClicks", typeof(KeyHintSource));
+        // A check of the parts that the hints of the control apply to. Null: the hints apply to every part.
+        public static readonly AttachedProperty<Func<Visual, bool>?> AppliesToProperty =
+            AvaloniaProperty.RegisterAttached<Control, Func<Visual, bool>?>("AppliesTo", typeof(KeyHintSource));
 
-        public static void SetSkipsOwnRightClicks(Control control, bool value) => control.SetValue(SkipsOwnRightClicksProperty, value);
-        public static bool GetSkipsOwnRightClicks(Control control) => control.GetValue(SkipsOwnRightClicksProperty);
+        public static void SetAppliesTo(Control control, Func<Visual, bool>? value) => control.SetValue(AppliesToProperty, value);
+        public static Func<Visual, bool>? GetAppliesTo(Control control) => control.GetValue(AppliesToProperty);
 
-        // The first control with hints from a part up. Gives null when no control on the way has hints, and when the first one
-        // skips own right clicks and a control below it keeps the right click of the part.
+        // The first control with hints from a part up. Gives null when no control on the way has hints, and when the hints
+        // of the first one do not apply to the part.
         public static Control? Nearest(Visual? from)
         {
             var source = Walk(from).OfType<Control>().FirstOrDefault(control => GetHints(control) != null);
-            if (source != null && from != null && GetSkipsOwnRightClicks(source) && RightClickRules.IsKeptBelow(from, source))
+            if (source != null && from != null && GetAppliesTo(source) is { } applies && !applies(from))
                 return null;
 
             return source;
