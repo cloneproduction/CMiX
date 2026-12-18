@@ -12,7 +12,6 @@ namespace CMiX.Core.Modulation.Modulators
         public EasingModel Easing { get; set; } = new();
         public QuantizeModel Quantize { get; set; } = new();
         public GenericValueModel<int> BeatIndex { get; set; } = new(0);
-        public BeatStepsModel BeatSteps { get; set; } = new();
 
         public GenericValueModel<float> Center { get; set; } = new(0.0f);
         public GenericValueModel<float> Width { get; set; } = new(1.0f);

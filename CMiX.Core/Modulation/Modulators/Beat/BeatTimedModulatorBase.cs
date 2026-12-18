@@ -10,14 +10,13 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Core.Modulation.Modulators
 {
-    // A modulator that follows the master beat: a beat index, a center and a width, and the steps.
+    // A modulator that follows the master beat: a beat index, an easing, a center and a width.
     public abstract class BeatTimedModulatorBase : ModulatorBase, IDisposable, IBeatTimedModulator
     {
         protected BeatTimedModulatorBase(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions)
         {
             BeatIndex = parts.Value<int>();
             Easing = parts.Make<Easing>();
-            BeatSteps = parts.Make<BeatSteps>();
             Center = parts.Value<float>();
             Width = parts.Value<float>();
 
@@ -53,45 +52,22 @@ namespace CMiX.Core.Modulation.Modulators
 
         public Easing Easing { get; set; }
 
-        public BeatSteps BeatSteps { get; set; }
-
-        protected virtual void OnResync(object sender, EventArgs e)
-        {
-            BeatSteps.CurrentStepIndex = 0;
-            _stepAdvanced = true;
-        }
-
-        private bool _stepAdvanced;
-
-        private void OnBeatPulse(object sender, EventArgs e)
-        {
-            if (_animatedDouble == null) return;
-            double current = _animatedDouble.AnimationPosition;
-
-            if (current >= 0.5 && !_stepAdvanced)
-            {
-                BeatSteps.CurrentStepIndex++;
-                _stepAdvanced = true;
-            }
-            else if (current < 0.5)
-            {
-                _stepAdvanced = false;
-            }
-        }
-
         private IAnimatedDouble _animatedDouble;
         public IAnimatedDouble AnimatedDouble
         {
             get => _animatedDouble;
             set
             {
-                if (_animatedDouble != null)
-                    _animatedDouble.PositionChanged -= OnBeatPulse;
+                var old = _animatedDouble;
                 _animatedDouble = value;
-                if (_animatedDouble != null)
-                    _animatedDouble.PositionChanged += OnBeatPulse;
+                OnAnimatedDoubleChanged(old, value);
                 OnPropertyChanged();
             }
+        }
+
+        // A subclass that listens to the beat moves its subscription from the old beat to the new one.
+        protected virtual void OnAnimatedDoubleChanged(IAnimatedDouble oldBeat, IAnimatedDouble newBeat)
+        {
         }
 
         private void UpdateAnimatedDouble()
@@ -114,14 +90,12 @@ namespace CMiX.Core.Modulation.Modulators
                 {
                     _masterBeat.BeatIndex.PropertyChanged -= _onBPMChanged;
                     _masterBeat.PropertyChanged -= _onBPMChanged;
-                    _masterBeat.Resync.Click -= OnResync;
                 }
                 _masterBeat = value;
                 if (_masterBeat != null)
                 {
                     _masterBeat.BeatIndex.PropertyChanged += _onBPMChanged;
                     _masterBeat.PropertyChanged += _onBPMChanged;
-                    _masterBeat.Resync.Click += OnResync;
                     UpdateAnimatedDouble();
                 }
                 OnPropertyChanged(nameof(BPM));
@@ -162,7 +136,6 @@ namespace CMiX.Core.Modulation.Modulators
             {
                 _masterBeat.BeatIndex.PropertyChanged -= _onBPMChanged;
                 _masterBeat.PropertyChanged -= _onBPMChanged;
-                _masterBeat.Resync.Click -= OnResync;
             }
             AnimatedDouble = null;
         }

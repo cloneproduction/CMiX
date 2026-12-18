@@ -95,9 +95,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tempo
             Assert.Equal(250d, animations.AnimatedDoubles[0].Period);
         }
 
-        // After a multiply and a divide of the tempo, the beat modifier steps the same animated double as before.
+        // After a multiply and a divide of the tempo, the beat step modulator steps the same animated double as before.
         [AvaloniaFact]
-        public void RandomModulator_KeepsSteppingTheSameStoryboard_AcrossTempoClicks()
+        public void BeatStepModulator_KeepsSteppingTheSameStoryboard_AcrossTempoClicks()
         {
             var provider = TestServiceProviderFactory.Create();
             var masterBeat = provider.GetRequiredService<MasterBeat>();
@@ -105,7 +105,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tempo
             // Attached before the modifier is resolved, exactly as App does at startup, so the
             // modifier has a provider to resolve its animated double from.
             provider.GetRequiredService<BeatAnimations>().Attach();
-            var modifier = provider.GetRequiredService<RandomModulator>();
+            var modifier = provider.GetRequiredService<BeatStepModulator>();
 
             var stepped = modifier.AnimatedDouble;
             Assert.NotNull(stepped);
@@ -122,13 +122,27 @@ namespace CMiX.Studio.Avalonia.Tests.Tempo
             Assert.Equal(before + 1, modifier.BeatSteps.CurrentStepIndex);
         }
 
-        // A tick of the clock does not make the beat modifier subscribe to its animated double again.
+        // A Random has no steps, so it does not keep the clock of its beat running when no view shows it.
         [AvaloniaFact]
-        public void RandomModulator_DoesNotResubscribeItsAnimatedDouble_OnEveryPerTickPositionChange()
+        public void RandomModulator_WithNoView_DoesNotObserveItsAnimatedDouble()
         {
             var provider = TestServiceProviderFactory.Create();
             provider.GetRequiredService<BeatAnimations>().Attach();
-            var modifier = provider.GetRequiredService<RandomModulator>();
+            var modulator = provider.GetRequiredService<RandomModulator>();
+
+            var animatedDouble = (AnimatedDouble)modulator.AnimatedDouble;
+
+            Assert.NotNull(animatedDouble);
+            Assert.False(animatedDouble.IsObserved);
+        }
+
+        // A tick of the clock does not make the beat modifier subscribe to its animated double again.
+        [AvaloniaFact]
+        public void BeatStepModulator_DoesNotResubscribeItsAnimatedDouble_OnEveryPerTickPositionChange()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            provider.GetRequiredService<BeatAnimations>().Attach();
+            var modifier = provider.GetRequiredService<BeatStepModulator>();
 
             var animatedDouble = (AnimatedDouble)modifier.AnimatedDouble;
             Assert.NotNull(animatedDouble);

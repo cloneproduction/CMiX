@@ -49,7 +49,6 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Beat
             Assert.Equal(Timebase.Beats, model.Timing.Timebase.Value);
             Assert.NotNull(model.Easing);
             Assert.NotNull(model.Quantize);
-            Assert.NotNull(model.BeatSteps);
         }
 
         [Fact]
