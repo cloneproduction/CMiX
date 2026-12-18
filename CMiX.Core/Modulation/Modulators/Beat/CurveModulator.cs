@@ -11,7 +11,7 @@ using CMiX.Core.Undo;
 namespace CMiX.Core.Modulation.Modulators
 {
     // Plays a curve over a length in beats of the master beat or in seconds. Loop plays it again and again. Once plays it one time after Play.
-    public class CurveModulator : BeatTimedModulatorBase
+    public class CurveModulator : BeatTimedModulatorBase, ITimedModulator
     {
         public CurveModulator(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions)
             : base(parts, masterBeat, transactions)
