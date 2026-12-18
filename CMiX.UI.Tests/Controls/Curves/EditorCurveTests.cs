@@ -320,6 +320,18 @@ namespace CMiX.UI.Tests.Controls.Curves
         }
 
         [AvaloniaFact]
+        public void Key_ShiftNudgeRightInTheTimeAxis_MovesXByFourColumns()
+        {
+            var curve = WithMiddlePoint();
+            var shown = Show(curve, CurveAxis.Time);
+
+            Press(shown.Editor, Key.Right, KeyModifiers.Shift);
+
+            Assert.Equal(0.5f + 4f / curve.GridColumns, curve.Points[1].X, 0.0001f);
+            Assert.Equal(0.5f, curve.Points[1].Y);
+        }
+
+        [AvaloniaFact]
         public void Key_ChangedGesture_ReplacesTheDefault()
         {
             var curve = WithMiddlePoint();
@@ -454,6 +466,21 @@ namespace CMiX.UI.Tests.Controls.Curves
         }
 
         [AvaloniaFact]
+        public void AltPress_OnEmptySpaceInTheValueAxis_AddsAPointAndNoBend()
+        {
+            var curve = CornerLine();
+            var shown = Show(curve, CurveAxis.Value);
+
+            AltHold(shown, At(shown, 0.5, 0.25));
+            Release(shown, At(shown, 0.5, 0.25));
+
+            Assert.Equal(3, curve.Points.Count);
+            Assert.Equal(0.25f, curve.Points[1].Y, Near);
+            Assert.Equal(0f, curve.Points[0].Bend);
+            Assert.Equal(new[] { 1 }, curve.Selection);
+        }
+
+        [AvaloniaFact]
         public void Key_GridFinerInTheTimeAxis_StepsTheCellsPerUnit()
         {
             var curve = CurveEdit.Identity();
@@ -483,6 +510,19 @@ namespace CMiX.UI.Tests.Controls.Curves
 
             shown.Editor.Grid = TimeGrid.Beats(1d / 16);
             Assert.Equal(1, curve.GridColumns);
+        }
+
+        [AvaloniaFact]
+        public void Grid_InTheValueAxis_KeepsTheSquareGridOfTheCurve()
+        {
+            var curve = CurveEdit.Identity();
+            var shown = Show(curve, CurveAxis.Value);
+            var columns = curve.GridColumns;
+
+            shown.Editor.Grid = TimeGrid.Beats(32);
+
+            Assert.Equal(columns, curve.GridColumns);
+            Assert.Equal(columns, curve.GridRows);
         }
 
         [AvaloniaFact]
@@ -553,6 +593,16 @@ namespace CMiX.UI.Tests.Controls.Curves
             Assert.NotNull(place);
             Assert.Equal(size.Width * 0.25, place.Value.X, 3);
             Assert.Equal(size.Height * 0.75, place.Value.Y, 3);
+        }
+
+        [AvaloniaFact]
+        public void Playhead_InTheValueAxis_IsNotDrawn()
+        {
+            var shown = Show(CurveEdit.Identity(), CurveAxis.Value);
+
+            shown.Editor.Playhead = 0.25;
+
+            Assert.Null(shown.Editor.PlayheadPlace());
         }
 
         [AvaloniaFact]

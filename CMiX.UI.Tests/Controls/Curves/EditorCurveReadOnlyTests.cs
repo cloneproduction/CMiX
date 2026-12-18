@@ -165,6 +165,14 @@ namespace CMiX.UI.Tests.Controls.Curves
         }
 
         [AvaloniaFact]
+        public void Measure_AReadOnlyValueGraph_IsSquare()
+        {
+            var shown = ShowReadOnly();
+
+            Assert.Equal(EditorWidth, shown.Editor.Bounds.Height, 0.5);
+        }
+
+        [AvaloniaFact]
         public void Focus_AReadOnlyGraph_TakesNoFocus()
         {
             var shown = ShowReadOnly();
