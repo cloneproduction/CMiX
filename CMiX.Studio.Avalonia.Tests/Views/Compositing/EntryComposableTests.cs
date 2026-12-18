@@ -447,14 +447,14 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Compositing
             var items = manager.ManagerData.Items.ToList();
 
             OpenMenu(entries[0]);
-            Assert.False(Entry(entries[0], "Move Up").IsEnabled);
-            Assert.False(Entry(entries[0], "Move to Top").IsEnabled);
-            Assert.True(Entry(entries[0], "Move Down").IsEnabled);
+            Assert.False(Entry(entries[0], "Move Up").IsEffectivelyEnabled);
+            Assert.False(Entry(entries[0], "Move to Top").IsEffectivelyEnabled);
+            Assert.True(Entry(entries[0], "Move Down").IsEffectivelyEnabled);
             entries[0].ContextMenu!.Close();
 
             OpenMenu(entries[2]);
-            Assert.False(Entry(entries[2], "Move Down").IsEnabled);
-            Assert.False(Entry(entries[2], "Move to Bottom").IsEnabled);
+            Assert.False(Entry(entries[2], "Move Down").IsEffectivelyEnabled);
+            Assert.False(Entry(entries[2], "Move to Bottom").IsEffectivelyEnabled);
             entries[2].ContextMenu!.Close();
 
             Click(entries[0], "Move to Bottom");

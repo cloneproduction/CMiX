@@ -182,14 +182,14 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
             var entries = screen.Entries;
 
             OpenMenu(entries[0]);
-            Assert.False(Entry(entries[0], "Move Up").IsEnabled);
-            Assert.False(Entry(entries[0], "Move to Top").IsEnabled);
-            Assert.True(Entry(entries[0], "Move Down").IsEnabled);
+            Assert.False(Entry(entries[0], "Move Up").IsEffectivelyEnabled);
+            Assert.False(Entry(entries[0], "Move to Top").IsEffectivelyEnabled);
+            Assert.True(Entry(entries[0], "Move Down").IsEffectivelyEnabled);
             MenuOf(entries[0])!.Close();
 
             OpenMenu(entries[2]);
-            Assert.False(Entry(entries[2], "Move Down").IsEnabled);
-            Assert.False(Entry(entries[2], "Move to Bottom").IsEnabled);
+            Assert.False(Entry(entries[2], "Move Down").IsEffectivelyEnabled);
+            Assert.False(Entry(entries[2], "Move to Bottom").IsEffectivelyEnabled);
             MenuOf(entries[2])!.Close();
 
             Click(entries[0], "Move to Bottom");

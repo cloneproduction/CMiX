@@ -11,54 +11,35 @@ using Avalonia.VisualTree;
 using CMiX.Core;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Texturing;
 using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Settings.Shortcuts;
-using CMiX.Studio.Avalonia.Views.Presets;
 using CMiX.Studio.Avalonia.Views.Tree.Input.Focus;
 using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Menus;
 using CMiX.UI.Modes;
+using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Views.Menus
 {
-    // The menu of an entry of a list of prefabs, in the look of ContextMenuTitled. It starts with the name of the item and acts on the item
+    // The menu of an entry of a list of prefabs, with the title of the item and the entries of EntryMenuActions. It acts on the item
     // of the entry, not on the selected item. The data context of the items control of the entry is the manager of the list.
-    // The caller picks the entries and the lines between them.
     public sealed class ContextMenuPrefab
     {
-        // The ids of the entries (see MenuAnchor.Id). The labels can change without touching them.
-        private const string AddId = "entry.add";
-        private const string DuplicateId = "entry.duplicate";
-        private const string SavePresetId = "entry.save-preset";
-        private const string RenameId = "entry.rename";
-        private const string MoveUpId = "entry.move-up";
-        private const string MoveDownId = "entry.move-down";
-        private const string MoveToTopId = "entry.move-to-top";
-        private const string MoveToBottomId = "entry.move-to-bottom";
-        private const string RemoveId = "entry.remove";
-        private const string RemoveEverywhereId = "entry.remove-everywhere";
-
         // The keys of the menus (see MenuAnchor.GetLastUsed). The menus of a list box take the name of their kind.
         private const string TreeMenuKey = "tree";
         private const string CardMenuKey = "card";
+
+        private sealed record BuiltEntry(MenuItem Item, EntryMenuAction Action, RelayCommand Command);
 
         private readonly Func<TextBoxEditable?> _nameBox;
         private readonly Func<TargetPlace?> _target;
         private readonly MenuItemAddPanel? _addPanel;
         private readonly Func<string, KeyGesture?>? _gestureOf;
         private readonly ContextMenuTitled _builder;
-        private readonly List<MenuItem> _towardsTheStart = new();
-        private readonly List<MenuItem> _towardsTheEnd = new();
-        private readonly List<MenuItem> _inertEntries = new();
-        private readonly List<(MenuItem Entry, string Command)> _shortcutEntries = new();
-        private readonly Dictionary<MenuItem, Action> _runs = new();
-        private bool _inert;
+        private readonly List<BuiltEntry> _built = new();
         private MenuItem? _addItem;
-        private MenuItem? _renameEntry;
-        private MenuItem? _savePresetEntry;
         private Card? _card;
         private ContextMenu? _menu;
 
@@ -72,7 +53,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             // The menu opens on the entry that was used last, if it has it. Before that it opens on the Add entry of the panel,
             // so a click right after the creation of an item can add what goes in it (a layer in a composition). Else it opens on Duplicate.
             _builder = new ContextMenuTitled(entry, menuKey, title ?? (() => (entry.DataContext as IPrefab)?.Name.Value?.Trim() ?? string.Empty),
-                                             addPanel is { Primary: true } ? AddId : DuplicateId);
+                                             addPanel is { Primary: true } ? ShortcutCommands.ListAdd : ShortcutCommands.ListDuplicate);
         }
 
         // Gives an entry of a list the menu of the kind of the list. Rename edits the first name box of the entry.
@@ -86,11 +67,11 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         {
             if (kind == EntryMenuKind.None || entry.ContextMenu != null) return;
 
-            var menuKey = kind.ToString().ToLowerInvariant();
+            ContextMenu Build() => new ContextMenuPrefab(entry, kind.ToString().ToLowerInvariant(), nameBox, () => ListTarget(entry), null, null, null).BuildFor(kind);
             if (entry.IsAttachedToVisualTree())
-                entry.ContextMenu = new ContextMenuPrefab(entry, menuKey, nameBox, () => ListTarget(entry), null, null, null).BuildFor(kind);
+                entry.ContextMenu = Build();
             else
-                entry.AttachedToVisualTree += (_, _) => entry.ContextMenu ??= new ContextMenuPrefab(entry, menuKey, nameBox, () => ListTarget(entry), null, null, null).BuildFor(kind);
+                entry.AttachedToVisualTree += (_, _) => entry.ContextMenu ??= Build();
         }
 
         // Gives a card of a ListCard the menu of the kind of the list, with the shortcuts of the window.
@@ -100,7 +81,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             if (kind == EntryMenuKind.None || card.ContextMenu != null) return;
 
             var builder = new ContextMenuPrefab(card, CardMenuKey, () => card.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault(), () => ListTarget(card),
-                                            null, null, command => ShortcutsOf(card)?[command]);
+                                            null, null, command => WindowContext.Of(card)?.Shortcuts[command]);
             builder._card = card;
             if (card.IsAttachedToVisualTree())
                 card.ContextMenu = builder.BuildFor(kind);
@@ -109,9 +90,6 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
             card.KeyDown += (_, e) => builder.RunEntryOfKey(card, e);
         }
-
-        // The shortcut map of the main window.
-        private static ShortcutMap? ShortcutsOf(Control entry) => WindowContext.Of(entry)?.Shortcuts;
 
         // Only a key on the header runs an entry. A key in a text box, or while a mode of the card or of its list runs, does nothing.
         private void RunEntryOfKey(Card card, KeyEventArgs e)
@@ -126,19 +104,12 @@ namespace CMiX.Studio.Avalonia.Views.Menus
                 return;
             }
 
-            foreach (var (entry, command) in _shortcutEntries)
-            {
-                if (_gestureOf?.Invoke(command)?.Matches(e) != true)
-                    continue;
-
-                RefreshEntries();
-                if (entry.IsEnabled && _runs.TryGetValue(entry, out var run))
-                {
-                    run();
-                    e.Handled = true;
-                }
+            var built = _built.FirstOrDefault(entry => _gestureOf?.Invoke(entry.Action.Command)?.Matches(e) == true);
+            if (built == null || !built.Command.CanExecute(null))
                 return;
-            }
+
+            built.Command.Execute(null);
+            e.Handled = true;
         }
 
         private static bool IsInMode(Card card) =>
@@ -150,8 +121,8 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         public static ContextMenu Create(Control entry, EntryMenuKind kind, Func<TargetPlace?> target, Func<string> title,
                                          MenuItemAddPanel? addPanel, Func<string, KeyGesture?>? gestureOf)
         {
-            Func<TextBoxEditable?> nameBox = () => entry.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault();
-            var builder = new ContextMenuPrefab(entry, TreeMenuKey, nameBox, target, title, addPanel, gestureOf);
+            var builder = new ContextMenuPrefab(entry, TreeMenuKey, () => entry.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault(),
+                                                target, title, addPanel, gestureOf);
             var menu = builder.BuildFor(kind);
 
             // The caller opens the menu in code, which does not raise Opening, and builds a new menu for each opening.
@@ -161,173 +132,68 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
         private ContextMenu BuildFor(EntryMenuKind kind)
         {
+            // The Add entry opens the Add panel beside the menu (see PanelAddHover.WireTo). It does not close the menu itself.
             if (_addPanel != null)
-                AddPanelEntry();
-
-            if (_addPanel != null)
-                Line();
-
-            // A group has no item of its own, so it shows the entries of an item greyed, and they do nothing.
-            _inert = kind == EntryMenuKind.Group;
-            if (_inert)
-                kind = EntryMenuKind.Slot;
-
-            Duplicate();
-            // Only a shader card has presets. The menu is built once the card has its item.
-            if (_card is { DataContext: TextureShaderBase } && kind is EntryMenuKind.Slot or EntryMenuKind.Composable)
-                SavePreset(_card);
-            Rename();
-            Line();
-            switch (kind)
             {
-                case EntryMenuKind.Slot:
-                    Moves();
-                    Line();
-                    Remove(ShortcutCommands.LabelOf(ShortcutCommands.ListRemove));
-                    break;
-                case EntryMenuKind.Composable:
-                    Moves();
-                    Line();
-                    Remove("Delete");
-                    break;
-                case EntryMenuKind.Repository:
-                    RemoveEverywhere(ShortcutCommands.LabelOf(ShortcutCommands.ListRemoveEverywhere));
-                    break;
+                _addItem = MenuItemIcon.Set(_builder.Action(ShortcutCommands.ListAdd,
+                    new MenuItem { Header = ShortcutCommands.LabelOf(ShortcutCommands.ListAdd), StaysOpenOnClick = true, Classes = { "opens" } }), "Add");
+                _builder.Line();
             }
-            return Build();
-        }
 
-        // The Add entry opens the Add panel beside the menu (see PanelAddHover.WireTo).
-        // The menu stays open while the panel is open. The entry does not close the menu itself.
-        private void AddPanelEntry()
-        {
-            _addItem = Iconed(_builder.Action(AddId, new MenuItem { Header = ShortcutCommands.LabelOf(ShortcutCommands.ListAdd), StaysOpenOnClick = true }), "Add");
-            _addItem.Classes.Add("opens");
-            ShowShortcut(_addItem, ShortcutCommands.ListAdd);
-        }
-
-        // The shortcut of a command, on the right of its entry. Only a menu that is given the gestures shows them (the menus of the tree and of the cards).
-        private MenuItem ShowShortcut(MenuItem entry, string command)
-        {
-            _shortcutEntries.Add((entry, command));
-            if (_gestureOf?.Invoke(command) is { } gesture)
-                entry.InputGesture = gesture;
-
-            return entry;
-        }
-
-        // A card keeps its menu, so the menu shows the gestures of the map at each opening.
-        private void RefreshShortcuts()
-        {
-            if (_gestureOf == null)
-                return;
-
-            foreach (var (entry, command) in _shortcutEntries)
-                entry.InputGesture = _gestureOf(command);
-        }
-        private void Duplicate() => ShowShortcut(Entry(DuplicateId, ShortcutCommands.LabelOf(ShortcutCommands.ListDuplicate), "Duplicate", ListEdit.DuplicateItem), ShortcutCommands.ListDuplicate);
-
-        // The entry shows only on the card of a shader. It starts the save in the preset selector of the card.
-        private void SavePreset(Card card) => _savePresetEntry = Entry(SavePresetId, ShortcutCommands.LabelOf(ShortcutCommands.ListSavePreset), "Save", _ =>
-            card.GetVisualDescendants().OfType<SelectorPreset>().FirstOrDefault()?.BeginSave());
-
-        private void Rename() => _renameEntry = ShowShortcut(Entry(RenameId, ShortcutCommands.LabelOf(ShortcutCommands.ListRename), "Rename", _ =>
-        {
-            if (_nameBox() is { } nameBox)
-                nameBox.IsEditing = true;
-        }), ShortcutCommands.ListRename);
-
-        private void Moves()
-        {
-            _towardsTheStart.Add(ShowShortcut(Entry(MoveUpId, ShortcutCommands.LabelOf(ShortcutCommands.ListMoveUp), "ArrowUp", ListEdit.MoveItemUp), ShortcutCommands.ListMoveUp));
-            _towardsTheEnd.Add(ShowShortcut(Entry(MoveDownId, ShortcutCommands.LabelOf(ShortcutCommands.ListMoveDown), "ArrowDown", ListEdit.MoveItemDown), ShortcutCommands.ListMoveDown));
-            _towardsTheStart.Add(Entry(MoveToTopId, ShortcutCommands.LabelOf(ShortcutCommands.ListMoveToTop), "MoveToTop", ListEdit.MoveItemToTop));
-            _towardsTheEnd.Add(Entry(MoveToBottomId, ShortcutCommands.LabelOf(ShortcutCommands.ListMoveToBottom), "MoveToBottom", ListEdit.MoveItemToBottom));
-        }
-
-        private void Remove(string header) =>
-            MenuAnchor.SetReplacesData(ShowShortcut(Entry(RemoveId, header, "Remove", ListEdit.RemoveItem), ShortcutCommands.ListRemove), true);
-
-        private void RemoveEverywhere(string header) =>
-            MenuAnchor.SetReplacesData(Entry(RemoveEverywhereId, header, "Remove", place => place.List.RemoveEverywhere(place.Item)), true);
-
-        private void Line() => _builder.Line();
-
-        private ContextMenu Build()
-        {
-            var menu = _builder.Build();
-            foreach (var entry in _inertEntries)
-                entry.IsEnabled = false;
-
-            _menu = menu;
-            menu.Opening += (_, _) => RefreshEntries();
-            if (_addPanel != null && _addItem != null)
-                PanelAddHover.WireTo(menu, _addItem, _addPanel);
-
-            return menu;
-        }
-
-        private MenuItem Entry(string id, string header, string icon, Action<TargetPlace> action)
-        {
-            Action run = () =>
+            // An entry that does not show when the menu is built is not built, as Save Preset on a card that is not a shader.
+            var context = Context();
+            foreach (var action in EntryMenuActions.Of(kind))
             {
-                if (Target() is not { } target) return;
-                // Posted so the popup closes before the bound list changes. The place of the item is read again then.
-                Dispatcher.UIThread.Post(() =>
-                {
-                    if (TargetPlace.Reached(target.List, target.Item) is { } place)
-                        action(place);
-                });
-            };
-            var entry = Iconed(_builder.Action(id, header, run), icon);
-            _runs[entry] = run;
-            return entry;
+                if (action == null)
+                    _builder.Line();
+                else if (action.Shows(context))
+                    AddEntry(action);
+            }
+
+            _menu = _builder.Build();
+            _menu.Opening += (_, _) => RefreshEntries();
+            if (_addPanel != null && _addItem != null)
+                PanelAddHover.WireTo(_menu, _addItem, _addPanel);
+
+            return _menu;
         }
 
-        // The icon of an entry, at the size of the icons of the menus.
-        private MenuItem Iconed(MenuItem entry, string icon)
+        // The click reads the context once and posts the run, so the popup closes first. An entry can be recycled before the post runs.
+        private void AddEntry(EntryMenuAction action)
         {
-            if (_inert)
-                _inertEntries.Add(entry);
+            var command = new RelayCommand(() =>
+            {
+                var context = Context();
+                if (context.Place == null) return;
+                Dispatcher.UIThread.Post(() => action.Run(context));
+            }, () => action.CanRun(Context()));
 
-            return MenuItemIcon.Set(entry, icon);
+            var item = MenuItemIcon.Set(_builder.Action(action.Command, new MenuItem { Header = action.Label, Command = command }), action.Icon);
+            if (action.ReplacesData)
+                MenuAnchor.SetReplacesData(item, true);
+
+            _built.Add(new BuiltEntry(item, action, command));
         }
+
+        private EntryMenuContext Context() => new(_target(), _nameBox(), _card);
 
         // The item of an entry of a list, and the manager of the list.
         private static TargetPlace? ListTarget(Control entry) =>
             TargetPlace.Reached(entry.FindAncestorOfType<ItemsControl>()?.DataContext as PrefabManager, entry.DataContext as IControl);
 
-        private TargetPlace? Target() => _target();
-
+        // Only the menus of the tree and of the cards get the gestures. A card keeps its menu, so each opening reads the map again.
         private void RefreshEntries()
         {
-            RefreshMoveEntries();
-            RefreshRenameEntry();
-            RefreshSavePresetEntry();
-            RefreshShortcuts();
-        }
+            var context = Context();
+            foreach (var built in _built)
+            {
+                built.Command.NotifyCanExecuteChanged();
+                built.Item.IsVisible = built.Action.Shows(context);
+                built.Item.InputGesture = _gestureOf?.Invoke(built.Action.Command);
+            }
 
-        private void RefreshSavePresetEntry()
-        {
-            if (_savePresetEntry != null)
-                _savePresetEntry.IsVisible = _card?.DataContext is TextureShaderBase;
-        }
-
-        // The Rename entry is disabled when the name box of the entry is read only, as on a modifier card.
-        private void RefreshRenameEntry()
-        {
-            if (_renameEntry != null && !_inert)
-                _renameEntry.IsEnabled = _nameBox() is { IsReadOnly: false };
-        }
-
-        // A move entry that cannot move the item is disabled.
-        private void RefreshMoveEntries()
-        {
-            var place = Target();
-            foreach (var entry in _towardsTheStart)
-                entry.IsEnabled = place != null && ListEdit.CanMoveItemUp(place);
-            foreach (var entry in _towardsTheEnd)
-                entry.IsEnabled = place != null && ListEdit.CanMoveItemDown(place);
+            if (_addItem != null && _gestureOf != null)
+                _addItem.InputGesture = _gestureOf(ShortcutCommands.ListAdd);
         }
     }
 }

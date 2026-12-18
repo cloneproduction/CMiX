@@ -654,8 +654,8 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation
             if (kind == "filter")
                 expected.Insert(1, "Save Preset");
             Assert.Equal(expected.ToArray(), entries.Select(entry => entry.Header).ToArray());
-            Assert.False(entries.Single(entry => Equals(entry.Header, "Rename")).IsEnabled);
-            Assert.True(entries.Single(entry => Equals(entry.Header, "Duplicate")).IsEnabled);
+            Assert.False(entries.Single(entry => Equals(entry.Header, "Rename")).IsEffectivelyEnabled);
+            Assert.True(entries.Single(entry => Equals(entry.Header, "Duplicate")).IsEffectivelyEnabled);
         }
 
         [AvaloniaTheory]
@@ -798,6 +798,20 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation
 
             screen.Window.Press(PhysicalKey.ArrowUp, RawInputModifiers.Alt);
             Assert.Same(first, screen.Manager.ManagerData.Items[0]);
+        }
+
+        [AvaloniaFact]
+        public void KeyDown_CtrlAltUpOnTheHeader_MovesTheCardToTheTop()
+        {
+            var screen = ShowModifiersWithKeys(3);
+            var last = screen.Manager.ManagerData.Items[2];
+            screen.Focus(2);
+            var steps = screen.Undo.StepCount;
+
+            screen.Window.Press(PhysicalKey.ArrowUp, RawInputModifiers.Control | RawInputModifiers.Alt);
+
+            Assert.Same(last, screen.Manager.ManagerData.Items[0]);
+            Assert.Equal(steps + 1, screen.Undo.StepCount);
         }
 
         [AvaloniaFact]

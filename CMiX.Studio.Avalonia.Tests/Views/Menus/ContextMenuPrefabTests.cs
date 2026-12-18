@@ -101,7 +101,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
             var middle = OpenMenu(EntryAt(list, 1));
             var last = OpenMenu(EntryAt(list, 2));
 
-            static bool IsEnabled(List<MenuItem> entries, string header) => entries.Single(entry => Equals(entry.Header, header)).IsEnabled;
+            static bool IsEnabled(List<MenuItem> entries, string header) => entries.Single(entry => Equals(entry.Header, header)).IsEffectivelyEnabled;
 
             Assert.False(IsEnabled(first, "Move Up"));
             Assert.False(IsEnabled(first, "Move to Top"));
@@ -114,6 +114,25 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
             Assert.True(IsEnabled(last, "Move Up"));
             Assert.False(IsEnabled(last, "Move Down"));
             Assert.False(IsEnabled(last, "Move to Bottom"));
+        }
+
+        [AvaloniaFact]
+        public void Create_TargetIsNull_GreysDuplicate()
+        {
+            var (manager, list) = ShowSlotList(EntryMenuKind.None, 1);
+            var entry = EntryAt(list, 0);
+            var menu = ContextMenuPrefab.Create(entry, EntryMenuKind.Slot, () => null, () => "Owner", null, null);
+            entry.ContextMenu = menu;
+            menu.Open(entry);
+            Dispatcher.UIThread.RunJobs();
+            var duplicate = menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Duplicate"));
+
+            duplicate.RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(duplicate.IsEffectivelyEnabled);
+            Assert.Single(manager.ManagerData.Items);
+            menu.Close();
         }
 
         [AvaloniaFact]

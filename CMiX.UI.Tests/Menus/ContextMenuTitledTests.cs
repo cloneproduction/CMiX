@@ -14,6 +14,7 @@ using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Placement;
 using CMiX.UI.Tests.Support;
+using CommunityToolkit.Mvvm.Input;
 using Xunit;
 
 namespace CMiX.UI.Tests.Menus
@@ -363,6 +364,91 @@ namespace CMiX.UI.Tests.Menus
             Assert.True(CardOf(window, menu).Contains(point));
             Close(menu);
             window.Close();
+        }
+
+        // An open menu with one entry that runs a command. The command can run only when CanRun is true.
+        private sealed class CommandShown
+        {
+            public CommandShown()
+            {
+                Command = new RelayCommand(() => Runs++, () => CanRun);
+                var owner = new Border();
+                var builder = new ContextMenuTitled(owner, "command", () => "Owner");
+                Entry = builder.Action("command.one", new MenuItem { Header = "One", Command = Command });
+                Menu = builder.Build();
+                owner.ContextMenu = Menu;
+                Window = new Window { Content = owner, Width = 400, Height = 300 };
+            }
+
+            public Window Window { get; }
+
+            public ContextMenu Menu { get; }
+
+            public MenuItem Entry { get; }
+
+            public RelayCommand Command { get; }
+
+            public bool CanRun { get; set; }
+
+            public int Runs { get; set; }
+
+            public void Open()
+            {
+                Window.Show();
+                Menu.Open((Control)Window.Content!);
+                Dispatcher.UIThread.RunJobs();
+            }
+
+            public void Close()
+            {
+                Menu.Close();
+                Window.Close();
+            }
+        }
+
+        private static CommandShown OpenWithCommand()
+        {
+            var shown = new CommandShown();
+            shown.Open();
+            return shown;
+        }
+
+        [AvaloniaFact]
+        public void Open_AnEntryWithACommandThatCannotRun_GreysTheEntryAndKeepsIsEnabled()
+        {
+            var shown = OpenWithCommand();
+
+            Assert.False(shown.Entry.IsEffectivelyEnabled);
+            Assert.True(shown.Entry.IsEnabled);
+            shown.Close();
+        }
+
+        [AvaloniaFact]
+        public void NotifyCanExecuteChanged_ACommandThatCanRun_EnablesTheEntry()
+        {
+            var shown = OpenWithCommand();
+
+            shown.CanRun = true;
+            shown.Command.NotifyCanExecuteChanged();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(shown.Entry.IsEffectivelyEnabled);
+            shown.Close();
+        }
+
+        [AvaloniaFact]
+        public void Click_AnEntryWithACommandThatCanRun_RunsTheCommandAndRemembersTheEntry()
+        {
+            var shown = OpenWithCommand();
+            shown.CanRun = true;
+            shown.Command.NotifyCanExecuteChanged();
+
+            shown.Entry.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(1, shown.Runs);
+            Assert.Equal("command.one", MenuAnchor.GetLastUsed(shown.Window, "command"));
+            shown.Close();
         }
     }
 }
