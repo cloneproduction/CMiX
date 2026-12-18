@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -14,6 +15,7 @@ using CMiX.UI.Controls.Curves;
 using CMiX.UI.Controls.Graphs;
 using CMiX.UI.Drag;
 using CMiX.UI.KeyHints;
+using CMiX.UI.Menus;
 using CMiX.UI.Themes;
 using CMiX.UI.Values;
 using CMiX.UI.Wheel;
@@ -22,7 +24,7 @@ namespace CMiX.UI.Controls.Steps
 {
     // Shows the values of the steps as bars in a graph, with the look of a slider for each bar.
     // The control draws the bands, the bars and the outline in Render, with Y up.
-    public class EditorSteps : TemplatedControl, IDragPositionTarget
+    public class EditorSteps : TemplatedControl, IValueText, IValuePresets, IDragPositionTarget
     {
         private const double Minimum = 0;
         private const double Maximum = 1;
@@ -72,6 +74,8 @@ namespace CMiX.UI.Controls.Steps
         public EditorSteps()
         {
             SetCurrentValue(StepsProperty, new StepsEdit());
+            ContextMenuGuard.Install(this);
+            ValueMenu.FollowWithPresets(this, ResetCommandProperty, PresetsProperty);
             ShowKeyHints();
         }
 
@@ -99,6 +103,67 @@ namespace CMiX.UI.Controls.Steps
         {
             get => GetValue(IsBipolarProperty);
             set => SetValue(IsBipolarProperty, value);
+        }
+
+        public static readonly StyledProperty<ICommand?> ResetCommandProperty =
+            AvaloniaProperty.Register<EditorSteps, ICommand?>(nameof(ResetCommand));
+        public ICommand? ResetCommand
+        {
+            get => GetValue(ResetCommandProperty);
+            set => SetValue(ResetCommandProperty, value);
+        }
+
+        // The preset patterns of the menu, after Reset, Copy and Paste.
+        public static readonly StyledProperty<IReadOnlyList<StepPatternPreset>?> PresetsProperty =
+            AvaloniaProperty.Register<EditorSteps, IReadOnlyList<StepPatternPreset>?>(nameof(Presets));
+        public IReadOnlyList<StepPatternPreset>? Presets
+        {
+            get => GetValue(PresetsProperty);
+            set => SetValue(PresetsProperty, value);
+        }
+
+        bool IValueText.CanCopyValueText() => Steps != null;
+
+        string IValueText.CopyValueText()
+        {
+            if (Steps == null)
+                return string.Empty;
+            return StepsText.Format(Steps);
+        }
+
+        bool IValueText.CanPasteValueText(string? text) => StepsText.TryParse(text, out _);
+
+        // A bound owner keeps its instance and sees the paste through Changed.
+        void IValueText.PasteValueText(string? text)
+        {
+            if (!StepsText.TryParse(text, out var parsed))
+                return;
+
+            LoadValues(parsed);
+        }
+
+        IReadOnlyList<string> IValuePresets.PresetNames()
+        {
+            var presets = Presets;
+            if (presets == null)
+                return Array.Empty<string>();
+            return presets.Select(preset => preset.Name).ToArray();
+        }
+
+        void IValuePresets.LoadPreset(int index)
+        {
+            var presets = Presets;
+            if (presets == null || index < 0 || index >= presets.Count)
+                return;
+
+            LoadValues(presets[index].Values);
+        }
+
+        private void LoadValues(IReadOnlyList<float> values)
+        {
+            if (Steps == null)
+                Steps = new StepsEdit();
+            Steps.Load(values);
         }
 
         // The index of the column under the pointer, or -1.

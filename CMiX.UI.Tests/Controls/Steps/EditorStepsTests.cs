@@ -13,12 +13,13 @@ using CMiX.UI.Controls.Steps;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Tests.Support;
 using CMiX.UI.Values;
+using CommunityToolkit.Mvvm.Input;
 using Xunit;
 
 namespace CMiX.UI.Tests.Controls.Steps
 {
     // The step graph: the aspect of the curve editor, one bar for each step, the brushes of the hover, the press and the current step,
-    // and the drag, the click and the wheel on a bar.
+    // the drag, the click and the wheel on a bar, and the menu of a value.
     public class EditorStepsTests
     {
         private const double EditorWidth = 320;
@@ -500,6 +501,142 @@ namespace CMiX.UI.Tests.Controls.Steps
 
             AssertBars(steps, 0, -1, 0.25f);
             Assert.Equal(-1, shown.Editor.PressedIndex);
+        }
+
+        // Values that are not short as text: a copy must keep each bit.
+        private static StepsEdit Sevenths()
+        {
+            var steps = new StepsEdit();
+            steps.Load(Enumerable.Range(0, StepsEdit.ValueCount).Select(i => i % 8 / 7f).ToArray());
+            return steps;
+        }
+
+        private static readonly StepPatternPreset[] TwoPresets =
+        {
+            new("Flat", Enumerable.Repeat(0.5f, StepsEdit.ValueCount).ToArray()),
+            new("Alternate", Enumerable.Range(0, StepsEdit.ValueCount).Select(i => (float)((i + 1) % 2)).ToArray()),
+        };
+
+        // The editor has a reset command and two presets, so it has the menu of a value.
+        private static Shown ShowWithMenu(StepsEdit steps)
+        {
+            var shown = Show(steps);
+            shown.Editor.ResetCommand = new RelayCommand(() => { });
+            shown.Editor.Presets = TwoPresets;
+            Dispatcher.UIThread.RunJobs();
+            return shown;
+        }
+
+        [AvaloniaFact]
+        public void CopyPaste_APattern_GivesTheSameValues()
+        {
+            var source = Sevenths();
+            var target = Flat(0.25f);
+            IValueText from = Show(source).Editor;
+            IValueText to = Show(target).Editor;
+
+            var text = from.CopyValueText();
+            Assert.True(to.CanPasteValueText(text));
+            to.PasteValueText(text);
+
+            Assert.Equal(source.Values, target.Values);
+        }
+
+        public static TheoryData<string?> BadTexts()
+        {
+            var values = Enumerable.Repeat("0.5", StepsEdit.ValueCount).ToArray();
+            var outOfRange = values.ToArray();
+            outOfRange[3] = "1.5";
+            var notANumber = values.ToArray();
+            notANumber[3] = "NaN";
+            var word = values.ToArray();
+            word[3] = "high";
+            return new TheoryData<string?>
+            {
+                null,
+                "",
+                "0.5",
+                string.Join(';', values.Skip(1)),
+                string.Join(';', values.Append("0.5")),
+                string.Join(';', outOfRange),
+                string.Join(';', notANumber),
+                string.Join(';', word),
+            };
+        }
+
+        [AvaloniaTheory]
+        [MemberData(nameof(BadTexts))]
+        public void Paste_BadText_KeepsTheValues(string? text)
+        {
+            var steps = Sevenths();
+            var before = steps.Values.ToArray();
+            IValueText editor = Show(steps).Editor;
+
+            Assert.False(editor.CanPasteValueText(text));
+            editor.PasteValueText(text);
+
+            Assert.Equal(before, steps.Values);
+        }
+
+        [AvaloniaFact]
+        public void LoadPreset_TheSecondPreset_LoadsItsValues()
+        {
+            var steps = Flat(0.25f);
+            IValuePresets editor = ShowWithMenu(steps).Editor;
+
+            Assert.Equal(new[] { "Flat", "Alternate" }, editor.PresetNames());
+            editor.LoadPreset(1);
+
+            Assert.Equal(TwoPresets[1].Values, steps.Values);
+        }
+
+        [AvaloniaFact]
+        public void RightPress_WithNoDrag_OpensTheMenuWithCopyPasteAndThePresets()
+        {
+            var shown = ShowWithMenu(Flat(0.25f));
+            var at = At(shown, 3, 0.5);
+
+            shown.Window.MouseMove(at);
+            shown.Window.MouseDown(at, MouseButton.Right);
+            shown.Window.MouseUp(at, MouseButton.Right);
+            Dispatcher.UIThread.RunJobs();
+
+            var menu = shown.Editor.ContextMenu!;
+            Assert.True(menu.IsOpen);
+            var headers = menu.Items.OfType<MenuItem>().Select(item => item.Header).ToArray();
+            Assert.Equal(new object[] { "Reset", "-", "Copy", "Paste", "-", "Flat", "Alternate" }, headers);
+            menu.Close();
+        }
+
+        [AvaloniaFact]
+        public void RightPress_DuringADrag_OpensNoMenu()
+        {
+            var shown = ShowWithMenu(Flat(0.25f));
+
+            Hold(shown, At(shown, 3, 0.1));
+            MoveTo(shown, At(shown, 3, 0.6));
+            var at = At(shown, 3, 0.6);
+            shown.Window.MouseDown(at, MouseButton.Right);
+            shown.Window.MouseUp(at, MouseButton.Right);
+            Dispatcher.UIThread.RunJobs();
+            Release(shown, at);
+
+            Assert.False(shown.Editor.ContextMenu!.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void RightPress_DuringAPaint_OpensNoMenu()
+        {
+            var shown = ShowWithMenu(Flat(0.25f));
+
+            PaintFourBars(shown, 0.6);
+            var at = At(shown, 6, 0.6);
+            shown.Window.MouseDown(at, MouseButton.Right, RawInputModifiers.LeftMouseButton);
+            shown.Window.MouseUp(at, MouseButton.Right, RawInputModifiers.LeftMouseButton);
+            Dispatcher.UIThread.RunJobs();
+            Release(shown, at);
+
+            Assert.False(shown.Editor.ContextMenu!.IsOpen);
         }
     }
 }
