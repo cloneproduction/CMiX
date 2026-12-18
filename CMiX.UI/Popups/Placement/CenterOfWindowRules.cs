@@ -1,10 +1,32 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
+using Avalonia.Controls;
+using CMiX.UI.Popups.Input;
+
 namespace CMiX.UI.Popups.Placement
 {
     internal sealed class CenterOfWindowRules : PopupPlaceRules
     {
         public override PlacementResult Place(PlacementRequest request) => PopupPlacement.PlaceCenterOfWindow(request);
+
+        // The middle of the window of the anchor.
+        public override Rect AnchorRectOf(PopupAnchor anchor, Control target) => WindowAreaOf(anchor.ScreenOf(target));
+
+        // The client area of the window under a control, in the coordinates of the top level of the control. For a control in a popup,
+        // it is the window that opened the popup.
+        private static Rect WindowAreaOf(Visual visual)
+        {
+            var top = TopLevel.GetTopLevel(visual);
+            var window = PopupSessions.WindowOf(top);
+            if (top == null || window == null)
+                return default;
+
+            if (window == top)
+                return new Rect(top.ClientSize);
+
+            return new Rect(top.PointToClient(window.PointToScreen(default)), window.ClientSize);
+        }
     }
 }

@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
+using Avalonia.Controls;
+
 namespace CMiX.UI.Popups.Placement
 {
     // The rules of one popup place.
@@ -19,6 +22,24 @@ namespace CMiX.UI.Popups.Placement
             _ => UnderCursor,
         };
 
+        // The card joins its button and shows the join, when it has no tip.
+        public virtual bool JoinsItsButton => false;
+
         public abstract PlacementResult Place(PlacementRequest request);
+
+        // The rectangle that the card opens at.
+        public virtual Rect AnchorRectOf(PopupAnchor anchor, Control target) => anchor.RectFor(target);
+
+        // The gap between the card and its anchor, for a card with no tip.
+        public virtual double GapOf(Control target) => 0;
+
+        // The position that the card keeps until the close, when the open is complete.
+        public virtual Point? PositionToKeep(Point position) => null;
+
+        // The entry that the card puts on its anchor.
+        public virtual Control? AnchorEntryOf(Control content, PopupAnchor anchor) => null;
+
+        // The distance from the top of the card to the anchor entry.
+        public virtual double EntryOffset(Control? entry, Control content, Size card, Thickness shadow) => 0;
     }
 }

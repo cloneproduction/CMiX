@@ -14,10 +14,8 @@ using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Input;
-using CMiX.UI.Themes;
 
 namespace CMiX.UI.Popups.Placement
 {
@@ -27,6 +25,7 @@ namespace CMiX.UI.Popups.Placement
     {
         private readonly PopupSource source;
         private readonly PopupPlace place;
+        private readonly PopupPlaceRules rules;
         private readonly PopupAnchor anchor;
         private readonly Control target;
         private readonly Rect anchorRect;
@@ -49,11 +48,12 @@ namespace CMiX.UI.Popups.Placement
         // The position that the card keeps until the close: set when a popup UnderCursor settles, changed by a move of its title.
         private Point? keptAt;
 
-        private PopupSession(PopupSource source, PopupPlace place, PopupAnchor anchor, Control target, Rect anchorRect, Rect bounds,
-            double gap, double margin, Thickness shadow)
+        private PopupSession(PopupSource source, PopupPlace place, PopupPlaceRules rules, PopupAnchor anchor, Control target, Rect anchorRect,
+            Rect bounds, double gap, double margin, Thickness shadow)
         {
             this.source = source;
             this.place = place;
+            this.rules = rules;
             this.anchor = anchor;
             this.target = target;
             this.anchorRect = anchorRect;
@@ -73,16 +73,20 @@ namespace CMiX.UI.Popups.Placement
         // The place of the session, as UnderCursor.
         public PopupPlace PlaceUsed => place;
 
+        // The rules of the place of the session.
+        public PopupPlaceRules Rules => rules;
+
         // The host that holds the options of the place: the Popup, the flyout or the context menu.
         public AvaloniaObject Options => source.Options;
 
         // Reads the anchor, the bounds and the gap once, when the popup opens.
         public static PopupSession Open(PopupSource source, PopupPlace place, PopupAnchor anchor, Control target, double margin, Thickness shadow)
         {
-            var anchorRect = AnchorRectOf(place, anchor, target);
+            var rules = PopupPlaceRules.Of(place);
+            var anchorRect = rules.AnchorRectOf(anchor, target);
             var bounds = PopupAnchoring.WorkingAreaOf(anchor.ScreenOf(target));
-            var gap = GapOf(source, place, target);
-            return new PopupSession(source, place, anchor, target, anchorRect, bounds, gap, margin, shadow);
+            var gap = GapOf(source, rules, target);
+            return new PopupSession(source, place, rules, anchor, target, anchorRect, bounds, gap, margin, shadow);
         }
 
         // Places the card of a popup of a size. The side is chosen once, when the card has a size.
@@ -95,14 +99,14 @@ namespace CMiX.UI.Popups.Placement
             var request = new PlacementRequest(anchorRect, card, bounds, PopupSide.Bottom, gap, margin,
                 AnchorEntryOffset: settledOffset ?? EntryOffset(popup?.Child, card), LockedSide: lockedSide,
                 Alignment: PopupAnchoring.GetAlignment(source.Options));
-            var result = PopupPlacement.Place(place, request);
+            var result = rules.Place(request);
             if (lockedSide == null && card.Height > 0)
                 lockedSide = result.Side;
 
             if (keptAt is { } at)
                 result = result with { Position = KeepInside(at, card, result) };
-            else if (place == PopupPlace.UnderCursor && settledOffset != null)
-                keptAt = result.Position;
+            else if (settledOffset != null)
+                keptAt = rules.PositionToKeep(result.Position);
 
             used = request;
             Last = result;
@@ -318,8 +322,8 @@ namespace CMiX.UI.Popups.Placement
             StopFollowing(child);
             if (!settledOffset.Value.Equals(request.AnchorEntryOffset))
                 PlaceAgain(followed);
-            else if (place == PopupPlace.UnderCursor && keptAt == null && Last is { } last)
-                keptAt = last.Position;
+            else if (Last is { } last)
+                keptAt ??= rules.PositionToKeep(last.Position);
         }
 
         // A press, a scroll, a key or a move of the user ends the open: the card keeps the offset and the position that it shows.
@@ -332,8 +336,8 @@ namespace CMiX.UI.Popups.Placement
             if (followedChild != null)
                 StopFollowing(followedChild);
 
-            if (place == PopupPlace.UnderCursor && keptAt == null && Last is { } last)
-                keptAt = last.Position;
+            if (Last is { } last)
+                keptAt ??= rules.PositionToKeep(last.Position);
         }
 
         // The open is complete when the popup has the size of the last place, and the anchor entry and its parents have their layout.
@@ -355,84 +359,33 @@ namespace CMiX.UI.Popups.Placement
         private Point KeepInside(Point position, Size card, PlacementResult result) =>
             PopupPlacement.KeepInside(position, new Size(card.Width, Math.Min(card.Height, result.MaxHeight)), bounds, margin);
 
-        // The distance from the top of the card to the anchor entry: to its middle for UnderCursor, to the top of the first entry for BesideEntry.
-        // The first entry of a BesideEntry card is a control with PopupPressDrag.IsEntry or a search field. The other places have no anchor entry.
+        // The distance from the top of the card to the anchor entry. With no content, the distance is 0.
         private double EntryOffset(Control? content, Size card)
         {
-            if (content == null || place is PopupPlace.UnderButton or PopupPlace.CenterOfWindow)
+            if (content == null)
                 return 0;
 
-            var anchorEntry = AnchorEntryOf(content);
-            if (place == PopupPlace.BesideEntry)
-            {
-                if (anchorEntry?.TranslatePoint(default, content) is { } top)
-                    return top.Y - shadow.Top;
-
-                return 0;
-            }
-
-            if (anchorEntry?.TranslatePoint(new Point(0, anchorEntry.Bounds.Height / 2), content) is { } middle)
-                return middle.Y - shadow.Top;
-
-            return card.Height / 2;
+            return rules.EntryOffset(AnchorEntryOf(content), content, card, shadow);
         }
 
-        // The entry that the card puts on its anchor: the first entry for BesideEntry, the anchor entry for UnderCursor. The other places have none.
-        private Control? AnchorEntryOf(Control content)
-        {
-            if (place == PopupPlace.BesideEntry)
-                return content.GetVisualDescendants().OfType<Control>().FirstOrDefault(entry => entry.IsVisible && (PopupPressDrag.GetIsEntry(entry) || entry is TextBox));
+        private Control? AnchorEntryOf(Control content) => rules.AnchorEntryOf(content, anchor);
 
-            if (place == PopupPlace.UnderCursor)
-                return anchor.AnchorEntry ?? MenuAnchor.EntryIn(content);
-
-            return null;
-        }
-
-        // Only UnderButton is joined to its button. A card with a tip is apart from its button, so it keeps all its corners.
+        // A card with a tip is apart from its button, so it keeps all its corners.
         private PopupSide? JoinedSideOf(PopupSide side)
         {
-            if (place == PopupPlace.UnderButton && !PopupDecorations.ShowsTip(source.Options))
+            if (rules.JoinsItsButton && !PopupDecorations.ShowsTip(source.Options))
                 return side;
 
             return null;
         }
 
-        // CenterOfWindow opens in the middle of the window of the anchor. The other places open at the anchor.
-        private static Rect AnchorRectOf(PopupPlace place, PopupAnchor anchor, Control target)
-        {
-            if (place == PopupPlace.CenterOfWindow)
-                return WindowAreaOf(anchor.ScreenOf(target));
-
-            return anchor.RectFor(target);
-        }
-
-        // The client area of the window under a control, in the coordinates of the top level of the control. For a control in a popup,
-        // it is the window that opened the popup.
-        private static Rect WindowAreaOf(Visual visual)
-        {
-            var top = TopLevel.GetTopLevel(visual);
-            var window = PopupSessions.WindowOf(top);
-            if (top == null || window == null)
-                return default;
-
-            if (window == top)
-                return new Rect(top.ClientSize);
-
-            return new Rect(top.PointToClient(window.PointToScreen(default)), window.ClientSize);
-        }
-
-        // A card with a tip is the depth of the tip away from its anchor, so the tip touches the anchor. Else UnderButton is joined to its
-        // button, and the other places touch their anchor.
-        private static double GapOf(PopupSource source, PopupPlace place, Control target)
+        // A card with a tip is the depth of the tip away from its anchor, so the tip touches the anchor. Else the rules give the gap.
+        private static double GapOf(PopupSource source, PopupPlaceRules rules, Control target)
         {
             if (PopupDecorations.ShowsTip(source.Options))
                 return PopupTip.Depth;
 
-            if (place == PopupPlace.UnderButton)
-                return ThemeResource.Get(target, "SpacingStitched", 0d);
-
-            return 0;
+            return rules.GapOf(target);
         }
 
         // A change of the placement rectangle makes Avalonia call the placement callback. The custom placement does not read it.
