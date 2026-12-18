@@ -3,11 +3,14 @@
 
 using System;
 using System.ComponentModel;
+using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tree;
+using CMiX.Studio.Avalonia.Views.Areas;
 using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.Studio.Avalonia.Views.Tree.Input.Drag;
 using CMiX.UI.KeyHints;
@@ -20,6 +23,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
         private ProjectTree? tree;
         private TopLevel? window;
         private TreeHintMode? shownMode;
+        private TextBoxSearchTree? searchField;
 
         public TreeHintMode Mode
         {
@@ -59,11 +63,16 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
             Context.PanelAdd.Closed += OnModeSourceChanged;
             AttachWindow(TopLevel.GetTopLevel(Context.Owner));
             Show(watched, Mode);
+            Context.Lifetime.Post(ShowSearchHints, DispatcherPriority.Loaded);
         }
 
         protected override void OnUnwatch()
         {
             AttachWindow(null);
+            if (searchField != null)
+                KeyHintSource.SetHints(searchField, null);
+
+            searchField = null;
             if (tree == null)
                 return;
 
@@ -90,6 +99,18 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
             KeyHintSource.SetHints(Context.Owner, TreeKeyHints.For(mode, shown.Shortcuts));
         }
 
+        // The search field is in the bar of the side panel, outside the view. It shows the search hints, also while the pointer is away.
+        // The bar shows the field after the layout, so the first call is posted.
+        private void ShowSearchHints()
+        {
+            if (tree is not { } shown)
+                return;
+
+            searchField ??= Context.Owner.FindAncestorOfType<PanelSide>()?.GetVisualDescendants().OfType<TextBoxSearchTree>().FirstOrDefault();
+            if (searchField != null)
+                KeyHintSource.SetHints(searchField, TreeKeyHints.For(TreeHintMode.Search, shown.Shortcuts));
+        }
+
         // The focus moves before the next control is known, so the check runs after the event.
         private void OnWindowFocusChanged(object? sender, RoutedEventArgs e) => Context.Lifetime.Post(Update, DispatcherPriority.Input);
 
@@ -102,8 +123,11 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
 
         private void OnShortcutsChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (tree is { } shown)
-                Show(shown, Mode);
+            if (tree is not { } shown)
+                return;
+
+            Show(shown, Mode);
+            ShowSearchHints();
         }
 
         private void OnTreeChanged(object? sender, PropertyChangedEventArgs e)

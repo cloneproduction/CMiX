@@ -11,6 +11,7 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Areas;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Notices;
+using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.KeyHints;
 using Xunit;
 
@@ -53,6 +54,10 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
 
         private static void HoverTree(TreeMainScreen shown) => shown.Window.Hover(shown.View.Scroller);
 
+        private static TextBoxSearchTree SearchFieldOf(TreeMainScreen shown) => shown.Window.GetVisualDescendants().OfType<TextBoxSearchTree>().Single();
+
+        private static readonly string[] SearchWords = ["next", "previous", "to tree", "clear"];
+
         [AvaloniaFact]
         public void Move_OverTheTree_ShowsTheIdleHintsInTheFooter()
         {
@@ -75,6 +80,28 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
 
             Assert.Null(StripOf(shown).Content);
             Assert.Empty(Texts(StripOf(shown)));
+        }
+
+        [AvaloniaFact]
+        public void Focus_TheSearchFieldThenMoveAway_KeepsTheSearchHintsInTheFooter()
+        {
+            var shown = Show();
+            SearchFieldOf(shown).Field.FocusInput();
+            shown.Window.Settle();
+
+            shown.Window.Hover(shown.Window.FindControl<Border>("titleBar")!);
+
+            Assert.Equal(SearchWords, Words(shown));
+        }
+
+        [AvaloniaFact]
+        public void Move_OverTheSearchField_ShowsTheSearchHints()
+        {
+            var shown = Show();
+
+            shown.Window.Hover(SearchFieldOf(shown));
+
+            Assert.Equal(SearchWords, Words(shown));
         }
 
         // The headless platform does not give a move over a popup to the window, so the test points the part of the panel directly.
