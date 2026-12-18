@@ -7,20 +7,17 @@ using System.ComponentModel;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using CMiX.Core.BaseControls;
 using CMiX.Studio.Avalonia.Editing;
 using CMiX.UI.Controls.Curves;
 using CMiX.UI.Controls.Graphs;
-using CMiX.UI.Controls.Parts;
-using CMiX.UI.Themes;
 using CoreCurve = CMiX.Core.Curves.Curve;
 using CoreCurvePreset = CMiX.Core.Curves.CurvePreset;
 
 namespace CMiX.Studio.Avalonia.Views.Curves
 {
-    // Edits one curve value with an EditorCurve, the toggles of the point shapes and the fields of the active point.
+    // Edits one curve value with an EditorCurve, the list of the point shapes and the fields of the active point.
     // The sync of the value lives while the control is in the visual tree.
     public partial class EditorCurveValue : UserControl
     {
@@ -32,7 +29,6 @@ namespace CMiX.Studio.Avalonia.Views.Curves
             InitializeComponent();
             editor.DataContext = null;
             panelPoint.DataContext = null;
-            BuildTogglesShape();
         }
 
         public static readonly StyledProperty<GenericValue<CoreCurve>?> ValueProperty =
@@ -159,7 +155,7 @@ namespace CMiX.Studio.Avalonia.Views.Curves
             if (change.Property == PointShapesProperty)
             {
                 ApplyPointShapes();
-                BuildTogglesShape();
+                ShowShape();
                 return;
             }
 
@@ -219,36 +215,18 @@ namespace CMiX.Studio.Avalonia.Views.Curves
 
         private void Editor_Changed(object? sender, EventArgs e) => ShowShape();
 
-        // One toggle for each shape. A click gives the shape to the selected points.
-        private void BuildTogglesShape()
+        // A picked shape goes to the selected points. The list then shows the shape of the selected points again.
+        private void ListBoxShape_SelectionChanged(object? sender, SelectionChangedEventArgs e)
         {
-            togglesShape.Children.Clear();
-            foreach (var shape in PointShapes)
-            {
-                var toggle = new ToggleButton { Content = new AppIcon { IconKey = Icons.KeyOfValue(shape) }, Tag = shape };
-                toggle.Bind(ThemeProperty, toggle.GetResourceObservable("ToggleButtonIconBoxed"));
-                toggle.Bind(WidthProperty, toggle.GetResourceObservable("ControlHeightMD"));
-                toggle.Bind(HeightProperty, toggle.GetResourceObservable("ControlHeightMD"));
-                ToolTip.SetTip(toggle, shape.ToString());
-                toggle.Click += (_, _) => SetShape(shape);
-                togglesShape.Children.Add(toggle);
-            }
-
+            if (listBoxShape.SelectedItem is CurvePointShape shape)
+                curveEditSync?.Editor.SetShape(shape);
             ShowShape();
         }
 
-        private void SetShape(CurvePointShape shape)
-        {
-            curveEditSync?.Editor.SetShape(shape);
-            ShowShape();
-        }
-
-        // The toggle of the shape of the selected points is on. With no selection or with mixed shapes, no toggle is on.
+        // The shape of the selected points is selected. With no selection or with mixed shapes, no shape is selected.
         private void ShowShape()
         {
-            var shape = SelectedShape();
-            foreach (var toggle in togglesShape.Children.OfType<ToggleButton>())
-                toggle.IsChecked = Equals(toggle.Tag, shape);
+            listBoxShape.SelectedItem = SelectedShape();
         }
 
         private CurvePointShape? SelectedShape()

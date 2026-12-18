@@ -49,13 +49,13 @@
             HorizontalSpacing="{DynamicResource SpacingSM}"
             ui:ContentControlSlots.ReservesTrailing="False">
 
-            <!-- One toggle for each shape of PointShapes. The code makes them. -->
-            <ui:UniformGridPositioned
-                x:Name="togglesShape"
+            <!-- The code selects the shape of the selected points and gives a picked shape to them. -->
+            <ListBox
+                x:Name="listBoxShape"
                 DockPanel.Dock="Left"
-                Rows="1"
-                ColumnSpacing="{DynamicResource SpacingStitched}"
-                ui:PositionedControl.Stitched="True" />
+                Theme="{StaticResource ListBoxInlineIcons}"
+                ItemsSource="{Binding PointShapes, ElementName=editorCurveValue}"
+                SelectionChanged="ListBoxShape_SelectionChanged" />
 
             <ui:ButtonIcon
                 x:Name="removeButton"

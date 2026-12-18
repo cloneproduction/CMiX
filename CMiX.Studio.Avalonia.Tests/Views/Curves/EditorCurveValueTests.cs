@@ -7,7 +7,6 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
-using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
@@ -90,21 +89,21 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Curves
             return shown.Editor.TranslatePoint(new Point(x * size.Width, size.Height - y * size.Height), shown.Window)!.Value;
         }
 
-        private static ToggleButton ToggleOf(Shown shown, CurvePointShape shape) =>
-            shown.View.GetVisualDescendants().OfType<ToggleButton>().Single(toggle => Equals(toggle.Tag, shape));
+        private static ListBoxItem ItemOf(Shown shown, CurvePointShape shape) =>
+            shown.View.GetVisualDescendants().OfType<ListBoxItem>().Single(item => Equals(item.Content, shape));
 
         [AvaloniaTheory]
         [InlineData(CurvePointShape.Smooth, "CurveSmooth", "Smooth")]
         [InlineData(CurvePointShape.Corner, "CurveCorner", "Corner")]
         [InlineData(CurvePointShape.Hold, "CurveHold", "Hold")]
-        public void ToggleOfAShape_Shown_IsItsIconWithItsNameAsTooltip(CurvePointShape shape, string iconKey, string tip)
+        public void ItemOfAShape_Shown_IsItsIconWithItsNameAsTooltip(CurvePointShape shape, string iconKey, string tip)
         {
             var shown = Show(CreateActiveCurve(TestServiceProviderFactory.Create(), CoreCurve.Identity()));
 
-            var toggle = ToggleOf(shown, shape);
+            var icon = ItemOf(shown, shape).GetVisualDescendants().OfType<AppIcon>().Single();
 
-            Assert.Equal(iconKey, Assert.IsType<AppIcon>(toggle.Content).IconKey);
-            Assert.Equal(tip, ToolTip.GetTip(toggle));
+            Assert.Equal(iconKey, icon.IconKey);
+            Assert.Equal(tip, ToolTip.GetTip(icon)?.ToString());
         }
 
         [AvaloniaFact]
@@ -156,29 +155,58 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Curves
         }
 
         [AvaloniaFact]
-        public void Click_OnAShapeToggle_ChangesTheShapeOfTheSelectedPoint()
+        public void Click_OnAShapeItem_ChangesTheShapeOfTheSelectedPoint()
         {
             var value = CreateActiveCurve(TestServiceProviderFactory.Create(), WithMiddlePoint());
             var shown = Show(value);
             shown.Editor.Curve!.Select(1);
             Dispatcher.UIThread.RunJobs();
-            Assert.True(ToggleOf(shown, CurvePointShape.Smooth).IsChecked);
+            Assert.True(ItemOf(shown, CurvePointShape.Smooth).IsSelected);
 
-            PointerInput.Click(shown.Window, PointerInput.CenterOf(shown.Window, ToggleOf(shown, CurvePointShape.Hold)));
+            PointerInput.Click(shown.Window, PointerInput.CenterOf(shown.Window, ItemOf(shown, CurvePointShape.Hold)));
 
             Assert.Equal(CoreCurvePointShape.Hold, value.Value.Points[1].Shape);
-            Assert.True(ToggleOf(shown, CurvePointShape.Hold).IsChecked);
-            Assert.False(ToggleOf(shown, CurvePointShape.Smooth).IsChecked);
+            Assert.True(ItemOf(shown, CurvePointShape.Hold).IsSelected);
+            Assert.False(ItemOf(shown, CurvePointShape.Smooth).IsSelected);
         }
 
         [AvaloniaFact]
-        public void Show_WithNoSelection_ChecksNoShapeToggle()
+        public void Show_WithNoSelection_SelectsNoShapeItem()
         {
             var value = CreateActiveCurve(TestServiceProviderFactory.Create(), WithMiddlePoint());
 
             var shown = Show(value);
 
-            Assert.All(shown.View.GetVisualDescendants().OfType<ToggleButton>(), toggle => Assert.False(toggle.IsChecked));
+            Assert.All(shown.View.GetVisualDescendants().OfType<ListBoxItem>(), item => Assert.False(item.IsSelected));
+        }
+
+        [AvaloniaFact]
+        public void Click_OnAShapeItemWithNoSelection_ChangesNothingAndSelectsNoShapeItem()
+        {
+            var value = CreateActiveCurve(TestServiceProviderFactory.Create(), WithMiddlePoint());
+            var shown = Show(value);
+
+            PointerInput.Click(shown.Window, PointerInput.CenterOf(shown.Window, ItemOf(shown, CurvePointShape.Hold)));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(WithMiddlePoint(), value.Value);
+            Assert.All(shown.View.GetVisualDescendants().OfType<ListBoxItem>(), item => Assert.False(item.IsSelected));
+        }
+
+        [AvaloniaFact]
+        public void Click_OnTheShapeItemOfTheSelectedPoint_AddsNoUndoStep()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var undoManager = provider.GetRequiredService<UndoManager>();
+            var value = CreateActiveCurve(provider, WithMiddlePoint());
+            var shown = Show(value);
+            shown.Editor.Curve!.Select(1);
+            Dispatcher.UIThread.RunJobs();
+
+            PointerInput.Click(shown.Window, PointerInput.CenterOf(shown.Window, ItemOf(shown, CurvePointShape.Smooth)));
+
+            Assert.Equal(0, undoManager.StepCount);
+            Assert.True(ItemOf(shown, CurvePointShape.Smooth).IsSelected);
         }
 
         [AvaloniaFact]
@@ -327,8 +355,8 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Curves
 
             var parts = new Control[]
             {
-                ToggleOf(shown, CurvePointShape.Smooth),
-                ToggleOf(shown, CurvePointShape.Hold),
+                ItemOf(shown, CurvePointShape.Smooth),
+                ItemOf(shown, CurvePointShape.Hold),
                 FieldOf(shown, "dragValueX"),
                 FieldOf(shown, "dragValueY"),
                 RemoveOf(shown),
