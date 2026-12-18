@@ -20,7 +20,7 @@
         <ui:ComboBoxCaptioned
             Caption="Type"
             ComboBoxTheme="{StaticResource ComboBoxIconName}"
-            ItemsSource="{x:Static Views:EnumValues.MeshType}"
+            ItemsSource="{Views:EnumValues {x:Type ViewModels:MeshType}}"
             ResetCommand="{Binding MeshTypeSelector.ResetCommand}"
             SelectedItem="{Binding MeshTypeSelector.Value}" />
 

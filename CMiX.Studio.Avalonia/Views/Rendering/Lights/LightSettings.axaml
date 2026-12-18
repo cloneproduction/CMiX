@@ -19,7 +19,7 @@
 
         <ui:ComboBoxCaptioned
             Caption="Type"
-            ItemsSource="{x:Static Views:EnumValues.LightType}"
+            ItemsSource="{Views:EnumValues {x:Type Lights:LightType}}"
             ResetCommand="{Binding LightTypeSelector.ResetCommand}"
             SelectedItem="{Binding LightTypeSelector.Value}" />
 

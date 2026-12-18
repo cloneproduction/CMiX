@@ -14,13 +14,13 @@
 
             <ui:ListBoxCaptioned
                 Caption="Cull Mode"
-                ItemsSource="{x:Static Views:EnumValues.CullModeType}"
+                ItemsSource="{Views:EnumValues {x:Type Materials:CullModeType}}"
                 ResetCommand="{Binding CullMode.ResetCommand}"
                 SelectedItem="{Binding CullMode.Value}" />
 
             <ui:ListBoxCaptioned
                 Caption="Transparency"
-                ItemsSource="{x:Static Views:EnumValues.TransparencyType}"
+                ItemsSource="{Views:EnumValues {x:Type Materials:TransparencyType}}"
                 ResetCommand="{Binding Transparency.ResetCommand}"
                 SelectedItem="{Binding Transparency.Value}" />
 
@@ -33,7 +33,7 @@
 
         <ui:ListBoxCaptioned
             Caption="Pipeline"
-            ItemsSource="{x:Static Views:EnumValues.PipelineType}"
+            ItemsSource="{Views:EnumValues {x:Type Materials:PipelineType}}"
             ResetCommand="{Binding Pipeline.ResetCommand}"
             SelectedItem="{Binding Pipeline.Value}" />
 

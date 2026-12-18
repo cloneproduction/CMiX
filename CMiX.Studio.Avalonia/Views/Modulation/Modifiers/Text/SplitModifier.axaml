@@ -9,7 +9,7 @@
 
         <ui:ListBoxCaptioned
             Caption="Type"
-            ItemsSource="{x:Static Views:EnumValues.SplitType}"
+            ItemsSource="{Views:EnumValues {x:Type Modifiers:SplitType}}"
             ResetCommand="{Binding Type.ResetCommand}"
             SelectedItem="{Binding Type.Value}" />
 

@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:Colors="clr-namespace:CMiX.Core.Colors;assembly=CMiX.Core"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     x:Name="colorModifier"
     Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}"
@@ -17,7 +18,7 @@
 
         <ui:ListBoxCaptioned
             Caption="Color Mode"
-            ItemsSource="{x:Static Views:EnumValues.ColorMode}"
+            ItemsSource="{Views:EnumValues {x:Type Colors:ColorMode}}"
             ResetCommand="{Binding ColorMode.ResetCommand}"
             SelectedItem="{Binding ColorMode.Value}">
           <ui:ListBoxCaptioned.TrailingContent>

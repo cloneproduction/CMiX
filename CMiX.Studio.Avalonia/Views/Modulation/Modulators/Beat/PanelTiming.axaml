@@ -13,7 +13,7 @@
 
         <ui:ListBoxCaptioned
             Caption="Timebase"
-            ItemsSource="{x:Static Views:EnumValues.Timebase}"
+            ItemsSource="{Views:EnumValues {x:Type Modulators:Timebase}}"
             ResetCommand="{Binding Timing.Timebase.ResetCommand}"
             SelectedItem="{Binding Timing.Timebase.Value}" />
 

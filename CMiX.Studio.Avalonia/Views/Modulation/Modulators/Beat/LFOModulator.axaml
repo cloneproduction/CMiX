@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:Modulators="clr-namespace:CMiX.Core.Modulation.Modulators;assembly=CMiX.Core"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
@@ -50,7 +51,7 @@
 
         <ui:ComboBoxCaptioned
             Caption="Wave Type"
-            ItemsSource="{x:Static Views:EnumValues.WaveType}"
+            ItemsSource="{Views:EnumValues {x:Type Modulators:WaveType}}"
             ResetCommand="{Binding WaveType.ResetCommand}"
             SelectedItem="{Binding WaveType.Value, Mode=TwoWay}" />
 

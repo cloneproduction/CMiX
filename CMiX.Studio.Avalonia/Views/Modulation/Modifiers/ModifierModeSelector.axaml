@@ -14,7 +14,7 @@
 
         <ui:ListBoxCaptioned
             Caption="Type"
-            ItemsSource="{x:Static Views:EnumValues.ModifierMode}"
+            ItemsSource="{Views:EnumValues {x:Type Modifiers:ModifierMode}}"
             ResetCommand="{Binding Mode.ResetCommand}"
             SelectedItem="{Binding Mode.Value}">
           <ui:ListBoxCaptioned.TrailingContent>
