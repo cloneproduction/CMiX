@@ -2,15 +2,16 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
-using CMiX.Core.Prefabs;
-using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Tempo;
 
 namespace CMiX.Core.Modulation.Modulators
 {
     public record StepModulatorModel : TimedModulatorModelBase
     {
-        public BeatStepsModel BeatSteps { get; set; } = new();
-        public PrefabManagerModel StepManager { get; set; } = new();
+        public GenericValueModel<StepPattern> Steps { get; set; } = new(StepPatternPresets.All.Single(preset => preset.Name == "Ramp up").Pattern);
+        public GenericValueModel<int> StepCount { get; set; } = new(16);
+        public GenericValueModel<StepDirection> Direction { get; set; } = new(StepDirection.Forward);
+        public GenericValueModel<bool> Bipolar { get; set; } = new(false);
+        public TimingModel Timing { get; set; } = new();
     }
 }

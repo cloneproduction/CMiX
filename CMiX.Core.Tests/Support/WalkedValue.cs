@@ -4,6 +4,7 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Colors;
 using CMiX.Core.Curves;
+using CMiX.Core.Modulation.Modulators;
 
 namespace CMiX.Core.Tests.Support
 {
@@ -35,6 +36,7 @@ namespace CMiX.Core.Tests.Support
                 Enum e => NextValue(e),
                 Ramp r => WithStopInTheMiddle(r),
                 Curve c => WithPointInTheMiddle(c),
+                StepPattern p => WithFirstValueFlipped(p),
                 null when ValueType == typeof(string) => "x",
                 null when ValueType == typeof(Guid?) => new Guid(n + 1, 0, 0, new byte[8]),
                 _ => throw new InvalidOperationException($"ValueWalker cannot change a value of type {ValueType.Name}.")
@@ -64,6 +66,14 @@ namespace CMiX.Core.Tests.Support
             var y = (points[0].Y + points[1].Y) / 2f;
             points.Insert(1, new CurvePoint(x, y, CurvePointShape.Smooth, 0f));
             return new Curve(points);
+        }
+
+        // A new pattern with the first value v changed to 1 - v.
+        private static StepPattern WithFirstValueFlipped(StepPattern pattern)
+        {
+            var values = pattern.Values.ToArray();
+            values[0] = 1f - values[0];
+            return new StepPattern(values);
         }
 
         private static object NextValue(Enum value)

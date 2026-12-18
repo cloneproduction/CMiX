@@ -97,15 +97,15 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void Reset_OfABeatStep_RestoresTheModelDefault()
+        public void Reset_OfTheStepsOfAStepModulator_RestoresTheModelDefault()
         {
-            var beat = (StepModulator)CreateFactory().Create(typeof(StepModulator));
+            var modulator = (StepModulator)CreateFactory().Create(typeof(StepModulator));
+            var rampUp = StepPatternPresets.All.Single(preset => preset.Name == "Ramp up").Pattern;
 
-            Assert.All(beat.BeatSteps.Steps, step => Assert.True(step.Value));
-            beat.BeatSteps.Steps[3].Value = false;
-            beat.BeatSteps.Steps[3].Reset();
+            modulator.Steps.Value = StepPatternPresets.All.Single(preset => preset.Name == "Flat").Pattern;
+            modulator.Steps.Reset();
 
-            Assert.True(beat.BeatSteps.Steps[3].Value);
+            Assert.Equal(rampUp, modulator.Steps.Value);
         }
 
         [Fact]

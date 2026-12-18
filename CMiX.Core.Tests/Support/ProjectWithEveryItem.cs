@@ -10,7 +10,6 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;
-using CMiX.Core.Tempo;
 using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
@@ -23,7 +22,7 @@ namespace CMiX.Core.Tests.Support
         // Every type that a list of the project can hold. No list holds the project.
         public static IReadOnlyList<Type> ItemTypes { get; } = TypesOf<IPrefab>()
             .Where(type => type != typeof(Project))
-            .Concat(new[] { typeof(RedisAddress), typeof(BeatStep) })
+            .Concat(new[] { typeof(RedisAddress) })
             .Distinct()
             .ToList();
 
@@ -103,10 +102,7 @@ namespace CMiX.Core.Tests.Support
         private static void FillModulators(IModulatable owner, params Type[] modulators)
         {
             foreach (var type in modulators)
-            {
-                if (Add(owner.ModulatorManager, type) is StepModulator steps)
-                    Add(steps.StepManager, typeof(BeatStep));
-            }
+                Add(owner.ModulatorManager, type);
         }
 
         private static IControl Add(PrefabManager list, Type type)

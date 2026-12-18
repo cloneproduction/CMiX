@@ -38,8 +38,6 @@ namespace CMiX.Core.Persistence
             ["CMiX.Core.Text.Modifiers.SplitModifierModel"] = "CMiX.Core.Modulation.Modifiers.SplitModifierModel",
             ["CMiX.Core.Transformation.BillboardModifierModel"] = "CMiX.Core.Modulation.Modifiers.BillboardModifierModel",
             ["CMiX.Core.Transformation.TransformSRTModifierModel"] = "CMiX.Core.Modulation.Modifiers.TransformSRTModifierModel",
-            ["CMiX.Core.Animations.BeatStepModel"] = "CMiX.Core.Tempo.BeatStepModel",
-            ["CMiX.Core.Animations.BeatStepsModel"] = "CMiX.Core.Tempo.BeatStepsModel",
             ["CMiX.Core.Animations.EasingModel"] = "CMiX.Core.Tempo.EasingModel",
             ["CMiX.Core.Animations.MasterBeatModel"] = "CMiX.Core.Tempo.MasterBeatModel",
             ["CMiX.Core.Animations.QuantizeModel"] = "CMiX.Core.Tempo.QuantizeModel",

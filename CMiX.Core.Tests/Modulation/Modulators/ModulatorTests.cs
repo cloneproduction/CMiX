@@ -6,7 +6,6 @@ using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Persistence;
-using CMiX.Core.Tempo;
 using CMiX.Core.Texturing.Filters;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -19,7 +18,7 @@ namespace CMiX.Core.Tests.Modulation.Modulators
     {
         private static readonly (Type Type, ModulatorCategory Category, string[] Names, Type[] OutputTypes)[] Table =
         {
-            (typeof(StepModulator), ModulatorCategory.Internal, new[] { "Value", "Gate" }, new[] { typeof(ModulatorOutput<float>), typeof(ModulatorOutput<bool>) }),
+            (typeof(StepModulator), ModulatorCategory.Internal, new[] { "Value" }, new[] { typeof(ModulatorOutput<float>) }),
             (typeof(CurveModulator), ModulatorCategory.Internal, new[] { "Value" }, new[] { typeof(ModulatorOutput<float>) }),
             (
                 typeof(FFTModulator), ModulatorCategory.Internal, new[] { "Bass", "LowerMid", "HigherMid", "High" },
@@ -146,22 +145,6 @@ namespace CMiX.Core.Tests.Modulation.Modulators
             modulator.Reset.ClickCommand.Execute(null);
 
             Assert.Equal(1, count);
-        }
-
-        [Fact]
-        public void Deserialize_OfAStepModulatorWithSteps_KeepsTheStepsInOrder()
-        {
-            var modulator = Create<StepModulator>();
-            foreach (var value in new[] { 0.1f, 0.5f, 0.9f })
-            {
-                modulator.StepManager.AddItem(typeof(BeatStep));
-                ((BeatStep)modulator.StepManager.SelectedItem).Value = value;
-            }
-
-            var model = (StepModulatorModel)ThroughJson(modulator.ToModel());
-
-            Assert.Equal(new[] { 0.1f, 0.5f, 0.9f },
-                model.StepManager.ManagerData.Items.Cast<BeatStepModel>().Select(step => step.Value));
         }
     }
 }

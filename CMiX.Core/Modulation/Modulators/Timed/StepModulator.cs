@@ -1,73 +1,46 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
-using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Tempo;
 using CMiX.Core.Undo;
 
 namespace CMiX.Core.Modulation.Modulators
 {
-    // A modulator on the beat with a list of values. The user adds, removes and moves the BeatSteps
-    // of the StepManager. The current step moves on at the middle of each beat and starts again at a Resync.
-    public class StepModulator : TimedModulatorBase
+    // Plays a pattern of steps, one step for each loop of the Timing, in the order of the Direction.
+    public class StepModulator : TimedModulatorBase, ITimedModulator
     {
         public StepModulator(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions)
             : base(parts, masterBeat, transactions)
         {
-            BeatSteps = parts.Make<BeatSteps>();
-            StepManager = parts.Make<PrefabManager>();
-            _resyncSource = masterBeat;
-            masterBeat.Resync.Click += OnResync;
+            Steps = parts.Value<StepPattern>().Labeled(nameof(Steps));
+            StepCount = parts.Value<int>().Labeled(nameof(StepCount));
+            Direction = parts.Value<StepDirection>().Labeled(nameof(Direction));
+            Bipolar = parts.Value<bool>().Labeled(nameof(Bipolar));
+            Timing = parts.Make<Timing>();
         }
 
-        private readonly MasterBeat _resyncSource;
-        private bool _stepAdvanced;
+        public GenericValue<StepPattern> Steps { get; set; }
+        public GenericValue<int> StepCount { get; set; }
+        public GenericValue<StepDirection> Direction { get; set; }
+        public GenericValue<bool> Bipolar { get; set; }
+        public Timing Timing { get; set; }
 
-        public BeatSteps BeatSteps { get; set; }
-        public PrefabManager StepManager { get; set; }
-
-        public override IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[] {
-            new ModulatorOutput<float>("Value"),
-            new ModulatorOutput<bool>("Gate"),
-        };
-
-        protected override void OnAnimatedDoubleChanged(IAnimatedDouble oldBeat, IAnimatedDouble newBeat)
+        // The middle of the current step, from 0 to 1: (index + 0.5) / count. The bar of the step is Floor(playhead * count).
+        // The count is clamped as StepPatternMath clamps it. NaN when the length of a step is not known.
+        public double PlayheadAt(double elapsedMilliseconds)
         {
-            if (oldBeat != null)
-                oldBeat.PositionChanged -= OnBeatPulse;
-            if (newBeat != null)
-                newBeat.PositionChanged += OnBeatPulse;
+            var length = Timing.LengthMilliseconds(AnimatedDouble);
+            if (double.IsNaN(length) || length <= 0)
+                return double.NaN;
+
+            var count = Math.Clamp(StepCount.Value, 1, StepPattern.ValueCount);
+            var cycle = Timing.LoopsAt(AnimatedDouble, elapsedMilliseconds);
+            var index = StepPatternMath.IndexAt(count, Direction.Value, cycle);
+            return (index + 0.5) / count;
         }
 
-        private void OnResync(object sender, EventArgs e)
-        {
-            BeatSteps.CurrentStepIndex = 0;
-            _stepAdvanced = true;
-        }
-
-        private void OnBeatPulse(object sender, EventArgs e)
-        {
-            if (AnimatedDouble == null)
-                return;
-
-            var current = AnimatedDouble.AnimationPosition;
-            if (current >= 0.5 && !_stepAdvanced)
-            {
-                BeatSteps.CurrentStepIndex++;
-                _stepAdvanced = true;
-            }
-            else if (current < 0.5)
-            {
-                _stepAdvanced = false;
-            }
-        }
-
-        public override void Dispose()
-        {
-            _resyncSource.Resync.Click -= OnResync;
-            base.Dispose();
-            StepManager.Dispose();
-        }
+        public override IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[] { new ModulatorOutput<float>("Value") };
     }
 }

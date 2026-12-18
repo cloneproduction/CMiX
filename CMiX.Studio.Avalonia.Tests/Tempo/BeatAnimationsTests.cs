@@ -95,70 +95,41 @@ namespace CMiX.Studio.Avalonia.Tests.Tempo
             Assert.Equal(250d, animations.AnimatedDoubles[0].Period);
         }
 
-        // After a multiply and a divide of the tempo, the step modulator steps the same animated double as before.
+        // After a multiply and a divide of the tempo, the step modulator keeps the same animated double as before.
         [AvaloniaFact]
-        public void StepModulator_KeepsSteppingTheSameStoryboard_AcrossTempoClicks()
+        public void StepModulator_KeepsTheSameAnimatedDouble_AcrossTempoClicks()
         {
             var provider = TestServiceProviderFactory.Create();
             var masterBeat = provider.GetRequiredService<MasterBeat>();
 
-            // Attached before the modifier is resolved, exactly as App does at startup, so the
-            // modifier has a provider to resolve its animated double from.
+            // Attached before the modulator is resolved, as App does at startup, so the
+            // modulator has a provider to resolve its animated double from.
             provider.GetRequiredService<BeatAnimations>().Attach();
-            var modifier = provider.GetRequiredService<StepModulator>();
+            var modulator = provider.GetRequiredService<StepModulator>();
 
-            var stepped = modifier.AnimatedDouble;
-            Assert.NotNull(stepped);
+            var animatedDouble = modulator.AnimatedDouble;
+            Assert.NotNull(animatedDouble);
 
             masterBeat.Multiply();
             masterBeat.Divide();
 
-            Assert.Same(stepped, modifier.AnimatedDouble);
-            Assert.True(((AnimatedDouble)modifier.AnimatedDouble).IsObserved);
-
-            var before = modifier.BeatSteps.CurrentStepIndex;
-            Pulse((AnimatedDouble)modifier.AnimatedDouble);
-
-            Assert.Equal(before + 1, modifier.BeatSteps.CurrentStepIndex);
+            Assert.Same(animatedDouble, modulator.AnimatedDouble);
         }
 
-        // A Random has no steps, so it does not keep the clock of its beat running when no view shows it.
-        [AvaloniaFact]
-        public void RandomModulator_WithNoView_DoesNotObserveItsAnimatedDouble()
+        // A timed modulator does not keep the clock of its beat running when no view shows it.
+        [AvaloniaTheory]
+        [InlineData(typeof(RandomModulator))]
+        [InlineData(typeof(StepModulator))]
+        public void TimedModulator_WithNoView_DoesNotObserveItsAnimatedDouble(Type type)
         {
             var provider = TestServiceProviderFactory.Create();
             provider.GetRequiredService<BeatAnimations>().Attach();
-            var modulator = provider.GetRequiredService<RandomModulator>();
+            var modulator = (TimedModulatorBase)provider.GetRequiredService(type);
 
             var animatedDouble = (AnimatedDouble)modulator.AnimatedDouble;
 
             Assert.NotNull(animatedDouble);
             Assert.False(animatedDouble.IsObserved);
-        }
-
-        // A tick of the clock does not make the beat modifier subscribe to its animated double again.
-        [AvaloniaFact]
-        public void StepModulator_DoesNotResubscribeItsAnimatedDouble_OnEveryPerTickPositionChange()
-        {
-            var provider = TestServiceProviderFactory.Create();
-            provider.GetRequiredService<BeatAnimations>().Attach();
-            var modifier = provider.GetRequiredService<StepModulator>();
-
-            var animatedDouble = (AnimatedDouble)modifier.AnimatedDouble;
-            Assert.NotNull(animatedDouble);
-            Assert.True(animatedDouble.IsObserved);
-
-            var observationStartedCount = 0;
-            animatedDouble.ObservationStarted += (s, e) => observationStartedCount++;
-
-            for (int i = 0; i < 20; i++)
-                animatedDouble.AnimationPosition = i % 2 == 0 ? 0.2 : 0.8;
-
-            Assert.Same(animatedDouble, modifier.AnimatedDouble);
-            Assert.True(animatedDouble.IsObserved);
-            // A resubscribe drops the count to zero and back to one, which fires ObservationStarted
-            // again. Zero further firings after the initial subscribe means the count never dipped.
-            Assert.Equal(0, observationStartedCount);
         }
 
         [AvaloniaFact]
@@ -296,13 +267,5 @@ namespace CMiX.Studio.Avalonia.Tests.Tempo
 
         private static BeatAnimations NewBeatAnimations() =>
             TestServiceProviderFactory.Create().GetRequiredService<BeatAnimations>();
-
-        // One beat seen by a modifier: the position falls below the halfway mark and rises back
-        // through it, which is where RandomModulator advances its step.
-        private static void Pulse(AnimatedDouble animatedDouble)
-        {
-            animatedDouble.AnimationPosition = 0.2;
-            animatedDouble.AnimationPosition = 0.8;
-        }
     }
 }

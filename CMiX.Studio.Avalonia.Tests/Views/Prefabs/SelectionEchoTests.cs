@@ -5,22 +5,17 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.Core.Factories;
-using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Tempo;
 using CMiX.Core.Undo;
 using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Prefabs;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using StepModulator = CMiX.Core.Modulation.Modulators.StepModulator;
 using Composition = CMiX.Core.Compositing.Composition;
 using Entity = CMiX.Core.Entities.Entity;
 using Layer = CMiX.Core.Compositing.Layer;
-using ViewStepModulator = CMiX.Studio.Avalonia.Views.StepModulator;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs
 {
@@ -28,9 +23,9 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs
     // and undo, redo and the messages of a peer bring the same selection back.
     public class SelectionEchoTests : IDisposable
     {
-        public enum ListKind { Composable, PrefabSlot, Repository, BeatStep }
+        public enum ListKind { Composable, PrefabSlot, Repository }
 
-        public static TheoryData<ListKind> Kinds => new() { ListKind.Composable, ListKind.PrefabSlot, ListKind.Repository, ListKind.BeatStep };
+        public static TheoryData<ListKind> Kinds => new() { ListKind.Composable, ListKind.PrefabSlot, ListKind.Repository };
 
         private readonly List<Window> windows = new();
 
@@ -86,11 +81,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs
                         view = new ListRepository { DataContext = manager, ItemsSource = manager.ManagerData.Items };
                         break;
                     default:
-                        var modulator = (StepModulator)provider.GetRequiredService<ControlFactory>().Create(typeof(StepModulator));
-                        manager = modulator.StepManager;
-                        view = new ViewStepModulator { DataContext = modulator };
-                        itemType = typeof(BeatStep);
-                        break;
+                        throw new ArgumentOutOfRangeException(nameof(kind));
                 }
 
                 var window = new Window { Content = view, Width = 400, Height = 400 };

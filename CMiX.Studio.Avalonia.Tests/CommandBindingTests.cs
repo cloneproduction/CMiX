@@ -23,7 +23,6 @@ using CMiX.UI.Controls.Collection;
 using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using ViewStepModulator = CMiX.Studio.Avalonia.Views.StepModulator;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
@@ -164,37 +163,6 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(2, entries.Count);
             Assert.All(entries, entry => Assert.Same(blur.ModulatorManager.RemoveItemCommand, entry.CloseCommand));
-        }
-
-        [AvaloniaFact]
-        public void Scan_TheBeatStepList_HoldsTheRemoveAndMoveCommands()
-        {
-            var modulator = (StepModulator)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(StepModulator));
-            var view = new ViewStepModulator { DataContext = modulator };
-            Show(view);
-
-            var list = view.GetVisualDescendants().OfType<ListBoxEditable>().Single();
-
-            Assert.Same(modulator.StepManager.RemoveItemCommand, list.RemoveCommand);
-            Assert.Same(modulator.StepManager.MoveItemUpCommand, list.MoveUpCommand);
-            Assert.Same(modulator.StepManager.MoveItemDownCommand, list.MoveDownCommand);
-        }
-
-        [AvaloniaFact]
-        public void Scan_TheBeatStepList_HoldsAManagerReorderThatMovesItsItems()
-        {
-            var modulator = (StepModulator)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(StepModulator));
-            var steps = modulator.StepManager;
-            steps.AddItem(typeof(BeatStep));
-            steps.AddItem(typeof(BeatStep));
-            var first = steps.ManagerData.Items[0];
-            var view = new ViewStepModulator { DataContext = modulator };
-            Show(view);
-
-            var list = view.GetVisualDescendants().OfType<ListBoxEditable>().Single();
-            Assert.IsType<ManagerReorder>(list.ReorderTarget).Dropped(0, 2);
-
-            Assert.Same(first, steps.ManagerData.Items[1]);
         }
 
         [AvaloniaFact]
