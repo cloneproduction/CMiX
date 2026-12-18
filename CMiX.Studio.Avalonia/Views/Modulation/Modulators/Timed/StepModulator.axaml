@@ -10,11 +10,24 @@
 
     <ui:StackPanelSections>
 
+        <!-- The light bar runs on the clock of the Studio. The count, Direction, Timebase, Seconds and the beat clock make it read again when they change. -->
         <Modulation:EditorStepsValue
             Count="{Binding StepCount}"
             Direction="{Binding Direction}"
             IsBipolar="{Binding Bipolar.Value}"
-            Value="{Binding Steps}" />
+            Value="{Binding Steps}">
+            <Modulation:EditorStepsValue.Playhead>
+                <MultiBinding Converter="{StaticResource CurvePlayhead}">
+                    <Binding Path="AnimatedDouble.ElapsedMilliseconds" />
+                    <Binding Path="." />
+                    <Binding Path="StepCount.Value" />
+                    <Binding Path="Direction.Value" />
+                    <Binding Path="Timing.Timebase.Value" />
+                    <Binding Path="Timing.Seconds.Value" />
+                    <Binding Path="AnimatedDouble" />
+                </MultiBinding>
+            </Modulation:EditorStepsValue.Playhead>
+        </Modulation:EditorStepsValue>
 
         <Modulation:PanelCenterWidth />
 

@@ -7,6 +7,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modulators;
+using CMiX.Core.Tempo;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tempo;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -84,6 +85,43 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Timed
             Dispatcher.UIThread.RunJobs();
             Assert.False(modulator.Bipolar.Value);
             Assert.False(editor.IsBipolar);
+        }
+
+        [AvaloniaTheory]
+        [InlineData(StepDirection.Forward, 5, 1)]
+        [InlineData(StepDirection.Backward, 5, 2)]
+        [InlineData(StepDirection.Forward, 0, 0)]
+        [InlineData(StepDirection.Backward, 0, 3)]
+        public void Clock_AfterLoops_LightsTheBarOfTheCurrentStep(StepDirection direction, int loops, int litIndex)
+        {
+            var modulator = NewModulator();
+            modulator.StepCount.Value = 4;
+            modulator.Direction.Value = direction;
+            var view = Show(modulator);
+            var editor = view.GetVisualDescendants().OfType<EditorSteps>().Single();
+            var beat = (AnimatedDouble)modulator.AnimatedDouble;
+            var length = modulator.Timing.LengthMilliseconds(beat);
+
+            beat.Tick(beat.ResyncMilliseconds + (loops + 0.5) * length, 0);
+
+            Assert.Equal((litIndex + 0.5) / 4, editor.Playhead);
+            Assert.Equal(litIndex, editor.Steps!.PlayheadIndexAt(editor.Playhead));
+        }
+
+        [AvaloniaFact]
+        public void Clock_LengthNotKnown_LightsNoBar()
+        {
+            var modulator = NewModulator();
+            modulator.Timing.Timebase.Value = Timebase.Seconds;
+            modulator.Timing.Seconds.Value = 0;
+            var view = Show(modulator);
+            var editor = view.GetVisualDescendants().OfType<EditorSteps>().Single();
+            var beat = (AnimatedDouble)modulator.AnimatedDouble;
+
+            beat.Tick(beat.ResyncMilliseconds + 5000, 0);
+
+            Assert.True(double.IsNaN(editor.Playhead));
+            Assert.Equal(-1, editor.Steps!.PlayheadIndexAt(editor.Playhead));
         }
     }
 }
