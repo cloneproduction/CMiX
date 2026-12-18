@@ -216,6 +216,22 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void EditorStepsValue_EditorAndStepsField_HoldTheResetCommandsOfTheirValues()
+        {
+            var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
+            blur.ModulatorManager.AddItem(typeof(StepModulator));
+            var modulator = (StepModulator)blur.ModulatorManager.SelectedItem;
+            var view = new CMiX.Studio.Avalonia.Views.Modulation.EditorStepsValue { Value = modulator.Steps, Count = modulator.StepCount };
+            Show(view);
+
+            var editor = view.GetVisualDescendants().OfType<CMiX.UI.Controls.Steps.EditorSteps>().Single();
+            var steps = view.FindControl<CMiX.UI.Controls.Number.DragValue>("dragValueCount")!;
+
+            Assert.Same(modulator.Steps.ResetCommand, editor.ResetCommand);
+            Assert.Same(modulator.StepCount.ResetCommand, steps.ResetCommand);
+        }
+
+        [AvaloniaFact]
         public void CurveModulator_TriggerButton_HoldsTheClickCommandOfPlay()
         {
             var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
