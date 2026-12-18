@@ -13,12 +13,10 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Settings.Shortcuts;
-using CMiX.Studio.Avalonia.Views.Tree.Input.Focus;
 using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Menus;
-using CMiX.UI.Modes;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Views.Menus
@@ -75,7 +73,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         }
 
         // Gives a card of a ListCard the menu of the kind of the list, with the shortcuts of the window.
-        // A key on the header of the card runs the entry of the menu with that gesture. List.Add presses the add button of the list.
+        // CardMenuKeys gives the header of the card the keys of the menu.
         public static void AttachToCard(Card card, EntryMenuKind kind)
         {
             if (kind == EntryMenuKind.None || card.ContextMenu != null) return;
@@ -88,33 +86,8 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             else
                 card.AttachedToVisualTree += (_, _) => card.ContextMenu ??= builder.BuildFor(kind);
 
-            card.KeyDown += (_, e) => builder.RunEntryOfKey(card, e);
+            CardMenuKeys.WireTo(card, kind);
         }
-
-        // Only a key on the header runs an entry. A key in a text box, or while a mode of the card or of its list runs, does nothing.
-        private void RunEntryOfKey(Card card, KeyEventArgs e)
-        {
-            if (e.Handled || _menu == null || !card.IsInHeader(e.Source) || TreeFocus.IsInTextBox(e.Source) || IsInMode(card))
-                return;
-
-            if (_gestureOf?.Invoke(ShortcutCommands.ListAdd)?.Matches(e) == true && card.FindAncestorOfType<ListCard>() is { } list)
-            {
-                list.PressAddButton();
-                e.Handled = true;
-                return;
-            }
-
-            var built = _built.FirstOrDefault(entry => _gestureOf?.Invoke(entry.Action.Command)?.Matches(e) == true);
-            if (built == null || !built.Command.CanExecute(null))
-                return;
-
-            built.Command.Execute(null);
-            e.Handled = true;
-        }
-
-        private static bool IsInMode(Card card) =>
-            card.FindAncestorOfType<ListCard>() is { IsDragging: true }
-            || card.GetVisualDescendants().OfType<IModeTemporary>().Any(mode => mode.IsInMode);
 
         // Makes the menu of an entry that is not in a list box, such as an entry of the project tree. The target says which item
         // the menu acts on, and in which list it is. The title is the first line of the menu.
@@ -178,7 +151,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         private EntryMenuContext Context() => new(_target(), _nameBox(), _card);
 
         // The item of an entry of a list, and the manager of the list.
-        private static TargetPlace? ListTarget(Control entry) =>
+        internal static TargetPlace? ListTarget(Control entry) =>
             TargetPlace.Reached(entry.FindAncestorOfType<ItemsControl>()?.DataContext as PrefabManager, entry.DataContext as IControl);
 
         // Only the menus of the tree and of the cards get the gestures. A card keeps its menu, so each opening reads the map again.
