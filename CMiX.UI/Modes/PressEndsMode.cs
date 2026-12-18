@@ -6,10 +6,10 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.VisualTree;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Search;
+using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Modes
 {
@@ -147,7 +147,7 @@ namespace CMiX.UI.Modes
             if (visual == null)
                 return false;
 
-            return visual == owner || owner.IsVisualAncestorOf(visual) || SearchScope.Holds(owner, visual);
+            return VisualContainment.Contains(owner, visual) || SearchScope.Holds(owner, visual);
         }
     }
 }
