@@ -27,6 +27,7 @@ namespace CMiX.Studio.Avalonia.Tests
             ("ListBoxItemComposable", "The entry of ListComposable. The list is in the inspector, not in a popup."),
             ("ListBoxItemComposableBorder", "A Border of the entry of ListComposable, not an entry."),
             ("ListBoxItemInline", "A joined button of ListBoxInline, not a row of a popup."),
+            ("ListBoxItemInlineIcon", "A joined icon button of ListBoxInlineIcons, not a row of a popup."),
             ("MenuItemTop", "A top item of the menu bar. The bar is not in a popup."),
         };
 

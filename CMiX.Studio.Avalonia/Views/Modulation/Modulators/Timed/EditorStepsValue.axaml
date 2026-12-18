@@ -7,13 +7,6 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     x:Name="editorStepsValue">
 
-    <!-- The toggles of the direction are square, as the shape toggles under the curve editor. -->
-    <UserControl.Styles>
-        <Style Selector="ListBox#listBoxDirection ListBoxItem">
-            <Setter Property="Width" Value="{DynamicResource ControlHeightMD}" />
-        </Style>
-    </UserControl.Styles>
-
     <StackPanel Spacing="{DynamicResource SpacingSM}">
 
         <ui:EditorSteps
@@ -33,8 +26,7 @@
             <ListBox
                 x:Name="listBoxDirection"
                 DockPanel.Dock="Left"
-                Theme="{StaticResource ListBoxInline}"
-                ItemTemplate="{StaticResource DataTemplateValueIcon}"
+                Theme="{StaticResource ListBoxInlineIcons}"
                 ItemsSource="{Views:EnumValues {x:Type Modulators:StepDirection}}"
                 SelectedItem="{Binding Direction.Value, ElementName=editorStepsValue}" />
 

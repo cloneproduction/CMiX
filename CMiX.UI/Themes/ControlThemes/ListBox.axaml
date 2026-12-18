@@ -268,4 +268,14 @@
         </Style>
     </ControlTheme>
 
+    <!-- A row of joined icon toggles: each item is a square that shows the icon of its value. -->
+    <ControlTheme x:Key="ListBoxInlineIcons" TargetType="ListBox" BasedOn="{StaticResource ListBoxInline}">
+        <Setter Property="ItemContainerTheme" Value="{DynamicResource ListBoxItemInlineIcon}" />
+        <Setter Property="ItemTemplate" Value="{StaticResource DataTemplateValueIcon}" />
+    </ControlTheme>
+
+    <ControlTheme x:Key="ListBoxItemInlineIcon" TargetType="ListBoxItem" BasedOn="{StaticResource ListBoxItemInline}">
+        <Setter Property="Width" Value="{DynamicResource ControlHeightMD}" />
+    </ControlTheme>
+
 </ResourceDictionary>

@@ -10,6 +10,8 @@ using Avalonia.Controls.Templates;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.Controls.Curves;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Positioning;
 using CMiX.UI.Entries;
 using CMiX.UI.Tests.Support;
@@ -130,6 +132,24 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
 
             var background = (Avalonia.Media.ISolidColorBrush)BorderOf(Items(list)[1]).Background!;
             Assert.Equal(Tokens.Color("SurfaceOnBrush"), background.Color);
+        }
+
+        [AvaloniaFact]
+        public void Items_OfListBoxInlineIcons_AreSquaresOfControlHeightMDWithTheIconOfTheirValue()
+        {
+            var list = new ListBox
+            {
+                Theme = Tokens.Theme("ListBoxInlineIcons"),
+                ItemsSource = new[] { CurvePointShape.Smooth, CurvePointShape.Corner, CurvePointShape.Hold },
+            };
+            TestWindow.Show(list, 400, 100);
+            var side = Tokens.Get<double>("ControlHeightMD");
+
+            var items = Items(list);
+
+            Assert.Equal(3, items.Length);
+            Assert.All(items, item => Assert.Equal(new Size(side, side), item.Bounds.Size));
+            Assert.Equal("CurveHold", items[2].GetVisualDescendants().OfType<AppIcon>().Single().IconKey);
         }
 
         private static Avalonia.Media.Color FillOf(Border border) => ((Avalonia.Media.ISolidColorBrush)border.Background!).Color;
