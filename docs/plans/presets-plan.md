@@ -37,7 +37,7 @@ to remove. Bitwig carries the modulators of a device in its preset. The plan fol
 - A filter class is `TextureFilterBase` with `Bindables`, `ToModel()` and `FromModel()`. Its model is a record with
   `ModulatableValueModel<float>.Of(label, default)` per pin, `GenericValueModel<Read>` for an enum pin and
   `GenericValueModel<string>` for a color ("#AARRGGBB", as `TriColorModel`, edited by `ui:SelectorColor` as in
-  TriColor.axaml). `Views.EnumValues.Read` exists. There are 22 filter models today.
+  TriColor.axaml). A list of an enum uses `{Views:EnumValues {x:Type Shaders:Read}}`. There are 22 filter models today.
 - The view of Threshold is the template: `Panels:PanelFilter` root, `ui:StackPanelSections`, `ui:StackPanelPositioned`
   groups of `Modulation:DragValueModulatable`, `ui:ComboBoxCaptioned` for the enum, `ui:ExpanderIndented` with an
   `[ObservableProperty] bool ...IsExpanded` on the class.
