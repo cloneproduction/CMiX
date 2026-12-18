@@ -43,6 +43,8 @@ namespace CMiX.Core.Prefabs.Managers
 
         public int SelectedIndex => SelectedItem == null ? -1 : Items.IndexOf(SelectedItem);
 
+        public IControl FindById(Guid id) => Items.FirstOrDefault(item => item.ID == id);
+
         // The new item is selected.
         public void Insert(int index, IControl control)
         {

@@ -103,7 +103,7 @@ namespace CMiX.Core.Prefabs.Managers
 
         public void RemoveItem(Guid id)
         {
-            var control = ManagerData.Items.FirstOrDefault(x => x.ID == id);
+            var control = ManagerData.FindById(id);
             if (control != null)
                 RemoveAndRelease(control);
         }

@@ -200,6 +200,22 @@ namespace CMiX.Core.Tests.Prefabs.Managers
         }
 
         [Fact]
+        public void FindById_AnIdInTheList_GivesTheItem()
+        {
+            var (data, items) = WithItems(3);
+
+            Assert.Same(items[1], data.FindById(items[1].ID));
+        }
+
+        [Fact]
+        public void FindById_AnIdNotInTheList_GivesNull()
+        {
+            var (data, _) = WithItems(3);
+
+            Assert.Null(data.FindById(Guid.NewGuid()));
+        }
+
+        [Fact]
         public void Select_OfAnItemOfTheList_SelectsIt()
         {
             var (data, items) = WithItems(3);

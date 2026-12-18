@@ -69,8 +69,7 @@ namespace CMiX.Core.Modulation
             }
         }
 
-        private IModulator Find(Guid id) =>
-            Manager.ManagerData.Items.OfType<IModulator>().FirstOrDefault(m => m.ID == id);
+        private IModulator Find(Guid id) => Manager.ManagerData.FindById(id) as IModulator;
 
         private void OnItemsChanged(object sender, NotifyCollectionChangedEventArgs e)
         {
