@@ -19,6 +19,10 @@ namespace CMiX.UI.Areas.Tree
         // The node and the nodes below it, in reading order.
         internal virtual IEnumerable<AreaNode> Nodes() => new[] { this };
 
+        public abstract T Match<T>(Func<AreaSplit, T> split, Func<AreaLeaf, T> leaf);
+
+        public abstract void Match(Action<AreaSplit> split, Action<AreaLeaf> leaf);
+
         protected override void OnPropertyChanged(PropertyChangedEventArgs e)
         {
             base.OnPropertyChanged(e);

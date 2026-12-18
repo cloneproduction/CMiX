@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -29,6 +30,10 @@ namespace CMiX.UI.Areas.Tree
         public AreaNode First { get; private set; }
 
         public AreaNode Second { get; private set; }
+
+        public override T Match<T>(Func<AreaSplit, T> split, Func<AreaLeaf, T> leaf) => split(this);
+
+        public override void Match(Action<AreaSplit> split, Action<AreaLeaf> leaf) => split(this);
 
         public static bool IsShare(double value) => value > 0 && value < 1;
 
