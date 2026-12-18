@@ -18,7 +18,7 @@ namespace CMiX.UI.Tests.KeyHints
     {
         private static (KeyHintStrip Strip, Border Behind, Window Window) Show(params KeyHint[] hints)
         {
-            var strip = new KeyHintStrip { Hints = hints, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom };
+            var strip = new KeyHintStrip { Content = new KeyHintContent(string.Empty, hints),VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom };
             // A focusable area with a fill under the strip. A fill makes it hit by the pointer.
             var behind = new Border { Background = Brushes.Gray, Focusable = true };
             var area = new Grid();
@@ -34,7 +34,7 @@ namespace CMiX.UI.Tests.KeyHints
             strip.GetVisualDescendants().OfType<TextBlock>().Where(text => text.Name != "PART_KeyText").Select(text => text.Text).ToArray();
 
         [AvaloniaFact]
-        public void Hints_TwoHints_ShowTheKeyCapsAndTheWordsInOrder()
+        public void Content_TwoHints_ShowTheKeyCapsAndTheWordsInOrder()
         {
             var (strip, _, _) = Show(new KeyHint("E", "open"), new KeyHint(new[] { "Click", "Enter" }, "place"));
 
@@ -45,11 +45,11 @@ namespace CMiX.UI.Tests.KeyHints
         }
 
         [AvaloniaFact]
-        public void Hints_NewHints_ReplaceTheOldHints()
+        public void Content_NewContent_ReplacesTheOldHints()
         {
             var (strip, _, _) = Show(new KeyHint("E", "open"));
 
-            strip.Hints = new[] { new KeyHint("Esc", "close") };
+            strip.Content = new KeyHintContent(string.Empty, new[] { new KeyHint("Esc", "close") });
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(new[] { "Esc" }, KeyTexts(strip));

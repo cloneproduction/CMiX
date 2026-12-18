@@ -73,7 +73,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Show_AKeyCap_SitsOnTheBaselineOfItsWord()
         {
-            var strip = new KeyHintStrip { Hints = new[] { new KeyHint("E", "open") }, VerticalAlignment = VerticalAlignment.Bottom };
+            var strip = new KeyHintStrip { Content = new KeyHintContent(string.Empty, new[] { new KeyHint("E", "open") }),VerticalAlignment = VerticalAlignment.Bottom };
             var window = Show(strip);
 
             var key = strip.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "PART_KeyText");

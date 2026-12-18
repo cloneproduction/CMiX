@@ -17,13 +17,13 @@ namespace CMiX.UI.KeyHints
         // The slash between two keys of one hint.
         public const string KeySeparator = "/";
 
-        public static readonly StyledProperty<IReadOnlyList<KeyHint>?> HintsProperty =
-            AvaloniaProperty.Register<KeyHintStrip, IReadOnlyList<KeyHint>?>(nameof(Hints));
+        public static readonly StyledProperty<KeyHintContent?> ContentProperty =
+            AvaloniaProperty.Register<KeyHintStrip, KeyHintContent?>(nameof(Content));
 
-        public IReadOnlyList<KeyHint>? Hints
+        public KeyHintContent? Content
         {
-            get => GetValue(HintsProperty);
-            set => SetValue(HintsProperty, value);
+            get => GetValue(ContentProperty);
+            set => SetValue(ContentProperty, value);
         }
 
         private readonly StackPanel line = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
@@ -48,14 +48,14 @@ namespace CMiX.UI.KeyHints
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
             base.OnPropertyChanged(change);
-            if (change.Property == HintsProperty)
+            if (change.Property == ContentProperty)
                 ShowHints();
         }
 
         private void ShowHints()
         {
             line.Children.Clear();
-            foreach (var hint in Hints ?? Array.Empty<KeyHint>())
+            foreach (var hint in Content?.Hints ?? Array.Empty<KeyHint>())
             {
                 var item = new StackPanel { Orientation = Orientation.Horizontal };
                 item.Bind(StackPanel.SpacingProperty, item.GetResourceObservable("SpacingSM"));

@@ -423,7 +423,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Input
                         <= entries.TranslatePoint(default, screen.Window)!.Value.Y);
             Assert.Equal(TreeHintMode.Idle, screen.View.HintMode);
             Assert.Equal(new[] { "move", "select", "open", "menu", "add", "inspect", "undo" },
-                screen.View.HintStrip.Hints!.Select(hint => hint.Words).ToArray());
+                screen.View.HintStrip.Content!.Hints.Select(hint => hint.Words).ToArray());
             Assert.True(screen.View.HintStrip.TranslatePoint(default, screen.Window)!.Value.Y
                         >= entries.TranslatePoint(new Point(0, entries.Bounds.Height), screen.Window)!.Value.Y);
         }
@@ -435,13 +435,13 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Input
 
             screen.Window.Press(PhysicalKey.W);
             Assert.Equal(TreeHintMode.Menu, screen.View.HintMode);
-            Assert.Equal(new[] { "close" }, screen.View.HintStrip.Hints!.Select(hint => hint.Words).ToArray());
+            Assert.Equal(new[] { "close" }, screen.View.HintStrip.Content!.Hints.Select(hint => hint.Words).ToArray());
 
             screen.Menu!.Close();
             Settle(screen.Window);
 
             Assert.Equal(TreeHintMode.Idle, screen.View.HintMode);
-            Assert.Equal("move", screen.View.HintStrip.Hints![0].Words);
+            Assert.Equal("move", screen.View.HintStrip.Content!.Hints[0].Words);
         }
 
         [Fact]

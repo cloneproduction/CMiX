@@ -10,6 +10,7 @@ using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.Studio.Avalonia.Views.Tree.Input.Drag;
+using CMiX.UI.KeyHints;
 
 namespace CMiX.Studio.Avalonia.Views.Tree.Input
 {
@@ -86,7 +87,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
         private void Show(ProjectTree shown, TreeHintMode mode)
         {
             shownMode = mode;
-            Context.HintStrip.Hints = TreeKeyHints.For(mode, shown.Shortcuts);
+            Context.HintStrip.Content = new KeyHintContent(string.Empty, TreeKeyHints.For(mode, shown.Shortcuts));
         }
 
         // The focus moves before the next control is known, so the check runs after the event.

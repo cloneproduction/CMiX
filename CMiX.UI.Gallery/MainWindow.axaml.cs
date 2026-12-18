@@ -538,7 +538,7 @@ namespace CMiX.UI.Gallery
             {
                 var pair = new StackPanel { Spacing = 4, Width = 440 };
                 pair.Children.Add(Header(name));
-                pair.Children.Add(new KeyHintStrip { Hints = hints });
+                pair.Children.Add(new KeyHintStrip { Content = new KeyHintContent(string.Empty, hints) });
                 return pair;
             }
 
