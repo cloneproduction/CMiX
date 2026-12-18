@@ -68,7 +68,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
             var sections = shown.View.GetVisualDescendants().OfType<StackPanelSections>().First().Children;
 
             Assert.Same(shown.Graph, sections[0]);
-            Assert.IsType<RangeValue>(sections[1]);
+            Assert.IsType<PanelCenterWidth>(sections[1]);
             Assert.IsType<PanelTiming>(sections[2]);
             Assert.Equal("Wave Type", Assert.IsType<ComboBoxCaptioned>(sections[3]).Caption);
             Assert.IsType<ViewEasing>(sections[4]);

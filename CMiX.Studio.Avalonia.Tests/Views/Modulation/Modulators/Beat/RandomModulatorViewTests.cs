@@ -53,7 +53,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
         {
             var sections = SectionsOf(Show(NewModulator()));
 
-            Assert.IsType<RangeValue>(sections[0]);
+            Assert.IsType<PanelCenterWidth>(sections[0]);
             Assert.IsType<PanelTiming>(sections[1]);
             Assert.Equal("Seed", Assert.IsType<DragValue>(sections[2]).Caption);
             Assert.IsType<ViewEasing>(sections[3]);

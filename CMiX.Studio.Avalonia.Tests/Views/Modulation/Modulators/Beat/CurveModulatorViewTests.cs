@@ -147,7 +147,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
             var sections = view.GetVisualDescendants().OfType<StackPanelSections>().First().Children;
 
             Assert.IsType<EditorCurveValue>(sections[0]);
-            Assert.IsType<RangeValue>(sections[1]);
+            Assert.IsType<CMiX.Studio.Avalonia.Views.Modulation.PanelCenterWidth>(sections[1]);
             Assert.Same(view.FindControl<Control>("triggerButton")!.Parent, sections[^1]);
         }
 

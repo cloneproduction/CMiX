@@ -44,13 +44,7 @@
             </ui:EditorCurve.Playhead>
         </ui:EditorCurve>
 
-        <ui:RangeValue
-            LeftValue="{Binding Center.Value}"
-            LeftCaption="Center"
-            LeftResetCommand="{Binding Center.ResetCommand}"
-            RightCaption="Width"
-            RightResetCommand="{Binding Width.ResetCommand}"
-            RightValue="{Binding Width.Value}" />
+        <Modulation:PanelCenterWidth />
 
         <Modulation:PanelTiming />
 
