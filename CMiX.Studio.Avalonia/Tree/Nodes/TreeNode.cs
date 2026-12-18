@@ -123,6 +123,17 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
 
         public object? InspectorContent => (object?)Item ?? Group;
         public PrefabManager? Owner { get; }
+
+        public int IndexInOwner
+        {
+            get
+            {
+                if (Owner == null || Item == null)
+                    return -1;
+                return Owner.ManagerData.Items.IndexOf(Item);
+            }
+        }
+
         public PrefabManager? ChildManager { get; }
         public ObservableCollection<TreeNode> Children { get; } = new();
 

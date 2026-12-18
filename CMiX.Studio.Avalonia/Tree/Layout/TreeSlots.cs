@@ -88,7 +88,7 @@ namespace CMiX.Studio.Avalonia.Tree.Layout
         private static SlotAtDepth CurrentSlotOf(TreeEntry entry, TreeNode source)
         {
             var owner = source.Owner!;
-            var listPlace = new ListPlace(owner, owner.ManagerData.Items.IndexOf(source.Item!));
+            var listPlace = new ListPlace(owner, source.IndexInOwner);
             return new SlotAtDepth(new TreeSlot(source, DropPosition.Before, listPlace, entry.Key), entry.Depth);
         }
 

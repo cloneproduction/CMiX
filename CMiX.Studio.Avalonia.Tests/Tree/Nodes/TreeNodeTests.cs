@@ -114,5 +114,22 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
 
             Assert.Equal(node.IconKey, node.EntryIconKey);
         }
+
+        [Fact]
+        public void IndexInOwner_AnItemEntry_GivesItsIndexInTheList()
+        {
+            var scene = CreateScene();
+
+            Assert.Equal(0, scene.LayerNodeOfA(0).IndexInOwner);
+            Assert.Equal(1, scene.LayerNodeOfA(1).IndexInOwner);
+        }
+
+        [Fact]
+        public void IndexInOwner_AGroupEntry_GivesMinusOne()
+        {
+            var group = Scene.LayersOf(CreateScene().NodeA);
+
+            Assert.Equal(-1, group.IndexInOwner);
+        }
     }
 }

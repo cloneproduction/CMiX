@@ -112,7 +112,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
             if (!ReferenceEquals(key.List, Source.Owner) || Source.Item == null)
                 return false;
 
-            var index = Source.Owner!.ManagerData.Items.IndexOf(Source.Item);
+            var index = Source.IndexInOwner;
             return key.Index == index || key.Index == index + 1;
         }
     }

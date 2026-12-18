@@ -157,7 +157,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
             var owner = source.Owner!;
             if (ReferenceEquals(list, owner))
             {
-                list.MoveItem(list.ManagerData.Items.IndexOf(item), NewIndex(source, list, index));
+                list.MoveItem(list.ManagerData.Items.IndexOf(item), NewIndex(source, index));
                 return new DropOutcome(true, new List<IPrefab>());
             }
 
@@ -234,16 +234,16 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
             }
 
             // A drop that leaves the item where it is is not a drop.
-            if (ReferenceEquals(place.List, source.Owner) && NewIndex(source, place.List, place.Index) == place.List.ManagerData.Items.IndexOf(source.Item))
+            if (ReferenceEquals(place.List, source.Owner) && NewIndex(source, place.Index) == source.IndexInOwner)
                 return null;
 
             return place;
         }
 
         // The index is counted before the move.
-        private static int NewIndex(TreeNode source, PrefabManager list, int index)
+        private static int NewIndex(TreeNode source, int index)
         {
-            var oldIndex = list.ManagerData.Items.IndexOf(source.Item!);
+            var oldIndex = source.IndexInOwner;
             return index > oldIndex ? index - 1 : index;
         }
     }
