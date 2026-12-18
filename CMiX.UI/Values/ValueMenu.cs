@@ -119,17 +119,13 @@ namespace CMiX.UI.Values
         }
 
         // The owner has the menu while it has a reset command, once the owner is in the visual tree.
-        // Call it once in the constructor of the owner.
+        // The menu reads the presets of an IValuePresets when it opens. Call it once in the constructor of the owner.
         public static void Follow(Control owner, AvaloniaProperty resetCommand) =>
             FollowCommands(owner, resetCommand, null);
 
         // The same for an owner that also has a reset all command.
         public static void FollowWithResetAll(Control owner, AvaloniaProperty resetCommand, AvaloniaProperty resetAllCommand) =>
             FollowCommands(owner, resetCommand, resetAllCommand);
-
-        // The same for an IValuePresets. The menu reads the presets when it opens.
-        public static void FollowWithPresets(Control owner, AvaloniaProperty resetCommand, AvaloniaProperty presets) =>
-            FollowCommands(owner, resetCommand, null);
 
         private static void FollowCommands(Control owner, AvaloniaProperty resetCommand, AvaloniaProperty? resetAllCommand)
         {

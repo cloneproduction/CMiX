@@ -76,7 +76,7 @@ namespace CMiX.UI.Controls.Curves
         {
             SetCurrentValue(CurveProperty, CurveEdit.Identity());
             ContextMenuGuard.InstallWithEditMode(this, () => IsReadOnly);
-            ValueMenu.FollowWithPresets(this, ResetCommandProperty, PresetsProperty);
+            ValueMenu.Follow(this, ResetCommandProperty);
             ShowKeyHints();
         }
 

@@ -72,7 +72,7 @@ namespace CMiX.UI.Controls.Steps
         {
             SetCurrentValue(StepsProperty, new StepsEdit());
             ContextMenuGuard.Install(this);
-            ValueMenu.FollowWithPresets(this, ResetCommandProperty, PresetsProperty);
+            ValueMenu.Follow(this, ResetCommandProperty);
             ShowKeyHints();
         }
 
