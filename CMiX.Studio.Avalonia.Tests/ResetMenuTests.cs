@@ -29,6 +29,7 @@ namespace CMiX.Studio.Avalonia.Tests
             ("ColorCurves", "Y"),                   // the Y of the active point of the curve editor, not a value
             ("CurveModulator", "X"),                // the X of the active point of the curve editor, not a value
             ("CurveModulator", "Y"),                // the Y of the active point of the curve editor, not a value
+            ("StepModulator", "1"),                 // the value of the active bar of the step editor, not a value
         };
 
         // Models that share the name of a view without being what the view shows. The Texture view shows one
