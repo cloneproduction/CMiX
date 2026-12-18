@@ -29,7 +29,7 @@ namespace CMiX.Core.Tempo
             return beat.Period;
         }
 
-        // The place in the loop, from 0 to 1: the phase of the beat in Beats, the clock wrapped on Seconds in Seconds.
+        // The place in the loop, from 0 to 1: the phase of the beat in Beats, the time since the last Resync wrapped on Seconds in Seconds.
         // NaN when the length is not known or not positive.
         public double LoopPhaseAt(IAnimatedDouble beat, double elapsedMilliseconds)
         {
@@ -38,7 +38,13 @@ namespace CMiX.Core.Tempo
                 return double.NaN;
             if (Timebase.Value == Modulation.Modulators.Timebase.Beats)
                 return beat.Phase;
-            return elapsedMilliseconds % length / length;
+
+            var resyncMilliseconds = 0.0;
+            if (beat != null)
+                resyncMilliseconds = beat.ResyncMilliseconds;
+            // The last tick can come just before the Resync. That time counts as the Resync.
+            var sinceResync = Math.Max(0, elapsedMilliseconds - resyncMilliseconds);
+            return sinceResync % length / length;
         }
     }
 }

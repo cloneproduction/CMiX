@@ -20,6 +20,8 @@ namespace CMiX.Studio.Avalonia.Tempo
 
         public double Period { get; }
 
+        public double ResyncMilliseconds { get; set; }
+
         private double _animationPosition;
         public double AnimationPosition
         {

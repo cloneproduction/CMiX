@@ -15,6 +15,7 @@ namespace CMiX.Studio.Avalonia.Tempo
     {
         private readonly Stopwatch _stopwatch = new();
         private double _storyBoardStartMilliseconds;
+        private double _resyncMilliseconds;
         private readonly DispatcherTimer _timer;
         private readonly MasterBeat _masterBeat;
 
@@ -78,7 +79,7 @@ namespace CMiX.Studio.Avalonia.Tempo
 
             for (var i = 0; i < periods.Length; i++)
             {
-                var animatedDouble = new AnimatedDouble(periods[i]);
+                var animatedDouble = new AnimatedDouble(periods[i]) { ResyncMilliseconds = _resyncMilliseconds };
                 animatedDouble.ObservationStarted += OnObservationStarted;
                 AnimatedDoubles.Add(animatedDouble);
             }
@@ -124,9 +125,14 @@ namespace CMiX.Studio.Avalonia.Tempo
             }
         }
 
-        // A resync starts the phases of every beat again from now, as the engine does.
-        private void OnResync(object source, EventArgs args) =>
+        // A resync starts the phases of every beat and the loops in Seconds again from now, as the engine does.
+        private void OnResync(object source, EventArgs args)
+        {
             _storyBoardStartMilliseconds = ClockMilliseconds;
+            _resyncMilliseconds = _storyBoardStartMilliseconds;
+            foreach (var animatedDouble in AnimatedDoubles)
+                animatedDouble.ResyncMilliseconds = _resyncMilliseconds;
+        }
 
         private void OnTick(object? sender, EventArgs e) => Tick();
 

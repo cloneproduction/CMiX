@@ -22,7 +22,30 @@ namespace CMiX.Core.Tests.Tempo
             public double Phase { get; set; }
             public double Period => 500;
             public double ElapsedMilliseconds { get; set; }
+            public double ResyncMilliseconds { get; set; }
             public event EventHandler PositionChanged { add { } remove { } }
+        }
+
+        [Fact]
+        public void LoopPhaseAt_SecondsAfterAResync_CountsFromTheResync()
+        {
+            var timing = Create();
+            timing.Timebase.Value = Timebase.Seconds;
+            timing.Seconds.Value = 2;
+            var beat = new FakeAnimatedDouble { ResyncMilliseconds = 2500 };
+
+            Assert.Equal(0, timing.LoopPhaseAt(beat, 2500), 6);
+            Assert.Equal(0.25, timing.LoopPhaseAt(beat, 3000), 6);
+        }
+
+        [Fact]
+        public void LoopPhaseAt_SecondsAtATickJustBeforeTheResync_IsZero()
+        {
+            var timing = Create();
+            timing.Timebase.Value = Timebase.Seconds;
+            timing.Seconds.Value = 2;
+
+            Assert.Equal(0, timing.LoopPhaseAt(new FakeAnimatedDouble { ResyncMilliseconds = 2500 }, 2490), 6);
         }
 
         [Fact]

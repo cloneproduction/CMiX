@@ -189,6 +189,24 @@ namespace CMiX.Studio.Avalonia.Tests.Tempo
             beat.PropertyChanged -= handler;
         }
 
+        [AvaloniaFact]
+        public void Resync_OfTheMasterBeat_GivesTheTimeOfTheResyncToEveryBeatAndToANewTempo()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var masterBeat = provider.GetRequiredService<MasterBeat>();
+            var animations = provider.GetRequiredService<BeatAnimations>();
+            animations.Attach();
+            System.Threading.Thread.Sleep(20);
+
+            masterBeat.Resync.ClickCommand.Execute(null);
+            var resync = animations.AnimatedDoubles[0].ResyncMilliseconds;
+            masterBeat.BPM = masterBeat.BPM / 2;
+
+            Assert.True(resync > 0);
+            foreach (var animatedDouble in animations.AnimatedDoubles)
+                Assert.Equal(resync, animatedDouble.ResyncMilliseconds);
+        }
+
         [Fact]
         public void Phase_OneTick_IsTheFractionOfThePeriod()
         {

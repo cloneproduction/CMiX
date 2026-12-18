@@ -15,6 +15,9 @@ namespace CMiX.Core.Tempo
 
         // The time of the clock at the last tick, in milliseconds. It does not wrap and never goes back, also when the tempo changes.
         double ElapsedMilliseconds { get; }
+
+        // The time of the clock at the last Resync of the master beat, in milliseconds. 0 before the first Resync.
+        double ResyncMilliseconds { get; }
         event EventHandler PositionChanged;
     }
 }

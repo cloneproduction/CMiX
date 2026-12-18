@@ -37,6 +37,7 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Beat
             public double Phase { get; set; }
             public double Period => 500;
             public double ElapsedMilliseconds { get; set; }
+            public double ResyncMilliseconds { get; set; }
             public event EventHandler PositionChanged { add { } remove { } }
         }
 
