@@ -31,13 +31,7 @@ namespace CMiX.UI.Popups.Placement
             var card = request.Card;
             var bounds = request.Bounds;
 
-            var cross = side switch
-            {
-                PopupSide.Bottom => anchor.Bottom + request.Gap,
-                PopupSide.Top => anchor.Top - request.Gap - card.Height,
-                PopupSide.Right => anchor.Right + request.Gap,
-                _ => anchor.Left - request.Gap - card.Width,
-            };
+            var cross = PopupSidePlacement.Of(side).CardStart(request, CrossSize(request, side));
             cross = vertical
                 ? Limit(cross, bounds.Top + request.Margin, bounds.Bottom - request.Margin - card.Height)
                 : Limit(cross, bounds.Left + request.Margin, bounds.Right - request.Margin - card.Width);
@@ -114,9 +108,7 @@ namespace CMiX.UI.Popups.Placement
             var maxHeight = Math.Max(0, Room(request, side));
             var height = Math.Min(card.Height, maxHeight);
 
-            var y = anchor.Bottom + request.Gap;
-            if (side == PopupSide.Top)
-                y = anchor.Top - request.Gap - height;
+            var y = PopupSidePlacement.Of(side).CardStart(request, height);
 
             var x = anchor.Left;
             if (request.Alignment == PopupAlignment.End)
@@ -147,9 +139,7 @@ namespace CMiX.UI.Popups.Placement
             var maxHeight = InnerHeight(request);
             var height = Math.Min(card.Height, maxHeight);
 
-            var x = anchor.Right + request.Gap;
-            if (side == PopupSide.Left)
-                x = anchor.Left - request.Gap - card.Width;
+            var x = PopupSidePlacement.Of(side).CardStart(request, card.Width);
             x = Limit(x, bounds.Left + request.Margin, bounds.Right - request.Margin - card.Width);
             var y = Limit(anchor.Top - request.AnchorEntryOffset, bounds.Top + request.Margin, bounds.Bottom - request.Margin - height);
             var tip = TipAt(anchor.Center.Y - y, height, request.TipInset);
@@ -169,13 +159,7 @@ namespace CMiX.UI.Popups.Placement
             Math.Max(0, request.Bounds.Height - 2 * request.Margin);
 
         // The space between the anchor and the margin of the bounds, on one side, after the gap.
-        private static double Room(PlacementRequest request, PopupSide side) => side switch
-        {
-            PopupSide.Bottom => request.Bounds.Bottom - request.Margin - (request.Anchor.Bottom + request.Gap),
-            PopupSide.Top => request.Anchor.Top - request.Gap - (request.Bounds.Top + request.Margin),
-            PopupSide.Right => request.Bounds.Right - request.Margin - (request.Anchor.Right + request.Gap),
-            _ => request.Anchor.Left - request.Gap - (request.Bounds.Left + request.Margin),
-        };
+        private static double Room(PlacementRequest request, PopupSide side) => PopupSidePlacement.Of(side).Room(request);
 
         // The size of the card across the anchor: its height above or below, its width at the side.
         private static double CrossSize(PlacementRequest request, PopupSide side) =>
