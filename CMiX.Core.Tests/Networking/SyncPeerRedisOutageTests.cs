@@ -10,11 +10,11 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Networking.Status;
-using Xunit;
-using Xunit.Abstractions;
 using CMiX.Core.Networking.Store;
 using CMiX.Core.Persistence;
 using CMiX.Core.Tests.Support;
+using Xunit;
+using Xunit.Abstractions;
 using static CMiX.Core.Tests.Support.SyncWaits;
 
 namespace CMiX.Core.Tests.Networking

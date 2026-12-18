@@ -8,10 +8,10 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CommunityToolkit.Mvvm.Input;
-using Xunit;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Tests.Support;
+using CommunityToolkit.Mvvm.Input;
+using Xunit;
 
 namespace CMiX.UI.Tests.Themes.ControlThemes.Menu
 {

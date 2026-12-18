@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.Tests.Support;
 using CMiX.Core.Undo;
 using Xunit;
-using CMiX.Core.Tests.Support;
 using FakeControl = CMiX.Core.Tests.Support.FakeItemList.FakeControl;
 
 namespace CMiX.Core.Tests.Undo

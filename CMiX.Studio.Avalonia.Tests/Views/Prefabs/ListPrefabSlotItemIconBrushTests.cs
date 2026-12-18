@@ -8,8 +8,8 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Compositing;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Compositing;
 using CMiX.UI.Controls.Collection;
 using Xunit;
 

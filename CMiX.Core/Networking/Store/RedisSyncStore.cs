@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using StackExchange.Redis;
 using CMiX.Core.Networking.Workers;
+using StackExchange.Redis;
 using RedisStreamEntry = StackExchange.Redis.StreamEntry;
 
 namespace CMiX.Core.Networking.Store

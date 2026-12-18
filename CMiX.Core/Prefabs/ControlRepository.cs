@@ -5,10 +5,10 @@ using System.Collections.ObjectModel;
 using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
 using CMiX.Core.Modulation.Modifiers;
+using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Texturing.Sources;
-using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Prefabs
 {

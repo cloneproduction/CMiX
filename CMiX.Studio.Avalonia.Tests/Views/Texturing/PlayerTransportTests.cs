@@ -4,7 +4,6 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Factories;
 using CMiX.Core.Texturing.Sources;
-using PlayerTransport = CMiX.Studio.Avalonia.Views.Texturing.PlayerTransport;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.UI.Controls.Parts;
@@ -12,6 +11,7 @@ using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Positioning;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using PlayerTransport = CMiX.Studio.Avalonia.Views.Texturing.PlayerTransport;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
 {

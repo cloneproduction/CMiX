@@ -2,15 +2,15 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
-using System.Linq;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.VisualTree;
-using Avalonia.Xaml.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Avalonia.Xaml.Interactivity;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Views.Keyboard;
 using CMiX.Studio.Avalonia.Windows;

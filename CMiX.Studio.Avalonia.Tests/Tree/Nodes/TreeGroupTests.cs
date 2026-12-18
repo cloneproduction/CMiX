@@ -4,12 +4,12 @@ using CMiX.Core;
 using CMiX.Core.Entities;
 using CMiX.Core.Factories;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.UI.Themes;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Studio.Avalonia.Tests.Support;
 using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes

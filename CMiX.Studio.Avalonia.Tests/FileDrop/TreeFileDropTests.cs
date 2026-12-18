@@ -11,6 +11,7 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using CMiX.Core.Networking.Messages;
+using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.FileDrop;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Themes;
@@ -20,7 +21,6 @@ using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Tree;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Core.Tests.Support;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Composition = CMiX.Core.Compositing.Composition;
 

@@ -6,12 +6,12 @@ using System.Text.Json;
 using CMiX.Core.Factories;
 using CMiX.Core.Persistence;
 using CMiX.Core.Presets;
+using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Core.Tests.Support;
 
 namespace CMiX.Core.Tests.Presets
 {

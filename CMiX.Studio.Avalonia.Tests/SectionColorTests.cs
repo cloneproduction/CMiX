@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
@@ -15,7 +16,6 @@ using CMiX.UI.Controls.Collection;
 using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using Avalonia.Headless.XUnit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {

@@ -12,12 +12,12 @@ using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Drag;
+using CMiX.UI.Entries;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Menus;
+using CMiX.UI.Panels;
 using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
-using CMiX.UI.Panels;
-using CMiX.UI.Entries;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
 

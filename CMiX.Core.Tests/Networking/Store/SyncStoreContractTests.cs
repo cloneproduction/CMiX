@@ -6,9 +6,9 @@ using System.Diagnostics;
 using System.Text;
 using System.Threading.Tasks;
 using CMiX.Core.Networking;
-using Xunit;
 using CMiX.Core.Networking.Store;
 using CMiX.Core.Tests.Support;
+using Xunit;
 
 namespace CMiX.Core.Tests.Networking.Store
 {

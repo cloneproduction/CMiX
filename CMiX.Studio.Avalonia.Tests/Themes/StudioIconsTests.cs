@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia.Headless.XUnit;
-using Xunit;
 using CMiX.Core;
 using CMiX.Core.Assets.Mesh;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Text;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.UI.Themes;
+using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Themes
 {

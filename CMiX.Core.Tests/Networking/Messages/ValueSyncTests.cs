@@ -3,10 +3,10 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Networking.Messages;
+using CMiX.Core.Tests.Support;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Core.Tests.Support;
 
 namespace CMiX.Core.Tests.Networking.Messages
 {

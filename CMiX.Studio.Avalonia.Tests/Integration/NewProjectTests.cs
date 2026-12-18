@@ -8,6 +8,7 @@ using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Prompts;
@@ -17,7 +18,6 @@ using CMiX.Studio.Avalonia.Views.Prefabs;
 using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Core.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Integration
 {

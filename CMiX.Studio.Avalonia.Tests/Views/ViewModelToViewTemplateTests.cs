@@ -4,11 +4,11 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using CMiX.Core.Factories;
 using CMiX.Studio.Avalonia.Tests.LocatorFixtures.Models;
+using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
-using StudioViews = CMiX.Studio.Avalonia.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Studio.Avalonia.Tests.Support;
+using StudioViews = CMiX.Studio.Avalonia.Views;
 
 namespace CMiX.Studio.Avalonia.Tests.Views
 {

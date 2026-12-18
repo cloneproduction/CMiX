@@ -11,16 +11,16 @@ using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Drop;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.Studio.Avalonia.Tree.Entries;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeScenes;
 using static CMiX.Studio.Avalonia.Tests.Tree.Move.TreeMoveTests;
-using Scene = CMiX.Studio.Avalonia.Tests.Support.TreeFixtures.Scene;
 using Layer = CMiX.Core.Compositing.Layer;
+using Scene = CMiX.Studio.Avalonia.Tests.Support.TreeFixtures.Scene;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 {

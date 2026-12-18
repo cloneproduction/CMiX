@@ -3,8 +3,8 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Entries;
+using CMiX.Studio.Avalonia.Tree.Move;
 
 namespace CMiX.Studio.Avalonia.Tree.Layout
 {

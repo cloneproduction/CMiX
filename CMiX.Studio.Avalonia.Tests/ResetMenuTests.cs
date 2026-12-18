@@ -5,18 +5,18 @@ using Avalonia.VisualTree;
 using CMiX.Core;
 using CMiX.Core.Factories;
 using CMiX.Core.Tempo;
+using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Buttons;
-using CMiX.UI.Controls.Toggles;
-using CMiX.UI.Controls.ColorRamp;
 using CMiX.UI.Controls.Choices;
+using CMiX.UI.Controls.ColorRamp;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Menus;
 using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Studio.Avalonia.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests
 {

@@ -6,8 +6,8 @@ using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Texturing.Filters;
-using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Tree.Entries;
+using CMiX.Studio.Avalonia.Tree.Nodes;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Layer = CMiX.Core.Compositing.Layer;
 

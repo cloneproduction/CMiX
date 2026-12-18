@@ -4,8 +4,8 @@
 using System;
 using System.Collections.Generic;
 using CMiX.Core;
-using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 
 namespace CMiX.Studio.Avalonia.Tree.Nodes

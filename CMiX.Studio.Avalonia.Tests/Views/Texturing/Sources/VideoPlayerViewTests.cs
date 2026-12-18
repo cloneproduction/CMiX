@@ -5,12 +5,12 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Factories;
+using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Assets;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Assets;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Core.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources
 {

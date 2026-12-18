@@ -7,12 +7,12 @@ using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Texturing.Sources;
+using CMiX.Shaders;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
+using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.Number;
-using CMiX.UI.Controls.Choices;
-using CMiX.Shaders;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

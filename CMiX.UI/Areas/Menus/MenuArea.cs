@@ -4,8 +4,8 @@
 using System.Collections.Generic;
 using Avalonia.Controls;
 using CMiX.UI.Areas.Layout;
-using CMiX.UI.Menus;
 using CMiX.UI.Areas.Tree;
+using CMiX.UI.Menus;
 
 namespace CMiX.UI.Areas.Menus
 {

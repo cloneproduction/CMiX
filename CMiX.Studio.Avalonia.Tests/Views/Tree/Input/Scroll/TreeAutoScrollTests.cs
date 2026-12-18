@@ -9,12 +9,12 @@ using Avalonia.Input;
 using Avalonia.Input.Raw;
 using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
+using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Tree;
-using Xunit;
-using CMiX.Core.Tests.Support;
 using CMiX.UI.Wheel;
+using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Input.Scroll

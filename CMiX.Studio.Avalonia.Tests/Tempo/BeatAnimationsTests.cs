@@ -3,9 +3,9 @@ using Avalonia.Headless.XUnit;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Tempo;
 using CMiX.Studio.Avalonia.Tempo;
+using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Studio.Avalonia.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Tempo
 {

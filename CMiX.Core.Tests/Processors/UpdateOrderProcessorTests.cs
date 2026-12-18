@@ -10,10 +10,10 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Processors;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;
+using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Sources;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Core.Tests.Support;
 
 namespace CMiX.Core.Tests.Processors
 {

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Text.RegularExpressions;
-using Xunit;
 using CMiX.Studio.Avalonia.Tests.Support;
+using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {

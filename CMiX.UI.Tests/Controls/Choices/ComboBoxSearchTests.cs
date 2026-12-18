@@ -1,12 +1,12 @@
-using Avalonia.Controls;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Layout;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Avalonia.Layout;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Popups.Placement;
 using CMiX.UI.Search;

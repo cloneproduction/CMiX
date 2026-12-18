@@ -3,8 +3,8 @@
 
 using System;
 using CMiX.Core.Prefabs.Managers;
-using CommunityToolkit.Mvvm.ComponentModel;
 using CMiX.UI.Drag;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.Prefabs
 {

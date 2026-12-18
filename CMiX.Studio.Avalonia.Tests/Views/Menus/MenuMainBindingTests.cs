@@ -6,19 +6,19 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
 using CMiX.Core.Networking;
+using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Tests.Integration;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Windows;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
 using CommunityToolkit.Mvvm.Input;
 using HanumanInstitute.MvvmDialogs;
 using HanumanInstitute.MvvmDialogs.Avalonia;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Core.Tests.Support;
-using CMiX.UI.Controls.Parts;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Menus
 {

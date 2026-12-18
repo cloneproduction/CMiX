@@ -3,10 +3,10 @@ using System.Diagnostics;
 using System.Text;
 using System.Threading.Tasks;
 using CMiX.Core.Networking;
-using StackExchange.Redis;
-using Xunit;
 using CMiX.Core.Networking.Store;
 using CMiX.Core.Tests.Support;
+using StackExchange.Redis;
+using Xunit;
 using StreamPosition = CMiX.Core.Networking.Store.StreamPosition;
 
 namespace CMiX.Core.Tests.Networking.Store

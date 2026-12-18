@@ -12,15 +12,15 @@ using CMiX.Core.Entities;
 using CMiX.Core.Factories;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Compositing;
 using CMiX.Studio.Avalonia.Views.Entities;
-using CMiX.Studio.Avalonia.Views;
+using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Color = Avalonia.Media.Color;
-using CMiX.UI.Controls.Toggles;
-using CMiX.UI.Controls.Parts;
 
 namespace CMiX.Studio.Avalonia.Tests
 {

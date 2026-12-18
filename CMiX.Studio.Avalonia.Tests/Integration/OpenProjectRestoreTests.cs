@@ -1,9 +1,9 @@
 using Avalonia.Headless.XUnit;
 using CMiX.Core.Compositing;
 using CMiX.Core.Persistence;
+using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Xunit;
-using CMiX.Core.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Integration
 {

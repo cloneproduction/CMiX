@@ -3,9 +3,9 @@
 
 using System.Xml;
 using System.Xml.Linq;
-using Xunit;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Positioning;
+using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {

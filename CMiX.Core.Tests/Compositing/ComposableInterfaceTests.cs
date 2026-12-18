@@ -3,9 +3,9 @@
 
 using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
+using CMiX.Core.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Core.Tests.Support;
 
 namespace CMiX.Core.Tests.Compositing
 {

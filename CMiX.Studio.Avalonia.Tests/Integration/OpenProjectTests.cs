@@ -11,16 +11,16 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
 using CMiX.Core.Networking;
 using CMiX.Core.Persistence;
+using CMiX.Core.Prefabs;
+using CMiX.Core.Rendering;
+using CMiX.Core.Tests.Support;
+using CMiX.Core.Texturing.Sources;
+using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Prompts;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Core.Prefabs;
-using CMiX.Core.Rendering;
-using CMiX.Core.Texturing.Sources;
-using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Core.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Integration
 {

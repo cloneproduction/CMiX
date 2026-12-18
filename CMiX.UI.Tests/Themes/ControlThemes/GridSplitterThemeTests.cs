@@ -1,14 +1,14 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Styling;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Tests.Support;
 using Xunit;
-using Avalonia.Headless;
-using Avalonia.Input;
 
 namespace CMiX.UI.Tests.Themes.ControlThemes
 {

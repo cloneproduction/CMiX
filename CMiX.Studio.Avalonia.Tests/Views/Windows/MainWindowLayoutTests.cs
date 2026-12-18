@@ -3,31 +3,31 @@
 
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Headless.XUnit;
-using Avalonia.VisualTree;
-using CMiX.Core.Entities;
-using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Areas;
-using CMiX.Studio.Avalonia.Views;
-using CMiX.Studio.Avalonia.Views.Tempo;
-using CMiX.Studio.Avalonia.Views.Tree;
-using Xunit;
-using Composition = CMiX.Core.Compositing.Composition;
-using Layer = CMiX.Core.Compositing.Layer;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Input.Raw;
-using Avalonia.Threading;
-using Avalonia.Controls.Presenters;
 using Avalonia.Media;
-using CMiX.UI.Panels;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using CMiX.Core.Entities;
+using CMiX.Core.Tests.Support;
+using CMiX.Studio.Avalonia.Settings;
+using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Areas;
+using CMiX.Studio.Avalonia.Views.Tempo;
+using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Areas;
 using CMiX.UI.Areas.Tree;
-using Avalonia.Controls.Primitives;
-using CMiX.Studio.Avalonia.Settings;
+using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
-using CMiX.Core.Tests.Support;
+using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
+using Composition = CMiX.Core.Compositing.Composition;
+using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Windows
 {

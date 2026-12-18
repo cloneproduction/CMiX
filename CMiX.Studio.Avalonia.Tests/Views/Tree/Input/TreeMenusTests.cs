@@ -21,8 +21,8 @@ using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Placement;
 using Xunit;
-using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
+using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Input
 {

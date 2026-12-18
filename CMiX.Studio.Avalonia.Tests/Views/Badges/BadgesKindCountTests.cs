@@ -20,8 +20,8 @@ using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
 using Xunit;
-using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
+using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Badges
 {

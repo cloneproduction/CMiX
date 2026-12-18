@@ -18,12 +18,12 @@ using CMiX.UI.Controls.ColorRamp;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
+using CMiX.UI.Entries;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Panels;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Positioning;
-using CMiX.UI.Entries;
 
 namespace CMiX.UI.Gallery
 {

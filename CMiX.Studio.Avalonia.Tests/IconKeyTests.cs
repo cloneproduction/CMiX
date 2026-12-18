@@ -3,11 +3,11 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Avalonia.Headless.XUnit;
-using Xunit;
+using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.UI.Themes;
-using CMiX.Studio.Avalonia.Tests.Support;
+using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {

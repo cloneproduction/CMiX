@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.ObjectModel;
-using CommunityToolkit.Mvvm.ComponentModel;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Networking.Store;
 using CMiX.Core.Networking.Workers;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Networking.Status
 {

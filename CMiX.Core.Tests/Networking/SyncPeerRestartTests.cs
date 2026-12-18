@@ -12,10 +12,10 @@ using CMiX.Core.Networking.Messages;
 using CMiX.Core.Networking.Status;
 using CMiX.Core.Networking.Store;
 using CMiX.Core.Persistence;
+using CMiX.Core.Tests.Support;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Core.Tests.Support;
 using static CMiX.Core.Tests.Support.SyncWaits;
 
 namespace CMiX.Core.Tests.Networking

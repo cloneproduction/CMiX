@@ -1,10 +1,10 @@
 using CMiX.Core.Compositing;
-using Microsoft.Extensions.DependencyInjection;
-using Xunit;
 using CMiX.Core.Entities;
 using CMiX.Core.Modulation;
 using CMiX.Core.Persistence;
 using CMiX.Core.Tests.Support;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
 
 namespace CMiX.Core.Tests.Persistence
 {

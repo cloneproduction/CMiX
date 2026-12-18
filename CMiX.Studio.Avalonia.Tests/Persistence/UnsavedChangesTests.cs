@@ -2,6 +2,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using CMiX.Core.Compositing;
+using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Persistence;
 using CMiX.Studio.Avalonia.Prompts;
@@ -12,7 +13,6 @@ using HanumanInstitute.MvvmDialogs;
 using HanumanInstitute.MvvmDialogs.Avalonia;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Core.Tests.Support;
 using Composition = CMiX.Core.Compositing.Composition;
 
 namespace CMiX.Studio.Avalonia.Tests.Persistence

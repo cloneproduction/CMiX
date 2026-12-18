@@ -1,9 +1,9 @@
 using CMiX.Core.Compositing;
+using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Studio.Avalonia.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree
 {

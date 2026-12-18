@@ -5,6 +5,7 @@ using Avalonia.VisualTree;
 using CMiX.Core.DependencyInjection;
 using CMiX.Core.Networking.Credentials;
 using CMiX.Core.Tests;
+using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Areas;
 using CMiX.Studio.Avalonia.DependencyInjection;
 using CMiX.Studio.Avalonia.Prompts;
@@ -13,7 +14,6 @@ using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Windows;
 using Microsoft.Extensions.DependencyInjection;
-using CMiX.Core.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Support
 {

@@ -17,8 +17,8 @@ using CMiX.Studio.Avalonia.Badges;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Drop;
-using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Entries;
+using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.UI.Search;
 using CommunityToolkit.Mvvm.ComponentModel;
 

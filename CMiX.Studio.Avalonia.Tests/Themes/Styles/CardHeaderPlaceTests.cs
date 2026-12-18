@@ -15,8 +15,8 @@ using CMiX.UI.Controls.Collection;
 using CMiX.UI.Entries;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
+using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Themes.Styles

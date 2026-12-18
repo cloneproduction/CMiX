@@ -7,12 +7,12 @@ using Avalonia.VisualTree;
 using CMiX.Core.Factories;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CommunityToolkit.Mvvm.Input;
-using Microsoft.Extensions.DependencyInjection;
-using Xunit;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Menus;
 using CMiX.UI.Tests.Support;
+using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {

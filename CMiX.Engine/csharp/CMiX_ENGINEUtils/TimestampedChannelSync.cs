@@ -3,9 +3,9 @@
 
 using System.Reactive.Disposables;
 using System.Reactive.Subjects;
+using VL.IO.Redis;
 using VL.Lib.Reactive;
 using VL.Model;
-using VL.IO.Redis;
 
 
 namespace CMiX.Engine.Networking

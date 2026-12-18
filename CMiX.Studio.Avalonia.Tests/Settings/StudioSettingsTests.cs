@@ -3,9 +3,9 @@
 
 using CMiX.Core.Networking;
 using CMiX.Core.Tests;
+using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Settings;
 using Xunit;
-using CMiX.Core.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Settings
 {

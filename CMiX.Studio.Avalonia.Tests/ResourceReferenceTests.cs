@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
+using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Themes;
 using Xunit;
-using CMiX.Studio.Avalonia.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests
 {

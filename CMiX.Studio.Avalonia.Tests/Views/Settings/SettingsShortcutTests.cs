@@ -1,22 +1,22 @@
 using Avalonia;
 using Avalonia.Controls;
-using Ellipse = Avalonia.Controls.Shapes.Ellipse;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Settings;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Settings;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
 using Xunit;
-using CMiX.Core.Tests.Support;
+using Ellipse = Avalonia.Controls.Shapes.Ellipse;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Settings
 {

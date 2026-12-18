@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.Generic;
-using Material.Icons;
 using CMiX.Core;
 using CMiX.Core.Assets.Mesh;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Text;
 using CMiX.UI.Themes;
+using Material.Icons;
 
 namespace CMiX.Studio.Avalonia.Themes
 {

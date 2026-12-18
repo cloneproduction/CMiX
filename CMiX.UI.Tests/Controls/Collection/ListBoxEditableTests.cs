@@ -9,8 +9,8 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Drag;
-using CMiX.UI.Positioning;
 using CMiX.UI.Entries;
+using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

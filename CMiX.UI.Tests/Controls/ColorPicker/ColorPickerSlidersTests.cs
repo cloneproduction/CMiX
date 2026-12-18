@@ -5,9 +5,9 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Xunit;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Tests.Support;
+using Xunit;
 
 namespace CMiX.UI.Tests.Controls.ColorPicker
 {

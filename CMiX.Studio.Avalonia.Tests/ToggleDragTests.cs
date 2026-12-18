@@ -11,14 +11,14 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Nodes;
+using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.Studio.Avalonia.Views.Windows;
-using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Windows;
 using CMiX.UI.Controls.Texts;
+using CMiX.UI.Drag;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.UI.Drag;
 using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;
 

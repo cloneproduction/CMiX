@@ -5,8 +5,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Media;
-using Material.Icons.Avalonia;
 using CMiX.UI.Themes;
+using Material.Icons.Avalonia;
 
 namespace CMiX.UI.Controls.Parts
 {

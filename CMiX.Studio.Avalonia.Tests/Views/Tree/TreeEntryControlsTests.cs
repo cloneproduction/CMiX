@@ -3,13 +3,13 @@
 
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
-using CompositionModel = CMiX.Core.Compositing.Composition;
-using LayerModel = CMiX.Core.Compositing.Layer;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Tree;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
+using CompositionModel = CMiX.Core.Compositing.Composition;
+using LayerModel = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Tree
 {

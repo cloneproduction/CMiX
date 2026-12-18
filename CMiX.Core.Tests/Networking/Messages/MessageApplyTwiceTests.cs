@@ -7,10 +7,10 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Persistence;
-using Microsoft.Extensions.DependencyInjection;
-using Xunit;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
 
 namespace CMiX.Core.Tests.Networking.Messages
 {

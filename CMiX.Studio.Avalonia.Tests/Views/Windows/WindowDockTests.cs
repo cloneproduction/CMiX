@@ -1,6 +1,6 @@
 using Avalonia;
-using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Windows;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Windows

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Colors;
-using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Materials;
+using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Rendering;
 using CMiX.Core.Rendering.Lights;

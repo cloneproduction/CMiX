@@ -3,9 +3,9 @@
 
 using CMiX.Core.Assets;
 using CMiX.Core.BaseControls;
+using CMiX.Core.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Core.Tests.Support;
 
 namespace CMiX.Core.Tests.Assets
 {

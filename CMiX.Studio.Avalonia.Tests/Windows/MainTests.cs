@@ -5,8 +5,8 @@ using Avalonia.Headless.XUnit;
 using CMiX.Studio.Avalonia.Areas;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Windows;
-using Microsoft.Extensions.DependencyInjection;
 using CMiX.UI.Areas.Tree;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Windows

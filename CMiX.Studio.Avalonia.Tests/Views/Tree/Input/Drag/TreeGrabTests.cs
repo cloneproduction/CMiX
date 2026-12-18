@@ -16,8 +16,8 @@ using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.Studio.Avalonia.Views.Tree.Input.Drag;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using Layer = CMiX.Core.Compositing.Layer;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
+using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Input.Drag
 {

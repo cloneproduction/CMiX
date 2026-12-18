@@ -19,9 +19,9 @@ using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Placement;
 using Xunit;
+using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Blur = CMiX.Core.Texturing.Filters.Blur;
 using Camera = CMiX.Core.Rendering.Cameras.Camera;
-using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Menus
 {

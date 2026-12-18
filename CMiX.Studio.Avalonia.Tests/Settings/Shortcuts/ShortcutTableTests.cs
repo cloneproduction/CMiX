@@ -1,9 +1,9 @@
 using System.IO;
 using Avalonia.Input;
+using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Xunit;
-using CMiX.Core.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Settings.Shortcuts
 {

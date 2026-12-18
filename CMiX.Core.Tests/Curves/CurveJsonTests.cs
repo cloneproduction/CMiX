@@ -6,9 +6,9 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Curves;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Persistence;
+using CMiX.Core.Tests.Support;
 using VL.Serialization.MessagePack;
 using Xunit;
-using CMiX.Core.Tests.Support;
 
 namespace CMiX.Core.Tests.Curves
 {

@@ -6,10 +6,10 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using CMiX.Core.Assets;
+using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.FileDrop;
 using Xunit;
-using CMiX.Core.Tests.Support;
 using AssetDropBehavior = CMiX.Studio.Avalonia.FileDrop.AssetDropBehavior;
 
 namespace CMiX.Studio.Avalonia.Tests.FileDrop

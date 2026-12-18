@@ -1,10 +1,10 @@
 using Avalonia.Headless.XUnit;
 using CMiX.Core;
 using CMiX.Core.BaseControls;
+using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Values;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Studio.Avalonia.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Editing
 {

@@ -7,15 +7,15 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Networking;
 using CMiX.Studio.Avalonia.Networking;
-using CMiX.Studio.Avalonia.Views.Networking;
+using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Networking;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Panels;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Studio.Avalonia.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Networking
 {

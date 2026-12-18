@@ -5,15 +5,15 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Entity = CMiX.Core.Entities.Entity;
-using Layer = CMiX.Core.Compositing.Layer;
-using Blur = CMiX.Core.Texturing.Filters.Blur;
 using CMiX.Core.Factories;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Compositing;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Compositing;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using Blur = CMiX.Core.Texturing.Filters.Blur;
+using Entity = CMiX.Core.Entities.Entity;
+using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Compositing
 {

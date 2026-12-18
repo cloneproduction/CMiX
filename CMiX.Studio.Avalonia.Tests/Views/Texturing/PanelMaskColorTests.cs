@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using AvaloniaColor = Avalonia.Media.Color;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -10,6 +9,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using AvaloniaColor = Avalonia.Media.Color;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
 {

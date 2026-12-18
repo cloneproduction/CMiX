@@ -5,12 +5,12 @@ using System.IO;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Credentials;
 using CMiX.Core.Tests;
+using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Networking;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Core.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Networking
 {

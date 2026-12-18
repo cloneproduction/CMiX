@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
-using Xunit;
 using CMiX.Studio.Avalonia.Tests.Support;
+using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {

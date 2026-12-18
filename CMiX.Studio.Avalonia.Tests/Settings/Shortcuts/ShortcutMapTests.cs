@@ -1,10 +1,10 @@
 using System.IO;
 using Avalonia.Input;
-using CMiX.Studio.Avalonia.Settings.Shortcuts;
-using CMiX.UI.Controls.Curves;
-using CMiX.Studio.Avalonia.Tests.Support;
-using Xunit;
 using CMiX.Core.Tests.Support;
+using CMiX.Studio.Avalonia.Settings.Shortcuts;
+using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.UI.Controls.Curves;
+using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Settings.Shortcuts
 {

@@ -4,9 +4,9 @@
 using System.Runtime.CompilerServices;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Core.Tests.Support;
 
 namespace CMiX.Core.Tests
 {

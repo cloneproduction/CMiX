@@ -4,9 +4,9 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Networking.Messages;
+using CMiX.Core.Tests.Support;
 using CMiX.Core.Undo;
 using Xunit;
-using CMiX.Core.Tests.Support;
 
 namespace CMiX.Core.Tests.BaseControls
 {

@@ -11,10 +11,10 @@ using Avalonia.VisualTree;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Status;
 using CMiX.Studio.Avalonia.Networking;
+using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Networking;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Studio.Avalonia.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Networking
 {

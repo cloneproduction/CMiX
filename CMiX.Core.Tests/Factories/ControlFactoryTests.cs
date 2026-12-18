@@ -3,11 +3,11 @@
 
 using CMiX.Core.Factories;
 using CMiX.Core.Presets;
+using CMiX.Core.Tests.Presets;
+using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Core.Tests.Presets;
-using CMiX.Core.Tests.Support;
 
 namespace CMiX.Core.Tests.Factories
 {

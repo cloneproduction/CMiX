@@ -1,13 +1,13 @@
 using CMiX.Core;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Core.Undo;
-using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Prefabs;
+using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Studio.Avalonia.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Prefabs
 {

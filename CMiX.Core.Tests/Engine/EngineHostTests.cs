@@ -2,11 +2,11 @@ using CMiX.Core.Compositing;
 using CMiX.Core.DependencyInjection;
 using CMiX.Core.Engine;
 using CMiX.Core.Networking;
-using Microsoft.Extensions.DependencyInjection;
-using Xunit;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Networking.Store;
 using CMiX.Core.Tests.Support;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
 using static CMiX.Core.Tests.Support.SyncWaits;
 
 namespace CMiX.Core.Tests.Engine
