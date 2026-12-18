@@ -88,6 +88,9 @@ namespace CMiX.UI.KeyHints
         // The control that the pointer is on. The move handler calls it, and a test calls it for a popup that the window does not see.
         internal void Point(Visual? control)
         {
+            if (control == pointed)
+                return;
+
             pointed = control;
             Show();
         }
