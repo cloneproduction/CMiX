@@ -334,14 +334,14 @@ namespace CMiX.Core.Prefabs.Managers
 
         public void ClearSelection()
         {
-            if (ManagerData.Items.IndexOf(ManagerData.SelectedItem) < 0) { _list.ClearSelection(); return; }
+            if (ManagerData.SelectedIndex < 0) { _list.ClearSelection(); return; }
             Run(new ClearSelectionUndoCommand(_list));
         }
 
         public void SelectAt(int index)
         {
             var previousItem = ManagerData.SelectedItem;
-            var target = index >= 0 && index < ManagerData.Items.Count ? ManagerData.Items[index] : null;
+            var target = ManagerData.ItemAt(index);
             if (ReferenceEquals(previousItem, target)) return;
             if (previousItem == null) { _list.SelectAt(index); return; }
             Run(new SelectItemUndoCommand(_list, index));

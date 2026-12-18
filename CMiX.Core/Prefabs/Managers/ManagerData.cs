@@ -45,6 +45,13 @@ namespace CMiX.Core.Prefabs.Managers
 
         public IControl FindById(Guid id) => Items.FirstOrDefault(item => item.ID == id);
 
+        public IControl ItemAt(int index)
+        {
+            if (index < 0 || index >= Items.Count)
+                return null;
+            return Items[index];
+        }
+
         // The new item is selected.
         public void Insert(int index, IControl control)
         {
@@ -80,7 +87,7 @@ namespace CMiX.Core.Prefabs.Managers
         // A control that is not in the list leaves nothing selected.
         public void Select(IControl control) => SelectedItem = control != null && Items.Contains(control) ? control : null;
 
-        public void SelectAt(int index) => Select(index >= 0 && index < Items.Count ? Items[index] : null);
+        public void SelectAt(int index) => Select(ItemAt(index));
 
         public void ClearSelection() => SelectedItem = null;
     }

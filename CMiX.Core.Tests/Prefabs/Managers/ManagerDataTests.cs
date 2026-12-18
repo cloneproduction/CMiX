@@ -216,6 +216,23 @@ namespace CMiX.Core.Tests.Prefabs.Managers
         }
 
         [Fact]
+        public void ItemAt_AnIndexInTheList_GivesTheItem()
+        {
+            var (data, items) = WithItems(3);
+
+            Assert.Same(items[1], data.ItemAt(1));
+        }
+
+        [Fact]
+        public void ItemAt_AnIndexOutsideTheList_GivesNull()
+        {
+            var (data, _) = WithItems(3);
+
+            Assert.Null(data.ItemAt(-1));
+            Assert.Null(data.ItemAt(3));
+        }
+
+        [Fact]
         public void Select_OfAnItemOfTheList_SelectsIt()
         {
             var (data, items) = WithItems(3);
