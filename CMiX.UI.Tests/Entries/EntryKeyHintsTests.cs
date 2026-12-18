@@ -47,13 +47,6 @@ namespace CMiX.UI.Tests.Entries
         }
 
         [AvaloniaFact]
-        public void OfCard_TheSameFacts_GiveTheSameLists()
-        {
-            Assert.Same(EntryKeyHints.OfCard(new Card()), EntryKeyHints.OfCard(new Card()));
-            Assert.NotSame(EntryKeyHints.OfCard(new Card()), EntryKeyHints.OfCard(new Card { IsNameEditable = true }));
-        }
-
-        [AvaloniaFact]
         public void OfEntry_AnEntry_SelectsOnTheIconsAndTheEmptyArea()
         {
             var hints = EntryKeyHints.OfEntry(new Border(), new EntryContent());

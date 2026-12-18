@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
@@ -13,7 +12,6 @@ using CMiX.UI.Values;
 namespace CMiX.UI.Entries
 {
     // The key hints of the parts of a card header and of an entry, and of the buttons of a header. They say what a press does today.
-    // The hosts that share the same facts share one list.
     public static class EntryKeyHints
     {
         public const string DoubleClick = "Double click";
@@ -29,78 +27,52 @@ namespace CMiX.UI.Entries
         private static readonly KeyHint SelectAndOpen = new(ValueKeyHints.Click, "select and open");
         private static readonly KeyHint Rename = new(DoubleClick, "rename");
 
-        // What the item can do. A part takes some of them.
-        [Flags]
-        private enum Facts
-        {
-            None = 0,
-            CanMove = 1,
-            HasMenu = 2,
-            CanRename = 4,
-            All = CanMove | HasMenu | CanRename,
-        }
-
-        private static readonly EntryPartHints[] Cards = Enumerable.Range(0, (int)Facts.All + 1).Select(facts => CardOf((Facts)facts)).ToArray();
-
-        private static readonly EntryPartHints[] Entries = Enumerable.Range(0, (int)Facts.All + 1).Select(facts => EntryOf((Facts)facts)).ToArray();
-
         // A card opens and closes on a click on its icons. A click on its empty area selects it and opens or closes it.
         public static EntryPartHints OfCard(Card card)
         {
-            var facts = MoveAndMenuOf(card);
+            var move = MoveOf(card);
+            var menu = MenuOf(card);
+            KeyHint? rename = null;
             if (card.IsNameEditable)
-                facts |= Facts.CanRename;
+                rename = Rename;
 
-            return Cards[(int)facts];
+            var icon = HintsOf(Open, null, null, menu);
+            return new EntryPartHints(icon, icon, HintsOf(Select, move, rename, menu), HintsOf(SelectAndOpen, move, null, menu));
         }
 
         // An entry has nothing to open: a click on its icons or its empty area selects it.
         public static EntryPartHints OfEntry(Control entry, EntryContent content)
         {
-            var facts = MoveAndMenuOf(entry);
+            var move = MoveOf(entry);
+            var menu = MenuOf(entry);
+            KeyHint? rename = null;
             if (!content.IsReadOnly)
-                facts |= Facts.CanRename;
+                rename = Rename;
 
-            return Entries[(int)facts];
+            var empty = HintsOf(Select, move, null, menu);
+            return new EntryPartHints(empty, empty, HintsOf(Select, move, rename, menu), empty);
         }
 
-        // The item moves only in a list that can move its items. The menu is the context menu of the item.
-        private static Facts MoveAndMenuOf(Control item)
+        // The item moves only in a list that can move its items.
+        private static KeyHint? MoveOf(Control item)
         {
-            var facts = Facts.None;
             if (ListBoxReorder.CanMove(item))
-                facts |= Facts.CanMove;
+                return ValueKeyHints.Move;
+
+            return null;
+        }
+
+        // The menu is the context menu of the item.
+        private static KeyHint? MenuOf(Control item)
+        {
             if (item.ContextMenu != null)
-                facts |= Facts.HasMenu;
+                return ValueKeyHints.Menu;
 
-            return facts;
+            return null;
         }
 
-        private static EntryPartHints CardOf(Facts facts)
-        {
-            var icon = HintsOf(facts, Open, Facts.None);
-            return new EntryPartHints(icon, icon, HintsOf(facts, Select, Facts.CanMove | Facts.CanRename), HintsOf(facts, SelectAndOpen, Facts.CanMove));
-        }
-
-        private static EntryPartHints EntryOf(Facts facts)
-        {
-            var empty = HintsOf(facts, Select, Facts.CanMove);
-            return new EntryPartHints(empty, empty, HintsOf(facts, Select, Facts.CanMove | Facts.CanRename), empty);
-        }
-
-        // The click of the part first, then the move and the rename that the part takes, then the menu.
-        private static IReadOnlyList<KeyHint> HintsOf(Facts facts, KeyHint click, Facts takes)
-        {
-            var hints = new List<KeyHint> { click };
-            var taken = facts & takes;
-            if (taken.HasFlag(Facts.CanMove))
-                hints.Add(ValueKeyHints.Move);
-            if (taken.HasFlag(Facts.CanRename))
-                hints.Add(Rename);
-            if (facts.HasFlag(Facts.HasMenu))
-                hints.Add(ValueKeyHints.Menu);
-
-            return hints.ToArray();
-        }
+        // The click of the part first, then the move and the rename that the part takes, then the menu. A null hint is left out.
+        private static IReadOnlyList<KeyHint> HintsOf(KeyHint click, KeyHint? move, KeyHint? rename, KeyHint? menu) =>
+            new[] { click, move, rename, menu }.OfType<KeyHint>().ToArray();
     }
 }
