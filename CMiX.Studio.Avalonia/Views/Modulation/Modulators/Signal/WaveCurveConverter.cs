@@ -8,7 +8,6 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Data.Converters;
 using CMiX.Core.Modulation.Modulators;
-using CMiX.Studio.Avalonia.Editing;
 using CMiX.UI.Controls.Curves;
 using CoreEasing = CMiX.Core.Tempo.Easing;
 
@@ -24,8 +23,8 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
             if (values.Count < 2 || values[0] is not WaveType waveType || values[1] is not CoreEasing easing)
                 return AvaloniaProperty.UnsetValue;
 
-            var points = CurveEditSync.PointsOf(WaveCurve.Of(waveType, easing))
-                .Select(point => point with { Y = Math.Clamp(point.Y, 0f, 1f) })
+            var points = WaveCurve.Of(waveType, easing).Points
+                .Select(point => new CurvePoint(point.X, Math.Clamp(point.Y, 0f, 1f), (CurvePointShape)point.Shape, point.Bend))
                 .ToList();
             var curve = CurveEdit.Identity();
             curve.Load(points);
