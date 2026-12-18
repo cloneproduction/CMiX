@@ -120,7 +120,7 @@ namespace CMiX.Core.Tests.Networking.Messages
 
             var transaction = Assert.IsType<MessageTransaction>(Assert.Single(sender.Outgoing));
             Assert.Equal(ManagerIDs.Project, transaction.ID);
-            Assert.Equal(new IMessage[] { first, second }, transaction.Messages);
+            Assert.Equal([first, second], transaction.Messages);
         }
 
         [Fact]

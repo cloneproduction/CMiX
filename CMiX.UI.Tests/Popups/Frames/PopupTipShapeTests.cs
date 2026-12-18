@@ -30,7 +30,7 @@ namespace CMiX.UI.Tests.Popups.Frames
         [InlineData(PopupSide.Right, 1, 0, 6, 5, 1, 10)]
         public void Outline_EachEdge_GivesTheBaseEndsAndThePoint(PopupSide edge, double x0, double y0, double x1, double y1, double x2, double y2)
         {
-            Assert.Equal(new[] { new Point(x0, y0), new Point(x1, y1), new Point(x2, y2) }, PopupTipShape.Of(edge).Outline());
+            Assert.Equal([new Point(x0, y0), new Point(x1, y1), new Point(x2, y2)], PopupTipShape.Of(edge).Outline());
         }
 
         [Theory]

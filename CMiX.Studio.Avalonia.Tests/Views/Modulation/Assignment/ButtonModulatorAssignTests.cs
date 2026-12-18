@@ -138,7 +138,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Assignment
 
             Assert.Same(button, KeyHintSource.Nearest(inner));
             Assert.Same(ButtonModulatorAssign.Hints, KeyHintPointer.GetContent(window)?.Hints);
-            Assert.Equal(new[] { "assign" }, ButtonModulatorAssign.Hints.Select(hint => hint.Words));
+            Assert.Equal(["assign"], ButtonModulatorAssign.Hints.Select(hint => hint.Words));
         }
 
         [AvaloniaFact]
@@ -193,9 +193,9 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Assignment
             var converter = new ModulatorToToolTipConverter();
             var culture = System.Globalization.CultureInfo.InvariantCulture;
 
-            Assert.Equal("Assign Modulator", converter.Convert(new object?[] { null, null, null }, typeof(string), null, culture));
-            Assert.Equal("Assign Modulator", converter.Convert(new object?[] { null, "Value", null }, typeof(string), null, culture));
-            Assert.Equal("Assign Modulator", converter.Convert(new object?[0], typeof(string), null, culture));
+            Assert.Equal("Assign Modulator", converter.Convert([null, null, null], typeof(string), null, culture));
+            Assert.Equal("Assign Modulator", converter.Convert([null, "Value", null], typeof(string), null, culture));
+            Assert.Equal("Assign Modulator", converter.Convert([], typeof(string), null, culture));
         }
 
         [AvaloniaFact]

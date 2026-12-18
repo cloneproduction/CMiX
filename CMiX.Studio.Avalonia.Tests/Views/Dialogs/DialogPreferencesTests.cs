@@ -68,7 +68,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Dialogs
 
             var tabs = Tabs(dialog);
 
-            Assert.Equal(new[] { "Interface", "Keymap", "Sync" }, tabs.Select(tab => tab.Header as string));
+            Assert.Equal(["Interface", "Keymap", "Sync"], tabs.Select(tab => tab.Header as string));
             var textTheme = (ControlTheme)Application.Current!.FindResource("TabItemText")!;
             Assert.All(tabs, tab => Assert.Same(textTheme, tab.Theme ?? Pages(dialog).ItemContainerTheme));
         }

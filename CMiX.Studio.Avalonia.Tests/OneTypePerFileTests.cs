@@ -30,8 +30,8 @@ namespace CMiX.Studio.Avalonia.Tests
             }
 
             public string File { get; }
-            public List<string> TopLevel { get; } = new();
-            public List<string> NestedNotPrivate { get; } = new();
+            public List<string> TopLevel { get; } = [];
+            public List<string> NestedNotPrivate { get; } = [];
             public bool Broken { get; set; }
         }
 
@@ -45,25 +45,25 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static readonly Regex AccessModifier = new(@"\b(public|internal|protected|private)\b", RegexOptions.Compiled);
 
-        private static readonly string[] GeneratedEndings = { ".g.cs", ".g.i.cs", "AssemblyInfo.cs" };
+        private static readonly string[] GeneratedEndings = [".g.cs", ".g.i.cs", "AssemblyInfo.cs"];
 
         // A file (its path), a type that is not the type of the file, and the step that moves the type to its own file.
         // Take an entry out when the type has its own file. The test fails for an entry that no longer matches anything.
         private static readonly (string File, string Type, string Reason)[] Allowed =
-        {
+        [
             ("CMiX.Studio.Avalonia.Tests/Views/ViewModelToViewTemplateTests.cs", "Alpha", "the locator test needs types in several namespaces"),
             ("CMiX.Studio.Avalonia.Tests/Views/ViewModelToViewTemplateTests.cs", "Beta", "the locator test needs types in several namespaces"),
             ("CMiX.Studio.Avalonia.Tests/Views/ViewModelToViewTemplateTests.cs", "Delta", "the locator test needs types in several namespaces"),
             ("CMiX.Studio.Avalonia.Tests/Views/ViewModelToViewTemplateTests.cs", "Epsilon", "the locator test needs types in several namespaces"),
             ("CMiX.Studio.Avalonia.Tests/Views/ViewModelToViewTemplateTests.cs", "Zeta", "the locator test needs types in several namespaces"),
             ("CMiX.Studio.Avalonia.Tests/Views/ViewModelToViewTemplateTests.cs", "DialogMessage", "the locator test needs types in several namespaces"),
-        };
+        ];
 
         // A nested type of a production file that is not private, and the reason it stays.
         private static readonly (string File, string Type, string Reason)[] AllowedNested =
-        {
+        [
             ("CMiX.Core/BaseControls/CMiXButton.cs", "ClickEventHandler", "The patch uses CMiXButton. The delegate moves after a live test of the engine."),
-        };
+        ];
 
         private readonly ITestOutputHelper output;
 
@@ -163,13 +163,13 @@ namespace CMiX.Studio.Avalonia.Tests
         // A nested type without an access modifier is private.
         private static bool IsPrivate(string text, int declaration)
         {
-            var start = text.LastIndexOfAny(new[] { ';', '{', '}' }, declaration - 1) + 1;
+            var start = text.LastIndexOfAny([';', '{', '}'], declaration - 1) + 1;
             var modifiers = AccessModifier.Matches(text.Substring(start, declaration - start)).Select(m => m.Value).ToList();
 
             if (modifiers.Count == 0)
                 return true;
 
-            return modifiers.SequenceEqual(new[] { "private" });
+            return modifiers.SequenceEqual(["private"]);
         }
 
         // The source with spaces in place of the comments, the strings, the characters and the preprocessor lines.

@@ -30,7 +30,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
             view.GetVisualDescendants().OfType<ExpanderIndented>().First(expander =>
                 Equals(expander.Header, title) || (expander.Header is Panel panel && panel.GetVisualDescendants().OfType<TextBlock>().Any(text => text.Text == title)));
 
-        public static TheoryData<string> Panels => new() { "PanelEntity", "FullscreenQuad" };
+        public static TheoryData<string> Panels => ["PanelEntity", "FullscreenQuad"];
 
         [AvaloniaTheory]
         [MemberData(nameof(Panels))]

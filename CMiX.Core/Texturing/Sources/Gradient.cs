@@ -26,7 +26,7 @@ namespace CMiX.Core.Texturing.Sources
             Ramp = parts.Value<Ramp>().Labeled(nameof(Ramp));
 
             // The order of the shader pins.
-            Bindables = new() { Flip, Center.X, Center.Y, Radius, Angle, Gamma, Cycles, Phase };
+            Bindables = [Flip, Center.X, Center.Y, Radius, Angle, Gamma, Cycles, Phase];
         }
 
         public GenericValue<GradientKind> Kind { get; set; }

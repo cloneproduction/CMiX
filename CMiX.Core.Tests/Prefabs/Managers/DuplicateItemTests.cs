@@ -28,7 +28,7 @@ namespace CMiX.Core.Tests.Prefabs.Managers
     public class DuplicateItemTests
     {
         private static readonly Type[] LayerContentKinds =
-            { typeof(Entity), typeof(TextEntity), typeof(FullscreenQuad), typeof(LightEntity), typeof(Camera) };
+            [typeof(Entity), typeof(TextEntity), typeof(FullscreenQuad), typeof(LightEntity), typeof(Camera)];
 
         public static IEnumerable<object[]> Kinds() =>
             new[] { typeof(Composition), typeof(Layer) }.Concat(LayerContentKinds).Select(kind => new object[] { kind });
@@ -381,8 +381,8 @@ namespace CMiX.Core.Tests.Prefabs.Managers
             var result = other.LayerManager.MoveItemToManager(copy, composition.LayerManager, 0);
 
             Assert.True(result.Moved);
-            Assert.Equal(new[] { texture.ID }, processor.GetTextureSourceIds(composition.ID));
-            Assert.Equal(new[] { texture.ID }, processor.GetTextureSourceIds(other.ID));
+            Assert.Equal([texture.ID], processor.GetTextureSourceIds(composition.ID));
+            Assert.Equal([texture.ID], processor.GetTextureSourceIds(other.ID));
         }
 
         [Fact]
@@ -393,7 +393,7 @@ namespace CMiX.Core.Tests.Prefabs.Managers
             var copy = provider.GetRequiredService<PrefabManager>().DuplicateItem(entity);
 
             Assert.Same(texture, TextureOf(copy));
-            Assert.Equal(new[] { texture.ID }, provider.GetRequiredService<RenderListProcessor>().GetTextureSourceIds(composition.ID));
+            Assert.Equal([texture.ID], provider.GetRequiredService<RenderListProcessor>().GetTextureSourceIds(composition.ID));
         }
 
         [Fact]
@@ -407,8 +407,8 @@ namespace CMiX.Core.Tests.Prefabs.Managers
             var copyLayer = (Layer)copy.LayerManager.ManagerData.Items.Single();
             var copyTexture = TextureOf(copyLayer.ModelEntityManager.ManagerData.Items.Single());
             Assert.NotEqual(texture.ID, copyTexture.ID);
-            Assert.Equal(new[] { texture.ID }, processor.GetTextureSourceIds(composition.ID));
-            Assert.Equal(new[] { copyTexture.ID }, processor.GetTextureSourceIds(copy.ID));
+            Assert.Equal([texture.ID], processor.GetTextureSourceIds(composition.ID));
+            Assert.Equal([copyTexture.ID], processor.GetTextureSourceIds(copy.ID));
         }
 
         [Fact]

@@ -22,6 +22,6 @@ namespace CMiX.Core.Modulation.Modifiers
         public ModulatableValue<float> Uniform { get; }
 
         public List<ModulatableValue<float>> Bindables =>
-            new() { Location.X, Location.Y, Scale.X, Scale.Y, Rotation, Uniform };
+            [Location.X, Location.Y, Scale.X, Scale.Y, Rotation, Uniform];
     }
 }

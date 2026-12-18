@@ -13,7 +13,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs
     // The remove, move up and move down buttons of the slot act on the items inside it.
     public class ListPrefabSlotItemButtonsTests : IDisposable
     {
-        private static readonly string[] ButtonNames = { "removeButton", "moveUpButton", "moveDownButton" };
+        private static readonly string[] ButtonNames = ["removeButton", "moveUpButton", "moveDownButton"];
 
         private readonly TestWindows windows = new();
 

@@ -46,21 +46,21 @@ namespace CMiX.Studio.Avalonia.Tests
         private static readonly Regex OpensAttribute = new(@"(?<![\w.])(?:\w+:)?PopupPressDrag\.Opens\s*=\s*""True""");
 
         // The shared parts that make a popup in code. ContextMenuTitled in CMiX.UI/Menus builds the context menus.
-        private static readonly string[] HostOwners = { "CMiX.UI/Popups/", "CMiX.UI/Menus/", "CMiX.Studio.Avalonia/Views/Menus/PanelAdd.cs" };
+        private static readonly string[] HostOwners = ["CMiX.UI/Popups/", "CMiX.UI/Menus/", "CMiX.Studio.Avalonia/Views/Menus/PanelAdd.cs"];
         private const string PlacementOwner = "CMiX.UI/Popups/";
 
         // A file (the end of its path), the text of the finding, and why it stays. Take an entry out when the popup
         // uses the shared parts. The test fails for an entry that no longer matches anything.
         private static readonly (string File, string Text, string Reason)[] Allowed =
-        {
+        [
             ("ListCardModifier.axaml.cs", "PopupAnchor.Button(button)", "The button is the add button of ListCard in CMiX.UI, which sets PopupPressDrag.Opens."),
-        };
+        ];
 
         // The number of the places that a scan looked at, and the findings of the scan before the Allowed list.
         private sealed class Scan
         {
             public int Count;
-            public List<(string File, string Text)> Findings = new();
+            public List<(string File, string Text)> Findings = [];
         }
 
         // A ControlTheme of a file: its key, the key of its base, its range in the text, and if a style in it sets a place.

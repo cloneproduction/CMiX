@@ -12,12 +12,12 @@ namespace CMiX.UI.Tests.Controls.Curves
         public void Format_ACurve_ParsesBackToTheSamePoints()
         {
             var curve = CurveEdit.Identity();
-            curve.Load(new[]
-            {
+            curve.Load(
+            [
                 new CurvePoint(0f, 0.1f, CurvePointShape.Hold, 0f),
                 new CurvePoint(0.3f, 0.7f, CurvePointShape.Corner, -0.25f),
                 new CurvePoint(1f, 0.9f, CurvePointShape.Smooth, 0.5f),
-            });
+            ]);
 
             var text = CurveText.Format(curve);
 

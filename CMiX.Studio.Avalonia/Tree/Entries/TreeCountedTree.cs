@@ -50,7 +50,7 @@ namespace CMiX.Studio.Avalonia.Tree.Entries
         public TreeCountedEntry? EntryOfItemIn(TreeCountedEntry entry, object item) =>
             built.EntriesOfItems.GetValueOrDefault(entry)?.FirstOrDefault(child => ReferenceEquals(child.Model, item));
 
-        public IReadOnlyList<PrefabManager> ListsOf(TreeCountedEntry owner) => built.ListsByOwner.GetValueOrDefault(owner) ?? Array.Empty<PrefabManager>();
+        public IReadOnlyList<PrefabManager> ListsOf(TreeCountedEntry owner) => built.ListsByOwner.GetValueOrDefault(owner) ?? [];
 
         // The entries of the block in the lists that they leave, one per entry that shows a list.
         public IReadOnlyList<TreeCountedEntry> LeavingEntries => built.LeavingEntries;
@@ -88,19 +88,19 @@ namespace CMiX.Studio.Avalonia.Tree.Entries
                 this.listsByItem = listsByItem;
             }
 
-            public Dictionary<TreeCountedEntry, TreeCountedEntry> Parents { get; } = new();
+            public Dictionary<TreeCountedEntry, TreeCountedEntry> Parents { get; } = [];
 
-            public Dictionary<TreeEntryKey, TreeCountedEntry> EntriesByKey { get; } = new();
+            public Dictionary<TreeEntryKey, TreeCountedEntry> EntriesByKey { get; } = [];
 
             public Dictionary<object, List<TreeCountedEntry>> EntriesByModel { get; } = new(ReferenceEqualityComparer.Instance);
 
             public Dictionary<object, List<TreeCountedEntry>> OwnersByList { get; } = new(ReferenceEqualityComparer.Instance);
 
-            public Dictionary<TreeCountedEntry, IReadOnlyList<PrefabManager>> ListsByOwner { get; } = new();
+            public Dictionary<TreeCountedEntry, IReadOnlyList<PrefabManager>> ListsByOwner { get; } = [];
 
-            public List<TreeCountedEntry> LeavingEntries { get; } = new();
+            public List<TreeCountedEntry> LeavingEntries { get; } = [];
 
-            public Dictionary<TreeCountedEntry, List<TreeCountedEntry>> EntriesOfItems { get; } = new();
+            public Dictionary<TreeCountedEntry, List<TreeCountedEntry>> EntriesOfItems { get; } = [];
 
             public void AddKeptChildren(TreeCountedEntry entry)
             {
@@ -154,7 +154,7 @@ namespace CMiX.Studio.Avalonia.Tree.Entries
             private static void AddTo<TKey>(Dictionary<TKey, List<TreeCountedEntry>> entries, TKey key, TreeCountedEntry entry) where TKey : notnull
             {
                 if (!entries.TryGetValue(key, out var list))
-                    entries.Add(key, list = new List<TreeCountedEntry>());
+                    entries.Add(key, list = []);
 
                 list.Add(entry);
             }

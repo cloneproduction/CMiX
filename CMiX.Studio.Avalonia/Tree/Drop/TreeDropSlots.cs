@@ -13,7 +13,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
     // The list is a snapshot: make a new one when an entry opens or closes, or when the tree changes.
     public sealed class TreeDropSlots
     {
-        private readonly List<DropSlot> slots = new();
+        private readonly List<DropSlot> slots = [];
 
         public TreeDropSlots(ProjectTree tree, TreeNode source)
         {

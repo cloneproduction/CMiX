@@ -19,7 +19,7 @@ namespace CMiX.Core.Modulation.Modifiers
             Y = parts.Modulatable<float>().Labeled(nameof(Y));
             Phase = parts.Modulatable<float>().Labeled(nameof(Phase));
             Factor = parts.Modulatable<float>().Labeled(nameof(Factor));
-            Bindables = new List<ModulatableValue<float>> { X, Y, Phase, Factor };
+            Bindables = [X, Y, Phase, Factor];
         }
 
         public ModulatableValue<float> X { get; }

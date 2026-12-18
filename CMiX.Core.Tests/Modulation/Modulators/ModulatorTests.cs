@@ -17,7 +17,7 @@ namespace CMiX.Core.Tests.Modulation.Modulators
     public class ModulatorTests
     {
         private static readonly (Type Type, ModulatorCategory Category, string[] Names, Type[] OutputTypes)[] Table =
-        {
+        [
             (typeof(StepModulator), ModulatorCategory.Internal, new[] { "Value" }, new[] { typeof(ModulatorOutput<float>) }),
             (typeof(CurveModulator), ModulatorCategory.Internal, new[] { "Value" }, new[] { typeof(ModulatorOutput<float>) }),
             (
@@ -50,7 +50,7 @@ namespace CMiX.Core.Tests.Modulation.Modulators
                     typeof(ModulatorOutput<float>), typeof(ModulatorOutput<float>), typeof(ModulatorOutput<float>)
                 }
             ),
-        };
+        ];
 
         public static IEnumerable<object[]> Categories() =>
             Table.Select(row => new object[] { row.Type, row.Category });

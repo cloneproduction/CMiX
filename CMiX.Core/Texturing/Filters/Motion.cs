@@ -27,8 +27,8 @@ namespace CMiX.Core.Texturing.Filters
             Softness = parts.Modulatable<float>().Labeled(nameof(Softness));
 
             // The order of the shader pins.
-            Bindables = new() { Length, Angle, Zoom, Spin, Flow, FlowNeutral, Mip, Softness, Center.X, Center.Y };
-            BindableIntegers = new() { Samples };
+            Bindables = [Length, Angle, Zoom, Spin, Flow, FlowNeutral, Mip, Softness, Center.X, Center.Y];
+            BindableIntegers = [Samples];
 
             RefuseLoops();
         }
@@ -41,7 +41,7 @@ namespace CMiX.Core.Texturing.Filters
 
         // The flow map, Input 2 of the node.
         public PrefabManager FlowMapSelector { get; set; }
-        public override IEnumerable<PrefabManager> TextureSelectors => new[] { FlowMapSelector };
+        public override IEnumerable<PrefabManager> TextureSelectors => [FlowMapSelector];
 
         public ModulatableValue<float> FlowNeutral { get; }
         public ModulatableVector2 Center { get; }

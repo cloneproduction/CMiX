@@ -11,8 +11,8 @@ namespace CMiX.Core.Texturing.Filters
     // The factory presets of Wave.
     public static class WavePresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Sine", new WaveModel()),
             Preset.Named("Triangle", new WaveModel
             {
@@ -42,7 +42,7 @@ namespace CMiX.Core.Texturing.Filters
                 Phase = ModulatableVector2Model.Of(-0.06f, -0.06f),
                 Octaves = ModulatableValueModel<int>.Of(1), OctaveScale = Of(0.5f),
             }),
-        };
+        ];
 
         // A wave along Angle only: the cross wave keeps the amplitude 0.
         private static ModulatableVector2Model XOf(float x) => ModulatableVector2Model.Of(x, 0f);

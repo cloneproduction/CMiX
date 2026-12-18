@@ -29,7 +29,7 @@ namespace CMiX.Core.Prefabs.Managers
 
         // Raised when the ID changes, so what is derived from it (the hide value of the list) follows.
         public event Action IdChanged;
-        public ObservableCollection<IControl> Items { get; } = new();
+        public ObservableCollection<IControl> Items { get; } = [];
 
         private IControl _selectedItem;
         public IControl SelectedItem

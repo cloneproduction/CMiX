@@ -13,8 +13,8 @@ namespace CMiX.Core.Texturing.Filters
     // The factory presets of Threshold.
     public static class ThresholdPresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Default", new ThresholdModel()),
             Preset.Named("Pulse", new ThresholdModel
             {
@@ -46,7 +46,7 @@ namespace CMiX.Core.Texturing.Filters
                 Read = ReadOf(Shaders.Read.Alpha), Low = Of(0.4f), High = Of(2f), Softness = Of(0.2f),
                 Ramp = RampOf(new RampStop(0f, "#00FFFFFF"), new RampStop(1f, "#FFFFFFFF")),
             }),
-        };
+        ];
 
         private static GenericValueModel<Read> ReadOf(Read value) => new(value);
 

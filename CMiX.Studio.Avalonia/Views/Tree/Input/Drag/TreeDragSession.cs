@@ -26,9 +26,9 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
         private TreeDrag? drag;
         private TreeDragScreen? screen;
         private TreePoint lastPoint = new(0, 0);
-        private IReadOnlyList<TreeCardOpenState> openBefore = Array.Empty<TreeCardOpenState>();
+        private IReadOnlyList<TreeCardOpenState> openBefore = [];
         private TreeSlot? keyedSlot;
-        private readonly List<TreeNode> openedByDrag = new();
+        private readonly List<TreeNode> openedByDrag = [];
 
         public event EventHandler? Began;
 
@@ -214,7 +214,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
         private void Finish()
         {
             drag = null;
-            openBefore = Array.Empty<TreeCardOpenState>();
+            openBefore = [];
             keyedSlot = null;
             openedByDrag.Clear();
             Rest.Rest(null);

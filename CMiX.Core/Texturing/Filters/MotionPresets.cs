@@ -10,8 +10,8 @@ namespace CMiX.Core.Texturing.Filters
     // The factory presets of Motion. The values are for a 1080 composition.
     public static class MotionPresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Blur Directional", new MotionModel()),
             Preset.Named("Blur Radial Pass", new MotionModel
             {
@@ -21,6 +21,6 @@ namespace CMiX.Core.Texturing.Filters
             {
                 Length = Of(0f), Samples = ModulatableValueModel<int>.Of(32),
             }),
-        };
+        ];
     }
 }

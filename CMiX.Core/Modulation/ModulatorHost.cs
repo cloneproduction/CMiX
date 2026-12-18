@@ -11,10 +11,10 @@ namespace CMiX.Core.Modulation
     // modulator and unbinds a value when its modulator is removed.
     public sealed class ModulatorHost : IDisposable
     {
-        private readonly List<IModulatorBindable> _bindables = new();
-        private readonly List<ModulatableValue<float>> _floats = new();
-        private readonly List<ModulatableValue<int>> _integers = new();
-        private readonly List<ModulatableValue<bool>> _booleans = new();
+        private readonly List<IModulatorBindable> _bindables = [];
+        private readonly List<ModulatableValue<float>> _floats = [];
+        private readonly List<ModulatableValue<int>> _integers = [];
+        private readonly List<ModulatableValue<bool>> _booleans = [];
 
         public ModulatorHost(PrefabManager manager)
         {

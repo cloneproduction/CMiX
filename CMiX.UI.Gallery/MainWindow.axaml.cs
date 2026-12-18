@@ -36,12 +36,12 @@ namespace CMiX.UI.Gallery
 
         // The roles that a switcher of a state token can take.
         private static readonly string[] Surfaces =
-        {
+        [
             "SurfaceWindowBrush", "SurfaceSideBrush", "SurfacePanelBrush", "SurfaceCardBrush", "SurfaceToolbarBrush", "SurfaceInputBrush",
             "SurfaceRaisedBrush", "SurfaceRaisedHoverBrush", "SurfaceRaisedPressedBrush", "SurfaceOnBrush", "SurfaceSelectedBrush", "EntryHoverBrush",
-        };
+        ];
 
-        private static readonly State[] States = { State.Idle, State.Hover, State.Pressed, State.On, State.OnHover };
+        private static readonly State[] States = [State.Idle, State.Hover, State.Pressed, State.On, State.OnHover];
 
         private sealed record Sample(string Name, Func<Control> Make, bool CanBeOn);
 
@@ -367,14 +367,14 @@ namespace CMiX.UI.Gallery
         private enum KeyState { Idle, Hover, Cursor, CursorSelected, CursorUnfocused, Disabled }
 
         private static readonly (KeyState State, string Header)[] KeyStates =
-        {
+        [
             (KeyState.Idle, "Idle"),
             (KeyState.Hover, "Hover"),
             (KeyState.Cursor, "Cursor"),
             (KeyState.CursorSelected, "Cursor + selected"),
             (KeyState.CursorUnfocused, "Cursor, list unfocused"),
             (KeyState.Disabled, "Disabled"),
-        };
+        ];
 
         // The states of the arrow keys on a list entry and a menu entry. In a menu, the cursor is the entry of the arrow keys.
         private Control KeyboardStates()
@@ -547,7 +547,7 @@ namespace CMiX.UI.Gallery
             column.Children.Add(Strip("Search", new KeyHint("Return", "next"), new KeyHint("Shift+Return", "previous"),
                 new KeyHint("Down", "to tree"), new KeyHint("Escape", "clear")));
             column.Children.Add(Strip("Menu open", new KeyHint("Escape", "close")));
-            column.Children.Add(Strip("Grab", new KeyHint(new[] { "Click", "Return" }, "place"), new KeyHint(new[] { "Right click", "Escape" }, "cancel"),
+            column.Children.Add(Strip("Grab", new KeyHint(["Click", "Return"], "place"), new KeyHint(["Right click", "Escape"], "cancel"),
                 new KeyHint("Arrows", "valid places"), new KeyHint("E", "open entry")));
             return Frame("Key hint strip", "hintstrip", column);
         }

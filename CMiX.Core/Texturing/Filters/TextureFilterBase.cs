@@ -32,7 +32,7 @@ namespace CMiX.Core.Texturing.Filters
 
         public override void FromModel(IControlModel model)
         {
-            Modulators.AddOutsidePins(new[] { Blend.Opacity });
+            Modulators.AddOutsidePins([Blend.Opacity]);
             base.FromModel(model);
         }
 
@@ -41,7 +41,7 @@ namespace CMiX.Core.Texturing.Filters
         public SamplerState SamplerState { get; set; }
 
         // The selectors that hold the textures this filter reads.
-        public virtual IEnumerable<PrefabManager> TextureSelectors => Enumerable.Empty<PrefabManager>();
+        public virtual IEnumerable<PrefabManager> TextureSelectors => [];
 
         // Every selector refuses a texture that would make this filter read itself.
         protected void RefuseLoops()

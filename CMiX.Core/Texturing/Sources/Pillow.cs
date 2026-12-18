@@ -18,8 +18,8 @@ namespace CMiX.Core.Texturing.Sources
             ColorB = parts.Value<string>().Labeled(nameof(ColorB));
 
             // The order of the shader pins.
-            Bindables = new() { Size.X, Size.Y, Falloff.X, Falloff.Y };
-            Colors = new() { ColorA, ColorB };
+            Bindables = [Size.X, Size.Y, Falloff.X, Falloff.Y];
+            Colors = [ColorA, ColorB];
         }
 
         public ModulatableVector2 Size { get; }

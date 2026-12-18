@@ -16,7 +16,7 @@ namespace CMiX.Core.Undo
         private readonly LinkedList<IUndoCommand> _undoStack = new();
         private readonly Stack<IUndoCommand> _redoStack = new();
         private readonly DepthScope _suspension = new();
-        private readonly List<IUndoCommand> _captured = new();
+        private readonly List<IUndoCommand> _captured = [];
         private readonly Stack<int> _captureStarts = new();
 
         public bool IsApplying => _origins.Current == ChangeOrigin.History;

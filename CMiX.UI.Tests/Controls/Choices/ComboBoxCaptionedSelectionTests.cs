@@ -19,7 +19,7 @@ namespace CMiX.UI.Tests.Controls.Choices
         private class Model : INotifyPropertyChanged
         {
             public event PropertyChangedEventHandler? PropertyChanged;
-            public List<string> Writes { get; } = new();
+            public List<string> Writes { get; } = [];
             private object? _selected;
 
             public object? Selected
@@ -107,7 +107,7 @@ namespace CMiX.UI.Tests.Controls.Choices
         {
             var model = new Model { Selected = "B" };
             model.Writes.Clear();
-            var combo = Show(model, new[] { "A", "B" });
+            var combo = Show(model, ["A", "B"]);
 
             Inner(combo).SelectedItem = "A";
             Dispatcher.UIThread.RunJobs();
@@ -120,7 +120,7 @@ namespace CMiX.UI.Tests.Controls.Choices
         public void SelectedItem_ChangedInTheModel_IsShown()
         {
             var model = new Model { Selected = "B" };
-            var combo = Show(model, new[] { "A", "B" });
+            var combo = Show(model, ["A", "B"]);
 
             model.Change("A");
             Dispatcher.UIThread.RunJobs();

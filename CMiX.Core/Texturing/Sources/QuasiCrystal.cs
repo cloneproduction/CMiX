@@ -20,9 +20,9 @@ namespace CMiX.Core.Texturing.Sources
             ColorB = parts.Value<string>().Labeled(nameof(ColorB));
 
             // The order of the shader pins.
-            Bindables = new() { Time, Contrast, Bias };
-            BindableIntegers = new() { Waves };
-            Colors = new() { ColorA, ColorB };
+            Bindables = [Time, Contrast, Bias];
+            BindableIntegers = [Waves];
+            Colors = [ColorA, ColorB];
         }
 
         public ModulatableValue<float> Time { get; }

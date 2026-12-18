@@ -8,9 +8,9 @@ namespace CMiX.Studio.Avalonia.Tests.Support
     // The AXAML is compiled into the assemblies, so the scanning tests read the files of the source tree.
     internal static class SourceTree
     {
-        private static readonly string[] Projects = { "CMiX.Studio.Avalonia", "CMiX.UI" };
-        private static readonly string[] CSharpProjects = { "CMiX.Studio.Avalonia", "CMiX.UI", "CMiX.Core" };
-        private static readonly string[] CSharpTestProjects = { "CMiX.Studio.Avalonia.Tests", "CMiX.UI.Tests", "CMiX.Core.Tests" };
+        private static readonly string[] Projects = ["CMiX.Studio.Avalonia", "CMiX.UI"];
+        private static readonly string[] CSharpProjects = ["CMiX.Studio.Avalonia", "CMiX.UI", "CMiX.Core"];
+        private static readonly string[] CSharpTestProjects = ["CMiX.Studio.Avalonia.Tests", "CMiX.UI.Tests", "CMiX.Core.Tests"];
 
         // The compiler writes the path of this file into the test assembly. The tests then find the source files
         // from any output folder, not only from a folder under the project.

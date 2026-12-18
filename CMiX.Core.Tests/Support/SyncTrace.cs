@@ -10,10 +10,10 @@ namespace CMiX.Core.Tests.Support
     public sealed class SyncTrace
     {
         // These follow from the recorded ones.
-        private static readonly HashSet<string> Derived = new() { "CanPull", "IsInSync", "Name", "Options", "Role", "Status" };
+        private static readonly HashSet<string> Derived = ["CanPull", "IsInSync", "Name", "Options", "Role", "Status"];
 
         private readonly object _gate = new();
-        private readonly List<string> _lines = new();
+        private readonly List<string> _lines = [];
         private string _lastPhase = string.Empty;
 
         public string[] Lines

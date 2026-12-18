@@ -62,7 +62,7 @@ namespace CMiX.Core.Networking.Status
         [ObservableProperty]
         private long _appliedMessages;
 
-        public ObservableCollection<PeerInfo> Peers { get; } = new();
+        public ObservableCollection<PeerInfo> Peers { get; } = [];
 
         public bool ListPeersEnabled { get; set; }
 

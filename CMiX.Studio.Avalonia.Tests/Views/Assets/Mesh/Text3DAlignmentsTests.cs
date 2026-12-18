@@ -25,13 +25,12 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Assets.Mesh
         public void Horizontal_Values_AreInTheOrderOnScreen()
         {
             Assert.Equal(
-                new[]
-                {
+                [
                     Text3DHorizontalAlignment.Leading,
                     Text3DHorizontalAlignment.Center,
                     Text3DHorizontalAlignment.Trailing,
                     Text3DHorizontalAlignment.Justified,
-                },
+                ],
                 Text3DAlignments.Horizontal);
         }
 
@@ -39,13 +38,12 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Assets.Mesh
         public void Paragraph_Values_AreInTheOrderOnScreen()
         {
             Assert.Equal(
-                new[]
-                {
+                [
                     ParagraphAlignment.Leading,
                     ParagraphAlignment.Center,
                     ParagraphAlignment.Trailing,
                     ParagraphAlignment.Justified,
-                },
+                ],
                 Text3DAlignments.Paragraph);
         }
     }

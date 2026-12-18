@@ -10,8 +10,8 @@ namespace CMiX.Core.Texturing.Filters
     // The factory presets of Lens.
     public static class LensPresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Twirl", new LensModel()),
             Preset.Named("Magnify", new LensModel
             {
@@ -21,6 +21,6 @@ namespace CMiX.Core.Texturing.Filters
             {
                 Twirl = Of(0f), Rings = Of(0.01f), RingCount = Of(8f), Softness = Of(1f),
             }),
-        };
+        ];
     }
 }

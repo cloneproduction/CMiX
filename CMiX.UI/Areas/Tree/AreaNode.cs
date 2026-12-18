@@ -17,7 +17,7 @@ namespace CMiX.UI.Areas.Tree
         public AreaSplit? Parent { get; internal set; }
 
         // The node and the nodes below it, in reading order.
-        internal virtual IEnumerable<AreaNode> Nodes() => new[] { this };
+        internal virtual IEnumerable<AreaNode> Nodes() => [this];
 
         public abstract T Match<T>(Func<AreaSplit, T> split, Func<AreaLeaf, T> leaf);
 

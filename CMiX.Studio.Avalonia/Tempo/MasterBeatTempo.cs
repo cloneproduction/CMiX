@@ -26,12 +26,12 @@ namespace CMiX.Studio.Avalonia.Tempo
         public MasterBeatTempo(MasterBeat masterBeat)
         {
             this.masterBeat = masterBeat;
-            Sources = new[]
-            {
+            Sources =
+            [
                 ClockSource.Ready("Internal", "Beat", TempoRole.Owner, null),
                 ClockSource.Planned("Link (not available yet)", "ClockLink", TempoRole.Peer),
                 ClockSource.Planned("MIDI (not available yet)", "ClockMidi", TempoRole.Follower)
-            };
+            ];
             ResyncCommand = new RelayCommand(Resync);
             NudgeEarlierCommand = new RelayCommand(() => { }, () => false);
             NudgeLaterCommand = new RelayCommand(() => { }, () => false);

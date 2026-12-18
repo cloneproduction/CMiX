@@ -30,7 +30,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
     {
         private sealed record Shown(Window Window, Button Anchor, PanelAdd Panel, Scene Scene);
 
-        private readonly List<Shown> shown = new();
+        private readonly List<Shown> shown = [];
 
         // A panel and its window are closed after each test, so one test does not leave a popup open for the next.
         public void Dispose()
@@ -139,14 +139,14 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
 
             Assert.True(setup.Panel.IsOpen);
             Assert.Equal(TopLevel, setup.Panel.List.VisibleTexts);
-            Assert.Equal(new[] { "Composable", "Content", "Filter", "Modifier" }, setup.Panel.List.Groups!.Where(group => group.HasEnabledItems).Select(group => group.Header));
+            Assert.Equal(["Composable", "Content", "Filter", "Modifier"], setup.Panel.List.Groups!.Where(group => group.HasEnabledItems).Select(group => group.Header));
 
             PanelAddEntries.Reveal(setup.Window, setup.Panel, "Camera");
 
-            Assert.Equal(new[] { "Entity", "Fullscreen Quad", "Text", "Camera", "Light" }, setup.Panel.List.Card.Group!.Items.Select(item => item.Text));
+            Assert.Equal(["Entity", "Fullscreen Quad", "Text", "Camera", "Light"], setup.Panel.List.Card.Group!.Items.Select(item => item.Text));
         }
 
-        private static readonly string[] TopLevel = { "Composable", "Content", "Texture", "Filter", "Modifier" };
+        private static readonly string[] TopLevel = ["Composable", "Content", "Texture", "Filter", "Modifier"];
 
         [AvaloniaFact]
         public void Open_AtAnyTarget_ShowsTheKindsAsSubmenus()
@@ -161,7 +161,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
 
                 Assert.Equal(TopLevel, setup.Panel.List.VisibleTexts);
                 Assert.All(setup.Panel.List.EntryVisuals, entry => Assert.Contains("opens", entry.Classes));
-                Assert.Equal(new[] { "Composition", "Layer" }, setup.Panel.List.Groups!.First().Items.Select(item => item.Text));
+                Assert.Equal(["Composition", "Layer"], setup.Panel.List.Groups!.First().Items.Select(item => item.Text));
             }
         }
 
@@ -320,7 +320,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
         {
             var setup = Show();
 
-            setup.Panel.Open(PopupPlace.BesideEntry, PopupAnchor.Entry(setup.Anchor, setup.Anchor), Array.Empty<TreeAddGroup>(), new PanelAddOptions(null));
+            setup.Panel.Open(PopupPlace.BesideEntry, PopupAnchor.Entry(setup.Anchor, setup.Anchor), [], new PanelAddOptions(null));
             Dispatcher.UIThread.RunJobs();
 
             Assert.False(setup.Panel.IsOpen);

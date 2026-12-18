@@ -17,7 +17,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree
     internal sealed class TreeSurfaces
     {
         private readonly PanelTreeEntries panel;
-        private readonly List<FrameTreeCard> areas = new();
+        private readonly List<FrameTreeCard> areas = [];
         private readonly TreeSpareControls<FrameTreeCard> spareAreas = new();
         private readonly FrameTreeOutline outline = new() { IsHitTestVisible = false, IsVisible = false, ZIndex = TreeLayers.DropOutline };
 

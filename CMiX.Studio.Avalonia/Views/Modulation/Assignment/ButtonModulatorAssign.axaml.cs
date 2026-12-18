@@ -17,7 +17,7 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
         }
 
         // A click opens the menu that assigns a modulator.
-        public static readonly IReadOnlyList<KeyHint> Hints = new[] { new KeyHint("Click", "assign") };
+        public static readonly IReadOnlyList<KeyHint> Hints = [new KeyHint("Click", "assign")];
 
         public ButtonModulatorAssign()
         {

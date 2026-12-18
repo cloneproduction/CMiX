@@ -11,8 +11,8 @@ namespace CMiX.Core.Tests.Curves
         [Fact]
         public void Equals_SamePoints_AreEqual()
         {
-            var first = new Curve(new[] { new CurvePoint(0f, 0.1f, CurvePointShape.Hold, 0f), new CurvePoint(1f, 0.9f, CurvePointShape.Smooth, 0.5f) });
-            var second = new Curve(new[] { new CurvePoint(0f, 0.1f, CurvePointShape.Hold, 0f), new CurvePoint(1f, 0.9f, CurvePointShape.Smooth, 0.5f) });
+            var first = new Curve([new CurvePoint(0f, 0.1f, CurvePointShape.Hold, 0f), new CurvePoint(1f, 0.9f, CurvePointShape.Smooth, 0.5f)]);
+            var second = new Curve([new CurvePoint(0f, 0.1f, CurvePointShape.Hold, 0f), new CurvePoint(1f, 0.9f, CurvePointShape.Smooth, 0.5f)]);
 
             Assert.Equal(first, second);
             Assert.Equal(first.GetHashCode(), second.GetHashCode());

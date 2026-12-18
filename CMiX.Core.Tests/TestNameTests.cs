@@ -12,13 +12,13 @@ namespace CMiX.Tests
     {
         private static readonly Regex NameRule = new Regex("^[A-Z][A-Za-z0-9]*_[A-Z][A-Za-z0-9]*_[A-Z][A-Za-z0-9]*$");
 
-        private static readonly HashSet<string> TestAttributeNames = new HashSet<string>
-        {
+        private static readonly HashSet<string> TestAttributeNames =
+        [
             "FactAttribute", "TheoryAttribute",
             "AvaloniaFactAttribute", "AvaloniaTheoryAttribute",
             "WindowsFactAttribute",
             "SkippableFactAttribute", "SkippableTheoryAttribute",
-        };
+        ];
 
         private static bool IsTestAttribute(Type type)
         {

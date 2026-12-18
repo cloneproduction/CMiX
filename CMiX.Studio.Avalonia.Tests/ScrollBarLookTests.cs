@@ -21,7 +21,7 @@ namespace CMiX.Studio.Avalonia.Tests
     // Every scrolling panel but the inspector shows the overlay bar of the tree and the lists. The bar lies in the gutter on the right of the content.
     public class ScrollBarLookTests : IDisposable
     {
-        public static TheoryData<string> Panels => new() { "Settings", "Entities", "Composition", "LayerPostFX", "LayerLight" };
+        public static TheoryData<string> Panels => ["Settings", "Entities", "Composition", "LayerPostFX", "LayerLight"];
 
         private readonly TestWindows windows = new();
 
@@ -78,7 +78,7 @@ namespace CMiX.Studio.Avalonia.Tests
             return (ScrollViewer)panel.Content!;
         }
 
-        public static TheoryData<string> TabViews => new() { "Composition", "LayerEntity", "LayerCamera", "LayerLight", "LayerPostFX" };
+        public static TheoryData<string> TabViews => ["Composition", "LayerEntity", "LayerCamera", "LayerLight", "LayerPostFX"];
 
         // A tab view does not scroll. The box that shows it scrolls. The scroll viewers of a template, as in a ListBox, do not count.
         [AvaloniaTheory]

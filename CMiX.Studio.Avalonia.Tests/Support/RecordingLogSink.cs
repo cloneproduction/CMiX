@@ -13,7 +13,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             _inner = inner;
         }
 
-        public List<LogEntry> Entries { get; } = new();
+        public List<LogEntry> Entries { get; } = [];
 
         public bool IsEnabled(LogEventLevel level, string area)
         {
@@ -22,31 +22,31 @@ namespace CMiX.Studio.Avalonia.Tests.Support
 
         public void Log(LogEventLevel level, string area, object? source, string messageTemplate)
         {
-            Entries.Add(new LogEntry(level, area, messageTemplate, Array.Empty<object?>()));
+            Entries.Add(new LogEntry(level, area, messageTemplate, []));
             _inner?.Log(level, area, source, messageTemplate);
         }
 
         public void Log<T0>(LogEventLevel level, string area, object? source, string messageTemplate, T0 propertyValue0)
         {
-            Entries.Add(new LogEntry(level, area, messageTemplate, new object?[] { propertyValue0 }));
+            Entries.Add(new LogEntry(level, area, messageTemplate, [propertyValue0]));
             _inner?.Log(level, area, source, messageTemplate, propertyValue0);
         }
 
         public void Log<T0, T1>(LogEventLevel level, string area, object? source, string messageTemplate, T0 propertyValue0, T1 propertyValue1)
         {
-            Entries.Add(new LogEntry(level, area, messageTemplate, new object?[] { propertyValue0, propertyValue1 }));
+            Entries.Add(new LogEntry(level, area, messageTemplate, [propertyValue0, propertyValue1]));
             _inner?.Log(level, area, source, messageTemplate, propertyValue0, propertyValue1);
         }
 
         public void Log<T0, T1, T2>(LogEventLevel level, string area, object? source, string messageTemplate, T0 propertyValue0, T1 propertyValue1, T2 propertyValue2)
         {
-            Entries.Add(new LogEntry(level, area, messageTemplate, new object?[] { propertyValue0, propertyValue1, propertyValue2 }));
+            Entries.Add(new LogEntry(level, area, messageTemplate, [propertyValue0, propertyValue1, propertyValue2]));
             _inner?.Log(level, area, source, messageTemplate, propertyValue0, propertyValue1, propertyValue2);
         }
 
         public void Log(LogEventLevel level, string area, object? source, string messageTemplate, params object?[] propertyValues)
         {
-            propertyValues ??= Array.Empty<object?>();
+            propertyValues ??= [];
             Entries.Add(new LogEntry(level, area, messageTemplate, propertyValues));
             _inner?.Log(level, area, source, messageTemplate, propertyValues);
         }

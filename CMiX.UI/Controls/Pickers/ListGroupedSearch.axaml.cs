@@ -27,11 +27,11 @@ namespace CMiX.UI.Controls.Pickers
         private sealed record EntryRef(PickerGroup Group, PickerItem? Item, ContentControl Visual, Chevron? Chevron, PickerGroup? Opens, bool InCard);
 
         // Every entry of the groups, built once per Groups or Collapsible. A search or a toggle only shows or hides them.
-        private readonly List<EntryRef> allEntries = new();
+        private readonly List<EntryRef> allEntries = [];
 
         // The visible entries, in order. The keys and the highlight use their index.
-        private readonly List<EntryRef> entries = new();
-        private readonly HashSet<PickerGroup> flipped = new();
+        private readonly List<EntryRef> entries = [];
+        private readonly HashSet<PickerGroup> flipped = [];
         private readonly PickerKeys keys;
         private readonly ListGroupedSearchKeys groupKeys;
         private readonly ListGroupedSearchCard card;
@@ -293,7 +293,7 @@ namespace CMiX.UI.Controls.Pickers
             allEntries.Clear();
 
             var build = ListGroupedSearchEntries.For(this);
-            foreach (var group in Groups ?? Array.Empty<PickerGroup>())
+            foreach (var group in Groups ?? [])
             {
                 if (OpensBeside(group))
                 {

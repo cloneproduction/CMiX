@@ -25,13 +25,13 @@ namespace CMiX.Core.Texturing.Filters
             Chromatic = parts.Modulatable<float>().Labeled(nameof(Chromatic));
 
             // The order of the shader pins.
-            Bindables = new() { Neutral, Amount, Angle, Step, Chromatic };
+            Bindables = [Neutral, Amount, Angle, Step, Chromatic];
 
             RefuseLoops();
         }
 
         public PrefabManager TextureSelector { get; set; }
-        public override IEnumerable<PrefabManager> TextureSelectors => new[] { TextureSelector };
+        public override IEnumerable<PrefabManager> TextureSelectors => [TextureSelector];
 
         public GenericValue<Read> MapRead { get; set; }
         public GenericValue<DisplaceMode> Mode { get; set; }

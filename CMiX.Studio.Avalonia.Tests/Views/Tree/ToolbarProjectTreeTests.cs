@@ -34,7 +34,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
     // A button that has nothing to do for the selected node is disabled.
     public class ToolbarProjectTreeTests : IDisposable
     {
-        private readonly List<Window> windows = new();
+        private readonly List<Window> windows = [];
 
         public void Dispose()
         {
@@ -209,7 +209,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
             Assert.True(screen.Panel.IsOpen);
             Assert.Equal(new[] { "Composable", "Content", "Filter", "Modifier" }, screen.GroupHeaders());
             Assert.Equal(PanelAdd.Title, screen.Panel.ShownTitle);
-            Assert.Equal(new[] { "Entity", "Fullscreen Quad", "Text", "Camera", "Light" }, screen.Panel.List.Groups!.Single(group => group.Header == "Content").Items.Where(item => item.IsEnabled).Select(item => item.Text));
+            Assert.Equal(["Entity", "Fullscreen Quad", "Text", "Camera", "Light"], screen.Panel.List.Groups!.Single(group => group.Header == "Content").Items.Where(item => item.IsEnabled).Select(item => item.Text));
             Assert.Empty(screen.Scene.LayerOfA(0).ModelEntityManager.ManagerData.Items);
         }
 
@@ -406,7 +406,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
             screen.Click(screen.ButtonOf("addButton"));
 
             Assert.Equal(new[] { "Composable", "Content" }, screen.GroupHeaders());
-            Assert.Equal(new[] { "Entity", "Fullscreen Quad", "Text" }, screen.Panel.List.Groups!.Single(group => group.Header == "Content").Items.Where(item => item.IsEnabled).Select(item => item.Text));
+            Assert.Equal(["Entity", "Fullscreen Quad", "Text"], screen.Panel.List.Groups!.Single(group => group.Header == "Content").Items.Where(item => item.IsEnabled).Select(item => item.Text));
         }
 
         [AvaloniaFact]

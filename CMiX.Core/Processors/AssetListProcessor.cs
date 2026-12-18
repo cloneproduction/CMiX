@@ -12,7 +12,7 @@ namespace CMiX.Core.Processors
     public class AssetListProcessor
     {
         private readonly ControlRepository repository;
-        private AssetEntry[] entries = Array.Empty<AssetEntry>();
+        private AssetEntry[] entries = [];
 
         public AssetListProcessor(ControlRepository repository)
         {

@@ -37,7 +37,7 @@ namespace CMiX.Core.Tests.Assets
             var nested = WriteFile(Path.Combine(dropped, "sub", "nested.obj"));
             var assetManager = new AssetManager(new AssetRepository());
 
-            var result = assetManager.CollectAssetFilePaths(new[] { file, dropped });
+            var result = assetManager.CollectAssetFilePaths([file, dropped]);
 
             Assert.Equal(file, result[0]);
             Assert.Equal(new[] { nested, top }.OrderBy(p => p), result.Skip(1).OrderBy(p => p));
@@ -48,7 +48,7 @@ namespace CMiX.Core.Tests.Assets
         {
             var assetManager = new AssetManager(new AssetRepository());
 
-            var result = assetManager.CollectAssetFilePaths(new[] { Path.Combine(Folder, "missing") });
+            var result = assetManager.CollectAssetFilePaths([Path.Combine(Folder, "missing")]);
 
             Assert.Empty(result);
         }

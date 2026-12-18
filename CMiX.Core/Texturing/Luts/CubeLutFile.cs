@@ -24,12 +24,12 @@ namespace CMiX.Core.Texturing.Luts
         public bool IsUnreadable { get; private init; }
 
         // No file: no table and no error.
-        public static CubeLutFile None { get; } = new(0, Spread<float>.Empty, string.Empty);
+        public static CubeLutFile None { get; } = new(0, [], string.Empty);
 
         public static CubeLutFile Of(int size, Spread<float> colors) => new(size, colors, string.Empty);
 
-        public static CubeLutFile Refused(string error) => new(0, Spread<float>.Empty, error);
+        public static CubeLutFile Refused(string error) => new(0, [], error);
 
-        public static CubeLutFile Unreadable(string error) => new(0, Spread<float>.Empty, error) { IsUnreadable = true };
+        public static CubeLutFile Unreadable(string error) => new(0, [], error) { IsUnreadable = true };
     }
 }

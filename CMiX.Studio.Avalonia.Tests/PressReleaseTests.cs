@@ -50,12 +50,10 @@ namespace CMiX.Studio.Avalonia.Tests
         private const string PressDragRelease = "press, drag, release";
         private const string ClickThenClickEntry = "click, click an entry";
 
-        private static readonly Dictionary<string, string> Known = new()
-        {
-        };
+        private static readonly Dictionary<string, string> Known = [];
 
         private readonly TestWindows windows = new();
-        private readonly List<Action> closes = new();
+        private readonly List<Action> closes = [];
 
         public void Dispose()
         {
@@ -76,10 +74,10 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         private static readonly string[] OpenerNames =
-        {
+        [
             "TreeAdd", "ModulatorDot", "ModulatorDotAssigned", "ResolveSync", "ComboBox", "PanelSelector", "ColorPicker",
             "ToggleButtonPopup", "TempoSettings", "SlotSwap", "Ramp", "MenuMain", "ContextMenu",
-        };
+        ];
 
         public static IEnumerable<object[]> Openers => OpenerNames.Select(name => new object[] { name });
 
@@ -290,7 +288,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 Window = window,
                 Opener = button,
                 IsOpen = () => button.Flyout.IsOpen,
-                Entries = () => new[] { pull },
+                Entries = () => [pull],
                 Picked = () => pulls > 0,
             };
         }
@@ -376,7 +374,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 Window = window,
                 Opener = toggleButtonPopup,
                 IsOpen = () => popup.IsOpen,
-                Entries = () => new Control[] { run },
+                Entries = () => [run],
                 Picked = () => runs > 0,
             };
         }
@@ -444,7 +442,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 Window = window,
                 Opener = edit,
                 IsOpen = () => edit.IsSubMenuOpen,
-                Entries = () => new Control[] { preferences },
+                Entries = () => [preferences],
                 Picked = () => TestWindows.PreferencesOf(window) is not null,
             };
         }

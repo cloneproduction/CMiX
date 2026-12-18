@@ -72,7 +72,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
 
             var headers = window.GetVisualDescendants().OfType<Menu>().First().Items.OfType<MenuItem>().Select(item => (string?)item.Header);
 
-            Assert.Equal(new[] { "File", "Edit" }, headers);
+            Assert.Equal(["File", "Edit"], headers);
         }
 
         [AvaloniaTheory]

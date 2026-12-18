@@ -14,15 +14,15 @@ namespace CMiX.Studio.Avalonia.Tests.Badges
         {
             var badges = new BadgesState();
 
-            badges.SetKindCounts(new[]
-            {
+            badges.SetKindCounts(
+            [
                 new KindCount(TreeCategory.Entity, 2),
                 new KindCount(TreeCategory.Filter, 1),
                 new KindCount(TreeCategory.Modifier, 3),
                 new KindCount(TreeCategory.Camera, 1),
-            });
+            ]);
 
-            Assert.Equal(new[] { TreeCategory.Entity, TreeCategory.Filter, TreeCategory.Modifier }, badges.ShownKindCounts.Select(count => count.Category));
+            Assert.Equal([TreeCategory.Entity, TreeCategory.Filter, TreeCategory.Modifier], badges.ShownKindCounts.Select(count => count.Category));
             Assert.True(badges.HasMoreKinds);
             Assert.Equal(1, badges.MoreKindsCount);
             Assert.Equal("1 Camera", badges.MoreKindsDescription);
@@ -34,7 +34,7 @@ namespace CMiX.Studio.Avalonia.Tests.Badges
         {
             var badges = new BadgesState();
 
-            badges.SetKindCounts(Array.Empty<KindCount>());
+            badges.SetKindCounts([]);
 
             Assert.Empty(badges.ShownKindCounts);
             Assert.False(badges.HasMoreKinds);
@@ -50,7 +50,7 @@ namespace CMiX.Studio.Avalonia.Tests.Badges
             var changes = new List<string?>();
             badges.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
 
-            badges.SetKindCounts(new[] { new KindCount(TreeCategory.Filter, 2) });
+            badges.SetKindCounts([new KindCount(TreeCategory.Filter, 2)]);
 
             Assert.Contains(nameof(BadgesState.KindCounts), changes);
             Assert.Contains(nameof(BadgesState.ShownKindCounts), changes);
@@ -62,7 +62,7 @@ namespace CMiX.Studio.Avalonia.Tests.Badges
         public void IsOpen_AHostWithKindsAndAMissingAsset_HidesTheBadgesUnlessTheHostMissesItsAsset()
         {
             var badges = new BadgesState();
-            badges.SetKindCounts(new[] { new KindCount(TreeCategory.Filter, 1) });
+            badges.SetKindCounts([new KindCount(TreeCategory.Filter, 1)]);
             badges.SetMissingCount(1);
 
             badges.IsOpen = true;

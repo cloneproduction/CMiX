@@ -272,7 +272,7 @@ namespace CMiX.Core.Tests.Networking
 
             Assert.Equal(1, targetC.SnapshotsApplied);
             Assert.Equal(ProjectStateHash.Compute(targetA.Model), ProjectStateHash.Compute(targetC.Model));
-            Assert.Equal(new[] { fromA.ID, fromB.ID }, targetC.Applied.Select(m => m.ID));
+            Assert.Equal([fromA.ID, fromB.ID], targetC.Applied.Select(m => m.ID));
             Assert.Equal(a.LastAppliedId, c.LastAppliedId);
         }
 

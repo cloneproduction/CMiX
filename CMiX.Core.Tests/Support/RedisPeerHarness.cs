@@ -11,7 +11,7 @@ namespace CMiX.Core.Tests.Support
     // Starts whole peers over Redis under one key prefix and stops them again.
     public sealed class RedisPeerHarness
     {
-        private readonly List<SyncPeer> _peers = new();
+        private readonly List<SyncPeer> _peers = [];
         private readonly SyncOptions _defaults;
         private readonly int _joinTimeoutMs;
 

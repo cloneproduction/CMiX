@@ -63,7 +63,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             Settle(screen.Window);
             screen.Box.Field.Text = layer.Header;
             Settle(screen.Window);
-            Assert.Equal(new[] { layer }, screen.Tree.SearchMatches);
+            Assert.Equal([layer], screen.Tree.SearchMatches);
             Assert.True(screen.Tree.IsSearchActive);
             return layer;
         }
@@ -279,7 +279,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
 
             Assert.Equal(TreeHintMode.Filter, screen.View.HintMode);
             var hints = KeyHintSource.GetHints(screen.View)!;
-            Assert.Equal(new[] { "clear search", "edit search" }, hints.Take(2).Select(hint => hint.Words));
+            Assert.Equal(["clear search", "edit search"], hints.Take(2).Select(hint => hint.Words));
             Assert.Equal(TreeKeyHints.Escape, hints[0].Keys.Single());
             Assert.Equal("Ctrl+F", hints[1].Keys.Single());
 

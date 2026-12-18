@@ -21,8 +21,8 @@ namespace CMiX.Core.Texturing.Filters
             Gamma = parts.Modulatable<float>().Labeled(nameof(Gamma));
 
             // The order of the shader pins.
-            Bindables = new() { Brightness, Chroma, ChromaGamma, Gamma };
-            Colors = new() { ColorA, ColorB };
+            Bindables = [Brightness, Chroma, ChromaGamma, Gamma];
+            Colors = [ColorA, ColorB];
         }
 
         public GenericValue<string> ColorA { get; set; }

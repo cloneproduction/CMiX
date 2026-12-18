@@ -112,12 +112,12 @@ namespace CMiX.Core.Modulation
 
         private bool CanReset() => ModulatorID is null;
 
-        IEnumerable<ControlPart> IHasParts.Parts => new ControlPart[]
-        {
+        IEnumerable<ControlPart> IHasParts.Parts =>
+        [
             new(nameof(Value), ValueSource),
             new(nameof(ModulatorID), ModulatorIDSource),
             new(nameof(BoundOutputName), BoundOutputNameSource),
-        };
+        ];
 
         public IControlModel ToModel() => new ModulatableValueModel<T>
         {

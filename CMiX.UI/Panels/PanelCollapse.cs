@@ -81,7 +81,7 @@ namespace CMiX.UI.Panels
             if (!IsLoaded)
                 return;
 
-            Transitions = new Transitions { new DoubleTransition { Property = ProgressProperty, Duration = Duration, Easing = ThemeMotion.Easing } };
+            Transitions = [new DoubleTransition { Property = ProgressProperty, Duration = Duration, Easing = ThemeMotion.Easing }];
         }
 
         // The content is measured once at full size, so the animation does not lay it out again.

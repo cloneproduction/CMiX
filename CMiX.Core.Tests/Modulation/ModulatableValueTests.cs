@@ -18,7 +18,7 @@ namespace CMiX.Core.Tests.Modulation
     // A ModulatableValue of every value type binds to a modulator output, keeps the binding in its model and blocks Reset while bound.
     public class ModulatableValueTests
     {
-        public static TheoryData<Type> ValueTypes => new TheoryData<Type> { typeof(float), typeof(int), typeof(bool) };
+        public static TheoryData<Type> ValueTypes => [typeof(float), typeof(int), typeof(bool)];
 
         public static TheoryData<Type, object> SavedValues => new TheoryData<Type, object>
         {
@@ -43,11 +43,11 @@ namespace CMiX.Core.Tests.Modulation
             public GenericValue<bool> Solo { get; init; }
             public bool IsHovered { get; set; }
             public bool IsExpanded { get; set; }
-            public IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[]
-            {
+            public IReadOnlyList<IModulatorOutput> Outputs { get; } =
+            [
                 new ModulatorOutput<float>("X"),
                 new ModulatorOutput<float>("Y")
-            };
+            ];
 
             public IControlModel ToModel() => throw new NotSupportedException();
             public void FromModel(IControlModel model) => throw new NotSupportedException();

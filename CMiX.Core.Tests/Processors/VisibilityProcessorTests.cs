@@ -88,7 +88,7 @@ namespace CMiX.Core.Tests.Processors
             repository.AddControl(shown, collectionManager);
             repository.AddControl(hidden, collectionManager);
 
-            Assert.Equal(new[] { shown.ID }, processor.VisibleIds);
+            Assert.Equal([shown.ID], processor.VisibleIds);
         }
 
         [Fact]

@@ -22,7 +22,7 @@ namespace CMiX.Core.Tests.Persistence
         {
             var folder = Environment.GetEnvironmentVariable(FolderVariable);
             return string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder)
-                ? Array.Empty<string>()
+                ? []
                 : Directory.GetFiles(folder, "*.cmix");
         }
 

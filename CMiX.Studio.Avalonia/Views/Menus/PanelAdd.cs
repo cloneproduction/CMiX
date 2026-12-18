@@ -100,7 +100,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         {
             get
             {
-                var group = (list.Groups ?? Enumerable.Empty<PickerGroup>()).FirstOrDefault(candidate => candidate.Leaves.Any(IsPickedLast));
+                var group = (list.Groups ?? []).FirstOrDefault(candidate => candidate.Leaves.Any(IsPickedLast));
                 if (group is null)
                     return SearchField;
 

@@ -34,7 +34,7 @@ namespace CMiX.Studio.Avalonia.Areas
         public static PanelChoice Tempo { get; } = new TempoPanelChoice();
         public static PanelChoice Network { get; } = new NetworkPanelChoice();
 
-        public static IReadOnlyList<PanelChoice> All { get; } = new[] { Tree, Tabs, Assets, Inspector, Settings, Tempo, Network };
+        public static IReadOnlyList<PanelChoice> All { get; } = [Tree, Tabs, Assets, Inspector, Settings, Tempo, Network];
 
         // The choice with this Key. A key that no choice has gives the fallback.
         public static PanelChoice KeyedOr(string? key, PanelChoice fallback)

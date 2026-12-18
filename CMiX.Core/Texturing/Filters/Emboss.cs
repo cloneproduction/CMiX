@@ -25,14 +25,14 @@ namespace CMiX.Core.Texturing.Filters
             Sharpness = parts.Modulatable<float>().Labeled(nameof(Sharpness));
 
             // The order of the shader pins.
-            Bindables = new() { Amount, Colored, Radius, Mip, Sharpness, Direction.X, Direction.Y, Direction.Z };
+            Bindables = [Amount, Colored, Radius, Mip, Sharpness, Direction.X, Direction.Y, Direction.Z];
 
             RefuseLoops();
         }
 
         // The height map, Input 2 of the node. The input gives the height when it is empty.
         public PrefabManager HeightMapSelector { get; set; }
-        public override IEnumerable<PrefabManager> TextureSelectors => new[] { HeightMapSelector };
+        public override IEnumerable<PrefabManager> TextureSelectors => [HeightMapSelector];
 
         public GenericValue<Read> HeightRead { get; set; }
         public ModulatableValue<float> Amount { get; }

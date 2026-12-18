@@ -14,12 +14,12 @@ namespace CMiX.Core.Prefabs
 {
     public class ControlRepository
     {
-        private readonly Dictionary<Guid, HashSet<CollectionManager>> _collectionManagers = new();
+        private readonly Dictionary<Guid, HashSet<CollectionManager>> _collectionManagers = [];
 
         // It stays empty. ListsOf gives it for a control in no list.
-        private readonly HashSet<CollectionManager> _noLists = new();
+        private readonly HashSet<CollectionManager> _noLists = [];
 
-        private readonly Dictionary<Guid, IControl> _controlsById = new();
+        private readonly Dictionary<Guid, IControl> _controlsById = [];
 
         public ControlRepository()
         {
@@ -34,7 +34,7 @@ namespace CMiX.Core.Prefabs
             ModelEntities = new FilteredControls<IPrefab>(Controls, prefab => prefab is IModelEntity);
         }
 
-        public ObservableCollection<IControl> Controls { get; } = new();
+        public ObservableCollection<IControl> Controls { get; } = [];
         public FilteredControls<Composition> Compositions { get; }
         public FilteredControls<Layer> Layers { get; }
         public FilteredControls<ITextureSource> Textures { get; }
@@ -55,7 +55,7 @@ namespace CMiX.Core.Prefabs
                 return;
 
             if (!_collectionManagers.ContainsKey(control.ID))
-                _collectionManagers[control.ID] = new HashSet<CollectionManager>();
+                _collectionManagers[control.ID] = [];
 
             var isNewList = _collectionManagers[control.ID].Add(collectionManager);
 
@@ -76,7 +76,7 @@ namespace CMiX.Core.Prefabs
             if (control is null || _controlsById.ContainsKey(control.ID))
                 return;
 
-            _collectionManagers[control.ID] = new HashSet<CollectionManager>();
+            _collectionManagers[control.ID] = [];
             _controlsById[control.ID] = control;
             Controls.Add(control);
         }
@@ -116,6 +116,6 @@ namespace CMiX.Core.Prefabs
         public IReadOnlyList<CollectionManager> GetCollectionManagers(IControl control) =>
             control is not null && _collectionManagers.TryGetValue(control.ID, out var collectionManagers)
                 ? collectionManagers.ToList()
-                : new List<CollectionManager>();
+                : [];
     }
 }

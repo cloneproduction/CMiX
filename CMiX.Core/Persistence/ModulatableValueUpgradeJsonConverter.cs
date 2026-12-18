@@ -12,7 +12,7 @@ namespace CMiX.Core.Persistence
     // Reads an old GenericValueModel, or a bool, where a ModulatableValueModel is now. Remove it when no old file must open.
     public class ModulatableValueUpgradeJsonConverter : JsonConverterFactory
     {
-        private readonly ConditionalWeakTable<JsonSerializerOptions, JsonSerializerOptions> _plain = new();
+        private readonly ConditionalWeakTable<JsonSerializerOptions, JsonSerializerOptions> _plain = [];
 
         public override bool CanConvert(Type type) =>
             type.IsGenericType && type.GetGenericTypeDefinition() == typeof(ModulatableValueModel<>);

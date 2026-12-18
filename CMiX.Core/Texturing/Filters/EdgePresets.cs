@@ -11,8 +11,8 @@ namespace CMiX.Core.Texturing.Filters
     // The factory presets of Edge.
     public static class EdgePresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Sobel", new EdgeModel()),
             Preset.Named("Motor Saw", new EdgeModel
             {
@@ -30,6 +30,6 @@ namespace CMiX.Core.Texturing.Filters
             {
                 Method = new(EdgeMethod.Charcoal), Gain = Of(1f), Threshold = Of(0.2f),
             }),
-        };
+        ];
     }
 }

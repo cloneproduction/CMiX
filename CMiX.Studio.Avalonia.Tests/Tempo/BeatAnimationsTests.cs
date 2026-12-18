@@ -17,7 +17,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tempo
         {
             var animations = NewBeatAnimations();
 
-            animations.MakeStoryBoard(new[] { 500f, 1000f, 2000f });
+            animations.MakeStoryBoard([500f, 1000f, 2000f]);
 
             Assert.False(animations.IsRunning);
             foreach (var animatedDouble in animations.AnimatedDoubles)
@@ -28,7 +28,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tempo
         public void Clock_Starts_WhenABindingObservesAPosition()
         {
             var animations = NewBeatAnimations();
-            animations.MakeStoryBoard(new[] { 500f, 1000f, 2000f });
+            animations.MakeStoryBoard([500f, 1000f, 2000f]);
 
             PropertyChangedEventHandler handler = (s, e) => { };
             animations.AnimatedDoubles[1].PropertyChanged += handler;
@@ -46,7 +46,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tempo
         public void Clock_Starts_WhenARandomModulatorListensForPulses()
         {
             var animations = NewBeatAnimations();
-            animations.MakeStoryBoard(new[] { 500f, 1000f, 2000f });
+            animations.MakeStoryBoard([500f, 1000f, 2000f]);
 
             EventHandler handler = (s, e) => { };
             animations.AnimatedDoubles[0].PositionChanged += handler;
@@ -62,13 +62,13 @@ namespace CMiX.Studio.Avalonia.Tests.Tempo
         public void MakeStoryBoard_OnAnUnchangedPeriodTable_KeepsTheInstancesAndTheirObservers()
         {
             var animations = NewBeatAnimations();
-            animations.MakeStoryBoard(new[] { 500f, 1000f, 2000f });
+            animations.MakeStoryBoard([500f, 1000f, 2000f]);
 
             var built = animations.AnimatedDoubles.ToList();
             EventHandler handler = (s, e) => { };
             animations.AnimatedDoubles[1].PositionChanged += handler;
 
-            animations.MakeStoryBoard(new[] { 500f, 1000f, 2000f });
+            animations.MakeStoryBoard([500f, 1000f, 2000f]);
 
             Assert.Equal(built.Count, animations.AnimatedDoubles.Count);
             for (var i = 0; i < built.Count; i++)
@@ -83,11 +83,11 @@ namespace CMiX.Studio.Avalonia.Tests.Tempo
         public void MakeStoryBoard_OnAChangedPeriodTable_StillRebuilds()
         {
             var animations = NewBeatAnimations();
-            animations.MakeStoryBoard(new[] { 500f, 1000f, 2000f });
+            animations.MakeStoryBoard([500f, 1000f, 2000f]);
 
             var built = animations.AnimatedDoubles.ToList();
 
-            animations.MakeStoryBoard(new[] { 250f, 500f, 1000f });
+            animations.MakeStoryBoard([250f, 500f, 1000f]);
 
             Assert.Equal(3, animations.AnimatedDoubles.Count);
             for (var i = 0; i < built.Count; i++)
@@ -234,11 +234,11 @@ namespace CMiX.Studio.Avalonia.Tests.Tempo
         public void MakeStoryBoard_OnAChangedPeriodTable_KeepsTheClockGoingForward()
         {
             var animations = NewBeatAnimations();
-            animations.MakeStoryBoard(new[] { 500f, 1000f, 2000f });
+            animations.MakeStoryBoard([500f, 1000f, 2000f]);
             System.Threading.Thread.Sleep(20);
             var before = animations.ClockMilliseconds;
 
-            animations.MakeStoryBoard(new[] { 250f, 500f, 1000f });
+            animations.MakeStoryBoard([250f, 500f, 1000f]);
 
             Assert.True(animations.ClockMilliseconds >= before);
         }

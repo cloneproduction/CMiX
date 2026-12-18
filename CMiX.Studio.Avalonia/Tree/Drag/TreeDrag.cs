@@ -16,10 +16,10 @@ namespace CMiX.Studio.Avalonia.Tree.Drag
         private readonly TreeCandidates candidates;
         private readonly TreePick pick;
 
-        private TreeLiveEntries liveEntries = TreeLiveEntries.Of(new TreeSnapshot(Array.Empty<TreeEntry>()));
+        private TreeLiveEntries liveEntries = TreeLiveEntries.Of(new TreeSnapshot([]));
         private TreeBlock? block;
         private TreeEntry? source;
-        private IReadOnlyList<TreeCandidate> made = Array.Empty<TreeCandidate>();
+        private IReadOnlyList<TreeCandidate> made = [];
         private TreeLight? light;
 
         public TreeDrag(TreeCandidates candidates, TreePick pick, TreeDragNodes nodes, TreePress press)
@@ -58,7 +58,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drag
             liveEntries = TreeLiveEntries.Of(snapshot);
             block = Nodes.BlockIn(liveEntries);
             source = block?.Pressed;
-            made = block is not null ? candidates.Of(snapshot, block) : Array.Empty<TreeCandidate>();
+            made = block is not null ? candidates.Of(snapshot, block) : [];
             light = source is not null ? TreeBrightEntries.Of(liveEntries, source, made) : null;
         }
 

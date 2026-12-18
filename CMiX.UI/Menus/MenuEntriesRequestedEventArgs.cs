@@ -10,7 +10,7 @@ namespace CMiX.UI.Menus
     // The entries that the handlers add at the end of a menu of ContextMenuTitled when it opens.
     public sealed class MenuEntriesRequestedEventArgs : RoutedEventArgs
     {
-        private readonly List<MenuItem> entries = new();
+        private readonly List<MenuItem> entries = [];
 
         public MenuEntriesRequestedEventArgs(RoutedEvent routedEvent)
             : base(routedEvent)

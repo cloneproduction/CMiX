@@ -111,7 +111,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Input.Drag
             Click(EntityAt(3), RawInputModifiers.Control);
             Click(EntityAt(1), RawInputModifiers.Control);
             scene.ClearUndo();
-            return new[] { EntityAt(0).Item!, EntityAt(1).Item!, EntityAt(3).Item! };
+            return [EntityAt(0).Item!, EntityAt(1).Item!, EntityAt(3).Item!];
         }
 
         [AvaloniaFact]
@@ -126,15 +126,15 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Input.Drag
             Release();
 
             Assert.Equal(block.Append(other), ItemsOfLayer(1));
-            Assert.Equal(new[] { kept }, ItemsOfLayer(0));
+            Assert.Equal([kept], ItemsOfLayer(0));
             Assert.Equal(block, Tree.SelectedNodes.Select(node => node.Item!));
             Assert.Same(block[1], Tree.SelectedNode!.Item);
             Assert.All(Tree.SelectedNodes, node => Assert.Contains(EntryTree.FlashClass, Panel.EntryOf(node)!.Classes));
 
             scene.Undo.Undo();
 
-            Assert.Equal(new[] { block[0], block[1], kept, block[2] }, ItemsOfLayer(0));
-            Assert.Equal(new[] { other }, ItemsOfLayer(1));
+            Assert.Equal([block[0], block[1], kept, block[2]], ItemsOfLayer(0));
+            Assert.Equal([other], ItemsOfLayer(1));
             Assert.False(scene.Undo.CanUndo);
         }
 
@@ -150,7 +150,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Input.Drag
             var look = Drag.Look!;
             var dragged = look.Entries.Where(entry => look.LightOf(entry.Key) == TreeEntryLight.Dragged).Select(entry => look.Layout.PlaceOf(entry.Key)!.Y).ToArray();
             var pitch = TreeSizes.Default.Pitch;
-            Assert.Equal(new[] { candidate.Place.Y - pitch, candidate.Place.Y, candidate.Place.Y + pitch }, dragged);
+            Assert.Equal([candidate.Place.Y - pitch, candidate.Place.Y, candidate.Place.Y + pitch], dragged);
             view.EntryDrag.Cancel();
         }
 
@@ -167,9 +167,9 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Input.Drag
             MoveOnto(Drag.Candidates.First(candidate => IsBefore(candidate, EntityOfLayer2)));
             Release();
 
-            Assert.Equal(new[] { moved, ItemsOfLayer(1)[1] }, ItemsOfLayer(1));
+            Assert.Equal([moved, ItemsOfLayer(1)[1]], ItemsOfLayer(1));
             Assert.Equal(3, ItemsOfLayer(0).Count);
-            Assert.Equal(new[] { Tree.SelectedNode }, Tree.SelectedNodes);
+            Assert.Equal([Tree.SelectedNode], Tree.SelectedNodes);
         }
 
         [AvaloniaFact]

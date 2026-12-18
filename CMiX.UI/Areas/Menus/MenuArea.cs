@@ -26,14 +26,14 @@ namespace CMiX.UI.Areas.Menus
         internal static List<MenuAction?> AreaEntries(PanelAreas panel, AreaLeaf area)
         {
             var tree = panel.Tree!;
-            return new List<MenuAction?>
-            {
+            return
+            [
                 SplitEntry(panel, area, SplitVerticalId, "Vertical", SplitDirection.Horizontal),
                 SplitEntry(panel, area, SplitHorizontalId, "Horizontal", SplitDirection.Vertical),
                 null,
                 new MenuAction(MaximizeId, "Toggle Maximize Area", "Maximize", () => tree.ToggleMaximizeArea(area)) { Gesture = panel.MaximizeGesture },
                 new MenuAction(CloseId, "Close Area", "Close", () => tree.CloseArea(area)) { CanRun = tree.CanClose(area), ReplacesData = true },
-            };
+            ];
         }
 
         // The entries of an edge. The split entries split the area under the pointer. A join grows the kept area in the direction of its word.
@@ -44,15 +44,15 @@ namespace CMiX.UI.Areas.Menus
             var growFirst = axis.JoinFirstWord;
             var growSecond = axis.JoinSecondWord;
 
-            return new List<MenuAction?>
-            {
+            return
+            [
                 SplitEntry(panel, panel.AreaUnderPointer, SplitVerticalId, "Vertical", SplitDirection.Horizontal),
                 SplitEntry(panel, panel.AreaUnderPointer, SplitHorizontalId, "Horizontal", SplitDirection.Vertical),
                 null,
                 new MenuAction(JoinFirstId, "Join " + growFirst, "Join" + growFirst, () => tree.JoinArea(split, AreaSide.First)) { ReplacesData = true },
                 new MenuAction(JoinSecondId, "Join " + growSecond, "Join" + growSecond, () => tree.JoinArea(split, AreaSide.Second)) { ReplacesData = true },
                 new MenuAction(SwapId, "Swap Areas", "Swap", () => tree.SwapAreas(split)),
-            };
+            ];
         }
 
         internal static ContextMenu Build(Control owner, List<MenuAction?> entries)

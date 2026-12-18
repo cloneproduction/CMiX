@@ -40,7 +40,7 @@ namespace CMiX.Core.Modulation.Modulators
         // The output name stays the same for every selection, so a change of the selection keeps the assignments.
         protected abstract IModulatorOutput Output { get; }
 
-        public override IReadOnlyList<IModulatorOutput> Outputs => new[] { Output };
+        public override IReadOnlyList<IModulatorOutput> Outputs => [Output];
 
         public void OnAddressRemoved(Guid id)
         {

@@ -189,12 +189,12 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         {
             var height = Tokens.Get<double>("ControlHeightMD");
             Control[] fields =
-            {
+            [
                 new TextBox { Text = "Text", Width = 160 },
                 new TextBoxSearch { Width = 160 },
                 NewDragValue(),
                 new TextBoxKeyGesture { Width = 160 },
-            };
+            ];
 
             foreach (var field in fields)
             {

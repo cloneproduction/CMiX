@@ -12,7 +12,7 @@ namespace CMiX.Studio.Avalonia.Tree.Layout
     // The shown entries of a tree and their places, in tree order.
     public sealed record TreeArrangement(IReadOnlyList<TreeEntry> Entries, TreeLayout Layout)
     {
-        public static TreeArrangement Empty { get; } = Of(Array.Empty<TreeNode>(), TreeSizes.Default, TreeSearchFilter.None);
+        public static TreeArrangement Empty { get; } = Of([], TreeSizes.Default, TreeSearchFilter.None);
 
         public static TreeArrangement Of(IEnumerable<TreeNode> roots, TreeSizes sizes, TreeSearchFilter filter)
         {

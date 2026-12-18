@@ -36,7 +36,7 @@ namespace CMiX.Core.Tests.Prefabs
 
             var cats = new FilteredControls<Cat>(source);
 
-            Assert.Equal(new[] { cat1, cat2 }, cats);
+            Assert.Equal([cat1, cat2], cats);
         }
 
         [Fact]
@@ -78,7 +78,7 @@ namespace CMiX.Core.Tests.Prefabs
 
             source.Remove(cat1);
 
-            Assert.Equal(new[] { cat2 }, cats);
+            Assert.Equal([cat2], cats);
         }
 
         [Fact]
@@ -117,7 +117,7 @@ namespace CMiX.Core.Tests.Prefabs
 
             source.Insert(1, inserted);
 
-            Assert.Equal(new[] { cat1, inserted, cat2 }, cats);
+            Assert.Equal([cat1, inserted, cat2], cats);
         }
 
         [Fact]
@@ -130,7 +130,7 @@ namespace CMiX.Core.Tests.Prefabs
 
             source.Move(0, 2);
 
-            Assert.Equal(new[] { cat2, cat1 }, cats);
+            Assert.Equal([cat2, cat1], cats);
         }
 
         [Fact]
@@ -159,7 +159,7 @@ namespace CMiX.Core.Tests.Prefabs
             var lucky = new Cat { Lives = 7 };
             source.Add(lucky);
 
-            Assert.Equal(new[] { rested, lucky }, cats);
+            Assert.Equal([rested, lucky], cats);
         }
 
         [Fact]
@@ -171,7 +171,7 @@ namespace CMiX.Core.Tests.Prefabs
 
             source.Move(0, 1);
 
-            Assert.Equal(new[] { rested }, cats);
+            Assert.Equal([rested], cats);
         }
 
         [Fact]
@@ -183,7 +183,7 @@ namespace CMiX.Core.Tests.Prefabs
 
             var pets = new FilteredControls<IPet>(source);
 
-            Assert.Equal(new IPet[] { cat, dog }, pets);
+            Assert.Equal([cat, dog], pets);
         }
 
         [Fact]

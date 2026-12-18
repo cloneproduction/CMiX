@@ -51,7 +51,7 @@ namespace CMiX.UI.Menus
             var memory = window.GetValue(MemoryProperty);
             if (memory is null)
             {
-                memory = new Dictionary<string, string?>();
+                memory = [];
                 window.SetValue(MemoryProperty, memory);
             }
 

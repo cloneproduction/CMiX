@@ -10,8 +10,8 @@ namespace CMiX.Core.Texturing.Sources
     // The factory presets of Voronoi. The default Contrast 50 and Bias 23 give a line of width 0.03 that fades over 0.02.
     public static class VoronoiPresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Border", new VoronoiModel()),
             Preset.Named("Chebyshev", new VoronoiModel { Metric = new(VoronoiMetric.Chebyshev) }),
             Preset.Named("Dots", new VoronoiModel { Kind = new(VoronoiOutput.Distance), Contrast = Of(20f), Bias = Of(6.5f) }),
@@ -19,6 +19,6 @@ namespace CMiX.Core.Texturing.Sources
             {
                 Kind = new(VoronoiOutput.Inside), Inside = Of(4f), InsideFade = Of(1f), Contrast = Of(1f), Bias = Of(0f),
             }),
-        };
+        ];
     }
 }

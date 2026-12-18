@@ -40,7 +40,7 @@ namespace CMiX.Studio.Avalonia.Tree.Move
         public IReadOnlyList<TreeSlot> SlotsOf(TreeSnapshot snapshot, TreeBlock block)
         {
             if (block.Pressed.Node is not { } pressed)
-                return Array.Empty<TreeSlot>();
+                return [];
 
             var nodes = block.Entries.Select(entry => entry.Node).OfType<TreeNode>().ToArray();
             return slots.Of(snapshot, pressed).Where(slot => nodes.All(node => IsTakenByTheDrop(node, slot))).ToArray();

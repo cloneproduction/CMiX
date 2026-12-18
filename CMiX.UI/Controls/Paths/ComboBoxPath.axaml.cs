@@ -74,7 +74,7 @@ namespace CMiX.UI.Controls.Paths
             var options = new FilePickerOpenOptions { AllowMultiple = false, Title = "Select a file" };
             var patterns = Extensions?.Select(extension => "*." + extension.TrimStart('.')).ToList();
             if (patterns is { Count: > 0 })
-                options.FileTypeFilter = new[] { new FilePickerFileType(FileTypeName) { Patterns = patterns } };
+                options.FileTypeFilter = [new FilePickerFileType(FileTypeName) { Patterns = patterns }];
 
             var files = await storage.OpenFilePickerAsync(options);
             return files.FirstOrDefault()?.TryGetLocalPath();

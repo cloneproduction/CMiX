@@ -104,7 +104,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
 
             scene.Tree.SearchText = "Kick";
 
-            Assert.Equal(new[] { scene.LayerNodeOfA(1) }, scene.Tree.SearchMatches);
+            Assert.Equal([scene.LayerNodeOfA(1)], scene.Tree.SearchMatches);
             Assert.True(scene.LayerNodeOfA(1).IsSearchMatch);
         }
 
@@ -115,7 +115,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
 
             scene.Tree.SearchText = "Echo";
 
-            Assert.Equal(new[] { NodeOf(scene, echo) }, scene.Tree.SearchMatches);
+            Assert.Equal([NodeOf(scene, echo)], scene.Tree.SearchMatches);
         }
 
         [Fact]
@@ -125,7 +125,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
 
             scene.Tree.SearchText = "  eCHo ";
 
-            Assert.Equal(new[] { NodeOf(scene, echo) }, scene.Tree.SearchMatches);
+            Assert.Equal([NodeOf(scene, echo)], scene.Tree.SearchMatches);
         }
 
         [Fact]
@@ -255,7 +255,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             scene.Tree.SearchText = "echo";
 
             Assert.Equal(2, scene.Tree.SearchMatchCount);
-            Assert.Equal(new[] { first, second }, scene.Tree.SearchMatches);
+            Assert.Equal([first, second], scene.Tree.SearchMatches);
         }
 
         [Fact]
@@ -266,7 +266,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             Assert.Empty(scene.Tree.SearchMatches);
 
             Rename(scene.LayerOfA(0), "Kick drum");
-            Assert.Equal(new[] { scene.LayerNodeOfA(0) }, scene.Tree.SearchMatches);
+            Assert.Equal([scene.LayerNodeOfA(0)], scene.Tree.SearchMatches);
             Assert.True(scene.LayerNodeOfA(0).IsSearchMatch);
 
             Rename(scene.LayerOfA(0), "Snare");

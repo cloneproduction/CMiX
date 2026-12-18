@@ -25,16 +25,16 @@ namespace CMiX.Core.Texturing.Filters
             Invert = parts.Modulatable<float>().Labeled(nameof(Invert));
 
             // The order of the shader pins.
-            Bindables = new() { Size, Response, Colorize, Invert };
-            BindableIntegers = new() { GlyphCount };
-            Colors = new() { Outside };
+            Bindables = [Size, Response, Colorize, Invert];
+            BindableIntegers = [GlyphCount];
+            Colors = [Outside];
 
             RefuseLoops();
         }
 
         // The glyph atlas, Input 2 of the node. The engine binds Filters/charset_8x12.png when the selector is empty.
         public PrefabManager TextureSelector { get; set; }
-        public override IEnumerable<PrefabManager> TextureSelectors => new[] { TextureSelector };
+        public override IEnumerable<PrefabManager> TextureSelectors => [TextureSelector];
 
         public ModulatableValue<int> GlyphCount { get; set; }
         public ModulatableValue<float> Size { get; }

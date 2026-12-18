@@ -23,8 +23,8 @@ namespace CMiX.Core.Texturing.Filters
             Levels = parts.Modulatable<int>().Labeled(nameof(Levels));
 
             // The order of the shader pins.
-            Bindables = new() { Strength, Radius, Shape, FlipY, Mip };
-            BindableIntegers = new() { Levels };
+            Bindables = [Strength, Radius, Shape, FlipY, Mip];
+            BindableIntegers = [Levels];
         }
 
         public GenericValue<Read> Read { get; set; }

@@ -17,7 +17,7 @@ namespace CMiX.Core.Modulation.Modifiers
             Y = parts.Modulatable<float>().Labeled(nameof(Y));
             Z = parts.Modulatable<float>().Labeled(nameof(Z));
             Uniform = parts.Modulatable<float>().Labeled(nameof(Uniform));
-            Bindables = new List<ModulatableValue<float>> { X, Y, Z, Uniform };
+            Bindables = [X, Y, Z, Uniform];
         }
 
         public ModulatableValue<float> X { get; }

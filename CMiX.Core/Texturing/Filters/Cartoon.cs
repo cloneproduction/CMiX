@@ -20,8 +20,8 @@ namespace CMiX.Core.Texturing.Filters
             ShadeGamma = parts.Modulatable<float>().Labeled(nameof(ShadeGamma));
 
             // The order of the shader pins.
-            Bindables = new() { Amount, Radius, EdgeBoost, ColorBoost, ShadeGamma };
-            BindableIntegers = new() { Samples };
+            Bindables = [Amount, Radius, EdgeBoost, ColorBoost, ShadeGamma];
+            BindableIntegers = [Samples];
         }
 
         public ModulatableValue<float> Amount { get; }

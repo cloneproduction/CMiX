@@ -17,7 +17,7 @@ namespace CMiX.UI.Tests.KeyHints
             var part = new Border();
             var other = new Border();
             var source = new StackPanel { Children = { part, other } };
-            KeyHintSource.SetHints(source, Array.Empty<KeyHint>());
+            KeyHintSource.SetHints(source, []);
             KeyHintSource.SetAppliesTo(source, at => at != part);
 
             Assert.Null(KeyHintSource.Nearest(part));

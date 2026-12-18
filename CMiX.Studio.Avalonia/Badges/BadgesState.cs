@@ -13,7 +13,7 @@ namespace CMiX.Studio.Avalonia.Badges
     {
         public const int MaxShownKindCounts = 3;
 
-        private IReadOnlyList<KindCount> kindCounts = Array.Empty<KindCount>();
+        private IReadOnlyList<KindCount> kindCounts = [];
         private int missingCount;
 
         // An open host leaves the badges to what it shows below.

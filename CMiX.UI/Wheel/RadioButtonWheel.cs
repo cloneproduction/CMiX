@@ -42,7 +42,7 @@ namespace CMiX.UI.Wheel
         {
             var groupName = radio.GroupName ?? string.Empty;
             if (radio.Parent is not ILogical parent)
-                return new List<RadioButton> { radio };
+                return [radio];
 
             return parent.GetLogicalChildren()
                 .OfType<RadioButton>()

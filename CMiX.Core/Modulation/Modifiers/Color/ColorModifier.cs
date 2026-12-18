@@ -23,7 +23,7 @@ namespace CMiX.Core.Modulation.Modifiers
             Saturation = parts.Modulatable<float>().Labeled(nameof(Saturation));
             Value = parts.Modulatable<float>().Labeled(nameof(Value));
             Alpha = parts.Modulatable<float>().Labeled(nameof(Alpha));
-            Bindables = new List<ModulatableValue<float>> { Hue, Saturation, Value, Alpha };
+            Bindables = [Hue, Saturation, Value, Alpha];
 
             // A mode switch updates the captions of the three channels.
             ColorMode.PropertyChanged += (s, e) =>

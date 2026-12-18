@@ -13,7 +13,7 @@ namespace CMiX.Core.Texturing.Sources
         {
             Color = parts.Value<string>().Labeled(nameof(Color));
 
-            Colors = new() { Color };
+            Colors = [Color];
         }
 
         public GenericValue<string> Color { get; set; }

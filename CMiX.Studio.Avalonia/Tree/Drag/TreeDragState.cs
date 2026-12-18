@@ -13,7 +13,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drag
     {
         private readonly TreeDropRules dropRules;
 
-        private readonly List<TreeNode> marked = new();
+        private readonly List<TreeNode> marked = [];
 
         public TreeDragState(TreeDropRules dropRules)
         {
@@ -27,7 +27,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drag
         public bool CanDrop(TreeNode source, TreeNode target, DropPosition position) =>
             !target.IsDropBlocked && dropRules.CanDrop(source, target, position);
 
-        public void MarkEntries(TreeNode root, TreeNode source) => MarkEntries(root, new[] { source });
+        public void MarkEntries(TreeNode root, TreeNode source) => MarkEntries(root, [source]);
 
         // A block is lit where every one of its nodes can go. The first blocked node gives the reason of an entry.
         public void MarkEntries(TreeNode root, IReadOnlyList<TreeNode> sources)

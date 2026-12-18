@@ -18,7 +18,7 @@ namespace CMiX.Core.Texturing.Filters
             Balance = parts.Modulatable<float>().Labeled(nameof(Balance));
 
             // The order of the shader pins.
-            Bindables = new() { Mip, EdgeMip, Falloff, SharpEdges, Balance };
+            Bindables = [Mip, EdgeMip, Falloff, SharpEdges, Balance];
         }
 
         public ModulatableValue<float> Mip { get; }

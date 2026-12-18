@@ -75,11 +75,11 @@ namespace CMiX.Core.Tests.Networking.Store
             await using var store = await ConnectedStore();
             Assert.Null(await store.ReadSnapshotProtocolAsync());
 
-            await _fixture.Multiplexer.GetDatabase().HashSetAsync(_prefix + ":snapshot", new[]
-            {
+            await _fixture.Multiplexer.GetDatabase().HashSetAsync(_prefix + ":snapshot",
+            [
                 new HashEntry("model", Payload("model")),
                 new HashEntry("streamId", "5-0")
-            });
+            ]);
 
             var snapshot = await store.ReadSnapshotAsync();
 
@@ -96,12 +96,12 @@ namespace CMiX.Core.Tests.Networking.Store
             await using var store = await ConnectedStore();
             var database = _fixture.Multiplexer.GetDatabase();
             var snapshotKey = _prefix + ":snapshot";
-            await database.HashSetAsync(snapshotKey, new[]
-            {
+            await database.HashSetAsync(snapshotKey,
+            [
                 new HashEntry("model", Payload("newer")),
                 new HashEntry("protocol", SyncProtocol.Version + 1),
                 new HashEntry("newerField", "x")
-            });
+            ]);
 
             await store.WriteSnapshotAsync(new Snapshot(Payload("model"), new StreamPosition(7, 0), "peer-1", DateTime.UtcNow, SyncProtocol.Version));
 

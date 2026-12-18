@@ -757,9 +757,9 @@ namespace CMiX.Core.Tests.Presets
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(MirrorModel));
 
-            Assert.Equal(new[] { "Right", "Left", "Top", "Bottom" }, presets.Select(p => p.Name));
+            Assert.Equal(["Right", "Left", "Top", "Bottom"], presets.Select(p => p.Name));
             var angles = presets.Select(p => Assert.IsType<MirrorModel>(p.Model).Angle.Value.Value);
-            Assert.Equal(new[] { 0f, 0.5f, 0.25f, 0.75f }, angles);
+            Assert.Equal([0f, 0.5f, 0.25f, 0.75f], angles);
             Assert.All(presets, p => Assert.Equal(1f, ((MirrorModel)p.Model).Amount.Value.Value));
             Assert.All(presets, p => Assert.Equal(0f, ((MirrorModel)p.Model).Center.X.Value.Value));
         }
@@ -1146,40 +1146,40 @@ namespace CMiX.Core.Tests.Presets
         // The rows and the offset of each preset before the Transform: c' = rows * c + offset.
         private static readonly Dictionary<string, OldRows> OldColorMatrixRows = new()
         {
-            ["Default"] = new(Rows(1, 1, 1, 1), new[] { 0f, 0f, 0f, 0f }),
-            ["Transform Color"] =new(Rows(1, 1, 1, 1), new[] { 0f, 0f, 0f, 0f }),
-            ["Invert RGB"] = new(Rows(-1, -1, -1, 1), new[] { 1f, 1f, 1f, 0f }),
-            ["Invert Red"] = new(Rows(-1, 1, 1, 1), new[] { 1f, 0f, 0f, 0f }),
-            ["Invert Green"] = new(Rows(1, -1, 1, 1), new[] { 0f, 1f, 0f, 0f }),
-            ["Invert Blue"] = new(Rows(1, 1, -1, 1), new[] { 0f, 0f, 1f, 0f }),
-            ["Invert Red Green"] = new(Rows(-1, -1, 1, 1), new[] { 1f, 1f, 0f, 0f }),
-            ["Invert Red Blue"] = new(Rows(-1, 1, -1, 1), new[] { 1f, 0f, 1f, 0f }),
-            ["Invert Green Blue"] = new(Rows(1, -1, -1, 1), new[] { 0f, 1f, 1f, 0f }),
-            ["Invert Value"] = new(Rows(1, 1, -1, 1), new[] { 0f, 0f, 1f, 0f }),
-            ["Invert Lightness"] = new(Rows(1, 1, -1, 1), new[] { 0f, 0f, 1f, 0f }),
-            ["Invert Saturation"] = new(Rows(1, -1, 1, 1), new[] { 0f, 1f, 0f, 0f }),
-            ["Invert Hue"] = new(Rows(1, 1, 1, 1), new[] { 0.5f, 0f, 0f, 0f }),
-            ["Invert Lightness RGB"] = new(new[]
-            {
+            ["Default"] = new(Rows(1, 1, 1, 1), [0f, 0f, 0f, 0f]),
+            ["Transform Color"] =new(Rows(1, 1, 1, 1), [0f, 0f, 0f, 0f]),
+            ["Invert RGB"] = new(Rows(-1, -1, -1, 1), [1f, 1f, 1f, 0f]),
+            ["Invert Red"] = new(Rows(-1, 1, 1, 1), [1f, 0f, 0f, 0f]),
+            ["Invert Green"] = new(Rows(1, -1, 1, 1), [0f, 1f, 0f, 0f]),
+            ["Invert Blue"] = new(Rows(1, 1, -1, 1), [0f, 0f, 1f, 0f]),
+            ["Invert Red Green"] = new(Rows(-1, -1, 1, 1), [1f, 1f, 0f, 0f]),
+            ["Invert Red Blue"] = new(Rows(-1, 1, -1, 1), [1f, 0f, 1f, 0f]),
+            ["Invert Green Blue"] = new(Rows(1, -1, -1, 1), [0f, 1f, 1f, 0f]),
+            ["Invert Value"] = new(Rows(1, 1, -1, 1), [0f, 0f, 1f, 0f]),
+            ["Invert Lightness"] = new(Rows(1, 1, -1, 1), [0f, 0f, 1f, 0f]),
+            ["Invert Saturation"] = new(Rows(1, -1, 1, 1), [0f, 1f, 0f, 0f]),
+            ["Invert Hue"] = new(Rows(1, 1, 1, 1), [0.5f, 0f, 0f, 0f]),
+            ["Invert Lightness RGB"] = new(
+            [
                 Third, -2f * Third, -2f * Third, 0f,
                 -2f * Third, Third, -2f * Third, 0f,
                 -2f * Third, -2f * Third, Third, 0f,
                 0f, 0f, 0f, 1f,
-            }, new[] { 1f, 1f, 1f, 0f }),
-            ["Invert Cyan"] = new(Rows(-1, 1, 1, 1), new[] { 1f, 0f, 0f, 0f }),
-            ["Invert Magenta"] = new(Rows(1, -1, 1, 1), new[] { 0f, 1f, 0f, 0f }),
-            ["Invert Yellow"] = new(Rows(1, 1, -1, 1), new[] { 0f, 0f, 1f, 0f }),
-            ["Invert Black"] = new(Rows(1, 1, 1, -1), new[] { 0f, 0f, 0f, 1f }),
+            ], [1f, 1f, 1f, 0f]),
+            ["Invert Cyan"] = new(Rows(-1, 1, 1, 1), [1f, 0f, 0f, 0f]),
+            ["Invert Magenta"] = new(Rows(1, -1, 1, 1), [0f, 1f, 0f, 0f]),
+            ["Invert Yellow"] = new(Rows(1, 1, -1, 1), [0f, 0f, 1f, 0f]),
+            ["Invert Black"] = new(Rows(1, 1, 1, -1), [0f, 0f, 0f, 1f]),
         };
 
         private sealed record OldRows(float[] Rows, float[] Offset);
 
         private static readonly Vector4[] Colors =
-        {
+        [
             new(0.2f, 0.5f, 0.9f, 0.7f),
             new(1f, 0f, 0f, 1f),
             new(0.3f, 0.3f, 0.3f, 0.5f),
-        };
+        ];
 
         public static TheoryData<string> ColorMatrixPresetNames()
         {
@@ -1207,13 +1207,13 @@ namespace CMiX.Core.Tests.Presets
             }
         }
 
-        private static float[] Rows(float x, float y, float z, float w) => new[]
-        {
+        private static float[] Rows(float x, float y, float z, float w) =>
+        [
             x, 0f, 0f, 0f,
             0f, y, 0f, 0f,
             0f, 0f, z, 0f,
             0f, 0f, 0f, w,
-        };
+        ];
 
         private static Vector4 OldTransform(float[] rows, float[] offset, Vector4 color)
         {
@@ -1487,7 +1487,7 @@ namespace CMiX.Core.Tests.Presets
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(GradientModel));
 
-            Assert.Equal(new[] { "Default", "Addon Halo", "Addon Halo White" }, presets.Select(preset => preset.Name));
+            Assert.Equal(["Default", "Addon Halo", "Addon Halo White"], presets.Select(preset => preset.Name));
             var gradient = Assert.IsType<GradientModel>(presets[0].Model);
             Assert.Equal(CMiX.Shaders.Orientation.Vertical, gradient.Orientation.Value);
             Assert.Equal(1f, gradient.Gamma.Value.Value);
@@ -1506,7 +1506,7 @@ namespace CMiX.Core.Tests.Presets
         {
             var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(GridPatternModel));
 
-            Assert.Equal(new[] { "Square", "Hex" }, presets.Select(preset => preset.Name));
+            Assert.Equal(["Square", "Hex"], presets.Select(preset => preset.Name));
             var square = Assert.IsType<GridPatternModel>(presets[0].Model);
             Assert.Equal(108f / 3.5f, square.Size.Value.Value);
             Assert.Equal(CMiX.Shaders.GridShape.Lines, square.Shape.Value);

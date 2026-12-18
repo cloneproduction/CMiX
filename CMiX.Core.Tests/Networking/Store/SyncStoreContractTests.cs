@@ -22,12 +22,12 @@ namespace CMiX.Core.Tests.Networking.Store
 
         private readonly RedisFixture _fixture;
         private readonly string _prefix = "cmix:test:" + Guid.NewGuid().ToString("N").Substring(0, 8);
-        private readonly List<ISyncStore> _stores = new();
+        private readonly List<ISyncStore> _stores = [];
         private InMemorySyncStore _memory;
 
         public SyncStoreContractTests(RedisFixture fixture) => _fixture = fixture;
 
-        public static IEnumerable<object[]> Stores() => new[] { new object[] { InMemory }, new object[] { Redis } };
+        public static IEnumerable<object[]> Stores() => [[InMemory], [Redis]];
 
         public Task InitializeAsync() => Task.CompletedTask;
 
@@ -258,7 +258,7 @@ namespace CMiX.Core.Tests.Networking.Store
 
         // One above in the sequence, and one above in the time with a lower sequence.
         private static StreamPosition[] PositionsAbove(StreamPosition id)
-            => new[] { new StreamPosition(id.Milliseconds, id.Sequence + 1), new StreamPosition(id.Milliseconds + 1, 0) };
+            => [new StreamPosition(id.Milliseconds, id.Sequence + 1), new StreamPosition(id.Milliseconds + 1, 0)];
 
         [SkippableTheory]
         [MemberData(nameof(Stores))]

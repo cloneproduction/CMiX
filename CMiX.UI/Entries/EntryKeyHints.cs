@@ -17,11 +17,11 @@ namespace CMiX.UI.Entries
     {
         public const string DoubleClick = "Double click";
 
-        public static readonly IReadOnlyList<KeyHint> Hide = new[] { new KeyHint(ValueKeyHints.Click, "hide") };
+        public static readonly IReadOnlyList<KeyHint> Hide = [new KeyHint(ValueKeyHints.Click, "hide")];
 
-        public static readonly IReadOnlyList<KeyHint> Show = new[] { new KeyHint(ValueKeyHints.Click, "show") };
+        public static readonly IReadOnlyList<KeyHint> Show = [new KeyHint(ValueKeyHints.Click, "show")];
 
-        public static readonly IReadOnlyList<KeyHint> Remove = new[] { new KeyHint(ValueKeyHints.Click, "remove") };
+        public static readonly IReadOnlyList<KeyHint> Remove = [new KeyHint(ValueKeyHints.Click, "remove")];
 
         private static readonly KeyHint Open = new(ValueKeyHints.Click, "open");
         private static readonly KeyHint Select = new(ValueKeyHints.Click, "select");

@@ -32,12 +32,12 @@ namespace CMiX.Core.Modulation.Modulators
         {
             var low = Eased(0f, easing);
             var high = Eased(1f, easing);
-            return new Curve(new[]
-            {
+            return new Curve(
+            [
                 new CurvePoint(0f, low, CurvePointShape.Hold, 0f),
                 new CurvePoint(0.5f, high, CurvePointShape.Hold, 0f),
                 new CurvePoint(1f, high, CurvePointShape.Smooth, 0f),
-            });
+            ]);
         }
 
         private static float ValueAt(WaveType waveType, float x)

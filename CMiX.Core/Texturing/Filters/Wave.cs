@@ -24,12 +24,12 @@ namespace CMiX.Core.Texturing.Filters
             NoiseScale = parts.Modulatable<float>().Labeled(nameof(NoiseScale));
 
             // The order of the shader pins.
-            Bindables = new()
-            {
+            Bindables =
+            [
                 Angle, Direction, Sharpness, Skew, OctaveScale, Noise, NoiseScale,
                 Amplitude.X, Amplitude.Y, Frequency.X, Frequency.Y, Phase.X, Phase.Y
-            };
-            BindableIntegers = new() { Octaves };
+            ];
+            BindableIntegers = [Octaves];
         }
 
         public ModulatableVector2 Amplitude { get; }

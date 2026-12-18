@@ -47,7 +47,7 @@ namespace CMiX.UI.Tests.Entries
 
             var hints = EntryKeyHints.OfCard(card);
 
-            Assert.All(new[] { hints.Disclosure, hints.KindIcon, hints.Name, hints.Empty }, part => Assert.Equal("menu", part[^1].Words));
+            Assert.All([hints.Disclosure, hints.KindIcon, hints.Name, hints.Empty], part => Assert.Equal("menu", part[^1].Words));
         }
 
         [AvaloniaFact]
@@ -58,7 +58,7 @@ namespace CMiX.UI.Tests.Entries
 
             var hints = EntryKeyHints.OfCard(card);
 
-            Assert.All(new[] { hints.Disclosure, hints.KindIcon, hints.Name, hints.Empty }, part => Assert.Equal("menu", part[^1].Words));
+            Assert.All([hints.Disclosure, hints.KindIcon, hints.Name, hints.Empty], part => Assert.Equal("menu", part[^1].Words));
         }
 
         [AvaloniaFact]

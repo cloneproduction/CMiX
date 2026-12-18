@@ -31,10 +31,10 @@ namespace CMiX.Core.Modulation.Modulators
         public GenericValue<float> Phase { get; set; }
         public Quantize Quantize { get; set; }
 
-        public override IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[] {
+        public override IReadOnlyList<IModulatorOutput> Outputs { get; } = [
             new ModulatorOutput<float>("Value"),
             new ModulatorOutput<int>("Cycles"),
             new ModulatorOutput<bool>("Gate"),
-        };
+        ];
     }
 }

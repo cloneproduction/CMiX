@@ -7,10 +7,10 @@ namespace CMiX.Core.Tests.Support
     public class RecordingMessageSender : IMessageSender
     {
         // Every message, with the parts of a transaction one by one.
-        public List<IMessage> Sent { get; } = new();
+        public List<IMessage> Sent { get; } = [];
 
         // The messages as they went out: a transaction is one message.
-        public List<IMessage> Outgoing { get; } = new();
+        public List<IMessage> Outgoing { get; } = [];
 
         public void SendMessage(IMessage message)
         {

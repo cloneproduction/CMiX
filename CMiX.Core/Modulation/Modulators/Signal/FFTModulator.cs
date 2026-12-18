@@ -18,13 +18,13 @@ namespace CMiX.Core.Modulation.Modulators
             HighRange = parts.Make<FloatRange>();
         }
 
-        public override IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[]
-        {
+        public override IReadOnlyList<IModulatorOutput> Outputs { get; } =
+        [
             new ModulatorOutput<float>("Bass"),
             new ModulatorOutput<float>("LowerMid"),
             new ModulatorOutput<float>("HigherMid"),
             new ModulatorOutput<float>("High"),
-        };
+        ];
 
         public GenericValue<int> TrackIndex { get; set; }
         public FloatRange BassRange { get; set; }

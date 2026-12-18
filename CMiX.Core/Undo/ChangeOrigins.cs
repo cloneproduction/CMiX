@@ -6,7 +6,7 @@ namespace CMiX.Core.Undo
     public sealed class ChangeOrigins
     {
         // The last scope is the top of the stack.
-        private readonly List<Scope> _scopes = new();
+        private readonly List<Scope> _scopes = [];
 
         public ChangeOrigin Current
         {

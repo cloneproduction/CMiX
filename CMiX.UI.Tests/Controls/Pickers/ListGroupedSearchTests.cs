@@ -25,13 +25,13 @@ namespace CMiX.UI.Tests.Controls.Pickers
     // The list of groups with a search field: the state of the groups, the search, the keys and the clicks.
     public class ListGroupedSearchTests
     {
-        private static readonly string[] Content = { "Entity", "Fullscreen quad", "Text", "Camera", "Light" };
+        private static readonly string[] Content = ["Entity", "Fullscreen quad", "Text", "Camera", "Light"];
 
         private static readonly string[] Filters =
-            { "Alpha", "Ascii", "Blend", "Blur", "Displace", "Dither", "Echo", "Edge", "Feedback", "HSCB", "Halftone", "Kaleidoscope" };
+            ["Alpha", "Ascii", "Blend", "Blur", "Displace", "Dither", "Echo", "Edge", "Feedback", "HSCB", "Halftone", "Kaleidoscope"];
 
         private static readonly string[] Modifiers =
-            { "Orbit", "Target", "Zoom", "Alpha", "Color", "Visibility", "Flip", "Grid", "Rotation", "Scale" };
+            ["Orbit", "Target", "Zoom", "Alpha", "Color", "Visibility", "Flip", "Grid", "Rotation", "Scale"];
 
         private static PickerGroup Group(string header, string[] names, string kind) =>
             new(header, names.Select(name => new PickerItem(name, name)).ToList(), kind);
@@ -57,7 +57,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
         private static ListGroupedSearch NewList() =>
             new()
             {
-                Groups = new[] { Group("Content", Content, "content"), Group("Filter", Filters, "filter"), Group("Modifier", Modifiers, "modifier") },
+                Groups = [Group("Content", Content, "content"), Group("Filter", Filters, "filter"), Group("Modifier", Modifiers, "modifier")],
                 KindIconKey = kind => kind switch
                 {
                     "content" => "Add",
@@ -87,7 +87,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
             Dispatcher.UIThread.RunJobs();
         }
 
-        private static string[] Opening { get; } = { "Content", "Entity", "Fullscreen quad", "Text", "Camera", "Light", "Filter", "Modifier" };
+        private static string[] Opening { get; } = ["Content", "Entity", "Fullscreen quad", "Text", "Camera", "Light", "Filter", "Modifier"];
 
         [AvaloniaFact]
         public void Show_TheGroups_OpensTheSmallGroupAndClosesTheLargeOnes()
@@ -131,7 +131,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
         public void Show_AGroupWithAnEmptyHeader_ShowsNoHeaderEntryAndEveryEntry()
         {
             var list = NewList();
-            list.Groups = new[] { Group(string.Empty, Filters, "filter") };
+            list.Groups = [Group(string.Empty, Filters, "filter")];
             var (window, _, picks) = Show(list);
 
             Assert.Equal(Filters, list.VisibleTexts);
@@ -239,7 +239,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
         {
             var list = new ListGroupedSearch
             {
-                Groups = new[] { new PickerGroup("Nothing", new[] { new PickerItem("Never", IsEnabled: false) }, "content") },
+                Groups = [new PickerGroup("Nothing", [new PickerItem("Never", IsEnabled: false)], "content")],
                 KindIconKey = _ => "Add",
                 Width = 240,
             };
@@ -258,13 +258,13 @@ namespace CMiX.UI.Tests.Controls.Pickers
         {
             var list = new ListGroupedSearch
             {
-                Groups = new[] { new PickerGroup("Group", new[] { new PickerItem("No color") }) },
+                Groups = [new PickerGroup("Group", [new PickerItem("No color")])],
                 Width = 240,
             };
             TestWindow.Show(list, 400, 600);
 
             Assert.All(list.EntryVisuals.Skip(1), entry => Assert.Single(((Panel)entry.Content!).Children));
-            Assert.Equal(new[] { "Group", "No color" }, list.VisibleTexts);
+            Assert.Equal(["Group", "No color"], list.VisibleTexts);
         }
 
         [AvaloniaFact]
@@ -272,7 +272,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
         {
             var (_, list, _) = Show();
 
-            Assert.Equal(new[] { "Content", "Filter", "Modifier" }, list.VisibleTexts.Where((_, index) => list.EntryVisuals[index].Classes.Contains("header")));
+            Assert.Equal(["Content", "Filter", "Modifier"], list.VisibleTexts.Where((_, index) => list.EntryVisuals[index].Classes.Contains("header")));
         }
 
 
@@ -281,11 +281,11 @@ namespace CMiX.UI.Tests.Controls.Pickers
             var picked = new List<PickerPickedEventArgs>();
             var list = new ListGroupedSearch
             {
-                Groups = new[]
-                {
-                    new PickerGroup("Open", new[] { new PickerItem("First"), new PickerItem("Off", IsEnabled: false), new PickerItem("Last") }),
-                    new PickerGroup("Nothing", new[] { new PickerItem("Never", IsEnabled: false) }),
-                },
+                Groups =
+                [
+                    new PickerGroup("Open", [new PickerItem("First"), new PickerItem("Off", IsEnabled: false), new PickerItem("Last")]),
+                    new PickerGroup("Nothing", [new PickerItem("Never", IsEnabled: false)]),
+                ],
                 Width = 240,
             };
             list.Picked += (_, e) => picked.Add(e);
@@ -311,7 +311,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
         {
             var list = ShowWithDisabledEntries(out _);
 
-            Assert.Equal(new[] { "Open", "First", "Off", "Last", "Nothing" }, list.VisibleTexts);
+            Assert.Equal(["Open", "First", "Off", "Last", "Nothing"], list.VisibleTexts);
             Assert.Contains("dimmed", list.EntryVisuals[4].Classes);
             Assert.Equal(0.5, list.EntryVisuals[4].Opacity);
         }
@@ -349,7 +349,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
             Type(list, "off");
             Press(list, Key.Enter);
 
-            Assert.Equal(new[] { "Open", "Off" }, list.VisibleTexts);
+            Assert.Equal(["Open", "Off"], list.VisibleTexts);
             Assert.Contains("disabled", list.EntryVisuals[1].Classes);
             Assert.Empty(picks);
         }
@@ -384,7 +384,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
 
             Click(window, list.EntryVisuals[0]);
 
-            Assert.Equal(new[] { "Content", "Filter", "Modifier" }, list.VisibleTexts);
+            Assert.Equal(["Content", "Filter", "Modifier"], list.VisibleTexts);
         }
 
         [AvaloniaFact]
@@ -406,7 +406,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
 
             Type(list, "bl");
 
-            Assert.Equal(new[] { "Filter", "Blend", "Blur" }, list.VisibleTexts);
+            Assert.Equal(["Filter", "Blend", "Blur"], list.VisibleTexts);
         }
 
         [AvaloniaFact]
@@ -416,7 +416,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
 
             Type(list, "AL");
 
-            Assert.Equal(new[] { "Filter", "Alpha", "Halftone", "Kaleidoscope", "Modifier", "Alpha", "Scale" }, list.VisibleTexts);
+            Assert.Equal(["Filter", "Alpha", "Halftone", "Kaleidoscope", "Modifier", "Alpha", "Scale"], list.VisibleTexts);
         }
 
         [AvaloniaFact]
@@ -582,7 +582,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
             list.CollapseFrom = 4;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(new[] { "Content", "Filter", "Modifier" }, list.VisibleTexts);
+            Assert.Equal(["Content", "Filter", "Modifier"], list.VisibleTexts);
         }
 
         // As the Add Modifier menu of Blender: a group is one entry, and its items open in a card beside the entry.
@@ -629,7 +629,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
         {
             var (_, list, _) = ShowBeside();
 
-            Assert.Equal(new[] { "Content", "Filter", "Modifier" }, list.VisibleTexts);
+            Assert.Equal(["Content", "Filter", "Modifier"], list.VisibleTexts);
             Assert.All(list.EntryVisuals, entry =>
             {
                 Assert.Contains("opens", entry.Classes);
@@ -645,7 +645,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
             var list = NewList();
             list.Collapsible = false;
             list.GroupsOpenBeside = true;
-            list.Groups = new[] { Group(string.Empty, Content, "content"), Group("Filter", Filters, "filter") };
+            list.Groups = [Group(string.Empty, Content, "content"), Group("Filter", Filters, "filter")];
             Show(list);
 
             Assert.Equal(Content.Append("Filter"), list.VisibleTexts);
@@ -658,16 +658,16 @@ namespace CMiX.UI.Tests.Controls.Pickers
             var list = NewList();
             list.Collapsible = false;
             list.GroupsOpenBeside = true;
-            list.Groups = new[]
-            {
-                new PickerGroup(string.Empty, new[] { new PickerItem("Layer", "Layer", IsEnabled: false) }),
-                new PickerGroup("Texture", new[] { new PickerItem("Noise", "Noise", IsEnabled: false) }),
+            list.Groups =
+            [
+                new PickerGroup(string.Empty, [new PickerItem("Layer", "Layer", IsEnabled: false)]),
+                new PickerGroup("Texture", [new PickerItem("Noise", "Noise", IsEnabled: false)]),
                 Group("Filter", Filters, "filter"),
-                new PickerGroup(string.Empty, new[] { new PickerItem("Composition", "Composition") }),
-            };
+                new PickerGroup(string.Empty, [new PickerItem("Composition", "Composition")]),
+            ];
             Show(list);
 
-            Assert.Equal(new[] { "Layer", "Texture", "Filter", "Composition" }, list.VisibleTexts);
+            Assert.Equal(["Layer", "Texture", "Filter", "Composition"], list.VisibleTexts);
             Assert.Equal(2, list.HighlightedIndex);
         }
 
@@ -684,7 +684,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
             Assert.True(list.Card.IsOpen);
             Assert.Equal("Filter", list.Card.Group!.Header);
             Assert.Equal(Filters, CardTexts(list));
-            Assert.Equal(new[] { "Content", "Filter", "Modifier" }, list.VisibleTexts);
+            Assert.Equal(["Content", "Filter", "Modifier"], list.VisibleTexts);
 
             var first = list.Card.EntryVisuals[0];
             var surface = PopupAnchoring.CardAround(first);
@@ -790,11 +790,11 @@ namespace CMiX.UI.Tests.Controls.Pickers
             var (_, list, _) = ShowBeside();
 
             Type(list, "bl");
-            Assert.Equal(new[] { "Blend", "Blur" }, list.VisibleTexts);
+            Assert.Equal(["Blend", "Blur"], list.VisibleTexts);
             Assert.DoesNotContain(list.EntryVisuals, entry => entry.Classes.Contains("opens"));
 
             Type(list, string.Empty);
-            Assert.Equal(new[] { "Content", "Filter", "Modifier" }, list.VisibleTexts);
+            Assert.Equal(["Content", "Filter", "Modifier"], list.VisibleTexts);
         }
 
         [AvaloniaFact]
@@ -860,9 +860,9 @@ namespace CMiX.UI.Tests.Controls.Pickers
             Assert.Equal("Filter", list.Card.Group!.Header);
         }
 
-        private static readonly string[] ColorFilters = { "Dither", "HSCB", "Invert" };
+        private static readonly string[] ColorFilters = ["Dither", "HSCB", "Invert"];
 
-        private static readonly string[] BlurFilters = { "Blur", "Spreading" };
+        private static readonly string[] BlurFilters = ["Blur", "Spreading"];
 
         // The Filter row opens the rows Color and Blur, which open their filters beside them, and the leaf Echo.
         private static (Window Window, ListGroupedSearch List, List<PickerPickedEventArgs> Picks) ShowNested()
@@ -870,17 +870,17 @@ namespace CMiX.UI.Tests.Controls.Pickers
             var list = NewList();
             list.Collapsible = false;
             list.GroupsOpenBeside = true;
-            list.Groups = new[]
-            {
+            list.Groups =
+            [
                 Group("Content", Content, "content"),
-                new PickerGroup("Filter", new[]
-                {
+                new PickerGroup("Filter",
+                [
                     new PickerItem("Color", "Color", Group: Group("Color", ColorFilters, "filter")),
                     new PickerItem("Blur", "Blur", Group: Group("Blur", BlurFilters, "filter")),
                     new PickerItem("Echo", "Echo"),
-                }, "filter"),
+                ], "filter"),
                 Group("Modifier", Modifiers, "modifier"),
-            };
+            ];
             return Show(list);
         }
 
@@ -904,7 +904,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
             PressFilterThenColor(window, list);
 
             Assert.Equal(new[] { "Color", "Blur", "Echo" }, CardTexts(list.Card));
-            Assert.Equal(new[] { true, true, false }, list.Card.EntryVisuals.Select(entry => entry.Classes.Contains("opens")));
+            Assert.Equal([true, true, false], list.Card.EntryVisuals.Select(entry => entry.Classes.Contains("opens")));
             Assert.True(list.Card.Next!.IsOpen);
             Assert.Equal("Color", list.Card.Next.Group!.Header);
             Assert.Equal(ColorFilters, CardTexts(list.Card.Next));
@@ -966,19 +966,19 @@ namespace CMiX.UI.Tests.Controls.Pickers
             var (_, list, picks) = ShowNested();
 
             Type(list, "hscb");
-            Assert.Equal(new[] { "HSCB" }, list.VisibleTexts);
+            Assert.Equal(["HSCB"], list.VisibleTexts);
             Assert.DoesNotContain(list.EntryVisuals, entry => entry.Classes.Contains("opens"));
             var hscb = list.Groups!.SelectMany(group => group.Leaves).Single(item => item.Text == "HSCB");
             Assert.Same(list.EntryVisuals[0], list.EntryOf(hscb));
 
             // The text of the row Color is not matched: the match is the modifier Color.
             Type(list, "color");
-            Assert.Equal(new[] { "Color" }, list.VisibleTexts);
+            Assert.Equal(["Color"], list.VisibleTexts);
             Press(list, Key.Enter);
             Assert.Equal("Modifier", Assert.Single(picks).Group.Header);
 
             Type(list, string.Empty);
-            Assert.Equal(new[] { "Content", "Filter", "Modifier" }, list.VisibleTexts);
+            Assert.Equal(["Content", "Filter", "Modifier"], list.VisibleTexts);
         }
 
         [AvaloniaFact]
@@ -1008,7 +1008,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
         private static (Window Window, ListGroupedSearch List, List<PickerPickedEventArgs> Picks) ShowWithTrailing(List<string> runs)
         {
             var list = NewList();
-            list.Groups = new[] { Group(string.Empty, Content, "content") };
+            list.Groups = [Group(string.Empty, Content, "content")];
             list.TrailingContent = item =>
             {
                 if (item.Text == "Light")
@@ -1031,7 +1031,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
         [AvaloniaFact]
         public void TrailingContent_Set_EachEntryHoldsItsControlWithTheClassTrailing()
         {
-            var (_, list, _) = ShowWithTrailing(new List<string>());
+            var (_, list, _) = ShowWithTrailing([]);
 
             var trailing = TrailingOf(list, "Text");
 
@@ -1042,7 +1042,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
         [AvaloniaFact]
         public void TrailingContent_GivesNull_TheEntryHoldsNoControl()
         {
-            var (_, list, _) = ShowWithTrailing(new List<string>());
+            var (_, list, _) = ShowWithTrailing([]);
 
             Assert.Null(TrailingOf(list, "Light"));
         }
@@ -1093,7 +1093,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
         [AvaloniaFact]
         public void Highlight_AnEntryWithNoPointer_HidesItsTrailingControlUntilThePointerIsOverIt()
         {
-            var (window, list, _) = ShowWithTrailing(new List<string>());
+            var (window, list, _) = ShowWithTrailing([]);
             var index = Array.IndexOf(Content, "Text");
 
             Press(list, Key.Down, index);
@@ -1107,7 +1107,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
         private static ListGroupedSearch NewContentList(object? selected)
         {
             var list = NewList();
-            list.Groups = new[] { Group(string.Empty, Content, "content") };
+            list.Groups = [Group(string.Empty, Content, "content")];
             list.SelectedValue = selected;
             return list;
         }

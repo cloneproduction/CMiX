@@ -14,7 +14,7 @@ namespace CMiX.Core.Tests.Prefabs.Managers
         private static CollectionManager CreateManagerWithItems(IServiceProvider provider, int count, out List<TouchBlob> items)
         {
             var manager = provider.GetRequiredService<CollectionManager>();
-            items = new List<TouchBlob>();
+            items = [];
             for (int i = 0; i < count; i++)
             {
                 var prefab = provider.GetRequiredService<ControlFactory>().Create(typeof(TouchBlob));

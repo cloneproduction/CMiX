@@ -25,8 +25,8 @@ namespace CMiX.Core.Texturing.Sources
             ColorD = parts.Value<string>().Labeled(nameof(ColorD));
 
             // The order of the shader pins.
-            Bindables = new() { Time, TwistSpeed, Twist, Wave, Seed };
-            Colors = new() { ColorA, ColorB, ColorC, ColorD };
+            Bindables = [Time, TwistSpeed, Twist, Wave, Seed];
+            Colors = [ColorA, ColorB, ColorC, ColorD];
         }
 
         public ModulatableValue<float> Time { get; }

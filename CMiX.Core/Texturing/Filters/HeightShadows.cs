@@ -28,12 +28,12 @@ namespace CMiX.Core.Texturing.Filters
             Color = parts.Value<string>().Labeled(nameof(Color));
 
             // The order of the shader pins.
-            Bindables = new()
-            {
+            Bindables =
+            [
                 Height, DotTolerance, RayJitter, RayLength, Fade, Falloff, Blur, BlurPower, Sharpness,
                 Direction.X, Direction.Y, Direction.Z,
-            };
-            Colors = new() { Color };
+            ];
+            Colors = [Color];
         }
 
         public GenericValue<Read> Read { get; set; }

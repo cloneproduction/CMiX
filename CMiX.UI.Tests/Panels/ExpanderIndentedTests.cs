@@ -390,7 +390,7 @@ namespace CMiX.UI.Tests.Panels
 
         // Expanders on top of each other take the colors of their level: the outer one level 1, the next one level 2, and the innermost level 3.
 
-        private static readonly string[] LevelBrushes = { "SurfacePanelBrush", "SurfaceCardBrush", "SurfaceRaisedBrush" };
+        private static readonly string[] LevelBrushes = ["SurfacePanelBrush", "SurfaceCardBrush", "SurfaceRaisedBrush"];
 
         private static Color Level(int level) => Tokens.Color(LevelBrushes[level - 1]);
 
@@ -475,7 +475,7 @@ namespace CMiX.UI.Tests.Panels
             return view;
         }
 
-        public static TheoryData<string> Kinds => new() { "default", "ExpanderItem", "indented" };
+        public static TheoryData<string> Kinds => ["default", "ExpanderItem", "indented"];
 
         [AvaloniaFact]
         public void IsExpanded_ItemClosedAndOpen_GivesTheHeaderNoFillAndTheCornersOfTheCard()

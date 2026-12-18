@@ -113,9 +113,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drag
             var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
             var source = snapshot.VisibleEntries().Single(entry => ReferenceEquals(entry.Node, Entity(scene, 1)));
 
-            var light = TreeBrightEntries.Of(TreeLiveEntries.Of(snapshot), source, Array.Empty<TreeCandidate>());
+            var light = TreeBrightEntries.Of(TreeLiveEntries.Of(snapshot), source, []);
 
-            Assert.Equal(new[] { Key(scene.Group<EntitiesGroup>(0)) }, light.PossibleTargets);
+            Assert.Equal([Key(scene.Group<EntitiesGroup>(0))], light.PossibleTargets);
             Assert.True(light.IsBright(source.Key));
             Assert.True(light.IsBright(Key(Entity(scene, 0))));
         }

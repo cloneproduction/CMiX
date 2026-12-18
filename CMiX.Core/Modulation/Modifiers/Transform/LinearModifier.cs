@@ -15,7 +15,7 @@ namespace CMiX.Core.Modulation.Modifiers
             Modulators.Add(ModifierModeSelector.Bindables);
             Width = parts.Modulatable<float>().Labeled(nameof(Width));
             Phase = parts.Modulatable<float>().Labeled(nameof(Phase));
-            Bindables = new List<ModulatableValue<float>> { Width, Phase };
+            Bindables = [Width, Phase];
         }
 
         public ModulatableValue<float> Width { get; }

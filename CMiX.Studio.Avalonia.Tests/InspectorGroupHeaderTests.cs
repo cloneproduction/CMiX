@@ -61,7 +61,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var group = Group(view, "Filters");
 
-            Assert.Equal(new[] { new KindCount(TreeCategory.Filter, 2) }, KindCounts(group));
+            Assert.Equal([new KindCount(TreeCategory.Filter, 2)], KindCounts(group));
         }
 
         [AvaloniaFact]
@@ -75,7 +75,7 @@ namespace CMiX.Studio.Avalonia.Tests
             layer.ModifierManager.AddItem(typeof(CMiX.Core.Modulation.Modifiers.ScaleModifier));
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(new[] { new KindCount(TreeCategory.Modifier, 1) }, KindCounts(group));
+            Assert.Equal([new KindCount(TreeCategory.Modifier, 1)], KindCounts(group));
         }
 
         [AvaloniaFact]
@@ -103,8 +103,8 @@ namespace CMiX.Studio.Avalonia.Tests
             var filters = Group(view, "Filters");
             var modifiers = Group(view, "Modifiers");
 
-            Assert.Equal(new[] { new KindCount(TreeCategory.Filter, 1) }, KindCounts(filters));
-            Assert.Equal(new[] { new KindCount(TreeCategory.Modifier, 2) }, KindCounts(modifiers));
+            Assert.Equal([new KindCount(TreeCategory.Filter, 1)], KindCounts(filters));
+            Assert.Equal([new KindCount(TreeCategory.Modifier, 2)], KindCounts(modifiers));
         }
 
         [AvaloniaFact]
@@ -118,7 +118,7 @@ namespace CMiX.Studio.Avalonia.Tests
             source.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(new[] { new KindCount(TreeCategory.Filter, 1) }, KindCounts(group));
+            Assert.Equal([new KindCount(TreeCategory.Filter, 1)], KindCounts(group));
         }
 
         private static (Entity entity, PanelEntity view) ShowEntity()
@@ -136,7 +136,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var group = Group(view, "Modifiers");
 
-            Assert.Equal(new[] { new KindCount(TreeCategory.Modifier, 1) }, KindCounts(group));
+            Assert.Equal([new KindCount(TreeCategory.Modifier, 1)], KindCounts(group));
         }
 
         [AvaloniaFact]
@@ -149,16 +149,16 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var group = Group(view, "Texture");
 
-            Assert.Equal(new[] { new KindCount(TreeCategory.Texture, 2) }, KindCounts(group));
+            Assert.Equal([new KindCount(TreeCategory.Texture, 2)], KindCounts(group));
         }
 
-        public static TheoryData<string> ValueGroupsOfAnEntity => new()
-        {
+        public static TheoryData<string> ValueGroupsOfAnEntity =>
+        [
             "Transform",
             "Material",
             "Geometry",
             "Transform Texture",
-        };
+        ];
 
         [AvaloniaTheory]
         [MemberData(nameof(ValueGroupsOfAnEntity))]

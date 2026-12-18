@@ -118,7 +118,7 @@ namespace CMiX.UI.Controls.Number
             _press = ValuePress.Of(this, PseudoClasses);
             AddHandler(PointerPressedEvent, OnTunnelPointerPressed, RoutingStrategies.Tunnel);
             AddHandler(PointerWheelChangedEvent, OnTunnelPointerWheelChanged, RoutingStrategies.Tunnel);
-            _contextMenuGuard = ContextMenuGuard.InstallWithEditModeAndSideContent(this, () => IsEditing, () => new[] { TrailingContent });
+            _contextMenuGuard = ContextMenuGuard.InstallWithEditModeAndSideContent(this, () => IsEditing, () => [TrailingContent]);
             ValueMenu.Follow(this, ResetCommandProperty);
             this.Bind(RadiusTokenProperty, this.GetResourceObservable("CornerRadiusAll"));
             ShowKeyHints();

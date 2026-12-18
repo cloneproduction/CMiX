@@ -81,16 +81,16 @@ namespace CMiX.Core.Tests.Prefabs
             repository.AddControl(entity2, collectionManager);
             repository.AddControl(text2, collectionManager);
 
-            Assert.Equal(new[] { entity1, text1, entity2, text2 }, repository.ModelEntities);
+            Assert.Equal([entity1, text1, entity2, text2], repository.ModelEntities);
 
             repository.RemoveControl(entity1, collectionManager);
             repository.RemoveControl(text1, collectionManager);
 
-            Assert.Equal(new[] { entity2, text2 }, repository.ModelEntities);
+            Assert.Equal([entity2, text2], repository.ModelEntities);
 
             repository.AddControl(entity3, collectionManager);
 
-            Assert.Equal(new[] { entity2, text2, entity3 }, repository.ModelEntities);
+            Assert.Equal([entity2, text2, entity3], repository.ModelEntities);
         }
 
         [Fact]
@@ -106,7 +106,7 @@ namespace CMiX.Core.Tests.Prefabs
             repository.AddControl(entity, collectionManager);
             repository.AddControl(text, collectionManager);
 
-            Assert.Equal(new[] { entity, text }, repository.ModelEntities);
+            Assert.Equal([entity, text], repository.ModelEntities);
 
             repository.Controls.Clear();
 
@@ -258,11 +258,11 @@ namespace CMiX.Core.Tests.Prefabs
         };
 
         private static readonly string[] AllListNames =
-        {
+        [
             nameof(ControlRepository.Compositions), nameof(ControlRepository.Layers), nameof(ControlRepository.Textures),
             nameof(ControlRepository.Entities), nameof(ControlRepository.Cameras), nameof(ControlRepository.Lights),
             nameof(ControlRepository.Texts), nameof(ControlRepository.ColorPalettes)
-        };
+        ];
 
         private static IReadOnlyList<IControl> ListOf(ControlRepository repository, string name) =>
             ((IEnumerable)typeof(ControlRepository).GetProperty(name)!.GetValue(repository)!).Cast<IControl>().ToList();
@@ -312,15 +312,15 @@ namespace CMiX.Core.Tests.Prefabs
 
             repository.RemoveControl(controls[1], collectionManager);
 
-            Assert.Equal(new[] { controls[0], controls[2] }, repository.Controls.Where(control => control is not Project));
-            Assert.Equal(new[] { controls[0], controls[2] }, ListOf(repository, listName));
+            Assert.Equal([controls[0], controls[2]], repository.Controls.Where(control => control is not Project));
+            Assert.Equal([controls[0], controls[2]], ListOf(repository, listName));
         }
 
         private static readonly Type[] ListTypes =
-        {
+        [
             typeof(Composition), typeof(Layer), typeof(ITextureSource), typeof(Entity),
             typeof(Camera), typeof(LightEntity), typeof(TextEntity), typeof(ColorPaletteModifier)
-        };
+        ];
 
         [Fact]
         public void TypedLists_OfEveryControlClass_HoldItInOneListAtMost()

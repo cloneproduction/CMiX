@@ -105,7 +105,7 @@ namespace CMiX.Core.Tests.Networking
             }
 
             target.Apply(new MessageTransaction(ManagerIDs.Project,
-                new[] { ValueMessage(first.ID, 3f), ValueMessage(second.ID, 4f), ValueMessage(first.ID, 5f) }));
+                [ValueMessage(first.ID, 3f), ValueMessage(second.ID, 4f), ValueMessage(first.ID, 5f)]));
 
             Assert.Equal(new[] { 3f, 4f, 5f }, applied);
         }
@@ -122,7 +122,7 @@ namespace CMiX.Core.Tests.Networking
             second.PropertyChanged += (_, _) => throw new InvalidOperationException("second");
 
             var error = Assert.Throws<InvalidOperationException>(() => target.Apply(new MessageTransaction(ManagerIDs.Project,
-                new[] { ValueMessage(first.ID, 3f), ValueMessage(second.ID, 4f), ValueMessage(third.ID, 5f) })));
+                [ValueMessage(first.ID, 3f), ValueMessage(second.ID, 4f), ValueMessage(third.ID, 5f)])));
 
             Assert.Equal("first", error.Message);
             Assert.Equal(5f, third.Value);

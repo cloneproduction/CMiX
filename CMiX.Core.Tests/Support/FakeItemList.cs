@@ -10,13 +10,13 @@ namespace CMiX.Core.Tests.Support
     // An item list for tests. It follows the selection rules of ManagerData and records each write verb in Calls.
     internal sealed class FakeItemList : IItemList
     {
-        public List<IControl> Items { get; } = new();
+        public List<IControl> Items { get; } = [];
 
         public IControl SelectedItem { get; set; }
 
-        public List<string> Calls { get; } = new();
+        public List<string> Calls { get; } = [];
 
-        public List<IControl> Released { get; } = new();
+        public List<IControl> Released { get; } = [];
 
         public int Count => Items.Count;
 

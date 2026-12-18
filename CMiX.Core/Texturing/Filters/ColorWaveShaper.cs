@@ -20,12 +20,12 @@ namespace CMiX.Core.Texturing.Filters
             ShapeAlpha = parts.Modulatable<float>().Labeled(nameof(ShapeAlpha));
 
             // The order of the shader pins.
-            Bindables = new()
-            {
+            Bindables =
+            [
                 Grayscale, ShapeAlpha,
                 Frequency.X, Frequency.Y, Frequency.Z, Frequency.W,
                 Phase.X, Phase.Y, Phase.Z, Phase.W
-            };
+            ];
         }
 
         public GenericValue<WaveShaperCurve> Curve { get; set; }

@@ -11,8 +11,8 @@ namespace CMiX.Core.Texturing.Filters
     // The factory presets of Ascii.
     public static class AsciiPresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Default", new AsciiModel()),
             Preset.Named("Gray", new AsciiModel
             {
@@ -22,6 +22,6 @@ namespace CMiX.Core.Texturing.Filters
             {
                 GlyphCount = ModulatableValueModel<int>.Of(1), Size = Of(5.4f), Response = Of(1f),
             }),
-        };
+        ];
     }
 }

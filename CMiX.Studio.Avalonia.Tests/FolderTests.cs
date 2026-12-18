@@ -20,13 +20,13 @@ namespace CMiX.Studio.Avalonia.Tests
 
         // A file, or a folder that ends with a slash, below Views, and the namespace that its files keep.
         private static readonly (string Path, string Namespace, string Reason)[] Exceptions =
-        {
+        [
             ("Modulation/Assignment/", ViewsNamespace + ".Modulation", "one namespace holds all the controls of the modulation"),
             ("Modulation/Editors/", ViewsNamespace + ".Modulation", "one namespace holds all the controls of the modulation"),
             ("Modulation/Modulators/", ViewsNamespace + ".Modulation", "one namespace holds all the controls of the modulation"),
             ("Tempo/LinkClockState", ViewsNamespace, "the view of a model of the Studio"),
             ("Tempo/MidiClockState", ViewsNamespace, "the view of a model of the Studio"),
-        };
+        ];
 
         private static List<string> Files() =>
             SourceTree.CSharpFiles()

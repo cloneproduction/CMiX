@@ -5,6 +5,6 @@ namespace CMiX.Core.Rendering
 {
     public record OutputMappingManagerModel : IControlModel
     {
-        public List<OutputMappingModel> Items { get; init; } = new();
+        public List<OutputMappingModel> Items { get; init; } = [];
     }
 }

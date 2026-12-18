@@ -13,9 +13,9 @@ namespace CMiX.UI.Controls.Graphs
         private const int DefaultMaxBands = 16;
         private const int DefaultCellsPerUnit = 4;
         private const int StepCellsPerUnit = 1;
-        private static readonly double[] BeatSteps = { 1, 4, 16 };
-        private static readonly double[] SecondSteps = { 1, 5, 10 };
-        private static readonly double[] StepBandSteps = { 4 };
+        private static readonly double[] BeatSteps = [1, 4, 16];
+        private static readonly double[] SecondSteps = [1, 5, 10];
+        private static readonly double[] StepBandSteps = [4];
 
         // A band is a beat, a bar of 4 beats, or 4 bars.
         public static TimeGrid Beats(double beats) => new(beats, BeatSteps, DefaultMaxBands, DefaultCellsPerUnit);

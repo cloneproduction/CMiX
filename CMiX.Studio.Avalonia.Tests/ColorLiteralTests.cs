@@ -16,7 +16,7 @@ namespace CMiX.Studio.Avalonia.Tests
     // The styles and control themes of CMiX.UI/Themes and the styles of CMiX.Studio.Avalonia/Themes are checked too.
     public class ColorLiteralTests
     {
-        private static readonly string[] Folders = { "CMiX.Studio.Avalonia/Views", "CMiX.UI/Controls", "CMiX.UI/Themes/Styles", "CMiX.UI/Themes/ControlThemes", "CMiX.Studio.Avalonia/Themes" };
+        private static readonly string[] Folders = ["CMiX.Studio.Avalonia/Views", "CMiX.UI/Controls", "CMiX.UI/Themes/Styles", "CMiX.UI/Themes/ControlThemes", "CMiX.Studio.Avalonia/Themes"];
 
         private const string ColorProperty = "(?:Background|BorderBrush|Foreground|Fill|Stroke|Color)";
         private const string Literal = @"(?:#[0-9A-Fa-f]{6}|#[0-9A-Fa-f]{8}|[A-Za-z]+)";
@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // A file (the end of its path), the text, and why it stays. Take an entry out when the text becomes a role.
         // The test fails for an entry that no longer matches anything.
         private static readonly (string File, string Text, string Reason)[] Allowed =
-        {
+        [
             ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Fill=\"Black\"", "the hue colours of the wheel are not theme colours"),
             ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Fill=\"White\"", "the hue colours of the wheel are not theme colours"),
             ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Color=\"Cyan\"", "the hue colours of the wheel are not theme colours"),
@@ -45,7 +45,7 @@ namespace CMiX.Studio.Avalonia.Tests
             ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Stroke=\"Black\"", "the hue colours of the wheel are not theme colours"),
             ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Stroke=\"White\"", "the hue colours of the wheel are not theme colours"),
             ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "BorderBrush=\"Black\"", "the hue colours of the wheel are not theme colours"),
-        };
+        ];
 
         private static string Relative(string file) => SourceTree.Relative(file).Replace('\\', '/');
 

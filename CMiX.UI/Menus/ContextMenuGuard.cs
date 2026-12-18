@@ -45,7 +45,7 @@ namespace CMiX.UI.Menus
 
         private static bool NotEditing() => false;
 
-        private static IEnumerable<object?> NoSideContent() => Array.Empty<object?>();
+        private static IEnumerable<object?> NoSideContent() => [];
 
         private static ContextMenuGuard Attach(Control owner, Func<bool> isEditing, Func<IEnumerable<object?>> sideContent)
         {

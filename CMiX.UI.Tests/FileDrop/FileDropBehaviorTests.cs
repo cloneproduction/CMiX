@@ -58,7 +58,7 @@ namespace CMiX.UI.Tests.FileDrop
             Drag(window, target, RawDragEventType.Drop, FakeStorageItem.Drag(window, _file));
 
             Assert.NotNull(received);
-            Assert.Equal(new[] { _file }, received!);
+            Assert.Equal([_file], received!);
         }
 
         [AvaloniaFact]
@@ -82,7 +82,7 @@ namespace CMiX.UI.Tests.FileDrop
 
             Drag(window, target, RawDragEventType.Drop, FakeStorageItem.Drag(window, _file, _subFolder));
 
-            Assert.Equal(new[] { _subFolder }, received!);
+            Assert.Equal([_subFolder], received!);
         }
 
         [AvaloniaFact]
@@ -94,7 +94,7 @@ namespace CMiX.UI.Tests.FileDrop
 
             Drag(window, target, RawDragEventType.Drop, FakeStorageItem.Drag(window, _file, _subFolder));
 
-            Assert.Equal(new[] { _file, _subFolder }, received!);
+            Assert.Equal([_file, _subFolder], received!);
         }
 
         [AvaloniaFact]
@@ -142,7 +142,7 @@ namespace CMiX.UI.Tests.FileDrop
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(1, drop.Classified);
-            Assert.Equal(new[] { _file }, received!);
+            Assert.Equal([_file], received!);
         }
 
         [AvaloniaFact]

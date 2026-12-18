@@ -11,7 +11,7 @@ namespace CMiX.Core.Assets
     {
         public AssetDirectory()
         {
-            Assets = new SortableObservableCollection<IAsset>();
+            Assets = [];
             Assets.CollectionChanged += CollectionChanged;
             IsExpanded = false;
             IsSelected = false;

@@ -25,8 +25,8 @@ namespace CMiX.Core.Texturing.Filters
             Mip = parts.Modulatable<float>().Labeled(nameof(Mip));
 
             // The order of the shader pins.
-            Bindables = new() { Width, Curve, Angle, Jitter, Fade, Mip };
-            BindableIntegers = new() { Count, Seed };
+            Bindables = [Width, Curve, Angle, Jitter, Fade, Mip];
+            BindableIntegers = [Count, Seed];
         }
 
         public ModulatableValue<float> Width { get; }

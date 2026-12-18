@@ -15,7 +15,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
     // The windows that one test opens. Dispose closes them, the last one first.
     internal sealed class TestWindows : IDisposable
     {
-        private readonly List<Action> closes = new();
+        private readonly List<Action> closes = [];
 
         public T Add<T>(T window) where T : Window
         {

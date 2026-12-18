@@ -480,7 +480,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Compositing
             screen.Window.MouseMove(entry.TranslatePoint(new Point(entry.Bounds.Width / 2, entry.Bounds.Height / 2), screen.Window)!.Value);
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(new[] { "select", "move", "menu" }, KeyHintPointer.GetContent(screen.Window)!.Hints.Select(hint => hint.Words));
+            Assert.Equal(["select", "move", "menu"], KeyHintPointer.GetContent(screen.Window)!.Hints.Select(hint => hint.Words));
         }
 
         [AvaloniaFact]
@@ -492,7 +492,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Compositing
             screen.Window.MouseMove(name.TranslatePoint(new Point(2, name.Bounds.Height / 2), screen.Window)!.Value);
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(new[] { "select", "move", "rename", "menu" }, KeyHintPointer.GetContent(screen.Window)!.Hints.Select(hint => hint.Words));
+            Assert.Equal(["select", "move", "rename", "menu"], KeyHintPointer.GetContent(screen.Window)!.Hints.Select(hint => hint.Words));
         }
 
         [AvaloniaFact]

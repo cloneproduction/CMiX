@@ -32,13 +32,13 @@ namespace CMiX.Core.Texturing.Filters
             Invert = parts.Modulatable<float>().Labeled(nameof(Invert));
 
             // The order of the shader pins.
-            Bindables = new()
-            {
+            Bindables =
+            [
                 Exposure, InLow, InHigh, OutLow, OutHigh,
                 Contrast, Pivot, Saturation, Hue, Invert,
                 LiftValue, GammaValue, GainValue
-            };
-            Colors = new() { Lift, Gamma, Gain, Vibrance };
+            ];
+            Colors = [Lift, Gamma, Gain, Vibrance];
         }
 
         public ModulatableValue<float> Exposure { get; }

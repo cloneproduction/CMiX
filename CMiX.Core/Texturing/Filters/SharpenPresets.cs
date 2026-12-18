@@ -8,9 +8,9 @@ namespace CMiX.Core.Texturing.Filters
     // The factory presets of Sharpen.
     public static class SharpenPresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Unsharp Mask", new SharpenModel()),
-        };
+        ];
     }
 }

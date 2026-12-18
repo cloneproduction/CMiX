@@ -24,6 +24,6 @@ namespace CMiX.Core.Transformation
 
         // The values that an owner with modulators adds to them.
         public IEnumerable<ModulatableValue<float>> Modulatables =>
-            new[] { Translate.X, Translate.Y, Scale.X, Scale.Y, Rotate, UniformScale };
+            [Translate.X, Translate.Y, Scale.X, Scale.Y, Rotate, UniformScale];
     }
 }

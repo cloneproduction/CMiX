@@ -139,7 +139,7 @@ namespace CMiX.Studio.Avalonia.Tree.Move
         private static void AddTo(Dictionary<TreeCountedEntry, List<TreeCountedEntry>> children, TreeCountedEntry parent, TreeCountedEntry entry)
         {
             if (!children.TryGetValue(parent, out var list))
-                children.Add(parent, list = new List<TreeCountedEntry>());
+                children.Add(parent, list = []);
 
             list.Add(entry);
         }

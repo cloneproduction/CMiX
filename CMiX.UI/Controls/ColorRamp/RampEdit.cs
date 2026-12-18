@@ -156,11 +156,11 @@ namespace CMiX.UI.Controls.ColorRamp
             return ValueText.Format(ColorMix.Lerp(Color.Parse(left.Color), Color.Parse(right.Color), amount));
         }
 
-        private static List<RampStop> DefaultStops() => new List<RampStop>
-        {
+        private static List<RampStop> DefaultStops() =>
+        [
             new RampStop(0f, Black),
             new RampStop(1f, White),
-        };
+        ];
 
         // Puts the stop after every stop at the same position or before it, and gives its index.
         private int Insert(RampStop stop)

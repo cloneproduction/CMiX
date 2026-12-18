@@ -37,7 +37,7 @@ namespace CMiX.Core.Tests.Assets
         public void Sort_ReordersOutOfPlaceItems_AndLeavesASortedCollectionUntouched()
         {
             var collection = new SortableObservableCollection<string>(
-                new List<string> { "delta", "alpha", "charlie", "bravo" });
+                ["delta", "alpha", "charlie", "bravo"]);
 
             collection.Sort(x => x);
             Assert.Equal(new[] { "alpha", "bravo", "charlie", "delta" }, collection);
@@ -62,12 +62,12 @@ namespace CMiX.Core.Tests.Assets
             directory.AddAsset(second);
             directory.AddAsset(third);
 
-            Assert.Equal(new[] { "alpha", "charlie", "delta" }, directory.Assets.Select(x => x.Name));
+            Assert.Equal(["alpha", "charlie", "delta"], directory.Assets.Select(x => x.Name));
 
             // Renaming raises the property changed the directory resorts on.
             first.Name = "bravo";
 
-            Assert.Equal(new[] { "alpha", "bravo", "charlie" }, directory.Assets.Select(x => x.Name));
+            Assert.Equal(["alpha", "bravo", "charlie"], directory.Assets.Select(x => x.Name));
         }
     }
 }

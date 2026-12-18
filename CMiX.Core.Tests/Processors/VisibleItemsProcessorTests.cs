@@ -44,7 +44,7 @@ namespace CMiX.Core.Tests.Processors
             var hidden = (IPrefab)items[1];
 
             hidden.Hidden.Value = true;
-            Assert.Equal(new[] { items[0].ID, items[2].ID }, processor.GetVisibleIds(layer.ModelEntityManager));
+            Assert.Equal([items[0].ID, items[2].ID], processor.GetVisibleIds(layer.ModelEntityManager));
 
             hidden.Hidden.Value = false;
             Assert.Equal(items.Select(item => item.ID), processor.GetVisibleIds(layer.ModelEntityManager));
@@ -95,7 +95,7 @@ namespace CMiX.Core.Tests.Processors
 
             // The item that was hidden before stays hidden when the list shows again.
             layer.ModelEntityManager.Hidden.Value = false;
-            Assert.Equal(new[] { items[0].ID, items[2].ID }, processor.GetVisibleIds(layer.ModelEntityManager));
+            Assert.Equal([items[0].ID, items[2].ID], processor.GetVisibleIds(layer.ModelEntityManager));
         }
 
         [Fact]

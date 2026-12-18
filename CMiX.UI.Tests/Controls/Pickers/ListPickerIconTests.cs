@@ -33,8 +33,8 @@ namespace CMiX.UI.Tests.Controls.Pickers
 
             var entries = list.GetVisualDescendants().OfType<Button>().ToList();
 
-            Assert.Equal(new[] { "Folder", "Settings" }, entries.Select(entry => entry.GetVisualDescendants().OfType<AppIcon>().Single().IconKey));
-            Assert.Equal(new[] { "Tree", "Assets" }, entries.Select(entry => entry.GetVisualDescendants().OfType<TextBlock>().Single().Text));
+            Assert.Equal(["Folder", "Settings"], entries.Select(entry => entry.GetVisualDescendants().OfType<AppIcon>().Single().IconKey));
+            Assert.Equal(["Tree", "Assets"], entries.Select(entry => entry.GetVisualDescendants().OfType<TextBlock>().Single().Text));
         }
 
         [AvaloniaFact]
@@ -44,7 +44,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
 
             var entries = list.GetVisualDescendants().OfType<Button>().ToList();
 
-            Assert.Equal(new[] { "Tree", "Assets" }, entries.Select(entry => (string)entry.Content!));
+            Assert.Equal(["Tree", "Assets"], entries.Select(entry => (string)entry.Content!));
             Assert.All(entries, entry => Assert.Empty(entry.GetVisualDescendants().OfType<AppIcon>()));
         }
 

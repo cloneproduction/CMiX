@@ -15,13 +15,13 @@ namespace CMiX.UI.Areas
     // It has the look and the cursor of a GridSplitter. Its parent is no Grid, so PanelAreas moves it.
     public class GridSplitterEdge : GridSplitter
     {
-        public static readonly IReadOnlyList<KeyHint> IdleHints = new[]
-        {
+        public static readonly IReadOnlyList<KeyHint> IdleHints =
+        [
             new KeyHint(ValueKeyHints.Drag, "resize"),
             ValueKeyHints.Menu,
-        };
+        ];
 
-        public static readonly IReadOnlyList<KeyHint> DraggingHints = new[] { ValueKeyHints.Cancel };
+        public static readonly IReadOnlyList<KeyHint> DraggingHints = [ValueKeyHints.Cancel];
 
         public GridSplitterEdge()
         {

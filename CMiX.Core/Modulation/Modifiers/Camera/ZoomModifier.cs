@@ -13,7 +13,7 @@ namespace CMiX.Core.Modulation.Modifiers
         {
             Distance = parts.Modulatable<float>().Labeled(nameof(Distance));
             FOV = parts.Modulatable<float>().Labeled(nameof(FOV));
-            Bindables = new List<ModulatableValue<float>> { Distance, FOV };
+            Bindables = [Distance, FOV];
         }
 
         public ModulatableValue<float> Distance { get; }

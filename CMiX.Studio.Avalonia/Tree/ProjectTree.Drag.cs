@@ -33,7 +33,7 @@ namespace CMiX.Studio.Avalonia.Tree
 
         public bool CanDrop(TreeNode source, TreeNode target, DropPosition position) => dragState.CanDrop(source, target, position);
 
-        public void BeginDrag(TreeNode source) => BeginDrag(new[] { source });
+        public void BeginDrag(TreeNode source) => BeginDrag([source]);
 
         // A block of entries: an entry is lit only where every node of the block can go.
         public void BeginDrag(IReadOnlyList<TreeNode> sources)

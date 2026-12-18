@@ -24,8 +24,8 @@ namespace CMiX.Core.Tempo
             Resync = resync;
 
             Periods = new float[MasterBeatModel.PeriodCount];
-            tapPeriods = new List<float>();
-            tapTime = new List<float>();
+            tapPeriods = [];
+            tapTime = [];
 
             // The default model gives the start values. The values are inactive until the end of the constructor.
             FromModel(new MasterBeatModel());

@@ -13,7 +13,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
     public sealed class LayersGroup : StructureGroup
     {
         public const string Title = "Layers";
-        private static readonly Type[] addable = { typeof(Layer) };
+        private static readonly Type[] addable = [typeof(Layer)];
 
         public LayersGroup(Composition composition, PrefabManager manager) : base(composition, manager) { }
 
@@ -24,6 +24,6 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
         public override IReadOnlyList<Type> AddableTypes => addable;
 
         // The id of the Layer add is not the id of its type.
-        public override IEnumerable<TreeAdd> Adds() => new[] { TreeAdd.Of(TreeAddIds.Layer, "Layer", Manager, typeof(Layer)) };
+        public override IEnumerable<TreeAdd> Adds() => [TreeAdd.Of(TreeAddIds.Layer, "Layer", Manager, typeof(Layer))];
     }
 }

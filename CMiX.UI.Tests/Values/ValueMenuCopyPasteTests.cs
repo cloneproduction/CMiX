@@ -185,7 +185,7 @@ namespace CMiX.UI.Tests.Values
             var menu = ContextMenuRequest.Open(selector)!;
 
             Assert.Equal("Color", PopupTitle.GetText(menu));
-            Assert.Equal(new object?[] { "Reset", "-", "Copy", "Paste" }, menu.Items.OfType<MenuItem>().Select(item => item.Header).ToArray());
+            Assert.Equal(["Reset", "-", "Copy", "Paste"], menu.Items.OfType<MenuItem>().Select(item => item.Header).ToArray());
         }
 
         [AvaloniaFact]

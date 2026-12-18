@@ -5,6 +5,6 @@ namespace CMiX.Core.Assets
 {
     public record AssetManagerModel : IControlModel
     {
-        public List<string> AssetPaths { get; set; } = new();
+        public List<string> AssetPaths { get; set; } = [];
     }
 }

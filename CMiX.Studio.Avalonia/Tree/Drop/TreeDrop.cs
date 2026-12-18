@@ -41,7 +41,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
         public DropBlockMove MoveBlock(TreeNode root, IReadOnlyList<TreeNode> nodes, TreeNode target, DropPosition position)
         {
             if (RefusalOf(nodes, target, position) is { } refusal)
-                return new DropBlockMove(Array.Empty<TreeNode>(), refusal);
+                return new DropBlockMove([], refusal);
 
             var moved = new List<TreeNode>();
             var anchor = target;

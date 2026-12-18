@@ -31,10 +31,10 @@ namespace CMiX.Studio.Avalonia.Views.Tree
             }
 
             entry.RenderTransform = TranslateBy(offset);
-            entry.Transitions = new Transitions
-            {
+            entry.Transitions =
+            [
                 new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = duration, Easing = ThemeMotion.Easing }
-            };
+            ];
             entry.RenderTransform = TransformOperations.Identity;
         }
 

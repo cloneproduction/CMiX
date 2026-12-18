@@ -16,7 +16,7 @@ namespace CMiX.UI.Tests.Controls.ColorRamp
         {
             var gradient = RampEdit.Default();
 
-            Assert.Equal(new[] { 0f, 1f }, Positions(gradient));
+            Assert.Equal([0f, 1f], Positions(gradient));
             Assert.Equal("#FF000000", gradient.Stops[0].Color);
             Assert.Equal("#FFFFFFFF", gradient.Stops[1].Color);
             Assert.Equal(1, gradient.ActiveIndex);
@@ -30,7 +30,7 @@ namespace CMiX.UI.Tests.Controls.ColorRamp
 
             gradient.Add(0.25f);
 
-            Assert.Equal(new[] { 0f, 0.25f, 1f }, Positions(gradient));
+            Assert.Equal([0f, 0.25f, 1f], Positions(gradient));
             Assert.Equal(1, gradient.ActiveIndex);
             Assert.Equal("#FF404040", gradient.Active.Color);
         }
@@ -44,7 +44,7 @@ namespace CMiX.UI.Tests.Controls.ColorRamp
 
             gradient.AddBetween();
 
-            Assert.Equal(new[] { 0f, 0.25f, 0.5f, 1f }, Positions(gradient));
+            Assert.Equal([0f, 0.25f, 0.5f, 1f], Positions(gradient));
             Assert.Equal(1, gradient.ActiveIndex);
         }
 
@@ -56,7 +56,7 @@ namespace CMiX.UI.Tests.Controls.ColorRamp
 
             gradient.AddBetween();
 
-            Assert.Equal(new[] { 0f, 0.5f, 1f }, Positions(gradient));
+            Assert.Equal([0f, 0.5f, 1f], Positions(gradient));
             Assert.Equal(1, gradient.ActiveIndex);
             Assert.Equal("#FF808080", gradient.Active.Color);
         }
@@ -81,7 +81,7 @@ namespace CMiX.UI.Tests.Controls.ColorRamp
 
             gradient.Remove();
 
-            Assert.Equal(new[] { 0f, 0.5f }, Positions(gradient));
+            Assert.Equal([0f, 0.5f], Positions(gradient));
             Assert.Equal(1, gradient.ActiveIndex);
         }
 
@@ -94,7 +94,7 @@ namespace CMiX.UI.Tests.Controls.ColorRamp
 
             gradient.Remove();
 
-            Assert.Equal(new[] { 0.5f, 1f }, Positions(gradient));
+            Assert.Equal([0.5f, 1f], Positions(gradient));
             Assert.Equal(0, gradient.ActiveIndex);
         }
 
@@ -108,7 +108,7 @@ namespace CMiX.UI.Tests.Controls.ColorRamp
             gradient.Move(1, 0.75f);
             gradient.Move(0, 0.9f);
 
-            Assert.Equal(new[] { 0.75f, 0.9f, 1f }, Positions(gradient));
+            Assert.Equal([0.75f, 0.9f, 1f], Positions(gradient));
             Assert.Equal(0, gradient.ActiveIndex);
             Assert.Equal(moved.Color, gradient.Active.Color);
         }
@@ -212,9 +212,9 @@ namespace CMiX.UI.Tests.Controls.ColorRamp
             var count = 0;
             gradient.Changed += (_, _) => count++;
 
-            gradient.Load(new[] { new RampStop(0f, "#FF000000"), new RampStop(0.5f, "#FFFF0000"), new RampStop(1f, "#FFFFFFFF") });
+            gradient.Load([new RampStop(0f, "#FF000000"), new RampStop(0.5f, "#FFFF0000"), new RampStop(1f, "#FFFFFFFF")]);
 
-            Assert.Equal(new[] { 0f, 0.5f, 1f }, Positions(gradient));
+            Assert.Equal([0f, 0.5f, 1f], Positions(gradient));
             Assert.Equal("#FFFF0000", gradient.Stops[1].Color);
             Assert.Equal(1, count);
         }
@@ -226,7 +226,7 @@ namespace CMiX.UI.Tests.Controls.ColorRamp
             gradient.Add(0.5f);
             gradient.Select(2);
 
-            gradient.Load(new[] { new RampStop(0f, "#FF000000"), new RampStop(1f, "#FFFFFFFF") });
+            gradient.Load([new RampStop(0f, "#FF000000"), new RampStop(1f, "#FFFFFFFF")]);
 
             Assert.Equal(1, gradient.ActiveIndex);
         }
@@ -238,11 +238,11 @@ namespace CMiX.UI.Tests.Controls.ColorRamp
             var count = 0;
             gradient.Changed += (_, _) => count++;
 
-            gradient.Load(new[] { new RampStop(0f, "#FF000000"), new RampStop(1f, "#FFFFFFFF") });
-            gradient.Load(new[] { new RampStop(0f, "#FFFF0000") });
+            gradient.Load([new RampStop(0f, "#FF000000"), new RampStop(1f, "#FFFFFFFF")]);
+            gradient.Load([new RampStop(0f, "#FFFF0000")]);
 
             Assert.Equal(0, count);
-            Assert.Equal(new[] { 0f, 1f }, Positions(gradient));
+            Assert.Equal([0f, 1f], Positions(gradient));
         }
     }
 }

@@ -18,8 +18,8 @@ namespace CMiX.Studio.Avalonia.Views.Tree
     {
         private readonly PanelTreeEntries panel;
         private readonly TreeSurfaces surfaces;
-        private readonly Dictionary<TreeEntryKey, EntryTree> entriesByKey = new();
-        private readonly Dictionary<TreeEntryKey, TreeEntry> shownEntries = new();
+        private readonly Dictionary<TreeEntryKey, EntryTree> entriesByKey = [];
+        private readonly Dictionary<TreeEntryKey, TreeEntry> shownEntries = [];
         private readonly Dictionary<TreeNode, TreeEntryKey> keyByNode = new(ReferenceEqualityComparer.Instance);
         private readonly TreeSpareControls<EntryTree> spareEntries = new();
 

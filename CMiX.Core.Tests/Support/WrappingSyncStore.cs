@@ -37,7 +37,7 @@ namespace CMiX.Core.Tests.Support
         private int _peerWrites;
         private volatile bool _isDisposed;
 
-        public ConcurrentBag<int> CallThreads { get; } = new();
+        public ConcurrentBag<int> CallThreads { get; } = [];
         public bool Fail { get; set; }
         public int FailedCalls => Volatile.Read(ref _failedCalls);
 

@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.Tests.Prefabs
         {
             var provider = TestServiceProviderFactory.Create();
             var manager = provider.GetRequiredService<CollectionManager>();
-            items = new List<IControl>();
+            items = [];
             for (var i = 0; i < ItemCount; i++)
             {
                 var prefab = provider.GetRequiredService<ControlFactory>().Create(typeof(TouchBlob));
@@ -144,7 +144,7 @@ namespace CMiX.Studio.Avalonia.Tests.Prefabs
             reorder.Dropped(4, 3);
 
             Assert.Equal((4, 3), moves.Single());
-            Assert.Equal(new List<int> { 0, 1, 2, 4, 3 }, ActualOrder(manager, items));
+            Assert.Equal([0, 1, 2, 4, 3], ActualOrder(manager, items));
         }
 
         // Dropping past the last item appends, which is the only insert index that equals the count.
@@ -158,7 +158,7 @@ namespace CMiX.Studio.Avalonia.Tests.Prefabs
             reorder.Dropped(0, ItemCount);
 
             Assert.Equal((0, 4), moves.Single());
-            Assert.Equal(new List<int> { 1, 2, 3, 4, 0 }, ActualOrder(manager, items));
+            Assert.Equal([1, 2, 3, 4, 0], ActualOrder(manager, items));
         }
 
         [Fact]

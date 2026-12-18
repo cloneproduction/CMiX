@@ -30,7 +30,7 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Shortcuts
         {
             var (map, settings) = Create();
 
-            Assert.Equal(new[] { "Edit", "File", "Window", "Tree", "List", "Curve" }, settings.Scopes.Select(scope => scope.Name));
+            Assert.Equal(["Edit", "File", "Window", "Tree", "List", "Curve"], settings.Scopes.Select(scope => scope.Name));
             Assert.Equal(map.Names, settings.Scopes.SelectMany(scope => scope.Entries).Select(entry => entry.Name));
             Assert.Equal("Redo (Alternative)", Entry(settings, "Edit.RedoAlt").Label);
             Assert.Equal("New Project", Entry(settings, "File.New").Label);
@@ -38,8 +38,8 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Shortcuts
             Assert.Equal("Save Project", Entry(settings, "File.Save").Label);
             Assert.Equal("Save Project As", Entry(settings, "File.SaveAs").Label);
             Assert.Equal("Move Down", Entry(settings, "List.MoveDown").Label);
-            Assert.Equal(new[] { "List.Add", "List.Rename", "List.Remove", "List.Duplicate", "List.MoveUp", "List.MoveDown",
-                    "List.MoveToTop", "List.MoveToBottom", "List.RemoveEverywhere", "List.SavePreset" },
+            Assert.Equal([ "List.Add", "List.Rename", "List.Remove", "List.Duplicate", "List.MoveUp", "List.MoveDown",
+                    "List.MoveToTop", "List.MoveToBottom", "List.RemoveEverywhere", "List.SavePreset" ],
                 settings.Scopes.Single(scope => scope.Name == "List").Entries.Select(entry => entry.Name));
             Assert.Equal("Next Panel", Entry(settings, "Window.NextPanel").Label);
             Assert.Equal("Focus the Tree", Entry(settings, "Tree.Focus").Label);

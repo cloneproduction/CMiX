@@ -24,7 +24,7 @@ namespace CMiX.UI.Tests.Controls.Choices
     {
         private enum Mode { Add, Multiply, Divide }
 
-        private static readonly Mode[] Modes = { Mode.Add, Mode.Multiply, Mode.Divide };
+        private static readonly Mode[] Modes = [Mode.Add, Mode.Multiply, Mode.Divide];
 
         private static ListBoxCaptioned Show(out Window window, object? selected = null)
         {

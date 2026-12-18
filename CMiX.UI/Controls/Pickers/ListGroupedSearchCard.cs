@@ -22,7 +22,7 @@ namespace CMiX.UI.Controls.Pickers
 
         private readonly ListGroupedSearch list;
         private readonly StackPanel panel = new();
-        private readonly List<CardEntry> entries = new();
+        private readonly List<CardEntry> entries = [];
         private readonly DispatcherTimer timer = new() { Interval = PopupSubmenu.OpenDelay };
         private Action? due;
         private int highlighted = -1;

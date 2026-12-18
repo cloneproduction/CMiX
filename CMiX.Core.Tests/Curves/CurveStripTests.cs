@@ -30,13 +30,13 @@ namespace CMiX.Core.Tests.Curves
         public void Floats_RedAndMaster_AppliesMasterFirst()
         {
             var master = Curve.Flat(0.25f);
-            var red = new Curve(new[]
-            {
+            var red = new Curve(
+            [
                 new CurvePoint(0f, 0f, CurvePointShape.Hold, 0f),
                 new CurvePoint(0.2f, 0.9f, CurvePointShape.Hold, 0f),
                 new CurvePoint(0.5f, 0.1f, CurvePointShape.Smooth, 0f),
                 new CurvePoint(1f, 0.1f, CurvePointShape.Smooth, 0f),
-            });
+            ]);
 
             var floats = FloatsOf(master, red, 3);
 

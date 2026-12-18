@@ -18,9 +18,9 @@ namespace CMiX.Core.Modulation.Modulators
             Reset = parts.Make<CMiXButton>();
         }
 
-        public override IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[] {
+        public override IReadOnlyList<IModulatorOutput> Outputs { get; } = [
             new ModulatorOutput<float>("Value"),
-        };
+        ];
 
         public GenericValue<float> Offset { get; set; }
         public GenericValue<bool> Step { get; set; }

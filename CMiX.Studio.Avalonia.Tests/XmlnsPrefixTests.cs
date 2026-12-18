@@ -22,11 +22,11 @@ namespace CMiX.Studio.Avalonia.Tests
                     var prefix = match.Groups[1].Value;
                     var ns = match.Groups[2].Value;
                     if (!byPrefix.TryGetValue(prefix, out var namespaces))
-                        byPrefix[prefix] = namespaces = new HashSet<string>();
+                        byPrefix[prefix] = namespaces = [];
                     namespaces.Add(ns);
 
                     if (!byNamespace.TryGetValue(ns, out var prefixes))
-                        byNamespace[ns] = prefixes = new HashSet<string>();
+                        byNamespace[ns] = prefixes = [];
                     prefixes.Add(prefix);
                 }
             }

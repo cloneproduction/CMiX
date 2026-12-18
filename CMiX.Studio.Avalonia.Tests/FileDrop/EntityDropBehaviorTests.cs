@@ -89,7 +89,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             var (entities, _, dropper) = Show();
             var folder = temp.Folder("frames", "frame_0001.png");
 
-            dropper.Drop(new[] { folder });
+            dropper.Drop([folder]);
 
             var quad = Assert.IsType<FullscreenQuad>(Assert.Single(entities.ManagerData.Items));
             var source = TextureOf(quad);
@@ -102,7 +102,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
         {
             var (entities, _, dropper) = Show();
 
-            dropper.Drop(new[] { temp.Folder("docs", "notes.txt") });
+            dropper.Drop([temp.Folder("docs", "notes.txt")]);
 
             Assert.Empty(entities.ManagerData.Items);
         }
@@ -113,7 +113,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             var (entities, _, dropper) = Show();
             var path = temp.File("one.png");
 
-            dropper.Drop(new[] { path });
+            dropper.Drop([path]);
 
             var entity = Assert.IsType<Entity>(Assert.Single(entities.ManagerData.Items));
             var source = TextureOf(entity);
@@ -127,7 +127,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             var (entities, _, dropper) = Show();
             var path = temp.File("clip.mp4");
 
-            dropper.Drop(new[] { path });
+            dropper.Drop([path]);
 
             var entity = Assert.IsType<Entity>(Assert.Single(entities.ManagerData.Items));
             var source = TextureOf(entity);
@@ -141,7 +141,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             var (entities, _, dropper) = Show();
             var path = temp.File("model.obj");
 
-            dropper.Drop(new[] { path });
+            dropper.Drop([path]);
 
             var entity = Assert.IsType<Entity>(Assert.Single(entities.ManagerData.Items));
             Assert.Equal(MeshType.FromFile, entity.Mesh.MeshTypeSelector.Value);
@@ -154,7 +154,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
         {
             var (entities, _, dropper) = Show();
 
-            dropper.Drop(new[] { temp.File("notes.xyz") });
+            dropper.Drop([temp.File("notes.xyz")]);
 
             Assert.Empty(entities.ManagerData.Items);
         }
@@ -165,7 +165,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             var (entities, _, dropper) = Show();
             var path = temp.File("notes.txt", "Hello\nWorld");
 
-            dropper.Drop(new[] { path });
+            dropper.Drop([path]);
 
             var entity = Assert.IsType<TextEntity>(Assert.Single(entities.ManagerData.Items));
             Assert.Equal("Hello\nWorld", entity.Text.Value);
@@ -177,7 +177,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             var (entities, undo, dropper) = Show();
             undo.Clear();
 
-            dropper.Drop(new[] { temp.File("notes.txt") });
+            dropper.Drop([temp.File("notes.txt")]);
             undo.Undo();
 
             Assert.Empty(entities.ManagerData.Items);
@@ -189,7 +189,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             var (entities, _, dropper) = Show();
             var path = temp.File("big.txt", new string('a', (int)PathDropRules.MaxTextBytes + 1));
 
-            dropper.Drop(new[] { path });
+            dropper.Drop([path]);
 
             Assert.Empty(entities.ManagerData.Items);
         }
@@ -200,7 +200,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             var (entities, undo, dropper) = Show();
             undo.Clear();
 
-            dropper.Drop(new[] { temp.File("one.png") });
+            dropper.Drop([temp.File("one.png")]);
             undo.Undo();
 
             Assert.Empty(entities.ManagerData.Items);
@@ -212,7 +212,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             var (entities, undo, dropper) = Show();
             undo.Clear();
 
-            dropper.Drop(new[] { temp.Folder("frames", "frame_0001.png") });
+            dropper.Drop([temp.Folder("frames", "frame_0001.png")]);
             undo.Undo();
 
             Assert.Empty(entities.ManagerData.Items);
@@ -224,7 +224,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             var (entities, undo, dropper) = Show();
             undo.Clear();
 
-            dropper.Drop(new[] { temp.File("model.obj") });
+            dropper.Drop([temp.File("model.obj")]);
             undo.Undo();
 
             Assert.Empty(entities.ManagerData.Items);
@@ -239,7 +239,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             var recorder = new RecordingMessageSender();
             provider.GetRequiredService<ControlMessenger>().Register(recorder);
 
-            dropper.Drop(new[] { temp.File("one.png"), temp.File("model.obj"), temp.File("notes.txt") });
+            dropper.Drop([temp.File("one.png"), temp.File("model.obj"), temp.File("notes.txt")]);
 
             Assert.Equal(3, entities.ManagerData.Items.Count);
             Assert.IsType<MessageTransaction>(Assert.Single(recorder.Outgoing));
@@ -251,7 +251,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             var (entities, undo, dropper) = Show();
             undo.Clear();
 
-            dropper.Drop(new[] { temp.File("one.png"), temp.File("model.obj"), temp.File("notes.txt") });
+            dropper.Drop([temp.File("one.png"), temp.File("model.obj"), temp.File("notes.txt")]);
             Assert.Equal(3, entities.ManagerData.Items.Count);
             undo.Undo();
 

@@ -6,7 +6,7 @@ namespace CMiX.Core.Tests.Support
     // A clock for tests. One send interval of ValueSync is 1000 ticks.
     internal sealed class FakeTimeProvider : TimeProvider
     {
-        private readonly List<FakeTimer> _timers = new();
+        private readonly List<FakeTimer> _timers = [];
 
         public long Now { get; set; }
 

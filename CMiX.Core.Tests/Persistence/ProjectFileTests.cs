@@ -471,7 +471,7 @@ namespace CMiX.Core.Tests.Persistence
             var target = NewProject();
             target.ApplySnapshot(ProjectSerializer.Load(path));
 
-            Assert.Equal(new[] { "cmix:a", "cmix:b" }, Addresses(target));
+            Assert.Equal(["cmix:a", "cmix:b"], Addresses(target));
             Assert.Equal(source.RedisAddressRegistry.Addresses.Select(a => a.ID),
                          target.RedisAddressRegistry.Addresses.Select(a => a.ID));
         }

@@ -516,7 +516,7 @@ namespace CMiX.UI.Tests.Areas
             Dispatcher.UIThread.RunJobs();
 
             var maximize = KeyHintPointer.GetContent(shown.Window)!.Hints.Single(hint => hint.Words == "maximize");
-            Assert.Equal(new[] { KeyGestureToTextConverter.TextOf(MaximizeKey) }, maximize.Keys);
+            Assert.Equal([KeyGestureToTextConverter.TextOf(MaximizeKey)], maximize.Keys);
         }
 
         [AvaloniaFact]
@@ -758,7 +758,7 @@ namespace CMiX.UI.Tests.Areas
 
             Assert.Null(areas.Panel.AreaUnderPointer);
             Assert.Null(areas.Areas.Maximized);
-            Assert.All(new[] { areas.Tree, areas.Inspector, areas.Tabs }, leaf => Assert.True(areas.HostOf(leaf).IsVisible));
+            Assert.All([areas.Tree, areas.Inspector, areas.Tabs], leaf => Assert.True(areas.HostOf(leaf).IsVisible));
         }
 
         [AvaloniaFact]
@@ -804,8 +804,8 @@ namespace CMiX.UI.Tests.Areas
             Assert.Equal(MenuArea.Title, entry.Header);
             Assert.Equal(MenuArea.EntryId, MenuAnchor.GetId(entry));
             var entries = entry.ItemsSource!.OfType<MenuItem>().ToList();
-            Assert.Equal(new object?[] { "Vertical Split", "Horizontal Split", "-", "Toggle Maximize Area", "Close Area" }, entries.Select(entry => entry.Header));
-            Assert.Equal(new[] { MenuArea.SplitVerticalId, MenuArea.SplitHorizontalId, MenuArea.MaximizeId, MenuArea.CloseId },
+            Assert.Equal(["Vertical Split", "Horizontal Split", "-", "Toggle Maximize Area", "Close Area"], entries.Select(entry => entry.Header));
+            Assert.Equal([MenuArea.SplitVerticalId, MenuArea.SplitHorizontalId, MenuArea.MaximizeId, MenuArea.CloseId],
                 entries.Select(MenuAnchor.GetId).OfType<string>());
         }
 
@@ -850,7 +850,7 @@ namespace CMiX.UI.Tests.Areas
             Assert.True(menu.IsOpen);
             var items = menu.ItemsSource!.OfType<MenuItem>().ToList();
             Assert.Equal("Content", PopupTitle.GetText(menu));
-            Assert.Equal(new object?[] { "One", "Two", "-", MenuArea.Title }, items.Select(item => item.Header));
+            Assert.Equal(["One", "Two", "-", MenuArea.Title], items.Select(item => item.Header));
             AssertAreaEntry(items[^1]);
             Assert.Null(shown.Panel.OpenMenuOf(shown.HostOf(shown.Inspector)));
             menu.Close();
@@ -871,7 +871,7 @@ namespace CMiX.UI.Tests.Areas
             Assert.True(menu.IsOpen);
             var items = menu.ItemsSource!.OfType<MenuItem>().ToList();
             Assert.Equal("Content", PopupTitle.GetText(menu));
-            Assert.Equal(new object?[] { "One", "Two", "-", MenuArea.Title }, items.Select(item => item.Header));
+            Assert.Equal(["One", "Two", "-", MenuArea.Title], items.Select(item => item.Header));
             Assert.Single(items, item => MenuAnchor.GetId(item) == MenuArea.EntryId);
             AssertAreaEntry(items[^1]);
             menu.Close();
@@ -888,7 +888,7 @@ namespace CMiX.UI.Tests.Areas
             var menu = Assert.IsType<ContextMenu>(shown.Panel.OpenMenuOf(host));
             Assert.True(menu.IsOpen);
             Assert.Equal(MenuArea.Title, PopupTitle.GetText(menu));
-            Assert.Equal(new object?[] { "Vertical Split", "Horizontal Split", "-", "Toggle Maximize Area", "Close Area" },
+            Assert.Equal(["Vertical Split", "Horizontal Split", "-", "Toggle Maximize Area", "Close Area"],
                 menu.ItemsSource!.OfType<MenuItem>().Select(entry => entry.Header));
             menu.Close();
             Dispatcher.UIThread.RunJobs();

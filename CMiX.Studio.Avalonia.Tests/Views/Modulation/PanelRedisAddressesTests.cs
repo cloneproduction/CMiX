@@ -137,7 +137,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation
 
             list.MoveDownCommand!.Execute(registry.AddressManager.ManagerData.Items[0]);
 
-            Assert.Equal(new[] { "cmix:b", "cmix:a" }, registry.Addresses.Select(address => address.Value));
+            Assert.Equal(["cmix:b", "cmix:a"], registry.Addresses.Select(address => address.Value));
         }
 
         [AvaloniaFact]

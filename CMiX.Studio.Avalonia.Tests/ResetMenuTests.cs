@@ -24,20 +24,20 @@ namespace CMiX.Studio.Avalonia.Tests
     public class ResetMenuTests
     {
         // Editors that must not have a reset: (view, caption).
-        private static readonly HashSet<(string View, string Caption)> NoReset = new()
-        {
+        private static readonly HashSet<(string View, string Caption)> NoReset =
+        [
             ("Composition", "Output Mapping"),      // picks an item, not a value
             ("ColorCurves", "X"),                   // the X of the active point of the curve editor, not a value
             ("ColorCurves", "Y"),                   // the Y of the active point of the curve editor, not a value
             ("CurveModulator", "X"),                // the X of the active point of the curve editor, not a value
             ("CurveModulator", "Y"),                // the Y of the active point of the curve editor, not a value
             ("StepModulator", "1"),                 // the value of the active bar of the step editor, not a value
-        };
+        ];
 
         // Models that share the name of a view without being what the view shows. The Texture view shows one
         // texture source. The Texture model holds a diffuse and a mask texture. The view would show itself
         // again and again for it.
-        private static readonly HashSet<string> NotShownByTheViewOfTheSameName = new() { "Texture" };
+        private static readonly HashSet<string> NotShownByTheViewOfTheSameName = ["Texture"];
 
         // Views that show a part of another control and are not named after a Core type.
         private static readonly Dictionary<string, string> PartViews = new()

@@ -36,7 +36,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
             Assert.Equal(new[] { "Layers", "Filters", "Modifiers" }, Scene.Headers(scene.CompositionNode));
             Assert.All(scene.CompositionNode.Children, child => Assert.Null(child.Item));
             Assert.Same(scene.Composition.LayerManager, Scene.Group<LayersGroup>(scene.CompositionNode).ChildManager);
-            Assert.Equal(new[] { true, true }, Scene.LayersOf(scene.CompositionNode).Children.Select(child => child.Item is not null));
+            Assert.Equal([true, true], Scene.LayersOf(scene.CompositionNode).Children.Select(child => child.Item is not null));
             Assert.Same(scene.Composition.TextureModifierManager, Scene.Group<FiltersGroup>(scene.CompositionNode).ChildManager);
             Assert.Same(scene.Composition.ModifierManager, Scene.Group<ModifiersGroup>(scene.CompositionNode).ChildManager);
         }
@@ -222,7 +222,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
             var headers = OwnAddsOf(scene.Tree, group).Select(add => add.Header).ToList();
 
             Assert.Equal(Sorted(AddableTypes.ForOwner(typeof(Layer)).Select(AddableTypes.LabelOf)), Sorted(headers));
-            Assert.Equal(new[] { "Alpha", "Visibility" }, Sorted(headers));
+            Assert.Equal(["Alpha", "Visibility"], Sorted(headers));
         }
 
         [Fact]

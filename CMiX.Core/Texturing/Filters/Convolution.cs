@@ -26,13 +26,13 @@ namespace CMiX.Core.Texturing.Filters
             Normalize = parts.Modulatable<float>().Labeled(nameof(Normalize));
 
             // The order of the shader pins.
-            Bindables = new()
-            {
+            Bindables =
+            [
                 Amount, Angle, Radius, Bias, Mip, Normalize,
                 Row0.X, Row0.Y, Row0.Z,
                 Row1.X, Row1.Y, Row1.Z,
                 Row2.X, Row2.Y, Row2.Z
-            };
+            ];
         }
 
         public GenericValue<ConvolutionKernel> Kernel { get; set; }

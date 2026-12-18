@@ -54,7 +54,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var expanders = assets.GetVisualDescendants().OfType<Expander>().ToList();
 
-            Assert.Equal(new[] { "Images", "Videos", "Geometries", "Image Sequences", "LUTs" }, expanders.Select(expander => expander.Header));
+            Assert.Equal(["Images", "Videos", "Geometries", "Image Sequences", "LUTs"], expanders.Select(expander => expander.Header));
             Assert.All(expanders, expander => Assert.IsType<ExpanderIndented>(expander));
             Assert.All(expanders, expander => Assert.True(expander.IsExpanded));
         }
@@ -249,7 +249,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(nodesWithSections >= kindsWithSections, $"Only {nodesWithSections} nodes show a section.");
         }
 
-        public static TheoryData<string> PanelsWithAToggle => new() { "AmbientOcclusion", "LocalReflection" };
+        public static TheoryData<string> PanelsWithAToggle => ["AmbientOcclusion", "LocalReflection"];
 
         private static Control Create(string panel) => panel switch
         {

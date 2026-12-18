@@ -54,16 +54,16 @@ namespace CMiX.Core.Tests.Networking
         };
 
         private static readonly string[] Settable =
-        {
+        [
             "CompactionDelay", "CompactionEnabled", "ErrorMessage", "FollowerStalePause", "IsJoined", "IsWriter",
             "ListPeersEnabled", "ReadBatch", "Timings",
-        };
+        ];
 
         // These have a public setter that only the peer uses, so the setter can go.
         private static readonly string[] SettableByThePeerOnly =
-        {
+        [
             "AppliedMessages", "IsConnected", "LastAppliedId", "LastSentId", "SentMessages", "TailId",
-        };
+        ];
 
         private static readonly Dictionary<string, Type> Events = new()
         {
@@ -73,7 +73,7 @@ namespace CMiX.Core.Tests.Networking
         };
 
         private static readonly string[] Methods =
-        {
+        [
             "Task<StartCheck> CheckStartAsync()",
             "Task JoinAsync()",
             "Task PushAsync()",
@@ -84,7 +84,7 @@ namespace CMiX.Core.Tests.Networking
             "Void Start(SyncOptions)",
             "Void StartAndJoin(SyncOptions)",
             "Void Stop()",
-        };
+        ];
 
         [Fact]
         public void Type_OfThePeer_KeepsItsNameAndItsInterfaces()
@@ -104,7 +104,7 @@ namespace CMiX.Core.Tests.Networking
             var constructor = Assert.Single(typeof(SyncPeer).GetConstructors(Declared));
             var parameters = constructor.GetParameters().Select(parameter => parameter.ParameterType);
 
-            Assert.Equal(new[] { typeof(ISyncTarget), typeof(ControlMessenger), typeof(Func<SyncOptions, ISyncStore>) }, parameters);
+            Assert.Equal([typeof(ISyncTarget), typeof(ControlMessenger), typeof(Func<SyncOptions, ISyncStore>)], parameters);
         }
 
         [Fact]

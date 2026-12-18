@@ -11,8 +11,8 @@ namespace CMiX.Core.Texturing.Filters
     // The factory presets of Keying.
     public static class KeyingPresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Chroma", new KeyingModel()),
             Preset.Named("Chroma Blue", new KeyingModel
             {
@@ -22,7 +22,7 @@ namespace CMiX.Core.Texturing.Filters
             {
                 KeyColor = ColorOf("#FF00FF00"), High = Of(0.2f), Softness = Of(0.05f), Invert = Of(1f),
             }),
-        };
+        ];
 
         private static GenericValueModel<string> ColorOf(string value) => new(value);
     }

@@ -36,7 +36,7 @@ namespace CMiX.UI.Controls.Number
             _press = ValuePress.Of(this, PseudoClasses);
             AddHandler(PointerPressedEvent, Control_PointerPressed, RoutingStrategies.Tunnel);
             AddHandler(PointerWheelChangedEvent, Control_PointerWheelChanged, RoutingStrategies.Tunnel);
-            _contextMenuGuard = ContextMenuGuard.InstallWithEditModeAndSideContent(this, () => IsEditing, () => new[] { LeadingContent, TrailingContent });
+            _contextMenuGuard = ContextMenuGuard.InstallWithEditModeAndSideContent(this, () => IsEditing, () => [LeadingContent, TrailingContent]);
             ValueMenu.FollowWithResetAll(this, ResetCommandProperty, ResetAllCommandProperty);
             ShowKeyHints();
         }

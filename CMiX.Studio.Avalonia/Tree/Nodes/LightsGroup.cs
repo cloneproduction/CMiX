@@ -13,7 +13,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
     public sealed class LightsGroup : LayerGroup
     {
         public const string Title = "Lights";
-        private static readonly Type[] addable = { typeof(LightEntity) };
+        private static readonly Type[] addable = [typeof(LightEntity)];
 
         public LightsGroup(Layer layer, PrefabManager manager) : base(layer, manager) { }
 

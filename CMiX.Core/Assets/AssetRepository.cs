@@ -8,11 +8,11 @@ namespace CMiX.Core.Assets
 {
     public class AssetRepository : ObservableObject
     {
-        public SortableObservableCollection<FileAsset> Videos { get; } = new();
-        public SortableObservableCollection<FileAsset> Images { get; } = new();
-        public SortableObservableCollection<FileAsset> Geometries { get; } = new();
-        public SortableObservableCollection<FileAsset> Luts { get; } = new();
-        public SortableObservableCollection<FolderAsset> ImageSequences { get; } = new();
+        public SortableObservableCollection<FileAsset> Videos { get; } = [];
+        public SortableObservableCollection<FileAsset> Images { get; } = [];
+        public SortableObservableCollection<FileAsset> Geometries { get; } = [];
+        public SortableObservableCollection<FileAsset> Luts { get; } = [];
+        public SortableObservableCollection<FolderAsset> ImageSequences { get; } = [];
 
         public void Add(IAsset asset)
         {

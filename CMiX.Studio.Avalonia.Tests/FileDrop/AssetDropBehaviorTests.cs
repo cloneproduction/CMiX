@@ -65,7 +65,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             var (assets, dropper) = Show();
             var path = temp.File("one.png");
 
-            Wait(dropper.Drop(new[] { path }));
+            Wait(dropper.Drop([path]));
 
             Assert.Equal(path, Assert.Single(assets.Images).FilePath);
         }
@@ -76,7 +76,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             var (assets, dropper) = Show();
             var folder = temp.Folder("media", "one.png", "clip.mp4");
 
-            Wait(dropper.Drop(new[] { folder }));
+            Wait(dropper.Drop([folder]));
 
             Assert.Single(assets.Images);
             Assert.Single(assets.Videos);
@@ -87,7 +87,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
         {
             var (assets, dropper) = Show();
 
-            Wait(dropper.Drop(new[] { temp.File("notes.txt") }));
+            Wait(dropper.Drop([temp.File("notes.txt")]));
 
             Assert.Empty(assets.Images);
             Assert.Empty(assets.Videos);
@@ -100,7 +100,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
         {
             var (_, dropper) = Show(new object());
 
-            Wait(dropper.Drop(new[] { temp.File("one.png") }));
+            Wait(dropper.Drop([temp.File("one.png")]));
         }
     }
 }

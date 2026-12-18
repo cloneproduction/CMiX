@@ -64,7 +64,7 @@ namespace CMiX.UI.Tests.KeyHints
             var device = impl.GetType().GetFields(any).Select(field => field.GetValue(impl)).OfType<IMouseDevice>().First();
             var leave = (RawInputEventArgs)typeof(RawPointerEventArgs).GetConstructors(any)
                 .Single(constructor => constructor.GetParameters().Length == 6 && constructor.GetParameters()[4].ParameterType == typeof(Point))
-                .Invoke(new object[] { device, 0UL, root, RawPointerEventType.LeaveWindow, new Point(-1, -1), RawInputModifiers.None });
+                .Invoke([device, 0UL, root, RawPointerEventType.LeaveWindow, new Point(-1, -1), RawInputModifiers.None]);
             input(leave);
             Dispatcher.UIThread.RunJobs();
         }
@@ -263,8 +263,8 @@ namespace CMiX.UI.Tests.KeyHints
             Assert.Equal(KeyModifiers.None, KeyHintPointer.GetHeldModifiers(window));
         }
 
-        private static readonly IReadOnlyList<KeyHint> GrabHints = new[] { new KeyHint("G", "grab") };
-        private static readonly IReadOnlyList<KeyHint> TreeHints = new[] { new KeyHint("Ctrl+F", "search") };
+        private static readonly IReadOnlyList<KeyHint> GrabHints = [new KeyHint("G", "grab")];
+        private static readonly IReadOnlyList<KeyHint> TreeHints = [new KeyHint("Ctrl+F", "search")];
 
         private static Border Part(IReadOnlyList<KeyHint>? hints, Control? child = null)
         {
@@ -618,7 +618,7 @@ namespace CMiX.UI.Tests.KeyHints
             Assert.Same(TreeHints, KeyHintPointer.GetContent(window)?.Hints);
         }
 
-        private static readonly IReadOnlyList<KeyHint> PickHints = new[] { new KeyHint("Click", "pick") };
+        private static readonly IReadOnlyList<KeyHint> PickHints = [new KeyHint("Click", "pick")];
 
         // A ToggleButtonPopup with the hints of the toggle. The window gets the moves over its popup. The popup opens under the toggle, so
         // a test puts the pointed part above the toggle.

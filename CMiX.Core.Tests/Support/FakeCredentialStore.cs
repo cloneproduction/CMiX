@@ -5,7 +5,7 @@ namespace CMiX.Core.Tests.Support
     // A credential store for tests. Add(name, user, password) fills it.
     public sealed class FakeCredentialStore : ICredentialStore
     {
-        private readonly Dictionary<string, (string User, string Password)> credentials = new();
+        private readonly Dictionary<string, (string User, string Password)> credentials = [];
 
         public void Add(string name, string user, string password) => credentials[name] = (user, password);
 

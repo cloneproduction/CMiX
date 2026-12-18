@@ -14,12 +14,11 @@ namespace CMiX.Studio.Avalonia.Prompts
         public static DialogMessageOptions Options { get; } = new(
             Question,
             "Warning",
-            new[]
-            {
+            [
                 new DialogMessageButton("Save", DialogMessageResult.Save, IsDefault: true),
                 new DialogMessageButton("Don't Save", DialogMessageResult.DontSave),
                 new DialogMessageButton("Cancel", DialogMessageResult.Cancel, IsCancel: true)
-            });
+            ]);
 
         public async Task<UnsavedChangesChoice> AskAsync()
         {

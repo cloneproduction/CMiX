@@ -17,19 +17,19 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Timed
         [Fact]
         public void IndexAt_ForwardOverThreeLoops_CountsUpAndRestarts()
         {
-            Assert.Equal(new[] { 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3 }, IndicesOf(4, StepDirection.Forward, 12));
+            Assert.Equal([0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3], IndicesOf(4, StepDirection.Forward, 12));
         }
 
         [Fact]
         public void IndexAt_BackwardOverThreeLoops_CountsDownAndRestarts()
         {
-            Assert.Equal(new[] { 3, 2, 1, 0, 3, 2, 1, 0, 3, 2, 1, 0 }, IndicesOf(4, StepDirection.Backward, 12));
+            Assert.Equal([3, 2, 1, 0, 3, 2, 1, 0, 3, 2, 1, 0], IndicesOf(4, StepDirection.Backward, 12));
         }
 
         [Fact]
         public void IndexAt_PingPongOverThreeLoops_GoesUpAndDownWithoutRepeatingTheEnds()
         {
-            Assert.Equal(new[] { 0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1 }, IndicesOf(4, StepDirection.PingPong, 18));
+            Assert.Equal([0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1], IndicesOf(4, StepDirection.PingPong, 18));
         }
 
         [Fact]
@@ -61,7 +61,7 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Timed
         [Fact]
         public void IndexAt_CountTwoInPingPong_Alternates()
         {
-            Assert.Equal(new[] { 0, 1, 0, 1, 0, 1 }, IndicesOf(2, StepDirection.PingPong, 6));
+            Assert.Equal([0, 1, 0, 1, 0, 1], IndicesOf(2, StepDirection.PingPong, 6));
         }
 
         [Fact]
@@ -133,7 +133,7 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Timed
         [Fact]
         public void ValueAt_EmptyOrMissingPattern_GivesZero()
         {
-            Assert.Equal(0f, StepPatternMath.ValueAt(new StepPattern(Array.Empty<float>()), 16, StepDirection.Forward, 3));
+            Assert.Equal(0f, StepPatternMath.ValueAt(new StepPattern([]), 16, StepDirection.Forward, 3));
             Assert.Equal(0f, StepPatternMath.ValueAt(null!, 16, StepDirection.Forward, 3));
         }
     }

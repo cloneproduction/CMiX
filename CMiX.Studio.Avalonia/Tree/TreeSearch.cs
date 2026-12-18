@@ -11,7 +11,7 @@ namespace CMiX.Studio.Avalonia.Tree
     // The search marks the entries and never changes IsExpanded: the filter of the view shows the parents of the matches open.
     public sealed class TreeSearch
     {
-        private IReadOnlyList<TreeNode> matches = Array.Empty<TreeNode>();
+        private IReadOnlyList<TreeNode> matches = [];
 
         public IReadOnlyList<TreeNode> Matches => matches;
 
@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Tree
         {
             foreach (var node in TreeWalk.AllEntries(roots))
                 node.ClearSearchLook();
-            return new List<TreeNode>();
+            return [];
         }
 
         private static List<TreeNode> ShowLooks(string text, IEnumerable<TreeNode> roots)

@@ -14,7 +14,7 @@ namespace CMiX.Core.Texturing.Filters
             Factor = parts.Modulatable<float>().Labeled(nameof(Factor));
 
             // The order of the shader pins.
-            Bindables = new() { Factor };
+            Bindables = [Factor];
         }
 
         public ModulatableValue<float> Factor { get; }

@@ -80,7 +80,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources
             var colors = view.GetVisualDescendants().OfType<SelectorColor>().ToList();
 
             Assert.Equal(4, colors.Count);
-            Assert.Equal(new object[] { source.ColorA, source.ColorB, source.ColorC, source.ColorD }, colors.Select(c => c.DataContext));
+            Assert.Equal([source.ColorA, source.ColorB, source.ColorC, source.ColorD], colors.Select(c => c.DataContext));
             source.ResolutionIsExpanded = true;
             Dispatcher.UIThread.RunJobs();
             Assert.Single(view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Texturing.TextureResolution>());
@@ -93,7 +93,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources
 
             var list = view.GetVisualDescendants().OfType<ListBoxCaptioned>().Single(c => c.Caption == "Interpolation");
 
-            Assert.Equal(new object[] { GradientMeshInterpolation.Perceptual, GradientMeshInterpolation.Spectral }, list.ItemsSource!.Cast<object>());
+            Assert.Equal([GradientMeshInterpolation.Perceptual, GradientMeshInterpolation.Spectral], list.ItemsSource!.Cast<object>());
             Assert.Equal(GradientMeshInterpolation.Perceptual, list.SelectedItem);
         }
     }

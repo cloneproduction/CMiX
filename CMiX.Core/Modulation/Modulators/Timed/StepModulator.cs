@@ -41,6 +41,6 @@ namespace CMiX.Core.Modulation.Modulators
             return (index + 0.5) / count;
         }
 
-        public override IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[] { new ModulatorOutput<float>("Value") };
+        public override IReadOnlyList<IModulatorOutput> Outputs { get; } = [new ModulatorOutput<float>("Value")];
     }
 }

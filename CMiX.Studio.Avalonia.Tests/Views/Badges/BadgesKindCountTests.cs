@@ -101,8 +101,8 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Badges
             var kinds = KindBadgesOf(badges);
 
             Assert.True(badges.IsEffectivelyVisible);
-            Assert.Equal(new[] { "2", "1", "3" }, kinds.Select(TextIn));
-            Assert.Equal(new[] { "2 Entities", "1 Filter", "3 Modifiers" }, kinds.Select(badge => (string)ToolTip.GetTip(badge)!));
+            Assert.Equal(["2", "1", "3"], kinds.Select(TextIn));
+            Assert.Equal(["2 Entities", "1 Filter", "3 Modifiers"], kinds.Select(badge => (string)ToolTip.GetTip(badge)!));
             Assert.Equal(
                 new[] { TreeCategory.Entity, TreeCategory.Filter, TreeCategory.Modifier }.Select(category => palette.For(category, 0, 0).KindSelected),
                 kinds.Select(FillOf));
@@ -375,7 +375,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Badges
             var badges = BadgesOf(Layer);
             var more = NamedIn(badges, "MoreKinds");
 
-            Assert.Equal(new[] { "2", "1", "3" }, KindBadgesOf(badges).Select(TextIn));
+            Assert.Equal(["2", "1", "3"], KindBadgesOf(badges).Select(TextIn));
             Assert.True(more.IsEffectivelyVisible);
             Assert.Equal("+2", TextIn(more));
             Assert.Equal("1 Camera" + Environment.NewLine + "1 Light", ToolTip.GetTip(more));

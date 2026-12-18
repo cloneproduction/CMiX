@@ -18,7 +18,7 @@ namespace CMiX.Core.Texturing.Filters
             GlowAlpha = parts.Modulatable<float>().Labeled(nameof(GlowAlpha));
 
             // The order of the shader pins.
-            Bindables = new() { Amount, Mip, Shape, Brightness, GlowAlpha };
+            Bindables = [Amount, Mip, Shape, Brightness, GlowAlpha];
         }
 
         public ModulatableValue<float> Amount { get; }

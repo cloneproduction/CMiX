@@ -56,8 +56,8 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources
 
             var values = ValuesOf(view);
 
-            Assert.Equal(new object[] { source.Time, source.Seed }, values.Select(value => value.DataContext));
-            Assert.Equal(new[] { "Time", "Seed" }, values.Select(value => value.Caption));
+            Assert.Equal([source.Time, source.Seed], values.Select(value => value.DataContext));
+            Assert.Equal(["Time", "Seed"], values.Select(value => value.Caption));
         }
 
         [AvaloniaFact]

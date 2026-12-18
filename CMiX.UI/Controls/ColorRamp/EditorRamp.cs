@@ -50,13 +50,13 @@ namespace CMiX.UI.Controls.ColorRamp
         private string? _shownColor;
 
         // A click on a handle selects its stop, a drag of a handle moves it, and Delete removes the active stop.
-        public static readonly IReadOnlyList<KeyHint> Hints = new[]
-        {
+        public static readonly IReadOnlyList<KeyHint> Hints =
+        [
             new KeyHint(ValueKeyHints.Click, "select"),
             ValueKeyHints.Move,
             new KeyHint(KeyGestureToTextConverter.TextOf(new KeyGesture(Key.Delete)), "remove"),
             ValueKeyHints.Menu,
-        };
+        ];
 
         // The default stops are made per control, so two editors never share one.
         public EditorRamp()

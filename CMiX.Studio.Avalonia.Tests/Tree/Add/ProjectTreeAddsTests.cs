@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
     // ProjectTree.GetAddGroups feeds the Add panel of the menu of an entry, of the menu of the space and of the toolbar.
     public class ProjectTreeAddsTests : IDisposable
     {
-        private readonly List<Window> windows = new();
+        private readonly List<Window> windows = [];
 
         public void Dispose()
         {
@@ -74,7 +74,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
         }
 
         private static List<string> Flat(IEnumerable<MenuItem> entries) =>
-            entries.SelectMany(entry => Equals(entry.Header, "Add") ? entry.Items.OfType<MenuItem>() : new[] { entry })
+            entries.SelectMany(entry => Equals(entry.Header, "Add") ? entry.Items.OfType<MenuItem>() : [entry])
                 .Select(entry => entry.Header?.ToString() ?? string.Empty)
                 .ToList();
 
@@ -115,9 +115,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             Dispatcher.UIThread.RunJobs();
 
             // The menu of the space has the Add entry, which opens the panel of the project. Nothing is added by the menu itself.
-            Assert.Equal(new[] { "Add" }, screen.View.Menu!.Items.OfType<MenuItem>().Take(1).Select(item => item.Header?.ToString()));
+            Assert.Equal(["Add"], screen.View.Menu!.Items.OfType<MenuItem>().Take(1).Select(item => item.Header?.ToString()));
             var entries = screen.Tree.GetAddGroups(null).SelectMany(group => group.Items).Where(item => item.Enabled).Select(item => item.Header);
-            Assert.Equal(new[] { "Composition" }, entries);
+            Assert.Equal(["Composition"], entries);
         }
 
         [AvaloniaFact]

@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.Tree.Layout
         public IReadOnlyList<TreeSlot> Of(TreeSnapshot snapshot, TreeNode source)
         {
             if (source.Item is null || source.Owner is null)
-                return Array.Empty<TreeSlot>();
+                return [];
 
             var slots = new List<SlotAtDepth>();
             CollectEntries(snapshot.Roots, source, slots);

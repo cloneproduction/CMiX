@@ -26,7 +26,7 @@ namespace CMiX.UI.Tests.Themes
             Assert.Equal(color, Assert.IsType<SolidColorBrush>(resources["SurfaceRaisedBrush"]).Color);
             Assert.Equal(HoverRules.Fill(color), Assert.IsType<SolidColorBrush>(resources["SurfaceRaisedHoverBrush"]).Color);
             Assert.Equal(HoverRules.Pressed(color), resources["SurfaceRaisedPressed"]);
-            Assert.Equal(new[] { "OutlineTooltip" }, skipped);
+            Assert.Equal(["OutlineTooltip"], skipped);
             Assert.False(resources.ContainsKey("OutlineTooltip"));
         }
     }

@@ -46,7 +46,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
             var expected = new[] { scene.Tree.Roots[0], scene.NodeA, Scene.LayersOf(scene.NodeA), scene.LayerNodeOfA(0), scene.LayerNodeOfA(1) };
             Assert.Equal(expected, entries.Select(entry => entry.Node));
-            Assert.Equal(new[] { 0, 1, 2, 3, 3 }, entries.Select(entry => entry.Depth));
+            Assert.Equal([0, 1, 2, 3, 3], entries.Select(entry => entry.Depth));
             Assert.All(entries, entry => Assert.Equal(TreeWalk.DepthOf(entry.Node!), entry.Depth));
         }
 
@@ -63,7 +63,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             Assert.False(card.IsExpanded);
             Assert.Same(Scene.LayersOf(scene.NodeA), Assert.Single(card.Children).Node);
             Assert.Equal(2, card.Children[0].Children.Count);
-            Assert.Equal(new[] { scene.Tree.Roots[0], scene.NodeA }, snapshot.VisibleEntries().Select(entry => entry.Node));
+            Assert.Equal([scene.Tree.Roots[0], scene.NodeA], snapshot.VisibleEntries().Select(entry => entry.Node));
         }
 
         [Fact]
@@ -107,7 +107,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
             var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
 
-            Assert.Equal(new[] { "Layers" }, EntryOf(snapshot, scene.NodeA).Children.Select(entry => entry.Node!.Header));
+            Assert.Equal(["Layers"], EntryOf(snapshot, scene.NodeA).Children.Select(entry => entry.Node!.Header));
             var layer = EntryOf(snapshot, scene.LayerNodeOfA(0));
             Assert.Empty(layer.Children);
             Assert.True(layer.IsCard);
@@ -122,7 +122,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
             var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
 
-            Assert.Equal(new[] { "Layers", "Filters" }, EntryOf(snapshot, scene.NodeA).Children.Select(entry => entry.Node!.Header));
+            Assert.Equal(["Layers", "Filters"], EntryOf(snapshot, scene.NodeA).Children.Select(entry => entry.Node!.Header));
             var group = EntryOf(snapshot, filters);
             Assert.Equal(2, group.Depth);
             var filter = Assert.Single(group.Children);

@@ -28,6 +28,6 @@ namespace CMiX.Core.Modulation
             return this;
         }
 
-        public IEnumerable<IModulatorBindable> Bindables => new IModulatorBindable[] { X, Y, Z };
+        public IEnumerable<IModulatorBindable> Bindables => [X, Y, Z];
     }
 }

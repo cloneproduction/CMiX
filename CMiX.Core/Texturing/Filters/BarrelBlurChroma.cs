@@ -15,8 +15,8 @@ namespace CMiX.Core.Texturing.Filters
             Samples = parts.Modulatable<int>().Labeled(nameof(Samples));
 
             // The order of the shader pins.
-            Bindables = new() { Distort };
-            BindableIntegers = new() { Samples };
+            Bindables = [Distort];
+            BindableIntegers = [Samples];
         }
 
         public ModulatableValue<float> Distort { get; }

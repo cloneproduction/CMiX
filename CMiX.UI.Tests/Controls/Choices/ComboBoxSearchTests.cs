@@ -18,7 +18,7 @@ namespace CMiX.UI.Tests.Controls.Choices
     // A ComboBox with a search field filters its entries by their text, in any case, and Enter picks the first entry that is left.
     public class ComboBoxSearchTests
     {
-        private static readonly string[] Modes = { "Add", "Multiply", "Screen", "Overlay", "Soft Light" };
+        private static readonly string[] Modes = ["Add", "Multiply", "Screen", "Overlay", "Soft Light"];
 
         private static (Window Window, ComboBox Combo) Show(bool searchable)
         {

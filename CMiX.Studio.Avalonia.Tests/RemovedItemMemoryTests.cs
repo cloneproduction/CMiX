@@ -37,7 +37,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             compositions.RemoveItem(composition);
             TestServiceProviderFactory.Pump();
-            return new List<WeakReference> { new(composition), new(layer), new(entity) };
+            return [new(composition), new(layer), new(entity)];
         }
 
         private static void Collect()

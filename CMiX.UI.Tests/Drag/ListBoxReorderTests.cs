@@ -27,7 +27,7 @@ namespace CMiX.UI.Tests.Drag
         private sealed class RecordingReorder : IReorderTarget
         {
             public bool DragHandleIsPressed { get; set; } = true;
-            public List<(int Source, int Insert)> Drops { get; } = new();
+            public List<(int Source, int Insert)> Drops { get; } = [];
             public bool CanDrop(int sourceIndex, int insertIndex) => insertIndex != sourceIndex && insertIndex != sourceIndex + 1;
             public void Dropped(int sourceIndex, int insertIndex) => Drops.Add((sourceIndex, insertIndex));
         }

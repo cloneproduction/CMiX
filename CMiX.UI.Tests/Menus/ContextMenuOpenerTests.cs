@@ -26,9 +26,9 @@ namespace CMiX.UI.Tests.Menus
                 this.owner = owner;
             }
 
-            public List<ContextMenu> Menus { get; } = new();
+            public List<ContextMenu> Menus { get; } = [];
 
-            public Dictionary<ContextMenu, int> Opened { get; } = new();
+            public Dictionary<ContextMenu, int> Opened { get; } = [];
 
             public ContextMenu Build()
             {

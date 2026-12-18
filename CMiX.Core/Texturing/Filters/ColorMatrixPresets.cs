@@ -15,8 +15,8 @@ namespace CMiX.Core.Texturing.Filters
         private static readonly float HalfTurnPitch = (float)(-Math.Asin(2.0 / 3.0) / (2.0 * Math.PI));
         private static readonly float HalfTurnYawRoll = (float)(Math.Atan2(2.0, -1.0) / (2.0 * Math.PI));
 
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Default", new ColorMatrixModel()),
             Preset.Named("Transform Color", new ColorMatrixModel()),
             Preset.Named("Invert RGB", new ColorMatrixModel { Scale = Vector(-1f, -1f, -1f, 1f) }),
@@ -63,7 +63,7 @@ namespace CMiX.Core.Texturing.Filters
             {
                 Space = SpaceOf(ColorSpace.CMYK), Scale = Vector(1f, 1f, 1f, -1f),
             }),
-        };
+        ];
 
         private static ModulatableVector4Model Vector(float x, float y, float z, float w) =>
             ModulatableVector4Model.Of(x, y, z, w);

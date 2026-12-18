@@ -59,7 +59,7 @@ namespace CMiX.Core.Tests.Processors
             var soloed = (IPrefab)Layers(composition)[1];
 
             soloed.Solo.Value = true;
-            Assert.Equal(new[] { soloed.ID }, processor.GetVisibleIds(composition.LayerManager));
+            Assert.Equal([soloed.ID], processor.GetVisibleIds(composition.LayerManager));
 
             soloed.Solo.Value = false;
             Assert.Equal(Layers(composition).Select(layer => layer.ID), processor.GetVisibleIds(composition.LayerManager));
@@ -90,7 +90,7 @@ namespace CMiX.Core.Tests.Processors
             var hidden = (IPrefab)cameras[0];
 
             hidden.Hidden.Value = true;
-            Assert.Equal(new[] { cameras[1].ID }, processor.GetCameraIds(layer));
+            Assert.Equal([cameras[1].ID], processor.GetCameraIds(layer));
 
             hidden.Hidden.Value = false;
             Assert.Equal(cameras.Select(camera => camera.ID), processor.GetCameraIds(layer));
@@ -116,7 +116,7 @@ namespace CMiX.Core.Tests.Processors
             var hidden = (IPrefab)entities[0];
 
             hidden.Hidden.Value = true;
-            Assert.Equal(new[] { entities[1].ID }, processor.GetItemIds(layer));
+            Assert.Equal([entities[1].ID], processor.GetItemIds(layer));
 
             hidden.Hidden.Value = false;
             Assert.Equal(entities.Select(entity => entity.ID), processor.GetItemIds(layer));
@@ -145,7 +145,7 @@ namespace CMiX.Core.Tests.Processors
             var composition = AddComposition(provider.GetRequiredService<Project>(), 1);
             var source = AddSource(provider, composition);
 
-            Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(composition.ID));
+            Assert.Equal([source.ID], processor.GetTextureSourceIds(composition.ID));
         }
 
         [Fact]
@@ -159,7 +159,7 @@ namespace CMiX.Core.Tests.Processors
             var source = AddSource(provider, first);
 
             Assert.Empty(processor.GetTextureSourceIds(second.ID));
-            Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(first.ID));
+            Assert.Equal([source.ID], processor.GetTextureSourceIds(first.ID));
         }
 
         [Fact]
@@ -174,7 +174,7 @@ namespace CMiX.Core.Tests.Processors
             Assert.Empty(processor.GetTextureSourceIds(composition.ID));
 
             source.Hidden.Value = false;
-            Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(composition.ID));
+            Assert.Equal([source.ID], processor.GetTextureSourceIds(composition.ID));
         }
 
         [Fact]
@@ -187,8 +187,8 @@ namespace CMiX.Core.Tests.Processors
 
             AddEntity(second).Texture.DiffuseTexture.TextureManager.AddExistingItem(source);
 
-            Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(first.ID));
-            Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(second.ID));
+            Assert.Equal([source.ID], processor.GetTextureSourceIds(first.ID));
+            Assert.Equal([source.ID], processor.GetTextureSourceIds(second.ID));
         }
 
         [Fact]
@@ -202,8 +202,8 @@ namespace CMiX.Core.Tests.Processors
 
             FirstLayer(second).ModelEntityManager.AddExistingItem(entity);
 
-            Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(first.ID));
-            Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(second.ID));
+            Assert.Equal([source.ID], processor.GetTextureSourceIds(first.ID));
+            Assert.Equal([source.ID], processor.GetTextureSourceIds(second.ID));
         }
 
         [Fact]
@@ -219,7 +219,7 @@ namespace CMiX.Core.Tests.Processors
 
             secondEntities.RemoveItem(entity);
 
-            Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(first.ID));
+            Assert.Equal([source.ID], processor.GetTextureSourceIds(first.ID));
             Assert.Empty(processor.GetTextureSourceIds(second.ID));
         }
 
@@ -236,7 +236,7 @@ namespace CMiX.Core.Tests.Processors
             Assert.Empty(processor.GetTextureSourceIds(composition.ID));
 
             provider.GetRequiredService<UndoManager>().Undo();
-            Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(composition.ID));
+            Assert.Equal([source.ID], processor.GetTextureSourceIds(composition.ID));
         }
 
         [Fact]
@@ -251,10 +251,10 @@ namespace CMiX.Core.Tests.Processors
 
             second.LayerManager.MoveItemToManager(FirstLayer(first), first.LayerManager, 0);
             Assert.Empty(processor.GetTextureSourceIds(first.ID));
-            Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(second.ID));
+            Assert.Equal([source.ID], processor.GetTextureSourceIds(second.ID));
 
             provider.GetRequiredService<UndoManager>().Undo();
-            Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(first.ID));
+            Assert.Equal([source.ID], processor.GetTextureSourceIds(first.ID));
             Assert.Empty(processor.GetTextureSourceIds(second.ID));
         }
 
@@ -303,7 +303,7 @@ namespace CMiX.Core.Tests.Processors
             shown.AddExistingItem(source);
 
             hidden.Hidden.Value = true;
-            Assert.Equal(new[] { source.ID }, processor.GetTextureSourceIds(composition.ID));
+            Assert.Equal([source.ID], processor.GetTextureSourceIds(composition.ID));
 
             shown.Hidden.Value = true;
             Assert.Empty(processor.GetTextureSourceIds(composition.ID));
@@ -324,11 +324,11 @@ namespace CMiX.Core.Tests.Processors
             var first = AddComposition(project, 1);
             var second = AddComposition(project, 1);
 
-            Assert.Equal(new[] { first.ID, second.ID }, processor.CompositionIds);
+            Assert.Equal([first.ID, second.ID], processor.CompositionIds);
 
             project.CompositionManager.SelectedItem = first;
 
-            Assert.Equal(new[] { first.ID, second.ID }, processor.CompositionIds);
+            Assert.Equal([first.ID, second.ID], processor.CompositionIds);
         }
 
         [Fact]
@@ -341,7 +341,7 @@ namespace CMiX.Core.Tests.Processors
             Assert.Empty(processor.CompositionIds);
 
             composition.Hidden.Value = false;
-            Assert.Equal(new[] { composition.ID }, processor.CompositionIds);
+            Assert.Equal([composition.ID], processor.CompositionIds);
         }
 
         [Fact]
@@ -399,7 +399,7 @@ namespace CMiX.Core.Tests.Processors
             var first = AddSourceTo(diffuse.TextureManager);
             var second = AddSourceTo(diffuse.TextureManager);
 
-            Assert.Equal(new[] { first.ID, second.ID }, processor.GetVisibleIds(diffuse.TextureManager));
+            Assert.Equal([first.ID, second.ID], processor.GetVisibleIds(diffuse.TextureManager));
         }
 
         [Fact]
@@ -411,10 +411,10 @@ namespace CMiX.Core.Tests.Processors
             var second = AddSourceTo(diffuse.TextureManager);
 
             first.Hidden.Value = true;
-            Assert.Equal(new[] { second.ID }, processor.GetVisibleIds(diffuse.TextureManager));
+            Assert.Equal([second.ID], processor.GetVisibleIds(diffuse.TextureManager));
 
             first.Hidden.Value = false;
-            Assert.Equal(new[] { first.ID, second.ID }, processor.GetVisibleIds(diffuse.TextureManager));
+            Assert.Equal([first.ID, second.ID], processor.GetVisibleIds(diffuse.TextureManager));
         }
 
         [Fact]

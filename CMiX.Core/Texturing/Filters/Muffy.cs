@@ -16,7 +16,7 @@ namespace CMiX.Core.Texturing.Filters
             Phase = parts.Make<ModulatableVector2>().Labeled(nameof(Phase));
 
             // The order of the shader pins.
-            Bindables = new() { Amount, Frequency.X, Frequency.Y, Phase.X, Phase.Y };
+            Bindables = [Amount, Frequency.X, Frequency.Y, Phase.X, Phase.Y];
         }
 
         public ModulatableValue<float> Amount { get; }

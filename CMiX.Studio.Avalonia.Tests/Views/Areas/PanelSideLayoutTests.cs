@@ -190,9 +190,9 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Areas
 
             var entries = Scene.EntriesOf(screen.Left);
 
-            Assert.Equal(new[] { "Tree", "Tabs", "Assets", "Inspector", "Project", "Tempo", "Network" }, entries.Select(entry => ((PanelChoice)entry.DataContext!).Name));
-            Assert.Equal(new[] { "Tree", "Tabs", "Resources", "Inspector", "Settings", "Beat", "Network" }, entries.Select(entry => entry.GetVisualDescendants().OfType<AppIcon>().Single().IconKey));
-            Assert.Equal(new[] { "Tree", "Tabs", "Assets", "Inspector", "Project", "Tempo", "Network" }, entries.Select(entry => entry.GetVisualDescendants().OfType<TextBlock>().Single().Text));
+            Assert.Equal(["Tree", "Tabs", "Assets", "Inspector", "Project", "Tempo", "Network"], entries.Select(entry => ((PanelChoice)entry.DataContext!).Name));
+            Assert.Equal(["Tree", "Tabs", "Resources", "Inspector", "Settings", "Beat", "Network"], entries.Select(entry => entry.GetVisualDescendants().OfType<AppIcon>().Single().IconKey));
+            Assert.Equal(["Tree", "Tabs", "Assets", "Inspector", "Project", "Tempo", "Network"], entries.Select(entry => entry.GetVisualDescendants().OfType<TextBlock>().Single().Text));
         }
 
         [AvaloniaFact]

@@ -22,7 +22,7 @@ namespace CMiX.Studio.Avalonia.Tree.Kinds
         private CategoryPalette? palette;
 
         // One brush for each kind, depth and role. The palette of an instance does not change, so the brushes stay valid.
-        private readonly Dictionary<(TreeCategory Category, int ComposableDepth, int KindDepth, ToneRole Role), IBrush> brushes = new();
+        private readonly Dictionary<(TreeCategory Category, int ComposableDepth, int KindDepth, ToneRole Role), IBrush> brushes = [];
 
         // The number of brushes made. A test reads it.
         internal int BrushesMade => brushes.Count;

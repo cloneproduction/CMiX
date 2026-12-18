@@ -51,21 +51,21 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
         [Fact]
         public void GroupsOf_TypesWithNoCategory_GivesOneGroupWithNoHeaderInTheOrderOfTheTypes()
         {
-            var group = Assert.Single(AddableTypes.GroupsOf(new[] { typeof(TranslateModifier), typeof(Image) }));
+            var group = Assert.Single(AddableTypes.GroupsOf([typeof(TranslateModifier), typeof(Image)]));
 
             Assert.False(group.HasHeader);
-            Assert.Equal(new[] { "Translate", "Image" }, group.Items.Select(item => item.Text));
-            Assert.Equal(new object[] { typeof(TranslateModifier), typeof(Image) }, group.Items.Select(item => item.Value));
+            Assert.Equal(["Translate", "Image"], group.Items.Select(item => item.Text));
+            Assert.Equal([typeof(TranslateModifier), typeof(Image)], group.Items.Select(item => item.Value));
         }
 
         [Fact]
         public void GroupsOf_TheModulators_GivesOneGroupPerCategoryInternalFirst()
         {
-            var groups = AddableTypes.GroupsOf(new[] { typeof(LFOModulator), typeof(RedisFloatModulator), typeof(RandomModulator) });
+            var groups = AddableTypes.GroupsOf([typeof(LFOModulator), typeof(RedisFloatModulator), typeof(RandomModulator)]);
 
-            Assert.Equal(new[] { "Internal", "External" }, groups.Select(group => group.Header));
-            Assert.Equal(new[] { "LFO", "Random" }, groups[0].Items.Select(item => item.Text));
-            Assert.Equal(new[] { "Redis Float" }, groups[1].Items.Select(item => item.Text));
+            Assert.Equal(["Internal", "External"], groups.Select(group => group.Header));
+            Assert.Equal(["LFO", "Random"], groups[0].Items.Select(item => item.Text));
+            Assert.Equal(["Redis Float"], groups[1].Items.Select(item => item.Text));
         }
 
         [Fact]
@@ -93,9 +93,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             Assert.Equal(Enum.GetNames<SourceCategory>(), groups.Select(group => group.Header));
             Assert.All(groups, group => Assert.Equal(TreeCategory.Texture, group.Kind));
             Assert.Equal(6, groups[0].Items.Count);
-            Assert.Equal(new[] { "Bubble Noise", "Fbm", "Lava", "Liquish", "Noise", "Voronoi", "Voronoise", "White Noise" }, groups[1].Items.Select(item => item.Text));
-            Assert.Equal(new[] { "Checker Board", "Electricity", "Grid", "Plasma", "Quasi Crystal" }, groups[2].Items.Select(item => item.Text));
-            Assert.Equal(new[] { "Gradient", "Gradient Mesh", "Pillow", "Rectangle", "Solid Color", "Tex Coord" }, groups[3].Items.Select(item => item.Text));
+            Assert.Equal(["Bubble Noise", "Fbm", "Lava", "Liquish", "Noise", "Voronoi", "Voronoise", "White Noise"], groups[1].Items.Select(item => item.Text));
+            Assert.Equal(["Checker Board", "Electricity", "Grid", "Plasma", "Quasi Crystal"], groups[2].Items.Select(item => item.Text));
+            Assert.Equal(["Gradient", "Gradient Mesh", "Pillow", "Rectangle", "Solid Color", "Tex Coord"], groups[3].Items.Select(item => item.Text));
         }
 
         [Fact]

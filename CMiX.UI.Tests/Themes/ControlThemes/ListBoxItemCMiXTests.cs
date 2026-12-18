@@ -31,7 +31,7 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
 
         private static readonly IBrush Kind = new SolidColorBrush(Color.FromRgb(0x73, 0xBB, 0x43));
 
-        private static ObservableCollection<Entry> Entries() => new() { new("one"), new("two") };
+        private static ObservableCollection<Entry> Entries() => [new("one"), new("two")];
 
         private static FuncDataTemplate<Entry> EntryTemplate() =>
             new((entry, _) => new EntryIcon { Icon = "Folder", Title = entry.Name, IsChecked = entry.IsHidden });

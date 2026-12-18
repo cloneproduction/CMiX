@@ -10,8 +10,8 @@ namespace CMiX.Core.Texturing.Filters
     // The factory presets of Kaleidoscope.
     public static class KaleidoscopePresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Default", new KaleidoscopeModel()),
             Preset.Named("Mandala", new KaleidoscopeModel
             {
@@ -31,6 +31,6 @@ namespace CMiX.Core.Texturing.Filters
                 Amount = Of(1f), Count = Of(6f), Zoom = Of(-1f), Iterations = Of(1f),
                 CellRotation = Of(0.125f), CellScale = ModulatableVector2Model.Of(2f, 2f),
             }),
-        };
+        ];
     }
 }

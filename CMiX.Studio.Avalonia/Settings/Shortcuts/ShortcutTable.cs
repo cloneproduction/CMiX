@@ -15,7 +15,7 @@ namespace CMiX.Studio.Avalonia.Settings.Shortcuts
     public sealed class ShortcutTable : ObservableObject
     {
         private readonly ShortcutMap map;
-        private readonly List<ShortcutEntry> entries = new();
+        private readonly List<ShortcutEntry> entries = [];
 
         public ShortcutTable(ShortcutMap map)
         {

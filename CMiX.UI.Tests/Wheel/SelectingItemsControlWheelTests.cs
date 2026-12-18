@@ -17,7 +17,7 @@ namespace CMiX.UI.Tests.Wheel
     // SelectingItemsControlWheel: Ctrl and the wheel over an item move the selection by one item. The control inside an item wins.
     public class SelectingItemsControlWheelTests
     {
-        private static readonly string[] Items = { "A", "B", "C", "D", "E" };
+        private static readonly string[] Items = ["A", "B", "C", "D", "E"];
 
         private static ListBox ShowList(int selectedIndex)
         {

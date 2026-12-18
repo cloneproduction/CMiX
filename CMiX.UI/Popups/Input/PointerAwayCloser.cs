@@ -30,7 +30,7 @@ namespace CMiX.UI.Popups.Input
 
         public PointerAwayCloser(Func<double> distance, Func<bool> isEnabled, Func<Control?> content, Func<Control?> target, Action close,
                                  Func<Control?>? companion = null)
-            : this(distance, isEnabled, content, target, close, () => new[] { companion?.Invoke() })
+            : this(distance, isEnabled, content, target, close, () => [companion?.Invoke()])
         {
         }
 
@@ -124,7 +124,7 @@ namespace CMiX.UI.Popups.Input
         private static List<IModeTemporary> ModesOf(Control? content)
         {
             if (content is null)
-                return new List<IModeTemporary>();
+                return [];
 
             var descendants = content.GetVisualDescendants().ToList();
             var edits = descendants.OfType<TextBox>().Where(TextEdit.IsSetOn).Select(TextEdit.Of);

@@ -18,7 +18,7 @@ namespace CMiX.Core.Texturing.Filters
             HueJitter = parts.Modulatable<float>().Labeled(nameof(HueJitter));
 
             // The order of the shader pins.
-            Bindables = new() { Size, Levels, MaskBorder, HueJitter, Light.X, Light.Y };
+            Bindables = [Size, Levels, MaskBorder, HueJitter, Light.X, Light.Y];
         }
 
         public ModulatableValue<float> Size { get; }

@@ -166,7 +166,7 @@ namespace CMiX.Core.Tests.Texturing
         }
 
         private static readonly Type[] VectorTypes =
-            { typeof(ModulatableVector2), typeof(ModulatableVector3), typeof(ModulatableVector4), typeof(ModulatableInteger3) };
+            [typeof(ModulatableVector2), typeof(ModulatableVector3), typeof(ModulatableVector4), typeof(ModulatableInteger3)];
 
         private static bool IsPart(PropertyInfo property) =>
             property.PropertyType == typeof(ModulatableValue<float>) || property.PropertyType == typeof(ModulatableValue<int>);

@@ -10,7 +10,7 @@ namespace CMiX.Core.Processors
     public class VisibleItemsProcessor
     {
         private readonly VisibilityProcessor visibility;
-        private readonly ConditionalWeakTable<ManagerData, Entry> entries = new();
+        private readonly ConditionalWeakTable<ManagerData, Entry> entries = [];
         private int visibilityVersion;
 
         public VisibleItemsProcessor(VisibilityProcessor visibility)
@@ -21,7 +21,7 @@ namespace CMiX.Core.Processors
 
         public IReadOnlyList<Guid> GetVisibleIds(PrefabManager manager) =>
             manager is null || manager.Hidden.Value
-                ? Array.Empty<Guid>()
+                ? []
                 : entries.GetValue(manager.ManagerData, data => new Entry(data)).GetIds(visibility, visibilityVersion);
 
         private sealed class Entry

@@ -32,9 +32,9 @@ namespace CMiX.UI.Tests.Entries
         [AvaloniaFact]
         public void Track_Set_NumbersTheContainersFromOne()
         {
-            var list = Show(new ObservableCollection<string> { "A", "B", "C" });
+            var list = Show(["A", "B", "C"]);
 
-            Assert.Equal(new[] { 1, 2, 3 }, Numbers(list));
+            Assert.Equal([1, 2, 3], Numbers(list));
         }
 
         [AvaloniaFact]
@@ -46,7 +46,7 @@ namespace CMiX.UI.Tests.Entries
             source.RemoveAt(0);
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(new[] { 1, 2 }, Numbers(list));
+            Assert.Equal([1, 2], Numbers(list));
         }
 
         [AvaloniaFact]
@@ -59,7 +59,7 @@ namespace CMiX.UI.Tests.Entries
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(new[] { "B", "C", "A" }, Texts(list));
-            Assert.Equal(new[] { 1, 2, 3 }, Numbers(list));
+            Assert.Equal([1, 2, 3], Numbers(list));
         }
     }
 }

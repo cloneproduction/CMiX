@@ -49,7 +49,7 @@ namespace CMiX.Studio.Avalonia.Persistence
             _sync = sync;
             _origins = origins;
             _transactions = transactions;
-            _lists = new[] { textures, entities, cameras, lights, beats, colorPalettes };
+            _lists = [textures, entities, cameras, lights, beats, colorPalettes];
         }
 
         // The six lists are transient in the container, so the session is the one place that holds the live ones.

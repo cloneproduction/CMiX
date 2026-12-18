@@ -92,7 +92,7 @@ namespace CMiX.UI.Tests.Controls.Paths
 
             DropOnTheList(window, selector, FakeStorageItem.Drag(window, _file));
 
-            Assert.Equal(new[] { _file }, dropped!);
+            Assert.Equal([_file], dropped!);
         }
 
         [AvaloniaFact]
@@ -107,7 +107,7 @@ namespace CMiX.UI.Tests.Controls.Paths
 
             selector.SelectsFolder = true;
             DropOnTheList(window, selector, FakeStorageItem.Drag(window, _subFolder));
-            Assert.Equal(new[] { _subFolder }, dropped!);
+            Assert.Equal([_subFolder], dropped!);
         }
 
         [AvaloniaFact]

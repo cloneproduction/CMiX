@@ -22,7 +22,7 @@ namespace CMiX.Core.Texturing.Filters
             Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
 
             // The order of the shader pins.
-            Bindables = new() { Exposure, KeyValue, AverageLuminance, MaxValue, Amount };
+            Bindables = [Exposure, KeyValue, AverageLuminance, MaxValue, Amount];
         }
 
         public GenericValue<ToneMappingChannelCurve> Curve { get; set; }

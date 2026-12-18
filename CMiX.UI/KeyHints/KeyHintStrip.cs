@@ -69,7 +69,7 @@ namespace CMiX.UI.KeyHints
             if (!string.IsNullOrEmpty(Content?.Title))
                 line.Children.Add(new TextBlock { Text = Content.Title.ToUpperInvariant() });
 
-            foreach (var hint in Content?.Hints ?? Array.Empty<KeyHint>())
+            foreach (var hint in Content?.Hints ?? [])
             {
                 var item = new StackPanel { Orientation = Orientation.Horizontal };
                 item.Bind(StackPanel.SpacingProperty, item.GetResourceObservable("SpacingSM"));

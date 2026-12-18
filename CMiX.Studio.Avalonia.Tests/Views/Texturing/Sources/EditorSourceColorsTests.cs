@@ -47,8 +47,8 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources
 
             var colors = view.GetVisualDescendants().OfType<SelectorColor>().ToList();
 
-            Assert.Equal(new object[] { source.ColorA, source.ColorB }, colors.Select(color => color.DataContext));
-            Assert.Equal(new[] { source.ColorA.Label, source.ColorB.Label }, colors.Select(color => color.Caption));
+            Assert.Equal([source.ColorA, source.ColorB], colors.Select(color => color.DataContext));
+            Assert.Equal([source.ColorA.Label, source.ColorB.Label], colors.Select(color => color.Caption));
             Assert.All(colors, color => Assert.False(string.IsNullOrEmpty(color.Caption)));
         }
     }

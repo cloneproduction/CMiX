@@ -361,7 +361,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
 
             mainWindow.Press(PhysicalKey.E, RawInputModifiers.Shift);
 
-            Assert.All(TreeTestScreen.All(new[] { composition }).Where(node => node.Children.Count > 0), node => Assert.True(node.IsExpanded));
+            Assert.All(TreeTestScreen.All([composition]).Where(node => node.Children.Count > 0), node => Assert.True(node.IsExpanded));
         }
 
         [AvaloniaFact]
@@ -492,7 +492,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
             TestServiceProviderFactory.Pump();
             Assert.True(view.MenuAddPanel.IsOpen);
             var groups = view.MenuAddPanel.List.Groups!.ToList();
-            Assert.Equal(new[] { "Composition", "Layer" }, groups[0].Items.Select(item => item.Text));
+            Assert.Equal(["Composition", "Layer"], groups[0].Items.Select(item => item.Text));
 
             // It is the panel of the selected entry (a layer takes content), not of the project, and it has the title Add.
             Assert.Contains(groups, group => group.Header == "Content");
@@ -533,7 +533,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
             var view = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             Assert.Equal(before, viewModel.Project.CompositionManager.ManagerData.Items.Count);
             Assert.True(view.MenuAddPanel.IsOpen);
-            Assert.Equal(new[] { "Composition" }, view.MenuAddPanel.List.Groups!.SelectMany(group => group.Items).Where(item => item.IsEnabled).Select(item => item.Text));
+            Assert.Equal(["Composition"], view.MenuAddPanel.List.Groups!.SelectMany(group => group.Items).Where(item => item.IsEnabled).Select(item => item.Text));
             view.MenuAddPanel.Close();
         }
 
@@ -541,7 +541,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
         private static (ContextMenu? Menu, IReadOnlyList<string> Texts) MenuOf(Window window)
         {
             var menu = window.GetVisualDescendants().OfType<PanelProjectTree>().Single().Menu;
-            var texts = menu?.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text ?? "").ToList() ?? new List<string>();
+            var texts = menu?.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text ?? "").ToList() ?? [];
             return (menu, texts);
         }
 

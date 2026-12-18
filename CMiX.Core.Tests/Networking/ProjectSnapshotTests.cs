@@ -123,7 +123,7 @@ namespace CMiX.Core.Tests.Networking
 
             target.ApplySnapshot(model);
 
-            Assert.Equal(new List<string> { "A", "B", "C" }, Names(target));
+            Assert.Equal(["A", "B", "C"], Names(target));
         }
 
         [Fact]
@@ -275,7 +275,7 @@ namespace CMiX.Core.Tests.Networking
             project.ApplySnapshot(model);
 
             Assert.Empty(sender.Sent);
-            Assert.Equal(new[] { "cmix:a" }, Addresses(project));
+            Assert.Equal(["cmix:a"], Addresses(project));
         }
 
         [Fact]
@@ -329,7 +329,7 @@ namespace CMiX.Core.Tests.Networking
 
             project.ApplySnapshot(snapshot);
 
-            Assert.Equal(new[] { "cmix:new" }, Addresses(project));
+            Assert.Equal(["cmix:new"], Addresses(project));
         }
     }
 }

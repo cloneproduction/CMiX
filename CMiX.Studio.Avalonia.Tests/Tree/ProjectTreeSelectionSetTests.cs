@@ -63,7 +63,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
 
             Tree.SelectByClick(EntityAt(1));
 
-            Assert.Equal(new[] { EntityAt(1) }, Tree.SelectedNodes);
+            Assert.Equal([EntityAt(1)], Tree.SelectedNodes);
         }
 
         [Fact]
@@ -75,8 +75,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             var added = Tree.SelectedNodes.ToArray();
             Tree.AddOrRemoveFromSelection(EntityAt(1));
 
-            Assert.Equal(new[] { EntityAt(0), EntityAt(1) }, added);
-            Assert.Equal(new[] { EntityAt(0) }, Tree.SelectedNodes);
+            Assert.Equal([EntityAt(0), EntityAt(1)], added);
+            Assert.Equal([EntityAt(0)], Tree.SelectedNodes);
         }
 
         [Fact]
@@ -99,9 +99,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             Tree.AddToSelection(EntityAt(1));
             Tree.AddToSelection(EntityAt(2));
 
-            var nodes = Tree.SelectedNodesOf(new object?[] { EntityAt(2).Item, EntityAt(0).Item });
+            var nodes = Tree.SelectedNodesOf([EntityAt(2).Item, EntityAt(0).Item]);
 
-            Assert.Equal(new[] { EntityAt(0), EntityAt(2) }, nodes);
+            Assert.Equal([EntityAt(0), EntityAt(2)], nodes);
         }
 
         [Fact]
@@ -110,7 +110,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             Tree.SelectByClick(EntityAt(0));
             Tree.AddToSelection(EntityAt(1));
 
-            var nodes = Tree.SelectedNodesOf(new object?[] { EntityAt(0).Item });
+            var nodes = Tree.SelectedNodesOf([EntityAt(0).Item]);
 
             Assert.Empty(nodes);
         }

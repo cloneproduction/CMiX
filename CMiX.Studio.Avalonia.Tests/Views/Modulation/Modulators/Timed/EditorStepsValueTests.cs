@@ -89,7 +89,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Timed
 
             var shown = Show(modulator);
 
-            Assert.Equal(new object[] { StepDirection.Forward, StepDirection.Backward, StepDirection.PingPong, StepDirection.Random },
+            Assert.Equal([StepDirection.Forward, StepDirection.Backward, StepDirection.PingPong, StepDirection.Random],
                 DirectionOf(shown).Items.Cast<object>().ToArray());
             Assert.Equal(StepDirection.PingPong, DirectionOf(shown).SelectedItem);
         }

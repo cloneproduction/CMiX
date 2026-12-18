@@ -12,9 +12,9 @@ namespace CMiX.UI.Tests.Themes
     public class ThemeBrushesTests
     {
         private static readonly string[] Roles =
-        {
+        [
             "SurfaceRaised", "SurfaceInput", "Accent", "SliderFill", "OutlineWidget", "OutlineInput", "Text", "Modulator",
-        };
+        ];
 
         private static string HoverKeyOf(string role)
         {

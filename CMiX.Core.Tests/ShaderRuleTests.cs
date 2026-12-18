@@ -14,9 +14,9 @@ namespace CMiX.Core.Tests
         private const string TexelIndexCall = "CompositionTexelIndex(";
         private const string CommonFolder = EngineFolder + "/Common";
         private const string ComputeCall = ".Compute()";
-        private static readonly string[] TileParamsFiles = { "CMiXTileParams.sdsl" };
+        private static readonly string[] TileParamsFiles = ["CMiXTileParams.sdsl"];
         // The step from composition UV to heights and back, written by hand. CMiXCompositionSpace holds it.
-        private static readonly string[] HandWrittenPositionSteps = { "* Aspect() * float2(1, -1)", "float2(1, -1) / Aspect()" };
+        private static readonly string[] HandWrittenPositionSteps = ["* Aspect() * float2(1, -1)", "float2(1, -1) / Aspect()"];
 
         private static readonly Regex Comment = new(@"//[^\n]*|/\*.*?\*/", RegexOptions.Singleline | RegexOptions.Compiled);
         private static readonly Regex ViewSize = new(@"\bViewSize\b", RegexOptions.Compiled);
@@ -35,32 +35,32 @@ namespace CMiX.Core.Tests
         // The methods carry the prefix Blend, so a pin of a filter can take the name of a mode (Hue, Saturation, Color).
         private static readonly Regex BlendCase = new(@"case\s+(\d+)\s*:\s*col\s*=\s*Blend(\w+)\s*\(", RegexOptions.Compiled);
 
-        private static readonly string[] UberBases = { "CMiXFilterBase", "CMiXSourceBase", "CMiXMixerBase" };
-        private static readonly string[] OldBases = { "FilterBase", "MixerBase" };
+        private static readonly string[] UberBases = ["CMiXFilterBase", "CMiXSourceBase", "CMiXMixerBase"];
+        private static readonly string[] OldBases = ["FilterBase", "MixerBase"];
 
         // A file (the end of its path) and why it breaks the rule. The test fails for an entry that no longer breaks it.
         private static readonly (string File, string Reason)[] AllowedViewSize =
-        {
+        [
             ("Filters/Texturize_CMiX_TextureFX.sdsl", "The README keeps the file with no code change. The aspect comes from the tile, not from CompositionResolution."),
-        };
+        ];
 
         private static readonly (string File, string Reason)[] AllowedWrappedTileRead =
-        {
-        };
+        [
+        ];
 
         private static readonly (string File, string Reason)[] AllowedGetDimensions =
-        {
+        [
             ("Filters/CMiXColorEncoderLUTZ_TextureFX.sdsl", "The texel step of the table needs the size of the table."),
             ("Filters/CMiXDisplace_TextureFX.sdsl", "The step of Height is one map texel, so it needs the size of the map."),
             ("Filters/CMiXAscii_TextureFX.sdsl", "The cell shape needs the size of the atlas."),
             ("Filters/CMiXMapColor2D_TextureFX.sdsl", "Soften needs the mip count of the map."),
-        };
+        ];
 
         private static readonly (string File, string Reason)[] AllowedOtherBase =
-        {
+        [
             ("Filters/CMiXHeightShadowsMarch_TextureFX.sdsl", "The March output is data, with no Transform and no blend."),
             ("Filters/CMiXFeedback_TextureFX.sdsl", "It draws the trail buffer only. CMiXBlendTexture blends it on the input."),
-        };
+        ];
 
         [Fact]
         public void ViewSize_OutsideCompositionTexelIndex_IsNotFound()
@@ -388,7 +388,7 @@ namespace CMiX.Core.Tests
         {
             var path = Path.Combine(RepositoryRoot(), folder);
             if (!Directory.Exists(path))
-                return new List<string>();
+                return [];
 
             return Directory.EnumerateFiles(path, "*.sdsl", SearchOption.AllDirectories).ToList();
         }
@@ -399,7 +399,7 @@ namespace CMiX.Core.Tests
         {
             var match = ShaderBases.Match(code);
             if (!match.Success)
-                return new List<string>();
+                return [];
 
             return match.Groups[1].Value
                 .Split(',')

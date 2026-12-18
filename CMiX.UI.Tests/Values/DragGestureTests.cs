@@ -285,7 +285,7 @@ namespace CMiX.UI.Tests.Values
                 window.MouseUp(OnHandles(window, handles, 0.25), MouseButton.Left);
                 Dispatcher.UIThread.RunJobs();
 
-                Assert.Equal(new[] { 0f, 1f }, editor.Ramp!.Stops.Select(stop => stop.Position).ToArray());
+                Assert.Equal([0f, 1f], editor.Ramp!.Stops.Select(stop => stop.Position).ToArray());
                 Assert.Equal(1, editor.Ramp.ActiveIndex);
             }
             finally
@@ -338,7 +338,7 @@ namespace CMiX.UI.Tests.Values
         // An area that starts a drag with the cursor on a press and keeps the positions that it gets.
         private sealed class PositionArea : Border, IDragPositionTarget
         {
-            public List<Point> Positions { get; } = new();
+            public List<Point> Positions { get; } = [];
             public int Moves { get; private set; }
 
             protected override void OnPointerPressed(PointerPressedEventArgs e)

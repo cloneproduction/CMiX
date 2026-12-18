@@ -8,7 +8,7 @@ namespace CMiX.UI.Tests
     // CMiX.UI is the generic part of the UI. It must not know the model or the Studio.
     public class LibraryBoundaryTests
     {
-        private static readonly string[] Forbidden = { "CMiX.Core", "CMiX.Studio" };
+        private static readonly string[] Forbidden = ["CMiX.Core", "CMiX.Studio"];
 
         // The compiler writes the path of this file into the test assembly, so the test finds the source
         // files from any output folder.

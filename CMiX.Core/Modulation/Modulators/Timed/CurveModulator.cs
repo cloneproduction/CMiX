@@ -72,6 +72,6 @@ namespace CMiX.Core.Modulation.Modulators
         public Timing Timing { get; set; }
         public CMiXButton Play { get; set; }
 
-        public override IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[] { new ModulatorOutput<float>("Value") };
+        public override IReadOnlyList<IModulatorOutput> Outputs { get; } = [new ModulatorOutput<float>("Value")];
     }
 }

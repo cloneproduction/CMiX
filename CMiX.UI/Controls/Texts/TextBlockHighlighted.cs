@@ -59,12 +59,12 @@ namespace CMiX.UI.Controls.Texts
 
             var text = Text!;
             HighlightRun = CreateHighlightRun(text.Substring(match.Start, match.Length));
-            Inlines = new InlineCollection
-            {
+            Inlines =
+            [
                 new Run(text.Substring(0, match.Start)),
                 HighlightRun,
                 new Run(text.Substring(match.Start + match.Length)),
-            };
+            ];
         }
 
         private void ClearHighlight()
@@ -73,7 +73,7 @@ namespace CMiX.UI.Controls.Texts
                 return;
 
             HighlightRun = null;
-            Inlines = new InlineCollection();
+            Inlines = [];
         }
 
         private Run CreateHighlightRun(string letters)

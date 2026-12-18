@@ -12,8 +12,8 @@ namespace CMiX.Core.Texturing.Filters
     // The factory presets of ToneMapping.
     public static class ToneMappingPresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Reinhard", new ToneMappingModel()),
             Preset.Named("Reinhard Modified", new ToneMappingModel
             {
@@ -21,7 +21,7 @@ namespace CMiX.Core.Texturing.Filters
             }),
             Preset.Named("Exponential", new ToneMappingModel { Curve = CurveOf(ToneMappingCurve.Exponential) }),
             Preset.Named("Logarithmic", new ToneMappingModel { Curve = CurveOf(ToneMappingCurve.Logarithmic) }),
-        };
+        ];
 
         private static GenericValueModel<ToneMappingCurve> CurveOf(ToneMappingCurve value) => new(value);
     }

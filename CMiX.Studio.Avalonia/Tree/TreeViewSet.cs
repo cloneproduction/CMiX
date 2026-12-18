@@ -9,7 +9,7 @@ namespace CMiX.Studio.Avalonia.Tree
 {
     public sealed class TreeViewSet : IEntryCloser
     {
-        private readonly List<TreeViewHooks> views = new();
+        private readonly List<TreeViewHooks> views = [];
 
         public void Attach(TreeViewHooks view)
         {

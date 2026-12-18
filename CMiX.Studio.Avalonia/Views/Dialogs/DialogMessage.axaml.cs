@@ -16,7 +16,7 @@ namespace CMiX.Studio.Avalonia.Views.Dialogs
     {
         private readonly DialogMessageOptions options;
 
-        public DialogMessage() : this(new DialogMessageOptions(string.Empty, "Warning", Array.Empty<DialogMessageButton>()))
+        public DialogMessage() : this(new DialogMessageOptions(string.Empty, "Warning", []))
         {
         }
 

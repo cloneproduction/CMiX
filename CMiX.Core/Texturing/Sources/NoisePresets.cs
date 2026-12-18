@@ -11,13 +11,13 @@ namespace CMiX.Core.Texturing.Sources
     // The factory presets of Noise.
     public static class NoisePresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Default", new NoiseModel()),
             Preset.Named("Grain", new NoiseModel
             {
                 Kind = new(NoiseKind.White), ColorA = new("#FF000000"), ColorB = new("#FF00FF00"),
             }),
-        };
+        ];
     }
 }

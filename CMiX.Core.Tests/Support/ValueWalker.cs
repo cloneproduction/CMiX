@@ -7,7 +7,7 @@ namespace CMiX.Core.Tests.Support
     // Finds every GenericValue in a control, including those inside ModulatableValue, and the nested controls.
     internal static class ValueWalker
     {
-        private static readonly string[] SkippedSuffixes = { "Manager", "Repository", "Messenger", "Factory", "Handler", "Data" };
+        private static readonly string[] SkippedSuffixes = ["Manager", "Repository", "Messenger", "Factory", "Handler", "Data"];
 
         public static SortedDictionary<string, WalkedValue> Collect(object root)
         {

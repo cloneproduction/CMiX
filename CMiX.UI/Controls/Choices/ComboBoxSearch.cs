@@ -29,7 +29,7 @@ namespace CMiX.UI.Controls.Choices
         public static bool GetIsSearchable(ComboBox comboBox) => comboBox.GetValue(IsSearchableProperty);
         public static void SetIsSearchable(ComboBox comboBox, bool value) => comboBox.SetValue(IsSearchableProperty, value);
 
-        private static readonly ConditionalWeakTable<ComboBox, Search> searches = new();
+        private static readonly ConditionalWeakTable<ComboBox, Search> searches = [];
 
         static ComboBoxSearch()
         {

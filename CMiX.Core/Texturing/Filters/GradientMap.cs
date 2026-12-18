@@ -25,7 +25,7 @@ namespace CMiX.Core.Texturing.Filters
             Soften = parts.Modulatable<float>().Labeled(nameof(Soften));
 
             // The order of the shader pins.
-            Bindables = new() { Low, High, Blur, Cycles, Phase, Soften };
+            Bindables = [Low, High, Blur, Cycles, Phase, Soften];
         }
 
         public GenericValue<Read> Read { get; set; }

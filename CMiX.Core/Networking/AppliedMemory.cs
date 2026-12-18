@@ -9,7 +9,7 @@ namespace CMiX.Core.Networking
         private const int Limit = 1000;
 
         private readonly Queue<Guid> _order = new();
-        private readonly HashSet<Guid> _ids = new();
+        private readonly HashSet<Guid> _ids = [];
 
         public bool IsDuplicate(Guid messageId)
         {

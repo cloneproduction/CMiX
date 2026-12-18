@@ -25,12 +25,12 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Shortcuts
             var map = new ShortcutMap(FilePath);
 
             Assert.Equal(
-                new[] { "Edit.Undo", "Edit.Redo", "Edit.RedoAlt", "File.New", "File.Open", "File.Save", "File.SaveAs", "Window.NextPanel", "Window.PreviousPanel",
+                [ "Edit.Undo", "Edit.Redo", "Edit.RedoAlt", "File.New", "File.Open", "File.Save", "File.SaveAs", "Window.NextPanel", "Window.PreviousPanel",
                     "Window.MaximizeArea", "Tree.Focus", "Tree.Inspect", "Tree.Menu", "Tree.Expand", "Tree.CollapseOthers", "Tree.ExpandBranch", "Tree.CloseLevel", "Tree.OpenLevel", "Tree.CollapseAll", "Tree.Search", "Tree.ClearSearch", "Tree.Open", "Tree.Reveal", "Tree.Hide", "Tree.ShowAll", "Tree.Grab",
                     "List.Add", "List.Rename", "List.Remove", "List.Duplicate", "List.MoveUp", "List.MoveDown",
                     "List.MoveToTop", "List.MoveToBottom", "List.RemoveEverywhere", "List.SavePreset",
                     "Curve.Remove", "Curve.NudgeLeft", "Curve.NudgeRight", "Curve.NudgeUp", "Curve.NudgeDown", "Curve.Copy", "Curve.Paste",
-                    "Curve.GridFiner", "Curve.GridCoarser" },
+                    "Curve.GridFiner", "Curve.GridCoarser" ],
                 map.Names);
             // These names have no default gesture.
             var noDefault = new[] { "Tree.Focus", "List.RemoveEverywhere", "List.SavePreset" };
@@ -374,7 +374,7 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Shortcuts
             var map = new ShortcutMap(FilePath);
 
             map.Set("List.Rename", new KeyGesture(Key.Delete));
-            Assert.Equal(new[] { "List.Remove", "List.Rename" }, map.Conflicts);
+            Assert.Equal(["List.Remove", "List.Rename"], map.Conflicts);
         }
 
         [Fact]
@@ -386,7 +386,7 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Shortcuts
 
             Assert.True(ShortcutMap.CanConflict("List.Rename", "Tree.Reveal"));
             Assert.True(ShortcutMap.CanConflict("Tree.Reveal", "List.Rename"));
-            Assert.Equal(new[] { "List.Rename", "Tree.Reveal" }, map.Conflicts);
+            Assert.Equal(["List.Rename", "Tree.Reveal"], map.Conflicts);
         }
 
         [Fact]
@@ -396,7 +396,7 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Shortcuts
 
             map.Set("List.Rename", new KeyGesture(Key.Z, KeyModifiers.Control));
 
-            Assert.Equal(new[] { "Edit.Undo", "List.Rename" }, map.Conflicts);
+            Assert.Equal(["Edit.Undo", "List.Rename"], map.Conflicts);
         }
 
         [Fact]
@@ -407,7 +407,7 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Shortcuts
             map.Set("List.Rename", new KeyGesture(Key.Tab, KeyModifiers.Control));
 
             Assert.True(ShortcutMap.IsGlobalScope("Window"));
-            Assert.Equal(new[] { "List.Rename", "Window.NextPanel" }, map.Conflicts);
+            Assert.Equal(["List.Rename", "Window.NextPanel"], map.Conflicts);
         }
 
         [Fact]
@@ -423,7 +423,7 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Shortcuts
             Assert.Empty(ShortcutMap.ConflictsOf(entries));
 
             entries["File.Recent"] = gesture;
-            Assert.Equal(new[] { "File.Recent", "List.Rename", "Timeline.Record" }, ShortcutMap.ConflictsOf(entries));
+            Assert.Equal(["File.Recent", "List.Rename", "Timeline.Record"], ShortcutMap.ConflictsOf(entries));
         }
 
         [Fact]
@@ -433,8 +433,8 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Shortcuts
 
             map.Set("List.Rename", new KeyGesture(Key.Delete));
 
-            Assert.Equal(new[] { "List.Remove" }, map.ConflictPartnersOf("List.Rename"));
-            Assert.Equal(new[] { "List.Rename" }, map.ConflictPartnersOf("List.Remove"));
+            Assert.Equal(["List.Remove"], map.ConflictPartnersOf("List.Rename"));
+            Assert.Equal(["List.Rename"], map.ConflictPartnersOf("List.Remove"));
         }
 
         [Fact]

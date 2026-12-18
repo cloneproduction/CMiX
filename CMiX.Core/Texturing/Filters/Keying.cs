@@ -22,8 +22,8 @@ namespace CMiX.Core.Texturing.Filters
             Despill = parts.Modulatable<float>().Labeled(nameof(Despill));
 
             // The order of the shader pins.
-            Bindables = new() { LumaWeight, Low, High, Softness, Invert, Despill };
-            Colors = new() { KeyColor };
+            Bindables = [LumaWeight, Low, High, Softness, Invert, Despill];
+            Colors = [KeyColor];
         }
 
         public GenericValue<string> KeyColor { get; set; }

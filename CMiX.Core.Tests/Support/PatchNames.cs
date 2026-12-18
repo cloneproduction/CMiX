@@ -50,7 +50,7 @@ namespace CMiX.Core.Tests.Support
         {
             var category = (string)reference.Attribute("ID");
             if (category is null || !category.StartsWith("CMiX.Core", StringComparison.Ordinal))
-                return Enumerable.Empty<string>();
+                return [];
 
             return reference.Parent.Elements()
                 .Where(choice => choice.Name.LocalName == "Choice" && (string)choice.Attribute("Kind") == "TypeFlag")
@@ -61,7 +61,7 @@ namespace CMiX.Core.Tests.Support
         {
             var category = (string)node.Attribute("LastCategoryFullName");
             if (category is null || !category.StartsWith("CMiX.Core", StringComparison.Ordinal))
-                return Enumerable.Empty<PatchMember>();
+                return [];
 
             return node.Elements()
                 .Where(choice => choice.Name.LocalName == "Choice" && (string)choice.Attribute("Kind") == "OperationCallFlag")

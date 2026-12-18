@@ -11,7 +11,7 @@ namespace CMiX.Core.Tests.Support
     public class RecordingSyncTarget : ISyncTarget
     {
         private readonly object _gate = new();
-        private readonly List<IMessage> _applied = new();
+        private readonly List<IMessage> _applied = [];
 
         public ProjectModel Model { get; set; } = new();
         public int SnapshotsApplied { get; private set; }

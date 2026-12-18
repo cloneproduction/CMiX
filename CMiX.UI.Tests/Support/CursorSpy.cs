@@ -15,7 +15,7 @@ namespace CMiX.UI.Tests.Support
             CursorWin32.CursorPlacer = Placed.Add;
         }
 
-        public List<Point> Placed { get; } = new();
+        public List<Point> Placed { get; } = [];
 
         public void Dispose() => CursorWin32.CursorPlacer = previous;
     }

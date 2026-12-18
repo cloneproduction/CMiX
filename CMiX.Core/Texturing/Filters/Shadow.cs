@@ -23,9 +23,9 @@ namespace CMiX.Core.Texturing.Filters
             Extension = parts.Modulatable<float>().Labeled(nameof(Extension));
 
             // The order of the shader pins.
-            Bindables = new() { Opacity, Offset, Angle, Radius, Mip, Extension };
-            BindableIntegers = new() { Samples };
-            Colors = new() { Color };
+            Bindables = [Opacity, Offset, Angle, Radius, Mip, Extension];
+            BindableIntegers = [Samples];
+            Colors = [Color];
         }
 
         public ModulatableValue<float> Opacity { get; }

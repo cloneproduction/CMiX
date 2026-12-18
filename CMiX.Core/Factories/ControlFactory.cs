@@ -35,7 +35,7 @@ namespace CMiX.Core.Factories
         private readonly CollectionTracker<IPrefab> _tracker;
 
         // The names of the prefabs in the repository. A removal or a rename marks them stale, and the next Create rebuilds them.
-        private readonly HashSet<string> _names = new();
+        private readonly HashSet<string> _names = [];
         private bool _namesAreStale;
         private bool _applyingName;
 

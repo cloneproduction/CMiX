@@ -15,7 +15,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drag
     {
         public bool IsBlock => Nodes.Count > 1;
 
-        public static TreeDragNodes Of(TreeNode pressed) => new(new[] { pressed }, pressed);
+        public static TreeDragNodes Of(TreeNode pressed) => new([pressed], pressed);
 
         // A press in a selection takes the top selected entries, or only the pressed entry when they are not one kind of item.
         public static TreeDragNodes Of(TreeSnapshot snapshot, TreeNode pressed, IReadOnlyCollection<TreeNode> selected)

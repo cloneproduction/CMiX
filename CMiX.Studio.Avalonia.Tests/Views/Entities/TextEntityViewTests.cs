@@ -41,7 +41,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Entities
             var row = view.GetVisualDescendants().OfType<ListBoxCaptioned>().Single(c => c.Caption == "Horizontal Alignment");
 
             var keys = row.GetVisualDescendants().OfType<AppIcon>().Select(icon => icon.IconKey);
-            Assert.Equal(new[] { "AlignLeft", "AlignCenter", "AlignRight" }, keys);
+            Assert.Equal(["AlignLeft", "AlignCenter", "AlignRight"], keys);
         }
 
         [AvaloniaFact]

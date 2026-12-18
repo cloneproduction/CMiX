@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
     public class TreeMoveBlockTests
     {
         private static readonly string[] Blocks =
-            { "two entities", "an entity of each composition", "two modifiers of one entity", "modifiers of two entities", "two layers" };
+            ["two entities", "an entity of each composition", "two modifiers of one entity", "modifiers of two entities", "two layers"];
 
         public static TheoryData<string, string> ScenesAndBlocks
         {
@@ -49,11 +49,11 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         // The nodes are in tree order.
         private static BlockNodes BlockNodesOf(Scene scene, string name) => name switch
         {
-            "two entities" => new(new[] { Entity(scene, 0), Entity(scene, 1) }, 1),
-            "an entity of each composition" => new(new[] { Entity(scene, 0), EntityOfB(scene) }, 1),
-            "two modifiers of one entity" => new(new[] { Modifier(scene, 0, 0), Modifier(scene, 0, 1) }, 1),
-            "modifiers of two entities" => new(new[] { Modifier(scene, 0, 0), Modifier(scene, 1, 0) }, 0),
-            _ => new(new[] { scene.LayerNodeOfA(0), scene.LayerNodeOfB(1) }, 0)
+            "two entities" => new([Entity(scene, 0), Entity(scene, 1)], 1),
+            "an entity of each composition" => new([Entity(scene, 0), EntityOfB(scene)], 1),
+            "two modifiers of one entity" => new([Modifier(scene, 0, 0), Modifier(scene, 0, 1)], 1),
+            "modifiers of two entities" => new([Modifier(scene, 0, 0), Modifier(scene, 1, 0)], 0),
+            _ => new([scene.LayerNodeOfA(0), scene.LayerNodeOfB(1)], 0)
         };
 
         private static TreeBlock BlockOf(TreeSnapshot snapshot, BlockNodes nodes)
@@ -136,7 +136,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             scene.Tree.DropBlock(nodes, nodes[0], EntityOfB(scene), DropPosition.Before);
 
             Assert.Equal(items, EntitiesOf(scene.LayerOfA(0)));
-            Assert.Equal(new[] { other }, EntitiesOf(LayerOfB(scene, 1)));
+            Assert.Equal([other], EntitiesOf(LayerOfB(scene, 1)));
             var notice = Assert.IsType<Notice>(notices.Latest);
             Assert.Equal(NoticeLevel.Warning, notice.Level);
             Assert.Contains(header, notice.Text);
@@ -148,7 +148,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             var scene = CreateSharedScene();
             var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
 
-            var slots = SlotsOf(snapshot, BlockOf(snapshot, new BlockNodes(new[] { Entity(scene, 0), Entity(scene, 1) }, 0)));
+            var slots = SlotsOf(snapshot, BlockOf(snapshot, new BlockNodes([Entity(scene, 0), Entity(scene, 1)], 0)));
 
             Assert.NotEmpty(slots);
             Assert.DoesNotContain(slots, slot => ReferenceEquals(TreeEntryOrder.CompositionOf(slot.Target), scene.NodeB));
@@ -227,7 +227,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             var modifiers = ModifiersOfALightOfB(scene);
             var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
 
-            var slots = SlotsOf(snapshot, BlockOf(snapshot, new BlockNodes(new[] { Modifier(scene, 0, 0), Modifier(scene, 0, 1) }, 0)));
+            var slots = SlotsOf(snapshot, BlockOf(snapshot, new BlockNodes([Modifier(scene, 0, 0), Modifier(scene, 0, 1)], 0)));
 
             Assert.NotEmpty(slots);
             Assert.DoesNotContain(slots, slot => ReferenceEquals(slot.ListPlace.List, modifiers.ChildManager));

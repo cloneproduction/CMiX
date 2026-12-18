@@ -57,7 +57,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Filters
             var editor = EditorOf(view);
 
             Assert.Same(filter.Master, editor.Value);
-            Assert.Equal(new[] { filter.Red, filter.Green, filter.Blue, filter.Alpha }, editor.Ghosts);
+            Assert.Equal([filter.Red, filter.Green, filter.Blue, filter.Alpha], editor.Ghosts);
             Assert.Same(CurvePresets.Tone, editor.Presets);
         }
 
@@ -80,7 +80,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Filters
             Assert.DoesNotContain(filter.Red, editor.Ghosts!);
             Assert.Equal(4, editor.Ghosts!.Count);
             Assert.Same(Application.Current!.FindResource("RedBrush"), editor.CurveBrush);
-            Assert.Equal(new[] { "R" }, ChannelsOf(view).Where(button => button.IsChecked == true).Select(button => button.Content));
+            Assert.Equal(["R"], ChannelsOf(view).Where(button => button.IsChecked == true).Select(button => button.Content));
         }
 
         [AvaloniaFact]
@@ -88,13 +88,13 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Filters
         {
             filter.Channel = ColorCurvesChannel.Blue;
             var view = Show();
-            Assert.Equal(new[] { "B" }, ChannelsOf(view).Where(button => button.IsChecked == true).Select(button => button.Content));
+            Assert.Equal(["B"], ChannelsOf(view).Where(button => button.IsChecked == true).Select(button => button.Content));
 
             PointerInput.Click((Window)view.GetVisualRoot()!, PointerInput.CenterOf((Window)view.GetVisualRoot()!, ChannelOf(view, "M")));
 
             Assert.Equal(ColorCurvesChannel.Master, filter.Channel);
             Assert.Same(filter.Master, EditorOf(view).Value);
-            Assert.Equal(new[] { "M" }, ChannelsOf(view).Where(button => button.IsChecked == true).Select(button => button.Content));
+            Assert.Equal(["M"], ChannelsOf(view).Where(button => button.IsChecked == true).Select(button => button.Content));
         }
 
         private static Rect BoundsIn(Control view, Control control) =>
@@ -110,8 +110,8 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Filters
 
             var channels = ChannelsOf(view);
 
-            Assert.Equal(new[] { "M", "R", "G", "B", "A" }, channels.Select(button => button.Content));
-            Assert.Equal(new[] { "Master", "Red", "Green", "Blue", "Alpha" }, channels.Select(button => ToolTip.GetTip(button)));
+            Assert.Equal(["M", "R", "G", "B", "A"], channels.Select(button => button.Content));
+            Assert.Equal(["Master", "Red", "Green", "Blue", "Alpha"], channels.Select(button => ToolTip.GetTip(button)));
             Assert.Same(channels[1].Parent, channels[4].Parent);
             Assert.NotSame(channels[0].Parent, channels[1].Parent);
             Assert.Equal(0, BoundsIn(view, channels[0]).X);
@@ -141,11 +141,11 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Filters
         {
             provider.GetRequiredService<ControlRegistry>().ActivateAll();
             var curves = new[] { filter.Master, filter.Red, filter.Green, filter.Blue, filter.Alpha };
-            var changed = new Curve(new[]
-            {
+            var changed = new Curve(
+            [
                 new CurvePoint(0f, 0.2f, CurvePointShape.Smooth, 0f),
                 new CurvePoint(1f, 0.8f, CurvePointShape.Smooth, 0f),
-            });
+            ]);
             foreach (var curve in curves)
                 curve.Value = changed;
             var view = Show();

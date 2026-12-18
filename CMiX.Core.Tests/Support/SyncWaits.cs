@@ -65,7 +65,7 @@ namespace CMiX.Core.Tests.Support
                 }
             }
 
-            return Array.Empty<PeerInfo>();
+            return [];
         }
 
         // A snapshot of the model at the stream position, as another peer writes it.

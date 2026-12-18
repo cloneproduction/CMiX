@@ -13,9 +13,9 @@ namespace CMiX.UI.Themes
     // Writes the hover and pressed Color and SolidColorBrush of every role from HoverRules. A missing role is skipped.
     public static class ThemeBrushes
     {
-        private static readonly string[] FillRoles = { "SurfaceRaised", "SurfaceInput", "Accent", "SliderFill" };
-        private static readonly string[] OutlineRoles = { "OutlineWidget", "OutlineInput" };
-        private static readonly string[] HighlightRoles = { "Modulator" };
+        private static readonly string[] FillRoles = ["SurfaceRaised", "SurfaceInput", "Accent", "SliderFill"];
+        private static readonly string[] OutlineRoles = ["OutlineWidget", "OutlineInput"];
+        private static readonly string[] HighlightRoles = ["Modulator"];
 
         // The keys that Derive writes, the Color and the Brush of each: for a test that scans the AXAML for definitions.
         public static IEnumerable<string> Keys()

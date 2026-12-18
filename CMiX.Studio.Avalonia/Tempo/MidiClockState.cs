@@ -8,7 +8,7 @@ namespace CMiX.Studio.Avalonia.Tempo
 {
     public sealed partial class MidiClockState : ClockSourceState
     {
-        public ObservableCollection<string> InputPorts { get; } = new();
+        public ObservableCollection<string> InputPorts { get; } = [];
 
         // Null when no port is selected.
         [ObservableProperty]

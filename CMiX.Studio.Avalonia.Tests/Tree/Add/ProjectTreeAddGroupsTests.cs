@@ -27,7 +27,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
     // cannot take is there, not enabled. What a node can take comes from the interfaces of the node.
     public class ProjectTreeAddGroupsTests
     {
-        private static readonly string[] AllGroups = { "Composable", "Content", "Texture", "Filter", "Modifier" };
+        private static readonly string[] AllGroups = ["Composable", "Content", "Texture", "Filter", "Modifier"];
 
         // A composition with two layers.
         private static Scene CreateScene() => TreeFixtures.CreateScene([2]);
@@ -105,7 +105,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             Assert.All(texture.Items, item => Assert.Equal(TreeCategory.Texture, item.Group!.Category));
             Assert.Equal(sources.Select(AddableTypes.LabelOf).OrderBy(label => label, StringComparer.Ordinal), texture.Leaves.Select(leaf => leaf.Header).OrderBy(label => label, StringComparer.Ordinal));
             Assert.Equal(
-                new[] { "Bubble Noise", "Fbm", "Lava", "Liquish", "Noise", "Voronoi", "Voronoise", "White Noise" },
+                ["Bubble Noise", "Fbm", "Lava", "Liquish", "Noise", "Voronoi", "Voronoise", "White Noise"],
                 texture.Items.Single(item => item.Header == "Noise").Group!.Items.Select(item => item.Header));
         }
 
@@ -127,7 +127,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
 
             var groups = scene.Tree.GetAddGroups(null);
 
-            Assert.Equal(new[] { "Composition" }, groups.SelectMany(group => group.Items).Where(item => item.Enabled).Select(item => item.Header));
+            Assert.Equal(["Composition"], groups.SelectMany(group => group.Items).Where(item => item.Enabled).Select(item => item.Header));
         }
 
         [Fact]
@@ -256,7 +256,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
 
             Assert.DoesNotContain(groups.SelectMany(group => group.Leaves), item => item.Header.StartsWith("Add ", StringComparison.Ordinal));
             Assert.Equal(
-                new TreeCategory?[] { TreeCategory.Entity, TreeCategory.Entity, TreeCategory.Entity, TreeCategory.Camera, TreeCategory.Light },
+                [TreeCategory.Entity, TreeCategory.Entity, TreeCategory.Entity, TreeCategory.Camera, TreeCategory.Light],
                 GroupOf(groups, "Content").Items.Select(item => item.Category));
             Assert.Equal(TreeCategory.Entity, GroupOf(groups, "Content").Category);
             Assert.All(GroupOf(groups, "Filter").Items, item => Assert.Equal(TreeCategory.Filter, item.Category));
@@ -294,14 +294,14 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
         }
 
         // The state of the five commands: add, duplicate, move up, move down, remove.
-        private static bool[] CommandsEnabled(ProjectTree tree) => new[]
-        {
+        private static bool[] CommandsEnabled(ProjectTree tree) =>
+        [
             tree.AddItemCommand.CanExecute(null),
             tree.DuplicateItemCommand.CanExecute(null),
             tree.MoveItemUpCommand.CanExecute(null),
             tree.MoveItemDownCommand.CanExecute(null),
             tree.RemoveItemCommand.CanExecute(null)
-        };
+        ];
 
         [Fact]
         public void CanExecute_NothingSelected_EnablesOnlyAddForAComposition()
@@ -309,7 +309,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             var scene = TreeFixtures.CreateScene();
             scene.Tree.SelectedNode = null;
 
-            Assert.Equal(new[] { true, false, false, false, false }, CommandsEnabled(scene.Tree));
+            Assert.Equal([true, false, false, false, false], CommandsEnabled(scene.Tree));
 
             scene.Tree.AddItemCommand.Execute(EntryOf(scene.Tree, null, TreeAddIds.Composition));
 
@@ -369,10 +369,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             var scene = TreeFixtures.CreateScene();
 
             scene.Tree.SelectedNode = scene.Tree.CompositionNodes()[0];
-            Assert.Equal(new[] { true, true, false, true, true }, CommandsEnabled(scene.Tree));
+            Assert.Equal([true, true, false, true, true], CommandsEnabled(scene.Tree));
 
             scene.Tree.SelectedNode = scene.Tree.CompositionNodes()[1];
-            Assert.Equal(new[] { true, true, true, false, true }, CommandsEnabled(scene.Tree));
+            Assert.Equal([true, true, true, false, true], CommandsEnabled(scene.Tree));
         }
 
         // The entry of the Add panel of a node, by id.
@@ -401,7 +401,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             var scene = TreeFixtures.CreateScene();
             scene.Tree.SelectedNode = scene.Group(0, group);
 
-            Assert.Equal(new[] { true, false, false, false, false }, CommandsEnabled(scene.Tree));
+            Assert.Equal([true, false, false, false, false], CommandsEnabled(scene.Tree));
         }
 
         [Fact]
@@ -414,10 +414,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
 
             // Add is on: a composition can be added whatever is selected.
             scene.Tree.SelectedNode = group.Children[0];
-            Assert.Equal(new[] { true, true, false, true, true }, CommandsEnabled(scene.Tree));
+            Assert.Equal([true, true, false, true, true], CommandsEnabled(scene.Tree));
 
             scene.Tree.SelectedNode = group.Children[1];
-            Assert.Equal(new[] { true, true, true, false, true }, CommandsEnabled(scene.Tree));
+            Assert.Equal([true, true, true, false, true], CommandsEnabled(scene.Tree));
         }
 
         [Fact]
@@ -500,7 +500,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
 
             Assert.True(raised > 0);
             Assert.Same(scene.LayerNodeOfA(1), scene.Tree.TargetNode);
-            Assert.Equal(new[] { true, true, true, false, true }, CommandsEnabled(scene.Tree));
+            Assert.Equal([true, true, true, false, true], CommandsEnabled(scene.Tree));
         }
 
         [Fact]
@@ -512,7 +512,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             scene.Tree.CursorNode = scene.Group<CamerasGroup>(0);
 
             Assert.Same(scene.Group<CamerasGroup>(0), scene.Tree.TargetNode);
-            Assert.Equal(new[] { true, false, false, false, false }, CommandsEnabled(scene.Tree));
+            Assert.Equal([true, false, false, false, false], CommandsEnabled(scene.Tree));
         }
 
         [Fact]

@@ -184,7 +184,7 @@ namespace CMiX.Studio.Avalonia.Presets
         private IReadOnlyList<PickerGroup> ReadGroups()
         {
             var items = presets.For(modelType).Select(preset => new PickerItem(preset.Name, preset)).ToList();
-            return new[] { new PickerGroup(string.Empty, items) };
+            return [new PickerGroup(string.Empty, items)];
         }
 
         private void OnPresetsChanged()

@@ -14,7 +14,7 @@ namespace CMiX.Studio.Avalonia.Tree.Entries
     public static class TreeEntryLists
     {
         public static IReadOnlyList<PrefabManager> Of(TreeEntry entry) =>
-            entry.Key.Model is IControl owner ? TreeGroup.GroupsOf(owner).Select(group => group.Manager).ToArray() : Array.Empty<PrefabManager>();
+            entry.Key.Model is IControl owner ? TreeGroup.GroupsOf(owner).Select(group => group.Manager).ToArray() : [];
 
         // -1 when the model is not one of the lists.
         public static int IndexOf(IReadOnlyList<PrefabManager> lists, object model)

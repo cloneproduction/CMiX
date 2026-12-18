@@ -131,7 +131,7 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
 
             var categories = TreeAddCatalogue.CategoryEntries(AddableTypes.ForInterface(interfaceType), FilterCategoryAttribute.Of, TreeCategory.Filter, type => AddOf(manager, type));
             var group = new TreeAddGroup("group.add-" + TreeCategories.Label(TreeCategory.Filter, 1).ToLowerInvariant(), string.Empty, TreeCategory.Filter, categories);
-            panel.Open(PopupPlace.UnderCursor, PopupAnchor.Button(button), new[] { group }, new PanelAddOptions(Caption));
+            panel.Open(PopupPlace.UnderCursor, PopupAnchor.Button(button), [group], new PanelAddOptions(Caption));
         }
 
         private static TreeAdd AddOf(PrefabManager manager, Type type) =>

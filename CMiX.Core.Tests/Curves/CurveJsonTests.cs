@@ -14,12 +14,12 @@ namespace CMiX.Core.Tests.Curves
 {
     public class CurveJsonTests
     {
-        private static Curve ThreePoints() => new(new[]
-        {
+        private static Curve ThreePoints() => new(
+        [
             new CurvePoint(0f, 0.1f, CurvePointShape.Hold, 0f),
             new CurvePoint(0.25f, 0.8f, CurvePointShape.Corner, -0.5f),
             new CurvePoint(1f, 1f, CurvePointShape.Smooth, 0.3f),
-        });
+        ]);
 
         private static Curve ThroughJson(Curve curve)
         {

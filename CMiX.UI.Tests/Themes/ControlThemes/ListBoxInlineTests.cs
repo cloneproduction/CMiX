@@ -51,10 +51,10 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         [AvaloniaFact]
         public void Items_ThreeItems_ShowTheNumbersOneToThreeInOneEntry()
         {
-            var list = Show(new ObservableCollection<string> { "A", "B", "C" });
+            var list = Show(["A", "B", "C"]);
             var items = Items(list);
 
-            Assert.Equal(new[] { "1", "2", "3" }, items.Select(NumberOf));
+            Assert.Equal(["1", "2", "3"], items.Select(NumberOf));
             Assert.All(items, item => Assert.Equal(items[0].Bounds.Top, item.Bounds.Top));
             Assert.All(items, item => Assert.Equal(Tokens.EntryHeight, item.Bounds.Height));
         }
@@ -62,7 +62,7 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         [AvaloniaFact]
         public void Items_ThreeItems_HaveTheCornersLeftNoneRight()
         {
-            var items = Items(Show(new ObservableCollection<string> { "A", "B", "C" }));
+            var items = Items(Show(["A", "B", "C"]));
 
             Assert.Equal(CornersOfPlace(ControlPosition.Left), BorderOf(items[0]).CornerRadius);
             Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusNone"), BorderOf(items[1]).CornerRadius);
@@ -74,7 +74,7 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         [InlineData(1)]
         public void Items_ThreeItems_OverlapOneWidgetOutline(int selectedIndex)
         {
-            var list = Show(new ObservableCollection<string> { "A", "B", "C" });
+            var list = Show(["A", "B", "C"]);
             list.SelectedIndex = selectedIndex;
             Dispatcher.UIThread.RunJobs();
             var items = Items(list);
@@ -90,7 +90,7 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         [AvaloniaFact]
         public void Items_OneItem_HasAllCornersRounded()
         {
-            var items = Items(Show(new ObservableCollection<string> { "A" }));
+            var items = Items(Show(["A"]));
 
             Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusAll"), BorderOf(items[0]).CornerRadius);
         }
@@ -119,13 +119,13 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
             source.RemoveAt(0);
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(new[] { "1", "2" }, Items(list).Select(NumberOf));
+            Assert.Equal(["1", "2"], Items(list).Select(NumberOf));
         }
 
         [AvaloniaFact]
         public void SelectedItem_Set_HasTheFillOfACheckedRadioButton()
         {
-            var list = Show(new ObservableCollection<string> { "A", "B", "C" });
+            var list = Show(["A", "B", "C"]);
 
             list.SelectedIndex = 1;
             Dispatcher.UIThread.RunJobs();
@@ -161,7 +161,7 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         [InlineData(true, true)]
         public void Item_InEachState_HasTheFillOfARadioButtonInThatState(bool selected, bool pointerOver)
         {
-            var list = Show(new ObservableCollection<string> { "A", "B" });
+            var list = Show(["A", "B"]);
             var radio = new RadioButton { Content = "A", Width = 100, IsChecked = selected };
             TestWindow.Show(radio, 300, 100);
 

@@ -18,7 +18,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private const string Number = @"-?\d+(?:\.\d+)?";
         private const string Numbers = Number + @"(?:\s*,\s*" + Number + ")*";
 
-        private static readonly string[] Keys = { "CornerRadiusAll", "CornerRadiusNone" };
+        private static readonly string[] Keys = ["CornerRadiusAll", "CornerRadiusNone"];
 
         private static readonly Regex Comment = new("<!--.*?-->", RegexOptions.Singleline | RegexOptions.Compiled);
         private static readonly Regex CornerAttribute = new(@"\bCornerRadius\s*=\s*""([^""]*)""", RegexOptions.Compiled);
@@ -31,8 +31,8 @@ namespace CMiX.Studio.Avalonia.Tests
 
         // A file (the end of its path), the text, and why it stays. The test fails for an entry that no longer matches anything.
         private static readonly (string File, string Text, string Reason)[] Allowed =
-        {
-        };
+        [
+        ];
 
         private static string Relative(string file) => SourceTree.Relative(file).Replace('\\', '/');
 

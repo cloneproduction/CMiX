@@ -124,9 +124,9 @@ namespace CMiX.UI.Tests.Areas.Menus
             var entries = menu.ItemsSource!.OfType<MenuItem>().ToList();
 
             Assert.Equal(MenuArea.Title, PopupTitle.GetText(menu));
-            Assert.Equal(new object?[] { "Vertical Split", "Horizontal Split", "-", "Join Right", "Join Left", "Swap Areas" },
+            Assert.Equal(["Vertical Split", "Horizontal Split", "-", "Join Right", "Join Left", "Swap Areas"],
                 entries.Select(entry => entry.Header));
-            Assert.Equal(new[] { "area.split-vertical", "area.split-horizontal", "area.join-first", "area.join-second", "area.swap" },
+            Assert.Equal(["area.split-vertical", "area.split-horizontal", "area.join-first", "area.join-second", "area.swap"],
                 entries.Select(MenuAnchor.GetId).OfType<string>());
             Assert.Equal("Join Right", MenuEntries.ById(menu.ItemsSource!,MenuArea.JoinFirstId).Header);
             Assert.Equal("Join Left", MenuEntries.ById(menu.ItemsSource!,MenuArea.JoinSecondId).Header);
@@ -323,9 +323,9 @@ namespace CMiX.UI.Tests.Areas.Menus
             var entries = menu.ItemsSource!.OfType<MenuItem>().ToList();
 
             Assert.Equal(MenuArea.Title, PopupTitle.GetText(menu));
-            Assert.Equal(new object?[] { "Vertical Split", "Horizontal Split", "-", "Toggle Maximize Area", "Close Area" },
+            Assert.Equal(["Vertical Split", "Horizontal Split", "-", "Toggle Maximize Area", "Close Area"],
                 entries.Select(entry => entry.Header));
-            Assert.Equal(new[] { "area.split-vertical", "area.split-horizontal", "area.maximize", "area.close" },
+            Assert.Equal(["area.split-vertical", "area.split-horizontal", "area.maximize", "area.close"],
                 entries.Select(MenuAnchor.GetId).OfType<string>());
         }
 

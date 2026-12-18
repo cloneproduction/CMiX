@@ -114,11 +114,11 @@ namespace CMiX.Core.Tests.Modulation
             { typeof(VisibilityModifier), "Visible", true },
         };
 
-        public static TheoryData<Type> VisibilityModifierTypes => new TheoryData<Type>
-        {
+        public static TheoryData<Type> VisibilityModifierTypes =>
+        [
             typeof(VisibilityModifier),
             typeof(ComposableVisibilityModifier),
-        };
+        ];
 
         private static IEnumerable<Type> AddableTypes() =>
             typeof(ModifierPanelAttribute).Assembly.GetTypes()
@@ -263,7 +263,7 @@ namespace CMiX.Core.Tests.Modulation
         {
             var grid = Create<GridModifier>();
 
-            Assert.Equal(new[] { grid.Count.X, grid.Count.Y, grid.Count.Z }, grid.Modulators.Integers);
+            Assert.Equal([grid.Count.X, grid.Count.Y, grid.Count.Z], grid.Modulators.Integers);
         }
 
         [Theory]

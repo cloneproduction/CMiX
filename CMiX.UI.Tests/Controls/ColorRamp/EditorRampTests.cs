@@ -119,7 +119,7 @@ namespace CMiX.UI.Tests.Controls.ColorRamp
 
             Assert.Same(EditorRamp.Hints, KeyHintSource.GetHints(first));
             Assert.Same(EditorRamp.Hints, KeyHintSource.GetHints(second));
-            Assert.Equal(new[] { "Delete" }, EditorRamp.Hints.Single(hint => hint.Words == "remove").Keys);
+            Assert.Equal(["Delete"], EditorRamp.Hints.Single(hint => hint.Words == "remove").Keys);
         }
 
         [AvaloniaFact]
@@ -221,7 +221,7 @@ namespace CMiX.UI.Tests.Controls.ColorRamp
             MoveTo(shown, OnHandles(shown, 0.5));
             Release(shown, OnHandles(shown, 0.5));
 
-            Assert.Equal(new[] { 0.5f, 1f }, Positions(shown.Editor), (a, b) => System.Math.Abs(a - b) < 0.01f);
+            Assert.Equal([0.5f, 1f], Positions(shown.Editor), (a, b) => System.Math.Abs(a - b) < 0.01f);
             Assert.Equal(0, shown.Editor.Ramp!.ActiveIndex);
             Assert.True(Handles(shown.Editor)[0].IsChecked);
         }
@@ -238,7 +238,7 @@ namespace CMiX.UI.Tests.Controls.ColorRamp
             MoveTo(shown, OnHandles(shown, 0.75));
             Release(shown, OnHandles(shown, 0.75));
 
-            Assert.Equal(new[] { 0.25f, 0.75f, 1f }, Positions(shown.Editor), (a, b) => System.Math.Abs(a - b) < 0.01f);
+            Assert.Equal([0.25f, 0.75f, 1f], Positions(shown.Editor), (a, b) => System.Math.Abs(a - b) < 0.01f);
             Assert.Equal(1, ramp.ActiveIndex);
             Assert.Equal("#FF000000", ramp.Active.Color);
             Assert.True(Handles(shown.Editor)[1].IsChecked);
@@ -260,7 +260,7 @@ namespace CMiX.UI.Tests.Controls.ColorRamp
             MoveTo(shown, OnHandles(shown, 0.75));
             Release(shown, OnHandles(shown, 0.75));
 
-            Assert.Equal(new[] { 0f, 1f }, Positions(shown.Editor));
+            Assert.Equal([0f, 1f], Positions(shown.Editor));
             Assert.Equal(0, shown.Editor.Ramp!.ActiveIndex);
             Assert.NotEqual(true, shown.Editor.ContextMenu?.IsOpen);
         }
@@ -278,7 +278,7 @@ namespace CMiX.UI.Tests.Controls.ColorRamp
             MoveTo(shown, OnHandles(shown, 0.75));
             Release(shown, OnHandles(shown, 0.75));
 
-            Assert.Equal(new[] { 0.5f, 1f }, Positions(shown.Editor), (a, b) => System.Math.Abs(a - b) < 0.01f);
+            Assert.Equal([0.5f, 1f], Positions(shown.Editor), (a, b) => System.Math.Abs(a - b) < 0.01f);
         }
 
         [AvaloniaFact]
@@ -292,7 +292,7 @@ namespace CMiX.UI.Tests.Controls.ColorRamp
             KeyInput.PressOnFocus(shown.Editor, Key.Delete);
 
             Assert.True(shown.Editor.IsFocused);
-            Assert.Equal(new[] { 0f, 1f }, Positions(shown.Editor));
+            Assert.Equal([0f, 1f], Positions(shown.Editor));
         }
 
         [AvaloniaFact]
@@ -351,7 +351,7 @@ namespace CMiX.UI.Tests.Controls.ColorRamp
             Click(shown, Part<Button>(shown.Editor, "PART_Add"));
 
             var ramp = shown.Editor.Ramp!;
-            Assert.Equal(new[] { 0f, 0.5f, 1f }, ramp.Stops.Select(stop => stop.Position).ToArray());
+            Assert.Equal([0f, 0.5f, 1f], ramp.Stops.Select(stop => stop.Position).ToArray());
             Assert.Equal(1, ramp.ActiveIndex);
             Assert.Equal(3, Handles(shown.Editor).Length);
         }
@@ -375,7 +375,7 @@ namespace CMiX.UI.Tests.Controls.ColorRamp
 
             Click(shown, Part<Button>(shown.Editor, "PART_Remove"));
 
-            Assert.Equal(new[] { 0f, 1f }, shown.Editor.Ramp!.Stops.Select(stop => stop.Position).ToArray());
+            Assert.Equal([0f, 1f], shown.Editor.Ramp!.Stops.Select(stop => stop.Position).ToArray());
         }
 
         [AvaloniaFact]

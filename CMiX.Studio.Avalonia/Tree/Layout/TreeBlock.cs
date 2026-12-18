@@ -9,6 +9,6 @@ namespace CMiX.Studio.Avalonia.Tree.Layout
     // The entries that one move takes, in tree order, with the pressed entry among them.
     public sealed record TreeBlock(IReadOnlyList<TreeEntry> Entries, TreeEntry Pressed)
     {
-        public static TreeBlock Of(TreeEntry entry) => new(new[] { entry }, entry);
+        public static TreeBlock Of(TreeEntry entry) => new([entry], entry);
     }
 }

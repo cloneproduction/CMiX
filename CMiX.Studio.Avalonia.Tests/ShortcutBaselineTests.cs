@@ -74,7 +74,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Show_AHintKey_SitsOnTheBaselineOfItsWord()
         {
-            var strip = new KeyHintStrip { Content = new KeyHintContent(string.Empty, new[] { new KeyHint("E", "open") }), VerticalAlignment = VerticalAlignment.Bottom };
+            var strip = new KeyHintStrip { Content = new KeyHintContent(string.Empty, [new KeyHint("E", "open")]), VerticalAlignment = VerticalAlignment.Bottom };
             var window = Show(strip);
 
             var key = strip.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "E");

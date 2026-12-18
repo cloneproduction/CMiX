@@ -116,8 +116,8 @@ namespace CMiX.Studio.Avalonia.Views.Badges
         {
             private readonly Control host;
             private INotifyCollectionChanged? followedItems;
-            private readonly List<UserControlModulatable> followedEditors = new();
-            private readonly List<IModulatorBindable> followedValues = new();
+            private readonly List<UserControlModulatable> followedEditors = [];
+            private readonly List<IModulatorBindable> followedValues = [];
             private bool scanScheduled;
 
             public Badged(Control host, BadgesState state)

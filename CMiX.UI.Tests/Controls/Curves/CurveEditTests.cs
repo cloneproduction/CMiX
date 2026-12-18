@@ -18,7 +18,7 @@ namespace CMiX.UI.Tests.Controls.Curves
         private static CurveEdit ThreePoints()
         {
             var curve = CurveEdit.Identity();
-            curve.Load(new[] { Smooth(0f, 0f), Smooth(0.5f, 0.5f), Smooth(1f, 1f) });
+            curve.Load([Smooth(0f, 0f), Smooth(0.5f, 0.5f), Smooth(1f, 1f)]);
             return curve;
         }
 
@@ -30,9 +30,9 @@ namespace CMiX.UI.Tests.Controls.Curves
             var index = curve.Add(0.25f, 0.75f);
 
             Assert.Equal(1, index);
-            Assert.Equal(new[] { 0f, 0.25f, 1f }, Xs(curve));
+            Assert.Equal([0f, 0.25f, 1f], Xs(curve));
             Assert.Equal(0.75f, curve.Points[1].Y);
-            Assert.Equal(new[] { 1 }, curve.Selection);
+            Assert.Equal([1], curve.Selection);
         }
 
         [Fact]
@@ -44,7 +44,7 @@ namespace CMiX.UI.Tests.Controls.Curves
             Assert.Equal(-1, curve.Add(1f, 0.5f));
             Assert.Equal(-1, curve.Add(0.5f + CurveEdit.MinimumGap / 2f, 0.5f));
             Assert.Equal(-1, curve.Add(CurveEdit.MinimumGap / 2f, 0.5f));
-            Assert.Equal(new[] { 0f, 0.5f, 1f }, Xs(curve));
+            Assert.Equal([0f, 0.5f, 1f], Xs(curve));
         }
 
         [Fact]
@@ -84,7 +84,7 @@ namespace CMiX.UI.Tests.Controls.Curves
             curve.MoveSelectionBy(0.3f, -0.2f);
             curve.EndMove();
 
-            Assert.Equal(new[] { 0f, 0.5f, 1f }, Xs(curve));
+            Assert.Equal([0f, 0.5f, 1f], Xs(curve));
             Assert.Equal(0f, curve.Points[0].Y);
             Assert.Equal(0.8f, curve.Points[2].Y, Tolerance);
         }
@@ -111,14 +111,14 @@ namespace CMiX.UI.Tests.Controls.Curves
         public void MoveSelectionBy_TwoSelectedPointsToTheRight_KeepTheirOrder()
         {
             var curve = CurveEdit.Identity();
-            curve.Load(new[] { Smooth(0f, 0f), Smooth(0.2f, 0.2f), Smooth(0.4f, 0.4f), Smooth(1f, 1f) });
+            curve.Load([Smooth(0f, 0f), Smooth(0.2f, 0.2f), Smooth(0.4f, 0.4f), Smooth(1f, 1f)]);
             curve.Select(1);
             curve.SelectAlso(2);
 
             curve.BeginMove();
             curve.MoveSelectionBy(0.3f, 0f);
 
-            Assert.Equal(new[] { 0f, 0.5f, 0.7f, 1f }, Xs(curve), new FloatComparer());
+            Assert.Equal([0f, 0.5f, 0.7f, 1f], Xs(curve), new FloatComparer());
         }
 
         [Fact]
@@ -173,7 +173,7 @@ namespace CMiX.UI.Tests.Controls.Curves
 
             curve.RemoveSelection();
 
-            Assert.Equal(new[] { 0f, 1f }, Xs(curve));
+            Assert.Equal([0f, 1f], Xs(curve));
             Assert.Empty(curve.Selection);
         }
 
@@ -235,13 +235,13 @@ namespace CMiX.UI.Tests.Controls.Curves
         public void MoveActiveTo_APlace_MovesOnlyTheActivePoint()
         {
             var curve = CurveEdit.Identity();
-            curve.Load(new[] { Smooth(0f, 0f), Smooth(0.25f, 0.25f), Smooth(0.5f, 0.5f), Smooth(1f, 1f) });
+            curve.Load([Smooth(0f, 0f), Smooth(0.25f, 0.25f), Smooth(0.5f, 0.5f), Smooth(1f, 1f)]);
             curve.Select(1);
             curve.SelectAlso(2);
 
             curve.MoveActiveTo(0.6f, 0.2f);
 
-            Assert.Equal(new[] { 0f, 0.25f, 0.6f, 1f }, Xs(curve));
+            Assert.Equal([0f, 0.25f, 0.6f, 1f], Xs(curve));
             Assert.Equal(0.2f, curve.Points[2].Y);
             Assert.Equal(0.25f, curve.Points[1].Y);
         }
@@ -284,7 +284,7 @@ namespace CMiX.UI.Tests.Controls.Curves
 
             curve.MoveActiveTo(0.3f, 0.3f);
 
-            Assert.Equal(new[] { 0f, 0.5f, 1f }, Xs(curve));
+            Assert.Equal([0f, 0.5f, 1f], Xs(curve));
             Assert.Equal(0, changes);
         }
 
@@ -297,14 +297,14 @@ namespace CMiX.UI.Tests.Controls.Curves
 
             curve.SelectAlso(0);
 
-            Assert.Equal(new[] { 1 }, curve.Selection);
+            Assert.Equal([1], curve.Selection);
         }
 
         [Fact]
         public void SetShape_AShapeThatPointShapesDoesNotHold_ChangesNothing()
         {
             var curve = ThreePoints();
-            curve.PointShapes = new[] { CurvePointShape.Smooth, CurvePointShape.Hold };
+            curve.PointShapes = [CurvePointShape.Smooth, CurvePointShape.Hold];
             curve.Select(1);
 
             curve.SetShape(CurvePointShape.Corner);
@@ -339,7 +339,7 @@ namespace CMiX.UI.Tests.Controls.Curves
             curve.MoveSelectionBy(0f, 0.4f);
             Assert.Equal(0.4f, curve.Points[2].Y, Tolerance);
 
-            curve.Load(new[] { Smooth(0f, 0.2f), Smooth(1f, 0.9f) });
+            curve.Load([Smooth(0f, 0.2f), Smooth(1f, 0.9f)]);
             Assert.Equal(0.2f, curve.Points[1].Y);
         }
 
@@ -383,7 +383,7 @@ namespace CMiX.UI.Tests.Controls.Curves
             Once(() => curve.MoveSelectionBy(0.05f, 0.05f));
             curve.EndMove();
             Once(() => curve.RemoveSelection());
-            Once(() => curve.Load(new[] { Smooth(0f, 1f), Smooth(1f, 0f) }));
+            Once(() => curve.Load([Smooth(0f, 1f), Smooth(1f, 0f)]));
             Once(() => curve.IsLooping = true);
         }
 
@@ -391,9 +391,9 @@ namespace CMiX.UI.Tests.Controls.Curves
         public void Load_AShapeOutsidePointShapes_BecomesSmooth()
         {
             var curve = CurveEdit.Identity();
-            curve.PointShapes = new[] { CurvePointShape.Smooth, CurvePointShape.Corner };
+            curve.PointShapes = [CurvePointShape.Smooth, CurvePointShape.Corner];
 
-            curve.Load(new[] { Smooth(0f, 0f), new CurvePoint(0.5f, 0.5f, CurvePointShape.Hold, 0.2f), Smooth(1f, 1f) });
+            curve.Load([Smooth(0f, 0f), new CurvePoint(0.5f, 0.5f, CurvePointShape.Hold, 0.2f), Smooth(1f, 1f)]);
 
             Assert.Equal(CurvePointShape.Smooth, curve.Points[1].Shape);
             Assert.Equal(0.2f, curve.Points[1].Bend);

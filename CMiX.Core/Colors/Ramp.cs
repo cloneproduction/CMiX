@@ -7,11 +7,11 @@ namespace CMiX.Core.Colors
     // Two ramps are equal when their stops are equal, one by one.
     public sealed record Ramp(IReadOnlyList<RampStop> Stops)
     {
-        public static Ramp Default() => new(new[]
-        {
+        public static Ramp Default() => new(
+        [
             new RampStop(0f, "#FF000000"),
             new RampStop(1f, "#FFFFFFFF"),
-        });
+        ]);
 
         public bool Equals(Ramp other)
         {

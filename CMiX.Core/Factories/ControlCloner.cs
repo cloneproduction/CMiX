@@ -19,7 +19,7 @@ namespace CMiX.Core.Factories
             (T)CloneWithNewGuids((IControlModel)model);
 
         // The copy keeps the runtime type of the model, so a layer model gives a layer model.
-        public static IControlModel CloneWithNewGuids(IControlModel model) => CloneSharing(model, Array.Empty<Guid>());
+        public static IControlModel CloneWithNewGuids(IControlModel model) => CloneSharing(model, []);
 
         // Makes a copy with new ids. The kept ids stay, so the copy shares these controls with the original.
         public static IControlModel CloneSharing(IControlModel model, IEnumerable<Guid> kept) =>
@@ -28,7 +28,7 @@ namespace CMiX.Core.Factories
         // Makes a copy with new ids, then gives each value the modulator assignment at the same place in the live model.
         public static IControlModel CloneForLive(IControlModel model, IControlModel live)
         {
-            var clone = JsonNode.Parse(JsonWithNewGuids(model, Array.Empty<Guid>()))!;
+            var clone = JsonNode.Parse(JsonWithNewGuids(model, []))!;
             TakeFromLive(clone, JsonSerializer.SerializeToNode(live, live.GetType(), ProjectSerializer.Options));
 
             return ModelOf(clone.ToJsonString(), model.GetType());
@@ -43,10 +43,10 @@ namespace CMiX.Core.Factories
 
         // The two values of a modulator assignment.
         internal static readonly string[] KeptFromLive =
-        {
+        [
             nameof(ModulatableValueModel<float>.ModulatorID),
             nameof(ModulatableValueModel<float>.BoundOutputName),
-        };
+        ];
 
         // A list is an array, so its items take nothing.
         private static void TakeFromLive(JsonNode clone, JsonNode live)

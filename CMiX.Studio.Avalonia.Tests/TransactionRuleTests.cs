@@ -39,7 +39,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // A file (the end of its path), the text of the finding, and why it stays. The test fails for an entry that
         // no longer matches anything.
         private static readonly (string File, string Text, string Reason)[] Allowed =
-        {
+        [
             ("CMiX.Core/Undo/TransactionManager.cs", "return new Transaction(hold, _undoManager.Capture", "The transaction is the owner of the capture."),
             ("CMiX.Core/Undo/TransactionManager.cs", "using (_messenger.Hold()) _undoManager.Undo", "Undo is one message."),
             ("CMiX.Core/Undo/TransactionManager.cs", "using (_messenger.Hold()) _undoManager.Redo", "Redo is one message."),
@@ -52,7 +52,7 @@ namespace CMiX.Studio.Avalonia.Tests
             ("CMiX.Core/Networking/ProjectSyncTarget.cs", "Enter(ChangeOrigin.Load)", "A snapshot replaces the project."),
             ("CMiX.Core/Prefabs/Managers/PrefabManager.cs", "Enter(ChangeOrigin.Load)", "The name of a copy is part of the copy, and a removed item ends with its list."),
             ("CMiX.Studio.Avalonia/Persistence/ProjectSession.cs", "Enter(ChangeOrigin.Load)", "A file or a snapshot replaces the session."),
-        };
+        ];
 
         private sealed record Finding(string File, string Text);
 
@@ -98,7 +98,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static string StatementUpTo(string code, Match match)
         {
-            var start = code.LastIndexOfAny(new[] { ';', '{', '}' }, match.Index) + 1;
+            var start = code.LastIndexOfAny([';', '{', '}'], match.Index) + 1;
             return Normalized(code[start..(match.Index + match.Length)]);
         }
 

@@ -12,8 +12,8 @@ namespace CMiX.UI.Areas.Layout
     // The bounds of each area and of each edge in a room. The bounds of a split are the bounds of its edge.
     internal sealed class AreaLayout
     {
-        private readonly Dictionary<AreaNode, Rect> bounds = new();
-        private readonly Dictionary<AreaSplit, Rect> rooms = new();
+        private readonly Dictionary<AreaNode, Rect> bounds = [];
+        private readonly Dictionary<AreaSplit, Rect> rooms = [];
         private readonly double edgeSize;
         private readonly double pixelScale;
         private readonly Func<AreaLeaf, double> leastHeightOf;

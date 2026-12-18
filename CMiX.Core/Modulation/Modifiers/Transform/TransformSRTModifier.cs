@@ -28,12 +28,12 @@ namespace CMiX.Core.Modulation.Modifiers
             RotationX = parts.Modulatable<float>().Labeled(nameof(RotationX));
             RotationY = parts.Modulatable<float>().Labeled(nameof(RotationY));
             RotationZ = parts.Modulatable<float>().Labeled(nameof(RotationZ));
-            Bindables = new List<ModulatableValue<float>>
-            {
+            Bindables =
+            [
                 TranslateX, TranslateY, TranslateZ,
                 ScaleX, ScaleY, ScaleZ, ScaleUniform,
                 RotationX, RotationY, RotationZ
-            };
+            ];
         }
 
         public ModifierModeSelector ModifierModeSelector { get; set; }

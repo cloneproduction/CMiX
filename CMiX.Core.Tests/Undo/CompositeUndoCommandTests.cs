@@ -20,7 +20,7 @@ namespace CMiX.Core.Tests.Undo
             var removeB = new RemoveItemUndoCommand(list, b);
             removeA.Execute();
             removeB.Execute();
-            var composite = new CompositeUndoCommand(new List<IUndoCommand> { removeA, removeB });
+            var composite = new CompositeUndoCommand([removeA, removeB]);
 
             composite.Dispose();
 
@@ -31,7 +31,7 @@ namespace CMiX.Core.Tests.Undo
         public void Undo_TwoSteps_UndoesThemNewestFirst()
         {
             var log = new List<string>();
-            var composite = new CompositeUndoCommand(new List<IUndoCommand> { new RecordingUndoCommand(1, log), new RecordingUndoCommand(2, log) });
+            var composite = new CompositeUndoCommand([new RecordingUndoCommand(1, log), new RecordingUndoCommand(2, log)]);
             composite.Execute();
 
             composite.Undo();

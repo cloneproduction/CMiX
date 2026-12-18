@@ -17,12 +17,12 @@ namespace CMiX.Core.Texturing.Filters
             Uniform = parts.Modulatable<float>().Labeled(nameof(Uniform));
 
             // The order of the shader pins.
-            Bindables = new()
-            {
+            Bindables =
+            [
                 Rotation, Uniform,
                 Location.X, Location.Y,
                 Scale.X, Scale.Y
-            };
+            ];
         }
 
         public ModulatableVector2 Location { get; }

@@ -77,7 +77,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
             Click(EntityAt(2), RawInputModifiers.Control);
             Click(EntityOfLayer2, RawInputModifiers.Control);
 
-            Assert.Equal(new[] { EntityAt(0), EntityAt(2), EntityOfLayer2 }, Tree.SelectedNodes);
+            Assert.Equal([EntityAt(0), EntityAt(2), EntityOfLayer2], Tree.SelectedNodes);
             Assert.Same(EntityOfLayer2, Tree.SelectedNode);
             Assert.Same(EntityOfLayer2, Tree.CursorNode);
         }
@@ -91,7 +91,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
 
             Click(EntityAt(3), RawInputModifiers.Control);
 
-            Assert.Equal(new[] { EntityAt(0), EntityAt(1) }, Tree.SelectedNodes);
+            Assert.Equal([EntityAt(0), EntityAt(1)], Tree.SelectedNodes);
             Assert.Same(EntityAt(1), Tree.SelectedNode);
         }
 
@@ -102,7 +102,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
 
             Click(EntityAt(1), RawInputModifiers.Control);
 
-            Assert.Equal(new[] { EntityAt(1) }, Tree.SelectedNodes);
+            Assert.Equal([EntityAt(1)], Tree.SelectedNodes);
             Assert.Same(EntityAt(1), Tree.SelectedNode);
             Assert.Same(EntityAt(1), Tree.CursorNode);
         }
@@ -114,7 +114,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
 
             Click(EntityAt(1), RawInputModifiers.Shift);
 
-            Assert.Equal(new[] { EntityAt(1), EntityAt(2), EntityAt(3) }, Tree.SelectedNodes);
+            Assert.Equal([EntityAt(1), EntityAt(2), EntityAt(3)], Tree.SelectedNodes);
             Assert.Same(EntityAt(1), Tree.SelectedNode);
         }
 
@@ -126,7 +126,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
 
             Click(EntityAt(3), RawInputModifiers.Shift);
 
-            Assert.Equal(new[] { EntityAt(1), EntityAt(2), EntityAt(3) }, Tree.SelectedNodes);
+            Assert.Equal([EntityAt(1), EntityAt(2), EntityAt(3)], Tree.SelectedNodes);
             Assert.Same(EntityAt(3), Tree.SelectedNode);
         }
 
@@ -138,7 +138,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
 
             Click(EntityAt(0));
 
-            Assert.Equal(new[] { EntityAt(0) }, Tree.SelectedNodes);
+            Assert.Equal([EntityAt(0)], Tree.SelectedNodes);
             Assert.Same(EntityAt(0), Tree.SelectedNode);
         }
 
@@ -150,7 +150,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
 
             window.Click(EntryOf(scene.LayerNodeOfA(1)).IconHit);
 
-            Assert.Equal(new[] { EntityAt(0), EntityAt(2) }, Tree.SelectedNodes);
+            Assert.Equal([EntityAt(0), EntityAt(2)], Tree.SelectedNodes);
         }
 
         [AvaloniaFact]
@@ -186,7 +186,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
             Tree.SelectedNode = EntityAt(3);
             window.Settle();
 
-            Assert.Equal(new[] { EntityAt(3) }, Tree.SelectedNodes);
+            Assert.Equal([EntityAt(3)], Tree.SelectedNodes);
             Assert.Equal(Colors.Transparent, FillOf(EntryOf(EntityAt(0)).Background));
         }
 
@@ -198,7 +198,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
 
             scene.Layer.ModelEntityManager.SelectedItem = EntityAt(1).Item;
 
-            Assert.Equal(new[] { EntityAt(1) }, Tree.SelectedNodes);
+            Assert.Equal([EntityAt(1)], Tree.SelectedNodes);
         }
     }
 }

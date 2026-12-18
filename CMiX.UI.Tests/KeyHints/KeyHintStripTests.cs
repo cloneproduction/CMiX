@@ -39,7 +39,7 @@ namespace CMiX.UI.Tests.KeyHints
         [AvaloniaFact]
         public void Content_TwoHints_ShowTheKeysAndTheWordsInOrder()
         {
-            var (strip, _, _) = Show(new KeyHint("E", "open"), new KeyHint(new[] { "Click", "Enter" }, "place"));
+            var (strip, _, _) = Show(new KeyHint("E", "open"), new KeyHint(["Click", "Enter"], "place"));
 
             Assert.Equal(new[] { "E", "open", "CLICK", KeyHintStrip.KeySeparator, "ENTER", "place" }, Texts(strip));
             Assert.Empty(strip.GetVisualDescendants().OfType<ContentControl>());
@@ -50,7 +50,7 @@ namespace CMiX.UI.Tests.KeyHints
         {
             var (strip, _, _) = Show(new KeyHint("E", "open"));
 
-            strip.Content = new KeyHintContent(string.Empty, new[] { new KeyHint("Esc", "close") });
+            strip.Content = new KeyHintContent(string.Empty, [new KeyHint("Esc", "close")]);
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(new[] { "ESC", "close" }, Texts(strip));
@@ -80,7 +80,7 @@ namespace CMiX.UI.Tests.KeyHints
         {
             var hint = KeyHint.Of("undo", null, new KeyGesture(Key.Z, KeyModifiers.Control), new KeyGesture(Key.D1, KeyModifiers.Control));
 
-            Assert.Equal(new[] { "Ctrl+Z", "Ctrl+1" }, hint!.Keys);
+            Assert.Equal(["Ctrl+Z", "Ctrl+1"], hint!.Keys);
             Assert.Equal("undo", hint.Words);
             Assert.Null(KeyHint.Of("undo", null));
         }
@@ -92,8 +92,8 @@ namespace CMiX.UI.Tests.KeyHints
 
             Assert.Equal(Tokens.Get<double>("SpacingLG"), strip.Line.Spacing);
             Assert.All(strip.Line.Children.OfType<StackPanel>(), item => Assert.Equal(Tokens.Get<double>("SpacingSM"), item.Spacing));
-            Assert.All(new[] { "open", "menu" }, word => Assert.Equal(Tokens.Get<Color>("TextMuted"), ((ISolidColorBrush)TextOf(strip, word).Foreground!).Color));
-            Assert.All(new[] { "SCALE", "E", "W" }, key => Assert.Equal(Tokens.Get<Color>("Text"), ((ISolidColorBrush)TextOf(strip, key).Foreground!).Color));
+            Assert.All(["open", "menu"], word => Assert.Equal(Tokens.Get<Color>("TextMuted"), ((ISolidColorBrush)TextOf(strip, word).Foreground!).Color));
+            Assert.All(["SCALE", "E", "W"], key => Assert.Equal(Tokens.Get<Color>("Text"), ((ISolidColorBrush)TextOf(strip, key).Foreground!).Color));
             Assert.Null(strip.Background);
         }
 
@@ -109,9 +109,9 @@ namespace CMiX.UI.Tests.KeyHints
             Dispatcher.UIThread.RunJobs();
 
             var active = Tokens.Color("ActiveForegroundBrush");
-            Assert.All(new[] { "SHIFT+DRAG", "fine" }, text => Assert.Equal(active, ((ISolidColorBrush)TextOf(strip, text).Foreground!).Color));
-            Assert.All(new[] { "change", "fine step" }, word => Assert.Equal(Tokens.Get<Color>("TextMuted"), ((ISolidColorBrush)TextOf(strip, word).Foreground!).Color));
-            Assert.All(new[] { "DRAG", "CTRL+SHIFT+WHEEL" }, key => Assert.Equal(Tokens.Get<Color>("Text"), ((ISolidColorBrush)TextOf(strip, key).Foreground!).Color));
+            Assert.All(["SHIFT+DRAG", "fine"], text => Assert.Equal(active, ((ISolidColorBrush)TextOf(strip, text).Foreground!).Color));
+            Assert.All(["change", "fine step"], word => Assert.Equal(Tokens.Get<Color>("TextMuted"), ((ISolidColorBrush)TextOf(strip, word).Foreground!).Color));
+            Assert.All(["DRAG", "CTRL+SHIFT+WHEEL"], key => Assert.Equal(Tokens.Get<Color>("Text"), ((ISolidColorBrush)TextOf(strip, key).Foreground!).Color));
 
             strip.HeldModifiers = KeyModifiers.None;
             Dispatcher.UIThread.RunJobs();

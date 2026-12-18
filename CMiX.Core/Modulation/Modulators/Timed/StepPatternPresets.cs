@@ -8,14 +8,14 @@ namespace CMiX.Core.Modulation.Modulators
     {
         private const int Period = 16;
 
-        public static IReadOnlyList<StepPatternPreset> All { get; } = new[]
-        {
+        public static IReadOnlyList<StepPatternPreset> All { get; } =
+        [
             new StepPatternPreset("Ramp up", Of(RampUp)),
             new StepPatternPreset("Ramp down", Of(step => 1f - RampUp(step))),
             new StepPatternPreset("Triangle", Of(Triangle)),
             new StepPatternPreset("Alternate", Of(Alternate)),
             new StepPatternPreset("Flat", Of(_ => 0.5f)),
-        };
+        ];
 
         private static StepPattern Of(Func<int, float> valueAt)
         {

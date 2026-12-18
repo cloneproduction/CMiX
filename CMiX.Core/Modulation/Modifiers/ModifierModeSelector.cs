@@ -16,6 +16,6 @@ namespace CMiX.Core.Modulation.Modifiers
 
         public GenericValue<ModifierMode> Mode { get; set; }
         public ModulatableValue<int> Count { get; set; }
-        public IEnumerable<IModulatorBindable> Bindables => new IModulatorBindable[] { Count };
+        public IEnumerable<IModulatorBindable> Bindables => [Count];
     }
 }

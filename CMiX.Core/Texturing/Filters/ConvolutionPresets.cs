@@ -12,8 +12,8 @@ namespace CMiX.Core.Texturing.Filters
     // The factory presets of Convolution.
     public static class ConvolutionPresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Sharpen 3x3", new ConvolutionModel()),
             Preset.Named("High Pass", new ConvolutionModel
             {
@@ -22,6 +22,6 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("Emboss", new ConvolutionModel { Kernel = new(ConvolutionKernel.Emboss), Bias = Of(0.5f) }),
             Preset.Named("Soften", new ConvolutionModel { Kernel = new(ConvolutionKernel.Soften) }),
             Preset.Named("Edge", new ConvolutionModel { Kernel = new(ConvolutionKernel.Edge), Bias = Of(0.5f) }),
-        };
+        ];
     }
 }

@@ -23,12 +23,11 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Dialogs
         private static readonly DialogMessageOptions ThreeButtons = new(
             "Three buttons.",
             "Info",
-            new[]
-            {
+            [
                 new DialogMessageButton("Save", DialogMessageResult.Save, IsDefault: true),
                 new DialogMessageButton("Don't Save", DialogMessageResult.DontSave),
                 new DialogMessageButton("Cancel", DialogMessageResult.Cancel, IsCancel: true)
-            });
+            ]);
 
         private Window Owner()
         {
@@ -62,7 +61,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Dialogs
             var texts = dialog.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsVisible).Select(text => text.Text);
 
             Assert.Contains("Three buttons.", texts);
-            Assert.Equal(new[] { "SaveButton", "DontSaveButton", "CancelButton" }, Buttons(dialog).Select(button => button.Name));
+            Assert.Equal(["SaveButton", "DontSaveButton", "CancelButton"], Buttons(dialog).Select(button => button.Name));
             Assert.Equal("Info", dialog.GetVisualDescendants().OfType<AppIcon>().Single(icon => icon.IsVisible).IconKey);
         }
 

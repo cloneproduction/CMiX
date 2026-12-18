@@ -96,7 +96,7 @@ namespace CMiX.UI.Controls.Parts
             if (!IsLoaded)
                 return;
 
-            Transitions = new Transitions { new DoubleTransition { Property = AngleProperty, Duration = Duration, Easing = ThemeMotion.Easing } };
+            Transitions = [new DoubleTransition { Property = AngleProperty, Duration = Duration, Easing = ThemeMotion.Easing }];
         }
     }
 }

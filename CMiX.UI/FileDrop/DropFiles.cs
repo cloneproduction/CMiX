@@ -26,7 +26,7 @@ namespace CMiX.UI.FileDrop
 
         // The local paths of the files and folders of the drag that fit the mode.
         public static IReadOnlyList<string> LocalPaths(IDataObject data, FileDropMode mode) =>
-            (data.GetFiles() ?? Enumerable.Empty<IStorageItem>())
+            (data.GetFiles() ?? [])
                 .Select(item => item.TryGetLocalPath())
                 .Where(path => path is not null && FitsMode(mode, path))
                 .Select(path => path!)

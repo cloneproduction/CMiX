@@ -135,7 +135,7 @@ namespace CMiX.UI.Tests.Values
             var box = new DragValue { Caption = "Position X", ResetAllCommand = new RelayCommand(() => { }) };
             Show(box);
 
-            Assert.Equal(new object?[] { "Reset", "Reset All", "-", "Copy", "Paste" }, Entries(box).Select(r => r.Header).ToArray());
+            Assert.Equal(["Reset", "Reset All", "-", "Copy", "Paste"], Entries(box).Select(r => r.Header).ToArray());
         }
 
         [AvaloniaFact]
@@ -146,7 +146,7 @@ namespace CMiX.UI.Tests.Values
             TestWindow.Show(editor, 300, 300);
 
             var entries = Entries(editor);
-            Assert.Equal(new object?[] { "Reset", "-", "Copy", "Paste" }, entries.Select(r => r.Header).ToArray());
+            Assert.Equal(["Reset", "-", "Copy", "Paste"], entries.Select(r => r.Header).ToArray());
             Assert.DoesNotContain(entries, r => Equals(r.Header, "Reset All"));
             MenuEntries.Click(entries.Single(r => Equals(r.Header, "Reset")));
 
@@ -163,12 +163,12 @@ namespace CMiX.UI.Tests.Values
                 Caption = "Curve",
                 Curve = curve,
                 ResetCommand = new RelayCommand(() => { }),
-                Presets = new[] { new CurvePreset("Linear", CurveEdit.Identity().Points), new CurvePreset("Invert", invert) },
+                Presets = [new CurvePreset("Linear", CurveEdit.Identity().Points), new CurvePreset("Invert", invert)],
             };
             TestWindow.Show(editor, 300, 300);
 
             var entries = Entries(editor);
-            Assert.Equal(new object?[] { "Reset", "-", "Copy", "Paste", "-", "Linear", "Invert" }, entries.Select(r => r.Header).ToArray());
+            Assert.Equal(["Reset", "-", "Copy", "Paste", "-", "Linear", "Invert"], entries.Select(r => r.Header).ToArray());
             var preset = entries.Single(r => Equals(r.Header, "Invert"));
             Assert.True(MenuAnchor.GetReplacesData(preset));
 
@@ -182,11 +182,11 @@ namespace CMiX.UI.Tests.Values
         {
             var editor = new EditorCurve { ResetCommand = new RelayCommand(() => { }) };
             TestWindow.Show(editor, 300, 300);
-            Assert.Equal(new object?[] { "Reset", "-", "Copy", "Paste" }, Entries(editor).Select(r => r.Header).ToArray());
+            Assert.Equal(["Reset", "-", "Copy", "Paste"], Entries(editor).Select(r => r.Header).ToArray());
 
-            editor.Presets = new[] { new CurvePreset("Linear", CurveEdit.Identity().Points) };
+            editor.Presets = [new CurvePreset("Linear", CurveEdit.Identity().Points)];
 
-            Assert.Equal(new object?[] { "Reset", "-", "Copy", "Paste", "-", "Linear" }, Entries(editor).Select(r => r.Header).ToArray());
+            Assert.Equal(["Reset", "-", "Copy", "Paste", "-", "Linear"], Entries(editor).Select(r => r.Header).ToArray());
         }
 
         // Each value of a vector or of a range has a Reset menu. The vectors also have Reset All.
@@ -222,7 +222,7 @@ namespace CMiX.UI.Tests.Values
             var drags = DragValuesOf(vector);
 
             Assert.Equal(2, drags.Count);
-            Assert.All(drags, d => Assert.Equal(new object?[] { "Reset", "Reset All" }, Entries(d).Where(i => i.Header is string h && h.StartsWith("Reset")).Select(i => i.Header).ToArray()));
+            Assert.All(drags, d => Assert.Equal(["Reset", "Reset All"], Entries(d).Where(i => i.Header is string h && h.StartsWith("Reset")).Select(i => i.Header).ToArray()));
 
             model.X.Value = 1;
             model.Y.Value = 2;
@@ -243,7 +243,7 @@ namespace CMiX.UI.Tests.Values
             var drags = DragValuesOf(vector);
 
             Assert.Equal(3, drags.Count);
-            Assert.All(drags, d => Assert.Equal(new object?[] { "Reset", "Reset All" }, Entries(d).Where(i => i.Header is string h && h.StartsWith("Reset")).Select(i => i.Header).ToArray()));
+            Assert.All(drags, d => Assert.Equal(["Reset", "Reset All"], Entries(d).Where(i => i.Header is string h && h.StartsWith("Reset")).Select(i => i.Header).ToArray()));
 
             model.Z.Value = 1;
             model.X.Value = 2;
@@ -269,7 +269,7 @@ namespace CMiX.UI.Tests.Values
             var drags = DragValuesOf(range);
 
             Assert.Equal(2, drags.Count);
-            Assert.All(drags, d => Assert.Equal(new object?[] { "Reset" }, Entries(d).Where(i => i.Header is string h && h.StartsWith("Reset")).Select(i => i.Header).ToArray()));
+            Assert.All(drags, d => Assert.Equal(["Reset"], Entries(d).Where(i => i.Header is string h && h.StartsWith("Reset")).Select(i => i.Header).ToArray()));
 
             Run(drags[0], "Reset");
             Assert.Equal((1, 0), (left, right));

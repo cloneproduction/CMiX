@@ -13,7 +13,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
     public sealed class CamerasGroup : LayerGroup
     {
         public const string Title = "Cameras";
-        private static readonly Type[] addable = { typeof(Camera) };
+        private static readonly Type[] addable = [typeof(Camera)];
 
         public CamerasGroup(Layer layer, PrefabManager manager) : base(layer, manager) { }
 

@@ -37,7 +37,7 @@ namespace CMiX.Studio.Avalonia.Tests
             public Main ViewModel { get; init; } = null!;
             public UndoManager Undo { get; init; } = null!;
             public PanelProjectTree View { get; init; } = null!;
-            public List<Layer> Layers { get; } = new();
+            public List<Layer> Layers { get; } = [];
 
             public TreeNode LayerNode(int index) => ViewModel.ProjectTree.CompositionNodes()[0].Children[0].Children[index];
 

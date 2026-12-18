@@ -12,7 +12,7 @@ namespace CMiX.Core.Tests.Presets
     public class PresetCoverageTests
     {
         private const string ReadmePath = "CMiX.Engine/shaders/TextureFX/README.md";
-        private static readonly string[] ModelNamespaces = { "CMiX.Core.Texturing.Filters.", "CMiX.Core.Texturing.Sources." };
+        private static readonly string[] ModelNamespaces = ["CMiX.Core.Texturing.Filters.", "CMiX.Core.Texturing.Sources."];
 
         // The README sections whose model has another name.
         private static readonly Dictionary<string, string> SectionModelNames = new()
@@ -25,12 +25,12 @@ namespace CMiX.Core.Tests.Presets
         };
 
         // The Blend section is the Blend stage of every filter: BlendModel is not a filter.
-        private static readonly HashSet<string> SkippedSections = new() { "Blend" };
+        private static readonly HashSet<string> SkippedSections = ["Blend"];
 
         // The README rows with no factory preset. The reason of each group is in the comment above it.
         // The test fails when a row here is no longer a miss: remove it then.
-        private static readonly HashSet<string> Expected = new()
-        {
+        private static readonly HashSet<string> Expected =
+        [
             // F1: TransformTexture has the one preset Default, the identity.
             "Transform: TransformSRT",
             "Transform: Translate",
@@ -59,7 +59,7 @@ namespace CMiX.Core.Tests.Presets
             "Wave: Wave_Warp_Saw",
             "Wave: Wave_Warp_Noise",
             "Kuwahara: PolynomalWeighting",
-        };
+        ];
 
         [Fact]
         public void For_EveryPresetRowOfTheReadme_HasAFactoryPresetOfTheSameName()

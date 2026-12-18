@@ -8,9 +8,9 @@ namespace CMiX.Core.Prefabs.Managers
     public sealed record MoveResult(bool Moved, IReadOnlyList<IPrefab> Blocking)
     {
         // The move changed nothing and nothing blocks it.
-        public static MoveResult None { get; } = new(false, Array.Empty<IPrefab>());
+        public static MoveResult None { get; } = new(false, []);
 
-        public static MoveResult Done { get; } = new(true, Array.Empty<IPrefab>());
+        public static MoveResult Done { get; } = new(true, []);
 
         public static MoveResult BlockedBy(IReadOnlyList<IPrefab> blocking) => new(false, blocking);
     }

@@ -70,7 +70,7 @@ namespace CMiX.Core.Presets
         private static IReadOnlyList<Preset> DefaultPresets(Type modelType)
         {
             var model = (TextureShaderModel)Activator.CreateInstance(modelType);
-            return new[] { Preset.Named("Default", model) };
+            return [Preset.Named("Default", model)];
         }
     }
 }

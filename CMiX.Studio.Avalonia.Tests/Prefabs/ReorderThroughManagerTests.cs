@@ -54,17 +54,17 @@ namespace CMiX.Studio.Avalonia.Tests.Prefabs
 
             setup.Manager.MoveItemDownCommand.Execute(setup.Items[0]);
 
-            Assert.Equal(new List<int> { 1, 0, 2, 3 }, setup.Order);
+            Assert.Equal([1, 0, 2, 3], setup.Order);
             var move = Assert.Single(setup.Moves);
             Assert.Equal((setup.Manager.ManagerData.ID, 0, 1), (move.ID, move.OldIndex, move.NewIndex));
 
             setup.Undo.Undo();
 
-            Assert.Equal(new List<int> { 0, 1, 2, 3 }, setup.Order);
+            Assert.Equal([0, 1, 2, 3], setup.Order);
 
             setup.Undo.Undo();
 
-            Assert.Equal(new List<int> { 0, 1, 2, 3 }, setup.Order);
+            Assert.Equal([0, 1, 2, 3], setup.Order);
         }
 
         [Fact]
@@ -74,13 +74,13 @@ namespace CMiX.Studio.Avalonia.Tests.Prefabs
 
             setup.Manager.MoveItemUpCommand.Execute(setup.Items[3]);
 
-            Assert.Equal(new List<int> { 0, 1, 3, 2 }, setup.Order);
+            Assert.Equal([0, 1, 3, 2], setup.Order);
             var move = Assert.Single(setup.Moves);
             Assert.Equal((3, 2), (move.OldIndex, move.NewIndex));
 
             setup.Undo.Undo();
 
-            Assert.Equal(new List<int> { 0, 1, 2, 3 }, setup.Order);
+            Assert.Equal([0, 1, 2, 3], setup.Order);
         }
 
         [Fact]
@@ -93,7 +93,7 @@ namespace CMiX.Studio.Avalonia.Tests.Prefabs
             setup.Manager.MoveItemUpCommand.Execute(null);
             setup.Manager.MoveItemDownCommand.Execute(null);
 
-            Assert.Equal(new List<int> { 0, 1, 2, 3 }, setup.Order);
+            Assert.Equal([0, 1, 2, 3], setup.Order);
             Assert.Empty(setup.Moves);
             Assert.Equal(0, setup.Undo.StepCount);
         }
@@ -105,13 +105,13 @@ namespace CMiX.Studio.Avalonia.Tests.Prefabs
 
             setup.Reorder.Dropped(0, 3);
 
-            Assert.Equal(new List<int> { 1, 2, 0, 3 }, setup.Order);
+            Assert.Equal([1, 2, 0, 3], setup.Order);
             var move = Assert.Single(setup.Moves);
             Assert.Equal((0, 2), (move.OldIndex, move.NewIndex));
 
             setup.Undo.Undo();
 
-            Assert.Equal(new List<int> { 0, 1, 2, 3 }, setup.Order);
+            Assert.Equal([0, 1, 2, 3], setup.Order);
         }
 
         [Fact]
@@ -123,7 +123,7 @@ namespace CMiX.Studio.Avalonia.Tests.Prefabs
 
             setup.Undo.Redo();
 
-            Assert.Equal(new List<int> { 1, 0, 2, 3 }, setup.Order);
+            Assert.Equal([1, 0, 2, 3], setup.Order);
         }
 
         [Fact]

@@ -8,9 +8,9 @@ namespace CMiX.Core.Texturing.Filters
     // The factory presets of ColorGrading: one, the defaults.
     public static class ColorGradingPresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Default", new ColorGradingModel()),
-        };
+        ];
     }
 }

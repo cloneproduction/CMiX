@@ -14,7 +14,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
     {
         private sealed class Entries : IPickerEntries
         {
-            public bool[] Usable { get; init; } = { true, true, true, true };
+            public bool[] Usable { get; init; } = [true, true, true, true];
             public int Count => Usable.Length;
             public int Highlighted { get; set; } = 1;
             public bool Searching => false;
@@ -47,7 +47,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
         [AvaloniaFact]
         public void Press_HomeAndEnd_SkipAnEntryThatIsNotUsable()
         {
-            var entries = new Entries { Usable = new[] { false, true, true, false } };
+            var entries = new Entries { Usable = [false, true, true, false] };
             var keys = new PickerKeys(entries);
 
             Press(keys, Key.End, new Border());

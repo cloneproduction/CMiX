@@ -19,7 +19,7 @@ namespace CMiX.Core.Texturing.Filters
             Warp = parts.Make<ModulatableVector2>().Labeled(nameof(Warp));
 
             // The order of the shader pins.
-            Bindables = new() { Size, PixelSharpness, LineSharpness, MaskDark, MaskLight, Warp.X, Warp.Y };
+            Bindables = [Size, PixelSharpness, LineSharpness, MaskDark, MaskLight, Warp.X, Warp.Y];
         }
 
         public ModulatableValue<float> Size { get; }

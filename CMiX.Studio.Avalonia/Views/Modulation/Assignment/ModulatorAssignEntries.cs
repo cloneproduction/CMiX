@@ -17,7 +17,7 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
         private IModulatorBindable? _bindable;
         private INotifyCollectionChanged? _watchedItems;
 
-        public ObservableCollection<ModulatorOutputChoice> Items { get; } = new();
+        public ObservableCollection<ModulatorOutputChoice> Items { get; } = [];
 
         // The modulators come from this manager. A change of its items builds the entries again.
         public void Watch(PrefabManager? manager)

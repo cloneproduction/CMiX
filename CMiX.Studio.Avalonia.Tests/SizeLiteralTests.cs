@@ -20,7 +20,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private const string SizeNames = "Height|MinHeight|MaxHeight|Width|MinWidth|MaxWidth|PanelMinWidth|Indentation|Opacity|StrokeThickness";
         private const string TokenFolder = "CMiX.UI/Themes/Tokens/";
 
-        private static readonly string[] TagsNotChecked = { "ColumnDefinition", "RowDefinition" };
+        private static readonly string[] TagsNotChecked = ["ColumnDefinition", "RowDefinition"];
 
         private static readonly Regex Comment = new("<!--.*?-->", RegexOptions.Singleline | RegexOptions.Compiled);
         private static readonly Regex SizeAttribute = new(@"(?<![\w:])(" + SizeNames + @")\s*=\s*""(" + Number + @")""", RegexOptions.Compiled);
@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // A file (the end of its path), the text, and why it stays a number. Take an entry out when the number
         // becomes a token. The test fails for an entry that no longer matches anything.
         private static readonly (string File, string Text, string Reason)[] Allowed =
-        {
+        [
             ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Height=\"12\"", "The drawing of the color wheel, not a layout."),
             ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Height=\"9\"", "The drawing of the color wheel, not a layout."),
             ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Height=\"10\"", "The drawing of the color wheel, not a layout."),
@@ -42,7 +42,7 @@ namespace CMiX.Studio.Avalonia.Tests
             ("CMiX.Studio.Avalonia/Views/Windows/MainWindow.axaml", "Height=\"1000\"", "The first size of the window."),
             ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Margin=\"5\"", "room for the cursor that lies over the edge of the wheel"),
             ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Margin=\"-1,-5\"", "the thumb of the brightness slider is larger than the track"),
-        };
+        ];
 
         private static bool IsZero(Match match) =>
             match.Groups[2].Value.Split(',').All(part => double.Parse(part.Trim(), CultureInfo.InvariantCulture) == 0);

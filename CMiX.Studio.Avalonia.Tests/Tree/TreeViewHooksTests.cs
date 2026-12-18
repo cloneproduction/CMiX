@@ -127,7 +127,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             tree.AttachView(new TreeViewHooks { CloseEntriesInView = (_, close) => { asked.Add("first"); close(); } });
             tree.AttachView(new TreeViewHooks { IsTreeFocused = () => true, CloseEntriesInView = (_, close) => { asked.Add("second"); close(); } });
 
-            tree.Views.CloseEntriesInView(null, () => { closes++; return Array.Empty<TreeNode>(); });
+            tree.Views.CloseEntriesInView(null, () => { closes++; return []; });
 
             Assert.Equal(new[] { "second" }, asked);
             Assert.Equal(1, closes);

@@ -84,7 +84,7 @@ namespace CMiX.Studio.Avalonia.Tree.Move
         private IReadOnlyList<TreeNode> ShownChildrenOf(TreeNode node)
         {
             var entry = shownEntries().FirstOrDefault(shown => ReferenceEquals(shown.Node, node)) ?? TreeSnapshot.Of(tree.Roots).EntryOf(node);
-            return entry?.Children.Select(child => child.Node).OfType<TreeNode>().ToArray() ?? Array.Empty<TreeNode>();
+            return entry?.Children.Select(child => child.Node).OfType<TreeNode>().ToArray() ?? [];
         }
     }
 }

@@ -43,7 +43,7 @@ namespace CMiX.Core.Tests.Processors
             var sequence = Add<SequencePlayer>(textures, "c");
 
             Assert.Equal(
-                new[] { new AssetEntry(image.ID, "a.png"), new AssetEntry(video.ID, "b.mp4"), new AssetEntry(sequence.ID, "c") },
+                [new AssetEntry(image.ID, "a.png"), new AssetEntry(video.ID, "b.mp4"), new AssetEntry(sequence.ID, "c")],
                 processor.GetAssets());
         }
 
@@ -54,7 +54,7 @@ namespace CMiX.Core.Tests.Processors
             var image = Add<Image>(textures, "a.png");
             Add<CheckerBoard>(textures);
 
-            Assert.Equal(new[] { new AssetEntry(image.ID, "a.png") }, processor.GetAssets());
+            Assert.Equal([new AssetEntry(image.ID, "a.png")], processor.GetAssets());
         }
 
         [Fact]
@@ -67,8 +67,8 @@ namespace CMiX.Core.Tests.Processors
             image.AssetSelector.FilePath.Value = "b.png";
             var after = processor.GetAssets();
 
-            Assert.Equal(new[] { new AssetEntry(image.ID, "a.png") }, before);
-            Assert.Equal(new[] { new AssetEntry(image.ID, "b.png") }, after);
+            Assert.Equal([new AssetEntry(image.ID, "a.png")], before);
+            Assert.Equal([new AssetEntry(image.ID, "b.png")], after);
         }
 
         [Fact]
@@ -90,7 +90,7 @@ namespace CMiX.Core.Tests.Processors
 
             textures.RemoveItem(first);
 
-            Assert.Equal(new[] { new AssetEntry(second.ID, "b.mp4") }, processor.GetAssets());
+            Assert.Equal([new AssetEntry(second.ID, "b.mp4")], processor.GetAssets());
         }
 
         [Fact]
@@ -101,7 +101,7 @@ namespace CMiX.Core.Tests.Processors
 
             image.Hidden.Value = true;
 
-            Assert.Equal(new[] { new AssetEntry(image.ID, "a.png") }, processor.GetAssets());
+            Assert.Equal([new AssetEntry(image.ID, "a.png")], processor.GetAssets());
         }
     }
 }

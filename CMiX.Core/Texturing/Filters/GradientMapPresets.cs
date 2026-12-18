@@ -11,8 +11,8 @@ namespace CMiX.Core.Texturing.Filters
     // The factory presets of GradientMap.
     public static class GradientMapPresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Default", new GradientMapModel()),
             Preset.Named("Wave Display", new GradientMapModel
             {
@@ -46,7 +46,7 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("Map Hue", new GradientMapModel { Read = ReadOf(Shaders.Read.Hue) }),
             Preset.Named("Map Saturation", new GradientMapModel { Read = ReadOf(Shaders.Read.Saturation) }),
             Preset.Named("Map Value", new GradientMapModel { Read = ReadOf(Shaders.Read.Value) }),
-        };
+        ];
 
         private static GenericValueModel<Read> ReadOf(Read value) => new(value);
 

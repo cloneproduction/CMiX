@@ -99,7 +99,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
 
             Assert.True(panel.List.ShowsSearch);
             Assert.False(panel.List.Collapsible);
-            Assert.Equal(new[] { "Three Addable A", "Three Addable B", "Three Addable C" }, panel.List.VisibleTexts);
+            Assert.Equal(["Three Addable A", "Three Addable B", "Three Addable C"], panel.List.VisibleTexts);
             Assert.DoesNotContain(panel.List.EntryVisuals, entry => entry.Classes.Contains("header"));
         }
 
@@ -128,7 +128,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
             var panel = ShowInWindow(typeof(IModulator));
 
             Assert.True(panel.List.GroupsOpenBeside);
-            Assert.Equal(new[] { "Internal", "External" }, panel.List.VisibleTexts);
+            Assert.Equal(["Internal", "External"], panel.List.VisibleTexts);
             Assert.All(panel.List.EntryVisuals, entry => Assert.Contains("opens", entry.Classes));
         }
 

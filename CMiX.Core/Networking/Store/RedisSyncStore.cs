@@ -127,7 +127,7 @@ namespace CMiX.Core.Networking.Store
             // command would stall every other caller. A pub/sub wake-up does the same job.
             var signaled = await _wake.WaitAsync(timeout, ct).ConfigureAwait(false);
             if (!signaled)
-                return Array.Empty<StreamEntry>();
+                return [];
 
             return await ReadRangeAsync(afterExclusive, count).ConfigureAwait(false);
         }
@@ -195,7 +195,7 @@ namespace CMiX.Core.Networking.Store
         private static IReadOnlyList<StreamEntry> Convert(RedisStreamEntry[] entries)
         {
             if (entries is null || entries.Length == 0)
-                return Array.Empty<StreamEntry>();
+                return [];
 
             var result = new List<StreamEntry>(entries.Length);
             foreach (var entry in entries)

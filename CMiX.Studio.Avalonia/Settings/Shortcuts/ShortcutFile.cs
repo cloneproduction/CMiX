@@ -8,6 +8,6 @@ namespace CMiX.Studio.Avalonia.Settings.Shortcuts
     // The model of the shortcut file. A value is a gesture string, for example "Ctrl+Shift+Z". An empty string means no gesture.
     public class ShortcutFile
     {
-        public Dictionary<string, string> Shortcuts { get; set; } = new();
+        public Dictionary<string, string> Shortcuts { get; set; } = [];
     }
 }

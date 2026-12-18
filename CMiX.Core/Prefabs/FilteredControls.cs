@@ -13,7 +13,7 @@ namespace CMiX.Core.Prefabs
         private readonly Func<T, bool> rule;
 
         public FilteredControls(ObservableCollection<IControl> source, Func<T, bool> rule = null)
-            : this(source, rule ?? (_ => true), new ObservableCollection<T>())
+            : this(source, rule ?? (_ => true), [])
         {
         }
 

@@ -18,11 +18,11 @@ namespace CMiX.Core.Texturing.Filters
             Hue = parts.Modulatable<float>().Labeled(nameof(Hue));
 
             // The order of the shader pins.
-            Bindables = new()
-            {
+            Bindables =
+            [
                 Shift, Angle, Hue,
                 ChannelFactors.X, ChannelFactors.Y, ChannelFactors.Z
-            };
+            ];
         }
 
         public ModulatableValue<float> Shift { get; }

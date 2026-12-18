@@ -36,7 +36,7 @@ namespace CMiX.Core.Persistence
             Maps.TryGetValue(control.GetType(), out var map)
                 ? map.Properties.Where(property => property.IsPart)
                     .Select(property => new ControlPart(property.Name, (IControl)property.Control.GetValue(control)))
-                : Enumerable.Empty<ControlPart>();
+                : [];
 
         public static IControlModel Save(IControl control)
         {

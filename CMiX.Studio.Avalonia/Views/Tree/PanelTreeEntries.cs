@@ -124,7 +124,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree
             else if (change.Property == SelectedNodeProperty)
                 surfaces.Select(SelectedNode);
             else if (change.Property == SelectedNodesProperty)
-                surfaces.SelectAlso(SelectedNodes ?? Array.Empty<TreeNode>());
+                surfaces.SelectAlso(SelectedNodes ?? []);
         }
 
         private void OnTreeChanged(object? sender, EventArgs e) => rebuildQueue.Post();
@@ -156,7 +156,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree
 
         private void Rebuild()
         {
-            var roots = Roots ?? Array.Empty<TreeNode>();
+            var roots = Roots ?? [];
             watch.Watch(roots);
             shown.Arrange(roots, Sizes, SearchFilter);
             InvalidateMeasure();

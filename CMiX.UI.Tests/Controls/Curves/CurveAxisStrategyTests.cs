@@ -9,11 +9,11 @@ namespace CMiX.UI.Tests.Controls.Curves
     public class CurveAxisStrategyTests
     {
         private static readonly CurvePoint[] Points =
-        {
+        [
             new(0f, 0.2f, CurvePointShape.Smooth, 0f),
             new(0.4f, 0.9f, CurvePointShape.Hold, 0f),
             new(1f, 0.1f, CurvePointShape.Corner, 0f),
-        };
+        ];
 
         [Fact]
         public void Aspect_TimeAxis_IsHalfAndAQuarterWhenReadOnly()

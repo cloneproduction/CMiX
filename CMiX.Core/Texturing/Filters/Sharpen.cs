@@ -21,8 +21,8 @@ namespace CMiX.Core.Texturing.Filters
             Radius = parts.Modulatable<float>().Labeled(nameof(Radius));
 
             // The order of the shader pins.
-            Bindables = new() { Amount, Shape, Radius };
-            BindableIntegers = new() { Levels };
+            Bindables = [Amount, Shape, Radius];
+            BindableIntegers = [Levels];
         }
 
         public ModulatableValue<float> Amount { get; }

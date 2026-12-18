@@ -17,7 +17,7 @@ namespace CMiX.Studio.Avalonia.Views.Keyboard
     internal sealed class KeyBindingTextGuard
     {
         private readonly InputElement owner;
-        private readonly List<KeyBinding> paused = new();
+        private readonly List<KeyBinding> paused = [];
 
         private KeyBindingTextGuard(InputElement owner)
         {

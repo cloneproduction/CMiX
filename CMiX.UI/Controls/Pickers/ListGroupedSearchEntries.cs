@@ -59,7 +59,7 @@ namespace CMiX.UI.Controls.Pickers
 
         internal static ListGroupedSearchEntries For(ListGroupedSearch list)
         {
-            var groups = list.Groups ?? Array.Empty<PickerGroup>();
+            var groups = list.Groups ?? [];
             return new(list, EntryLook.Read(list), groups.SelectMany(GroupAndNested).Any(group => HasKindIcon(list, group)));
         }
 

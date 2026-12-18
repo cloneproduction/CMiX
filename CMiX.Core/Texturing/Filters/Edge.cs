@@ -28,7 +28,7 @@ namespace CMiX.Core.Texturing.Filters
             Desaturate = parts.Modulatable<float>().Labeled(nameof(Desaturate));
 
             // The order of the shader pins.
-            Bindables = new() { Radius, Mip, Gain, Threshold, Softness, Invert, Cycles, Phase, Desaturate };
+            Bindables = [Radius, Mip, Gain, Threshold, Softness, Invert, Cycles, Phase, Desaturate];
         }
 
         public GenericValue<EdgeMethod> Method { get; set; }

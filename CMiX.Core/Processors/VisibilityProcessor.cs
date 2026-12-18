@@ -16,8 +16,8 @@ namespace CMiX.Core.Processors
     {
         private readonly ControlRepository repository;
         private readonly CollectionTracker<IPrefab> tracker;
-        private readonly Dictionary<Guid, IPrefab> prefabs = new();
-        private readonly HashSet<ManagerData> listenedLists = new();
+        private readonly Dictionary<Guid, IPrefab> prefabs = [];
+        private readonly HashSet<ManagerData> listenedLists = [];
         private IReadOnlySet<Guid> mutedBySolo = new HashSet<Guid>();
 
         public VisibilityProcessor(ControlRepository repository)
@@ -29,7 +29,7 @@ namespace CMiX.Core.Processors
             Refresh();
         }
 
-        public IReadOnlyList<Guid> VisibleIds { get; private set; } = Array.Empty<Guid>();
+        public IReadOnlyList<Guid> VisibleIds { get; private set; } = [];
 
         // Raised after VisibleIds changed.
         public event Action Changed;

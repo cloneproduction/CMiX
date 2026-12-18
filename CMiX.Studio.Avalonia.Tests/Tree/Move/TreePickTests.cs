@@ -152,7 +152,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             var current = At(slots[0], 20);
             var other = At(slots[1], 14.5);
 
-            var picked = pick.NearestOrCurrent(new[] { current, other }, current, PressAt(0, 0), new TreePoint(0, 10));
+            var picked = pick.NearestOrCurrent([current, other], current, PressAt(0, 0), new TreePoint(0, 10));
 
             Assert.Same(current, picked);
         }
@@ -164,7 +164,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             var current = At(slots[0], 20);
             var other = At(slots[1], 14);
 
-            var picked = pick.NearestOrCurrent(new[] { current, other }, current, PressAt(0, 0), new TreePoint(0, 10));
+            var picked = pick.NearestOrCurrent([current, other], current, PressAt(0, 0), new TreePoint(0, 10));
 
             Assert.Same(other, picked);
         }
@@ -177,7 +177,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             var far = At(slots[1], 40);
             var near = At(slots[2], 12);
 
-            var picked = pick.NearestOrCurrent(new[] { far, near }, current, PressAt(0, 0), new TreePoint(0, 10));
+            var picked = pick.NearestOrCurrent([far, near], current, PressAt(0, 0), new TreePoint(0, 10));
 
             Assert.Same(near, picked);
         }
@@ -192,7 +192,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             var kept = At(rebuilt[0], 20);
             var other = At(rebuilt[1], 14.5);
 
-            var picked = pick.NearestOrCurrent(new[] { kept, other }, current, PressAt(0, 0), new TreePoint(0, 10));
+            var picked = pick.NearestOrCurrent([kept, other], current, PressAt(0, 0), new TreePoint(0, 10));
 
             Assert.Same(kept, picked);
         }

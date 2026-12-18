@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
     {
         public enum EntryKind { LayerList, SlotList, RepositoryList }
 
-        public static TheoryData<EntryKind> Kinds => new() { EntryKind.LayerList, EntryKind.SlotList, EntryKind.RepositoryList };
+        public static TheoryData<EntryKind> Kinds => [EntryKind.LayerList, EntryKind.SlotList, EntryKind.RepositoryList];
 
         private readonly TestWindows windows = new();
 

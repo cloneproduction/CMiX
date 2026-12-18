@@ -15,7 +15,7 @@ namespace CMiX.Core.Processors
         private readonly VisibilityProcessor visibility;
 
         // The engine asks for the textures each frame, so one set serves every call.
-        private readonly HashSet<ITextureSource> shownTextures = new();
+        private readonly HashSet<ITextureSource> shownTextures = [];
 
         public TextureListProcessor(ControlRepository repository, VisibilityProcessor visibility)
         {

@@ -113,7 +113,7 @@ namespace CMiX.Core.Tests
         {
             var modifier = (TransformSRTModifier)CreateFactory().Create(typeof(TransformSRTModifier));
 
-            Assert.All(new[] { modifier.ScaleX, modifier.ScaleY, modifier.ScaleZ, modifier.ScaleUniform },
+            Assert.All([modifier.ScaleX, modifier.ScaleY, modifier.ScaleZ, modifier.ScaleUniform],
                 scale => Assert.Equal(1f, scale.Value));
 
             modifier.ScaleX.Value = 3f;

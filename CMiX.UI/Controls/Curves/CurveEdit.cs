@@ -17,7 +17,7 @@ namespace CMiX.UI.Controls.Curves
 
         private readonly List<CurvePoint> _points;
         private readonly ReadOnlyCollection<CurvePoint> _pointsReadOnly;
-        private readonly List<int> _selection = new List<int>();
+        private readonly List<int> _selection = [];
         private readonly ReadOnlyCollection<int> _selectionReadOnly;
         private IReadOnlyList<CurvePointShape> _pointShapes = AllShapes();
         private CurvePoint[]? _moveStarts;
@@ -112,11 +112,11 @@ namespace CMiX.UI.Controls.Curves
             set => _gridRows = Math.Max(1, value);
         }
 
-        public static CurveEdit Identity() => new CurveEdit(new List<CurvePoint>
-        {
+        public static CurveEdit Identity() => new CurveEdit(
+        [
             new CurvePoint(0f, 0f, CurvePointShape.Smooth, 0f),
             new CurvePoint(1f, 1f, CurvePointShape.Smooth, 0f),
-        });
+        ]);
 
         // Replaces the points in their order and clears the selection. Fewer than two points change nothing.
         public void Load(IReadOnlyList<CurvePoint> points)
@@ -296,7 +296,7 @@ namespace CMiX.UI.Controls.Curves
             OnChanged();
         }
 
-        private static CurvePointShape[] AllShapes() => new[] { CurvePointShape.Smooth, CurvePointShape.Corner, CurvePointShape.Hold };
+        private static CurvePointShape[] AllShapes() => [CurvePointShape.Smooth, CurvePointShape.Corner, CurvePointShape.Hold];
 
         private static float Unchanged(float value) => value;
 

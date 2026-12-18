@@ -10,7 +10,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
 {
     public sealed record DropOutcome(bool Moved, IReadOnlyList<IPrefab> Blocking)
     {
-        public static DropOutcome None { get; } = new(false, Array.Empty<IPrefab>());
+        public static DropOutcome None { get; } = new(false, []);
 
         public static DropOutcome From(MoveResult result) =>
             new(result.Moved, result.Blocking);

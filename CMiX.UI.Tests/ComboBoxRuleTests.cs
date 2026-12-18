@@ -12,7 +12,7 @@ namespace CMiX.UI.Tests
 {
     public class ComboBoxRuleTests
     {
-        private static readonly string[] Projects = { "CMiX.UI", "CMiX.Studio.Avalonia" };
+        private static readonly string[] Projects = ["CMiX.UI", "CMiX.Studio.Avalonia"];
         private static readonly Regex PlainComboBoxTag = new(@"<ComboBox[\s>/]", RegexOptions.Compiled);
 
         // The compiler writes the path of this file into the test assembly, so the scan finds the source tree.

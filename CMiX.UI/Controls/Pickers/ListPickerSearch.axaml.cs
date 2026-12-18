@@ -44,7 +44,7 @@ namespace CMiX.UI.Controls.Pickers
         }
 
         // The items that match the search text, in the order of the source.
-        public ObservableCollection<object> Matches { get; } = new();
+        public ObservableCollection<object> Matches { get; } = [];
 
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
         {

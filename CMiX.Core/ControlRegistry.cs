@@ -6,8 +6,8 @@ namespace CMiX.Core
     // Every receivable control registers here, and Find gives the one that answers to an id.
     public class ControlRegistry
     {
-        private readonly List<ReceivableControl> _controls = new();
-        private readonly Dictionary<Guid, WeakReference<ReceivableControl>> _byId = new();
+        private readonly List<ReceivableControl> _controls = [];
+        private readonly Dictionary<Guid, WeakReference<ReceivableControl>> _byId = [];
         private int _sizeAtLastPurge;
 
         public void Register(ReceivableControl control)

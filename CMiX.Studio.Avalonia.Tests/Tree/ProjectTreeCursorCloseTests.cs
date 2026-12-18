@@ -77,7 +77,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             Assert.NotSame(inner, outer);
             scene.Tree.CursorNode = echo;
 
-            foreach (var entry in innerFirst ? new[] { inner, outer } : new[] { outer, inner })
+            foreach (var entry in innerFirst ? new[] { inner, outer } : [outer, inner])
                 entry.IsExpanded = false;
 
             Assert.Same(outer, scene.Tree.CursorNode);

@@ -64,7 +64,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Settings
 
             var headers = view.GetVisualDescendants().OfType<ExpanderIndented>().Select(scope => scope.Header as string);
 
-            Assert.Equal(new[] { "Edit", "File", "Window", "Tree", "List", "Curve" }, headers);
+            Assert.Equal(["Edit", "File", "Window", "Tree", "List", "Curve"], headers);
         }
 
         [AvaloniaFact]
@@ -99,7 +99,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Settings
 
             var marks = view.GetVisualDescendants().OfType<Ellipse>().Where(e => e.Name == "conflictMark" && e.IsVisible).ToList();
 
-            Assert.Equal(new[] { "List.Rename", "List.Remove" }, marks.Select(mark => ((ShortcutEntry)mark.DataContext!).Name));
+            Assert.Equal(["List.Rename", "List.Remove"], marks.Select(mark => ((ShortcutEntry)mark.DataContext!).Name));
             var expected = ((ISolidColorBrush)Application.Current!.FindResource("WarningMutedBrush")!).Color;
             Assert.All(marks, mark => Assert.Equal(expected, ((ISolidColorBrush)mark.Fill!).Color));
             Assert.Contains("Remove", ToolTip.GetTip(Box(view, "List.Rename").GetVisualAncestors().OfType<CMiX.UI.Controls.Parts.ContentCaptioned>().First()) as string);

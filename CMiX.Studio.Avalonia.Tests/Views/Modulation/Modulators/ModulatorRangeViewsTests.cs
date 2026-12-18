@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators
     {
         public enum Kind { LISA, Tracking, VisitorData, FFT }
 
-        public static TheoryData<Kind> Kinds => new() { Kind.LISA, Kind.Tracking, Kind.VisitorData, Kind.FFT };
+        public static TheoryData<Kind> Kinds => [Kind.LISA, Kind.Tracking, Kind.VisitorData, Kind.FFT];
 
         // The view of a kind: its number of ranges and captions, the defaults of the first and the last range, a value for the
         // first range and the range of the model that it sets.
@@ -51,7 +51,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators
         };
 
         private readonly IServiceProvider provider = TestServiceProviderFactory.Create();
-        private readonly List<Window> windows = new();
+        private readonly List<Window> windows = [];
 
         public void Dispose()
         {

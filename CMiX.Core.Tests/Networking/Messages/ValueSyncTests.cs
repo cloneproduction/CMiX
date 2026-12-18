@@ -407,21 +407,21 @@ namespace CMiX.Core.Tests.Networking.Messages
                 fixture.Time.Now += 2000;
                 fixture.Time.FireDueTimers();
 
-                Assert.Equal(new[] { 1f }, SentValues(fixture));
+                Assert.Equal([1f], SentValues(fixture));
 
                 context.RunPosts();
 
-                Assert.Equal(new[] { 1f, 3f }, SentValues(fixture));
+                Assert.Equal([1f, 3f], SentValues(fixture));
 
                 fixture.Value.Value = 4f;
 
-                Assert.Equal(new[] { 1f, 3f }, SentValues(fixture));
+                Assert.Equal([1f, 3f], SentValues(fixture));
 
                 fixture.Time.Now += 2000;
                 fixture.Time.FireDueTimers();
                 context.RunPosts();
 
-                Assert.Equal(new[] { 1f, 3f, 4f }, SentValues(fixture));
+                Assert.Equal([1f, 3f, 4f], SentValues(fixture));
                 Assert.Equal(1, fixture.Time.TimerCount);
             }
         }
@@ -459,7 +459,7 @@ namespace CMiX.Core.Tests.Networking.Messages
             using (BeginThrottledDrag(fixture, null, 1f, 2f))
                 Assert.Equal(0, fixture.Time.TimerCount);
 
-            Assert.Equal(new[] { 1f, 2f }, SentValues(fixture));
+            Assert.Equal([1f, 2f], SentValues(fixture));
         }
 
         [Fact]
@@ -475,7 +475,7 @@ namespace CMiX.Core.Tests.Networking.Messages
                 context.RunPosts();
             }
 
-            Assert.Equal(new[] { 1f, 2f }, SentValues(fixture));
+            Assert.Equal([1f, 2f], SentValues(fixture));
             Assert.Equal(0, fixture.Time.TimerCount);
             Assert.Equal(1, fixture.UndoManager.StepCount);
             fixture.UndoManager.Undo();
@@ -494,7 +494,7 @@ namespace CMiX.Core.Tests.Networking.Messages
             drag.Dispose();
             context.RunPosts();
 
-            Assert.Equal(new[] { 1f, 2f }, SentValues(fixture));
+            Assert.Equal([1f, 2f], SentValues(fixture));
         }
 
         [Fact]
@@ -509,7 +509,7 @@ namespace CMiX.Core.Tests.Networking.Messages
             drag.Cancel();
             context.RunPosts();
 
-            Assert.Equal(new[] { 1f, 0f }, SentValues(fixture));
+            Assert.Equal([1f, 0f], SentValues(fixture));
             Assert.Equal(0, fixture.Time.TimerCount);
             Assert.False(fixture.UndoManager.CanUndo);
         }
@@ -528,7 +528,7 @@ namespace CMiX.Core.Tests.Networking.Messages
                 fixture.Time.Now += 2000;
                 context.RunPosts();
 
-                Assert.Equal(new[] { 1f, 2f, 3f }, SentValues(fixture));
+                Assert.Equal([1f, 2f, 3f], SentValues(fixture));
                 Assert.Equal(1, fixture.Time.TimerCount);
             }
         }
@@ -547,13 +547,13 @@ namespace CMiX.Core.Tests.Networking.Messages
                 fixture.Value.Value = 4f;
                 context.RunPosts();
 
-                Assert.Equal(new[] { 1f, 3f }, SentValues(fixture));
+                Assert.Equal([1f, 3f], SentValues(fixture));
 
                 fixture.Time.Now += 2000;
                 fixture.Time.FireDueTimers();
                 context.RunPosts();
 
-                Assert.Equal(new[] { 1f, 3f, 4f }, SentValues(fixture));
+                Assert.Equal([1f, 3f, 4f], SentValues(fixture));
             }
         }
 

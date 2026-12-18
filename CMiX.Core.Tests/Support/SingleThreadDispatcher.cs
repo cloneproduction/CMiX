@@ -8,7 +8,7 @@ namespace CMiX.Core.Tests.Support
     // Runs dispatched actions on one dedicated thread, like a UI thread.
     public sealed class SingleThreadDispatcher : IDisposable
     {
-        private readonly BlockingCollection<Action> _queue = new();
+        private readonly BlockingCollection<Action> _queue = [];
         private readonly Thread _thread;
 
         public SingleThreadDispatcher()

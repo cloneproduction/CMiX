@@ -12,7 +12,7 @@ namespace CMiX.Core.Tests
 
         // A file, or a folder that ends with a slash, and the namespace that its files keep.
         private static readonly (string Path, string Namespace, string Reason)[] Exceptions =
-        {
+        [
             ("Assets/Mesh/Mesh.cs", "CMiX.Core", "the engine patch loses Mesh when its namespace changes"),
             ("Assets/Mesh/MeshModel.cs", "CMiX.Core", "a model has the namespace of its class"),
             ("Assets/Mesh/MeshType.cs", "CMiX.Core", "the enum stays beside Mesh"),
@@ -27,7 +27,7 @@ namespace CMiX.Core.Tests
             ("Modulation/Modulators/Redis/", "CMiX.Core.Modulation.Modulators", "one namespace holds all the modulators"),
             ("Modulation/Modulators/Tracking/", "CMiX.Core.Modulation.Modulators", "one namespace holds all the modulators"),
             ("Shaders/", "CMiX.Shaders", "the VL patches and the shader files name it"),
-        };
+        ];
 
         // The C# files of CMiX.Core, as paths from its folder.
         private static List<string> Files()

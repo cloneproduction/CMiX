@@ -36,9 +36,9 @@ namespace CMiX.UI.Menus
         private readonly string menuKey;
         private readonly Func<string> title;
         private readonly string? defaultAnchorId;
-        private readonly AvaloniaList<object> items = new();
-        private readonly List<MenuItem> actionEntries = new();
-        private readonly List<MenuItem> requestedEntries = new();
+        private readonly AvaloniaList<object> items = [];
+        private readonly List<MenuItem> actionEntries = [];
+        private readonly List<MenuItem> requestedEntries = [];
 
         // The menus with the same key share the entry used last, such as "value" for every value editor.
         // The title is a function, so a rename of the owner shows in the next menu.

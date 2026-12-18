@@ -8,6 +8,6 @@ namespace CMiX.Core.Texturing.Sources
     internal static class TextureSourceFilters
     {
         public static IEnumerable<TextureFilterBase> Of(ITextureSource texture) =>
-            texture.TextureModifierManager?.ManagerData.Items.OfType<TextureFilterBase>() ?? Enumerable.Empty<TextureFilterBase>();
+            texture.TextureModifierManager?.ManagerData.Items.OfType<TextureFilterBase>() ?? [];
     }
 }

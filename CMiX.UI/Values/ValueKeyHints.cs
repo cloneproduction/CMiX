@@ -22,7 +22,7 @@ namespace CMiX.UI.Values
         public static readonly string Enter = KeyGestureToTextConverter.TextOf(new KeyGesture(Key.Enter));
         public static readonly string Tab = KeyGestureToTextConverter.TextOf(new KeyGesture(Key.Tab));
 
-        public static readonly KeyHint Cancel = new(new[] { RightClick, Escape }, "cancel");
+        public static readonly KeyHint Cancel = new([RightClick, Escape], "cancel");
         public static readonly KeyHint Fine = new(Shift, "fine") { Modifiers = KeyModifiers.Shift };
         public static readonly KeyHint Snap = new(Ctrl, "snap") { Modifiers = KeyModifiers.Control };
         public static readonly KeyHint Menu = new(RightClick, "menu");
@@ -33,25 +33,25 @@ namespace CMiX.UI.Values
         private static readonly KeyHint TypeValue = new(Click, "type");
 
         // Shift makes the drag and the wheel step fine. Ctrl snaps the drag.
-        private static readonly IReadOnlyList<KeyHint> IdleDecimal = new[] { Change, Fine, Snap, TypeValue, Step, Menu };
+        private static readonly IReadOnlyList<KeyHint> IdleDecimal = [Change, Fine, Snap, TypeValue, Step, Menu];
 
-        private static readonly IReadOnlyList<KeyHint> IdleInteger = new[] { Change, Snap, TypeValue, Step, Menu };
+        private static readonly IReadOnlyList<KeyHint> IdleInteger = [Change, Snap, TypeValue, Step, Menu];
 
-        private static readonly IReadOnlyList<KeyHint> IdleDecimalNotEditable = new[] { Change, Fine, Snap, Step, Menu };
+        private static readonly IReadOnlyList<KeyHint> IdleDecimalNotEditable = [Change, Fine, Snap, Step, Menu];
 
         // The drag of a decimal value: Shift makes it fine and Ctrl snaps it.
-        public static readonly IReadOnlyList<KeyHint> Dragging = new[] { Fine, Snap, Cancel };
+        public static readonly IReadOnlyList<KeyHint> Dragging = [Fine, Snap, Cancel];
 
-        private static readonly IReadOnlyList<KeyHint> DraggingInteger = new[] { Snap, Cancel };
+        private static readonly IReadOnlyList<KeyHint> DraggingInteger = [Snap, Cancel];
 
-        private static readonly IReadOnlyList<KeyHint> Editing = new[]
-        {
+        private static readonly IReadOnlyList<KeyHint> Editing =
+        [
             new KeyHint(Enter, "confirm"),
             new KeyHint(Escape, "cancel"),
             new KeyHint(Tab, "next"),
-        };
+        ];
 
-        private static readonly IReadOnlyList<KeyHint> ReadOnly = new[] { Menu };
+        private static readonly IReadOnlyList<KeyHint> ReadOnly = [Menu];
 
         // The hints of the state of a value control. Editing wins over a press, and a press wins over read only.
         internal static IReadOnlyList<KeyHint> Of(ValueKeyHintKind kind, IEditableValue value, ValuePress press)

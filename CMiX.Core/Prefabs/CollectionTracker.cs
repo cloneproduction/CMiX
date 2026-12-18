@@ -13,7 +13,7 @@ namespace CMiX.Core.Prefabs
         private readonly Action<T> _onAdded;
         private readonly Action<T> _onRemoved;
         private readonly Action _onChanged;
-        private readonly HashSet<T> _tracked = new();
+        private readonly HashSet<T> _tracked = [];
 
         // The list is an observable collection: it gives its items and its changes.
         public CollectionTracker(INotifyCollectionChanged list, Action<T> onAdded, Action<T> onRemoved, Action onChanged)

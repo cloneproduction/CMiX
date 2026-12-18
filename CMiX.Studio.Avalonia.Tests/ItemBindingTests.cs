@@ -123,11 +123,11 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // One type for each entry template of PrefabListItemTemplates that a list can show.
-        public static TheoryData<Type> EntryTypes() => new()
-        {
+        public static TheoryData<Type> EntryTypes() =>
+        [
             typeof(TextEntity), typeof(Entity), typeof(FullscreenQuad), typeof(LightEntity), typeof(Camera),
             typeof(BubbleNoise), typeof(TrackingModulator), typeof(ColorPaletteModifier),
-        };
+        ];
 
         private EntryIcon EntryOf(PrefabManager list) =>
             Part<EntryIcon>(Show(new ListPrefabSlot { DataContext = list }));

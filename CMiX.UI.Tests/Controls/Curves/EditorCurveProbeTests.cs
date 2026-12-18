@@ -98,7 +98,7 @@ namespace CMiX.UI.Tests.Controls.Curves
         [AvaloniaFact]
         public void InputHitTest_OnTheDrawnGraph_ReturnsTheGraphAndOnTheMarkReturnsTheMark()
         {
-            var (window, graph) = ShowInCard(ToneAspect, new List<string>());
+            var (window, graph) = ShowInCard(ToneAspect, []);
 
             var center = graph.TranslatePoint(new Point(graph.Bounds.Width / 2, graph.Bounds.Height / 2), window)!.Value;
             var corner = graph.TranslatePoint(new Point(5, 5), window)!.Value;
@@ -111,7 +111,7 @@ namespace CMiX.UI.Tests.Controls.Curves
         [AvaloniaFact]
         public void Measure_ToneAspectInACard_GivesASquareOfTheCardWidth()
         {
-            var (window, graph) = ShowInCard(ToneAspect, new List<string>());
+            var (window, graph) = ShowInCard(ToneAspect, []);
 
             Assert.Equal(CardWidth, graph.Bounds.Width);
             Assert.Equal(CardWidth, graph.Bounds.Height);
@@ -121,7 +121,7 @@ namespace CMiX.UI.Tests.Controls.Curves
         [AvaloniaFact]
         public void Measure_TimeAspectInACard_GivesHalfTheCardWidthAsHeight()
         {
-            var (window, graph) = ShowInCard(TimeAspect, new List<string>());
+            var (window, graph) = ShowInCard(TimeAspect, []);
 
             Assert.Equal(CardWidth, graph.Bounds.Width);
             Assert.Equal(CardWidth / 2, graph.Bounds.Height);
@@ -141,7 +141,7 @@ namespace CMiX.UI.Tests.Controls.Curves
         [AvaloniaFact]
         public void ToPlace_CenterInTheShownGraph_IsTheCenterOfItsBounds()
         {
-            var (window, graph) = ShowInCard(TimeAspect, new List<string>());
+            var (window, graph) = ShowInCard(TimeAspect, []);
 
             var place = ProbeGraph.ToPlace(new Rect(graph.Bounds.Size), new Point(0.5, 0.5));
 

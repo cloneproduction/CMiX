@@ -59,12 +59,12 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Curves
             return value;
         }
 
-        private static CoreCurve WithMiddlePoint() => new(new[]
-        {
+        private static CoreCurve WithMiddlePoint() => new(
+        [
             new CoreCurvePoint(0f, 0f, CoreCurvePointShape.Smooth, 0f),
             new CoreCurvePoint(0.5f, 0.5f, CoreCurvePointShape.Smooth, 0f),
             new CoreCurvePoint(1f, 1f, CoreCurvePointShape.Smooth, 0f),
-        });
+        ]);
 
         // The view is in a stack, as in a card. The card reserves the trailing cell of its fields, as PanelShader does.
         // The window has room around it, so the mouse reaches the points at the edges.
@@ -374,7 +374,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Curves
             // X and Y are one stitched pair: they share one line.
             Assert.True(boxes[3].X < boxes[2].Right);
             Assert.True(boxes[3].X > boxes[2].X);
-            Assert.All(new[] { "dragValueX", "dragValueY" }, name =>
+            Assert.All(["dragValueX", "dragValueY"], name =>
                 Assert.False(FieldOf(shown, name).GetVisualDescendants().OfType<Control>().Single(part => part.Name == "cellTrailing").IsVisible));
             Assert.Equal(BoundsIn(shown, shown.Editor).X, boxes[0].X, 1);
             Assert.Equal(BoundsIn(shown, shown.Editor).Right, boxes[^1].Right, 1);

@@ -119,7 +119,7 @@ namespace CMiX.UI.Tests.Controls.Parts
             Assert.InRange(disclosure.Center.Y, size / 2 - 0.5, size / 2 + 0.5);
         }
 
-        public static TheoryData<string> Expanders => new() { "default", "ExpanderItem", "indented" };
+        public static TheoryData<string> Expanders => ["default", "ExpanderItem", "indented"];
 
         // The header of an ExpanderItem is an EntryContent: it draws the chevron cell, as an entry of the tree.
         private static Expander ExpanderItem()

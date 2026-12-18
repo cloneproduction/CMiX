@@ -42,7 +42,7 @@ namespace CMiX.Core.Tests.Networking
             Assert.Equal(StreamPosition.Zero, Assert.Single(positionAtEvent));
             Assert.Equal(1, _target.Inner.SnapshotsApplied);
             Assert.Equal(HashOf(snapshot), ProjectStateHash.Compute(_target.Inner.Model));
-            Assert.Equal(new IMessage[] { first, second }, _target.Inner.Applied);
+            Assert.Equal([first, second], _target.Inner.Applied);
             Assert.Equal(2, peer.AppliedMessages);
             Assert.Equal(tail, peer.LastAppliedId);
             Assert.True(peer.IsInSync);

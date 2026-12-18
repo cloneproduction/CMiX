@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         // A folder (ends with /) or a file under Views, a caption or null for every caption, and why the scan skips it.
         private static readonly (string Path, string? Caption, string Reason)[] Skipped =
-        {
+        [
             ("Assets/Mesh/", null, NoLabelYet),
             ("Compositing/", null, NoLabelYet),
             ("Entities/", null, NoLabelYet),
@@ -63,11 +63,11 @@ namespace CMiX.Studio.Avalonia.Tests
             ("Networking/", null, NotACoreValue),
             ("Tempo/", null, NotACoreValue),
             ("Texturing/PanelFilter.axaml", null, NotACoreValue),
-        };
+        ];
 
         // A file under Views, the caption, and why it stays written text.
         private static readonly (string File, string Caption, string Reason)[] Allowed =
-        {
+        [
             ("Texturing/Filters/ShiftRGB.axaml", "Factors", "The expander Channels already says what the factors move."),
             ("Texturing/Filters/Convolution.axaml", "Top", "The card names the place of the row Row0 in the kernel grid."),
             ("Texturing/Filters/Convolution.axaml", "Middle", "The card names the place of the row Row1 in the kernel grid."),
@@ -97,7 +97,7 @@ namespace CMiX.Studio.Avalonia.Tests
             ("Modulation/Editors/Vector4Modulatable.axaml", "W", VectorPart),
             ("Curves/EditorCurveValue.axaml", "X", NotACoreValue),
             ("Curves/EditorCurveValue.axaml", "Y", NotACoreValue),
-        };
+        ];
 
         private static IEnumerable<(string File, string Element, string Caption)> WrittenCaptions()
         {

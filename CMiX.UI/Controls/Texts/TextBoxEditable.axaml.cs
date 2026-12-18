@@ -69,11 +69,11 @@ namespace CMiX.UI.Controls.Texts
         }
 
         // The hints of an edit. The edit box holds the footer while it edits.
-        public static readonly IReadOnlyList<KeyHint> EditingHints = new[]
-        {
+        public static readonly IReadOnlyList<KeyHint> EditingHints =
+        [
             new KeyHint(ValueKeyHints.Enter, "confirm"),
             ValueKeyHints.Cancel,
-        };
+        ];
 
         private TopLevel? _topLevel;
         private readonly ContextMenuGuard _contextMenuGuard;

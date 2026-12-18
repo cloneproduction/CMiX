@@ -12,8 +12,8 @@ namespace CMiX.Core.Texturing.Filters
     // The factory presets of SetAlpha.
     public static class SetAlphaPresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Default", new SetAlphaModel()),
             Preset.Named("Unpremultiply", new SetAlphaModel
             {
@@ -23,7 +23,7 @@ namespace CMiX.Core.Texturing.Filters
             {
                 Read = ReadOf(Shaders.Read.Alpha), Premultiply = Of(1f),
             }),
-        };
+        ];
 
         private static GenericValueModel<Read> ReadOf(Read value) => new(value);
     }

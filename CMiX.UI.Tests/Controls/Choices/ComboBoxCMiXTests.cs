@@ -18,7 +18,7 @@ namespace CMiX.UI.Tests.Controls.Choices
     // ComboBoxCMiX: Ctrl and the wheel move the selection of a closed box by one item. A plain wheel scrolls the panel around.
     public class ComboBoxCMiXTests
     {
-        private static readonly string[] Items = { "A", "B", "C", "D", "E" };
+        private static readonly string[] Items = ["A", "B", "C", "D", "E"];
 
         private static ComboBoxCMiX Show(out ScrollViewer scroll)
         {

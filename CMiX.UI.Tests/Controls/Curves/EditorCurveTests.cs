@@ -104,7 +104,7 @@ namespace CMiX.UI.Tests.Controls.Curves
             Assert.Equal(3, curve.Points.Count);
             Assert.Equal(0.5f, curve.Points[1].X, Near);
             Assert.Equal(0.25f, curve.Points[1].Y, Near);
-            Assert.Equal(new[] { 1 }, curve.Selection);
+            Assert.Equal([1], curve.Selection);
         }
 
         [AvaloniaFact]
@@ -220,7 +220,7 @@ namespace CMiX.UI.Tests.Controls.Curves
             Release(shown, At(shown, 0.25, 0.25));
 
             Assert.Equal(new CurvePoint(0.5f, 0.5f, CurvePointShape.Smooth, 0f), curve.Points[1]);
-            Assert.Equal(new[] { 1 }, curve.Selection);
+            Assert.Equal([1], curve.Selection);
             Assert.NotEqual(true, shown.Editor.ContextMenu?.IsOpen);
         }
 
@@ -239,7 +239,7 @@ namespace CMiX.UI.Tests.Controls.Curves
             shown.Window.MouseUp(at, MouseButton.Left, RawInputModifiers.Shift);
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(new[] { 1, 2 }, Sorted(curve.Selection));
+            Assert.Equal([1, 2], Sorted(curve.Selection));
             Assert.Equal(points, curve.Points);
         }
 
@@ -397,15 +397,15 @@ namespace CMiX.UI.Tests.Controls.Curves
             Dispatcher.UIThread.RunJobs();
 
             var hints = KeyHintPointer.GetContent(shown.Window)!.Hints;
-            Assert.Equal(new[] { "add", "move", "remove", "move point", "copy / paste", "menu" }, hints.Select(hint => hint.Words));
-            Assert.Equal(new[] { ValueKeyHints.Click }, HintOf(editor, "add").Keys);
-            Assert.Equal(new[] { ValueKeyHints.Drag }, HintOf(editor, "move").Keys);
-            Assert.Equal(new[] { KeyGestureToTextConverter.TextOf(editor.RemoveGesture!) }, HintOf(editor, "remove").Keys);
+            Assert.Equal(["add", "move", "remove", "move point", "copy / paste", "menu"], hints.Select(hint => hint.Words));
+            Assert.Equal([ValueKeyHints.Click], HintOf(editor, "add").Keys);
+            Assert.Equal([ValueKeyHints.Drag], HintOf(editor, "move").Keys);
+            Assert.Equal([KeyGestureToTextConverter.TextOf(editor.RemoveGesture!)], HintOf(editor, "remove").Keys);
             Assert.Equal(new[] { editor.NudgeLeftGesture!, editor.NudgeRightGesture!, editor.NudgeUpGesture!, editor.NudgeDownGesture! }
                 .Select(KeyGestureToTextConverter.TextOf), HintOf(editor, "move point").Keys);
-            Assert.Equal(new[] { KeyGestureToTextConverter.TextOf(editor.CopyGesture!), KeyGestureToTextConverter.TextOf(editor.PasteGesture!) },
+            Assert.Equal([KeyGestureToTextConverter.TextOf(editor.CopyGesture!), KeyGestureToTextConverter.TextOf(editor.PasteGesture!)],
                 HintOf(editor, "copy / paste").Keys);
-            Assert.Equal(new[] { ValueKeyHints.RightClick }, HintOf(editor, "menu").Keys);
+            Assert.Equal([ValueKeyHints.RightClick], HintOf(editor, "menu").Keys);
         }
 
         [AvaloniaFact]
@@ -414,10 +414,10 @@ namespace CMiX.UI.Tests.Controls.Curves
             var editor = new EditorCurve();
 
             editor.RemoveGesture = new KeyGesture(Key.X);
-            Assert.Equal(new[] { "X" }, HintOf(editor, "remove").Keys);
+            Assert.Equal(["X"], HintOf(editor, "remove").Keys);
             editor.CopyGesture = null;
 
-            Assert.Equal(new[] { KeyGestureToTextConverter.TextOf(editor.PasteGesture!) }, HintOf(editor, "copy / paste").Keys);
+            Assert.Equal([KeyGestureToTextConverter.TextOf(editor.PasteGesture!)], HintOf(editor, "copy / paste").Keys);
         }
 
         [AvaloniaFact]
@@ -441,8 +441,8 @@ namespace CMiX.UI.Tests.Controls.Curves
             var during = KeyHintSource.GetHints(shown.Editor)!;
             Release(shown, At(shown, 0.6, 0.6));
 
-            Assert.Equal(new[] { "fine", "snap", "cancel" }, during.Select(hint => hint.Words));
-            Assert.Equal(new[] { ValueKeyHints.Shift, ValueKeyHints.Ctrl, ValueKeyHints.RightClick, ValueKeyHints.Escape },
+            Assert.Equal(["fine", "snap", "cancel"], during.Select(hint => hint.Words));
+            Assert.Equal([ValueKeyHints.Shift, ValueKeyHints.Ctrl, ValueKeyHints.RightClick, ValueKeyHints.Escape],
                 during.SelectMany(hint => hint.Keys));
             Assert.Equal(new[] { "add", "move", "remove", "move point", "copy / paste", "menu" }, WordsOf(shown.Editor));
         }
@@ -503,11 +503,11 @@ namespace CMiX.UI.Tests.Controls.Curves
         private static CurveEdit CornerLine()
         {
             var curve = CurveEdit.Identity();
-            curve.Load(new[]
-            {
+            curve.Load(
+            [
                 new CurvePoint(0f, 0f, CurvePointShape.Corner, 0f),
                 new CurvePoint(1f, 1f, CurvePointShape.Corner, 0f),
-            });
+            ]);
             return curve;
         }
 
@@ -578,7 +578,7 @@ namespace CMiX.UI.Tests.Controls.Curves
             Assert.Equal(3, curve.Points.Count);
             Assert.Equal(0.25f, curve.Points[1].Y, Near);
             Assert.Equal(0f, curve.Points[0].Bend);
-            Assert.Equal(new[] { 1 }, curve.Selection);
+            Assert.Equal([1], curve.Selection);
         }
 
         [AvaloniaFact]
@@ -717,12 +717,12 @@ namespace CMiX.UI.Tests.Controls.Curves
                 new CurvePoint(1f, 1f, CurvePointShape.Smooth, 0f),
             };
             var shown = Show(curve);
-            shown.Editor.Ghosts = new[] { ghost.ToArray() };
+            shown.Editor.Ghosts = [ghost.ToArray()];
 
             PointerInput.Click(shown.Window, At(shown, 0.5, 0.25));
 
             Assert.Equal(3, curve.Points.Count);
-            Assert.Equal(new[] { 1 }, curve.Selection);
+            Assert.Equal([1], curve.Selection);
             Assert.Equal(ghost, shown.Editor.Ghosts![0]);
         }
 
@@ -731,7 +731,7 @@ namespace CMiX.UI.Tests.Controls.Curves
         {
             var shown = Show(CurveEdit.Identity());
             var red = new SolidColorBrush(Colors.Red);
-            shown.Editor.GhostBrushes = new IBrush?[] { red, null };
+            shown.Editor.GhostBrushes = [red, null];
             var dimmed = (double)shown.Editor.FindResource("OpacityDimmed")!;
             var gray = (IBrush)shown.Editor.FindResource("OutlineHoverBrush")!;
 

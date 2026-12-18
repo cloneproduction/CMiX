@@ -16,7 +16,7 @@ namespace CMiX.Studio.Avalonia.Presets
     {
         private readonly FactoryPresets factoryPresets;
         private readonly PresetFiles files;
-        private readonly Dictionary<Type, IReadOnlyList<Preset>> presetsByType = new();
+        private readonly Dictionary<Type, IReadOnlyList<Preset>> presetsByType = [];
 
         public PresetRepository(FactoryPresets factoryPresets, PresetFiles files)
         {

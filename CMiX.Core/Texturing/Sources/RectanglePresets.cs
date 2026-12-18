@@ -8,9 +8,9 @@ namespace CMiX.Core.Texturing.Sources
     // The factory presets of Rectangle. The one preset has the name of the old node.
     public static class RectanglePresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Glow", new RectangleModel()),
-        };
+        ];
     }
 }

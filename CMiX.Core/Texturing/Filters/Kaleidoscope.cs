@@ -29,21 +29,21 @@ namespace CMiX.Core.Texturing.Filters
             CellScale = parts.Make<ModulatableVector2>().Labeled(nameof(CellScale));
 
             // The order of the shader pins.
-            Bindables = new()
-            {
+            Bindables =
+            [
                 Center.X, Center.Y,
                 Amount, Count, Rotation, Zoom, Iterations, IterationZoom, FoldRadius, CellRotation,
                 CellOffset.X, CellOffset.Y,
                 CellScale.X, CellScale.Y,
                 MapFactors.X, MapFactors.Y, MapFactors.Z, MapFactors.W
-            };
+            ];
 
             RefuseLoops();
         }
 
         // The map, Input 2 of the node. An empty selector changes nothing.
         public PrefabManager MapSelector { get; set; }
-        public override IEnumerable<PrefabManager> TextureSelectors => new[] { MapSelector };
+        public override IEnumerable<PrefabManager> TextureSelectors => [MapSelector];
 
         public ModulatableVector4 MapFactors { get; }
         public ModulatableVector2 Center { get; }

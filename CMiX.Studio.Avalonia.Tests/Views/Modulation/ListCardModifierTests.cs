@@ -83,7 +83,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation
             var addToggle = view.GetVisualDescendants().OfType<ToggleButtonPopup>().Single();
             var icons = addToggle.GetVisualDescendants().OfType<AppIcon>().Where(icon => icon.IsEffectivelyVisible).ToList();
 
-            Assert.Equal(new[] { "Add", iconKey }, icons.Select(icon => icon.IconKey));
+            Assert.Equal(["Add", iconKey], icons.Select(icon => icon.IconKey));
             Assert.NotNull(icons[1].CategoryBrush);
             Assert.Contains(addToggle.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "Add Modulator");
         }
@@ -223,9 +223,9 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation
             Assert.False(undo.CanUndo);
         }
 
-        public static TheoryData<string> PartsThatMove => new() { "title", "empty" };
+        public static TheoryData<string> PartsThatMove => ["title", "empty"];
 
-        public static TheoryData<string> PartsThatDoNotMove => new() { "triangle", "eye", "close" };
+        public static TheoryData<string> PartsThatDoNotMove => ["triangle", "eye", "close"];
 
         private static Point PointOf(Window window, Card item, string part) => part switch
         {
@@ -607,7 +607,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation
             Assert.IsType<Blur>(Assert.Single(manager.ManagerData.Items));
         }
 
-        public static TheoryData<string> Kinds => new() { "modifier", "modulator", "filter" };
+        public static TheoryData<string> Kinds => ["modifier", "modulator", "filter"];
 
         // Two items of the kind in a shown list, and the undo cleared.
         private (PrefabManager Manager, CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier View, UndoManager Undo) ShowTwoOf(string kind)

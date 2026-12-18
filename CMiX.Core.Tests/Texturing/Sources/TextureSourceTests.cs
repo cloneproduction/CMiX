@@ -245,7 +245,7 @@ namespace CMiX.Core.Tests.Texturing.Sources
         {
             var player = Create<SequencePlayer>();
 
-            Assert.Equal(new[] { player.Playing, player.Looping, player.DoSeek }, player.Modulators.Booleans);
+            Assert.Equal([player.Playing, player.Looping, player.DoSeek], player.Modulators.Booleans);
             Assert.Same(player.SeekTarget, Assert.Single(player.Modulators.Integers));
         }
 

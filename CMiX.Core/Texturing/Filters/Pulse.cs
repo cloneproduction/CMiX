@@ -19,8 +19,8 @@ namespace CMiX.Core.Texturing.Filters
             Channel = parts.Value<PulseChannel>().Labeled(nameof(Channel));
 
             // The order of the shader pins.
-            Bindables = new() { Center, SlopeWidth, CenterWidth };
-            Switches = new() { Invert };
+            Bindables = [Center, SlopeWidth, CenterWidth];
+            Switches = [Invert];
         }
 
         public ModulatableValue<float> Center { get; }

@@ -34,11 +34,11 @@ namespace CMiX.Studio.Avalonia.Tests.Editing
         public void Create_FromAValue_ShowsItsStopsInTheEditor()
         {
             var value = CreateActiveRamp(TestServiceProviderFactory.Create());
-            value.Value = new Ramp(new[] { new RampStop(0f, "#FF000000"), new RampStop(0.3f, "#FFFF0000"), new RampStop(1f, "#FFFFFFFF") });
+            value.Value = new Ramp([new RampStop(0f, "#FF000000"), new RampStop(0.3f, "#FFFF0000"), new RampStop(1f, "#FFFFFFFF")]);
 
             using var ramp = new RampEditSync(value);
 
-            Assert.Equal(new[] { 0f, 0.3f, 1f }, EditorPositions(ramp));
+            Assert.Equal([0f, 0.3f, 1f], EditorPositions(ramp));
             Assert.Equal("#FFFF0000", ramp.Editor.Stops[1].Color);
         }
 
@@ -50,7 +50,7 @@ namespace CMiX.Studio.Avalonia.Tests.Editing
 
             ramp.Editor.Add(0.5f);
 
-            Assert.Equal(new[] { 0f, 0.5f, 1f }, Positions(value.Value));
+            Assert.Equal([0f, 0.5f, 1f], Positions(value.Value));
             Assert.Equal(ramp.Editor.Stops[1].Color, value.Value.Stops[1].Color);
         }
 
@@ -73,11 +73,11 @@ namespace CMiX.Studio.Avalonia.Tests.Editing
         {
             var value = CreateActiveRamp(TestServiceProviderFactory.Create());
             using var ramp = new RampEditSync(value);
-            var written = new Ramp(new[] { new RampStop(0f, "#FFFF0000"), new RampStop(0.75f, "#FF00FF00"), new RampStop(1f, "#FF0000FF") });
+            var written = new Ramp([new RampStop(0f, "#FFFF0000"), new RampStop(0.75f, "#FF00FF00"), new RampStop(1f, "#FF0000FF")]);
 
             value.Value = written;
 
-            Assert.Equal(new[] { 0f, 0.75f, 1f }, EditorPositions(ramp));
+            Assert.Equal([0f, 0.75f, 1f], EditorPositions(ramp));
             Assert.Equal("#FF00FF00", ramp.Editor.Stops[1].Color);
             Assert.Same(written, value.Value);
         }
@@ -95,7 +95,7 @@ namespace CMiX.Studio.Avalonia.Tests.Editing
             undoManager.Undo();
 
             Assert.Equal(Ramp.Default().Stops, value.Value.Stops);
-            Assert.Equal(new[] { 0f, 1f }, EditorPositions(ramp));
+            Assert.Equal([0f, 1f], EditorPositions(ramp));
         }
 
         [AvaloniaFact]
@@ -108,7 +108,7 @@ namespace CMiX.Studio.Avalonia.Tests.Editing
             ramp.ResetCommand.Execute(null);
 
             Assert.Equal(Ramp.Default().Stops, value.Value.Stops);
-            Assert.Equal(new[] { 0f, 1f }, EditorPositions(ramp));
+            Assert.Equal([0f, 1f], EditorPositions(ramp));
         }
     }
 }

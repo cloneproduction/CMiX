@@ -15,14 +15,14 @@ namespace CMiX.Core.Networking.Store
         private const string WrittenBy = "writtenBy";
         private const string WrittenAt = "writtenAt";
 
-        public static HashEntry[] Write(Snapshot snapshot) => new[]
-        {
+        public static HashEntry[] Write(Snapshot snapshot) =>
+        [
             new HashEntry(Model, snapshot.Model),
             new HashEntry(StreamId, snapshot.StreamId.ToString()),
             new HashEntry(WrittenBy, snapshot.WrittenBy ?? string.Empty),
             new HashEntry(WrittenAt, snapshot.WrittenAt.ToString("o", CultureInfo.InvariantCulture)),
             new HashEntry(SyncProtocol.Field, SyncProtocol.Version)
-        };
+        ];
 
         // Null when the hash is empty or has no model.
         public static Snapshot Read(HashEntry[] entries)

@@ -25,9 +25,9 @@ namespace CMiX.Core.Texturing.Filters
             Gain = parts.Modulatable<float>().Labeled(nameof(Gain));
 
             // The order of the shader pins.
-            Bindables = new() { Amount, Length, Size, Time, Emboss, Vignette, Gain };
-            BindableIntegers = new() { Samples };
-            Colors = new() { TintA, TintB };
+            Bindables = [Amount, Length, Size, Time, Emboss, Vignette, Gain];
+            BindableIntegers = [Samples];
+            Colors = [TintA, TintB];
         }
 
         public ModulatableValue<float> Amount { get; }

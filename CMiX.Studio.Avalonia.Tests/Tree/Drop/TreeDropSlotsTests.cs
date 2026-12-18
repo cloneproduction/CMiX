@@ -99,7 +99,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
             var slots = CheckSlots(scene, scene.NodeA);
 
             // After B is the only move: Before B is the place of A.
-            Assert.Equal(new[] { new DropSlot(scene.NodeA, DropPosition.Before, true), new DropSlot(scene.NodeB, DropPosition.After, IsStart: false) }, slots.Slots);
+            Assert.Equal([new DropSlot(scene.NodeA, DropPosition.Before, true), new DropSlot(scene.NodeB, DropPosition.After, IsStart: false)], slots.Slots);
         }
 
         [Fact]

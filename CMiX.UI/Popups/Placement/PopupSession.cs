@@ -370,7 +370,7 @@ namespace CMiX.UI.Popups.Placement
             if (Math.Abs(host.Bounds.Width - placedWidth) > 0.5 || Math.Abs(host.Bounds.Height - placedHeight) > 0.5)
                 return false;
 
-            var laidOut = AnchorEntryOf(child)?.GetSelfAndVisualAncestors().TakeWhile(part => part != child) ?? Enumerable.Empty<Visual>();
+            var laidOut = AnchorEntryOf(child)?.GetSelfAndVisualAncestors().TakeWhile(part => part != child) ?? [];
             return laidOut.Append(child).OfType<Layoutable>().All(part => part.IsMeasureValid && part.IsArrangeValid);
         }
 
@@ -425,7 +425,7 @@ namespace CMiX.UI.Popups.Placement
             private readonly PopupSource source;
             private readonly AvaloniaObject host;
             private readonly PointerAwayCloser closer;
-            private readonly List<CloseRules> children = new();
+            private readonly List<CloseRules> children = [];
             private CloseRules? parent;
             private Control? openedBy;
             private Control? watchedContent;

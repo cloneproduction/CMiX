@@ -19,7 +19,7 @@ namespace CMiX.Studio.Avalonia.Tree.Add
 {
     public static class AddableTypes
     {
-        private static readonly Dictionary<Type, IReadOnlyList<Type>> cache = new();
+        private static readonly Dictionary<Type, IReadOnlyList<Type>> cache = [];
 
         public static IReadOnlyList<Type> ForOwner(Type ownerType) =>
             Cached(ownerType, () => typeof(ModifierPanelAttribute).Assembly
@@ -47,7 +47,7 @@ namespace CMiX.Studio.Avalonia.Tree.Add
         public static IReadOnlyList<PickerGroup> GroupsOf(IReadOnlyList<Type> types)
         {
             if (types.Count == 0)
-                return new[] { GroupOf(string.Empty, types, null) };
+                return [GroupOf(string.Empty, types, null)];
 
             if (types.All(typeof(IModulator).IsAssignableFrom))
                 return GroupsByCategory(types, ModulatorCategoryAttribute.Of, TreeCategory.Modulator);
@@ -58,7 +58,7 @@ namespace CMiX.Studio.Avalonia.Tree.Add
             if (types.All(typeof(ITextureSource).IsAssignableFrom))
                 return GroupsByCategory(types, SourceCategoryAttribute.Of, TreeCategory.Texture);
 
-            return new[] { GroupOf(string.Empty, types, null) };
+            return [GroupOf(string.Empty, types, null)];
         }
 
         private static IReadOnlyList<PickerGroup> GroupsByCategory<TCategory>(IEnumerable<Type> types, Func<Type, TCategory> categoryOf, TreeCategory kind)
@@ -72,7 +72,7 @@ namespace CMiX.Studio.Avalonia.Tree.Add
         private static PickerGroup GroupOf(string header, IEnumerable<Type> types, TreeCategory? kind) =>
             new(header, types.Select(type => new PickerItem(LabelOf(type), type)).ToList(), kind);
 
-        private static readonly string[] Suffixes = { "Modifier", "Modulator" };
+        private static readonly string[] Suffixes = ["Modifier", "Modulator"];
 
         // A modifier or a modulator drops the word Modifier or Modulator: TranslateModifier gives Translate.
         public static string LabelOf(Type type)

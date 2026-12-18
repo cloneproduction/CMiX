@@ -24,8 +24,8 @@ namespace CMiX.Core.Texturing.Filters
             Softness = parts.Modulatable<float>().Labeled(nameof(Softness));
 
             // The order of the shader pins.
-            Bindables = new() { Amount, Radius, Mip, Reduce, Softness };
-            BindableIntegers = new() { Samples };
+            Bindables = [Amount, Radius, Mip, Reduce, Softness];
+            BindableIntegers = [Samples];
         }
 
         public ModulatableValue<float> Amount { get; }

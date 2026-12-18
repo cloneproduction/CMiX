@@ -45,7 +45,7 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Timed
         [Fact]
         public void Outputs_OfARandom_AreValue()
         {
-            Assert.Equal(new[] { "Value" }, Create().Outputs.Select(output => output.Name));
+            Assert.Equal(["Value"], Create().Outputs.Select(output => output.Name));
         }
 
         [Fact]

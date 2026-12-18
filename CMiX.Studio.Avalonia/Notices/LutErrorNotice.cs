@@ -16,7 +16,7 @@ namespace CMiX.Studio.Avalonia.Notices
     {
         private readonly ControlRepository repository;
         private readonly NoticeLog notices;
-        private readonly HashSet<LutFilter> filters = new();
+        private readonly HashSet<LutFilter> filters = [];
 
         public LutErrorNotice(ControlRepository repository, NoticeLog notices)
         {

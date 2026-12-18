@@ -43,7 +43,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drag
 
             var drag = DragOf(EntityAt(2));
 
-            Assert.Equal(new[] { EntityAt(0), EntityAt(2) }, drag.Nodes.Nodes);
+            Assert.Equal([EntityAt(0), EntityAt(2)], drag.Nodes.Nodes);
             Assert.Same(EntityAt(2), drag.Pressed);
             Assert.Same(Press, drag.Press);
             Assert.NotEmpty(drag.Candidates);
@@ -58,7 +58,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drag
 
             var drag = DragOf(EntityAt(1));
 
-            Assert.Equal(new[] { EntityAt(1) }, drag.Nodes.Nodes);
+            Assert.Equal([EntityAt(1)], drag.Nodes.Nodes);
         }
 
         // Layer 1 of A has three entities and layer 2 of A has one. The cards keep their open state.
@@ -82,7 +82,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drag
         {
             var nodes = NodesOf(NodeEntityAt(0), EntityOfLayer2, NodeEntityAt(2), NodeEntityAt(0));
 
-            Assert.Equal(new[] { NodeEntityAt(0), NodeEntityAt(2), EntityOfLayer2 }, nodes.Nodes);
+            Assert.Equal([NodeEntityAt(0), NodeEntityAt(2), EntityOfLayer2], nodes.Nodes);
             Assert.Same(NodeEntityAt(0), nodes.Pressed);
         }
 
@@ -91,7 +91,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drag
         {
             var nodes = NodesOf(NodeEntityAt(1), NodeEntityAt(0), NodeEntityAt(2));
 
-            Assert.Equal(new[] { NodeEntityAt(1) }, nodes.Nodes);
+            Assert.Equal([NodeEntityAt(1)], nodes.Nodes);
         }
 
         [Fact]
@@ -99,7 +99,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drag
         {
             var nodes = NodesOf(NodeEntityAt(0), NodeEntityAt(0), NodesScene.LayerNodeOfA(1));
 
-            Assert.Equal(new[] { NodeEntityAt(0) }, nodes.Nodes);
+            Assert.Equal([NodeEntityAt(0)], nodes.Nodes);
         }
 
         [Fact]
@@ -107,7 +107,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drag
         {
             var nodes = NodesOf(NodesScene.LayerNodeOfA(0), NodesScene.LayerNodeOfA(0), NodeEntityAt(1), NodesScene.LayerNodeOfA(1));
 
-            Assert.Equal(new[] { NodesScene.LayerNodeOfA(0), NodesScene.LayerNodeOfA(1) }, nodes.Nodes);
+            Assert.Equal([NodesScene.LayerNodeOfA(0), NodesScene.LayerNodeOfA(1)], nodes.Nodes);
         }
 
         [Fact]
@@ -118,7 +118,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drag
 
             var nodes = NodesOf(NodeEntityAt(0), NodeEntityAt(0), shared);
 
-            Assert.Equal(new[] { NodeEntityAt(0) }, nodes.Nodes);
+            Assert.Equal([NodeEntityAt(0)], nodes.Nodes);
         }
 
         private TreeDragLook LookOf(TreeNode node)

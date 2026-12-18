@@ -15,8 +15,8 @@ namespace CMiX.Studio.Avalonia.Tree.Move
         private readonly TreeCountedTree tree;
         private readonly TreeMovePlan plan;
         private readonly TreeMoveChanges changes;
-        private readonly Dictionary<TreeCountedEntry, int> counts = new();
-        private readonly Dictionary<TreeCountedEntry, int> keptCounts = new();
+        private readonly Dictionary<TreeCountedEntry, int> counts = [];
+        private readonly Dictionary<TreeCountedEntry, int> keptCounts = [];
 
         private TreeMoveCount(TreeCountedTree tree, TreeMovePlan plan, TreeMoveChanges changes)
         {

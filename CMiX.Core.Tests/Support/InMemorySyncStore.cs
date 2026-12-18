@@ -12,8 +12,8 @@ namespace CMiX.Core.Tests.Support
     public class InMemorySyncStore : ISyncStore
     {
         private readonly object _gate = new();
-        private readonly List<StreamEntry> _entries = new();
-        private readonly Dictionary<string, (Dictionary<string, string> Fields, DateTime Expires)> _peers = new();
+        private readonly List<StreamEntry> _entries = [];
+        private readonly Dictionary<string, (Dictionary<string, string> Fields, DateTime Expires)> _peers = [];
         private readonly WakeSignal _wake = new();
 
         private Snapshot _snapshot;
@@ -180,7 +180,7 @@ namespace CMiX.Core.Tests.Support
 
             var signaled = await _wake.WaitAsync(timeout, ct);
             if (!signaled)
-                return Array.Empty<StreamEntry>();
+                return [];
 
             return await ReadRangeAsync(afterExclusive, count);
         }

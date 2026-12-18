@@ -9,10 +9,10 @@ namespace CMiX.Core.Texturing.Sources
     // The factory presets of Fbm.
     public static class FbmPresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Default", new FbmModel()),
             Preset.Named("Ridged", new FbmModel { Ridged = Of(1f) }),
-        };
+        ];
     }
 }

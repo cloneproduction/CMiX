@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.Tests.Persistence
     {
         private readonly TestWindows windows = new();
         private readonly InMemorySyncStore store = new();
-        private readonly List<SyncPeer> peers = new();
+        private readonly List<SyncPeer> peers = [];
 
         public void Dispose()
         {
@@ -83,7 +83,7 @@ namespace CMiX.Studio.Avalonia.Tests.Persistence
             AddFourCompositions(viewModel);
             // An entry that the Studio does not have keeps its peer out of sync.
             await store.ConnectAsync(CancellationToken.None);
-            await store.AppendAsync(new byte[] { 0 });
+            await store.AppendAsync([0]);
             var peer = StartStudio(provider);
             await WaitUntil(() => peer.Phase == SyncPhase.NotInSync);
 

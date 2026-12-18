@@ -23,8 +23,8 @@ namespace CMiX.Core.Modulation.Modulators
         public Timing Timing { get; set; }
         public GenericValue<int> Seed { get; set; }
 
-        public override IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[] {
+        public override IReadOnlyList<IModulatorOutput> Outputs { get; } = [
             new ModulatorOutput<float>("Value"),
-        };
+        ];
     }
 }

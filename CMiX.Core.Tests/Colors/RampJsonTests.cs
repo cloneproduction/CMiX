@@ -14,12 +14,12 @@ namespace CMiX.Core.Tests.Colors
 {
     public class RampJsonTests
     {
-        private static Ramp ThreeStops() => new(new[]
-        {
+        private static Ramp ThreeStops() => new(
+        [
             new RampStop(0f, "#FF000000"),
             new RampStop(0.25f, "#80FF0000"),
             new RampStop(1f, "#FFFFFFFF"),
-        });
+        ]);
 
         [Fact]
         public void Equals_TwoRampsWithTheSameStops_IsTrueAndOneMoreStopIsFalse()

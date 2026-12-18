@@ -96,7 +96,7 @@ namespace CMiX.UI.Tests.Controls.Steps
         public void BarBox_Bipolar_GrowsFromTheMiddleLine()
         {
             var steps = new StepsEdit();
-            steps.Load(new[] { 0.75f, 0.25f, 0.5f });
+            steps.Load([0.75f, 0.25f, 0.5f]);
             var shown = Show(steps);
             shown.Editor.IsBipolar = true;
             var middle = shown.Editor.Bounds.Height / 2;
@@ -403,7 +403,7 @@ namespace CMiX.UI.Tests.Controls.Steps
             var editor = new EditorSteps();
 
             Assert.Equal(new[] { "change", "paint", "select", "step", "menu" }, WordsOf(editor));
-            Assert.Equal(new[] { ValueKeyHints.Drag, "Alt+Drag", ValueKeyHints.Click, ValueKeyHints.CtrlWheel, ValueKeyHints.RightClick },
+            Assert.Equal([ValueKeyHints.Drag, "Alt+Drag", ValueKeyHints.Click, ValueKeyHints.CtrlWheel, ValueKeyHints.RightClick],
                 KeyHintSource.GetHints(editor)!.SelectMany(hint => hint.Keys));
         }
 
@@ -417,8 +417,8 @@ namespace CMiX.UI.Tests.Controls.Steps
             var during = KeyHintSource.GetHints(shown.Editor)!;
             Release(shown, At(shown, 3, 0.3));
 
-            Assert.Equal(new[] { "fine", "snap", "cancel" }, during.Select(hint => hint.Words));
-            Assert.Equal(new[] { ValueKeyHints.Shift, ValueKeyHints.Ctrl, ValueKeyHints.RightClick, ValueKeyHints.Escape },
+            Assert.Equal(["fine", "snap", "cancel"], during.Select(hint => hint.Words));
+            Assert.Equal([ValueKeyHints.Shift, ValueKeyHints.Ctrl, ValueKeyHints.RightClick, ValueKeyHints.Escape],
                 during.SelectMany(hint => hint.Keys));
             Assert.Equal(new[] { "change", "paint", "select", "step", "menu" }, WordsOf(shown.Editor));
         }
@@ -566,10 +566,10 @@ namespace CMiX.UI.Tests.Controls.Steps
         }
 
         private static readonly StepPatternPreset[] TwoPresets =
-        {
+        [
             new("Flat", Enumerable.Repeat(0.5f, StepsEdit.ValueCount).ToArray()),
             new("Alternate", Enumerable.Range(0, StepsEdit.ValueCount).Select(i => (float)((i + 1) % 2)).ToArray()),
-        };
+        ];
 
         // The editor has a reset command and two presets, so it has the menu of a value.
         private static Shown ShowWithMenu(StepsEdit steps)
@@ -605,8 +605,8 @@ namespace CMiX.UI.Tests.Controls.Steps
             notANumber[3] = "NaN";
             var word = values.ToArray();
             word[3] = "high";
-            return new TheoryData<string?>
-            {
+            return
+            [
                 null,
                 "",
                 "0.5",
@@ -615,7 +615,7 @@ namespace CMiX.UI.Tests.Controls.Steps
                 string.Join(';', outOfRange),
                 string.Join(';', notANumber),
                 string.Join(';', word),
-            };
+            ];
         }
 
         [AvaloniaTheory]
@@ -638,7 +638,7 @@ namespace CMiX.UI.Tests.Controls.Steps
             var steps = Flat(0.25f);
             IValuePresets editor = ShowWithMenu(steps).Editor;
 
-            Assert.Equal(new[] { "Flat", "Alternate" }, editor.PresetNames());
+            Assert.Equal(["Flat", "Alternate"], editor.PresetNames());
             editor.LoadPreset(1);
 
             Assert.Equal(TwoPresets[1].Values, steps.Values);
@@ -658,7 +658,7 @@ namespace CMiX.UI.Tests.Controls.Steps
             var menu = shown.Editor.ContextMenu!;
             Assert.True(menu.IsOpen);
             var headers = menu.Items.OfType<MenuItem>().Select(item => item.Header).ToArray();
-            Assert.Equal(new object[] { "Reset", "-", "Copy", "Paste", "-", "Flat", "Alternate" }, headers);
+            Assert.Equal(["Reset", "-", "Copy", "Paste", "-", "Flat", "Alternate"], headers);
             menu.Close();
         }
 

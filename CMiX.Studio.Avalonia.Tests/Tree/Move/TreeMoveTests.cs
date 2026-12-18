@@ -104,7 +104,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             return count;
         }
 
-        public static TheoryData<string> Sources => new() { "composition", "layer", "layer of B", "entity", "entity of B", "modifier", "camera", "filter" };
+        public static TheoryData<string> Sources => ["composition", "layer", "layer of B", "entity", "entity of B", "modifier", "camera", "filter"];
 
         private static TreeNode SourceOf(Scene scene, string name) => name switch
         {
@@ -127,7 +127,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             Assert.True(count > 1, name);
         }
 
-        public static TheoryData<string> SharedSources => new() { "modifier of the shared entity", "modifier", "entity" };
+        public static TheoryData<string> SharedSources => ["modifier of the shared entity", "modifier", "entity"];
 
         private static TreeNode SharedSourceOf(Scene scene, string name) => name switch
         {
@@ -146,7 +146,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         private static readonly string[] AllSources =
-            { "composition", "layer", "layer of B", "entity", "entity of B", "modifier", "first modifier", "second modifier", "camera", "filter" };
+            ["composition", "layer", "layer of B", "entity", "entity of B", "modifier", "first modifier", "second modifier", "camera", "filter"];
 
         public static TheoryData<string, string> ScenesAndSources
         {
@@ -244,7 +244,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             var moved = MoveOf(scene, source, SlotAt(scene, source, new ListPlace(scene.A.TextureModifierManager, 0)));
 
             var composition = EntryOf(moved, scene.NodeA);
-            Assert.Equal(new[] { "Layers", "Filters" }, composition.Children.Select(entry => entry.Node!.Header));
+            Assert.Equal(["Layers", "Filters"], composition.Children.Select(entry => entry.Node!.Header));
             var filters = composition.Children[1];
             Assert.Same(Scene.Group<FiltersGroup>(scene.NodeA), filters.Node);
             Assert.Equal(2, filters.Depth);

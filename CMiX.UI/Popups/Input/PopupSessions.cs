@@ -34,7 +34,7 @@ namespace CMiX.UI.Popups.Input
             AvaloniaProperty.RegisterAttached<Popup, PopupSession?>("Session", typeof(PopupSessions));
 
         private readonly TopLevel window;
-        private readonly List<Popup> open = new();
+        private readonly List<Popup> open = [];
 
         static PopupSessions()
         {

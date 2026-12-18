@@ -40,14 +40,14 @@ namespace CMiX.Core.Texturing
         [ObservableProperty]
         private bool transformIsExpanded;
 
-        public List<ModulatableValue<float>> Bindables { get; set; } = new();
+        public List<ModulatableValue<float>> Bindables { get; set; } = [];
 
         // The whole numbers a modulator can move, in the order of the shader pins.
-        public List<ModulatableValue<int>> BindableIntegers { get; set; } = new();
+        public List<ModulatableValue<int>> BindableIntegers { get; set; } = [];
 
         // The colors and the switches, in the order of the shader pins. The engine patch reads each enum from its property: its type is the type of the shader pin.
-        public List<GenericValue<string>> Colors { get; set; } = new();
-        public List<GenericValue<bool>> Switches { get; set; } = new();
+        public List<GenericValue<string>> Colors { get; set; } = [];
+        public List<GenericValue<bool>> Switches { get; set; } = [];
 
         public override void FromModel(IControlModel model)
         {

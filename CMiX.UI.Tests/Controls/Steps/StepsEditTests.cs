@@ -65,7 +65,7 @@ namespace CMiX.UI.Tests.Controls.Steps
 
             steps.SetValuesBetween(2, 6, 0.75f);
 
-            Assert.Equal(new[] { 0f, 0f, 0.75f, 0.75f, 0.75f, 0.75f, 0.75f, 0f }, steps.Values.Take(8).ToArray());
+            Assert.Equal([0f, 0f, 0.75f, 0.75f, 0.75f, 0.75f, 0.75f, 0f], steps.Values.Take(8).ToArray());
         }
 
         [Fact]
@@ -89,7 +89,7 @@ namespace CMiX.UI.Tests.Controls.Steps
 
             steps.SetValuesBetween(2, 40, 2f);
 
-            Assert.Equal(new[] { 0f, 0f, 1f, 1f, 0f }, steps.Values.Take(5).ToArray());
+            Assert.Equal([0f, 0f, 1f, 1f, 0f], steps.Values.Take(5).ToArray());
         }
 
         [Fact]
@@ -147,9 +147,9 @@ namespace CMiX.UI.Tests.Controls.Steps
         {
             var steps = new StepsEdit();
 
-            steps.Load(new[] { 0.5f, 3f, -2f });
+            steps.Load([0.5f, 3f, -2f]);
 
-            Assert.Equal(new[] { 0.5f, 1f, 0f, 0f }, steps.Values.Take(4).ToArray());
+            Assert.Equal([0.5f, 1f, 0f, 0f], steps.Values.Take(4).ToArray());
             Assert.Equal(StepsEdit.ValueCount, steps.Values.Count);
         }
 
@@ -162,7 +162,7 @@ namespace CMiX.UI.Tests.Controls.Steps
             Assert.Equal(1, CountChanges(steps, () => steps.SetValuesBetween(0, 10, 0.25f)));
             Assert.Equal(1, CountChanges(steps, () => steps.SetCount(8)));
             Assert.Equal(1, CountChanges(steps, () => steps.Select(3)));
-            Assert.Equal(1, CountChanges(steps, () => steps.Load(new[] { 1f })));
+            Assert.Equal(1, CountChanges(steps, () => steps.Load([1f])));
 
             Assert.Equal(0, CountChanges(steps, () =>
             {
@@ -170,7 +170,7 @@ namespace CMiX.UI.Tests.Controls.Steps
                 steps.SetValuesBetween(1, 7, 0f);
                 steps.SetCount(8);
                 steps.Select(3);
-                steps.Load(new[] { 1f });
+                steps.Load([1f]);
             }));
         }
 

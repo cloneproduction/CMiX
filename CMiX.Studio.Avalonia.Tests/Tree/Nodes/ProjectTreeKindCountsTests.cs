@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
             var scene = CreateScene();
 
             Assert.Equal(
-                new[] { new KindCount(TreeCategory.Entity, 2), new KindCount(TreeCategory.Filter, 1), new KindCount(TreeCategory.Modifier, 3) },
+                [new KindCount(TreeCategory.Entity, 2), new KindCount(TreeCategory.Filter, 1), new KindCount(TreeCategory.Modifier, 3)],
                 scene.LayerNode.Badges.KindCounts);
             Assert.True(scene.LayerNode.Badges.HasKindCounts);
         }
@@ -36,7 +36,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
         {
             var scene = CreateScene();
 
-            Assert.Equal(new[] { new KindCount(TreeCategory.Composable, 2) }, scene.CompositionNode.Badges.KindCounts);
+            Assert.Equal([new KindCount(TreeCategory.Composable, 2)], scene.CompositionNode.Badges.KindCounts);
         }
 
         [Fact]
@@ -44,7 +44,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
         {
             var scene = CreateScene();
 
-            Assert.Equal(new[] { new KindCount(TreeCategory.Entity, 2) }, Scene.Group<EntitiesGroup>(scene.LayerNode).Badges.KindCounts);
+            Assert.Equal([new KindCount(TreeCategory.Entity, 2)], Scene.Group<EntitiesGroup>(scene.LayerNode).Badges.KindCounts);
             Assert.Empty(Scene.Group<CamerasGroup>(scene.LayerNode).Badges.KindCounts);
             Assert.False(Scene.Group<CamerasGroup>(scene.LayerNode).Badges.HasKindCounts);
         }

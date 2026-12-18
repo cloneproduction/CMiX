@@ -18,17 +18,17 @@ namespace CMiX.UI.Tests.Themes
     // A line (an outline, a separator, a stroke) is not a space and is not checked.
     public class GeometryScaleTests
     {
-        private static readonly double[] Steps = { 0, 1, 2, 4, 8, 16, 24 };
+        private static readonly double[] Steps = [0, 1, 2, 4, 8, 16, 24];
 
         // A big control can take 32. Each key needs a reason.
-        private static readonly Dictionary<string, string> Big = new();
+        private static readonly Dictionary<string, string> Big = [];
 
-        private static readonly HashSet<string> Lines = new()
-        {
+        private static readonly HashSet<string> Lines =
+        [
             "OutlineThickness", "OutlineStrokeThickness", "SeparatorSize", "SeparatorThicknessTop", "SeparatorThicknessBottom",
             "TabUnderlineThickness", "TreeDropLineThickness", "TreeSelectionThickness", "TreeDropOutlineThickness",
             "CursorFrameThickness", "BadgeCountOutline",
-        };
+        ];
 
         // A token that is a sum of other tokens: the sum, from its parts.
         private static readonly Dictionary<string, Func<object>> Sums = new()
@@ -89,9 +89,9 @@ namespace CMiX.UI.Tests.Themes
         {
             var key = KeyOf(element);
             if (element.Name.LocalName == "Double")
-                return new[] { Size(key) };
+                return [Size(key)];
             var space = Space(key);
-            return new[] { space.Left, space.Top, space.Right, space.Bottom };
+            return [space.Left, space.Top, space.Right, space.Bottom];
         }
 
         private static bool OnTheScale(double value) => Steps.Contains(value);

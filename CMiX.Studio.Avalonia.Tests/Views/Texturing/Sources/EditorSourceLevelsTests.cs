@@ -47,8 +47,8 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources
 
             var values = view.GetVisualDescendants().OfType<DragValueModulatable>().ToList();
 
-            Assert.Equal(new object[] { source.Contrast, source.Bias }, values.Select(value => value.DataContext));
-            Assert.Equal(new[] { "Contrast", "Bias" }, values.Select(value => value.Caption));
+            Assert.Equal([source.Contrast, source.Bias], values.Select(value => value.DataContext));
+            Assert.Equal(["Contrast", "Bias"], values.Select(value => value.Caption));
         }
     }
 }

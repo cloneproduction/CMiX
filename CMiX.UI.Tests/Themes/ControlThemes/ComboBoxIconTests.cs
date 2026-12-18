@@ -23,10 +23,10 @@ namespace CMiX.UI.Tests.Themes.ControlThemes
         private sealed record IconItem(string IconKey, string Name);
 
         private static readonly IconItem[] Items =
-        {
+        [
             new("Close", "Close the panel"),
             new("Settings", "Settings of the project"),
-        };
+        ];
 
         private static double IconSize => Tokens.Get<double>("IconSize");
 

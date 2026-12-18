@@ -99,7 +99,7 @@ namespace CMiX.Core.Tests.Networking
             await WaitUntilAsync(() => peer.IsJoined);
 
             // MessagePack never uses 0xC1, so the read of this entry fails.
-            await store.AppendAsync(new byte[] { 0xC1, 0x2A, 0x7F, 0xFF });
+            await store.AppendAsync([0xC1, 0x2A, 0x7F, 0xFF]);
             var click = Guid.NewGuid();
             var second = await store.AppendAsync(Envelope("other", new MessageOnClick(click)));
 
@@ -281,7 +281,7 @@ namespace CMiX.Core.Tests.Networking
             var last = new MessageOnClick(Guid.NewGuid());
             await store.AppendAsync(Envelope("other", first));
             // 0xC1 is the one byte MessagePack never uses, so the deserialize fails.
-            await store.AppendAsync(new byte[] { 0xC1 });
+            await store.AppendAsync([0xC1]);
             var lastId = await store.AppendAsync(Envelope("other", last));
 
             var target = new RecordingSyncTarget();
@@ -289,7 +289,7 @@ namespace CMiX.Core.Tests.Networking
             peer.StartAndJoin(Options("Engine"));
             await WaitUntilAsync(() => peer.LastAppliedId == lastId);
 
-            Assert.Equal(new[] { first.ID, last.ID }, target.Applied.Select(m => m.ID));
+            Assert.Equal([first.ID, last.ID], target.Applied.Select(m => m.ID));
             Assert.Equal(string.Empty, peer.ErrorMessage);
         }
 

@@ -22,7 +22,7 @@ namespace CMiX.Core.Tests.Support
         // Every type that a list of the project can hold. No list holds the project.
         public static IReadOnlyList<Type> ItemTypes { get; } = TypesOf<IPrefab>()
             .Where(type => type != typeof(Project))
-            .Concat(new[] { typeof(RedisAddress) })
+            .Concat([typeof(RedisAddress)])
             .Distinct()
             .ToList();
 

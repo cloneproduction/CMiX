@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.Tree.Move
 
         // A move in its own list opens only the holder of the slot. A move to another list opens every holder of that list.
         private static IReadOnlyList<TreeEntryKey> HoldersToOpen(TreeMovePlan plan, IReadOnlyList<TreeEntryKey> holders) =>
-            plan.IsInItsOwnList ? new[] { plan.Holder } : holders;
+            plan.IsInItsOwnList ? [plan.Holder] : holders;
 
         private static IReadOnlyList<TreeEntry> EntriesOf(IReadOnlyList<TreeEntry> entries, TreeMovePlan plan, List<TreeEntryKey> holders) =>
             SameOr(entries, entries.Select(entry => EntryOf(entry, plan, holders)).Where(entry => entry.IsShown).ToArray());

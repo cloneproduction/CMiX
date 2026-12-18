@@ -14,7 +14,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
     public sealed class CompositionsGroup : StructureGroup
     {
         public const string Title = "Compositions";
-        private static readonly Type[] addable = { typeof(Composition) };
+        private static readonly Type[] addable = [typeof(Composition)];
 
         public CompositionsGroup(Project project, PrefabManager manager) : base(project, manager) { }
 
@@ -24,6 +24,6 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
         public override TreeCategory Category => TreeCategory.Composable;
         public override IReadOnlyList<Type> AddableTypes => addable;
 
-        public override IEnumerable<TreeAdd> Adds() => Enumerable.Empty<TreeAdd>();
+        public override IEnumerable<TreeAdd> Adds() => [];
     }
 }

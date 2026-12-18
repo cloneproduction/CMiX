@@ -18,7 +18,7 @@ namespace CMiX.Studio.Avalonia.Tree.Add
 {
     public sealed class TreeAddCatalogue
     {
-        private static readonly Type[] ContentTypes = { typeof(Entity), typeof(FullscreenQuad), typeof(TextEntity), typeof(Camera), typeof(LightEntity) };
+        private static readonly Type[] ContentTypes = [typeof(Entity), typeof(FullscreenQuad), typeof(TextEntity), typeof(Camera), typeof(LightEntity)];
 
         private readonly PrefabManager compositions;
 
@@ -60,18 +60,18 @@ namespace CMiX.Studio.Avalonia.Tree.Add
                 return Entry(entry.Id, entry.Label, ContentCategoryOf(type));
             }).ToList();
 
-            return new[]
-            {
-                new TreeAddGroup("group.add-composable", TreeCategories.Label(TreeCategory.Composable, 1), TreeCategory.Composable, new[]
-                {
+            return
+            [
+                new TreeAddGroup("group.add-composable", TreeCategories.Label(TreeCategory.Composable, 1), TreeCategory.Composable,
+                [
                     Entry(TreeAddIds.Composition, "Composition", TreeCategory.Composable),
                     Entry(TreeAddIds.Layer, "Layer", TreeCategory.Composable),
-                }),
+                ]),
                 new TreeAddGroup("group.content", "Content", TreeCategory.Entity, content),
                 ByCategory(TreeCategory.Texture, typeof(ITextureSource), SourceCategoryAttribute.Of),
                 ByCategory(TreeCategory.Filter, typeof(ITextureFilter), FilterCategoryAttribute.Of),
                 Held(TreeCategory.Modifier, AddableTypes.AllModifiers()),
-            };
+            ];
         }
 
         // One entry per category that has a type, in the order of the enum. An entry opens the types of its category
@@ -106,7 +106,7 @@ namespace CMiX.Studio.Avalonia.Tree.Add
         }
 
         private static IEnumerable<TreeAdd> AvailableAddsOf(TreeNode? target) =>
-            target?.GroupsToAddTo().SelectMany(group => group.Adds()) ?? Enumerable.Empty<TreeAdd>();
+            target?.GroupsToAddTo().SelectMany(group => group.Adds()) ?? [];
 
         private static TreeCategory ContentCategoryOf(Type type) => TreeKinds.OfContent(type).Category;
     }

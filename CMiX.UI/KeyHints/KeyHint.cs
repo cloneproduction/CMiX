@@ -12,7 +12,7 @@ namespace CMiX.UI.KeyHints
     // One hint of a KeyHintStrip: the texts of one or more keys, and the words that say what they do. For example "Shift+A" and "add".
     public sealed record KeyHint(IReadOnlyList<string> Keys, string Words)
     {
-        public KeyHint(string key, string words) : this(new[] { key }, words)
+        public KeyHint(string key, string words) : this([key], words)
         {
         }
 
@@ -23,7 +23,7 @@ namespace CMiX.UI.KeyHints
         // The modifiers of the hint are the modifiers that all the gestures share.
         public static KeyHint? Of(string words, params KeyGesture?[] gestures)
         {
-            var found = (gestures ?? Array.Empty<KeyGesture?>()).OfType<KeyGesture>().ToArray();
+            var found = (gestures ?? []).OfType<KeyGesture>().ToArray();
             if (found.Length == 0)
                 return null;
 

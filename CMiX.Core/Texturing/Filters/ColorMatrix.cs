@@ -19,12 +19,12 @@ namespace CMiX.Core.Texturing.Filters
             Scale = parts.Make<ModulatableVector4>().Labeled(nameof(Scale));
 
             // The order of the shader pins.
-            Bindables = new()
-            {
+            Bindables =
+            [
                 Translate.X, Translate.Y, Translate.Z, Translate.W,
                 Rotation.X, Rotation.Y, Rotation.Z,
                 Scale.X, Scale.Y, Scale.Z, Scale.W
-            };
+            ];
         }
 
         public GenericValue<ColorSpace> Space { get; set; }

@@ -26,8 +26,8 @@ namespace CMiX.Core.Texturing.Filters
             OtherAmount = parts.Modulatable<float>().Labeled(nameof(OtherAmount));
 
             // The order of the shader pins.
-            Bindables = new() { HueRange, SaturationRange, ValueRange, MatchAmount, OtherAmount };
-            Colors = new() { KeyColor, MatchColor, OtherColor };
+            Bindables = [HueRange, SaturationRange, ValueRange, MatchAmount, OtherAmount];
+            Colors = [KeyColor, MatchColor, OtherColor];
 
             RefuseLoops();
         }
@@ -37,7 +37,7 @@ namespace CMiX.Core.Texturing.Filters
 
         // The texture of the other pixels, Input 3 of the node.
         public PrefabManager OtherTextureSelector { get; set; }
-        public override IEnumerable<PrefabManager> TextureSelectors => new[] { MatchTextureSelector, OtherTextureSelector };
+        public override IEnumerable<PrefabManager> TextureSelectors => [MatchTextureSelector, OtherTextureSelector];
 
         public GenericValue<string> KeyColor { get; set; }
         public GenericValue<string> MatchColor { get; set; }

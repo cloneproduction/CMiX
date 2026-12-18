@@ -23,14 +23,14 @@ namespace CMiX.Core.Texturing.Filters
             Premultiply = parts.Modulatable<float>().Labeled(nameof(Premultiply));
 
             // The order of the shader pins.
-            Bindables = new() { Invert, Opacity, Premultiply };
+            Bindables = [Invert, Opacity, Premultiply];
 
             RefuseLoops();
         }
 
         // The texture the alpha is read from, Input 2 of the node.
         public PrefabManager TextureSelector { get; set; }
-        public override IEnumerable<PrefabManager> TextureSelectors => new[] { TextureSelector };
+        public override IEnumerable<PrefabManager> TextureSelectors => [TextureSelector];
 
         public GenericValue<Read> Read { get; set; }
         public ModulatableValue<float> Invert { get; }

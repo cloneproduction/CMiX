@@ -8,7 +8,7 @@ namespace CMiX.Core.Tests.Support
     // A value sync for tests. It records each call in Calls and does nothing else.
     internal sealed class FakeValueSync : IValueSync
     {
-        public List<string> Calls { get; } = new();
+        public List<string> Calls { get; } = [];
 
         public void Changing(IControl value) => Calls.Add("Changing");
 

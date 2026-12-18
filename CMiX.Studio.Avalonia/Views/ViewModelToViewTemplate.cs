@@ -16,7 +16,7 @@ namespace CMiX.Studio.Avalonia.Views
     {
         private readonly Assembly _viewsAssembly;
         private readonly string _rootNamespace;
-        private readonly Dictionary<Type, Type?> _cache = new();
+        private readonly Dictionary<Type, Type?> _cache = [];
         private Dictionary<string, Type>? _index;
 
         public ViewModelToViewTemplate()

@@ -254,7 +254,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Assignment
             var entries = Open(window, button);
 
             Assert.Equal(
-                new object?[] { "Random Value", "FFT Bass", "FFT LowerMid", "FFT HigherMid", "FFT High", "Unassign" },
+                ["Random Value", "FFT Bass", "FFT LowerMid", "FFT HigherMid", "FFT High", "Unassign"],
                 entries.Select(r => r.Header).ToArray());
             Assert.All(entries, entry => Assert.NotNull(entry.FindAncestorOfType<PopupFrame>()));
             Assert.Equal("Assign Modulator", PopupTitle.GetText(entries[0].FindAncestorOfType<PopupFrame>()!));

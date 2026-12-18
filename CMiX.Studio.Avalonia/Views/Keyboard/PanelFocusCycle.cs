@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Views.Keyboard
         private const string ActiveClass = "active";
 
         private readonly ProjectTree tree;
-        private readonly Dictionary<PanelSide, Control> lastFocused = new();
+        private readonly Dictionary<PanelSide, Control> lastFocused = [];
         private TopLevel? window;
         private PanelSide? active;
 
@@ -151,7 +151,7 @@ namespace CMiX.Studio.Avalonia.Views.Keyboard
         public IReadOnlyList<PanelSide> Panels()
         {
             if (window?.GetVisualDescendants().OfType<PanelAreas>().FirstOrDefault() is not { Tree: { } areaTree } areas)
-                return new List<PanelSide>();
+                return [];
 
             var panels = areaTree.Leaves()
                 .Select(leaf => areas.HostOf(leaf)?.Child as PanelSide)

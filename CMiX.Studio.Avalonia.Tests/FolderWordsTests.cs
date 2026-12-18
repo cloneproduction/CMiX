@@ -17,7 +17,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         // The words that only the Studio has.
         private static readonly (string Folder, string Reason)[] Exceptions =
-        {
+        [
             ("Views", "it holds the controls of all the subjects"),
             ("Tree", "the project tree is only in the Studio"),
             ("Windows", "the windows are only in the Studio"),
@@ -28,16 +28,16 @@ namespace CMiX.Studio.Avalonia.Tests
             ("Dialogs", "the dialogs are only in the Studio"),
             ("Keyboard", "the keys of the panels are only in the Studio"),
             ("Badges", "the badges of the tree and of the sections are only in the Studio"),
-        };
+        ];
 
         // Folders of CMiX.UI that name a kind of class and not a subject.
-        private static readonly string[] KindsOfClass = { "Controls", "Converters", "Panels" };
+        private static readonly string[] KindsOfClass = ["Controls", "Converters", "Panels"];
 
         private static readonly (string Folder, string Reason)[] TestFolders =
-        {
+        [
             ("Support", "it holds what the tests share"),
             ("Integration", "its tests use the whole Studio"),
-        };
+        ];
 
         // A folder counts when it holds a source file, so an empty folder or a build folder does not.
         private static readonly Lazy<List<string>> Files = new(() =>

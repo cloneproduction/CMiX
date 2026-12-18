@@ -13,7 +13,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
     public sealed class EntitiesGroup : LayerGroup
     {
         public const string Title = "Entities";
-        private static readonly Type[] addable = { typeof(Entity), typeof(FullscreenQuad), typeof(TextEntity) };
+        private static readonly Type[] addable = [typeof(Entity), typeof(FullscreenQuad), typeof(TextEntity)];
 
         public EntitiesGroup(Layer layer, PrefabManager manager) : base(layer, manager) { }
 

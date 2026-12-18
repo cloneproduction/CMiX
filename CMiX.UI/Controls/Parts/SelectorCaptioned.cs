@@ -28,7 +28,7 @@ namespace CMiX.UI.Controls.Parts
         protected void Follow(SelectingItemsControl? inner)
         {
             _inner = inner;
-            ContextMenuGuard.InstallWithSideContent(this, () => new[] { TrailingContent });
+            ContextMenuGuard.InstallWithSideContent(this, () => [TrailingContent]);
             ValueMenu.Follow(this, ResetCommandProperty);
 
             if (_inner is not null)

@@ -29,16 +29,16 @@ namespace CMiX.UI.Controls.Steps
         private const double Maximum = 1;
 
         // The editor shows the actions on a bar. A drag shows its modifiers and the cancel.
-        private static readonly IReadOnlyList<KeyHint> IdleHints = new[]
-        {
+        private static readonly IReadOnlyList<KeyHint> IdleHints =
+        [
             ValueKeyHints.Change,
             new KeyHint(ValueKeyHints.AltDrag, "paint") { Modifiers = KeyModifiers.Alt },
             new KeyHint(ValueKeyHints.Click, "select"),
             ValueKeyHints.Step,
             ValueKeyHints.Menu,
-        };
+        ];
 
-        private static readonly IReadOnlyList<KeyHint> PaintHints = new[] { ValueKeyHints.Cancel };
+        private static readonly IReadOnlyList<KeyHint> PaintHints = [ValueKeyHints.Cancel];
 
         private const string LineThicknessKey = "OutlineStrokeThickness";
         private const string FillBrushKey = "SliderFillBrush";
@@ -143,7 +143,7 @@ namespace CMiX.UI.Controls.Steps
         {
             var presets = Presets;
             if (presets is null)
-                return Array.Empty<string>();
+                return [];
             return presets.Select(preset => preset.Name).ToArray();
         }
 

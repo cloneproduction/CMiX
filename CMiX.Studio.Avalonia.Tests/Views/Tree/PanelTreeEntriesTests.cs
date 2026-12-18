@@ -126,7 +126,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
         {
             var entry = EntryOf(Panel.Layout.Places.First(place => place.Depth == depth));
 
-            Assert.All(new[] { entry.Band, Named<Border>(entry, "outline") }, box =>
+            Assert.All([entry.Band, Named<Border>(entry, "outline")], box =>
             {
                 Assert.Equal(0, box.TranslatePoint(new Point(0, 0), entry)!.Value.X);
                 Assert.Equal(entry.Bounds.Width, box.Bounds.Width);

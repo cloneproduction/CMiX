@@ -10,8 +10,8 @@ namespace CMiX.Core.Texturing.Filters
     // The factory presets of Dither.
     public static class DitherPresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Default", new DitherModel()),
             Preset.Named("PS1", new DitherModel
             {
@@ -29,6 +29,6 @@ namespace CMiX.Core.Texturing.Filters
             {
                 Levels = Of(256f), DitherNoise = Of(1f),
             }),
-        };
+        ];
     }
 }

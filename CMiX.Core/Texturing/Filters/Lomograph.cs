@@ -25,8 +25,8 @@ namespace CMiX.Core.Texturing.Filters
             Iterations = parts.Modulatable<int>().Labeled(nameof(Iterations));
 
             // The order of the shader pins.
-            Bindables = new() { Effect, Color, Contrast, Level, VignetteStart, VignetteAmount, VignetteDodge };
-            BindableIntegers = new() { Iterations };
+            Bindables = [Effect, Color, Contrast, Level, VignetteStart, VignetteAmount, VignetteDodge];
+            BindableIntegers = [Iterations];
         }
 
         public GenericValue<LomographKind> Kind { get; set; }

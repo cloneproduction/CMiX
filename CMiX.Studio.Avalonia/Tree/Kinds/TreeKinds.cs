@@ -17,8 +17,8 @@ namespace CMiX.Studio.Avalonia.Tree.Kinds
     {
         private static readonly TreeKind entity = new(typeof(Entity), TreeCategory.Entity, TreeIcons.EntityKey, TreeAddIds.Entity, "Entity");
 
-        public static readonly IReadOnlyList<TreeKind> All = new[]
-        {
+        public static readonly IReadOnlyList<TreeKind> All =
+        [
             new TreeKind(typeof(Composition), TreeCategory.Composable, TreeIcons.CompositionKey, TreeAddIds.Composition, "Composition"),
             new TreeKind(typeof(Layer), TreeCategory.Composable, TreeIcons.LayerKey, TreeAddIds.Layer, "Layer"),
             entity,
@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.Tree.Kinds
             new TreeKind(typeof(TextEntity), TreeCategory.Entity, TreeIcons.TextEntityKey, TreeAddIds.TextEntity, "Text"),
             new TreeKind(typeof(Camera), TreeCategory.Camera, TreeIcons.CameraKey, TreeAddIds.Camera, "Camera"),
             new TreeKind(typeof(LightEntity), TreeCategory.Light, TreeIcons.LightKey, TreeAddIds.Light, "Light"),
-        };
+        ];
 
         private static readonly IReadOnlyDictionary<Type, TreeKind> byType = All.ToDictionary(kind => kind.Type);
 

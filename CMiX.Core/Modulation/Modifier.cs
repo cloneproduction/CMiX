@@ -25,7 +25,7 @@ namespace CMiX.Core.Modulation
         [ObservableProperty]
         private bool isExpanded = true;
 
-        public List<ModulatableValue<float>> Bindables { get; set; } = new();
+        public List<ModulatableValue<float>> Bindables { get; set; } = [];
 
         public override void FromModel(IControlModel model)
         {

@@ -20,13 +20,13 @@ namespace CMiX.Core.Texturing.Filters
             PixelCenter = parts.Value<PixelCenter>().Labeled(nameof(PixelCenter));
 
             // The order of the shader pins.
-            Bindables = new()
-            {
+            Bindables =
+            [
                 FocalLength.X, FocalLength.Y,
                 OpticalCenter.X, OpticalCenter.Y,
                 RadialCoefficients.X, RadialCoefficients.Y, RadialCoefficients.Z,
                 TangentialCoefficients.X, TangentialCoefficients.Y
-            };
+            ];
         }
 
         public ModulatableVector2 FocalLength { get; }

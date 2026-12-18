@@ -27,7 +27,7 @@ namespace CMiX.Studio.Avalonia.Presets
         {
             var folder = FolderOf(modelType);
             if (!Directory.Exists(folder))
-                return Array.Empty<Preset>();
+                return [];
 
             return Directory.GetFiles(folder, "*.json")
                 .Select(ReadFile)

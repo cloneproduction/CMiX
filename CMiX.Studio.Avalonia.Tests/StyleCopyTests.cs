@@ -16,21 +16,21 @@ namespace CMiX.Studio.Avalonia.Tests
     {
         // The global TextBlock style of CMiX.UI/Themes/Styles/TextBlock.axaml gives these values.
         private static readonly string[] TextBlockCopies =
-        {
+        [
             "VerticalAlignment=\"Center\"",
-        };
+        ];
 
         // TopLevel, the TextBlock style and the themes of the controls give this value. It is a real value only when it stops the color of a host.
         private const string ForegroundCopy = "Foreground=\"{DynamicResource ForegroundBrush}\"";
 
         // The defaults of Avalonia. A TemplatedControl clips: there, ClipToBounds="False" is a real value and goes into the list below.
         private static readonly string[] DefaultCopies =
-        {
+        [
             "HorizontalAlignment=\"Stretch\"",
             "VerticalAlignment=\"Stretch\"",
             "IsVisible=\"True\"",
             "ClipToBounds=\"False\"",
-        };
+        ];
 
         // StackPanelSections gives this gap to the root of the content of a view.
         private const string SectionsCopy = "Spacing=\"{DynamicResource SpacingMD}\"";
@@ -40,18 +40,18 @@ namespace CMiX.Studio.Avalonia.Tests
         private const string OverlayTheme = "{DynamicResource ScrollViewerOverlay}";
 
         // The hosts of the content of a view: the root element of the file, or the element directly under it.
-        private static readonly string[] ViewHosts = { "UserControl", "PanelModulatable", "PanelFilter", "PanelSource" };
+        private static readonly string[] ViewHosts = ["UserControl", "PanelModulatable", "PanelFilter", "PanelSource"];
 
         // A file (the end of its path), the text, and why the copy stays. Take an entry out when the copy goes.
         // The test fails for an entry that no longer matches anything.
         private static readonly (string File, string Text, string Reason)[] Allowed =
-        {
+        [
             ("CMiX.Studio.Avalonia/Views/Tree/EntryTree.axaml", "ClipToBounds=\"False\"", "Avalonia gives every TemplatedControl a clip. The entry turns it off, as BadgesKindCount does."),
             ("CMiX.Studio.Avalonia/Views/Badges/BadgesKindCount.axaml", "ClipToBounds=\"False\"", "Avalonia gives every TemplatedControl a clip. The count sticks out of the icon. BadgesKindCountTests keeps it so."),
             ("CMiX.UI/Themes/ControlThemes/ComboBox.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "The ComboBox theme has no Foreground. The chosen item keeps ForegroundBrush in a host with an other color."),
             ("CMiX.UI/Themes/ControlThemes/Expander.axaml", "BorderThickness=\"0\"", "BorderPositioned sets OutlineThickness in its constructor. The fill of the header and of the content has no outline."),
             ("CMiX.UI/Themes/ControlThemes/TabControl.axaml", "BorderThickness=\"0\"", "BorderPositioned sets OutlineThickness in its constructor. The page of a TabControlVertical has no outline, and its content keeps its place."),
-        };
+        ];
 
         private static string Relative(string file) => SourceTree.Relative(file).Replace('\\', '/');
 

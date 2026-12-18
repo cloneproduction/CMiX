@@ -130,7 +130,7 @@ namespace CMiX.Core.Tests.Undo
             var count = 0;
             undoManager.Changed += () => count++;
 
-            undoManager.Push(new RecordingUndoCommand(1, new List<int>()));
+            undoManager.Push(new RecordingUndoCommand(1, []));
             Assert.Equal(1, count);
             undoManager.Undo();
             Assert.Equal(2, count);
@@ -243,7 +243,7 @@ namespace CMiX.Core.Tests.Undo
             var a = new FakeItemList.FakeControl();
             var b = new FakeItemList.FakeControl();
             var list = new FakeItemList();
-            list.Items.AddRange(new IControl[] { a, b });
+            list.Items.AddRange([a, b]);
 
             var capture = undoManager.Capture();
             foreach (var item in new IControl[] { a, b })

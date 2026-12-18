@@ -21,11 +21,11 @@ namespace CMiX.Core.Texturing.Filters
             RingPhase = parts.Modulatable<float>().Labeled(nameof(RingPhase));
 
             // The order of the shader pins.
-            Bindables = new()
-            {
+            Bindables =
+            [
                 Radius, Softness, Twirl, Rings, RingCount, RingPhase,
                 Center.X, Center.Y, Magnify.X, Magnify.Y
-            };
+            ];
         }
 
         public ModulatableVector2 Center { get; }

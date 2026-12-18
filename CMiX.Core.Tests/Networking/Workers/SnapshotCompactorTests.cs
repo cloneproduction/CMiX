@@ -145,7 +145,7 @@ namespace CMiX.Core.Tests.Networking.Workers
             await WaitUntilAsync(() => peer.IsJoined);
             var pushWrites = store.WriteSnapshotCalls;
 
-            peer.SendMessage(new MessageTransaction(ManagerIDs.Project, new IMessage[] { ValueChange(0.25f), AddItem() }));
+            peer.SendMessage(new MessageTransaction(ManagerIDs.Project, [ValueChange(0.25f), AddItem()]));
 
             await WaitUntilAsync(() => store.WriteSnapshotCalls > pushWrites, 5000, () => $"writes={store.WriteSnapshotCalls}");
         }
@@ -160,7 +160,7 @@ namespace CMiX.Core.Tests.Networking.Workers
             await WaitUntilAsync(() => peer.IsJoined);
             var pushWrites = store.WriteSnapshotCalls;
 
-            peer.SendMessage(new MessageTransaction(ManagerIDs.Project, new[] { ValueChange(0.25f), ValueChange(0.5f) }));
+            peer.SendMessage(new MessageTransaction(ManagerIDs.Project, [ValueChange(0.25f), ValueChange(0.5f)]));
             await Task.Delay(Delay / 2);
             Assert.Equal(pushWrites, store.WriteSnapshotCalls);
 
@@ -188,7 +188,7 @@ namespace CMiX.Core.Tests.Networking.Workers
         [Fact]
         public async Task OnMessage_OfATransactionOfSelections_StartsTheTimer()
         {
-            var message = new MessageTransaction(ManagerIDs.Project, new IMessage[] { Selection(), new MessageClearSelection(Guid.NewGuid()) });
+            var message = new MessageTransaction(ManagerIDs.Project, [Selection(), new MessageClearSelection(Guid.NewGuid())]);
 
             Assert.False(CompactsAtOnce(message));
             await AssertTheTimerWritesTheSnapshotAsync(message);
@@ -197,7 +197,7 @@ namespace CMiX.Core.Tests.Networking.Workers
         [Fact]
         public void OnMessage_OfATransactionWithAnAddAndASelection_CompactsAtOnce()
         {
-            var message = new MessageTransaction(ManagerIDs.Project, new IMessage[] { AddItem(), Selection() });
+            var message = new MessageTransaction(ManagerIDs.Project, [AddItem(), Selection()]);
 
             Assert.True(CompactsAtOnce(message));
         }

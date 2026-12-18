@@ -9,7 +9,7 @@ namespace CMiX.Core.Texturing.Filters
     {
         // True when the texture, or a texture that one of its filters reads, has the filter. Taking it would
         // make the filter read itself.
-        public static bool WouldLoop(TextureFilterBase filter, ITextureSource texture) => Reaches(filter, texture, new HashSet<ITextureSource>());
+        public static bool WouldLoop(TextureFilterBase filter, ITextureSource texture) => Reaches(filter, texture, []);
 
         private static bool Reaches(TextureFilterBase filter, ITextureSource texture, HashSet<ITextureSource> visited)
         {

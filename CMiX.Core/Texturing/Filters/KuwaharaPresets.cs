@@ -12,8 +12,8 @@ namespace CMiX.Core.Texturing.Filters
     // The factory presets of Kuwahara.
     public static class KuwaharaPresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Default", new KuwaharaModel()),
             Preset.Named("Papari", new KuwaharaModel
             {
@@ -23,7 +23,7 @@ namespace CMiX.Core.Texturing.Filters
             {
                 Weight = WeightOf(Shaders.KuwaharaWeight.Polynomial), Radius = Of(16f), Samples = ModulatableValueModel<int>.Of(32), Mip = Of(1f),
             }),
-        };
+        ];
 
         private static GenericValueModel<KuwaharaWeight> WeightOf(KuwaharaWeight value) => new(value);
     }

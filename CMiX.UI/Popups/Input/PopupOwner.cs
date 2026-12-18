@@ -75,7 +75,7 @@ namespace CMiX.UI.Popups.Input
             if (owner.GetValue(OpenPopupsProperty) is { } set)
                 return set;
 
-            set = new HashSet<Popup>();
+            set = [];
             owner.SetValue(OpenPopupsProperty, set);
             return set;
         }

@@ -105,7 +105,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs
 
         public enum RealSlot { Cameras, Lights, Entities, Colors, Textures }
 
-        public static TheoryData<RealSlot> RealSlots => new() { RealSlot.Cameras, RealSlot.Lights, RealSlot.Entities, RealSlot.Colors, RealSlot.Textures };
+        public static TheoryData<RealSlot> RealSlots => [RealSlot.Cameras, RealSlot.Lights, RealSlot.Entities, RealSlot.Colors, RealSlot.Textures];
 
         private static Control RealView(RealSlot kind, ControlFactory factory) => kind switch
         {

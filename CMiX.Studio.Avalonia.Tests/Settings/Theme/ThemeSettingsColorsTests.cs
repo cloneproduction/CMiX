@@ -16,9 +16,9 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Theme
     public class ThemeSettingsColorsTests
     {
         private static readonly string[] WrittenKeys =
-        {
+        [
             "SurfaceRaised", "SurfaceRaisedBrush", "SurfaceRaisedHover", "SurfaceRaisedHoverBrush", "SurfaceRaisedPressed", "SurfaceRaisedPressedBrush"
-        };
+        ];
 
         [AvaloniaFact]
         public void Apply_AFileWithOneRole_ChangesThatBrushOnly()
@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Theme
             window.Show();
             try
             {
-                var skipped = ThemeColors.Apply(application.Resources, new[] { KeyValuePair.Create("SurfaceRaised", "#FF112233") });
+                var skipped = ThemeColors.Apply(application.Resources, [KeyValuePair.Create("SurfaceRaised", "#FF112233")]);
 
                 var color = Color.Parse("#FF112233");
                 Assert.Empty(skipped);
@@ -53,9 +53,9 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Theme
             var application = Application.Current!;
             var before = Brush(application, "SurfaceCardBrush").Color;
 
-            var skipped = ThemeColors.Apply(application.Resources, new[] { KeyValuePair.Create("SurfaceCard", "not a color") });
+            var skipped = ThemeColors.Apply(application.Resources, [KeyValuePair.Create("SurfaceCard", "not a color")]);
 
-            Assert.Equal(new[] { "SurfaceCard" }, skipped);
+            Assert.Equal(["SurfaceCard"], skipped);
             Assert.False(application.Resources.ContainsKey("SurfaceCard"));
             Assert.Equal(before, Brush(application, "SurfaceCardBrush").Color);
         }

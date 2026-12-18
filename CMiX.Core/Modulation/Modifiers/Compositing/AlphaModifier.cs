@@ -13,7 +13,7 @@ namespace CMiX.Core.Modulation.Modifiers
         public AlphaModifier(PartFactory parts) : base(parts)
         {
             Value = parts.Modulatable<float>().Labeled(nameof(Value));
-            Bindables = new List<ModulatableValue<float>> { Value };
+            Bindables = [Value];
         }
 
         public ModulatableValue<float> Value { get; }

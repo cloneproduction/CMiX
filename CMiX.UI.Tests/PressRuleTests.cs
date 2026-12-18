@@ -15,14 +15,14 @@ namespace CMiX.UI.Tests
     // A read of the right button in the code of CMiX.UI or of the Studio fails this test, unless it is in the list below with its reason.
     public class PressRuleTests
     {
-        private static readonly string[] Projects = { "CMiX.UI", "CMiX.Studio.Avalonia" };
+        private static readonly string[] Projects = ["CMiX.UI", "CMiX.Studio.Avalonia"];
 
         private static readonly Regex RightButton = new(@"\b(IsRightButtonPressed|RightButtonPressed|MouseButton\.Right)\b", RegexOptions.Compiled);
 
         // A file (the end of its path), a stable part of the line, and why it reads the right button.
         // The test fails for an entry that no longer matches a line.
         private static readonly (string File, string Text, string Reason)[] Allowed =
-        {
+        [
             ("CMiX.UI/Modes/PressEndsMode.cs", "if (properties.IsRightButtonPressed)", "this is the rule: a right press cancels the mode"),
             ("CMiX.UI/Modes/PressEndsMode.cs", "PointerUpdateKind != PointerUpdateKind.RightButtonPressed", "the rule while the left button is held: Avalonia raises that right press as a move"),
             ("CMiX.UI/Popups/Input/OutsideClick.cs", "if (e.GetCurrentPoint(root).Properties.IsRightButtonPressed)", "a press outside a popup ends the modes in it, a left press commits and a right press cancels"),
@@ -30,7 +30,7 @@ namespace CMiX.UI.Tests
             ("CMiX.UI/Popups/Input/PopupPressDrag.cs", "!e.GetCurrentPoint(root).Properties.IsRightButtonPressed", "the context menu opens on a right press when nothing took it"),
             ("CMiX.UI/Controls/Number/DragValue.cs", "_contextMenuGuard.PointerPressed(e.GetCurrentPoint(this).Properties.IsRightButtonPressed)", "ContextMenuGuard opens the Reset menu when no mode is on"),
             ("CMiX.UI/Controls/Number/SliderCMiX.cs", "_contextMenuGuard.PointerPressed(e.GetCurrentPoint(this).Properties.IsRightButtonPressed)", "ContextMenuGuard opens the Reset menu when no mode is on"),
-        };
+        ];
 
         // The compiler writes the path of this file into the test assembly, so the scan finds the source from any output folder.
         private static string ThisFile([CallerFilePath] string path = "") => path;

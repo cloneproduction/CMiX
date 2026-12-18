@@ -22,11 +22,11 @@ namespace CMiX.Studio.Avalonia.Views.Compositing
             AvaloniaProperty.RegisterDirect<TogglesComposable, ITextureModifiable?>(nameof(TextureModifiable), toggles => toggles.TextureModifiable);
 
         // A click switches the toggle. The words are the words of its tooltip.
-        public static readonly IReadOnlyList<KeyHint> FiltersHints = new[] { new KeyHint(ValueKeyHints.Click, "filters") };
+        public static readonly IReadOnlyList<KeyHint> FiltersHints = [new KeyHint(ValueKeyHints.Click, "filters")];
 
-        public static readonly IReadOnlyList<KeyHint> MaskHints = new[] { new KeyHint(ValueKeyHints.Click, "mask") };
+        public static readonly IReadOnlyList<KeyHint> MaskHints = [new KeyHint(ValueKeyHints.Click, "mask")];
 
-        public static readonly IReadOnlyList<KeyHint> SoloHints = new[] { new KeyHint(ValueKeyHints.Click, "solo") };
+        public static readonly IReadOnlyList<KeyHint> SoloHints = [new KeyHint(ValueKeyHints.Click, "solo")];
 
         private IComposable? composable;
         private ITextureModifiable? textureModifiable;

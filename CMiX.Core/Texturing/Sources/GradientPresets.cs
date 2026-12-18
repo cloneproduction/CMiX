@@ -12,8 +12,8 @@ namespace CMiX.Core.Texturing.Sources
     // The factory presets of Gradient. Each preset has the name of an old node.
     public static class GradientPresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Default", new GradientModel()),
             // The smoothstep from HaloColor white to BackgroundColor black, in nine stops.
             Preset.Named("Addon Halo", new GradientModel
@@ -38,7 +38,7 @@ namespace CMiX.Core.Texturing.Sources
                 Gamma = Of(2.2f),
                 Ramp = RampOf(new RampStop(0f, "#FFFFFFFF"), new RampStop(1f, "#00000000")),
             }),
-        };
+        ];
 
         private static GenericValueModel<Ramp> RampOf(params RampStop[] stops) => new(new Ramp(stops));
     }

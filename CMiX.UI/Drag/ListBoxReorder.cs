@@ -33,7 +33,7 @@ namespace CMiX.UI.Drag
 
         public static bool IsDragging(ItemsControl element) => element.GetValue(DragProperty) is not null;
 
-        public static readonly IReadOnlyList<KeyHint> DraggingHints = new[] { ValueKeyHints.Cancel };
+        public static readonly IReadOnlyList<KeyHint> DraggingHints = [ValueKeyHints.Cancel];
 
         // True when the item is the content of an item of a list that can move its items.
         // The logical parent of the content of an item is the container of the item.

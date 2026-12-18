@@ -242,7 +242,7 @@ namespace CMiX.UI.Tests.Popups.Input
         public void ListGroupedSearch_PressDragRelease_PicksTheItem()
         {
             var items = new[] { new PickerItem("Blur", "Blur"), new PickerItem("Tint", "Tint"), new PickerItem("Wave", "Wave") };
-            var list = new ListGroupedSearch { Width = 200, Groups = new[] { new PickerGroup("Filter", items) } };
+            var list = new ListGroupedSearch { Width = 200, Groups = [new PickerGroup("Filter", items)] };
             var picks = new List<PickerItem>();
             list.Picked += (_, e) => picks.Add(e.Item);
             var toggle = new ToggleButton { Width = 100, Height = 24, Content = "Add" };

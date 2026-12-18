@@ -25,9 +25,9 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs
     {
         public enum ListKind { Composable, PrefabSlot, Repository }
 
-        public static TheoryData<ListKind> Kinds => new() { ListKind.Composable, ListKind.PrefabSlot, ListKind.Repository };
+        public static TheoryData<ListKind> Kinds => [ListKind.Composable, ListKind.PrefabSlot, ListKind.Repository];
 
-        private readonly List<Window> windows = new();
+        private readonly List<Window> windows = [];
 
         public void Dispose()
         {
@@ -210,7 +210,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs
 
             harness.Do(() => harness.Manager.RemoveItem(harness.Manager.ManagerData.Items[1]));
 
-            Assert.Equal(new[] { ids[0], ids[2] }, harness.Ids);
+            Assert.Equal([ids[0], ids[2]], harness.Ids);
             Assert.Equal(1, harness.UndoSteps);
             Assert.Single(harness.Sent<MessageRemoveItem>());
 
@@ -250,7 +250,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs
 
             harness.Do(() => harness.Manager.MoveItemTo(harness.Manager.ManagerData.Items[0], 2));
 
-            Assert.Equal(new[] { ids[1], ids[2], ids[0] }, harness.Ids);
+            Assert.Equal([ids[1], ids[2], ids[0]], harness.Ids);
             Assert.Equal(1, harness.UndoSteps);
             Assert.Single(harness.Sent<MessageMoveItem>());
 

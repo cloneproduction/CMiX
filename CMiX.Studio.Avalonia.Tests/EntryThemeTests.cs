@@ -16,20 +16,20 @@ namespace CMiX.Studio.Avalonia.Tests
     public class EntryThemeTests
     {
         // The start of the key of every theme of an entry kind that a popup holds.
-        private static readonly string[] EntryKinds = { "MenuItem", "ButtonItem", "ContentControlEntry", "ComboBoxItem", "ListBoxItem" };
+        private static readonly string[] EntryKinds = ["MenuItem", "ButtonItem", "ContentControlEntry", "ComboBoxItem", "ListBoxItem"];
 
-        private static readonly string[] EntryRoots = { "Entry", "EntryWithContent" };
+        private static readonly string[] EntryRoots = ["Entry", "EntryWithContent"];
 
         // A theme key and why it is not an entry of a popup. The test fails for an entry that is an entry of a popup now.
         private static readonly (string Key, string Reason)[] Allowed =
-        {
+        [
             ("ListBoxItemBasic", "The entry of ListBoxEditable. The list is in a panel, not in a popup."),
             ("ListBoxItemComposable", "The entry of ListComposable. The list is in the inspector, not in a popup."),
             ("ListBoxItemComposableBorder", "A Border of the entry of ListComposable, not an entry."),
             ("ListBoxItemInline", "A joined button of ListBoxInline, not a row of a popup."),
             ("ListBoxItemInlineIcon", "A joined icon button of ListBoxInlineIcons, not a row of a popup."),
             ("MenuItemTop", "A top item of the menu bar. The bar is not in a popup."),
-        };
+        ];
 
         private static readonly Regex Comment = new("<!--.*?-->", RegexOptions.Singleline | RegexOptions.Compiled);
         private static readonly Regex Theme = new(@"<ControlTheme\b([^>]*?)(/?)>", RegexOptions.Singleline | RegexOptions.Compiled);

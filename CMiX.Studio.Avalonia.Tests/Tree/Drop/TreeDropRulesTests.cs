@@ -192,7 +192,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
             var entity = (IPrefab)moved.ModelEntityManager.ManagerData.Items[0];
             scene.LayerOfA(1).ModelEntityManager.AddExistingItem(entity);
 
-            var text = service.DescribeBlock(scene.LayerNodeOfA(0), scene.NodeB, new[] { entity });
+            var text = service.DescribeBlock(scene.LayerNodeOfA(0), scene.NodeB, [entity]);
 
             Assert.Contains($"\"{scene.LayerNodeOfA(0).Header}\"", text);
             Assert.Contains($"\"{scene.NodeA.Header}\"", text);
@@ -362,7 +362,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
             var outcome = service.Drop(source, target, DropPosition.Inside);
 
             Assert.False(outcome.Moved);
-            Assert.Equal(new IPrefab[] { scene.LayerOfA(1), scene.LayerOfA(2) }, outcome.Blocking);
+            Assert.Equal([scene.LayerOfA(1), scene.LayerOfA(2)], outcome.Blocking);
             var text = service.DescribeBlock(source, target, outcome.Blocking);
             Assert.Contains($"\"{scene.LayerOfA(1).Name.Value}\", \"{scene.LayerOfA(2).Name.Value}\"", text);
         }

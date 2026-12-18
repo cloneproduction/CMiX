@@ -35,7 +35,7 @@ namespace CMiX.UI.Controls.Texts
             AvaloniaProperty.Register<TextOutlined, double>(nameof(OutlineThickness));
 
         private static readonly AvaloniaProperty[] MeasureProperties =
-            { TextProperty, FontFamilyProperty, FontSizeProperty, FontWeightProperty, OutlineThicknessProperty };
+            [TextProperty, FontFamilyProperty, FontSizeProperty, FontWeightProperty, OutlineThicknessProperty];
 
         private FormattedText? formatted;
         private Geometry? glyphs;

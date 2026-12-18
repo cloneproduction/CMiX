@@ -54,7 +54,7 @@ namespace CMiX.UI.Tests.Panels
             Assert.Equal(expected, body.Padding);
         }
 
-        public static TheoryData<string> Kinds => new() { "default", "ExpanderItem", "indented", "Card" };
+        public static TheoryData<string> Kinds => ["default", "ExpanderItem", "indented", "Card"];
 
         [AvaloniaTheory]
         [MemberData(nameof(Kinds))]
@@ -248,7 +248,7 @@ namespace CMiX.UI.Tests.Panels
             var outer = Section(middle);
             TestWindow.Show(new StackPanel { Children = { outer } }, 300, 400);
 
-            Assert.Equal(new[] { 0, 1, 2 }, new[] { outer, middle, inner }.Select(PanelSectionBody.GetDepth));
+            Assert.Equal([0, 1, 2], new[] { outer, middle, inner }.Select(PanelSectionBody.GetDepth));
         }
 
         [AvaloniaFact]
@@ -262,7 +262,7 @@ namespace CMiX.UI.Tests.Panels
             var body = CardBodyOf(card);
             var contentWidth = body.Bounds.Width - body.Padding.Left - body.Padding.Right;
 
-            Assert.All(new[] { first, second }, inner =>
+            Assert.All([first, second], inner =>
             {
                 Assert.Equal(body.Padding.Left, TopLeftIn(inner, body).X, 3);
                 Assert.Equal(contentWidth, inner.Bounds.Width, 3);

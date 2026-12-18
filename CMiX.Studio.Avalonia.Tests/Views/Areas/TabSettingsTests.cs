@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Areas
                 .Where(expander => expander.IsEffectivelyVisible)
                 .Select(expander => expander.Header);
 
-            Assert.Equal(new object[] { "Output Mappings", "Redis Addresses" }, headers);
+            Assert.Equal(["Output Mappings", "Redis Addresses"], headers);
         }
     }
 }

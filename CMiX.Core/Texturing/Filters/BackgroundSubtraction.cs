@@ -19,14 +19,14 @@ namespace CMiX.Core.Texturing.Filters
             Invert = parts.Modulatable<float>().Labeled(nameof(Invert));
 
             // The order of the shader pins.
-            Bindables = new() { Threshold, Softness, Invert };
+            Bindables = [Threshold, Softness, Invert];
 
             RefuseLoops();
         }
 
         // The empty scene, Input 2 of the node.
         public PrefabManager BackgroundSelector { get; set; }
-        public override IEnumerable<PrefabManager> TextureSelectors => new[] { BackgroundSelector };
+        public override IEnumerable<PrefabManager> TextureSelectors => [BackgroundSelector];
 
         public ModulatableValue<float> Threshold { get; }
         public ModulatableValue<float> Softness { get; }

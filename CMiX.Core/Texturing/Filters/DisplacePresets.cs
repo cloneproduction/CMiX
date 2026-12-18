@@ -12,8 +12,8 @@ namespace CMiX.Core.Texturing.Filters
     // The factory presets of Displace.
     public static class DisplacePresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Default", new DisplaceModel()),
             Preset.Named("Normal", new DisplaceModel
             {
@@ -42,6 +42,6 @@ namespace CMiX.Core.Texturing.Filters
             Preset.Named("Magenta", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Magenta) }),
             Preset.Named("Yellow", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Yellow) }),
             Preset.Named("Black", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Black) }),
-        };
+        ];
     }
 }

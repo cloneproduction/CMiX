@@ -22,7 +22,7 @@ namespace CMiX.Studio.Avalonia.Views.Curves
     public partial class EditorCurveValue : UserControl
     {
         private CurveEditSync? curveEditSync;
-        private IReadOnlyList<GenericValue<CoreCurve>> watchedGhosts = Array.Empty<GenericValue<CoreCurve>>();
+        private IReadOnlyList<GenericValue<CoreCurve>> watchedGhosts = [];
 
         public EditorCurveValue()
         {
@@ -67,7 +67,7 @@ namespace CMiX.Studio.Avalonia.Views.Curves
 
         public static readonly StyledProperty<IReadOnlyList<CurvePointShape>> PointShapesProperty =
             AvaloniaProperty.Register<EditorCurveValue, IReadOnlyList<CurvePointShape>>(nameof(PointShapes),
-                new[] { CurvePointShape.Smooth, CurvePointShape.Corner, CurvePointShape.Hold });
+                [CurvePointShape.Smooth, CurvePointShape.Corner, CurvePointShape.Hold]);
         public IReadOnlyList<CurvePointShape> PointShapes
         {
             get => GetValue(PointShapesProperty);
@@ -260,7 +260,7 @@ namespace CMiX.Studio.Avalonia.Views.Curves
             if (VisualRoot is null)
                 return;
 
-            watchedGhosts = Ghosts ?? Array.Empty<GenericValue<CoreCurve>>();
+            watchedGhosts = Ghosts ?? [];
             foreach (var ghost in watchedGhosts)
                 ghost.PropertyChanged += Ghost_PropertyChanged;
             ShowGhosts();
@@ -270,7 +270,7 @@ namespace CMiX.Studio.Avalonia.Views.Curves
         {
             foreach (var ghost in watchedGhosts)
                 ghost.PropertyChanged -= Ghost_PropertyChanged;
-            watchedGhosts = Array.Empty<GenericValue<CoreCurve>>();
+            watchedGhosts = [];
         }
 
         private void Ghost_PropertyChanged(object? sender, PropertyChangedEventArgs e)

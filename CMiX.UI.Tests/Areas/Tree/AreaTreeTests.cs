@@ -178,7 +178,7 @@ namespace CMiX.UI.Tests.Areas.Tree
             var bottom = new AreaLeaf("Assets");
             var tree = new AreaTree(new AreaSplit(SplitDirection.Horizontal, 0.5, left, new AreaSplit(SplitDirection.Vertical, 0.5, top, bottom)));
 
-            Assert.Equal(new[] { left, top, bottom }, tree.Leaves());
+            Assert.Equal([left, top, bottom], tree.Leaves());
         }
 
         [Fact]
@@ -186,7 +186,7 @@ namespace CMiX.UI.Tests.Areas.Tree
         {
             var leaf = new AreaLeaf("Tree");
 
-            Assert.Equal(new[] { leaf }, new AreaTree(leaf).Leaves());
+            Assert.Equal([leaf], new AreaTree(leaf).Leaves());
         }
 
         [Fact]
@@ -195,7 +195,7 @@ namespace CMiX.UI.Tests.Areas.Tree
             var inner = new AreaSplit(SplitDirection.Vertical, 0.5, new AreaLeaf("Inspector"), new AreaLeaf("Assets"));
             var root = new AreaSplit(SplitDirection.Horizontal, 0.5, new AreaLeaf("Tree"), inner);
 
-            Assert.Equal(new[] { root, inner }, new AreaTree(root).Edges());
+            Assert.Equal([root, inner], new AreaTree(root).Edges());
         }
 
         [Fact]
@@ -207,7 +207,7 @@ namespace CMiX.UI.Tests.Areas.Tree
             var inner = new AreaSplit(SplitDirection.Vertical, 0.5, top, bottom);
             var root = new AreaSplit(SplitDirection.Horizontal, 0.5, left, inner);
 
-            Assert.Equal(new AreaNode[] { root, left, inner, top, bottom }, new AreaTree(root).Nodes());
+            Assert.Equal([root, left, inner, top, bottom], new AreaTree(root).Nodes());
         }
 
         [Theory]
@@ -491,11 +491,11 @@ namespace CMiX.UI.Tests.Areas.Tree
             }
         }
 
-        public static TheoryData<string> Operations => new()
-        {
+        public static TheoryData<string> Operations =>
+        [
             "split root", "split deep", "join root first", "join root second", "join inner first", "join inner second", "join deepest",
             "swap root", "swap deepest", "close project", "close inspector", "close sync",
-        };
+        ];
 
         private static void Run(DeepScene scene, string operation)
         {

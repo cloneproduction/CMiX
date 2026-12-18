@@ -423,7 +423,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             TypeNewName(screen, name);
             PressEnter(screen);
 
-            Assert.Equal(new[] { "Mine" }, screen.Files.Read(typeof(MosaicModel)).Select(preset => preset.Name));
+            Assert.Equal(["Mine"], screen.Files.Read(typeof(MosaicModel)).Select(preset => preset.Name));
             Assert.Equal(written, File.GetLastWriteTimeUtc(FileOf("Mine")));
             Assert.Equal($"The preset \"{name}\" exists.", screen.Selector.ShaderPreset!.NameWarning);
             AssertRefusedAndSelected(screen, name);
@@ -845,7 +845,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             TestServiceProviderFactory.Pump();
             PressEnter(screen);
 
-            Assert.Equal(new[] { "Mine" }, screen.Files.Read(typeof(TransformTextureModel)).Select(preset => preset.Name));
+            Assert.Equal(["Mine"], screen.Files.Read(typeof(TransformTextureModel)).Select(preset => preset.Name));
             Assert.False(screen.Selector.Toggle.IsChecked);
             Assert.True(screen.Selector.IsVisible);
         }

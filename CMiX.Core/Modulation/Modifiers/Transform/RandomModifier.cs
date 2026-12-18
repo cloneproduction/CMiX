@@ -16,7 +16,7 @@ namespace CMiX.Core.Modulation.Modifiers
             Seed = parts.Modulatable<float>().Labeled(nameof(Seed));
             Center = parts.Modulatable<float>().Labeled(nameof(Center));
             Width = parts.Modulatable<float>().Labeled(nameof(Width));
-            Bindables = new List<ModulatableValue<float>> { Seed, Center, Width };
+            Bindables = [Seed, Center, Width];
         }
 
         public ModulatableValue<float> Seed { get; }

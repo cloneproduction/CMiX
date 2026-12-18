@@ -57,7 +57,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
                 }
             };
 
-            foreach (var item in menu.ItemsSource?.OfType<MenuItem>() ?? Enumerable.Empty<MenuItem>())
+            foreach (var item in menu.ItemsSource?.OfType<MenuItem>() ?? [])
             {
                 if (!ReferenceEquals(item, addItem))
                     item.PointerEntered += (_, _) => hover.Close();

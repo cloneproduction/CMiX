@@ -25,8 +25,8 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Timed
         [Fact]
         public void Equals_OfTwoPatternsWithTheSameValues_IsTrueWithTheSameHash()
         {
-            var first = new StepPattern(new[] { 0f, 0.25f, 1f });
-            var second = new StepPattern(new List<float> { 0f, 0.25f, 1f });
+            var first = new StepPattern([0f, 0.25f, 1f]);
+            var second = new StepPattern([0f, 0.25f, 1f]);
 
             Assert.Equal(first, second);
             Assert.Equal(first.GetHashCode(), second.GetHashCode());
@@ -35,8 +35,8 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Timed
         [Fact]
         public void Equals_OfTwoPatternsWithOneOtherValue_IsFalse()
         {
-            var first = new StepPattern(new[] { 0f, 0.25f, 1f });
-            var second = new StepPattern(new[] { 0f, 0.5f, 1f });
+            var first = new StepPattern([0f, 0.25f, 1f]);
+            var second = new StepPattern([0f, 0.5f, 1f]);
 
             Assert.NotEqual(first, second);
         }
@@ -44,7 +44,7 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Timed
         [Fact]
         public void All_OfThePresets_GivesFiveNamedPatternsOf64ValuesFromZeroToOne()
         {
-            Assert.Equal(new[] { "Ramp up", "Ramp down", "Triangle", "Alternate", "Flat" }, StepPatternPresets.All.Select(preset => preset.Name));
+            Assert.Equal(["Ramp up", "Ramp down", "Triangle", "Alternate", "Flat"], StepPatternPresets.All.Select(preset => preset.Name));
             foreach (var preset in StepPatternPresets.All)
             {
                 Assert.Equal(StepPattern.ValueCount, preset.Pattern.Values.Count);
@@ -71,7 +71,7 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Timed
             Assert.Equal(0f, PresetNamed("Ramp down").Values[15]);
             Assert.Equal(0f, PresetNamed("Triangle").Values[0]);
             Assert.Equal(1f, PresetNamed("Triangle").Values[8]);
-            Assert.Equal(new[] { 1f, 0f, 1f, 0f }, PresetNamed("Alternate").Values.Take(4));
+            Assert.Equal([1f, 0f, 1f, 0f], PresetNamed("Alternate").Values.Take(4));
             Assert.All(PresetNamed("Flat").Values, value => Assert.Equal(0.5f, value));
         }
 

@@ -23,8 +23,8 @@ namespace CMiX.Core.Texturing.Filters
             FogColor = parts.Value<string>().Labeled(nameof(FogColor));
 
             // The order of the shader pins.
-            Bindables = new() { Amount, Distance, Phase, Offset, FogDistance };
-            Colors = new() { FogColor };
+            Bindables = [Amount, Distance, Phase, Offset, FogDistance];
+            Colors = [FogColor];
         }
 
         public GenericValue<TunnelKind> Kind { get; set; }

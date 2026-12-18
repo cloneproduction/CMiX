@@ -12,8 +12,8 @@ namespace CMiX.Core.Texturing.Filters
     // The factory presets of Mosaic, for a 1920 by 1080 composition.
     public static class MosaicPresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Tiles", new MosaicModel()),
             Preset.Named("Old Glass", new MosaicModel
             {
@@ -129,6 +129,6 @@ namespace CMiX.Core.Texturing.Filters
                 Flatten = Of(0f),
                 Background = new GenericValueModel<string>("#FF000000"),
             }),
-        };
+        ];
     }
 }

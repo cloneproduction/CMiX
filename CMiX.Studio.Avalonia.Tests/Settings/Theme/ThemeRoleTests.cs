@@ -13,7 +13,7 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Theme
     public class ThemeRoleTests
     {
         private static readonly string[] Roles =
-        {
+        [
             "SurfaceWindow", "SurfaceSide", "SurfacePanel", "SurfaceCard", "SurfaceToolbar", "SurfaceRaised", "SurfaceInput", "SurfacePopup",
             "SurfaceOn", "SurfaceOpen", "SurfaceSelected",
             "OutlineWidget", "OutlineInput", "OutlinePopup", "OutlineTooltip", "OutlinePanel",
@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Theme
             "StatusDanger", "StatusWarning", "StatusSuccess",
             "SoloOn",
             "SliderFill"
-        };
+        ];
 
         [AvaloniaFact]
         public void Roles_EveryRole_HasAColorAndABrush()

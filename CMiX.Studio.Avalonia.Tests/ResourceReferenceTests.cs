@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 {
                     var key = match.Groups[1].Value;
                     if (!references.TryGetValue(key, out var files))
-                        references[key] = files = new List<string>();
+                        references[key] = files = [];
                     files.Add(Path.GetFileName(file));
                 }
             }

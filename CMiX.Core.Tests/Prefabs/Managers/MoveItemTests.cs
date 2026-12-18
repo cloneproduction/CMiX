@@ -338,7 +338,7 @@ namespace CMiX.Core.Tests.Prefabs.Managers
             first.ModelEntityManager.AddItem(typeof(Entity));
             second.ModelEntityManager.AddItem(typeof(Entity));
 
-            Assert.Empty(first.GetSharedItems(new[] { first, second }));
+            Assert.Empty(first.GetSharedItems([first, second]));
         }
 
         [Fact]
@@ -349,7 +349,7 @@ namespace CMiX.Core.Tests.Prefabs.Managers
             var entity = (IPrefab)first.ModelEntityManager.SelectedItem;
             second.ModelEntityManager.AddExistingItem(entity);
 
-            var shared = first.GetSharedItems(new[] { first, second });
+            var shared = first.GetSharedItems([first, second]);
 
             Assert.Same(entity, Assert.Single(shared));
         }
@@ -365,9 +365,9 @@ namespace CMiX.Core.Tests.Prefabs.Managers
             second.CameraManager.AddExistingItem(camera);
             second.LightManager.AddExistingItem(light);
 
-            var shared = first.GetSharedItems(new[] { second });
+            var shared = first.GetSharedItems([second]);
 
-            Assert.Equal(new[] { camera, light }, shared);
+            Assert.Equal([camera, light], shared);
         }
 
         [Fact]
@@ -378,7 +378,7 @@ namespace CMiX.Core.Tests.Prefabs.Managers
             var entity = (IPrefab)first.ModelEntityManager.SelectedItem;
             second.ModelEntityManager.AddExistingItem(entity);
 
-            Assert.Empty(first.GetSharedItems(new[] { third }));
+            Assert.Empty(first.GetSharedItems([third]));
         }
 
         [Fact]
@@ -387,7 +387,7 @@ namespace CMiX.Core.Tests.Prefabs.Managers
             var (first, _, _) = ThreeLayersAsTuple();
             first.ModelEntityManager.AddItem(typeof(Entity));
 
-            Assert.Empty(first.GetSharedItems(new[] { first }));
+            Assert.Empty(first.GetSharedItems([first]));
         }
 
         [Fact]
@@ -399,9 +399,9 @@ namespace CMiX.Core.Tests.Prefabs.Managers
             second.ModelEntityManager.AddExistingItem(entity);
             third.ModelEntityManager.AddExistingItem(entity);
 
-            var layers = first.GetLayersHolding(entity, new[] { first, second, third });
+            var layers = first.GetLayersHolding(entity, [first, second, third]);
 
-            Assert.Equal(new[] { second, third }, layers);
+            Assert.Equal([second, third], layers);
         }
 
         [Fact]
@@ -411,7 +411,7 @@ namespace CMiX.Core.Tests.Prefabs.Managers
             first.ModelEntityManager.AddItem(typeof(Entity));
             var entity = (IPrefab)first.ModelEntityManager.SelectedItem;
 
-            Assert.Empty(first.GetLayersHolding(entity, new[] { first }));
+            Assert.Empty(first.GetLayersHolding(entity, [first]));
         }
 
         [Fact]
@@ -422,7 +422,7 @@ namespace CMiX.Core.Tests.Prefabs.Managers
             second.ModelEntityManager.AddItem(typeof(Entity));
             var entity = (IPrefab)first.ModelEntityManager.ManagerData.Items[0];
 
-            Assert.Empty(first.GetLayersHolding(entity, new[] { first, second, third }));
+            Assert.Empty(first.GetLayersHolding(entity, [first, second, third]));
         }
     }
 }

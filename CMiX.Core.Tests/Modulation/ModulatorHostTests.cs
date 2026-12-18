@@ -25,7 +25,7 @@ namespace CMiX.Core.Tests.Modulation
             using var host = provider.GetRequiredService<ModulatorHost>();
 
             host.Add(blur.Radius);
-            host.Add(new IModulatorBindable[] { blur.Radius });
+            host.Add([blur.Radius]);
 
             Assert.Single(host.Bindables);
             Assert.Single(host.Floats);
@@ -54,7 +54,7 @@ namespace CMiX.Core.Tests.Modulation
             var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
             using var host = provider.GetRequiredService<ModulatorHost>();
 
-            host.AddOutsidePins(new IModulatorBindable[] { blur.Blend.Opacity });
+            host.AddOutsidePins([blur.Blend.Opacity]);
             host.Add(blur.Blend.Opacity);
 
             Assert.Same(blur.Blend.Opacity, Assert.Single(host.Bindables));

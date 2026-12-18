@@ -40,8 +40,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
         {
             var layout = LayoutOf(OpenCard(0, 0, Item(1, 1), Item(2, 1)), Item(3, 0));
 
-            Assert.Equal(new[] { KeyOf(0), KeyOf(1), KeyOf(2), KeyOf(3) }, layout.Places.Select(place => place.Key));
-            Assert.Equal(new[] { 0, Pitch, 2 * Pitch, 3 * Pitch }, layout.Places.Select(place => place.Y));
+            Assert.Equal([KeyOf(0), KeyOf(1), KeyOf(2), KeyOf(3)], layout.Places.Select(place => place.Key));
+            Assert.Equal([0, Pitch, 2 * Pitch, 3 * Pitch], layout.Places.Select(place => place.Y));
             Assert.All(layout.Places, place => Assert.Equal(EntryHeight, place.EntryHeight));
         }
 
@@ -51,8 +51,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
             var layout = LayoutOf(OpenCard(0, 0, OpenCard(1, 1, Item(2, 2))));
             var indent = TreeSizes.Default.Indent;
 
-            Assert.Equal(new[] { 0, 1, 2 }, layout.Places.Select(place => place.Depth));
-            Assert.Equal(new[] { 0d, indent, 2 * indent }, layout.Places.Select(place => place.Indent));
+            Assert.Equal([0, 1, 2], layout.Places.Select(place => place.Depth));
+            Assert.Equal([0d, indent, 2 * indent], layout.Places.Select(place => place.Indent));
         }
 
         [Fact]

@@ -11,11 +11,11 @@ namespace CMiX.Core.Texturing.Filters
     // The factory presets of Spreading.
     public static class SpreadingPresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Circle", new SpreadingModel()),
             Preset.Named("Linear", new SpreadingModel { Curve = Of(0f) }),
             Preset.Named("Random", new SpreadingModel { Curve = Of(0f), Jitter = Of(1f) }),
-        };
+        ];
     }
 }

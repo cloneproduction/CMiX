@@ -33,12 +33,12 @@ namespace CMiX.Core.Texturing.Filters
             Mirror = parts.Modulatable<float>().Labeled(nameof(Mirror));
 
             // The order of the shader pins.
-            Bindables = new()
-            {
+            Bindables =
+            [
                 CellSize.X, CellSize.Y, Stagger, GridAngle, Sides, Roundness, Star, ShapeStretch, ShapeAngle,
                 ShapeSize, Edge, EdgeGlow, SizeResponse, Flatten, Jitter, Repeat, Mirror
-            };
-            Colors = new() { Background };
+            ];
+            Colors = [Background];
         }
 
         public ModulatableVector2 CellSize { get; }

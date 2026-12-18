@@ -16,7 +16,7 @@ namespace CMiX.Core.Texturing.Filters
             Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
 
             // The order of the shader pins.
-            Bindables = new() { Angle, Amount, Center.X, Center.Y };
+            Bindables = [Angle, Amount, Center.X, Center.Y];
         }
 
         public ModulatableVector2 Center { get; }

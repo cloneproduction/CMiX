@@ -27,30 +27,30 @@ namespace CMiX.UI.Gallery
         private const double TempoBpm = 120;
 
         // The preset points are copies of CurvePresets in CMiX.Core. The Gallery does not reference CMiX.Core.
-        private static readonly IReadOnlyList<CurvePreset> TonePresets = new[]
-        {
-            new CurvePreset("Linear", new[] { Smooth(0f, 0f), Smooth(1f, 1f) }),
-            new CurvePreset("Contrast", new[] { Smooth(0f, 0f), Smooth(0.25f, 0.15f), Smooth(0.75f, 0.85f), Smooth(1f, 1f) }),
-            new CurvePreset("Soft contrast", new[] { Smooth(0f, 0f), Smooth(0.25f, 0.21f), Smooth(0.75f, 0.79f), Smooth(1f, 1f) }),
-            new CurvePreset("Fade", new[] { Smooth(0f, 0.12f), Smooth(0.5f, 0.52f), Smooth(1f, 0.92f) }),
-            new CurvePreset("Invert", new[] { Smooth(0f, 1f), Smooth(1f, 0f) }),
-            new CurvePreset("Posterize 4", new[]
-            {
+        private static readonly IReadOnlyList<CurvePreset> TonePresets =
+        [
+            new CurvePreset("Linear", [Smooth(0f, 0f), Smooth(1f, 1f)]),
+            new CurvePreset("Contrast", [Smooth(0f, 0f), Smooth(0.25f, 0.15f), Smooth(0.75f, 0.85f), Smooth(1f, 1f)]),
+            new CurvePreset("Soft contrast", [Smooth(0f, 0f), Smooth(0.25f, 0.21f), Smooth(0.75f, 0.79f), Smooth(1f, 1f)]),
+            new CurvePreset("Fade", [Smooth(0f, 0.12f), Smooth(0.5f, 0.52f), Smooth(1f, 0.92f)]),
+            new CurvePreset("Invert", [Smooth(0f, 1f), Smooth(1f, 0f)]),
+            new CurvePreset("Posterize 4",
+            [
                 Hold(0f, 0f), Hold(0.25f, 0.333f), Hold(0.5f, 0.667f), Hold(0.75f, 1f), Smooth(1f, 1f),
-            }),
-        };
+            ]),
+        ];
 
-        private static readonly IReadOnlyList<CurvePreset> TimePresets = new[]
-        {
-            new CurvePreset("Ramp up", new[] { Corner(0f, 0f), Hold(0.999f, 1f), Smooth(1f, 0f) }),
-            new CurvePreset("Ramp down", new[] { Corner(0f, 1f), Corner(1f, 0f) }),
-            new CurvePreset("Triangle", new[] { Corner(0f, 0f), Corner(0.5f, 1f), Corner(1f, 0f) }),
-            new CurvePreset("Sine", new[] { Smooth(0f, 0.5f), Smooth(0.25f, 1f), Smooth(0.5f, 0.5f), Smooth(0.75f, 0f), Smooth(1f, 0.5f) }),
-            new CurvePreset("Square", new[] { Hold(0f, 1f), Hold(0.5f, 0f), Smooth(1f, 1f) }),
-            new CurvePreset("Steps", new[] { Hold(0f, 0.2f), Hold(0.25f, 0.8f), Hold(0.5f, 0.45f), Hold(0.75f, 1f), Smooth(1f, 0.2f) }),
-        };
+        private static readonly IReadOnlyList<CurvePreset> TimePresets =
+        [
+            new CurvePreset("Ramp up", [Corner(0f, 0f), Hold(0.999f, 1f), Smooth(1f, 0f)]),
+            new CurvePreset("Ramp down", [Corner(0f, 1f), Corner(1f, 0f)]),
+            new CurvePreset("Triangle", [Corner(0f, 0f), Corner(0.5f, 1f), Corner(1f, 0f)]),
+            new CurvePreset("Sine", [Smooth(0f, 0.5f), Smooth(0.25f, 1f), Smooth(0.5f, 0.5f), Smooth(0.75f, 0f), Smooth(1f, 0.5f)]),
+            new CurvePreset("Square", [Hold(0f, 1f), Hold(0.5f, 0f), Smooth(1f, 1f)]),
+            new CurvePreset("Steps", [Hold(0f, 0.2f), Hold(0.25f, 0.8f), Hold(0.5f, 0.45f), Hold(0.75f, 1f), Smooth(1f, 0.2f)]),
+        ];
 
-        private static readonly IReadOnlyList<CurvePointShape> Shapes = new[] { CurvePointShape.Smooth, CurvePointShape.Corner, CurvePointShape.Hold };
+        private static readonly IReadOnlyList<CurvePointShape> Shapes = [CurvePointShape.Smooth, CurvePointShape.Corner, CurvePointShape.Hold];
 
         private static CurvePoint Smooth(float x, float y) => new(x, y, CurvePointShape.Smooth, 0f);
 

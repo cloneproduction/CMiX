@@ -12,8 +12,8 @@ namespace CMiX.Core.Texturing.Filters
     // The factory presets of Blur.
     public static class BlurPresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Default", new BlurModel()),
             Preset.Named("Addon", new BlurModel
             {
@@ -39,7 +39,7 @@ namespace CMiX.Core.Texturing.Filters
             {
                 Amount = Of(0f), Reduce = Of(-1f), ReduceBy = ReduceByOf(Shaders.ReduceBy.Pixel), Radius = Of(1f), Mip = Of(0f), Samples = ModulatableValueModel<int>.Of(9),
             }),
-        };
+        ];
 
         private static GenericValueModel<ReduceBy> ReduceByOf(ReduceBy value) => new(value);
     }

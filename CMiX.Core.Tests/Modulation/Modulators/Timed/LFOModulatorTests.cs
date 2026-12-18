@@ -54,7 +54,7 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Timed
         [Fact]
         public void Outputs_OfAnLFO_AreValueCyclesAndGate()
         {
-            Assert.Equal(new[] { "Value", "Cycles", "Gate" }, Create().Outputs.Select(output => output.Name));
+            Assert.Equal(["Value", "Cycles", "Gate"], Create().Outputs.Select(output => output.Name));
         }
 
         [Fact]

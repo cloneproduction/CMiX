@@ -70,7 +70,7 @@ namespace CMiX.UI.Tests.Themes.ControlThemes.Menu
         {
             var (_, _, presenter) = Open(new Choice { Label = "LFO Sine" }, new Choice { Label = "Random Value" });
 
-            Assert.Equal(new object?[] { "LFO Sine", "Random Value" }, Entries(presenter).Select(r => r.Header).ToArray());
+            Assert.Equal(["LFO Sine", "Random Value"], Entries(presenter).Select(r => r.Header).ToArray());
         }
 
         [AvaloniaFact]

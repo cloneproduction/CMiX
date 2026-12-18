@@ -135,7 +135,7 @@ namespace CMiX.Core.Tests.Prefabs.Managers
 
             Assert.Equal(0, list.Count);
             var messages = sender.Sent.Select(sent => Assert.IsType<MessageRemoveItem>(sent)).ToList();
-            Assert.Equal(new[] { item.ID, second.ID }, messages.Select(message => message.ModelID));
+            Assert.Equal([item.ID, second.ID], messages.Select(message => message.ModelID));
             Assert.All(messages, message => Assert.Equal(-1, message.SelectedIndex));
             Assert.All(messages, message => Assert.Equal(sync.Collection.ManagerData.ID, message.ID));
         }
@@ -255,7 +255,7 @@ namespace CMiX.Core.Tests.Prefabs.Managers
             manager.Receive(new MessageAddItem(manager.ManagerData.ID, second, 1));
             manager.Receive(new MessageAddItem(manager.ManagerData.ID, inserted, 1));
 
-            Assert.Equal(new[] { first.ID, inserted.ID, second.ID }, manager.ManagerData.Items.Select(item => item.ID));
+            Assert.Equal([first.ID, inserted.ID, second.ID], manager.ManagerData.Items.Select(item => item.ID));
             Assert.Equal(1, manager.ManagerData.SelectedIndex);
         }
     }

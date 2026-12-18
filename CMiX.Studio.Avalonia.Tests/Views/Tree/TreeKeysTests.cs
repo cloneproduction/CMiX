@@ -40,7 +40,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
 
         public void Dispose()
         {
-            foreach (var view in window?.GetVisualDescendants().OfType<PanelProjectTree>() ?? Enumerable.Empty<PanelProjectTree>())
+            foreach (var view in window?.GetVisualDescendants().OfType<PanelProjectTree>() ?? [])
                 view.MenuAddPanel.Close();
             window?.Close();
             windows.Dispose();

@@ -109,9 +109,9 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
                 return TreeGroup.GroupsOf(Item);
 
             if (Group is not null)
-                return new[] { Group };
+                return [Group];
 
-            return Array.Empty<TreeGroup>();
+            return [];
         }
 
         public TreeCategory? Category { get; }
@@ -135,7 +135,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
         }
 
         public PrefabManager? ChildManager { get; }
-        public ObservableCollection<TreeNode> Children { get; } = new();
+        public ObservableCollection<TreeNode> Children { get; } = [];
 
         // The kinds and the missing assets under the entry, for the badges of a closed entry.
         public BadgesState Badges { get; } = new();

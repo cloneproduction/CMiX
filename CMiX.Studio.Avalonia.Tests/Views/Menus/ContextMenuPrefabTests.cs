@@ -88,7 +88,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
 
             Assert.Equal(NameAt(manager, 0), PopupTitle.GetText(EntryAt(list, 0).ContextMenu!));
             Assert.Equal(
-                new object[] { "Duplicate", "Rename", "-", "Move Up", "Move Down", "Move to Top", "Move to Bottom", "-", "Remove" },
+                ["Duplicate", "Rename", "-", "Move Up", "Move Down", "Move to Top", "Move to Bottom", "-", "Remove"],
                 HeadersOf(entries));
         }
 
@@ -158,7 +158,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
 
             Assert.Equal(NameAt(manager, 0), PopupTitle.GetText(EntryAt(list, 0).ContextMenu!));
             Assert.Equal(
-                new object[] { "Duplicate", "Rename", "-", "Delete Everywhere" },
+                ["Duplicate", "Rename", "-", "Delete Everywhere"],
                 HeadersOf(entries));
         }
 

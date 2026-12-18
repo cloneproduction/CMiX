@@ -35,7 +35,7 @@ namespace CMiX.UI.KeyHints
             AvaloniaProperty.RegisterAttached<TopLevel, KeyHintPointer?>("Pointer", typeof(KeyHintPointer));
 
         private readonly TopLevel window;
-        private readonly List<HintHold> held = new();
+        private readonly List<HintHold> held = [];
         private Visual? pointed;
 
         static KeyHintPointer()

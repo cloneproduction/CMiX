@@ -49,7 +49,7 @@ namespace CMiX.UI.Controls.Curves
         private sealed class CurveAxisStrategyTime : CurveAxisStrategy
         {
             private const int BigStepColumns = 4;
-            private static readonly int[] CellsPerUnitSteps = { 1, 2, 3, 4, 6, 8 };
+            private static readonly int[] CellsPerUnitSteps = [1, 2, 3, 4, 6, 8];
 
             // The snap has one column for each cell of the grid.
             public override void ApplyGrid(EditorCurve editor, CurveEdit curve)
@@ -101,7 +101,7 @@ namespace CMiX.UI.Controls.Curves
         private sealed class CurveAxisStrategyValue : CurveAxisStrategy
         {
             private const double AspectSquare = 1;
-            private static readonly int[] GridSteps = { 4, 8, 16 };
+            private static readonly int[] GridSteps = [4, 8, 16];
 
             public override void ApplyGrid(EditorCurve editor, CurveEdit curve)
             {

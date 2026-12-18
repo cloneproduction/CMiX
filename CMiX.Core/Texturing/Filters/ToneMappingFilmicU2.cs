@@ -26,11 +26,11 @@ namespace CMiX.Core.Texturing.Filters
             Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
 
             // The order of the shader pins.
-            Bindables = new()
-            {
+            Bindables =
+            [
                 Exposure, KeyValue, AverageLuminance, ShoulderStrength, LinearStrength, LinearAngle,
                 ToeStrength, ToeNumerator, ToeDenominator, LinearWhite, MaxValue, Amount
-            };
+            ];
         }
 
         public ModulatableValue<float> Exposure { get; }

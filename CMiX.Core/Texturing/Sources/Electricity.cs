@@ -25,8 +25,8 @@ namespace CMiX.Core.Texturing.Sources
             ColorB = parts.Value<string>().Labeled(nameof(ColorB));
 
             // The order of the shader pins.
-            Bindables = new() { Scale, Time, Seed, Height, VertexNoise, GlowStrength, GlowFalloff, AmbientGlow, AmbientGlowHeightScale };
-            Colors = new() { ColorA, ColorB };
+            Bindables = [Scale, Time, Seed, Height, VertexNoise, GlowStrength, GlowFalloff, AmbientGlow, AmbientGlowHeightScale];
+            Colors = [ColorA, ColorB];
         }
 
         public ModulatableValue<float> Scale { get; }

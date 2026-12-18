@@ -64,7 +64,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
         {
             var (list, _) = Show(2);
 
-            Assert.Equal(new object[] { "Entity 1", "Entity 2" }, Entries(list).Select(entry => entry.Content).ToArray());
+            Assert.Equal(["Entity 1", "Entity 2"], Entries(list).Select(entry => entry.Content).ToArray());
         }
 
         [AvaloniaFact]

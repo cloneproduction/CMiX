@@ -23,11 +23,11 @@ namespace CMiX.Core.Texturing.Filters
             Phase = parts.Make<ModulatableVector2>().Labeled(nameof(Phase));
 
             // The order of the shader pins.
-            Bindables = new()
-            {
+            Bindables =
+            [
                 Amount, Radius, Repeats, Squeeze, Zoom, Lens, Twirl,
                 Center.X, Center.Y, Phase.X, Phase.Y
-            };
+            ];
         }
 
         public ModulatableVector2 Center { get; }

@@ -23,7 +23,7 @@ namespace CMiX.Studio.Avalonia.Tests.Areas
         [Fact]
         public void Key_EveryChoice_IsTheKeyOfSavedLayouts()
         {
-            Assert.Equal(new[] { "Tree", "Tabs", "Assets", "Inspector", "Settings", "Tempo", "Network" }, PanelChoice.All.Select(choice => choice.Key));
+            Assert.Equal(["Tree", "Tabs", "Assets", "Inspector", "Settings", "Tempo", "Network"], PanelChoice.All.Select(choice => choice.Key));
         }
 
         [Fact]

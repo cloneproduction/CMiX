@@ -24,15 +24,15 @@ namespace CMiX.Studio.Avalonia.Tests.Editing
             foreach (var preset in CurvePresets.Tone.Concat(CurvePresets.Time))
                 yield return new object[] { preset.Name, preset.Curve };
 
-            yield return new object[] { "Each shape", new Curve(new[]
-            {
+            yield return new object[] { "Each shape", new Curve(
+            [
                 new CoreCurvePoint(0f, 0.1f, CoreCurvePointShape.Smooth, 0f),
                 new CoreCurvePoint(0.2f, 0.8f, CoreCurvePointShape.Corner, 0.6f),
                 new CoreCurvePoint(0.4f, 0.3f, CoreCurvePointShape.Hold, 0f),
                 new CoreCurvePoint(0.6f, 0.9f, CoreCurvePointShape.Corner, -0.6f),
                 new CoreCurvePoint(0.8f, 0.2f, CoreCurvePointShape.Smooth, 0f),
                 new CoreCurvePoint(1f, 0.7f, CoreCurvePointShape.Smooth, 0f),
-            }) };
+            ]) };
         }
 
         [Theory]

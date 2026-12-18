@@ -33,12 +33,12 @@ namespace CMiX.Studio.Avalonia.Tests.Editing
 
         private static float[] EditorXs(CurveEditSync sync) => sync.Editor.Points.Select(point => point.X).ToArray();
 
-        private static CoreCurve WithMiddlePoint() => new(new[]
-        {
+        private static CoreCurve WithMiddlePoint() => new(
+        [
             new CoreCurvePoint(0f, 0f, CoreCurvePointShape.Smooth, 0f),
             new CoreCurvePoint(0.5f, 0.25f, CoreCurvePointShape.Hold, 0f),
             new CoreCurvePoint(1f, 1f, CoreCurvePointShape.Smooth, 0f),
-        });
+        ]);
 
         [AvaloniaFact]
         public void Create_FromAValue_ShowsItsPointsInTheEditor()
@@ -48,7 +48,7 @@ namespace CMiX.Studio.Avalonia.Tests.Editing
 
             using var sync = new CurveEditSync(value);
 
-            Assert.Equal(new[] { 0f, 0.5f, 1f }, EditorXs(sync));
+            Assert.Equal([0f, 0.5f, 1f], EditorXs(sync));
             Assert.Equal(EditCurvePointShape.Hold, sync.Editor.Points[1].Shape);
         }
 
@@ -61,7 +61,7 @@ namespace CMiX.Studio.Avalonia.Tests.Editing
 
             sync.Editor.Add(0.5f, 0.25f);
 
-            Assert.Equal(new[] { 0f, 0.5f, 1f }, Xs(value.Value));
+            Assert.Equal([0f, 0.5f, 1f], Xs(value.Value));
             Assert.Equal(1, provider.GetRequiredService<UndoManager>().StepCount);
         }
 
@@ -104,7 +104,7 @@ namespace CMiX.Studio.Avalonia.Tests.Editing
             sync.Editor.SetShape(EditCurvePointShape.Corner);
 
             Assert.Equal(CoreCurvePointShape.Corner, value.Value.Points[1].Shape);
-            Assert.Equal(new[] { 1 }, sync.Editor.Selection);
+            Assert.Equal([1], sync.Editor.Selection);
         }
 
         [AvaloniaFact]
@@ -119,7 +119,7 @@ namespace CMiX.Studio.Avalonia.Tests.Editing
             undoManager.Undo();
 
             Assert.Equal(CoreCurve.Identity(), value.Value);
-            Assert.Equal(new[] { 0f, 1f }, EditorXs(sync));
+            Assert.Equal([0f, 1f], EditorXs(sync));
         }
 
         [AvaloniaFact]
@@ -132,7 +132,7 @@ namespace CMiX.Studio.Avalonia.Tests.Editing
             sync.ResetCommand.Execute(null);
 
             Assert.Equal(CoreCurve.Identity(), value.Value);
-            Assert.Equal(new[] { 0f, 1f }, EditorXs(sync));
+            Assert.Equal([0f, 1f], EditorXs(sync));
         }
 
         [AvaloniaFact]
@@ -154,7 +154,7 @@ namespace CMiX.Studio.Avalonia.Tests.Editing
             Assert.Equal(Enum.GetNames<CoreCurvePointShape>(), Enum.GetNames<EditCurvePointShape>());
             foreach (var shape in Enum.GetValues<CoreCurvePointShape>())
             {
-                var curve = new CoreCurve(new[] { new CoreCurvePoint(0f, 0f, shape, 0.5f), new CoreCurvePoint(1f, 1f, shape, 0f) });
+                var curve = new CoreCurve([new CoreCurvePoint(0f, 0f, shape, 0.5f), new CoreCurvePoint(1f, 1f, shape, 0f)]);
 
                 var points = CurveEditSync.PointsOf(curve);
 

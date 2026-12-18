@@ -17,7 +17,7 @@ namespace CMiX.Core.Texturing.Filters
             MaskIntensity = parts.Modulatable<float>().Labeled(nameof(MaskIntensity));
 
             // The order of the shader pins.
-            Bindables = new() { Size, Stagger, MaskBorder, MaskIntensity };
+            Bindables = [Size, Stagger, MaskBorder, MaskIntensity];
         }
 
         public ModulatableValue<float> Size { get; }

@@ -19,15 +19,15 @@ namespace CMiX.Core.Processors
         // The first row updates first. The kinds in one row have no order between them.
         // The modulators update before the modifiers, so a modifier reads the value of the same frame.
         private static readonly Type[][] UpdateOrder =
-        {
-            new[] { typeof(IModulator) },
-            new[] { typeof(IModifier) },
-            new[] { typeof(ITextureSource) },
-            new[] { typeof(IModelEntity), typeof(LightEntity), typeof(Camera) },
-            new[] { typeof(Layer) },
-            new[] { typeof(Composition) },
-            new[] { typeof(Project) },
-        };
+        [
+            [typeof(IModulator)],
+            [typeof(IModifier)],
+            [typeof(ITextureSource)],
+            [typeof(IModelEntity), typeof(LightEntity), typeof(Camera)],
+            [typeof(Layer)],
+            [typeof(Composition)],
+            [typeof(Project)],
+        ];
 
         private readonly ControlRepository repository;
         private readonly VisibilityProcessor visibility;
@@ -41,7 +41,7 @@ namespace CMiX.Core.Processors
             Refresh();
         }
 
-        public IReadOnlyList<Guid> OrderedIds { get; private set; } = Array.Empty<Guid>();
+        public IReadOnlyList<Guid> OrderedIds { get; private set; } = [];
 
         // The last row is tested first, so a control that fits two rows gets the later one. A control of no known kind updates first.
         private static int Position(IControl control)

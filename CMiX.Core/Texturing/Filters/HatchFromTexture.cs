@@ -20,15 +20,15 @@ namespace CMiX.Core.Texturing.Filters
             Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
 
             // The order of the shader pins.
-            Bindables = new() { Brightness, Size, Amount };
-            Colors = new() { Color };
+            Bindables = [Brightness, Size, Amount];
+            Colors = [Color];
 
             RefuseLoops();
         }
 
         // The strokes of the dark, the middle and the light tones, Input 2 of the node.
         public PrefabManager HatchSelector { get; set; }
-        public override IEnumerable<PrefabManager> TextureSelectors => new[] { HatchSelector };
+        public override IEnumerable<PrefabManager> TextureSelectors => [HatchSelector];
 
         public GenericValue<string> Color { get; set; }
         public ModulatableValue<float> Brightness { get; }

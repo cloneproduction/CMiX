@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.Settings.Shortcuts
 
         // An empty gesture: the name has no default gesture. A digit key is written D1. The file also accepts "Ctrl+1".
         private readonly (string Name, string Gesture)[] defaults =
-        {
+        [
             (ShortcutCommands.EditUndo, "Ctrl+Z"),
             (ShortcutCommands.EditRedo, "Ctrl+Shift+Z"),
             (ShortcutCommands.EditRedoAlt, "Ctrl+Y"),
@@ -63,28 +63,28 @@ namespace CMiX.Studio.Avalonia.Settings.Shortcuts
             (ShortcutCommands.ListMoveToBottom, "Ctrl+Alt+Down"),
             (ShortcutCommands.ListRemoveEverywhere, ""),
             (ShortcutCommands.ListSavePreset, ""),
-        };
+        ];
 
         // The defaults of earlier versions. A file that still holds one of them gets the default of now, because the file holds every
         // default since its first save, not only the gestures that the user chose.
         private static readonly (string Name, string Gesture)[] retiredDefaults =
-        {
+        [
             (ShortcutCommands.ListDuplicate, "Ctrl+D"),
             (ShortcutCommands.ListRename, "F2"),
-        };
+        ];
 
         // The names of earlier versions. Load gives the gesture of an old name to its new name.
         private static readonly (string Old, string New)[] renamedNames =
-        {
+        [
             ("Tree.Add", ShortcutCommands.ListAdd),
             ("Tree.Rename", ShortcutCommands.ListRename),
             ("Tree.Remove", ShortcutCommands.ListRemove),
             ("Tree.Duplicate", ShortcutCommands.ListDuplicate),
             ("Tree.MoveUp", ShortcutCommands.ListMoveUp),
             ("Tree.MoveDown", ShortcutCommands.ListMoveDown),
-        };
+        ];
 
-        private readonly Dictionary<string, KeyGesture?> gestures = new();
+        private readonly Dictionary<string, KeyGesture?> gestures = [];
 
         public ShortcutMap() : this(DefaultPath)
         {
@@ -111,7 +111,7 @@ namespace CMiX.Studio.Avalonia.Settings.Shortcuts
         public KeyGesture? this[string name] => gestures.TryGetValue(name, out var gesture) ? gesture : null;
 
         // The keys of these scopes work in every scope.
-        private static readonly string[] globalScopes = { "Edit", "File", "Window" };
+        private static readonly string[] globalScopes = ["Edit", "File", "Window"];
 
         private const string TreeScope = "Tree";
         private const string ListScope = "List";
@@ -138,7 +138,7 @@ namespace CMiX.Studio.Avalonia.Settings.Shortcuts
         private static IReadOnlyList<string> PartnersOf(string name, KeyGesture? gesture, IEnumerable<KeyValuePair<string, KeyGesture?>> entries)
         {
             if (gesture is null)
-                return Array.Empty<string>();
+                return [];
 
             return entries
                 .Where(other => other.Key != name && other.Value is not null && other.Value.Equals(gesture) && CanConflict(name, other.Key))
@@ -209,7 +209,7 @@ namespace CMiX.Studio.Avalonia.Settings.Shortcuts
             foreach (var name in Names)
                 gestures[name] = DefaultOf(name);
 
-            var entries = settings.Shortcuts ?? new Dictionary<string, string>();
+            var entries = settings.Shortcuts ?? [];
             foreach (var (entryName, text) in entries)
             {
                 var name = CurrentNameOf(entryName);

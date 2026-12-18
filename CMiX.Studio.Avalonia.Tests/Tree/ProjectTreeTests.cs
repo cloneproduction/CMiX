@@ -108,8 +108,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             Assert.IsType<CompositionsGroup>(root.Group);
             Assert.Equal("Compositions", root.Header);
             Assert.Same(scene.Project.CompositionManager, root.ChildManager);
-            Assert.Equal(new IControl[] { scene.A, scene.B }, scene.Tree.CompositionNodes().Select(node => node.Item));
-            Assert.Equal(new[] { NameOf(scene.A), NameOf(scene.B) }, scene.Tree.CompositionNodes().Select(node => node.Header));
+            Assert.Equal([scene.A, scene.B], scene.Tree.CompositionNodes().Select(node => node.Item));
+            Assert.Equal([NameOf(scene.A), NameOf(scene.B)], scene.Tree.CompositionNodes().Select(node => node.Header));
         }
 
         [Fact]

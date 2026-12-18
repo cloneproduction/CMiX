@@ -10,13 +10,13 @@ namespace CMiX.Core.Texturing.Filters
     // The factory presets of ToneMappingChannel.
     public static class ToneMappingChannelPresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Linear", new ToneMappingChannelModel()),
             Preset.Named("Filmic ALU", new ToneMappingChannelModel
             {
                 Curve = new GenericValueModel<ToneMappingChannelCurve>(ToneMappingChannelCurve.FilmicAlu),
             }),
-        };
+        ];
     }
 }

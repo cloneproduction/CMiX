@@ -22,7 +22,7 @@ namespace CMiX.Studio.Avalonia.Tempo
         public BeatAnimations(MasterBeat masterBeat)
         {
             _masterBeat = masterBeat;
-            AnimatedDoubles = new ObservableCollection<AnimatedDouble>();
+            AnimatedDoubles = [];
             _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(16), DispatcherPriority.Render, OnTick);
             _timer.Stop();
         }

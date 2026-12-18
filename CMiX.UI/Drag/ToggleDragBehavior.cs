@@ -151,7 +151,7 @@ namespace CMiX.UI.Drag
         {
             private readonly ToggleDragBehavior behavior;
             private readonly IStrokeScope? scope;
-            private readonly Dictionary<ToggleButton, bool?> oldStates = new();
+            private readonly Dictionary<ToggleButton, bool?> oldStates = [];
             private PressEndsMode? pressEnds;
             private bool ended;
 

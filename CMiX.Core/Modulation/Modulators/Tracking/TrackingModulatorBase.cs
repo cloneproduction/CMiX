@@ -19,12 +19,12 @@ namespace CMiX.Core.Modulation.Modulators
             YRange = parts.Make<FloatRange>();
         }
 
-        public override IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[]
-        {
+        public override IReadOnlyList<IModulatorOutput> Outputs { get; } =
+        [
             new ModulatorOutput<int>("Count"),
             new ModulatorOutput<float>("X"),
             new ModulatorOutput<float>("Y")
-        };
+        ];
 
         public GenericValue<int> Count { get; set; }
         public GenericValue<float> X { get; set; }

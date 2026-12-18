@@ -40,7 +40,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             var (textures, _, dropper) = Show();
             var path = temp.File("one.png");
 
-            dropper.Drop(new[] { path });
+            dropper.Drop([path]);
 
             var image = Assert.IsType<Image>(Assert.Single(textures.ManagerData.Items));
             Assert.Equal(path, image.AssetSelector.Asset.FilePath);
@@ -53,7 +53,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             var (textures, undo, dropper) = Show();
             undo.Clear();
 
-            dropper.Drop(new[] { temp.File("one.png") });
+            dropper.Drop([temp.File("one.png")]);
             undo.Undo();
 
             Assert.Empty(textures.ManagerData.Items);
@@ -65,7 +65,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             var (textures, undo, dropper) = Show();
             undo.Clear();
 
-            dropper.Drop(new[] { temp.File("one.png"), temp.File("two.png"), temp.File("clip.mp4") });
+            dropper.Drop([temp.File("one.png"), temp.File("two.png"), temp.File("clip.mp4")]);
             Assert.Equal(3, textures.ManagerData.Items.Count);
             undo.Undo();
 
@@ -84,7 +84,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             var (textures, _, dropper) = Show();
             var folder = temp.Folder("frames", "frame_0001.png", "frame_0002.png");
 
-            dropper.Drop(new[] { folder });
+            dropper.Drop([folder]);
 
             var player = Assert.IsType<SequencePlayer>(Assert.Single(textures.ManagerData.Items));
             Assert.Equal(folder, player.AssetSelector.Asset.FilePath);
@@ -96,7 +96,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
         {
             var (textures, _, dropper) = Show();
 
-            dropper.Drop(new[] { temp.Folder("docs", "notes.txt") });
+            dropper.Drop([temp.Folder("docs", "notes.txt")]);
 
             Assert.Empty(textures.ManagerData.Items);
         }
@@ -107,7 +107,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             var (textures, undo, dropper) = Show();
             undo.Clear();
 
-            dropper.Drop(new[] { temp.Folder("frames", "frame_0001.png") });
+            dropper.Drop([temp.Folder("frames", "frame_0001.png")]);
             undo.Undo();
 
             Assert.Empty(textures.ManagerData.Items);
@@ -118,7 +118,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
         {
             var (textures, _, dropper) = Show();
 
-            dropper.Drop(new[] { temp.File("notes.txt") });
+            dropper.Drop([temp.File("notes.txt")]);
 
             Assert.Empty(textures.ManagerData.Items);
         }

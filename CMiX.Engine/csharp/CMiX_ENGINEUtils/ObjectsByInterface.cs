@@ -14,14 +14,14 @@ namespace CMiX.Engine.IO
 
         private IReadOnlyList<object>? _lastObjects;
         private string? _lastPrefix;
-        private Dictionary<string, object> _cached = new();
+        private Dictionary<string, object> _cached = [];
 
         public void Update(
             out IReadOnlyDictionary<string, object> result,
             IReadOnlyList<object>? objects = null,
             string prefix = "ICMiXService")
         {
-            objects ??= Spread<object>.Empty;
+            objects ??= [];
 
             if (!ReferenceEquals(objects, _lastObjects) || prefix != _lastPrefix)
             {

@@ -12,6 +12,6 @@ namespace CMiX.Studio.Avalonia.Tree.Add
     public sealed record TreeAddGroup(string Id, string Header, TreeCategory? Category, IReadOnlyList<TreeAdd> Items)
     {
         // The entries that add something, at every depth: the items without a Group, in order.
-        public IEnumerable<TreeAdd> Leaves => Items.SelectMany(item => item.Group?.Leaves ?? new[] { item });
+        public IEnumerable<TreeAdd> Leaves => Items.SelectMany(item => item.Group?.Leaves ?? [item]);
     }
 }

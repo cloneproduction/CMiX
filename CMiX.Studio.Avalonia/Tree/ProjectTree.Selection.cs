@@ -73,7 +73,7 @@ namespace CMiX.Studio.Avalonia.Tree
             SetProperty(ref selectedNode, node, nameof(SelectedNode));
         }
 
-        private IReadOnlyList<TreeNode> selectedNodes = Array.Empty<TreeNode>();
+        private IReadOnlyList<TreeNode> selectedNodes = [];
         private TreeNode? selectionAnchor;
         private bool isSelectingWithSet;
 
@@ -114,7 +114,7 @@ namespace CMiX.Studio.Avalonia.Tree
         public IReadOnlyList<TreeNode> SelectedNodesOf(IReadOnlyList<object?> items) =>
             selectedNode is { } selected && items.Contains(selected.Item, ReferenceEqualityComparer.Instance)
                 ? selectedNodes.Where(node => items.Contains(node.Item, ReferenceEqualityComparer.Instance)).ToArray()
-                : Array.Empty<TreeNode>();
+                : [];
 
         // A Shift click: the shown entries from the anchor to the entry. With no anchor in the shown entries it is a plain click.
         public void SelectRange(TreeNode node, IReadOnlyList<TreeNode> shownEntries)
@@ -162,7 +162,7 @@ namespace CMiX.Studio.Avalonia.Tree
         {
             selectionAnchor = selectedNode;
             if (!isSelectingWithSet)
-                ShowSelectedNodes(selectedNode is null ? Array.Empty<TreeNode>() : new[] { selectedNode });
+                ShowSelectedNodes(selectedNode is null ? [] : new[] { selectedNode });
         }
 
         private void ForgetSelectedUnder(TreeNode removed)

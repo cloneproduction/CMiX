@@ -74,7 +74,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Redis
 
             var view = Show(viewType, modulator);
 
-            Assert.Equal(new object[] { first, second }, AddressBox(view).ItemsSource!.Cast<object>());
+            Assert.Equal([first, second], AddressBox(view).ItemsSource!.Cast<object>());
         }
 
         [AvaloniaTheory]

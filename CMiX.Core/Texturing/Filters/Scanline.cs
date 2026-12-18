@@ -20,14 +20,14 @@ namespace CMiX.Core.Texturing.Filters
             BlueShift = parts.Make<ModulatableVector2>().Labeled(nameof(BlueShift));
 
             // The order of the shader pins.
-            Bindables = new()
-            {
+            Bindables =
+            [
                 Amount, Brightness,
                 Frequency.X, Frequency.Y,
                 RedShift.X, RedShift.Y,
                 GreenShift.X, GreenShift.Y,
                 BlueShift.X, BlueShift.Y
-            };
+            ];
         }
 
         public ModulatableValue<float> Amount { get; }

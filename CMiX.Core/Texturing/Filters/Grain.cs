@@ -18,7 +18,7 @@ namespace CMiX.Core.Texturing.Filters
             GreyScale = parts.Modulatable<float>().Labeled(nameof(GreyScale));
 
             // The order of the shader pins.
-            Bindables = new() { Amount, Size, Time, Seed, GreyScale };
+            Bindables = [Amount, Size, Time, Seed, GreyScale];
         }
 
         public ModulatableValue<float> Amount { get; }

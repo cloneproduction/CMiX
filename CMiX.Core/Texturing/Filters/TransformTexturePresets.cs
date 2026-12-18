@@ -8,9 +8,9 @@ namespace CMiX.Core.Texturing.Filters
     // The factory presets of TransformTexture: one, the defaults.
     public static class TransformTexturePresets
     {
-        public static IReadOnlyList<Preset> All() => new[]
-        {
+        public static IReadOnlyList<Preset> All() =>
+        [
             Preset.Named("Default", new TransformTextureModel()),
-        };
+        ];
     }
 }

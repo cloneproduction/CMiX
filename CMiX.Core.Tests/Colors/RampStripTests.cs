@@ -12,7 +12,7 @@ namespace CMiX.Core.Tests.Colors
         private static Ramp RampOf(params RampStop[] stops) => new(stops);
 
         private static byte[] Texel(IReadOnlyList<byte> bytes, int index) =>
-            new[] { bytes[index * 4], bytes[index * 4 + 1], bytes[index * 4 + 2], bytes[index * 4 + 3] };
+            [bytes[index * 4], bytes[index * 4 + 1], bytes[index * 4 + 2], bytes[index * 4 + 3]];
 
         [Fact]
         public void Bytes_OfAWidth_HasFourBytesPerTexel()

@@ -33,7 +33,7 @@ namespace CMiX.Studio.Avalonia.Persistence
         private readonly IDialogService _dialogService;
         private readonly IUnsavedChangesPrompt _unsavedChangesPrompt;
         private readonly NoticeLog _notices;
-        private static readonly List<FileFilter> ProjectFilters = new() { new FileFilter("CMiX Project", "cmix") };
+        private static readonly List<FileFilter> ProjectFilters = [new FileFilter("CMiX Project", "cmix")];
 
         // One fingerprint of the whole project. A caller reads it once and then asks with AskToDiscardAsync.
         public bool HasUnsavedChanges => _unsavedChanges.HasChanges;

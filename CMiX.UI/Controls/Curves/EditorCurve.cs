@@ -55,8 +55,8 @@ namespace CMiX.UI.Controls.Curves
         private float _pressBend;
 
         // The points and the selection at the press, for a cancel.
-        private CurvePoint[] _pressPoints = Array.Empty<CurvePoint>();
-        private int[] _pressSelection = Array.Empty<int>();
+        private CurvePoint[] _pressPoints = [];
+        private int[] _pressSelection = [];
 
         private enum DragKind
         {
@@ -81,7 +81,7 @@ namespace CMiX.UI.Controls.Curves
         }
 
         // The drag of a bend: Shift makes it fine. A bend does not snap.
-        private static readonly IReadOnlyList<KeyHint> BendDragHints = new[] { ValueKeyHints.Fine, ValueKeyHints.Cancel };
+        private static readonly IReadOnlyList<KeyHint> BendDragHints = [ValueKeyHints.Fine, ValueKeyHints.Cancel];
 
         // The control is the one writer of its key hints. A read only editor takes no gesture.
         // A drag shows its modifiers and the cancel. Else the editor shows the actions on a point.
@@ -89,7 +89,7 @@ namespace CMiX.UI.Controls.Curves
         {
             if (IsReadOnly)
             {
-                KeyHintSource.SetHints(this, Array.Empty<KeyHint>());
+                KeyHintSource.SetHints(this, []);
                 return;
             }
 
@@ -313,7 +313,7 @@ namespace CMiX.UI.Controls.Curves
         {
             var presets = Presets;
             if (presets is null)
-                return Array.Empty<string>();
+                return [];
             return presets.Select(preset => preset.Name).ToArray();
         }
 
@@ -440,7 +440,7 @@ namespace CMiX.UI.Controls.Curves
         internal IReadOnlyList<Rect> Bands()
         {
             if (!CurveAxisStrategy.Of(Axis).HasBands)
-                return Array.Empty<Rect>();
+                return [];
             return GraphBands.Bands(Grid, GraphBox());
         }
 

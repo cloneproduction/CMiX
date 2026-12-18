@@ -9,8 +9,8 @@ namespace CMiX.Core.Tests.Prefabs
 {
     public class CollectionTrackerTests
     {
-        private readonly ObservableCollection<object> _list = new();
-        private readonly List<string> _calls = new();
+        private readonly ObservableCollection<object> _list = [];
+        private readonly List<string> _calls = [];
         private int _changes;
 
         private CollectionTracker<string> Start()

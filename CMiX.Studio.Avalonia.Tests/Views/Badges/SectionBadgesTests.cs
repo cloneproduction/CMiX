@@ -66,7 +66,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Badges
             var badges = BadgesOf(section);
 
             Assert.True(badges.IsEffectivelyVisible);
-            Assert.Equal(new[] { new KindCount(TreeCategory.Filter, 3) }, SectionBadges.GetState(section)!.ShownKindCounts);
+            Assert.Equal([new KindCount(TreeCategory.Filter, 3)], SectionBadges.GetState(section)!.ShownKindCounts);
             Assert.Equal(TreeIcons.OfCategory(TreeCategory.Filter), badges.GetVisualDescendants().OfType<AppIcon>().Single(icon => icon.IsEffectivelyVisible).IconKey);
             Assert.Equal("3", badges.GetVisualDescendants().OfType<TextOutlined>().Single().Text);
         }
@@ -81,7 +81,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Badges
             items.Add("d");
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(new[] { new KindCount(TreeCategory.Filter, 4) }, SectionBadges.GetState(section)!.ShownKindCounts);
+            Assert.Equal([new KindCount(TreeCategory.Filter, 4)], SectionBadges.GetState(section)!.ShownKindCounts);
             Assert.Equal("4", BadgesOf(section).GetVisualDescendants().OfType<TextOutlined>().Single().Text);
         }
 
@@ -161,7 +161,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Badges
             Bind(filter, filter.Iterations);
             Bind(filter, filter.Rotation);
 
-            Assert.Equal(new[] { new KindCount(TreeCategory.Modulator, 2) }, CountsOf(section));
+            Assert.Equal([new KindCount(TreeCategory.Modulator, 2)], CountsOf(section));
             Assert.Equal("2", BadgesOf(section).GetVisualDescendants().OfType<TextOutlined>().Single().Text);
         }
 
@@ -184,7 +184,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Badges
 
             Bind(filter, filter.CellOffset.X);
 
-            Assert.Equal(new[] { new KindCount(TreeCategory.Modulator, 1) }, CountsOf(section));
+            Assert.Equal([new KindCount(TreeCategory.Modulator, 1)], CountsOf(section));
         }
 
         [AvaloniaFact]
@@ -197,12 +197,12 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Badges
             Bind(second, second.Zoom);
             var section = ClosedCounting(first);
             Show(section);
-            Assert.Equal(new[] { new KindCount(TreeCategory.Modulator, 1) }, CountsOf(section));
+            Assert.Equal([new KindCount(TreeCategory.Modulator, 1)], CountsOf(section));
 
             section.DataContext = second;
             TestServiceProviderFactory.Pump();
 
-            Assert.Equal(new[] { new KindCount(TreeCategory.Modulator, 2) }, CountsOf(section));
+            Assert.Equal([new KindCount(TreeCategory.Modulator, 2)], CountsOf(section));
         }
 
         [AvaloniaFact]
@@ -274,7 +274,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Badges
 
             Bind(filter, filter.Iterations);
 
-            Assert.Equal(new[] { new KindCount(TreeCategory.Modulator, 1) }, SectionBadges.GetState(card)!.ShownKindCounts);
+            Assert.Equal([new KindCount(TreeCategory.Modulator, 1)], SectionBadges.GetState(card)!.ShownKindCounts);
             Assert.True(CardBadgesOf(card).IsEffectivelyVisible);
             Assert.Equal("1", CardBadgesOf(card).GetVisualDescendants().OfType<TextOutlined>().Single().Text);
         }
@@ -332,12 +332,12 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Badges
 
             folds.IsExpanded = false;
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(new[] { new KindCount(TreeCategory.Modulator, 1) }, CountsOf(folds));
+            Assert.Equal([new KindCount(TreeCategory.Modulator, 1)], CountsOf(folds));
             Assert.True(BadgesOf(folds).IsEffectivelyVisible);
 
             card.IsExpanded = false;
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(new[] { new KindCount(TreeCategory.Modulator, 1) }, SectionBadges.GetState(card)!.ShownKindCounts);
+            Assert.Equal([new KindCount(TreeCategory.Modulator, 1)], SectionBadges.GetState(card)!.ShownKindCounts);
             Assert.True(SectionBadges.GetState(card)!.ShowsBadges);
 
             filter.ModulatorManager.RemoveItem(modulator);
@@ -349,7 +349,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Badges
             Assert.Empty(CountsOf(SectionOf(card, "Folds")));
         }
 
-        public static TheoryData<string> Hosts => new() { "section", "card" };
+        public static TheoryData<string> Hosts => ["section", "card"];
 
         // The name and the toggles of a closed host with no modulatable value, with its badges and without them.
         [AvaloniaTheory]

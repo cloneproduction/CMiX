@@ -18,7 +18,7 @@ namespace CMiX.Core.Texturing.Filters
             Gamma = parts.Modulatable<float>().Labeled(nameof(Gamma));
 
             // The order of the shader pins.
-            Bindables = new() { Gamma };
+            Bindables = [Gamma];
         }
 
         public GenericValue<ConvertColorSpaceMode> Mode { get; set; }

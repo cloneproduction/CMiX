@@ -27,7 +27,7 @@ namespace CMiX.Core.Tests.Texturing.Luts
         {
             var colors = file.Colors.ToArray();
             var index = (y * file.Size * file.Size + x) * 4;
-            return new[] { colors[index], colors[index + 1], colors[index + 2], colors[index + 3] };
+            return [colors[index], colors[index + 1], colors[index + 2], colors[index + 3]];
         }
 
         [Fact]
@@ -41,7 +41,7 @@ namespace CMiX.Core.Tests.Texturing.Luts
             for (var blue = 0; blue < 2; blue++)
             for (var green = 0; green < 2; green++)
             for (var red = 0; red < 2; red++)
-                Assert.Equal(new float[] { red, green, blue, 1 }, TexelAt(file, red + blue * 2, green));
+                Assert.Equal([red, green, blue, 1], TexelAt(file, red + blue * 2, green));
         }
 
         [Fact]
@@ -53,7 +53,7 @@ namespace CMiX.Core.Tests.Texturing.Luts
 
             var file = ReadText("LUT_3D_SIZE 3\n" + string.Join("\n", lines));
 
-            Assert.Equal(new[] { 0.25f, 0.5f, 0.75f, 1f }, TexelAt(file, 1 + 2 * 3, 1));
+            Assert.Equal([0.25f, 0.5f, 0.75f, 1f], TexelAt(file, 1 + 2 * 3, 1));
         }
 
         [Fact]
@@ -62,7 +62,7 @@ namespace CMiX.Core.Tests.Texturing.Luts
             var file = ReadText("# made by a colorist\nTITLE \"Look 1 2 3\"\n\n" + Identity2.Replace("1 1 1\n", "1 1 1 # white\n"));
 
             Assert.Equal(string.Empty, file.Error);
-            Assert.Equal(new float[] { 1, 1, 1, 1 }, TexelAt(file, 3, 1));
+            Assert.Equal([1, 1, 1, 1], TexelAt(file, 3, 1));
         }
 
         [Fact]
@@ -87,7 +87,7 @@ namespace CMiX.Core.Tests.Texturing.Luts
             {
                 var file = ReadText(Identity2.Replace("1 1 1\n", "0.5 0.5 0.5\n"));
 
-                Assert.Equal(new[] { 0.5f, 0.5f, 0.5f, 1f }, TexelAt(file, 3, 1));
+                Assert.Equal([0.5f, 0.5f, 0.5f, 1f], TexelAt(file, 3, 1));
             }
             finally
             {

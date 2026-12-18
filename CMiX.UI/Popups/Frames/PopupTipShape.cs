@@ -48,7 +48,7 @@ namespace CMiX.UI.Popups.Frames
             public override Point CoverEnd => new(PopupTip.Base, DepthWithOverlap);
 
             public override Point[] Outline() =>
-                new[] { new Point(0, PopupTip.Depth), new Point(Middle, 0), new Point(PopupTip.Base, PopupTip.Depth) };
+                [new Point(0, PopupTip.Depth), new Point(Middle, 0), new Point(PopupTip.Base, PopupTip.Depth)];
 
             public override void Place(PopupTip tip, double along)
             {
@@ -65,7 +65,7 @@ namespace CMiX.UI.Popups.Frames
             public override Point CoverEnd => new(PopupTip.Base, 0);
 
             public override Point[] Outline() =>
-                new[] { new Point(0, PopupTip.Overlap), new Point(Middle, DepthWithOverlap), new Point(PopupTip.Base, PopupTip.Overlap) };
+                [new Point(0, PopupTip.Overlap), new Point(Middle, DepthWithOverlap), new Point(PopupTip.Base, PopupTip.Overlap)];
 
             public override void Place(PopupTip tip, double along)
             {
@@ -82,7 +82,7 @@ namespace CMiX.UI.Popups.Frames
             public override Point CoverEnd => new(DepthWithOverlap, PopupTip.Base);
 
             public override Point[] Outline() =>
-                new[] { new Point(PopupTip.Depth, 0), new Point(0, Middle), new Point(PopupTip.Depth, PopupTip.Base) };
+                [new Point(PopupTip.Depth, 0), new Point(0, Middle), new Point(PopupTip.Depth, PopupTip.Base)];
 
             public override void Place(PopupTip tip, double along)
             {
@@ -99,7 +99,7 @@ namespace CMiX.UI.Popups.Frames
             public override Point CoverEnd => new(0, PopupTip.Base);
 
             public override Point[] Outline() =>
-                new[] { new Point(PopupTip.Overlap, 0), new Point(DepthWithOverlap, Middle), new Point(PopupTip.Overlap, PopupTip.Base) };
+                [new Point(PopupTip.Overlap, 0), new Point(DepthWithOverlap, Middle), new Point(PopupTip.Overlap, PopupTip.Base)];
 
             public override void Place(PopupTip tip, double along)
             {

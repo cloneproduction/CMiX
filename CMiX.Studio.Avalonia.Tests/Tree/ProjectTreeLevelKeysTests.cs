@@ -67,7 +67,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
 
             scene.Tree.ExpandBranch();
 
-            Assert.All(WithChildren(TreeTestScreen.All(new[] { scene.NodeA })), node => Assert.True(node.IsExpanded));
+            Assert.All(WithChildren(TreeTestScreen.All([scene.NodeA])), node => Assert.True(node.IsExpanded));
             Assert.False(scene.NodeB.IsExpanded);
             AssertCursorShows(scene.Tree);
         }
@@ -84,7 +84,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             scene.Tree.ExpandBranch();
             scene.Tree.SearchText = string.Empty;
 
-            Assert.All(WithChildren(TreeTestScreen.All(new[] { target })), node => Assert.True(node.IsExpanded));
+            Assert.All(WithChildren(TreeTestScreen.All([target])), node => Assert.True(node.IsExpanded));
         }
 
         // ---------------------------------------------------------------- Tree.CloseLevel

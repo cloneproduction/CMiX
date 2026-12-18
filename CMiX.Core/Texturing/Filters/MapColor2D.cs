@@ -21,14 +21,14 @@ namespace CMiX.Core.Texturing.Filters
             Soften = parts.Modulatable<float>().Labeled(nameof(Soften));
 
             // The order of the shader pins.
-            Bindables = new() { Soften, Start.X, Start.Y, End.X, End.Y };
+            Bindables = [Soften, Start.X, Start.Y, End.X, End.Y];
 
             RefuseLoops();
         }
 
         // The color map, Input 2 of the node.
         public PrefabManager MapTextureSelector { get; set; }
-        public override IEnumerable<PrefabManager> TextureSelectors => new[] { MapTextureSelector };
+        public override IEnumerable<PrefabManager> TextureSelectors => [MapTextureSelector];
 
         public GenericValue<MapColor2DMode> Mode { get; set; }
         public ModulatableVector2 Start { get; }

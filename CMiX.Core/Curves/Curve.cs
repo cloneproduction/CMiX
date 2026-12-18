@@ -7,17 +7,17 @@ namespace CMiX.Core.Curves
     // Two curves are equal when their points are equal, one by one.
     public sealed record Curve(IReadOnlyList<CurvePoint> Points)
     {
-        public static Curve Identity() => new(new[]
-        {
+        public static Curve Identity() => new(
+        [
             new CurvePoint(0f, 0f, CurvePointShape.Smooth, 0f),
             new CurvePoint(1f, 1f, CurvePointShape.Smooth, 0f),
-        });
+        ]);
 
-        public static Curve Flat(float y) => new(new[]
-        {
+        public static Curve Flat(float y) => new(
+        [
             new CurvePoint(0f, y, CurvePointShape.Smooth, 0f),
             new CurvePoint(1f, y, CurvePointShape.Smooth, 0f),
-        });
+        ]);
 
         public bool Equals(Curve other)
         {

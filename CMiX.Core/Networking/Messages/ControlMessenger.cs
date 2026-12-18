@@ -7,9 +7,9 @@ namespace CMiX.Core.Networking.Messages
 {
     public class ControlMessenger
     {
-        private readonly List<IMessageSender> _senders = new();
+        private readonly List<IMessageSender> _senders = [];
         private readonly ChangeOrigins _origins;
-        private readonly List<IMessage> _held = new();
+        private readonly List<IMessage> _held = [];
         private int _holds;
 
         public ControlMessenger(ChangeOrigins origins) => _origins = origins;

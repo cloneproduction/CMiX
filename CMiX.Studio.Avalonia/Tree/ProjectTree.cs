@@ -81,7 +81,7 @@ namespace CMiX.Studio.Avalonia.Tree
         public IReadOnlyList<TreeNode> CloseOtherEntries()
         {
             if (IsDragging || TargetNode is not { } target)
-                return new List<TreeNode>();
+                return [];
 
             return openState.CollapseOthers(Roots, target);
         }

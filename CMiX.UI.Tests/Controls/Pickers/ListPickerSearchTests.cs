@@ -21,7 +21,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
     {
         private sealed record Item(string Name);
 
-        private static readonly string[] Names = { "Cube", "Camera Rig", "Sphere", "Cylinder", "Plane" };
+        private static readonly string[] Names = ["Cube", "Camera Rig", "Sphere", "Cylinder", "Plane"];
 
         private (Window Window, ListPickerSearch List, ObservableCollection<Item> Items) Show(Action<object?>? onPick = null)
         {
@@ -441,7 +441,7 @@ namespace CMiX.UI.Tests.Controls.Pickers
         private sealed class CountingSource : IEnumerable<Item>, INotifyCollectionChanged
         {
             private NotifyCollectionChangedEventHandler? changed;
-            public List<Item> Items { get; } = new() { new Item("Cube"), new Item("Sphere") };
+            public List<Item> Items { get; } = [new Item("Cube"), new Item("Sphere")];
             public int HandlerCount => changed?.GetInvocationList().Length ?? 0;
 
             public event NotifyCollectionChangedEventHandler? CollectionChanged

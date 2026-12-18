@@ -17,8 +17,8 @@ namespace CMiX.Core.Texturing.Filters
             InvertChannelSelector = parts.Value<InvertChannel>().Labeled(nameof(InvertChannelSelector));
 
             // The order of the shader pins.
-            Bindables = new() { Factor };
-            Switches = new() { InvertAlpha };
+            Bindables = [Factor];
+            Switches = [InvertAlpha];
         }
 
         public ModulatableValue<float> Factor { get; }

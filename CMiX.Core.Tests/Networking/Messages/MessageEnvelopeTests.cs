@@ -27,7 +27,7 @@ namespace CMiX.Core.Tests.Networking.Messages
             var value = new MessageValueChanged(Guid.NewGuid(), new GenericValueModel<float>(0.25f));
             var add = new MessageAddItem(listID, project.CompositionManager.ManagerData.Items[0].ToModel(), 1);
             var remove = new MessageRemoveItem(listID, Guid.NewGuid(), -1);
-            var envelope = MessageEnvelope.Of("peer", new MessageTransaction(ManagerIDs.Project, new IMessage[] { value, add, remove }));
+            var envelope = MessageEnvelope.Of("peer", new MessageTransaction(ManagerIDs.Project, [value, add, remove]));
 
             var read = MessagePackSerialization.Deserialize<MessageEnvelope>(
                 new ReadOnlyMemory<byte>(MessagePackSerialization.Serialize(envelope)));

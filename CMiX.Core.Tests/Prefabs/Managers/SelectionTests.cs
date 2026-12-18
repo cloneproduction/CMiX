@@ -155,7 +155,7 @@ namespace CMiX.Core.Tests.Prefabs.Managers
 
             for (var i = 0; i < 3; i++)
                 manager.AddItem(typeof(CheckerBoard));
-            Assert.Equal(new[] { 0, 1, 2 }, recorder.Sent.OfType<MessageAddItem>().Select(message => message.SelectedIndex));
+            Assert.Equal([0, 1, 2], recorder.Sent.OfType<MessageAddItem>().Select(message => message.SelectedIndex));
 
             recorder.Sent.Clear();
             manager.RemoveItem(manager.ManagerData.Items[2]);

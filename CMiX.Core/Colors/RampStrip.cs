@@ -63,13 +63,13 @@ namespace CMiX.Core.Colors
         private static byte[] Parse(string color)
         {
             var value = uint.Parse(color.AsSpan(1), NumberStyles.HexNumber);
-            return new[]
-            {
+            return
+            [
                 (byte)(value >> 16),
                 (byte)(value >> 8),
                 (byte)value,
                 (byte)(value >> 24),
-            };
+            ];
         }
     }
 }

@@ -74,11 +74,11 @@ namespace CMiX.UI.Tests.Values
             StartEdit(a);
 
             Tab(window);
-            Assert.Equal(new[] { false, true, false }, Editing(a, b, c));
+            Assert.Equal([false, true, false], Editing(a, b, c));
             Tab(window);
-            Assert.Equal(new[] { false, false, true }, Editing(a, b, c));
+            Assert.Equal([false, false, true], Editing(a, b, c));
             Tab(window);
-            Assert.Equal(new[] { true, false, false }, Editing(a, b, c));
+            Assert.Equal([true, false, false], Editing(a, b, c));
         }
 
         [AvaloniaFact]
@@ -89,11 +89,11 @@ namespace CMiX.UI.Tests.Values
             StartEdit(a);
 
             Tab(window, shift: true);
-            Assert.Equal(new[] { false, false, true }, Editing(a, b, c));
+            Assert.Equal([false, false, true], Editing(a, b, c));
             Tab(window, shift: true);
-            Assert.Equal(new[] { false, true, false }, Editing(a, b, c));
+            Assert.Equal([false, true, false], Editing(a, b, c));
             Tab(window, shift: true);
-            Assert.Equal(new[] { true, false, false }, Editing(a, b, c));
+            Assert.Equal([true, false, false], Editing(a, b, c));
         }
 
         [AvaloniaFact]
@@ -121,7 +121,7 @@ namespace CMiX.UI.Tests.Values
 
             Tab(window);
 
-            Assert.Equal(new[] { false, false, false, false, true }, Editing(a, modulated, hidden, disabled, last));
+            Assert.Equal([false, false, false, false, true], Editing(a, modulated, hidden, disabled, last));
         }
 
         [AvaloniaFact]
@@ -146,11 +146,11 @@ namespace CMiX.UI.Tests.Values
             StartEdit(a);
 
             Tab(window);
-            Assert.Equal(new[] { false, true, false }, Editing(a, slider, c));
+            Assert.Equal([false, true, false], Editing(a, slider, c));
             Tab(window);
-            Assert.Equal(new[] { false, false, true }, Editing(a, slider, c));
+            Assert.Equal([false, false, true], Editing(a, slider, c));
             Tab(window, shift: true);
-            Assert.Equal(new[] { false, true, false }, Editing(a, slider, c));
+            Assert.Equal([false, true, false], Editing(a, slider, c));
         }
 
         [AvaloniaFact]
@@ -176,7 +176,7 @@ namespace CMiX.UI.Tests.Values
 
             Tab(window);
 
-            Assert.Equal(new[] { true, false, false, false }, Editing(a, b, c, d));
+            Assert.Equal([true, false, false, false], Editing(a, b, c, d));
         }
 
         [AvaloniaFact]
@@ -189,7 +189,7 @@ namespace CMiX.UI.Tests.Values
             EditBox(a).Text = "4";
             Tab(window);
 
-            Assert.Equal(new[] { false, false }, Editing(a, b));
+            Assert.Equal([false, false], Editing(a, b));
             Assert.Equal(4, a.Value);
         }
 
@@ -202,9 +202,9 @@ namespace CMiX.UI.Tests.Values
             StartEdit(outer);
 
             Tab(window);
-            Assert.Equal(new[] { false, false, true }, Editing(outer, inner, other));
+            Assert.Equal([false, false, true], Editing(outer, inner, other));
             Tab(window);
-            Assert.Equal(new[] { true, false, false }, Editing(outer, inner, other));
+            Assert.Equal([true, false, false], Editing(outer, inner, other));
         }
 
         [AvaloniaFact]
@@ -218,7 +218,7 @@ namespace CMiX.UI.Tests.Values
 
             Tab(window);
 
-            Assert.Equal(new[] { true, false, false }, Editing(a, b, outside));
+            Assert.Equal([true, false, false], Editing(a, b, outside));
         }
 
         [AvaloniaFact]
@@ -231,9 +231,9 @@ namespace CMiX.UI.Tests.Values
             StartEdit(x);
 
             Tab(window);
-            Assert.Equal(new[] { false, true, false }, Editing(x, y, other));
+            Assert.Equal([false, true, false], Editing(x, y, other));
             Tab(window);
-            Assert.Equal(new[] { true, false, false }, Editing(x, y, other));
+            Assert.Equal([true, false, false], Editing(x, y, other));
         }
 
         private static List<Control> Values(Control root) =>
@@ -278,11 +278,11 @@ namespace CMiX.UI.Tests.Values
             StartEdit(a);
 
             Tab(window);
-            Assert.Equal(new[] { false, true, false }, Editing(a, b, other));
+            Assert.Equal([false, true, false], Editing(a, b, other));
             Tab(window);
-            Assert.Equal(new[] { true, false, false }, Editing(a, b, other));
+            Assert.Equal([true, false, false], Editing(a, b, other));
             Tab(window, shift: true);
-            Assert.Equal(new[] { false, true, false }, Editing(a, b, other));
+            Assert.Equal([false, true, false], Editing(a, b, other));
         }
 
         [AvaloniaFact]
@@ -296,7 +296,7 @@ namespace CMiX.UI.Tests.Values
 
             Tab(window);
 
-            Assert.Equal(new[] { true, false, false }, Editing(a, b, outside));
+            Assert.Equal([true, false, false], Editing(a, b, outside));
         }
 
         [AvaloniaFact]
@@ -307,7 +307,7 @@ namespace CMiX.UI.Tests.Values
 
             Tab(window);
 
-            Assert.Equal(new[] { false, false }, Editing(a, b));
+            Assert.Equal([false, false], Editing(a, b));
         }
     }
 }

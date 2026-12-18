@@ -62,11 +62,11 @@ namespace CMiX.Studio.Avalonia.Tests
         private static CurveEdit BentLine()
         {
             var curve = CurveEdit.Identity();
-            curve.Load(new[]
-            {
+            curve.Load(
+            [
                 new CurvePoint(0f, 0f, CurvePointShape.Corner, 1f),
                 new CurvePoint(1f, 0.5f, CurvePointShape.Corner, 0f),
-            });
+            ]);
             return curve;
         }
 

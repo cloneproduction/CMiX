@@ -12,7 +12,7 @@ namespace CMiX.Core.Modulation
     {
         private readonly CollectionTracker<IModulator> _tracker;
         private readonly Func<IEnumerable<IModulatorBindable>> _bindables;
-        private readonly Dictionary<IModulator, Action<string>> _handlers = new();
+        private readonly Dictionary<IModulator, Action<string>> _handlers = [];
 
         public ModulatorOutputWatcher(PrefabManager manager, Func<IEnumerable<IModulatorBindable>> bindables)
         {

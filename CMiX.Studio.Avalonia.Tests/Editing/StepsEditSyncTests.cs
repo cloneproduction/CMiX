@@ -156,7 +156,7 @@ namespace CMiX.Studio.Avalonia.Tests.Editing
         {
             var presets = StepsEditSync.PresetsOf(StepPatternPresets.All);
 
-            Assert.Equal(new[] { "Ramp up", "Ramp down", "Triangle", "Alternate", "Flat" }, presets.Select(preset => preset.Name));
+            Assert.Equal(["Ramp up", "Ramp down", "Triangle", "Alternate", "Flat"], presets.Select(preset => preset.Name));
             Assert.Equal(StepPatternPresets.All.Select(preset => preset.Pattern.Values), presets.Select(preset => preset.Values));
         }
     }

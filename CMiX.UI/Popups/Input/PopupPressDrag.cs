@@ -266,7 +266,7 @@ namespace CMiX.UI.Popups.Input
         private sealed class Press
         {
             // The popups that opened during the press, in the order that they opened.
-            private readonly List<Popup> opened = new();
+            private readonly List<Popup> opened = [];
             private int? pointerId;
             private PixelPoint pressedAt;
             private double pressScaling = 1;

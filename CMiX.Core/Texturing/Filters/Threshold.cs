@@ -26,7 +26,7 @@ namespace CMiX.Core.Texturing.Filters
             Phase = parts.Modulatable<float>().Labeled(nameof(Phase));
 
             // The order of the shader pins.
-            Bindables = new() { Low, High, Softness, Blur, Invert, Cycles, Phase };
+            Bindables = [Low, High, Softness, Blur, Invert, Cycles, Phase];
         }
 
         public GenericValue<Read> Read { get; set; }

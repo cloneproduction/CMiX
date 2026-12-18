@@ -13,7 +13,7 @@ namespace CMiX.Core.Modulation.Modifiers
         {
             Yaw = parts.Modulatable<float>().Labeled(nameof(Yaw));
             Pitch = parts.Modulatable<float>().Labeled(nameof(Pitch));
-            Bindables = new List<ModulatableValue<float>> { Yaw, Pitch };
+            Bindables = [Yaw, Pitch];
         }
 
         public ModulatableValue<float> Yaw { get; }

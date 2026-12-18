@@ -12,8 +12,8 @@ namespace CMiX.Studio.Avalonia.Tree.Entries
     // Raises Changed when an entry comes, goes, moves, a card opens or closes or a search mark changes, and HiddenChanged when an entry is hidden or shown. Call Watch again after a change.
     public sealed class TreeNodeWatch
     {
-        private readonly List<TreeNode> watchedNodes = new();
-        private readonly List<INotifyCollectionChanged> watchedLists = new();
+        private readonly List<TreeNode> watchedNodes = [];
+        private readonly List<INotifyCollectionChanged> watchedLists = [];
 
         public event EventHandler? Changed;
 

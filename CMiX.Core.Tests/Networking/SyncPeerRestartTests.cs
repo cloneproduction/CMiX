@@ -71,7 +71,7 @@ namespace CMiX.Core.Tests.Networking
             var gate = new StoreGate();
             storeA.BeforeReadSnapshot = gate.Hold;
 
-            var stores = new Queue<ISyncStore>(new ISyncStore[] { storeA, storeB });
+            var stores = new Queue<ISyncStore>([storeA, storeB]);
             var target = new RecordingSyncTarget();
             using var peer = new SyncPeer(target, CreateMessenger(), _ => stores.Dequeue()) { IsWriter = false, Timings = Fast };
 
@@ -115,7 +115,7 @@ namespace CMiX.Core.Tests.Networking
             var gate = new StoreGate();
             storeA.BeforeReadSnapshot = gate.Hold;
 
-            var stores = new Queue<ISyncStore>(new ISyncStore[] { storeA, storeB });
+            var stores = new Queue<ISyncStore>([storeA, storeB]);
             var target = new RecordingSyncTarget();
             using var peer = new SyncPeer(target, CreateMessenger(), _ => stores.Dequeue()) { IsWriter = false, Timings = Fast };
 
@@ -150,7 +150,7 @@ namespace CMiX.Core.Tests.Networking
             var gate = new StoreGate();
             storeA.BeforeAppend = gate.Hold;
 
-            var stores = new Queue<ISyncStore>(new ISyncStore[] { storeA, storeB });
+            var stores = new Queue<ISyncStore>([storeA, storeB]);
             var target = new RecordingSyncTarget { Model = ModelWithOneComposition() };
             using var peer = new SyncPeer(target, CreateMessenger(), _ => stores.Dequeue()) { IsWriter = true, Timings = Fast };
 
@@ -191,7 +191,7 @@ namespace CMiX.Core.Tests.Networking
             var storeA = new WrappingSyncStore(innerA);
             var storeB = new InMemorySyncStore();
 
-            var stores = new Queue<ISyncStore>(new ISyncStore[] { storeA, storeB });
+            var stores = new Queue<ISyncStore>([storeA, storeB]);
             var target = new RecordingSyncTarget { Model = ModelWithOneComposition() };
             using var peer = new SyncPeer(target, CreateMessenger(), _ => stores.Dequeue()) { IsWriter = true, Timings = Fast };
 
@@ -242,7 +242,7 @@ namespace CMiX.Core.Tests.Networking
             var model = ModelWithOneComposition();
             var foreign = await WriteEntryAndSnapshotAsync(storeB, model);
 
-            var stores = new Queue<ISyncStore>(new ISyncStore[] { storeA, storeB });
+            var stores = new Queue<ISyncStore>([storeA, storeB]);
             var target = new RecordingSyncTarget();
             using var peer = new SyncPeer(target, CreateMessenger(), _ => stores.Dequeue()) { IsWriter = true, Timings = Fast };
 
@@ -293,7 +293,7 @@ namespace CMiX.Core.Tests.Networking
             var modelB = ModelWithOneComposition();
             var tailB = await WriteEntryAndSnapshotAsync(storeB, modelB);
 
-            var stores = new Queue<ISyncStore>(new ISyncStore[] { storeA, storeB });
+            var stores = new Queue<ISyncStore>([storeA, storeB]);
             var target = new RecordingSyncTarget();
             using var peer = new SyncPeer(target, CreateMessenger(), _ => stores.Dequeue()) { Timings = Fast };
 
@@ -344,7 +344,7 @@ namespace CMiX.Core.Tests.Networking
             var gate = new StoreGate();
             storeA.AfterReadBlocking = gate.Hold;
 
-            var stores = new Queue<ISyncStore>(new ISyncStore[] { storeA, storeB });
+            var stores = new Queue<ISyncStore>([storeA, storeB]);
             var target = new RecordingSyncTarget();
             using var peer = new SyncPeer(target, CreateMessenger(), _ => stores.Dequeue()) { IsWriter = false, Timings = Fast };
 
@@ -382,7 +382,7 @@ namespace CMiX.Core.Tests.Networking
             await storeB.ConnectAsync(default);
             await storeB.WritePeerAsync("fresh", new Dictionary<string, string> { ["name"] = "New" }, TimeSpan.FromMinutes(1));
 
-            var stores = new Queue<ISyncStore>(new ISyncStore[] { storeA, storeB });
+            var stores = new Queue<ISyncStore>([storeA, storeB]);
             var target = new RecordingSyncTarget();
             using var peer = new SyncPeer(target, CreateMessenger(), _ => stores.Dequeue()) { ListPeersEnabled = true, Timings = Fast };
 
@@ -422,7 +422,7 @@ namespace CMiX.Core.Tests.Networking
             await WriteEntryAndSnapshotAsync(storeB, ModelWithOneComposition());
             await storeB.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
 
-            var stores = new Queue<ISyncStore>(new ISyncStore[] { storeA, storeB });
+            var stores = new Queue<ISyncStore>([storeA, storeB]);
             var target = new RecordingSyncTarget();
             using var peer = new SyncPeer(target, CreateMessenger(), _ => stores.Dequeue()) { IsWriter = false, Timings = Fast };
             peer.SetDispatcher(dispatcher.Post);
@@ -496,7 +496,7 @@ namespace CMiX.Core.Tests.Networking
         {
             var storeA = new LingeringSyncStore(new InMemorySyncStore());
             var storeB = new InMemorySyncStore();
-            var stores = new Queue<ISyncStore>(new ISyncStore[] { storeA, storeB });
+            var stores = new Queue<ISyncStore>([storeA, storeB]);
             var target = new RecordingSyncTarget();
             using var peer = new SyncPeer(target, CreateMessenger(), _ => stores.Dequeue()) { Timings = Fast };
 
@@ -580,7 +580,7 @@ namespace CMiX.Core.Tests.Networking
             var storeB = new InMemorySyncStore();
             await storeB.ConnectAsync(default);
             await storeB.WriteSnapshotAsync(SnapshotOf(model, StreamPosition.Zero));
-            var stores = new Queue<ISyncStore>(new ISyncStore[] { storeA, storeB });
+            var stores = new Queue<ISyncStore>([storeA, storeB]);
             var target = new RecordingSyncTarget { Model = model };
             using var peer = new SyncPeer(target, CreateMessenger(), _ => stores.Dequeue()) { IsWriter = true };
             // The old store stays open until its append ends.
@@ -613,7 +613,7 @@ namespace CMiX.Core.Tests.Networking
             var innerB = new InMemorySyncStore(1000000);
             await WriteEntryAndSnapshotAsync(innerB, ModelWithOneComposition());
             var storeB = new WrappingSyncStore(innerB);
-            var stores = new Queue<ISyncStore>(new ISyncStore[] { storeA, storeB });
+            var stores = new Queue<ISyncStore>([storeA, storeB]);
             using var peer = new SyncPeer(new RecordingSyncTarget(), CreateMessenger(), _ => stores.Dequeue()) { Timings = Fast };
             peer.StartAndJoin(Options("Engine"));
             await WaitUntilAsync(() => peer.IsJoined, detail: () => $"status={peer.Status}");
@@ -637,7 +637,7 @@ namespace CMiX.Core.Tests.Networking
             var storeA = new WrappingSyncStore(innerA);
             var innerB = new InMemorySyncStore();
             var storeB = new WrappingSyncStore(innerB);
-            var stores = new Queue<ISyncStore>(new ISyncStore[] { storeA, storeB });
+            var stores = new Queue<ISyncStore>([storeA, storeB]);
             var target = new RecordingSyncTarget();
             using var peer = new SyncPeer(target, CreateMessenger(), _ => stores.Dequeue()) { Timings = Fast };
             peer.StartAndJoin(Options("Engine"));

@@ -87,7 +87,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Assets
             var video = temp.File("clip.mp4");
             var selector = new Dropper { DataContext = image.AssetSelector };
 
-            selector.Drop(new[] { video });
+            selector.Drop([video]);
 
             Assert.Null(image.AssetSelector.AssetRepository.FindByPath(video));
             Assert.Null(image.AssetSelector.Asset);
@@ -114,7 +114,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Assets
             var second = temp.File("second.png");
             var selector = new Dropper { DataContext = image.AssetSelector };
 
-            selector.Drop(new[] { first, second });
+            selector.Drop([first, second]);
 
             var repository = image.AssetSelector.AssetRepository;
             Assert.NotNull(repository.FindByPath(first));
@@ -167,7 +167,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Assets
             var text = temp.File("notes.txt");
             var selector = new Dropper { DataContext = image.AssetSelector };
 
-            selector.Drop(new[] { text });
+            selector.Drop([text]);
 
             Assert.Null(image.AssetSelector.AssetRepository.FindByPath(text));
         }

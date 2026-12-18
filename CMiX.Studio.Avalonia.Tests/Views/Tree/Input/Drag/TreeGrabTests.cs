@@ -280,7 +280,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Input.Drag
 
             Assert.False(View.Grab.IsGrabbing);
             Assert.False(View.EntryDrag.IsDragging);
-            Assert.Equal(new[] { before[1], before[2], before[0] }, screen.Layers);
+            Assert.Equal([before[1], before[2], before[0]], screen.Layers);
             Assert.Equal(1, screen.UndoSteps);
         }
 

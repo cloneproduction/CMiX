@@ -18,7 +18,7 @@ namespace CMiX.Studio.Avalonia.Tree
 
         public void ExpandBranch(TreeNode target)
         {
-            foreach (var node in TreeWalk.AllEntries(new[] { target }).Where(node => node.Children.Count > 0))
+            foreach (var node in TreeWalk.AllEntries([target]).Where(node => node.Children.Count > 0))
                 node.IsExpanded = true;
         }
 

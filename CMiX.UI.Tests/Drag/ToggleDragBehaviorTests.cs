@@ -19,9 +19,9 @@ namespace CMiX.UI.Tests.Drag
         {
             public Window Window { get; init; } = null!;
             public ToggleDragBehavior Behavior { get; init; } = null!;
-            public List<ToggleButton> Visibility { get; } = new();
-            public List<ToggleButton> Mask { get; } = new();
-            public List<ToggleButton> Plain { get; } = new();
+            public List<ToggleButton> Visibility { get; } = [];
+            public List<ToggleButton> Mask { get; } = [];
+            public List<ToggleButton> Plain { get; } = [];
 
             public Point CenterOf(ToggleButton button)
             {
@@ -319,7 +319,7 @@ namespace CMiX.UI.Tests.Drag
             entries.Window.MouseDown(entries.CenterOf(entries.Visibility[3]), MouseButton.Right, RawInputModifiers.LeftMouseButton);
 
             Assert.False(entries.Behavior.IsStroking);
-            Assert.Equal(new bool?[] { false, false, true, false, false }, entries.Visibility.Select(button => button.IsChecked));
+            Assert.Equal([false, false, true, false, false], entries.Visibility.Select(button => button.IsChecked));
             Assert.Equal(new[] { "reverted" }, log);
 
             entries.Window.MouseUp(entries.CenterOf(entries.Visibility[3]), MouseButton.Right, RawInputModifiers.LeftMouseButton);

@@ -19,8 +19,8 @@ namespace CMiX.UI.Controls.Curves
         public static readonly KeyGesture GridFiner = new KeyGesture(Key.OemPeriod);
         public static readonly KeyGesture GridCoarser = new KeyGesture(Key.OemComma);
 
-        public static IReadOnlyList<CurveGestureDefault> All { get; } = new[]
-        {
+        public static IReadOnlyList<CurveGestureDefault> All { get; } =
+        [
             new CurveGestureDefault(nameof(Remove), Remove),
             new CurveGestureDefault(nameof(NudgeLeft), NudgeLeft),
             new CurveGestureDefault(nameof(NudgeRight), NudgeRight),
@@ -30,6 +30,6 @@ namespace CMiX.UI.Controls.Curves
             new CurveGestureDefault(nameof(Paste), Paste),
             new CurveGestureDefault(nameof(GridFiner), GridFiner),
             new CurveGestureDefault(nameof(GridCoarser), GridCoarser),
-        };
+        ];
     }
 }

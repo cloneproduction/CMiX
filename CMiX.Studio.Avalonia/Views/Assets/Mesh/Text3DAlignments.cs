@@ -9,21 +9,19 @@ namespace CMiX.Studio.Avalonia.Views.Assets.Mesh
     public static class Text3DAlignments
     {
         public static Text3DHorizontalAlignment[] Horizontal { get; } =
-            new[]
-            {
+            [
                 Text3DHorizontalAlignment.Leading,
                 Text3DHorizontalAlignment.Center,
                 Text3DHorizontalAlignment.Trailing,
                 Text3DHorizontalAlignment.Justified,
-            };
+            ];
 
         public static ParagraphAlignment[] Paragraph { get; } =
-            new[]
-            {
+            [
                 ParagraphAlignment.Leading,
                 ParagraphAlignment.Center,
                 ParagraphAlignment.Trailing,
                 ParagraphAlignment.Justified,
-            };
+            ];
     }
 }

@@ -75,7 +75,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Keyboard
         {
             var screen = Show();
 
-            Assert.Equal(new[] { screen.Left, screen.Right }, screen.Window.PanelFocus!.Panels());
+            Assert.Equal([screen.Left, screen.Right], screen.Window.PanelFocus!.Panels());
         }
 
         [AvaloniaFact]

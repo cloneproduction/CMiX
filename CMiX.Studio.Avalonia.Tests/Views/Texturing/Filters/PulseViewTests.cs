@@ -60,11 +60,10 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Filters
             var combo = view.GetVisualDescendants().OfType<ComboBoxCaptioned>().Single(c => c.Caption == "Channel");
 
             Assert.Equal(
-                new[]
-                {
+                [
                     PulseChannel.Red, PulseChannel.Green, PulseChannel.Blue, PulseChannel.Hue,
                     PulseChannel.Saturation, PulseChannel.Value, PulseChannel.Lightness, PulseChannel.Alpha
-                },
+                ],
                 combo.ItemsSource!.Cast<PulseChannel>().ToArray());
             Assert.Equal(PulseChannel.Red, combo.SelectedItem);
         }
