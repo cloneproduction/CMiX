@@ -104,38 +104,17 @@ namespace CMiX.Studio.Avalonia.Tree.Add
             return choices;
         }
 
-        private IReadOnlyList<TreeAdd> OwnChoicesOf(TreeNode node)
+        private static IReadOnlyList<TreeAdd> OwnChoicesOf(TreeNode node)
         {
-            if (node.Item is Composition composition)
-                return new[] { TreeAdd.Of(TreeAddIds.Layer, "Add Layer", composition.LayerManager, typeof(Layer)) }.Concat(KindChoicesOf(composition)).ToList();
+            if (node.Group != null)
+                return node.Group.GroupChoices().ToList();
 
-            if (node.Item is Layer layer)
-                return TreeGroup.GroupsOf(layer).OfType<LayerGroup>()
-                    .SelectMany(group => group.AddableTypes.Select(type => TreeAdd.Content(group, type)))
-                    .Concat(KindChoicesOf(layer))
-                    .ToList();
-
-            if (node.Item != null)
-                return KindChoicesOf(node.Item);
-
-            return node.Group switch
-            {
-                LayerGroup layerGroup => layerGroup.AddableTypes.Select(type => TreeAdd.ContentWithAdd(layerGroup, type)).ToList(),
-                LayersGroup layersGroup => new[] { TreeAdd.Of(TreeAddIds.Layer, "Add Layer", layersGroup.Manager, typeof(Layer)) },
-                CompositionsGroup => new[] { CompositionChoice() },
-                { } held => held.Adds().ToList(),
-                _ => Array.Empty<TreeAdd>(),
-            };
+            var groups = TreeGroup.GroupsOf(node.Item);
+            return groups.SelectMany(group => group.ContentChoices()).Concat(groups.SelectMany(group => group.KindChoices())).ToList();
         }
 
         private TreeAdd CompositionChoice() =>
             TreeAdd.Of(TreeAddIds.Composition, "Add Composition", compositions, typeof(Composition));
-
-        private static IReadOnlyList<TreeAdd> KindChoicesOf(IControl item) =>
-            HeldGroupsOf(item)
-                .Select(group => TreeCategories.Label(group.Category, 1))
-                .Select(name => new TreeAdd(TreeAddIds.ForKindMenu(name), "Add " + name, Execute: null, Category: null, Enabled: true))
-                .ToList();
 
         private Dictionary<string, TreeAdd> AvailableFor(TreeNode? target)
         {
@@ -149,9 +128,6 @@ namespace CMiX.Studio.Avalonia.Tree.Add
 
         private static IEnumerable<TreeAdd> AvailableAddsOf(TreeNode? target) =>
             target?.GroupsToAddTo().SelectMany(group => group.Adds()) ?? Enumerable.Empty<TreeAdd>();
-
-        private static IEnumerable<TreeGroup> HeldGroupsOf(IControl item) =>
-            TreeGroup.GroupsOf(item).Where(group => group is not (LayerGroup or StructureGroup));
 
         private static TreeCategory ContentCategoryOf(Type type) => TreeKinds.OfContent(type).Category;
     }

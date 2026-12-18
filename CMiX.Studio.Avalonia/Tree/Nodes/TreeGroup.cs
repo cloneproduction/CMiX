@@ -44,6 +44,18 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
         public virtual IEnumerable<TreeAdd> Adds() =>
             AddableTypes.Select(type => TreeAdd.Of(TreeAddIds.ForType(type), Add.AddableTypes.LabelOf(type), Manager, type));
 
+        // The choices of the add menu on the owner entry: the content first, then the kind menus.
+        public virtual IEnumerable<TreeAdd> ContentChoices() => Enumerable.Empty<TreeAdd>();
+
+        public virtual IEnumerable<TreeAdd> KindChoices()
+        {
+            var name = TreeCategories.Label(Category, 1);
+            return new[] { new TreeAdd(TreeAddIds.ForKindMenu(name), "Add " + name, Execute: null, Category: null, Enabled: true) };
+        }
+
+        // The choices of the add menu on the group entry.
+        public virtual IEnumerable<TreeAdd> GroupChoices() => Adds();
+
         public static IReadOnlyList<TreeGroup> GroupsOf(IControl? owner)
         {
             var groups = new List<TreeGroup>();
