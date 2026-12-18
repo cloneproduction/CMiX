@@ -64,6 +64,9 @@
         <!-- The keys of the mode of the tree, under the entries. -->
         <ui:KeyHintStrip
             x:Name="hintStrip"
+            Height="{DynamicResource ControlHeightMD}"
+            Padding="{DynamicResource HintStripPadding}"
+            Background="{DynamicResource SurfaceToolbarBrush}"
             DockPanel.Dock="Bottom"
             IsVisible="{Binding Interface.ShowKeyHints}" />
 

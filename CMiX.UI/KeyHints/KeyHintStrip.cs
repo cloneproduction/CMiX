@@ -9,8 +9,9 @@ using Avalonia.Layout;
 
 namespace CMiX.UI.KeyHints
 {
-    // One quiet line at the bottom of a panel: a short list of keys and what they do. Each key is a key cap (ContentControlKeyCap), followed by
-    // its words. The keys of one hint are apart by a slash. The text is static: the owner sets new hints when its mode changes.
+    // One quiet line: the caption in capitals, then a short list of keys and what they do. Each key is in capitals, followed by its words
+    // in the muted brush. The keys of one hint are apart by a slash. The text is static: the owner sets new content when its mode changes.
+    // The parent sets the height, the padding and the background of the strip.
     // The strip has no hit test and takes no focus, so a click goes through it. A hint that does not fit at the right is cut.
     public class KeyHintStrip : Border
     {
@@ -33,9 +34,6 @@ namespace CMiX.UI.KeyHints
             Focusable = false;
             IsHitTestVisible = false;
             ClipToBounds = true;
-            this.Bind(HeightProperty, this.GetResourceObservable("ControlHeightMD"));
-            this.Bind(PaddingProperty, this.GetResourceObservable("HintStripPadding"));
-            this.Bind(BackgroundProperty, this.GetResourceObservable("SurfaceToolbarBrush"));
             line.Bind(StackPanel.SpacingProperty, line.GetResourceObservable("SpacingLG"));
             Child = line;
         }
@@ -55,6 +53,9 @@ namespace CMiX.UI.KeyHints
         private void ShowHints()
         {
             line.Children.Clear();
+            if (!string.IsNullOrEmpty(Content?.Caption))
+                line.Children.Add(new TextBlock { Text = Content.Caption.ToUpperInvariant() });
+
             foreach (var hint in Content?.Hints ?? Array.Empty<KeyHint>())
             {
                 var item = new StackPanel { Orientation = Orientation.Horizontal };
@@ -64,9 +65,7 @@ namespace CMiX.UI.KeyHints
                     if (i > 0)
                         item.Children.Add(Words(KeySeparator));
 
-                    var cap = new ContentControl { Focusable = false, Content = hint.Keys[i] };
-                    cap.Bind(ThemeProperty, cap.GetResourceObservable("ContentControlKeyCap"));
-                    item.Children.Add(cap);
+                    item.Children.Add(new TextBlock { Text = hint.Keys[i].ToUpperInvariant() });
                 }
 
                 item.Children.Add(Words(hint.Words));

@@ -183,9 +183,6 @@
     <!-- The accent frame around the entries of the tree during a grab. -->
     <Thickness x:Key="CursorFrameThickness">2</Thickness>
 
-    <!-- A key cap (ContentControlKeyCap): the line around the key text, and the space between the line and the text. -->
-    <Thickness x:Key="KeyCapBorderThickness">1</Thickness>
-    <Thickness x:Key="KeyCapPadding">4,0</Thickness>
     <!-- A hint strip (KeyHintStrip): the space at its two sides (SpacingMD). -->
     <Thickness x:Key="HintStripPadding">8,0</Thickness>
 

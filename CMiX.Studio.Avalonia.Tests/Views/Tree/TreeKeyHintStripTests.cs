@@ -159,8 +159,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
 
             Assert.Equal(new[] { "move", "select", "open", "add", "inspect", "undo" }, Words(screen));
             Assert.Equal("Ctrl+U", screen.View.HintStrip.Content!.Hints.Single(hint => hint.Words == "undo").Keys.Single());
-            var caps = screen.View.HintStrip.GetVisualDescendants().OfType<TextBlock>().Where(text => text.Name == "PART_KeyText");
-            Assert.Contains(caps, cap => cap.Inlines!.Text == "Ctrl+U");
+            Assert.Contains(screen.View.HintStrip.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "CTRL+U");
         }
 
         [AvaloniaFact]

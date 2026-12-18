@@ -27,7 +27,7 @@ namespace CMiX.UI.Tests.Themes
         {
             "OutlineThickness", "OutlineStrokeThickness", "SeparatorSize", "SeparatorThicknessTop", "SeparatorThicknessBottom",
             "TabUnderlineThickness", "TreeDropLineThickness", "TreeSelectionThickness", "TreeDropOutlineThickness",
-            "CursorFrameThickness", "KeyCapBorderThickness", "BadgeCountOutline",
+            "CursorFrameThickness", "BadgeCountOutline",
         };
 
         // A token that is a sum of other tokens: the sum, from its parts.

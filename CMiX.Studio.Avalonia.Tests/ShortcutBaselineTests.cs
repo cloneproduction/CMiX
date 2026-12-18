@@ -15,7 +15,8 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // A shortcut is in the mono font and sits on the line of its title or its name: in a tooltip, in a menu entry and in a key cap.
+    // A shortcut is in the mono font and sits on the line of its title or its name: in a tooltip and in a menu entry.
+    // A key of a hint strip sits on the line of its word.
     // The mono font has a smaller line box than the font of the title, so the test needs the real fonts of TestAppBuilder.
     public class ShortcutBaselineTests
     {
@@ -71,12 +72,12 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_AKeyCap_SitsOnTheBaselineOfItsWord()
+        public void Show_AHintKey_SitsOnTheBaselineOfItsWord()
         {
-            var strip = new KeyHintStrip { Content = new KeyHintContent(string.Empty, new[] { new KeyHint("E", "open") }),VerticalAlignment = VerticalAlignment.Bottom };
+            var strip = new KeyHintStrip { Content = new KeyHintContent(string.Empty, new[] { new KeyHint("E", "open") }), VerticalAlignment = VerticalAlignment.Bottom };
             var window = Show(strip);
 
-            var key = strip.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "PART_KeyText");
+            var key = strip.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "E");
             var word = strip.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "open");
             var expected = BaselineOf(word, strip);
             var actual = BaselineOf(key, strip);

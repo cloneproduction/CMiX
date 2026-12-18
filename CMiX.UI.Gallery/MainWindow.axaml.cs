@@ -67,7 +67,7 @@ namespace CMiX.UI.Gallery
             sections.Children.Add(Section("Icon only (the rule is already this one)", "icon", IconSamples()));
             sections.Children.Add(KeyboardStates());
             sections.Children.Add(PanelFocus());
-            sections.Children.Add(KeyCaps());
+            sections.Children.Add(ShortcutTexts());
             sections.Children.Add(HintStrips());
             sections.Children.Add(RampEditor());
             sections.Children.Add(CurveEditorTone());
@@ -505,19 +505,14 @@ namespace CMiX.UI.Gallery
             return Frame("Panel focus frame","panelfocus", row);
         }
 
-        // Key caps (ContentControlKeyCap) next to the shortcut text of a tooltip and of a menu entry, resting and hovered.
-        private Control KeyCaps()
+        // The shortcut text of a tooltip and of a menu entry, resting and hovered.
+        private Control ShortcutTexts()
         {
-            Control Cap(string key) => new ContentControl { Theme = Theme("ContentControlKeyCap"), Content = key };
-
-            Control Pair(string name, Control sample, string key)
+            Control Pair(string name, Control sample)
             {
                 var pair = new StackPanel { Spacing = 4 };
                 pair.Children.Add(Header(name));
-                var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-                line.Children.Add(sample);
-                line.Children.Add(Cap(key));
-                pair.Children.Add(line);
+                pair.Children.Add(sample);
                 return pair;
             }
 
@@ -525,10 +520,10 @@ namespace CMiX.UI.Gallery
             Force(hovered, ":pointerover");
 
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 24, Margin = new Thickness(8) };
-            row.Children.Add(Pair("Tooltip", new ToolTip { Content = new TipContent("Add", "Shift+A") }, "Shift+A"));
-            row.Children.Add(Pair("Menu entry, resting", OnCard(MenuEntrySample()), "Ctrl+D"));
-            row.Children.Add(Pair("Menu entry, hovered", OnCard(hovered), "Ctrl+D"));
-            return Frame("Key caps and shortcut text", "keycaps", row);
+            row.Children.Add(Pair("Tooltip", new ToolTip { Content = new TipContent("Add", "Shift+A") }));
+            row.Children.Add(Pair("Menu entry, resting", OnCard(MenuEntrySample())));
+            row.Children.Add(Pair("Menu entry, hovered", OnCard(hovered)));
+            return Frame("Shortcut text", "shortcuts", row);
         }
 
         // The hint strip (KeyHintStrip) under a panel, with the hints of the tree: idle, search, menu and grab.
@@ -538,7 +533,11 @@ namespace CMiX.UI.Gallery
             {
                 var pair = new StackPanel { Spacing = 4, Width = 440 };
                 pair.Children.Add(Header(name));
-                pair.Children.Add(new KeyHintStrip { Content = new KeyHintContent(string.Empty, hints) });
+                var strip = new KeyHintStrip { Content = new KeyHintContent(string.Empty, hints) };
+                strip.Bind(HeightProperty, strip.GetResourceObservable("ControlHeightMD"));
+                strip.Bind(Border.PaddingProperty, strip.GetResourceObservable("HintStripPadding"));
+                strip.Bind(Border.BackgroundProperty, strip.GetResourceObservable("SurfaceToolbarBrush"));
+                pair.Children.Add(strip);
                 return pair;
             }
 

@@ -9,7 +9,7 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
-    <!-- The one look of a shortcut: in a tooltip, in a menu entry and in a key cap (ContentControlKeyCap).
+    <!-- The one look of a shortcut: in a tooltip and in a menu entry.
          The shortcut is a Run in a TextBlock with the default font: the TextBlock has the line box of a title,
          so the shortcut and the title have one baseline. -->
     <Style Selector="Run.shortcut">
