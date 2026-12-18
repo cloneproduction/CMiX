@@ -204,16 +204,7 @@ namespace CMiX.UI.Controls.Number
             if (length <= 0)
                 return;
 
-            var range = Maximum - Minimum;
-            var running = _press.Move(move / length * range * DragStepRules.FineFactorOf(modifiers), Minimum, Maximum);
-
-            if (!modifiers.HasFlag(KeyModifiers.Control))
-            {
-                SetCurrentValue(ValueProperty, running);
-                return;
-            }
-
-            SetCurrentValue(ValueProperty, _press.Snap(range / DragStepRules.SnapStepsPerRange, Minimum, Maximum));
+            SetCurrentValue(ValueProperty, _press.MoveAlong(move, length, Minimum, Maximum, modifiers));
         }
 
         void IDragTarget.Click() => _edit.EnterEditMode();
@@ -249,29 +240,13 @@ namespace CMiX.UI.Controls.Number
             e.Handled = true;
         }
 
-        // The cursor goes back on the thumb. At the end of the track the thumb is on the far edge, and a cursor on
-        // the edge itself is outside the track, so the next press would miss the slider. The cursor stays a few
-        // units inside the track.
-        private const double CursorInset = 3;
-
         // The point is in the coordinates of the border. The result is in the coordinates of the slider.
         private Point InsideTheTrack(Point pointOfTrack)
         {
             var point = Border!.TranslatePoint(pointOfTrack, this) ?? pointOfTrack;
             var track = new Rect(Border.TranslatePoint(default, this) ?? default, Border.Bounds.Size);
 
-            return new Point(
-                Clamp(point.X, track.X + CursorInset, track.Right - 1 - CursorInset),
-                Clamp(point.Y, track.Y + CursorInset, track.Bottom - 1 - CursorInset));
-        }
-
-        // A track shorter than twice the inset keeps its middle.
-        private static double Clamp(double value, double low, double high)
-        {
-            if (low > high)
-                return (low + high) / 2;
-
-            return Math.Clamp(value, low, high);
+            return DragStepRules.InsideTheTrack(point, track);
         }
     }
 }

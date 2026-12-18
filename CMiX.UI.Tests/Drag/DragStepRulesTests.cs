@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Input;
 using CMiX.UI.Drag;
 using Xunit;
@@ -54,6 +55,27 @@ namespace CMiX.UI.Tests.Drag
         public void Snap_AValueHalfway_GoesToTheEvenMultiple(double value, double step, double expected)
         {
             Assert.Equal(expected, DragStepRules.Snap(value, step), 9);
+        }
+
+        [Theory]
+        [InlineData(50, 10, 50, 10)]
+        [InlineData(-20, 10, 3, 10)]
+        [InlineData(200, 10, 96, 10)]
+        [InlineData(50, -5, 50, 3)]
+        [InlineData(50, 40, 50, 16)]
+        public void InsideTheTrack_APoint_StaysTheInsetInsideTheTrack(double x, double y, double expectedX, double expectedY)
+        {
+            var point = DragStepRules.InsideTheTrack(new Point(x, y), new Rect(0, 0, 100, 20));
+
+            Assert.Equal(new Point(expectedX, expectedY), point);
+        }
+
+        [Fact]
+        public void InsideTheTrack_ATrackShorterThanTwiceTheInset_KeepsItsMiddle()
+        {
+            var point = DragStepRules.InsideTheTrack(new Point(0, 0), new Rect(10, 10, 100, 4));
+
+            Assert.Equal(new Point(13, 11.5), point);
         }
     }
 }
