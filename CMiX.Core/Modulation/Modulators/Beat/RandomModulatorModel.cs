@@ -7,14 +7,8 @@ using CMiX.Core.Tempo;
 
 namespace CMiX.Core.Modulation.Modulators
 {
-    public record RandomModulatorModel : ItemModel
+    public record RandomModulatorModel : BeatTimedModulatorModelBase
     {
-        public EasingModel Easing { get; set; } = new();
-        public GenericValueModel<int> BeatIndex { get; set; } = new(0);
-
-        public GenericValueModel<float> Center { get; set; } = new(0.0f);
-        public GenericValueModel<float> Width { get; set; } = new(1.0f);
-
         public TimingModel Timing { get; set; } = new();
         public GenericValueModel<int> Seed { get; set; } = new(0);
     }

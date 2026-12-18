@@ -7,15 +7,9 @@ using CMiX.Core.Tempo;
 
 namespace CMiX.Core.Modulation.Modulators
 {
-    public record LFOModulatorModel : ItemModel
+    public record LFOModulatorModel : BeatTimedModulatorModelBase
     {
-        public EasingModel Easing { get; set; } = new();
         public QuantizeModel Quantize { get; set; } = new();
-        public GenericValueModel<int> BeatIndex { get; set; } = new(0);
-
-        public GenericValueModel<float> Center { get; set; } = new(0.0f);
-        public GenericValueModel<float> Width { get; set; } = new(1.0f);
-
         public TimingModel Timing { get; set; } = new();
         public GenericValueModel<WaveType> WaveType { get; set; } = new(Modulators.WaveType.Triangle);
         public GenericValueModel<float> Phase { get; set; } = new(0.0f);
