@@ -519,6 +519,21 @@ namespace CMiX.UI.Tests.KeyHints
         }
 
         [AvaloniaFact]
+        public void Move_OverAHintedPartInsideAModeThatTakesTheClick_ShowsTheHintsOfTheMode()
+        {
+            var inner = Part(TreeHints);
+            inner.Width = 100;
+            inner.Height = 20;
+            var owner = Part(GrabHints, inner);
+            var window = ShowAll(owner);
+            using var mode = PressEndsMode.StartTakingClick(owner, new FakeMode());
+
+            MoveOver(window, inner);
+
+            Assert.Same(GrabHints, KeyHintPointer.GetContent(window)?.Hints);
+        }
+
+        [AvaloniaFact]
         public void Move_OutsideTheScopeOfAMode_ShowsTheHintsOfTheMode()
         {
             var inner = Part(TreeHints);

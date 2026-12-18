@@ -13,7 +13,7 @@ using CMiX.UI.Values;
 namespace CMiX.UI.KeyHints
 {
     // The key hints of one window: the hints of the control under the pointer. While a temporary mode runs, a pointer outside its owner
-    // gives the hints of the owner.
+    // gives the hints of the owner. A mode that takes every left press gives the hints of its owner everywhere.
     // It sets Content on the window. A popup gives its hints to the window that opened it.
     public sealed class KeyHintPointer
     {
@@ -35,6 +35,7 @@ namespace CMiX.UI.KeyHints
 
         private readonly TopLevel window;
         private readonly List<Control> held = new();
+        private readonly HashSet<Control> heldTakingClick = new();
         private Visual? pointed;
 
         static KeyHintPointer()
@@ -77,9 +78,17 @@ namespace CMiX.UI.KeyHints
             Show();
         }
 
+        // The owner of a mode that takes every left press. No control under the pointer acts on a click, so the owner wins everywhere.
+        public void HoldTakingClick(Control owner)
+        {
+            heldTakingClick.Add(owner);
+            Hold(owner);
+        }
+
         public void Release(Control owner)
         {
             held.Remove(owner);
+            heldTakingClick.Remove(owner);
             Show();
         }
 
@@ -155,6 +164,9 @@ namespace CMiX.UI.KeyHints
             var scope = LastHeld();
             if (scope == null)
                 return pointed;
+
+            if (heldTakingClick.Contains(scope))
+                return scope;
 
             if (PressEndsMode.Holds(scope, pointed))
                 return pointed;

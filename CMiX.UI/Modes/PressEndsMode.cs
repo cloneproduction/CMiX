@@ -61,8 +61,20 @@ namespace CMiX.UI.Modes
             ends._moves = press.TopLevel;
             ends._moves.AddHandler(InputElement.PointerMovedEvent, ends.OnMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
             ends._hints = KeyHintPointer.Of(press.TopLevel);
-            ends._hints?.Hold(owner);
+            ends.HoldHints();
             return ends;
+        }
+
+        // A mode that takes every left press holds the footer everywhere. Else a pointer inside the owner gives the hints under it.
+        private void HoldHints()
+        {
+            if (_leftPress == LeftPress.CommitsAndIsTaken)
+            {
+                _hints?.HoldTakingClick(_owner);
+                return;
+            }
+
+            _hints?.Hold(_owner);
         }
 
         private void HookEscape()
