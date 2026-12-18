@@ -177,6 +177,7 @@ Decisions of the owner (2026-12-18), after the review of phase 6:
 | Curve editor | Idle: the actions of a point. A drag: its modifiers and the cancel. The keys are the keys of the Keymap. The four nudge keys form one hint, "move point". Plain words, no "nudge". |
 | Held modifier | Brightens every hint that uses it, the shortcuts too. Kept. |
 | Open popup | An open popup holds the footer until it closes (`PopupSession` holds and releases), as a temporary mode does. Every menu gives its own hints. No scheduled clear. The leave rule of the main window stays as it is. |
+| Modal scope | A held control (a mode or an open popup) is a scope. With no scope, or with the pointer inside the scope, the control under the pointer answers. Outside the scope, the scope answers. "Inside" is the check of `PressEndsMode` (owner, its visual children, its `SearchScope`), shared, not copied. Pattern: Blender draws the keys of the running modal operator, else of the tool under the cursor; VS Code scopes its context keys to a view. |
 | `PopupOpener` | Kept. It uses the rule of Avalonia `Popup`: `PlacementTarget ?? FindLogicalAncestorOfType<Control>()`. A test keeps the tooltip on it. |
 | Eye | Follows the state: CLICK hide when the item shows, CLICK show when it is hidden. |
 

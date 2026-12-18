@@ -6,12 +6,14 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using CMiX.UI.Modes;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Values;
 
 namespace CMiX.UI.KeyHints
 {
-    // The key hints of one window: the hints of the owner of a running temporary mode, else of the control under the pointer.
+    // The key hints of one window: the hints of the control under the pointer. While a temporary mode runs, a pointer outside its owner
+    // gives the hints of the owner.
     // It sets Content on the window. A popup gives its hints to the window that opened it.
     public sealed class KeyHintPointer
     {
@@ -68,7 +70,7 @@ namespace CMiX.UI.KeyHints
             return pointer;
         }
 
-        // The owner of a running temporary mode. The last held owner whose walk finds hints wins over the pointer.
+        // The owner of a running temporary mode. The last held owner whose walk finds hints wins over a pointer outside it.
         public void Hold(Control owner)
         {
             held.Add(owner);
@@ -146,13 +148,31 @@ namespace CMiX.UI.KeyHints
                 pointer.Show();
         }
 
-        // The control that the footer shows: the last held owner when its walk finds hints, else the pointed control.
+        // The control that the footer shows. The last held control is the scope. With no scope, or with the pointer inside the scope, the
+        // pointed control answers. Outside the scope, the scope answers.
         private Visual? Shown()
         {
-            if (held.Count > 0 && KeyHintSource.Nearest(held[^1]) != null)
-                return held[^1];
+            var scope = LastHeld();
+            if (scope == null)
+                return pointed;
 
-            return pointed;
+            if (PressEndsMode.Holds(scope, pointed))
+                return pointed;
+
+            return scope;
+        }
+
+        // The last held control. A held control whose walk finds no hints is no scope.
+        private Control? LastHeld()
+        {
+            if (held.Count == 0)
+                return null;
+
+            var last = held[^1];
+            if (KeyHintSource.Nearest(last) == null)
+                return null;
+
+            return last;
         }
 
         private void Show() => window.SetValue(ContentProperty, ContentOf(Shown()));

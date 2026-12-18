@@ -503,6 +503,38 @@ namespace CMiX.UI.Tests.KeyHints
         }
 
         [AvaloniaFact]
+        public void Move_InsideTheScopeOfAMode_ShowsTheHintsUnderThePointer()
+        {
+            var inner = Part(TreeHints);
+            inner.Width = 100;
+            inner.Height = 20;
+            var owner = Part(GrabHints, inner);
+            var window = ShowAll(owner);
+            using var mode = PressEndsMode.Start(owner, new FakeMode());
+
+            MoveOver(window, inner);
+
+            Assert.Same(TreeHints, KeyHintPointer.GetContent(window)?.Hints);
+        }
+
+        [AvaloniaFact]
+        public void Move_OutsideTheScopeOfAMode_ShowsTheHintsOfTheMode()
+        {
+            var inner = Part(TreeHints);
+            inner.Width = 100;
+            inner.Height = 20;
+            var owner = Part(GrabHints, inner);
+            var pointed = Part(TreeHints);
+            var window = ShowAll(owner, pointed);
+            using var mode = PressEndsMode.Start(owner, new FakeMode());
+            MoveOver(window, inner);
+
+            MoveOver(window, pointed);
+
+            Assert.Same(GrabHints, KeyHintPointer.GetContent(window)?.Hints);
+        }
+
+        [AvaloniaFact]
         public void Dispose_TheMode_GivesTheHintsOfThePointerBack()
         {
             var owner = Part(GrabHints);

@@ -125,16 +125,17 @@ namespace CMiX.UI.Modes
                 return;
             }
 
-            if (!IsInOwner(e.Source))
+            if (!Holds(_owner, e.Source as Visual))
                 _mode.CommitMode();
         }
 
-        private bool IsInOwner(object? source)
+        // True when the visual is the owner, a part of the owner, or a part of the SearchScope of the owner. A press there does not commit.
+        internal static bool Holds(Control owner, Visual? visual)
         {
-            if (source is not Visual visual)
+            if (visual == null)
                 return false;
 
-            return visual == _owner || _owner.IsVisualAncestorOf(visual) || SearchScope.Holds(_owner, visual);
+            return visual == owner || owner.IsVisualAncestorOf(visual) || SearchScope.Holds(owner, visual);
         }
     }
 }
