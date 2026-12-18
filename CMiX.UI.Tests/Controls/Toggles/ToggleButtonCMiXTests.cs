@@ -41,7 +41,7 @@ namespace CMiX.UI.Tests.Controls.Toggles
             inside.RaiseEvent(new ContextRequestedEventArgs { Source = inside });
             Dispatcher.UIThread.RunJobs();
 
-            Assert.False(toggle.ContextMenu!.IsOpen);
+            Assert.Null(toggle.ContextMenu);
         }
 
         [AvaloniaFact]

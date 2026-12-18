@@ -1,7 +1,6 @@
 ﻿using System.Windows.Input;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
-using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.ColorPicker;
@@ -25,15 +24,12 @@ namespace CMiX.UI.Tests.Values
     {
         // A value editor shows a Reset menu only when it can reset. The menu must always work.
 
-        private static bool HasResetItem(Control c) =>
-            c.ContextMenu?.Items.OfType<MenuItem>().Any(i => Equals(i.Header, "Reset")) == true;
-
         [AvaloniaFact]
         public void ColorPicker_InAWindow_HasNoResetMenu()
         {
             var window = TestWindow.Show(new ColorPickerFull(), 600, 900);
 
-            var withReset = window.GetVisualDescendants().OfType<Control>().Where(HasResetItem).ToList();
+            var withReset = window.GetVisualDescendants().OfType<Control>().Where(ContextMenuOpener.HasMenu).ToList();
 
             Assert.Empty(withReset);
         }
@@ -44,7 +40,7 @@ namespace CMiX.UI.Tests.Values
             var slider = new SliderCMiX();
             TestWindow.Show(slider, 600, 900);
 
-            Assert.Null(slider.ContextMenu);
+            Assert.False(ContextMenuOpener.HasMenu(slider));
         }
 
         [AvaloniaFact]
@@ -54,8 +50,8 @@ namespace CMiX.UI.Tests.Values
             var slider = new SliderCMiX { ResetCommand = new RelayCommand(() => ran = true) };
             TestWindow.Show(slider, 600, 900);
 
-            var reset = slider.ContextMenu!.Items.OfType<MenuItem>().Where(i => i.Header is string h && h.StartsWith("Reset")).Single();
-            reset.Command!.Execute(null);
+            var reset = Entries(slider).Where(i => i.Header is string h && h.StartsWith("Reset")).Single();
+            MenuEntries.Click(reset);
 
             Assert.True(ran);
         }
@@ -65,11 +61,11 @@ namespace CMiX.UI.Tests.Values
         {
             var slider = new SliderCMiX { ResetCommand = new RelayCommand(() => { }) };
             TestWindow.Show(slider, 600, 900);
-            Assert.NotNull(slider.ContextMenu);
+            Assert.True(ContextMenuOpener.HasMenu(slider));
 
             slider.ResetCommand = null!;
 
-            Assert.Null(slider.ContextMenu);
+            Assert.False(ContextMenuOpener.HasMenu(slider));
         }
 
         [AvaloniaFact]
@@ -78,7 +74,7 @@ namespace CMiX.UI.Tests.Values
             var drag = new DragValue();
             TestWindow.Show(drag, 600, 900);
 
-            Assert.Null(drag.ContextMenu);
+            Assert.False(ContextMenuOpener.HasMenu(drag));
         }
 
         [AvaloniaFact]
@@ -88,20 +84,10 @@ namespace CMiX.UI.Tests.Values
             var drag = new DragValue { ResetCommand = new RelayCommand(() => ran = true) };
             TestWindow.Show(drag, 600, 900);
 
-            var reset = drag.ContextMenu!.Items.OfType<MenuItem>().Where(i => i.Header is string h && h.StartsWith("Reset")).Single();
-            reset.Command!.Execute(null);
+            var reset = Entries(drag).Where(i => i.Header is string h && h.StartsWith("Reset")).Single();
+            MenuEntries.Click(reset);
 
             Assert.True(ran);
-        }
-
-        [AvaloniaFact]
-        public void DragValue_WithAMenuSetInXaml_KeepsThatMenu()
-        {
-            var own = new ContextMenu();
-            var drag = new DragValue { ContextMenu = own, ResetCommand = new RelayCommand(() => { }) };
-            TestWindow.Show(drag, 600, 900);
-
-            Assert.Same(own, drag.ContextMenu);
         }
 
         // The menu of a value editor starts with the name of the control, then a line, then the entries.
@@ -113,14 +99,14 @@ namespace CMiX.UI.Tests.Values
             return box;
         }
 
-        private static MenuItem[] Entries(Control box) => box.ContextMenu!.Items.OfType<MenuItem>().ToArray();
+        private static MenuItem[] Entries(Control box) => ContextMenuRequest.Open(box)!.Items.OfType<MenuItem>().ToArray();
 
         [AvaloniaFact]
         public void Title_ACaption_IsTheCaptionWithoutTheSpacesAtTheEnds()
         {
             var box = Show(new DragValue { Caption = " Position X" });
 
-            Assert.Equal("Position X", PopupTitle.GetText(box.ContextMenu!));
+            Assert.Equal("Position X", PopupTitle.GetText(ContextMenuRequest.Open(box)!));
             Assert.Equal("Reset", Entries(box)[0].Header);
         }
 
@@ -131,7 +117,7 @@ namespace CMiX.UI.Tests.Values
             ControlTitle.SetText(box, "Position Y");
             Show(box);
 
-            Assert.Equal("Position Y", PopupTitle.GetText(box.ContextMenu!));
+            Assert.Equal("Position Y", PopupTitle.GetText(ContextMenuRequest.Open(box)!));
         }
 
         [AvaloniaFact]
@@ -139,7 +125,7 @@ namespace CMiX.UI.Tests.Values
         {
             var box = Show(new DragValue());
 
-            Assert.Equal(string.Empty, PopupTitle.GetText(box.ContextMenu!));
+            Assert.Equal(string.Empty, PopupTitle.GetText(ContextMenuRequest.Open(box)!));
             Assert.Equal("Reset", Entries(box)[0].Header);
         }
 
@@ -162,7 +148,7 @@ namespace CMiX.UI.Tests.Values
             var entries = Entries(editor);
             Assert.Equal(new object?[] { "Reset", "-", "Copy", "Paste" }, entries.Select(r => r.Header).ToArray());
             Assert.DoesNotContain(entries, r => Equals(r.Header, "Reset All"));
-            entries.Single(r => Equals(r.Header, "Reset")).Command!.Execute(null);
+            MenuEntries.Click(entries.Single(r => Equals(r.Header, "Reset")));
 
             Assert.True(ran);
         }
@@ -186,7 +172,7 @@ namespace CMiX.UI.Tests.Values
             var preset = entries.Single(r => Equals(r.Header, "Invert"));
             Assert.True(MenuAnchor.GetReplacesData(preset));
 
-            preset.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            MenuEntries.Click(preset);
 
             Assert.Equal(invert, curve.Points);
         }
@@ -219,13 +205,11 @@ namespace CMiX.UI.Tests.Values
         private static List<DragValue> DragValuesOf(Control control) =>
             control.GetVisualDescendants().OfType<DragValue>().ToList();
 
-        // The menu is opened like a right-click does, because the commands of a menu written in XAML bind when it opens.
         private static void Run(DragValue drag, string header)
         {
-            ContextMenuInput.Request(drag);
-            var entry = drag.ContextMenu!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, header));
-            entry.Command!.Execute(entry.CommandParameter);
-            drag.ContextMenu.Close();
+            var entry = Entries(drag).Single(i => Equals(i.Header, header));
+            MenuEntries.Click(entry);
+            drag.ContextMenu!.Close();
             Dispatcher.UIThread.RunJobs();
         }
 
@@ -238,7 +222,7 @@ namespace CMiX.UI.Tests.Values
             var drags = DragValuesOf(vector);
 
             Assert.Equal(2, drags.Count);
-            Assert.All(drags, d => Assert.Equal(new object?[] { "Reset", "Reset All" }, d.ContextMenu!.Items.OfType<MenuItem>().Where(i => i.Header is string h && h.StartsWith("Reset")).Select(i => i.Header).ToArray()));
+            Assert.All(drags, d => Assert.Equal(new object?[] { "Reset", "Reset All" }, Entries(d).Where(i => i.Header is string h && h.StartsWith("Reset")).Select(i => i.Header).ToArray()));
 
             model.X.Value = 1;
             model.Y.Value = 2;
@@ -259,7 +243,7 @@ namespace CMiX.UI.Tests.Values
             var drags = DragValuesOf(vector);
 
             Assert.Equal(3, drags.Count);
-            Assert.All(drags, d => Assert.Equal(new object?[] { "Reset", "Reset All" }, d.ContextMenu!.Items.OfType<MenuItem>().Where(i => i.Header is string h && h.StartsWith("Reset")).Select(i => i.Header).ToArray()));
+            Assert.All(drags, d => Assert.Equal(new object?[] { "Reset", "Reset All" }, Entries(d).Where(i => i.Header is string h && h.StartsWith("Reset")).Select(i => i.Header).ToArray()));
 
             model.Z.Value = 1;
             model.X.Value = 2;
@@ -285,7 +269,7 @@ namespace CMiX.UI.Tests.Values
             var drags = DragValuesOf(range);
 
             Assert.Equal(2, drags.Count);
-            Assert.All(drags, d => Assert.Equal(new object?[] { "Reset" }, d.ContextMenu!.Items.OfType<MenuItem>().Where(i => i.Header is string h && h.StartsWith("Reset")).Select(i => i.Header).ToArray()));
+            Assert.All(drags, d => Assert.Equal(new object?[] { "Reset" }, Entries(d).Where(i => i.Header is string h && h.StartsWith("Reset")).Select(i => i.Header).ToArray()));
 
             Run(drags[0], "Reset");
             Assert.Equal((1, 0), (left, right));

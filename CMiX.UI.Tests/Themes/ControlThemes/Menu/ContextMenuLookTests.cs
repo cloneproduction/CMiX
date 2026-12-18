@@ -80,10 +80,9 @@ namespace CMiX.UI.Tests.Themes.ControlThemes.Menu
             var slider = new SliderCMiX { Width = 200, Height = 30, ResetCommand = new RelayCommand(() => { }) };
             TestWindow.Show(slider, 400, 300);
 
-            slider.ContextMenu!.Open(slider);
-            Dispatcher.UIThread.RunJobs();
+            var menu = ContextMenuRequest.Open(slider)!;
 
-            var reset = slider.ContextMenu.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset"));
+            var reset = menu.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset"));
             Assert.NotNull(reset.FindAncestorOfType<PopupFrame>());
         }
 
@@ -190,12 +189,11 @@ namespace CMiX.UI.Tests.Themes.ControlThemes.Menu
         {
             var slider = new SliderCMiX { Width = 200, Height = 30, ResetCommand = new RelayCommand(() => { }) };
             var window = TestWindow.Show(slider, 400, 300);
-            var reset = slider.ContextMenu!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset"));
-            Assert.Null(reset.Icon);
 
             PointerInput.Click(window, slider, MouseButton.Right);
             Dispatcher.UIThread.RunJobs();
 
+            var reset = slider.ContextMenu!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset"));
             var icon = Assert.IsType<AppIcon>(reset.Icon);
             Assert.Equal("Reset", icon.IconKey);
             Assert.Equal(Tokens.Get<double>("IconSize"), icon.Size);

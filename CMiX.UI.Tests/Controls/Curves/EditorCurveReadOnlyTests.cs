@@ -8,6 +8,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using CMiX.UI.Controls.Curves;
+using CMiX.UI.Menus;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
@@ -110,12 +111,12 @@ namespace CMiX.UI.Tests.Controls.Curves
         public void RightPress_OnAReadOnlyGraph_OpensNoMenu()
         {
             var shown = ShowReadOnly();
-            Assert.NotNull(shown.Editor.ContextMenu);
+            Assert.True(ContextMenuOpener.HasMenu(shown.Editor));
 
             RightClick(shown, At(shown, 0.25, 0.75));
             ContextMenuInput.Request(shown.Editor);
 
-            Assert.False(shown.Editor.ContextMenu!.IsOpen);
+            Assert.Null(shown.Editor.ContextMenu);
         }
 
         [AvaloniaFact]

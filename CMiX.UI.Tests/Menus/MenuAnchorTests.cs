@@ -35,13 +35,9 @@ namespace CMiX.UI.Tests.Menus
             return window;
         }
 
-        // The menu opens through a context request, as it does for the user. A call to Open does not raise Opening.
-        private static PopupFrame Open(Control editor)
-        {
-            editor.ContextMenu!.Close();
-            ContextMenuInput.Request(editor);
-            return editor.ContextMenu.GetVisualDescendants().OfType<PopupFrame>().Single();
-        }
+        // The menu opens through a context request, as it does for the user. Each request builds a new menu.
+        private static PopupFrame Open(Control editor) =>
+            ContextMenuRequest.Open(editor)!.GetVisualDescendants().OfType<PopupFrame>().Single();
 
         private static void Use(Control editor, string header)
         {
@@ -117,13 +113,13 @@ namespace CMiX.UI.Tests.Menus
             var second = Box();
             ShowIn(first, second);
             Open(first);
-            Use(first, "Reset");
 
-            // The label of the entry in the other menu is not the same, as in a translation.
-            EntryOf(second, "Reset").Header = "Réinitialiser";
+            // The label of the entry used last is not the same as in the other menu, as in a translation.
+            EntryOf(first, "Reset").Header = "Réinitialiser";
+            Use(first, "Réinitialiser");
             var frame = Open(second);
 
-            Assert.Same(EntryOf(second, "Réinitialiser"), MenuAnchor.EntryIn(frame));
+            Assert.Same(EntryOf(second, "Reset"), MenuAnchor.EntryIn(frame));
         }
 
         [AvaloniaFact]
@@ -131,13 +127,14 @@ namespace CMiX.UI.Tests.Menus
         {
             var box = Box(withResetAll: true);
             ShowIn(box);
-            var resetAllEntry = EntryOf(box, "Reset All");
-            resetAllEntry.Header = "Tout réinitialiser";
+            Open(box);
+            EntryOf(box, "Reset All").Header = "Tout réinitialiser";
 
             box.ResetAllCommand = null;
             Dispatcher.UIThread.RunJobs();
+            Open(box);
 
-            Assert.DoesNotContain(resetAllEntry, box.ContextMenu!.Items.OfType<MenuItem>());
+            Assert.DoesNotContain(box.ContextMenu!.Items.OfType<MenuItem>(), item => MenuAnchor.GetId(item) == "value.reset-all");
         }
 
         [AvaloniaFact]

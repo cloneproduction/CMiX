@@ -64,7 +64,7 @@ namespace CMiX.UI.Tests.Menus
 
             Assert.Equal(0, requests);
             Assert.False(slider.IsEditing);
-            Assert.False(slider.ContextMenu!.IsOpen);
+            Assert.Null(slider.ContextMenu);
         }
 
         [AvaloniaFact]
@@ -76,7 +76,7 @@ namespace CMiX.UI.Tests.Menus
 
             ContextMenuInput.Request(slider);
 
-            Assert.False(slider.ContextMenu!.IsOpen);
+            Assert.Null(slider.ContextMenu);
         }
 
         [AvaloniaFact]
@@ -112,7 +112,7 @@ namespace CMiX.UI.Tests.Menus
 
             ContextMenuInput.Request(drag);
 
-            Assert.False(drag.ContextMenu!.IsOpen);
+            Assert.Null(drag.ContextMenu);
         }
 
         private static (SelectorColor Selector, Popup Popup) ShowSelectorColorWithOpenPopup()
@@ -146,7 +146,7 @@ namespace CMiX.UI.Tests.Menus
 
             ContextMenuInput.Request(insidePopup);
 
-            Assert.False(selector.ContextMenu!.IsOpen);
+            Assert.Null(selector.ContextMenu);
         }
 
         // A context menu with the default theme, such as the Reset menu of a value editor, closes when the pointer
@@ -218,8 +218,8 @@ namespace CMiX.UI.Tests.Menus
         {
             var drag = NewDragValueAtTheTop(200);
             var window = TestWindow.Show(drag, 800, 500);
-            PopupClose.SetClosesOnPointerAway(drag.ContextMenu!, false);
             ContextMenuInput.Request(drag);
+            PopupClose.SetClosesOnPointerAway(drag.ContextMenu!, false);
             Assert.True(drag.ContextMenu.IsOpen);
 
             PointerInput.Move(window, new Point(790, 490));

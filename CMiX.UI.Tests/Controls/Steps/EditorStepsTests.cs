@@ -621,7 +621,7 @@ namespace CMiX.UI.Tests.Controls.Steps
             Dispatcher.UIThread.RunJobs();
             Release(shown, at);
 
-            Assert.False(shown.Editor.ContextMenu!.IsOpen);
+            Assert.Null(shown.Editor.ContextMenu);
         }
 
         [AvaloniaFact]
@@ -636,7 +636,7 @@ namespace CMiX.UI.Tests.Controls.Steps
             Dispatcher.UIThread.RunJobs();
             Release(shown, at);
 
-            Assert.False(shown.Editor.ContextMenu!.IsOpen);
+            Assert.Null(shown.Editor.ContextMenu);
         }
     }
 }

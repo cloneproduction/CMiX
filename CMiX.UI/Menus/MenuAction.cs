@@ -6,9 +6,9 @@ using Avalonia.Input;
 
 namespace CMiX.UI.Menus
 {
-    // One entry of a context menu. The id is the id of the entry (see MenuAnchor). The icon is a key of MenuItemIcon.
+    // One entry of a context menu. The id is the id of the entry (see MenuAnchor). The icon is a key of MenuItemIcon, or null for no icon.
     // The menu builds its actions again at each opening, so CanRun is the state of that moment.
-    public sealed record MenuAction(string Id, string Label, string Icon, Action Run)
+    public sealed record MenuAction(string Id, string Label, string? Icon, Action Run)
     {
         // The entry is greyed when it cannot run.
         public bool CanRun { get; init; } = true;

@@ -46,7 +46,7 @@ namespace CMiX.UI.Tests.Values
             Show(new DragValue { Caption = caption, Value = value, Minimum = 0, Maximum = 10, ResetCommand = new RelayCommand(() => { }) });
 
         private static MenuItem Entry(Control editor, string header) =>
-            editor.ContextMenu!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, header));
+            ContextMenuRequest.Open(editor)!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, header));
 
         private static void Click(MenuItem entry)
         {
@@ -182,9 +182,10 @@ namespace CMiX.UI.Tests.Values
         {
             var (selector, _) = ShowSelector();
 
-            Assert.Equal("Color", PopupTitle.GetText(selector.ContextMenu!));
-            Assert.Equal(new object?[] { "Reset", "-", "Copy", "Paste" },
-                selector.ContextMenu!.Items.OfType<MenuItem>().Select(item => item.Header).ToArray());
+            var menu = ContextMenuRequest.Open(selector)!;
+
+            Assert.Equal("Color", PopupTitle.GetText(menu));
+            Assert.Equal(new object?[] { "Reset", "-", "Copy", "Paste" }, menu.Items.OfType<MenuItem>().Select(item => item.Header).ToArray());
         }
 
         [AvaloniaFact]
@@ -232,8 +233,7 @@ namespace CMiX.UI.Tests.Values
         {
             var (selector, model) = ShowSelector();
 
-            selector.ContextMenu!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Reset"))
-                .Command!.Execute(null);
+            Click(Entry(selector, "Reset"));
 
             Assert.Equal("#FF000000", model.Value);
         }

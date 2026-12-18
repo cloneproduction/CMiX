@@ -131,10 +131,9 @@ namespace CMiX.UI.Tests.Popups.Frames
             new Window { Content = box, Width = 800, Height = 300 }.Show();
             Dispatcher.UIThread.RunJobs();
 
-            box.ContextMenu!.Open(box);
-            Dispatcher.UIThread.RunJobs();
+            var menu = ContextMenuRequest.Open(box)!;
 
-            return box.ContextMenu.GetVisualDescendants().OfType<PopupFrame>().Single().Bounds.Width;
+            return menu.GetVisualDescendants().OfType<PopupFrame>().Single().Bounds.Width;
         }
 
         [AvaloniaFact]

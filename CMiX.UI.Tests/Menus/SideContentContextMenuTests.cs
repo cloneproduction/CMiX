@@ -46,7 +46,7 @@ namespace CMiX.UI.Tests.Menus
 
             ContextMenuInput.Request(side);
 
-            Assert.False(editor.ContextMenu!.IsOpen);
+            Assert.Null(editor.ContextMenu);
         }
 
         [AvaloniaTheory]

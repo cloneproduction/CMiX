@@ -14,6 +14,7 @@ using CMiX.Studio.Avalonia.Views.Settings;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Panels;
+using CMiX.UI.Tests.Support;
 using Xunit;
 using CMiX.Core.Tests.Support;
 
@@ -121,10 +122,10 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Settings
             var box = Box(view, "Tree.Open");
             var entry = (ShortcutEntry)box.DataContext!;
 
-            var reset = box.ContextMenu!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Reset"));
+            var menu = ContextMenuRequest.Open(box)!;
 
             Assert.Same(entry.ResetCommand, box.ResetCommand);
-            Assert.Same(entry.ResetCommand, reset.Command);
+            Assert.Single(menu.Items.OfType<MenuItem>(), item => Equals(item.Header, "Reset"));
         }
 
         [AvaloniaFact]

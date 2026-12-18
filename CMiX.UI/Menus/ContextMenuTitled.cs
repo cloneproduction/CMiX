@@ -83,7 +83,8 @@ namespace CMiX.UI.Menus
         public MenuItem Add(MenuAction action)
         {
             var entry = Action(action.Id, new MenuItem { Header = action.Label, InputGesture = action.Gesture, IsEnabled = action.CanRun });
-            MenuItemIcon.Set(entry, action.Icon);
+            if (action.Icon != null)
+                MenuItemIcon.Set(entry, action.Icon);
             if (action.ReplacesData)
                 MenuAnchor.SetReplacesData(entry, true);
 

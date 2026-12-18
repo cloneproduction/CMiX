@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
 using CMiX.UI.Controls.Texts;
+using CMiX.UI.Menus;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
@@ -142,7 +143,7 @@ namespace CMiX.UI.Tests.Controls.Texts
             var box = new TextBoxKeyGesture();
             TestWindow.Show(box, 300, 100);
 
-            Assert.Null(box.ContextMenu);
+            Assert.False(ContextMenuOpener.HasMenu(box));
         }
 
         [AvaloniaFact]
@@ -152,7 +153,7 @@ namespace CMiX.UI.Tests.Controls.Texts
             var box = new TextBoxKeyGesture { ResetCommand = new RelayCommand(() => ran = true) };
             TestWindow.Show(box, 300, 100);
 
-            box.ContextMenu!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")).Command!.Execute(null);
+            MenuEntries.Click(ContextMenuRequest.Open(box)!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")));
 
             Assert.True(ran);
         }
@@ -213,7 +214,7 @@ namespace CMiX.UI.Tests.Controls.Texts
 
             Assert.False(shown.Box.IsFocused);
             Assert.Equal(old, shown.Box.Gesture);
-            Assert.False(shown.Box.ContextMenu!.IsOpen);
+            Assert.Null(shown.Box.ContextMenu);
         }
 
         [AvaloniaFact]
@@ -237,7 +238,7 @@ namespace CMiX.UI.Tests.Controls.Texts
 
             ContextMenuInput.Request(box);
 
-            Assert.False(box.ContextMenu!.IsOpen);
+            Assert.Null(box.ContextMenu);
         }
     }
 }

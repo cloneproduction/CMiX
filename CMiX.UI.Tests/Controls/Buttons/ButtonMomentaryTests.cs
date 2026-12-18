@@ -8,6 +8,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Menus;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
@@ -59,7 +60,7 @@ namespace CMiX.UI.Tests.Controls.Buttons
             var button = new ButtonMomentary();
             TestWindow.Show(button, 300, 100);
 
-            Assert.Null(button.ContextMenu);
+            Assert.False(ContextMenuOpener.HasMenu(button));
         }
 
         [AvaloniaFact]
@@ -69,7 +70,7 @@ namespace CMiX.UI.Tests.Controls.Buttons
             var button = new ButtonMomentary { ResetCommand = new RelayCommand(() => ran = true) };
             TestWindow.Show(button, 300, 100);
 
-            button.ContextMenu!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")).Command!.Execute(null);
+            MenuEntries.Click(ContextMenuRequest.Open(button)!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")));
 
             Assert.True(ran);
         }
@@ -87,7 +88,7 @@ namespace CMiX.UI.Tests.Controls.Buttons
             inside.RaiseEvent(new ContextRequestedEventArgs { Source = inside });
             Dispatcher.UIThread.RunJobs();
 
-            Assert.False(button.ContextMenu!.IsOpen);
+            Assert.Null(button.ContextMenu);
         }
 
         [AvaloniaFact]

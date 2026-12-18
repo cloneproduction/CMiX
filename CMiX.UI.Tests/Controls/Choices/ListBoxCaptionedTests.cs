@@ -38,7 +38,7 @@ namespace CMiX.UI.Tests.Controls.Choices
         private static Control ItemOf(ListBoxCaptioned editor, int index) => Inner(editor).ContainerFromIndex(index)!;
 
         private static MenuItem Entry(Control editor, string header) =>
-            editor.ContextMenu!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, header));
+            ContextMenuRequest.Open(editor)!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, header));
 
         private static void Wheel(Control target, KeyModifiers modifiers, double delta)
         {

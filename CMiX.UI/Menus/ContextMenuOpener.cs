@@ -24,7 +24,16 @@ namespace CMiX.UI.Menus
 
         public static void Attach(Control owner, Func<ContextMenu?> build) => owner.SetValue(BuildProperty, build);
 
-        public static void Detach(Control owner) => owner.ClearValue(BuildProperty);
+        // The opener set the ContextMenu of the owner, so it closes and clears it.
+        public static void Detach(Control owner)
+        {
+            if (!HasMenu(owner))
+                return;
+
+            owner.ClearValue(BuildProperty);
+            owner.ContextMenu?.Close();
+            owner.ContextMenu = null;
+        }
 
         public static bool HasMenu(Control owner) => owner.GetValue(BuildProperty) != null;
 

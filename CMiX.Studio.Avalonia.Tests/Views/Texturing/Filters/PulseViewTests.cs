@@ -12,6 +12,7 @@ using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Number;
+using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -77,7 +78,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Filters
             Dispatcher.UIThread.RunJobs();
             Assert.True(pulse.Invert.Value);
 
-            toggle.ContextMenu!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")).Command!.Execute(null);
+            MenuEntries.Click(ContextMenuRequest.Open(toggle)!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")));
 
             Assert.False(pulse.Invert.Value);
         }

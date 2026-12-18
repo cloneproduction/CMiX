@@ -73,16 +73,16 @@ namespace CMiX.UI.Tests.Controls.Number
             };
             TestWindow.Show(box, 300, 100);
 
-            var headers = box.ContextMenu!.Items.OfType<MenuItem>().Where(i => i.Header is string h && h.StartsWith("Reset")).Select(i => i.Header).ToList();
-            Assert.Equal(new object?[] { "Reset", "Reset All" }, headers);
+            var resets = ContextMenuRequest.Open(box)!.Items.OfType<MenuItem>().Where(i => i.Header is string h && h.StartsWith("Reset")).ToList();
+            Assert.Equal(new object?[] { "Reset", "Reset All" }, resets.Select(i => i.Header).ToList());
 
-            box.ContextMenu.Items.OfType<MenuItem>().Where(i => i.Header is string h && h.StartsWith("Reset")).Last().Command!.Execute(null);
+            MenuEntries.Click(resets.Last());
             Assert.Equal("all", ran);
 
             box.ResetAllCommand = null!;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(new object?[] { "Reset" }, box.ContextMenu!.Items.OfType<MenuItem>().Where(i => i.Header is string h && h.StartsWith("Reset")).Select(i => i.Header).ToList());
+            Assert.Equal(new object?[] { "Reset" }, ContextMenuRequest.Open(box)!.Items.OfType<MenuItem>().Where(i => i.Header is string h && h.StartsWith("Reset")).Select(i => i.Header).ToList());
         }
 
         // A right press ends the edit with a cancel and opens no menu. A left press outside the edit box commits.
@@ -125,7 +125,7 @@ namespace CMiX.UI.Tests.Controls.Number
 
             Assert.False(drag.IsEditing);
             Assert.Equal(4, drag.Value);
-            Assert.False(drag.ContextMenu!.IsOpen);
+            Assert.Null(drag.ContextMenu);
         }
 
         [AvaloniaFact]

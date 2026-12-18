@@ -160,5 +160,20 @@ namespace CMiX.UI.Tests.Menus
 
             Assert.False(ContextMenuOpener.HasMenu(owner));
         }
+
+        [AvaloniaFact]
+        public void Detach_WithAnOpenMenu_ClosesAndClearsTheMenu()
+        {
+            var owner = new Border();
+            TestWindow.Show(owner);
+            AttachTo(owner);
+            var menu = ContextMenuRequest.Open(owner);
+            Assert.True(menu!.IsOpen);
+
+            ContextMenuOpener.Detach(owner);
+
+            Assert.False(menu.IsOpen);
+            Assert.Null(owner.ContextMenu);
+        }
     }
 }

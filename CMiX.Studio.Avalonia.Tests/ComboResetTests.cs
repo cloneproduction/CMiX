@@ -11,6 +11,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.UI.Controls.Choices;
+using CMiX.UI.Menus;
 using CMiX.UI.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests
@@ -39,8 +40,11 @@ namespace CMiX.Studio.Avalonia.Tests
             var combo = NewCombo();
             Host(combo);
 
-            Assert.Null(combo.ContextMenu);
+            Assert.False(ContextMenuOpener.HasMenu(combo));
         }
+
+        private static void ClickReset(Control editor) =>
+            MenuEntries.Click(ContextMenuRequest.Open(editor)!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")));
 
         [AvaloniaFact]
         public void Combo_WithResetCommand_HasAResetMenuThatRunsIt()
@@ -50,7 +54,7 @@ namespace CMiX.Studio.Avalonia.Tests
             combo.ResetCommand = new RelayCommand(() => ran = true);
             Host(combo);
 
-            combo.ContextMenu!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")).Command!.Execute(null);
+            ClickReset(combo);
 
             Assert.True(ran);
         }
@@ -61,11 +65,11 @@ namespace CMiX.Studio.Avalonia.Tests
             var combo = NewCombo();
             combo.ResetCommand = new RelayCommand(() => { });
             Host(combo);
-            Assert.NotNull(combo.ContextMenu);
+            Assert.True(ContextMenuOpener.HasMenu(combo));
 
             combo.ResetCommand = null;
 
-            Assert.Null(combo.ContextMenu);
+            Assert.False(ContextMenuOpener.HasMenu(combo));
         }
 
         [AvaloniaFact]
@@ -97,7 +101,7 @@ namespace CMiX.Studio.Avalonia.Tests
             item.RaiseEvent(new global::Avalonia.Controls.ContextRequestedEventArgs { Source = item });
             Dispatcher.UIThread.RunJobs();
 
-            Assert.False(combo.ContextMenu!.IsOpen);
+            Assert.Null(combo.ContextMenu);
         }
 
         [AvaloniaFact]
@@ -128,7 +132,7 @@ namespace CMiX.Studio.Avalonia.Tests
             filter.AlphaBlend.Value = Enum.GetValues<CMiX.Shaders.AlphaBlend>().First(v => v != original);
 
             var combo = view.GetVisualDescendants().OfType<ComboBoxCaptioned>().Single(c => c.Caption == "Alpha Blend");
-            combo.ContextMenu!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")).Command!.Execute(null);
+            ClickReset(combo);
 
             Assert.Equal(original, filter.AlphaBlend.Value);
         }

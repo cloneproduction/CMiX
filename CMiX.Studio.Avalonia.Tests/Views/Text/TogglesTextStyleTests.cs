@@ -75,7 +75,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Text
             Host(control);
 
             foreach (var tip in new[] { "Bold", "Italic" })
-                Toggle(control, tip).ContextMenu!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")).Command!.Execute(null);
+                MenuEntries.Click(ContextMenuRequest.Open(Toggle(control, tip))!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")));
 
             Assert.Equal(2, runs);
         }

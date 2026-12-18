@@ -7,6 +7,8 @@ using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Controls.Toggles;
+using CMiX.UI.Menus;
+using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -26,13 +28,16 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
         }
 
+        private static void ClickReset(Control toggle) =>
+            MenuEntries.Click(ContextMenuRequest.Open(toggle)!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")));
+
         [AvaloniaFact]
         public void Toggle_WithoutResetCommand_HasNoMenu()
         {
             var toggle = new ToggleButtonCaptioned();
             Host(toggle);
 
-            Assert.Null(toggle.ContextMenu);
+            Assert.False(ContextMenuOpener.HasMenu(toggle));
         }
 
         [AvaloniaFact]
@@ -42,7 +47,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var toggle = new ToggleButtonCaptioned { ResetCommand = new RelayCommand(() => ran = true) };
             Host(toggle);
 
-            toggle.ContextMenu!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")).Command!.Execute(null);
+            ClickReset(toggle);
 
             Assert.True(ran);
         }
@@ -52,11 +57,11 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var toggle = new ToggleButtonCaptioned { ResetCommand = new RelayCommand(() => { }) };
             Host(toggle);
-            Assert.NotNull(toggle.ContextMenu);
+            Assert.True(ContextMenuOpener.HasMenu(toggle));
 
             toggle.ResetCommand = null!;
 
-            Assert.Null(toggle.ContextMenu);
+            Assert.False(ContextMenuOpener.HasMenu(toggle));
         }
 
         [AvaloniaFact]
@@ -65,7 +70,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var toggle = new ToggleButtonCMiX();
             Host(toggle);
 
-            Assert.Null(toggle.ContextMenu);
+            Assert.False(ContextMenuOpener.HasMenu(toggle));
         }
 
         [AvaloniaFact]
@@ -75,7 +80,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var toggle = new ToggleButtonCMiX { ResetCommand = new RelayCommand(() => ran = true) };
             Host(toggle);
 
-            toggle.ContextMenu!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")).Command!.Execute(null);
+            ClickReset(toggle);
 
             Assert.True(ran);
         }
@@ -85,11 +90,11 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var toggle = new ToggleButtonCMiX { ResetCommand = new RelayCommand(() => { }) };
             Host(toggle);
-            Assert.NotNull(toggle.ContextMenu);
+            Assert.True(ContextMenuOpener.HasMenu(toggle));
 
             toggle.ResetCommand = null;
 
-            Assert.Null(toggle.ContextMenu);
+            Assert.False(ContextMenuOpener.HasMenu(toggle));
         }
 
         [AvaloniaFact]
@@ -104,7 +109,7 @@ namespace CMiX.Studio.Avalonia.Tests
             player.Looping.Value = false;
 
             foreach (var toggle in view.GetVisualDescendants().OfType<ToggleButtonCMiX>())
-                toggle.ContextMenu!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")).Command!.Execute(null);
+                ClickReset(toggle);
 
             Assert.True(player.Playing.Value);
             Assert.True(player.Looping.Value);
