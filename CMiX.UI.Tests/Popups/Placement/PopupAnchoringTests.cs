@@ -306,6 +306,32 @@ namespace CMiX.UI.Tests.Popups.Placement
         }
 
         [AvaloniaFact]
+        public void Use_UnderCursorWithNoAnchorEntry_PutsTheMiddleOfTheCardOnThePoint()
+        {
+            var (window, button) = Show();
+            var card = new Border { Width = 100, Height = 60 };
+
+            OpenAt(window, button, card, PopupPlace.UnderCursor, PopupAnchor.Point(new Point(150, 100), null));
+
+            Assert.Equal(new Point(150, 100), RectIn(window, card).Center);
+        }
+
+        // The card slides up from the bottom edge when it opens. A popup UnderCursor then keeps its position, so it does not move to the pointer.
+        [AvaloniaFact]
+        public void Use_UnderCursorNearTheBottomAndTheCardShrinks_KeepsItsPosition()
+        {
+            var (window, button) = Show(top: ScreenHeight - 60, height: ScreenHeight);
+            var card = new Border { Width = 100, Height = 200 };
+            OpenAt(window, button, card, PopupPlace.UnderCursor, PopupAnchor.Point(new Point(150, ScreenHeight - 40), null));
+            var opened = RectIn(window, card).TopLeft;
+
+            card.Height = 10;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(opened, RectIn(window, card).TopLeft);
+        }
+
+        [AvaloniaFact]
         public void Use_BesideEntryAndAnEntryIsAddedAboveTheFirstEntry_KeepsTheCard()
         {
             var (window, button) = Show(top: 100);
@@ -373,6 +399,46 @@ namespace CMiX.UI.Tests.Popups.Placement
             Assert.Equal(50 + 30 + 12 - rect.Y, placed.Value.TipOffset, 0.51);
         }
 
+        // An entry at 50 + 30 in a holder 120 wide at the left of 20, as the entry of a card.
+        private static (Border Entry, StackPanel Holder) EntryInAHolder()
+        {
+            var entry = new Border { Height = 24 };
+            var holder = new StackPanel
+            {
+                Width = 120,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(20, 50, 0, 0),
+                Children = { new Border { Height = 30 }, entry },
+            };
+            return (entry, holder);
+        }
+
+        [AvaloniaFact]
+        public void Use_BesideEntryWithASearchFieldFirst_PutsTheSearchFieldOnTheEntry()
+        {
+            var (entry, holder) = EntryInAHolder();
+            var (window, button) = Show(extra: holder);
+            var search = new TextBox();
+            var card = new StackPanel { Children = { new TextBlock { Text = "Title" }, search, new ListBoxItem { Content = "First" } } };
+
+            OpenAt(window, button, card, PopupPlace.BesideEntry, PopupAnchor.Entry(entry, holder));
+
+            Assert.Equal(50 + 30, RectIn(window, search).Y, 0.51);
+        }
+
+        [AvaloniaFact]
+        public void Use_BesideEntryWithNoEntry_PutsTheTopOfTheCardOnTheEntry()
+        {
+            var (entry, holder) = EntryInAHolder();
+            var (window, button) = Show(extra: holder);
+            var card = new Border { Height = 60 };
+
+            OpenAt(window, button, card, PopupPlace.BesideEntry, PopupAnchor.Entry(entry, holder));
+
+            Assert.Equal(new Point(20 + 120, 50 + 30), RectIn(window, card).TopLeft);
+        }
+
         [AvaloniaFact]
         public void Use_UnderButtonWithATip_PutsTheCardTheDepthOfTheTipAwayAndJoinsNothing()
         {
@@ -433,6 +499,20 @@ namespace CMiX.UI.Tests.Popups.Placement
         {
             var (window, button) = Show(top: ScreenHeight - 60, height: ScreenHeight);
             var popup = OpenAt(window, button, new Border { Width = 100, Height = 200 }, PopupPlace.UnderCursor, PopupAnchor.Point(new Point(150, ScreenHeight - 40), null));
+
+            Assert.Null(PopupAnchoring.GetJoinedSide(popup));
+            Assert.Null(PopupAnchoring.GetJoinedSide((Control)popup.Child!));
+            Assert.Null(PopupAnchoring.GetJoinedSide(button));
+            Assert.DoesNotContain(TogglePopup.DropdownUpClass, button.Classes);
+        }
+
+        [AvaloniaTheory]
+        [InlineData(PopupPlace.BesideEntry)]
+        [InlineData(PopupPlace.CenterOfWindow)]
+        public void Use_APlaceApartFromItsButton_JoinsNothing(PopupPlace place)
+        {
+            var (window, button) = Show(top: ScreenHeight - 60, height: ScreenHeight);
+            var popup = OpenAt(window, button, new Border { Width = 100, Height = 200 }, place, PopupAnchor.Button(button));
 
             Assert.Null(PopupAnchoring.GetJoinedSide(popup));
             Assert.Null(PopupAnchoring.GetJoinedSide((Control)popup.Child!));
@@ -700,6 +780,75 @@ namespace CMiX.UI.Tests.Popups.Placement
             Close(popup);
         }
 
+        // A button 60 wide in a popup frame 160 wide that stands in the window, as an entry in the card of an open popup.
+        private static (Window Window, Button Button, Control Card) ShowAButtonInACard()
+        {
+            var button = new Button { Content = "Entry", Width = 60, Height = 24, HorizontalAlignment = HorizontalAlignment.Left };
+            var frame = new PopupFrame
+            {
+                Width = 160,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(20, 50, 0, 0),
+                Content = button,
+            };
+            var window = TestWindow.Show(new Panel { Children = { frame } }, 600, 300);
+            return (window, button, PopupAnchoring.CardAround(button)!);
+        }
+
+        // A popup at a place set on the popup, so the anchor comes from its placement target.
+        private static Popup OpenAtItsTarget(Window window, Control target, Control card, PopupPlace place)
+        {
+            var popup = new Popup { Child = Framed(card), PlacementTarget = target, IsLightDismissEnabled = false };
+            ((Panel)window.Content!).Children.Add(popup);
+            PopupAnchoring.SetPlace(popup, place);
+            Open(popup);
+            return popup;
+        }
+
+        [AvaloniaFact]
+        public void Place_BesideEntryOnAPopupWhoseTargetIsInACard_PutsTheCardAtTheRightOfThatCard()
+        {
+            var (window, button, holder) = ShowAButtonInACard();
+            var card = new Border { Height = 40 };
+
+            var popup = OpenAtItsTarget(window, button, card, PopupPlace.BesideEntry);
+
+            Assert.Equal(RectIn(window, holder).Right, RectIn(window, card).X, 0.51);
+            Assert.Equal(RectIn(window, button).Y, RectIn(window, card).Y, 0.51);
+            Close(popup);
+        }
+
+        [AvaloniaFact]
+        public void Place_BesideEntryOnAPopupWhoseTargetIsInNoCard_PutsTheCardAtTheRightOfTheTarget()
+        {
+            var (window, button) = Show();
+            var card = new Border { Height = 40 };
+
+            var popup = OpenAtItsTarget(window, button, card, PopupPlace.BesideEntry);
+
+            Assert.Equal(new Point(40 + 80, 20), RectIn(window, card).TopLeft);
+            Close(popup);
+        }
+
+        // A flyout at BesideEntry opens at its button, also when a card holds the button.
+        [AvaloniaFact]
+        public void Place_BesideEntryOnTheFlyoutOfAButtonInACard_PutsTheCardAtTheRightOfTheButton()
+        {
+            var (window, button, holder) = ShowAButtonInACard();
+            var flyout = new Flyout { Content = new Border { Width = 100, Height = 40 } };
+            PopupAnchoring.SetPlace(flyout, PopupPlace.BesideEntry);
+
+            flyout.ShowAt(button);
+            Dispatcher.UIThread.RunJobs();
+
+            var placed = PopupAnchoring.RuleOf(flyout)!.Last!.Value.Position;
+            Assert.True(RectIn(window, holder).Right > RectIn(window, button).Right + 1);
+            Assert.Equal(RectIn(window, button).Right, placed.X, 0.51);
+            flyout.Hide();
+            Dispatcher.UIThread.RunJobs();
+        }
+
         [AvaloniaFact]
         public void Place_ClearedOnAFlyout_GivesTheFlyoutItsOwnPlacementBack()
         {
@@ -814,6 +963,19 @@ namespace CMiX.UI.Tests.Popups.Placement
             Open(popup);
 
             Assert.Equal(260, RectIn(window, card).Width, 0.51);
+        }
+
+        [AvaloniaFact]
+        public void Use_UnderButtonWithALeastWidthAbovePopupMaxWidth_RaisesTheMostWidthToTheLeastWidth()
+        {
+            var (_, _, popup, _) = NewUnderButton(80);
+            var least = Token("PopupMaxWidth") + 100;
+            PopupWidth.SetLeastWidth(popup, least);
+
+            Open(popup);
+
+            var shadow = PopupFrame.ShadowMargin;
+            Assert.Equal(least, ((Control)popup.Child!).MaxWidth - shadow.Left - shadow.Right, 0.51);
         }
 
         // A trimmed entry ends at a whole character, so the card can be a little narrower than its most width.
