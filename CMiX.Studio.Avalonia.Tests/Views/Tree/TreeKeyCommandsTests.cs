@@ -249,6 +249,72 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
             Assert.Same(screen.Tree.ShowAllCommand, For("Tree.ShowAll").Command);
         }
 
+        // ---------------------------------------------------------------- List.MoveToTop and List.MoveToBottom
+
+        // The moved layer is selected and has the cursor.
+        private static object FocusLayer(HideScreen screen, int index)
+        {
+            var node = screen.LayerNode(index);
+            screen.Tree.SelectedNode = node;
+            Settle(screen.Window);
+            screen.Undo.Clear();
+            Focus(screen, node);
+            return node.Item!;
+        }
+
+        [AvaloniaFact]
+        public void MoveItemToTopByKey_OnTheLastEntry_MovesItFirst()
+        {
+            var screen = ShowHide();
+            var first = screen.LayerNode(0).Item;
+            var moved = FocusLayer(screen, 2);
+            Assert.False(screen.Tree.MoveItemToBottomByKeyCommand.CanExecute(null));
+
+            screen.Window.Press(PhysicalKey.ArrowUp, RawInputModifiers.Control | RawInputModifiers.Alt);
+
+            Assert.Same(moved, screen.LayerNode(0).Item);
+            Assert.Same(first, screen.LayerNode(1).Item);
+            Assert.Same(moved, screen.Tree.SelectedNode?.Item);
+            Assert.Equal(1, screen.UndoSteps);
+            Assert.False(screen.Tree.MoveItemToTopByKeyCommand.CanExecute(null));
+
+            screen.Undo.Undo();
+
+            Assert.Same(moved, screen.LayerNode(2).Item);
+        }
+
+        [AvaloniaFact]
+        public void MoveItemToBottomByKey_OnTheFirstEntry_MovesItLast()
+        {
+            var screen = ShowHide();
+            var last = screen.LayerNode(2).Item;
+            var moved = FocusLayer(screen, 0);
+            Assert.False(screen.Tree.MoveItemToTopByKeyCommand.CanExecute(null));
+
+            screen.Window.Press(PhysicalKey.ArrowDown, RawInputModifiers.Control | RawInputModifiers.Alt);
+
+            Assert.Same(moved, screen.LayerNode(2).Item);
+            Assert.Same(last, screen.LayerNode(1).Item);
+            Assert.Same(moved, screen.Tree.SelectedNode?.Item);
+            Assert.Equal(1, screen.UndoSteps);
+            Assert.False(screen.Tree.MoveItemToBottomByKeyCommand.CanExecute(null));
+
+            screen.Undo.Undo();
+
+            Assert.Same(moved, screen.LayerNode(0).Item);
+        }
+
+        [AvaloniaFact]
+        public void KeyBindings_OfTheWindow_HoldTheMoveToTopAndBottomCommands()
+        {
+            var screen = ShowHide();
+
+            KeyBinding For(string name) => screen.Window.KeyBindings.Single(binding => Equals(binding.Gesture, screen.ViewModel.Shortcuts[name]));
+
+            Assert.Same(screen.Tree.MoveItemToTopByKeyCommand, For("List.MoveToTop").Command);
+            Assert.Same(screen.Tree.MoveItemToBottomByKeyCommand, For("List.MoveToBottom").Command);
+        }
+
         private static void AssertCursorShows(ProjectTree tree) =>
             Assert.Contains(tree.CursorNode!, tree.VisibleNodes());
 

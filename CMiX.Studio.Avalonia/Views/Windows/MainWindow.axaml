@@ -59,6 +59,8 @@
         <KeyBinding Command="{Binding ProjectTree.DuplicateItemByKeyCommand}" Gesture="{Binding Shortcuts[List.Duplicate]}" />
         <KeyBinding Command="{Binding ProjectTree.MoveItemUpByKeyCommand}" Gesture="{Binding Shortcuts[List.MoveUp]}" />
         <KeyBinding Command="{Binding ProjectTree.MoveItemDownByKeyCommand}" Gesture="{Binding Shortcuts[List.MoveDown]}" />
+        <KeyBinding Command="{Binding ProjectTree.MoveItemToTopByKeyCommand}" Gesture="{Binding Shortcuts[List.MoveToTop]}" />
+        <KeyBinding Command="{Binding ProjectTree.MoveItemToBottomByKeyCommand}" Gesture="{Binding Shortcuts[List.MoveToBottom]}" />
         <KeyBinding Command="{Binding ProjectTree.RevealSelectedCommand}" Gesture="{Binding Shortcuts[Tree.Reveal]}" />
         <KeyBinding Command="{Binding ProjectTree.ToggleHideTargetCommand}" Gesture="{Binding Shortcuts[Tree.Hide]}" />
         <KeyBinding Command="{Binding ProjectTree.ShowAllCommand}" Gesture="{Binding Shortcuts[Tree.ShowAll]}" />

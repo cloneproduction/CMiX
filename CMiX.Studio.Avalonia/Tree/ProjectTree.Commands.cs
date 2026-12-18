@@ -91,6 +91,24 @@ namespace CMiX.Studio.Avalonia.Tree
 
         private bool CanMoveItemDownByKey() => CanRunTreeKey() && CanMoveItemDown();
 
+        [RelayCommand(CanExecute = nameof(CanMoveItemToTopByKey))]
+        private void MoveItemToTopByKey()
+        {
+            if (PlaceOfTarget() is { } place)
+                ListEdit.MoveItemToTop(place);
+        }
+
+        private bool CanMoveItemToTopByKey() => CanRunTreeKey() && CanMoveItemUp();
+
+        [RelayCommand(CanExecute = nameof(CanMoveItemToBottomByKey))]
+        private void MoveItemToBottomByKey()
+        {
+            if (PlaceOfTarget() is { } place)
+                ListEdit.MoveItemToBottom(place);
+        }
+
+        private bool CanMoveItemToBottomByKey() => CanRunTreeKey() && CanMoveItemDown();
+
         [RelayCommand(CanExecute = nameof(CanRunTreeKey))]
         private void AddAtTarget() => Views.ActiveView()?.AddAtTarget();
 
