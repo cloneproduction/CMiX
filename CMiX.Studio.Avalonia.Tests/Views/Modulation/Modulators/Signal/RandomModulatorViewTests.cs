@@ -49,12 +49,12 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Signal
             view.GetVisualDescendants().OfType<StackPanelSections>().First().Children;
 
         [AvaloniaFact]
-        public void Show_ARandom_PutsTheTimingRangeSeedAndEasingInOrder()
+        public void Show_ARandom_PutsTheRangeTimingSeedAndEasingInOrder()
         {
             var sections = SectionsOf(Show(NewModulator()));
 
-            Assert.IsType<PanelTiming>(sections[0]);
-            Assert.IsType<RangeValue>(sections[1]);
+            Assert.IsType<RangeValue>(sections[0]);
+            Assert.IsType<PanelTiming>(sections[1]);
             Assert.Equal("Seed", Assert.IsType<DragValue>(sections[2]).Caption);
             Assert.IsType<ViewEasing>(sections[3]);
             Assert.Equal(4, sections.Count);
@@ -66,7 +66,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Signal
             var modulator = NewModulator();
             var sections = SectionsOf(Show(modulator));
 
-            Assert.Same(modulator, Assert.IsType<PanelTiming>(sections[0]).DataContext);
+            Assert.Same(modulator, Assert.IsType<PanelTiming>(sections[1]).DataContext);
         }
 
         [AvaloniaFact]

@@ -10,8 +10,6 @@
 
     <ui:StackPanelSections>
 
-        <Modulation:PanelTiming />
-
         <ui:RangeValue
             LeftValue="{Binding Center.Value}"
             LeftCaption="Center"
@@ -19,6 +17,8 @@
             RightCaption="Width"
             RightResetCommand="{Binding Width.ResetCommand}"
             RightValue="{Binding Width.Value}" />
+
+        <Modulation:PanelTiming />
 
         <ui:DragValue
             Caption="Seed"

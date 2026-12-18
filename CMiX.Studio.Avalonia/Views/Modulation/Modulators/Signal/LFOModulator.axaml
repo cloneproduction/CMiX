@@ -44,8 +44,6 @@
             </ui:EditorCurve.Playhead>
         </ui:EditorCurve>
 
-        <Modulation:PanelTiming />
-
         <ui:RangeValue
             LeftValue="{Binding Center.Value}"
             LeftCaption="Center"
@@ -53,6 +51,8 @@
             RightCaption="Width"
             RightResetCommand="{Binding Width.ResetCommand}"
             RightValue="{Binding Width.Value}" />
+
+        <Modulation:PanelTiming />
 
         <ui:ComboBoxCaptioned
             Caption="Wave Type"
