@@ -7,9 +7,11 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Entries;
+using CMiX.UI.KeyHints;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -71,6 +73,41 @@ namespace CMiX.UI.Tests.Entries
             Assert.Equal(EntryPart.Empty, content.PartOf(content.DisclosureCell));
             Assert.Equal(EntryPart.Empty, content.PartOf(content.KindIcon));
             Assert.Equal(EntryPart.Name, content.PartOf(TextOf(content)));
+        }
+
+        [AvaloniaFact]
+        public void ShowHints_ACard_WritesTheHintsOfEachPart()
+        {
+            var content = ShowACard();
+            var hints = EntryKeyHints.OfCard(new Card());
+
+            content.ShowHints(hints);
+
+            Assert.Same(hints.Empty, KeyHintSource.GetHints(content));
+            Assert.Same(hints.Disclosure, KeyHintSource.GetHints(content.DisclosureCell!));
+            Assert.Same(hints.KindIcon, KeyHintSource.GetHints(content.KindIcon!));
+            Assert.Same(hints.Name, KeyHintSource.GetHints(KeyHintSource.Nearest(TextOf(content))!));
+        }
+
+        [AvaloniaFact]
+        public void ShowHints_AnEntryThatCanNotOpen_GivesItsIconsTheHintsOfTheEmptyArea()
+        {
+            var content = ShowACard();
+            content.CanOpen = false;
+            var hints = EntryKeyHints.OfCard(new Card());
+
+            content.ShowHints(hints);
+
+            Assert.Same(hints.Empty, KeyHintSource.GetHints(content.DisclosureCell!));
+            Assert.Same(hints.Empty, KeyHintSource.GetHints(content.KindIcon!));
+        }
+
+        [AvaloniaFact]
+        public void Show_AnEntryAlone_WritesNoHints()
+        {
+            var content = ShowACard();
+
+            Assert.Null(KeyHintSource.Nearest(TextOf(content)));
         }
 
         [AvaloniaFact]

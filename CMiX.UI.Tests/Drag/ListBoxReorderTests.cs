@@ -11,6 +11,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using CMiX.UI.Drag;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Tests.Support;
@@ -97,6 +98,17 @@ namespace CMiX.UI.Tests.Drag
             scene.ReleaseUnderLast();
 
             Assert.Empty(scene.Target.Drops);
+        }
+
+        [AvaloniaFact]
+        public void CanMove_TheContentOfAnItemAndTheList_IsTrueOnlyForTheContent()
+        {
+            var scene = new Scene();
+            TestWindow.Render();
+            var content = scene.List.GetVisualDescendants().OfType<Border>().First(border => border.Background == Brushes.Gray);
+
+            Assert.True(ListBoxReorder.CanMove(content));
+            Assert.False(ListBoxReorder.CanMove(scene.List));
         }
 
         [AvaloniaFact]

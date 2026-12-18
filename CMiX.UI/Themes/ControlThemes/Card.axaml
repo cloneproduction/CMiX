@@ -20,7 +20,8 @@
                     <ui:ButtonIcon
                         Command="{Binding $parent[ui:Card].CloseCommand}"
                         CommandParameter="{Binding $parent[ui:Card].CloseCommandParameter}"
-                        IconKey="Close" />
+                        IconKey="Close"
+                        ui:KeyHintSource.Hints="{x:Static ui:EntryKeyHints.Remove}" />
 
                 </ui:StackPanelIcons>
             </Template>
@@ -36,9 +37,11 @@
                     Padding="{DynamicResource PaddingSection}"
                     Theme="{StaticResource ExpanderItem}">
 
+                    <!-- The Background takes the pointer on the empty area, so the header shows the hints of that area. -->
                     <Expander.Header>
                         <ui:EntryContent
                             Name="PART_Header"
+                            Background="Transparent"
                             HasDisclosureCell="True"
                             CanOpen="True"
                             IsOpen="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"

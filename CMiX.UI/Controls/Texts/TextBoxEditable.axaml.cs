@@ -138,6 +138,9 @@ namespace CMiX.UI.Controls.Texts
             }
         }
 
+        // The shown text. A double tap on it starts the edit mode.
+        internal Control TextPart => textDisplayBorder;
+
         // True on the shown text and in the input of an edit, false on the rest of the box and on the suffix.
         public bool IsOnText(Visual source) =>
             VisualContainment.Contains(textDisplayBorder, source) || VisualContainment.Contains(inputValue, source);

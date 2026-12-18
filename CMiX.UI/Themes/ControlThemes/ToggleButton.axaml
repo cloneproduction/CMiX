@@ -67,6 +67,12 @@
         <!-- A drag over these buttons sets them all to one state (see ToggleDragBehavior). -->
         <Setter Property="ui:ToggleDrag.Group" Value="visibility" />
         <Setter Property="ToolTip.Tip" Value="Visible" />
+        <!-- Checked means hidden: the hint says what a click does. -->
+        <Setter Property="ui:KeyHintSource.Hints" Value="{x:Static ui:EntryKeyHints.Hide}" />
+
+        <Style Selector="^:checked">
+            <Setter Property="ui:KeyHintSource.Hints" Value="{x:Static ui:EntryKeyHints.Show}" />
+        </Style>
 
         <Style Selector="^ /template/ ui|AppIcon#icon">
             <Setter Property="IconKey" Value="Visible" />

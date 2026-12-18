@@ -9,6 +9,7 @@ using Avalonia.LogicalTree;
 using Avalonia.Media;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
+using CMiX.UI.KeyHints;
 using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Entries
@@ -179,13 +180,30 @@ namespace CMiX.UI.Entries
         // The press is on an icon. The chevron box is the disclosure, the other icon is the kind icon.
         private EntryPart IconPartOf(Visual visual)
         {
+            if (_disclosure != null && VisualContainment.Contains(_disclosure, visual))
+                return OpenablePart(EntryPart.Disclosure);
+
+            return OpenablePart(EntryPart.KindIcon);
+        }
+
+        private EntryPart OpenablePart(EntryPart icon)
+        {
             if (!CanOpen)
                 return EntryPart.Empty;
 
-            if (_disclosure != null && VisualContainment.Contains(_disclosure, visual))
-                return EntryPart.Disclosure;
+            return icon;
+        }
 
-            return EntryPart.KindIcon;
+        // Each part shows the hints of what a press on it does. The empty area is the entry itself. A tree entry does not call it.
+        public void ShowHints(EntryPartHints hints)
+        {
+            KeyHintSource.SetHints(this, hints.Empty);
+            if (_disclosure != null)
+                KeyHintSource.SetHints(_disclosure, hints.Of(OpenablePart(EntryPart.Disclosure)));
+            if (_kindIcon != null)
+                KeyHintSource.SetHints(_kindIcon, hints.Of(OpenablePart(EntryPart.KindIcon)));
+            if (_name != null)
+                KeyHintSource.SetHints(_name.TextPart, hints.Name);
         }
 
         public void StartRename()

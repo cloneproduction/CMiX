@@ -33,36 +33,14 @@ namespace CMiX.UI.Drag
 
         public static bool IsDragging(ItemsControl element) => element.GetValue(DragProperty) != null;
 
-        public static readonly IReadOnlyList<KeyHint> IdleHints = new[]
-        {
-            new KeyHint(ValueKeyHints.Drag, "move"),
-        };
-
-        public static readonly IReadOnlyList<KeyHint> IdleHintsWithMenu = new[]
-        {
-            new KeyHint(ValueKeyHints.Drag, "move"),
-            new KeyHint(ValueKeyHints.RightClick, "menu"),
-        };
-
         public static readonly IReadOnlyList<KeyHint> DraggingHints = new[]
         {
             new KeyHint(new[] { ValueKeyHints.RightClick, ValueKeyHints.Escape }, "cancel"),
         };
 
-        // The hints of the part that moves an item. Null when the item is not the content of an item of a list that can move its items.
-        public static IReadOnlyList<KeyHint>? IdleHintsOf(Control item)
-        {
-            if (!CanMove(item))
-                return null;
-
-            if (item.ContextMenu != null)
-                return IdleHintsWithMenu;
-
-            return IdleHints;
-        }
-
+        // True when the item is the content of an item of a list that can move its items.
         // The logical parent of the content of an item is the container of the item.
-        private static bool CanMove(Control item)
+        public static bool CanMove(Control item)
         {
             if (item.Parent is not Control container || item.FindAncestorOfType<ItemsControl>() is not { } list)
                 return false;

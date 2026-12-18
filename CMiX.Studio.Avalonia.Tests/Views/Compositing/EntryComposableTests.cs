@@ -21,7 +21,6 @@ using CMiX.Studio.Avalonia.Views.Compositing;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
-using CMiX.UI.Drag;
 using CMiX.UI.KeyHints;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -473,7 +472,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Compositing
         }
 
         [AvaloniaFact]
-        public void Move_OverAnEntry_ShowsTheMoveAndMenuHints()
+        public void Move_OverTheEmptyAreaOfAnEntry_ShowsSelectMoveAndMenu()
         {
             var screen = ShowForRightClick();
             var entry = screen.Entries[0];
@@ -481,7 +480,31 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Compositing
             screen.Window.MouseMove(entry.TranslatePoint(new Point(entry.Bounds.Width / 2, entry.Bounds.Height / 2), screen.Window)!.Value);
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Same(ListBoxReorder.IdleHintsWithMenu, KeyHintPointer.GetContent(screen.Window)?.Hints);
+            Assert.Equal(new[] { "select", "move", "menu" }, KeyHintPointer.GetContent(screen.Window)!.Hints.Select(hint => hint.Words));
+        }
+
+        [AvaloniaFact]
+        public void Move_OverTheNameOfAnEntry_ShowsSelectMoveRenameAndMenu()
+        {
+            var screen = ShowForRightClick();
+            var name = screen.Entries[0].GetVisualDescendants().OfType<TextBlock>().First(text => text.Name == "textDisplay");
+
+            screen.Window.MouseMove(name.TranslatePoint(new Point(2, name.Bounds.Height / 2), screen.Window)!.Value);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(new[] { "select", "move", "rename", "menu" }, KeyHintPointer.GetContent(screen.Window)!.Hints.Select(hint => hint.Words));
+        }
+
+        [AvaloniaFact]
+        public void Move_OverTheSoloToggleOfAnEntry_ShowsItsOwnHint()
+        {
+            var screen = ShowForRightClick();
+            var solo = screen.Entries[0].GetVisualDescendants().OfType<ToggleButton>().Single(toggle => toggle.Name == "soloToggle");
+
+            screen.Window.MouseMove(solo.TranslatePoint(new Point(solo.Bounds.Width / 2, solo.Bounds.Height / 2), screen.Window)!.Value);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Same(TogglesComposable.SoloHints, KeyHintPointer.GetContent(screen.Window)?.Hints);
         }
     }
 }

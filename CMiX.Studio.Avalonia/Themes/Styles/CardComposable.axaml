@@ -32,7 +32,8 @@
                     <ui:ButtonIcon
                         Command="{Binding $parent[ui:Card].CloseCommand}"
                         CommandParameter="{Binding $parent[ui:Card].CloseCommandParameter}"
-                        IconKey="Close" />
+                        IconKey="Close"
+                        ui:KeyHintSource.Hints="{x:Static ui:EntryKeyHints.Remove}" />
                 </ui:StackPanelIcons>
             </Template>
         </Setter>

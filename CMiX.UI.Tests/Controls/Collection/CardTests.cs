@@ -592,24 +592,78 @@ namespace CMiX.UI.Tests.Controls.Collection
             Dispatcher.UIThread.RunJobs();
         }
 
-        [AvaloniaFact]
-        public void Move_OverTheHeaderOfACard_ShowsTheMoveHints()
+        private static string[] WordsAt(Window window, Point at)
         {
-            var (window, item) = ShowInAList(null);
-
-            MoveOver(window, HeaderOf(item));
-
-            Assert.Same(ListBoxReorder.IdleHints, KeyHintPointer.GetContent(window)?.Hints);
+            window.MouseMove(at);
+            Dispatcher.UIThread.RunJobs();
+            return KeyHintPointer.GetContent(window)!.Hints.Select(hint => hint.Words).ToArray();
         }
 
         [AvaloniaFact]
-        public void Move_OverTheHeaderOfACardWithAMenu_ShowsTheMoveAndMenuHints()
+        public void Move_OverTheEmptyAreaOfACard_ShowsSelectAndOpenAndMove()
+        {
+            var (window, item) = ShowInAList(null);
+
+            Assert.Equal(new[] { "select and open", "move" }, WordsAt(window, OnTheEmptyArea(window, item)));
+        }
+
+        [AvaloniaFact]
+        public void Move_OverTheEmptyAreaOfACardWithAMenu_AddsTheMenu()
         {
             var (window, item) = ShowInAList(new ContextMenu());
 
-            MoveOver(window, HeaderOf(item));
+            Assert.Equal(new[] { "select and open", "move", "menu" }, WordsAt(window, OnTheEmptyArea(window, item)));
+        }
 
-            Assert.Same(ListBoxReorder.IdleHintsWithMenu, KeyHintPointer.GetContent(window)?.Hints);
+        [AvaloniaFact]
+        public void Move_OverTheNameOfACard_ShowsSelectAndMove()
+        {
+            var (window, item) = ShowInAList(null);
+
+            Assert.Equal(new[] { "select", "move" }, WordsAt(window, OnTheName(window, item)));
+        }
+
+        [AvaloniaFact]
+        public void Move_OverTheTriangleOfACard_ShowsOpen()
+        {
+            var (window, item) = ShowInAList(null);
+
+            Assert.Equal(new[] { "open" }, WordsAt(window, OnTheTriangle(window, item)));
+        }
+
+        [AvaloniaFact]
+        public void Move_OverTheEyeOfAHiddenItem_ShowsTheShowHint()
+        {
+            var (window, item) = Show(new Card { Title = "Grid", IsChecked = true });
+
+            MoveOver(window, EyeOf(item));
+
+            Assert.Same(EntryKeyHints.Show, KeyHintPointer.GetContent(window)?.Hints);
+        }
+
+        [AvaloniaFact]
+        public void Click_TheEye_ChangesTheHintFromHideToShow()
+        {
+            var (window, item) = Show();
+            MoveOver(window, EyeOf(item));
+            Assert.Same(EntryKeyHints.Hide, KeyHintPointer.GetContent(window)?.Hints);
+
+            window.MouseDown(CenterIn(window, EyeOf(item)), MouseButton.Left);
+            window.MouseUp(CenterIn(window, EyeOf(item)), MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(item.IsChecked);
+            Assert.Same(EntryKeyHints.Show, KeyHintPointer.GetContent(window)?.Hints);
+        }
+
+        [AvaloniaFact]
+        public void Move_OverTheCross_ShowsTheRemoveHint()
+        {
+            var (window, item) = Show(new Card { Title = "Grid", CloseCommand = new RelayCommand(() => { }) });
+
+            MoveOver(window, ButtonWithIcon(item, "Close"));
+
+            Assert.Same(EntryKeyHints.Remove, KeyHintPointer.GetContent(window)?.Hints);
         }
 
         [AvaloniaFact]
@@ -623,13 +677,11 @@ namespace CMiX.UI.Tests.Controls.Collection
         }
 
         [AvaloniaFact]
-        public void Move_OverTheHeaderOfACardOutsideAList_ShowsNoHints()
+        public void Move_OverTheEmptyAreaOfACardOutsideAList_ShowsNoMove()
         {
             var (window, item) = Show();
 
-            MoveOver(window, HeaderOf(item));
-
-            Assert.Null(KeyHintPointer.GetContent(window));
+            Assert.Equal(new[] { "select and open" }, WordsAt(window, OnTheEmptyArea(window, item)));
         }
     }
 }

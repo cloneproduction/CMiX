@@ -40,7 +40,8 @@
                             IsChecked="{Binding TextureModifierManager.Hidden.Value}"
                             IsVisible="{Binding TextureModifierManager.ManagerData.Items.Count, Converter={StaticResource CountToBool}, ConverterParameter=0}"
                             Theme="{DynamicResource ToggleButtonFilters}"
-                            ToolTip.Tip="Filters" />
+                            ToolTip.Tip="Filters"
+                            ui:KeyHintSource.Hints="{x:Static ViewsCompositing:TogglesComposable.FiltersHints}" />
                     </DataTemplate>
                 </ContentControl.DataTemplates>
             </ContentControl>
@@ -55,7 +56,8 @@
                             Focusable="False"
                             IsChecked="{Binding Mask.IsMask.Value}"
                             Theme="{DynamicResource ToggleButtonMask}"
-                            ToolTip.Tip="Mask" />
+                            ToolTip.Tip="Mask"
+                            ui:KeyHintSource.Hints="{x:Static ViewsCompositing:TogglesComposable.MaskHints}" />
                     </DataTemplate>
                 </ContentControl.DataTemplates>
             </ContentControl>
@@ -68,7 +70,8 @@
                 IsChecked="{Binding Solo.Value}"
                 IsVisible="{Binding $parent[ViewsCompositing:TogglesComposable].DataContext, Converter={x:Static ObjectConverters.IsNotNull}}"
                 Theme="{DynamicResource ToggleButtonSolo}"
-                ToolTip.Tip="Solo" />
+                ToolTip.Tip="Solo"
+                ui:KeyHintSource.Hints="{x:Static ViewsCompositing:TogglesComposable.SoloHints}" />
         </Border>
 
         <Border Classes="slot visibility">

@@ -2,10 +2,13 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
 using CMiX.Core.Compositing;
 using CMiX.Core.Texturing;
+using CMiX.UI.KeyHints;
+using CMiX.UI.Values;
 
 namespace CMiX.Studio.Avalonia.Views.Compositing
 {
@@ -17,6 +20,13 @@ namespace CMiX.Studio.Avalonia.Views.Compositing
 
         public static readonly DirectProperty<TogglesComposable, ITextureModifiable?> TextureModifiableProperty =
             AvaloniaProperty.RegisterDirect<TogglesComposable, ITextureModifiable?>(nameof(TextureModifiable), toggles => toggles.TextureModifiable);
+
+        // A click switches the toggle. The words are the words of its tooltip.
+        public static readonly IReadOnlyList<KeyHint> FiltersHints = new[] { new KeyHint(ValueKeyHints.Click, "filters") };
+
+        public static readonly IReadOnlyList<KeyHint> MaskHints = new[] { new KeyHint(ValueKeyHints.Click, "mask") };
+
+        public static readonly IReadOnlyList<KeyHint> SoloHints = new[] { new KeyHint(ValueKeyHints.Click, "solo") };
 
         private IComposable? composable;
         private ITextureModifiable? textureModifiable;
