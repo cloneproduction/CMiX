@@ -123,6 +123,24 @@ namespace CMiX.Core.Tests.Prefabs.Managers
         }
 
         [Fact]
+        public void CanMoveItemUp_TheFirstItem_IsFalse()
+        {
+            var (_, layers, items) = ThreeLayers();
+
+            Assert.False(layers.CanMoveItemUp(items[0]));
+            Assert.True(layers.CanMoveItemUp(items[1]));
+        }
+
+        [Fact]
+        public void CanMoveItemDown_TheLastItem_IsFalse()
+        {
+            var (_, layers, items) = ThreeLayers();
+
+            Assert.False(layers.CanMoveItemDown(items[2]));
+            Assert.True(layers.CanMoveItemDown(items[1]));
+        }
+
+        [Fact]
         public void MoveItemToManager_ALayer_LeavesTheSourceAndEntersTheTargetAtTheIndex()
         {
             var scene = CreateScene();

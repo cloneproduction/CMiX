@@ -6,9 +6,9 @@ namespace CMiX.Studio.Avalonia.Prefabs
     // The edits of an item in its list, for the tree and the entry menu. Each edit is one undo step. A move keeps the selection.
     public static class ListEdit
     {
-        public static bool CanMoveItemUp(TargetPlace place) => place.Index > 0;
+        public static bool CanMoveItemUp(TargetPlace place) => place.List.CanMoveItemUp(place.Item);
 
-        public static bool CanMoveItemDown(TargetPlace place) => place.Index >= 0 && place.Index < place.List.ManagerData.Items.Count - 1;
+        public static bool CanMoveItemDown(TargetPlace place) => place.List.CanMoveItemDown(place.Item);
 
         public static void MoveItemUp(TargetPlace place) => place.List.MoveItemUp(place.Item);
 

@@ -46,7 +46,6 @@ namespace CMiX.Studio.Avalonia.Tests.Prefabs
 
             var place = Assert.IsType<TargetPlace>(TargetPlace.Reached(list, others[0]));
 
-            Assert.Equal(-1, place.Index);
             Assert.False(ListEdit.CanMoveItemUp(place));
             Assert.False(ListEdit.CanMoveItemDown(place));
         }

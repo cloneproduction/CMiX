@@ -289,6 +289,14 @@ namespace CMiX.Core.Prefabs.Managers
 
         public void MoveItemDown(IControl item) => MoveItemTo(item, ManagerData.Items.IndexOf(item) + 1);
 
+        public bool CanMoveItemUp(IControl item) => ManagerData.Items.IndexOf(item) > 0;
+
+        public bool CanMoveItemDown(IControl item)
+        {
+            var index = ManagerData.Items.IndexOf(item);
+            return index >= 0 && index < ManagerData.Items.Count - 1;
+        }
+
         public void MoveItem(int oldIndex, int newIndex)
         {
             var count = ManagerData.Items.Count;
