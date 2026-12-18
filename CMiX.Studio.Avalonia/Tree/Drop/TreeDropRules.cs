@@ -229,7 +229,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
                 if (!sameList && !layerToLayerList && !CanMoveBetweenLists(source, target))
                     return null;
 
-                var index = target.Owner.ManagerData.Items.IndexOf(target.Item) + (position == DropPosition.After ? 1 : 0);
+                var index = DropIndexAt(target, position);
                 place = new ListPlace(target.Owner, index);
             }
 
@@ -238,6 +238,13 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
                 return null;
 
             return place;
+        }
+
+        internal static int DropIndexAt(TreeNode target, DropPosition position)
+        {
+            if (position == DropPosition.After)
+                return target.IndexInOwner + 1;
+            return target.IndexInOwner;
         }
 
         // The index is counted before the move.

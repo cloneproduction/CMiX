@@ -554,5 +554,14 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
             Assert.Equal(new ListPlace(scene.A.LayerManager, 2), place);
             Assert.Null(service.PlaceOf(scene.LayerNodeOfA(0), scene.LayerNodeOfA(1), DropPosition.Before));
         }
+
+        [Fact]
+        public void DropIndexAt_AfterAnEntry_GivesTheNextIndex()
+        {
+            var scene = CreateScene();
+
+            Assert.Equal(2, TreeDropRules.DropIndexAt(scene.LayerNodeOfA(1), DropPosition.After));
+            Assert.Equal(1, TreeDropRules.DropIndexAt(scene.LayerNodeOfA(1), DropPosition.Before));
+        }
     }
 }

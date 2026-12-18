@@ -90,7 +90,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
             _ => ReferenceEquals(TreeDropRules.InsideOf(Source, slot.Target), slot.Target) ? 2 : 3
         };
 
-        // The index is counted before the move, as TreeDropRules.Resolve finds it.
+        // The index is counted before the move.
         private SlotKey? KeyOf(DropSlot slot)
         {
             if (slot.IsStart)
@@ -104,7 +104,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
             if (slot.Target.Owner is not { } owner || slot.Target.Item == null)
                 return null;
 
-            return new SlotKey(owner, owner.ManagerData.Items.IndexOf(slot.Target.Item) + (slot.Position == DropPosition.After ? 1 : 0));
+            return new SlotKey(owner, TreeDropRules.DropIndexAt(slot.Target, slot.Position));
         }
 
         private bool IsStartKey(SlotKey key)
