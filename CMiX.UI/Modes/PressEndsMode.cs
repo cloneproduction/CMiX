@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using CMiX.UI.KeyHints;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Search;
 
@@ -28,6 +29,8 @@ namespace CMiX.UI.Modes
         private WindowPress? _press;
         private TopLevel? _moves;
         private TopLevel? _escapeKeys;
+        // The key hints of the window show the hints of the owner while the mode runs.
+        private KeyHintPointer? _hints;
 
         private PressEndsMode(Control owner, IModeTemporary mode, LeftPress leftPress)
         {
@@ -57,6 +60,8 @@ namespace CMiX.UI.Modes
             ends._press = press;
             ends._moves = press.TopLevel;
             ends._moves.AddHandler(InputElement.PointerMovedEvent, ends.OnMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
+            ends._hints = KeyHintPointer.Of(press.TopLevel);
+            ends._hints?.Hold(owner);
             return ends;
         }
 
@@ -68,6 +73,8 @@ namespace CMiX.UI.Modes
 
         public void Dispose()
         {
+            _hints?.Release(_owner);
+            _hints = null;
             _press?.Dispose();
             _press = null;
             _moves?.RemoveHandler(InputElement.PointerMovedEvent, OnMoved);

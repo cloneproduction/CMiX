@@ -19,6 +19,7 @@ using Avalonia.VisualTree;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.KeyHints;
+using CMiX.UI.Modes;
 using CMiX.UI.Tests.Support;
 using CMiX.UI.Values;
 using Xunit;
@@ -432,6 +433,118 @@ namespace CMiX.UI.Tests.KeyHints
             KeyHintSource.SetHints(part, null);
 
             Assert.Null(KeyHintPointer.GetContent(window));
+        }
+
+        private sealed class FakeMode : IModeTemporary
+        {
+            public bool IsInMode => true;
+
+            public void CommitMode()
+            {
+            }
+
+            public void CancelMode()
+            {
+            }
+        }
+
+        [AvaloniaFact]
+        public void Start_AMode_ShowsTheHintsOfItsOwnerWhileThePointerIsElsewhere()
+        {
+            var owner = Part(GrabHints);
+            var pointed = Part(TreeHints);
+            var window = ShowAll(owner, pointed);
+            MoveOver(window, pointed);
+
+            using var mode = PressEndsMode.Start(owner, new FakeMode());
+            MoveOver(window, pointed);
+
+            Assert.Same(GrabHints, KeyHintPointer.GetContent(window)?.Hints);
+        }
+
+        [AvaloniaFact]
+        public void Dispose_TheMode_GivesTheHintsOfThePointerBack()
+        {
+            var owner = Part(GrabHints);
+            var pointed = Part(TreeHints);
+            var window = ShowAll(owner, pointed);
+            MoveOver(window, pointed);
+            var mode = PressEndsMode.Start(owner, new FakeMode())!;
+            Assert.Same(GrabHints, KeyHintPointer.GetContent(window)?.Hints);
+
+            mode.Dispose();
+
+            Assert.Same(TreeHints, KeyHintPointer.GetContent(window)?.Hints);
+        }
+
+        [AvaloniaFact]
+        public void Start_AModeOnAnOwnerWithNoHints_KeepsTheHintsOfThePointer()
+        {
+            var owner = Part(null);
+            var pointed = Part(TreeHints);
+            var window = ShowAll(owner, pointed);
+            MoveOver(window, pointed);
+
+            using var mode = PressEndsMode.Start(owner, new FakeMode());
+
+            Assert.NotNull(mode);
+            Assert.Same(TreeHints, KeyHintPointer.GetContent(window)?.Hints);
+        }
+
+        [AvaloniaFact]
+        public void Start_AModeInAPopup_HoldsInTheWindowOfThePopup()
+        {
+            var owner = Part(GrabHints);
+            var toggle = new ToggleButtonPopup { Content = "Add", PopupContent = owner, Width = 200 };
+            var pointed = Part(TreeHints);
+            var window = ShowAll(toggle, pointed);
+            MoveOver(window, pointed);
+            toggle.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+
+            var mode = PressEndsMode.Start(owner, new FakeMode())!;
+            var held = KeyHintPointer.GetContent(window);
+            var pointerOfOwner = KeyHintPointer.Of(TopLevel.GetTopLevel(owner));
+            mode.Dispose();
+            toggle.IsChecked = false;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Same(KeyHintPointer.Of(window), pointerOfOwner);
+            Assert.Same(GrabHints, held?.Hints);
+            Assert.Same(TreeHints, KeyHintPointer.GetContent(window)?.Hints);
+        }
+
+        [AvaloniaFact]
+        public void Dispose_AfterTheOwnerLeftTheTree_ReleasesTheHold()
+        {
+            var owner = Part(GrabHints);
+            var pointed = Part(TreeHints);
+            var window = ShowAll(owner, pointed);
+            MoveOver(window, pointed);
+            var mode = PressEndsMode.Start(owner, new FakeMode())!;
+
+            ((Panel)owner.Parent!).Children.Remove(owner);
+            Dispatcher.UIThread.RunJobs();
+            mode.Dispose();
+
+            Assert.Same(TreeHints, KeyHintPointer.GetContent(window)?.Hints);
+        }
+
+        [AvaloniaFact]
+        public void Release_TheSecondOfTwoModes_ShowsTheFirstAgain()
+        {
+            var first = Part(GrabHints);
+            var second = Part(TreeHints);
+            var pointed = Part(null);
+            var window = ShowAll(first, second, pointed);
+            MoveOver(window, pointed);
+
+            using var firstMode = PressEndsMode.Start(first, new FakeMode());
+            var secondMode = PressEndsMode.Start(second, new FakeMode())!;
+            Assert.Same(TreeHints, KeyHintPointer.GetContent(window)?.Hints);
+            secondMode.Dispose();
+
+            Assert.Same(GrabHints, KeyHintPointer.GetContent(window)?.Hints);
         }
     }
 }
