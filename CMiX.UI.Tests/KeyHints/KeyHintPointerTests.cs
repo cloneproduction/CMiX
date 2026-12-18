@@ -18,14 +18,16 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Toggles;
+using CMiX.UI.KeyHints;
 using CMiX.UI.Tests.Support;
+using CMiX.UI.Values;
 using Xunit;
 
 namespace CMiX.UI.Tests.KeyHints
 {
     using Parts = CMiX.UI.Tests.Support.Parts;
 
-    // The probes of the facts of Avalonia that the key hints in the footer use: what a TopLevel gets from the pointer and the keys.
+    // The tests of KeyHintPointer, and the probes of the facts of Avalonia that it uses: what a TopLevel gets from the pointer and the keys.
     public class KeyHintPointerTests
     {
         private static void Render()
@@ -239,6 +241,197 @@ namespace CMiX.UI.Tests.KeyHints
 
             Assert.True(box.IsFocused);
             Assert.Equal(new[] { key }, keys);
+        }
+
+        private static readonly IReadOnlyList<KeyHint> GrabHints = new[] { new KeyHint("G", "grab") };
+        private static readonly IReadOnlyList<KeyHint> TreeHints = new[] { new KeyHint("Ctrl+F", "search") };
+
+        private static Border Part(IReadOnlyList<KeyHint>? hints, Control? child = null)
+        {
+            var part = new Border { Width = 200, Height = 40, Background = Brushes.Gray, Child = child };
+            KeyHintSource.SetHints(part, hints);
+            return part;
+        }
+
+        private static Window ShowAll(params Control[] parts)
+        {
+            var panel = new StackPanel { HorizontalAlignment = HorizontalAlignment.Left };
+            foreach (var part in parts)
+                panel.Children.Add(part);
+
+            var window = TestWindow.ShowWithoutClips(panel, 400, 300);
+            Render();
+            return window;
+        }
+
+        private static void MoveOver(Window window, Control part)
+        {
+            window.MouseMove(PointerInput.CenterOf(window, part));
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        [AvaloniaFact]
+        public void Move_OverAControlWithHints_GivesItsContentToTheWindow()
+        {
+            var part = Part(GrabHints);
+            ControlTitle.SetText(part, "Layer");
+            var window = ShowAll(part);
+
+            MoveOver(window, part);
+
+            var content = KeyHintPointer.GetContent(window);
+            Assert.NotNull(content);
+            Assert.Equal("Layer", content!.Caption);
+            Assert.Same(GrabHints, content.Hints);
+        }
+
+        [AvaloniaFact]
+        public void Move_OverAChildOfTwoSources_GivesTheNearest()
+        {
+            var child = new Border { Width = 100, Height = 20, Background = Brushes.DarkGray };
+            var inner = new Border { Width = 150, Height = 30, Background = Brushes.Gray, Child = child };
+            KeyHintSource.SetHints(inner, GrabHints);
+            var outer = Part(TreeHints, inner);
+            var window = ShowAll(outer);
+
+            MoveOver(window, child);
+
+            Assert.Same(GrabHints, KeyHintPointer.GetContent(window)?.Hints);
+            Assert.Same(inner, KeyHintSource.Nearest(child));
+        }
+
+        [AvaloniaFact]
+        public void Move_OverAControlWithNoHints_GivesNoContent()
+        {
+            var hinted = Part(GrabHints);
+            var plain = Part(null);
+            var window = ShowAll(hinted, plain);
+
+            MoveOver(window, hinted);
+            Assert.NotNull(KeyHintPointer.GetContent(window));
+            MoveOver(window, plain);
+
+            Assert.Null(KeyHintPointer.GetContent(window));
+        }
+
+        [AvaloniaFact]
+        public void Move_OverAnOpenMenu_GivesTheHintsOfItsOpener()
+        {
+            // A context menu. The headless platform does not give the moves over a context menu to the window, so the test points at it.
+            var owner = Part(GrabHints);
+            var entry = new MenuItem { Header = "Reset" };
+            owner.ContextMenu = new ContextMenu { ItemsSource = new[] { entry } };
+
+            // A ToggleButtonPopup. The window gets the moves over its popup.
+            var popupContent = new Border { Height = 40, Background = Brushes.Gray };
+            var toggle = new ToggleButtonPopup { Content = "Add", PopupContent = popupContent, Width = 200 };
+            KeyHintSource.SetHints(toggle, TreeHints);
+            var window = ShowAll(owner, toggle);
+
+            owner.ContextMenu.Open(owner);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Same(owner, KeyHintSource.Nearest(entry));
+            KeyHintPointer.Of(window)!.Point(entry);
+            Assert.Same(GrabHints, KeyHintPointer.GetContent(window)?.Hints);
+            owner.ContextMenu.Close();
+            Dispatcher.UIThread.RunJobs();
+
+            toggle.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+            MoveOverPart(window, popupContent);
+            Assert.Same(TreeHints, KeyHintPointer.GetContent(window)?.Hints);
+            toggle.IsChecked = false;
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        [AvaloniaFact]
+        public void Move_OverATitledChildOfASource_GivesTheTitleOfTheChildAndTheHintsOfTheSource()
+        {
+            var child = new Border { Width = 100, Height = 20, Background = Brushes.DarkGray };
+            ControlTitle.SetText(child, "Layer 1");
+            var tree = Part(TreeHints, child);
+            ControlTitle.SetText(tree, "Tree");
+            var window = ShowAll(tree);
+
+            MoveOver(window, child);
+
+            var content = KeyHintPointer.GetContent(window);
+            Assert.Equal("Layer 1", content?.Caption);
+            Assert.Same(TreeHints, content?.Hints);
+        }
+
+        [AvaloniaFact]
+        public void Leave_TheWindow_GivesNoContent()
+        {
+            var part = Part(GrabHints);
+            var window = ShowAll(part);
+            MoveOver(window, part);
+            Assert.NotNull(KeyHintPointer.GetContent(window));
+
+            Leave(window);
+
+            Assert.Null(KeyHintPointer.GetContent(window));
+        }
+
+        [AvaloniaFact]
+        public void Leave_APopupIntoTheWindow_KeepsTheContentOfTheWindow()
+        {
+            var part = Part(GrabHints);
+            var window = ShowAll(part);
+            // The headless platform cannot make a popup root. A second window stands for it, and the test tells the pointer class of the
+            // exit, as the exit handler does on the popup root.
+            var popupContent = Part(TreeHints);
+            var popup = TestWindow.Show(popupContent, 300, 100);
+            var pointer = KeyHintPointer.Of(window)!;
+
+            pointer.Point(popupContent);
+            Assert.Same(TreeHints, KeyHintPointer.GetContent(window)?.Hints);
+            MoveOver(window, part);
+            pointer.Leave(popup);
+            Assert.Same(GrabHints, KeyHintPointer.GetContent(window)?.Hints);
+            pointer.Point(popupContent);
+            pointer.Leave(popup);
+
+            Assert.Null(KeyHintPointer.GetContent(window));
+        }
+
+        [AvaloniaFact]
+        public void Drag_AValueOutOfItsControl_KeepsItsContent()
+        {
+            var drag = new DragValue { Width = 200, Height = 30, Value = 0 };
+            KeyHintSource.SetHints(drag, GrabHints);
+            var plain = Part(null);
+            var window = ShowAll(drag, plain);
+            var border = Parts.Find<Border>(drag, "borderValueDisplay");
+            var start = border.TranslatePoint(new Point(border.Bounds.Width / 2, border.Bounds.Height / 2), window)!.Value;
+            var away = PointerInput.CenterOf(window, plain);
+
+            window.MouseMove(start);
+            window.MouseDown(start, MouseButton.Left);
+            window.MouseMove(new Point(start.X + 20, start.Y), RawInputModifiers.LeftMouseButton);
+            window.MouseMove(away, RawInputModifiers.LeftMouseButton);
+            Dispatcher.UIThread.RunJobs();
+            var during = KeyHintPointer.GetContent(window);
+            window.MouseUp(away, MouseButton.Left);
+            window.MouseMove(new Point(away.X + 1, away.Y));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Same(GrabHints, during?.Hints);
+            Assert.Null(KeyHintPointer.GetContent(window));
+        }
+
+        [AvaloniaFact]
+        public void SetHints_OnTheShownControl_ChangesTheContentOfTheWindow()
+        {
+            var part = Part(GrabHints);
+            var window = ShowAll(part);
+            MoveOver(window, part);
+
+            KeyHintSource.SetHints(part, TreeHints);
+            Assert.Same(TreeHints, KeyHintPointer.GetContent(window)?.Hints);
+            KeyHintSource.SetHints(part, null);
+
+            Assert.Null(KeyHintPointer.GetContent(window));
         }
     }
 }

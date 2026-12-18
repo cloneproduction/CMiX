@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.UI.KeyHints;
 using CMiX.UI.Modes;
 using CMiX.UI.Popups.Input;
 
@@ -19,6 +20,8 @@ namespace CMiX.UI
             PopupMove.Install();
             // A TextBox with the focus ends the typing on a press (see CancelOnRightClick).
             CancelOnRightClick.InstallForEveryTextBox();
+            // The footer of a window shows the hints of the control under the pointer (see KeyHintPointer).
+            KeyHintPointer.Start();
         }
     }
 }
