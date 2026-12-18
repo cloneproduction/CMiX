@@ -341,7 +341,8 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
 - `Windows`: what the main window and the main menu bind (`Main`, `MainMenu`).
 - `Editing`: the types that join an edit of a CMiX.UI control to Core: the undo scope of a stroke (`StrokeUndoScope`), the ramp sync (`RampEditSync`), the value drag of an editor (`ValueDragOfEditor`).
 - `Views`: the controls and the code that reads the visual tree.
-  `EnumValues` holds the lists of enum values for the combo boxes (`x:Static`).
+  `EnumValuesExtension` lists the values of an enum for a list (`{Views:EnumValues {x:Type P:T}}`).
+  A list with its own order is a static class next to its view, as `Text3DAlignments`.
   A behavior is next to the views it serves, for example `ModulatorHoverBehavior` in `Views/Modulation`.
 - `Tempo`: the master beat of the Studio: the clock sources, the tempo strip and the beat animation
   (`BeatAnimations`, `AnimatedDouble` and the beat converter).

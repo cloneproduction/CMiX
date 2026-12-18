@@ -1,6 +1,8 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Reflection;
+using System.Text.RegularExpressions;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
@@ -59,6 +61,46 @@ namespace CMiX.Studio.Avalonia.Tests.Views
 
             Assert.Equal(Enum.GetValues<VoronoiMetric>(), metric.ItemsSource.Cast<VoronoiMetric>());
             Assert.Equal(Enum.GetValues<VoronoiOutput>(), kind.ItemsSource.Cast<VoronoiOutput>());
+        }
+
+        [Fact]
+        public void Scan_EveryEnumValuesType_IsAnEnum()
+        {
+            var uses = 0;
+            var failures = new List<string>();
+            foreach (var file in SourceTree.AxamlFiles())
+            {
+                var text = File.ReadAllText(file);
+                foreach (Match use in UseOfEnumValues.Matches(text))
+                {
+                    uses++;
+                    var prefix = use.Groups["prefix"].Value;
+                    var name = use.Groups["name"].Value;
+                    var type = FindType(text, prefix, name);
+                    if (type == null || !type.IsEnum)
+                        failures.Add(SourceTree.Relative(file) + ": " + prefix + ":" + name);
+                }
+            }
+
+            // The views hold 68 uses of the extension.
+            Assert.True(uses >= 68, "The scan finds only " + uses + " uses of EnumValues. The scan is broken.");
+            Assert.True(failures.Count == 0, "These types are not enums:\n" + string.Join("\n", failures));
+        }
+
+        private static readonly Regex UseOfEnumValues = new(@"\{Views:EnumValues \{x:Type (?<prefix>\w+):(?<name>\w+)\}\}");
+
+        private static Type? FindType(string axaml, string prefix, string name)
+        {
+            var xmlns = Regex.Match(axaml, "xmlns:" + prefix + "=\"clr-namespace:(?<namespace>[\\w.]+)(;assembly=(?<assembly>[\\w.]+))?\"");
+            if (!xmlns.Success)
+                return null;
+
+            var assemblyName = "CMiX.Studio.Avalonia";
+            if (xmlns.Groups["assembly"].Success)
+                assemblyName = xmlns.Groups["assembly"].Value;
+
+            var assembly = Assembly.Load(assemblyName);
+            return assembly.GetType(xmlns.Groups["namespace"].Value + "." + name);
         }
     }
 }
