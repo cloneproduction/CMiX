@@ -38,7 +38,8 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Shortcuts
             Assert.Equal("Save project", Entry(settings, "File.Save").Label);
             Assert.Equal("Save project as", Entry(settings, "File.SaveAs").Label);
             Assert.Equal("Move down", Entry(settings, "List.MoveDown").Label);
-            Assert.Equal(new[] { "List.Add", "List.Rename", "List.Remove", "List.Duplicate", "List.MoveUp", "List.MoveDown" },
+            Assert.Equal(new[] { "List.Add", "List.Rename", "List.Remove", "List.Duplicate", "List.MoveUp", "List.MoveDown",
+                    "List.MoveToTop", "List.MoveToBottom", "List.RemoveEverywhere", "List.SavePreset" },
                 settings.Scopes.Single(scope => scope.Name == "List").Entries.Select(entry => entry.Name));
             Assert.Equal("Next panel", Entry(settings, "Window.NextPanel").Label);
             Assert.Equal("Focus the tree", Entry(settings, "Tree.Focus").Label);
@@ -106,8 +107,8 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Shortcuts
 
             Assert.True(rename.IsConflict);
             Assert.True(undo.IsConflict);
-            Assert.Contains(ShortcutTable.LabelOf("Edit.Undo"), rename.ConflictText);
-            Assert.Contains(ShortcutTable.LabelOf("List.Rename"), undo.ConflictText);
+            Assert.Contains(ShortcutCommands.LabelOf("Edit.Undo"), rename.ConflictText);
+            Assert.Contains(ShortcutCommands.LabelOf("List.Rename"), undo.ConflictText);
         }
 
         [Fact]

@@ -14,51 +14,6 @@ namespace CMiX.Studio.Avalonia.Settings.Shortcuts
     // The settings panel edits the shortcut map with this. Each change goes into the map and into the file.
     public sealed class ShortcutTable : ObservableObject
     {
-        // The labels that the settings tab shows. A name that is not here shows the part after the dot.
-        private static readonly IReadOnlyDictionary<string, string> Labels = new Dictionary<string, string>
-        {
-            ["Edit.Undo"] = "Undo",
-            ["Edit.Redo"] = "Redo",
-            ["Edit.RedoAlt"] = "Redo (alternative)",
-            ["File.New"] = "New project",
-            ["File.Open"] = "Open project",
-            ["File.Save"] = "Save project",
-            ["File.SaveAs"] = "Save project as",
-            ["Window.NextPanel"] = "Next panel",
-            ["Window.PreviousPanel"] = "Previous panel",
-            ["Window.MaximizeArea"] = "Maximize the area",
-            ["Tree.Focus"] = "Focus the tree",
-            ["Tree.Menu"] = "Context menu",
-            ["Tree.Expand"] = "Expand or collapse",
-            ["Tree.CollapseOthers"] = "Collapse others",
-            ["Tree.ExpandBranch"] = "Expand the branch",
-            ["Tree.CloseLevel"] = "Close one level",
-            ["Tree.OpenLevel"] = "Open one level",
-            ["Tree.CollapseAll"] = "Collapse all",
-            ["Tree.Search"] = "Search",
-            ["Tree.ClearSearch"] = "Clear the search",
-            ["Tree.Open"] = "Open",
-            ["Tree.Reveal"] = "Reveal the selected entry",
-            ["Tree.Hide"] = "Hide or show",
-            ["Tree.ShowAll"] = "Show all entries",
-            ["Tree.Grab"] = "Grab the entry",
-            ["List.Add"] = "Add",
-            ["List.Rename"] = "Rename",
-            ["List.Remove"] = "Remove",
-            ["List.Duplicate"] = "Duplicate",
-            ["List.MoveUp"] = "Move up",
-            ["List.MoveDown"] = "Move down",
-            ["Curve.Remove"] = "Remove point",
-            ["Curve.NudgeLeft"] = "Nudge left",
-            ["Curve.NudgeRight"] = "Nudge right",
-            ["Curve.NudgeUp"] = "Nudge up",
-            ["Curve.NudgeDown"] = "Nudge down",
-            ["Curve.Copy"] = "Copy curve",
-            ["Curve.Paste"] = "Paste curve",
-            ["Curve.GridFiner"] = "Finer grid",
-            ["Curve.GridCoarser"] = "Coarser grid",
-        };
-
         private readonly ShortcutMap map;
         private readonly List<ShortcutEntry> entries = new();
 
@@ -68,7 +23,7 @@ namespace CMiX.Studio.Avalonia.Settings.Shortcuts
 
             Scopes = map.Names
                 .GroupBy(ShortcutMap.ScopeOf)
-                .Select(group => new ShortcutScope(group.Key, group.Select(name => new ShortcutEntry(this, name, LabelOf(name))).ToList()))
+                .Select(group => new ShortcutScope(group.Key, group.Select(name => new ShortcutEntry(this, name, ShortcutCommands.LabelOf(name))).ToList()))
                 .ToList();
             entries.AddRange(Scopes.SelectMany(scope => scope.Entries));
 
@@ -89,15 +44,6 @@ namespace CMiX.Studio.Avalonia.Settings.Shortcuts
             private set => SetProperty(ref saveError, value);
         }
 
-        public static string LabelOf(string name)
-        {
-            if (Labels.TryGetValue(name, out var label))
-                return label;
-
-            var dot = name.IndexOf('.');
-            return dot < 0 ? name : name[(dot + 1)..];
-        }
-
         internal KeyGesture? GestureOf(string name) => map[name];
 
         internal bool IsConflict(string name) => map.ConflictPartnersOf(name).Count > 0;
@@ -109,7 +55,7 @@ namespace CMiX.Studio.Avalonia.Settings.Shortcuts
             if (others.Count == 0)
                 return null;
 
-            return $"{map[name]} is also the gesture of {string.Join(", ", others.Select(LabelOf))}.";
+            return $"{map[name]} is also the gesture of {string.Join(", ", others.Select(ShortcutCommands.LabelOf))}.";
         }
 
         internal void SetGesture(string name, KeyGesture? gesture)

@@ -28,13 +28,16 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Shortcuts
                 new[] { "Edit.Undo", "Edit.Redo", "Edit.RedoAlt", "File.New", "File.Open", "File.Save", "File.SaveAs", "Window.NextPanel", "Window.PreviousPanel",
                     "Window.MaximizeArea", "Tree.Focus", "Tree.Inspect", "Tree.Menu", "Tree.Expand", "Tree.CollapseOthers", "Tree.ExpandBranch", "Tree.CloseLevel", "Tree.OpenLevel", "Tree.CollapseAll", "Tree.Search", "Tree.ClearSearch", "Tree.Open", "Tree.Reveal", "Tree.Hide", "Tree.ShowAll", "Tree.Grab",
                     "List.Add", "List.Rename", "List.Remove", "List.Duplicate", "List.MoveUp", "List.MoveDown",
+                    "List.MoveToTop", "List.MoveToBottom", "List.RemoveEverywhere", "List.SavePreset",
                     "Curve.Remove", "Curve.NudgeLeft", "Curve.NudgeRight", "Curve.NudgeUp", "Curve.NudgeDown", "Curve.Copy", "Curve.Paste",
                     "Curve.GridFiner", "Curve.GridCoarser" },
                 map.Names);
-            // Tree.Focus has no default gesture.
-            foreach (var name in map.Names.Where(name => name != "Tree.Focus"))
+            // These names have no default gesture.
+            var noDefault = new[] { "Tree.Focus", "List.RemoveEverywhere", "List.SavePreset" };
+            foreach (var name in map.Names.Where(name => !noDefault.Contains(name)))
                 Assert.NotNull(map[name]);
-            Assert.Null(map["Tree.Focus"]);
+            foreach (var name in noDefault)
+                Assert.Null(map[name]);
             Assert.Equal(new KeyGesture(Key.Tab, KeyModifiers.Control), map["Window.NextPanel"]);
             Assert.Equal(new KeyGesture(Key.Tab, KeyModifiers.Control | KeyModifiers.Shift), map["Window.PreviousPanel"]);
             Assert.Equal(new KeyGesture(Key.Space, KeyModifiers.Control), map["Window.MaximizeArea"]);
@@ -64,6 +67,17 @@ namespace CMiX.Studio.Avalonia.Tests.Settings.Shortcuts
         public void Conflicts_ByDefault_IsEmpty()
         {
             Assert.Empty(new ShortcutMap(FilePath).Conflicts);
+        }
+
+        [Fact]
+        public void MoveToTopAndMoveToBottom_ByDefault_AreCtrlAltUpAndDownWithNoConflict()
+        {
+            var map = new ShortcutMap(FilePath);
+
+            Assert.Equal(new KeyGesture(Key.Up, KeyModifiers.Control | KeyModifiers.Alt), map["List.MoveToTop"]);
+            Assert.Equal(new KeyGesture(Key.Down, KeyModifiers.Control | KeyModifiers.Alt), map["List.MoveToBottom"]);
+            foreach (var name in new[] { "List.MoveToTop", "List.MoveToBottom", "List.RemoveEverywhere", "List.SavePreset" })
+                Assert.DoesNotContain(name, map.Conflicts);
         }
 
         [Fact]
