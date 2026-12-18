@@ -185,6 +185,7 @@ Filters = SurfacePanelBrush
 Flow = SurfaceCardBrush
 Fog = SurfaceCardBrush
 Folds = SurfaceCardBrush
+Footer = SurfaceCardBrush
 Geometries = SurfacePanelBrush
 Geometry / Displacement = Transparent
 Geometry / Geometry FX = Transparent
