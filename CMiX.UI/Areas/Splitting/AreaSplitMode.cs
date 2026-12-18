@@ -90,11 +90,7 @@ namespace CMiX.UI.Areas.Splitting
         // A line across the area keeps the least height at both ends, so each new area can show its bar. Without the room, the line is in the middle.
         private double LinePosition(Rect line, double wanted)
         {
-            var least = 0.0;
-            if (direction == SplitDirection.Vertical)
-            {
-                least = panel.LeastHeightOf(Area);
-            }
+            var least = SplitDirectionAxis.Of(direction).LeastLength(panel.LeastHeightOf(Area));
 
             if (line.X + least > line.Right - least)
             {
