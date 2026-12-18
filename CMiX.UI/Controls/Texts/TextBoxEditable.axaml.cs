@@ -1,14 +1,17 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using CMiX.UI.KeyHints;
 using CMiX.UI.Menus;
 using CMiX.UI.Modes;
+using CMiX.UI.Values;
 using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Controls.Texts
@@ -65,6 +68,13 @@ namespace CMiX.UI.Controls.Texts
             set => SetValue(IsReadOnlyProperty, value);
         }
 
+        // The hints of an edit. The edit box holds the footer while it edits.
+        public static readonly IReadOnlyList<KeyHint> EditingHints = new[]
+        {
+            new KeyHint(ValueKeyHints.Enter, "confirm"),
+            new KeyHint(new[] { ValueKeyHints.RightClick, ValueKeyHints.Escape }, "cancel"),
+        };
+
         private TopLevel? _topLevel;
         private readonly ContextMenuGuard _contextMenuGuard;
         private readonly TextEdit _edit;
@@ -98,6 +108,7 @@ namespace CMiX.UI.Controls.Texts
             // The menu of an entry must not open in the edit mode.
             _contextMenuGuard = ContextMenuGuard.InstallWithEditMode(this, () => IsEditing);
             _edit = TextEdit.Of(inputValue);
+            KeyHintSource.SetHints(inputValue, EditingHints);
             DoubleTapped += TextBoxEditable_DoubleTapped;
             AddHandler(PointerPressedEvent, TextBoxEditable_PointerPressed, RoutingStrategies.Tunnel);
         }

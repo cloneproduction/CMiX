@@ -10,6 +10,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Texts;
 using CMiX.UI.Drag;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Positioning;
@@ -654,6 +655,20 @@ namespace CMiX.UI.Tests.Controls.Collection
 
             Assert.True(item.IsChecked);
             Assert.Same(EntryKeyHints.Show, KeyHintPointer.GetContent(window)?.Hints);
+        }
+
+        [AvaloniaFact]
+        public void Rename_TheTitleOfACard_ShowsTheConfirmAndCancelHints()
+        {
+            var (window, item) = Show(new Card { Title = "Grid", IsNameEditable = true, Content = new Border { Height = 40, Background = Brushes.Gray } });
+            item.IsExpanded = true;
+            Dispatcher.UIThread.RunJobs();
+
+            Parts.Find<EntryContent>(item, "PART_Header").StartRename();
+            Dispatcher.UIThread.RunJobs();
+            MoveOver(window, item.GetVisualDescendants().OfType<Border>().Single(border => border.Background == Brushes.Gray));
+
+            Assert.Same(TextBoxEditable.EditingHints, KeyHintPointer.GetContent(window)?.Hints);
         }
 
         [AvaloniaFact]

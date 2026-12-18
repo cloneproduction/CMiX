@@ -2,6 +2,7 @@ using System.IO;
 using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
@@ -9,6 +10,7 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Tree;
+using CMiX.UI.Controls.Texts;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.KeyHints;
 using Microsoft.Extensions.DependencyInjection;
@@ -124,6 +126,22 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
             Pump(screen);
 
             Assert.Equal(new[] { "move", "select", "open", "menu", "add", "inspect", "undo" }, Words(screen));
+        }
+
+        [AvaloniaFact]
+        public void Rename_AnEntry_ShowsTheConfirmAndCancelHints()
+        {
+            var (screen, scene) = Show();
+            scene.Tree.SelectedNode = scene.NodeA;
+            Pump(screen);
+            FocusEntry(screen, scene.NodeA);
+
+            screen.Window.Press(PhysicalKey.F2);
+            Pump(screen);
+            screen.Window.MouseMove(screen.Box.TranslatePoint(new Point(screen.Box.Bounds.Width / 2, screen.Box.Bounds.Height / 2), screen.Window)!.Value);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Same(TextBoxEditable.EditingHints, KeyHintPointer.GetContent(screen.Window)?.Hints);
         }
 
         [AvaloniaFact]

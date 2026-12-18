@@ -13,6 +13,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Texts;
+using CMiX.UI.KeyHints;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -251,6 +252,22 @@ namespace CMiX.UI.Tests.Controls.Texts
 
             Assert.Equal("Floor", shown.Box.Text);
             Assert.False(shown.Input.IsVisible);
+        }
+
+        [AvaloniaFact]
+        public void Edit_AndMoveAway_ShowsTheConfirmAndCancelHintsUntilTheEnd()
+        {
+            var shown = Show("Layer.001");
+            StartEdit(shown, "Floor");
+            var other = shown.Other.TranslatePoint(new Point(shown.Other.Bounds.Width / 2, shown.Other.Bounds.Height / 2), shown.Window)!.Value;
+
+            shown.Window.MouseMove(other);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Same(TextBoxEditable.EditingHints, KeyHintPointer.GetContent(shown.Window)?.Hints);
+
+            Press(shown.Window, Key.Enter, PhysicalKey.Enter);
+
+            Assert.NotSame(TextBoxEditable.EditingHints, KeyHintPointer.GetContent(shown.Window)?.Hints);
         }
 
         [AvaloniaFact]
