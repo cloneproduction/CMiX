@@ -3,7 +3,7 @@
 
 using CMiX.Core.Factories;
 
-namespace CMiX.Core.Modulation
+namespace CMiX.Core.Modulation.Modifiers
 {
     // The Location, Scale, Rotation and Uniform values of TexCoordModifier. The owner saves and loads them.
     public class TexCoordTransform
