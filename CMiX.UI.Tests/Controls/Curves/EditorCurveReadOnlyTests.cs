@@ -144,6 +144,27 @@ namespace CMiX.UI.Tests.Controls.Curves
         }
 
         [AvaloniaFact]
+        public void Measure_AReadOnlyTimeGraph_IsAQuarterOfItsWidth()
+        {
+            var shown = ShowEditable();
+            shown.Editor.Axis = CurveAxis.Time;
+            shown.Editor.IsReadOnly = true;
+            TestWindow.Render();
+
+            Assert.Equal(EditorWidth / 4, shown.Editor.Bounds.Height, 0.5);
+        }
+
+        [AvaloniaFact]
+        public void Measure_AnEditableTimeGraph_IsHalfOfItsWidth()
+        {
+            var shown = ShowEditable();
+            shown.Editor.Axis = CurveAxis.Time;
+            TestWindow.Render();
+
+            Assert.Equal(EditorWidth / 2, shown.Editor.Bounds.Height, 0.5);
+        }
+
+        [AvaloniaFact]
         public void Focus_AReadOnlyGraph_TakesNoFocus()
         {
             var shown = ShowReadOnly();

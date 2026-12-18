@@ -54,6 +54,7 @@ namespace CMiX.UI.Controls.Curves
         private const string PlayheadDotBrushKey = "ActiveForegroundBrush";
         private const double ValueAspect = 1;
         private const double TimeAspect = 0.5;
+        private const double TimeAspectReadOnly = 0.25;
 
         private CurveEdit? _subscribed;
         private DragGesture? _gesture;
@@ -75,7 +76,7 @@ namespace CMiX.UI.Controls.Curves
 
         static EditorCurve()
         {
-            AffectsMeasure<EditorCurve>(AxisProperty);
+            AffectsMeasure<EditorCurve>(AxisProperty, IsReadOnlyProperty);
             AffectsRender<EditorCurve>(AxisProperty, CurveBrushProperty, BackgroundProperty, BorderBrushProperty, CornerRadiusProperty,
                 GridProperty, PlayheadProperty, GhostsProperty, GhostBrushesProperty, IsReadOnlyProperty);
         }
@@ -370,8 +371,11 @@ namespace CMiX.UI.Controls.Curves
             return size;
         }
 
+        // A read-only graph takes no input, so it is flatter on the time axis.
         private double Aspect()
         {
+            if (Axis == CurveAxis.Time && IsReadOnly)
+                return TimeAspectReadOnly;
             if (Axis == CurveAxis.Time)
                 return TimeAspect;
             return ValueAspect;
