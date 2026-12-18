@@ -21,6 +21,8 @@ using CMiX.Studio.Avalonia.Views.Compositing;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
+using CMiX.UI.Drag;
+using CMiX.UI.KeyHints;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.UI.Menus;
@@ -468,6 +470,18 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Compositing
             Click(entries[0], "Rename");
 
             Assert.True(entries[0].GetVisualDescendants().OfType<TextBoxEditable>().Single().IsEditing);
+        }
+
+        [AvaloniaFact]
+        public void Move_OverAnEntry_ShowsTheMoveAndMenuHints()
+        {
+            var screen = ShowForRightClick();
+            var entry = screen.Entries[0];
+
+            screen.Window.MouseMove(entry.TranslatePoint(new Point(entry.Bounds.Width / 2, entry.Bounds.Height / 2), screen.Window)!.Value);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Same(ListBoxReorder.IdleHintsWithMenu, KeyHintPointer.GetContent(screen.Window)?.Hints);
         }
     }
 }

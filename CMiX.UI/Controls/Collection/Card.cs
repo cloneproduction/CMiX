@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Linq;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
@@ -11,7 +12,9 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using CMiX.UI.Drag;
 using CMiX.UI.Entries;
+using CMiX.UI.KeyHints;
 
 namespace CMiX.UI.Controls.Collection
 {
@@ -195,6 +198,14 @@ namespace CMiX.UI.Controls.Collection
         {
             base.OnPointerEntered(e);
             IsHovered = true;
+            ShowHeaderHints();
+        }
+
+        // Only the header moves the card, so only the header shows the hints of the move. The list can change, so the card reads it when the pointer enters.
+        private void ShowHeaderHints()
+        {
+            if (_expander?.GetVisualDescendants().OfType<ToggleButton>().FirstOrDefault(IsHeaderToggle) is { } toggle)
+                KeyHintSource.SetHints(toggle, ListBoxReorder.IdleHintsOf(this));
         }
 
         protected override void OnPointerExited(PointerEventArgs e)

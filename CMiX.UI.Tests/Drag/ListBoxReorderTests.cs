@@ -12,6 +12,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using CMiX.UI.Drag;
+using CMiX.UI.KeyHints;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -96,6 +97,19 @@ namespace CMiX.UI.Tests.Drag
             scene.ReleaseUnderLast();
 
             Assert.Empty(scene.Target.Drops);
+        }
+
+        [AvaloniaFact]
+        public void Drag_AnItem_ShowsTheCancelHintsUntilTheRelease()
+        {
+            var scene = new Scene();
+
+            scene.DragFirstUnderLast();
+            Assert.Same(ListBoxReorder.DraggingHints, KeyHintPointer.GetContent(scene.Window)?.Hints);
+            scene.ReleaseUnderLast();
+
+            Assert.Null(KeyHintSource.GetHints(scene.List));
+            Assert.Null(KeyHintPointer.GetContent(scene.Window));
         }
 
         [AvaloniaFact]

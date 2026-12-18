@@ -7,7 +7,9 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Media;
 using CMiX.Studio.Avalonia.Views.Menus;
+using CMiX.UI.Drag;
 using CMiX.UI.Entries;
+using CMiX.UI.KeyHints;
 
 namespace CMiX.Studio.Avalonia.Views.Compositing
 {
@@ -41,6 +43,13 @@ namespace CMiX.Studio.Avalonia.Views.Compositing
         {
             get => GetValue(IconBrushProperty);
             set => SetValue(IconBrushProperty, value);
+        }
+
+        // The entry shows the hints of the move only in a list that can move it. The list can change, so the entry reads it when the pointer enters.
+        protected override void OnPointerEntered(PointerEventArgs e)
+        {
+            base.OnPointerEntered(e);
+            KeyHintSource.SetHints(content, ListBoxReorder.IdleHintsOf(this));
         }
 
         // A press on the name or the empty area starts the drag. A press on a toggle or the icon does not.

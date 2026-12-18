@@ -2,14 +2,17 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using CMiX.UI.KeyHints;
 using CMiX.UI.Modes;
 using CMiX.UI.Themes;
+using CMiX.UI.Values;
 
 namespace CMiX.UI.Drag
 {
@@ -29,6 +32,43 @@ namespace CMiX.UI.Drag
         }
 
         public static bool IsDragging(ItemsControl element) => element.GetValue(DragProperty) != null;
+
+        public static readonly IReadOnlyList<KeyHint> IdleHints = new[]
+        {
+            new KeyHint(ValueKeyHints.Drag, "move"),
+        };
+
+        public static readonly IReadOnlyList<KeyHint> IdleHintsWithMenu = new[]
+        {
+            new KeyHint(ValueKeyHints.Drag, "move"),
+            new KeyHint(ValueKeyHints.RightClick, "menu"),
+        };
+
+        public static readonly IReadOnlyList<KeyHint> DraggingHints = new[]
+        {
+            new KeyHint(new[] { ValueKeyHints.RightClick, ValueKeyHints.Escape }, "cancel"),
+        };
+
+        // The hints of the part that moves an item. Null when the item is not the content of an item of a list that can move its items.
+        public static IReadOnlyList<KeyHint>? IdleHintsOf(Control item)
+        {
+            if (!CanMove(item))
+                return null;
+
+            if (item.ContextMenu != null)
+                return IdleHintsWithMenu;
+
+            return IdleHints;
+        }
+
+        // The logical parent of the content of an item is the container of the item.
+        private static bool CanMove(Control item)
+        {
+            if (item.Parent is not Control container || item.FindAncestorOfType<ItemsControl>() is not { } list)
+                return false;
+
+            return GetTarget(list) != null && list.IndexFromContainer(container) >= 0;
+        }
 
         private static void OnTargetChanged(ItemsControl listBox, AvaloniaPropertyChangedEventArgs e)
         {
@@ -256,6 +296,7 @@ namespace CMiX.UI.Drag
             private readonly IPointer pointer;
             private Point position;
             private PressEndsMode? pressEnds;
+            private IReadOnlyList<KeyHint>? listHints;
             private bool ended;
 
             private ReorderDrag(ItemsControl listBox, IReorderTarget target, int sourceIndex, IPointer pointer, Point position)
@@ -270,8 +311,16 @@ namespace CMiX.UI.Drag
             public static ReorderDrag Start(ItemsControl listBox, IReorderTarget target, int sourceIndex, IPointer pointer, Point position)
             {
                 var drag = new ReorderDrag(listBox, target, sourceIndex, pointer, position);
+                drag.ShowDraggingHints();
                 drag.pressEnds = PressEndsMode.StartTakingClick(listBox, drag);
                 return drag;
+            }
+
+            // The list is the owner of the mode, so the footer shows its hints until the drag ends.
+            private void ShowDraggingHints()
+            {
+                listHints = KeyHintSource.GetHints(listBox);
+                KeyHintSource.SetHints(listBox, DraggingHints);
             }
 
             public bool IsInMode => !ended;
@@ -320,6 +369,7 @@ namespace CMiX.UI.Drag
                 listBox.ClearValue(DragProperty);
                 pressEnds?.Dispose();
                 pressEnds = null;
+                KeyHintSource.SetHints(listBox, listHints);
                 HideIndicator(listBox);
                 listBox.Cursor = null;
                 target.DragHandleIsPressed = false;

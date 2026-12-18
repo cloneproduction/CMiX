@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -9,6 +10,8 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Drag;
+using CMiX.UI.KeyHints;
 using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using CMiX.UI.Panels;
@@ -554,6 +557,79 @@ namespace CMiX.UI.Tests.Controls.Collection
             window.MouseMove(new Point(390, 290));
             Dispatcher.UIThread.RunJobs();
             Assert.False(item.IsHovered);
+        }
+
+        private sealed class FakeReorder : IReorderTarget
+        {
+            public bool DragHandleIsPressed { get; set; }
+            public bool CanDrop(int sourceIndex, int insertIndex) => true;
+            public void Dropped(int sourceIndex, int insertIndex) { }
+        }
+
+        // One open card in a list that can move its items. The body holds a gray box.
+        private static (Window window, Card item) ShowInAList(ContextMenu? menu)
+        {
+            var list = new ItemsControl
+            {
+                ItemsSource = new[] { "Grid" },
+                ItemTemplate = new FuncDataTemplate<string>((text, _) => new Card
+                {
+                    Title = text,
+                    IsExpanded = true,
+                    ContextMenu = menu,
+                    Content = new Border { Height = 40, Background = Brushes.Gray },
+                }),
+            };
+            ListBoxReorder.SetTarget(list, new FakeReorder());
+            var window = TestWindow.Show(list, 400, 300);
+            TestWindow.Render();
+            return (window, list.GetVisualDescendants().OfType<Card>().Single());
+        }
+
+        private static void MoveOver(Window window, Control part)
+        {
+            window.MouseMove(part.TranslatePoint(new Point(part.Bounds.Width / 2, part.Bounds.Height / 2), window)!.Value);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        [AvaloniaFact]
+        public void Move_OverTheHeaderOfACard_ShowsTheMoveHints()
+        {
+            var (window, item) = ShowInAList(null);
+
+            MoveOver(window, HeaderOf(item));
+
+            Assert.Same(ListBoxReorder.IdleHints, KeyHintPointer.GetContent(window)?.Hints);
+        }
+
+        [AvaloniaFact]
+        public void Move_OverTheHeaderOfACardWithAMenu_ShowsTheMoveAndMenuHints()
+        {
+            var (window, item) = ShowInAList(new ContextMenu());
+
+            MoveOver(window, HeaderOf(item));
+
+            Assert.Same(ListBoxReorder.IdleHintsWithMenu, KeyHintPointer.GetContent(window)?.Hints);
+        }
+
+        [AvaloniaFact]
+        public void Move_OverTheBodyOfACard_ShowsNoCardHints()
+        {
+            var (window, item) = ShowInAList(null);
+
+            MoveOver(window, item.GetVisualDescendants().OfType<Border>().Single(border => border.Background == Brushes.Gray));
+
+            Assert.Null(KeyHintPointer.GetContent(window));
+        }
+
+        [AvaloniaFact]
+        public void Move_OverTheHeaderOfACardOutsideAList_ShowsNoHints()
+        {
+            var (window, item) = Show();
+
+            MoveOver(window, HeaderOf(item));
+
+            Assert.Null(KeyHintPointer.GetContent(window));
         }
     }
 }
