@@ -49,9 +49,8 @@ namespace CMiX.UI.Popups.Placement
         // The position that the card keeps until the close: set when a popup UnderCursor settles, changed by a move of its title.
         private Point? keptAt;
 
-        // The key hints of the window hold the content of the open popup. A close releases the content through these fields.
-        private KeyHintPointer? hints;
-        private Control? heldContent;
+        // The key hints of the window hold the content of the open popup. A close releases this hold.
+        private HintHold? hintHold;
 
         // The hints of a menu whose content has no hints of its own.
         internal static readonly IReadOnlyList<KeyHint> MenuHints = new[]
@@ -185,18 +184,13 @@ namespace CMiX.UI.Popups.Placement
             if (source.IsMenu && KeyHintSource.GetHints(content) == null)
                 KeyHintSource.SetHints(content, MenuHints);
 
-            hints = KeyHintPointer.Of(TopLevel.GetTopLevel(target));
-            heldContent = content;
-            hints?.Hold(content);
+            hintHold = KeyHintPointer.Of(TopLevel.GetTopLevel(target))?.Hold(content, HoldKind.Scope);
         }
 
         private void ReleaseHints()
         {
-            if (heldContent != null)
-                hints?.Release(heldContent);
-
-            hints = null;
-            heldContent = null;
+            hintHold?.Dispose();
+            hintHold = null;
         }
 
         private void Unlink(Popup? hosted)

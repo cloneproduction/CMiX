@@ -30,7 +30,7 @@ namespace CMiX.UI.Modes
         private TopLevel? _moves;
         private TopLevel? _escapeKeys;
         // The key hints of the window show the hints of the owner while the mode runs.
-        private KeyHintPointer? _hints;
+        private HintHold? _hintHold;
 
         private PressEndsMode(Control owner, IModeTemporary mode, LeftPress leftPress)
         {
@@ -60,21 +60,17 @@ namespace CMiX.UI.Modes
             ends._press = press;
             ends._moves = press.TopLevel;
             ends._moves.AddHandler(InputElement.PointerMovedEvent, ends.OnMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
-            ends._hints = KeyHintPointer.Of(press.TopLevel);
-            ends.HoldHints();
+            ends._hintHold = KeyHintPointer.Of(press.TopLevel)?.Hold(owner, ends.HoldKindOf());
             return ends;
         }
 
         // A mode that takes every left press holds the footer everywhere. Else a pointer inside the owner gives the hints under it.
-        private void HoldHints()
+        private HoldKind HoldKindOf()
         {
             if (_leftPress == LeftPress.CommitsAndIsTaken)
-            {
-                _hints?.HoldTakingClick(_owner);
-                return;
-            }
+                return HoldKind.TakesClick;
 
-            _hints?.Hold(_owner);
+            return HoldKind.Scope;
         }
 
         private void HookEscape()
@@ -85,8 +81,8 @@ namespace CMiX.UI.Modes
 
         public void Dispose()
         {
-            _hints?.Release(_owner);
-            _hints = null;
+            _hintHold?.Dispose();
+            _hintHold = null;
             _press?.Dispose();
             _press = null;
             _moves?.RemoveHandler(InputElement.PointerMovedEvent, OnMoved);

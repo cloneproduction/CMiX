@@ -34,8 +34,7 @@ namespace CMiX.UI.KeyHints
             AvaloniaProperty.RegisterAttached<TopLevel, KeyHintPointer?>("Pointer", typeof(KeyHintPointer));
 
         private readonly TopLevel window;
-        private readonly List<Control> held = new();
-        private readonly HashSet<Control> heldTakingClick = new();
+        private readonly List<HintHold> held = new();
         private Visual? pointed;
 
         static KeyHintPointer()
@@ -71,24 +70,18 @@ namespace CMiX.UI.KeyHints
             return pointer;
         }
 
-        // The owner of a running temporary mode. The last held owner whose walk finds hints wins over a pointer outside it.
-        public void Hold(Control owner)
+        // The owner of a running temporary mode or of an open popup. The last hold whose walk finds hints wins over a pointer outside its owner.
+        public HintHold Hold(Control owner, HoldKind kind)
         {
-            held.Add(owner);
+            var hold = new HintHold(this, owner, kind);
+            held.Add(hold);
             Show();
+            return hold;
         }
 
-        // The owner of a mode that takes every left press. No control under the pointer acts on a click, so the owner wins everywhere.
-        public void HoldTakingClick(Control owner)
+        internal void Release(HintHold hold)
         {
-            heldTakingClick.Add(owner);
-            Hold(owner);
-        }
-
-        public void Release(Control owner)
-        {
-            held.Remove(owner);
-            heldTakingClick.Remove(owner);
+            held.Remove(hold);
             Show();
         }
 
@@ -157,31 +150,30 @@ namespace CMiX.UI.KeyHints
                 pointer.Show();
         }
 
-        // The control that the footer shows. The last held control is the scope. With no scope, or with the pointer inside the scope, the
-        // pointed control answers. Outside the scope, the scope answers.
+        // The control that the footer shows. The owner of the last hold is the scope. With no scope, or with the pointer inside the scope, the
+        // pointed control answers. Outside the scope, the scope answers. The owner of a hold that takes the click answers everywhere.
         private Visual? Shown()
         {
-            var scope = LastHeld();
-            if (scope == null)
+            if (LastHeld() is not { } scope)
                 return pointed;
 
-            if (heldTakingClick.Contains(scope))
-                return scope;
+            if (scope.Kind == HoldKind.TakesClick)
+                return scope.Owner;
 
-            if (PressEndsMode.Holds(scope, pointed))
+            if (PressEndsMode.Holds(scope.Owner, pointed))
                 return pointed;
 
-            return scope;
+            return scope.Owner;
         }
 
-        // The last held control. A held control whose walk finds no hints is no scope.
-        private Control? LastHeld()
+        // The last hold. A hold whose walk from its owner finds no hints is no scope.
+        private HintHold? LastHeld()
         {
             if (held.Count == 0)
                 return null;
 
             var last = held[^1];
-            if (KeyHintSource.Nearest(last) == null)
+            if (KeyHintSource.Nearest(last.Owner) == null)
                 return null;
 
             return last;
