@@ -313,7 +313,7 @@ The folders of `Views` are:
 - `Views/Prefabs`: the lists of prefabs and of the repository, for example `ListPrefabSlot` and `SelectorPrefab`.
 - `Views/Tree`: the view `PanelProjectTree` and its parts. See "The project tree" below.
 - `Views/Areas`: the side panel `PanelSide`, the inspector `PanelInspector`, the main tabs `PanelMainTabs` and their tabs.
-- `Views/Menus`: the main menu, the Add panels and the entry menu `ContextMenuPrefab`.
+- `Views/Menus`: the main menu, the Add panels, the entry menu `ContextMenuPrefab` and its table of entries `EntryMenuActions`.
 - `Views/Keyboard`: the keys and the focus between the panels.
 - `Views/Dialogs`: the dialog window, its owner and its view locator.
 - `Views/Windows`: the main window, the toolbar window and the window dock.
@@ -1008,6 +1008,8 @@ The Add panel adds something under a node of the tree. One `PanelAdd` serves a w
 
 One panel adds things under an entry. It has a search field, then the same groups for every entry, in this order: Composable (Composition and Layer), Content, Texture, Filter and Modifier. Each group is a submenu that opens beside its row, as in Blender. An entry that the target cannot take shows greyed, and a group with no entry to take shows dimmed. A layer takes content (entities, fullscreen quads, text, cameras and lights), filters and modifiers. An entity takes textures and modifiers. A group of entries takes only its own kind. A group row shows the icon of its kind in the color of its text: in a menu, an icon has no color. A group does not show a number. A search shows the matching entries of every group in one list. A long list has a scroll bar. The menu of an entry shows Add, Duplicate, Rename, the moves and Remove with an icon each. An entry that cannot do one of them shows it greyed, and a group entry shows all of them greyed.
 
+The entries of the entry menu are one table, `EntryMenuActions`. One `EntryMenuAction` is one entry: the command name, the icon, `Run`, `CanRun`, `Shows`, `ReplacesData` and `Label`. `EntryMenuActions.Of(kind)` gives the list of each `EntryMenuKind`. A new entry is one line in that table. An entry with no target is greyed: that is how the menu of a group is greyed. The id of an entry (`MenuAnchor`) is its command name of `ShortcutCommands`. The label comes from `ShortcutCommands.LabelOf`, in title case, and Preferences shows the same label.
+
 The panel opens in three ways:
 
 - The Add entry of the menu of an entry. The panel opens to the right of the menu, with its search field on the Add entry.
@@ -1025,7 +1027,7 @@ Every panel starts with the group Composable, so a composition can be added unde
 - `PanelAdd.Open(PopupPlace, PopupAnchor, groups, PanelAddOptions)` opens the panel at a place of `PopupAnchoring`. `BesideEntry` puts the search field on the entry, on the right of the card of the anchor, or on the left when there is no room. `PanelAddOptions.ShowsTip` gives the card a tip that points at the anchor (`PopupTip.Shows`). A pick closes the panel, then runs the add.
 - `PanelAddOptions.ShowsSearch` (default true) shows the search field. The + of the tree opens the panel with false, as the Add menu in the header of the Blender 3D view. Shift+A, the Add entry and Ctrl+Right show the search field at the top.
 - Three places open it: the Add entry of the menu of an entry (to the right of the menu), the Add button of the toolbar over the tree (`UnderButton`, joined under the button, with the title Add), and the shortcut `List.Add` (Shift+A), which opens the panel at once. The Add Filter button of a filter list opens it too, `UnderCursor` with the title Add Filter and one row per category at the first level (`TreeAddCatalogue.FilterCategoryEntries`); a pick adds the filter to the manager of the list. Nothing adds a composition at once: with nothing selected, the button and the menu of the project open a panel with the Composition entry. Every group of the panel is open.
-- The Add entry of a menu is made by `ContextMenuPrefab` from a `MenuItemAddPanel`. The pointer on the entry for a short time, a click, Enter and the Right key open the panel. The pointer on another entry closes it. The menu and the panel close together, except for Escape in the panel, which closes only the panel. The panel is a child of the menu in `PopupClose`, so the pointer on the panel is not away from the menu, and a pick in the panel closes the menu too.
+- The Add entry of a menu is made by `ContextMenuPrefab` from a `MenuItemAddPanel`, and `PanelAddHover.WireTo` wires it. The pointer on the entry for a short time, a click, Enter and the Right key open the panel. The pointer on another entry closes it. The menu and the panel close together, except for Escape in the panel, which closes only the panel. The panel is a child of the menu in `PopupClose`, so the pointer on the panel is not away from the menu, and a pick in the panel closes the menu too.
 
 A class with the attribute `[HiddenInMenu]` is not in the add menus. A saved project can still hold it, and it still works. To show the class again, remove the attribute.
 
@@ -1036,6 +1038,8 @@ A test that opens a menu at the pointer must put the pointer at the left of the 
 ## Keyboard shortcuts
 
 The Studio reads its keyboard shortcuts from `%AppData%\CMiX\studio-shortcuts.json`. This file is separate from `studio-settings.json`. When the file is missing, the Studio writes it with the defaults. When the Studio cannot write it, the Studio starts with the defaults.
+
+`ShortcutCommands` holds each command name once, as a constant. `ShortcutMap`, `ShortcutTable` and the C# code use these constants. AXAML writes the name in `Shortcuts[...]`, and `ShortcutBindingTests` checks each one.
 
 The file maps a command name to a gesture:
 
