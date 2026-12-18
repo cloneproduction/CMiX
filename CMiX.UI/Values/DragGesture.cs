@@ -16,7 +16,10 @@ namespace CMiX.UI.Values
     {
         private readonly Control _area;
         private readonly IDragTarget _target;
-        private readonly DragCursorWrap _wrap;
+        // Null when the gesture gives the moves to the target.
+        private readonly IDragPositionTarget? _positions;
+        // Null when the cursor stays shown: the gesture then does not move the cursor.
+        private readonly DragCursorWrap? _wrap;
         private readonly IValueDrag? _handle;
         private readonly Point _press;
         private PressEndsMode? _pressEnds;
@@ -24,10 +27,11 @@ namespace CMiX.UI.Values
         private bool _started;
         private bool _ended;
 
-        private DragGesture(Control area, IDragTarget target, DragCursorWrap wrap, IValueDrag? handle, Point press)
+        private DragGesture(Control area, IDragTarget target, IDragPositionTarget? positions, DragCursorWrap? wrap, IValueDrag? handle, Point press)
         {
             _area = area;
             _target = target;
+            _positions = positions;
             _wrap = wrap;
             _handle = handle;
             _press = press;
@@ -39,11 +43,23 @@ namespace CMiX.UI.Values
         public static DragGesture Start(Control owner, Control area, IDragTarget target, PointerPressedEventArgs e)
         {
             var press = e.GetPosition(area);
-            var gesture = new DragGesture(area, target, new DragCursorWrap(area, press, area), ValueDragSource.BeginDrag(owner.DataContext), press);
+            var wrap = new DragCursorWrap(area, press, area);
+            var gesture = new DragGesture(area, target, null, wrap, ValueDragSource.BeginDrag(owner.DataContext), press);
             gesture._pressEnds = PressEndsMode.StartTakingClick(owner, gesture);
             gesture.Hook();
             e.Pointer.Capture(area);
-            gesture._wrap.HideCursor();
+            wrap.HideCursor();
+            return gesture;
+        }
+
+        // The cursor stays shown and does not wrap, and the target gets the positions of the pointer.
+        public static DragGesture StartWithCursor(Control owner, Control area, IDragPositionTarget target, PointerPressedEventArgs e)
+        {
+            var press = e.GetPosition(area);
+            var gesture = new DragGesture(area, target, target, null, ValueDragSource.BeginDrag(owner.DataContext), press);
+            gesture._pressEnds = PressEndsMode.StartTakingClick(owner, gesture);
+            gesture.Hook();
+            e.Pointer.Capture(area);
             return gesture;
         }
 
@@ -90,7 +106,7 @@ namespace CMiX.UI.Values
             if (_ended || CursorWin32.LostTheMouse(_area, e))
                 return;
 
-            var position = _wrap.Position(e);
+            var position = PositionOf(e);
             if (!_started)
             {
                 if (!DragStartRules.IsDrag(_press, position))
@@ -99,8 +115,18 @@ namespace CMiX.UI.Values
                 _started = true;
             }
 
-            _target.DragBy(position - _last, e.KeyModifiers);
+            if (_positions != null)
+                _positions.DragTo(position, e.KeyModifiers);
+            else
+                _target.DragBy(position - _last, e.KeyModifiers);
             _last = position;
+        }
+
+        private Point PositionOf(PointerEventArgs e)
+        {
+            if (_wrap == null)
+                return e.GetPosition(_area);
+            return _wrap.Position(e);
         }
 
         private void Area_PointerReleased(object? sender, PointerReleasedEventArgs e)
@@ -137,7 +163,7 @@ namespace CMiX.UI.Values
 
         private void PlaceCursorAtHome()
         {
-            if (_started)
+            if (_started && _wrap != null)
                 CursorWin32.PlaceCursorAt(_area, _target.CursorHome());
         }
 
@@ -153,7 +179,7 @@ namespace CMiX.UI.Values
             Unhook();
             _pressEnds?.Dispose();
             _pressEnds = null;
-            _wrap.Dispose();
+            _wrap?.Dispose();
             _target.DragEnded();
         }
     }

@@ -367,5 +367,139 @@ namespace CMiX.UI.Tests.Controls.Steps
                 during.SelectMany(hint => hint.Keys));
             Assert.Equal(new[] { "change", "paint", "select", "step", "menu" }, WordsOf(shown.Editor));
         }
+
+        private static void HoldWithAlt(Shown shown, Point at)
+        {
+            shown.Window.MouseMove(at);
+            shown.Window.MouseDown(at, MouseButton.Left, RawInputModifiers.Alt);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        // Alt and a press on bar 3, then a move over bars 4, 5 and 6, all at a part of the height from the bottom.
+        private static void PaintFourBars(Shown shown, double height)
+        {
+            HoldWithAlt(shown, At(shown, 3, height));
+            for (var index = 4; index <= 6; index++)
+                MoveTo(shown, At(shown, index, height), RawInputModifiers.Alt);
+        }
+
+        private static void AssertBars(StepsEdit steps, int first, int last, float painted)
+        {
+            for (var index = 0; index < 16; index++)
+            {
+                var expected = 0.25f;
+                if (index >= first && index <= last)
+                    expected = painted;
+                Assert.Equal(expected, steps.Values[index], Near);
+            }
+        }
+
+        [AvaloniaFact]
+        public void Paint_WithAltOverFourBars_SetsTheFourBarsToTheHeightOfThePointer()
+        {
+            var steps = Flat(0.25f);
+            var shown = Show(steps);
+
+            HoldWithAlt(shown, At(shown, 3, 0.6));
+            Assert.Equal(0.6f, steps.Values[3], Near);
+            for (var index = 4; index <= 6; index++)
+                MoveTo(shown, At(shown, index, 0.6), RawInputModifiers.Alt);
+            var during = WordsOf(shown.Editor);
+            Release(shown, At(shown, 6, 0.6));
+
+            AssertBars(steps, 3, 6, 0.6f);
+            Assert.Equal(new[] { "cancel" }, during);
+            Assert.Equal(new[] { "change", "paint", "select", "step", "menu" }, WordsOf(shown.Editor));
+            Assert.Equal(-1, shown.Editor.PressedIndex);
+        }
+
+        [AvaloniaFact]
+        public void Paint_AFastMoveOverSkippedColumns_SetsTheSkippedBars()
+        {
+            var steps = Flat(0.25f);
+            var shown = Show(steps);
+
+            HoldWithAlt(shown, At(shown, 3, 0.6));
+            MoveTo(shown, At(shown, 8, 0.6), RawInputModifiers.Alt);
+            Release(shown, At(shown, 8, 0.6));
+
+            AssertBars(steps, 3, 8, 0.6f);
+        }
+
+        // Counts the drag handles that the undo host gives, and how each one ends.
+        private sealed class CountedDrag : IValueDrag
+        {
+            public int Commits { get; private set; }
+            public int Cancels { get; private set; }
+
+            public void Dispose() => Commits++;
+
+            public void Cancel() => Cancels++;
+        }
+
+        [AvaloniaFact]
+        public void Paint_OverFourBars_IsOneDragHandle()
+        {
+            var saved = ValueDragSource.BeginDragHandler;
+            var handles = new System.Collections.Generic.List<CountedDrag>();
+            ValueDragSource.BeginDragHandler = _ =>
+            {
+                var handle = new CountedDrag();
+                handles.Add(handle);
+                return handle;
+            };
+            try
+            {
+                var shown = Show(Flat(0.25f));
+                shown.Editor.DataContext = new object();
+
+                PaintFourBars(shown, 0.6);
+                Release(shown, At(shown, 6, 0.6));
+
+                var handle = Assert.Single(handles);
+                Assert.Equal(1, handle.Commits);
+                Assert.Equal(0, handle.Cancels);
+            }
+            finally
+            {
+                ValueDragSource.BeginDragHandler = saved;
+            }
+        }
+
+        [AvaloniaFact]
+        public void RightPress_DuringAPaint_PutsTheFourBarsBack()
+        {
+            var steps = Flat(0.25f);
+            var shown = Show(steps);
+
+            PaintFourBars(shown, 0.6);
+            AssertBars(steps, 3, 6, 0.6f);
+            var at = At(shown, 6, 0.6);
+            shown.Window.MouseDown(at, MouseButton.Right, RawInputModifiers.LeftMouseButton);
+            shown.Window.MouseUp(at, MouseButton.Right, RawInputModifiers.LeftMouseButton);
+            Dispatcher.UIThread.RunJobs();
+            MoveTo(shown, At(shown, 9, 0.9));
+            Release(shown, At(shown, 9, 0.9));
+
+            AssertBars(steps, 0, -1, 0.25f);
+            Assert.Equal(-1, shown.Editor.PressedIndex);
+            Assert.NotEqual(true, shown.Editor.ContextMenu?.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void Escape_DuringAPaint_PutsTheFourBarsBack()
+        {
+            var steps = Flat(0.25f);
+            var shown = Show(steps);
+
+            PaintFourBars(shown, 0.6);
+            shown.Window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+            Dispatcher.UIThread.RunJobs();
+            MoveTo(shown, At(shown, 9, 0.9));
+            Release(shown, At(shown, 9, 0.9));
+
+            AssertBars(steps, 0, -1, 0.25f);
+            Assert.Equal(-1, shown.Editor.PressedIndex);
+        }
     }
 }

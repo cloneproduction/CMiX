@@ -30,6 +30,7 @@ namespace CMiX.UI.Tests.Values
 
             public Window Window { get; }
             public Point Press { get; }
+            public IReadOnlyList<Point> Placed => _cursor.Placed;
 
             // The press is at the center of the part of the control that takes the drag.
             public Scene(Control control, string areaName)
@@ -332,6 +333,56 @@ namespace CMiX.UI.Tests.Values
 
             window.MouseUp(new Point(start.X - 70, press.Y), MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
+        }
+
+        // An area that starts a drag with the cursor on a press and keeps the positions that it gets.
+        private sealed class PositionArea : Border, IDragPositionTarget
+        {
+            public List<Point> Positions { get; } = new();
+            public int Moves { get; private set; }
+
+            protected override void OnPointerPressed(PointerPressedEventArgs e)
+            {
+                base.OnPointerPressed(e);
+                DragGesture.StartWithCursor(this, this, this, e);
+            }
+
+            public void DragTo(Point position, KeyModifiers modifiers) => Positions.Add(position);
+
+            public void DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers) => Moves++;
+
+            public void Click()
+            {
+            }
+
+            public void Restore()
+            {
+            }
+
+            public Point CursorHome() => default;
+
+            public void DragEnded()
+            {
+            }
+        }
+
+        [AvaloniaFact]
+        public void StartWithCursor_ADrag_KeepsTheCursorShownAndGivesThePositions()
+        {
+            var area = new PositionArea { Name = "area", Width = 300, Height = 30, Background = global::Avalonia.Media.Brushes.Black };
+            using var scene = new Scene(new Border { Child = area }, "area");
+            var press = scene.Window.TranslatePoint(scene.Press, area)!.Value;
+
+            scene.Down();
+            Assert.Null(area.Cursor);
+            scene.MoveTo(20);
+            scene.MoveTo(40);
+            Assert.Null(area.Cursor);
+            scene.Up(40);
+
+            Assert.Equal(new[] { new Point(press.X + 20, press.Y), new Point(press.X + 40, press.Y) }, area.Positions);
+            Assert.Equal(0, area.Moves);
+            Assert.Empty(scene.Placed);
         }
 
         // Like the real drag handle, Cancel puts back the value of the start, and a second end does nothing.
