@@ -80,8 +80,6 @@ namespace CMiX.UI.Controls.Curves
             ShowKeyHints();
         }
 
-        private const string AltDrag = "Alt+Drag";
-
         // The drag of a point: Shift makes it fine and Ctrl snaps it to the grid.
         private static readonly IReadOnlyList<KeyHint> MoveDragHints = new[] { ValueKeyHints.Fine, ValueKeyHints.Snap, ValueKeyHints.Cancel };
 
@@ -113,7 +111,7 @@ namespace CMiX.UI.Controls.Curves
                 ValueKeyHints.Move,
             };
             if (CurveAxisStrategy.Of(Axis).BendsOnAlt)
-                hints.Add(new KeyHint(AltDrag, "bend") { Modifiers = KeyModifiers.Alt });
+                hints.Add(new KeyHint(ValueKeyHints.AltDrag, "bend") { Modifiers = KeyModifiers.Alt });
             hints.Add(KeyHint.Of("remove", RemoveGesture));
             hints.Add(KeyHint.Of("move point", NudgeLeftGesture, NudgeRightGesture, NudgeUpGesture, NudgeDownGesture));
             hints.Add(KeyHint.Of("copy / paste", CopyGesture, PasteGesture));

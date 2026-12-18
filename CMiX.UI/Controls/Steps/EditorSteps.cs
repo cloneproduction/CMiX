@@ -25,15 +25,14 @@ namespace CMiX.UI.Controls.Steps
     {
         private const double Minimum = 0;
         private const double Maximum = 1;
-        private const string AltDrag = "Alt+Drag";
 
         // The editor shows the actions on a bar. A drag shows its modifiers and the cancel.
         private static readonly IReadOnlyList<KeyHint> IdleHints = new[]
         {
-            new KeyHint(ValueKeyHints.Drag, "change"),
-            new KeyHint(AltDrag, "paint") { Modifiers = KeyModifiers.Alt },
+            ValueKeyHints.Change,
+            new KeyHint(ValueKeyHints.AltDrag, "paint") { Modifiers = KeyModifiers.Alt },
             new KeyHint(ValueKeyHints.Click, "select"),
-            new KeyHint(ValueKeyHints.CtrlWheel, "step") { Modifiers = KeyModifiers.Control },
+            ValueKeyHints.Step,
             ValueKeyHints.Menu,
         };
 

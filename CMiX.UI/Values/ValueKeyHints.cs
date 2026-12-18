@@ -12,6 +12,7 @@ namespace CMiX.UI.Values
     public static class ValueKeyHints
     {
         public const string Drag = "Drag";
+        public const string AltDrag = "Alt+Drag";
         public const string Click = "Click";
         public const string CtrlWheel = "Ctrl+Wheel";
         public const string RightClick = "Right click";
@@ -26,10 +27,10 @@ namespace CMiX.UI.Values
         public static readonly KeyHint Snap = new(Ctrl, "snap") { Modifiers = KeyModifiers.Control };
         public static readonly KeyHint Menu = new(RightClick, "menu");
         public static readonly KeyHint Move = new(Drag, "move");
+        public static readonly KeyHint Change = new(Drag, "change");
+        public static readonly KeyHint Step = new(CtrlWheel, "step") { Modifiers = KeyModifiers.Control };
 
-        private static readonly KeyHint Change = new(Drag, "change");
         private static readonly KeyHint TypeValue = new(Click, "type");
-        private static readonly KeyHint Step = new(CtrlWheel, "step") { Modifiers = KeyModifiers.Control };
 
         // Shift makes the drag and the wheel step fine. Ctrl snaps the drag.
         private static readonly IReadOnlyList<KeyHint> IdleDecimal = new[] { Change, Fine, Snap, TypeValue, Step, Menu };
