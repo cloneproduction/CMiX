@@ -14,8 +14,10 @@ using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.KeyHints;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Input;
+using CMiX.UI.Values;
 
 namespace CMiX.UI.Popups.Placement
 {
@@ -46,6 +48,17 @@ namespace CMiX.UI.Popups.Placement
 
         // The position that the card keeps until the close: set when a popup UnderCursor settles, changed by a move of its title.
         private Point? keptAt;
+
+        // The key hints of the window hold the content of the open popup. A close releases the content through these fields.
+        private KeyHintPointer? hints;
+        private Control? heldContent;
+
+        // The hints of a menu whose content has no hints of its own.
+        internal static readonly IReadOnlyList<KeyHint> MenuHints = new[]
+        {
+            new KeyHint(ValueKeyHints.Click, "pick"),
+            new KeyHint(ValueKeyHints.Escape, "close"),
+        };
 
         private PopupSession(PopupSource source, PopupPlaceStrategy strategy, PopupAnchor anchor, Control target, Rect anchorRect,
             Rect bounds, double gap, double margin, Thickness shadow)
@@ -118,12 +131,15 @@ namespace CMiX.UI.Popups.Placement
             closeRules.Start();
             if (closeRules.Hosted is { } hosted)
                 PopupSessions.Link(hosted, this);
+
+            HoldHints();
         }
 
         // The popup closed: its child popups close too, and the focus goes back to its opener.
         public void OnClosed()
         {
             var hosted = closeRules.Hosted;
+            ReleaseHints();
             ClearPlacement();
             closeRules.OnClosed();
             Unlink(hosted);
@@ -153,9 +169,34 @@ namespace CMiX.UI.Popups.Placement
         public void Dispose()
         {
             var hosted = closeRules.Hosted;
+            ReleaseHints();
             ClearPlacement();
             closeRules.Stop();
             Unlink(hosted);
+        }
+
+        // The footer of the window shows the hints of the open popup until it closes. A menu with no hints of its own gets MenuHints.
+        private void HoldHints()
+        {
+            ReleaseHints();
+            if (source.Content is not { } content)
+                return;
+
+            if (source.IsMenu && KeyHintSource.GetHints(content) == null)
+                KeyHintSource.SetHints(content, MenuHints);
+
+            hints = KeyHintPointer.Of(TopLevel.GetTopLevel(target));
+            heldContent = content;
+            hints?.Hold(content);
+        }
+
+        private void ReleaseHints()
+        {
+            if (heldContent != null)
+                hints?.Release(heldContent);
+
+            hints = null;
+            heldContent = null;
         }
 
         private void Unlink(Popup? hosted)

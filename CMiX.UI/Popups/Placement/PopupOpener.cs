@@ -5,6 +5,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 
 namespace CMiX.UI.Popups.Placement
@@ -13,14 +14,14 @@ namespace CMiX.UI.Popups.Placement
     public static class PopupOpener
     {
         // The host of a popup has the Popup as its parent. The opener is the target of the popup. A popup with no target opens at its
-        // logical parent. Gives null when the part is not in a popup.
+        // first logical ancestor that is a control, as Avalonia Popup does. Gives null when the part is not in a popup.
         public static Control? Of(Visual? part)
         {
             var host = part?.GetSelfAndVisualAncestors().OfType<IPopupHost>().FirstOrDefault() as StyledElement;
             if (host?.Parent is not Popup popup)
                 return null;
 
-            return popup.PlacementTarget ?? popup.Parent as Control;
+            return popup.PlacementTarget ?? popup.FindLogicalAncestorOfType<Control>();
         }
     }
 }

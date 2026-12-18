@@ -20,6 +20,7 @@ using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Modes;
+using CMiX.UI.Popups.Placement;
 using CMiX.UI.Tests.Support;
 using CMiX.UI.Values;
 using Xunit;
@@ -599,6 +600,95 @@ namespace CMiX.UI.Tests.KeyHints
             Dispatcher.UIThread.RunJobs();
             mode.Dispose();
 
+            Assert.Same(TreeHints, KeyHintPointer.GetContent(window)?.Hints);
+        }
+
+        private static readonly IReadOnlyList<KeyHint> PickHints = new[] { new KeyHint("Click", "pick") };
+
+        // A ToggleButtonPopup with the hints of the toggle. The window gets the moves over its popup. The popup opens under the toggle, so
+        // a test puts the pointed part above the toggle.
+        private static ToggleButtonPopup Toggle(Control popupContent)
+        {
+            var toggle = new ToggleButtonPopup { Content = "Add", PopupContent = popupContent, Width = 200 };
+            KeyHintSource.SetHints(toggle, GrabHints);
+            return toggle;
+        }
+
+        [AvaloniaFact]
+        public void Open_APopup_HoldsItsHintsWhileThePointerIsElsewhere()
+        {
+            var toggle = Toggle(Part(null));
+            var pointed = Part(TreeHints);
+            var window = ShowAll(pointed, toggle);
+            MoveOver(window, pointed);
+
+            toggle.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+            MoveOver(window, pointed);
+            var held = KeyHintPointer.GetContent(window);
+            toggle.IsChecked = false;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Same(GrabHints, held?.Hints);
+        }
+
+        [AvaloniaFact]
+        public void Close_ThePopup_GivesTheHintsOfThePointerBack()
+        {
+            var toggle = Toggle(Part(null));
+            var pointed = Part(TreeHints);
+            var window = ShowAll(pointed, toggle);
+            toggle.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+            MoveOver(window, pointed);
+            Assert.Same(GrabHints, KeyHintPointer.GetContent(window)?.Hints);
+
+            toggle.IsChecked = false;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Same(TreeHints, KeyHintPointer.GetContent(window)?.Hints);
+        }
+
+        [AvaloniaFact]
+        public void Open_APopupWithAHintedControl_ShowsTheHintsOfThatControlUnderThePointer()
+        {
+            var hinted = Part(PickHints);
+            var toggle = Toggle(hinted);
+            var pointed = Part(TreeHints);
+            var window = ShowAll(pointed, toggle);
+            toggle.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+
+            MoveOverPart(window, hinted);
+            var inside = KeyHintPointer.GetContent(window);
+            MoveOver(window, pointed);
+            var outside = KeyHintPointer.GetContent(window);
+            toggle.IsChecked = false;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Same(PickHints, inside?.Hints);
+            Assert.Same(GrabHints, outside?.Hints);
+        }
+
+        [AvaloniaFact]
+        public void Open_AMenu_ShowsTheMenuHintsWhileThePointerIsElsewhere()
+        {
+            var owner = Part(GrabHints);
+            var menu = new ContextMenu { ItemsSource = new[] { new MenuItem { Header = "Reset" } } };
+            owner.ContextMenu = menu;
+            var pointed = Part(TreeHints);
+            var window = ShowAll(owner, pointed);
+            PopupAnchoring.Use(menu, PopupPlace.UnderCursor, PopupAnchor.Point(new Point(100, 100), null));
+
+            // The headless platform does not give the moves near a context menu to the window, so the test points at the part.
+            menu.Open(owner);
+            Dispatcher.UIThread.RunJobs();
+            KeyHintPointer.Of(window)!.Point(pointed);
+            var held = KeyHintPointer.GetContent(window);
+            menu.Close();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(new[] { "pick", "close" }, held?.Hints.Select(hint => hint.Words));
             Assert.Same(TreeHints, KeyHintPointer.GetContent(window)?.Hints);
         }
 

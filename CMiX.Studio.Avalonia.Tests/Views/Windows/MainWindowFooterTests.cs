@@ -123,7 +123,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
 
         // The headless platform does not give a move over a popup to the window, so the test points the part of the panel directly.
         [AvaloniaFact]
-        public void Move_OverTheAddPanelOfTheTree_ShowsTheMenuHints()
+        public void Move_OffTheAddPanelOfTheTree_KeepsTheHintsOfThePanel()
         {
             var shown = Show();
             var entry = shown.View.Entries.EntryOf(shown.LayerNode(0))!;
@@ -132,8 +132,12 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
             shown.Tree.AddAtTargetCommand.Execute(null);
             shown.Window.Settle();
             Assert.True(shown.View.MenuAddPanel.IsOpen);
+            var pointer = KeyHintPointer.Of(shown.Window)!;
+            pointer.Point(shown.View.MenuAddPanel.List);
+            shown.Window.Settle();
+            Assert.Equal(new[] { "close" }, Words(shown));
 
-            KeyHintPointer.Of(shown.Window)!.Point(shown.View.MenuAddPanel.List);
+            pointer.Point(StripOf(shown));
             shown.Window.Settle();
 
             Assert.Equal(new[] { "close" }, Words(shown));

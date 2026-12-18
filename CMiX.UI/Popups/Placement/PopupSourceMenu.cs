@@ -30,6 +30,8 @@ namespace CMiX.UI.Popups.Placement
 
         public override bool IsOpen => menu.IsOpen;
 
+        public override bool IsMenu => true;
+
         public override event EventHandler? Opened
         {
             add => menu.Opened += Routed(value);

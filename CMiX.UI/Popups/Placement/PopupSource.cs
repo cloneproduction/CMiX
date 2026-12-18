@@ -25,6 +25,9 @@ namespace CMiX.UI.Popups.Placement
 
         public abstract bool IsOpen { get; }
 
+        // True for a context menu and a menu flyout. The entries of a menu pick.
+        public virtual bool IsMenu => false;
+
         // The menu bar near the popup. The pointer near the bar is near the popup.
         public virtual Menu? Bar => null;
 

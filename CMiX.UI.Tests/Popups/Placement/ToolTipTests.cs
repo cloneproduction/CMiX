@@ -97,6 +97,17 @@ namespace CMiX.UI.Tests.Popups.Placement
         }
 
         [AvaloniaFact]
+        public void Show_ATooltip_FindsItsButtonThroughThePopupOpener()
+        {
+            var (window, button) = Show();
+
+            var (card, _) = Open(window, button);
+
+            Assert.Same(button, PopupOpener.Of(card));
+            Assert.Same(button, ToolTipDefaults.ControlOf(card));
+        }
+
+        [AvaloniaFact]
         public void Open_ATooltip_IsEightPixelsBelowTheControl()
         {
             var (window, button) = Show();
