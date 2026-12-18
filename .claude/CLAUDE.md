@@ -328,7 +328,7 @@ The compiler does not check these names. Ask the owner before you change one.
 1. Search the name in `.cs`, `.axaml`, `.md` and the VL patches: `git grep -nw OldName`,
    in this repository and in the parent repository.
 2. Write or find the test that shows the name works, before the change.
-3. Replace whole words only, for example `sed -E 's/\bOldName\b/NewName/g'`. Never replace plain text.
+3. Replace whole words only, with the Edit tool (`replace_all`) or the rename of the IDE. Never replace plain text. Never `sed -i`: it writes LF.
 4. Build. Run the tests of the types that changed (tier 1). Search the old name again. One commit per rename.
 5. For a bigger change or a new group of types, run the skill `naming-consistency` if you
    have it. It reports and does not rename. It is a personal skill and not part of this repository.
