@@ -70,6 +70,8 @@ and they win over the first rule of Answers.
 - Each step names what the owner checks in the Studio to call it done. A step
   with no visible change names the test that proves it.
 - A plan for a refactor lists each name it keeps, changes or adds, with the reason.
+- A plan for a new control compares it, part by part, with the nearest control that exists (frame, theme, input, menu),
+  and names the shared part that each common part uses or becomes.
 - Every subagent prompt carries these rules. A subagent reads its step and the
   code it touches first. When it finds a problem that can change other steps
   or the shared design, it stops and asks instead of working around it.
