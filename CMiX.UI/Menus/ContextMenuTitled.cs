@@ -79,10 +79,14 @@ namespace CMiX.UI.Menus
             return entry;
         }
 
-        // The click posts the run after the close of the menu, so the menu gives the focus back before the run. A greyed entry does not run.
-        public MenuItem Add(MenuAction action)
+        public MenuItem Add(MenuAction action) => Action(action.Id, EntryOf(action));
+
+        // The entry of an action, also for a submenu. The click posts the run after the close of the menu, so the menu gives the focus back before the run.
+        // A greyed entry does not run.
+        public static MenuItem EntryOf(MenuAction action)
         {
-            var entry = Action(action.Id, new MenuItem { Header = action.Label, InputGesture = action.Gesture, IsEnabled = action.CanRun });
+            var entry = new MenuItem { Header = action.Label, InputGesture = action.Gesture, IsEnabled = action.CanRun };
+            MenuAnchor.SetId(entry, action.Id);
             if (action.Icon != null)
                 MenuItemIcon.Set(entry, action.Icon);
             if (action.ReplacesData)
@@ -98,18 +102,6 @@ namespace CMiX.UI.Menus
 
         // A thin line between two groups of entries.
         public void Line() => items.Add(new MenuItem { Header = LineHeader });
-
-        // An entry without an id is a line.
-        public void Add(IEnumerable<MenuItem> entries)
-        {
-            foreach (var entry in entries)
-            {
-                if (MenuAnchor.GetId(entry) is { } id)
-                    Action(id, entry);
-                else
-                    items.Add(entry);
-            }
-        }
 
         public ContextMenu Build()
         {

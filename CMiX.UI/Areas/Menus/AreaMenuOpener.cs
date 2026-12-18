@@ -27,15 +27,15 @@ namespace CMiX.UI.Areas.Menus
             return null;
         }
 
-        public void Attach(Control control, Func<List<MenuItem>> entries) =>
+        public void Attach(Control control, Func<List<MenuAction?>> entries) =>
             control.AddHandler(Control.ContextRequestedEvent, (_, e) => Open(control, entries, e));
 
         // A menu of a control inside the host gets a line and the entry Area, each time it opens.
-        public void AttachToMenusIn(Control host, Func<List<MenuItem>> entries) =>
+        public void AttachToMenusIn(Control host, Func<List<MenuAction?>> entries) =>
             host.AddHandler(ContextMenuTitled.EntriesRequestedEvent, (_, e) => AddAreaEntry(host, entries, e));
 
         // Only a right click that no content handles comes here. A popup and the parts of RightClickRules keep their right click.
-        private void Open(Control control, Func<List<MenuItem>> entries, ContextRequestedEventArgs e)
+        private void Open(Control control, Func<List<MenuAction?>> entries, ContextRequestedEventArgs e)
         {
             if (ContextMenuGuard.FromPopup(control, e) || (e.Source is Visual source && RightClickRules.IsKeptBelow(source, control)))
             {
@@ -49,14 +49,23 @@ namespace CMiX.UI.Areas.Menus
             e.Handled = true;
         }
 
-        private static void AddAreaEntry(Control host, Func<List<MenuItem>> entries, MenuEntriesRequestedEventArgs e)
+        private static void AddAreaEntry(Control host, Func<List<MenuAction?>> entries, MenuEntriesRequestedEventArgs e)
         {
             if (e.Source == host)
             {
                 return;
             }
 
-            var entry = new MenuItem { Header = MenuArea.Title, ItemsSource = entries() };
+            var submenu = new List<MenuItem>();
+            foreach (var action in entries())
+            {
+                if (action == null)
+                    submenu.Add(new MenuItem { Header = ContextMenuTitled.LineHeader });
+                else
+                    submenu.Add(ContextMenuTitled.EntryOf(action));
+            }
+
+            var entry = new MenuItem { Header = MenuArea.Title, ItemsSource = submenu };
             MenuAnchor.SetId(entry, MenuArea.EntryId);
             e.AddLine();
             e.Add(entry);
