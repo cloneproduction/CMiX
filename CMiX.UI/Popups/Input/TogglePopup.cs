@@ -115,7 +115,7 @@ namespace CMiX.UI.Popups.Input
             {
                 var place = PopupAnchoring.GetPlace(toggle) ?? PopupPlace.UnderButton;
                 PopupAnchoring.SetPlace(popup, place);
-                if (place == PopupPlace.UnderButton)
+                if (PopupPlaceRules.Of(place).JoinsItsButton)
                 {
                     toggle.Classes.Add(DropdownClass);
                     if (popup.Child is DropdownFrame joined)

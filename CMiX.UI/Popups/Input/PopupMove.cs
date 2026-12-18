@@ -106,7 +106,7 @@ namespace CMiX.UI.Popups.Input
                 if (!e.GetCurrentPoint(surface).Properties.IsLeftButtonPressed || TitleUnder(surface, e.Source) is not { } pressed)
                     return;
 
-                if (PopupOf(surface) is not { } popup || PopupSessions.Of(popup) is not { PlaceUsed: PopupPlace.UnderCursor } pressedSession)
+                if (PopupOf(surface) is not { } popup || PopupSessions.Of(popup) is not { Rules.MovesByItsTitle: true } pressedSession)
                     return;
 
                 pointer = e.Pointer;

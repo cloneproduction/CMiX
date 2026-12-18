@@ -13,6 +13,14 @@ namespace CMiX.UI.Popups.Placement
 
         public override Point? PositionToKeep(Point position) => position;
 
+        public override bool OpensAtThePress => true;
+
+        public override PopupAnchor AnchorOfPopup(Control target) => AnchorAtThePress(target);
+
+        public override PopupAnchor AnchorOfFlyout(Control target) => AnchorAtThePress(target);
+
+        public override bool MovesByItsTitle => true;
+
         public override Control? AnchorEntryOf(Control content, PopupAnchor anchor) => anchor.AnchorEntry ?? MenuAnchor.EntryIn(content);
 
         // The middle of the anchor entry. With no anchor entry, the middle of the card.
@@ -23,5 +31,8 @@ namespace CMiX.UI.Popups.Placement
 
             return card.Height / 2;
         }
+
+        // The press on the target, else the middle of the focused control.
+        private static PopupAnchor AnchorAtThePress(Control target) => PopupAnchor.Point(PopupAnchoring.TakePressPoint(target), null, target);
     }
 }

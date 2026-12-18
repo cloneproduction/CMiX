@@ -25,5 +25,14 @@ namespace CMiX.UI.Popups.Placement
 
             return 0;
         }
+
+        // A target entry in a popup card gives the anchor the width of that card.
+        public override PopupAnchor AnchorOfPopup(Control target)
+        {
+            if (PopupAnchoring.CardAround(target) is { } card)
+                return PopupAnchor.Entry(target, card);
+
+            return PopupAnchor.Button(target);
+        }
     }
 }

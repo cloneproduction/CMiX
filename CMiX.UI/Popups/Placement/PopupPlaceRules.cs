@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using CMiX.UI.Themes;
 
 namespace CMiX.UI.Popups.Placement
 {
@@ -41,5 +42,21 @@ namespace CMiX.UI.Popups.Placement
 
         // The distance from the top of the card to the anchor entry.
         public virtual double EntryOffset(Control? entry, Control content, Size card, Thickness shadow) => 0;
+
+        // The width of the card, from PopupMinWidth to PopupMaxWidth (see PopupWidth).
+        public virtual PopupWidthLimits WidthLimitsOf(Control child, Rect? anchor, AvaloniaObject? options) =>
+            new(ThemeResource.Get(child, "PopupMinWidth", 0d), ThemeResource.Get(child, "PopupMaxWidth", double.PositiveInfinity));
+
+        // The card opens at the press on its button.
+        public virtual bool OpensAtThePress => false;
+
+        // The anchor of a popup that the use gives no anchor.
+        public virtual PopupAnchor AnchorOfPopup(Control target) => PopupAnchor.Button(target);
+
+        // The anchor of a flyout on its open.
+        public virtual PopupAnchor AnchorOfFlyout(Control target) => PopupAnchor.Button(target);
+
+        // A drag of the title moves the card.
+        public virtual bool MovesByItsTitle => false;
     }
 }

@@ -24,7 +24,6 @@ namespace CMiX.UI.Popups.Placement
     internal sealed class PopupSession : IDisposable
     {
         private readonly PopupSource source;
-        private readonly PopupPlace place;
         private readonly PopupPlaceRules rules;
         private readonly PopupAnchor anchor;
         private readonly Control target;
@@ -48,11 +47,10 @@ namespace CMiX.UI.Popups.Placement
         // The position that the card keeps until the close: set when a popup UnderCursor settles, changed by a move of its title.
         private Point? keptAt;
 
-        private PopupSession(PopupSource source, PopupPlace place, PopupPlaceRules rules, PopupAnchor anchor, Control target, Rect anchorRect,
+        private PopupSession(PopupSource source, PopupPlaceRules rules, PopupAnchor anchor, Control target, Rect anchorRect,
             Rect bounds, double gap, double margin, Thickness shadow)
         {
             this.source = source;
-            this.place = place;
             this.rules = rules;
             this.anchor = anchor;
             this.target = target;
@@ -70,9 +68,6 @@ namespace CMiX.UI.Popups.Placement
         // The popup that shows the card. It is null until the popup has its content.
         public Popup? Popup => followed;
 
-        // The place of the session, as UnderCursor.
-        public PopupPlace PlaceUsed => place;
-
         // The rules of the place of the session.
         public PopupPlaceRules Rules => rules;
 
@@ -86,7 +81,7 @@ namespace CMiX.UI.Popups.Placement
             var anchorRect = rules.AnchorRectOf(anchor, target);
             var bounds = PopupAnchoring.WorkingAreaOf(anchor.ScreenOf(target));
             var gap = GapOf(source, rules, target);
-            return new PopupSession(source, place, rules, anchor, target, anchorRect, bounds, gap, margin, shadow);
+            return new PopupSession(source, rules, anchor, target, anchorRect, bounds, gap, margin, shadow);
         }
 
         // Places the card of a popup of a size. The side is chosen once, when the card has a size.
@@ -235,7 +230,7 @@ namespace CMiX.UI.Popups.Placement
             followedChild = child;
             child.AddHandler(InputElement.PointerWheelChangedEvent, StopWheel, RoutingStrategies.Bubble);
             StartFollowing(child);
-            PopupDecorations.ApplyWidth(child, place, anchorRect, source.Options, shadow);
+            PopupDecorations.ApplyWidth(child, rules, anchorRect, source.Options, shadow);
             PopupDecorations.GiveTitle(child, source.Options);
             shownSide = null;
         }

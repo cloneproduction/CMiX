@@ -4,12 +4,17 @@
 using Avalonia;
 using Avalonia.Controls;
 using CMiX.UI.Popups.Input;
+using CMiX.UI.Themes;
 
 namespace CMiX.UI.Popups.Placement
 {
     internal sealed class CenterOfWindowRules : PopupPlaceRules
     {
         public override PlacementResult Place(PlacementRequest request) => PopupPlacement.PlaceCenterOfWindow(request);
+
+        // The card sets its own size and has no most width.
+        public override PopupWidthLimits WidthLimitsOf(Control child, Rect? anchor, AvaloniaObject? options) =>
+            new(ThemeResource.Get(child, "PopupMinWidth", 0d), double.PositiveInfinity);
 
         // The middle of the window of the anchor.
         public override Rect AnchorRectOf(PopupAnchor anchor, Control target) => WindowAreaOf(anchor.ScreenOf(target));

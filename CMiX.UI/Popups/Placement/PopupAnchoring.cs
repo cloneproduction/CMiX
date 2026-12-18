@@ -104,6 +104,7 @@ namespace CMiX.UI.Popups.Placement
             AvaloniaProperty.RegisterAttached<AvaloniaObject, PopupAnchoring?>("Rule", typeof(PopupAnchoring));
 
         private readonly PopupPlace place;
+        private readonly PopupPlaceRules rules;
         private readonly PopupAnchor? anchor;
 
         private readonly PopupSource source;
@@ -129,6 +130,7 @@ namespace CMiX.UI.Popups.Placement
         private PopupAnchoring(PopupPlace place, PopupAnchor? anchor, PopupSource source)
         {
             this.place = place;
+            rules = PopupPlaceRules.Of(place);
             this.anchor = anchor;
             this.source = source;
         }
@@ -150,7 +152,7 @@ namespace CMiX.UI.Popups.Placement
             Release(source.Options);
             var anchoring = new PopupAnchoring(place, anchor, source);
             source.Options.SetValue(RuleProperty, anchoring);
-            if (place == PopupPlace.UnderCursor && source.Options is Popup popup)
+            if (anchoring.rules.OpensAtThePress && source.Options is Popup popup)
                 anchoring.CountUnderCursorOn(popup.PlacementTarget as Button);
 
             source.UseCustomPlacement(anchoring.PlaceAtThePlace);
@@ -161,7 +163,7 @@ namespace CMiX.UI.Popups.Placement
 
         private static void FollowPlacementTarget(Popup popup)
         {
-            if (RuleOf(popup) is { place: PopupPlace.UnderCursor } rule)
+            if (RuleOf(popup) is { rules.OpensAtThePress: true } rule)
                 rule.CountUnderCursorOn(popup.PlacementTarget as Button);
         }
 
@@ -201,18 +203,15 @@ namespace CMiX.UI.Popups.Placement
             if (sender is not PopupFlyoutBase flyout || flyout.Target is not { } target || GetPlace(flyout) is not { } place)
                 return;
 
-            Use(flyout, place, AnchorOnOpen(place, target));
+            Use(flyout, place, PopupPlaceRules.Of(place).AnchorOfFlyout(target));
         }
 
-        // UnderCursor opens on the press, else on the middle of the focused control. The other places open at the button.
-        private static PopupAnchor AnchorOnOpen(PopupPlace place, Control target)
+        // Takes the point of the press on the target, else the middle of the focused control. The target keeps no press point.
+        internal static Point TakePressPoint(Control target)
         {
-            if (place != PopupPlace.UnderCursor)
-                return PopupAnchor.Button(target);
-
             var point = target.GetValue(PressPointProperty) ?? CursorPoint.OfFocus(target, target);
             target.ClearValue(PressPointProperty);
-            return PopupAnchor.Point(point, null, target);
+            return point;
         }
 
         private static void OnButtonPressed(Button button, PointerPressedEventArgs e)
@@ -269,18 +268,8 @@ namespace CMiX.UI.Popups.Placement
         // Moves the open card by a distance in the coordinates of the window of the target, and places it again. The side does not change.
         internal void MoveBy(Vector distance) => session?.MoveBy(distance);
 
-        // A popup with no anchor opens at its placement target. A target entry in a popup card gives a BesideEntry anchor the width of that card.
-        // UnderCursor opens at the press on the target, else at the middle of the focused control.
-        private PopupAnchor AnchorAtTarget(Control target)
-        {
-            if (place == PopupPlace.BesideEntry && CardAround(target) is { } card)
-                return PopupAnchor.Entry(target, card);
-
-            if (place == PopupPlace.UnderCursor)
-                return AnchorOnOpen(place, target);
-
-            return PopupAnchor.Button(target);
-        }
+        // A popup with no anchor opens at its placement target, as its place gives.
+        private PopupAnchor AnchorAtTarget(Control target) => rules.AnchorOfPopup(target);
 
         // The visible card of the popup that holds the control: the fill of its PopupSurface, without the room of the shadow.
         public static Control? CardAround(Control control) =>
