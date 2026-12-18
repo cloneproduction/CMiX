@@ -50,7 +50,7 @@ namespace CMiX.UI.Popups.Placement
         }
 
         // Places the card of a popup at one of the places. The tooltips use the rule above.
-        public static PlacementResult Place(PopupPlace place, PlacementRequest request) => PopupPlaceRules.Of(place).Place(request);
+        public static PlacementResult Place(PopupPlace place, PlacementRequest request) => PopupPlaceStrategy.Of(place).Place(request);
 
         // The anchor is the window. The middle of the card goes on the middle of the window, as UnderCursor with the middle of the card
         // as the anchor entry.

@@ -9,22 +9,22 @@ using Xunit;
 
 namespace CMiX.UI.Tests.Popups.Placement
 {
-    public class PopupPlaceRulesTests
+    public class PopupPlaceStrategyTests
     {
         [Theory]
-        [InlineData(PopupPlace.UnderCursor, typeof(UnderCursorRules))]
-        [InlineData(PopupPlace.UnderButton, typeof(UnderButtonRules))]
-        [InlineData(PopupPlace.BesideEntry, typeof(BesideEntryRules))]
-        [InlineData(PopupPlace.CenterOfWindow, typeof(CenterOfWindowRules))]
-        public void Of_EachPlace_GivesTheRulesOfThePlace(PopupPlace place, System.Type rules)
+        [InlineData(PopupPlace.UnderCursor, typeof(UnderCursorStrategy))]
+        [InlineData(PopupPlace.UnderButton, typeof(UnderButtonStrategy))]
+        [InlineData(PopupPlace.BesideEntry, typeof(BesideEntryStrategy))]
+        [InlineData(PopupPlace.CenterOfWindow, typeof(CenterOfWindowStrategy))]
+        public void Of_EachPlace_GivesTheStrategyOfThePlace(PopupPlace place, System.Type strategy)
         {
-            Assert.IsType(rules, PopupPlaceRules.Of(place));
+            Assert.IsType(strategy, PopupPlaceStrategy.Of(place));
         }
 
         [Fact]
-        public void Of_TheSamePlaceTwice_GivesTheSameRules()
+        public void Of_TheSamePlaceTwice_GivesTheSameStrategy()
         {
-            Assert.Same(PopupPlaceRules.Of(PopupPlace.UnderButton), PopupPlaceRules.Of(PopupPlace.UnderButton));
+            Assert.Same(PopupPlaceStrategy.Of(PopupPlace.UnderButton), PopupPlaceStrategy.Of(PopupPlace.UnderButton));
         }
 
         [Theory]
@@ -36,7 +36,7 @@ namespace CMiX.UI.Tests.Popups.Placement
         {
             var position = new Point(12, 34);
 
-            var kept = PopupPlaceRules.Of(place).PositionToKeep(position);
+            var kept = PopupPlaceStrategy.Of(place).PositionToKeep(position);
 
             Assert.Equal(keeps ? position : (Point?)null, kept);
         }
@@ -48,7 +48,7 @@ namespace CMiX.UI.Tests.Popups.Placement
         [InlineData(PopupPlace.CenterOfWindow, false)]
         public void JoinsItsButton_EachPlace_IsTrueOnlyUnderButton(PopupPlace place, bool joins)
         {
-            Assert.Equal(joins, PopupPlaceRules.Of(place).JoinsItsButton);
+            Assert.Equal(joins, PopupPlaceStrategy.Of(place).JoinsItsButton);
         }
 
         [AvaloniaTheory]
@@ -56,7 +56,7 @@ namespace CMiX.UI.Tests.Popups.Placement
         [InlineData(PopupPlace.CenterOfWindow)]
         public void EntryOffset_UnderButtonAndCenterOfWindow_IsZero(PopupPlace place)
         {
-            var offset = PopupPlaceRules.Of(place).EntryOffset(null, new Border(), new Size(100, 80), new Thickness(4));
+            var offset = PopupPlaceStrategy.Of(place).EntryOffset(null, new Border(), new Size(100, 80), new Thickness(4));
 
             Assert.Equal(0, offset);
         }
@@ -64,7 +64,7 @@ namespace CMiX.UI.Tests.Popups.Placement
         [AvaloniaFact]
         public void EntryOffset_UnderCursorWithNoEntry_IsHalfTheCard()
         {
-            var offset = PopupPlaceRules.Of(PopupPlace.UnderCursor).EntryOffset(null, new Border(), new Size(100, 80), new Thickness(4));
+            var offset = PopupPlaceStrategy.Of(PopupPlace.UnderCursor).EntryOffset(null, new Border(), new Size(100, 80), new Thickness(4));
 
             Assert.Equal(40, offset);
         }
@@ -72,7 +72,7 @@ namespace CMiX.UI.Tests.Popups.Placement
         [AvaloniaFact]
         public void EntryOffset_BesideEntryWithNoEntry_IsZero()
         {
-            var offset = PopupPlaceRules.Of(PopupPlace.BesideEntry).EntryOffset(null, new Border(), new Size(100, 80), new Thickness(4));
+            var offset = PopupPlaceStrategy.Of(PopupPlace.BesideEntry).EntryOffset(null, new Border(), new Size(100, 80), new Thickness(4));
 
             Assert.Equal(0, offset);
         }

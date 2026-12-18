@@ -7,7 +7,7 @@ using CMiX.UI.Menus;
 
 namespace CMiX.UI.Popups.Placement
 {
-    internal sealed class UnderCursorRules : PopupPlaceRules
+    internal sealed class UnderCursorStrategy : PopupPlaceStrategy
     {
         public override PlacementResult Place(PlacementRequest request) => PopupPlacement.PlaceUnderCursor(request);
 

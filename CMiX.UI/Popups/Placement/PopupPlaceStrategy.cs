@@ -7,15 +7,15 @@ using CMiX.UI.Themes;
 
 namespace CMiX.UI.Popups.Placement
 {
-    // The rules of one popup place.
-    internal abstract class PopupPlaceRules
+    // The behavior of one popup place.
+    internal abstract class PopupPlaceStrategy
     {
-        private static readonly PopupPlaceRules UnderCursor = new UnderCursorRules();
-        private static readonly PopupPlaceRules UnderButton = new UnderButtonRules();
-        private static readonly PopupPlaceRules BesideEntry = new BesideEntryRules();
-        private static readonly PopupPlaceRules CenterOfWindow = new CenterOfWindowRules();
+        private static readonly PopupPlaceStrategy UnderCursor = new UnderCursorStrategy();
+        private static readonly PopupPlaceStrategy UnderButton = new UnderButtonStrategy();
+        private static readonly PopupPlaceStrategy BesideEntry = new BesideEntryStrategy();
+        private static readonly PopupPlaceStrategy CenterOfWindow = new CenterOfWindowStrategy();
 
-        public static PopupPlaceRules Of(PopupPlace place) => place switch
+        public static PopupPlaceStrategy Of(PopupPlace place) => place switch
         {
             PopupPlace.UnderButton => UnderButton,
             PopupPlace.BesideEntry => BesideEntry,

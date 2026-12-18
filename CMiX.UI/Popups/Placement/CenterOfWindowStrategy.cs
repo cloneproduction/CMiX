@@ -8,7 +8,7 @@ using CMiX.UI.Themes;
 
 namespace CMiX.UI.Popups.Placement
 {
-    internal sealed class CenterOfWindowRules : PopupPlaceRules
+    internal sealed class CenterOfWindowStrategy : PopupPlaceStrategy
     {
         public override PlacementResult Place(PlacementRequest request) => PopupPlacement.PlaceCenterOfWindow(request);
 

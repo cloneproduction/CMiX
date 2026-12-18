@@ -20,9 +20,9 @@ namespace CMiX.UI.Popups.Frames
         internal static bool ShowsTip(AvaloniaObject? options) => options != null && PopupTip.GetShows(options);
 
         // Gives the card the width of its place (see PopupWidth). The child holds the room of the shadow around the card.
-        internal static void ApplyWidth(Control child, PopupPlaceRules rules, Rect? anchor, AvaloniaObject? options, Thickness shadow)
+        internal static void ApplyWidth(Control child, PopupPlaceStrategy strategy, Rect? anchor, AvaloniaObject? options, Thickness shadow)
         {
-            var limits = rules.WidthLimitsOf(child, anchor, options);
+            var limits = strategy.WidthLimitsOf(child, anchor, options);
             var room = shadow.Left + shadow.Right;
             if (!child.MinWidth.Equals(limits.Least + room))
                 child.MinWidth = limits.Least + room;

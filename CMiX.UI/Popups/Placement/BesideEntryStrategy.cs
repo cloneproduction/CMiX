@@ -9,7 +9,7 @@ using CMiX.UI.Popups.Input;
 
 namespace CMiX.UI.Popups.Placement
 {
-    internal sealed class BesideEntryRules : PopupPlaceRules
+    internal sealed class BesideEntryStrategy : PopupPlaceStrategy
     {
         public override PlacementResult Place(PlacementRequest request) => PopupPlacement.PlaceBesideEntry(request);
 

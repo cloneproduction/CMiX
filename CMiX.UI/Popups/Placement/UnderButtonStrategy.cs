@@ -8,7 +8,7 @@ using CMiX.UI.Themes;
 
 namespace CMiX.UI.Popups.Placement
 {
-    internal sealed class UnderButtonRules : PopupPlaceRules
+    internal sealed class UnderButtonStrategy : PopupPlaceStrategy
     {
         public override bool JoinsItsButton => true;
 

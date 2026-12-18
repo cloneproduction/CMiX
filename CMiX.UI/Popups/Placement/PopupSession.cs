@@ -24,7 +24,7 @@ namespace CMiX.UI.Popups.Placement
     internal sealed class PopupSession : IDisposable
     {
         private readonly PopupSource source;
-        private readonly PopupPlaceRules rules;
+        private readonly PopupPlaceStrategy strategy;
         private readonly PopupAnchor anchor;
         private readonly Control target;
         private readonly Rect anchorRect;
@@ -47,11 +47,11 @@ namespace CMiX.UI.Popups.Placement
         // The position that the card keeps until the close: set when a popup UnderCursor settles, changed by a move of its title.
         private Point? keptAt;
 
-        private PopupSession(PopupSource source, PopupPlaceRules rules, PopupAnchor anchor, Control target, Rect anchorRect,
+        private PopupSession(PopupSource source, PopupPlaceStrategy strategy, PopupAnchor anchor, Control target, Rect anchorRect,
             Rect bounds, double gap, double margin, Thickness shadow)
         {
             this.source = source;
-            this.rules = rules;
+            this.strategy = strategy;
             this.anchor = anchor;
             this.target = target;
             this.anchorRect = anchorRect;
@@ -68,8 +68,8 @@ namespace CMiX.UI.Popups.Placement
         // The popup that shows the card. It is null until the popup has its content.
         public Popup? Popup => followed;
 
-        // The rules of the place of the session.
-        public PopupPlaceRules Rules => rules;
+        // The strategy of the place of the session.
+        public PopupPlaceStrategy Strategy => strategy;
 
         // The host that holds the options of the place: the Popup, the flyout or the context menu.
         public AvaloniaObject Options => source.Options;
@@ -77,11 +77,11 @@ namespace CMiX.UI.Popups.Placement
         // Reads the anchor, the bounds and the gap once, when the popup opens.
         public static PopupSession Open(PopupSource source, PopupPlace place, PopupAnchor anchor, Control target, double margin, Thickness shadow)
         {
-            var rules = PopupPlaceRules.Of(place);
-            var anchorRect = rules.AnchorRectOf(anchor, target);
+            var strategy = PopupPlaceStrategy.Of(place);
+            var anchorRect = strategy.AnchorRectOf(anchor, target);
             var bounds = PopupAnchoring.WorkingAreaOf(anchor.ScreenOf(target));
-            var gap = GapOf(source, rules, target);
-            return new PopupSession(source, rules, anchor, target, anchorRect, bounds, gap, margin, shadow);
+            var gap = GapOf(source, strategy, target);
+            return new PopupSession(source, strategy, anchor, target, anchorRect, bounds, gap, margin, shadow);
         }
 
         // Places the card of a popup of a size. The side is chosen once, when the card has a size.
@@ -94,14 +94,14 @@ namespace CMiX.UI.Popups.Placement
             var request = new PlacementRequest(anchorRect, card, bounds, PopupSide.Bottom, gap, margin,
                 AnchorEntryOffset: settledOffset ?? EntryOffset(popup?.Child, card), LockedSide: lockedSide,
                 Alignment: PopupAnchoring.GetAlignment(source.Options));
-            var result = rules.Place(request);
+            var result = strategy.Place(request);
             if (lockedSide == null && card.Height > 0)
                 lockedSide = result.Side;
 
             if (keptAt is { } at)
                 result = result with { Position = KeepInside(at, card, result) };
             else if (settledOffset != null)
-                keptAt = rules.PositionToKeep(result.Position);
+                keptAt = strategy.PositionToKeep(result.Position);
 
             used = request;
             Last = result;
@@ -230,7 +230,7 @@ namespace CMiX.UI.Popups.Placement
             followedChild = child;
             child.AddHandler(InputElement.PointerWheelChangedEvent, StopWheel, RoutingStrategies.Bubble);
             StartFollowing(child);
-            PopupDecorations.ApplyWidth(child, rules, anchorRect, source.Options, shadow);
+            PopupDecorations.ApplyWidth(child, strategy, anchorRect, source.Options, shadow);
             PopupDecorations.GiveTitle(child, source.Options);
             shownSide = null;
         }
@@ -318,7 +318,7 @@ namespace CMiX.UI.Popups.Placement
             if (!settledOffset.Value.Equals(request.AnchorEntryOffset))
                 PlaceAgain(followed);
             else if (Last is { } last)
-                keptAt ??= rules.PositionToKeep(last.Position);
+                keptAt ??= strategy.PositionToKeep(last.Position);
         }
 
         // A press, a scroll, a key or a move of the user ends the open: the card keeps the offset and the position that it shows.
@@ -332,7 +332,7 @@ namespace CMiX.UI.Popups.Placement
                 StopFollowing(followedChild);
 
             if (Last is { } last)
-                keptAt ??= rules.PositionToKeep(last.Position);
+                keptAt ??= strategy.PositionToKeep(last.Position);
         }
 
         // The open is complete when the popup has the size of the last place, and the anchor entry and its parents have their layout.
@@ -360,27 +360,27 @@ namespace CMiX.UI.Popups.Placement
             if (content == null)
                 return 0;
 
-            return rules.EntryOffset(AnchorEntryOf(content), content, card, shadow);
+            return strategy.EntryOffset(AnchorEntryOf(content), content, card, shadow);
         }
 
-        private Control? AnchorEntryOf(Control content) => rules.AnchorEntryOf(content, anchor);
+        private Control? AnchorEntryOf(Control content) => strategy.AnchorEntryOf(content, anchor);
 
         // A card with a tip is apart from its button, so it keeps all its corners.
         private PopupSide? JoinedSideOf(PopupSide side)
         {
-            if (rules.JoinsItsButton && !PopupDecorations.ShowsTip(source.Options))
+            if (strategy.JoinsItsButton && !PopupDecorations.ShowsTip(source.Options))
                 return side;
 
             return null;
         }
 
-        // A card with a tip is the depth of the tip away from its anchor, so the tip touches the anchor. Else the rules give the gap.
-        private static double GapOf(PopupSource source, PopupPlaceRules rules, Control target)
+        // A card with a tip is the depth of the tip away from its anchor, so the tip touches the anchor. Else the strategy gives the gap.
+        private static double GapOf(PopupSource source, PopupPlaceStrategy strategy, Control target)
         {
             if (PopupDecorations.ShowsTip(source.Options))
                 return PopupTip.Depth;
 
-            return rules.GapOf(target);
+            return strategy.GapOf(target);
         }
 
         // A change of the placement rectangle makes Avalonia call the placement callback. The custom placement does not read it.
