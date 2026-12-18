@@ -8,6 +8,9 @@
   <Channel Name="ModulatorOutput.05d9087c-335a-40b5-8eb2-1cf608324690.LowerMid" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.05e1c966-9722-42ec-8015-d6bd0b7f1ae9.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.061e3de1-defd-4e48-b3c4-d9cf7fd8d4cf.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
+  <Channel Name="ModulatorOutput.067b0d19-5f0e-4b6e-9ff1-f140ca4d8a0f.Cycles" Type="Integer32 [Primitive]" />
+  <Channel Name="ModulatorOutput.067b0d19-5f0e-4b6e-9ff1-f140ca4d8a0f.Gate" Type="Spread [Collections]&lt;Boolean [Primitive]&gt;" />
+  <Channel Name="ModulatorOutput.067b0d19-5f0e-4b6e-9ff1-f140ca4d8a0f.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.06e64876-0892-47bd-9f43-906de65c379f.Bass" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.06e64876-0892-47bd-9f43-906de65c379f.FFT" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.0726fca5-9bde-4575-af8d-310be9065f87.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
@@ -64,6 +67,7 @@
   <Channel Name="ModulatorOutput.564b8728-4c86-4d1a-8866-7fbd918daa01.Count" Type="Integer32 [Primitive]" />
   <Channel Name="ModulatorOutput.564b8728-4c86-4d1a-8866-7fbd918daa01.X" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.564b8728-4c86-4d1a-8866-7fbd918daa01.Y" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
+  <Channel Name="ModulatorOutput.5b8e44f1-ef28-40fa-84ce-798796b93508.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.5cbf3e33-6b72-459b-9423-9b17dfb15633.Cycles" Type="Integer32 [Primitive]" />
   <Channel Name="ModulatorOutput.5cbf3e33-6b72-459b-9423-9b17dfb15633.Phase" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.5dada43e-900d-47fb-9de6-324831c2d68d.Cycles" Type="Integer32 [Primitive]" />
