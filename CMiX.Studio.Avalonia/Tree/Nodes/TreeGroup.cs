@@ -13,6 +13,7 @@ using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
+using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 
 namespace CMiX.Studio.Avalonia.Tree.Nodes
@@ -38,6 +39,10 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
         public abstract TreeCategory Category { get; }
 
         public abstract IReadOnlyList<Type> AddableTypes { get; }
+
+        // The adds of the Add panel for this group.
+        public virtual IEnumerable<TreeAdd> Adds() =>
+            AddableTypes.Select(type => TreeAdd.Of(TreeAddIds.ForType(type), Add.AddableTypes.LabelOf(type), Manager, type));
 
         public static IReadOnlyList<TreeGroup> GroupsOf(IControl? owner)
         {

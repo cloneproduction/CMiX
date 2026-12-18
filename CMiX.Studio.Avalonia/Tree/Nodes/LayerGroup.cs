@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Collections.Generic;
+using System.Linq;
 using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Studio.Avalonia.Tree.Add;
 
 namespace CMiX.Studio.Avalonia.Tree.Nodes
 {
@@ -15,5 +18,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
         }
 
         public Layer Layer { get; }
+
+        public override IEnumerable<TreeAdd> Adds() => AddableTypes.Select(type => TreeAdd.Content(this, type));
     }
 }

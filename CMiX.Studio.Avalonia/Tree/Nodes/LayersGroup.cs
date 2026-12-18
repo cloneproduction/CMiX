@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 
 namespace CMiX.Studio.Avalonia.Tree.Nodes
@@ -21,5 +22,8 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
         public override string AddCaption => "Add Layer";
         public override TreeCategory Category => TreeCategory.Composable;
         public override IReadOnlyList<Type> AddableTypes => addable;
+
+        // The id of the Layer add is not the id of its type.
+        public override IEnumerable<TreeAdd> Adds() => new[] { TreeAdd.Of(TreeAddIds.Layer, "Layer", Manager, typeof(Layer)) };
     }
 }

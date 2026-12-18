@@ -3,8 +3,10 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 
 namespace CMiX.Studio.Avalonia.Tree.Nodes
@@ -21,5 +23,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
         public override string AddCaption => "Add Composition";
         public override TreeCategory Category => TreeCategory.Composable;
         public override IReadOnlyList<Type> AddableTypes => addable;
+
+        public override IEnumerable<TreeAdd> Adds() => Enumerable.Empty<TreeAdd>();
     }
 }

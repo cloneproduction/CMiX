@@ -102,6 +102,18 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
         public IControl? Item { get; }
         public TreeGroup? Group { get; }
 
+        // The groups of the item for an item entry, the group itself for a group entry.
+        public IReadOnlyList<TreeGroup> GroupsToAddTo()
+        {
+            if (Item != null)
+                return TreeGroup.GroupsOf(Item);
+
+            if (Group != null)
+                return new[] { Group };
+
+            return Array.Empty<TreeGroup>();
+        }
+
         public TreeCategory? Category { get; }
 
         public int ComposableDepth { get; }

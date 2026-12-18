@@ -107,11 +107,11 @@ namespace CMiX.Studio.Avalonia.Tree.Add
         private IReadOnlyList<TreeAdd> OwnChoicesOf(TreeNode node)
         {
             if (node.Item is Composition composition)
-                return new[] { AddOf(TreeAddIds.Layer, "Add Layer", composition.LayerManager, typeof(Layer)) }.Concat(KindChoicesOf(composition)).ToList();
+                return new[] { TreeAdd.Of(TreeAddIds.Layer, "Add Layer", composition.LayerManager, typeof(Layer)) }.Concat(KindChoicesOf(composition)).ToList();
 
             if (node.Item is Layer layer)
                 return TreeGroup.GroupsOf(layer).OfType<LayerGroup>()
-                    .SelectMany(group => group.AddableTypes.Select(type => LayerAddOf(group, type, string.Empty)))
+                    .SelectMany(group => group.AddableTypes.Select(type => TreeAdd.Content(group, type)))
                     .Concat(KindChoicesOf(layer))
                     .ToList();
 
@@ -120,16 +120,16 @@ namespace CMiX.Studio.Avalonia.Tree.Add
 
             return node.Group switch
             {
-                LayerGroup layerGroup => layerGroup.AddableTypes.Select(type => LayerAddOf(layerGroup, type, "Add ")).ToList(),
-                LayersGroup layersGroup => new[] { AddOf(TreeAddIds.Layer, "Add Layer", layersGroup.Manager, typeof(Layer)) },
+                LayerGroup layerGroup => layerGroup.AddableTypes.Select(type => TreeAdd.ContentWithAdd(layerGroup, type)).ToList(),
+                LayersGroup layersGroup => new[] { TreeAdd.Of(TreeAddIds.Layer, "Add Layer", layersGroup.Manager, typeof(Layer)) },
                 CompositionsGroup => new[] { CompositionChoice() },
-                { } held => AddsOfTypes(held),
+                { } held => held.Adds().ToList(),
                 _ => Array.Empty<TreeAdd>(),
             };
         }
 
         private TreeAdd CompositionChoice() =>
-            AddOf(TreeAddIds.Composition, "Add Composition", compositions, typeof(Composition));
+            TreeAdd.Of(TreeAddIds.Composition, "Add Composition", compositions, typeof(Composition));
 
         private static IReadOnlyList<TreeAdd> KindChoicesOf(IControl item) =>
             HeldGroupsOf(item)
@@ -143,47 +143,16 @@ namespace CMiX.Studio.Avalonia.Tree.Add
             foreach (var add in AvailableAddsOf(target))
                 available.TryAdd(add.Id, add);
 
-            available.TryAdd(TreeAddIds.Composition, AddOf(TreeAddIds.Composition, "Composition", compositions, typeof(Composition)));
+            available.TryAdd(TreeAddIds.Composition, TreeAdd.Of(TreeAddIds.Composition, "Composition", compositions, typeof(Composition)));
             return available;
         }
 
         private static IEnumerable<TreeAdd> AvailableAddsOf(TreeNode? target) =>
-            target switch
-            {
-                { Item: Composition composition } =>
-                    new[] { AddOf(TreeAddIds.Layer, "Layer", composition.LayerManager, typeof(Layer)) }.Concat(HeldGroupsOf(composition).SelectMany(AddsOfTypes)),
-                { Item: Layer layer } => TreeGroup.GroupsOf(layer).SelectMany(AvailableAddsOfLayerGroup),
-                { Item: { } item } => HeldGroupsOf(item).SelectMany(AddsOfTypes),
-                { Group: LayersGroup layersGroup } => new[] { AddOf(TreeAddIds.Layer, "Layer", layersGroup.Manager, typeof(Layer)) },
-                { Group: CompositionsGroup } => Array.Empty<TreeAdd>(),
-                { Group: LayerGroup layerGroup } => LayerItemsOf(layerGroup),
-                { Group: { } held } => AddsOfTypes(held),
-                _ => Array.Empty<TreeAdd>(),
-            };
-
-        private static IEnumerable<TreeAdd> AvailableAddsOfLayerGroup(TreeGroup group) =>
-            group is LayerGroup layerGroup ? LayerItemsOf(layerGroup) : AddsOfTypes(group);
-
-        private static IEnumerable<TreeAdd> LayerItemsOf(LayerGroup group) =>
-            group.AddableTypes.Select(type => LayerAddOf(group, type, string.Empty));
+            target?.GroupsToAddTo().SelectMany(group => group.Adds()) ?? Enumerable.Empty<TreeAdd>();
 
         private static IEnumerable<TreeGroup> HeldGroupsOf(IControl item) =>
             TreeGroup.GroupsOf(item).Where(group => group is not (LayerGroup or StructureGroup));
 
         private static TreeCategory ContentCategoryOf(Type type) => TreeKinds.OfContent(type).Category;
-
-        private static IReadOnlyList<TreeAdd> AddsOfTypes(TreeGroup group) =>
-            group.AddableTypes
-                .Select(type => AddOf(TreeAddIds.ForType(type), AddableTypes.LabelOf(type), group.Manager, type))
-                .ToList();
-
-        private static TreeAdd LayerAddOf(LayerGroup group, Type type, string prefix)
-        {
-            var entry = AddableTypes.ContentEntryOf(type);
-            return AddOf(entry.Id, prefix + entry.Label, group.Manager, type);
-        }
-
-        private static TreeAdd AddOf(string id, string header, PrefabManager list, Type type) =>
-            new(id, header, () => list.AddItem(type), Category: null, Enabled: true);
     }
 }
