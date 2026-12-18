@@ -53,8 +53,22 @@ namespace CMiX.UI.Tests.Areas.Layout
         [Fact]
         public void LeastLength_EachDirection_IsZeroSideBySideAndTheLeastHeightStacked()
         {
-            Assert.Equal(0, SplitDirectionAxis.Of(SplitDirection.Horizontal).LeastLength(50));
-            Assert.Equal(50, SplitDirectionAxis.Of(SplitDirection.Vertical).LeastLength(50));
+            Assert.Equal(0, SplitDirectionAxis.Of(SplitDirection.Horizontal).LeastLength(() => 50));
+            Assert.Equal(50, SplitDirectionAxis.Of(SplitDirection.Vertical).LeastLength(() => 50));
+        }
+
+        [Fact]
+        public void LeastLength_Horizontal_DoesNotCallTheLeastHeight()
+        {
+            var calls = 0;
+
+            SplitDirectionAxis.Of(SplitDirection.Horizontal).LeastLength(() =>
+            {
+                calls++;
+                return 50;
+            });
+
+            Assert.Equal(0, calls);
         }
 
         [Fact]

@@ -30,7 +30,7 @@ namespace CMiX.UI.Areas.Layout
         public abstract double LeastHeight(double first, double edge, double second);
 
         // The least length of an area along the split, from its least height.
-        public abstract double LeastLength(double leastHeight);
+        public abstract double LeastLength(Func<double> leastHeight);
 
         // The direction that the edge of the split resizes.
         public abstract GridResizeDirection ResizeDirection { get; }
@@ -51,7 +51,7 @@ namespace CMiX.UI.Areas.Layout
 
             public override double LeastHeight(double first, double edge, double second) => Math.Max(first, second);
 
-            public override double LeastLength(double leastHeight) => 0;
+            public override double LeastLength(Func<double> leastHeight) => 0;
 
             public override GridResizeDirection ResizeDirection => GridResizeDirection.Columns;
 
@@ -70,7 +70,7 @@ namespace CMiX.UI.Areas.Layout
 
             public override double LeastHeight(double first, double edge, double second) => first + edge + second;
 
-            public override double LeastLength(double leastHeight) => leastHeight;
+            public override double LeastLength(Func<double> leastHeight) => leastHeight();
 
             public override GridResizeDirection ResizeDirection => GridResizeDirection.Rows;
 

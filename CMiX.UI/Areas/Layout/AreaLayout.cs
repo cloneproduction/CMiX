@@ -68,7 +68,7 @@ namespace CMiX.UI.Areas.Layout
 
         // An area is never lower than its least height. Its width is free.
         private double LeastLength(AreaSplit split, AreaNode child) =>
-            SplitDirectionAxis.Of(split.Direction).LeastLength(LeastHeightOf(child));
+            SplitDirectionAxis.Of(split.Direction).LeastLength(() => LeastHeightOf(child));
 
         private double FirstLength(AreaSplit split, double wanted, double free) =>
             Math.Max(LeastLength(split, split.First), Math.Min(wanted, free - LeastLength(split, split.Second)));
