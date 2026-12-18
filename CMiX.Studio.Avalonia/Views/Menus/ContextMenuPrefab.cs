@@ -183,7 +183,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
                 case EntryMenuKind.Slot:
                     Moves();
                     Line();
-                    Remove("Remove");
+                    Remove(ShortcutCommands.LabelOf(ShortcutCommands.ListRemove));
                     break;
                 case EntryMenuKind.Composable:
                     Moves();
@@ -191,7 +191,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
                     Remove("Delete");
                     break;
                 case EntryMenuKind.Repository:
-                    RemoveEverywhere("Delete Everywhere");
+                    RemoveEverywhere(ShortcutCommands.LabelOf(ShortcutCommands.ListRemoveEverywhere));
                     break;
             }
             return Build();
@@ -201,7 +201,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         // The menu stays open while the panel is open. The entry does not close the menu itself.
         private void AddPanelEntry()
         {
-            _addItem = Iconed(_builder.Action(AddId, new MenuItem { Header = "Add", StaysOpenOnClick = true }), "Add");
+            _addItem = Iconed(_builder.Action(AddId, new MenuItem { Header = ShortcutCommands.LabelOf(ShortcutCommands.ListAdd), StaysOpenOnClick = true }), "Add");
             _addItem.Classes.Add("opens");
             ShowShortcut(_addItem, ShortcutCommands.ListAdd);
         }
@@ -225,13 +225,13 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             foreach (var (entry, command) in _shortcutEntries)
                 entry.InputGesture = _gestureOf(command);
         }
-        private void Duplicate() => ShowShortcut(Entry(DuplicateId, "Duplicate", "Duplicate", ListEdit.DuplicateItem), ShortcutCommands.ListDuplicate);
+        private void Duplicate() => ShowShortcut(Entry(DuplicateId, ShortcutCommands.LabelOf(ShortcutCommands.ListDuplicate), "Duplicate", ListEdit.DuplicateItem), ShortcutCommands.ListDuplicate);
 
         // The entry shows only on the card of a shader. It starts the save in the preset selector of the card.
-        private void SavePreset(Card card) => _savePresetEntry = Entry(SavePresetId, "Save preset", "Save", _ =>
+        private void SavePreset(Card card) => _savePresetEntry = Entry(SavePresetId, ShortcutCommands.LabelOf(ShortcutCommands.ListSavePreset), "Save", _ =>
             card.GetVisualDescendants().OfType<SelectorPreset>().FirstOrDefault()?.BeginSave());
 
-        private void Rename() => _renameEntry = ShowShortcut(Entry(RenameId, "Rename", "Rename", _ =>
+        private void Rename() => _renameEntry = ShowShortcut(Entry(RenameId, ShortcutCommands.LabelOf(ShortcutCommands.ListRename), "Rename", _ =>
         {
             if (_nameBox() is { } nameBox)
                 nameBox.IsEditing = true;
@@ -239,10 +239,10 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
         private void Moves()
         {
-            _towardsTheStart.Add(ShowShortcut(Entry(MoveUpId, "Move Up", "ArrowUp", ListEdit.MoveItemUp), ShortcutCommands.ListMoveUp));
-            _towardsTheEnd.Add(ShowShortcut(Entry(MoveDownId, "Move Down", "ArrowDown", ListEdit.MoveItemDown), ShortcutCommands.ListMoveDown));
-            _towardsTheStart.Add(Entry(MoveToTopId, "Move To Top", "MoveToTop", ListEdit.MoveItemToTop));
-            _towardsTheEnd.Add(Entry(MoveToBottomId, "Move To Bottom", "MoveToBottom", ListEdit.MoveItemToBottom));
+            _towardsTheStart.Add(ShowShortcut(Entry(MoveUpId, ShortcutCommands.LabelOf(ShortcutCommands.ListMoveUp), "ArrowUp", ListEdit.MoveItemUp), ShortcutCommands.ListMoveUp));
+            _towardsTheEnd.Add(ShowShortcut(Entry(MoveDownId, ShortcutCommands.LabelOf(ShortcutCommands.ListMoveDown), "ArrowDown", ListEdit.MoveItemDown), ShortcutCommands.ListMoveDown));
+            _towardsTheStart.Add(Entry(MoveToTopId, ShortcutCommands.LabelOf(ShortcutCommands.ListMoveToTop), "MoveToTop", ListEdit.MoveItemToTop));
+            _towardsTheEnd.Add(Entry(MoveToBottomId, ShortcutCommands.LabelOf(ShortcutCommands.ListMoveToBottom), "MoveToBottom", ListEdit.MoveItemToBottom));
         }
 
         private void Remove(string header) =>

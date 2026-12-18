@@ -170,7 +170,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Presets
             var card = screen.View.GetVisualDescendants().OfType<CMiX.UI.Controls.Collection.Card>().First();
             card.RaiseEvent(new ContextRequestedEventArgs { Source = card });
             Dispatcher.UIThread.RunJobs();
-            var entry = card.ContextMenu!.Items.OfType<MenuItem>().Single(menuEntry => Equals(menuEntry.Header, "Save preset"));
+            var entry = card.ContextMenu!.Items.OfType<MenuItem>().Single(menuEntry => Equals(menuEntry.Header, "Save Preset"));
             Assert.True(entry.IsVisible);
             entry.RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
             TestServiceProviderFactory.Pump();

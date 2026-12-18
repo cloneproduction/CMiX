@@ -376,7 +376,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Compositing
 
             Assert.Equal(name, PopupTitle.GetText(entries[0].ContextMenu!));
             Assert.Equal(
-                new object[] { "Duplicate", "Rename", "-", "Move Up", "Move Down", "Move To Top", "Move To Bottom", "-", "Delete" },
+                new object[] { "Duplicate", "Rename", "-", "Move Up", "Move Down", "Move to Top", "Move to Bottom", "-", "Delete" },
                 headers);
         }
 
@@ -408,10 +408,10 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Compositing
             OpenMenu(entries[0]);
             Assert.True(MenuAnchor.GetIsAnchor(Entry(entries[0], "Duplicate")));
 
-            Click(entries[0], "Move To Bottom");
+            Click(entries[0], "Move to Bottom");
             OpenMenu(entries[1]);
 
-            Assert.True(MenuAnchor.GetIsAnchor(Entry(entries[1], "Move To Bottom")));
+            Assert.True(MenuAnchor.GetIsAnchor(Entry(entries[1], "Move to Bottom")));
             Assert.False(MenuAnchor.GetIsAnchor(Entry(entries[1], "Duplicate")));
         }
 
@@ -448,16 +448,16 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Compositing
 
             OpenMenu(entries[0]);
             Assert.False(Entry(entries[0], "Move Up").IsEnabled);
-            Assert.False(Entry(entries[0], "Move To Top").IsEnabled);
+            Assert.False(Entry(entries[0], "Move to Top").IsEnabled);
             Assert.True(Entry(entries[0], "Move Down").IsEnabled);
             entries[0].ContextMenu!.Close();
 
             OpenMenu(entries[2]);
             Assert.False(Entry(entries[2], "Move Down").IsEnabled);
-            Assert.False(Entry(entries[2], "Move To Bottom").IsEnabled);
+            Assert.False(Entry(entries[2], "Move to Bottom").IsEnabled);
             entries[2].ContextMenu!.Close();
 
-            Click(entries[0], "Move To Bottom");
+            Click(entries[0], "Move to Bottom");
             Assert.Equal(new[] { items[1], items[2], items[0] }, manager.ManagerData.Items);
         }
 

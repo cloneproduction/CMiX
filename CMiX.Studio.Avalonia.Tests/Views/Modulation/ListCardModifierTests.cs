@@ -650,9 +650,9 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation
 
             Assert.Equal(name, PopupTitle.GetText(Items(view)[0].ContextMenu!));
             // Only a filter card has the Save preset entry.
-            var expected = new List<object> { "Duplicate", "Rename", "-", "Move Up", "Move Down", "Move To Top", "Move To Bottom", "-", "Remove" };
+            var expected = new List<object> { "Duplicate", "Rename", "-", "Move Up", "Move Down", "Move to Top", "Move to Bottom", "-", "Remove" };
             if (kind == "filter")
-                expected.Insert(1, "Save preset");
+                expected.Insert(1, "Save Preset");
             Assert.Equal(expected.ToArray(), entries.Select(entry => entry.Header).ToArray());
             Assert.False(entries.Single(entry => Equals(entry.Header, "Rename")).IsEnabled);
             Assert.True(entries.Single(entry => Equals(entry.Header, "Duplicate")).IsEnabled);

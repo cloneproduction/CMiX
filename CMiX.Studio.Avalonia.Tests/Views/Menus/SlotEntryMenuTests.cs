@@ -113,7 +113,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
 
             Assert.Equal(name, PopupTitle.GetText(MenuOf(entry)!));
             Assert.Equal(
-                new object[] { "Duplicate", "Rename", "-", "Move Up", "Move Down", "Move To Top", "Move To Bottom", "-", "Remove" },
+                new object[] { "Duplicate", "Rename", "-", "Move Up", "Move Down", "Move to Top", "Move to Bottom", "-", "Remove" },
                 headers);
         }
 
@@ -183,16 +183,16 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
 
             OpenMenu(entries[0]);
             Assert.False(Entry(entries[0], "Move Up").IsEnabled);
-            Assert.False(Entry(entries[0], "Move To Top").IsEnabled);
+            Assert.False(Entry(entries[0], "Move to Top").IsEnabled);
             Assert.True(Entry(entries[0], "Move Down").IsEnabled);
             MenuOf(entries[0])!.Close();
 
             OpenMenu(entries[2]);
             Assert.False(Entry(entries[2], "Move Down").IsEnabled);
-            Assert.False(Entry(entries[2], "Move To Bottom").IsEnabled);
+            Assert.False(Entry(entries[2], "Move to Bottom").IsEnabled);
             MenuOf(entries[2])!.Close();
 
-            Click(entries[0], "Move To Bottom");
+            Click(entries[0], "Move to Bottom");
 
             Assert.Equal(new[] { items[1], items[2], items[0] }, screen.Manager.ManagerData.Items);
         }

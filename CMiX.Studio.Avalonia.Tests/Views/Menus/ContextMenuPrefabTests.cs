@@ -73,8 +73,8 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
             Assert.Equal("Rename", icons["Rename"]);
             Assert.Equal("ArrowUp", icons["Move Up"]);
             Assert.Equal("ArrowDown", icons["Move Down"]);
-            Assert.Equal("MoveToTop", icons["Move To Top"]);
-            Assert.Equal("MoveToBottom", icons["Move To Bottom"]);
+            Assert.Equal("MoveToTop", icons["Move to Top"]);
+            Assert.Equal("MoveToBottom", icons["Move to Bottom"]);
             Assert.Equal("Remove", icons["Remove"]);
             Assert.All(icons.Values, key => Assert.True(CMiX.UI.Themes.Icons.Kinds.ContainsKey(key)));
         }
@@ -88,7 +88,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
 
             Assert.Equal(NameAt(manager, 0), PopupTitle.GetText(EntryAt(list, 0).ContextMenu!));
             Assert.Equal(
-                new object[] { "Duplicate", "Rename", "-", "Move Up", "Move Down", "Move To Top", "Move To Bottom", "-", "Remove" },
+                new object[] { "Duplicate", "Rename", "-", "Move Up", "Move Down", "Move to Top", "Move to Bottom", "-", "Remove" },
                 HeadersOf(entries));
         }
 
@@ -104,16 +104,16 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
             static bool IsEnabled(List<MenuItem> entries, string header) => entries.Single(entry => Equals(entry.Header, header)).IsEnabled;
 
             Assert.False(IsEnabled(first, "Move Up"));
-            Assert.False(IsEnabled(first, "Move To Top"));
+            Assert.False(IsEnabled(first, "Move to Top"));
             Assert.True(IsEnabled(first, "Move Down"));
-            Assert.True(IsEnabled(first, "Move To Bottom"));
+            Assert.True(IsEnabled(first, "Move to Bottom"));
 
             Assert.True(IsEnabled(middle, "Move Up"));
             Assert.True(IsEnabled(middle, "Move Down"));
 
             Assert.True(IsEnabled(last, "Move Up"));
             Assert.False(IsEnabled(last, "Move Down"));
-            Assert.False(IsEnabled(last, "Move To Bottom"));
+            Assert.False(IsEnabled(last, "Move to Bottom"));
         }
 
         [AvaloniaFact]
@@ -190,7 +190,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
 
             var entries = OpenMenu(card).Where(entry => entry.IsVisible);
 
-            Assert.DoesNotContain(entries, entry => Equals(entry.Header, "Save preset"));
+            Assert.DoesNotContain(entries, entry => Equals(entry.Header, "Save Preset"));
         }
 
         [AvaloniaFact]
