@@ -15,6 +15,7 @@ using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Drag;
+using CMiX.UI.KeyHints;
 using CMiX.UI.Menus;
 using CMiX.UI.Themes;
 using CMiX.UI.Values;
@@ -82,7 +83,49 @@ namespace CMiX.UI.Controls.Curves
             SetCurrentValue(CurveProperty, CurveEdit.Identity());
             ContextMenuGuard.InstallWithEditMode(this, () => IsReadOnly);
             ValueMenu.FollowWithPresets(this, ResetCommandProperty, PresetsProperty);
+            ShowKeyHints();
         }
+
+        private const string ShiftClick = "Shift+Click";
+        private const string CtrlClick = "Ctrl+Click";
+        private const string AltDrag = "Alt+Drag";
+
+        // The control is the one writer of its key hints. A read only editor takes no gesture.
+        private void ShowKeyHints()
+        {
+            if (IsReadOnly)
+            {
+                KeyHintSource.SetHints(this, Array.Empty<KeyHint>());
+                return;
+            }
+
+            var hints = new List<KeyHint?>
+            {
+                new KeyHint(ValueKeyHints.Click, "add"),
+                new KeyHint(ValueKeyHints.Drag, "move"),
+                KeyHint.Of("remove", RemoveGesture),
+                KeyHint.Of("nudge", NudgeLeftGesture, NudgeRightGesture, NudgeUpGesture, NudgeDownGesture),
+                KeyHint.Of("copy", CopyGesture),
+                KeyHint.Of("paste", PasteGesture),
+                new KeyHint(ValueKeyHints.ShiftDrag, "fine"),
+                new KeyHint(ValueKeyHints.CtrlDrag, "snap"),
+                new KeyHint(CtrlClick, "add on grid"),
+                new KeyHint(ShiftClick, "select also"),
+            };
+            if (CurveAxisStrategy.Of(Axis).BendsOnAlt)
+                hints.Add(new KeyHint(AltDrag, "bend"));
+            hints.Add(KeyHint.Of("finer grid", GridFinerGesture));
+            hints.Add(KeyHint.Of("coarser grid", GridCoarserGesture));
+            hints.Add(new KeyHint(ValueKeyHints.RightClick, "menu"));
+
+            KeyHintSource.SetHints(this, hints.OfType<KeyHint>().ToList());
+        }
+
+        private static bool IsHintProperty(AvaloniaProperty property) =>
+            property == IsReadOnlyProperty || property == AxisProperty || property == RemoveGestureProperty
+            || property == NudgeLeftGestureProperty || property == NudgeRightGestureProperty || property == NudgeUpGestureProperty
+            || property == NudgeDownGestureProperty || property == CopyGestureProperty || property == PasteGestureProperty
+            || property == GridFinerGestureProperty || property == GridCoarserGestureProperty;
 
         public static readonly StyledProperty<CurveEdit?> CurveProperty =
             AvaloniaProperty.Register<EditorCurve, CurveEdit?>(nameof(Curve), defaultBindingMode: BindingMode.TwoWay);
@@ -312,6 +355,9 @@ namespace CMiX.UI.Controls.Curves
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
             base.OnPropertyChanged(change);
+            if (IsHintProperty(change.Property))
+                ShowKeyHints();
+
             if (change.Property == AxisProperty || change.Property == CurveProperty)
                 _curveGeometry = null;
 

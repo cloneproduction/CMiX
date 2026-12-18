@@ -16,6 +16,7 @@ using Avalonia.VisualTree;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.ColorRamp;
 using CMiX.UI.Controls.Number;
+using CMiX.UI.KeyHints;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
@@ -108,6 +109,17 @@ namespace CMiX.UI.Tests.Controls.ColorRamp
             Assert.NotNull(Part<DragValue>(shown.Editor, "PART_Position"));
             Assert.NotNull(Part<ToggleButton>(shown.Editor, "PART_Color"));
             Assert.NotNull(Picker(shown.Editor));
+        }
+
+        [AvaloniaFact]
+        public void Hints_AnEditor_GivesTheSharedHintsWithDelete()
+        {
+            var first = new EditorRamp();
+            var second = new EditorRamp();
+
+            Assert.Same(EditorRamp.Hints, KeyHintSource.GetHints(first));
+            Assert.Same(EditorRamp.Hints, KeyHintSource.GetHints(second));
+            Assert.Equal(new[] { "Delete" }, EditorRamp.Hints.Single(hint => hint.Words == "remove").Keys);
         }
 
         [AvaloniaFact]

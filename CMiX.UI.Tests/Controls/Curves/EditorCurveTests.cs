@@ -12,6 +12,8 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
 using CMiX.UI.Controls.Curves;
+using CMiX.UI.Converters;
+using CMiX.UI.KeyHints;
 using CMiX.UI.Tests.Support;
 using CMiX.UI.Values;
 using Xunit;
@@ -377,6 +379,53 @@ namespace CMiX.UI.Tests.Controls.Curves
             Press(shown.Editor, Key.OemComma);
             Press(shown.Editor, Key.OemComma);
             Assert.Equal(4, curve.GridColumns);
+        }
+
+        private static KeyHint HintOf(EditorCurve editor, string words) =>
+            KeyHintSource.GetHints(editor)!.Single(hint => hint.Words == words);
+
+        [AvaloniaFact]
+        public void Hints_TheDefaultGestures_GiveTheKeysOfTheGestures()
+        {
+            var editor = new EditorCurve();
+
+            Assert.Equal(new[] { KeyGestureToTextConverter.TextOf(editor.RemoveGesture!) }, HintOf(editor, "remove").Keys);
+            Assert.Equal(4, HintOf(editor, "nudge").Keys.Count);
+            Assert.Equal(new[] { KeyGestureToTextConverter.TextOf(editor.CopyGesture!) }, HintOf(editor, "copy").Keys);
+            Assert.Equal(new[] { KeyGestureToTextConverter.TextOf(editor.PasteGesture!) }, HintOf(editor, "paste").Keys);
+            Assert.Equal(new[] { ValueKeyHints.Click }, HintOf(editor, "add").Keys);
+            Assert.Equal(new[] { ValueKeyHints.RightClick }, HintOf(editor, "menu").Keys);
+        }
+
+        [AvaloniaFact]
+        public void Hints_AChangedGesture_GivesTheNewKey()
+        {
+            var editor = new EditorCurve();
+
+            editor.RemoveGesture = new KeyGesture(Key.X);
+            Assert.Equal(new[] { "X" }, HintOf(editor, "remove").Keys);
+            editor.CopyGesture = null;
+
+            Assert.DoesNotContain(KeyHintSource.GetHints(editor)!, hint => hint.Words == "copy");
+        }
+
+        [AvaloniaFact]
+        public void Hints_TheTimeAxis_AddsTheBend()
+        {
+            var editor = new EditorCurve { Axis = CurveAxis.Value };
+            Assert.DoesNotContain(KeyHintSource.GetHints(editor)!, hint => hint.Words == "bend");
+
+            editor.Axis = CurveAxis.Time;
+
+            Assert.Contains(KeyHintSource.GetHints(editor)!, hint => hint.Words == "bend");
+        }
+
+        [AvaloniaFact]
+        public void Hints_AReadOnlyEditor_GivesNoGesture()
+        {
+            var editor = new EditorCurve { IsReadOnly = true };
+
+            Assert.Empty(KeyHintSource.GetHints(editor)!);
         }
 
         [AvaloniaFact]

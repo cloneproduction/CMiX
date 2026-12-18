@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
@@ -14,6 +15,8 @@ using Avalonia.Styling;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Converters;
+using CMiX.UI.KeyHints;
 using CMiX.UI.Menus;
 using CMiX.UI.Themes;
 using CMiX.UI.Values;
@@ -46,12 +49,22 @@ namespace CMiX.UI.Controls.ColorRamp
         private bool _refreshing;
         private string? _shownColor;
 
+        // A click on a handle selects its stop, a drag of a handle moves it, and Delete removes the active stop.
+        public static readonly IReadOnlyList<KeyHint> Hints = new[]
+        {
+            new KeyHint(ValueKeyHints.Click, "select"),
+            new KeyHint(ValueKeyHints.Drag, "move"),
+            new KeyHint(KeyGestureToTextConverter.TextOf(new KeyGesture(Key.Delete)), "remove"),
+            new KeyHint(ValueKeyHints.RightClick, "menu"),
+        };
+
         // The default stops are made per control, so two editors never share one.
         public EditorRamp()
         {
             SetCurrentValue(RampProperty, RampEdit.Default());
             ContextMenuGuard.Install(this);
             ValueMenu.Follow(this, ResetCommandProperty);
+            KeyHintSource.SetHints(this, Hints);
         }
 
         public static readonly StyledProperty<RampEdit?> RampProperty =
